@@ -39,8 +39,7 @@ export default function Home() {
       <div className="max-w-3xl mx-auto px-4 pt-20 pb-12 text-center">
         <div className="text-6xl mb-6">📚</div>
         <h1 className="font-fraunces text-5xl md:text-6xl font-light text-foreground mb-4 leading-tight">
-          Borrow books from<br />
-          <span className="italic text-primary">your neighbors</span>
+          Borrow books from <span className="italic text-primary">your neighbors</span>
         </h1>
         <p className="text-muted-foreground text-lg mb-10 font-light max-w-xl mx-auto">
           Search nearby shelves and discover what your community is reading. Share your own collection with friends.
