@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 export default function AddBookModal({ libraryId, onAdded, onClose }) {
   const [isbn, setIsbn] = useState("");
   const [fetching, setFetching] = useState(false);
+  const [notFound, setNotFound] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     title: "", author: "", description: "", cover_image: "", published_year: "",
@@ -18,19 +19,24 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
   const fetchByISBN = async () => {
     if (!isbn.trim()) return;
     setFetching(true);
+    setNotFound(false);
     const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn.trim()}&format=json&jscmd=data`);
     const data = await res.json();
     const key = `ISBN:${isbn.trim()}`;
     if (data[key]) {
       const book = data[key];
+      const notes = book.notes;
+      const description = typeof notes === "string" ? notes : notes?.value || book.subjects?.[0]?.name || "";
       setForm({
         title: book.title || "",
         author: book.authors?.[0]?.name || "",
-        description: book.notes || book.subjects?.[0]?.name || "",
+        description,
         cover_image: book.cover?.large || book.cover?.medium || "",
         published_year: book.publish_date || "",
         requires_approval: false,
       });
+    } else {
+      setNotFound(true);
     }
     setFetching(false);
   };
@@ -64,7 +70,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
             <div className="flex gap-2">
               <Input
                 value={isbn}
-                onChange={(e) => setIsbn(e.target.value)}
+                onChange={(e) => { setIsbn(e.target.value); setNotFound(false); }}
                 placeholder="ISBN (e.g. 9780140449136)"
                 onKeyDown={(e) => e.key === "Enter" && fetchByISBN()}
               />
@@ -72,6 +78,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
                 {fetching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
               </Button>
             </div>
+            {notFound && <p className="text-xs text-destructive mt-1">No book found for this ISBN. Fill in the details manually.</p>}
           </div>
 
           {/* Preview */}
