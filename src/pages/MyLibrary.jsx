@@ -19,7 +19,11 @@ export default function MyLibrary() {
   const [checkoutBook, setCheckoutBook] = useState(null);
 
   useEffect(() => {
-    if (currentUser?.email) loadLibrary();
+    if (currentUser?.email) {
+      loadLibrary();
+    } else if (currentUser !== undefined) {
+      setLoading(false);
+    }
   }, [currentUser]);
 
   const loadLibrary = async () => {
