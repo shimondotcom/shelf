@@ -85,9 +85,18 @@ export default function MyLibrary() {
             <div className="text-5xl mb-4">📚</div>
             <h1 className="font-fraunces text-3xl mb-3">Create your library</h1>
             <p className="text-muted-foreground mb-8 max-w-sm mx-auto">Set up your personal lending library and start sharing books with friends and neighbors.</p>
-            <Button onClick={() => setShowSetup(true)} className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2">
-              <Plus className="w-4 h-4" /> Create Library
-            </Button>
+            {currentUser ? (
+              <Button onClick={() => setShowSetup(true)} className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2">
+                <Plus className="w-4 h-4" /> Create Library
+              </Button>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-sm text-muted-foreground">You need an account to create a library.</p>
+                <Button onClick={() => base44.auth.redirectToLogin(window.location.href)} className="bg-primary text-primary-foreground hover:bg-primary/90">
+                  Sign in to get started
+                </Button>
+              </div>
+            )}
           </div>
         ) : (
           <>
