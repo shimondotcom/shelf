@@ -18,9 +18,16 @@ export default function NearbyLibraries({ address }) {
     setError(null);
 
     // Geocode the search address
-    const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`);
+    const geoRes = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`,
+      { headers: { "User-Agent": "ShelfApp/1.0" } }
+    );
+    if (!geoRes.ok) {
+      setError("Address lookup failed. Please try again.");
+      setLoading(false);
+      return;
+    }
     const geoData = await geoRes.json();
-
     if (!geoData[0]) {
       setError("Couldn't find that address. Try a different search.");
       setLoading(false);
