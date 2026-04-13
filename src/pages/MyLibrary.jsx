@@ -10,7 +10,7 @@ import LibrarySetupModal from "../components/LibrarySetupModal";
 import CheckoutModal from "../components/CheckoutModal";
 
 export default function MyLibrary() {
-  const { currentUser } = useAuth();
+  const { user: currentUser } = useAuth();
   const [library, setLibrary] = useState(null);
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -21,7 +21,7 @@ export default function MyLibrary() {
   useEffect(() => {
     if (currentUser?.email) {
       loadLibrary();
-    } else if (currentUser !== undefined) {
+    } else if (currentUser !== null) {
       setLoading(false);
     }
   }, [currentUser]);
