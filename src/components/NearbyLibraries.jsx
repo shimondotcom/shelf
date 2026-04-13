@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { MapPin, BookOpen, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import LibraryMap from "./LibraryMap";
 
 export default function NearbyLibraries({ address }) {
   const [libraries, setLibraries] = useState([]);
@@ -76,14 +75,6 @@ export default function NearbyLibraries({ address }) {
 
   return (
     <div className="space-y-8">
-      {/* Map */}
-      <LibraryMap
-        libraries={libraries}
-        searchLat={searchCoords?.lat}
-        searchLng={searchCoords?.lng}
-      />
-
-      {/* Shelves summary */}
       <div>
         <p className="text-muted-foreground text-sm mb-4">
           {libraries.length} shelf{libraries.length !== 1 ? "ves" : ""} found — {availableBooks.length} books available
