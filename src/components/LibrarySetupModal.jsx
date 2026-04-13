@@ -18,10 +18,9 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
   const geocodeAddress = async (addr) => {
     if (!addr.trim()) return { lat: null, lng: null };
     setGeocoding(true);
-    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(addr)}&limit=1`);
-    const data = await res.json();
+    const res = await base44.functions.invoke('geocode', { address: addr });
     setGeocoding(false);
-    if (data[0]) return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+    if (res.data?.found) return { lat: res.data.lat, lng: res.data.lng };
     return { lat: null, lng: null };
   };
 

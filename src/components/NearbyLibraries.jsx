@@ -17,25 +17,14 @@ export default function NearbyLibraries({ address }) {
     setLoading(true);
     setError(null);
 
-    // Geocode the search address
-    const geoRes = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`,
-      { headers: { "User-Agent": "ShelfApp/1.0" } }
-    );
-    if (!geoRes.ok) {
-      setError("Address lookup failed. Please try again.");
-      setLoading(false);
-      return;
-    }
-    const geoData = await geoRes.json();
-    if (!geoData[0]) {
+    // Geocode the search address via Google
+    const geoRes = await base44.functions.invoke('geocode', { address });
+    const { lat: searchLat, lng: searchLng, found } = geoRes.data;
+    if (!found) {
       setError("Couldn't find that address. Try a different search.");
       setLoading(false);
       return;
     }
-
-    const searchLat = parseFloat(geoData[0].lat);
-    const searchLng = parseFloat(geoData[0].lon);
 
     // Get all public libraries with coordinates
     const allLibs = await base44.entities.Library.filter({ is_public: true });
