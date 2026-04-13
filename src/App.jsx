@@ -5,7 +5,11 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
-// Add page imports here
+import Home from './pages/Home';
+import MyLibrary from './pages/MyLibrary';
+import PublicLibrary from './pages/PublicLibrary';
+import BookPage from './pages/BookPage';
+import ScanQR from './pages/ScanQR';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -33,7 +37,11 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <Routes>
-      {/* Add your page Route elements here */}
+      <Route path="/" element={<Home />} />
+      <Route path="/my-library" element={<MyLibrary />} />
+      <Route path="/library/:libraryId" element={<PublicLibrary />} />
+      <Route path="/book/:bookId" element={<BookPage />} />
+      <Route path="/scan/:qrId" element={<ScanQR />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

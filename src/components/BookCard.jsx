@@ -1,0 +1,77 @@
+import { useState } from "react";
+import { Trash2, QrCode } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import QRCodeDisplay from "./QRCodeDisplay";
+
+export default function BookCard({ book, isOwner, onCheckout, onDeleted, onUpdated }) {
+  const [showQR, setShowQR] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    if (!confirm(`Delete "${book.title}"?`)) return;
+    setDeleting(true);
+    await base44.entities.Book.delete(book.id);
+    onDeleted?.(book.id);
+  };
+
+  const statusDot = {
+    available: "bg-green-400",
+    checked_out: "bg-amber-400",
+    pending: "bg-blue-400",
+  };
+
+  return (
+    <div className="group relative bg-card border border-border rounded-xl overflow-hidden hover:shadow-md transition-shadow">
+      {/* Cover */}
+      <div
+        className="aspect-[2/3] bg-accent cursor-pointer relative overflow-hidden"
+        onClick={onCheckout}
+      >
+        {book.cover_image ? (
+          <img src={book.cover_image} alt={book.title} className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-3xl">📖</div>
+        )}
+        {/* Status indicator */}
+        <div className={`absolute top-2 right-2 w-2.5 h-2.5 rounded-full ${statusDot[book.status] || "bg-muted"} border border-white shadow-sm`} />
+
+        {/* Overlay on hover */}
+        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
+      </div>
+
+      {/* Info */}
+      <div className="p-2.5">
+        <p className="text-xs font-medium leading-tight line-clamp-2 text-foreground">{book.title}</p>
+        {book.author && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{book.author}</p>}
+      </div>
+
+      {/* Owner actions */}
+      {isOwner && (
+        <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-1">
+          <Button
+            size="icon"
+            variant="secondary"
+            className="w-7 h-7 bg-white/90 hover:bg-white shadow-sm"
+            onClick={(e) => { e.stopPropagation(); setShowQR(true); }}
+          >
+            <QrCode className="w-3.5 h-3.5" />
+          </Button>
+          <Button
+            size="icon"
+            variant="secondary"
+            className="w-7 h-7 bg-white/90 hover:bg-white shadow-sm text-red-500 hover:text-red-600"
+            onClick={(e) => { e.stopPropagation(); handleDelete(); }}
+            disabled={deleting}
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </Button>
+        </div>
+      )}
+
+      {showQR && (
+        <QRCodeDisplay bookId={book.id} bookTitle={book.title} onClose={() => setShowQR(false)} />
+      )}
+    </div>
+  );
+}

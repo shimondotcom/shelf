@@ -1,0 +1,163 @@
+import { useState, useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, Calendar, User, QrCode } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import CheckoutModal from "../components/CheckoutModal";
+import QRCodeDisplay from "../components/QRCodeDisplay";
+
+export default function BookPage() {
+  const { bookId } = useParams();
+  const [book, setBook] = useState(null);
+  const [library, setLibrary] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [showCheckout, setShowCheckout] = useState(false);
+  const [showQR, setShowQR] = useState(false);
+
+  useEffect(() => {
+    loadBook();
+  }, [bookId]);
+
+  const loadBook = async () => {
+    const books = await base44.entities.Book.filter({ id: bookId });
+    if (books[0]) {
+      setBook(books[0]);
+      const libs = await base44.entities.Library.filter({ id: books[0].library_id });
+      if (libs[0]) setLibrary(libs[0]);
+    }
+    setLoading(false);
+  };
+
+  const handleUpdated = (updated) => {
+    setBook(updated);
+    setShowCheckout(false);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!book) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center flex-col gap-4">
+        <div className="text-5xl">📖</div>
+        <p className="text-muted-foreground">Book not found.</p>
+        <Link to="/"><Button variant="outline">Go Home</Button></Link>
+      </div>
+    );
+  }
+
+  const statusColors = {
+    available: "bg-green-100 text-green-700",
+    checked_out: "bg-amber-100 text-amber-700",
+    pending: "bg-blue-100 text-blue-700",
+  };
+
+  const statusLabels = {
+    available: "Available",
+    checked_out: "Checked Out",
+    pending: "Pending Approval",
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <nav className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
+        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2">
+            <span className="text-2xl">📚</span>
+            <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
+          </Link>
+          {library && (
+            <Link to={`/library/${library.id}`}>
+              <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground">
+                <ArrowLeft className="w-4 h-4" /> {library.name}
+              </Button>
+            </Link>
+          )}
+        </div>
+      </nav>
+
+      <div className="max-w-3xl mx-auto px-4 py-10">
+        <div className="flex flex-col md:flex-row gap-8">
+          {/* Cover */}
+          <div className="flex-shrink-0">
+            {book.cover_image ? (
+              <img
+                src={book.cover_image}
+                alt={book.title}
+                className="w-40 md:w-48 rounded-lg shadow-md object-cover"
+              />
+            ) : (
+              <div className="w-40 md:w-48 aspect-[2/3] rounded-lg bg-accent flex items-center justify-center">
+                <span className="text-5xl">📖</span>
+              </div>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-3 w-full gap-1 text-xs"
+              onClick={() => setShowQR(true)}
+            >
+              <QrCode className="w-3.5 h-3.5" /> Show QR Code
+            </Button>
+          </div>
+
+          {/* Info */}
+          <div className="flex-1">
+            <span className={`inline-block text-xs font-medium px-2.5 py-1 rounded-full mb-3 ${statusColors[book.status] || "bg-muted text-muted-foreground"}`}>
+              {statusLabels[book.status] || book.status}
+            </span>
+            <h1 className="font-fraunces text-3xl font-medium leading-tight mb-1">{book.title}</h1>
+            {book.author && <p className="text-muted-foreground mb-4">by {book.author}</p>}
+            {book.description && (
+              <p className="text-sm text-muted-foreground leading-relaxed mb-6">{book.description}</p>
+            )}
+
+            {/* Lending info */}
+            {book.status === "checked_out" && (
+              <div className="bg-accent/50 border border-border rounded-lg p-4 mb-6 space-y-2 text-sm">
+                {book.borrower_name && (
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <User className="w-3.5 h-3.5" />
+                    Currently with: <strong className="text-foreground">{book.borrower_name}</strong>
+                  </div>
+                )}
+                {book.due_date && (
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <Calendar className="w-3.5 h-3.5" />
+                    Due back: <strong className="text-foreground">{new Date(book.due_date).toLocaleDateString()}</strong>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {book.status === "available" && (
+              <Button
+                onClick={() => setShowCheckout(true)}
+                className="bg-primary text-primary-foreground hover:bg-primary/90"
+              >
+                Request to Borrow
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {showCheckout && (
+        <CheckoutModal
+          book={book}
+          isOwner={false}
+          onUpdated={handleUpdated}
+          onClose={() => setShowCheckout(false)}
+        />
+      )}
+      {showQR && (
+        <QRCodeDisplay bookId={book.id} bookTitle={book.title} onClose={() => setShowQR(false)} />
+      )}
+    </div>
+  );
+}

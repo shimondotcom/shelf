@@ -1,0 +1,47 @@
+{
+  "name": "Library",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Library Name"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "address": {
+      "type": "string",
+      "title": "Address"
+    },
+    "lat": {
+      "type": "number",
+      "title": "Latitude"
+    },
+    "lng": {
+      "type": "number",
+      "title": "Longitude"
+    },
+    "owner_email": {
+      "type": "string",
+      "title": "Owner Email"
+    },
+    "owner_name": {
+      "type": "string",
+      "title": "Owner Name"
+    },
+    "is_public": {
+      "type": "boolean",
+      "title": "Public Library",
+      "default": true
+    },
+    "cover_image": {
+      "type": "string",
+      "title": "Cover Image URL"
+    }
+  },
+  "required": [
+    "name",
+    "owner_email"
+  ]
+}

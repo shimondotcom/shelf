@@ -1,0 +1,75 @@
+{
+  "name": "Book",
+  "type": "object",
+  "properties": {
+    "library_id": {
+      "type": "string",
+      "title": "Library ID"
+    },
+    "isbn": {
+      "type": "string",
+      "title": "ISBN"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "author": {
+      "type": "string",
+      "title": "Author"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "cover_image": {
+      "type": "string",
+      "title": "Cover Image URL"
+    },
+    "published_year": {
+      "type": "string",
+      "title": "Published Year"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "available",
+        "checked_out",
+        "pending"
+      ],
+      "default": "available"
+    },
+    "requires_approval": {
+      "type": "boolean",
+      "title": "Requires Approval",
+      "default": false
+    },
+    "borrower_email": {
+      "type": "string",
+      "title": "Borrower Email"
+    },
+    "borrower_name": {
+      "type": "string",
+      "title": "Borrower Name"
+    },
+    "due_date": {
+      "type": "string",
+      "title": "Due Date",
+      "format": "date"
+    },
+    "checked_out_date": {
+      "type": "string",
+      "title": "Checked Out Date",
+      "format": "date"
+    },
+    "qr_code_id": {
+      "type": "string",
+      "title": "QR Code ID"
+    }
+  },
+  "required": [
+    "library_id",
+    "title"
+  ]
+}

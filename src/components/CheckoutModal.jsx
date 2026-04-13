@@ -1,0 +1,160 @@
+import { useState } from "react";
+import { X, Loader2 } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
+  const [borrowerName, setBorrowerName] = useState(book.borrower_name || "");
+  const [borrowerEmail, setBorrowerEmail] = useState(book.borrower_email || "");
+  const [dueDate, setDueDate] = useState(book.due_date || "");
+  const [saving, setSaving] = useState(false);
+
+  const isCheckedOut = book.status === "checked_out";
+
+  // Owner checking out to someone
+  const handleOwnerCheckout = async () => {
+    setSaving(true);
+    const updated = await base44.entities.Book.update(book.id, {
+      status: "checked_out",
+      borrower_name: borrowerName,
+      borrower_email: borrowerEmail,
+      due_date: dueDate,
+      checked_out_date: new Date().toISOString().split("T")[0],
+    });
+    onUpdated(updated);
+  };
+
+  // Return book
+  const handleReturn = async () => {
+    setSaving(true);
+    const updated = await base44.entities.Book.update(book.id, {
+      status: "available",
+      borrower_name: null,
+      borrower_email: null,
+      due_date: null,
+      checked_out_date: null,
+    });
+    onUpdated(updated);
+  };
+
+  // Non-owner borrower requesting
+  const handleRequest = async () => {
+    setSaving(true);
+    if (book.requires_approval) {
+      await base44.entities.LendingRequest.create({
+        book_id: book.id,
+        library_id: book.library_id,
+        requester_email: borrowerEmail,
+        requester_name: borrowerName,
+        status: "pending",
+        requested_date: new Date().toISOString().split("T")[0],
+        due_date: dueDate,
+      });
+      const updated = await base44.entities.Book.update(book.id, { status: "pending" });
+      onUpdated(updated);
+    } else {
+      const updated = await base44.entities.Book.update(book.id, {
+        status: "checked_out",
+        borrower_name: borrowerName,
+        borrower_email: borrowerEmail,
+        due_date: dueDate,
+        checked_out_date: new Date().toISOString().split("T")[0],
+      });
+      onUpdated(updated);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl">
+        <div className="flex items-center justify-between p-5 border-b border-border">
+          <h2 className="font-fraunces text-xl font-medium">
+            {isCheckedOut && isOwner ? "Return Book" :
+             isCheckedOut && !isOwner ? "Return Book" :
+             isOwner ? "Lend Book" : book.requires_approval ? "Request to Borrow" : "Check Out"}
+          </h2>
+          <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
+        </div>
+
+        <div className="p-5 space-y-4">
+          <div className="flex gap-3 items-center">
+            {book.cover_image ? (
+              <img src={book.cover_image} alt={book.title} className="w-10 h-14 rounded object-cover shrink-0" />
+            ) : (
+              <div className="w-10 h-14 bg-accent rounded flex items-center justify-center text-xl shrink-0">📖</div>
+            )}
+            <div>
+              <p className="font-medium text-sm leading-snug">{book.title}</p>
+              {book.author && <p className="text-xs text-muted-foreground">{book.author}</p>}
+            </div>
+          </div>
+
+          {isCheckedOut ? (
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">
+              Currently with: <strong>{book.borrower_name || book.borrower_email}</strong>
+              {book.due_date && <div>Due: {new Date(book.due_date).toLocaleDateString()}</div>}
+            </div>
+          ) : (
+            <>
+              <div>
+                <Label className="text-xs text-muted-foreground mb-1.5 block">
+                  {isOwner ? "Borrower's Name" : "Your Name"}
+                </Label>
+                <Input
+                  value={borrowerName}
+                  onChange={(e) => setBorrowerName(e.target.value)}
+                  placeholder="Full name"
+                />
+              </div>
+              <div>
+                <Label className="text-xs text-muted-foreground mb-1.5 block">
+                  {isOwner ? "Borrower's Email" : "Your Email"}
+                </Label>
+                <Input
+                  type="email"
+                  value={borrowerEmail}
+                  onChange={(e) => setBorrowerEmail(e.target.value)}
+                  placeholder="email@example.com"
+                />
+              </div>
+              <div>
+                <Label className="text-xs text-muted-foreground mb-1.5 block">Expected Return Date</Label>
+                <Input
+                  type="date"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  min={new Date().toISOString().split("T")[0]}
+                />
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="flex gap-2 p-5 border-t border-border">
+          <Button variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
+          {isCheckedOut ? (
+            <Button
+              onClick={handleReturn}
+              disabled={saving}
+              className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Mark as Returned"}
+            </Button>
+          ) : (
+            <Button
+              onClick={isOwner ? handleOwnerCheckout : handleRequest}
+              disabled={saving || !borrowerEmail.trim()}
+              className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> :
+               isOwner ? "Lend Book" :
+               book.requires_approval ? "Send Request" : "Check Out"}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
