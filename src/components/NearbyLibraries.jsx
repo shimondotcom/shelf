@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { MapPin, BookOpen, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import LibraryMap from "./LibraryMap";
 
 export default function NearbyLibraries({ address }) {
   const [libraries, setLibraries] = useState([]);
-  const [bookCounts, setBookCounts] = useState({});
+  const [books, setBooks] = useState([]); // all books from nearby libraries
+  const [searchCoords, setSearchCoords] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -17,7 +19,6 @@ export default function NearbyLibraries({ address }) {
     setLoading(true);
     setError(null);
 
-    // Geocode the search address via Google
     const geoRes = await base44.functions.invoke('geocode', { address });
     const { lat: searchLat, lng: searchLng, found } = geoRes.data;
     if (!found) {
@@ -26,31 +27,21 @@ export default function NearbyLibraries({ address }) {
       return;
     }
 
-    // Get all public libraries with coordinates
+    setSearchCoords({ lat: searchLat, lng: searchLng });
+
     const allLibs = await base44.entities.Library.filter({ is_public: true });
 
-    // Filter by ~10km radius
-    const nearby = allLibs.filter((lib) => {
-      if (!lib.lat || !lib.lng) return false;
-      const dist = getDistanceKm(searchLat, searchLng, lib.lat, lib.lng);
-      return dist <= 10;
-    });
-
-    nearby.sort((a, b) => {
-      const da = getDistanceKm(searchLat, searchLng, a.lat, a.lng);
-      const db = getDistanceKm(searchLat, searchLng, b.lat, b.lng);
-      return da - db;
-    });
+    const nearby = allLibs
+      .filter((lib) => lib.lat && lib.lng && getDistanceKm(searchLat, searchLng, lib.lat, lib.lng) <= 10)
+      .sort((a, b) => getDistanceKm(searchLat, searchLng, a.lat, a.lng) - getDistanceKm(searchLat, searchLng, b.lat, b.lng));
 
     setLibraries(nearby);
 
-    // Fetch book counts
-    const counts = {};
-    await Promise.all(nearby.map(async (lib) => {
-      const books = await base44.entities.Book.filter({ library_id: lib.id });
-      counts[lib.id] = { total: books.length, available: books.filter(b => b.status === "available").length };
-    }));
-    setBookCounts(counts);
+    // Fetch all books from nearby libraries
+    const allBooks = await Promise.all(nearby.map((lib) =>
+      base44.entities.Book.filter({ library_id: lib.id })
+    ));
+    setBooks(allBooks.flat());
     setLoading(false);
   };
 
@@ -81,36 +72,63 @@ export default function NearbyLibraries({ address }) {
     );
   }
 
+  const availableBooks = books.filter((b) => b.status === "available");
+
   return (
-    <div>
-      <p className="text-muted-foreground text-sm mb-5">{libraries.length} shelf{libraries.length !== 1 ? "ves" : ""} near <strong>{address}</strong></p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {libraries.map((lib) => (
-          <Link key={lib.id} to={`/library/${lib.id}`}>
-            <div className="bg-card border border-border rounded-xl p-5 hover:shadow-md transition-shadow cursor-pointer">
-              <h3 className="font-fraunces text-lg font-medium mb-1">{lib.name}</h3>
-              <p className="text-xs text-muted-foreground mb-2">by {lib.owner_name || lib.owner_email}</p>
-              {lib.address && (
-                <div className="flex items-center gap-1 text-xs text-muted-foreground mb-3">
-                  <MapPin className="w-3 h-3" />
-                  <span className="truncate">{lib.address}</span>
+    <div className="space-y-8">
+      {/* Map */}
+      <LibraryMap
+        libraries={libraries}
+        searchLat={searchCoords?.lat}
+        searchLng={searchCoords?.lng}
+      />
+
+      {/* Shelves summary */}
+      <div>
+        <p className="text-muted-foreground text-sm mb-4">
+          {libraries.length} shelf{libraries.length !== 1 ? "ves" : ""} found — {availableBooks.length} books available
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {libraries.map((lib) => {
+            const libBooks = books.filter((b) => b.library_id === lib.id);
+            const available = libBooks.filter((b) => b.status === "available").length;
+            return (
+              <Link key={lib.id} to={`/library/${lib.id}`}>
+                <div className="bg-card border border-border rounded-xl p-5 hover:shadow-md transition-shadow cursor-pointer h-full">
+                  <h3 className="font-fraunces text-lg font-medium mb-1">{lib.name}</h3>
+                  <p className="text-xs text-muted-foreground mb-2">by {lib.owner_name || lib.owner_email}</p>
+                  {lib.address && (
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground mb-3">
+                      <MapPin className="w-3 h-3" />
+                      <span className="truncate">{lib.address}</span>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-3 text-xs mb-3">
+                    <span className="flex items-center gap-1 text-foreground">
+                      <BookOpen className="w-3 h-3" />
+                      {libBooks.length} books
+                    </span>
+                    <span className="text-green-600 font-medium">{available} available</span>
+                  </div>
+                  {/* Book title previews */}
+                  {libBooks.slice(0, 4).length > 0 && (
+                    <ul className="space-y-0.5">
+                      {libBooks.slice(0, 4).map((b) => (
+                        <li key={b.id} className="text-xs text-muted-foreground flex items-center gap-1.5">
+                          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${b.status === "available" ? "bg-green-400" : "bg-amber-400"}`} />
+                          <span className="truncate">{b.title}</span>
+                        </li>
+                      ))}
+                      {libBooks.length > 4 && (
+                        <li className="text-xs text-muted-foreground pl-3">+{libBooks.length - 4} more…</li>
+                      )}
+                    </ul>
+                  )}
                 </div>
-              )}
-              {lib.description && (
-                <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{lib.description}</p>
-              )}
-              <div className="flex items-center gap-3 text-xs">
-                <span className="flex items-center gap-1 text-foreground">
-                  <BookOpen className="w-3 h-3" />
-                  {bookCounts[lib.id]?.total || 0} books
-                </span>
-                <span className="text-green-600 font-medium">
-                  {bookCounts[lib.id]?.available || 0} available
-                </span>
-              </div>
-            </div>
-          </Link>
-        ))}
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
