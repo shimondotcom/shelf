@@ -37,7 +37,7 @@ export default function Home() {
 
       {/* Hero */}
       <div className="max-w-3xl mx-auto px-4 pt-20 pb-12 text-center">
-        <h1 className="font-inter text-5xl md:text-6xl font-semibold text-foreground mb-4 leading-tight">
+        <h1 className="font-dm-serif text-5xl md:text-6xl text-foreground mb-4 leading-tight">
           Borrow 📚 books from <span className="text-primary">your neighbors</span>
         </h1>
         <p className="text-muted-foreground text-lg mb-10 font-light max-w-xl mx-auto">

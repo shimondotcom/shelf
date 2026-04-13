@@ -7,6 +7,7 @@ module.exports = {
   		fontFamily: {
   			fraunces: ['Fraunces', 'serif'],
   			inter: ['Inter', 'sans-serif'],
+  			'dm-serif': ['var(--font-dm-serif)'],
   		},
 
   		borderRadius: {
