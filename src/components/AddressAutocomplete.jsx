@@ -25,10 +25,15 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
     clearTimeout(debounceRef.current);
     if (!val.trim()) { setSuggestions([]); setOpen(false); return; }
     debounceRef.current = setTimeout(async () => {
-      const res = await base44.functions.invoke("placesAutocomplete", { input: val });
-      setSuggestions(res.data?.predictions || []);
-      setOpen(true);
-    }, 300);
+      try {
+        const res = await base44.functions.invoke("placesAutocomplete", { input: val });
+        const preds = res.data?.predictions || [];
+        setSuggestions(preds);
+        setOpen(preds.length > 0);
+      } catch (err) {
+        console.error("Autocomplete error:", err);
+      }
+    }, 350);
   };
 
   const handleSelect = (description) => {
