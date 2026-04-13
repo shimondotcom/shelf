@@ -20,19 +20,17 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
     if (!isbn.trim()) return;
     setFetching(true);
     setNotFound(false);
-    const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn.trim()}&format=json&jscmd=data`);
+    const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn.trim()}`);
     const data = await res.json();
-    const key = `ISBN:${isbn.trim()}`;
-    if (data[key]) {
-      const book = data[key];
-      const notes = book.notes;
-      const description = typeof notes === "string" ? notes : notes?.value || book.subjects?.[0]?.name || "";
+    const item = data.items?.[0];
+    if (item) {
+      const info = item.volumeInfo;
       setForm({
-        title: book.title || "",
-        author: book.authors?.[0]?.name || "",
-        description,
-        cover_image: book.cover?.large || book.cover?.medium || "",
-        published_year: book.publish_date || "",
+        title: info.title || "",
+        author: info.authors?.[0] || "",
+        description: info.description || "",
+        cover_image: info.imageLinks?.thumbnail?.replace("http://", "https://") || "",
+        published_year: info.publishedDate?.slice(0, 4) || "",
         requires_approval: false,
       });
     } else {
