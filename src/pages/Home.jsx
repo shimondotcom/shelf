@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, MapPin, BookOpen, ArrowRight } from "lucide-react";
+import { Search, BookOpen, ArrowRight } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import NearbyLibraries from "../components/NearbyLibraries";
+import AddressAutocomplete from "../components/AddressAutocomplete";
 
 export default function Home() {
   const [address, setAddress] = useState("");
@@ -53,13 +53,13 @@ export default function Home() {
 
         {/* Search */}
         <form onSubmit={handleSearch} className="flex gap-2 max-w-xl mx-auto">
-          <div className="relative flex-1">
-            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
+          <div className="flex-1">
+            <AddressAutocomplete
               value={address}
-              onChange={(e) => setAddress(e.target.value)}
+              onChange={setAddress}
+              onSelect={(val) => { setSearchQuery(val); setSearched(true); }}
               placeholder="Enter an address or neighborhood..."
-              className="pl-9 h-12 bg-card border-border text-base"
+              className="h-12 bg-card border-border text-base"
             />
           </div>
           <Button type="submit" className="h-12 px-6 bg-primary text-primary-foreground hover:bg-primary/90">

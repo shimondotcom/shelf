@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { X, Loader2 } from "lucide-react";
+import AddressAutocomplete from "./AddressAutocomplete";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -70,9 +71,9 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
           </div>
           <div>
             <Label className="text-xs text-muted-foreground mb-1.5 block">Address (for discovery)</Label>
-            <Input
+            <AddressAutocomplete
               value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              onChange={(val) => setForm({ ...form, address: val })}
               placeholder="e.g. 123 Main St, Brooklyn, NY"
             />
             <p className="text-xs text-muted-foreground mt-1">Used to help neighbors find your shelf nearby</p>
