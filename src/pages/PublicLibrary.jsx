@@ -18,9 +18,8 @@ export default function PublicLibrary() {
   }, [libraryId]);
 
   const loadLibrary = async () => {
-    const [lib] = await Promise.all([
-      base44.entities.Library.filter({ id: libraryId }).then(r => r[0]),
-    ]);
+    const libs = await base44.entities.Library.list();
+    const lib = libs.find(l => l.id === libraryId);
     if (lib) {
       setLibrary(lib);
       const bks = await base44.entities.Book.filter({ library_id: libraryId });
