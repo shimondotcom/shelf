@@ -1,22 +1,17 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Search, BookOpen, ArrowRight } from "lucide-react";
-import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import NearbyLibraries from "../components/NearbyLibraries";
 import AddressAutocomplete from "../components/AddressAutocomplete";
 
 export default function Home() {
   const [address, setAddress] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searched, setSearched] = useState(false);
   const navigate = useNavigate();
 
   const handleSearch = (e) => {
     e.preventDefault();
     if (address.trim()) {
-      setSearchQuery(address.trim());
-      setSearched(true);
+      navigate(`/search?address=${encodeURIComponent(address.trim())}`);
     }
   };
 
@@ -57,7 +52,7 @@ export default function Home() {
             <AddressAutocomplete
               value={address}
               onChange={setAddress}
-              onSelect={(val) => { setSearchQuery(val); setSearched(true); }}
+              onSelect={(val) => navigate(`/search?address=${encodeURIComponent(val)}`)}
               placeholder="Enter an address or neighborhood..."
               className="h-12 bg-card border-border text-base"
             />
@@ -69,36 +64,30 @@ export default function Home() {
         </form>
       </div>
 
-      {/* Results or empty state */}
+      {/* Feature cards */}
       <div className="max-w-5xl mx-auto px-4 pb-20">
-        {searched ? (
-          <NearbyLibraries address={searchQuery} />
-        ) : (
-          <div className="text-center py-16">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
-              {[
-                { icon: "🔍", title: "Discover nearby", desc: "Search by address to find shelves in your neighborhood" },
-                { icon: "📖", title: "Borrow freely", desc: "Request books from neighbors and return when done" },
-                { icon: "🏡", title: "Share your shelf", desc: "Add your own books and lend them to friends" },
-              ].map((item) => (
-                <div key={item.title} className="bg-card border border-border rounded-xl p-6 text-left">
-                  <div className="text-3xl mb-3">{item.icon}</div>
-                  <h3 className="font-fraunces text-lg font-medium mb-1">{item.title}</h3>
-                  <p className="text-muted-foreground text-sm">{item.desc}</p>
-                </div>
-              ))}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
+          {[
+            { icon: "🔍", title: "Discover nearby", desc: "Search by address to find shelves in your neighborhood" },
+            { icon: "📖", title: "Borrow freely", desc: "Request books from neighbors and return when done" },
+            { icon: "🏡", title: "Share your shelf", desc: "Add your own books and lend them to friends" },
+          ].map((item) => (
+            <div key={item.title} className="bg-card border border-border rounded-xl p-6 text-left">
+              <div className="text-3xl mb-3">{item.icon}</div>
+              <h3 className="font-fraunces text-lg font-medium mb-1">{item.title}</h3>
+              <p className="text-muted-foreground text-sm">{item.desc}</p>
             </div>
-            <div className="mt-12">
-              <Link to="/my-library">
-                <Button variant="outline" className="gap-2 border-primary text-primary hover:bg-accent">
-                  <BookOpen className="w-4 h-4" />
-                  Create your library
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
-              </Link>
-            </div>
-          </div>
-        )}
+          ))}
+        </div>
+        <div className="mt-12 text-center">
+          <Link to="/my-library">
+            <Button variant="outline" className="gap-2 border-primary text-primary hover:bg-accent">
+              <BookOpen className="w-4 h-4" />
+              Create your library
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -10,6 +10,7 @@ import MyLibrary from './pages/MyLibrary';
 import PublicLibrary from './pages/PublicLibrary';
 import BookPage from './pages/BookPage';
 import ScanQR from './pages/ScanQR';
+import SearchResults from './pages/SearchResults';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -42,6 +43,7 @@ const AuthenticatedApp = () => {
       <Route path="/library/:libraryId" element={<PublicLibrary />} />
       <Route path="/book/:bookId" element={<BookPage />} />
       <Route path="/scan/:qrId" element={<ScanQR />} />
+      <Route path="/search" element={<SearchResults />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
