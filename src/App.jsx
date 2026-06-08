@@ -11,6 +11,8 @@ import PublicLibrary from './pages/PublicLibrary';
 import BookPage from './pages/BookPage';
 import ScanQR from './pages/ScanQR';
 import SearchResults from './pages/SearchResults';
+import PrintStickers from './pages/PrintStickers';
+import Analytics from './pages/Analytics';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -44,6 +46,8 @@ const AuthenticatedApp = () => {
       <Route path="/book/:bookId" element={<BookPage />} />
       <Route path="/scan/:qrId" element={<ScanQR />} />
       <Route path="/search" element={<SearchResults />} />
+      <Route path="/print-stickers" element={<PrintStickers />} />
+      <Route path="/analytics" element={<Analytics />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

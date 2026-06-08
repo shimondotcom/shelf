@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import CheckoutModal from "../components/CheckoutModal";
 import QRCodeDisplay from "../components/QRCodeDisplay";
+import LendingHistoryList from "../components/LendingHistoryList";
 
 export default function BookPage() {
   const { bookId } = useParams();
@@ -158,6 +159,10 @@ export default function BookPage() {
       {showQR && (
         <QRCodeDisplay bookId={book.id} bookTitle={book.title} onClose={() => setShowQR(false)} />
       )}
+
+      <div className="max-w-3xl mx-auto px-4 pb-12">
+        <LendingHistoryList bookId={bookId} />
+      </div>
     </div>
   );
 }

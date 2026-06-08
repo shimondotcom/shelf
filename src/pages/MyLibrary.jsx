@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Settings, BookOpen, QrCode, ArrowLeft } from "lucide-react";
+import { Plus, Settings, BookOpen, Printer } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -119,6 +119,11 @@ export default function MyLibrary() {
                 <Link to={`/library/${library.id}`} target="_blank">
                   <Button variant="outline" size="sm" className="gap-1">
                     <BookOpen className="w-3.5 h-3.5" /> Public View
+                  </Button>
+                </Link>
+                <Link to="/print-stickers">
+                  <Button variant="outline" size="sm" className="gap-1">
+                    <Printer className="w-3.5 h-3.5" /> Print Stickers
                   </Button>
                 </Link>
                 <Button onClick={() => setShowAddBook(true)} size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1">

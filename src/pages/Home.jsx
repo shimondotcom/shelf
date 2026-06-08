@@ -25,6 +25,9 @@ export default function Home() {
             <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
           </Link>
           <div className="flex items-center gap-3">
+            <Link to="/analytics">
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">Network</Button>
+            </Link>
             <Link to="/my-library">
               <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">My Library</Button>
             </Link>

@@ -16,12 +16,24 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
   // Owner checking out to someone
   const handleOwnerCheckout = async () => {
     setSaving(true);
+    const todayStr = new Date().toISOString().split("T")[0];
     const updated = await base44.entities.Book.update(book.id, {
       status: "checked_out",
       borrower_name: borrowerName,
       borrower_email: borrowerEmail,
       due_date: dueDate,
-      checked_out_date: new Date().toISOString().split("T")[0],
+      checked_out_date: todayStr,
+    });
+    // Write lending history
+    await base44.entities.LendingHistory.create({
+      book_id: book.id,
+      book_title: book.title,
+      library_id: book.library_id,
+      borrower_name: borrowerName,
+      borrower_email: borrowerEmail,
+      checked_out_date: todayStr,
+      due_date: dueDate,
+      status: "out",
     });
     onUpdated(updated);
   };
@@ -29,6 +41,7 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
   // Return book
   const handleReturn = async () => {
     setSaving(true);
+    const todayStr = new Date().toISOString().split("T")[0];
     const updated = await base44.entities.Book.update(book.id, {
       status: "available",
       borrower_name: null,
@@ -36,6 +49,19 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
       due_date: null,
       checked_out_date: null,
     });
+    // Update lending history record
+    const historyRecords = await base44.entities.LendingHistory.filter({ book_id: book.id, status: "out" });
+    if (historyRecords[0]) {
+      const h = historyRecords[0];
+      const daysOverdue = book.due_date && todayStr > book.due_date
+        ? Math.floor((new Date(todayStr) - new Date(book.due_date)) / (1000 * 60 * 60 * 24))
+        : 0;
+      await base44.entities.LendingHistory.update(h.id, {
+        returned_date: todayStr,
+        days_overdue: daysOverdue,
+        status: daysOverdue > 0 ? "returned_late" : "returned_on_time",
+      });
+    }
     onUpdated(updated);
   };
 
