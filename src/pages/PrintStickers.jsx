@@ -1,11 +1,10 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Printer, ArrowLeft, Plus, Minus } from "lucide-react";
+import { Printer, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
 
-const COUNTS = [4, 8, 12, 20];
+const STICKER_COUNT = 8;
 
 function generateStickerId() {
   return "sticker_" + Math.random().toString(36).slice(2, 11) + Date.now().toString(36);
@@ -30,7 +29,6 @@ function buildStickerHtml(stickerUrl) {
 
 export default function PrintStickers() {
   const { user, isLoadingAuth } = useAuth();
-  const [count, setCount] = useState(8);
 
   if (isLoadingAuth) {
     return (
@@ -41,25 +39,14 @@ export default function PrintStickers() {
   }
 
   if (!user) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 px-4">
-        <div className="text-5xl">🔒</div>
-        <h2 className="font-fraunces text-2xl">Sign in required</h2>
-        <Button onClick={() => base44.auth.redirectToLogin(window.location.href)} className="bg-primary text-primary-foreground">
-          Sign In
-        </Button>
-      </div>
-    );
+    base44.auth.redirectToLogin(window.location.href);
+    return null;
   }
 
-  // Generate stable sticker IDs for this session (recreated on count change)
-  const stickerIds = Array.from({ length: count }, generateStickerId);
-
   const handlePrint = () => {
-    const ids = Array.from({ length: count }, generateStickerId);
-    const stickersHtml = ids
-      .map((id) => buildStickerHtml(`${window.location.origin}/scan/${id}`))
-      .join("");
+    const stickersHtml = Array.from({ length: STICKER_COUNT }, () =>
+      buildStickerHtml(`${window.location.origin}/scan/${generateStickerId()}`)
+    ).join("");
 
     const printWindow = window.open("", "_blank");
     printWindow.document.write(`
@@ -88,9 +75,6 @@ export default function PrintStickers() {
     printWindow.document.close();
   };
 
-  // Preview stickers (just use unique keys, QR preview uses a sample URL)
-  const previewStickers = Array.from({ length: count }, (_, i) => i);
-
   return (
     <div className="min-h-screen bg-background">
       <nav className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
@@ -99,17 +83,12 @@ export default function PrintStickers() {
             <span className="text-2xl">📚</span>
             <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
           </Link>
-          <div className="flex items-center gap-2">
-            <Link to="/dashboard">
-              <Button variant="ghost" size="sm" className="gap-1">
-                <ArrowLeft className="w-4 h-4" />
-                <span className="hidden sm:inline">Dashboard</span>
-              </Button>
-            </Link>
-            <Button onClick={handlePrint} className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
-              <Printer className="w-4 h-4" /> Print {count} Stickers
+          <Link to="/dashboard">
+            <Button variant="ghost" size="sm" className="gap-1">
+              <ArrowLeft className="w-4 h-4" />
+              <span className="hidden sm:inline">Dashboard</span>
             </Button>
-          </div>
+          </Link>
         </div>
       </nav>
 
@@ -118,17 +97,17 @@ export default function PrintStickers() {
         <div className="mb-8">
           <h1 className="font-fraunces text-3xl font-medium mb-2">Print Stickers</h1>
           <p className="text-muted-foreground text-sm max-w-xl">
-            Print a batch of QR stickers and place one inside the front cover of each book.
-            When you (or anyone) scans a sticker, you'll be prompted to register which book it belongs to.
+            Print these QR stickers and place one inside the front cover of each book.
+            When you scan a sticker, you'll be prompted to register which book it belongs to.
           </p>
         </div>
 
         {/* How it works */}
-        <div className="bg-accent/50 border border-border rounded-2xl p-5 mb-8 space-y-3">
-          <p className="text-sm font-medium text-foreground">How it works</p>
+        <div className="bg-accent/50 border border-border rounded-2xl p-5 mb-8">
+          <p className="text-sm font-medium text-foreground mb-3">How it works</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-muted-foreground">
             {[
-              { icon: "🖨️", label: "1. Print stickers", desc: "Choose how many you need and print." },
+              { icon: "🖨️", label: "1. Print stickers", desc: "Print this sheet of 8 QR stickers." },
               { icon: "📖", label: "2. Place in a book", desc: "Stick one inside the front cover of any book." },
               { icon: "📱", label: "3. Scan to register", desc: "Scan the sticker with your phone to link it to that book via ISBN." },
             ].map((s) => (
@@ -141,55 +120,15 @@ export default function PrintStickers() {
           </div>
         </div>
 
-        {/* Count selector */}
-        <div className="flex items-center gap-4 mb-8">
-          <p className="text-sm font-medium">How many stickers?</p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-8 w-8"
-              onClick={() => setCount((c) => Math.max(1, c - 1))}
-            >
-              <Minus className="w-3 h-3" />
-            </Button>
-            <span className="w-8 text-center font-medium text-sm">{count}</span>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-8 w-8"
-              onClick={() => setCount((c) => Math.min(40, c + 1))}
-            >
-              <Plus className="w-3 h-3" />
-            </Button>
-          </div>
-          <div className="flex gap-1.5">
-            {COUNTS.map((n) => (
-              <button
-                key={n}
-                onClick={() => setCount(n)}
-                className={`px-3 py-1 rounded-full text-xs border transition-colors ${
-                  count === n
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "border-border text-muted-foreground hover:border-primary/50"
-                }`}
-              >
-                {n}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Preview grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-          {previewStickers.map((i) => (
+        {/* Sticker preview grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-8">
+          {Array.from({ length: STICKER_COUNT }).map((_, i) => (
             <div key={i} className="border border-border rounded-2xl overflow-hidden flex flex-col items-center text-center shadow-sm bg-card">
               <div className="w-full bg-primary py-2 px-3 flex items-center justify-center gap-1.5">
                 <span className="text-base leading-none">📚</span>
                 <span className="font-fraunces text-sm font-semibold text-primary-foreground tracking-wide">Shelf</span>
               </div>
               <div className="p-3 pb-2 flex items-center justify-center">
-                {/* Static QR placeholder — actual unique QR generated at print time */}
                 <div className="w-24 h-24 bg-muted rounded-lg flex items-center justify-center">
                   <div className="grid grid-cols-3 gap-1 p-2 w-full h-full">
                     {Array.from({ length: 9 }).map((_, j) => (
@@ -205,9 +144,15 @@ export default function PrintStickers() {
           ))}
         </div>
 
-        <p className="text-xs text-muted-foreground mt-6 text-center">
-          Each sticker gets a unique QR code generated at print time. The preview above is illustrative.
+        <p className="text-xs text-muted-foreground mb-4 text-center">
+          Each sticker gets a unique QR code when you print. The preview above is illustrative.
         </p>
+
+        <div className="flex justify-center">
+          <Button onClick={handlePrint} size="lg" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
+            <Printer className="w-4 h-4" /> Print Stickers
+          </Button>
+        </div>
       </div>
     </div>
   );
