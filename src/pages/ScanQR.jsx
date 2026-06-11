@@ -4,12 +4,14 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import BookActivation from "../components/BookActivation";
+import RegisterBookViaQR from "../components/RegisterBookViaQR";
 
 export default function ScanQR() {
   const { qrId } = useParams();
   const { user, isAuthenticated, isLoadingAuth } = useAuth();
   const [book, setBook] = useState(null);
   const [library, setLibrary] = useState(null);
+  const [ownerLibrary, setOwnerLibrary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activated, setActivated] = useState(false);
 
@@ -27,6 +29,10 @@ export default function ScanQR() {
       setBook(books[0]);
       const libs = await base44.entities.Library.filter({ id: books[0].library_id });
       if (libs[0]) setLibrary(libs[0]);
+    } else if (user?.email) {
+      // QR not yet assigned — check if this user has a library (owner registration flow)
+      const ownerLibs = await base44.entities.Library.filter({ owner_email: user.email });
+      if (ownerLibs[0]) setOwnerLibrary(ownerLibs[0]);
     }
     setLoading(false);
   };
@@ -40,6 +46,37 @@ export default function ScanQR() {
   }
 
   if (!book) {
+    // Logged-in owner scanning an unregistered sticker → show registration flow
+    if (isAuthenticated && ownerLibrary) {
+      return (
+        <RegisterBookViaQR
+          qrId={qrId}
+          library={ownerLibrary}
+          onRegistered={(newBook) => {
+            setBook(newBook);
+            setLibrary(ownerLibrary);
+            setActivated(true);
+          }}
+        />
+      );
+    }
+
+    // Not logged in and QR unregistered → prompt sign in (they may be the owner)
+    if (!isAuthenticated) {
+      return (
+        <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
+          <div className="max-w-sm w-full text-center space-y-4">
+            <div className="text-5xl">🏷️</div>
+            <h2 className="font-fraunces text-2xl">Unregistered sticker</h2>
+            <p className="text-muted-foreground text-sm">Sign in as the library owner to link this sticker to a book.</p>
+            <Button onClick={() => base44.auth.redirectToLogin(window.location.href)} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
+              Sign In to Register
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="min-h-screen bg-background flex items-center justify-center flex-col gap-4">
         <div className="text-5xl">🔍</div>
@@ -82,19 +119,30 @@ export default function ScanQR() {
 
   // Logged in — show activation flow
   if (activated) {
+    const isOwnerRegistration = book && library && library.owner_email === user?.email;
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
         <div className="max-w-sm w-full text-center">
           <div className="text-5xl mb-3">🎉</div>
-          <h1 className="font-fraunces text-2xl font-medium mb-2">You're all set!</h1>
-          <p className="text-muted-foreground text-sm mb-6">"{book.title}" has been added to your shelf.</p>
+          <h1 className="font-fraunces text-2xl font-medium mb-2">
+            {isOwnerRegistration ? "Book registered!" : "You're all set!"}
+          </h1>
+          <p className="text-muted-foreground text-sm mb-6">
+            {isOwnerRegistration
+              ? `"${book.title}" has been added to your library and linked to this sticker.`
+              : `"${book.title}" has been added to your shelf.`}
+          </p>
           <div className="flex flex-col gap-2">
-            <Link to="/my-library">
-              <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">Go to My Library</Button>
+            <Link to="/dashboard">
+              <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
+                {isOwnerRegistration ? "Go to Dashboard" : "Go to My Library"}
+              </Button>
             </Link>
-            <Link to="/">
-              <Button variant="ghost" className="w-full text-muted-foreground">Browse more books</Button>
-            </Link>
+            {!isOwnerRegistration && (
+              <Link to="/">
+                <Button variant="ghost" className="w-full text-muted-foreground">Browse more books</Button>
+              </Link>
+            )}
           </div>
         </div>
       </div>
