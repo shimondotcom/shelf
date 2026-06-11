@@ -6,15 +6,19 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 
 export default function PrintStickers() {
-  const { user } = useAuth();
+  const { user, isLoadingAuth } = useAuth();
   const [library, setLibrary] = useState(null);
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
 
-
   useEffect(() => {
-    if (user?.email) loadData();
-  }, [user]);
+    if (isLoadingAuth) return;
+    if (user?.email) {
+      loadData();
+    } else {
+      base44.auth.redirectToLogin(window.location.href);
+    }
+  }, [user, isLoadingAuth]);
 
   const loadData = async () => {
     const libs = await base44.entities.Library.filter({ owner_email: user.email });
