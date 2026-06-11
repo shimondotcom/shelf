@@ -15,6 +15,7 @@ import PrintStickers from './pages/PrintStickers';
 import Analytics from './pages/Analytics';
 import Profile from './pages/Profile';
 import Dashboard from './pages/Dashboard';
+import Admin from './pages/Admin';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -51,6 +52,7 @@ const AuthenticatedApp = () => {
       <Route path="/search" element={<SearchResults />} />
       <Route path="/print-stickers" element={<PrintStickers />} />
       <Route path="/analytics" element={<Analytics />} />
+      <Route path="/admin" element={<Admin />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>

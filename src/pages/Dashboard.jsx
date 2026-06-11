@@ -86,9 +86,6 @@ export default function Dashboard() {
             <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
           </Link>
           <div className="flex items-center gap-2">
-            <Link to="/analytics">
-              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground hidden sm:inline-flex">Network</Button>
-            </Link>
             <Link to="/profile">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
                 <User className="w-3.5 h-3.5" />
