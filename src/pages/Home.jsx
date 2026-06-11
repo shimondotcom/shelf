@@ -88,14 +88,14 @@ export default function Home() {
       <div className="max-w-5xl mx-auto px-4 pb-20">
         <div className="grid grid-cols-3 gap-3 max-w-3xl mx-auto">
           {[
-            { icon: "🔍", title: "Discover nearby", desc: "Search by address to find shelves in your neighborhood" },
-            { icon: "📖", title: "Borrow freely", desc: "Request books from neighbors and return when done" },
-            { icon: "🏡", title: "Share your shelf", desc: "Add your own books and lend them to friends" },
+            { icon: "🔍", title: "Discover nearby", desc: "Find shelves in your neighborhood" },
+            { icon: "📖", title: "Borrow freely", desc: "Request & return books from neighbors" },
+            { icon: "🏡", title: "Share your shelf", desc: "Lend your own books to friends" },
           ].map((item) => (
-            <div key={item.title} className="bg-card border border-border rounded-xl p-4 text-center">
-              <div className="text-2xl mb-2">{item.icon}</div>
-              <h3 className="font-fraunces text-sm font-medium mb-0.5 leading-tight">{item.title}</h3>
-              <p className="text-muted-foreground text-xs hidden sm:block">{item.desc}</p>
+            <div key={item.title} className="bg-card border border-border rounded-xl p-3 text-center">
+              <div className="text-xl mb-1.5">{item.icon}</div>
+              <h3 className="font-fraunces text-xs font-medium leading-tight mb-1">{item.title}</h3>
+              <p className="text-muted-foreground text-[11px] leading-snug">{item.desc}</p>
             </div>
           ))}
         </div>
