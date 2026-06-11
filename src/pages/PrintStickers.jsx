@@ -10,7 +10,7 @@ export default function PrintStickers() {
   const [library, setLibrary] = useState(null);
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [printMode, setPrintMode] = useState(false);
+
 
   useEffect(() => {
     if (user?.email) loadData();
@@ -27,85 +27,57 @@ export default function PrintStickers() {
   };
 
   const handlePrint = () => {
-    setPrintMode(true);
-    // Wait for React to render the print DOM, then wait for all images to load
-    setTimeout(() => {
-      const images = document.querySelectorAll("img");
-      const promises = Array.from(images).map((img) =>
-        img.complete ? Promise.resolve() : new Promise((res) => { img.onload = res; img.onerror = res; })
-      );
-      Promise.all(promises).then(() => {
-        window.print();
-        setTimeout(() => setPrintMode(false), 1000);
-      });
-    }, 500);
+    const stickersHtml = books.map((book) => {
+      const qrId = book.qr_code_id || book.id;
+      const qrUrl = `${window.location.origin}/scan/${qrId}`;
+      const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(qrUrl)}`;
+      return `
+        <div style="width:160px;border:1px solid #ccc;border-radius:8px;overflow:hidden;display:inline-block;vertical-align:top;background:white;margin:8px;page-break-inside:avoid;">
+          <div style="background-color:#6b3a1f;padding:6px 10px;text-align:center;">
+            <span style="color:white;font-weight:600;font-size:13px;font-family:Georgia,serif;">📚 Shelf</span>
+          </div>
+          <div style="padding:10px;text-align:center;">
+            <img src="${qrImageUrl}" width="120" height="120" style="display:block;margin:0 auto;" />
+          </div>
+          <div style="padding:0 10px 10px;text-align:center;">
+            <p style="font-size:11px;font-weight:600;margin:0 0 2px;line-height:1.3;">${book.title}</p>
+            ${book.author ? `<p style="font-size:10px;color:#666;margin:0 0 4px;">${book.author}</p>` : ""}
+            <p style="font-size:9px;color:#999;margin:0;">scan to borrow</p>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const printWindow = window.open("", "_blank");
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Shelf Stickers</title>
+          <style>
+            body { margin: 20px; background: white; font-family: Arial, sans-serif; }
+            @media print { * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } }
+          </style>
+        </head>
+        <body>
+          <div style="display:flex;flex-wrap:wrap;">
+            ${stickersHtml}
+          </div>
+          <script>
+            window.onload = function() {
+              setTimeout(function() { window.print(); }, 500);
+            };
+          </script>
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
   };
 
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  if (printMode) {
-    // Ultra-simple DOM for Safari print compatibility
-    return (
-      <div style={{ background: "white", padding: "20px" }}>
-        <div style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "16px",
-        }}>
-          {books.map((book) => {
-            const qrId = book.qr_code_id || book.id;
-            const qrUrl = `${window.location.origin}/scan/${qrId}`;
-            const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(qrUrl)}`;
-            return (
-              <div key={book.id} style={{
-                width: "160px",
-                border: "1px solid #ccc",
-                borderRadius: "8px",
-                overflow: "hidden",
-                pageBreakInside: "avoid",
-                breakInside: "avoid",
-                display: "inline-block",
-                verticalAlign: "top",
-                backgroundColor: "white",
-              }}>
-                {/* Header */}
-                <div style={{
-                  backgroundColor: "#6b3a1f",
-                  padding: "6px 10px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  justifyContent: "center",
-                }}>
-                  <span style={{ fontSize: "14px" }}>📚</span>
-                  <span style={{ color: "white", fontWeight: "600", fontSize: "13px", fontFamily: "serif" }}>Shelf</span>
-                </div>
-                {/* QR */}
-                <div style={{ padding: "10px", textAlign: "center" }}>
-                  <img src={qrImageUrl} alt="QR" width="120" height="120" style={{ display: "block", margin: "0 auto" }} />
-                </div>
-                {/* Book info */}
-                <div style={{ padding: "0 10px 10px", textAlign: "center" }}>
-                  <p style={{ fontSize: "11px", fontWeight: "600", margin: "0 0 2px", lineHeight: "1.3" }}>{book.title}</p>
-                  {book.author && <p style={{ fontSize: "10px", color: "#666", margin: "0 0 4px" }}>{book.author}</p>}
-                  <p style={{ fontSize: "9px", color: "#999", margin: "0" }}>scan to borrow</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <style>{`
-          @media print {
-            body { margin: 0; padding: 0; }
-            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-          }
-        `}</style>
       </div>
     );
   }
