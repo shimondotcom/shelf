@@ -49,13 +49,13 @@ export default function PrintStickers() {
               </Button>
             </Link>
             <Button onClick={() => window.print()} className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
-              <Printer className="w-4 h-4" /> <span className="hidden sm:inline">Print </span>Stickers
+              <Printer className="w-4 h-4" /> Print Stickers
             </Button>
           </div>
         </div>
       </nav>
 
-      <div className="max-w-5xl mx-auto px-4 py-8 print:p-0">
+      <div className="max-w-5xl mx-auto px-4 py-8 print:p-4">
         {/* Instructions — hidden on print */}
         <div className="mb-8 print:hidden">
           <h1 className="font-fraunces text-3xl font-medium mb-2">Print Stickers</h1>
@@ -76,25 +76,41 @@ export default function PrintStickers() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 print:grid-cols-4 print:gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5 print:grid-cols-4 print:gap-3">
             {books.map((book) => {
               const qrId = book.qr_code_id || book.id;
               const qrUrl = `${window.location.origin}/scan/${qrId}`;
-              const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrUrl)}`;
+              const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data=${encodeURIComponent(qrUrl)}`;
+
               return (
                 <div
                   key={book.id}
-                  className="border-2 border-dashed border-border rounded-xl p-3 flex flex-col items-center text-center print:border-gray-300 print:rounded-none print:p-2"
+                  className="border border-border rounded-2xl overflow-hidden flex flex-col items-center text-center shadow-sm print:rounded-lg print:shadow-none print:border-gray-300"
                   style={{ breakInside: "avoid" }}
                 >
-                  <img
-                    src={qrImageUrl}
-                    alt="QR"
-                    className="w-24 h-24 mb-2 print:w-20 print:h-20"
-                  />
-                  <p className="text-xs font-medium leading-tight line-clamp-2 mb-0.5">{book.title}</p>
-                  {book.author && <p className="text-xs text-muted-foreground line-clamp-1">{book.author}</p>}
-                  <p className="text-xs text-primary mt-1 font-fraunces">📚 Shelf</p>
+                  {/* Shelf branded header */}
+                  <div className="w-full bg-primary py-2 px-3 flex items-center justify-center gap-1.5">
+                    <span className="text-base leading-none">📚</span>
+                    <span className="font-fraunces text-sm font-semibold text-primary-foreground tracking-wide">Shelf</span>
+                  </div>
+
+                  {/* QR Code */}
+                  <div className="p-3 pb-2">
+                    <img
+                      src={qrImageUrl}
+                      alt="QR Code"
+                      className="w-24 h-24 print:w-20 print:h-20"
+                    />
+                  </div>
+
+                  {/* Book info */}
+                  <div className="px-3 pb-3 flex flex-col items-center gap-0.5">
+                    <p className="text-xs font-semibold leading-tight line-clamp-2 text-foreground">{book.title}</p>
+                    {book.author && (
+                      <p className="text-[10px] text-muted-foreground line-clamp-1">{book.author}</p>
+                    )}
+                    <p className="text-[9px] text-muted-foreground mt-1 opacity-60">scan to borrow</p>
+                  </div>
                 </div>
               );
             })}
@@ -106,6 +122,7 @@ export default function PrintStickers() {
         @media print {
           body { background: white; }
           nav { display: none !important; }
+          .print\\:hidden { display: none !important; }
         }
       `}</style>
     </div>
