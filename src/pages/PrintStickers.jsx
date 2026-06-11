@@ -30,6 +30,8 @@ export default function PrintStickers() {
     setLoading(false);
   };
 
+
+
   const handlePrint = () => {
     const stickersHtml = books.map((book) => {
       const qrId = book.qr_code_id || book.id;
@@ -119,10 +121,18 @@ export default function PrintStickers() {
           </p>
         </div>
 
-        {books.length === 0 ? (
+        {!library ? (
+          <div className="text-center py-16">
+            <p className="text-muted-foreground mb-2">No library found for your account.</p>
+            <p className="text-xs text-muted-foreground mb-4">Signed in as: {user?.email}</p>
+            <Link to="/dashboard">
+              <Button variant="outline" className="gap-2">Go to Dashboard</Button>
+            </Link>
+          </div>
+        ) : books.length === 0 ? (
           <div className="text-center py-16">
             <p className="text-muted-foreground">No books in your library yet.</p>
-            <Link to="/my-library" className="mt-4 inline-block">
+            <Link to="/dashboard" className="mt-4 inline-block">
               <Button variant="outline" className="gap-2 mt-4">Add books first</Button>
             </Link>
           </div>
