@@ -88,9 +88,9 @@ export default function Home() {
       <div className="max-w-5xl mx-auto px-4 pb-20">
         <div className="grid grid-cols-3 gap-3 max-w-3xl mx-auto">
           {[
-            { icon: "🔍", title: "Discover nearby", desc: "Find shelves in your neighborhood" },
-            { icon: "📖", title: "Borrow freely", desc: "Request & return books from neighbors" },
-            { icon: "🏡", title: "Share your shelf", desc: "Lend your own books to friends" },
+            { icon: "🔍", title: "Discover Nearby Shelves", desc: "Find shelves in your neighborhood" },
+            { icon: "📖", title: "Borrow Books Freely", desc: "Request & return books from neighbors" },
+            { icon: "🏡", title: "Share Your Shelf", desc: "Lend your own books to friends" },
           ].map((item) => (
             <div key={item.title} className="bg-card border border-border rounded-xl p-3 text-center">
               <div className="text-xl mb-1.5">{item.icon}</div>
