@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Search, BookOpen, ArrowRight, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,14 @@ import RecentlyAddedBooks from "../components/RecentlyAddedBooks";
 export default function Home() {
   const [address, setAddress] = useState("");
   const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoadingAuth } = useAuth();
+
+  // Redirect logged-in users to their dashboard
+  useEffect(() => {
+    if (!isLoadingAuth && isAuthenticated) {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [isAuthenticated, isLoadingAuth]);
 
   const handleSearch = (e) => {
     e.preventDefault();

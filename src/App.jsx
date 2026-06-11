@@ -14,6 +14,7 @@ import SearchResults from './pages/SearchResults';
 import PrintStickers from './pages/PrintStickers';
 import Analytics from './pages/Analytics';
 import Profile from './pages/Profile';
+import Dashboard from './pages/Dashboard';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -42,6 +43,7 @@ const AuthenticatedApp = () => {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/my-library" element={<MyLibrary />} />
       <Route path="/library/:libraryId" element={<PublicLibrary />} />
       <Route path="/book/:bookId" element={<BookPage />} />
