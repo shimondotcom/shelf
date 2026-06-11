@@ -57,7 +57,7 @@ export default function PrintStickers() {
 
       <div className="max-w-5xl mx-auto px-4 py-8 print:p-4">
         {/* Instructions — hidden on print */}
-        <div className="mb-8 print:hidden">
+        <div className="mb-8 print-hidden">
           <h1 className="font-fraunces text-3xl font-medium mb-2">Print Stickers</h1>
           <p className="text-muted-foreground text-sm max-w-xl">
             Print these QR code stickers and place one inside the front cover of each book.
@@ -69,7 +69,7 @@ export default function PrintStickers() {
         </div>
 
         {books.length === 0 ? (
-          <div className="text-center py-16 print:hidden">
+          <div className="text-center py-16 print-hidden">
             <p className="text-muted-foreground">No books in your library yet.</p>
             <Link to="/my-library" className="mt-4 inline-block">
               <Button variant="outline" className="gap-2 mt-4">Add books first</Button>
@@ -122,7 +122,8 @@ export default function PrintStickers() {
         @media print {
           body { background: white; }
           nav { display: none !important; }
-          .print\\:hidden { display: none !important; }
+          .print-hidden { display: none !important; }
+          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
       `}</style>
     </div>

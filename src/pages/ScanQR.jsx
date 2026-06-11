@@ -1,23 +1,28 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import CheckoutModal from "../components/CheckoutModal";
+import { useAuth } from "@/lib/AuthContext";
+import BookActivation from "../components/BookActivation";
 
 export default function ScanQR() {
   const { qrId } = useParams();
-  const navigate = useNavigate();
+  const { user, isAuthenticated, isLoadingAuth } = useAuth();
   const [book, setBook] = useState(null);
   const [library, setLibrary] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
+  const [activated, setActivated] = useState(false);
 
   useEffect(() => {
-    loadBook();
-  }, [qrId]);
+    if (!isLoadingAuth) loadBook();
+  }, [qrId, isLoadingAuth]);
 
   const loadBook = async () => {
-    const books = await base44.entities.Book.filter({ qr_code_id: qrId });
+    // Try qr_code_id first, fallback to id
+    let books = await base44.entities.Book.filter({ qr_code_id: qrId });
+    if (!books[0]) {
+      books = await base44.entities.Book.filter({ id: qrId });
+    }
     if (books[0]) {
       setBook(books[0]);
       const libs = await base44.entities.Library.filter({ id: books[0].library_id });
@@ -26,12 +31,7 @@ export default function ScanQR() {
     setLoading(false);
   };
 
-  const handleUpdated = (updated) => {
-    setBook(updated);
-    setShowModal(false);
-  };
-
-  if (loading) {
+  if (isLoadingAuth || loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" />
@@ -50,68 +50,63 @@ export default function ScanQR() {
     );
   }
 
-  const isAvailable = book.status === "available";
-  const isCheckedOut = book.status === "checked_out";
+  // Not logged in — prompt to sign in
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
+        <div className="max-w-sm w-full text-center">
+          <div className="text-5xl mb-1">📚</div>
+          <p className="font-fraunces text-lg text-primary mb-8">Shelf</p>
+
+          {book.cover_image && (
+            <img src={book.cover_image} alt={book.title} className="w-28 mx-auto rounded-lg shadow-md mb-4 object-cover" />
+          )}
+          <h1 className="font-fraunces text-2xl font-medium mb-1">{book.title}</h1>
+          {book.author && <p className="text-muted-foreground text-sm mb-1">by {book.author}</p>}
+          {library && <p className="text-xs text-muted-foreground mb-6">from {library.name}</p>}
+
+          <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
+            <p className="text-sm font-medium">Sign in to borrow this book</p>
+            <p className="text-xs text-muted-foreground">Create a free account to add this book to your shelf and track your borrowing.</p>
+            <Button
+              onClick={() => base44.auth.redirectToLogin(window.location.href)}
+              className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              Sign In / Create Account
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Logged in — show activation flow
+  if (activated) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
+        <div className="max-w-sm w-full text-center">
+          <div className="text-5xl mb-3">🎉</div>
+          <h1 className="font-fraunces text-2xl font-medium mb-2">You're all set!</h1>
+          <p className="text-muted-foreground text-sm mb-6">"{book.title}" has been added to your shelf.</p>
+          <div className="flex flex-col gap-2">
+            <Link to="/my-library">
+              <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">Go to My Library</Button>
+            </Link>
+            <Link to="/">
+              <Button variant="ghost" className="w-full text-muted-foreground">Browse more books</Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
-      <div className="max-w-sm w-full text-center">
-        <div className="text-5xl mb-2">📚</div>
-        <p className="text-muted-foreground text-sm mb-8 font-fraunces">Shelf</p>
-
-        {book.cover_image && (
-          <img src={book.cover_image} alt={book.title} className="w-28 mx-auto rounded-lg shadow-md mb-4 object-cover" />
-        )}
-
-        <h1 className="font-fraunces text-2xl font-medium mb-1">{book.title}</h1>
-        {book.author && <p className="text-muted-foreground mb-1">by {book.author}</p>}
-        {library && <p className="text-xs text-muted-foreground mb-4">from {library.name}</p>}
-
-        <div className={`inline-block text-xs font-medium px-3 py-1.5 rounded-full mb-6 ${
-          isAvailable ? "bg-green-100 text-green-700" :
-          isCheckedOut ? "bg-amber-100 text-amber-700" : "bg-blue-100 text-blue-700"
-        }`}>
-          {isAvailable ? "Available" : isCheckedOut ? "Checked Out" : "Pending Approval"}
-        </div>
-
-        {isAvailable && (
-          <div className="space-y-3">
-            <Button
-              onClick={() => setShowModal(true)}
-              className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-            >
-              Check Out This Book
-            </Button>
-          </div>
-        )}
-
-        {isCheckedOut && (
-          <div className="space-y-3">
-            <Button
-              onClick={() => setShowModal(true)}
-              className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-            >
-              Return This Book
-            </Button>
-            {book.due_date && (
-              <p className="text-xs text-muted-foreground">Due: {new Date(book.due_date).toLocaleDateString()}</p>
-            )}
-          </div>
-        )}
-
-        <Link to={`/library/${book.library_id}`}>
-          <Button variant="ghost" size="sm" className="mt-4 text-muted-foreground">View full shelf</Button>
-        </Link>
-      </div>
-
-      {showModal && (
-        <CheckoutModal
-          book={book}
-          isOwner={false}
-          onUpdated={handleUpdated}
-          onClose={() => setShowModal(false)}
-        />
-      )}
-    </div>
+    <BookActivation
+      book={book}
+      library={library}
+      user={user}
+      onActivated={() => setActivated(true)}
+    />
   );
 }
