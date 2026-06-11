@@ -28,10 +28,17 @@ export default function PrintStickers() {
 
   const handlePrint = () => {
     setPrintMode(true);
+    // Wait for React to render the print DOM, then wait for all images to load
     setTimeout(() => {
-      window.print();
-      setTimeout(() => setPrintMode(false), 1000);
-    }, 300);
+      const images = document.querySelectorAll("img");
+      const promises = Array.from(images).map((img) =>
+        img.complete ? Promise.resolve() : new Promise((res) => { img.onload = res; img.onerror = res; })
+      );
+      Promise.all(promises).then(() => {
+        window.print();
+        setTimeout(() => setPrintMode(false), 1000);
+      });
+    }, 500);
   };
 
   if (loading) {
