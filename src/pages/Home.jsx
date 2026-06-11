@@ -27,19 +27,19 @@ export default function Home() {
             <span className="text-2xl">📚</span>
             <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <Link to="/analytics">
-              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">Network</Button>
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground hidden sm:inline-flex">Network</Button>
             </Link>
             {isAuthenticated ? (
               <>
                 <Link to="/my-library">
-                  <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">My Library</Button>
+                  <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground hidden sm:inline-flex">My Library</Button>
                 </Link>
                 <Link to="/profile">
                   <Button variant="outline" size="sm" className="gap-1.5">
                     <User className="w-3.5 h-3.5" />
-                    {user?.full_name?.split(" ")[0] || "Profile"}
+                    <span className="hidden sm:inline">{user?.full_name?.split(" ")[0] || "Profile"}</span>
                   </Button>
                 </Link>
               </>
@@ -57,16 +57,16 @@ export default function Home() {
       </nav>
 
       {/* Hero */}
-      <div className="max-w-3xl mx-auto px-4 pt-20 pb-12 text-center">
-        <h1 className="font-dm-serif text-5xl md:text-6xl text-foreground mb-4 leading-tight">
+      <div className="max-w-3xl mx-auto px-4 pt-12 md:pt-20 pb-10 md:pb-12 text-center">
+        <h1 className="font-dm-serif text-4xl md:text-6xl text-foreground mb-4 leading-tight">
           Borrow books from <span className="text-primary">your neighbors</span>
         </h1>
-        <p className="text-muted-foreground text-lg mb-10 font-light max-w-xl mx-auto">
+        <p className="text-muted-foreground text-base md:text-lg mb-8 font-light max-w-xl mx-auto">
           Search nearby shelves and discover what your community is reading. Share your own collection with friends.
         </p>
 
         {/* Search */}
-        <form onSubmit={handleSearch} className="flex gap-2 max-w-xl mx-auto">
+        <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-2 max-w-xl mx-auto">
           <div className="flex-1">
             <AddressAutocomplete
               value={address}
@@ -76,7 +76,7 @@ export default function Home() {
               className="h-12 bg-card border-border text-base"
             />
           </div>
-          <Button type="submit" className="h-12 px-6 bg-primary text-primary-foreground hover:bg-primary/90">
+          <Button type="submit" className="h-12 px-6 bg-primary text-primary-foreground hover:bg-primary/90 w-full sm:w-auto">
             <Search className="w-4 h-4 mr-2" />
             Search
           </Button>

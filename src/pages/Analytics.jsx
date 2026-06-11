@@ -48,8 +48,8 @@ export default function Analytics() {
         </div>
       </nav>
 
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <h1 className="font-fraunces text-4xl font-medium mb-2">The Shelf Network</h1>
+      <div className="max-w-3xl mx-auto px-4 py-8 md:py-12">
+        <h1 className="font-fraunces text-3xl md:text-4xl font-medium mb-2">The Shelf Network</h1>
         <p className="text-muted-foreground mb-10">Live stats from the community lending library.</p>
 
         {loading ? (
@@ -97,7 +97,7 @@ export default function Analytics() {
                             : `Returned on time by ${h.borrower_name || h.borrower_email || "someone"}`}
                         </p>
                       </div>
-                      <span className="text-xs text-muted-foreground shrink-0">
+                      <span className="text-xs text-muted-foreground shrink-0 hidden sm:block">
                         {h.checked_out_date ? new Date(h.checked_out_date).toLocaleDateString() : ""}
                       </span>
                     </div>

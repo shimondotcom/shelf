@@ -45,11 +45,11 @@ export default function PrintStickers() {
           <div className="flex items-center gap-2">
             <Link to="/my-library">
               <Button variant="ghost" size="sm" className="gap-1">
-                <ArrowLeft className="w-4 h-4" /> My Library
+                <ArrowLeft className="w-4 h-4" /> <span className="hidden sm:inline">My Library</span>
               </Button>
             </Link>
             <Button onClick={() => window.print()} className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
-              <Printer className="w-4 h-4" /> Print Stickers
+              <Printer className="w-4 h-4" /> <span className="hidden sm:inline">Print </span>Stickers
             </Button>
           </div>
         </div>
@@ -76,7 +76,7 @@ export default function PrintStickers() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-4 gap-4 print:grid-cols-4 print:gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 print:grid-cols-4 print:gap-2">
             {books.map((book) => {
               const qrId = book.qr_code_id || book.id;
               const qrUrl = `${window.location.origin}/scan/${qrId}`;

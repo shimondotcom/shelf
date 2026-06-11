@@ -82,25 +82,25 @@ export default function BookPage() {
         </div>
       </nav>
 
-      <div className="max-w-3xl mx-auto px-4 py-10">
-        <div className="flex flex-col md:flex-row gap-8">
+      <div className="max-w-3xl mx-auto px-4 py-8">
+        <div className="flex flex-col sm:flex-row gap-6 md:gap-8">
           {/* Cover */}
-          <div className="flex-shrink-0">
+          <div className="flex-shrink-0 flex sm:flex-col items-start gap-4 sm:gap-0">
             {book.cover_image ? (
               <img
                 src={book.cover_image}
                 alt={book.title}
-                className="w-40 md:w-48 rounded-lg shadow-md object-cover"
+                className="w-28 sm:w-40 md:w-48 rounded-lg shadow-md object-cover"
               />
             ) : (
-              <div className="w-40 md:w-48 aspect-[2/3] rounded-lg bg-accent flex items-center justify-center">
-                <span className="text-5xl">📖</span>
+              <div className="w-28 sm:w-40 md:w-48 aspect-[2/3] rounded-lg bg-accent flex items-center justify-center">
+                <span className="text-4xl sm:text-5xl">📖</span>
               </div>
             )}
             <Button
               variant="outline"
               size="sm"
-              className="mt-3 w-full gap-1 text-xs"
+              className="mt-0 sm:mt-3 w-full gap-1 text-xs"
               onClick={() => setShowQR(true)}
             >
               <QrCode className="w-3.5 h-3.5" /> Show QR Code
@@ -112,7 +112,7 @@ export default function BookPage() {
             <span className={`inline-block text-xs font-medium px-2.5 py-1 rounded-full mb-3 ${statusColors[book.status] || "bg-muted text-muted-foreground"}`}>
               {statusLabels[book.status] || book.status}
             </span>
-            <h1 className="font-fraunces text-3xl font-medium leading-tight mb-1">{book.title}</h1>
+            <h1 className="font-fraunces text-2xl sm:text-3xl font-medium leading-tight mb-1">{book.title}</h1>
             {book.author && <p className="text-muted-foreground mb-4">by {book.author}</p>}
             {book.description && (
               <p className="text-sm text-muted-foreground leading-relaxed mb-6">{book.description}</p>

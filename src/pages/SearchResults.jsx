@@ -16,9 +16,9 @@ export default function SearchResults() {
             <span className="text-2xl">📚</span>
             <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <Link to="/my-library">
-              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">My Library</Button>
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground hidden sm:inline-flex">My Library</Button>
             </Link>
             <Link to="/my-library">
               <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">Get Started</Button>
@@ -35,7 +35,7 @@ export default function SearchResults() {
               Back to search
             </Button>
           </Link>
-          <h1 className="font-fraunces text-3xl font-light mt-2">
+          <h1 className="font-fraunces text-2xl md:text-3xl font-light mt-2">
             Shelves near <span className="italic text-primary">{address}</span>
           </h1>
         </div>

@@ -112,9 +112,9 @@ export default function MyLibrary() {
         ) : (
           <>
             {/* Library header */}
-            <div className="flex items-start justify-between mb-8">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-8">
               <div>
-                <h1 className="font-fraunces text-3xl font-medium">{library.name}</h1>
+                <h1 className="font-fraunces text-2xl sm:text-3xl font-medium">{library.name}</h1>
                 {library.address && (
                   <p className="text-muted-foreground text-sm mt-1">{library.address}</p>
                 )}
@@ -122,18 +122,18 @@ export default function MyLibrary() {
                   <p className="text-muted-foreground text-sm mt-1 max-w-md">{library.description}</p>
                 )}
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={() => setShowSetup(true)} className="gap-1">
                   <Settings className="w-3.5 h-3.5" /> Edit
                 </Button>
                 <Link to={`/library/${library.id}`} target="_blank">
                   <Button variant="outline" size="sm" className="gap-1">
-                    <BookOpen className="w-3.5 h-3.5" /> Public View
+                    <BookOpen className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Public View</span><span className="sm:hidden">View</span>
                   </Button>
                 </Link>
                 <Link to="/print-stickers">
                   <Button variant="outline" size="sm" className="gap-1">
-                    <Printer className="w-3.5 h-3.5" /> Print Stickers
+                    <Printer className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Print Stickers</span><span className="sm:hidden">Print</span>
                   </Button>
                 </Link>
                 <Button onClick={() => setShowAddBook(true)} size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1">

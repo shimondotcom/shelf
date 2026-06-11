@@ -67,10 +67,10 @@ export default function PublicLibrary() {
         </div>
       </nav>
 
-      <div className="max-w-5xl mx-auto px-4 py-10">
+      <div className="max-w-5xl mx-auto px-4 py-8">
         {/* Library header */}
-        <div className="mb-8">
-          <h1 className="font-fraunces text-4xl font-light mb-1">{library.name}</h1>
+        <div className="mb-6 md:mb-8">
+          <h1 className="font-fraunces text-3xl md:text-4xl font-light mb-1">{library.name}</h1>
           <p className="text-muted-foreground text-sm">Curated by {library.owner_name || library.owner_email}</p>
           {library.address && (
             <div className="flex items-center gap-1 text-muted-foreground text-sm mt-1">
