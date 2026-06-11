@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import NearbyLibraries from "../components/NearbyLibraries";
+import NearbyBooks from "../components/NearbyBooks";
 
 export default function SearchResults() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -36,11 +36,11 @@ export default function SearchResults() {
             </Button>
           </Link>
           <h1 className="font-fraunces text-2xl md:text-3xl font-light mt-2">
-            Shelves near <span className="italic text-primary">{address}</span>
+            Books near <span className="italic text-primary">{address}</span>
           </h1>
         </div>
 
-        <NearbyLibraries address={address} />
+        <NearbyBooks address={address} />
       </div>
     </div>
   );
