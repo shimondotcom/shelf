@@ -1,19 +1,25 @@
 import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Calendar, User, QrCode } from "lucide-react";
+import { ArrowLeft, Calendar, User, QrCode, Bell } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/AuthContext";
 import CheckoutModal from "../components/CheckoutModal";
 import QRCodeDisplay from "../components/QRCodeDisplay";
 import LendingHistoryList from "../components/LendingHistoryList";
+import NotifyMeModal from "../components/NotifyMeModal";
 
 export default function BookPage() {
   const { bookId } = useParams();
+  const { user, isAuthenticated } = useAuth();
   const [book, setBook] = useState(null);
   const [library, setLibrary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showCheckout, setShowCheckout] = useState(false);
   const [showQR, setShowQR] = useState(false);
+  const [showNotify, setShowNotify] = useState(false);
+
+  const isOwner = user?.email && library?.owner_email === user.email;
 
   useEffect(() => {
     loadBook();
@@ -97,14 +103,17 @@ export default function BookPage() {
                 <span className="text-4xl sm:text-5xl">📖</span>
               </div>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-0 sm:mt-3 w-full gap-1 text-xs"
-              onClick={() => setShowQR(true)}
-            >
-              <QrCode className="w-3.5 h-3.5" /> Show QR Code
-            </Button>
+            {/* QR code — owner only, tucked away */}
+            {isOwner && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="mt-0 sm:mt-2 w-full gap-1 text-xs text-muted-foreground"
+                onClick={() => setShowQR(true)}
+              >
+                <QrCode className="w-3 h-3" /> Book QR Code
+              </Button>
+            )}
           </div>
 
           {/* Info */}
@@ -137,11 +146,33 @@ export default function BookPage() {
             )}
 
             {book.status === "available" && (
+              isAuthenticated ? (
+                <Button
+                  onClick={() => setShowCheckout(true)}
+                  className="bg-primary text-primary-foreground hover:bg-primary/90"
+                >
+                  Request to Borrow
+                </Button>
+              ) : (
+                <div className="space-y-2">
+                  <Button
+                    onClick={() => base44.auth.redirectToLogin(window.location.href)}
+                    className="bg-primary text-primary-foreground hover:bg-primary/90"
+                  >
+                    Sign in to Borrow
+                  </Button>
+                  <p className="text-xs text-muted-foreground">Free account required to request books.</p>
+                </div>
+              )
+            )}
+
+            {book.status === "checked_out" && (
               <Button
-                onClick={() => setShowCheckout(true)}
-                className="bg-primary text-primary-foreground hover:bg-primary/90"
+                variant="outline"
+                onClick={() => setShowNotify(true)}
+                className="gap-2 border-primary text-primary hover:bg-accent"
               >
-                Request to Borrow
+                <Bell className="w-4 h-4" /> Notify Me When Available
               </Button>
             )}
           </div>
@@ -158,6 +189,9 @@ export default function BookPage() {
       )}
       {showQR && (
         <QRCodeDisplay bookId={book.id} bookTitle={book.title} onClose={() => setShowQR(false)} />
+      )}
+      {showNotify && (
+        <NotifyMeModal book={book} onClose={() => setShowNotify(false)} />
       )}
 
       <div className="max-w-3xl mx-auto px-4 pb-12">

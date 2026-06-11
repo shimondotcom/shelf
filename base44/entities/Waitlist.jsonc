@@ -1,0 +1,35 @@
+{
+  "name": "Waitlist",
+  "type": "object",
+  "properties": {
+    "book_id": {
+      "type": "string",
+      "title": "Book ID"
+    },
+    "book_title": {
+      "type": "string",
+      "title": "Book Title"
+    },
+    "library_id": {
+      "type": "string",
+      "title": "Library ID"
+    },
+    "name": {
+      "type": "string",
+      "title": "Name"
+    },
+    "email": {
+      "type": "string",
+      "title": "Email"
+    },
+    "notified": {
+      "type": "boolean",
+      "title": "Notified",
+      "default": false
+    }
+  },
+  "required": [
+    "book_id",
+    "email"
+  ]
+}
