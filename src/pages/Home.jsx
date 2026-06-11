@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import AddressAutocomplete from "../components/AddressAutocomplete";
 import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
+import RecentlyAddedBooks from "../components/RecentlyAddedBooks";
 
 export default function Home() {
   const [address, setAddress] = useState("");
@@ -108,6 +109,8 @@ export default function Home() {
           </Link>
         </div>
       </div>
+
+      <RecentlyAddedBooks />
     </div>
   );
 }
