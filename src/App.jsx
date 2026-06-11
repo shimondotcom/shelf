@@ -13,6 +13,7 @@ import ScanQR from './pages/ScanQR';
 import SearchResults from './pages/SearchResults';
 import PrintStickers from './pages/PrintStickers';
 import Analytics from './pages/Analytics';
+import Profile from './pages/Profile';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -48,6 +49,7 @@ const AuthenticatedApp = () => {
       <Route path="/search" element={<SearchResults />} />
       <Route path="/print-stickers" element={<PrintStickers />} />
       <Route path="/analytics" element={<Analytics />} />
+      <Route path="/profile" element={<Profile />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

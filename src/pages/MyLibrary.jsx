@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Settings, BookOpen, Printer } from "lucide-react";
+import { Plus, Settings, BookOpen, Printer, User } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -10,7 +10,7 @@ import LibrarySetupModal from "../components/LibrarySetupModal";
 import CheckoutModal from "../components/CheckoutModal";
 
 export default function MyLibrary() {
-  const { user: currentUser, isLoadingAuth } = useAuth();
+  const { user: currentUser, isAuthenticated, isLoadingAuth } = useAuth();
   const [library, setLibrary] = useState(null);
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -57,6 +57,11 @@ export default function MyLibrary() {
     setBooks((prev) => prev.filter((b) => b.id !== id));
   };
 
+  if (!isLoadingAuth && !isAuthenticated) {
+    base44.auth.redirectToLogin(window.location.href);
+    return null;
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -74,8 +79,13 @@ export default function MyLibrary() {
             <span className="text-2xl">📚</span>
             <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
           </Link>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span>{currentUser?.full_name || currentUser?.email}</span>
+          <div className="flex items-center gap-2">
+            <Link to="/profile">
+              <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
+                <User className="w-3.5 h-3.5" />
+                {currentUser?.full_name?.split(" ")[0] || currentUser?.email}
+              </Button>
+            </Link>
           </div>
         </div>
       </nav>

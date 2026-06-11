@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, BookOpen, ArrowRight } from "lucide-react";
+import { Search, BookOpen, ArrowRight, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AddressAutocomplete from "../components/AddressAutocomplete";
+import { useAuth } from "@/lib/AuthContext";
+import { base44 } from "@/api/base44Client";
 
 export default function Home() {
   const [address, setAddress] = useState("");
   const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -28,12 +31,27 @@ export default function Home() {
             <Link to="/analytics">
               <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">Network</Button>
             </Link>
-            <Link to="/my-library">
-              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">My Library</Button>
-            </Link>
-            <Link to="/my-library">
-              <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">Get Started</Button>
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link to="/my-library">
+                  <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">My Library</Button>
+                </Link>
+                <Link to="/profile">
+                  <Button variant="outline" size="sm" className="gap-1.5">
+                    <User className="w-3.5 h-3.5" />
+                    {user?.full_name?.split(" ")[0] || "Profile"}
+                  </Button>
+                </Link>
+              </>
+            ) : (
+              <Button
+                size="sm"
+                className="bg-primary text-primary-foreground hover:bg-primary/90"
+                onClick={() => base44.auth.redirectToLogin(window.location.href)}
+              >
+                Sign In
+              </Button>
+            )}
           </div>
         </div>
       </nav>
