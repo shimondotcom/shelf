@@ -12,6 +12,7 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
     description: library?.description || "",
     address: library?.address || "",
     is_public: library?.is_public ?? true,
+    visibility: library?.visibility || "public",
   });
   const [saving, setSaving] = useState(false);
   const [geocoding, setGeocoding] = useState(false);
@@ -76,7 +77,33 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
               onChange={(val) => setForm({ ...form, address: val })}
               placeholder="e.g. 123 Main St, Brooklyn, NY"
             />
-            <p className="text-xs text-muted-foreground mt-1">Used to help neighbors find your shelf nearby</p>
+            <p className="text-xs text-muted-foreground mt-1">Used only for distance search — your full address is never shown publicly.</p>
+          </div>
+
+          {/* Visibility */}
+          <div>
+            <Label className="text-xs text-muted-foreground mb-2 block">Who can see your library?</Label>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { value: "public", icon: "🌍", label: "Public", desc: "Anyone can browse your books" },
+                { value: "friends_only", icon: "🔒", label: "Friends Only", desc: "Only people you've connected with" },
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setForm({ ...form, visibility: opt.value })}
+                  className={`p-3 rounded-xl border text-left transition-colors ${
+                    form.visibility === opt.value
+                      ? "border-primary bg-accent"
+                      : "border-border bg-background hover:bg-muted/50"
+                  }`}
+                >
+                  <div className="text-lg mb-1">{opt.icon}</div>
+                  <div className="text-sm font-medium">{opt.label}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{opt.desc}</div>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

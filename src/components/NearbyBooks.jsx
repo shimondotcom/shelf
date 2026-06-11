@@ -26,10 +26,34 @@ export default function NearbyBooks({ address }) {
       return;
     }
 
-    const allLibs = await base44.entities.Library.filter({ is_public: true });
-    const nearby = allLibs.filter(
-      (lib) => lib.lat && lib.lng && getDistanceKm(searchLat, searchLng, lib.lat, lib.lng) <= 10
-    );
+    // Get current user's friend emails (accepted connections)
+    let friendEmails = new Set();
+    let myEmail = null;
+    try {
+      const me = await base44.auth.me();
+      myEmail = me?.email;
+      if (myEmail) {
+        const allConns = await base44.entities.Connection.list();
+        const accepted = allConns.filter(
+          c => c.status === "accepted" &&
+          (c.requester_email === myEmail || c.recipient_email === myEmail)
+        );
+        accepted.forEach(c => {
+          friendEmails.add(c.requester_email === myEmail ? c.recipient_email : c.requester_email);
+        });
+      }
+    } catch { /* not logged in — only see public */ }
+
+    const allLibs = await base44.entities.Library.list();
+    const nearby = allLibs.filter((lib) => {
+      if (!lib.lat || !lib.lng) return false;
+      if (getDistanceKm(searchLat, searchLng, lib.lat, lib.lng) > 10) return false;
+      // Friends-only libraries: only show if viewer is a friend or the owner
+      if (lib.visibility === "friends_only") {
+        return myEmail && (lib.owner_email === myEmail || friendEmails.has(lib.owner_email));
+      }
+      return true;
+    });
 
     setTotalShelves(nearby.length);
 

@@ -35,6 +35,15 @@
       "title": "Public Library",
       "default": true
     },
+    "visibility": {
+      "type": "string",
+      "title": "Visibility",
+      "enum": [
+        "public",
+        "friends_only"
+      ],
+      "default": "public"
+    },
     "cover_image": {
       "type": "string",
       "title": "Cover Image URL"

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Plus, Settings, BookOpen, Printer, User, Search, MapPin } from "lucide-react";
+import { Plus, Settings, BookOpen, Printer, User, Search, Users } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -86,6 +86,11 @@ export default function Dashboard() {
             <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
           </Link>
           <div className="flex items-center gap-2">
+            <Link to="/friends">
+              <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hidden sm:inline-flex">
+                <Users className="w-3.5 h-3.5" /> Friends
+              </Button>
+            </Link>
             <Link to="/profile">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
                 <User className="w-3.5 h-3.5" />

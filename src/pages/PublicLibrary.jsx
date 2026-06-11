@@ -75,7 +75,7 @@ export default function PublicLibrary() {
           {library.address && (
             <div className="flex items-center gap-1 text-muted-foreground text-sm mt-1">
               <MapPin className="w-3.5 h-3.5" />
-              {library.address}
+              {library.address.split(",").slice(-2).join(",").trim()}
             </div>
           )}
           {library.description && (
