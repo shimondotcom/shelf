@@ -1,34 +1,130 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Printer, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
-
-const STICKER_COUNT = 8;
 
 function generateStickerId() {
   return "sticker_" + Math.random().toString(36).slice(2, 11) + Date.now().toString(36);
 }
 
-function buildStickerHtml(stickerUrl) {
-  const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=${encodeURIComponent(stickerUrl)}`;
-  return `
-    <div style="width:180px;border:1.5px solid #ccc;border-radius:10px;overflow:hidden;display:inline-block;vertical-align:top;background:white;margin:10px;page-break-inside:avoid;">
-      <div style="background-color:#6b3a1f;padding:7px 10px;text-align:center;">
-        <span style="color:white;font-weight:700;font-size:14px;font-family:Georgia,serif;">📚 Shelf</span>
+// Avery 5160: 30 labels per sheet, 3 columns x 10 rows
+// Each label: 2.625" x 1" — rendered at 96dpi ≈ 252px x 96px
+function buildPrintHtml(count) {
+  const stickers = Array.from({ length: count }, () => {
+    const id = generateStickerId();
+    const url = `${window.location.origin}/scan/${id}`;
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&margin=2&data=${encodeURIComponent(url)}`;
+    return `
+      <div class="label">
+        <div class="label-header">
+          <span class="label-icon">📚</span>
+          <span class="label-title">Shelf</span>
+        </div>
+        <div class="label-body">
+          <img src="${qrUrl}" class="label-qr" />
+          <div class="label-text">
+            <div class="label-scan">SCAN TO BORROW</div>
+            <div class="label-sub">shelf community library</div>
+          </div>
+        </div>
       </div>
-      <div style="padding:12px;text-align:center;">
-        <img src="${qrImageUrl}" width="140" height="140" style="display:block;margin:0 auto;" />
-      </div>
-      <div style="padding:0 10px 10px;text-align:center;">
-        <p style="font-size:10px;color:#999;margin:0;letter-spacing:0.5px;">SCAN TO BORROW</p>
-      </div>
-    </div>
-  `;
+    `;
+  }).join("");
+
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <title>Shelf Stickers — Avery 5160</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background: white;
+      margin: 0;
+      padding: 0.5in 0.19in;
+    }
+    .page {
+      display: grid;
+      grid-template-columns: repeat(3, 2.625in);
+      grid-auto-rows: 1in;
+      column-gap: 0.125in;
+      row-gap: 0;
+    }
+    .label {
+      width: 2.625in;
+      height: 1in;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 0.5px dashed #ccc;
+      border-radius: 4px;
+    }
+    .label-header {
+      background: #6b3a1f;
+      padding: 2px 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .label-icon { font-size: 10px; line-height: 1; }
+    .label-title {
+      color: white;
+      font-weight: 700;
+      font-size: 10px;
+      font-family: Georgia, serif;
+      letter-spacing: 0.5px;
+    }
+    .label-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 6px;
+    }
+    .label-qr {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+    }
+    .label-text {
+      flex: 1;
+    }
+    .label-scan {
+      font-size: 7px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #333;
+      margin-bottom: 2px;
+    }
+    .label-sub {
+      font-size: 6px;
+      color: #888;
+      letter-spacing: 0.5px;
+    }
+    @media print {
+      body { padding: 0.5in 0.19in; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    ${stickers}
+  </div>
+  <script>
+    window.onload = function() { setTimeout(function() { window.print(); }, 1000); };
+  </script>
+</body>
+</html>`;
 }
 
 export default function PrintStickers() {
   const { user, isLoadingAuth } = useAuth();
+  const [count, setCount] = useState(30);
 
   if (isLoadingAuth) {
     return (
@@ -44,34 +140,8 @@ export default function PrintStickers() {
   }
 
   const handlePrint = () => {
-    const stickersHtml = Array.from({ length: STICKER_COUNT }, () =>
-      buildStickerHtml(`${window.location.origin}/scan/${generateStickerId()}`)
-    ).join("");
-
     const printWindow = window.open("", "_blank");
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>Shelf Stickers</title>
-          <style>
-            body { margin: 20px; background: white; font-family: Arial, sans-serif; }
-            @media print {
-              * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-              body { margin: 10mm; }
-            }
-          </style>
-        </head>
-        <body>
-          <div style="display:flex;flex-wrap:wrap;justify-content:flex-start;">
-            ${stickersHtml}
-          </div>
-          <script>
-            window.onload = function() { setTimeout(function() { window.print(); }, 800); };
-          </script>
-        </body>
-      </html>
-    `);
+    printWindow.document.write(buildPrintHtml(count));
     printWindow.document.close();
   };
 
@@ -92,67 +162,49 @@ export default function PrintStickers() {
         </div>
       </nav>
 
-      <div className="max-w-3xl mx-auto px-4 py-10">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="font-fraunces text-3xl font-medium mb-2">Print Stickers</h1>
-          <p className="text-muted-foreground text-sm max-w-xl">
-            Print these QR stickers and place one inside the front cover of each book.
-            When you scan a sticker, you'll be prompted to register which book it belongs to.
-          </p>
-        </div>
+      <div className="max-w-xl mx-auto px-4 py-12">
+        <h1 className="font-fraunces text-3xl font-medium mb-2">Print Stickers</h1>
+        <p className="text-muted-foreground text-sm mb-8 max-w-md">
+          Print QR stickers sized for <strong>Avery 5160</strong> labels (or any 2⅝" × 1" sheet).
+          Place one inside the front cover of each book — scan to register it later.
+        </p>
 
         {/* How it works */}
         <div className="bg-accent/50 border border-border rounded-2xl p-5 mb-8">
           <p className="text-sm font-medium text-foreground mb-3">How it works</p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-muted-foreground">
+          <ol className="space-y-2 text-sm text-muted-foreground list-none">
             {[
-              { icon: "🖨️", label: "1. Print stickers", desc: "Print this sheet of 8 QR stickers." },
-              { icon: "📖", label: "2. Place in a book", desc: "Stick one inside the front cover of any book." },
-              { icon: "📱", label: "3. Scan to register", desc: "Scan the sticker with your phone to link it to that book via ISBN." },
-            ].map((s) => (
-              <div key={s.label} className="flex flex-col items-center text-center gap-1">
-                <span className="text-2xl">{s.icon}</span>
-                <p className="font-medium text-foreground text-xs">{s.label}</p>
-                <p className="text-xs">{s.desc}</p>
-              </div>
+              { icon: "🖨️", text: "Print this sheet — each sticker has a unique QR code." },
+              { icon: "📖", text: "Peel and place one inside the front cover of any book." },
+              { icon: "📱", text: "Scan the sticker to register the book via ISBN — done." },
+            ].map((s, i) => (
+              <li key={i} className="flex items-start gap-3">
+                <span className="text-base mt-0.5">{s.icon}</span>
+                <span>{s.text}</span>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
 
-        {/* Sticker preview grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-8">
-          {Array.from({ length: STICKER_COUNT }).map((_, i) => (
-            <div key={i} className="border border-border rounded-2xl overflow-hidden flex flex-col items-center text-center shadow-sm bg-card">
-              <div className="w-full bg-primary py-2 px-3 flex items-center justify-center gap-1.5">
-                <span className="text-base leading-none">📚</span>
-                <span className="font-fraunces text-sm font-semibold text-primary-foreground tracking-wide">Shelf</span>
-              </div>
-              <div className="p-3 pb-2 flex items-center justify-center">
-                <div className="w-24 h-24 bg-muted rounded-lg flex items-center justify-center">
-                  <div className="grid grid-cols-3 gap-1 p-2 w-full h-full">
-                    {Array.from({ length: 9 }).map((_, j) => (
-                      <div key={j} className={`rounded-sm ${j % 2 === 0 ? "bg-foreground/80" : "bg-transparent"}`} />
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <div className="px-3 pb-3">
-                <p className="text-[9px] text-muted-foreground opacity-60 tracking-wide uppercase">scan to borrow</p>
-              </div>
-            </div>
-          ))}
+        {/* Count input */}
+        <div className="flex items-center gap-3 mb-8">
+          <label className="text-sm font-medium text-foreground whitespace-nowrap">Number of stickers</label>
+          <Input
+            type="number"
+            min={1}
+            max={300}
+            value={count}
+            onChange={(e) => setCount(Math.max(1, Math.min(300, parseInt(e.target.value) || 1)))}
+            className="w-24"
+          />
+          <span className="text-xs text-muted-foreground">
+            = {Math.ceil(count / 30)} sheet{Math.ceil(count / 30) !== 1 ? "s" : ""} (30 per sheet)
+          </span>
         </div>
 
-        <p className="text-xs text-muted-foreground mb-4 text-center">
-          Each sticker gets a unique QR code when you print. The preview above is illustrative.
-        </p>
-
-        <div className="flex justify-center">
-          <Button onClick={handlePrint} size="lg" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
-            <Printer className="w-4 h-4" /> Print Stickers
-          </Button>
-        </div>
+        <Button onClick={handlePrint} size="lg" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
+          <Printer className="w-4 h-4" /> Print {count} Sticker{count !== 1 ? "s" : ""}
+        </Button>
       </div>
     </div>
   );

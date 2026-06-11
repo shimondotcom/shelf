@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { Plus, Settings, BookOpen, Printer, User } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Plus, Settings, BookOpen, Printer, User, Search, MapPin } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -8,17 +8,20 @@ import BookCard from "../components/BookCard";
 import AddBookModal from "../components/AddBookModal";
 import LibrarySetupModal from "../components/LibrarySetupModal";
 import CheckoutModal from "../components/CheckoutModal";
-import OnboardingChecklist from "../components/OnboardingChecklist";
+import RecentlyAddedBooks from "../components/RecentlyAddedBooks";
+import AddressAutocomplete from "../components/AddressAutocomplete";
 
 export default function Dashboard() {
   const { user: currentUser, isAuthenticated, isLoadingAuth } = useAuth();
+  const navigate = useNavigate();
   const [library, setLibrary] = useState(null);
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAddBook, setShowAddBook] = useState(false);
   const [showSetup, setShowSetup] = useState(false);
   const [checkoutBook, setCheckoutBook] = useState(null);
-  const [showChecklist, setShowChecklist] = useState(true);
+  const [address, setAddress] = useState("");
+  const [activeTab, setActiveTab] = useState("browse"); // "browse" | "my-library"
 
   useEffect(() => {
     if (isLoadingAuth) return;
@@ -43,6 +46,7 @@ export default function Dashboard() {
   const handleLibrarySaved = (lib) => {
     setLibrary(lib);
     setShowSetup(false);
+    loadLibrary();
   };
 
   const handleBookAdded = (book) => {
@@ -59,6 +63,11 @@ export default function Dashboard() {
     setBooks((prev) => prev.filter((b) => b.id !== id));
   };
 
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (address.trim()) navigate(`/search?address=${encodeURIComponent(address.trim())}`);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -66,8 +75,6 @@ export default function Dashboard() {
       </div>
     );
   }
-
-  const onboardingDismissed = !!localStorage.getItem("shelf_onboarding_dismissed");
 
   return (
     <div className="min-h-screen bg-background">
@@ -93,98 +100,136 @@ export default function Dashboard() {
       </nav>
 
       <div className="max-w-5xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
-          <div>
-            <h1 className="font-fraunces text-2xl sm:text-3xl font-medium">
-              {library ? library.name : `Welcome, ${currentUser?.full_name?.split(" ")[0] || "there"} 👋`}
-            </h1>
-            {library?.address && <p className="text-muted-foreground text-sm mt-1">{library.address}</p>}
-            {library?.description && <p className="text-muted-foreground text-sm mt-1 max-w-md">{library.description}</p>}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {library && (
-              <>
-                <Button variant="outline" size="sm" onClick={() => setShowSetup(true)} className="gap-1">
-                  <Settings className="w-3.5 h-3.5" /> Edit
-                </Button>
-                <Link to={`/library/${library.id}`} target="_blank">
-                  <Button variant="outline" size="sm" className="gap-1">
-                    <BookOpen className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Public View</span><span className="sm:hidden">View</span>
-                  </Button>
-                </Link>
-                <Link to="/print-stickers">
-                  <Button variant="outline" size="sm" className="gap-1">
-                    <Printer className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Print Stickers</span><span className="sm:hidden">Print</span>
-                  </Button>
-                </Link>
-              </>
-            )}
-            <Button
-              onClick={() => library ? setShowAddBook(true) : setShowSetup(true)}
-              size="sm"
-              className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              {library ? "Add Book" : "Create Library"}
+        {/* Welcome + search */}
+        <div className="mb-8">
+          <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">
+            Welcome back, {currentUser?.full_name?.split(" ")[0] || "there"} 👋
+          </h1>
+          <p className="text-muted-foreground text-sm mb-5">Find books to borrow from your neighbors.</p>
+
+          <form onSubmit={handleSearch} className="flex gap-2 max-w-xl">
+            <div className="flex-1">
+              <AddressAutocomplete
+                value={address}
+                onChange={setAddress}
+                onSelect={(val) => navigate(`/search?address=${encodeURIComponent(val)}`)}
+                placeholder="Search by address or neighborhood…"
+                className="h-10"
+              />
+            </div>
+            <Button type="submit" className="h-10 px-4 bg-primary text-primary-foreground hover:bg-primary/90">
+              <Search className="w-4 h-4" />
             </Button>
-          </div>
+          </form>
         </div>
 
-        {/* Onboarding checklist */}
-        {!onboardingDismissed && showChecklist && (
-          <OnboardingChecklist
-            library={library}
-            books={books}
-            onAddBook={() => library ? setShowAddBook(true) : setShowSetup(true)}
-            onEditLibrary={() => setShowSetup(true)}
-            onDismiss={() => {
-              localStorage.setItem("shelf_onboarding_dismissed", "1");
-              setShowChecklist(false);
-            }}
-          />
+        {/* Tabs */}
+        <div className="flex gap-1 border-b border-border mb-6">
+          {[
+            { key: "browse", label: "Browse Books" },
+            { key: "my-library", label: library ? "My Library" : "Share My Books" },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
+                activeTab === tab.key
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Browse tab */}
+        {activeTab === "browse" && (
+          <RecentlyAddedBooks />
         )}
 
-        {/* Stats (only if library exists) */}
-        {library && (
-          <div className="grid grid-cols-3 gap-4 mb-8">
-            {[
-              { label: "Total Books", value: books.length },
-              { label: "Available", value: books.filter(b => b.status === "available").length },
-              { label: "Checked Out", value: books.filter(b => b.status === "checked_out").length },
-            ].map((s) => (
-              <div key={s.label} className="bg-card border border-border rounded-xl p-4 text-center">
-                <div className="font-fraunces text-2xl font-medium text-primary">{s.value}</div>
-                <div className="text-xs text-muted-foreground mt-0.5">{s.label}</div>
+        {/* My Library tab */}
+        {activeTab === "my-library" && (
+          <>
+            {!library ? (
+              <div className="text-center py-20 border border-dashed border-border rounded-2xl">
+                <div className="text-5xl mb-4">🏡</div>
+                <h2 className="font-fraunces text-2xl mb-2">Share your books with neighbors</h2>
+                <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
+                  Create a library to lend your books to others. It's free and takes about a minute.
+                </p>
+                <Button onClick={() => setShowSetup(true)} className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2">
+                  <Plus className="w-4 h-4" /> Create My Library
+                </Button>
               </div>
-            ))}
-          </div>
-        )}
+            ) : (
+              <>
+                {/* Library header */}
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
+                  <div>
+                    <h2 className="font-fraunces text-xl font-medium">{library.name}</h2>
+                    {library.address && <p className="text-muted-foreground text-sm mt-0.5">{library.address}</p>}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" size="sm" onClick={() => setShowSetup(true)} className="gap-1">
+                      <Settings className="w-3.5 h-3.5" /> Edit
+                    </Button>
+                    <Link to={`/library/${library.id}`} target="_blank">
+                      <Button variant="outline" size="sm" className="gap-1">
+                        <BookOpen className="w-3.5 h-3.5" /> Public View
+                      </Button>
+                    </Link>
+                    <Link to="/print-stickers">
+                      <Button variant="outline" size="sm" className="gap-1">
+                        <Printer className="w-3.5 h-3.5" /> Print Stickers
+                      </Button>
+                    </Link>
+                    <Button onClick={() => setShowAddBook(true)} size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1">
+                      <Plus className="w-3.5 h-3.5" /> Add Book
+                    </Button>
+                  </div>
+                </div>
 
-        {/* Books grid */}
-        {library && (
-          books.length === 0 ? (
-            <div className="text-center py-16 border border-dashed border-border rounded-xl">
-              <div className="text-4xl mb-3">📖</div>
-              <p className="text-muted-foreground mb-4">No books yet. Add your first book!</p>
-              <Button onClick={() => setShowAddBook(true)} variant="outline" className="gap-2">
-                <Plus className="w-4 h-4" /> Add Book
-              </Button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-              {books.map((book) => (
-                <BookCard
-                  key={book.id}
-                  book={book}
-                  isOwner={true}
-                  onCheckout={() => setCheckoutBook(book)}
-                  onDeleted={() => handleBookDeleted(book.id)}
-                  onUpdated={handleBookUpdated}
-                />
-              ))}
-            </div>
-          )
+                {/* Stats */}
+                <div className="grid grid-cols-3 gap-4 mb-6">
+                  {[
+                    { label: "Total", value: books.length },
+                    { label: "Available", value: books.filter(b => b.status === "available").length },
+                    { label: "Out", value: books.filter(b => b.status === "checked_out").length },
+                  ].map((s) => (
+                    <div key={s.label} className="bg-card border border-border rounded-xl p-4 text-center">
+                      <div className="font-fraunces text-2xl font-medium text-primary">{s.value}</div>
+                      <div className="text-xs text-muted-foreground mt-0.5">{s.label}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Books */}
+                {books.length === 0 ? (
+                  <div className="text-center py-14 border border-dashed border-border rounded-xl">
+                    <div className="text-4xl mb-3">📖</div>
+                    <p className="text-muted-foreground mb-4">No books yet. Add your first!</p>
+                    <Button onClick={() => setShowAddBook(true)} variant="outline" className="gap-2">
+                      <Plus className="w-4 h-4" /> Add Book
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    {books.map((book) => (
+                      <BookCard
+                        key={book.id}
+                        book={book}
+                        isOwner={true}
+                        onCheckout={() => setCheckoutBook(book)}
+                        onDeleted={() => handleBookDeleted(book.id)}
+                        onUpdated={handleBookUpdated}
+                      />
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </>
         )}
       </div>
 
