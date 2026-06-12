@@ -77,7 +77,7 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
               onChange={(val) => setForm({ ...form, address: val })}
               placeholder="e.g. 123 Main St, Brooklyn, NY"
             />
-            <p className="text-xs text-muted-foreground mt-1">Used only for distance search — your full address is never shown publicly.</p>
+            <p className="text-xs text-muted-foreground mt-1">Used only for distance search — your full address is never shown to others.</p>
           </div>
 
           {/* Visibility */}

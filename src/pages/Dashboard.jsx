@@ -107,7 +107,7 @@ export default function Dashboard() {
           <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">
             Welcome back, {currentUser?.full_name?.split(" ")[0] || "there"} 👋
           </h1>
-          <p className="text-muted-foreground text-sm mb-5">Find books to borrow from your neighbors.</p>
+          <p className="text-muted-foreground text-sm mb-5">Find books to borrow from your friends.</p>
 
           <form onSubmit={handleSearch} className="flex gap-2 max-w-xl">
             <div className="flex-1">
@@ -156,9 +156,9 @@ export default function Dashboard() {
             {!library ? (
               <div className="text-center py-20 border border-dashed border-border rounded-2xl">
                 <div className="text-5xl mb-4">🏡</div>
-                <h2 className="font-fraunces text-2xl mb-2">Share your books with neighbors</h2>
+                <h2 className="font-fraunces text-2xl mb-2">Share your books with friends</h2>
                 <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
-                  Create a library to lend your books to others. It's free and takes about a minute.
+                  Create a library to lend your books to friends. It's free and takes about a minute.
                 </p>
                 <Button onClick={() => setShowSetup(true)} className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2">
                   <Plus className="w-4 h-4" /> Create My Library

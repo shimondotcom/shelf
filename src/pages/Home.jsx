@@ -67,10 +67,10 @@ export default function Home() {
       {/* Hero */}
       <div className="max-w-3xl mx-auto px-4 pt-12 md:pt-20 pb-10 md:pb-12 text-center">
         <h1 className="font-dm-serif text-4xl md:text-6xl text-foreground mb-4 leading-tight">
-          Borrow books from <span className="text-primary">your neighbors</span>
+          Borrow books from <span className="text-primary">your friends</span>
         </h1>
         <p className="text-muted-foreground text-base md:text-lg mb-8 font-light max-w-xl mx-auto">
-          Search nearby shelves and discover what your community is reading. Share your own collection with friends.
+          Search your friends' shelves and discover what they're reading. Share your own collection with the people you trust.
         </p>
 
         {/* Search */}
@@ -95,8 +95,8 @@ export default function Home() {
       <div className="max-w-5xl mx-auto px-4 pb-20">
         <div className="grid grid-cols-3 gap-3 max-w-3xl mx-auto">
           {[
-            { icon: "🔍", title: "Discover Nearby Books", desc: "Find shelves in your neighborhood" },
-            { icon: "📖", title: "Borrow Books Freely", desc: "Request & return books from neighbors" },
+            { icon: "🔍", title: "Discover Friends' Books", desc: "Browse shelves from people you trust" },
+            { icon: "📖", title: "Borrow Books Freely", desc: "Request & return books from friends" },
             { icon: "🏡", title: "Share Your Shelf", desc: "Lend your own books to friends" },
           ].map((item) => (
             <div key={item.title} className="bg-card border border-border rounded-xl p-3 text-center">
