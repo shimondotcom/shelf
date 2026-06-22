@@ -142,7 +142,7 @@ Deno.serve(async (req) => {
     <p>You received this invitation because ${sender_name} added you as a friend on Shelf.</p>
     <p style="margin-top: 12px;">
       <a href="${shelf_url}" style="color: #8B4513; text-decoration: none;">Browse library</a> • 
-      <a href="${window.location.origin}" style="color: #8B4513; text-decoration: none; margin-left: 8px;">Learn more about Shelf</a>
+      <a href="${Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app"}" style="color: #8B4513; text-decoration: none; margin-left: 8px;">Learn more about Shelf</a>
     </p>
   </div>
 </body>
