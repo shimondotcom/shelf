@@ -23,7 +23,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
   });
 
   const fetchByISBN = async (overrideIsbn) => {
-    const isbnToFetch = (overrideIsbn ?? isbn).trim();
+    const isbnToFetch = (typeof overrideIsbn === "string" ? overrideIsbn : isbn).trim();
     if (!isbnToFetch) return;
     setFetching(true);
     setNotFound(false);
@@ -108,7 +108,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
                 value={isbn}
                 onChange={(e) => { setIsbn(e.target.value); setNotFound(false); }}
                 placeholder="ISBN (e.g. 9780140449136)"
-                onKeyDown={(e) => e.key === "Enter" && fetchByISBN()}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); fetchByISBN(); } }}
               />
               <Button variant="outline" onClick={() => setShowScanner(true)} className="shrink-0" title="Scan barcode">
                 <ScanLine className="w-4 h-4" />
