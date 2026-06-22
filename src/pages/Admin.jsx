@@ -1,17 +1,18 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, Library, Users, Clock, ArrowUpRight, AlertTriangle, CheckCircle, RefreshCw } from "lucide-react";
+import { BookOpen, Library, Users, Clock, ArrowUpRight, AlertTriangle, CheckCircle, RefreshCw, UserCheck, TrendingUp } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
 
-const TABS = ["Overview", "Libraries", "Books", "Activity"];
+const TABS = ["Overview", "Users", "Network", "Libraries", "Books", "Activity"];
 
 export default function Admin() {
   const { user, isLoadingAuth } = useAuth();
   const [activeTab, setActiveTab] = useState("Overview");
   const [loading, setLoading] = useState(true);
-  const [data, setData] = useState({ books: [], libraries: [], history: [], users: [] });
+  const [data, setData] = useState({ books: [], libraries: [], history: [], users: [], connections: [] });
 
   useEffect(() => {
     if (isLoadingAuth) return;
@@ -22,12 +23,14 @@ export default function Admin() {
 
   const load = async () => {
     setLoading(true);
-    const [books, libraries, history] = await Promise.all([
+    const [books, libraries, history, users, connections] = await Promise.all([
       base44.entities.Book.list("-created_date", 500),
       base44.entities.Library.list("-created_date", 200),
       base44.entities.LendingHistory.list("-created_date", 200),
+      base44.entities.User.list("-created_date", 500),
+      base44.entities.Connection.list("-created_date", 500),
     ]);
-    setData({ books, libraries, history });
+    setData({ books, libraries, history, users, connections });
     setLoading(false);
   };
 
@@ -51,23 +54,34 @@ export default function Admin() {
     );
   }
 
-  const { books, libraries, history } = data;
+  const { books, libraries, history, users, connections } = data;
   const available = books.filter(b => b.status === "available").length;
   const checkedOut = books.filter(b => b.status === "checked_out").length;
   const lateReturns = history.filter(h => h.status === "returned_late").length;
   const currentlyOut = history.filter(h => h.status === "out").length;
-
-  // Unique borrowers
-  const borrowers = [...new Set(history.map(h => h.borrower_email).filter(Boolean))];
+  const acceptedConnections = connections.filter(c => c.status === "accepted").length;
 
   const stats = [
-    { label: "Total Books", value: books.length, icon: BookOpen, color: "text-primary" },
+    { label: "Total Users", value: users.length, icon: Users, color: "text-primary" },
     { label: "Libraries", value: libraries.length, icon: Library, color: "text-primary" },
-    { label: "Unique Borrowers", value: borrowers.length, icon: Users, color: "text-blue-600" },
-    { label: "Available", value: available, icon: CheckCircle, color: "text-green-600" },
+    { label: "Total Books", value: books.length, icon: BookOpen, color: "text-primary" },
+    { label: "Connections", value: acceptedConnections, icon: UserCheck, color: "text-blue-600" },
     { label: "Currently Out", value: currentlyOut, icon: ArrowUpRight, color: "text-amber-600" },
     { label: "Late Returns", value: lateReturns, icon: AlertTriangle, color: "text-red-500" },
   ];
+
+  // Per-user stats for Users tab
+  const usersWithStats = users.map(u => {
+    const userLibs = libraries.filter(l => l.owner_email === u.email);
+    const userBooks = books.filter(b => userLibs.some(l => l.id === b.library_id));
+    const userConnections = connections.filter(c =>
+      (c.requester_email === u.email || c.recipient_email === u.email) && c.status === "accepted"
+    );
+    return { ...u, libCount: userLibs.length, bookCount: userBooks.length, friendCount: userConnections.length };
+  });
+
+  // Network growth: connections grouped by week
+  const networkGrowthData = buildWeeklyGrowth(connections, users);
 
   return (
     <div className="min-h-screen bg-background">
@@ -104,12 +118,12 @@ export default function Admin() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 border-b border-border mb-6">
+        <div className="flex gap-1 border-b border-border mb-6 overflow-x-auto">
           {TABS.map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
+              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px whitespace-nowrap ${
                 activeTab === tab
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground"
@@ -134,6 +148,77 @@ export default function Admin() {
                   <StatusBadge status={h.status} />,
                 ])}
                 empty="No lending activity yet."
+              />
+            </Section>
+          </div>
+        )}
+
+        {/* Users tab */}
+        {activeTab === "Users" && (
+          <Section title={`All Users (${users.length})`}>
+            <Table
+              headers={["Name", "Email", "Library", "Books", "Friends", "Joined"]}
+              rows={usersWithStats.map(u => [
+                u.full_name || "—",
+                u.email,
+                u.libCount > 0 ? `${u.libCount} library` : <span className="text-muted-foreground text-xs">No library</span>,
+                <span className={u.bookCount > 0 ? "font-medium text-primary" : "text-muted-foreground"}>{u.bookCount}</span>,
+                <span className={u.friendCount > 0 ? "font-medium text-blue-600" : "text-muted-foreground"}>{u.friendCount}</span>,
+                fmt(u.created_date),
+              ])}
+              empty="No users yet."
+            />
+          </Section>
+        )}
+
+        {/* Network tab */}
+        {activeTab === "Network" && (
+          <div className="space-y-8">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <StatCard label="Total Connection Requests" value={connections.length} color="text-primary" />
+              <StatCard label="Accepted Connections" value={acceptedConnections} color="text-green-600" />
+              <StatCard label="Pending Requests" value={connections.filter(c => c.status === "pending").length} color="text-amber-600" />
+            </div>
+
+            <Section title="User Growth Over Time">
+              <div className="bg-card border border-border rounded-xl p-4">
+                <ResponsiveContainer width="100%" height={220}>
+                  <AreaChart data={networkGrowthData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
+                    <XAxis dataKey="week" tick={{ fontSize: 11 }} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+                    <Tooltip />
+                    <Area type="monotone" dataKey="totalUsers" name="Total Users" stroke="hsl(var(--primary))" fill="hsl(var(--accent))" strokeWidth={2} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </Section>
+
+            <Section title="New Connections Per Week">
+              <div className="bg-card border border-border rounded-xl p-4">
+                <ResponsiveContainer width="100%" height={200}>
+                  <BarChart data={networkGrowthData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
+                    <XAxis dataKey="week" tick={{ fontSize: 11 }} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+                    <Tooltip />
+                    <Bar dataKey="newConnections" name="New Connections" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Section>
+
+            <Section title="Most Connected Users">
+              <Table
+                headers={["Name", "Email", "Friends", "Books"]}
+                rows={[...usersWithStats]
+                  .sort((a, b) => b.friendCount - a.friendCount)
+                  .slice(0, 20)
+                  .map(u => [
+                    u.full_name || "—",
+                    u.email,
+                    <span className="font-medium text-blue-600">{u.friendCount}</span>,
+                    u.bookCount,
+                  ])}
+                empty="No connections yet."
               />
             </Section>
           </div>
@@ -194,6 +279,58 @@ export default function Admin() {
           </Section>
         )}
       </div>
+    </div>
+  );
+}
+
+// Build weekly cumulative user + connection data
+function buildWeeklyGrowth(connections, users) {
+  const allDated = [
+    ...users.map(u => ({ date: u.created_date, type: "user" })),
+    ...connections.filter(c => c.status === "accepted").map(c => ({ date: c.created_date, type: "connection" })),
+  ].filter(d => d.date);
+
+  if (!allDated.length) return [];
+
+  const sorted = allDated.sort((a, b) => new Date(a.date) - new Date(b.date));
+  const start = new Date(sorted[0].date);
+  const end = new Date();
+
+  // Group by week
+  const weeks = {};
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 7)) {
+    const key = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    weeks[key] = { week: key, newUsers: 0, newConnections: 0, date: new Date(d) };
+  }
+
+  for (const item of allDated) {
+    const itemDate = new Date(item.date);
+    // Find the week bucket this belongs to
+    let bestKey = null;
+    for (const [key, val] of Object.entries(weeks)) {
+      const weekEnd = new Date(val.date);
+      weekEnd.setDate(weekEnd.getDate() + 7);
+      if (itemDate >= val.date && itemDate < weekEnd) { bestKey = key; break; }
+    }
+    if (bestKey) {
+      if (item.type === "user") weeks[bestKey].newUsers++;
+      else weeks[bestKey].newConnections++;
+    }
+  }
+
+  // Compute cumulative totals
+  let cumUsers = 0;
+  return Object.values(weeks).map(w => {
+    cumUsers += w.newUsers;
+    return { week: w.week, totalUsers: cumUsers, newConnections: w.newConnections };
+  });
+}
+
+function StatCard({ label, value, color }) {
+  return (
+    <div className="bg-card border border-border rounded-xl p-5 text-center">
+      <div className={`font-fraunces text-3xl font-medium ${color}`}>{value}</div>
+      <div className="text-sm text-muted-foreground mt-1">{label}</div>
     </div>
   );
 }
