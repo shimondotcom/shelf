@@ -107,6 +107,22 @@ export default function PublicLibrary() {
             ))}
           </div>
         )}
+
+        {/* CTA to join Shelf */}
+        <div className="mt-16 mb-8 text-center">
+          <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-2xl p-8 max-w-2xl mx-auto">
+            <div className="text-4xl mb-3">🏡</div>
+            <h2 className="font-fraunces text-2xl font-medium mb-2">Share your books with friends too</h2>
+            <p className="text-muted-foreground text-sm mb-5 max-w-md mx-auto">
+              Join Shelf and create your own library. Let friends borrow your books and discover new reads from your network.
+            </p>
+            <Link to="/">
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2">
+                Join Shelf — It's Free →
+              </Button>
+            </Link>
+          </div>
+        </div>
       </div>
 
       {checkoutBook && (
