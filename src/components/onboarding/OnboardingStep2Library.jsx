@@ -2,13 +2,12 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import AddressAutocomplete from "@/components/AddressAutocomplete";
 
 export default function OnboardingStep2Library({ user, addedBooks, onLibraryCreated, onBack }) {
   const [form, setForm] = useState({
-    name: `${user?.full_name?.split(" ")[0] || "My"}'s Shelf`,
+    name: user?.full_name || "My Shelf",
     description: "",
     address: "",
     visibility: "friends_only",
@@ -56,23 +55,14 @@ export default function OnboardingStep2Library({ user, addedBooks, onLibraryCrea
   return (
     <div>
       <div className="mb-6">
-        <h1 className="font-fraunces text-2xl font-medium mb-1">Create your library</h1>
+        <h1 className="font-fraunces text-2xl font-medium mb-1">Create your shelf</h1>
         <p className="text-muted-foreground text-sm">
-          Give your shelf a name so friends know whose collection they're browsing.
+          Your shelf is visible only to friends.
           {addedBooks.length > 0 && ` Your ${addedBooks.length} book${addedBooks.length > 1 ? "s" : ""} will be added automatically.`}
         </p>
       </div>
 
       <div className="bg-card border border-border rounded-2xl p-5 space-y-4 mb-6">
-        <div>
-          <Label className="text-xs text-muted-foreground mb-1.5 block">Library Name *</Label>
-          <Input
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            placeholder="e.g. Alex's Shelf"
-          />
-        </div>
-
         <div>
           <Label className="text-xs text-muted-foreground mb-1.5 block">Description (optional)</Label>
           <textarea
@@ -93,37 +83,13 @@ export default function OnboardingStep2Library({ user, addedBooks, onLibraryCrea
           />
         </div>
 
-        <div>
-          <Label className="text-xs text-muted-foreground mb-2 block">Who can see your library?</Label>
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              { value: "friends_only", icon: "🔒", label: "Friends Only", desc: "Only people you've connected with" },
-              { value: "public", icon: "🌍", label: "Public", desc: "Anyone can browse your books" },
-            ].map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setForm({ ...form, visibility: opt.value })}
-                className={`p-3 rounded-xl border text-left transition-colors ${
-                  form.visibility === opt.value
-                    ? "border-primary bg-accent"
-                    : "border-border bg-background hover:bg-muted/50"
-                }`}
-              >
-                <div className="text-lg mb-1">{opt.icon}</div>
-                <div className="text-sm font-medium">{opt.label}</div>
-                <div className="text-xs text-muted-foreground mt-0.5">{opt.desc}</div>
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
 
       <div className="flex gap-3">
         <Button variant="outline" onClick={onBack}>← Back</Button>
         <Button
           onClick={handleCreate}
-          disabled={saving || !form.name.trim()}
+          disabled={saving}
           className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create Library →"}

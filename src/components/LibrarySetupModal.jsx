@@ -3,16 +3,15 @@ import { X, Loader2 } from "lucide-react";
 import AddressAutocomplete from "./AddressAutocomplete";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmail, ownerName }) {
   const [form, setForm] = useState({
-    name: library?.name || `${ownerName?.split(" ")[0]}'s Shelf` || "My Shelf",
+    name: library?.name || ownerName || "My Shelf",
     description: library?.description || "",
     address: library?.address || "",
-    is_public: library?.is_public ?? true,
-    visibility: library?.visibility || "public",
+    is_public: false,
+    visibility: "friends_only",
   });
   const [saving, setSaving] = useState(false);
   const [geocoding, setGeocoding] = useState(false);
@@ -53,14 +52,6 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
 
         <div className="p-5 space-y-4">
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">Library Name *</Label>
-            <Input
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="e.g. Alex's Shelf"
-            />
-          </div>
-          <div>
             <Label className="text-xs text-muted-foreground mb-1.5 block">Description</Label>
             <textarea
               value={form.description}
@@ -80,38 +71,13 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
             <p className="text-xs text-muted-foreground mt-1">Used only for distance search — your full address is never shown to others.</p>
           </div>
 
-          {/* Visibility */}
-          <div>
-            <Label className="text-xs text-muted-foreground mb-2 block">Who can see your library?</Label>
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { value: "public", icon: "🌍", label: "Public", desc: "Anyone can browse your books" },
-                { value: "friends_only", icon: "🔒", label: "Friends Only", desc: "Only people you've connected with" },
-              ].map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setForm({ ...form, visibility: opt.value })}
-                  className={`p-3 rounded-xl border text-left transition-colors ${
-                    form.visibility === opt.value
-                      ? "border-primary bg-accent"
-                      : "border-border bg-background hover:bg-muted/50"
-                  }`}
-                >
-                  <div className="text-lg mb-1">{opt.icon}</div>
-                  <div className="text-sm font-medium">{opt.label}</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">{opt.desc}</div>
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
 
         <div className="flex gap-2 p-5 border-t border-border">
           <Button variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
           <Button
             onClick={handleSave}
-            disabled={saving || geocoding || !form.name.trim()}
+            disabled={saving || geocoding}
             className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
           >
             {saving || geocoding ? <Loader2 className="w-4 h-4 animate-spin" /> : library ? "Save Changes" : "Create Library"}

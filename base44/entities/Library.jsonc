@@ -33,7 +33,7 @@
     "is_public": {
       "type": "boolean",
       "title": "Public Library",
-      "default": true
+      "default": false
     },
     "visibility": {
       "type": "string",
@@ -42,7 +42,7 @@
         "public",
         "friends_only"
       ],
-      "default": "public"
+      "default": "friends_only"
     },
     "cover_image": {
       "type": "string",
