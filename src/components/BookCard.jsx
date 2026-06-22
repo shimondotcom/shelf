@@ -63,8 +63,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
           <div className="mt-2">
             <Button
               size="sm"
-              variant="default"
-              className="w-full h-7 text-[10px] px-2"
+              className="w-full h-8 text-xs font-medium"
               onClick={(e) => { e.stopPropagation(); onCheckout?.(); }}
             >
               Borrow
