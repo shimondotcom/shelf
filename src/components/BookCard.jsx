@@ -1,11 +1,9 @@
 import { useState } from "react";
-import { Trash2, QrCode } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import QRCodeDisplay from "./QRCodeDisplay";
 
 export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted, onUpdated }) {
-  const [showQR, setShowQR] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [toggling, setToggling] = useState(false);
 
@@ -85,17 +83,9 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
         )}
       </div>
 
-      {/* Hover actions (QR + delete) */}
+      {/* Hover actions (delete) */}
       {isOwner && (
-        <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-1">
-          <Button
-            size="icon"
-            variant="secondary"
-            className="w-7 h-7 bg-white/90 hover:bg-white shadow-sm"
-            onClick={(e) => { e.stopPropagation(); setShowQR(true); }}
-          >
-            <QrCode className="w-3.5 h-3.5" />
-          </Button>
+        <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity">
           <Button
             size="icon"
             variant="secondary"
@@ -106,10 +96,6 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
             <Trash2 className="w-3.5 h-3.5" />
           </Button>
         </div>
-      )}
-
-      {showQR && (
-        <QRCodeDisplay bookId={book.id} bookTitle={book.title} onClose={() => setShowQR(false)} />
       )}
     </div>
   );

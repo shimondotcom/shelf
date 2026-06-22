@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
+import { formatDistanceToNow } from "date-fns";
 
 const statusConfig = {
   available: { dot: "bg-green-400", label: "Available", color: "text-green-600" },
@@ -23,7 +24,7 @@ export default function Home() {
   }, [isAuthenticated, isLoadingAuth]);
 
   useEffect(() => {
-    base44.entities.Book.list("-created_date", 8).then(setRecentBooks);
+    base44.entities.Book.list("-created_date", 6).then(setRecentBooks);
   }, []);
 
   return (
@@ -69,7 +70,7 @@ export default function Home() {
           <h2 className="font-fraunces text-xl font-medium mb-5 text-center text-muted-foreground">
             Recently added to the network
           </h2>
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
             {recentBooks.map((book) => {
               const s = statusConfig[book.status] || statusConfig.available;
               return (
@@ -82,9 +83,12 @@ export default function Home() {
                     )}
                     <div className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full border border-white shadow-sm ${s.dot}`} />
                   </div>
-                  <div className="mt-1.5">
+                  <div className="mt-2">
                     <p className="text-xs font-medium leading-tight line-clamp-2">{book.title}</p>
-                    <p className={`text-xs mt-0.5 font-medium ${s.color}`}>{s.label}</p>
+                    {book.author && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{book.author}</p>}
+                    <p className="text-[10px] text-muted-foreground/70 mt-1">
+                      Added {formatDistanceToNow(new Date(book.created_date), { addSuffix: true })}
+                    </p>
                   </div>
                 </div>
               );
