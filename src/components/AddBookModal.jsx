@@ -92,17 +92,17 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-card border border-border rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-xl">
-        <div className="flex items-center justify-between p-5 border-b border-border">
-          <h2 className="font-fraunces text-xl font-medium">Add a Book</h2>
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center sm:p-4">
+      <div className="bg-card border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[92vh] flex flex-col shadow-xl">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
+          <h2 className="font-fraunces text-lg font-medium">Add a Book</h2>
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="p-4 space-y-3 overflow-y-auto flex-1">
           {/* ISBN lookup */}
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">Type or scan the ISBN (found on the back of the book)</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">ISBN (on the back of the book)</Label>
             <div className="flex gap-2">
               <Input
                 value={isbn}
@@ -122,7 +122,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
 
           {/* Cover preview + upload */}
           <div className="flex gap-3 items-start">
-            <div className="w-20 h-28 rounded-lg border border-border bg-accent flex items-center justify-center shrink-0 overflow-hidden">
+            <div className="w-16 h-22 rounded-lg border border-border bg-accent flex items-center justify-center shrink-0 overflow-hidden">
               {form.cover_image
                 ? <img src={form.cover_image} alt="cover" className="w-full h-full object-cover" />
                 : <span className="text-2xl">📖</span>
@@ -174,13 +174,13 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               placeholder="Short description..."
-              rows={3}
+              rows={2}
               className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
 
           {/* Loan availability toggle */}
-          <div className="bg-muted/40 rounded-xl p-4">
+          <div className="bg-muted/40 rounded-xl p-3">
             <Label className="text-xs text-muted-foreground mb-2 block font-medium">Availability</Label>
             <div className="flex gap-2">
               <button
@@ -223,7 +223,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
           />
         )}
 
-        <div className="flex gap-2 p-5 border-t border-border">
+        <div className="flex gap-2 px-4 py-3 border-t border-border shrink-0">
           <Button variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
           <Button
             onClick={handleSave}
