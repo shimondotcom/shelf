@@ -169,7 +169,7 @@ export default function Dashboard() {
                     <Button variant="outline" size="sm" onClick={() => setShowSetup(true)} className="gap-1">
                       <Settings className="w-3.5 h-3.5" /> Edit
                     </Button>
-                    <Link to={`/library/${library.id}`} target="_blank">
+                    <Link to={library.slug ? `/shelf/${library.slug}` : `/library/${library.id}`} target="_blank">
                       <Button variant="outline" size="sm" className="gap-1">
                         <BookOpen className="w-3.5 h-3.5" /> Public View
                       </Button>

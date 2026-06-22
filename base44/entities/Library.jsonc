@@ -6,6 +6,10 @@
       "type": "string",
       "title": "Library Name"
     },
+    "slug": {
+      "type": "string",
+      "title": "URL Slug"
+    },
     "description": {
       "type": "string",
       "title": "Description"

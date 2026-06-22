@@ -25,6 +25,16 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
     return { lat: null, lng: null };
   };
 
+  const generateSlug = (name) => {
+    return name
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .slice(0, 40);
+  };
+
   const handleSave = async () => {
     setSaving(true);
     let coords = { lat: library?.lat || null, lng: library?.lng || null };
@@ -32,7 +42,8 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
       coords = await geocodeAddress(form.address);
     }
 
-    const payload = { ...form, ...coords, owner_email: ownerEmail, owner_name: ownerName };
+    const slug = library?.slug || generateSlug(ownerName || form.name);
+    const payload = { ...form, ...coords, slug, owner_email: ownerEmail, owner_name: ownerName };
     let saved;
     if (library?.id) {
       saved = await base44.entities.Library.update(library.id, payload);

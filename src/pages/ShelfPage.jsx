@@ -1,0 +1,118 @@
+import { useState, useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, MapPin } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import BookCard from "../components/BookCard";
+import CheckoutModal from "../components/CheckoutModal";
+
+export default function ShelfPage() {
+  const { slug } = useParams();
+  const [library, setLibrary] = useState(null);
+  const [books, setBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [checkoutBook, setCheckoutBook] = useState(null);
+
+  useEffect(() => {
+    const load = async () => {
+      const libs = await base44.entities.Library.list();
+      const lib = libs.find(l => l.slug === slug);
+      if (lib) {
+        setLibrary(lib);
+        const bks = await base44.entities.Book.filter({ library_id: lib.id });
+        setBooks(bks);
+      }
+      setLoading(false);
+    };
+    load();
+  }, [slug]);
+
+  const handleBookUpdated = (updated) => {
+    setBooks((prev) => prev.map((b) => (b.id === updated.id ? updated : b)));
+    setCheckoutBook(null);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!library) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center flex-col gap-4">
+        <div className="text-5xl">📚</div>
+        <p className="text-muted-foreground">Shelf not found.</p>
+        <Link to="/"><Button variant="outline">Go Home</Button></Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <nav className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
+        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2">
+            <span className="text-2xl">📚</span>
+            <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
+          </Link>
+          <Link to="/">
+            <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground">
+              <ArrowLeft className="w-4 h-4" /> Back
+            </Button>
+          </Link>
+        </div>
+      </nav>
+
+      <div className="max-w-5xl mx-auto px-4 py-8">
+        <div className="mb-6 md:mb-8">
+          <h1 className="font-fraunces text-3xl md:text-4xl font-light mb-1">{library.name}</h1>
+          <p className="text-muted-foreground text-sm">Curated by {library.owner_name || library.owner_email}</p>
+          {library.address && (
+            <div className="flex items-center gap-1 text-muted-foreground text-sm mt-1">
+              <MapPin className="w-3.5 h-3.5" />
+              {library.address.split(",").slice(-2).join(",").trim()}
+            </div>
+          )}
+          {library.description && (
+            <p className="text-muted-foreground mt-3 max-w-xl">{library.description}</p>
+          )}
+        </div>
+
+        <div className="flex gap-4 mb-8 text-sm text-muted-foreground">
+          <span><strong className="text-foreground font-medium">{books.length}</strong> books</span>
+          <span><strong className="text-foreground font-medium">{books.filter(b => b.status === "available").length}</strong> available</span>
+        </div>
+
+        {books.length === 0 ? (
+          <div className="text-center py-16 border border-dashed border-border rounded-xl">
+            <div className="text-4xl mb-3">📖</div>
+            <p className="text-muted-foreground">No books on this shelf yet.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {books.map((book) => (
+              <BookCard
+                key={book.id}
+                book={book}
+                isOwner={false}
+                onCheckout={() => setCheckoutBook(book)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {checkoutBook && (
+        <CheckoutModal
+          book={checkoutBook}
+          isOwner={false}
+          onUpdated={handleBookUpdated}
+          onClose={() => setCheckoutBook(null)}
+        />
+      )}
+    </div>
+  );
+}

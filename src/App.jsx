@@ -8,6 +8,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import Home from './pages/Home';
 import MyLibrary from './pages/MyLibrary';
 import PublicLibrary from './pages/PublicLibrary';
+import ShelfPage from './pages/ShelfPage';
 import BookPage from './pages/BookPage';
 import ScanQR from './pages/ScanQR';
 import SearchResults from './pages/SearchResults';
@@ -48,6 +49,7 @@ const AuthenticatedApp = () => {
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/my-library" element={<MyLibrary />} />
       <Route path="/library/:libraryId" element={<PublicLibrary />} />
+      <Route path="/shelf/:slug" element={<ShelfPage />} />
       <Route path="/book/:bookId" element={<BookPage />} />
       <Route path="/scan/:qrId" element={<ScanQR />} />
       <Route path="/search" element={<SearchResults />} />
