@@ -27,7 +27,11 @@ Deno.serve(async (req) => {
 
       return Response.json({
         found: true,
-        title: book.title_long || book.title || "",
+        title: (() => {
+          const isGarbled = (s) => s && (s.replace(/[^\x00-\x7F]/g, "").length / s.length) < 0.5;
+          const t = book.title_long || book.title || "";
+          return isGarbled(t) ? (isGarbled(book.title) ? "" : book.title) : t;
+        })(),
         author: book.authors?.[0] || "",
         description: cleanDesc,
         cover_image: book.image || "",
