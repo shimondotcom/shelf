@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Plus, Settings, BookOpen, User, Users, Sparkles } from "lucide-react";
+import { Plus, Settings, BookOpen, User, Users, Sparkles, ShieldCheck } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -84,6 +84,14 @@ export default function Dashboard() {
                 <Users className="w-3.5 h-3.5" /> Friends
               </Button>
             </Link>
+            {currentUser?.role === "admin" && (
+              <Link to="/admin">
+                <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Admin</span>
+                </Button>
+              </Link>
+            )}
             <Link to="/profile">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
                 <User className="w-3.5 h-3.5" />
