@@ -46,7 +46,7 @@ export default function Profile() {
             variant="ghost"
             size="sm"
             className="gap-1.5 text-muted-foreground"
-            onClick={() => logout(true)}
+            onClick={() => base44.auth.logout(window.location.origin)}
           >
             <LogOut className="w-4 h-4" /> Sign out
           </Button>
