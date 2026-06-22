@@ -19,7 +19,7 @@ export default function Dashboard() {
   const [showAddBook, setShowAddBook] = useState(false);
   const [showSetup, setShowSetup] = useState(false);
   const [checkoutBook, setCheckoutBook] = useState(null);
-  const [activeTab, setActiveTab] = useState("browse"); // "browse" | "my-library"
+  const [activeTab, setActiveTab] = useState("my-library"); // "browse" | "my-library"
 
   useEffect(() => {
     if (isLoadingAuth) return;
@@ -114,8 +114,8 @@ export default function Dashboard() {
         {/* Tabs */}
         <div className="flex gap-1 border-b border-border mb-6">
           {[
-            { key: "browse", label: "Browse Books" },
             { key: "my-library", label: library ? "My Library" : "Share My Books" },
+            { key: "browse", label: "Browse Books" },
           ].map((tab) => (
             <button
               key={tab.key}
