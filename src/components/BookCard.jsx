@@ -54,18 +54,22 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
       <div className="p-2.5">
         <p className="text-xs font-medium leading-tight line-clamp-2 text-foreground">{book.title}</p>
         {book.author && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{book.author}</p>}
-        {isOwner && book.status !== "checked_out" && book.status !== "pending" ? (
-          <button
-            className={`inline-block mt-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded border transition-opacity hover:opacity-70 ${status.pill}`}
-            onClick={handleToggleReading}
-            disabled={toggling}
-          >
-            {status.label}
-          </button>
-        ) : (
-          <span className={`inline-block mt-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded border ${status.pill}`}>
-            {status.label}
-          </span>
+        <span className={`inline-block mt-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded border ${status.pill}`}>
+          {status.label}
+        </span>
+
+        {/* Borrow button for non-owners */}
+        {!isOwner && book.status === "available" && (
+          <div className="mt-2">
+            <Button
+              size="sm"
+              variant="default"
+              className="w-full h-7 text-[10px] px-2"
+              onClick={(e) => { e.stopPropagation(); onCheckout?.(); }}
+            >
+              Borrow
+            </Button>
+          </div>
         )}
 
         {/* Owner action buttons */}
