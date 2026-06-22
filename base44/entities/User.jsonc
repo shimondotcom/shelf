@@ -9,6 +9,11 @@
     "bio": {
       "type": "string",
       "title": "Bio"
+    },
+    "role": {
+      "type": "string",
+      "title": "Role",
+      "default": "user"
     }
   }
 }
