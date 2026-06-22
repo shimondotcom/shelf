@@ -22,11 +22,14 @@ Deno.serve(async (req) => {
       const book = data.book;
       if (!book) return Response.json({ found: false });
 
+      const rawDesc = book.synopsis || book.overview || "";
+      const cleanDesc = rawDesc.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
+
       return Response.json({
         found: true,
-        title: book.title || book.title_long || "",
+        title: book.title_long || book.title || "",
         author: book.authors?.[0] || "",
-        description: book.synopsis || book.overview || "",
+        description: cleanDesc,
         cover_image: book.image || "",
         published_year: book.date_published?.slice(0, 4) || "",
         publisher: book.publisher || "",
