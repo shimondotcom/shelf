@@ -5,7 +5,7 @@ module.exports = {
   theme: {
   	extend: {
   		fontFamily: {
-  			fraunces: ['Fraunces', 'serif'],
+  			playfair: ['Playfair Display', 'serif'],
   			inter: ['Inter', 'sans-serif'],
   			'dm-serif': ['var(--font-dm-serif)'],
   		},
