@@ -1,0 +1,65 @@
+{
+  "name": "ExtensionRequest",
+  "type": "object",
+  "properties": {
+    "book_id": {
+      "type": "string",
+      "title": "Book ID"
+    },
+    "book_title": {
+      "type": "string",
+      "title": "Book Title"
+    },
+    "library_id": {
+      "type": "string",
+      "title": "Library ID"
+    },
+    "borrower_email": {
+      "type": "string",
+      "title": "Borrower Email"
+    },
+    "borrower_name": {
+      "type": "string",
+      "title": "Borrower Name"
+    },
+    "owner_email": {
+      "type": "string",
+      "title": "Library Owner Email"
+    },
+    "original_due_date": {
+      "type": "string",
+      "title": "Original Due Date",
+      "format": "date"
+    },
+    "requested_due_date": {
+      "type": "string",
+      "title": "Requested Due Date",
+      "format": "date"
+    },
+    "reason": {
+      "type": "string",
+      "title": "Reason for Extension"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending"
+    },
+    "requested_date": {
+      "type": "string",
+      "title": "Requested Date",
+      "format": "date"
+    }
+  },
+  "required": [
+    "book_id",
+    "borrower_email",
+    "original_due_date",
+    "requested_due_date"
+  ]
+}

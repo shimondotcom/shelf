@@ -9,6 +9,7 @@ import AddBookModal from "../components/AddBookModal";
 import LibrarySetupModal from "../components/LibrarySetupModal";
 import CheckoutModal from "../components/CheckoutModal";
 import FriendsFeed from "../components/FriendsFeed";
+import LentBooksList from "../components/LentBooksList";
 
 export default function Dashboard() {
   const { user: currentUser, isAuthenticated, isLoadingAuth } = useAuth();
@@ -115,21 +116,39 @@ export default function Dashboard() {
         <div className="flex gap-1 border-b border-border mb-6">
           {[
             { key: "my-library", label: library ? "My Library" : "Share My Books" },
+            { key: "lent-books", label: "Lent Books", count: books.filter(b => b.status === "checked_out").length },
             { key: "browse", label: "Browse Books" },
           ].map((tab) => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px ${
+              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px flex items-center gap-1.5 ${
                 activeTab === tab.key
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               {tab.label}
+              {tab.count !== undefined && tab.count > 0 && (
+                <span className="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded-full">{tab.count}</span>
+              )}
             </button>
           ))}
         </div>
+
+        {/* Lent Books tab */}
+        {activeTab === "lent-books" && library && (
+          <div className="space-y-4">
+            <div>
+              <h2 className="font-fraunces text-xl font-medium mb-1">Books You've Lent</h2>
+              <p className="text-muted-foreground text-sm">Track and manage books currently with borrowers.</p>
+            </div>
+            <LentBooksList 
+              books={books.filter(b => b.status === "checked_out")}
+              onUpdated={handleBookUpdated}
+            />
+          </div>
+        )}
 
         {/* Browse tab */}
         {activeTab === "browse" && (
