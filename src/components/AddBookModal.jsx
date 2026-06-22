@@ -20,18 +20,22 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
     if (!isbn.trim()) return;
     setFetching(true);
     setNotFound(false);
-    const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn.trim()}`);
-    const data = await res.json();
-    const item = data.items?.[0];
-    if (item) {
-      const info = item.volumeInfo;
+    const res = await base44.functions.invoke('lookupBook', { isbn: isbn.trim() });
+    const data = res.data;
+    if (data?.found) {
       setForm({
-        title: info.title || "",
-        author: info.authors?.[0] || "",
-        description: info.description || "",
-        cover_image: info.imageLinks?.thumbnail?.replace("http://", "https://") || "",
-        published_year: info.publishedDate?.slice(0, 4) || "",
+        title: data.title,
+        author: data.author,
+        description: data.description,
+        cover_image: data.cover_image,
+        published_year: data.published_year,
         requires_approval: false,
+        publisher: data.publisher,
+        pages: data.pages,
+        language: data.language,
+        subjects: data.subjects,
+        edition: data.edition,
+        binding: data.binding,
       });
     } else {
       setNotFound(true);

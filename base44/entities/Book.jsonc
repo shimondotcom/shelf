@@ -30,6 +30,33 @@
       "type": "string",
       "title": "Published Year"
     },
+    "publisher": {
+      "type": "string",
+      "title": "Publisher"
+    },
+    "pages": {
+      "type": "number",
+      "title": "Pages"
+    },
+    "language": {
+      "type": "string",
+      "title": "Language"
+    },
+    "subjects": {
+      "type": "array",
+      "title": "Subjects",
+      "items": {
+        "type": "string"
+      }
+    },
+    "edition": {
+      "type": "string",
+      "title": "Edition"
+    },
+    "binding": {
+      "type": "string",
+      "title": "Binding"
+    },
     "status": {
       "type": "string",
       "title": "Status",
