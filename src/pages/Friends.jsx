@@ -34,57 +34,63 @@ export default function Friends() {
     if (!inviteEmail.trim() || inviteEmail.trim() === user.email) return;
     setSending(true);
     setSentMsg("");
-    // Check not already connected
-    const exists = connections.find(
-      (c) =>
-        (c.requester_email === user.email && c.recipient_email === inviteEmail.trim()) ||
-        (c.recipient_email === user.email && c.requester_email === inviteEmail.trim())
-    );
-    if (exists) {
-      setSentMsg("Already connected or request pending.");
-      setSending(false);
-      return;
-    }
-    const conn = await base44.entities.Connection.create({
-      requester_email: user.email,
-      requester_name: user.full_name,
-      recipient_email: inviteEmail.trim(),
-      status: "pending",
-    });
-
-    // Send invitation email with book previews
-    const libs = await base44.entities.Library.filter({ owner_email: user.email });
-    if (libs.length > 0) {
-      const library = libs[0];
-      const allBooks = await base44.entities.Book.filter({ library_id: library.id });
-      const recentBooks = allBooks.slice(0, 6);
-      const availableCount = allBooks.filter(b => b.status === "available").length;
-      
-      const bookPreviews = recentBooks.map(b => ({
-        title: b.title,
-        author: b.author || "",
-        cover_image: b.cover_image || "",
-      }));
-
-      const shelfUrl = library.owner_username 
-        ? `${window.location.origin}/shelf/${library.owner_username}`
-        : `${window.location.origin}/shelf/${library.slug}`;
-
-      await base44.functions.invoke("sendShelfInviteEmail", {
-        to: inviteEmail.trim(),
-        sender_name: user.full_name || user.email,
-        library_name: library.name,
-        book_previews: bookPreviews,
-        total_books: allBooks.length,
-        available_books: availableCount,
-        shelf_url: shelfUrl,
+    try {
+      // Check not already connected
+      const exists = connections.find(
+        (c) =>
+          (c.requester_email === user.email && c.recipient_email === inviteEmail.trim()) ||
+          (c.recipient_email === user.email && c.requester_email === inviteEmail.trim())
+      );
+      if (exists) {
+        setSentMsg("Already connected or request pending.");
+        setSending(false);
+        return;
+      }
+      const conn = await base44.entities.Connection.create({
+        requester_email: user.email,
+        requester_name: user.full_name,
+        recipient_email: inviteEmail.trim(),
+        status: "pending",
       });
-    }
 
-    setInviteEmail("");
-    setSentMsg("Invite sent!");
-    setSending(false);
-    load();
+      // Send invitation email with book previews
+      const libs = await base44.entities.Library.filter({ owner_email: user.email });
+      if (libs.length > 0) {
+        const library = libs[0];
+        const allBooks = await base44.entities.Book.filter({ library_id: library.id });
+        const recentBooks = allBooks.slice(0, 6);
+        const availableCount = allBooks.filter(b => b.status === "available").length;
+        
+        const bookPreviews = recentBooks.map(b => ({
+          title: b.title,
+          author: b.author || "",
+          cover_image: b.cover_image || "",
+        }));
+
+        const shelfUrl = library.owner_username 
+          ? `${window.location.origin}/shelf/${library.owner_username}`
+          : `${window.location.origin}/shelf/${library.slug}`;
+
+        await base44.functions.invoke("sendShelfInviteEmail", {
+          to: inviteEmail.trim(),
+          sender_name: user.full_name || user.email,
+          library_name: library.name,
+          book_previews: bookPreviews,
+          total_books: allBooks.length,
+          available_books: availableCount,
+          shelf_url: shelfUrl,
+        });
+      }
+
+      setInviteEmail("");
+      setSentMsg("Invite sent!");
+      load();
+    } catch (err) {
+      console.error("Failed to send invite:", err);
+      setSentMsg("Failed to send invite. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   const respond = async (conn, status) => {
