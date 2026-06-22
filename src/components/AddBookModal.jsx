@@ -1,9 +1,10 @@
 import { useState, useRef } from "react";
-import { X, Search, Loader2, Camera, Upload } from "lucide-react";
+import { X, Search, Loader2, Camera, ScanLine } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import BarcodeScanner from "./BarcodeScanner";
 
 export default function AddBookModal({ libraryId, onAdded, onClose }) {
   const [isbn, setIsbn] = useState("");
@@ -13,6 +14,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [loanable, setLoanable] = useState(true); // true = available, false = personal
+  const [showScanner, setShowScanner] = useState(false);
   const fileInputRef = useRef(null);
 
   const [form, setForm] = useState({
@@ -20,11 +22,12 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
     publisher: "", pages: "", language: "", subjects: [], edition: "", binding: "",
   });
 
-  const fetchByISBN = async () => {
-    if (!isbn.trim()) return;
+  const fetchByISBN = async (overrideIsbn) => {
+    const isbnToFetch = (overrideIsbn ?? isbn).trim();
+    if (!isbnToFetch) return;
     setFetching(true);
     setNotFound(false);
-    const res = await base44.functions.invoke('lookupBook', { isbn: isbn.trim() });
+    const res = await base44.functions.invoke('lookupBook', { isbn: isbnToFetch });
     const data = res.data;
     if (data?.found) {
       setForm({
@@ -99,7 +102,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
         <div className="p-5 space-y-4">
           {/* ISBN lookup */}
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">Type the ISBN to auto-fill (found on the back of the book)</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">Type or scan the ISBN (found on the back of the book)</Label>
             <div className="flex gap-2">
               <Input
                 value={isbn}
@@ -107,6 +110,9 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
                 placeholder="ISBN (e.g. 9780140449136)"
                 onKeyDown={(e) => e.key === "Enter" && fetchByISBN()}
               />
+              <Button variant="outline" onClick={() => setShowScanner(true)} className="shrink-0" title="Scan barcode">
+                <ScanLine className="w-4 h-4" />
+              </Button>
               <Button variant="outline" onClick={fetchByISBN} disabled={fetching} className="shrink-0">
                 {fetching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
               </Button>
@@ -205,6 +211,17 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
             </p>
           </div>
         </div>
+
+        {showScanner && (
+          <BarcodeScanner
+            onScanned={(code) => {
+              setIsbn(code);
+              setShowScanner(false);
+              fetchByISBN(code);
+            }}
+            onClose={() => setShowScanner(false)}
+          />
+        )}
 
         <div className="flex gap-2 p-5 border-t border-border">
           <Button variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
