@@ -6,9 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
+  const defaultDueDate = () => {
+    const d = new Date();
+    d.setDate(d.getDate() + 14);
+    return d.toISOString().split("T")[0];
+  };
   const [borrowerName, setBorrowerName] = useState(book.borrower_name || "");
   const [borrowerEmail, setBorrowerEmail] = useState(book.borrower_email || "");
-  const [dueDate, setDueDate] = useState(book.due_date || "");
+  const [dueDate, setDueDate] = useState(book.due_date || defaultDueDate());
   const [saving, setSaving] = useState(false);
 
   const isCheckedOut = book.status === "checked_out";
@@ -24,7 +29,6 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
       due_date: dueDate,
       checked_out_date: todayStr,
     });
-    // Write lending history
     await base44.entities.LendingHistory.create({
       book_id: book.id,
       book_title: book.title,
@@ -34,6 +38,16 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
       checked_out_date: todayStr,
       due_date: dueDate,
       status: "out",
+    });
+    // Send confirmation emails to both parties
+    await base44.functions.invoke("sendLoanConfirmations", {
+      book_title: book.title,
+      borrower_name: borrowerName,
+      borrower_email: borrowerEmail,
+      lender_name: book.owner_name || "your friend",
+      lender_email: null, // looked up server-side via library_id
+      library_id: book.library_id,
+      due_date: dueDate,
     });
     onUpdated(updated);
   };
