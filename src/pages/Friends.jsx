@@ -52,25 +52,34 @@ export default function Friends() {
       status: "pending",
     });
 
-    // Send invitation email using the stored template
+    // Send invitation email with book previews
     const libs = await base44.entities.Library.filter({ owner_email: user.email });
-    let bookListHtml = "";
     if (libs.length > 0) {
-      const books = await base44.entities.Book.filter({ library_id: libs[0].id }, "-created_date", 5);
-      const sampleTitles = books.slice(0, 3).map((b) => b.title);
-      if (sampleTitles.length > 0) {
-        bookListHtml = `<p style="color:#555;margin:12px 0 6px;font-size:14px;">A few books on their shelf:</p><ul style="margin:0;padding-left:20px;color:#333;font-size:14px;">${sampleTitles.map((t) => `<li style="margin-bottom:4px;">${t}</li>`).join("")}</ul>`;
-      }
-    }
-    await base44.functions.invoke("sendTemplatedEmail", {
-      template_key: "friend_invite",
-      to: inviteEmail.trim(),
-      vars: {
+      const library = libs[0];
+      const allBooks = await base44.entities.Book.filter({ library_id: library.id });
+      const recentBooks = allBooks.slice(0, 6);
+      const availableCount = allBooks.filter(b => b.status === "available").length;
+      
+      const bookPreviews = recentBooks.map(b => ({
+        title: b.title,
+        author: b.author || "",
+        cover_image: b.cover_image || "",
+      }));
+
+      const shelfUrl = library.owner_username 
+        ? `${window.location.origin}/shelf/${library.owner_username}`
+        : `${window.location.origin}/shelf/${library.slug}`;
+
+      await base44.functions.invoke("sendShelfInviteEmail", {
+        to: inviteEmail.trim(),
         sender_name: user.full_name || user.email,
-        book_list: bookListHtml,
-        app_url: window.location.origin,
-      },
-    });
+        library_name: library.name,
+        book_previews: bookPreviews,
+        total_books: allBooks.length,
+        available_books: availableCount,
+        shelf_url: shelfUrl,
+      });
+    }
 
     setInviteEmail("");
     setSentMsg("Invite sent!");
@@ -150,6 +159,9 @@ export default function Friends() {
             </Button>
           </div>
           {sentMsg && <p className="text-xs mt-2 text-muted-foreground">{sentMsg}</p>}
+          <p className="text-xs text-muted-foreground mt-3">
+            They'll receive an email with a preview of your books and a link to browse your shelf.
+          </p>
         </div>
 
         {loading ? (
