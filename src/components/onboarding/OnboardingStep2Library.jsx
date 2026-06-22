@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import AddressAutocomplete from "@/components/AddressAutocomplete";
 
-export default function OnboardingStep2Library({ user, addedBooks, onLibraryCreated, onBack }) {
+export default function OnboardingStep2Library({ user, onLibraryCreated }) {
   const [form, setForm] = useState({
     name: user?.full_name || "My Shelf",
     description: "",
@@ -35,19 +35,6 @@ export default function OnboardingStep2Library({ user, addedBooks, onLibraryCrea
       is_public: form.visibility === "public",
     });
 
-    // Add books to library
-    if (addedBooks.length > 0) {
-      const qrBase = Date.now();
-      await base44.entities.Book.bulkCreate(
-        addedBooks.map((b, i) => ({
-          ...b,
-          library_id: library.id,
-          status: "available",
-          qr_code_id: `shelf-${qrBase + i}-${Math.random().toString(36).slice(2, 7)}`,
-        }))
-      );
-    }
-
     setSaving(false);
     onLibraryCreated(library);
   };
@@ -57,8 +44,7 @@ export default function OnboardingStep2Library({ user, addedBooks, onLibraryCrea
       <div className="mb-6">
         <h1 className="font-fraunces text-2xl font-medium mb-1">Create your shelf</h1>
         <p className="text-muted-foreground text-sm">
-          Your shelf is visible only to friends.
-          {addedBooks.length > 0 && ` Your ${addedBooks.length} book${addedBooks.length > 1 ? "s" : ""} will be added automatically.`}
+          Set up your personal library. Your shelf is visible only to friends you connect with.
         </p>
       </div>
 
@@ -86,13 +72,12 @@ export default function OnboardingStep2Library({ user, addedBooks, onLibraryCrea
       </div>
 
       <div className="flex gap-3">
-        <Button variant="outline" onClick={onBack}>← Back</Button>
         <Button
           onClick={handleCreate}
           disabled={saving}
-          className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
+          className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
         >
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create Library →"}
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create My Library →"}
         </Button>
       </div>
     </div>

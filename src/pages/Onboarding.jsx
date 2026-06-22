@@ -6,8 +6,8 @@ import OnboardingStep2Library from "@/components/onboarding/OnboardingStep2Libra
 import OnboardingStep3Friends from "@/components/onboarding/OnboardingStep3Friends";
 
 const STEPS = [
-  { number: 1, label: "Add Books" },
-  { number: 2, label: "Your Library" },
+  { number: 1, label: "Your Library" },
+  { number: 2, label: "Add Books" },
   { number: 3, label: "Invite Friends" },
 ];
 
@@ -16,15 +16,14 @@ export default function Onboarding() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [libraryId, setLibraryId] = useState(null);
-  const [addedBooks, setAddedBooks] = useState([]);
 
   const handleLibraryCreated = (lib) => {
     setLibraryId(lib.id);
-    setStep(3);
+    setStep(2);
   };
 
   const handleFinish = () => {
-    navigate("/dashboard");
+    navigate("/my-library");
   };
 
   return (
@@ -65,19 +64,16 @@ export default function Onboarding() {
       {/* Step content */}
       <div className="max-w-xl mx-auto px-4 pb-12 w-full flex-1">
         {step === 1 && (
-          <OnboardingStep1Books
+          <OnboardingStep2Library
             user={user}
-            addedBooks={addedBooks}
-            setAddedBooks={setAddedBooks}
-            onNext={() => setStep(2)}
+            onLibraryCreated={handleLibraryCreated}
           />
         )}
         {step === 2 && (
-          <OnboardingStep2Library
+          <OnboardingStep1Books
             user={user}
-            addedBooks={addedBooks}
-            onLibraryCreated={handleLibraryCreated}
-            onBack={() => setStep(1)}
+            libraryId={libraryId}
+            onNext={() => setStep(3)}
           />
         )}
         {step === 3 && (

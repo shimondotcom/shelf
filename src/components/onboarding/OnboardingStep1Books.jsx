@@ -4,13 +4,15 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export default function OnboardingStep1Books({ addedBooks, setAddedBooks, onNext }) {
+export default function OnboardingStep1Books({ libraryId, onNext }) {
   const [isbn, setIsbn] = useState("");
   const [fetching, setFetching] = useState(false);
   const [preview, setPreview] = useState(null);
   const [notFound, setNotFound] = useState(false);
   const [manualForm, setManualForm] = useState({ title: "", author: "" });
   const [showManual, setShowManual] = useState(false);
+  const [addedBooks, setAddedBooks] = useState([]);
+  const [saving, setSaving] = useState(false);
 
   const lookup = async () => {
     if (!isbn.trim()) return;
@@ -28,11 +30,14 @@ export default function OnboardingStep1Books({ addedBooks, setAddedBooks, onNext
     setFetching(false);
   };
 
-  const addBook = (bookData) => {
-    const newBook = {
+  const addBook = async (bookData) => {
+    setSaving(true);
+    const qrId = `shelf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const book = await base44.entities.Book.create({
+      library_id: libraryId,
       title: bookData.title,
       author: bookData.author || "",
-      isbn: isbn.trim(),
+      isbn: isbn.trim() || undefined,
       cover_image: bookData.cover_image || "",
       published_year: bookData.published_year || "",
       publisher: bookData.publisher || "",
@@ -42,13 +47,16 @@ export default function OnboardingStep1Books({ addedBooks, setAddedBooks, onNext
       subjects: bookData.subjects || [],
       edition: bookData.edition || "",
       binding: bookData.binding || "",
-    };
-    setAddedBooks((prev) => [...prev, newBook]);
+      status: "available",
+      qr_code_id: qrId,
+    });
+    setAddedBooks((prev) => [...prev, book]);
     setIsbn("");
     setPreview(null);
     setNotFound(false);
     setShowManual(false);
     setManualForm({ title: "", author: "" });
+    setSaving(false);
   };
 
   const addManual = () => {
@@ -59,9 +67,9 @@ export default function OnboardingStep1Books({ addedBooks, setAddedBooks, onNext
   return (
     <div>
       <div className="mb-6">
-        <h1 className="font-fraunces text-2xl font-medium mb-1">Add your first books</h1>
+        <h1 className="font-fraunces text-2xl font-medium mb-1">Stock your shelf</h1>
         <p className="text-muted-foreground text-sm">
-          Find the ISBN on the back of your book (near the barcode) and type it in. We'll fill in the rest.
+          Add books from your collection. Find the ISBN on the back of a book and type it in — we'll fill in the rest automatically.
         </p>
       </div>
 
@@ -95,8 +103,8 @@ export default function OnboardingStep1Books({ addedBooks, setAddedBooks, onNext
             {preview.author && <p className="text-xs text-muted-foreground mt-0.5">{preview.author}</p>}
             {preview.published_year && <p className="text-xs text-muted-foreground">{preview.published_year}</p>}
           </div>
-          <Button size="sm" onClick={() => addBook(preview)} className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90 shrink-0">
-            <Plus className="w-3.5 h-3.5" /> Add
+          <Button size="sm" onClick={() => addBook(preview)} disabled={saving} className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90 shrink-0">
+            {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <><Plus className="w-3.5 h-3.5" /> Add</>}
           </Button>
         </div>
       )}
@@ -115,7 +123,7 @@ export default function OnboardingStep1Books({ addedBooks, setAddedBooks, onNext
             value={manualForm.author}
             onChange={(e) => setManualForm({ ...manualForm, author: e.target.value })}
           />
-          <Button size="sm" onClick={addManual} disabled={!manualForm.title.trim()} className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90">
+          <Button size="sm" onClick={addManual} disabled={!manualForm.title.trim() || saving} className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90">
             <Plus className="w-3.5 h-3.5" /> Add Book
           </Button>
         </div>
@@ -152,19 +160,13 @@ export default function OnboardingStep1Books({ addedBooks, setAddedBooks, onNext
       <div className="flex gap-3 mt-3">
         <Button
           onClick={onNext}
-          disabled={addedBooks.length === 0}
           className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
         >
           {addedBooks.length === 0
-            ? "Add a book to continue"
+            ? "Skip for now →"
             : `Continue with ${addedBooks.length} book${addedBooks.length !== 1 ? "s" : ""} →`}
         </Button>
       </div>
-      {addedBooks.length === 0 && (
-        <button onClick={onNext} className="w-full text-center text-xs text-muted-foreground mt-2 underline underline-offset-2">
-          Skip for now
-        </button>
-      )}
     </div>
   );
 }
