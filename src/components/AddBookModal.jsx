@@ -99,7 +99,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
         <div className="p-5 space-y-4">
           {/* ISBN lookup */}
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">Scan or enter ISBN to auto-fill</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">Type the ISBN to auto-fill (found on the back of the book)</Label>
             <div className="flex gap-2">
               <Input
                 value={isbn}
@@ -134,16 +134,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
                 {uploadingPhoto ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
                 {uploadingPhoto ? "Uploading…" : "Take / Upload Photo"}
               </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-1.5 text-xs w-full"
-                onClick={lookupCoverByTitle}
-                disabled={lookingUpCover || !form.title.trim()}
-              >
-                {lookingUpCover ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
-                {lookingUpCover ? "Searching…" : "Find Cover Online"}
-              </Button>
+
               <input
                 ref={fileInputRef}
                 type="file"
