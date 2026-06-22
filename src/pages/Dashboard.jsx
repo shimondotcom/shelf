@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Plus, Settings, BookOpen, Printer, User, Search, Users } from "lucide-react";
+import { Plus, Settings, BookOpen, Printer, User, Search, Users, Sparkles } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -160,9 +160,16 @@ export default function Dashboard() {
                 <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
                   Create a library to lend your books to friends. It's free and takes about a minute.
                 </p>
-                <Button onClick={() => setShowSetup(true)} className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2">
-                  <Plus className="w-4 h-4" /> Create My Library
-                </Button>
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <Link to="/onboarding">
+                    <Button className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2">
+                      <Sparkles className="w-4 h-4" /> Get Started (guided)
+                    </Button>
+                  </Link>
+                  <Button variant="outline" onClick={() => setShowSetup(true)} className="gap-2">
+                    <Plus className="w-4 h-4" /> Quick Setup
+                  </Button>
+                </div>
               </div>
             ) : (
               <>
