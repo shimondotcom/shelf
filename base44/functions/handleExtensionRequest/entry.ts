@@ -1,5 +1,29 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const RESEND_FROM = "Shelf <onboarding@resend.dev>";
+
+async function sendEmail({ to, subject, html }) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${RESEND_API_KEY}`,
+    },
+    body: JSON.stringify({
+      from: RESEND_FROM,
+      to,
+      subject,
+      html,
+    }),
+  });
+  if (!res.ok) {
+    const error = await res.text();
+    throw new Error(`Resend error: ${error}`);
+  }
+  return res.json();
+}
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -29,13 +53,14 @@ Deno.serve(async (req) => {
       });
 
       // Send email to library owner
-      const approveUrl = `${process.env.BASE44_APP_URL || 'https://localhost:5173'}/extension/${extensionRequest.id}/approve`;
-      const rejectUrl = `${process.env.BASE44_APP_URL || 'https://localhost:5173'}/extension/${extensionRequest.id}/reject`;
+      const appUrl = Deno.env.get("BASE44_APP_URL") || window.location.origin;
+      const approveUrl = `${appUrl}/extension/${extensionRequest.id}/approve`;
+      const rejectUrl = `${appUrl}/extension/${extensionRequest.id}/reject`;
 
-      await base44.asServiceRole.integrations.Core.SendEmail({
+      await sendEmail({
         to: library.owner_email,
         subject: `${user.full_name} requested a loan extension for "${book_title}"`,
-        body: `
+        html: `
           <!DOCTYPE html>
           <html>
           <head>
@@ -120,10 +145,10 @@ Deno.serve(async (req) => {
         });
       } else {
         // Notify borrower
-        await base44.asServiceRole.integrations.Core.SendEmail({
+        await sendEmail({
           to: extensionRequest.borrower_email,
           subject: `Extension request for "${extensionRequest.book_title}"`,
-          body: `
+          html: `
             <html>
             <body style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
               <h2 style="color: #ef4444;">Extension Request Update</h2>

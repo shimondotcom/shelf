@@ -18,6 +18,7 @@ import Dashboard from './pages/Dashboard';
 import Admin from './pages/Admin';
 import Friends from './pages/Friends';
 import Onboarding from './pages/Onboarding';
+import ExtensionResponse from './pages/ExtensionResponse';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -58,6 +59,7 @@ const AuthenticatedApp = () => {
       <Route path="/friends" element={<Friends />} />
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/profile" element={<Profile />} />
+      <Route path="/extension/:extensionId/:action" element={<ExtensionResponse />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

@@ -1,5 +1,29 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const RESEND_FROM = "Shelf <onboarding@resend.dev>";
+
+async function sendEmail({ to, subject, html }) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${RESEND_API_KEY}`,
+    },
+    body: JSON.stringify({
+      from: RESEND_FROM,
+      to,
+      subject,
+      html,
+    }),
+  });
+  if (!res.ok) {
+    const error = await res.text();
+    throw new Error(`Resend error: ${error}`);
+  }
+  return res.json();
+}
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -21,18 +45,18 @@ Deno.serve(async (req) => {
     }
 
     // Email to borrower
-    await base44.asServiceRole.integrations.Core.SendEmail({
+    await sendEmail({
       to: borrower_email,
       subject: `You've borrowed "${book_title}" 📚`,
-      body: `Hi ${borrower_name || 'there'},\n\nYou've successfully borrowed "${book_title}" from ${lenderName}.\n\n${dueDateFormatted ? `Please return it by ${dueDateFormatted}.` : ''}\n\nIf you need more time, just reach out to ${lenderName} to arrange an extension.\n\nEnjoy the read!\nShelf 📚`,
+      html: `<p>Hi ${borrower_name || 'there'},</p><p>You've successfully borrowed <strong>"${book_title}"</strong> from ${lenderName}.</p>${dueDateFormatted ? `<p>Please return it by <strong>${dueDateFormatted}</strong>.</p>` : ''}<p>If you need more time, just reach out to ${lenderName} to arrange an extension.</p><p>Enjoy the read!<br>Shelf 📚</p>`,
     });
 
     // Email to lender
     if (lenderEmail) {
-      await base44.asServiceRole.integrations.Core.SendEmail({
+      await sendEmail({
         to: lenderEmail,
         subject: `"${book_title}" has been lent to ${borrower_name || borrower_email}`,
-        body: `Hi ${lenderName},\n\nYou've lent "${book_title}" to ${borrower_name || borrower_email} (${borrower_email}).\n\n${dueDateFormatted ? `They should return it by ${dueDateFormatted}.` : ''}\n\nWe'll send you both a reminder as the due date approaches.\n\nShelf 📚`,
+        html: `<p>Hi ${lenderName},</p><p>You've lent <strong>"${book_title}"</strong> to ${borrower_name || borrower_email} (${borrower_email}).</p>${dueDateFormatted ? `<p>They should return it by <strong>${dueDateFormatted}</strong>.</p>` : ''}<p>We'll send you both a reminder as the due date approaches.</p><p>Shelf 📚</p>`,
       });
     }
 

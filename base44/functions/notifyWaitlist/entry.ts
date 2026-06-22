@@ -1,5 +1,29 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const RESEND_FROM = "Shelf <onboarding@resend.dev>";
+
+async function sendEmail({ to, subject, html }) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${RESEND_API_KEY}`,
+    },
+    body: JSON.stringify({
+      from: RESEND_FROM,
+      to,
+      subject,
+      html,
+    }),
+  });
+  if (!res.ok) {
+    const error = await res.text();
+    throw new Error(`Resend error: ${error}`);
+  }
+  return res.json();
+}
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -13,10 +37,10 @@ Deno.serve(async (req) => {
     if (!waitlist.length) return Response.json({ notified: 0 });
 
     await Promise.all(waitlist.map(async (entry) => {
-      await base44.asServiceRole.integrations.Core.SendEmail({
+      await sendEmail({
         to: entry.email,
         subject: `"${book_title}" is now available on Shelf!`,
-        body: `Hi ${entry.name || "there"},\n\nGreat news! "${book_title}" is now available to borrow.\n\nHead to Shelf to request it before someone else does!\n\n— The Shelf Team`,
+        html: `<p>Hi ${entry.name || "there"},</p><p>Great news! <strong>"${book_title}"</strong> is now available to borrow.</p><p>Head to Shelf to request it before someone else does!</p><p>— The Shelf Team</p>`,
       });
       await base44.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
     }));

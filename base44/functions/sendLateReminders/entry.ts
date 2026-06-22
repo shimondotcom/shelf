@@ -1,5 +1,29 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const RESEND_FROM = "Shelf <onboarding@resend.dev>";
+
+async function sendEmail({ to, subject, html }) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${RESEND_API_KEY}`,
+    },
+    body: JSON.stringify({
+      from: RESEND_FROM,
+      to,
+      subject,
+      html,
+    }),
+  });
+  if (!res.ok) {
+    const error = await res.text();
+    throw new Error(`Resend error: ${error}`);
+  }
+  return res.json();
+}
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -29,19 +53,18 @@ Deno.serve(async (req) => {
 
       if (book.due_date === soonStr) {
         // Upcoming reminder — 3 days before due
-        const emailBody = `Hi ${book.borrower_name || 'there'},\n\nJust a heads-up that "${book.title}" is due back in 3 days, on ${dueDateFormatted}.\n\nIf you need more time, just reach out to ${lenderName} to arrange an extension.\n\nHappy reading!\nShelf 📚`;
-        await base44.asServiceRole.integrations.Core.SendEmail({
+        await sendEmail({
           to: book.borrower_email,
           subject: `Reminder: "${book.title}" is due back in 3 days`,
-          body: emailBody,
+          html: `<p>Hi ${book.borrower_name || 'there'},</p><p>Just a heads-up that <strong>"${book.title}"</strong> is due back in 3 days, on <strong>${dueDateFormatted}</strong>.</p><p>If you need more time, just reach out to ${lenderName} to arrange an extension.</p><p>Happy reading!<br>Shelf 📚</p>`,
         });
         sent++;
 
         if (lenderEmail) {
-          await base44.asServiceRole.integrations.Core.SendEmail({
+          await sendEmail({
             to: lenderEmail,
             subject: `"${book.title}" is due back from ${book.borrower_name || book.borrower_email} in 3 days`,
-            body: `Hi ${lenderName},\n\nJust to let you know, "${book.title}" is due back from ${book.borrower_name || book.borrower_email} in 3 days, on ${dueDateFormatted}.\n\nShelf 📚`,
+            html: `<p>Hi ${lenderName},</p><p>Just to let you know, <strong>"${book.title}"</strong> is due back from ${book.borrower_name || book.borrower_email} in 3 days, on <strong>${dueDateFormatted}</strong>.</p><p>Shelf 📚</p>`,
           });
           sent++;
         }
@@ -49,19 +72,18 @@ Deno.serve(async (req) => {
       } else if (book.due_date < todayStr) {
         // Overdue reminder
         const daysOverdue = Math.floor((today - new Date(book.due_date)) / (1000 * 60 * 60 * 24));
-        const overdueBody = `Hi ${book.borrower_name || 'there'},\n\n"${book.title}" was due back on ${dueDateFormatted} — that's ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} ago.\n\nPlease return it when you get a chance, or reach out to ${lenderName} to arrange an extension.\n\nThanks!\nShelf 📚`;
-        await base44.asServiceRole.integrations.Core.SendEmail({
+        await sendEmail({
           to: book.borrower_email,
           subject: `"${book.title}" is ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} overdue`,
-          body: overdueBody,
+          html: `<p>Hi ${book.borrower_name || 'there'},</p><p><strong>"${book.title}"</strong> was due back on ${dueDateFormatted} — that's ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} ago.</p><p>Please return it when you get a chance, or reach out to ${lenderName} to arrange an extension.</p><p>Thanks!<br>Shelf 📚</p>`,
         });
         sent++;
 
         if (lenderEmail) {
-          await base44.asServiceRole.integrations.Core.SendEmail({
+          await sendEmail({
             to: lenderEmail,
             subject: `"${book.title}" is ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} overdue — borrowed by ${book.borrower_name || book.borrower_email}`,
-            body: `Hi ${lenderName},\n\n"${book.title}" borrowed by ${book.borrower_name || book.borrower_email} is now ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} overdue (was due ${dueDateFormatted}).\n\nShelf 📚`,
+            html: `<p>Hi ${lenderName},</p><p><strong>"${book.title}"</strong> borrowed by ${book.borrower_name || book.borrower_email} is now ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} overdue (was due ${dueDateFormatted}).</p><p>Shelf 📚</p>`,
           });
           sent++;
         }

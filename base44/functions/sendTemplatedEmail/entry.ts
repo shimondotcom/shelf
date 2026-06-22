@@ -1,5 +1,29 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const RESEND_FROM = "Shelf <onboarding@resend.dev>";
+
+async function sendEmail({ to, subject, html }) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${RESEND_API_KEY}`,
+    },
+    body: JSON.stringify({
+      from: RESEND_FROM,
+      to,
+      subject,
+      html,
+    }),
+  });
+  if (!res.ok) {
+    const error = await res.text();
+    throw new Error(`Resend error: ${error}`);
+  }
+  return res.json();
+}
+
 // Replaces {{variable}} placeholders in subject + html_body
 function applyVars(str, vars) {
   return str.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] ?? `{{${key}}}`);
@@ -25,7 +49,7 @@ Deno.serve(async (req) => {
     const subject = applyVars(tpl.subject, vars);
     const body = applyVars(tpl.html_body, vars);
 
-    await base44.asServiceRole.integrations.Core.SendEmail({ to, subject, body });
+    await sendEmail({ to, subject, html: body });
 
     return Response.json({ success: true, subject });
   } catch (error) {
