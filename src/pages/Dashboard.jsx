@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Plus, Settings, BookOpen, Printer, User, Search, Users, Sparkles } from "lucide-react";
+import { Plus, Settings, BookOpen, Printer, User, Users, Sparkles } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -8,19 +8,17 @@ import BookCard from "../components/BookCard";
 import AddBookModal from "../components/AddBookModal";
 import LibrarySetupModal from "../components/LibrarySetupModal";
 import CheckoutModal from "../components/CheckoutModal";
-import RecentlyAddedBooks from "../components/RecentlyAddedBooks";
-import AddressAutocomplete from "../components/AddressAutocomplete";
+import FriendsFeed from "../components/FriendsFeed";
 
 export default function Dashboard() {
   const { user: currentUser, isAuthenticated, isLoadingAuth } = useAuth();
-  const navigate = useNavigate();
+
   const [library, setLibrary] = useState(null);
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAddBook, setShowAddBook] = useState(false);
   const [showSetup, setShowSetup] = useState(false);
   const [checkoutBook, setCheckoutBook] = useState(null);
-  const [address, setAddress] = useState("");
   const [activeTab, setActiveTab] = useState("browse"); // "browse" | "my-library"
 
   useEffect(() => {
@@ -63,11 +61,6 @@ export default function Dashboard() {
     setBooks((prev) => prev.filter((b) => b.id !== id));
   };
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (address.trim()) navigate(`/search?address=${encodeURIComponent(address.trim())}`);
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -102,27 +95,12 @@ export default function Dashboard() {
       </nav>
 
       <div className="max-w-5xl mx-auto px-4 py-8">
-        {/* Welcome + search */}
+        {/* Welcome */}
         <div className="mb-8">
           <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">
             Welcome back, {currentUser?.full_name?.split(" ")[0] || "there"} 👋
           </h1>
-          <p className="text-muted-foreground text-sm mb-5">Find books to borrow from your friends.</p>
-
-          <form onSubmit={handleSearch} className="flex gap-2 max-w-xl">
-            <div className="flex-1">
-              <AddressAutocomplete
-                value={address}
-                onChange={setAddress}
-                onSelect={(val) => navigate(`/search?address=${encodeURIComponent(val)}`)}
-                placeholder="Search by address or neighborhood…"
-                className="h-10"
-              />
-            </div>
-            <Button type="submit" className="h-10 px-4 bg-primary text-primary-foreground hover:bg-primary/90">
-              <Search className="w-4 h-4" />
-            </Button>
-          </form>
+          <p className="text-muted-foreground text-sm">Browse books from your friends' shelves.</p>
         </div>
 
         {/* Tabs */}
@@ -147,7 +125,7 @@ export default function Dashboard() {
 
         {/* Browse tab */}
         {activeTab === "browse" && (
-          <RecentlyAddedBooks />
+          <FriendsFeed />
         )}
 
         {/* My Library tab */}
