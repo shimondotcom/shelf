@@ -144,18 +144,27 @@ export default function OnboardingStep1Books({ addedBooks, setAddedBooks, onNext
       )}
 
       {/* Navigation */}
-      <div className="flex gap-3 mt-4">
-        <Button variant="ghost" onClick={onNext} className="text-muted-foreground">
-          Skip for now
-        </Button>
+      {addedBooks.length > 0 && addedBooks.length < 3 && (
+        <p className="text-xs text-muted-foreground mt-4 text-center">
+          💡 Most people add at least 3 books — the more you share, the more you can borrow!
+        </p>
+      )}
+      <div className="flex gap-3 mt-3">
         <Button
           onClick={onNext}
           disabled={addedBooks.length === 0}
           className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
         >
-          Continue with {addedBooks.length} book{addedBooks.length !== 1 ? "s" : ""} →
+          {addedBooks.length === 0
+            ? "Add a book to continue"
+            : `Continue with ${addedBooks.length} book${addedBooks.length !== 1 ? "s" : ""} →`}
         </Button>
       </div>
+      {addedBooks.length === 0 && (
+        <button onClick={onNext} className="w-full text-center text-xs text-muted-foreground mt-2 underline underline-offset-2">
+          Skip for now
+        </button>
+      )}
     </div>
   );
 }

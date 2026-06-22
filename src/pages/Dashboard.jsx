@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Plus, Settings, BookOpen, Printer, User, Users, Sparkles } from "lucide-react";
+import { Plus, Settings, BookOpen, User, Users, Sparkles } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -166,12 +166,7 @@ export default function Dashboard() {
                         <BookOpen className="w-3.5 h-3.5" /> Public View
                       </Button>
                     </Link>
-                    <Link to="/print-stickers">
-                      <Button variant="outline" size="sm" className="gap-1">
-                        <Printer className="w-3.5 h-3.5" /> Print Stickers
-                      </Button>
-                    </Link>
-                    <Button onClick={() => setShowAddBook(true)} size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1">
+                            <Button onClick={() => setShowAddBook(true)} size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1">
                       <Plus className="w-3.5 h-3.5" /> Add Book
                     </Button>
                   </div>

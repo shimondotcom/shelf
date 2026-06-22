@@ -83,6 +83,7 @@ export default function Onboarding() {
         {step === 3 && (
           <OnboardingStep3Friends
             user={user}
+            libraryId={libraryId}
             onFinish={handleFinish}
           />
         )}

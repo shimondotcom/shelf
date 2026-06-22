@@ -11,7 +11,6 @@ import PublicLibrary from './pages/PublicLibrary';
 import BookPage from './pages/BookPage';
 import ScanQR from './pages/ScanQR';
 import SearchResults from './pages/SearchResults';
-import PrintStickers from './pages/PrintStickers';
 import Analytics from './pages/Analytics';
 import Profile from './pages/Profile';
 import Dashboard from './pages/Dashboard';
@@ -52,7 +51,6 @@ const AuthenticatedApp = () => {
       <Route path="/book/:bookId" element={<BookPage />} />
       <Route path="/scan/:qrId" element={<ScanQR />} />
       <Route path="/search" element={<SearchResults />} />
-      <Route path="/print-stickers" element={<PrintStickers />} />
       <Route path="/analytics" element={<Analytics />} />
       <Route path="/admin" element={<Admin />} />
       <Route path="/friends" element={<Friends />} />
