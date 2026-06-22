@@ -28,9 +28,16 @@ Deno.serve(async (req) => {
       return Response.json({
         found: true,
         title: (() => {
-          const isGarbled = (s) => s && (s.replace(/[^\x00-\x7F]/g, "").length / s.length) < 0.5;
-          const t = book.title_long || book.title || "";
-          return isGarbled(t) ? (isGarbled(book.title) ? "" : book.title) : t;
+          const isGarbled = (s) => {
+            if (!s) return false;
+            // Count non-ASCII characters (codepoint > 127)
+            const nonAscii = Array.from(s).filter(c => c.codePointAt(0) > 127).length;
+            return nonAscii > 2;
+          };
+          for (const candidate of [book.title_long, book.title]) {
+            if (candidate && !isGarbled(candidate)) return candidate;
+          }
+          return "";
         })(),
         author: book.authors?.[0] || "",
         description: cleanDesc,
