@@ -15,11 +15,12 @@ export default function BookCard({ book, isOwner, onCheckout, onDeleted, onUpdat
     onDeleted?.(book.id);
   };
 
-  const statusDot = {
-    available: "bg-green-400",
-    checked_out: "bg-amber-400",
-    pending: "bg-blue-400",
+  const statusConfig = {
+    available: { dot: "bg-green-400", label: "Available", pill: "bg-green-50 text-green-700 border-green-200" },
+    checked_out: { dot: "bg-amber-400", label: "Out on Loan", pill: "bg-amber-50 text-amber-700 border-amber-200" },
+    pending: { dot: "bg-blue-400", label: "Reserved", pill: "bg-blue-50 text-blue-700 border-blue-200" },
   };
+  const status = statusConfig[book.status] || statusConfig.available;
 
   return (
     <div className="group relative bg-card border border-border rounded-xl overflow-hidden hover:shadow-md transition-shadow">
@@ -33,8 +34,8 @@ export default function BookCard({ book, isOwner, onCheckout, onDeleted, onUpdat
         ) : (
           <div className="w-full h-full flex items-center justify-center text-3xl">📖</div>
         )}
-        {/* Status indicator */}
-        <div className={`absolute top-2 right-2 w-2.5 h-2.5 rounded-full ${statusDot[book.status] || "bg-muted"} border border-white shadow-sm`} />
+        {/* Status indicator dot */}
+        <div className={`absolute top-2 right-2 w-2.5 h-2.5 rounded-full ${status.dot} border border-white shadow-sm`} />
 
         {/* Overlay on hover */}
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
@@ -44,6 +45,9 @@ export default function BookCard({ book, isOwner, onCheckout, onDeleted, onUpdat
       <div className="p-2.5">
         <p className="text-xs font-medium leading-tight line-clamp-2 text-foreground">{book.title}</p>
         {book.author && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{book.author}</p>}
+        <span className={`inline-block mt-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded border ${status.pill}`}>
+          {status.label}
+        </span>
       </div>
 
       {/* Owner actions */}
