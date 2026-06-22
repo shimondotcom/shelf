@@ -46,16 +46,13 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
     setFetching(false);
   };
 
-  // Auto-lookup cover image via title+author using Open Library
+  // Auto-lookup cover image via ISBNdb title/author search
   const lookupCoverByTitle = async () => {
     if (!form.title.trim()) return;
     setLookingUpCover(true);
-    const query = encodeURIComponent(`${form.title} ${form.author}`.trim());
-    const res = await fetch(`https://openlibrary.org/search.json?q=${query}&limit=1&fields=cover_i`);
-    const json = await res.json();
-    const coverId = json?.docs?.[0]?.cover_i;
-    if (coverId) {
-      setForm(f => ({ ...f, cover_image: `https://covers.openlibrary.org/b/id/${coverId}-L.jpg` }));
+    const res = await base44.functions.invoke('lookupBook', { title: form.title, author: form.author });
+    if (res.data?.found && res.data?.cover_image) {
+      setForm(f => ({ ...f, cover_image: res.data.cover_image }));
     }
     setLookingUpCover(false);
   };
@@ -72,15 +69,12 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
   const handleSave = async () => {
     if (!form.title.trim()) return;
     setSaving(true);
-    // If no cover image set and we have a title, try to auto-fetch one
+    // If no cover image set and we have a title, try to auto-fetch one via ISBNdb
     let finalForm = { ...form };
     if (!finalForm.cover_image && finalForm.title) {
-      const query = encodeURIComponent(`${finalForm.title} ${finalForm.author}`.trim());
-      const res = await fetch(`https://openlibrary.org/search.json?q=${query}&limit=1&fields=cover_i`).catch(() => null);
-      if (res?.ok) {
-        const json = await res.json();
-        const coverId = json?.docs?.[0]?.cover_i;
-        if (coverId) finalForm.cover_image = `https://covers.openlibrary.org/b/id/${coverId}-L.jpg`;
+      const res = await base44.functions.invoke('lookupBook', { title: finalForm.title, author: finalForm.author }).catch(() => null);
+      if (res?.data?.found && res?.data?.cover_image) {
+        finalForm.cover_image = res.data.cover_image;
       }
     }
     const qrId = `shelf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
