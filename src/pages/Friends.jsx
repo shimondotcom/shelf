@@ -52,26 +52,25 @@ export default function Friends() {
       status: "pending",
     });
 
-    // Send invitation email with sample books
+    // Send invitation email using the stored template
     const libs = await base44.entities.Library.filter({ owner_email: user.email });
+    let bookListHtml = "";
     if (libs.length > 0) {
       const books = await base44.entities.Book.filter({ library_id: libs[0].id }, "-created_date", 5);
       const sampleTitles = books.slice(0, 3).map((b) => b.title);
-      const sampleHtml = sampleTitles.length > 0
-        ? `<p style="color:#555;margin:12px 0 4px;">A few books on their shelf:</p><ul style="margin:0;padding-left:20px;color:#333;">${sampleTitles.map((t) => `<li>${t}</li>`).join("")}</ul>`
-        : "";
-      await base44.integrations.Core.SendEmail({
-        to: inviteEmail.trim(),
-        subject: `${user.full_name} is sharing their library with you on Shelf`,
-        body: `<div style="font-family:Georgia,serif;max-width:480px;margin:auto;padding:24px;">
-          <h2 style="color:#6b3a1f;margin-bottom:8px;">📚 ${user.full_name} wants to share books with you</h2>
-          <p style="color:#555;line-height:1.6;">${user.full_name} has invited you to connect on <strong>Shelf</strong> — a private app for lending books to friends.</p>
-          ${sampleHtml}
-          <p style="margin-top:20px;"><a href="${window.location.origin}" style="background:#6b3a1f;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;display:inline-block;">View their shelf →</a></p>
-          <p style="color:#aaa;font-size:12px;margin-top:24px;">You'll need to sign up to browse their collection and send a borrow request.</p>
-        </div>`,
-      });
+      if (sampleTitles.length > 0) {
+        bookListHtml = `<p style="color:#555;margin:12px 0 6px;font-size:14px;">A few books on their shelf:</p><ul style="margin:0;padding-left:20px;color:#333;font-size:14px;">${sampleTitles.map((t) => `<li style="margin-bottom:4px;">${t}</li>`).join("")}</ul>`;
+      }
     }
+    await base44.functions.invoke("sendTemplatedEmail", {
+      template_key: "friend_invite",
+      to: inviteEmail.trim(),
+      vars: {
+        sender_name: user.full_name || user.email,
+        book_list: bookListHtml,
+        app_url: window.location.origin,
+      },
+    });
 
     setInviteEmail("");
     setSentMsg("Invite sent!");

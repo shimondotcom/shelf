@@ -5,8 +5,9 @@ import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
+import EmailTemplateEditor from "@/components/admin/EmailTemplateEditor";
 
-const TABS = ["Overview", "Users", "Network", "Libraries", "Books", "Activity"];
+const TABS = ["Overview", "Users", "Network", "Libraries", "Books", "Activity", "Communications"];
 
 export default function Admin() {
   const { user, isLoadingAuth } = useAuth();
@@ -259,6 +260,11 @@ export default function Admin() {
               empty="No books yet."
             />
           </Section>
+        )}
+
+        {/* Communications tab */}
+        {activeTab === "Communications" && (
+          <EmailTemplateEditor />
         )}
 
         {/* Activity tab */}
