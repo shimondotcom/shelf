@@ -53,7 +53,7 @@ export default function Friends() {
         status: "pending",
       });
 
-      // Send invitation email with book previews
+      // Send invitation email with book previews (non-blocking, best effort)
       const libs = await base44.entities.Library.filter({ owner_email: user.email });
       if (libs.length > 0) {
         const library = libs[0];
@@ -71,7 +71,8 @@ export default function Friends() {
           ? `${window.location.origin}/shelf/${library.owner_username}`
           : `${window.location.origin}/shelf/${library.slug}`;
 
-        await base44.functions.invoke("sendShelfInviteEmail", {
+        // Fire and forget - don't block on email sending
+        base44.functions.invoke("sendShelfInviteEmail", {
           to: inviteEmail.trim(),
           sender_name: user.full_name || user.email,
           library_name: library.name,
@@ -79,7 +80,7 @@ export default function Friends() {
           total_books: allBooks.length,
           available_books: availableCount,
           shelf_url: shelfUrl,
-        });
+        }).catch(err => console.error("Email send failed (non-blocking):", err));
       }
 
       setInviteEmail("");
@@ -87,7 +88,18 @@ export default function Friends() {
       load();
     } catch (err) {
       console.error("Failed to send invite:", err);
-      setSentMsg("Failed to send invite. Please try again.");
+      // Connection was created, but something else failed
+      if (connections.find(
+        (c) =>
+          (c.requester_email === user.email && c.recipient_email === inviteEmail.trim()) ||
+          (c.recipient_email === user.email && c.requester_email === inviteEmail.trim())
+      )) {
+        setInviteEmail("");
+        setSentMsg("Friend request sent! (Email delivery may fail in testing mode)");
+        load();
+      } else {
+        setSentMsg("Failed to send invite. Please try again.");
+      }
     } finally {
       setSending(false);
     }
