@@ -26,12 +26,15 @@ export default function OnboardingStep2Library({ user, onLibraryCreated }) {
       }
     }
 
-    // Create library
+    // Create library - use username as slug if available
+    const slug = user.username || user.full_name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 30);
     const library = await base44.entities.Library.create({
       ...form,
       ...coords,
+      slug,
       owner_email: user.email,
       owner_name: user.full_name,
+      owner_username: user.username,
       is_public: form.visibility === "public",
     });
 

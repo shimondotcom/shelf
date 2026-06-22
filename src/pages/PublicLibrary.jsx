@@ -28,10 +28,11 @@ export default function PublicLibrary() {
 
   const loadLibrary = async () => {
     const libs = await base44.entities.Library.list();
-    const lib = libs.find(l => l.id === libraryId);
+    // Find by ID, slug, or username
+    const lib = libs.find(l => l.id === libraryId || l.slug === libraryId || l.owner_username === libraryId);
     if (lib) {
       setLibrary(lib);
-      const bks = await base44.entities.Book.filter({ library_id: libraryId });
+      const bks = await base44.entities.Book.filter({ library_id: lib.id });
       // Sort: available books first, then unavailable
       const sorted = [...bks].sort((a, b) => {
         const aAvailable = a.status === "available" ? 0 : 1;

@@ -231,6 +231,7 @@ export default function Dashboard() {
           onClose={() => setShowSetup(false)}
           ownerEmail={currentUser?.email}
           ownerName={currentUser?.full_name}
+          ownerUsername={currentUser?.username}
         />
       )}
 

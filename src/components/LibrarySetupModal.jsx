@@ -5,13 +5,13 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
-export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmail, ownerName }) {
+export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmail, ownerName, ownerUsername }) {
   const [form, setForm] = useState({
     name: library?.name || ownerName || "My Shelf",
     description: library?.description || "",
     address: library?.address || "",
-    is_public: false,
-    visibility: "friends_only",
+    is_public: library?.is_public || false,
+    visibility: library?.visibility || "friends_only",
   });
   const [saving, setSaving] = useState(false);
   const [geocoding, setGeocoding] = useState(false);
@@ -42,8 +42,9 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
       coords = await geocodeAddress(form.address);
     }
 
-    const slug = library?.slug || generateSlug(ownerName || form.name);
-    const payload = { ...form, ...coords, slug, owner_email: ownerEmail, owner_name: ownerName };
+    // Use username as slug if available, otherwise generate from name
+    const slug = library?.slug || (ownerUsername ? ownerUsername : generateSlug(ownerName || form.name));
+    const payload = { ...form, ...coords, slug, owner_email: ownerEmail, owner_name: ownerName, owner_username: ownerUsername };
     let saved;
     if (library?.id) {
       saved = await base44.entities.Library.update(library.id, payload);

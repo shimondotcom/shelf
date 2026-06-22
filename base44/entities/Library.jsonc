@@ -34,6 +34,10 @@
       "type": "string",
       "title": "Owner Name"
     },
+    "owner_username": {
+      "type": "string",
+      "title": "Owner Username"
+    },
     "is_public": {
       "type": "boolean",
       "title": "Public Library",

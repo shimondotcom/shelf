@@ -25,7 +25,8 @@ export default function ShelfPage() {
   useEffect(() => {
     const load = async () => {
       const libs = await base44.entities.Library.list();
-      const lib = libs.find(l => l.slug === slug);
+      // Find by slug or username
+      const lib = libs.find(l => l.slug === slug || l.owner_username === slug);
       if (lib) {
         setLibrary(lib);
         const bks = await base44.entities.Book.filter({ library_id: lib.id });

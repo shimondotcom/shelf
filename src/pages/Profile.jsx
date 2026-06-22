@@ -12,9 +12,23 @@ export default function Profile() {
   const navigate = useNavigate();
   const [name, setName] = useState(user?.full_name || "");
   const [bio, setBio] = useState(user?.bio || "");
+  const [username, setUsername] = useState(user?.username || "");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // Generate username from name if not set
+  const generateUsername = () => {
+    if (!name) return "";
+    const base = name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12);
+    const random = Math.random().toString(36).substring(2, 5);
+    return base + random;
+  };
+
+  const handleGenerateUsername = () => {
+    const generated = generateUsername();
+    if (generated) setUsername(generated);
+  };
 
   if (!user) {
     base44.auth.redirectToLogin(window.location.href);
@@ -23,7 +37,7 @@ export default function Profile() {
 
   const handleSave = async () => {
     setSaving(true);
-    await base44.auth.updateMe({ full_name: name, bio });
+    await base44.auth.updateMe({ full_name: name, bio, username });
     setSaving(false);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
@@ -75,6 +89,31 @@ export default function Profile() {
           <div>
             <Label className="text-xs text-muted-foreground mb-1.5 block">Display Name</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+          </div>
+          <div>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">Username</Label>
+            <div className="flex gap-2">
+              <Input
+                value={username}
+                onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, ""))}
+                placeholder="your-username"
+                className="flex-1"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleGenerateUsername}
+                disabled={!name || !!username}
+                className="shrink-0"
+              >
+                Generate
+              </Button>
+            </div>
+            {username && (
+              <p className="text-xs text-muted-foreground mt-1">
+                Your shelf URL: <a href={`/shelf/${username}`} className="text-primary hover:underline">shelf.app/u/{username}</a>
+              </p>
+            )}
           </div>
           <div>
             <Label className="text-xs text-muted-foreground mb-1.5 block">Email</Label>

@@ -2,21 +2,13 @@
   "name": "User",
   "type": "object",
   "properties": {
-    "role": {
+    "username": {
       "type": "string",
-      "enum": [
-        "admin",
-        "user"
-      ],
-      "default": "user"
+      "title": "Username"
     },
     "bio": {
       "type": "string",
       "title": "Bio"
-    },
-    "avatar_url": {
-      "type": "string",
-      "title": "Avatar URL"
     }
   }
 }
