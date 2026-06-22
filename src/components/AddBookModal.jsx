@@ -4,7 +4,6 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 
 export default function AddBookModal({ libraryId, onAdded, onClose }) {
   const [isbn, setIsbn] = useState("");
@@ -13,7 +12,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     title: "", author: "", description: "", cover_image: "", published_year: "",
-    requires_approval: false,
+    requires_approval: true,
   });
 
   const fetchByISBN = async () => {
@@ -29,7 +28,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
         description: data.description,
         cover_image: data.cover_image,
         published_year: data.published_year,
-        requires_approval: false,
+        requires_approval: true,
         publisher: data.publisher,
         pages: data.pages,
         language: data.language,
@@ -115,16 +114,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
             />
           </div>
 
-          <div className="flex items-center justify-between py-2 border-t border-border">
-            <div>
-              <p className="text-sm font-medium">Requires approval</p>
-              <p className="text-xs text-muted-foreground">You'll approve borrowing requests manually</p>
-            </div>
-            <Switch
-              checked={form.requires_approval}
-              onCheckedChange={(v) => setForm({ ...form, requires_approval: v })}
-            />
-          </div>
+
         </div>
 
         <div className="flex gap-2 p-5 border-t border-border">
