@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { X, Search, Loader2, Camera, ScanLine } from "lucide-react";
+import { X, Search, Loader2, Camera, ScanLine, ChevronDown } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,8 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [loanable, setLoanable] = useState(true); // true = available, false = personal
   const [showScanner, setShowScanner] = useState(false);
+  const [showManualIsbn, setShowManualIsbn] = useState(false);
+  const [fetchError, setFetchError] = useState(null);
   const fileInputRef = useRef(null);
 
   const [form, setForm] = useState({
@@ -27,24 +29,30 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
     if (!isbnToFetch) return;
     setFetching(true);
     setNotFound(false);
-    const res = await base44.functions.invoke('lookupBook', { isbn: isbnToFetch });
-    const data = res.data;
-    if (data?.found) {
-      setForm({
-        title: data.title || "",
-        author: data.author || "",
-        description: data.description || "",
-        cover_image: data.cover_image || "",
-        published_year: data.published_year || "",
-        publisher: data.publisher || "",
-        pages: data.pages || "",
-        language: data.language || "",
-        subjects: data.subjects || [],
-        edition: data.edition || "",
-        binding: data.binding || "",
-      });
-    } else {
-      setNotFound(true);
+    setFetchError(null);
+    try {
+      const res = await base44.functions.invoke('lookupBook', { isbn: isbnToFetch });
+      const data = res.data;
+      if (data?.found) {
+        setForm({
+          title: data.title || "",
+          author: data.author || "",
+          description: data.description || "",
+          cover_image: data.cover_image || "",
+          published_year: data.published_year || "",
+          publisher: data.publisher || "",
+          pages: data.pages || "",
+          language: data.language || "",
+          subjects: data.subjects || [],
+          edition: data.edition || "",
+          binding: data.binding || "",
+        });
+      } else {
+        setNotFound(true);
+        setFetchError("No book found for this ISBN. You can fill in the details manually below.");
+      }
+    } catch (e) {
+      setFetchError("Something went wrong looking up this ISBN. Please try again or fill in manually.");
     }
     setFetching(false);
   };
@@ -100,25 +108,49 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
         </div>
 
         <div className="p-4 space-y-3 overflow-y-auto flex-1">
-          {/* ISBN lookup */}
-          <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">ISBN (on the back of the book)</Label>
-            <div className="flex gap-2">
-              <Input
-                value={isbn}
-                onChange={(e) => { setIsbn(e.target.value); setNotFound(false); }}
-                placeholder="ISBN (e.g. 9780140449136)"
-                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); fetchByISBN(); } }}
-              />
-              <Button variant="outline" onClick={() => setShowScanner(true)} className="shrink-0" title="Scan barcode">
-                <ScanLine className="w-4 h-4" />
+          {/* Barcode scanner — primary action */}
+          {!isbn && !form.title && (
+            <div className="flex flex-col items-center gap-3 py-4">
+              <Button
+                onClick={() => setShowScanner(true)}
+                className="w-full h-14 text-base gap-3 bg-primary text-primary-foreground hover:bg-primary/90"
+                disabled={fetching}
+              >
+                {fetching
+                  ? <><Loader2 className="w-5 h-5 animate-spin" /> Looking up book…</>
+                  : <><ScanLine className="w-5 h-5" /> Scan Barcode</>
+                }
               </Button>
-              <Button variant="outline" onClick={fetchByISBN} disabled={fetching} className="shrink-0">
-                {fetching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-              </Button>
+              {fetchError && (
+                <p className="text-xs text-destructive text-center">{fetchError}</p>
+              )}
+              <button
+                className="text-xs text-muted-foreground underline underline-offset-2 flex items-center gap-1"
+                onClick={() => setShowManualIsbn(v => !v)}
+              >
+                Type ISBN instead <ChevronDown className={`w-3 h-3 transition-transform ${showManualIsbn ? "rotate-180" : ""}`} />
+              </button>
+              {showManualIsbn && (
+                <div className="w-full flex gap-2">
+                  <Input
+                    value={isbn}
+                    onChange={(e) => { setIsbn(e.target.value); setFetchError(null); }}
+                    placeholder="e.g. 9780140449136"
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); fetchByISBN(); } }}
+                    autoFocus
+                  />
+                  <Button variant="outline" onClick={fetchByISBN} disabled={fetching} className="shrink-0">
+                    {fetching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                  </Button>
+                </div>
+              )}
             </div>
-            {notFound && <p className="text-xs text-destructive mt-1">No book found for this ISBN. Fill in details below.</p>}
-          </div>
+          )}
+
+          {/* After scan/lookup — show isbn badge + error if any */}
+          {(isbn || form.title) && fetchError && (
+            <p className="text-xs text-destructive">{fetchError}</p>
+          )}
 
           {/* Cover preview + upload */}
           <div className="flex gap-3 items-start">
@@ -216,6 +248,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
           <BarcodeScanner
             onScanned={(code) => {
               setIsbn(code);
+              setFetchError(null);
               setShowScanner(false);
               fetchByISBN(code);
             }}
