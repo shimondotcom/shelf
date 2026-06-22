@@ -1,19 +1,30 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BookOpen, ArrowRight, User } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
 
+const statusConfig = {
+  available: { dot: "bg-green-400", label: "Available", color: "text-green-600" },
+  checked_out: { dot: "bg-amber-400", label: "Borrowed", color: "text-amber-600" },
+  pending: { dot: "bg-blue-400", label: "Pending", color: "text-muted-foreground" },
+};
+
 export default function Home() {
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoadingAuth } = useAuth();
+  const [recentBooks, setRecentBooks] = useState([]);
 
   useEffect(() => {
     if (!isLoadingAuth && isAuthenticated) {
       navigate("/dashboard", { replace: true });
     }
   }, [isAuthenticated, isLoadingAuth]);
+
+  useEffect(() => {
+    base44.entities.Book.list("-created_date", 8).then(setRecentBooks);
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
@@ -51,6 +62,36 @@ export default function Home() {
           <ArrowRight className="w-4 h-4" />
         </Button>
       </div>
+
+      {/* Recently Added */}
+      {recentBooks.length > 0 && (
+        <div className="max-w-5xl mx-auto px-4 pb-12">
+          <h2 className="font-fraunces text-xl font-medium mb-5 text-center text-muted-foreground">
+            Recently added to the network
+          </h2>
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
+            {recentBooks.map((book) => {
+              const s = statusConfig[book.status] || statusConfig.available;
+              return (
+                <div key={book.id} className="group">
+                  <div className="relative aspect-[2/3] rounded-lg overflow-hidden bg-accent shadow-sm">
+                    {book.cover_image ? (
+                      <img src={book.cover_image} alt={book.title} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-2xl">📖</div>
+                    )}
+                    <div className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full border border-white shadow-sm ${s.dot}`} />
+                  </div>
+                  <div className="mt-1.5">
+                    <p className="text-xs font-medium leading-tight line-clamp-2">{book.title}</p>
+                    <p className={`text-xs mt-0.5 font-medium ${s.color}`}>{s.label}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Feature cards */}
       <div className="max-w-3xl mx-auto px-4 pb-24">
