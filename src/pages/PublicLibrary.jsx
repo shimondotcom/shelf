@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, MapPin, BookOpen } from "lucide-react";
+import { Link, useParams, useNavigate } from "react-router-dom";
+import { ArrowLeft, MapPin } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import BookCard from "../components/BookCard";
@@ -8,6 +8,7 @@ import CheckoutModal from "../components/CheckoutModal";
 
 export default function PublicLibrary() {
   const { libraryId } = useParams();
+  const navigate = useNavigate();
   const [library, setLibrary] = useState(null);
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,6 +32,12 @@ export default function PublicLibrary() {
     // Find by ID, slug, or username
     const lib = libs.find(l => l.id === libraryId || l.slug === libraryId || l.owner_username === libraryId);
     if (lib) {
+      // Redirect to clean URL if accessed by ID
+      const cleanSlug = lib.owner_username || lib.slug;
+      if (cleanSlug && libraryId !== cleanSlug && libraryId === lib.id) {
+        navigate(`/shelf/${cleanSlug}`, { replace: true });
+        return;
+      }
       setLibrary(lib);
       const bks = await base44.entities.Book.filter({ library_id: lib.id });
       // Sort: available books first, then unavailable

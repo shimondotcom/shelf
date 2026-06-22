@@ -42,9 +42,9 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
       coords = await geocodeAddress(form.address);
     }
 
-    // Use username as slug if available, otherwise generate from name
-    const slug = library?.slug || (ownerUsername ? ownerUsername : generateSlug(ownerName || form.name));
-    const payload = { ...form, ...coords, slug, owner_email: ownerEmail, owner_name: ownerName, owner_username: ownerUsername };
+    // Always use username as slug if available, otherwise generate from name
+    const slug = ownerUsername || generateSlug(ownerName || form.name);
+    const payload = { ...form, ...coords, slug, owner_email: ownerEmail, owner_name: ownerName, owner_username: ownerUsername || null };
     let saved;
     if (library?.id) {
       saved = await base44.entities.Library.update(library.id, payload);

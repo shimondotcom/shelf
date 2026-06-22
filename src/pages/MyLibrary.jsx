@@ -126,7 +126,7 @@ export default function MyLibrary() {
                 <Button variant="outline" size="sm" onClick={() => setShowSetup(true)} className="gap-1">
                   <Settings className="w-3.5 h-3.5" /> Edit
                 </Button>
-                <Link to={`/library/${library.id}`} target="_blank">
+                <Link to={`/shelf/${library.owner_username || library.slug}`} target="_blank">
                   <Button variant="outline" size="sm" className="gap-1">
                     <BookOpen className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Public View</span><span className="sm:hidden">View</span>
                   </Button>
@@ -185,6 +185,7 @@ export default function MyLibrary() {
           onClose={() => setShowSetup(false)}
           ownerEmail={currentUser?.email}
           ownerName={currentUser?.full_name}
+          ownerUsername={currentUser?.username}
         />
       )}
 
