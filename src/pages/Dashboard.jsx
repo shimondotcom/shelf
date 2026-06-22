@@ -211,6 +211,7 @@ export default function Dashboard() {
                         book={book}
                         isOwner={true}
                         onCheckout={() => setCheckoutBook(book)}
+                        onLend={() => setCheckoutBook(book)}
                         onDeleted={() => handleBookDeleted(book.id)}
                         onUpdated={handleBookUpdated}
                       />

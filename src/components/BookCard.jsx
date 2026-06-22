@@ -1,12 +1,22 @@
 import { useState } from "react";
-import { Trash2, QrCode } from "lucide-react";
+import { Trash2, QrCode, BookOpen, BookMarked } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import QRCodeDisplay from "./QRCodeDisplay";
 
-export default function BookCard({ book, isOwner, onCheckout, onDeleted, onUpdated }) {
+export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted, onUpdated }) {
   const [showQR, setShowQR] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [toggling, setToggling] = useState(false);
+
+  const handleToggleReading = async (e) => {
+    e.stopPropagation();
+    setToggling(true);
+    const newStatus = book.status === "personal" ? "available" : "personal";
+    const updated = await base44.entities.Book.update(book.id, { status: newStatus });
+    onUpdated?.(updated);
+    setToggling(false);
+  };
 
   const handleDelete = async () => {
     if (!confirm(`Delete "${book.title}"?`)) return;
@@ -49,9 +59,39 @@ export default function BookCard({ book, isOwner, onCheckout, onDeleted, onUpdat
         <span className={`inline-block mt-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded border ${status.pill}`}>
           {status.label}
         </span>
+
+        {/* Owner action buttons */}
+        {isOwner && (
+          <div className="mt-2 flex flex-col gap-1">
+            {(book.status === "available" || book.status === "checked_out") && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="w-full h-7 text-[10px] px-2"
+                onClick={(e) => { e.stopPropagation(); onLend?.(); }}
+              >
+                {book.status === "checked_out" ? "Return / Manage" : "Lend Book"}
+              </Button>
+            )}
+            {book.status !== "checked_out" && book.status !== "pending" && (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="w-full h-7 text-[10px] px-2 text-muted-foreground"
+                onClick={handleToggleReading}
+                disabled={toggling}
+              >
+                {book.status === "personal"
+                  ? <><BookMarked className="w-3 h-3 mr-1" />Mark Available</>
+                  : <><BookOpen className="w-3 h-3 mr-1" />Currently Reading</>
+                }
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Owner actions */}
+      {/* Hover actions (QR + delete) */}
       {isOwner && (
         <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-1">
           <Button
