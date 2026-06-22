@@ -63,7 +63,8 @@
       "enum": [
         "available",
         "checked_out",
-        "pending"
+        "pending",
+        "personal"
       ],
       "default": "available"
     },

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { X, Search, Loader2 } from "lucide-react";
+import { useState, useRef } from "react";
+import { X, Search, Loader2, Camera, Upload } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,11 +8,16 @@ import { Label } from "@/components/ui/label";
 export default function AddBookModal({ libraryId, onAdded, onClose }) {
   const [isbn, setIsbn] = useState("");
   const [fetching, setFetching] = useState(false);
+  const [lookingUpCover, setLookingUpCover] = useState(false);
   const [notFound, setNotFound] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [loanable, setLoanable] = useState(true); // true = available, false = personal
+  const fileInputRef = useRef(null);
+
   const [form, setForm] = useState({
     title: "", author: "", description: "", cover_image: "", published_year: "",
-    requires_approval: true,
+    publisher: "", pages: "", language: "", subjects: [], edition: "", binding: "",
   });
 
   const fetchByISBN = async () => {
@@ -23,18 +28,17 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
     const data = res.data;
     if (data?.found) {
       setForm({
-        title: data.title,
-        author: data.author,
-        description: data.description,
-        cover_image: data.cover_image,
-        published_year: data.published_year,
-        requires_approval: true,
-        publisher: data.publisher,
-        pages: data.pages,
-        language: data.language,
-        subjects: data.subjects,
-        edition: data.edition,
-        binding: data.binding,
+        title: data.title || "",
+        author: data.author || "",
+        description: data.description || "",
+        cover_image: data.cover_image || "",
+        published_year: data.published_year || "",
+        publisher: data.publisher || "",
+        pages: data.pages || "",
+        language: data.language || "",
+        subjects: data.subjects || [],
+        edition: data.edition || "",
+        binding: data.binding || "",
       });
     } else {
       setNotFound(true);
@@ -42,15 +46,49 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
     setFetching(false);
   };
 
+  // Auto-lookup cover image via title+author using Open Library
+  const lookupCoverByTitle = async () => {
+    if (!form.title.trim()) return;
+    setLookingUpCover(true);
+    const query = encodeURIComponent(`${form.title} ${form.author}`.trim());
+    const res = await fetch(`https://openlibrary.org/search.json?q=${query}&limit=1&fields=cover_i`);
+    const json = await res.json();
+    const coverId = json?.docs?.[0]?.cover_i;
+    if (coverId) {
+      setForm(f => ({ ...f, cover_image: `https://covers.openlibrary.org/b/id/${coverId}-L.jpg` }));
+    }
+    setLookingUpCover(false);
+  };
+
+  const handlePhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingPhoto(true);
+    const { file_url } = await base44.integrations.Core.UploadFile({ file });
+    setForm(f => ({ ...f, cover_image: file_url }));
+    setUploadingPhoto(false);
+  };
+
   const handleSave = async () => {
     if (!form.title.trim()) return;
     setSaving(true);
+    // If no cover image set and we have a title, try to auto-fetch one
+    let finalForm = { ...form };
+    if (!finalForm.cover_image && finalForm.title) {
+      const query = encodeURIComponent(`${finalForm.title} ${finalForm.author}`.trim());
+      const res = await fetch(`https://openlibrary.org/search.json?q=${query}&limit=1&fields=cover_i`).catch(() => null);
+      if (res?.ok) {
+        const json = await res.json();
+        const coverId = json?.docs?.[0]?.cover_i;
+        if (coverId) finalForm.cover_image = `https://covers.openlibrary.org/b/id/${coverId}-L.jpg`;
+      }
+    }
     const qrId = `shelf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const book = await base44.entities.Book.create({
       library_id: libraryId,
-      isbn: isbn.trim(),
-      ...form,
-      status: "available",
+      isbn: isbn.trim() || undefined,
+      ...finalForm,
+      status: loanable ? "available" : "personal",
       qr_code_id: qrId,
     });
     onAdded(book);
@@ -79,13 +117,49 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
                 {fetching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
               </Button>
             </div>
-            {notFound && <p className="text-xs text-destructive mt-1">No book found for this ISBN. Fill in the details manually.</p>}
+            {notFound && <p className="text-xs text-destructive mt-1">No book found for this ISBN. Fill in details below.</p>}
           </div>
 
-          {/* Preview */}
-          {form.cover_image && (
-            <img src={form.cover_image} alt="cover" className="h-28 rounded-lg object-cover" />
-          )}
+          {/* Cover preview + upload */}
+          <div className="flex gap-3 items-start">
+            <div className="w-20 h-28 rounded-lg border border-border bg-accent flex items-center justify-center shrink-0 overflow-hidden">
+              {form.cover_image
+                ? <img src={form.cover_image} alt="cover" className="w-full h-full object-cover" />
+                : <span className="text-2xl">📖</span>
+              }
+            </div>
+            <div className="flex flex-col gap-2 flex-1">
+              <Label className="text-xs text-muted-foreground block">Cover Image</Label>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 text-xs w-full"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadingPhoto}
+              >
+                {uploadingPhoto ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
+                {uploadingPhoto ? "Uploading…" : "Take / Upload Photo"}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 text-xs w-full"
+                onClick={lookupCoverByTitle}
+                disabled={lookingUpCover || !form.title.trim()}
+              >
+                {lookingUpCover ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+                {lookingUpCover ? "Searching…" : "Find Cover Online"}
+              </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={handlePhotoUpload}
+              />
+            </div>
+          </div>
 
           {/* Fields */}
           {[
@@ -114,7 +188,37 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
             />
           </div>
 
-
+          {/* Loan availability toggle */}
+          <div className="bg-muted/40 rounded-xl p-4">
+            <Label className="text-xs text-muted-foreground mb-2 block font-medium">Availability</Label>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setLoanable(true)}
+                className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium border transition-colors ${
+                  loanable
+                    ? "bg-green-50 border-green-300 text-green-700"
+                    : "bg-background border-border text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                📤 Available to borrow
+              </button>
+              <button
+                onClick={() => setLoanable(false)}
+                className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium border transition-colors ${
+                  !loanable
+                    ? "bg-primary/10 border-primary/30 text-primary"
+                    : "bg-background border-border text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                🔒 Just for me
+              </button>
+            </div>
+            <p className="text-xs text-muted-foreground mt-2">
+              {loanable
+                ? "Friends can see and request to borrow this book."
+                : "This book is on your shelf for personal tracking only."}
+            </p>
+          </div>
         </div>
 
         <div className="flex gap-2 p-5 border-t border-border">
