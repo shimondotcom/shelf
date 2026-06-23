@@ -1,9 +1,15 @@
 import { useState, useEffect } from "react";
-import { X, Loader2, User } from "lucide-react";
+import { X, Loader2, User, ChevronDown } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
   const defaultDueDate = () => {
@@ -180,24 +186,43 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
             <>
               {/* Friend selector for owners */}
               {isOwner && friends.length > 0 && (
-                <div>
+                <div className="mb-3">
                   <Label className="text-xs text-muted-foreground mb-1.5 block">Select a Friend</Label>
-                  <div className="flex flex-wrap gap-2 mb-3">
-                    {loadingFriends ? (
-                      <div className="w-6 h-6 border-2 border-muted border-t-primary rounded-full animate-spin" />
-                    ) : (
-                      friends.map((friend, idx) => (
-                        <button
-                          key={idx}
-                          onClick={() => selectFriend(friend)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-accent hover:border-primary/50 transition-colors text-xs font-medium"
-                        >
-                          <User className="w-3 h-3 text-muted-foreground" />
-                          {friend.name || friend.email.split('@')[0]}
-                        </button>
-                      ))
-                    )}
-                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-between text-sm font-normal"
+                        disabled={loadingFriends}
+                      >
+                        {borrowerEmail && friends.find(f => f.email === borrowerEmail)
+                          ? (friends.find(f => f.email === borrowerEmail).name || borrowerEmail)
+                          : "Choose a friend..."}
+                        <ChevronDown className="w-4 h-4 opacity-50" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-full max-h-60 overflow-y-auto">
+                      {loadingFriends ? (
+                        <div className="flex items-center justify-center py-2">
+                          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                        </div>
+                      ) : (
+                        friends.map((friend, idx) => (
+                          <DropdownMenuItem
+                            key={idx}
+                            onClick={() => selectFriend(friend)}
+                            className="flex items-center gap-2 cursor-pointer"
+                          >
+                            <User className="w-3.5 h-3.5 text-muted-foreground" />
+                            <div className="flex flex-col">
+                              <span className="text-sm font-medium">{friend.name || friend.email.split('@')[0]}</span>
+                              <span className="text-xs text-muted-foreground">{friend.email}</span>
+                            </div>
+                          </DropdownMenuItem>
+                        ))
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               )}
               
