@@ -94,15 +94,25 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
           finalForm.cover_image = res.data.cover_image;
         }
       }
-      // Ensure pages is a number (API returns it as number, but form stores as string)
-      if (finalForm.pages) {
-        finalForm.pages = parseInt(finalForm.pages, 10) || null;
-      }
+      // Clean up empty fields and ensure proper types
+      const cleanForm = {};
+      Object.keys(finalForm).forEach(key => {
+        const value = finalForm[key];
+        if (value === "" || value === null || value === undefined) {
+          // Skip empty fields
+          return;
+        }
+        if (key === "pages") {
+          cleanForm.pages = parseInt(value, 10) || undefined;
+        } else {
+          cleanForm[key] = value;
+        }
+      });
       const qrId = `shelf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const book = await base44.entities.Book.create({
         library_id: libraryId,
         isbn: isbn.trim() ? isbn.replace(/[^0-9Xx]/g, '') : undefined,
-        ...finalForm,
+        ...cleanForm,
         status: loanable ? "available" : "personal",
         qr_code_id: qrId,
       });
