@@ -102,59 +102,7 @@
   ],
   "rls": {
     "read": {
-      "$or": [
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        },
-        {
-          "data.library_id": {
-            "$in": {
-              "$let": {
-                "vars": {
-                  "friend_emails": {
-                    "$map": {
-                      "input": {
-                        "$filter": {
-                          "input": {
-                            "$map": {
-                              "input": {
-                                "$filter": {
-                                  "input": "$connections",
-                                  "as": "c",
-                                  "cond": {
-                                    "$eq": [
-                                      "$$c.status",
-                                      "accepted"
-                                    ]
-                                  }
-                                }
-                              },
-                              "as": "c",
-                              "in": "$$c"
-                            }
-                          },
-                          "as": "c",
-                          "cond": {
-                            "$eq": [
-                              "$$c.requester_email",
-                              "{{user.email}}"
-                            ]
-                          }
-                        }
-                      },
-                      "as": "c",
-                      "in": "$$c.recipient_email"
-                    }
-                  }
-                },
-                "in": "$friend_emails"
-              }
-            }
-          }
-        }
-      ]
+      "mode": "all_authenticated"
     },
     "create": {
       "$or": [
