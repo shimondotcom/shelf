@@ -115,7 +115,7 @@ export default function Dashboard() {
         {/* Tabs */}
         <div className="flex gap-1 border-b border-border mb-6">
           {[
-            { key: "my-library", label: library ? "My Library" : "Share My Books" },
+            { key: "my-library", label: "My Library" },
             { key: "lent-books", label: "Lent Books", count: books.filter(b => b.status === "checked_out").length },
             { key: "browse", label: "Browse Books" },
           ].map((tab) => (
