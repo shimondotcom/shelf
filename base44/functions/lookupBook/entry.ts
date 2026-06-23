@@ -12,7 +12,9 @@ Deno.serve(async (req) => {
 
     // --- ISBN lookup ---
     if (isbn) {
-      const res = await fetch(`https://api2.isbndb.com/book/${isbn.trim()}`, {
+      // Clean ISBN: remove dashes, spaces, and non-alphanumeric chars
+      const cleanIsbn = isbn.replace(/[^0-9Xx]/g, '');
+      const res = await fetch(`https://api2.isbndb.com/book/${cleanIsbn}`, {
         headers: { 'Authorization': apiKey, 'Content-Type': 'application/json' },
       });
       if (res.status === 404) return Response.json({ found: false });

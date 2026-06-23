@@ -30,7 +30,9 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
     setNotFound(false);
     setFetchError(null);
     try {
-      const res = await base44.functions.invoke('lookupBook', { isbn: isbnToFetch });
+      // Clean ISBN before sending (remove dashes, spaces)
+      const cleanIsbn = isbnToFetch.replace(/[^0-9Xx]/g, '');
+      const res = await base44.functions.invoke('lookupBook', { isbn: cleanIsbn });
       const data = res.data;
       if (data?.found) {
         setForm({
@@ -79,23 +81,30 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
   const handleSave = async () => {
     if (!form.title.trim()) return;
     setSaving(true);
-    // If no cover image set and we have a title, try to auto-fetch one via ISBNdb
-    let finalForm = { ...form };
-    if (!finalForm.cover_image && finalForm.title) {
-      const res = await base44.functions.invoke('lookupBook', { title: finalForm.title, author: finalForm.author }).catch(() => null);
-      if (res?.data?.found && res?.data?.cover_image) {
-        finalForm.cover_image = res.data.cover_image;
+    try {
+      // If no cover image set and we have a title, try to auto-fetch one via ISBNdb
+      let finalForm = { ...form };
+      if (!finalForm.cover_image && finalForm.title) {
+        const res = await base44.functions.invoke('lookupBook', { title: finalForm.title, author: finalForm.author }).catch(() => null);
+        if (res?.data?.found && res?.data?.cover_image) {
+          finalForm.cover_image = res.data.cover_image;
+        }
       }
+      const qrId = `shelf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const book = await base44.entities.Book.create({
+        library_id: libraryId,
+        isbn: isbn.trim() ? isbn.replace(/[^0-9Xx]/g, '') : undefined,
+        ...finalForm,
+        status: loanable ? "available" : "personal",
+        qr_code_id: qrId,
+      });
+      onAdded(book);
+    } catch (error) {
+      console.error('Failed to save book:', error);
+      alert('Failed to save book. Please try again.');
+    } finally {
+      setSaving(false);
     }
-    const qrId = `shelf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const book = await base44.entities.Book.create({
-      library_id: libraryId,
-      isbn: isbn.trim() || undefined,
-      ...finalForm,
-      status: loanable ? "available" : "personal",
-      qr_code_id: qrId,
-    });
-    onAdded(book);
   };
 
   return (
