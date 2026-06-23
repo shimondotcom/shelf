@@ -42,24 +42,18 @@ export default function NotificationsList({ userEmail, libraryId }) {
   }
 
   if (recentBorrows.length === 0) {
-    return (
-      <div className="text-center py-12 border border-dashed border-border rounded-xl">
-        <Book className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-        <p className="text-muted-foreground text-sm">No recent borrowing activity</p>
-      </div>
-    );
+    return null;
   }
 
   return (
     <div className="space-y-3">
-      <h3 className="font-fraunces text-lg font-medium mb-3">Recent Borrowing Activity</h3>
       {recentBorrows.map((item) => (
         <div
           key={item.id}
-          className="flex items-start gap-3 p-4 bg-card border border-border rounded-xl"
+          className="flex items-start gap-3 p-3 bg-card border border-border rounded-xl"
         >
-          <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center shrink-0">
-            <CheckCircle className="w-5 h-5 text-green-600" />
+          <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center shrink-0">
+            <CheckCircle className="w-4 h-4 text-green-600" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium">

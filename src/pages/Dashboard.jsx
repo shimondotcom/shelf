@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Plus, Settings, BookOpen, User, Users, Sparkles, ShieldCheck } from "lucide-react";
+import { Plus, Settings, BookOpen, User, Users, Sparkles, ShieldCheck, Bell } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -34,6 +34,8 @@ export default function Dashboard() {
     if (currentUser?.email) loadLibraries();
   }, [currentUser?.email, isLoadingAuth, isAuthenticated]);
 
+  const [totalLentBooks, setTotalLentBooks] = useState(0);
+
   const loadLibraries = async () => {
     setLoading(true);
     const libs = await base44.entities.Library.filter({ owner_email: currentUser.email });
@@ -42,6 +44,10 @@ export default function Dashboard() {
       setSelectedLibraryId(libs[0].id);
       const bks = await base44.entities.Book.filter({ library_id: libs[0].id });
       setBooks(bks);
+      // Calculate total lent books across all libraries
+      const allBooks = await base44.entities.Book.list();
+      const lentCount = allBooks.filter(b => libs.some(l => l.id === b.library_id) && b.status === "checked_out").length;
+      setTotalLentBooks(lentCount);
     }
     setLoading(false);
   };
@@ -50,6 +56,10 @@ export default function Dashboard() {
     setSelectedLibraryId(libraryId);
     const bks = await base44.entities.Book.filter({ library_id: libraryId });
     setBooks(bks);
+    // Recalculate total lent books
+    const allBooks = await base44.entities.Book.list();
+    const lentCount = allBooks.filter(b => libraries.some(l => l.id === b.library_id) && b.status === "checked_out").length;
+    setTotalLentBooks(lentCount);
   };
 
   const handleLibrarySaved = (lib) => {
@@ -119,6 +129,19 @@ export default function Dashboard() {
                 </Button>
               </Link>
             )}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-1.5 text-muted-foreground relative"
+              onClick={() => setActiveTab("notifications")}
+            >
+              <Bell className="w-4 h-4" />
+              {totalLentBooks > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-medium rounded-full flex items-center justify-center">
+                  {totalLentBooks}
+                </span>
+              )}
+            </Button>
             <Link to="/profile">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
                 <User className="w-3.5 h-3.5" />
@@ -143,7 +166,6 @@ export default function Dashboard() {
           {[
             { key: "my-library", label: "My Library" },
             { key: "lent-books", label: "Lent Books", count: books.filter(b => b.status === "checked_out").length },
-            { key: "notifications", label: "Notifications" },
             { key: "browse", label: "Browse Books" },
           ].map((tab) => (
             <button
@@ -180,13 +202,18 @@ export default function Dashboard() {
         )}
 
         {/* Notifications tab */}
-        {activeTab === "notifications" && selectedLibraryId && (
+        {activeTab === "notifications" && (
           <div className="space-y-4">
             <div>
               <h2 className="font-fraunces text-xl font-medium mb-1">Notifications</h2>
-              <p className="text-muted-foreground text-sm">Recent borrowing activity from your library.</p>
+              <p className="text-muted-foreground text-sm">Recent borrowing activity from all your libraries.</p>
             </div>
-            <NotificationsList userEmail={currentUser.email} libraryId={selectedLibraryId} />
+            {libraries.map((lib) => (
+              <div key={lib.id} className="space-y-3">
+                <h3 className="font-medium text-sm text-muted-foreground">{lib.name}</h3>
+                <NotificationsList userEmail={currentUser.email} libraryId={lib.id} />
+              </div>
+            ))}
           </div>
         )}
 
