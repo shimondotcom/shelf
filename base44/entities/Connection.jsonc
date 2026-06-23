@@ -32,5 +32,19 @@
   "required": [
     "requester_email",
     "recipient_email"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "mode": "all_authenticated"
+    },
+    "create": {
+      "mode": "authenticated"
+    },
+    "update": {
+      "mode": "authenticated"
+    },
+    "delete": {
+      "mode": "authenticated"
+    }
+  }
 }
