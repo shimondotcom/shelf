@@ -11,6 +11,7 @@ import CheckoutModal from "../components/CheckoutModal";
 import FriendsFeed from "../components/FriendsFeed";
 import LentBooksList from "../components/LentBooksList";
 import NotificationsList from "../components/NotificationsList";
+import DashboardTutorial from "../components/DashboardTutorial";
 
 const categoryIcons = {
   home: Home,
@@ -44,6 +45,7 @@ export default function Dashboard() {
   const [addBookLibraryId, setAddBookLibraryId] = useState(null);
   const [activeTab, setActiveTab] = useState("my-library");
   const [totalLentBooks, setTotalLentBooks] = useState(0);
+  const [showTutorial, setShowTutorial] = useState(false);
 
   useEffect(() => {
     if (isLoadingAuth) return;
@@ -51,7 +53,14 @@ export default function Dashboard() {
       base44.auth.redirectToLogin(window.location.href);
       return;
     }
-    if (currentUser?.email) loadLibraries();
+    if (currentUser?.email) {
+      loadLibraries();
+      // Show tutorial for first-time users
+      const hasSeenTutorial = localStorage.getItem("shelf_tutorial_seen");
+      if (!hasSeenTutorial) {
+        setShowTutorial(true);
+      }
+    }
   }, [currentUser?.email, isLoadingAuth, isAuthenticated]);
 
   const loadLibraries = async () => {
@@ -125,6 +134,11 @@ export default function Dashboard() {
     setShowAddBook(true);
   };
 
+  const handleTutorialComplete = () => {
+    localStorage.setItem("shelf_tutorial_seen", "true");
+    setShowTutorial(false);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -161,6 +175,7 @@ export default function Dashboard() {
               size="sm"
               className="gap-1.5 text-muted-foreground relative"
               onClick={() => setActiveTab("notifications")}
+              data-tutorial="notifications-tab"
             >
               <Bell className="w-4 h-4" />
               {totalLentBooks > 0 && (
@@ -193,7 +208,8 @@ export default function Dashboard() {
           {[
             { key: "my-library", label: "My Libraries" },
             { key: "lent-books", label: "Lent Books", count: totalLentBooks },
-            { key: "browse", label: "Browse Books" },
+            { key: "browse", label: "Browse Books", "data-tutorial": "browse-tab" },
+            { key: "notifications", label: "Notifications", "data-tutorial": "notifications-tab" },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -203,6 +219,7 @@ export default function Dashboard() {
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
+              {...(tab["data-tutorial"] ? { "data-tutorial": tab["data-tutorial"] } : {})}
             >
               {tab.label}
               {tab.count !== undefined && tab.count > 0 && (
@@ -265,7 +282,7 @@ export default function Dashboard() {
 
         {/* My Libraries tab */}
         {activeTab === "my-library" && (
-          <>
+          <div data-tutorial="my-library">
             {libraries.length === 0 ? (
               <div className="text-center py-20 border border-dashed border-border rounded-2xl">
                 <div className="text-5xl mb-4">🏡</div>
@@ -308,7 +325,13 @@ export default function Dashboard() {
                           )}
                         </div>
                         <div className="flex flex-wrap gap-2">
-                          <Button variant="outline" size="sm" onClick={() => { setEditLibrary(lib); setShowSetup(true); }} className="gap-1">
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            onClick={() => { setEditLibrary(lib); setShowSetup(true); }} 
+                            className="gap-1"
+                            data-tutorial="edit-lib-btn"
+                          >
                             <Settings className="w-3.5 h-3.5" /> Edit
                           </Button>
                           <Link to={`/shelf/${currentUser?.username}/${lib.slug}`} target="_blank">
@@ -316,7 +339,12 @@ export default function Dashboard() {
                               <BookOpen className="w-3.5 h-3.5" /> Public View
                             </Button>
                           </Link>
-                          <Button onClick={() => handleAddBook(lib.id)} size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1">
+                          <Button 
+                            onClick={() => handleAddBook(lib.id)} 
+                            size="sm" 
+                            className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1"
+                            data-tutorial="add-book-btn"
+                          >
                             <Plus className="w-3.5 h-3.5" /> Add Book
                           </Button>
                         </div>
@@ -367,7 +395,7 @@ export default function Dashboard() {
                 })}
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
 
@@ -402,6 +430,13 @@ export default function Dashboard() {
           isOwner={true}
           onUpdated={handleBookUpdated}
           onClose={() => setCheckoutBook(null)}
+        />
+      )}
+
+      {showTutorial && (
+        <DashboardTutorial 
+          onComplete={handleTutorialComplete}
+          hasLibraries={libraries.length > 0}
         />
       )}
     </div>
