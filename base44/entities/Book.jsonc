@@ -96,33 +96,7 @@
   ],
   "rls": {
     "read": {
-      "$or": [
-        {
-          "data.library_id": {
-            "$in": {
-              "subquery": {
-                "entity": "Library",
-                "filter": {
-                  "$or": [
-                    {
-                      "data.owner_email": "{{user.email}}"
-                    },
-                    {
-                      "data.is_public": true
-                    }
-                  ]
-                },
-                "select": "id"
-              }
-            }
-          }
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "mode": "all_authenticated"
     },
     "create": {
       "$or": [
@@ -147,33 +121,7 @@
       ]
     },
     "update": {
-      "$or": [
-        {
-          "data.library_id": {
-            "$in": {
-              "subquery": {
-                "entity": "Library",
-                "filter": {
-                  "$or": [
-                    {
-                      "data.owner_email": "{{user.email}}"
-                    },
-                    {
-                      "data.is_public": true
-                    }
-                  ]
-                },
-                "select": "id"
-              }
-            }
-          }
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "mode": "all_authenticated"
     },
     "delete": {
       "$or": [
