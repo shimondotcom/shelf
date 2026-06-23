@@ -56,23 +56,18 @@ export default function Dashboard() {
 
   const loadLibraries = async () => {
     setLoading(true);
-    console.log('[Dashboard] Loading libraries for:', currentUser.email);
     const libs = await base44.entities.Library.filter({ owner_email: currentUser.email });
-    console.log('[Dashboard] Found libraries:', libs.length, libs.map(l => ({ id: l.id, name: l.name })));
     setLibraries(libs);
     
     const booksByLibrary = {};
     let totalLent = 0;
     
     for (const lib of libs) {
-      console.log('[Dashboard] Loading books for library:', lib.id, lib.name);
       const books = await base44.entities.Book.filter({ library_id: lib.id });
-      console.log('[Dashboard] Found books:', books.length, 'for library', lib.name);
       booksByLibrary[lib.id] = books;
       totalLent += books.filter(b => b.status === "checked_out").length;
     }
     
-    console.log('[Dashboard] Final booksByLibrary:', Object.keys(booksByLibrary), 'Total books:', Object.values(booksByLibrary).reduce((sum, arr) => sum + arr.length, 0));
     setLibraryBooks(booksByLibrary);
     setTotalLentBooks(totalLent);
     setLoading(false);
