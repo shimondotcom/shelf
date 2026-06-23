@@ -95,53 +95,17 @@
     "title"
   ],
   "rls": {
-    "read": true,
+    "read": {
+      "mode": "all_authenticated"
+    },
     "create": {
       "mode": "all_authenticated"
     },
     "update": {
-      "$or": [
-        {
-          "data.library_id": {
-            "$in": {
-              "subquery": {
-                "entity": "Library",
-                "filter": {
-                  "data.owner_email": "{{user.email}}"
-                },
-                "select": "id"
-              }
-            }
-          }
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "mode": "all_authenticated"
     },
     "delete": {
-      "$or": [
-        {
-          "data.library_id": {
-            "$in": {
-              "subquery": {
-                "entity": "Library",
-                "filter": {
-                  "data.owner_email": "{{user.email}}"
-                },
-                "select": "id"
-              }
-            }
-          }
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "mode": "all_authenticated"
     }
   }
 }
