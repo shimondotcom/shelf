@@ -33,14 +33,10 @@ export default function Dashboard() {
 
   const loadLibrary = async () => {
     setLoading(true);
-    console.log("Loading library for:", currentUser.email);
     const libs = await base44.entities.Library.filter({ owner_email: currentUser.email });
-    console.log("Libraries found:", libs.length, libs);
     if (libs.length > 0) {
       setLibrary(libs[0]);
-      console.log("Loading books for library:", libs[0].id);
       const bks = await base44.entities.Book.filter({ library_id: libs[0].id });
-      console.log("Books found:", bks.length, bks.map(b => b.title));
       setBooks(bks);
     }
     setLoading(false);
