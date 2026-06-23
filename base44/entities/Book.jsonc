@@ -93,5 +93,37 @@
   "required": [
     "library_id",
     "title"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "mode": "all_authenticated"
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "email": "{{user.email}}"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "email": "{{user.email}}"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "email": "{{user.email}}"
+          }
+        }
+      ]
+    }
+  }
 }
