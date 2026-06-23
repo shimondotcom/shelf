@@ -15,7 +15,6 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [loanable, setLoanable] = useState(true); // true = available, false = personal
   const [showScanner, setShowScanner] = useState(false);
-  const [showManualIsbn, setShowManualIsbn] = useState(false);
   const [fetchError, setFetchError] = useState(null);
   const fileInputRef = useRef(null);
 
@@ -108,9 +107,9 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
         </div>
 
         <div className="p-4 space-y-3 overflow-y-auto flex-1">
-          {/* Barcode scanner — primary action */}
+          {/* Barcode scanner or manual ISBN entry */}
           {!isbn && !form.title && (
-            <div className="flex flex-col items-center gap-3 py-4">
+            <div className="flex flex-col gap-3 py-2">
               <Button
                 onClick={() => setShowScanner(true)}
                 className="w-full h-14 text-base gap-3 bg-primary text-primary-foreground hover:bg-primary/90"
@@ -121,35 +120,31 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
                   : <><ScanLine className="w-5 h-5" /> Scan Barcode</>
                 }
               </Button>
-              {fetchError && (
-                <p className="text-xs text-destructive text-center">{fetchError}</p>
-              )}
-              <button
-                className="text-xs text-muted-foreground underline underline-offset-2 flex items-center gap-1"
-                onClick={() => setShowManualIsbn(v => !v)}
-              >
-                Type ISBN instead <ChevronDown className={`w-3 h-3 transition-transform ${showManualIsbn ? "rotate-180" : ""}`} />
-              </button>
-              {showManualIsbn && (
-                <div className="w-full flex gap-2">
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border"></div></div>
+                <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">or</span></div>
+              </div>
+              <div>
+                <Label className="text-xs text-muted-foreground mb-1.5 block">Enter ISBN</Label>
+                <div className="flex gap-2">
                   <Input
                     value={isbn}
-                    onChange={(e) => { setIsbn(e.target.value); setFetchError(null); }}
+                    onChange={(e) => { setIsbn(e.target.value); setFetchError(null); setNotFound(false); }}
                     placeholder="e.g. 9780140449136"
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); fetchByISBN(); } }}
-                    autoFocus
                   />
-                  <Button variant="outline" onClick={fetchByISBN} disabled={fetching} className="shrink-0">
+                  <Button variant="outline" onClick={fetchByISBN} disabled={fetching || !isbn.trim()} className="shrink-0">
                     {fetching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
                   </Button>
                 </div>
-              )}
+                {notFound && <p className="text-xs text-amber-600 mt-1.5">No book found. You can fill in details manually below.</p>}
+              </div>
             </div>
           )}
 
-          {/* After scan/lookup — show isbn badge + error if any */}
-          {(isbn || form.title) && fetchError && (
-            <p className="text-xs text-destructive">{fetchError}</p>
+          {/* After scan/lookup — show error if any */}
+          {fetchError && (
+            <p className="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-lg p-2">{fetchError}</p>
           )}
 
           {/* Cover preview + upload */}
