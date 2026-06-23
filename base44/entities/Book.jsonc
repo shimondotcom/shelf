@@ -96,7 +96,39 @@
   ],
   "rls": {
     "read": {
-      "mode": "all_authenticated"
+      "$or": [
+        {
+          "data.library_id": {
+            "$in": {
+              "subquery": {
+                "entity": "Library",
+                "filter": {
+                  "data.owner_email": "{{user.email}}"
+                },
+                "select": "id"
+              }
+            }
+          }
+        },
+        {
+          "data.library_id": {
+            "$in": {
+              "subquery": {
+                "entity": "Library",
+                "filter": {
+                  "data.is_public": true
+                },
+                "select": "id"
+              }
+            }
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     },
     "create": {
       "$or": [
@@ -121,7 +153,40 @@
       ]
     },
     "update": {
-      "mode": "all_authenticated"
+      "$or": [
+        {
+          "data.library_id": {
+            "$in": {
+              "subquery": {
+                "entity": "Library",
+                "filter": {
+                  "data.owner_email": "{{user.email}}"
+                },
+                "select": "id"
+              }
+            }
+          }
+        },
+        {
+          "data.library_id": {
+            "$in": {
+              "subquery": {
+                "entity": "Library",
+                "filter": {
+                  "data.is_public": true,
+                  "data.owner_email": "{{user.email}}"
+                },
+                "select": "id"
+              }
+            }
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     },
     "delete": {
       "$or": [
