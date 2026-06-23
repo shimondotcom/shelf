@@ -43,6 +43,8 @@ Deno.serve(async (req) => {
     const libraryMap = {};
     for (const lib of allLibraries) libraryMap[lib.id] = lib;
 
+    const iconHtml = `<div style="text-align:center;margin-bottom:16px;"><img src="https://media.base44.com/images/public/69dce11f21a53c36c64f1f25/affd6d008_generated_image.png" alt="Shelf" width="56" height="56" style="border-radius:12px;" /></div>`;
+
     let sent = 0;
 
     for (const book of checkedOut) {
@@ -56,7 +58,7 @@ Deno.serve(async (req) => {
         await sendEmail({
           to: book.borrower_email,
           subject: `Reminder: "${book.title}" is due back in 3 days`,
-          html: `<p>Hi ${book.borrower_name || 'there'},</p><p>Just a heads-up that <strong>"${book.title}"</strong> is due back in 3 days, on <strong>${dueDateFormatted}</strong>.</p><p>If you need more time, just reach out to ${lenderName} to arrange an extension.</p><p>Happy reading!<br>Shelf 📚</p>`,
+          html: `${iconHtml}<p>Hi ${book.borrower_name || 'there'},</p><p>Just a heads-up that <strong>"${book.title}"</strong> is due back in 3 days, on <strong>${dueDateFormatted}</strong>.</p><p>If you need more time, just reach out to ${lenderName} to arrange an extension.</p><p>Happy reading!<br>Shelf 📚</p>`,
         });
         sent++;
 
@@ -64,7 +66,7 @@ Deno.serve(async (req) => {
           await sendEmail({
             to: lenderEmail,
             subject: `"${book.title}" is due back from ${book.borrower_name || book.borrower_email} in 3 days`,
-            html: `<p>Hi ${lenderName},</p><p>Just to let you know, <strong>"${book.title}"</strong> is due back from ${book.borrower_name || book.borrower_email} in 3 days, on <strong>${dueDateFormatted}</strong>.</p><p>Shelf 📚</p>`,
+            html: `${iconHtml}<p>Hi ${lenderName},</p><p>Just to let you know, <strong>"${book.title}"</strong> is due back from ${book.borrower_name || book.borrower_email} in 3 days, on <strong>${dueDateFormatted}</strong>.</p><p>Shelf 📚</p>`,
           });
           sent++;
         }
@@ -75,7 +77,7 @@ Deno.serve(async (req) => {
         await sendEmail({
           to: book.borrower_email,
           subject: `"${book.title}" is ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} overdue`,
-          html: `<p>Hi ${book.borrower_name || 'there'},</p><p><strong>"${book.title}"</strong> was due back on ${dueDateFormatted} — that's ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} ago.</p><p>Please return it when you get a chance, or reach out to ${lenderName} to arrange an extension.</p><p>Thanks!<br>Shelf 📚</p>`,
+          html: `${iconHtml}<p>Hi ${book.borrower_name || 'there'},</p><p><strong>"${book.title}"</strong> was due back on ${dueDateFormatted} — that's ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} ago.</p><p>Please return it when you get a chance, or reach out to ${lenderName} to arrange an extension.</p><p>Thanks!<br>Shelf 📚</p>`,
         });
         sent++;
 
@@ -83,7 +85,7 @@ Deno.serve(async (req) => {
           await sendEmail({
             to: lenderEmail,
             subject: `"${book.title}" is ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} overdue — borrowed by ${book.borrower_name || book.borrower_email}`,
-            html: `<p>Hi ${lenderName},</p><p><strong>"${book.title}"</strong> borrowed by ${book.borrower_name || book.borrower_email} is now ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} overdue (was due ${dueDateFormatted}).</p><p>Shelf 📚</p>`,
+            html: `${iconHtml}<p>Hi ${lenderName},</p><p><strong>"${book.title}"</strong> borrowed by ${book.borrower_name || book.borrower_email} is now ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} overdue (was due ${dueDateFormatted}).</p><p>Shelf 📚</p>`,
           });
           sent++;
         }

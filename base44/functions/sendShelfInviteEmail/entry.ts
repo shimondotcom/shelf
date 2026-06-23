@@ -111,7 +111,8 @@ Deno.serve(async (req) => {
 </head>
 <body>
   <div class="header">
-    <h1>📚 Shelf</h1>
+    <img src="https://media.base44.com/images/public/69dce11f21a53c36c64f1f25/affd6d008_generated_image.png" alt="Shelf" width="56" height="56" style="border-radius: 12px; margin-bottom: 10px; display: block; margin-left: auto; margin-right: auto;" />
+    <h1>Shelf</h1>
     <p>Share books with friends</p>
   </div>
 

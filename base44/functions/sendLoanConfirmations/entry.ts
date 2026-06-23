@@ -44,11 +44,13 @@ Deno.serve(async (req) => {
       }
     }
 
+    const iconHtml = `<div style="text-align:center;margin-bottom:16px;"><img src="https://media.base44.com/images/public/69dce11f21a53c36c64f1f25/affd6d008_generated_image.png" alt="Shelf" width="56" height="56" style="border-radius:12px;" /></div>`;
+
     // Email to borrower
     await sendEmail({
       to: borrower_email,
       subject: `You've borrowed "${book_title}" 📚`,
-      html: `<p>Hi ${borrower_name || 'there'},</p><p>You've successfully borrowed <strong>"${book_title}"</strong> from ${lenderName}.</p>${dueDateFormatted ? `<p>Please return it by <strong>${dueDateFormatted}</strong>.</p>` : ''}<p>If you need more time, just reach out to ${lenderName} to arrange an extension.</p><p>Enjoy the read!<br>Shelf 📚</p>`,
+      html: `${iconHtml}<p>Hi ${borrower_name || 'there'},</p><p>You've successfully borrowed <strong>"${book_title}"</strong> from ${lenderName}.</p>${dueDateFormatted ? `<p>Please return it by <strong>${dueDateFormatted}</strong>.</p>` : ''}<p>If you need more time, just reach out to ${lenderName} to arrange an extension.</p><p>Enjoy the read!<br>Shelf 📚</p>`,
     });
 
     // Email to lender
@@ -56,7 +58,7 @@ Deno.serve(async (req) => {
       await sendEmail({
         to: lenderEmail,
         subject: `"${book_title}" has been lent to ${borrower_name || borrower_email}`,
-        html: `<p>Hi ${lenderName},</p><p>You've lent <strong>"${book_title}"</strong> to ${borrower_name || borrower_email} (${borrower_email}).</p>${dueDateFormatted ? `<p>They should return it by <strong>${dueDateFormatted}</strong>.</p>` : ''}<p>We'll send you both a reminder as the due date approaches.</p><p>Shelf 📚</p>`,
+        html: `${iconHtml}<p>Hi ${lenderName},</p><p>You've lent <strong>"${book_title}"</strong> to ${borrower_name || borrower_email} (${borrower_email}).</p>${dueDateFormatted ? `<p>They should return it by <strong>${dueDateFormatted}</strong>.</p>` : ''}<p>We'll send you both a reminder as the due date approaches.</p><p>Shelf 📚</p>`,
       });
     }
 
