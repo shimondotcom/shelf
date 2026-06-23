@@ -101,9 +101,7 @@
     "title"
   ],
   "rls": {
-    "read": {
-      "mode": "all_authenticated"
-    },
+    "read": true,
     "create": {
       "$or": [
         {
