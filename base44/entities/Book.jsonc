@@ -105,13 +105,31 @@
       "mode": "all_authenticated"
     },
     "create": {
-      "mode": "all_authenticated"
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     },
     "update": {
-      "mode": "all_authenticated"
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     },
     "delete": {
-      "mode": "all_authenticated"
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     }
   }
 }
