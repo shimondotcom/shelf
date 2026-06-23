@@ -6,7 +6,6 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import Home from './pages/Home';
-import MyLibrary from './pages/MyLibrary';
 import PublicLibrary from './pages/PublicLibrary';
 import ShelfPage from './pages/ShelfPage';
 import BookPage from './pages/BookPage';
@@ -48,7 +47,6 @@ const AuthenticatedApp = () => {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/my-library" element={<MyLibrary />} />
       <Route path="/library/:libraryId" element={<PublicLibrary />} />
       <Route path="/shelf/:slug" element={<ShelfPage />} />
       <Route path="/book/:bookId" element={<BookPage />} />
