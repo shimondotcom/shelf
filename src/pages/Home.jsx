@@ -18,7 +18,7 @@ export default function Home() {
   const [recentBooks, setRecentBooks] = useState([]);
 
   useEffect(() => {
-    // Fetch recent books immediately (works for authenticated users)
+    // Fetch recent books immediately for all visitors
     base44.functions.invoke('getRecentBooks').then(res => {
       if (res.data?.books) {
         setRecentBooks(res.data.books);
@@ -27,12 +27,9 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    // Redirect authenticated users after a brief delay so they can see the page
+    // Redirect authenticated users to dashboard
     if (!isLoadingAuth && isAuthenticated) {
-      const timer = setTimeout(() => {
-        navigate("/dashboard", { replace: true });
-      }, 100);
-      return () => clearTimeout(timer);
+      navigate("/dashboard", { replace: true });
     }
   }, [isAuthenticated, isLoadingAuth, navigate]);
 
