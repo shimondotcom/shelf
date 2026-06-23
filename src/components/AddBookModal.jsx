@@ -42,7 +42,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
           cover_image: data.cover_image || "",
           published_year: data.published_year || "",
           publisher: data.publisher || "",
-          pages: data.pages || "",
+          pages: data.pages ? String(data.pages) : "",
           language: data.language || "",
           subjects: data.subjects || [],
           edition: data.edition || "",
@@ -80,6 +80,10 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
 
   const handleSave = async () => {
     if (!form.title.trim()) return;
+    if (!libraryId) {
+      alert('No library selected. Please create a library first.');
+      return;
+    }
     setSaving(true);
     try {
       // If no cover image set and we have a title, try to auto-fetch one via ISBNdb
@@ -89,6 +93,10 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
         if (res?.data?.found && res?.data?.cover_image) {
           finalForm.cover_image = res.data.cover_image;
         }
+      }
+      // Ensure pages is a number (API returns it as number, but form stores as string)
+      if (finalForm.pages) {
+        finalForm.pages = parseInt(finalForm.pages, 10) || null;
       }
       const qrId = `shelf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const book = await base44.entities.Book.create({
@@ -101,7 +109,8 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
       onAdded(book);
     } catch (error) {
       console.error('Failed to save book:', error);
-      alert('Failed to save book. Please try again.');
+      const errorMsg = error?.response?.data?.message || error?.message || 'Unknown error';
+      alert(`Failed to save book: ${errorMsg}`);
     } finally {
       setSaving(false);
     }
