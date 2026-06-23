@@ -52,7 +52,7 @@ export default function Home() {
           Borrow books from <span className="text-primary">your friends</span>
         </h1>
         <p className="text-muted-foreground text-base md:text-lg mb-10 font-light max-w-xl mx-auto">
-          A private shelf for your circle. Share your books with friends, borrow theirs — no strangers, no friction.
+          A private shelf for your circle. Share your books with friends, borrow theirs — and never lose track of who has what.
         </p>
         <Button
           size="lg"
@@ -103,7 +103,7 @@ export default function Home() {
           {[
             { icon: "👥", title: "Friends only", desc: "Your library is private by default — only the people you connect with can see your books." },
             { icon: "📖", title: "Borrow & lend freely", desc: "Request a book from a friend's shelf and return it when you're done. Simple as that." },
-            { icon: "🏡", title: "Your shelf, your rules", desc: "Approve requests manually or let friends borrow freely — you're in control." },
+            { icon: "🔔", title: "No more lost books", desc: "Shelf tracks due dates and sends automatic reminders — so you never have to awkwardly ask for your book back." },
           ].map((item) => (
             <div key={item.title} className="bg-card border border-border rounded-2xl p-5 text-left">
               <div className="text-2xl mb-3">{item.icon}</div>
