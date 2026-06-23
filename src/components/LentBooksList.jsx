@@ -1,17 +1,23 @@
 import { useState } from "react";
-import { Clock, Mail, CheckCircle, AlertCircle } from "lucide-react";
+import { Clock, Mail, CheckCircle, AlertCircle, Bell, BellOff, MoreVertical, Calendar } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { format, differenceInDays, isPast } from "date-fns";
+import { format, differenceInDays, isPast, addDays } from "date-fns";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function LentBooksList({ books, onUpdated }) {
   const [requestingExtension, setRequestingExtension] = useState(null);
   const [extensionDays, setExtensionDays] = useState(7);
   const [extensionReason, setExtensionReason] = useState("");
   const [sending, setSending] = useState(false);
+  const [notificationsEnabled, setNotificationsEnabled] = useState({});
 
   const handleRequestExtension = async (book) => {
-    setRequestingExtension(book.id);
     setSending(true);
     try {
       const newDueDate = new Date();
@@ -33,6 +39,13 @@ export default function LentBooksList({ books, onUpdated }) {
     } finally {
       setSending(false);
     }
+  };
+
+  const toggleNotifications = (bookId) => {
+    setNotificationsEnabled(prev => ({
+      ...prev,
+      [bookId]: !prev[bookId]
+    }));
   };
 
   const getStatusColor = (dueDate) => {
@@ -59,79 +72,105 @@ export default function LentBooksList({ books, onUpdated }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-0">
+      {/* Table Header */}
+      <div className="grid grid-cols-12 gap-4 px-4 py-3 bg-muted/50 rounded-t-xl text-xs font-medium text-muted-foreground border-b border-border">
+        <div className="col-span-4">Book</div>
+        <div className="col-span-3">Borrower</div>
+        <div className="col-span-2">Due Date</div>
+        <div className="col-span-2">Status</div>
+        <div className="col-span-1"></div>
+      </div>
+
+      {/* Table Rows */}
       {books.map((book) => {
         const statusClass = getStatusColor(book.due_date);
         const statusText = getStatusText(book.due_date);
         const isOverdue = isPast(new Date(book.due_date));
+        const hasNotifications = notificationsEnabled[book.id] || false;
 
         return (
-          <div key={book.id} className="bg-card border border-border rounded-xl p-4">
-            <div className="flex gap-4 items-start">
-              {/* Cover */}
+          <div key={book.id} className="grid grid-cols-12 gap-4 px-4 py-4 bg-card border-b border-border last:border-0 hover:bg-accent/30 transition-colors items-center">
+            {/* Book */}
+            <div className="col-span-4 flex items-center gap-3">
               {book.cover_image ? (
-                <img src={book.cover_image} alt={book.title} className="w-12 h-18 rounded object-cover shrink-0" />
+                <img src={book.cover_image} alt={book.title} className="w-10 h-14 rounded object-cover shrink-0" />
               ) : (
-                <div className="w-12 h-18 bg-accent rounded flex items-center justify-center text-2xl shrink-0">📖</div>
+                <div className="w-10 h-14 bg-accent rounded flex items-center justify-center text-xl shrink-0">📖</div>
               )}
-
-              {/* Info */}
-              <div className="flex-1 min-w-0">
+              <div className="min-w-0">
                 <p className="font-medium text-sm leading-snug truncate">{book.title}</p>
-                {book.author && <p className="text-xs text-muted-foreground">{book.author}</p>}
-                
-                <div className="flex flex-wrap gap-3 mt-2 text-xs">
-                  <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${statusClass}`}>
-                    <Clock className="w-3 h-3" />
-                    <span className="font-medium">{statusText}</span>
-                  </div>
-                  <div className="text-muted-foreground flex items-center gap-1">
-                    <span>Borrower:</span>
-                    <span className="font-medium text-foreground">{book.borrower_name || book.borrower_email}</span>
-                  </div>
-                </div>
+                {book.author && <p className="text-xs text-muted-foreground truncate">{book.author}</p>}
+              </div>
+            </div>
 
-                {/* Actions */}
-                <div className="flex gap-2 mt-3">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-8 text-xs"
-                    onClick={() => onUpdated?.(book)}
-                  >
-                    <CheckCircle className="w-3.5 h-3.5 mr-1" />
-                    Mark Returned
+            {/* Borrower */}
+            <div className="col-span-3">
+              <p className="text-sm font-medium">{book.borrower_name || "Unknown"}</p>
+              <p className="text-xs text-muted-foreground truncate">{book.borrower_email}</p>
+            </div>
+
+            {/* Due Date */}
+            <div className="col-span-2">
+              <div className="flex items-center gap-1.5 text-sm">
+                <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
+                <span>{format(new Date(book.due_date), "MMM d, yyyy")}</span>
+              </div>
+            </div>
+
+            {/* Status */}
+            <div className="col-span-2">
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium ${statusClass}`}>
+                <Clock className="w-3 h-3" />
+                {statusText}
+              </span>
+            </div>
+
+            {/* Actions */}
+            <div className="col-span-1 flex justify-end">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="w-8 h-8">
+                    <MoreVertical className="w-4 h-4" />
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-8 text-xs"
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem onClick={() => onUpdated?.(book)}>
+                    <CheckCircle className="w-4 h-4 mr-2" />
+                    Mark Returned
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
                     onClick={() => {
-                      // Open email client
                       window.location.href = `mailto:${book.borrower_email}?subject=About "${book.title}"&body=Hi ${book.borrower_name || 'there'},\n\nI hope you're enjoying the book!\n\nBest regards`;
                     }}
                   >
-                    <Mail className="w-3.5 h-3.5 mr-1" />
-                    Message
-                  </Button>
+                    <Mail className="w-4 h-4 mr-2" />
+                    Message Borrower
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => toggleNotifications(book.id)}>
+                    {hasNotifications ? (
+                      <>
+                        <BellOff className="w-4 h-4 mr-2" />
+                        Disable Reminders
+                      </>
+                    ) : (
+                      <>
+                        <Bell className="w-4 h-4 mr-2" />
+                        Enable Reminders
+                      </>
+                    )}
+                  </DropdownMenuItem>
                   {isOverdue && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 text-xs text-amber-600 border-amber-200 hover:bg-amber-50"
-                      onClick={() => handleRequestExtension(book)}
-                      disabled={requestingExtension === book.id || sending}
+                    <DropdownMenuItem
+                      onClick={() => setRequestingExtension(book.id)}
+                      className="text-amber-600"
                     >
-                      {requestingExtension === book.id ? (
-                        <AlertCircle className="w-3.5 h-3.5 mr-1 animate-spin" />
-                      ) : (
-                        <AlertCircle className="w-3.5 h-3.5 mr-1" />
-                      )}
+                      <AlertCircle className="w-4 h-4 mr-2" />
                       Request Extension
-                    </Button>
+                    </DropdownMenuItem>
                   )}
-                </div>
-              </div>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         );
