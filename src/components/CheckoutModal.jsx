@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { X, Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { X, Loader2, User } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,8 +15,42 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
   const [borrowerEmail, setBorrowerEmail] = useState(book.borrower_email || "");
   const [dueDate, setDueDate] = useState(book.due_date || defaultDueDate());
   const [saving, setSaving] = useState(false);
+  const [friends, setFriends] = useState([]);
+  const [loadingFriends, setLoadingFriends] = useState(false);
 
   const isCheckedOut = book.status === "checked_out";
+
+  // Load friends when modal opens (only for owner lending)
+  useEffect(() => {
+    if (isOwner && !isCheckedOut) {
+      loadFriends();
+    }
+  }, [isOwner, isCheckedOut]);
+
+  const loadFriends = async () => {
+    setLoadingFriends(true);
+    try {
+      const user = await base44.auth.me();
+      const allConns = await base44.entities.Connection.list("-created_date", 200);
+      const accepted = allConns.filter(
+        (c) => c.status === "accepted" &&
+          (c.requester_email === user.email || c.recipient_email === user.email)
+      );
+      const friendList = accepted.map((c) => ({
+        name: c.requester_email === user.email ? c.recipient_name : c.requester_name,
+        email: c.requester_email === user.email ? c.recipient_email : c.requester_email,
+      }));
+      setFriends(friendList);
+    } catch (e) {
+      console.error("Failed to load friends:", e);
+    }
+    setLoadingFriends(false);
+  };
+
+  const selectFriend = (friend) => {
+    setBorrowerName(friend.name || "");
+    setBorrowerEmail(friend.email || "");
+  };
 
   // Owner checking out to someone
   const handleOwnerCheckout = async () => {
@@ -144,6 +178,29 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
             </div>
           ) : (
             <>
+              {/* Friend selector for owners */}
+              {isOwner && friends.length > 0 && (
+                <div>
+                  <Label className="text-xs text-muted-foreground mb-1.5 block">Select a Friend</Label>
+                  <div className="flex flex-wrap gap-2 mb-3">
+                    {loadingFriends ? (
+                      <div className="w-6 h-6 border-2 border-muted border-t-primary rounded-full animate-spin" />
+                    ) : (
+                      friends.map((friend, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => selectFriend(friend)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-accent hover:border-primary/50 transition-colors text-xs font-medium"
+                        >
+                          <User className="w-3 h-3 text-muted-foreground" />
+                          {friend.name || friend.email.split('@')[0]}
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+              
               <div>
                 <Label className="text-xs text-muted-foreground mb-1.5 block">
                   {isOwner ? "Borrower's Name" : "Your Name"}
