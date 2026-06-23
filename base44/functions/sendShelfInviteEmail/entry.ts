@@ -33,37 +33,50 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    // Generate book preview HTML
+    // Generate book cover grid HTML (up to 6 books, 3 per row)
     let bookPreviewHtml = '';
     if (book_previews.length > 0) {
       const previewBooks = book_previews.slice(0, 6);
-      bookPreviewHtml = `
-        <table width="100%" cellpadding="0" cellspacing="0" style="margin: 20px 0;">
-          <tr>
-            <td style="padding-bottom: 12px; font-size: 14px; color: #555;">
-              <strong>A few books on their shelf:</strong>
-            </td>
-          </tr>
-          ${previewBooks.map((book, idx) => `
-          <tr style="${idx < previewBooks.length - 1 ? 'padding-bottom: 12px;' : ''}">
-            <td style="padding: 8px 0; border-bottom: 1px solid #eee;">
-              <table width="100%" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td width="50" style="vertical-align: top; padding-right: 12px;">
-                    ${book.cover_image 
-                      ? `<img src="${book.cover_image}" alt="${book.title}" style="width: 40px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;" />`
-                      : `<div style="width: 40px; height: 60px; background: #f5f5f5; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 20px; border: 1px solid #ddd;">📖</div>`
-                    }
-                  </td>
-                  <td style="vertical-align: middle;">
-                    <div style="font-size: 14px; font-weight: 600; color: #333; margin-bottom: 2px;">${book.title}</div>
-                    ${book.author ? `<div style="font-size: 12px; color: #666;">by ${book.author}</div>` : ''}
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
+      // Split into rows of 3
+      const rows = [];
+      for (let i = 0; i < previewBooks.length; i += 3) {
+        rows.push(previewBooks.slice(i, i + 3));
+      }
+      const bookCells = rows.map(row => `
+        <tr>
+          ${row.map(book => `
+          <td width="33%" style="padding: 6px; vertical-align: top; text-align: center;">
+            <a href="${shelf_url}" style="text-decoration: none; display: block;">
+              ${book.cover_image
+                ? `<img src="${book.cover_image}" alt="${book.title}"
+                     style="width: 100%; max-width: 110px; height: 160px; object-fit: cover;
+                            border-radius: 8px; border: 1px solid #e0d8cf;
+                            box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: block; margin: 0 auto;" />`
+                : `<div style="width: 100%; max-width: 110px; height: 160px; background: #f5f0eb;
+                              border-radius: 8px; border: 1px solid #e0d8cf; display: table;
+                              margin: 0 auto;">
+                    <div style="display: table-cell; vertical-align: middle; text-align: center; font-size: 36px;">📖</div>
+                  </div>`
+              }
+              <div style="font-size: 11px; font-weight: 600; color: #2c1810; margin-top: 6px;
+                          line-height: 1.3; max-width: 110px; margin-left: auto; margin-right: auto;
+                          overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                ${book.title}
+              </div>
+              ${book.author ? `<div style="font-size: 10px; color: #888; margin-top: 2px; max-width: 110px; margin-left: auto; margin-right: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${book.author}</div>` : ''}
+            </a>
+          </td>
           `).join('')}
+          ${row.length < 3 ? Array(3 - row.length).fill('<td width="33%"></td>').join('') : ''}
+        </tr>
+      `).join('');
+
+      bookPreviewHtml = `
+        <div style="margin: 20px 0 8px; font-size: 13px; font-weight: 600; color: #6b4c3b; text-transform: uppercase; letter-spacing: 0.05em;">
+          A few books on their shelf
+        </div>
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 20px;">
+          ${bookCells}
         </table>
       `;
     }
