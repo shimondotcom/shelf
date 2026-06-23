@@ -88,8 +88,11 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
       alert('No library selected. Please create a library first.');
       return;
     }
-    console.log('Saving book with libraryId:', libraryId);
-    console.log('Book data:', { ...form, library_id: libraryId, isbn: isbn });
+    console.log('=== DEBUG: Saving book ===');
+    console.log('libraryId:', libraryId);
+    console.log('isbn:', isbn);
+    console.log('form:', form);
+    console.log('loanable:', loanable);
     setSaving(true);
     try {
       // If no cover image set and we have a title, try to auto-fetch one via ISBNdb
@@ -126,10 +129,13 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
       console.log('Book created successfully:', book);
       onAdded(book);
     } catch (error) {
-      console.error('Failed to save book:', error);
-      console.error('Error details:', error?.response?.data);
+      console.error('=== DEBUG: Failed to save book ===');
+      console.error('Full error:', error);
+      console.error('Error response:', error?.response);
+      console.error('Error data:', error?.response?.data);
+      console.error('Error status:', error?.response?.status);
       const errorMsg = error?.response?.data?.message || error?.message || 'Unknown error';
-      alert(`Failed to save book: ${errorMsg}\n\nCheck browser console (F12) for more details.`);
+      alert(`Failed to save book: ${errorMsg}\n\nStatus: ${error?.response?.status || 'N/A'}\n\nCheck browser console (F12) for full error details.`);
     } finally {
       setSaving(false);
     }
