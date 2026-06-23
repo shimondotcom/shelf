@@ -96,16 +96,40 @@
   ],
   "rls": {
     "read": {
-      "mode": "all_authenticated"
+      "$or": [
+        {
+          "user_condition": {
+            "exists": true
+          }
+        }
+      ]
     },
     "create": {
-      "mode": "all_authenticated"
+      "$or": [
+        {
+          "user_condition": {
+            "exists": true
+          }
+        }
+      ]
     },
     "update": {
-      "mode": "all_authenticated"
+      "$or": [
+        {
+          "user_condition": {
+            "exists": true
+          }
+        }
+      ]
     },
     "delete": {
-      "mode": "all_authenticated"
+      "$or": [
+        {
+          "user_condition": {
+            "exists": true
+          }
+        }
+      ]
     }
   }
 }
