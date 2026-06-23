@@ -93,43 +93,5 @@
   "required": [
     "library_id",
     "title"
-  ],
-  "rls": {
-    "read": {
-      "$or": [
-        {
-          "user_condition": {
-            "authenticated": true
-          }
-        }
-      ]
-    },
-    "create": {
-      "$or": [
-        {
-          "user_condition": {
-            "authenticated": true
-          }
-        }
-      ]
-    },
-    "update": {
-      "$or": [
-        {
-          "user_condition": {
-            "authenticated": true
-          }
-        }
-      ]
-    },
-    "delete": {
-      "$or": [
-        {
-          "user_condition": {
-            "authenticated": true
-          }
-        }
-      ]
-    }
-  }
+  ]
 }
