@@ -29,7 +29,7 @@ export default function Admin() {
       base44.entities.Library.list("-created_date", 200),
       base44.entities.LendingHistory.list("-created_date", 200),
       base44.entities.User.list("-created_date", 500),
-      base44.entities.Connection.list("-created_date", 500),
+      base44.entities.Connection.filter({}, "-created_date", 500),
     ]);
     setData({ books, libraries, history, users, connections });
     setLoading(false);
