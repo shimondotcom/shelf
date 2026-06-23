@@ -102,16 +102,60 @@
   ],
   "rls": {
     "read": {
-      "mode": "all_authenticated"
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.library_id": {
+            "$in": "{{user.library_ids}}"
+          }
+        }
+      ]
     },
     "create": {
-      "mode": "all_authenticated"
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.library_id": {
+            "$in": "{{user.library_ids}}"
+          }
+        }
+      ]
     },
     "update": {
-      "mode": "all_authenticated"
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.library_id": {
+            "$in": "{{user.library_ids}}"
+          }
+        }
+      ]
     },
     "delete": {
-      "mode": "all_authenticated"
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.library_id": {
+            "$in": "{{user.library_ids}}"
+          }
+        }
+      ]
     }
   }
 }
