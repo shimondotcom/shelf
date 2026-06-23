@@ -24,8 +24,13 @@ export default function Home() {
   }, [isAuthenticated, isLoadingAuth]);
 
   useEffect(() => {
-    base44.entities.Book.list("-created_date", 6).then(setRecentBooks);
-  }, []);
+    if (!isAuthenticated) return;
+    base44.functions.invoke('getRecentBooks').then(res => {
+      if (res.data?.books) {
+        setRecentBooks(res.data.books);
+      }
+    }).catch(console.error);
+  }, [isAuthenticated]);
 
   return (
     <div className="min-h-screen bg-background">
