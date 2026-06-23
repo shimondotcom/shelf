@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { UserPlus, Check, X, Users, ArrowLeft, Loader2 } from "lucide-react";
+import { UserPlus, Users, ArrowLeft, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -50,7 +50,7 @@ export default function Friends() {
         requester_email: user.email,
         requester_name: user.full_name,
         recipient_email: inviteEmail.trim(),
-        status: "pending",
+        status: "accepted",
       });
 
       // Send invitation email with book previews (non-blocking, best effort)
@@ -105,11 +105,6 @@ export default function Friends() {
     }
   };
 
-  const respond = async (conn, status) => {
-    await base44.entities.Connection.update(conn.id, { status });
-    load();
-  };
-
   const remove = async (conn) => {
     await base44.entities.Connection.delete(conn.id);
     load();
@@ -117,13 +112,7 @@ export default function Friends() {
 
   if (isLoadingAuth || !user) return null;
 
-  const incoming = connections.filter(
-    (c) => c.recipient_email === user.email && c.status === "pending"
-  );
   const friends = connections.filter((c) => c.status === "accepted");
-  const outgoing = connections.filter(
-    (c) => c.requester_email === user.email && c.status === "pending"
-  );
 
   const friendName = (c) =>
     c.requester_email === user.email
@@ -188,28 +177,6 @@ export default function Friends() {
           </div>
         ) : (
           <>
-            {/* Incoming requests */}
-            {incoming.length > 0 && (
-              <Section title={`Friend Requests (${incoming.length})`}>
-                {incoming.map((c) => (
-                  <Row key={c.id}
-                    name={c.requester_name || c.requester_email}
-                    email={c.requester_email}
-                    actions={
-                      <div className="flex gap-2">
-                        <Button size="sm" onClick={() => respond(c, "accepted")} className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90 h-8">
-                          <Check className="w-3.5 h-3.5" /> Accept
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => respond(c, "declined")} className="gap-1 h-8">
-                          <X className="w-3.5 h-3.5" /> Decline
-                        </Button>
-                      </div>
-                    }
-                  />
-                ))}
-              </Section>
-            )}
-
             {/* Friends */}
             <Section title={`Your Friends (${friends.length})`}>
               {friends.length === 0 ? (
@@ -228,23 +195,7 @@ export default function Friends() {
               ))}
             </Section>
 
-            {/* Outgoing */}
-            {outgoing.length > 0 && (
-              <Section title="Pending Sent">
-                {outgoing.map((c) => (
-                  <Row key={c.id}
-                    name={c.recipient_name || c.recipient_email}
-                    email={c.recipient_email}
-                    badge={<span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">Pending</span>}
-                    actions={
-                      <Button size="sm" variant="ghost" onClick={() => remove(c)} className="h-8 text-muted-foreground hover:text-destructive">
-                        Cancel
-                      </Button>
-                    }
-                  />
-                ))}
-              </Section>
-            )}
+
           </>
         )}
       </div>
