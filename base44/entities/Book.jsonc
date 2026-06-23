@@ -97,26 +97,7 @@
   "rls": {
     "read": true,
     "create": {
-      "$or": [
-        {
-          "data.library_id": {
-            "$in": {
-              "subquery": {
-                "entity": "Library",
-                "filter": {
-                  "data.owner_email": "{{user.email}}"
-                },
-                "select": "id"
-              }
-            }
-          }
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "mode": "all_authenticated"
     },
     "update": {
       "$or": [
