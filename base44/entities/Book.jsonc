@@ -102,16 +102,7 @@
   ],
   "rls": {
     "read": {
-      "$or": [
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        },
-        {
-          "mode": "all_authenticated"
-        }
-      ]
+      "mode": "all_authenticated"
     },
     "create": {
       "$or": [
