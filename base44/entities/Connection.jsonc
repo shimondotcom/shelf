@@ -38,13 +38,13 @@
       "mode": "all_authenticated"
     },
     "create": {
-      "mode": "authenticated"
+      "mode": "all_authenticated"
     },
     "update": {
-      "mode": "authenticated"
+      "mode": "all_authenticated"
     },
     "delete": {
-      "mode": "authenticated"
+      "mode": "all_authenticated"
     }
   }
 }
