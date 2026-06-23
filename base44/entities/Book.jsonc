@@ -102,29 +102,13 @@
   ],
   "rls": {
     "read": {
-      "$or": [
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        },
-        {
-          "data.library_id": {
-            "$in": "{{user.library_ids}}"
-          }
-        }
-      ]
+      "mode": "all_authenticated"
     },
     "create": {
       "$or": [
         {
           "user_condition": {
             "role": "admin"
-          }
-        },
-        {
-          "data.library_id": {
-            "$in": "{{user.library_ids}}"
           }
         }
       ]
@@ -135,11 +119,6 @@
           "user_condition": {
             "role": "admin"
           }
-        },
-        {
-          "data.library_id": {
-            "$in": "{{user.library_ids}}"
-          }
         }
       ]
     },
@@ -148,11 +127,6 @@
         {
           "user_condition": {
             "role": "admin"
-          }
-        },
-        {
-          "data.library_id": {
-            "$in": "{{user.library_ids}}"
           }
         }
       ]
