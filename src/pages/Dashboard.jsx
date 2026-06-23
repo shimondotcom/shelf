@@ -11,11 +11,13 @@ import CheckoutModal from "../components/CheckoutModal";
 import FriendsFeed from "../components/FriendsFeed";
 import LentBooksList from "../components/LentBooksList";
 import NotificationsList from "../components/NotificationsList";
+import LibrarySelector from "../components/LibrarySelector";
 
 export default function Dashboard() {
   const { user: currentUser, isAuthenticated, isLoadingAuth } = useAuth();
 
-  const [library, setLibrary] = useState(null);
+  const [libraries, setLibraries] = useState([]);
+  const [selectedLibraryId, setSelectedLibraryId] = useState(null);
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAddBook, setShowAddBook] = useState(false);
@@ -29,29 +31,52 @@ export default function Dashboard() {
       base44.auth.redirectToLogin(window.location.href);
       return;
     }
-    if (currentUser?.email) loadLibrary();
+    if (currentUser?.email) loadLibraries();
   }, [currentUser?.email, isLoadingAuth, isAuthenticated]);
 
-  const loadLibrary = async () => {
+  const loadLibraries = async () => {
     setLoading(true);
     const libs = await base44.entities.Library.filter({ owner_email: currentUser.email });
+    setLibraries(libs);
     if (libs.length > 0) {
-      setLibrary(libs[0]);
+      setSelectedLibraryId(libs[0].id);
       const bks = await base44.entities.Book.filter({ library_id: libs[0].id });
       setBooks(bks);
     }
     setLoading(false);
   };
 
+  const handleLibraryChange = async (libraryId) => {
+    setSelectedLibraryId(libraryId);
+    const bks = await base44.entities.Book.filter({ library_id: libraryId });
+    setBooks(bks);
+  };
+
   const handleLibrarySaved = (lib) => {
-    setLibrary(lib);
+    setLibraries((prev) => [...prev, lib]);
+    setSelectedLibraryId(lib.id);
     setShowSetup(false);
-    loadLibrary();
+    loadLibraries();
   };
 
   const handleBookAdded = (book) => {
     setBooks((prev) => [...prev, book]);
     setShowAddBook(false);
+  };
+
+  const handleDeleteLibrary = async (libraryId) => {
+    if (!confirm("Delete this location? Books in this location will also be deleted.")) return;
+    await base44.entities.Library.delete(libraryId);
+    const remainingLibs = libraries.filter((l) => l.id !== libraryId);
+    setLibraries(remainingLibs);
+    if (remainingLibs.length > 0) {
+      setSelectedLibraryId(remainingLibs[0].id);
+      const bks = await base44.entities.Book.filter({ library_id: remainingLibs[0].id });
+      setBooks(bks);
+    } else {
+      setSelectedLibraryId(null);
+      setBooks([]);
+    }
   };
 
   const handleBookUpdated = (updated) => {
@@ -139,11 +164,13 @@ export default function Dashboard() {
         </div>
 
         {/* Lent Books tab */}
-        {activeTab === "lent-books" && library && (
+        {activeTab === "lent-books" && selectedLibraryId && (
           <div className="space-y-4">
-            <div>
-              <h2 className="font-fraunces text-xl font-medium mb-1">Books You've Lent</h2>
-              <p className="text-muted-foreground text-sm">Track and manage books currently with borrowers.</p>
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-fraunces text-xl font-medium mb-1">Books You've Lent</h2>
+                <p className="text-muted-foreground text-sm">Track and manage books currently with borrowers.</p>
+              </div>
             </div>
             <LentBooksList 
               books={books.filter(b => b.status === "checked_out")}
@@ -153,13 +180,13 @@ export default function Dashboard() {
         )}
 
         {/* Notifications tab */}
-        {activeTab === "notifications" && library && (
+        {activeTab === "notifications" && selectedLibraryId && (
           <div className="space-y-4">
             <div>
               <h2 className="font-fraunces text-xl font-medium mb-1">Notifications</h2>
               <p className="text-muted-foreground text-sm">Recent borrowing activity from your library.</p>
             </div>
-            <NotificationsList userEmail={currentUser.email} libraryId={library.id} />
+            <NotificationsList userEmail={currentUser.email} libraryId={selectedLibraryId} />
           </div>
         )}
 
@@ -171,7 +198,7 @@ export default function Dashboard() {
         {/* My Library tab */}
         {activeTab === "my-library" && (
           <>
-            {!library ? (
+            {libraries.length === 0 ? (
               <div className="text-center py-20 border border-dashed border-border rounded-2xl">
                 <div className="text-5xl mb-4">🏡</div>
                 <h2 className="font-fraunces text-2xl mb-2">Share your books with friends</h2>
@@ -193,20 +220,35 @@ export default function Dashboard() {
               <>
                 {/* Library header */}
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
-                  <div>
-                    <h2 className="font-fraunces text-xl font-medium">{library.name}</h2>
-                    {library.address && <p className="text-muted-foreground text-sm mt-0.5">{library.address}</p>}
+                  <div className="flex items-center gap-3">
+                    <LibrarySelector
+                      libraries={libraries}
+                      selectedLibrary={selectedLibraryId}
+                      onSelect={handleLibraryChange}
+                      onAddNew={() => setShowSetup(true)}
+                      onDelete={handleDeleteLibrary}
+                    />
+                    <div>
+                      <h2 className="font-fraunces text-xl font-medium">
+                        {libraries.find(l => l.id === selectedLibraryId)?.name}
+                      </h2>
+                      {libraries.find(l => l.id === selectedLibraryId)?.address && (
+                        <p className="text-muted-foreground text-sm mt-0.5">
+                          {libraries.find(l => l.id === selectedLibraryId)?.address}
+                        </p>
+                      )}
+                    </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button variant="outline" size="sm" onClick={() => setShowSetup(true)} className="gap-1">
                       <Settings className="w-3.5 h-3.5" /> Edit
                     </Button>
-                    <Link to={`/shelf/${library.slug || library.owner_username}`} target="_blank">
+                    <Link to={`/shelf/${libraries.find(l => l.id === selectedLibraryId)?.slug || currentUser?.username}`} target="_blank">
                       <Button variant="outline" size="sm" className="gap-1">
                         <BookOpen className="w-3.5 h-3.5" /> Public View
                       </Button>
                     </Link>
-                            <Button onClick={() => setShowAddBook(true)} size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1">
+                    <Button onClick={() => setShowAddBook(true)} size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1">
                       <Plus className="w-3.5 h-3.5" /> Add Book
                     </Button>
                   </div>
@@ -258,7 +300,7 @@ export default function Dashboard() {
 
       {showSetup && (
         <LibrarySetupModal
-          library={library}
+          library={libraries.find((l) => l.id === selectedLibraryId)}
           onSaved={handleLibrarySaved}
           onClose={() => setShowSetup(false)}
           ownerEmail={currentUser?.email}
@@ -267,9 +309,9 @@ export default function Dashboard() {
         />
       )}
 
-      {showAddBook && library && (
+      {showAddBook && selectedLibraryId && (
         <AddBookModal
-          libraryId={library.id}
+          libraryId={selectedLibraryId}
           onAdded={handleBookAdded}
           onClose={() => setShowAddBook(false)}
         />

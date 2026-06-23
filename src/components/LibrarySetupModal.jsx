@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 
 export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmail, ownerName, ownerUsername }) {
   const [form, setForm] = useState({
-    name: library?.name || ownerName || "My Shelf",
+    name: library?.name || "",
     description: library?.description || "",
     address: library?.address || "",
     is_public: library?.is_public || false,
@@ -42,8 +42,9 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
       coords = await geocodeAddress(form.address);
     }
 
-    // Always use username as slug if available, otherwise generate from name
-    const slug = ownerUsername || generateSlug(ownerName || form.name);
+    // Generate unique slug for each location
+    const locationName = form.name || ownerName || "My Shelf";
+    const slug = library?.slug || (ownerUsername ? `${ownerUsername}-${generateSlug(locationName)}` : generateSlug(locationName));
     const payload = { ...form, ...coords, slug, owner_email: ownerEmail, owner_name: ownerName, owner_username: ownerUsername || null };
     let saved;
     if (library?.id) {
@@ -58,11 +59,20 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-card border border-border rounded-2xl w-full max-w-md shadow-xl">
         <div className="flex items-center justify-between p-5 border-b border-border">
-          <h2 className="font-fraunces text-xl font-medium">{library ? "Edit Library" : "Create Your Library"}</h2>
+          <h2 className="font-fraunces text-xl font-medium">{library ? "Edit Location" : "Add New Location"}</h2>
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
         </div>
 
         <div className="p-5 space-y-4">
+          <div>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">Location Name</Label>
+            <input
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="e.g. Home, Office, Vacation Home"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
           <div>
             <Label className="text-xs text-muted-foreground mb-1.5 block">Description</Label>
             <textarea
@@ -92,7 +102,7 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
             disabled={saving || geocoding}
             className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
           >
-            {saving || geocoding ? <Loader2 className="w-4 h-4 animate-spin" /> : library ? "Save Changes" : "Create Library"}
+            {saving || geocoding ? <Loader2 className="w-4 h-4 animate-spin" /> : library ? "Save Changes" : "Add Location"}
           </Button>
         </div>
       </div>
