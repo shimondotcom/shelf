@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Calendar, User, QrCode, Bell, BookOpen, BookMarked } from "lucide-react";
+import { ArrowLeft, Calendar, User, QrCode, Bell, BookOpen, BookMarked, Users } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -8,6 +8,8 @@ import CheckoutModal from "../components/CheckoutModal";
 import QRCodeDisplay from "../components/QRCodeDisplay";
 import LendingHistoryList from "../components/LendingHistoryList";
 import NotifyMeModal from "../components/NotifyMeModal";
+import JoinWaitlistModal from "../components/JoinWaitlistModal";
+import WaitlistList from "../components/WaitlistList";
 
 export default function BookPage() {
   const { bookId } = useParams();
@@ -18,6 +20,8 @@ export default function BookPage() {
   const [showCheckout, setShowCheckout] = useState(false);
   const [showQR, setShowQR] = useState(false);
   const [showNotify, setShowNotify] = useState(false);
+  const [showWaitlist, setShowWaitlist] = useState(false);
+  const [waitlistCount, setWaitlistCount] = useState(0);
 
   const isOwner = user?.email && library?.owner_email === user.email;
 
@@ -31,8 +35,15 @@ export default function BookPage() {
       setBook(books[0]);
       const libs = await base44.entities.Library.filter({ id: books[0].library_id });
       if (libs[0]) setLibrary(libs[0]);
+      // Load waitlist count
+      const waitlist = await base44.entities.Waitlist.filter({ book_id: books[0].id });
+      setWaitlistCount(waitlist.length);
     }
     setLoading(false);
+  };
+
+  const handleWaitlistJoined = () => {
+    setWaitlistCount(prev => prev + 1);
   };
 
   const handleUpdated = (updated) => {
@@ -162,6 +173,12 @@ export default function BookPage() {
                     Due back: <strong className="text-foreground">{new Date(book.due_date).toLocaleDateString()}</strong>
                   </div>
                 )}
+                {waitlistCount > 0 && (
+                  <div className="flex items-center gap-2 text-muted-foreground pt-2 border-t border-border mt-2">
+                    <Users className="w-3.5 h-3.5" />
+                    <strong className="text-foreground">{waitlistCount}</strong> {waitlistCount === 1 ? "person" : "people"} waiting
+                  </div>
+                )}
               </div>
             )}
 
@@ -187,13 +204,22 @@ export default function BookPage() {
             )}
 
             {book.status === "checked_out" && (
-              <Button
-                variant="outline"
-                onClick={() => setShowNotify(true)}
-                className="gap-2 border-primary text-primary hover:bg-accent"
-              >
-                <Bell className="w-4 h-4" /> Notify Me When Available
-              </Button>
+              <div className="space-y-3">
+                <Button
+                  onClick={() => setShowWaitlist(true)}
+                  className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
+                >
+                  <Users className="w-4 h-4" /> Join Waitlist
+                  {waitlistCount > 0 && <span className="text-xs bg-primary-foreground/20 px-1.5 py-0.5 rounded-full">{waitlistCount}</span>}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setShowNotify(true)}
+                  className="w-full gap-2"
+                >
+                  <Bell className="w-4 h-4" /> Notify Me When Available
+                </Button>
+              </div>
             )}
           </div>
         </div>
@@ -213,9 +239,23 @@ export default function BookPage() {
       {showNotify && (
         <NotifyMeModal book={book} onClose={() => setShowNotify(false)} />
       )}
+      {showWaitlist && (
+        <JoinWaitlistModal
+          book={book}
+          onJoined={handleWaitlistJoined}
+          onClose={() => setShowWaitlist(false)}
+        />
+      )}
 
       <div className="max-w-3xl mx-auto px-4 pb-12">
         <LendingHistoryList bookId={bookId} />
+        {isOwner && book.status === "checked_out" && (
+          <WaitlistList
+            bookId={book.id}
+            bookTitle={book.title}
+            libraryId={book.library_id}
+          />
+        )}
       </div>
     </div>
   );
