@@ -105,6 +105,19 @@
     "create": {
       "$or": [
         {
+          "data.library_id": {
+            "$in": {
+              "subquery": {
+                "entity": "Library",
+                "filter": {
+                  "owner_email": "{{user.email}}"
+                },
+                "select": "id"
+              }
+            }
+          }
+        },
+        {
           "user_condition": {
             "role": "admin"
           }
@@ -114,6 +127,19 @@
     "update": {
       "$or": [
         {
+          "data.library_id": {
+            "$in": {
+              "subquery": {
+                "entity": "Library",
+                "filter": {
+                  "owner_email": "{{user.email}}"
+                },
+                "select": "id"
+              }
+            }
+          }
+        },
+        {
           "user_condition": {
             "role": "admin"
           }
@@ -122,6 +148,19 @@
     },
     "delete": {
       "$or": [
+        {
+          "data.library_id": {
+            "$in": {
+              "subquery": {
+                "entity": "Library",
+                "filter": {
+                  "owner_email": "{{user.email}}"
+                },
+                "select": "id"
+              }
+            }
+          }
+        },
         {
           "user_condition": {
             "role": "admin"
