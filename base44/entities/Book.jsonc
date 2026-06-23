@@ -104,7 +104,7 @@
               "subquery": {
                 "entity": "Library",
                 "filter": {
-                  "owner_email": "{{user.email}}"
+                  "data.owner_email": "{{user.email}}"
                 },
                 "select": "id"
               }
@@ -126,7 +126,7 @@
               "subquery": {
                 "entity": "Library",
                 "filter": {
-                  "owner_email": "{{user.email}}"
+                  "data.owner_email": "{{user.email}}"
                 },
                 "select": "id"
               }
@@ -148,7 +148,7 @@
               "subquery": {
                 "entity": "Library",
                 "filter": {
-                  "owner_email": "{{user.email}}"
+                  "data.owner_email": "{{user.email}}"
                 },
                 "select": "id"
               }
