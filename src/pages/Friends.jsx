@@ -21,7 +21,7 @@ export default function Friends() {
 
   const load = async () => {
     setLoading(true);
-    const all = await base44.entities.Connection.list("-created_date", 200);
+    const all = await base44.entities.Connection.filter({}, "-created_date", 200);
     // Only mine
     const mine = all.filter(
       (c) => c.requester_email === user.email || c.recipient_email === user.email
