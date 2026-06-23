@@ -79,11 +79,17 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
   };
 
   const handleSave = async () => {
-    if (!form.title.trim()) return;
+    if (!form.title.trim()) {
+      console.error('Cannot save: title is empty');
+      return;
+    }
     if (!libraryId) {
+      console.error('Cannot save: libraryId is missing');
       alert('No library selected. Please create a library first.');
       return;
     }
+    console.log('Saving book with libraryId:', libraryId);
+    console.log('Book data:', { ...form, library_id: libraryId, isbn: isbn });
     setSaving(true);
     try {
       // If no cover image set and we have a title, try to auto-fetch one via ISBNdb
@@ -109,6 +115,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
         }
       });
       const qrId = `shelf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      console.log('Creating book with clean data:', { library_id: libraryId, isbn: isbn, ...cleanForm });
       const book = await base44.entities.Book.create({
         library_id: libraryId,
         isbn: isbn.trim() ? isbn.replace(/[^0-9Xx]/g, '') : undefined,
@@ -116,11 +123,13 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
         status: loanable ? "available" : "personal",
         qr_code_id: qrId,
       });
+      console.log('Book created successfully:', book);
       onAdded(book);
     } catch (error) {
       console.error('Failed to save book:', error);
+      console.error('Error details:', error?.response?.data);
       const errorMsg = error?.response?.data?.message || error?.message || 'Unknown error';
-      alert(`Failed to save book: ${errorMsg}`);
+      alert(`Failed to save book: ${errorMsg}\n\nCheck browser console (F12) for more details.`);
     } finally {
       setSaving(false);
     }
@@ -221,7 +230,12 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
               <Label className="text-xs text-muted-foreground mb-1.5 block">{label}</Label>
               <Input
                 value={form[key]}
-                onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, [key]: e.target.value });
+                  // Clear error message when user starts typing manually
+                  if (fetchError) setFetchError(null);
+                  if (notFound) setNotFound(false);
+                }}
                 placeholder={placeholder}
               />
             </div>
