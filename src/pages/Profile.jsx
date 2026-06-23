@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { LogOut, Trash2, Save, ArrowLeft, User } from "lucide-react";
+import { LogOut, Trash2, Save, User } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,10 +68,6 @@ export default function Profile() {
       </nav>
 
       <div className="max-w-lg mx-auto px-4 py-12">
-        <Link to="/my-library" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-8">
-          <ArrowLeft className="w-4 h-4" /> Back to My Library
-        </Link>
-
         <div className="flex items-center gap-4 mb-8">
           <div className="w-14 h-14 rounded-full bg-accent flex items-center justify-center">
             {user.avatar_url
