@@ -18,19 +18,23 @@ export default function Home() {
   const [recentBooks, setRecentBooks] = useState([]);
 
   useEffect(() => {
-    if (!isLoadingAuth && isAuthenticated) {
-      navigate("/dashboard", { replace: true });
-    }
-  }, [isAuthenticated, isLoadingAuth]);
-
-  useEffect(() => {
-    if (!isAuthenticated) return;
+    // Fetch recent books immediately (works for authenticated users)
     base44.functions.invoke('getRecentBooks').then(res => {
       if (res.data?.books) {
         setRecentBooks(res.data.books);
       }
     }).catch(console.error);
-  }, [isAuthenticated]);
+  }, []);
+
+  useEffect(() => {
+    // Redirect authenticated users after a brief delay so they can see the page
+    if (!isLoadingAuth && isAuthenticated) {
+      const timer = setTimeout(() => {
+        navigate("/dashboard", { replace: true });
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [isAuthenticated, isLoadingAuth, navigate]);
 
   return (
     <div className="min-h-screen bg-background">
