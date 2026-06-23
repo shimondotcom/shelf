@@ -46,7 +46,8 @@ export default function Friends() {
         setSending(false);
         return;
       }
-      const conn = await base44.entities.Connection.create({
+
+      await base44.entities.Connection.create({
         requester_email: user.email,
         requester_name: user.full_name,
         recipient_email: inviteEmail.trim(),
@@ -60,18 +61,15 @@ export default function Friends() {
         const allBooks = await base44.entities.Book.filter({ library_id: library.id });
         const recentBooks = allBooks.slice(0, 6);
         const availableCount = allBooks.filter(b => b.status === "available").length;
-        
         const bookPreviews = recentBooks.map(b => ({
           title: b.title,
           author: b.author || "",
           cover_image: b.cover_image || "",
         }));
-
-        const shelfUrl = library.owner_username 
+        const shelfUrl = library.owner_username
           ? `${window.location.origin}/shelf/${library.owner_username}`
           : `${window.location.origin}/shelf/${library.slug}`;
 
-        // Fire and forget - don't block on email sending
         base44.functions.invoke("sendShelfInviteEmail", {
           to: inviteEmail.trim(),
           sender_name: user.full_name || user.email,
@@ -84,22 +82,11 @@ export default function Friends() {
       }
 
       setInviteEmail("");
-      setSentMsg("Invite sent!");
+      setSentMsg("Friend added!");
       load();
     } catch (err) {
-      console.error("Failed to send invite:", err);
-      // Connection was created, but something else failed
-      if (connections.find(
-        (c) =>
-          (c.requester_email === user.email && c.recipient_email === inviteEmail.trim()) ||
-          (c.recipient_email === user.email && c.requester_email === inviteEmail.trim())
-      )) {
-        setInviteEmail("");
-        setSentMsg("Friend request sent! (Email delivery may fail in testing mode)");
-        load();
-      } else {
-        setSentMsg("Failed to send invite. Please try again.");
-      }
+      console.error("Failed to add friend:", err);
+      setSentMsg(`Failed to add friend: ${err.message || "Please try again."}`);
     } finally {
       setSending(false);
     }
