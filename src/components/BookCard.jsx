@@ -26,7 +26,6 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
   const statusConfig = {
     available: { dot: "bg-green-400", label: "Available", pill: "bg-green-50 text-green-700 border-green-200" },
     checked_out: { dot: "bg-amber-400", label: "Out on Loan", pill: "bg-amber-50 text-amber-700 border-amber-200" },
-    pending: { dot: "bg-blue-400", label: "Reserved", pill: "bg-blue-50 text-blue-700 border-blue-200" },
     personal: { dot: "bg-slate-400", label: "Currently Reading", pill: "bg-slate-50 text-slate-600 border-slate-200" },
   };
   const status = statusConfig[book.status] || statusConfig.available;

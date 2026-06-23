@@ -67,14 +67,12 @@ export default function BookPage() {
   const statusColors = {
     available: "bg-green-100 text-green-700",
     checked_out: "bg-amber-100 text-amber-700",
-    pending: "bg-blue-100 text-blue-700",
     personal: "bg-slate-100 text-slate-600",
   };
 
   const statusLabels = {
     available: "Available",
     checked_out: "Checked Out",
-    pending: "Pending Approval",
     personal: "Currently Reading",
   };
 
@@ -127,7 +125,7 @@ export default function BookPage() {
                   size="sm"
                   className="flex-1 gap-1 text-xs"
                   onClick={togglePersonal}
-                  disabled={book.status === "checked_out" || book.status === "pending"}
+                  disabled={book.status === "checked_out"}
                 >
                   {book.status === "personal"
                     ? <><BookMarked className="w-3 h-3" /> Mark Available</>

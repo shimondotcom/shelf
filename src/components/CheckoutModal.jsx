@@ -82,28 +82,36 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
   // Non-owner borrower requesting
   const handleRequest = async () => {
     setSaving(true);
-    if (book.requires_approval) {
-      await base44.entities.LendingRequest.create({
-        book_id: book.id,
-        library_id: book.library_id,
-        requester_email: borrowerEmail,
-        requester_name: borrowerName,
-        status: "pending",
-        requested_date: new Date().toISOString().split("T")[0],
-        due_date: dueDate,
-      });
-      const updated = await base44.entities.Book.update(book.id, { status: "pending" });
-      onUpdated(updated);
-    } else {
-      const updated = await base44.entities.Book.update(book.id, {
-        status: "checked_out",
-        borrower_name: borrowerName,
-        borrower_email: borrowerEmail,
-        due_date: dueDate,
-        checked_out_date: new Date().toISOString().split("T")[0],
-      });
-      onUpdated(updated);
-    }
+    const todayStr = new Date().toISOString().split("T")[0];
+    const updated = await base44.entities.Book.update(book.id, {
+      status: "checked_out",
+      borrower_name: borrowerName,
+      borrower_email: borrowerEmail,
+      due_date: dueDate,
+      checked_out_date: todayStr,
+    });
+    // Create lending history
+    await base44.entities.LendingHistory.create({
+      book_id: book.id,
+      book_title: book.title,
+      library_id: book.library_id,
+      borrower_name: borrowerName,
+      borrower_email: borrowerEmail,
+      checked_out_date: todayStr,
+      due_date: dueDate,
+      status: "out",
+    });
+    // Send confirmation emails to both parties
+    await base44.functions.invoke("sendLoanConfirmations", {
+      book_title: book.title,
+      borrower_name: borrowerName,
+      borrower_email: borrowerEmail,
+      lender_name: book.owner_name || "your friend",
+      lender_email: null,
+      library_id: book.library_id,
+      due_date: dueDate,
+    });
+    onUpdated(updated);
   };
 
   return (
@@ -111,9 +119,7 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
       <div className="bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl">
         <div className="flex items-center justify-between p-5 border-b border-border">
           <h2 className="font-fraunces text-xl font-medium">
-            {isCheckedOut && isOwner ? "Return Book" :
-             isCheckedOut && !isOwner ? "Return Book" :
-             isOwner ? "Lend Book" : book.requires_approval ? "Request to Borrow" : "Check Out"}
+            {isCheckedOut ? "Return Book" : isOwner ? "Lend Book" : "Borrow Book"}
           </h2>
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
         </div>
@@ -188,9 +194,7 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
               disabled={saving || !borrowerEmail.trim()}
               className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> :
-               isOwner ? "Lend Book" :
-               book.requires_approval ? "Send Request" : "Check Out"}
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : isOwner ? "Lend Book" : "Borrow Book"}
             </Button>
           )}
         </div>

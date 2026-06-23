@@ -10,6 +10,7 @@ import LibrarySetupModal from "../components/LibrarySetupModal";
 import CheckoutModal from "../components/CheckoutModal";
 import FriendsFeed from "../components/FriendsFeed";
 import LentBooksList from "../components/LentBooksList";
+import NotificationsList from "../components/NotificationsList";
 
 export default function Dashboard() {
   const { user: currentUser, isAuthenticated, isLoadingAuth } = useAuth();
@@ -117,6 +118,7 @@ export default function Dashboard() {
           {[
             { key: "my-library", label: "My Library" },
             { key: "lent-books", label: "Lent Books", count: books.filter(b => b.status === "checked_out").length },
+            { key: "notifications", label: "Notifications" },
             { key: "browse", label: "Browse Books" },
           ].map((tab) => (
             <button
@@ -147,6 +149,17 @@ export default function Dashboard() {
               books={books.filter(b => b.status === "checked_out")}
               onUpdated={handleBookUpdated}
             />
+          </div>
+        )}
+
+        {/* Notifications tab */}
+        {activeTab === "notifications" && library && (
+          <div className="space-y-4">
+            <div>
+              <h2 className="font-fraunces text-xl font-medium mb-1">Notifications</h2>
+              <p className="text-muted-foreground text-sm">Recent borrowing activity from your library.</p>
+            </div>
+            <NotificationsList userEmail={currentUser.email} libraryId={library.id} />
           </div>
         )}
 

@@ -63,15 +63,9 @@
       "enum": [
         "available",
         "checked_out",
-        "pending",
         "personal"
       ],
       "default": "available"
-    },
-    "requires_approval": {
-      "type": "boolean",
-      "title": "Requires Approval",
-      "default": false
     },
     "borrower_email": {
       "type": "string",

@@ -5,8 +5,8 @@ import { useAuth } from "@/lib/AuthContext";
 import { Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const statusDot = { available: "bg-green-400", checked_out: "bg-amber-400", pending: "bg-blue-400" };
-const statusLabel = { available: "Available", checked_out: "Borrowed", pending: "Pending" };
+const statusDot = { available: "bg-green-400", checked_out: "bg-amber-400" };
+const statusLabel = { available: "Available", checked_out: "Borrowed" };
 
 export default function FriendsFeed() {
   const { user } = useAuth();
