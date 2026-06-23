@@ -36,40 +36,41 @@ Deno.serve(async (req) => {
     // Generate book cover grid HTML (up to 6 books, 3 per row)
     let bookPreviewHtml = '';
     if (book_previews.length > 0) {
+      const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app";
       const previewBooks = book_previews.slice(0, 6);
       // Split into rows of 3
       const rows = [];
       for (let i = 0; i < previewBooks.length; i += 3) {
         rows.push(previewBooks.slice(i, i + 3));
       }
-      const bookCells = rows.map(row => `
-        <tr>
-          ${row.map(book => `
-          <td width="33%" style="padding: 6px; vertical-align: top; text-align: center;">
-            <a href="${shelf_url}" style="text-decoration: none; display: block;">
-              ${book.cover_image
-                ? `<img src="${book.cover_image}" alt="${book.title}"
-                     style="width: 100%; max-width: 110px; height: 160px; object-fit: cover;
-                            border-radius: 8px; border: 1px solid #e0d8cf;
-                            box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: block; margin: 0 auto;" />`
-                : `<div style="width: 100%; max-width: 110px; height: 160px; background: #f5f0eb;
-                              border-radius: 8px; border: 1px solid #e0d8cf; display: table;
-                              margin: 0 auto;">
-                    <div style="display: table-cell; vertical-align: middle; text-align: center; font-size: 36px;">📖</div>
-                  </div>`
-              }
-              <div style="font-size: 11px; font-weight: 600; color: #2c1810; margin-top: 6px;
-                          line-height: 1.3; max-width: 110px; margin-left: auto; margin-right: auto;
-                          overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
-                ${book.title}
-              </div>
-              ${book.author ? `<div style="font-size: 10px; color: #888; margin-top: 2px; max-width: 110px; margin-left: auto; margin-right: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${book.author}</div>` : ''}
-            </a>
-          </td>
-          `).join('')}
-          ${row.length < 3 ? Array(3 - row.length).fill('<td width="33%"></td>').join('') : ''}
-        </tr>
-      `).join('');
+      const bookCells = rows.map(row => {
+        const cells = row.map(book => {
+          // Ensure cover_image is an absolute URL for email clients
+          let imageUrl = book.cover_image;
+          if (imageUrl && !imageUrl.startsWith('http://') && !imageUrl.startsWith('https://')) {
+            // If it's a relative path, make it absolute
+            imageUrl = imageUrl.startsWith('/') ? appUrl + imageUrl : appUrl + '/' + imageUrl;
+          }
+          // Fallback to placeholder if no valid image
+          const hasValidImage = imageUrl && imageUrl.startsWith('http');
+          
+          const imageHtml = hasValidImage
+            ? '<img src="' + imageUrl + '" alt="' + book.title + '" style="width: 100%; max-width: 110px; height: 160px; object-fit: cover; border-radius: 8px; border: 1px solid #e0d8cf; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: block; margin: 0 auto;" />'
+            : '<div style="width: 100%; max-width: 110px; height: 160px; background: #f5f0eb; border-radius: 8px; border: 1px solid #e0d8cf; display: table; margin: 0 auto;"><div style="display: table-cell; vertical-align: middle; text-align: center; font-size: 36px;">📖</div></div>';
+          
+          const titleHtml = '<div style="font-size: 11px; font-weight: 600; color: #2c1810; margin-top: 6px; line-height: 1.3; max-width: 110px; margin-left: auto; margin-right: auto; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">' + book.title + '</div>';
+          const authorHtml = book.author ? '<div style="font-size: 10px; color: #888; margin-top: 2px; max-width: 110px; margin-left: auto; margin-right: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">' + book.author + '</div>' : '';
+          
+          return '<td width="33%" style="padding: 6px; vertical-align: top; text-align: center;">' +
+            '<a href="' + shelf_url + '" style="text-decoration: none; display: block;">' +
+            imageHtml + titleHtml + authorHtml +
+            '</a>' +
+            '</td>';
+        }).join('');
+        
+        const emptyCells = row.length < 3 ? Array(3 - row.length).fill('<td width="33%"></td>').join('') : '';
+        return '<tr>' + cells + emptyCells + '</tr>';
+      }).join('');
 
       bookPreviewHtml = `
         <div style="margin: 20px 0 8px; font-size: 13px; font-weight: 600; color: #6b4c3b; text-transform: uppercase; letter-spacing: 0.05em;">
