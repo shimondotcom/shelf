@@ -22,11 +22,12 @@ export default function FriendsFeed() {
   const load = async () => {
     setLoading(true);
 
-    // Get accepted connections
+    // Get accepted connections (case-insensitive email matching)
     const allConns = await base44.entities.Connection.list("-created_date", 200);
+    const userLower = user.email.toLowerCase();
     const accepted = allConns.filter(
       (c) => c.status === "accepted" &&
-        (c.requester_email === user.email || c.recipient_email === user.email)
+        (c.requester_email.toLowerCase() === userLower || c.recipient_email.toLowerCase() === userLower)
     );
     setFriendCount(accepted.length);
 
@@ -35,14 +36,14 @@ export default function FriendsFeed() {
       return;
     }
 
-    // Collect friend emails
+    // Collect friend emails (case-insensitive)
     const friendEmails = accepted.map((c) =>
-      c.requester_email === user.email ? c.recipient_email : c.requester_email
+      c.requester_email.toLowerCase() === userLower ? c.recipient_email.toLowerCase() : c.requester_email.toLowerCase()
     );
 
-    // Get their libraries
+    // Get their libraries (case-insensitive matching)
     const allLibs = await base44.entities.Library.list("-created_date", 200);
-    const friendLibs = allLibs.filter((lib) => friendEmails.includes(lib.owner_email));
+    const friendLibs = allLibs.filter((lib) => friendEmails.includes(lib.owner_email.toLowerCase()));
 
     if (friendLibs.length === 0) {
       setLoading(false);

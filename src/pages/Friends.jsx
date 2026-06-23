@@ -22,9 +22,10 @@ export default function Friends() {
   const load = async () => {
     setLoading(true);
     const all = await base44.entities.Connection.filter({}, "-created_date", 200);
-    // Only mine
+    const userLower = user.email.toLowerCase();
+    // Only mine (case-insensitive)
     const mine = all.filter(
-      (c) => c.requester_email === user.email || c.recipient_email === user.email
+      (c) => c.requester_email.toLowerCase() === userLower || c.recipient_email.toLowerCase() === userLower
     );
     setConnections(mine);
     setLoading(false);
@@ -35,11 +36,13 @@ export default function Friends() {
     setSending(true);
     setSentMsg("");
     try {
-      // Check not already connected
+      // Check not already connected (case-insensitive)
+      const userLower = user.email.toLowerCase();
+      const inviteLower = inviteEmail.trim().toLowerCase();
       const exists = connections.find(
         (c) =>
-          (c.requester_email === user.email && c.recipient_email === inviteEmail.trim()) ||
-          (c.recipient_email === user.email && c.requester_email === inviteEmail.trim())
+          (c.requester_email.toLowerCase() === userLower && c.recipient_email.toLowerCase() === inviteLower) ||
+          (c.recipient_email.toLowerCase() === userLower && c.requester_email.toLowerCase() === inviteLower)
       );
       if (exists) {
         setSentMsg("Already connected or request pending.");
@@ -105,12 +108,12 @@ export default function Friends() {
   const friends = connections.filter((c) => c.status === "accepted");
 
   const friendName = (c) =>
-    c.requester_email === user.email
+    c.requester_email.toLowerCase() === user.email.toLowerCase()
       ? c.recipient_name || c.recipient_email
       : c.requester_name || c.requester_email;
 
   const friendEmail = (c) =>
-    c.requester_email === user.email ? c.recipient_email : c.requester_email;
+    c.requester_email.toLowerCase() === user.email.toLowerCase() ? c.recipient_email : c.requester_email;
 
   return (
     <div className="min-h-screen bg-background">
