@@ -48,11 +48,15 @@ Deno.serve(async (req) => {
           // Ensure cover_image is an absolute URL for email clients
           let imageUrl = book.cover_image;
           if (imageUrl && !imageUrl.startsWith('http://') && !imageUrl.startsWith('https://')) {
-            // If it's a relative path, make it absolute
+            // If it's a relative path or CDN URL, make it absolute
             imageUrl = imageUrl.startsWith('/') ? appUrl + imageUrl : appUrl + '/' + imageUrl;
           }
+          // Also handle Base44 media URLs (media.base44.com)
+          if (imageUrl && imageUrl.includes('media.base44.com') && !imageUrl.startsWith('http')) {
+            imageUrl = 'https://' + imageUrl;
+          }
           // Fallback to placeholder if no valid image
-          const hasValidImage = imageUrl && imageUrl.startsWith('http');
+          const hasValidImage = imageUrl && (imageUrl.startsWith('http://') || imageUrl.startsWith('https://'));
           
           const imageHtml = hasValidImage
             ? '<img src="' + imageUrl + '" alt="' + book.title + '" style="width: 100%; max-width: 110px; height: 160px; object-fit: cover; border-radius: 8px; border: 1px solid #e0d8cf; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: block; margin: 0 auto;" />'

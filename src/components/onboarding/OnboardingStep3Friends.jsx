@@ -11,24 +11,23 @@ export default function OnboardingStep3Friends({ user, libraryId, onFinish }) {
   const [error, setError] = useState("");
 
   const sendInviteEmail = async (recipientEmail) => {
-    let sampleTitles = [];
+    let bookPreviews = [];
     if (libraryId) {
-      const books = await base44.entities.Book.filter({ library_id: libraryId }, "-created_date", 5);
-      sampleTitles = books.slice(0, 3).map((b) => b.title);
+      const books = await base44.entities.Book.filter({ library_id: libraryId }, "-created_date", 6);
+      bookPreviews = books.slice(0, 6).map((b) => ({
+        title: b.title,
+        author: b.author,
+        cover_image: b.cover_image,
+      }));
     }
-    const sampleHtml = sampleTitles.length > 0
-      ? `<p style="color:#555;margin:12px 0 4px;">A few books on their shelf:</p><ul style="margin:0;padding-left:20px;color:#333;">${sampleTitles.map((t) => `<li>${t}</li>`).join("")}</ul>`
-      : "";
-    await base44.integrations.Core.SendEmail({
+    await base44.functions.invoke("sendShelfInviteEmail", {
       to: recipientEmail,
-      subject: `${user.full_name} is sharing their library with you on Shelf`,
-      body: `<div style="font-family:Georgia,serif;max-width:480px;margin:auto;padding:24px;">
-        <h2 style="color:#6b3a1f;margin-bottom:8px;">📚 ${user.full_name} wants to share books with you</h2>
-        <p style="color:#555;line-height:1.6;">${user.full_name} has invited you to connect on <strong>Shelf</strong> — a private app for lending books to friends.</p>
-        ${sampleHtml}
-        <p style="margin-top:20px;"><a href="${window.location.origin}" style="background:#6b3a1f;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;display:inline-block;">View their shelf →</a></p>
-        <p style="color:#aaa;font-size:12px;margin-top:24px;">You'll need to sign up to browse their collection and send a borrow request.</p>
-      </div>`,
+      sender_name: user.full_name,
+      library_name: "",
+      book_previews: bookPreviews,
+      total_books: bookPreviews.length,
+      available_books: bookPreviews.length,
+      shelf_url: window.location.origin,
     });
   };
 
