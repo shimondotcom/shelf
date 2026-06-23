@@ -48,7 +48,7 @@ const AuthenticatedApp = () => {
       <Route path="/" element={<Home />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/library/:libraryId" element={<PublicLibrary />} />
-      <Route path="/shelf/:slug" element={<ShelfPage />} />
+      <Route path="/shelf/:username/:locationSlug" element={<ShelfPage />} />
       <Route path="/book/:bookId" element={<BookPage />} />
       <Route path="/scan/:qrId" element={<ScanQR />} />
       <Route path="/search" element={<SearchResults />} />

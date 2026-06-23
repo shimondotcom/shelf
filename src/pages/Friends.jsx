@@ -72,9 +72,7 @@ export default function Friends() {
               author: b.author || "",
               cover_image: b.cover_image || "",
             }));
-            const shelfUrl = library.owner_username
-              ? `${window.location.origin}/shelf/${library.owner_username}`
-              : `${window.location.origin}/shelf/${library.slug}`;
+            const shelfUrl = `${window.location.origin}/shelf/${library.owner_username}/${library.slug}`;
             await base44.functions.invoke("sendShelfInviteEmail", {
               to: inviteEmail.trim(),
               sender_name: user.full_name || user.email,

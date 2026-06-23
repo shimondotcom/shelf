@@ -29,24 +29,12 @@ export default function PublicLibrary() {
 
   const loadLibrary = async () => {
     const libs = await base44.entities.Library.list();
-    // Find by ID, slug, or username
-    const lib = libs.find(l => l.id === libraryId || l.slug === libraryId || l.owner_username === libraryId);
+    // Find by ID
+    const lib = libs.find(l => l.id === libraryId);
     if (lib) {
-      // Redirect to clean URL if accessed by ID
-      const cleanSlug = lib.owner_username || lib.slug;
-      if (cleanSlug && libraryId !== cleanSlug && libraryId === lib.id) {
-        navigate(`/shelf/${cleanSlug}`, { replace: true });
-        return;
-      }
-      setLibrary(lib);
-      const bks = await base44.entities.Book.filter({ library_id: lib.id });
-      // Sort: available books first, then unavailable
-      const sorted = [...bks].sort((a, b) => {
-        const aAvailable = a.status === "available" ? 0 : 1;
-        const bAvailable = b.status === "available" ? 0 : 1;
-        return aAvailable - bAvailable;
-      });
-      setBooks(sorted);
+      // Redirect to new shelf URL format
+      navigate(`/shelf/${lib.owner_username}/${lib.slug}`, { replace: true });
+      return;
     }
     setLoading(false);
   };

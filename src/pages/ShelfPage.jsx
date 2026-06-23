@@ -7,7 +7,7 @@ import BookCard from "../components/BookCard";
 import CheckoutModal from "../components/CheckoutModal";
 
 export default function ShelfPage() {
-  const { slug } = useParams();
+  const { username, locationSlug } = useParams();
   const [library, setLibrary] = useState(null);
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -25,8 +25,8 @@ export default function ShelfPage() {
   useEffect(() => {
     const load = async () => {
       const libs = await base44.entities.Library.list();
-      // Find by slug or username
-      const lib = libs.find(l => l.slug === slug || l.owner_username === slug);
+      // Find library by username and location slug
+      const lib = libs.find(l => l.owner_username === username && l.slug === locationSlug);
       if (lib) {
         setLibrary(lib);
         const bks = await base44.entities.Book.filter({ library_id: lib.id });
@@ -37,11 +37,24 @@ export default function ShelfPage() {
           return aAvailable - bAvailable;
         });
         setBooks(sorted);
+      } else {
+        // Backward compatibility: try finding by just slug (old URL format)
+        const fallbackLib = libs.find(l => l.slug === username || l.owner_username === username);
+        if (fallbackLib) {
+          setLibrary(fallbackLib);
+          const bks = await base44.entities.Book.filter({ library_id: fallbackLib.id });
+          const sorted = [...bks].sort((a, b) => {
+            const aAvailable = a.status === "available" ? 0 : 1;
+            const bAvailable = b.status === "available" ? 0 : 1;
+            return aAvailable - bAvailable;
+          });
+          setBooks(sorted);
+        }
       }
       setLoading(false);
     };
     load();
-  }, [slug]);
+  }, [username, locationSlug]);
 
   const handleBookUpdated = (updated) => {
     setBooks((prev) => prev.map((b) => (b.id === updated.id ? updated : b)));

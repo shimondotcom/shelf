@@ -85,7 +85,7 @@ export default function BookPage() {
             <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
           </Link>
           {library && (
-            <Link to={`/library/${library.id}`}>
+            <Link to={`/shelf/${library.owner_username}/${library.slug}`}>
               <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground">
                 <ArrowLeft className="w-4 h-4" /> {library.name}
               </Button>

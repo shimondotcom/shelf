@@ -42,9 +42,11 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
       coords = await geocodeAddress(form.address);
     }
 
-    // Generate unique slug for each location
+    // Generate unique slug for each location (location name only, username is separate in URL)
     const locationName = form.name || ownerName || "My Shelf";
-    const slug = library?.slug || (ownerUsername ? `${ownerUsername}-${generateSlug(locationName)}` : generateSlug(locationName));
+    const locationSlug = generateSlug(locationName);
+    // For new libraries, create a unique slug; for existing, keep the same
+    const slug = library?.slug || locationSlug;
     const payload = { ...form, ...coords, slug, owner_email: ownerEmail, owner_name: ownerName, owner_username: ownerUsername || null };
     let saved;
     if (library?.id) {
