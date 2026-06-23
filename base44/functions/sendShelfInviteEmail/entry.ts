@@ -121,19 +121,19 @@ Deno.serve(async (req) => {
     <h2>${sender_name} invited you to browse their library</h2>
     <p>
       ${sender_name} is sharing their personal library with you on Shelf. 
-      Browse their collection and borrow books for free!
+      Create your free account to browse their collection and borrow books!
     </p>
-    
+
     <div class="stats">
       <strong>${total_books}</strong> books total
       <span style="margin: 0 12px; color: #ddd;">|</span>
       <strong>${available_books}</strong> available now
     </div>
-    
+
     ${bookPreviewHtml}
-    
+
     <div style="text-align: center;">
-      <a href="${shelf_url}" class="cta-button">Browse ${sender_name}'s Shelf →</a>
+      <a href="${shelf_url}" class="cta-button">Sign Up Free & Add Your Books →</a>
     </div>
   </div>
 
@@ -149,15 +149,15 @@ Deno.serve(async (req) => {
 
   <div style="text-align: center; margin: 30px 0;">
     <a href="${shelf_url}" style="color: #8B4513; text-decoration: none; font-weight: 600; font-size: 15px;">
-      Get started — it takes just 2 minutes →
+      Create your account & upload your books in 2 minutes →
     </a>
   </div>
 
   <div class="footer">
     <p>You received this invitation because ${sender_name} added you as a friend on Shelf.</p>
     <p style="margin-top: 12px;">
-      <a href="${shelf_url}" style="color: #8B4513; text-decoration: none;">Browse library</a> • 
-      <a href="${Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app"}" style="color: #8B4513; text-decoration: none; margin-left: 8px;">Learn more about Shelf</a>
+      <a href="${shelf_url}" style="color: #8B4513; text-decoration: none;">Create account</a> • 
+      <a href="${Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app"}" style="color: #8B4513; text-decoration: none; margin-left: 8px;">Learn more</a>
     </p>
   </div>
 </body>
