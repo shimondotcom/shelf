@@ -96,13 +96,19 @@
   ],
   "rls": {
     "read": {
-      "mode": "all_authenticated"
+      "$or": [
+        {
+          "user_condition": {
+            "authenticated": true
+          }
+        }
+      ]
     },
     "create": {
       "$or": [
         {
           "user_condition": {
-            "email": "{{user.email}}"
+            "authenticated": true
           }
         }
       ]
@@ -111,7 +117,7 @@
       "$or": [
         {
           "user_condition": {
-            "email": "{{user.email}}"
+            "authenticated": true
           }
         }
       ]
@@ -120,7 +126,7 @@
       "$or": [
         {
           "user_condition": {
-            "email": "{{user.email}}"
+            "authenticated": true
           }
         }
       ]
