@@ -55,6 +55,18 @@
     "cover_image": {
       "type": "string",
       "title": "Cover Image URL"
+    },
+    "category": {
+      "type": "string",
+      "title": "Location Category",
+      "enum": [
+        "home",
+        "office",
+        "vacation",
+        "school",
+        "community",
+        "other"
+      ]
     }
   },
   "required": [

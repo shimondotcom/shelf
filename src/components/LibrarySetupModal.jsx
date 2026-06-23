@@ -1,9 +1,25 @@
 import { useState } from "react";
-import { X, Loader2 } from "lucide-react";
+import { X, Loader2, Home, Building, Plane, School, BookOpen, MapPin } from "lucide-react";
 import AddressAutocomplete from "./AddressAutocomplete";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+const locationCategories = [
+  { value: "home", label: "Home", icon: Home, description: "Your primary residence" },
+  { value: "office", label: "Office", icon: Building, description: "Workplace or office" },
+  { value: "vacation", label: "Vacation Home", icon: Plane, description: "Holiday or vacation property" },
+  { value: "school", label: "School / University", icon: School, description: "Educational institution" },
+  { value: "community", label: "Community Center", icon: BookOpen, description: "Library or community space" },
+  { value: "other", label: "Other", icon: MapPin, description: "Custom location" },
+];
 
 export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmail, ownerName, ownerUsername }) {
   const [form, setForm] = useState({
@@ -13,6 +29,7 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
     is_public: library?.is_public || false,
     visibility: library?.visibility || "friends_only",
   });
+  const [category, setCategory] = useState(library?.category || "home");
   const [saving, setSaving] = useState(false);
   const [geocoding, setGeocoding] = useState(false);
 
@@ -35,6 +52,14 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
       .slice(0, 40);
   };
 
+  const handleCategoryChange = (value) => {
+    setCategory(value);
+    const cat = locationCategories.find(c => c.value === value);
+    if (cat && !library) {
+      setForm({ ...form, name: cat.label });
+    }
+  };
+
   const handleSave = async () => {
     setSaving(true);
     let coords = { lat: library?.lat || null, lng: library?.lng || null };
@@ -47,7 +72,7 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
     const locationSlug = generateSlug(locationName);
     // For new libraries, create a unique slug; for existing, keep the same
     const slug = library?.slug || locationSlug;
-    const payload = { ...form, ...coords, slug, owner_email: ownerEmail, owner_name: ownerName, owner_username: ownerUsername || null };
+    const payload = { ...form, ...coords, slug, owner_email: ownerEmail, owner_name: ownerName, owner_username: ownerUsername || null, category };
     let saved;
     if (library?.id) {
       saved = await base44.entities.Library.update(library.id, payload);
@@ -56,6 +81,9 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
     }
     onSaved(saved);
   };
+
+  const selectedCategory = locationCategories.find(c => c.value === category);
+  const IconComponent = selectedCategory?.icon || Home;
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -66,6 +94,28 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
         </div>
 
         <div className="p-5 space-y-4">
+          <div>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">Location Type</Label>
+            <Select value={category} onValueChange={handleCategoryChange}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select a location type" />
+              </SelectTrigger>
+              <SelectContent>
+                {locationCategories.map((cat) => (
+                  <SelectItem key={cat.value} value={cat.value}>
+                    <div className="flex items-center gap-2">
+                      <cat.icon className="w-4 h-4" />
+                      {cat.label}
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {selectedCategory && (
+              <p className="text-xs text-muted-foreground mt-1">{selectedCategory.description}</p>
+            )}
+          </div>
+
           <div>
             <Label className="text-xs text-muted-foreground mb-1.5 block">Location Name</Label>
             <input
