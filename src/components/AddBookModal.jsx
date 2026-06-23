@@ -81,6 +81,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
   const handleSave = async () => {
     if (!form.title.trim()) {
       console.error('Cannot save: title is empty');
+      alert('Please enter a book title.');
       return;
     }
     if (!libraryId) {
@@ -95,6 +96,29 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
     console.log('loanable:', loanable);
     setSaving(true);
     try {
+      // Verify user is authenticated
+      const user = await base44.auth.me();
+      console.log('Current user:', user);
+      if (!user) {
+        alert('You must be logged in to add books. Please log in and try again.');
+        setSaving(false);
+        return;
+      }
+      // Verify library exists and is accessible
+      try {
+        const library = await base44.entities.Library.get(libraryId);
+        console.log('Library found:', library);
+        if (!library) {
+          alert('Library not found. Please create a library first.');
+          setSaving(false);
+          return;
+        }
+      } catch (libError) {
+        console.error('Error checking library:', libError);
+        alert(`Cannot access library: ${libError.message || 'Unknown error'}. Please make sure you own this library.`);
+        setSaving(false);
+        return;
+      }
       // If no cover image set and we have a title, try to auto-fetch one via ISBNdb
       let finalForm = { ...form };
       if (!finalForm.cover_image && finalForm.title) {
@@ -118,14 +142,15 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
         }
       });
       const qrId = `shelf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      console.log('Creating book with clean data:', { library_id: libraryId, isbn: isbn, ...cleanForm });
-      const book = await base44.entities.Book.create({
+      const bookData = {
         library_id: libraryId,
         isbn: isbn.trim() ? isbn.replace(/[^0-9Xx]/g, '') : undefined,
         ...cleanForm,
         status: loanable ? "available" : "personal",
         qr_code_id: qrId,
-      });
+      };
+      console.log('Creating book with data:', bookData);
+      const book = await base44.entities.Book.create(bookData);
       console.log('Book created successfully:', book);
       onAdded(book);
     } catch (error) {
@@ -135,7 +160,8 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
       console.error('Error data:', error?.response?.data);
       console.error('Error status:', error?.response?.status);
       const errorMsg = error?.response?.data?.message || error?.message || 'Unknown error';
-      alert(`Failed to save book: ${errorMsg}\n\nStatus: ${error?.response?.status || 'N/A'}\n\nCheck browser console (F12) for full error details.`);
+      const errorDetails = JSON.stringify(error?.response?.data, null, 2);
+      alert(`Failed to save book.\n\nError: ${errorMsg}\nStatus: ${error?.response?.status || 'N/A'}\n\nDetails: ${errorDetails}\n\nPlease contact support if this persists.`);
     } finally {
       setSaving(false);
     }
