@@ -96,22 +96,13 @@
   ],
   "rls": {
     "read": {
-      "$or": [
-        {
-          "data.library_id": "{{user.library_id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "mode": "all_authenticated"
     },
     "create": {
       "$or": [
         {
           "user_condition": {
-            "role": "admin"
+            "email": "{{user.email}}"
           }
         }
       ]
@@ -119,11 +110,8 @@
     "update": {
       "$or": [
         {
-          "data.library_id": "{{user.library_id}}"
-        },
-        {
           "user_condition": {
-            "role": "admin"
+            "email": "{{user.email}}"
           }
         }
       ]
@@ -131,11 +119,8 @@
     "delete": {
       "$or": [
         {
-          "data.library_id": "{{user.library_id}}"
-        },
-        {
           "user_condition": {
-            "role": "admin"
+            "email": "{{user.email}}"
           }
         }
       ]
