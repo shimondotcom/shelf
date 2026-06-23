@@ -99,5 +99,19 @@
   "required": [
     "library_id",
     "title"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "mode": "all_authenticated"
+    },
+    "create": {
+      "mode": "all_authenticated"
+    },
+    "update": {
+      "mode": "all_authenticated"
+    },
+    "delete": {
+      "mode": "all_authenticated"
+    }
+  }
 }

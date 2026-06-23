@@ -47,5 +47,19 @@
     "book_id",
     "library_id",
     "requester_email"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "mode": "all_authenticated"
+    },
+    "create": {
+      "mode": "all_authenticated"
+    },
+    "update": {
+      "mode": "all_authenticated"
+    },
+    "delete": {
+      "mode": "all_authenticated"
+    }
+  }
 }

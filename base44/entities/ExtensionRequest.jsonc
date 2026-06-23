@@ -61,5 +61,19 @@
     "borrower_email",
     "original_due_date",
     "requested_due_date"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "mode": "all_authenticated"
+    },
+    "create": {
+      "mode": "all_authenticated"
+    },
+    "update": {
+      "mode": "all_authenticated"
+    },
+    "delete": {
+      "mode": "all_authenticated"
+    }
+  }
 }
