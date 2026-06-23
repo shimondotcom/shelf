@@ -244,10 +244,13 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
             onScanned={(code) => {
               setIsbn(code);
               setFetchError(null);
+              setNotFound(false);
               setShowScanner(false);
               fetchByISBN(code);
             }}
-            onClose={() => setShowScanner(false)}
+            onClose={() => {
+              setShowScanner(false);
+            }}
           />
         )}
 
