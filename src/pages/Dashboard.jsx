@@ -29,7 +29,7 @@ export default function Dashboard() {
       return;
     }
     if (currentUser?.email) loadLibrary();
-  }, [currentUser, isLoadingAuth, isAuthenticated]);
+  }, [currentUser?.email, isLoadingAuth, isAuthenticated]);
 
   const loadLibrary = async () => {
     setLoading(true);
