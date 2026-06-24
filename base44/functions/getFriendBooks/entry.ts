@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
 
     // Fetch books for friend libraries
     const allBooks = await base44.asServiceRole.entities.Book.list('-created_date', 500);
-    const friendBooks = allBooks.filter(b => libIds.includes(b.library_id));
+    const friendBooks = allBooks.filter(b => libIds.includes(b.library_id) && b.status !== 'personal');
 
     return Response.json({ libraries: friendLibs, books: friendBooks, friendCount: myConnections.length });
   } catch (error) {

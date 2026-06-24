@@ -53,8 +53,8 @@ export default function BookPage() {
 
   const togglePersonal = async () => {
     const newStatus = book.status === "personal" ? "available" : "personal";
-    const updated = await base44.entities.Book.update(book.id, { status: newStatus });
-    setBook(prev => ({ ...prev, status: newStatus, ...updated }));
+    await base44.entities.Book.update(book.id, { status: newStatus });
+    setBook(prev => ({ ...prev, status: newStatus }));
   };
 
   if (loading) {
