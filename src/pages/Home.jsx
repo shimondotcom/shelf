@@ -17,27 +17,30 @@ export default function Home() {
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoadingAuth } = useAuth();
   const CACHE_KEY = "shelf_recent_books";
-  const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
+  // Cache-first: always return whatever we last saw, regardless of age.
   const getCached = () => {
     try {
       const raw = localStorage.getItem(CACHE_KEY);
       if (!raw) return null;
-      const { books, ts } = JSON.parse(raw);
-      if (Date.now() - ts > CACHE_TTL) return null;
-      return books;
+      const { books } = JSON.parse(raw);
+      return books || null;
     } catch { return null; }
   };
 
-  const [recentBooks, setRecentBooks] = useState(() => getCached() || []);
+  const cached = getCached();
+  const [recentBooks, setRecentBooks] = useState(() => cached || []);
+  // Only show skeletons on the very first visit, when we have nothing cached yet.
+  const [loadingBooks, setLoadingBooks] = useState(() => !cached);
 
   useEffect(() => {
+    // Refresh quietly in the background; cached content stays on screen meanwhile.
     base44.functions.invoke('getRecentBooks').then(res => {
       if (res.data?.books) {
         setRecentBooks(res.data.books);
         localStorage.setItem(CACHE_KEY, JSON.stringify({ books: res.data.books, ts: Date.now() }));
       }
-    }).catch(console.error);
+    }).catch(console.error).finally(() => setLoadingBooks(false));
   }, []);
 
   useEffect(() => {
@@ -85,13 +88,23 @@ export default function Home() {
       </div>
 
       {/* Recently Added */}
-      {recentBooks.length > 0 && (
+      {(loadingBooks || recentBooks.length > 0) && (
         <div className="max-w-5xl mx-auto px-4 pb-12">
           <h2 className="font-fraunces text-xl font-medium mb-5 text-center text-muted-foreground">
             Recently added to the network
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
-            {recentBooks.map((book) => {
+            {loadingBooks && recentBooks.length === 0
+              ? Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i}>
+                    <div className="aspect-[2/3] rounded-lg bg-muted animate-pulse" />
+                    <div className="mt-2 space-y-1.5">
+                      <div className="h-3 rounded bg-muted animate-pulse" />
+                      <div className="h-3 w-2/3 rounded bg-muted animate-pulse" />
+                    </div>
+                  </div>
+                ))
+              : recentBooks.map((book) => {
               const s = statusConfig[book.status] || statusConfig.available;
               return (
                 <div key={book.id} className="group">
@@ -115,7 +128,7 @@ export default function Home() {
             })}
           </div>
         </div>
-      )}
+      )}{/* end Recently Added */}
 
       {/* Feature cards */}
       <div className="max-w-3xl mx-auto px-4 pb-24">
