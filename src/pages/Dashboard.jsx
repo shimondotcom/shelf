@@ -66,7 +66,9 @@ export default function Dashboard() {
 
   const autoAcceptPendingConnections = async () => {
     // When a new user logs in, auto-accept any pending connections where they are the recipient
-    const pending = await base44.entities.Connection.filter({ recipient_email: currentUser.email, status: "pending" });
+    // Use case-insensitive check since emails may have been stored with different casing
+    const allPending = await base44.entities.Connection.filter({ status: "pending" });
+    const pending = allPending.filter(c => (c.recipient_email || "").toLowerCase() === (currentUser.email || "").toLowerCase());
     for (const conn of pending) {
       await base44.entities.Connection.update(conn.id, {
         status: "accepted",

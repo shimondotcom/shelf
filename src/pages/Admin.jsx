@@ -75,8 +75,9 @@ export default function Admin() {
   const usersWithStats = users.map(u => {
     const userLibs = libraries.filter(l => l.owner_email === u.email);
     const userBooks = books.filter(b => userLibs.some(l => l.id === b.library_id));
+    const emailLower = (u.email || "").toLowerCase();
     const userConnections = connections.filter(c =>
-      (c.requester_email === u.email || c.recipient_email === u.email) && c.status === "accepted"
+      ((c.requester_email || "").toLowerCase() === emailLower || (c.recipient_email || "").toLowerCase() === emailLower) && c.status === "accepted"
     );
     return { ...u, libCount: userLibs.length, bookCount: userBooks.length, friendCount: userConnections.length };
   });
