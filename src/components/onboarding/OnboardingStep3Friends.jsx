@@ -44,7 +44,7 @@ export default function OnboardingStep3Friends({ user, libraryId, onFinish }) {
       requester_email: user.email,
       requester_name: user.full_name,
       recipient_email: trimmed,
-      status: "pending",
+      status: "accepted",
     });
 
     // Send invitation email with sample books

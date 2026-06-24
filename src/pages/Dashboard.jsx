@@ -54,6 +54,7 @@ export default function Dashboard() {
       return;
     }
     if (currentUser?.email) {
+      autoAcceptPendingConnections();
       loadLibraries();
       // Show tutorial for first-time users
       const hasSeenTutorial = localStorage.getItem("shelf_tutorial_seen");
@@ -62,6 +63,17 @@ export default function Dashboard() {
       }
     }
   }, [currentUser?.email, isLoadingAuth, isAuthenticated]);
+
+  const autoAcceptPendingConnections = async () => {
+    // When a new user logs in, auto-accept any pending connections where they are the recipient
+    const pending = await base44.entities.Connection.filter({ recipient_email: currentUser.email, status: "pending" });
+    for (const conn of pending) {
+      await base44.entities.Connection.update(conn.id, {
+        status: "accepted",
+        recipient_name: currentUser.full_name || conn.recipient_name,
+      });
+    }
+  };
 
   const loadLibraries = async () => {
     setLoading(true);
