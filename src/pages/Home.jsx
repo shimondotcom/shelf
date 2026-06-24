@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import SiteFooter from "@/components/SiteFooter";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -132,6 +133,8 @@ export default function Home() {
           ))}
         </div>
       </div>
+
+      <SiteFooter />
     </div>
   );
 }

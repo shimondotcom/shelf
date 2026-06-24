@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
+import SiteFooter from "../components/SiteFooter";
 import BookCard from "../components/BookCard";
 import AddBookModal from "../components/AddBookModal";
 import LibrarySetupModal from "../components/LibrarySetupModal";
@@ -438,6 +439,8 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+
+      <SiteFooter />
 
       {showSetup && (
         <LibrarySetupModal
