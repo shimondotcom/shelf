@@ -27,6 +27,7 @@ Deno.serve(async (req) => {
     // Create the book with service role so the create + read-back never trips client RLS.
     const created = await base44.asServiceRole.entities.Book.create({
       ...bookData,
+      owner_email: lib.owner_email || user.email,
       created_by: user.email,
       created_by_id: user.id,
     });
