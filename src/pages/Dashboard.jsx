@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Settings, BookOpen, User, Users, ShieldCheck, Bell, MapPin, Home, Building, Plane, School } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -194,8 +195,9 @@ export default function Dashboard() {
           </Link>
           <div className="flex items-center gap-2">
             <Link to="/friends">
-              <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hidden sm:inline-flex">
-                <Users className="w-3.5 h-3.5" /> Friends
+              <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
+                <Users className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                <span className="hidden sm:inline">Friends</span>
               </Button>
             </Link>
             {currentUser?.role === "admin" && (
@@ -206,20 +208,32 @@ export default function Dashboard() {
                 </Button>
               </Link>
             )}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="gap-1.5 text-muted-foreground relative"
-              onClick={() => setActiveTab("notifications")}
-              data-tutorial="notifications-tab"
-            >
-              <Bell className="w-4 h-4" />
-              {totalLentBooks > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-medium rounded-full flex items-center justify-center">
-                  {totalLentBooks}
-                </span>
-              )}
-            </Button>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="gap-1.5 text-muted-foreground relative"
+                  data-tutorial="notifications-tab"
+                >
+                  <Bell className="w-4 h-4" />
+                  {totalLentBooks > 0 && (
+                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-medium rounded-full flex items-center justify-center">
+                      {totalLentBooks}
+                    </span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-80 sm:w-96 max-h-[70vh] overflow-y-auto p-0">
+                <div className="p-4 border-b border-border">
+                  <h3 className="font-fraunces text-base font-medium">Notifications</h3>
+                  <p className="text-xs text-muted-foreground">Your borrowing and lending activity.</p>
+                </div>
+                <div className="p-3">
+                  <NotificationFeed userEmail={currentUser.email} />
+                </div>
+              </PopoverContent>
+            </Popover>
             <Link to="/profile">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
                 <User className="w-3.5 h-3.5" />
@@ -240,18 +254,17 @@ export default function Dashboard() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 border-b border-border mb-6">
+        <div className="flex gap-1 border-b border-border mb-6 overflow-x-auto scrollbar-none -mx-4 px-4">
           {[
             { key: "browse", label: "Browse Books", "data-tutorial": "browse-tab" },
             { key: "my-library", label: libraries.length > 1 ? "My Libraries" : "My Library" },
             { key: "lent-books", label: "Lent Books", count: totalLentBooks },
             { key: "borrowed-books", label: "Borrowed Books", count: totalBorrowedBooks },
-            { key: "notifications", label: "Notifications", "data-tutorial": "notifications-tab" },
           ].map((tab) => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px flex items-center gap-1.5 ${
+              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 activeTab === tab.key
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground"
@@ -298,17 +311,6 @@ export default function Dashboard() {
               <p className="text-muted-foreground text-sm">Books currently on loan to you from friends' shelves.</p>
             </div>
             <BorrowedBooksList />
-          </div>
-        )}
-
-        {/* Notifications tab */}
-        {activeTab === "notifications" && (
-          <div className="space-y-4">
-            <div>
-              <h2 className="font-fraunces text-xl font-medium mb-1">Notifications</h2>
-              <p className="text-muted-foreground text-sm">Your borrowing and lending activity.</p>
-            </div>
-            <NotificationFeed userEmail={currentUser.email} />
           </div>
         )}
 
