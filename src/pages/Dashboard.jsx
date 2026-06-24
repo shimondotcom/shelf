@@ -156,6 +156,11 @@ export default function Dashboard() {
     setShowTutorial(false);
   };
 
+  const handleTutorialDismiss = () => {
+    localStorage.setItem("shelf_tutorial_seen", "true");
+    setShowTutorial(false);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -454,6 +459,7 @@ export default function Dashboard() {
       {showTutorial && (
         <DashboardTutorial 
           onComplete={handleTutorialComplete}
+          onDismiss={handleTutorialDismiss}
           hasLibraries={libraries.length > 0}
         />
       )}

@@ -197,8 +197,10 @@ const TUTORIAL_STEPS = [
   },
 ];
 
-export default function DashboardTutorial({ onComplete, hasLibraries }) {
+export default function DashboardTutorial({ onComplete, onDismiss, hasLibraries }) {
   const [currentStep, setCurrentStep] = useState(0);
+
+  const dismiss = onDismiss || onComplete;
 
   const steps = hasLibraries
     ? TUTORIAL_STEPS
@@ -219,7 +221,7 @@ export default function DashboardTutorial({ onComplete, hasLibraries }) {
     if (currentStep > 0) setCurrentStep(currentStep - 1);
   };
 
-  const skipTutorial = () => onComplete();
+  const skipTutorial = () => dismiss();
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
