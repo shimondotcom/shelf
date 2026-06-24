@@ -35,13 +35,10 @@ export default function Friends() {
 
   const load = async () => {
     setLoading(true);
-    const all = await base44.entities.Connection.filter({}, "-created_date", 200);
-    const userLower = user.email.toLowerCase();
-    // Only mine (case-insensitive)
-    const mine = all.filter(
-      (c) => c.requester_email.toLowerCase() === userLower || c.recipient_email.toLowerCase() === userLower
-    );
-    setConnections(mine);
+    // Use a backend function (service role) so connections stored with a different
+    // email casing aren't hidden by case-sensitive row-level security.
+    const res = await base44.functions.invoke("getMyConnections", {});
+    setConnections(res?.data?.connections || []);
     setLoading(false);
   };
 
