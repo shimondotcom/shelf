@@ -313,6 +313,14 @@ export default function Dashboard() {
               </div>
             ) : (
               <div className="space-y-8">
+                <div className="flex justify-end">
+                  <Button
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2"
+                    onClick={() => { setEditLibrary(null); setShowSetup(true); }}
+                  >
+                    <Plus className="w-4 h-4" /> Add Another Location
+                  </Button>
+                </div>
                 {libraries.map((lib) => {
                   const books = libraryBooks[lib.id] || [];
                   const Icon = categoryIcons[getCategoryFromName(lib.name)] || MapPin;
