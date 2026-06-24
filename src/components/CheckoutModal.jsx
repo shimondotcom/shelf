@@ -21,6 +21,7 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
   const [borrowerEmail, setBorrowerEmail] = useState("");
   const [dueDate, setDueDate] = useState(book.due_date || defaultDueDate());
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
   const [friends, setFriends] = useState([]);
   const [loadingFriends, setLoadingFriends] = useState(false);
 
@@ -69,98 +70,111 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
   // Owner checking out to someone
   const handleOwnerCheckout = async () => {
     setSaving(true);
-    const todayStr = new Date().toISOString().split("T")[0];
-    const updated = await base44.entities.Book.update(book.id, {
-      status: "checked_out",
-      borrower_name: borrowerName,
-      borrower_email: borrowerEmail,
-      due_date: dueDate,
-      checked_out_date: todayStr,
-    });
-    await base44.entities.LendingHistory.create({
-      book_id: book.id,
-      book_title: book.title,
-      library_id: book.library_id,
-      borrower_name: borrowerName,
-      borrower_email: borrowerEmail,
-      checked_out_date: todayStr,
-      due_date: dueDate,
-      status: "out",
-    });
-    // Send confirmation emails to both parties
-    await base44.functions.invoke("sendLoanConfirmations", {
-      book_title: book.title,
-      borrower_name: borrowerName,
-      borrower_email: borrowerEmail,
-      lender_name: book.owner_name || "your friend",
-      lender_email: null, // looked up server-side via library_id
-      library_id: book.library_id,
-      due_date: dueDate,
-    });
-    onUpdated(updated);
+    setError(null);
+    try {
+      const todayStr = new Date().toISOString().split("T")[0];
+      const updated = await base44.entities.Book.update(book.id, {
+        status: "checked_out",
+        borrower_name: borrowerName,
+        borrower_email: borrowerEmail,
+        due_date: dueDate,
+        checked_out_date: todayStr,
+      });
+      await base44.entities.LendingHistory.create({
+        book_id: book.id,
+        book_title: book.title,
+        library_id: book.library_id,
+        borrower_name: borrowerName,
+        borrower_email: borrowerEmail,
+        checked_out_date: todayStr,
+        due_date: dueDate,
+        status: "out",
+      });
+      // Send confirmation emails to both parties
+      await base44.functions.invoke("sendLoanConfirmations", {
+        book_title: book.title,
+        borrower_name: borrowerName,
+        borrower_email: borrowerEmail,
+        lender_name: book.owner_name || "your friend",
+        lender_email: null, // looked up server-side via library_id
+        library_id: book.library_id,
+        due_date: dueDate,
+      }).catch(() => {});
+      onUpdated(updated);
+    } catch (e) {
+      setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   // Return book
   const handleReturn = async () => {
     setSaving(true);
-    const todayStr = new Date().toISOString().split("T")[0];
-    const updated = await base44.entities.Book.update(book.id, {
-      status: "available",
-      borrower_name: null,
-      borrower_email: null,
-      due_date: null,
-      checked_out_date: null,
-      status_updated_at: new Date().toISOString(),
-    });
-    // Update lending history record
-    const historyRecords = await base44.entities.LendingHistory.filter({ book_id: book.id, status: "out" });
-    if (historyRecords[0]) {
-      const h = historyRecords[0];
-      const daysOverdue = book.due_date && todayStr > book.due_date
-        ? Math.floor((new Date(todayStr) - new Date(book.due_date)) / (1000 * 60 * 60 * 24))
-        : 0;
-      await base44.entities.LendingHistory.update(h.id, {
-        returned_date: todayStr,
-        days_overdue: daysOverdue,
-        status: daysOverdue > 0 ? "returned_late" : "returned_on_time",
+    setError(null);
+    try {
+      const todayStr = new Date().toISOString().split("T")[0];
+      const updated = await base44.entities.Book.update(book.id, {
+        status: "available",
+        borrower_name: null,
+        borrower_email: null,
+        due_date: null,
+        checked_out_date: null,
+        status_updated_at: new Date().toISOString(),
       });
+      // Update lending history record
+      const historyRecords = await base44.entities.LendingHistory.filter({ book_id: book.id, status: "out" });
+      if (historyRecords[0]) {
+        const h = historyRecords[0];
+        const daysOverdue = book.due_date && todayStr > book.due_date
+          ? Math.floor((new Date(todayStr) - new Date(book.due_date)) / (1000 * 60 * 60 * 24))
+          : 0;
+        await base44.entities.LendingHistory.update(h.id, {
+          returned_date: todayStr,
+          days_overdue: daysOverdue,
+          status: daysOverdue > 0 ? "returned_late" : "returned_on_time",
+        });
+      }
+      onUpdated(updated);
+    } catch (e) {
+      setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
+    } finally {
+      setSaving(false);
     }
-    onUpdated(updated);
   };
 
   // Non-owner borrower requesting
   const handleRequest = async () => {
     setSaving(true);
-    const todayStr = new Date().toISOString().split("T")[0];
-    const updated = await base44.entities.Book.update(book.id, {
-      status: "checked_out",
-      borrower_name: borrowerName,
-      borrower_email: borrowerEmail,
-      due_date: dueDate,
-      checked_out_date: todayStr,
-    });
-    // Create lending history
-    await base44.entities.LendingHistory.create({
-      book_id: book.id,
-      book_title: book.title,
-      library_id: book.library_id,
-      borrower_name: borrowerName,
-      borrower_email: borrowerEmail,
-      checked_out_date: todayStr,
-      due_date: dueDate,
-      status: "out",
-    });
-    // Send confirmation emails to both parties
-    await base44.functions.invoke("sendLoanConfirmations", {
-      book_title: book.title,
-      borrower_name: borrowerName,
-      borrower_email: borrowerEmail,
-      lender_name: book.owner_name || "your friend",
-      lender_email: null,
-      library_id: book.library_id,
-      due_date: dueDate,
-    });
-    onUpdated(updated);
+    setError(null);
+    try {
+      // Borrowers can't update a book directly (RLS), so route through a backend function.
+      const res = await base44.functions.invoke("borrowBook", {
+        book_id: book.id,
+        borrower_name: borrowerName,
+        borrower_email: borrowerEmail,
+        due_date: dueDate,
+      });
+      const updated = res?.data?.book;
+      if (!updated) {
+        throw new Error(res?.data?.error || "Could not borrow this book.");
+      }
+      // Send confirmation emails to both parties (best effort)
+      await base44.functions.invoke("sendLoanConfirmations", {
+        book_title: book.title,
+        borrower_name: borrowerName,
+        borrower_email: borrowerEmail,
+        lender_name: book.owner_name || "your friend",
+        lender_email: null,
+        library_id: book.library_id,
+        due_date: dueDate,
+      }).catch(() => {});
+      onUpdated(updated);
+    } catch (e) {
+      setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -266,6 +280,12 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
                 />
               </div>
             </>
+          )}
+
+          {error && (
+            <p className="text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg p-2.5">
+              {error}
+            </p>
           )}
         </div>
 
