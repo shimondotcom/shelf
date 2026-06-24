@@ -103,6 +103,9 @@
     "read": {
       "$or": [
         {
+          "created_by": "{{user.email}}"
+        },
+        {
           "data.library_id": {
             "$in": {
               "subquery": {
@@ -141,6 +144,9 @@
     "update": {
       "$or": [
         {
+          "created_by": "{{user.email}}"
+        },
+        {
           "data.library_id": {
             "$in": {
               "subquery": {
@@ -162,6 +168,9 @@
     },
     "delete": {
       "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
         {
           "data.library_id": {
             "$in": {
