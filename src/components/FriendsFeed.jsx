@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CheckoutModal from "./CheckoutModal";
+import BookDetailModal from "./BookDetailModal";
 
 const statusDot = { available: "bg-green-400", checked_out: "bg-amber-400" };
 const statusLabel = { available: "Available", checked_out: "Borrowed" };
@@ -15,6 +16,7 @@ export default function FriendsFeed() {
   const [loading, setLoading] = useState(true);
   const [friendCount, setFriendCount] = useState(0);
   const [borrowBook, setBorrowBook] = useState(null);
+  const [detailBook, setDetailBook] = useState(null);
 
   useEffect(() => {
     if (!user) return;
@@ -87,16 +89,26 @@ export default function FriendsFeed() {
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
         {books.map((book) => (
           <div key={book.id} className="flex flex-col">
-            <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm">
+            <button
+              type="button"
+              onClick={() => setDetailBook(book)}
+              className="relative aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm text-left transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               {book.cover_image ? (
                 <img src={book.cover_image} alt={book.title} className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-3xl">📖</div>
               )}
               <div className={`absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full border-2 border-white shadow-sm ${statusDot[book.status] || "bg-muted"}`} />
-            </div>
+            </button>
             <div className="mt-2 flex-1">
-              <p className="text-sm font-medium leading-tight line-clamp-2">{book.title}</p>
+              <button
+                type="button"
+                onClick={() => setDetailBook(book)}
+                className="text-left w-full hover:text-primary transition-colors"
+              >
+                <p className="text-sm font-medium leading-tight line-clamp-2">{book.title}</p>
+              </button>
               {book.author && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{book.author}</p>}
               <p className="text-xs text-muted-foreground mt-0.5 truncate">{book.ownerName}'s shelf</p>
             </div>
@@ -116,6 +128,14 @@ export default function FriendsFeed() {
           </div>
         ))}
       </div>
+
+      {detailBook && (
+        <BookDetailModal
+          book={detailBook}
+          onBorrow={(b) => { setDetailBook(null); setBorrowBook(b); }}
+          onClose={() => setDetailBook(null)}
+        />
+      )}
 
       {borrowBook && (
         <CheckoutModal

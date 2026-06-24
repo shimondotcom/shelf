@@ -1,0 +1,99 @@
+import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+const statusLabel = { available: "Available", checked_out: "Borrowed", personal: "Personal" };
+const statusStyle = {
+  available: "bg-green-50 border-green-300 text-green-700",
+  checked_out: "bg-amber-50 border-amber-300 text-amber-700",
+  personal: "bg-primary/10 border-primary/30 text-primary",
+};
+
+export default function BookDetailModal({ book, onBorrow, onClose }) {
+  if (!book) return null;
+
+  const meta = [
+    ["Author", book.author],
+    ["Published", book.published_year],
+    ["Publisher", book.publisher],
+    ["Pages", book.pages],
+    ["Language", book.language],
+    ["Edition", book.edition],
+    ["Binding", book.binding],
+    ["ISBN", book.isbn],
+  ].filter(([, v]) => v !== undefined && v !== null && v !== "");
+
+  return (
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+      <div
+        className="bg-card border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
+          <h2 className="font-playfair text-lg font-medium pr-4 line-clamp-1">{book.title}</h2>
+          <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
+        </div>
+
+        <div className="p-4 overflow-y-auto flex-1">
+          <div className="flex gap-4">
+            <div className="w-28 sm:w-32 shrink-0 aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm">
+              {book.cover_image
+                ? <img src={book.cover_image} alt={book.title} className="w-full h-full object-cover" />
+                : <div className="w-full h-full flex items-center justify-center text-4xl">📖</div>}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-playfair text-xl font-medium leading-tight">{book.title}</h3>
+              {book.author && <p className="text-sm text-muted-foreground mt-1">{book.author}</p>}
+              {book.ownerName && <p className="text-xs text-muted-foreground mt-2">{book.ownerName}'s shelf</p>}
+              <span className={`inline-block mt-3 text-xs font-medium px-2.5 py-1 rounded-full border ${statusStyle[book.status] || "bg-muted border-border text-muted-foreground"}`}>
+                {statusLabel[book.status] || book.status}
+              </span>
+            </div>
+          </div>
+
+          {book.description && (
+            <div className="mt-5">
+              <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1.5">Description</h4>
+              <p className="text-sm leading-relaxed whitespace-pre-line">{book.description}</p>
+            </div>
+          )}
+
+          {meta.length > 0 && (
+            <div className="mt-5">
+              <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Details</h4>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
+                {meta.map(([label, value]) => (
+                  <div key={label} className="min-w-0">
+                    <dt className="text-xs text-muted-foreground">{label}</dt>
+                    <dd className="text-sm truncate">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+
+          {Array.isArray(book.subjects) && book.subjects.length > 0 && (
+            <div className="mt-5">
+              <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Subjects</h4>
+              <div className="flex flex-wrap gap-1.5">
+                {book.subjects.map((s, i) => (
+                  <span key={i} className="text-xs bg-accent text-accent-foreground px-2 py-0.5 rounded-full">{s}</span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {onBorrow && book.status === "available" && (
+          <div className="px-4 py-3 border-t border-border shrink-0">
+            <Button
+              className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+              onClick={() => onBorrow(book)}
+            >
+              Borrow this book
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
