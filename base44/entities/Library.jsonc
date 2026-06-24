@@ -83,46 +83,6 @@
           "data.is_public": true
         },
         {
-          "data.owner_email": {
-            "$in": {
-              "subquery": {
-                "entity": "Connection",
-                "filter": {
-                  "$and": [
-                    {
-                      "data.status": "accepted"
-                    },
-                    {
-                      "data.requester_email": "{{user.email}}"
-                    }
-                  ]
-                },
-                "select": "recipient_email"
-              }
-            }
-          }
-        },
-        {
-          "data.owner_email": {
-            "$in": {
-              "subquery": {
-                "entity": "Connection",
-                "filter": {
-                  "$and": [
-                    {
-                      "data.status": "accepted"
-                    },
-                    {
-                      "data.recipient_email": "{{user.email}}"
-                    }
-                  ]
-                },
-                "select": "requester_email"
-              }
-            }
-          }
-        },
-        {
           "user_condition": {
             "role": "admin"
           }
