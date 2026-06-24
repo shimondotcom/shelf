@@ -43,7 +43,7 @@ export default function Dashboard() {
   const [editLibrary, setEditLibrary] = useState(null);
   const [checkoutBook, setCheckoutBook] = useState(null);
   const [addBookLibraryId, setAddBookLibraryId] = useState(null);
-  const [activeTab, setActiveTab] = useState("my-library");
+  const [activeTab, setActiveTab] = useState("browse");
   const [totalLentBooks, setTotalLentBooks] = useState(0);
   const [showTutorial, setShowTutorial] = useState(false);
 
@@ -211,9 +211,9 @@ export default function Dashboard() {
         {/* Tabs */}
         <div className="flex gap-1 border-b border-border mb-6">
           {[
-            { key: "my-library", label: libraries.length === 1 ? "My Library" : "My Libraries" },
-            { key: "lent-books", label: "Lent Books", count: totalLentBooks },
             { key: "browse", label: "Browse Books", "data-tutorial": "browse-tab" },
+            { key: "my-library", label: libraries.length > 1 ? "My Libraries" : "My Library" },
+            { key: "lent-books", label: "Lent Books", count: totalLentBooks },
             { key: "notifications", label: "Notifications", "data-tutorial": "notifications-tab" },
           ].map((tab) => (
             <button
