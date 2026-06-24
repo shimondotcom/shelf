@@ -46,6 +46,7 @@ export default function Dashboard() {
   const [addBookLibraryId, setAddBookLibraryId] = useState(null);
   const [activeTab, setActiveTab] = useState("browse");
   const [totalLentBooks, setTotalLentBooks] = useState(0);
+  const [totalBorrowedBooks, setTotalBorrowedBooks] = useState(0);
   const [showTutorial, setShowTutorial] = useState(false);
 
   useEffect(() => {
@@ -57,6 +58,7 @@ export default function Dashboard() {
     if (currentUser?.email) {
       autoAcceptPendingConnections();
       loadLibraries();
+      loadBorrowedCount();
       // Show tutorial for first-time users
       const hasSeenTutorial = localStorage.getItem("shelf_tutorial_seen");
       if (!hasSeenTutorial) {
@@ -64,6 +66,15 @@ export default function Dashboard() {
       }
     }
   }, [currentUser?.email, isLoadingAuth, isAuthenticated]);
+
+  const loadBorrowedCount = async () => {
+    try {
+      const res = await base44.functions.invoke("getBorrowedBooks", {});
+      setTotalBorrowedBooks((res?.data?.books || []).length);
+    } catch (e) {
+      console.error("Failed to load borrowed count", e);
+    }
+  };
 
   const autoAcceptPendingConnections = async () => {
     // When a new user logs in, auto-accept any pending connections where they are the recipient
@@ -234,7 +245,7 @@ export default function Dashboard() {
             { key: "browse", label: "Browse Books", "data-tutorial": "browse-tab" },
             { key: "my-library", label: libraries.length > 1 ? "My Libraries" : "My Library" },
             { key: "lent-books", label: "Lent Books", count: totalLentBooks },
-            { key: "borrowed-books", label: "Borrowed Books" },
+            { key: "borrowed-books", label: "Borrowed Books", count: totalBorrowedBooks },
             { key: "notifications", label: "Notifications", "data-tutorial": "notifications-tab" },
           ].map((tab) => (
             <button
