@@ -11,7 +11,7 @@ import CheckoutModal from "../components/CheckoutModal";
 import FriendsFeed from "../components/FriendsFeed";
 import LentBooksList from "../components/LentBooksList";
 import BorrowedBooksList from "../components/BorrowedBooksList";
-import NotificationsList from "../components/NotificationsList";
+import NotificationFeed from "../components/NotificationFeed";
 import DashboardTutorial from "../components/DashboardTutorial";
 
 const categoryIcons = {
@@ -295,20 +295,9 @@ export default function Dashboard() {
           <div className="space-y-4">
             <div>
               <h2 className="font-fraunces text-xl font-medium mb-1">Notifications</h2>
-              <p className="text-muted-foreground text-sm">Recent borrowing activity from all your libraries.</p>
+              <p className="text-muted-foreground text-sm">Your borrowing and lending activity.</p>
             </div>
-            {libraries.map((lib) => {
-              const Icon = categoryIcons[getCategoryFromName(lib.name)] || MapPin;
-              return (
-                <div key={lib.id} className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Icon className="w-4 h-4 text-muted-foreground" />
-                    <h3 className="font-medium text-sm">{lib.name}</h3>
-                  </div>
-                  <NotificationsList userEmail={currentUser.email} libraryId={lib.id} />
-                </div>
-              );
-            })}
+            <NotificationFeed userEmail={currentUser.email} />
           </div>
         )}
 

@@ -100,6 +100,17 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
         library_id: book.library_id,
         due_date: dueDate,
       }).catch(() => {});
+      // In-app notifications for both parties
+      await base44.functions.invoke("notifyLoanEvent", {
+        event: "lent",
+        book_id: book.id,
+        book_title: book.title,
+        borrower_name: borrowerName,
+        borrower_email: borrowerEmail,
+        owner_email: book.owner_email,
+        owner_name: book.owner_name,
+        due_date: dueDate,
+      }).catch(() => {});
       onUpdated(updated);
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
@@ -135,6 +146,16 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
           status: daysOverdue > 0 ? "returned_late" : "returned_on_time",
         });
       }
+      // In-app notifications for both parties
+      await base44.functions.invoke("notifyLoanEvent", {
+        event: "returned",
+        book_id: book.id,
+        book_title: book.title,
+        borrower_name: book.borrower_name,
+        borrower_email: book.borrower_email,
+        owner_email: book.owner_email,
+        owner_name: book.owner_name,
+      }).catch(() => {});
       onUpdated(updated);
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");

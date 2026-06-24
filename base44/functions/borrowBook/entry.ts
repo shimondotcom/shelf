@@ -45,6 +45,33 @@ Deno.serve(async (req) => {
       status: 'out',
     });
 
+    // Notify both parties
+    const borrowerName = borrower_name || user.full_name || borrower_email;
+    const dueText = due_date ? ` Due ${new Date(due_date).toLocaleDateString()}.` : '';
+    const notifications = [
+      {
+        recipient_email: borrower_email,
+        type: 'book_borrowed',
+        title: 'You borrowed a book',
+        message: `You borrowed "${book.title}" from ${book.owner_name || 'a friend'}.${dueText}`,
+        book_id: book_id,
+        book_title: book.title,
+        read: false,
+      },
+    ];
+    if (book.owner_email) {
+      notifications.push({
+        recipient_email: book.owner_email,
+        type: 'book_lent',
+        title: 'Your book was borrowed',
+        message: `${borrowerName} borrowed "${book.title}" from you.${dueText}`,
+        book_id: book_id,
+        book_title: book.title,
+        read: false,
+      });
+    }
+    await base44.asServiceRole.entities.Notification.bulkCreate(notifications);
+
     return Response.json({ book: updated });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

@@ -1,0 +1,102 @@
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { ArrowDownLeft, ArrowUpRight, CheckCircle, Check } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+
+const typeConfig = {
+  book_borrowed: { icon: ArrowDownLeft, bg: "bg-blue-100", color: "text-blue-600" },
+  book_lent: { icon: ArrowUpRight, bg: "bg-amber-100", color: "text-amber-600" },
+  book_returned_borrower: { icon: CheckCircle, bg: "bg-green-100", color: "text-green-600" },
+  book_returned_lender: { icon: CheckCircle, bg: "bg-green-100", color: "text-green-600" },
+};
+
+export default function NotificationFeed({ userEmail }) {
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!userEmail) return;
+    load();
+  }, [userEmail]);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const items = await base44.entities.Notification.filter({ recipient_email: userEmail }, "-created_date", 50);
+      setNotifications(items);
+    } catch (e) {
+      console.error("Failed to load notifications", e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const markAllRead = async () => {
+    const unread = notifications.filter((n) => !n.read);
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    await Promise.all(unread.map((n) => base44.entities.Notification.update(n.id, { read: true }))).catch(() => {});
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-12">
+        <div className="w-6 h-6 border-4 border-muted border-t-primary rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (notifications.length === 0) {
+    return (
+      <div className="text-center py-16 border border-dashed border-border rounded-2xl">
+        <div className="text-4xl mb-3">🔔</div>
+        <h3 className="font-fraunces text-lg mb-1">No notifications yet</h3>
+        <p className="text-muted-foreground text-sm max-w-sm mx-auto">
+          You'll be notified here when you borrow, lend, or return books.
+        </p>
+      </div>
+    );
+  }
+
+  const hasUnread = notifications.some((n) => !n.read);
+
+  return (
+    <div className="space-y-3">
+      {hasUnread && (
+        <div className="flex justify-end">
+          <Button variant="ghost" size="sm" onClick={markAllRead} className="gap-1.5 text-muted-foreground">
+            <Check className="w-3.5 h-3.5" /> Mark all as read
+          </Button>
+        </div>
+      )}
+      {notifications.map((item) => {
+        const config = typeConfig[item.type] || typeConfig.book_borrowed;
+        const Icon = config.icon;
+        return (
+          <div
+            key={item.id}
+            className={`flex items-start gap-3 p-3 border rounded-xl ${
+              item.read ? "bg-card border-border" : "bg-accent/40 border-primary/20"
+            }`}
+          >
+            <div className={`w-8 h-8 rounded-full ${config.bg} flex items-center justify-center shrink-0`}>
+              <Icon className={`w-4 h-4 ${config.color}`} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium">{item.title}</p>
+              <p className="text-sm text-muted-foreground">{item.message}</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {new Date(item.created_date).toLocaleDateString()}
+              </p>
+            </div>
+            {item.book_id && (
+              <Link to={`/book/${item.book_id}`}>
+                <Button variant="ghost" size="sm">View</Button>
+              </Link>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
