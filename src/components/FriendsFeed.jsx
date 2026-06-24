@@ -22,20 +22,11 @@ export default function FriendsFeed() {
   const load = async () => {
     setLoading(true);
     try {
-      // Count friends via connections
-      const allConns = await base44.entities.Connection.list("-created_date", 200);
-      const userLower = user.email.toLowerCase();
-      const accepted = allConns.filter(
-        (c) => c.status === "accepted" &&
-          (c.requester_email?.toLowerCase() === userLower || c.recipient_email?.toLowerCase() === userLower)
-      );
-      setFriendCount(accepted.length);
-
-      if (accepted.length === 0) return;
-
       // Use backend function (service role) to fetch friend libraries + books, bypassing RLS
       const res = await base44.functions.invoke('getFriendBooks', {});
-      const { libraries: friendLibs = [], books: friendBooks = [] } = res.data || {};
+      const { libraries: friendLibs = [], books: friendBooks = [], friendCount: fc = 0 } = res.data || {};
+
+      setFriendCount(fc);
 
       const friendBooks2 = friendBooks.map((b) => ({
         ...b,

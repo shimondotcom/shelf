@@ -8,15 +8,17 @@ Deno.serve(async (req) => {
 
     const userEmail = user.email.toLowerCase();
 
-    // Get accepted connections (both directions)
-    const connections = await base44.asServiceRole.entities.Connection.filter({ status: 'accepted' });
-    const myConnections = connections.filter(c =>
-      c.requester_email?.toLowerCase() === userEmail ||
-      c.recipient_email?.toLowerCase() === userEmail
+    // Get accepted connections (both directions) — use service role so RLS doesn't filter them out
+    const allConnections = await base44.asServiceRole.entities.Connection.list('-created_date', 500);
+    const myConnections = allConnections.filter(c =>
+      c.status === 'accepted' && (
+        c.requester_email?.toLowerCase() === userEmail ||
+        c.recipient_email?.toLowerCase() === userEmail
+      )
     );
 
     if (myConnections.length === 0) {
-      return Response.json({ libraries: [], books: [] });
+      return Response.json({ libraries: [], books: [], friendCount: 0 });
     }
 
     const friendEmails = myConnections.map(c =>
@@ -30,7 +32,7 @@ Deno.serve(async (req) => {
     const friendLibs = allLibs.filter(lib => friendEmails.includes(lib.owner_email?.toLowerCase()));
 
     if (friendLibs.length === 0) {
-      return Response.json({ libraries: friendLibs, books: [] });
+      return Response.json({ libraries: friendLibs, books: [], friendCount: myConnections.length });
     }
 
     const libIds = friendLibs.map(l => l.id);
@@ -39,7 +41,7 @@ Deno.serve(async (req) => {
     const allBooks = await base44.asServiceRole.entities.Book.list('-created_date', 500);
     const friendBooks = allBooks.filter(b => libIds.includes(b.library_id));
 
-    return Response.json({ libraries: friendLibs, books: friendBooks });
+    return Response.json({ libraries: friendLibs, books: friendBooks, friendCount: myConnections.length });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
