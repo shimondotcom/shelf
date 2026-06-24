@@ -47,26 +47,21 @@ export default function Friends() {
     setSending(true);
     setSentMsg("");
     try {
-      // Check not already connected (case-insensitive)
-      const userLower = user.email.toLowerCase();
-      const inviteLower = inviteEmail.trim().toLowerCase();
-      const exists = connections.find(
-        (c) =>
-          (c.requester_email.toLowerCase() === userLower && c.recipient_email.toLowerCase() === inviteLower) ||
-          (c.recipient_email.toLowerCase() === userLower && c.requester_email.toLowerCase() === inviteLower)
-      );
-      if (exists) {
-        setSentMsg("Already connected or request pending.");
+      // Route through a service-role backend function so case-mismatched emails and
+      // RLS session edge cases can't silently block the connection from being created.
+      const res = await base44.functions.invoke("addConnection", {
+        recipient_email: inviteEmail.trim(),
+      });
+      if (res?.data?.error) {
+        setSentMsg(res.data.error);
         setSending(false);
         return;
       }
-
-      await base44.entities.Connection.create({
-        requester_email: user.email,
-        requester_name: user.full_name,
-        recipient_email: inviteEmail.trim(),
-        status: "accepted",
-      });
+      if (res?.data?.alreadyExists) {
+        setSentMsg("Already connected.");
+        setSending(false);
+        return;
+      }
 
       setInviteEmail("");
       setSentMsg("Friend added!");
