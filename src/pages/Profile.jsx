@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { LogOut, Trash2, Save, User } from "lucide-react";
+import { LogOut, Trash2, Save, User, Copy, Check } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,18 +16,25 @@ export default function Profile() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  // Generate username from name if not set
-  const generateUsername = () => {
-    if (!name) return "";
-    const base = name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12);
-    const random = Math.random().toString(36).substring(2, 5);
-    return base + random;
-  };
+  // Auto-assign a username so every user always has a short shareable URL.
+  useEffect(() => {
+    if (user && !user.username) {
+      base44.functions.invoke("ensureUsername", {}).then((res) => {
+        const assigned = res?.data?.username;
+        if (assigned) setUsername(assigned);
+      }).catch(() => {});
+    }
+  }, [user]);
 
-  const handleGenerateUsername = () => {
-    const generated = generateUsername();
-    if (generated) setUsername(generated);
+  const shelfUrl = username ? `${window.location.origin}/shelf/${username}` : "";
+
+  const handleCopy = () => {
+    if (!shelfUrl) return;
+    navigator.clipboard.writeText(shelfUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   if (!user) {
@@ -88,27 +95,21 @@ export default function Profile() {
           </div>
           <div>
             <Label className="text-xs text-muted-foreground mb-1.5 block">Username</Label>
-            <div className="flex gap-2">
-              <Input
-                value={username}
-                onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, ""))}
-                placeholder="your-username"
-                className="flex-1"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleGenerateUsername}
-                disabled={!name || !!username}
-                className="shrink-0"
-              >
-                Generate
-              </Button>
-            </div>
+            <Input
+              value={username}
+              onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, ""))}
+              placeholder="your-username"
+            />
+            <p className="text-xs text-muted-foreground mt-1.5">
+              Customize your username to personalize your public shelf link.
+            </p>
             {username && (
-              <p className="text-xs text-muted-foreground mt-1">
-                Your shelf URL: <a href={`/shelf/${username}`} className="text-primary hover:underline">shelf.app/u/{username}</a>
-              </p>
+              <div className="mt-3 flex items-center gap-2 bg-muted/50 border border-border rounded-lg p-2">
+                <span className="text-xs text-muted-foreground truncate flex-1">{shelfUrl}</span>
+                <Button type="button" variant="outline" size="sm" onClick={handleCopy} className="shrink-0 gap-1.5 text-xs">
+                  {copied ? <><Check className="w-3.5 h-3.5" /> Copied</> : <><Copy className="w-3.5 h-3.5" /> Copy</>}
+                </Button>
+              </div>
             )}
           </div>
           <div>

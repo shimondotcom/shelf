@@ -24,21 +24,14 @@ export default function ShelfPage() {
 
   useEffect(() => {
     const load = async () => {
-      const libs = await base44.entities.Library.list();
-      const userLibs = libs.filter(l => l.owner_username === username);
-
-      let lib = null;
-      if (locationSlug) {
-        // Multi-library: find by username + slug
-        lib = userLibs.find(l => l.slug === locationSlug);
-      } else {
-        // Single-library short URL: just use the first/only library for this user
-        lib = userLibs[0] || null;
-      }
+      setLoading(true);
+      // Resolve the public shelf via a backend function so visitors can see it
+      // regardless of RLS / library visibility settings.
+      const res = await base44.functions.invoke("getPublicShelf", { username, locationSlug });
+      const { library: lib, books: bks = [], owner } = res.data || {};
 
       if (lib) {
-        setLibrary(lib);
-        const bks = await base44.entities.Book.filter({ library_id: lib.id });
+        setLibrary({ ...lib, owner_name: lib.owner_name || owner?.full_name });
         const sorted = [...bks].sort((a, b) => {
           const aAvailable = a.status === "available" ? 0 : 1;
           const bAvailable = b.status === "available" ? 0 : 1;
