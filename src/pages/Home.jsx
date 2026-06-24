@@ -7,6 +7,15 @@ import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
 import { formatDistanceToNow } from "date-fns";
 
+// Stored timestamps have no timezone suffix (e.g. "2026-06-24T15:21:49.852000").
+// JS parses those as LOCAL time, which is wrong — they're UTC. Append "Z" so the
+// browser interprets them correctly regardless of the viewer's timezone.
+const parseUTC = (s) => {
+  if (!s) return new Date();
+  const hasZone = /[zZ]|[+-]\d{2}:?\d{2}$/.test(s);
+  return new Date(hasZone ? s : s + "Z");
+};
+
 const statusConfig = {
   available: { dot: "bg-green-400", label: "Available", color: "text-green-600" },
   checked_out: { dot: "bg-amber-400", label: "Borrowed", color: "text-amber-600" },
@@ -125,7 +134,7 @@ export default function Home() {
                     <p className="text-xs font-medium leading-tight line-clamp-2">{book.title}</p>
                     {book.author && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{book.author}</p>}
                     <p className="text-[10px] text-muted-foreground/70 mt-1">
-                      Added {formatDistanceToNow(new Date(book.created_date), { addSuffix: true })}
+                      Added {formatDistanceToNow(parseUTC(book.created_date), { addSuffix: true })}
                     </p>
                   </div>
                 </div>
