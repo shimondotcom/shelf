@@ -134,7 +134,11 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
         qr_code_id: qrId,
       };
       console.log('Creating book with data:', bookData);
-      const book = await base44.entities.Book.create(bookData);
+      const res = await base44.functions.invoke('createBook', { bookData });
+      const book = res?.data?.book;
+      if (!book) {
+        throw new Error(res?.data?.error || 'Book was not created');
+      }
       console.log('Book created successfully:', book);
       onAdded(book);
     } catch (error) {
