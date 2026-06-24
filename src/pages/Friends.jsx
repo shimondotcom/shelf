@@ -110,7 +110,8 @@ export default function Friends() {
   };
 
   const remove = async (conn) => {
-    await base44.entities.Connection.delete(conn.id);
+    // Route through a backend function so case-mismatched emails aren't blocked by RLS.
+    await base44.functions.invoke("removeConnection", { connectionId: conn.id });
     load();
   };
 
