@@ -25,31 +25,26 @@ export default function ShelfPage() {
   useEffect(() => {
     const load = async () => {
       const libs = await base44.entities.Library.list();
-      // Find library by username and location slug
-      const lib = libs.find(l => l.owner_username === username && l.slug === locationSlug);
+      const userLibs = libs.filter(l => l.owner_username === username);
+
+      let lib = null;
+      if (locationSlug) {
+        // Multi-library: find by username + slug
+        lib = userLibs.find(l => l.slug === locationSlug);
+      } else {
+        // Single-library short URL: just use the first/only library for this user
+        lib = userLibs[0] || null;
+      }
+
       if (lib) {
         setLibrary(lib);
         const bks = await base44.entities.Book.filter({ library_id: lib.id });
-        // Sort: available books first, then unavailable
         const sorted = [...bks].sort((a, b) => {
           const aAvailable = a.status === "available" ? 0 : 1;
           const bAvailable = b.status === "available" ? 0 : 1;
           return aAvailable - bAvailable;
         });
         setBooks(sorted);
-      } else {
-        // Backward compatibility: try finding by just slug (old URL format)
-        const fallbackLib = libs.find(l => l.slug === username || l.owner_username === username);
-        if (fallbackLib) {
-          setLibrary(fallbackLib);
-          const bks = await base44.entities.Book.filter({ library_id: fallbackLib.id });
-          const sorted = [...bks].sort((a, b) => {
-            const aAvailable = a.status === "available" ? 0 : 1;
-            const bAvailable = b.status === "available" ? 0 : 1;
-            return aAvailable - bAvailable;
-          });
-          setBooks(sorted);
-        }
       }
       setLoading(false);
     };

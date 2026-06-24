@@ -332,7 +332,7 @@ export default function Dashboard() {
                           >
                             <Settings className="w-3.5 h-3.5" /> Edit
                           </Button>
-                          <Link to={`/shelf/${currentUser?.username}/${lib.slug}`} target="_blank">
+                          <Link to={libraries.length === 1 ? `/shelf/${currentUser?.username}` : `/shelf/${currentUser?.username}/${lib.slug}`} target="_blank">
                             <Button variant="outline" size="sm" className="gap-1">
                               <BookOpen className="w-3.5 h-3.5" /> Public View
                             </Button>
