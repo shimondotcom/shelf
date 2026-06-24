@@ -10,6 +10,7 @@ import LibrarySetupModal from "../components/LibrarySetupModal";
 import CheckoutModal from "../components/CheckoutModal";
 import FriendsFeed from "../components/FriendsFeed";
 import LentBooksList from "../components/LentBooksList";
+import BorrowedBooksList from "../components/BorrowedBooksList";
 import NotificationsList from "../components/NotificationsList";
 import DashboardTutorial from "../components/DashboardTutorial";
 
@@ -233,6 +234,7 @@ export default function Dashboard() {
             { key: "browse", label: "Browse Books", "data-tutorial": "browse-tab" },
             { key: "my-library", label: libraries.length > 1 ? "My Libraries" : "My Library" },
             { key: "lent-books", label: "Lent Books", count: totalLentBooks },
+            { key: "borrowed-books", label: "Borrowed Books" },
             { key: "notifications", label: "Notifications", "data-tutorial": "notifications-tab" },
           ].map((tab) => (
             <button
@@ -274,6 +276,17 @@ export default function Dashboard() {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {/* Borrowed Books tab */}
+        {activeTab === "borrowed-books" && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="font-fraunces text-xl font-medium mb-1">Books You've Borrowed</h2>
+              <p className="text-muted-foreground text-sm">Books currently on loan to you from friends' shelves.</p>
+            </div>
+            <BorrowedBooksList />
           </div>
         )}
 
