@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import BookCard from "../components/BookCard";
 import CheckoutModal from "../components/CheckoutModal";
+import BookDetailModal from "../components/BookDetailModal";
 
 export default function ShelfPage() {
   const { username, locationSlug } = useParams();
@@ -12,6 +13,7 @@ export default function ShelfPage() {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [checkoutBook, setCheckoutBook] = useState(null);
+  const [detailBook, setDetailBook] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(null);
 
   useEffect(() => {
@@ -116,6 +118,7 @@ export default function ShelfPage() {
                 book={book}
                 isOwner={false}
                 onCheckout={() => setCheckoutBook(book)}
+                onClick={() => setDetailBook({ ...book, ownerName: library.owner_name })}
               />
             ))}
           </div>
@@ -139,6 +142,14 @@ export default function ShelfPage() {
           </div>
         )}
       </div>
+
+      {detailBook && (
+        <BookDetailModal
+          book={detailBook}
+          onBorrow={(b) => { setDetailBook(null); setCheckoutBook(b); }}
+          onClose={() => setDetailBook(null)}
+        />
+      )}
 
       {checkoutBook && (
         <CheckoutModal

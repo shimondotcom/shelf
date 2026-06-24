@@ -3,7 +3,7 @@ import { Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 
-export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted, onUpdated }) {
+export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted, onUpdated, onClick }) {
   const [deleting, setDeleting] = useState(false);
   const [toggling, setToggling] = useState(false);
 
@@ -38,7 +38,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
       {/* Cover */}
       <div
         className="aspect-[2/3] bg-accent cursor-pointer relative overflow-hidden"
-        onClick={onCheckout}
+        onClick={onClick || onCheckout}
       >
         {book.cover_image ? (
           <img src={book.cover_image} alt={book.title} className="w-full h-full object-cover" />
