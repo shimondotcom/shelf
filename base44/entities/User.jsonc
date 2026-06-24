@@ -14,6 +14,11 @@
       "type": "string",
       "title": "Role",
       "default": "user"
+    },
+    "friends_reminder_sent_at": {
+      "type": "string",
+      "title": "Friends Reminder Sent At",
+      "format": "date-time"
     }
   }
 }
