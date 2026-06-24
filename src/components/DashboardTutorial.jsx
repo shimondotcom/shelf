@@ -93,7 +93,7 @@ const AddBookIllustration = () => (
 const BrowseIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="px-3 py-2 border-b border-border flex gap-2">
-      {["My Libraries", "Lent Books", "Browse Books"].map((t, i) => (
+      {["My Libraries", "Lent Books", "Friends Books"].map((t, i) => (
         <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium ${i === 2 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{t}</div>
       ))}
     </div>
@@ -174,7 +174,7 @@ const TUTORIAL_STEPS = [
   {
     id: "browse",
     title: "Browse Friends' Books",
-    description: "Switch to 'Browse Books' to see what's available from your connected friends' shelves.",
+    description: "Switch to 'Friends Books' to see what's available from your connected friends' shelves.",
     icon: Users,
     illustration: BrowseIllustration,
     highlight: { selector: "[data-tutorial='browse-tab']", position: "below" },

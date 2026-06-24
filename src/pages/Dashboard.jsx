@@ -261,7 +261,7 @@ export default function Dashboard() {
         {/* Tabs — 2x2 grid on mobile (no horizontal scroll), inline underlined row on larger screens */}
         <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-1 sm:border-b sm:border-border mb-6">
           {[
-            { key: "browse", label: "Browse Books", "data-tutorial": "browse-tab" },
+            { key: "browse", label: "Friends Books", "data-tutorial": "browse-tab" },
             { key: "my-library", label: libraries.length > 1 ? "My Libraries" : "My Library" },
             { key: "lent-books", label: "Lent Books", count: totalLentBooks },
             { key: "borrowed-books", label: "Borrowed Books", count: totalBorrowedBooks },
