@@ -15,13 +15,26 @@ const statusConfig = {
 export default function Home() {
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoadingAuth } = useAuth();
-  const [recentBooks, setRecentBooks] = useState([]);
+  const CACHE_KEY = "shelf_recent_books";
+  const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+  const getCached = () => {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const { books, ts } = JSON.parse(raw);
+      if (Date.now() - ts > CACHE_TTL) return null;
+      return books;
+    } catch { return null; }
+  };
+
+  const [recentBooks, setRecentBooks] = useState(() => getCached() || []);
 
   useEffect(() => {
-    // Fetch recent books immediately for all visitors
     base44.functions.invoke('getRecentBooks').then(res => {
       if (res.data?.books) {
         setRecentBooks(res.data.books);
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ books: res.data.books, ts: Date.now() }));
       }
     }).catch(console.error);
   }, []);
