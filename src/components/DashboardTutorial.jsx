@@ -2,6 +2,15 @@ import { useState, useEffect } from "react";
 import { X, ChevronRight, Sparkles, Plus, Settings, BookOpen, Users, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+const SAMPLE_BOOKS = [
+  { title: "Atomic Habits", color: "bg-blue-200" },
+  { title: "Dune", color: "bg-amber-200" },
+  { title: "The Alchemist", color: "bg-green-200" },
+  { title: "1984", color: "bg-red-200" },
+  { title: "Sapiens", color: "bg-purple-200" },
+  { title: "Deep Work", color: "bg-teal-200" },
+];
+
 const WelcomeIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="bg-card border-b border-border px-3 py-2 flex items-center gap-2">
@@ -16,9 +25,9 @@ const WelcomeIllustration = () => (
       <div className="h-4 w-40 bg-muted rounded mb-1" />
       <div className="h-2.5 w-56 bg-muted/60 rounded mb-3" />
       <div className="grid grid-cols-3 gap-2">
-        {[...Array(6)].map((_, i) => (
-          <div key={i} className="aspect-[2/3] rounded-lg bg-card border border-border flex items-end p-1">
-            <div className="w-full h-2 bg-muted rounded" />
+        {SAMPLE_BOOKS.map((book, i) => (
+          <div key={i} className={`aspect-[2/3] rounded-lg ${book.color} border border-border flex flex-col items-center justify-center p-1.5`}>
+            <div className="text-[7px] font-semibold text-center leading-tight text-foreground/70 line-clamp-3">{book.title}</div>
           </div>
         ))}
       </div>
@@ -191,11 +200,15 @@ const TUTORIAL_STEPS = [
 export default function DashboardTutorial({ onComplete, hasLibraries }) {
   const [currentStep, setCurrentStep] = useState(0);
 
-  const step = TUTORIAL_STEPS[currentStep];
-  const Icon = step.icon;
+  const steps = hasLibraries
+    ? TUTORIAL_STEPS
+    : TUTORIAL_STEPS.filter(s => s.id !== "edit-library");
+
+  const currentVisibleStep = steps[currentStep];
+  const CurrentIcon = currentVisibleStep.icon;
 
   const nextStep = () => {
-    if (currentStep < TUTORIAL_STEPS.length - 1) {
+    if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
       onComplete();
@@ -203,31 +216,10 @@ export default function DashboardTutorial({ onComplete, hasLibraries }) {
   };
 
   const prevStep = () => {
-    if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
-    }
+    if (currentStep > 0) setCurrentStep(currentStep - 1);
   };
 
-  const skipTutorial = () => {
-    onComplete();
-  };
-
-  // Filter steps based on whether user has libraries
-  const filteredSteps = hasLibraries 
-    ? TUTORIAL_STEPS 
-    : TUTORIAL_STEPS.filter(s => s.id !== "edit-library");
-
-  useEffect(() => {
-    if (!hasLibraries) {
-      const adjustedIndex = currentStep >= 2 && currentStep <= 3 ? 2 : currentStep;
-      if (adjustedIndex !== currentStep) {
-        setCurrentStep(adjustedIndex);
-      }
-    }
-  }, [hasLibraries, currentStep]);
-
-  const currentVisibleStep = hasLibraries ? step : filteredSteps[currentStep] || TUTORIAL_STEPS[TUTORIAL_STEPS.length - 1];
-  const CurrentIcon = currentVisibleStep.icon;
+  const skipTutorial = () => onComplete();
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -273,7 +265,7 @@ export default function DashboardTutorial({ onComplete, hasLibraries }) {
 
         {/* Progress dots */}
         <div className="flex items-center gap-2 mb-6">
-          {(hasLibraries ? TUTORIAL_STEPS : filteredSteps).map((_, index) => (
+          {steps.map((_, index) => (
             <div
               key={index}
               className={`h-2 rounded-full transition-all ${
@@ -305,7 +297,7 @@ export default function DashboardTutorial({ onComplete, hasLibraries }) {
               onClick={nextStep}
               className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2"
             >
-              {currentStep === (hasLibraries ? TUTORIAL_STEPS : filteredSteps).length - 1 ? "Get Started" : "Next"}
+              {currentStep === steps.length - 1 ? "Get Started" : "Next"}
               <ChevronRight className="w-4 h-4" />
             </Button>
           </div>
