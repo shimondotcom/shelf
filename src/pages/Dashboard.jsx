@@ -65,21 +65,26 @@ export default function Dashboard() {
 
   const loadLibraries = async () => {
     setLoading(true);
-    const libs = await base44.entities.Library.filter({ owner_email: currentUser.email });
-    setLibraries(libs);
-    
-    const booksByLibrary = {};
-    let totalLent = 0;
-    
-    for (const lib of libs) {
-      const books = await base44.entities.Book.filter({ library_id: lib.id });
-      booksByLibrary[lib.id] = books;
-      totalLent += books.filter(b => b.status === "checked_out").length;
+    try {
+      const libs = await base44.entities.Library.filter({ owner_email: currentUser.email });
+      setLibraries(libs);
+      
+      const booksByLibrary = {};
+      let totalLent = 0;
+      
+      for (const lib of libs) {
+        const books = await base44.entities.Book.filter({ library_id: lib.id });
+        booksByLibrary[lib.id] = books;
+        totalLent += books.filter(b => b.status === "checked_out").length;
+      }
+      
+      setLibraryBooks(booksByLibrary);
+      setTotalLentBooks(totalLent);
+    } catch (e) {
+      console.error("Failed to load libraries", e);
+    } finally {
+      setLoading(false);
     }
-    
-    setLibraryBooks(booksByLibrary);
-    setTotalLentBooks(totalLent);
-    setLoading(false);
   };
 
   const handleLibrarySaved = async (lib) => {

@@ -21,49 +21,51 @@ export default function FriendsFeed() {
 
   const load = async () => {
     setLoading(true);
+    try {
+      // Get accepted connections
+      const allConns = await base44.entities.Connection.list("-created_date", 200);
+      const userLower = user.email.toLowerCase();
+      const accepted = allConns.filter(
+        (c) => c.status === "accepted" &&
+          (c.requester_email.toLowerCase() === userLower || c.recipient_email.toLowerCase() === userLower)
+      );
+      setFriendCount(accepted.length);
 
-    // Get accepted connections (case-insensitive email matching)
-    const allConns = await base44.entities.Connection.list("-created_date", 200);
-    const userLower = user.email.toLowerCase();
-    const accepted = allConns.filter(
-      (c) => c.status === "accepted" &&
-        (c.requester_email.toLowerCase() === userLower || c.recipient_email.toLowerCase() === userLower)
-    );
-    setFriendCount(accepted.length);
+      if (accepted.length === 0) {
+        setLoading(false);
+        return;
+      }
 
-    if (accepted.length === 0) {
+      const friendEmails = accepted.map((c) =>
+        c.requester_email.toLowerCase() === userLower ? c.recipient_email.toLowerCase() : c.requester_email.toLowerCase()
+      );
+
+      // Now that RLS allows it, just list — the server returns friend libraries automatically
+      const allLibs = await base44.entities.Library.list("-created_date", 200);
+      const friendLibs = allLibs.filter((lib) => friendEmails.includes(lib.owner_email.toLowerCase()));
+
+      if (friendLibs.length === 0) {
+        setLoading(false);
+        return;
+      }
+
+      const libIds = friendLibs.map((l) => l.id);
+
+      const allBooks = await base44.entities.Book.list("-created_date", 200);
+      const friendBooks = allBooks
+        .filter((b) => libIds.includes(b.library_id))
+        .map((b) => ({
+          ...b,
+          ownerName: friendLibs.find((l) => l.id === b.library_id)?.owner_name || "A friend",
+          libraryName: friendLibs.find((l) => l.id === b.library_id)?.name || "",
+        }));
+
+      setBooks(friendBooks);
+    } catch (e) {
+      console.error("Failed to load friends feed", e);
+    } finally {
       setLoading(false);
-      return;
     }
-
-    // Collect friend emails (case-insensitive)
-    const friendEmails = accepted.map((c) =>
-      c.requester_email.toLowerCase() === userLower ? c.recipient_email.toLowerCase() : c.requester_email.toLowerCase()
-    );
-
-    // Get their libraries (case-insensitive matching)
-    const allLibs = await base44.entities.Library.list("-created_date", 200);
-    const friendLibs = allLibs.filter((lib) => friendEmails.includes(lib.owner_email.toLowerCase()));
-
-    if (friendLibs.length === 0) {
-      setLoading(false);
-      return;
-    }
-
-    const libIds = friendLibs.map((l) => l.id);
-
-    // Get books from friend libraries
-    const allBooks = await base44.entities.Book.list("-created_date", 100);
-    const friendBooks = allBooks
-      .filter((b) => libIds.includes(b.library_id))
-      .map((b) => ({
-        ...b,
-        ownerName: friendLibs.find((l) => l.id === b.library_id)?.owner_name || "A friend",
-        libraryName: friendLibs.find((l) => l.id === b.library_id)?.name || "",
-      }));
-
-    setBooks(friendBooks);
-    setLoading(false);
   };
 
   if (loading) {
