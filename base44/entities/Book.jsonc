@@ -118,6 +118,66 @@
           }
         },
         {
+          "data.library_id": {
+            "$in": {
+              "subquery": {
+                "entity": "Library",
+                "filter": {
+                  "data.owner_email": {
+                    "$in": {
+                      "subquery": {
+                        "entity": "Connection",
+                        "filter": {
+                          "$and": [
+                            {
+                              "data.status": "accepted"
+                            },
+                            {
+                              "data.requester_email": "{{user.email}}"
+                            }
+                          ]
+                        },
+                        "select": "recipient_email"
+                      }
+                    }
+                  }
+                },
+                "select": "id"
+              }
+            }
+          }
+        },
+        {
+          "data.library_id": {
+            "$in": {
+              "subquery": {
+                "entity": "Library",
+                "filter": {
+                  "data.owner_email": {
+                    "$in": {
+                      "subquery": {
+                        "entity": "Connection",
+                        "filter": {
+                          "$and": [
+                            {
+                              "data.status": "accepted"
+                            },
+                            {
+                              "data.recipient_email": "{{user.email}}"
+                            }
+                          ]
+                        },
+                        "select": "requester_email"
+                      }
+                    }
+                  }
+                },
+                "select": "id"
+              }
+            }
+          }
+        },
+        {
           "user_condition": {
             "role": "admin"
           }
