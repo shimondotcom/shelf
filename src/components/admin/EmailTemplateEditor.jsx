@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Loader2, Save, Eye, EyeOff, ChevronDown, ChevronUp, Mail } from "lucide-react";
+import { Loader2, Save, Eye, EyeOff, ChevronDown, ChevronUp, Mail, Play } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 
@@ -120,6 +120,38 @@ const OVERDUE_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
+const WEEKLY_UPDATE_HTML = `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#faf8f5;font-family:Georgia,serif;">
+  <div style="max-width:600px;margin:40px auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+    <div style="background:linear-gradient(135deg,#6b3a2a 0%,#8B4513 100%);padding:32px;text-align:center;">
+      <p style="margin:0;font-size:36px;">📚</p>
+      <h1 style="margin:8px 0 0;color:#fff;font-family:Georgia,serif;font-size:26px;font-weight:400;">Your Weekly Shelf Update</h1>
+      <p style="margin:8px 0 0;color:rgba(255,255,255,0.75);font-size:14px;">What's happening in your reading community</p>
+    </div>
+    <div style="padding:28px 32px;">
+      <p style="margin:0 0 4px;color:#4a3728;">Hi {{recipient_name}},</p>
+      <p style="margin:0 0 20px;color:#666;font-size:14px;">Here's what's new across your friends' shelves this week.</p>
+      <div style="margin:28px 0 10px;">
+        <div style="font-size:13px;font-weight:700;color:#5a7a4a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">✨ New on the shelf</div>
+        <p style="color:#888;font-size:13px;">{{new_books_section}}</p>
+      </div>
+      <div style="margin:28px 0 10px;">
+        <div style="font-size:13px;font-weight:700;color:#8B4513;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">🔓 Back &amp; available</div>
+        <p style="color:#888;font-size:13px;">{{available_again_section}}</p>
+      </div>
+      <div style="text-align:center;margin:32px 0 8px;">
+        <a href="{{app_url}}/dashboard" style="display:inline-block;background:#8B4513;color:#fff;text-decoration:none;padding:13px 32px;border-radius:8px;font-weight:600;font-size:15px;">Browse Your Friends' Books →</a>
+      </div>
+    </div>
+    <div style="padding:20px 32px;border-top:1px solid #f0ebe4;text-align:center;background:#faf8f5;">
+      <p style="margin:0;color:#aaa;font-size:11px;">You're receiving this because you have friends on Shelf. Sent every Monday.</p>
+    </div>
+  </div>
+</body>
+</html>`;
+
 const DEFAULT_TEMPLATES = [
   {
     key: "welcome",
@@ -153,6 +185,15 @@ const DEFAULT_TEMPLATES = [
     subject: "Reminder: your borrowed book is due back soon",
     html_body: OVERDUE_HTML,
   },
+  {
+    key: "weekly_community_update",
+    name: "Weekly Community Update",
+    description: "Sent every Monday to all users with connected friends — shows new books added and books back on the shelf.",
+    variables: ["{{recipient_name}}", "{{new_books_section}}", "{{available_again_section}}", "{{app_url}}"],
+    subject: "📚 Your weekly shelf update from friends",
+    html_body: WEEKLY_UPDATE_HTML,
+    _isAutomated: true,
+  },
 ];
 
 export default function EmailTemplateEditor() {
@@ -161,6 +202,8 @@ export default function EmailTemplateEditor() {
   const [saving, setSaving] = useState(null);
   const [previewKey, setPreviewKey] = useState(null);
   const [expandedKey, setExpandedKey] = useState(null);
+  const [sendingNow, setSendingNow] = useState(false);
+  const [sendResult, setSendResult] = useState(null);
 
   useEffect(() => { load(); }, []);
 
@@ -185,6 +228,18 @@ export default function EmailTemplateEditor() {
     }
     setSaving(null);
     load();
+  };
+
+  const sendNow = async () => {
+    setSendingNow(true);
+    setSendResult(null);
+    try {
+      const res = await base44.functions.invoke('sendWeeklyCommunityUpdate', {});
+      setSendResult({ success: true, message: `Sent to ${res.data?.emailsSent ?? 0} users.` });
+    } catch (e) {
+      setSendResult({ success: false, message: e.message });
+    }
+    setSendingNow(false);
   };
 
   const update = (key, field, value) => {
@@ -280,11 +335,30 @@ export default function EmailTemplateEditor() {
                 )}
               </div>
 
-              <div className="flex justify-end">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                {tpl._isAutomated && (
+                  <div className="flex items-center gap-2">
+                    <Button
+                      onClick={sendNow}
+                      disabled={sendingNow}
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 text-primary border-primary/30 hover:bg-primary/5"
+                    >
+                      {sendingNow ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+                      Send Now
+                    </Button>
+                    {sendResult && (
+                      <span className={`text-xs px-2 py-0.5 rounded-full ${sendResult.success ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+                        {sendResult.message}
+                      </span>
+                    )}
+                  </div>
+                )}
                 <Button
                   onClick={() => save(tpl)}
                   disabled={saving === tpl.key}
-                  className="gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90"
+                  className="gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 ml-auto"
                   size="sm"
                 >
                   {saving === tpl.key ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
