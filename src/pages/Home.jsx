@@ -32,6 +32,7 @@ export default function Home() {
   const [recentBooks, setRecentBooks] = useState(() => cached || []);
   // Only show skeletons on the very first visit, when we have nothing cached yet.
   const [loadingBooks, setLoadingBooks] = useState(() => !cached);
+  const [stats, setStats] = useState(null);
 
   useEffect(() => {
     // Refresh quietly in the background; cached content stays on screen meanwhile.
@@ -41,6 +42,10 @@ export default function Home() {
         localStorage.setItem(CACHE_KEY, JSON.stringify({ books: res.data.books, ts: Date.now() }));
       }
     }).catch(console.error).finally(() => setLoadingBooks(false));
+
+    base44.functions.invoke('getPlatformStats').then(res => {
+      if (res.data?.totalBooks != null) setStats(res.data);
+    }).catch(console.error);
   }, []);
 
   useEffect(() => {
@@ -146,6 +151,21 @@ export default function Home() {
           ))}
         </div>
       </div>
+
+      {/* Platform stats — social proof */}
+      {stats && stats.totalBooks > 0 && (
+        <div className="border-t border-border bg-secondary/40">
+          <div className="max-w-3xl mx-auto px-4 py-8 text-center">
+            <p className="text-sm text-muted-foreground">
+              Join a growing community sharing{" "}
+              <span className="font-fraunces font-medium text-primary">
+                {stats.totalBooks.toLocaleString()}
+              </span>{" "}
+              books on Shelf.
+            </p>
+          </div>
+        </div>
+      )}
 
       <SiteFooter />
     </div>
