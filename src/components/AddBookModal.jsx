@@ -98,24 +98,8 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
     try {
       // Verify user is authenticated
       const user = await base44.auth.me();
-      console.log('Current user:', user);
       if (!user) {
         alert('You must be logged in to add books. Please log in and try again.');
-        setSaving(false);
-        return;
-      }
-      // Verify library exists and is accessible
-      try {
-        const library = await base44.entities.Library.get(libraryId);
-        console.log('Library found:', library);
-        if (!library) {
-          alert('Library not found. Please create a library first.');
-          setSaving(false);
-          return;
-        }
-      } catch (libError) {
-        console.error('Error checking library:', libError);
-        alert(`Cannot access library: ${libError.message || 'Unknown error'}. Please make sure you own this library.`);
         setSaving(false);
         return;
       }
