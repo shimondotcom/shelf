@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, Library, Users, Clock, ArrowUpRight, AlertTriangle, CheckCircle, RefreshCw, UserCheck, TrendingUp } from "lucide-react";
+import { BookOpen, Library, Users, Clock, ArrowUpRight, AlertTriangle, CheckCircle, RefreshCw, UserCheck, TrendingUp, TrendingDown } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -83,7 +83,11 @@ export default function Admin() {
   });
 
   // Network growth: connections grouped by week
-  const networkGrowthData = buildWeeklyGrowth(connections, users);
+  const networkGrowthData = buildWeeklyGrowth(connections, users, books);
+  // Books added per day (last 30 days)
+  const dailyBooksData = buildDailyBooks(books, 30);
+  // Period-over-period book growth percentages
+  const bookGrowth = buildPeriodGrowth(books);
 
   return (
     <div className="min-h-screen bg-background">
@@ -182,7 +186,23 @@ export default function Admin() {
               <StatCard label="Pending Requests" value={connections.filter(c => c.status === "pending").length} color="text-amber-600" />
             </div>
 
-            <Section title="User Growth Over Time">
+            {/* Book growth percentage cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <GrowthCard
+                label="Books Added This Week"
+                value={bookGrowth.thisWeek}
+                pct={bookGrowth.wow}
+                compareLabel={`vs ${bookGrowth.lastWeek} last week`}
+              />
+              <GrowthCard
+                label="Books Added This Month"
+                value={bookGrowth.thisMonth}
+                pct={bookGrowth.mom}
+                compareLabel={`vs ${bookGrowth.lastMonth} last month`}
+              />
+            </div>
+
+            <Section title="User & Book Growth Over Time">
               <div className="bg-card border border-border rounded-xl p-4">
                 <ResponsiveContainer width="100%" height={220}>
                   <AreaChart data={networkGrowthData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
@@ -190,7 +210,21 @@ export default function Admin() {
                     <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                     <Tooltip />
                     <Area type="monotone" dataKey="totalUsers" name="Total Users" stroke="hsl(var(--primary))" fill="hsl(var(--accent))" strokeWidth={2} />
+                    <Area type="monotone" dataKey="totalBooks" name="Total Books" stroke="hsl(217 91% 60%)" fill="hsl(217 91% 60% / 0.15)" strokeWidth={2} />
                   </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </Section>
+
+            <Section title="Books Added Per Day (Last 30 Days)">
+              <div className="bg-card border border-border rounded-xl p-4">
+                <ResponsiveContainer width="100%" height={200}>
+                  <BarChart data={dailyBooksData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
+                    <XAxis dataKey="day" tick={{ fontSize: 10 }} tickLine={false} interval={3} />
+                    <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} allowDecimals={false} />
+                    <Tooltip />
+                    <Bar dataKey="books" name="Books Added" fill="hsl(217 91% 60%)" radius={[4, 4, 0, 0]} />
+                  </BarChart>
                 </ResponsiveContainer>
               </div>
             </Section>
@@ -290,11 +324,12 @@ export default function Admin() {
   );
 }
 
-// Build weekly cumulative user + connection data
-function buildWeeklyGrowth(connections, users) {
+// Build weekly cumulative user + connection + book data
+function buildWeeklyGrowth(connections, users, books = []) {
   const allDated = [
     ...users.map(u => ({ date: u.created_date, type: "user" })),
     ...connections.filter(c => c.status === "accepted").map(c => ({ date: c.created_date, type: "connection" })),
+    ...books.map(b => ({ date: b.created_date, type: "book" })),
   ].filter(d => d.date);
 
   if (!allDated.length) return [];
@@ -307,7 +342,7 @@ function buildWeeklyGrowth(connections, users) {
   const weeks = {};
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 7)) {
     const key = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    weeks[key] = { week: key, newUsers: 0, newConnections: 0, date: new Date(d) };
+    weeks[key] = { week: key, newUsers: 0, newConnections: 0, newBooks: 0, date: new Date(d) };
   }
 
   for (const item of allDated) {
@@ -321,16 +356,94 @@ function buildWeeklyGrowth(connections, users) {
     }
     if (bestKey) {
       if (item.type === "user") weeks[bestKey].newUsers++;
+      else if (item.type === "book") weeks[bestKey].newBooks++;
       else weeks[bestKey].newConnections++;
     }
   }
 
   // Compute cumulative totals
   let cumUsers = 0;
+  let cumBooks = 0;
   return Object.values(weeks).map(w => {
     cumUsers += w.newUsers;
-    return { week: w.week, totalUsers: cumUsers, newConnections: w.newConnections };
+    cumBooks += w.newBooks;
+    return { week: w.week, totalUsers: cumUsers, totalBooks: cumBooks, newConnections: w.newConnections, newBooks: w.newBooks };
   });
+}
+
+// Build books added per day for the last N days
+function buildDailyBooks(books, days = 30) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const buckets = {};
+  const order = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    buckets[key] = { day: key, books: 0 };
+    order.push(key);
+  }
+  for (const b of books) {
+    if (!b.created_date) continue;
+    const d = new Date(b.created_date);
+    d.setHours(0, 0, 0, 0);
+    const key = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    if (buckets[key]) buckets[key].books++;
+  }
+  return order.map(k => buckets[k]);
+}
+
+// Count records created within a date range
+function countInRange(records, start, end) {
+  return records.filter(r => {
+    if (!r.created_date) return false;
+    const d = new Date(r.created_date);
+    return d >= start && d < end;
+  }).length;
+}
+
+function pctChange(current, previous) {
+  if (previous === 0) return current > 0 ? 100 : 0;
+  return Math.round(((current - previous) / previous) * 100);
+}
+
+// Week-over-week and month-over-month new-book growth
+function buildPeriodGrowth(books) {
+  const now = new Date();
+  const day = 24 * 60 * 60 * 1000;
+
+  const weekStart = new Date(now.getTime() - 7 * day);
+  const prevWeekStart = new Date(now.getTime() - 14 * day);
+  const thisWeek = countInRange(books, weekStart, now);
+  const lastWeek = countInRange(books, prevWeekStart, weekStart);
+
+  const monthStart = new Date(now.getTime() - 30 * day);
+  const prevMonthStart = new Date(now.getTime() - 60 * day);
+  const thisMonth = countInRange(books, monthStart, now);
+  const lastMonth = countInRange(books, prevMonthStart, monthStart);
+
+  return {
+    thisWeek, lastWeek, wow: pctChange(thisWeek, lastWeek),
+    thisMonth, lastMonth, mom: pctChange(thisMonth, lastMonth),
+  };
+}
+
+function GrowthCard({ label, value, pct, compareLabel }) {
+  const up = pct >= 0;
+  return (
+    <div className="bg-card border border-border rounded-xl p-5">
+      <div className="text-sm text-muted-foreground mb-1">{label}</div>
+      <div className="flex items-end gap-3">
+        <div className="font-fraunces text-3xl font-medium text-primary">{value}</div>
+        <div className={`flex items-center gap-1 text-sm font-medium mb-1 ${up ? "text-green-600" : "text-red-500"}`}>
+          {up ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+          {up ? "+" : ""}{pct}%
+        </div>
+      </div>
+      <div className="text-xs text-muted-foreground mt-1">{compareLabel}</div>
+    </div>
+  );
 }
 
 function StatCard({ label, value, color }) {
