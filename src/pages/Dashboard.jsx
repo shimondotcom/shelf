@@ -11,6 +11,7 @@ import AddBookModal from "../components/AddBookModal";
 import LibrarySetupModal from "../components/LibrarySetupModal";
 import CheckoutModal from "../components/CheckoutModal";
 import FriendsFeed from "../components/FriendsFeed";
+import BookFilterBar, { applyBookFilters, getGenres } from "../components/BookFilterBar";
 import LentBooksList from "../components/LentBooksList";
 import BorrowedBooksList from "../components/BorrowedBooksList";
 import NotificationFeed from "../components/NotificationFeed";
@@ -50,6 +51,9 @@ export default function Dashboard() {
   const [totalLentBooks, setTotalLentBooks] = useState(0);
   const [totalBorrowedBooks, setTotalBorrowedBooks] = useState(0);
   const [showTutorial, setShowTutorial] = useState(false);
+  const [libQuery, setLibQuery] = useState("");
+  const [libGenre, setLibGenre] = useState("all");
+  const [libSort, setLibSort] = useState("recent");
 
   useEffect(() => {
     if (isLoadingAuth) return;
@@ -344,8 +348,18 @@ export default function Dashboard() {
                     <Plus className="w-4 h-4" /> Add Another Location
                   </Button>
                 </div>
+                <BookFilterBar
+                  query={libQuery}
+                  onQueryChange={setLibQuery}
+                  genre={libGenre}
+                  onGenreChange={setLibGenre}
+                  sort={libSort}
+                  onSortChange={setLibSort}
+                  genres={getGenres(Object.values(libraryBooks).flat())}
+                />
                 {libraries.map((lib) => {
                   const books = libraryBooks[lib.id] || [];
+                  const visibleBooks = applyBookFilters(books, { query: libQuery, genre: libGenre, sort: libSort });
                   const Icon = categoryIcons[getCategoryFromName(lib.name)] || MapPin;
                   const lentCount = books.filter(b => b.status === "checked_out").length;
                   const availableCount = books.filter(b => b.status === "available").length;
@@ -416,9 +430,13 @@ export default function Dashboard() {
                             <Plus className="w-4 h-4" /> Add Book
                           </Button>
                         </div>
+                      ) : visibleBooks.length === 0 ? (
+                        <div className="text-center py-8 text-muted-foreground text-sm border border-dashed border-border rounded-xl">
+                          No books match your filters at this location.
+                        </div>
                       ) : (
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                          {books.map((book) => (
+                          {visibleBooks.map((book) => (
                             <BookCard
                               key={book.id}
                               book={book}

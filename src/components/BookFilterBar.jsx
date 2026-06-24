@@ -1,0 +1,103 @@
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+export const SORT_OPTIONS = [
+  { value: "recent", label: "Recently added" },
+  { value: "title", label: "Title (A–Z)" },
+  { value: "author", label: "Author (A–Z)" },
+  { value: "year_new", label: "Newest published" },
+  { value: "year_old", label: "Oldest published" },
+];
+
+// Derive a unique, sorted list of genres from a book list
+export function getGenres(books) {
+  const set = new Set();
+  for (const b of books) {
+    (b.subjects || []).forEach((s) => s && set.add(s));
+  }
+  return Array.from(set).sort((a, b) => a.localeCompare(b));
+}
+
+// Filter + sort a list of books based on the current controls
+export function applyBookFilters(books, { query, genre, sort }) {
+  let result = [...books];
+
+  if (query?.trim()) {
+    const q = query.trim().toLowerCase();
+    result = result.filter(
+      (b) =>
+        (b.title || "").toLowerCase().includes(q) ||
+        (b.author || "").toLowerCase().includes(q)
+    );
+  }
+
+  if (genre && genre !== "all") {
+    result = result.filter((b) => (b.subjects || []).includes(genre));
+  }
+
+  const yearNum = (b) => parseInt(b.published_year, 10) || 0;
+  switch (sort) {
+    case "title":
+      result.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+      break;
+    case "author":
+      result.sort((a, b) => (a.author || "").localeCompare(b.author || ""));
+      break;
+    case "year_new":
+      result.sort((a, b) => yearNum(b) - yearNum(a));
+      break;
+    case "year_old":
+      result.sort((a, b) => yearNum(a) - yearNum(b));
+      break;
+    case "recent":
+    default:
+      result.sort((a, b) => new Date(b.created_date || 0) - new Date(a.created_date || 0));
+      break;
+  }
+
+  return result;
+}
+
+export default function BookFilterBar({ query, onQueryChange, genre, onGenreChange, sort, onSortChange, genres }) {
+  return (
+    <div className="flex flex-col sm:flex-row gap-2 mb-4">
+      <div className="relative flex-1">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Input
+          value={query}
+          onChange={(e) => onQueryChange(e.target.value)}
+          placeholder="Search by title or author..."
+          className="pl-9"
+        />
+      </div>
+      <Select value={genre} onValueChange={onGenreChange}>
+        <SelectTrigger className="sm:w-44">
+          <SelectValue placeholder="Genre" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">All genres</SelectItem>
+          {genres.map((g) => (
+            <SelectItem key={g} value={g}>{g}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select value={sort} onValueChange={onSortChange}>
+        <SelectTrigger className="sm:w-44">
+          <SelectValue placeholder="Sort by" />
+        </SelectTrigger>
+        <SelectContent>
+          {SORT_OPTIONS.map((o) => (
+            <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}

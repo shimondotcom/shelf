@@ -6,6 +6,7 @@ import { Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CheckoutModal from "./CheckoutModal";
 import BookDetailModal from "./BookDetailModal";
+import BookFilterBar, { applyBookFilters, getGenres } from "./BookFilterBar";
 
 const statusDot = { available: "bg-green-400", checked_out: "bg-amber-400" };
 const statusLabel = { available: "Available", checked_out: "Borrowed" };
@@ -17,6 +18,9 @@ export default function FriendsFeed() {
   const [friendCount, setFriendCount] = useState(0);
   const [borrowBook, setBorrowBook] = useState(null);
   const [detailBook, setDetailBook] = useState(null);
+  const [query, setQuery] = useState("");
+  const [genre, setGenre] = useState("all");
+  const [sort, setSort] = useState("recent");
 
   useEffect(() => {
     if (!user) return;
@@ -83,11 +87,27 @@ export default function FriendsFeed() {
     );
   }
 
+  const filtered = applyBookFilters(books, { query, genre, sort });
+
   return (
     <div>
-      <p className="text-xs text-muted-foreground mb-4">{books.length} book{books.length !== 1 ? "s" : ""} from {friendCount} friend{friendCount !== 1 ? "s" : ""}</p>
+      <BookFilterBar
+        query={query}
+        onQueryChange={setQuery}
+        genre={genre}
+        onGenreChange={setGenre}
+        sort={sort}
+        onSortChange={setSort}
+        genres={getGenres(books)}
+      />
+      <p className="text-xs text-muted-foreground mb-4">
+        {filtered.length} of {books.length} book{books.length !== 1 ? "s" : ""} from {friendCount} friend{friendCount !== 1 ? "s" : ""}
+      </p>
+      {filtered.length === 0 ? (
+        <div className="text-center py-12 text-muted-foreground text-sm">No books match your filters.</div>
+      ) : (
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-        {books.map((book) => (
+        {filtered.map((book) => (
           <div key={book.id} className="flex flex-col">
             <button
               type="button"
@@ -128,6 +148,7 @@ export default function FriendsFeed() {
           </div>
         ))}
       </div>
+      )}
 
       {detailBook && (
         <BookDetailModal
