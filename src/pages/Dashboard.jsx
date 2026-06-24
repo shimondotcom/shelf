@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Settings, BookOpen, User, Users, Sparkles, ShieldCheck, Bell, MapPin, Home, Building, Plane, School } from "lucide-react";
+import { Plus, Settings, BookOpen, User, Users, ShieldCheck, Bell, MapPin, Home, Building, Plane, School } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -206,7 +206,7 @@ export default function Dashboard() {
         {/* Tabs */}
         <div className="flex gap-1 border-b border-border mb-6">
           {[
-            { key: "my-library", label: "My Libraries" },
+            { key: "my-library", label: libraries.length === 1 ? "My Library" : "My Libraries" },
             { key: "lent-books", label: "Lent Books", count: totalLentBooks },
             { key: "browse", label: "Browse Books", "data-tutorial": "browse-tab" },
             { key: "notifications", label: "Notifications", "data-tutorial": "notifications-tab" },
@@ -286,20 +286,13 @@ export default function Dashboard() {
             {libraries.length === 0 ? (
               <div className="text-center py-20 border border-dashed border-border rounded-2xl">
                 <div className="text-5xl mb-4">🏡</div>
-                <h2 className="font-fraunces text-2xl mb-2">Share your books with friends</h2>
+                <h2 className="font-fraunces text-2xl mb-2">Set up your library</h2>
                 <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
-                  Create a library to lend your books to friends. It's free and takes about a minute.
+                  Add your books and share them with friends. It only takes a minute.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <Link to="/onboarding">
-                    <Button className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2">
-                      <Sparkles className="w-4 h-4" /> Get Started (guided)
-                    </Button>
-                  </Link>
-                  <Button variant="outline" onClick={() => setShowSetup(true)} className="gap-2">
-                    <Plus className="w-4 h-4" /> Quick Setup
-                  </Button>
-                </div>
+                <Button className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2" onClick={() => setShowSetup(true)}>
+                  <Plus className="w-4 h-4" /> Create My Library
+                </Button>
               </div>
             ) : (
               <div className="space-y-8">
