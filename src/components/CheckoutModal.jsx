@@ -24,6 +24,8 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
   const [error, setError] = useState(null);
   const [friends, setFriends] = useState([]);
   const [loadingFriends, setLoadingFriends] = useState(false);
+  // null = still checking, true/false once known. Only relevant for non-owner borrow flow.
+  const [isLoggedIn, setIsLoggedIn] = useState(null);
 
   const isCheckedOut = book.status === "checked_out";
 
@@ -32,10 +34,13 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
     if (!isOwner && !isCheckedOut) {
       base44.auth.me().then((u) => {
         if (u) {
+          setIsLoggedIn(true);
           setBorrowerName(u.full_name || "");
           setBorrowerEmail(u.email || "");
+        } else {
+          setIsLoggedIn(false);
         }
-      });
+      }).catch(() => setIsLoggedIn(false));
     }
     if (isOwner && !isCheckedOut) {
       loadFriends();
@@ -221,7 +226,15 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
             </div>
           </div>
 
-          {isCheckedOut ? (
+          {!isOwner && !isCheckedOut && isLoggedIn === false ? (
+            <div className="text-center py-2">
+              <div className="text-3xl mb-2">🔐</div>
+              <p className="font-medium text-sm mb-1">Create an account to borrow</p>
+              <p className="text-xs text-muted-foreground">
+                Borrowing keeps track of due dates and lets your friend know who has their book. Sign up free — it only takes a minute.
+              </p>
+            </div>
+          ) : isCheckedOut ? (
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">
               Currently with: <strong>{book.borrower_name || book.borrower_email}</strong>
               {book.due_date && <div>Due: {new Date(book.due_date).toLocaleDateString()}</div>}
@@ -312,7 +325,14 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
 
         <div className="flex gap-2 p-5 border-t border-border">
           <Button variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
-          {isCheckedOut ? (
+          {!isOwner && !isCheckedOut && isLoggedIn === false ? (
+            <Button
+              onClick={() => base44.auth.redirectToLogin(window.location.href)}
+              className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              Create Account / Sign In
+            </Button>
+          ) : isCheckedOut ? (
             <Button
               onClick={handleReturn}
               disabled={saving}
