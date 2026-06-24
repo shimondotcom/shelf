@@ -2,12 +2,140 @@ import { useState, useEffect } from "react";
 import { X, ChevronRight, Sparkles, Plus, Settings, BookOpen, Users, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+const WelcomeIllustration = () => (
+  <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
+    <div className="bg-card border-b border-border px-3 py-2 flex items-center gap-2">
+      <span className="text-base">📚</span>
+      <span className="text-xs font-semibold text-primary">Shelf</span>
+      <div className="ml-auto flex gap-1.5">
+        <div className="h-5 w-14 rounded bg-muted text-[9px] flex items-center justify-center text-muted-foreground">Friends</div>
+        <div className="h-5 w-14 rounded bg-primary text-[9px] flex items-center justify-center text-primary-foreground font-medium">Dashboard</div>
+      </div>
+    </div>
+    <div className="px-3 py-3">
+      <div className="h-4 w-40 bg-muted rounded mb-1" />
+      <div className="h-2.5 w-56 bg-muted/60 rounded mb-3" />
+      <div className="grid grid-cols-3 gap-2">
+        {[...Array(6)].map((_, i) => (
+          <div key={i} className="aspect-[2/3] rounded-lg bg-card border border-border flex items-end p-1">
+            <div className="w-full h-2 bg-muted rounded" />
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const LibrariesIllustration = () => (
+  <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
+    <div className="px-3 py-2 border-b border-border flex gap-2">
+      {["My Libraries", "Lent Books", "Browse"].map((t, i) => (
+        <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium ${i === 0 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{t}</div>
+      ))}
+    </div>
+    <div className="px-3 py-2 space-y-2">
+      <div className="bg-card rounded-lg border border-border p-2">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs">🏡</span>
+            <div className="h-2.5 w-20 bg-muted rounded" />
+          </div>
+          <div className="flex gap-1">
+            <div className="h-5 w-10 rounded bg-muted text-[8px] flex items-center justify-center text-muted-foreground">Edit</div>
+            <div className="h-5 w-14 rounded bg-primary text-[8px] flex items-center justify-center text-primary-foreground">+ Add Book</div>
+          </div>
+        </div>
+        <div className="grid grid-cols-5 gap-1">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="aspect-[2/3] rounded bg-accent border border-border" />
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const AddBookIllustration = () => (
+  <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
+    <div className="bg-card/90 rounded-xl border border-border mx-3 my-2 p-3 shadow-md">
+      <div className="flex items-center justify-between mb-2">
+        <div className="h-3 w-20 bg-foreground/20 rounded" />
+        <div className="h-4 w-4 rounded bg-muted" />
+      </div>
+      <div className="h-10 w-full rounded-lg bg-primary flex items-center justify-center gap-1.5 mb-2">
+        <span className="text-[10px] text-primary-foreground font-medium">📷 Scan Barcode</span>
+      </div>
+      <div className="text-center text-[8px] text-muted-foreground mb-2">— or —</div>
+      <div className="flex gap-1 mb-2">
+        <div className="flex-1 h-7 rounded bg-background border border-border" />
+        <div className="h-7 w-7 rounded bg-primary/10 border border-border flex items-center justify-center text-[10px]">🔍</div>
+      </div>
+      <div className="flex gap-2 items-center p-2 bg-accent rounded-lg">
+        <div className="w-8 h-11 rounded bg-primary/20 border border-primary/30 shrink-0" />
+        <div className="space-y-1 flex-1">
+          <div className="h-2 w-24 bg-muted rounded" />
+          <div className="h-1.5 w-16 bg-muted/60 rounded" />
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const BrowseIllustration = () => (
+  <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
+    <div className="px-3 py-2 border-b border-border flex gap-2">
+      {["My Libraries", "Lent Books", "Browse Books"].map((t, i) => (
+        <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium ${i === 2 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{t}</div>
+      ))}
+    </div>
+    <div className="px-3 py-2">
+      <div className="text-[9px] text-muted-foreground mb-2">12 books from 3 friends</div>
+      <div className="grid grid-cols-4 gap-1.5">
+        {[..."🟫🟤🟥🟦🟩🟧🟪⬛"].map((c, i) => (
+          <div key={i} className="space-y-1">
+            <div className="aspect-[2/3] rounded-lg bg-card border border-border relative overflow-hidden">
+              <div className={`absolute inset-0 opacity-30 ${["bg-red-300","bg-blue-300","bg-green-300","bg-yellow-300","bg-purple-300","bg-pink-300","bg-orange-300","bg-teal-300"][i]}`} />
+              <div className={`absolute top-1 right-1 w-2 h-2 rounded-full border border-white ${i < 5 ? "bg-green-400" : "bg-amber-400"}`} />
+            </div>
+            <div className="h-1.5 w-full bg-muted rounded" />
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const NotificationsIllustration = () => (
+  <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
+    <div className="px-3 py-2 border-b border-border">
+      <div className="h-3 w-24 bg-muted rounded mb-1" />
+      <div className="h-2 w-36 bg-muted/60 rounded" />
+    </div>
+    <div className="px-3 py-2 space-y-1.5">
+      {[
+        { name: "Alex borrowed", book: "Atomic Habits", time: "2 days ago", dot: "bg-amber-400" },
+        { name: "Sam returned", book: "The Alchemist", time: "5 days ago", dot: "bg-green-400" },
+        { name: "Jordan borrowed", book: "Dune", time: "1 week ago", dot: "bg-amber-400" },
+      ].map((n, i) => (
+        <div key={i} className="bg-card rounded-lg border border-border p-2 flex items-center gap-2">
+          <div className={`w-2 h-2 rounded-full shrink-0 ${n.dot}`} />
+          <div className="flex-1 min-w-0">
+            <div className="text-[8px] text-foreground font-medium truncate">{n.name} <span className="text-primary">"{n.book}"</span></div>
+            <div className="text-[7px] text-muted-foreground">{n.time}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
 const TUTORIAL_STEPS = [
   {
     id: "welcome",
     title: "Welcome to Shelf! 👋",
     description: "Let's take a quick tour of your dashboard to help you get started.",
     icon: Sparkles,
+    illustration: WelcomeIllustration,
     highlight: null,
   },
   {
@@ -15,6 +143,7 @@ const TUTORIAL_STEPS = [
     title: "Your Libraries",
     description: "This is where you'll see all your library locations. Add books, track lending, and manage your collection.",
     icon: BookOpen,
+    illustration: LibrariesIllustration,
     highlight: { selector: "[data-tutorial='my-library']", position: "below" },
   },
   {
@@ -22,6 +151,7 @@ const TUTORIAL_STEPS = [
     title: "Add Books",
     description: "Click 'Add Book' to add books to your library. Scan barcodes or search by ISBN to auto-fill details.",
     icon: Plus,
+    illustration: AddBookIllustration,
     highlight: { selector: "[data-tutorial='add-book-btn']", position: "below" },
   },
   {
@@ -29,6 +159,7 @@ const TUTORIAL_STEPS = [
     title: "Edit Settings",
     description: "Use the Edit button to update your library name, address, or visibility settings.",
     icon: Settings,
+    illustration: LibrariesIllustration,
     highlight: { selector: "[data-tutorial='edit-lib-btn']", position: "below" },
   },
   {
@@ -36,6 +167,7 @@ const TUTORIAL_STEPS = [
     title: "Browse Friends' Books",
     description: "Switch to 'Browse Books' to see what's available from your connected friends' shelves.",
     icon: Users,
+    illustration: BrowseIllustration,
     highlight: { selector: "[data-tutorial='browse-tab']", position: "below" },
   },
   {
@@ -43,6 +175,7 @@ const TUTORIAL_STEPS = [
     title: "Notifications",
     description: "Get notified when friends borrow or return your books. You'll also receive weekly updates about new additions.",
     icon: Bell,
+    illustration: NotificationsIllustration,
     highlight: { selector: "[data-tutorial='notifications-tab']", position: "below" },
   },
   {
@@ -50,6 +183,7 @@ const TUTORIAL_STEPS = [
     title: "You're All Set! 🎉",
     description: "You now know the basics. Start by adding your first book or connecting with friends!",
     icon: Sparkles,
+    illustration: WelcomeIllustration,
     highlight: null,
   },
 ];
@@ -119,15 +253,18 @@ export default function DashboardTutorial({ onComplete, hasLibraries }) {
           <X className="w-5 h-5" />
         </button>
 
-        {/* Icon */}
-        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-          <CurrentIcon className="w-6 h-6 text-primary" />
-        </div>
+        {/* Illustration */}
+        {currentVisibleStep.illustration && <currentVisibleStep.illustration />}
 
-        {/* Title */}
-        <h2 className="font-fraunces text-xl font-medium mb-2">
-          {currentVisibleStep.title}
-        </h2>
+        {/* Icon + Title */}
+        <div className="flex items-center gap-3 mb-2">
+          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+            <CurrentIcon className="w-4 h-4 text-primary" />
+          </div>
+          <h2 className="font-fraunces text-lg font-medium">
+            {currentVisibleStep.title}
+          </h2>
+        </div>
 
         {/* Description */}
         <p className="text-muted-foreground text-sm mb-6 leading-relaxed">
