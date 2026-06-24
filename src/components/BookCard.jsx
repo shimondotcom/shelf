@@ -71,7 +71,30 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
         )}
 
         {/* Owner action buttons */}
-        {isOwner && (book.status === "available" || book.status === "checked_out") && (
+        {isOwner && book.status !== "checked_out" && (
+          <div className="mt-2 flex flex-col gap-1">
+            {book.status === "available" && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="w-full h-7 text-[10px] px-2"
+                onClick={(e) => { e.stopPropagation(); onLend?.(); }}
+              >
+                Lend Book
+              </Button>
+            )}
+            <Button
+              size="sm"
+              variant={book.status === "personal" ? "default" : "outline"}
+              className={`w-full h-7 text-[10px] px-2 ${book.status === "personal" ? "bg-slate-600 hover:bg-slate-700 text-white" : ""}`}
+              onClick={(e) => { e.stopPropagation(); handleToggleReading(e); }}
+              disabled={toggling}
+            >
+              {book.status === "personal" ? "✓ Currently Reading" : "Mark as Reading"}
+            </Button>
+          </div>
+        )}
+        {isOwner && book.status === "checked_out" && (
           <div className="mt-2">
             <Button
               size="sm"
@@ -79,7 +102,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
               className="w-full h-7 text-[10px] px-2"
               onClick={(e) => { e.stopPropagation(); onLend?.(); }}
             >
-              {book.status === "checked_out" ? "Return / Manage" : "Lend Book"}
+              Return / Manage
             </Button>
           </div>
         )}
