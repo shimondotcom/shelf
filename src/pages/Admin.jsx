@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
 import EmailTemplateEditor from "@/components/admin/EmailTemplateEditor";
 
-const TABS = ["Overview", "Users", "Network", "Libraries", "Books", "Activity", "Communications"];
+const TABS = ["Overview", "Users", "Libraries", "Books", "Activity", "Communications"];
 
 export default function Admin() {
   const { user, isLoadingAuth } = useAuth();
@@ -59,7 +59,14 @@ export default function Admin() {
   const available = books.filter(b => b.status === "available").length;
   const checkedOut = books.filter(b => b.status === "checked_out").length;
   const lateReturns = history.filter(h => h.status === "returned_late").length;
-  const currentlyOut = history.filter(h => h.status === "out").length;
+  // Derive currently-out from both history AND live book status, so active loans
+  // always show even if a history record was never written.
+  const currentlyOut = Math.max(
+    history.filter(h => h.status === "out").length,
+    checkedOut
+  );
+  // Total books ever lent = all history records (each record is one loan event).
+  const totalLent = history.length;
   const acceptedConnections = connections.filter(c => c.status === "accepted").length;
 
   const stats = [
@@ -67,8 +74,8 @@ export default function Admin() {
     { label: "Libraries", value: libraries.length, icon: Library, color: "text-primary" },
     { label: "Total Books", value: books.length, icon: BookOpen, color: "text-primary" },
     { label: "Connections", value: acceptedConnections, icon: UserCheck, color: "text-blue-600" },
-    { label: "Currently Out", value: currentlyOut, icon: ArrowUpRight, color: "text-amber-600" },
-    { label: "Late Returns", value: lateReturns, icon: AlertTriangle, color: "text-red-500" },
+    { label: "Books Lent", value: totalLent, icon: ArrowUpRight, color: "text-amber-600" },
+    { label: "Currently Out", value: currentlyOut, icon: Clock, color: "text-amber-600" },
   ];
 
   // Per-user stats for Users tab
@@ -88,6 +95,10 @@ export default function Admin() {
   const dailyBooksData = buildDailyBooks(books, 30);
   // Period-over-period book growth percentages
   const bookGrowth = buildPeriodGrowth(books);
+
+  // Recent lending activity merged from history records AND live checked-out books,
+  // so currently-out loans always appear even without a matching history record.
+  const lendingRows = buildLendingActivity(history, books, libraries);
 
   return (
     <div className="min-h-screen bg-background">
@@ -140,45 +151,8 @@ export default function Admin() {
           ))}
         </div>
 
-        {/* Overview tab */}
+        {/* Overview tab — network insights + lending activity */}
         {activeTab === "Overview" && (
-          <div className="space-y-6">
-            <Section title="Recent Lending Activity">
-              <Table
-                headers={["Book", "Borrower", "Checked Out", "Due", "Status"]}
-                rows={history.slice(0, 20).map(h => [
-                  h.book_title || "—",
-                  h.borrower_name || h.borrower_email || "—",
-                  h.checked_out_date ? fmt(h.checked_out_date) : "—",
-                  h.due_date ? fmt(h.due_date) : "—",
-                  <StatusBadge status={h.status} />,
-                ])}
-                empty="No lending activity yet."
-              />
-            </Section>
-          </div>
-        )}
-
-        {/* Users tab */}
-        {activeTab === "Users" && (
-          <Section title={`All Users (${users.length})`}>
-            <Table
-              headers={["Name", "Email", "Library", "Books", "Friends", "Joined"]}
-              rows={usersWithStats.map(u => [
-                u.full_name || "—",
-                u.email,
-                u.libCount > 0 ? `${u.libCount} library` : <span className="text-muted-foreground text-xs">No library</span>,
-                <span className={u.bookCount > 0 ? "font-medium text-primary" : "text-muted-foreground"}>{u.bookCount}</span>,
-                <span className={u.friendCount > 0 ? "font-medium text-blue-600" : "text-muted-foreground"}>{u.friendCount}</span>,
-                fmt(u.created_date),
-              ])}
-              empty="No users yet."
-            />
-          </Section>
-        )}
-
-        {/* Network tab */}
-        {activeTab === "Network" && (
           <div className="space-y-8">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <StatCard label="Total Connection Requests" value={connections.length} color="text-primary" />
@@ -242,6 +216,21 @@ export default function Admin() {
               </div>
             </Section>
 
+            <Section title="Recent Lending Activity">
+              <Table
+                headers={["Book", "Borrower", "Lender", "Checked Out", "Due", "Status"]}
+                rows={lendingRows.slice(0, 20).map(r => [
+                  r.book_title,
+                  r.borrower,
+                  r.lender,
+                  r.checked_out ? fmt(r.checked_out) : "—",
+                  r.due ? fmt(r.due) : "—",
+                  <StatusBadge status={r.status} />,
+                ])}
+                empty="No lending activity yet."
+              />
+            </Section>
+
             <Section title="Most Connected Users">
               <Table
                 headers={["Name", "Email", "Friends", "Books"]}
@@ -258,6 +247,24 @@ export default function Admin() {
               />
             </Section>
           </div>
+        )}
+
+        {/* Users tab */}
+        {activeTab === "Users" && (
+          <Section title={`All Users (${users.length})`}>
+            <Table
+              headers={["Name", "Email", "Library", "Books", "Friends", "Joined"]}
+              rows={usersWithStats.map(u => [
+                u.full_name || "—",
+                u.email,
+                u.libCount > 0 ? `${u.libCount} library` : <span className="text-muted-foreground text-xs">No library</span>,
+                <span className={u.bookCount > 0 ? "font-medium text-primary" : "text-muted-foreground"}>{u.bookCount}</span>,
+                <span className={u.friendCount > 0 ? "font-medium text-blue-600" : "text-muted-foreground"}>{u.friendCount}</span>,
+                fmt(u.created_date),
+              ])}
+              empty="No users yet."
+            />
+          </Section>
         )}
 
         {/* Libraries tab */}
@@ -369,6 +376,45 @@ function buildWeeklyGrowth(connections, users, books = []) {
     cumBooks += w.newBooks;
     return { week: w.week, totalUsers: cumUsers, totalBooks: cumBooks, newConnections: w.newConnections, newBooks: w.newBooks };
   });
+}
+
+// Merge lending activity from history records and live checked-out books.
+// History records carry full lifecycle (out / returned). Any checked-out book
+// without a matching "out" history row is added so active loans never disappear.
+function buildLendingActivity(history, books, libraries) {
+  const libOwner = (libId) => {
+    const lib = libraries.find(l => l.id === libId);
+    return lib ? (lib.owner_name || lib.owner_email || "—") : "—";
+  };
+
+  const rows = history.map(h => ({
+    book_id: h.book_id,
+    book_title: h.book_title || "—",
+    borrower: h.borrower_name || h.borrower_email || "—",
+    lender: libOwner(h.library_id),
+    checked_out: h.checked_out_date,
+    due: h.due_date,
+    status: h.status,
+    sortDate: h.checked_out_date || h.created_date,
+  }));
+
+  const historyOutIds = new Set(history.filter(h => h.status === "out").map(h => h.book_id));
+  for (const b of books) {
+    if (b.status === "checked_out" && !historyOutIds.has(b.id)) {
+      rows.push({
+        book_id: b.id,
+        book_title: b.title || "—",
+        borrower: b.borrower_name || b.borrower_email || "—",
+        lender: b.owner_name || libOwner(b.library_id),
+        checked_out: b.checked_out_date,
+        due: b.due_date,
+        status: "out",
+        sortDate: b.checked_out_date || b.status_updated_at || b.created_date,
+      });
+    }
+  }
+
+  return rows.sort((a, b) => new Date(b.sortDate || 0) - new Date(a.sortDate || 0));
 }
 
 // Build books added per day for the last N days
