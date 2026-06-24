@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { UserPlus, Users, ArrowLeft, Loader2 } from "lucide-react";
+import { UserPlus, Users, ArrowLeft, Loader2, Link2, Copy, Check, ExternalLink, AlertCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,20 @@ export default function Friends() {
   const [inviteEmail, setInviteEmail] = useState("");
   const [sending, setSending] = useState(false);
   const [sentMsg, setSentMsg] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  const shelfUrl = user?.username ? `${window.location.origin}/shelf/${user.username}` : "";
+
+  const handleCopyLink = async () => {
+    if (!shelfUrl) return;
+    try {
+      await navigator.clipboard.writeText(shelfUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard may be unavailable — ignore silently
+    }
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -139,6 +153,41 @@ export default function Friends() {
           <p className="text-muted-foreground text-sm">
             Connect with friends to share books privately with each other.
           </p>
+        </div>
+
+        {/* Share link */}
+        <div className="bg-card border border-border rounded-2xl p-5">
+          <p className="text-sm font-medium mb-1 flex items-center gap-1.5">
+            <Link2 className="w-4 h-4 text-primary" /> Share your shelf
+          </p>
+          <p className="text-xs text-muted-foreground mb-3">
+            Anyone with this link can view your public shelf and request to borrow books.
+          </p>
+          {user?.username ? (
+            <>
+              <div className="flex gap-2">
+                <Input value={shelfUrl} readOnly className="flex-1 text-muted-foreground" />
+                <Button onClick={handleCopyLink} variant="outline" className="gap-1.5 shrink-0">
+                  {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                  {copied ? "Copied" : "Copy"}
+                </Button>
+              </div>
+              <a href={shelfUrl} target="_blank" rel="noopener noreferrer">
+                <Button variant="ghost" size="sm" className="mt-2 gap-1.5 text-primary hover:text-primary">
+                  <ExternalLink className="w-3.5 h-3.5" /> View public profile
+                </Button>
+              </a>
+            </>
+          ) : (
+            <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg p-3">
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <p className="text-xs text-amber-700">
+                Set a username on your{" "}
+                <Link to="/profile" className="font-medium underline">profile</Link>{" "}
+                to get a shareable link to your public shelf.
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Add friend */}
