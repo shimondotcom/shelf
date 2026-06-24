@@ -82,6 +82,7 @@ export default function Friends() {
               cover_image: b.cover_image || "",
             }));
             const shelfUrl = `${window.location.origin}/shelf/${library.owner_username}/${library.slug}`;
+            const inviteUrl = `${window.location.origin}/welcome?invite=1`;
             await base44.functions.invoke("sendShelfInviteEmail", {
               to: inviteEmail.trim(),
               sender_name: user.full_name || user.email,
@@ -90,6 +91,7 @@ export default function Friends() {
               total_books: allBooks.length,
               available_books: availableCount,
               shelf_url: shelfUrl,
+              invite_url: inviteUrl,
             });
           }
         } catch (err) {

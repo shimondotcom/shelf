@@ -21,6 +21,7 @@ const Admin = lazy(() => import('./pages/Admin'));
 const Friends = lazy(() => import('./pages/Friends'));
 const Onboarding = lazy(() => import('./pages/Onboarding'));
 const ExtensionResponse = lazy(() => import('./pages/ExtensionResponse'));
+const Welcome = lazy(() => import('./pages/Welcome'));
 
 const PageLoader = () => (
   <div className="fixed inset-0 flex items-center justify-center">
@@ -64,6 +65,7 @@ const AuthenticatedApp = () => {
         <Route path="/admin" element={<Admin />} />
         <Route path="/friends" element={<Friends />} />
         <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/welcome" element={<Welcome />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/extension/:extensionId/:action" element={<ExtensionResponse />} />
         <Route path="*" element={<PageNotFound />} />

@@ -27,11 +27,16 @@ async function sendEmail({ to, subject, html }) {
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const { to, sender_name, library_name, book_previews = [], total_books, available_books, shelf_url } = await req.json();
+    const { to, sender_name, library_name, book_previews = [], total_books, available_books, shelf_url, invite_url } = await req.json();
 
-    if (!to || !sender_name || !shelf_url) {
+    if (!to || !sender_name) {
       return Response.json({ error: 'Missing required fields' }, { status: 400 });
     }
+
+    // The button should send invitees into account creation + onboarding, not the
+    // public shelf. Fall back to a /welcome route on the app if no invite_url given.
+    const appUrlBase = Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app";
+    const ctaUrl = invite_url || `${appUrlBase}/welcome?invite=1`;
 
     // Generate book cover grid HTML (up to 6 books, 3 per row)
     let bookPreviewHtml = '';
@@ -66,7 +71,7 @@ Deno.serve(async (req) => {
           const authorHtml = book.author ? '<div style="font-size: 10px; color: #888; margin-top: 2px; max-width: 110px; margin-left: auto; margin-right: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">' + book.author + '</div>' : '';
           
           return '<td width="33%" style="padding: 6px; vertical-align: top; text-align: center;">' +
-            '<a href="' + shelf_url + '" style="text-decoration: none; display: block;">' +
+            '<a href="' + ctaUrl + '" style="text-decoration: none; display: block;">' +
             imageHtml + titleHtml + authorHtml +
             '</a>' +
             '</td>';
@@ -137,7 +142,7 @@ Deno.serve(async (req) => {
     ${bookPreviewHtml}
 
     <div style="text-align: center;">
-      <a href="${shelf_url}" class="cta-button">Sign Up Free & Add Your Books →</a>
+      <a href="${ctaUrl}" class="cta-button">Create your account →</a>
     </div>
   </div>
 
@@ -152,7 +157,7 @@ Deno.serve(async (req) => {
   </div>
 
   <div style="text-align: center; margin: 30px 0;">
-    <a href="${shelf_url}" style="color: #8B4513; text-decoration: none; font-weight: 600; font-size: 15px;">
+    <a href="${ctaUrl}" style="color: #8B4513; text-decoration: none; font-weight: 600; font-size: 15px;">
       Create your account & upload your books in 2 minutes →
     </a>
   </div>
@@ -160,7 +165,7 @@ Deno.serve(async (req) => {
   <div class="footer">
     <p>You received this invitation because ${sender_name} added you as a friend on Shelf.</p>
     <p style="margin-top: 12px;">
-      <a href="${shelf_url}" style="color: #8B4513; text-decoration: none;">Create account</a> • 
+      <a href="${ctaUrl}" style="color: #8B4513; text-decoration: none;">Create account</a> • 
       <a href="${Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app"}" style="color: #8B4513; text-decoration: none; margin-left: 8px;">Learn more</a>
     </p>
   </div>
