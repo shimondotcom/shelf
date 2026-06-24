@@ -22,45 +22,28 @@ export default function FriendsFeed() {
   const load = async () => {
     setLoading(true);
     try {
-      // Get accepted connections
+      // Count friends via connections
       const allConns = await base44.entities.Connection.list("-created_date", 200);
       const userLower = user.email.toLowerCase();
       const accepted = allConns.filter(
         (c) => c.status === "accepted" &&
-          (c.requester_email.toLowerCase() === userLower || c.recipient_email.toLowerCase() === userLower)
+          (c.requester_email?.toLowerCase() === userLower || c.recipient_email?.toLowerCase() === userLower)
       );
       setFriendCount(accepted.length);
 
-      if (accepted.length === 0) {
-        setLoading(false);
-        return;
-      }
+      if (accepted.length === 0) return;
 
-      const friendEmails = accepted.map((c) =>
-        c.requester_email.toLowerCase() === userLower ? c.recipient_email.toLowerCase() : c.requester_email.toLowerCase()
-      );
+      // Use backend function (service role) to fetch friend libraries + books, bypassing RLS
+      const res = await base44.functions.invoke('getFriendBooks', {});
+      const { libraries: friendLibs = [], books: friendBooks = [] } = res.data || {};
 
-      // Now that RLS allows it, just list — the server returns friend libraries automatically
-      const allLibs = await base44.entities.Library.list("-created_date", 200);
-      const friendLibs = allLibs.filter((lib) => friendEmails.includes(lib.owner_email.toLowerCase()));
+      const friendBooks2 = friendBooks.map((b) => ({
+        ...b,
+        ownerName: friendLibs.find((l) => l.id === b.library_id)?.owner_name || "A friend",
+        libraryName: friendLibs.find((l) => l.id === b.library_id)?.name || "",
+      }));
 
-      if (friendLibs.length === 0) {
-        setLoading(false);
-        return;
-      }
-
-      const libIds = friendLibs.map((l) => l.id);
-
-      const allBooks = await base44.entities.Book.list("-created_date", 200);
-      const friendBooks = allBooks
-        .filter((b) => libIds.includes(b.library_id))
-        .map((b) => ({
-          ...b,
-          ownerName: friendLibs.find((l) => l.id === b.library_id)?.owner_name || "A friend",
-          libraryName: friendLibs.find((l) => l.id === b.library_id)?.name || "",
-        }));
-
-      setBooks(friendBooks);
+      setBooks(friendBooks2);
     } catch (e) {
       console.error("Failed to load friends feed", e);
     } finally {
