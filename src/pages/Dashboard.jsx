@@ -258,8 +258,8 @@ export default function Dashboard() {
           <p className="text-muted-foreground text-sm">Manage your libraries and browse books from your friends' shelves.</p>
         </div>
 
-        {/* Tabs */}
-        <div className="flex gap-1 border-b border-border mb-6 overflow-x-auto scrollbar-none -mx-4 px-4">
+        {/* Tabs — 2x2 grid on mobile (no horizontal scroll), inline underlined row on larger screens */}
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-1 sm:border-b sm:border-border mb-6">
           {[
             { key: "browse", label: "Browse Books", "data-tutorial": "browse-tab" },
             { key: "my-library", label: libraries.length > 1 ? "My Libraries" : "My Library" },
@@ -269,10 +269,10 @@ export default function Dashboard() {
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+              className={`flex items-center justify-center gap-1.5 text-sm font-medium transition-colors rounded-lg border px-3 py-2.5 sm:rounded-none sm:border-0 sm:border-b-2 sm:-mb-px sm:px-4 sm:py-2 sm:justify-start ${
                 activeTab === tab.key
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
+                  ? "border-primary text-primary bg-primary/5 sm:bg-transparent"
+                  : "border-border text-muted-foreground hover:text-foreground sm:border-transparent"
               }`}
               {...(tab["data-tutorial"] ? { "data-tutorial": tab["data-tutorial"] } : {})}
             >
