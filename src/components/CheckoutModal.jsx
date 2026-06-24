@@ -110,6 +110,7 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
       borrower_email: null,
       due_date: null,
       checked_out_date: null,
+      status_updated_at: new Date().toISOString(),
     });
     // Update lending history record
     const historyRecords = await base44.entities.LendingHistory.filter({ book_id: book.id, status: "out" });

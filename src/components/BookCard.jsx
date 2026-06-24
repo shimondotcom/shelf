@@ -11,7 +11,10 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
     e.stopPropagation();
     setToggling(true);
     const newStatus = book.status === "personal" ? "available" : "personal";
-    const updated = await base44.entities.Book.update(book.id, { status: newStatus });
+    const updated = await base44.entities.Book.update(book.id, {
+      status: newStatus,
+      status_updated_at: new Date().toISOString(),
+    });
     onUpdated?.(updated);
     setToggling(false);
   };

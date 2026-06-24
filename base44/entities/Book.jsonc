@@ -67,6 +67,11 @@
       ],
       "default": "available"
     },
+    "status_updated_at": {
+      "type": "string",
+      "title": "Status Last Updated",
+      "format": "date-time"
+    },
     "borrower_email": {
       "type": "string",
       "title": "Borrower Email"
