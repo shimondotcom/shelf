@@ -132,21 +132,8 @@
     "create": {
       "$or": [
         {
-          "data.library_id": {
-            "$in": {
-              "subquery": {
-                "entity": "Library",
-                "filter": {
-                  "data.owner_email": "{{user.email}}"
-                },
-                "select": "id"
-              }
-            }
-          }
-        },
-        {
           "user_condition": {
-            "role": "admin"
+            "authenticated": true
           }
         }
       ]
