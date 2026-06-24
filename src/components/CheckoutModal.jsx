@@ -17,8 +17,8 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
     d.setDate(d.getDate() + 14);
     return d.toISOString().split("T")[0];
   };
-  const [borrowerName, setBorrowerName] = useState(book.borrower_name || "");
-  const [borrowerEmail, setBorrowerEmail] = useState(book.borrower_email || "");
+  const [borrowerName, setBorrowerName] = useState("");
+  const [borrowerEmail, setBorrowerEmail] = useState("");
   const [dueDate, setDueDate] = useState(book.due_date || defaultDueDate());
   const [saving, setSaving] = useState(false);
   const [friends, setFriends] = useState([]);
@@ -26,8 +26,16 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
 
   const isCheckedOut = book.status === "checked_out";
 
-  // Load friends when modal opens (only for owner lending)
+  // Pre-fill borrower info from current user when borrowing (non-owner)
   useEffect(() => {
+    if (!isOwner && !isCheckedOut) {
+      base44.auth.me().then((u) => {
+        if (u) {
+          setBorrowerName(u.full_name || "");
+          setBorrowerEmail(u.email || "");
+        }
+      });
+    }
     if (isOwner && !isCheckedOut) {
       loadFriends();
     }

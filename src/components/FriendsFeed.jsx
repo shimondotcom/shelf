@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import CheckoutModal from "./CheckoutModal";
 
 const statusDot = { available: "bg-green-400", checked_out: "bg-amber-400" };
 const statusLabel = { available: "Available", checked_out: "Borrowed" };
@@ -13,6 +14,7 @@ export default function FriendsFeed() {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [friendCount, setFriendCount] = useState(0);
+  const [borrowBook, setBorrowBook] = useState(null);
 
   useEffect(() => {
     if (!user) return;
@@ -22,24 +24,28 @@ export default function FriendsFeed() {
   const load = async () => {
     setLoading(true);
     try {
-      // Use backend function (service role) to fetch friend libraries + books, bypassing RLS
       const res = await base44.functions.invoke('getFriendBooks', {});
       const { libraries: friendLibs = [], books: friendBooks = [], friendCount: fc = 0 } = res.data || {};
 
       setFriendCount(fc);
 
-      const friendBooks2 = friendBooks.map((b) => ({
+      const enriched = friendBooks.map((b) => ({
         ...b,
         ownerName: friendLibs.find((l) => l.id === b.library_id)?.owner_name || "A friend",
         libraryName: friendLibs.find((l) => l.id === b.library_id)?.name || "",
       }));
 
-      setBooks(friendBooks2);
+      setBooks(enriched);
     } catch (e) {
       console.error("Failed to load friends feed", e);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleBorrowed = (updated) => {
+    setBooks((prev) => prev.map((b) => b.id === updated.id ? { ...b, ...updated } : b));
+    setBorrowBook(null);
   };
 
   if (loading) {
@@ -80,8 +86,8 @@ export default function FriendsFeed() {
       <p className="text-xs text-muted-foreground mb-4">{books.length} book{books.length !== 1 ? "s" : ""} from {friendCount} friend{friendCount !== 1 ? "s" : ""}</p>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
         {books.map((book) => (
-          <Link key={book.id} to={`/book/${book.id}`} className="group">
-            <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm group-hover:shadow-md transition-shadow">
+          <div key={book.id} className="flex flex-col">
+            <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm">
               {book.cover_image ? (
                 <img src={book.cover_image} alt={book.title} className="w-full h-full object-cover" />
               ) : (
@@ -89,17 +95,36 @@ export default function FriendsFeed() {
               )}
               <div className={`absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full border-2 border-white shadow-sm ${statusDot[book.status] || "bg-muted"}`} />
             </div>
-            <div className="mt-2">
+            <div className="mt-2 flex-1">
               <p className="text-sm font-medium leading-tight line-clamp-2">{book.title}</p>
               {book.author && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{book.author}</p>}
               <p className="text-xs text-muted-foreground mt-0.5 truncate">{book.ownerName}'s shelf</p>
-              <p className={`text-xs mt-0.5 font-medium ${book.status === "available" ? "text-green-600" : "text-muted-foreground"}`}>
+            </div>
+            {book.status === "available" ? (
+              <Button
+                size="sm"
+                className="mt-2 w-full bg-primary text-primary-foreground hover:bg-primary/90 text-xs h-8"
+                onClick={() => setBorrowBook(book)}
+              >
+                Borrow
+              </Button>
+            ) : (
+              <p className="text-xs mt-2 font-medium text-muted-foreground text-center py-1">
                 {statusLabel[book.status] || book.status}
               </p>
-            </div>
-          </Link>
+            )}
+          </div>
         ))}
       </div>
+
+      {borrowBook && (
+        <CheckoutModal
+          book={borrowBook}
+          isOwner={false}
+          onUpdated={handleBorrowed}
+          onClose={() => setBorrowBook(null)}
+        />
+      )}
     </div>
   );
 }
