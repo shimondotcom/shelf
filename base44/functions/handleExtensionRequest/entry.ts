@@ -30,10 +30,11 @@ Deno.serve(async (req) => {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { action, extensionRequestId, newDueDate } = await req.json();
+    const body = await req.json();
+    const { action, extensionRequestId } = body;
 
     if (action === 'request') {
-      const { book_id, book_title, library_id, requested_due_date, reason } = await req.json();
+      const { book_id, book_title, library_id, requested_due_date, reason } = body;
       
       const book = await base44.entities.Book.get(book_id);
       const library = await base44.entities.Library.get(library_id);
@@ -53,7 +54,7 @@ Deno.serve(async (req) => {
       });
 
       // Send email to library owner
-      const appUrl = Deno.env.get("BASE44_APP_URL") || window.location.origin;
+      const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app";
       const approveUrl = `${appUrl}/extension/${extensionRequest.id}/approve`;
       const rejectUrl = `${appUrl}/extension/${extensionRequest.id}/reject`;
 

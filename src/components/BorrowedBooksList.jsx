@@ -1,12 +1,15 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { Calendar, User as UserIcon, MapPin, Loader2, Check } from "lucide-react";
+import { Calendar, User as UserIcon, MapPin, Loader2, Check, CalendarClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import ExtensionRequestModal from "./ExtensionRequestModal.jsx";
 
 export default function BorrowedBooksList() {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [returningId, setReturningId] = useState(null);
+  const [extensionBook, setExtensionBook] = useState(null);
+  const [requestedIds, setRequestedIds] = useState([]);
 
   useEffect(() => {
     load();
@@ -89,22 +92,45 @@ export default function BorrowedBooksList() {
                   </div>
                 )}
               </div>
-              <Button
-                size="sm"
-                variant="outline"
-                className="mt-3 h-8 text-xs gap-1.5"
-                onClick={() => handleReturn(book)}
-                disabled={returningId === book.id}
-              >
-                {returningId === book.id
-                  ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  : <Check className="w-3.5 h-3.5" />}
-                Mark as Returned
-              </Button>
+              <div className="flex flex-wrap gap-2 mt-3">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-8 text-xs gap-1.5"
+                  onClick={() => handleReturn(book)}
+                  disabled={returningId === book.id}
+                >
+                  {returningId === book.id
+                    ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    : <Check className="w-3.5 h-3.5" />}
+                  Mark as Returned
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 text-xs gap-1.5"
+                  onClick={() => setExtensionBook(book)}
+                  disabled={requestedIds.includes(book.id)}
+                >
+                  <CalendarClock className="w-3.5 h-3.5" />
+                  {requestedIds.includes(book.id) ? "Request sent" : "Request more time"}
+                </Button>
+              </div>
             </div>
           </div>
         );
       })}
+
+      {extensionBook && (
+        <ExtensionRequestModal
+          book={extensionBook}
+          onClose={() => setExtensionBook(null)}
+          onRequested={() => {
+            setRequestedIds((prev) => [...prev, extensionBook.id]);
+            setExtensionBook(null);
+          }}
+        />
+      )}
     </div>
   );
 }
