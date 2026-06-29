@@ -2,10 +2,13 @@ import { Suspense, lazy } from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
+import { AnimatePresence } from 'framer-motion';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
+import BottomTabBar from '@/components/BottomTabBar';
+import PageTransition from '@/components/PageTransition';
 import Home from './pages/Home';
 
 // Lazy-load the rest so first-time visitors only download the landing page bundle.
@@ -52,27 +55,43 @@ const AuthenticatedApp = () => {
 
   // Render the main app
   return (
-    <Suspense fallback={<PageLoader />}>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/library/:libraryId" element={<PublicLibrary />} />
-        <Route path="/shelf/:username/:locationSlug" element={<ShelfPage />} />
-        <Route path="/shelf/:username" element={<ShelfPage />} />
-        <Route path="/book/:bookId" element={<BookPage />} />
-        <Route path="/scan/:qrId" element={<ScanQR />} />
-        <Route path="/search" element={<SearchResults />} />
-        <Route path="/analytics" element={<Analytics />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/friends" element={<Friends />} />
-        <Route path="/onboarding" element={<Onboarding />} />
-        <Route path="/welcome" element={<Welcome />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/extension/:extensionId/:action" element={<ExtensionResponse />} />
-        <Route path="/make-available/:bookId" element={<MakeAvailable />} />
-        <Route path="*" element={<PageNotFound />} />
+    <>
+      <div className="safe-top pb-[calc(env(safe-area-inset-bottom)+4rem)] sm:pb-0">
+        <Suspense fallback={<PageLoader />}>
+          <AnimatedRoutes />
+        </Suspense>
+      </div>
+      <BottomTabBar />
+    </>
+  );
+};
+
+const wrap = (el) => <PageTransition>{el}</PageTransition>;
+
+const AnimatedRoutes = () => {
+  const location = useLocation();
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route path="/" element={wrap(<Home />)} />
+        <Route path="/dashboard" element={wrap(<Dashboard />)} />
+        <Route path="/library/:libraryId" element={wrap(<PublicLibrary />)} />
+        <Route path="/shelf/:username/:locationSlug" element={wrap(<ShelfPage />)} />
+        <Route path="/shelf/:username" element={wrap(<ShelfPage />)} />
+        <Route path="/book/:bookId" element={wrap(<BookPage />)} />
+        <Route path="/scan/:qrId" element={wrap(<ScanQR />)} />
+        <Route path="/search" element={wrap(<SearchResults />)} />
+        <Route path="/analytics" element={wrap(<Analytics />)} />
+        <Route path="/admin" element={wrap(<Admin />)} />
+        <Route path="/friends" element={wrap(<Friends />)} />
+        <Route path="/onboarding" element={wrap(<Onboarding />)} />
+        <Route path="/welcome" element={wrap(<Welcome />)} />
+        <Route path="/profile" element={wrap(<Profile />)} />
+        <Route path="/extension/:extensionId/:action" element={wrap(<ExtensionResponse />)} />
+        <Route path="/make-available/:bookId" element={wrap(<MakeAvailable />)} />
+        <Route path="*" element={wrap(<PageNotFound />)} />
       </Routes>
-    </Suspense>
+    </AnimatePresence>
   );
 };
 

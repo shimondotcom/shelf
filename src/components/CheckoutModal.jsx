@@ -1,15 +1,10 @@
 import { useState, useEffect } from "react";
-import { X, Loader2, User, ChevronDown } from "lucide-react";
+import { X, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import FriendPicker from "@/components/FriendPicker";
 
 export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
   const defaultDueDate = () => {
@@ -210,7 +205,7 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
           <h2 className="font-fraunces text-xl font-medium">
             {isCheckedOut ? "Return Book" : isOwner ? "Lend Book" : "Borrow Book"}
           </h2>
-          <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
+          <Button variant="ghost" size="icon" onClick={onClose} className="min-touch"><X className="w-4 h-4" /></Button>
         </div>
 
         <div className="p-5 space-y-4">
@@ -245,41 +240,12 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
               {isOwner && friends.length > 0 && (
                 <div className="mb-3">
                   <Label className="text-xs text-muted-foreground mb-1.5 block">Select a Friend</Label>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="w-full justify-between text-sm font-normal"
-                        disabled={loadingFriends}
-                      >
-                        {borrowerEmail && friends.find(f => f.email === borrowerEmail)
-                          ? (friends.find(f => f.email === borrowerEmail).name || borrowerEmail)
-                          : "Choose a friend..."}
-                        <ChevronDown className="w-4 h-4 opacity-50" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-full max-h-60 overflow-y-auto">
-                      {loadingFriends ? (
-                        <div className="flex items-center justify-center py-2">
-                          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-                        </div>
-                      ) : (
-                        friends.map((friend, idx) => (
-                          <DropdownMenuItem
-                            key={idx}
-                            onClick={() => selectFriend(friend)}
-                            className="flex items-center gap-2 cursor-pointer"
-                          >
-                            <User className="w-3.5 h-3.5 text-muted-foreground" />
-                            <div className="flex flex-col">
-                              <span className="text-sm font-medium">{friend.name || friend.email.split('@')[0]}</span>
-                              <span className="text-xs text-muted-foreground">{friend.email}</span>
-                            </div>
-                          </DropdownMenuItem>
-                        ))
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <FriendPicker
+                    friends={friends}
+                    selectedEmail={borrowerEmail}
+                    onSelect={selectFriend}
+                    loading={loadingFriends}
+                  />
                 </div>
               )}
               
@@ -323,12 +289,12 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
           )}
         </div>
 
-        <div className="flex gap-2 p-5 border-t border-border">
-          <Button variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
+        <div className="flex gap-2 p-5 border-t border-border safe-bottom">
+          <Button variant="outline" onClick={onClose} className="flex-1 min-touch">Cancel</Button>
           {!isOwner && !isCheckedOut && isLoggedIn === false ? (
             <Button
               onClick={() => base44.auth.redirectToLogin(window.location.href)}
-              className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
+              className="flex-1 min-touch bg-primary text-primary-foreground hover:bg-primary/90"
             >
               Create Account / Sign In
             </Button>
@@ -336,7 +302,7 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
             <Button
               onClick={handleReturn}
               disabled={saving}
-              className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
+              className="flex-1 min-touch bg-primary text-primary-foreground hover:bg-primary/90"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Mark as Returned"}
             </Button>
@@ -344,7 +310,7 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
             <Button
               onClick={isOwner ? handleOwnerCheckout : handleRequest}
               disabled={saving || !borrowerEmail.trim()}
-              className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
+              className="flex-1 min-touch bg-primary text-primary-foreground hover:bg-primary/90"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : isOwner ? "Lend Book" : "Borrow Book"}
             </Button>

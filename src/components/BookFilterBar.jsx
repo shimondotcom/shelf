@@ -1,12 +1,6 @@
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import ResponsiveSelect from "@/components/ResponsiveSelect";
 
 export const SORT_OPTIONS = [
   { value: "recent", label: "Recently added" },
@@ -77,27 +71,22 @@ export default function BookFilterBar({ query, onQueryChange, genre, onGenreChan
           className="pl-9"
         />
       </div>
-      <Select value={genre} onValueChange={onGenreChange}>
-        <SelectTrigger className="sm:w-44">
-          <SelectValue placeholder="Genre" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All genres</SelectItem>
-          {genres.map((g) => (
-            <SelectItem key={g} value={g}>{g}</SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <Select value={sort} onValueChange={onSortChange}>
-        <SelectTrigger className="sm:w-44">
-          <SelectValue placeholder="Sort by" />
-        </SelectTrigger>
-        <SelectContent>
-          {SORT_OPTIONS.map((o) => (
-            <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <ResponsiveSelect
+        value={genre}
+        onValueChange={onGenreChange}
+        placeholder="Genre"
+        label="Filter by genre"
+        triggerClassName="sm:w-44"
+        options={[{ value: "all", label: "All genres" }, ...genres.map((g) => ({ value: g, label: g }))]}
+      />
+      <ResponsiveSelect
+        value={sort}
+        onValueChange={onSortChange}
+        placeholder="Sort by"
+        label="Sort by"
+        triggerClassName="sm:w-44"
+        options={SORT_OPTIONS}
+      />
     </div>
   );
 }

@@ -59,10 +59,38 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html, body {
+    overscroll-behavior: none;
+  }
   body {
     @apply bg-background text-foreground font-inter;
   }
   h1, h2, h3, h4 {
     @apply font-playfair;
+  }
+  /* Prevent accidental text selection on interactive UI while keeping
+     real content (book descriptions, inputs) selectable. */
+  button, a, [role="button"], .select-none {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input, textarea, [contenteditable] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+@layer utilities {
+  .safe-top { padding-top: env(safe-area-inset-top); }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+  .min-touch { min-width: 44px; min-height: 44px; }
+}
+
+/* On touch/mobile widths, give form controls a comfortable 44px tap height. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    min-height: 44px;
   }
 }
