@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import FriendPicker from "@/components/FriendPicker";
+import { useBookAction } from "@/hooks/useBookAction";
 
 export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
   const defaultDueDate = () => {
@@ -23,6 +24,15 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
   const [isLoggedIn, setIsLoggedIn] = useState(null);
 
   const isCheckedOut = book.status === "checked_out";
+
+  // Optimistic mutation: the parent's list updates instantly via onUpdated, then
+  // reconciles with the server record on success and rolls back on failure.
+  const bookAction = useBookAction({
+    onOptimistic: (optimistic) => onUpdated(optimistic),
+    onSettled: (serverBook) => { if (serverBook) onUpdated(serverBook); },
+    onRollback: (previous) => onUpdated(previous),
+    onError: (err) => setError(err?.response?.data?.error || err?.message || "Something went wrong. Please try again."),
+  });
 
   // Pre-fill borrower info from current user when borrowing (non-owner)
   useEffect(() => {
@@ -73,12 +83,11 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
     setError(null);
     try {
       const todayStr = new Date().toISOString().split("T")[0];
-      const updated = await base44.entities.Book.update(book.id, {
-        status: "checked_out",
-        borrower_name: borrowerName,
-        borrower_email: borrowerEmail,
-        due_date: dueDate,
-        checked_out_date: todayStr,
+      // Core status change runs optimistically (UI updates instantly).
+      await bookAction.mutateAsync({
+        action: "lend",
+        book,
+        payload: { borrowerName, borrowerEmail, dueDate },
       });
       await base44.entities.LendingHistory.create({
         book_id: book.id,
@@ -111,7 +120,6 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
         owner_name: book.owner_name,
         due_date: dueDate,
       }).catch(() => {});
-      onUpdated(updated);
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
     } finally {
@@ -125,14 +133,8 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
     setError(null);
     try {
       const todayStr = new Date().toISOString().split("T")[0];
-      const updated = await base44.entities.Book.update(book.id, {
-        status: "available",
-        borrower_name: null,
-        borrower_email: null,
-        due_date: null,
-        checked_out_date: null,
-        status_updated_at: new Date().toISOString(),
-      });
+      // Core status change runs optimistically (UI updates instantly).
+      await bookAction.mutateAsync({ action: "return", book });
       // Update lending history record
       const historyRecords = await base44.entities.LendingHistory.filter({ book_id: book.id, status: "out" });
       if (historyRecords[0]) {
@@ -156,7 +158,6 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
         owner_email: book.owner_email,
         owner_name: book.owner_name,
       }).catch(() => {});
-      onUpdated(updated);
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
     } finally {
@@ -169,17 +170,12 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
     setSaving(true);
     setError(null);
     try {
-      // Borrowers can't update a book directly (RLS), so route through a backend function.
-      const res = await base44.functions.invoke("borrowBook", {
-        book_id: book.id,
-        borrower_name: borrowerName,
-        borrower_email: borrowerEmail,
-        due_date: dueDate,
+      // Core borrow runs optimistically through the backend function (RLS-safe).
+      await bookAction.mutateAsync({
+        action: "borrow",
+        book,
+        payload: { borrowerName, borrowerEmail, dueDate },
       });
-      const updated = res?.data?.book;
-      if (!updated) {
-        throw new Error(res?.data?.error || "Could not borrow this book.");
-      }
       // Send confirmation emails to both parties (best effort)
       await base44.functions.invoke("sendLoanConfirmations", {
         book_title: book.title,
@@ -190,7 +186,6 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
         library_id: book.library_id,
         due_date: dueDate,
       }).catch(() => {});
-      onUpdated(updated);
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
     } finally {

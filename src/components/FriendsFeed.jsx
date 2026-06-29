@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import CheckoutModal from "./CheckoutModal";
 import BookDetailModal from "./BookDetailModal";
 import BookFilterBar, { applyBookFilters, getGenres } from "./BookFilterBar";
+import PullToRefresh from "./PullToRefresh";
 
 const statusDot = { available: "bg-green-400", checked_out: "bg-amber-400" };
 const statusLabel = { available: "Available", checked_out: "Borrowed" };
@@ -90,7 +91,7 @@ export default function FriendsFeed() {
   const filtered = applyBookFilters(books, { query, genre, sort });
 
   return (
-    <div>
+    <PullToRefresh onRefresh={load}>
       <BookFilterBar
         query={query}
         onQueryChange={setQuery}
@@ -166,6 +167,6 @@ export default function FriendsFeed() {
           onClose={() => setBorrowBook(null)}
         />
       )}
-    </div>
+    </PullToRefresh>
   );
 }

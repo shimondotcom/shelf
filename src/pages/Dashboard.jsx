@@ -16,6 +16,7 @@ import LentBooksList from "../components/LentBooksList";
 import BorrowedBooksList from "../components/BorrowedBooksList";
 import NotificationFeed from "../components/NotificationFeed";
 import DashboardTutorial from "../components/DashboardTutorial";
+import PullToRefresh from "../components/PullToRefresh";
 
 const categoryIcons = {
   home: Home,
@@ -181,6 +182,10 @@ export default function Dashboard() {
     setShowTutorial(false);
   };
 
+  const handleRefresh = async () => {
+    await Promise.all([loadLibraries(), loadBorrowedCount()]);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -249,6 +254,7 @@ export default function Dashboard() {
         </div>
       </nav>
 
+      <PullToRefresh onRefresh={handleRefresh}>
       <div className="max-w-5xl mx-auto px-4 py-8">
         {/* Welcome */}
         <div className="mb-8">
@@ -461,6 +467,7 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+      </PullToRefresh>
 
       <SiteFooter />
 
