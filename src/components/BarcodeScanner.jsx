@@ -71,15 +71,17 @@ export default function BarcodeScanner({ onScanned, onClose }) {
   }, []);
 
   return (
-    <div className="fixed inset-0 bg-black/80 z-[60] flex flex-col items-center justify-center p-4">
-      <div className="relative w-full max-w-sm bg-black rounded-2xl overflow-hidden">
-        <button
-          onClick={onClose}
-          className="absolute top-3 right-3 z-10 bg-black/60 rounded-full p-1.5 text-white"
-        >
-          <X className="w-5 h-5" />
-        </button>
+    <div className="fixed inset-0 bg-black/90 z-[70] flex flex-col items-center justify-center p-4 safe-top safe-bottom">
+      {/* Always-visible close button, pinned to a safe-area-aware top-right corner */}
+      <button
+        onClick={onClose}
+        className="fixed top-[calc(env(safe-area-inset-top)+0.75rem)] right-3 z-10 bg-white/15 hover:bg-white/25 rounded-full p-2.5 text-white min-touch flex items-center justify-center"
+        aria-label="Close scanner"
+      >
+        <X className="w-5 h-5" />
+      </button>
 
+      <div className="relative w-full max-w-sm bg-black rounded-2xl overflow-hidden">
         {error ? (
           <div className="flex items-center justify-center h-48 text-white text-sm px-6 text-center py-8">{error}</div>
         ) : (
@@ -89,7 +91,14 @@ export default function BarcodeScanner({ onScanned, onClose }) {
                 <Loader2 className="w-8 h-8 text-white animate-spin" />
               </div>
             )}
-            <video ref={videoRef} className={`w-full ${loading ? "hidden" : ""}`} autoPlay muted playsInline />
+            {/* Cap the video height so the framing box and hint stay on screen on tall phones */}
+            <video
+              ref={videoRef}
+              className={`w-full max-h-[65vh] object-cover ${loading ? "hidden" : ""}`}
+              autoPlay
+              muted
+              playsInline
+            />
             {!loading && (
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div className="w-56 h-32 border-2 border-white/70 rounded-lg" />
