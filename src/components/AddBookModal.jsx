@@ -302,13 +302,13 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
                     : "bg-background border-border text-muted-foreground hover:bg-muted"
                 }`}
               >
-                🔒 Just for me
+                📖 Currently reading
               </button>
             </div>
             <p className="text-xs text-muted-foreground mt-2">
               {loanable
                 ? "Friends can see and request to borrow this book."
-                : "This book is on your shelf for personal tracking only."}
+                : "This book stays on your shelf marked as reading — friends can see it, but it won't be available to borrow until you're done."}
             </p>
           </div>
         </div>
