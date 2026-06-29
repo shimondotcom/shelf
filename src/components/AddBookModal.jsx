@@ -16,6 +16,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
   const [loanable, setLoanable] = useState(true); // true = available, false = personal
   const [showScanner, setShowScanner] = useState(false);
   const [fetchError, setFetchError] = useState(null);
+  const [duplicatePrompt, setDuplicatePrompt] = useState(null); // { existingTitle } when a duplicate is detected
   const fileInputRef = useRef(null);
 
   const [form, setForm] = useState({
@@ -78,7 +79,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
     setUploadingPhoto(false);
   };
 
-  const handleSave = async () => {
+  const handleSave = async (allowDuplicate = false) => {
     if (!form.title.trim()) {
       console.error('Cannot save: title is empty');
       alert('Please enter a book title.');
@@ -134,7 +135,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
         qr_code_id: qrId,
       };
       console.log('Creating book with data:', bookData);
-      const res = await base44.functions.invoke('createBook', { bookData });
+      const res = await base44.functions.invoke('createBook', { bookData, allowDuplicate });
       const book = res?.data?.book;
       if (!book) {
         throw new Error(res?.data?.error || 'Book was not created');
@@ -142,6 +143,13 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
       console.log('Book created successfully:', book);
       onAdded(book);
     } catch (error) {
+      // 409 = a book with this ISBN already exists in the library. Ask the user
+      // whether it's a duplicate or a genuine second copy.
+      if (error?.response?.status === 409 && error?.response?.data?.duplicate) {
+        setDuplicatePrompt({ existingTitle: error.response.data.existingTitle });
+        setSaving(false);
+        return;
+      }
       console.error('=== DEBUG: Failed to save book ===');
       console.error('Full error:', error);
       console.error('Error response:', error?.response);
@@ -157,7 +165,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center sm:p-4">
-      <div className="bg-card border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[92vh] flex flex-col shadow-xl">
+      <div className="relative bg-card border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[92vh] flex flex-col shadow-xl">
         <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
           <h2 className="font-fraunces text-lg font-medium">Add a Book</h2>
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
@@ -305,6 +313,29 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
           </div>
         </div>
 
+        {duplicatePrompt && (
+          <div className="absolute inset-0 bg-card/95 backdrop-blur-sm z-10 flex items-center justify-center p-4 rounded-t-2xl sm:rounded-2xl">
+            <div className="text-center max-w-xs">
+              <div className="text-3xl mb-3">📚</div>
+              <h3 className="font-fraunces text-lg font-medium mb-2">Already on this shelf</h3>
+              <p className="text-sm text-muted-foreground mb-5">
+                You already have <strong>"{duplicatePrompt.existingTitle}"</strong> with this ISBN at this location. Do you have a second copy, or is this a duplicate?
+              </p>
+              <div className="flex flex-col gap-2">
+                <Button
+                  onClick={() => { setDuplicatePrompt(null); handleSave(true); }}
+                  className="bg-primary text-primary-foreground hover:bg-primary/90"
+                >
+                  I have a second copy — add it
+                </Button>
+                <Button variant="outline" onClick={() => setDuplicatePrompt(null)}>
+                  It's a duplicate — cancel
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {showScanner && (
           <BarcodeScanner
             onScanned={(code) => {
@@ -323,7 +354,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
         <div className="flex gap-2 px-4 py-3 border-t border-border shrink-0">
           <Button variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
           <Button
-            onClick={handleSave}
+            onClick={() => handleSave()}
             disabled={saving || !form.title.trim()}
             className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
           >

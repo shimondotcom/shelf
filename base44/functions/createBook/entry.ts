@@ -7,7 +7,7 @@ Deno.serve(async (req) => {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json();
-    const { bookData } = body;
+    const { bookData, allowDuplicate } = body;
 
     if (!bookData || !bookData.library_id || !bookData.title) {
       return Response.json({ error: 'Missing required fields: library_id and title' }, { status: 400 });
@@ -22,6 +22,21 @@ Deno.serve(async (req) => {
     const ownsLibrary = (lib.owner_email || '').toLowerCase() === (user.email || '').toLowerCase();
     if (!ownsLibrary && user.role !== 'admin') {
       return Response.json({ error: 'You do not have permission to add books to this library' }, { status: 403 });
+    }
+
+    // Duplicate check: same ISBN already in this library. Unless the user has
+    // explicitly confirmed it's a second copy (allowDuplicate), flag it.
+    if (bookData.isbn && !allowDuplicate) {
+      const existing = await base44.asServiceRole.entities.Book.filter({
+        library_id: bookData.library_id,
+        isbn: bookData.isbn,
+      });
+      if (existing.length > 0) {
+        return Response.json(
+          { error: 'duplicate', duplicate: true, existingTitle: existing[0].title },
+          { status: 409 }
+        );
+      }
     }
 
     // Create the book with service role so the create + read-back never trips client RLS.
