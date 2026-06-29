@@ -22,6 +22,7 @@ const Friends = lazy(() => import('./pages/Friends'));
 const Onboarding = lazy(() => import('./pages/Onboarding'));
 const ExtensionResponse = lazy(() => import('./pages/ExtensionResponse'));
 const Welcome = lazy(() => import('./pages/Welcome'));
+const MakeAvailable = lazy(() => import('./pages/MakeAvailable'));
 
 const PageLoader = () => (
   <div className="fixed inset-0 flex items-center justify-center">
@@ -68,6 +69,7 @@ const AuthenticatedApp = () => {
         <Route path="/welcome" element={<Welcome />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/extension/:extensionId/:action" element={<ExtensionResponse />} />
+        <Route path="/make-available/:bookId" element={<MakeAvailable />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </Suspense>
