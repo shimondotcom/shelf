@@ -340,14 +340,6 @@ export default function Dashboard() {
               </div>
             ) : (
               <div className="space-y-8">
-                <div className="flex justify-end">
-                  <Button
-                    className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2"
-                    onClick={() => { setEditLibrary(null); setShowSetup(true); }}
-                  >
-                    <Plus className="w-4 h-4" /> Add Another Location
-                  </Button>
-                </div>
                 <BookFilterBar
                   query={libQuery}
                   onQueryChange={setLibQuery}
@@ -452,6 +444,18 @@ export default function Dashboard() {
                     </div>
                   );
                 })}
+
+                {/* Most people have a single shelf — adding another location is a secondary action, tucked at the bottom. */}
+                <div className="pt-4 flex justify-center border-t border-border">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="gap-2 text-muted-foreground"
+                    onClick={() => { setEditLibrary(null); setShowSetup(true); }}
+                  >
+                    <Plus className="w-4 h-4" /> Add another location
+                  </Button>
+                </div>
               </div>
             )}
           </div>
