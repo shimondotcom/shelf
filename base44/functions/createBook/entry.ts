@@ -32,6 +32,45 @@ Deno.serve(async (req) => {
       created_by_id: user.id,
     });
 
+    // Queue a digestible "new book" notification for each of the owner's friends.
+    // These are batched into the weekly digest rather than emailed immediately.
+    if (created.status === 'available') {
+      try {
+        const ownerEmail = (lib.owner_email || user.email || '').toLowerCase();
+        const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app";
+        const allConnections = await base44.asServiceRole.entities.Connection.filter({ status: 'accepted' });
+        const friendEmails = allConnections
+          .filter(c => c.requester_email?.toLowerCase() === ownerEmail || c.recipient_email?.toLowerCase() === ownerEmail)
+          .map(c => c.requester_email?.toLowerCase() === ownerEmail ? c.recipient_email : c.requester_email)
+          .filter(Boolean);
+
+        if (friendEmails.length > 0) {
+          const shelfUsername = lib.owner_username || (lib.owner_email || '').split('@')[0];
+          const shelfUrl = `${appUrl}/shelf/${shelfUsername}`;
+          const payload = {
+            sender_name: lib.owner_name || user.full_name || shelfUsername,
+            sender_email: lib.owner_email || user.email,
+            shelf_url: shelfUrl,
+            title: created.title,
+            author: created.author || '',
+            cover_image: created.cover_image || '',
+          };
+          await base44.asServiceRole.entities.NotificationQueue.bulkCreate(
+            friendEmails.map(email => ({
+              recipient_email: email,
+              category: 'digestible',
+              event_type: 'new_book_added',
+              payload,
+              status: 'pending',
+            }))
+          );
+        }
+      } catch (err) {
+        // Queuing is best-effort — never block book creation on it.
+        console.error('Failed to queue new-book notifications:', err.message);
+      }
+    }
+
     return Response.json({ book: created });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
