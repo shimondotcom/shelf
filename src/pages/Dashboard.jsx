@@ -202,7 +202,7 @@ export default function Dashboard() {
             <Link to="/friends">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
                 <Users className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-                <span className="hidden sm:inline">Friends</span>
+                <span className="hidden sm:inline">Share</span>
               </Button>
             </Link>
             {currentUser?.role === "admin" && (

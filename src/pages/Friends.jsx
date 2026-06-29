@@ -143,10 +143,10 @@ export default function Friends() {
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
         <div>
           <h1 className="font-fraunces text-3xl font-medium mb-1 flex items-center gap-2">
-            <Users className="w-6 h-6 text-primary" /> Friends
+            <Users className="w-6 h-6 text-primary" /> Share
           </h1>
           <p className="text-muted-foreground text-sm">
-            Connect with friends to share books privately with each other.
+            Share your shelf publicly or connect with friends to lend books to each other.
           </p>
         </div>
 
