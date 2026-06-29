@@ -1,0 +1,83 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+
+Deno.serve(async (req) => {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const { book_id } = await req.json();
+    if (!book_id) {
+      return Response.json({ error: 'Missing required field: book_id' }, { status: 400 });
+    }
+
+    // Borrowers have no RLS update access to the book, so use service role.
+    const books = await base44.asServiceRole.entities.Book.filter({ id: book_id });
+    const book = books[0];
+    if (!book) {
+      return Response.json({ error: 'Book not found' }, { status: 404 });
+    }
+    // Only the current borrower (or the owner) may mark it returned.
+    if (book.borrower_email !== user.email && book.owner_email !== user.email && user.role !== 'admin') {
+      return Response.json({ error: 'You are not the borrower of this book.' }, { status: 403 });
+    }
+    if (book.status !== 'checked_out') {
+      return Response.json({ error: 'This book is not currently checked out.' }, { status: 409 });
+    }
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    const borrowerName = book.borrower_name || book.borrower_email || 'A borrower';
+
+    const updated = await base44.asServiceRole.entities.Book.update(book_id, {
+      status: 'available',
+      borrower_name: null,
+      borrower_email: null,
+      due_date: null,
+      checked_out_date: null,
+      status_updated_at: new Date().toISOString(),
+    });
+
+    // Close out the open lending history record with the return date.
+    const historyRecords = await base44.asServiceRole.entities.LendingHistory.filter({ book_id, status: 'out' });
+    if (historyRecords[0]) {
+      const h = historyRecords[0];
+      const daysOverdue = book.due_date && todayStr > book.due_date
+        ? Math.floor((new Date(todayStr).getTime() - new Date(book.due_date).getTime()) / (1000 * 60 * 60 * 24))
+        : 0;
+      await base44.asServiceRole.entities.LendingHistory.update(h.id, {
+        returned_date: todayStr,
+        days_overdue: daysOverdue,
+        status: daysOverdue > 0 ? 'returned_late' : 'returned_on_time',
+      });
+    }
+
+    // Notify both parties (in-app).
+    const notifications = [
+      {
+        recipient_email: book.borrower_email,
+        type: 'book_returned_borrower',
+        title: 'You returned a book',
+        message: `You returned "${book.title}" to ${book.owner_name || 'its owner'}.`,
+        book_id,
+        book_title: book.title,
+        read: false,
+      },
+    ];
+    if (book.owner_email) {
+      notifications.push({
+        recipient_email: book.owner_email,
+        type: 'book_returned_lender',
+        title: 'Your book was returned',
+        message: `${borrowerName} returned "${book.title}" to you.`,
+        book_id,
+        book_title: book.title,
+        read: false,
+      });
+    }
+    await base44.asServiceRole.entities.Notification.bulkCreate(notifications.filter(n => n.recipient_email));
+
+    return Response.json({ book: updated });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+});

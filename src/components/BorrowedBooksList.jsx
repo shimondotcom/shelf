@@ -1,14 +1,29 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { Calendar, User as UserIcon, MapPin } from "lucide-react";
+import { Calendar, User as UserIcon, MapPin, Loader2, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function BorrowedBooksList() {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [returningId, setReturningId] = useState(null);
 
   useEffect(() => {
     load();
   }, []);
+
+  const handleReturn = async (book) => {
+    if (!confirm(`Mark "${book.title}" as returned?`)) return;
+    setReturningId(book.id);
+    try {
+      await base44.functions.invoke("returnBook", { book_id: book.id });
+      setBooks((prev) => prev.filter((b) => b.id !== book.id));
+    } catch (e) {
+      alert(e?.response?.data?.error || "Couldn't mark this book as returned. Please try again.");
+    } finally {
+      setReturningId(null);
+    }
+  };
 
   const load = async () => {
     setLoading(true);
@@ -74,6 +89,18 @@ export default function BorrowedBooksList() {
                   </div>
                 )}
               </div>
+              <Button
+                size="sm"
+                variant="outline"
+                className="mt-3 h-8 text-xs gap-1.5"
+                onClick={() => handleReturn(book)}
+                disabled={returningId === book.id}
+              >
+                {returningId === book.id
+                  ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  : <Check className="w-3.5 h-3.5" />}
+                Mark as Returned
+              </Button>
             </div>
           </div>
         );
