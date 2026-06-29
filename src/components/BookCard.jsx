@@ -34,7 +34,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
   const status = statusConfig[book.status] || statusConfig.available;
 
   return (
-    <div className="group relative bg-card border border-border rounded-xl overflow-hidden hover:shadow-md transition-shadow">
+    <div className="group relative bg-card border border-border rounded-xl overflow-hidden hover:shadow-md transition-shadow flex flex-col h-full">
       {/* Cover */}
       <div
         className="aspect-[2/3] bg-accent cursor-pointer relative overflow-hidden"
@@ -53,16 +53,17 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
       </div>
 
       {/* Info */}
-      <div className="p-2.5">
-        <p className="text-xs font-medium leading-tight line-clamp-2 text-foreground">{book.title}</p>
+      <div className="p-2.5 flex flex-col flex-1">
+        {/* Fixed-height title block so cards with shorter titles still align their buttons */}
+        <p className="text-xs font-medium leading-tight line-clamp-2 text-foreground min-h-[2rem]">{book.title}</p>
         {book.author && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{book.author}</p>}
-        <span className={`inline-block mt-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded border ${status.pill}`}>
+        <span className={`inline-block mt-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded border ${status.pill} self-start`}>
           {status.label}
         </span>
 
         {/* Borrow button for non-owners */}
         {!isOwner && book.status === "available" && (
-          <div className="mt-2">
+          <div className="mt-auto pt-2">
             <Button
               size="sm"
               className="w-full h-8 text-xs font-medium"
@@ -75,7 +76,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
 
         {/* Owner action buttons */}
         {isOwner && book.status !== "checked_out" && (
-          <div className="mt-2 flex flex-col gap-1">
+          <div className="mt-auto pt-2 flex flex-col gap-1">
             {book.status === "available" && (
               <Button
                 size="sm"
@@ -98,7 +99,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
           </div>
         )}
         {isOwner && book.status === "checked_out" && (
-          <div className="mt-2">
+          <div className="mt-auto pt-2">
             <Button
               size="sm"
               variant="outline"
