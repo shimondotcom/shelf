@@ -168,7 +168,9 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
       <div className="relative bg-card border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-md h-[100dvh] sm:h-auto sm:max-h-[90vh] flex flex-col shadow-xl">
         <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0 safe-top sm:pt-3">
           <h2 className="font-fraunces text-lg font-medium">Add a Book</h2>
-          <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
+          <Button variant="ghost" size="icon" onClick={onClose} className="h-11 w-11 -mr-2 rounded-full" aria-label="Close">
+            <X className="w-6 h-6" />
+          </Button>
         </div>
 
         <div className="p-4 space-y-3 overflow-y-auto flex-1">
