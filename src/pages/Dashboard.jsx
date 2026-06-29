@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Settings, BookOpen, User, Users, ShieldCheck, Bell, MapPin, Home, Building, Plane, School } from "lucide-react";
+import { Plus, Settings, BookOpen, User, Users, ShieldCheck, Bell, MapPin, Home, Building, Plane, School, Share2 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -201,7 +201,7 @@ export default function Dashboard() {
           <div className="flex items-center gap-2">
             <Link to="/friends">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
-                <Users className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                <Share2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                 <span className="hidden sm:inline">Share</span>
               </Button>
             </Link>
