@@ -20,16 +20,29 @@ async function sendEmail({ to, subject, html }) {
 function bookCell(book) {
   const url = book.shelf_url || `${appUrl}/dashboard`;
   const img = book.cover_image
-    ? `<img src="${book.cover_image}" alt="" style="width:90px;height:130px;object-fit:cover;border-radius:6px;border:1px solid #e0d8cf;box-shadow:0 2px 8px rgba(0,0,0,0.12);display:block;margin:0 auto;">`
-    : `<div style="width:90px;height:130px;background:#f5f0eb;border-radius:6px;border:1px solid #e0d8cf;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto;">📖</div>`;
+    ? `<img src="${book.cover_image}" alt="" style="width:100px;height:148px;object-fit:cover;border-radius:8px;border:1px solid #e0d8cf;box-shadow:0 3px 10px rgba(0,0,0,0.14);display:block;margin:0 auto;">`
+    : `<div style="width:100px;height:148px;background:#f5f0eb;border-radius:8px;border:1px solid #e0d8cf;display:table;margin:0 auto;"><div style="display:table-cell;vertical-align:middle;text-align:center;font-size:32px;">📖</div></div>`;
+  // 3 columns per row → ~33% width each, generous vertical padding so covers breathe.
   return `
-    <td style="padding:6px;vertical-align:top;text-align:center;width:110px;">
+    <td width="33.33%" style="padding:14px 8px;vertical-align:top;text-align:center;">
       <a href="${url}" style="text-decoration:none;display:block;">
         ${img}
-        <div style="font-size:11px;font-weight:600;color:#2c1810;margin-top:5px;line-height:1.3;max-width:100px;margin-left:auto;margin-right:auto;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">${book.title}</div>
-        ${book.author ? `<div style="font-size:10px;color:#888;margin-top:2px;max-width:100px;margin-left:auto;margin-right:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${book.author}</div>` : ''}
+        <div style="font-size:11px;font-weight:600;color:#2c1810;margin-top:8px;line-height:1.35;max-width:120px;margin-left:auto;margin-right:auto;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">${book.title}</div>
+        ${book.author ? `<div style="font-size:10px;color:#888;margin-top:3px;max-width:120px;margin-left:auto;margin-right:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${book.author}</div>` : ''}
       </a>
     </td>`;
+}
+
+// Lays book cells out in rows of 3, padding the final row so columns stay aligned.
+function bookGrid(books) {
+  const rows = [];
+  for (let i = 0; i < books.length; i += 3) {
+    const row = books.slice(i, i + 3);
+    const cells = row.map(bookCell).join('');
+    const fillers = row.length < 3 ? Array(3 - row.length).fill('<td width="33.33%"></td>').join('') : '';
+    rows.push(`<tr>${cells}${fillers}</tr>`);
+  }
+  return `<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:4px;">${rows.join('')}</table>`;
 }
 
 // Groups this recipient's "new_book_added" events by the friend who added them.
@@ -49,13 +62,13 @@ function newBooksSection(events) {
     <div style="margin:28px 0 10px;">
       <div style="font-size:13px;font-weight:700;color:#5a7a4a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">✨ New on your friends' shelves</div>`;
   for (const [sender, { shelf_url, books }] of Object.entries(bySender)) {
-    const preview = books.slice(0, 4);
+    const preview = books.slice(0, 9);
     html += `
-      <div style="margin-bottom:20px;">
-        <div style="font-size:13px;font-weight:600;color:#4a3728;margin-bottom:8px;">
-          <a href="${shelf_url || appUrl + '/dashboard'}" style="color:#4a3728;text-decoration:none;">${sender}'s shelf${books.length > 4 ? ` (+${books.length - 4} more)` : ''}</a>
+      <div style="margin-bottom:24px;">
+        <div style="font-size:13px;font-weight:600;color:#4a3728;margin-bottom:4px;">
+          <a href="${shelf_url || appUrl + '/dashboard'}" style="color:#4a3728;text-decoration:none;">${sender}'s shelf${books.length > 9 ? ` (+${books.length - 9} more)` : ''}</a>
         </div>
-        <table cellpadding="0" cellspacing="0"><tr>${preview.map(bookCell).join('')}</tr></table>
+        ${bookGrid(preview)}
       </div>`;
   }
   html += `</div>`;
