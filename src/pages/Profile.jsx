@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/AuthContext";
+import BorrowerScore from "@/components/BorrowerScore";
 
 export default function Profile() {
   const { user, logout } = useAuth();
@@ -85,6 +86,7 @@ export default function Profile() {
           <div>
             <h1 className="font-fraunces text-2xl font-medium">{user.full_name || "Your Profile"}</h1>
             <p className="text-sm text-muted-foreground">{user.email}</p>
+            <BorrowerScore email={user.email} />
           </div>
         </div>
 
