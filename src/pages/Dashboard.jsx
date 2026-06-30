@@ -51,6 +51,7 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState("browse");
   const [totalLentBooks, setTotalLentBooks] = useState(0);
   const [totalBorrowedBooks, setTotalBorrowedBooks] = useState(0);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [showTutorial, setShowTutorial] = useState(false);
   const [libQuery, setLibQuery] = useState("");
   const [libGenre, setLibGenre] = useState("all");
@@ -66,6 +67,7 @@ export default function Dashboard() {
       autoAcceptPendingConnections();
       loadLibraries();
       loadBorrowedCount();
+      loadUnreadCount();
       // Show tutorial for first-time users
       const hasSeenTutorial = localStorage.getItem("shelf_tutorial_seen");
       if (!hasSeenTutorial) {
@@ -73,6 +75,15 @@ export default function Dashboard() {
       }
     }
   }, [currentUser?.email, isLoadingAuth, isAuthenticated]);
+
+  const loadUnreadCount = async () => {
+    try {
+      const items = await base44.entities.Notification.filter({ recipient_email: currentUser.email, read: false }, "-created_date", 50);
+      setUnreadNotifications(items.length);
+    } catch (e) {
+      console.error("Failed to load unread notifications", e);
+    }
+  };
 
   const loadBorrowedCount = async () => {
     try {
@@ -228,9 +239,9 @@ export default function Dashboard() {
                   data-tutorial="notifications-tab"
                 >
                   <Bell className="w-4 h-4" />
-                  {totalLentBooks > 0 && (
+                  {unreadNotifications > 0 && (
                     <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-medium rounded-full flex items-center justify-center">
-                      {totalLentBooks}
+                      {unreadNotifications}
                     </span>
                   )}
                 </Button>
@@ -241,7 +252,7 @@ export default function Dashboard() {
                   <p className="text-xs text-muted-foreground">Your borrowing and lending activity.</p>
                 </div>
                 <div className="p-3">
-                  <NotificationFeed userEmail={currentUser.email} />
+                  <NotificationFeed userEmail={currentUser.email} onUnreadChange={setUnreadNotifications} />
                 </div>
               </PopoverContent>
             </Popover>

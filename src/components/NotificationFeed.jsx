@@ -11,7 +11,7 @@ const typeConfig = {
   book_returned_lender: { icon: CheckCircle, bg: "bg-green-100", color: "text-green-600" },
 };
 
-export default function NotificationFeed({ userEmail }) {
+export default function NotificationFeed({ userEmail, onUnreadChange }) {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -25,6 +25,7 @@ export default function NotificationFeed({ userEmail }) {
     try {
       const items = await base44.entities.Notification.filter({ recipient_email: userEmail }, "-created_date", 50);
       setNotifications(items);
+      onUnreadChange?.(items.filter((n) => !n.read).length);
     } catch (e) {
       console.error("Failed to load notifications", e);
     } finally {
@@ -35,6 +36,7 @@ export default function NotificationFeed({ userEmail }) {
   const markAllRead = async () => {
     const unread = notifications.filter((n) => !n.read);
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    onUnreadChange?.(0);
     await Promise.all(unread.map((n) => base44.entities.Notification.update(n.id, { read: true }))).catch(() => {});
   };
 
