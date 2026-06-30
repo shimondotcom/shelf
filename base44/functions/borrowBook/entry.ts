@@ -72,6 +72,30 @@ Deno.serve(async (req) => {
     }
     await base44.asServiceRole.entities.Notification.bulkCreate(notifications);
 
+    // Lending a book implies trust — auto-create an accepted friendship between
+    // the lender (book owner) and the borrower if one doesn't already exist.
+    if (book.owner_email && borrower_email) {
+      const lenderLower = book.owner_email.toLowerCase();
+      const borrowerLower = borrower_email.toLowerCase();
+      if (lenderLower !== borrowerLower) {
+        const allConnections = await base44.asServiceRole.entities.Connection.list('-created_date', 1000);
+        const alreadyConnected = allConnections.find(c => {
+          const r = (c.requester_email || '').toLowerCase();
+          const p = (c.recipient_email || '').toLowerCase();
+          return (r === lenderLower && p === borrowerLower) || (r === borrowerLower && p === lenderLower);
+        });
+        if (!alreadyConnected) {
+          await base44.asServiceRole.entities.Connection.create({
+            requester_email: book.owner_email,
+            requester_name: book.owner_name || '',
+            recipient_email: borrower_email,
+            recipient_name: borrowerName,
+            status: 'accepted',
+          });
+        }
+      }
+    }
+
     return Response.json({ book: updated });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

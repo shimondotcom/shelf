@@ -120,6 +120,10 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
         owner_name: book.owner_name,
         due_date: dueDate,
       }).catch(() => {});
+      // Lending implies trust — auto-add the borrower as a friend (idempotent).
+      await base44.functions.invoke("addConnection", {
+        recipient_email: borrowerEmail,
+      }).catch(() => {});
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
     } finally {
