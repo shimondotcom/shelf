@@ -16,7 +16,6 @@ const PublicLibrary = lazy(() => import('./pages/PublicLibrary'));
 const ShelfPage = lazy(() => import('./pages/ShelfPage'));
 const BookPage = lazy(() => import('./pages/BookPage'));
 const ScanQR = lazy(() => import('./pages/ScanQR'));
-const SearchResults = lazy(() => import('./pages/SearchResults'));
 const Analytics = lazy(() => import('./pages/Analytics'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -80,7 +79,6 @@ const AnimatedRoutes = () => {
         <Route path="/shelf/:username" element={wrap(<ShelfPage />)} />
         <Route path="/book/:bookId" element={wrap(<BookPage />)} />
         <Route path="/scan/:qrId" element={wrap(<ScanQR />)} />
-        <Route path="/search" element={wrap(<SearchResults />)} />
         <Route path="/analytics" element={wrap(<Analytics />)} />
         <Route path="/admin" element={wrap(<Admin />)} />
         <Route path="/friends" element={wrap(<Friends />)} />

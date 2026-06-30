@@ -1,9 +1,8 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, Search, Share2, User } from "lucide-react";
+import { Home, Share2, User } from "lucide-react";
 
 const TABS = [
   { to: "/", label: "Home", icon: Home },
-  { to: "/search", label: "Search", icon: Search },
   { to: "/friends", label: "Share", icon: Share2 },
   { to: "/profile", label: "Profile", icon: User },
 ];
