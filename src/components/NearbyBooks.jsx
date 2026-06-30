@@ -18,6 +18,22 @@ export default function NearbyBooks({ address }) {
     setLoading(true);
     setError(null);
 
+    if (!address || !address.trim()) {
+      setError("No location to search. Go back and enter an address to find books near you.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      await runSearch();
+    } catch (e) {
+      console.error("Nearby search failed", e);
+      setError("Something went wrong searching nearby books. Please try again.");
+      setLoading(false);
+    }
+  };
+
+  const runSearch = async () => {
     const geoRes = await base44.functions.invoke('geocode', { address });
     const { lat: searchLat, lng: searchLng, found } = geoRes.data;
     if (!found) {
