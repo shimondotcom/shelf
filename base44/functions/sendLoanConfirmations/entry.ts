@@ -46,11 +46,28 @@ Deno.serve(async (req) => {
 
     const iconHtml = `<div style="text-align:center;margin-bottom:16px;"><img src="https://media.base44.com/images/public/69dce11f21a53c36c64f1f25/affd6d008_generated_image.png" alt="Shelf" width="56" height="56" style="border-radius:12px;" /></div>`;
 
+    // Is this borrower a registered user? If not, we'll add a friendly sign-up nudge.
+    let isRegistered = false;
+    if (borrower_email) {
+      const existing = await base44.asServiceRole.entities.User.filter({ email: borrower_email.toLowerCase() }).catch(() => []);
+      isRegistered = (existing || []).length > 0;
+    }
+
+    const appUrlBase = Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app";
+    const signupUrl = `${appUrlBase}/welcome?invite=1`;
+
+    const signupBlock = isRegistered ? '' : `
+      <div style="background:linear-gradient(135deg,#f5f0eb 0%,#faf8f5 100%);border:1px solid #e8e0d5;border-radius:12px;padding:20px;margin:20px 0;">
+        <h3 style="margin:0 0 8px;font-family:Georgia,serif;color:#2c1810;font-size:17px;">📚 Keep track of your reading with Shelf</h3>
+        <p style="margin:0 0 14px;color:#555;font-size:14px;line-height:1.6;">Create a free Shelf account to see which books you've borrowed, get return reminders, and share your own library with friends.</p>
+        <a href="${signupUrl}" style="display:inline-block;background:#8B4513;color:#ffffff !important;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:600;font-size:15px;">Create your free account →</a>
+      </div>`;
+
     // Email to borrower
     await sendEmail({
       to: borrower_email,
       subject: `You've borrowed "${book_title}" 📚`,
-      html: `${iconHtml}<p>Hi ${borrower_name || 'there'},</p><p>You've successfully borrowed <strong>"${book_title}"</strong> from ${lenderName}.</p>${dueDateFormatted ? `<p>Please return it by <strong>${dueDateFormatted}</strong>.</p>` : ''}<p>If you need more time, just reach out to ${lenderName} to arrange an extension.</p><p>Enjoy the read!<br>Shelf 📚</p>`,
+      html: `${iconHtml}<p>Hi ${borrower_name || 'there'},</p><p>You've successfully borrowed <strong>"${book_title}"</strong> from ${lenderName}.</p>${dueDateFormatted ? `<p>Please return it by <strong>${dueDateFormatted}</strong>.</p>` : ''}<p>If you need more time, just reach out to ${lenderName} to arrange an extension.</p>${signupBlock}<p>Enjoy the read!<br>Shelf 📚</p>`,
     });
 
     // Email to lender
