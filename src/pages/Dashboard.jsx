@@ -17,6 +17,7 @@ import BorrowedBooksList from "../components/BorrowedBooksList";
 import NotificationFeed from "../components/NotificationFeed";
 import DashboardTutorial from "../components/DashboardTutorial";
 import PullToRefresh from "../components/PullToRefresh";
+import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
 
 const categoryIcons = {
   home: Home,
@@ -275,6 +276,9 @@ export default function Dashboard() {
           </h1>
           <p className="text-muted-foreground text-sm">Manage your libraries and browse books from your friends' shelves.</p>
         </div>
+
+        {/* "Still reading?" check-in prompt for books sitting in reading status too long */}
+        <ReadingCheckinBanner books={Object.values(libraryBooks).flat()} onUpdated={handleBookUpdated} />
 
         {/* Tabs — 2x2 grid on mobile (no horizontal scroll), inline underlined row on larger screens */}
         <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-1 sm:border-b sm:border-border mb-6">

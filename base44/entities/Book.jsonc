@@ -72,6 +72,17 @@
       "title": "Status Last Updated",
       "format": "date-time"
     },
+    "personal_rating": {
+      "type": "number",
+      "title": "Personal Rating",
+      "description": "The owner's 1-5 star rating of how much they liked the book"
+    },
+    "personal_last_checkin": {
+      "type": "string",
+      "title": "Reading Check-in At",
+      "format": "date-time",
+      "description": "Last time the owner confirmed they're still reading this book"
+    },
     "owner_email": {
       "type": "string",
       "title": "Owner Email"
