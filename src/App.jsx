@@ -33,7 +33,7 @@ const PageLoader = () => (
 );
 
 const AuthenticatedApp = () => {
-  const { isLoadingAuth, isLoadingPublicSettings, authError } = useAuth();
+  const { isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated } = useAuth();
 
   // Show loading spinner while checking app public settings or auth
   if (isLoadingPublicSettings || isLoadingAuth) {
@@ -55,7 +55,7 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <>
-      <div className="safe-top pb-[calc(env(safe-area-inset-bottom)+4rem)] sm:pb-0">
+      <div className={`safe-top ${isAuthenticated ? "pb-[calc(env(safe-area-inset-bottom)+4rem)] sm:pb-0" : ""}`}>
         <Suspense fallback={<PageLoader />}>
           <AnimatedRoutes />
         </Suspense>

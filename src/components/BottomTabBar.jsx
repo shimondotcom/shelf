@@ -1,8 +1,9 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Home, Share2, User } from "lucide-react";
+import { useAuth } from "@/lib/AuthContext";
 
 const TABS = [
-  { to: "/", label: "Home", icon: Home },
+  { to: "/dashboard", label: "Home", icon: Home },
   { to: "/friends", label: "Share", icon: Share2 },
   { to: "/profile", label: "Profile", icon: User },
 ];
@@ -10,6 +11,12 @@ const TABS = [
 export default function BottomTabBar() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+
+  // The tab bar is a logged-in, app-like navigation. On the public web experience
+  // (landing page, public shelves for logged-out visitors) it points at pages that
+  // require an account, so we hide it entirely until the user is signed in.
+  if (!isAuthenticated) return null;
 
   const handleTabClick = (to, active) => {
     if (active) {
@@ -26,7 +33,7 @@ export default function BottomTabBar() {
     <nav className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur border-t border-border safe-bottom">
       <div className="flex items-stretch justify-around">
         {TABS.map(({ to, label, icon: Icon }) => {
-          const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
+          const active = pathname.startsWith(to);
           return (
             <button
               key={to}
