@@ -15,14 +15,16 @@ export function useBookAction({ onOptimistic, onSettled, onRollback, onError }) 
   return useMutation({
     mutationFn: async ({ action, book, payload }) => {
       if (action === "lend") {
-        const todayStr = new Date().toISOString().split("T")[0];
-        const updated = await base44.entities.Book.update(book.id, {
-          status: "checked_out",
+        // Server-side so LendingHistory, notifications and the confirmation
+        // email always fire reliably (not best-effort from the client).
+        const res = await base44.functions.invoke("lendBook", {
+          book_id: book.id,
           borrower_name: payload.borrowerName,
           borrower_email: payload.borrowerEmail,
           due_date: payload.dueDate,
-          checked_out_date: todayStr,
         });
+        const updated = res?.data?.book;
+        if (!updated) throw new Error(res?.data?.error || "Could not lend this book.");
         return updated;
       }
       if (action === "return") {

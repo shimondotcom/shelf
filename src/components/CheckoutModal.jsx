@@ -82,48 +82,14 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
     setSaving(true);
     setError(null);
     try {
-      const todayStr = new Date().toISOString().split("T")[0];
-      // Core status change runs optimistically (UI updates instantly).
+      // The lendBook backend (invoked via bookAction) reliably handles the status
+      // change, LendingHistory, in-app notifications, confirmation emails and the
+      // auto-friend connection — all server-side, so nothing is best-effort here.
       await bookAction.mutateAsync({
         action: "lend",
         book,
         payload: { borrowerName, borrowerEmail, dueDate },
       });
-      await base44.entities.LendingHistory.create({
-        book_id: book.id,
-        book_title: book.title,
-        library_id: book.library_id,
-        borrower_name: borrowerName,
-        borrower_email: borrowerEmail,
-        checked_out_date: todayStr,
-        due_date: dueDate,
-        status: "out",
-      });
-      // Send confirmation emails to both parties
-      await base44.functions.invoke("sendLoanConfirmations", {
-        book_title: book.title,
-        borrower_name: borrowerName,
-        borrower_email: borrowerEmail,
-        lender_name: book.owner_name || "your friend",
-        lender_email: null, // looked up server-side via library_id
-        library_id: book.library_id,
-        due_date: dueDate,
-      }).catch(() => {});
-      // In-app notifications for both parties
-      await base44.functions.invoke("notifyLoanEvent", {
-        event: "lent",
-        book_id: book.id,
-        book_title: book.title,
-        borrower_name: borrowerName,
-        borrower_email: borrowerEmail,
-        owner_email: book.owner_email,
-        owner_name: book.owner_name,
-        due_date: dueDate,
-      }).catch(() => {});
-      // Lending implies trust — auto-add the borrower as a friend (idempotent).
-      await base44.functions.invoke("addConnection", {
-        recipient_email: borrowerEmail,
-      }).catch(() => {});
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
     } finally {
