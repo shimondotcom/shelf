@@ -50,7 +50,10 @@ export default function Dashboard() {
   const [editLibrary, setEditLibrary] = useState(null);
   const [checkoutBook, setCheckoutBook] = useState(null);
   const [addBookLibraryId, setAddBookLibraryId] = useState(null);
-  const [activeTab, setActiveTab] = useState("browse");
+  const [activeTab, setActiveTab] = useState(() => {
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    return ["browse", "my-library", "requests", "lent-books", "borrowed-books"].includes(tab) ? tab : "browse";
+  });
   const [totalLentBooks, setTotalLentBooks] = useState(0);
   const [totalBorrowedBooks, setTotalBorrowedBooks] = useState(0);
   const [unreadNotifications, setUnreadNotifications] = useState(0);

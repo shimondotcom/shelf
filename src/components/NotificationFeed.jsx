@@ -93,11 +93,15 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
                 {new Date(item.created_date).toLocaleDateString()}
               </p>
             </div>
-            {item.book_id && (
+            {item.type === "borrow_requested" ? (
+              <Link to="/dashboard?tab=requests">
+                <Button variant="ghost" size="sm">Review</Button>
+              </Link>
+            ) : item.book_id ? (
               <Link to={`/book/${item.book_id}`}>
                 <Button variant="ghost" size="sm">View</Button>
               </Link>
-            )}
+            ) : null}
           </div>
         );
       })}
