@@ -1,7 +1,14 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { Calendar, User as UserIcon, MapPin, Loader2, Check, CalendarClock } from "lucide-react";
+import { Calendar, Clock, Check, CalendarClock, MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { format, differenceInDays } from "date-fns";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import ExtensionRequestModal from "./ExtensionRequestModal.jsx";
 
 export default function BorrowedBooksList() {
@@ -60,66 +67,106 @@ export default function BorrowedBooksList() {
     );
   }
 
+  const getStatusColor = (dueDate) => {
+    const daysLeft = differenceInDays(new Date(dueDate), new Date());
+    if (daysLeft < 0) return "text-red-600 bg-red-50 border-red-200";
+    if (daysLeft <= 3) return "text-amber-600 bg-amber-50 border-amber-200";
+    return "text-green-600 bg-green-50 border-green-200";
+  };
+
+  const getStatusText = (dueDate) => {
+    const daysLeft = differenceInDays(new Date(dueDate), new Date());
+    if (daysLeft < 0) return `${Math.abs(daysLeft)} days overdue`;
+    if (daysLeft === 0) return "Due today";
+    if (daysLeft === 1) return "1 day left";
+    return `${daysLeft} days left`;
+  };
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      {books.map((book) => {
-        const overdue = book.due_date && new Date(book.due_date) < new Date(new Date().toDateString());
-        return (
-          <div key={book.id} className="flex gap-3 p-4 bg-card border border-border rounded-xl">
+    <div className="space-y-0">
+      {/* Table Header */}
+      <div className="grid grid-cols-12 gap-4 px-4 py-3 bg-muted/50 rounded-t-xl text-xs font-medium text-muted-foreground border-b border-border">
+        <div className="col-span-4">Book</div>
+        <div className="col-span-3">From</div>
+        <div className="col-span-2">Due Date</div>
+        <div className="col-span-2">Status</div>
+        <div className="col-span-1"></div>
+      </div>
+
+      {/* Table Rows */}
+      {books.map((book) => (
+        <div key={book.id} className="grid grid-cols-12 gap-4 px-4 py-4 bg-card border-b border-border last:border-0 hover:bg-accent/30 transition-colors items-center">
+          {/* Book */}
+          <div className="col-span-4 flex items-center gap-3">
             {book.cover_image ? (
-              <img src={book.cover_image} alt={book.title} className="w-14 h-20 rounded object-cover shrink-0" />
+              <img src={book.cover_image} alt={book.title} className="w-10 h-14 rounded object-cover shrink-0" />
             ) : (
-              <div className="w-14 h-20 bg-accent rounded flex items-center justify-center text-2xl shrink-0">📖</div>
+              <div className="w-10 h-14 bg-accent rounded flex items-center justify-center text-xl shrink-0">📖</div>
             )}
-            <div className="min-w-0 flex-1">
-              <p className="font-medium text-sm leading-snug line-clamp-2">{book.title}</p>
-              {book.author && <p className="text-xs text-muted-foreground mb-2">{book.author}</p>}
-              <div className="space-y-1 text-xs text-muted-foreground">
-                {book.owner_name && (
-                  <div className="flex items-center gap-1.5">
-                    <UserIcon className="w-3 h-3" /> From {book.owner_name}
-                  </div>
-                )}
-                {book.library_name && (
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3 h-3" /> {book.library_name}
-                  </div>
-                )}
-                {book.due_date && (
-                  <div className={`flex items-center gap-1.5 ${overdue ? "text-destructive font-medium" : ""}`}>
-                    <Calendar className="w-3 h-3" /> Due {new Date(book.due_date).toLocaleDateString()}
-                    {overdue && " (overdue)"}
-                  </div>
-                )}
+            <div className="min-w-0">
+              <p className="font-medium text-sm leading-snug truncate">{book.title}</p>
+              {book.author && <p className="text-xs text-muted-foreground truncate">{book.author}</p>}
+            </div>
+          </div>
+
+          {/* From (owner) */}
+          <div className="col-span-3">
+            <p className="text-sm font-medium">{book.owner_name || "Unknown"}</p>
+            {book.library_name && <p className="text-xs text-muted-foreground truncate">{book.library_name}</p>}
+          </div>
+
+          {/* Due Date */}
+          <div className="col-span-2">
+            {book.due_date ? (
+              <div className="flex items-center gap-1.5 text-sm">
+                <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
+                <span>{format(new Date(book.due_date), "MMM d, yyyy")}</span>
               </div>
-              <div className="flex flex-wrap gap-2 mt-3">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-8 text-xs gap-1.5"
+            ) : (
+              <span className="text-sm text-muted-foreground">—</span>
+            )}
+          </div>
+
+          {/* Status */}
+          <div className="col-span-2">
+            {book.due_date ? (
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium ${getStatusColor(book.due_date)}`}>
+                <Clock className="w-3 h-3" />
+                {getStatusText(book.due_date)}
+              </span>
+            ) : (
+              <span className="text-xs text-muted-foreground">No due date</span>
+            )}
+          </div>
+
+          {/* Actions */}
+          <div className="col-span-1 flex justify-end">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="w-8 h-8">
+                  <MoreVertical className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem
                   onClick={() => handleReturn(book)}
                   disabled={returningId === book.id}
                 >
-                  {returningId === book.id
-                    ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    : <Check className="w-3.5 h-3.5" />}
-                  Mark as Returned
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="h-8 text-xs gap-1.5"
+                  <Check className="w-4 h-4 mr-2" />
+                  {returningId === book.id ? "Returning..." : "Mark as Returned"}
+                </DropdownMenuItem>
+                <DropdownMenuItem
                   onClick={() => setExtensionBook(book)}
                   disabled={requestedIds.includes(book.id)}
                 >
-                  <CalendarClock className="w-3.5 h-3.5" />
+                  <CalendarClock className="w-4 h-4 mr-2" />
                   {requestedIds.includes(book.id) ? "Request sent" : "Request more time"}
-                </Button>
-              </div>
-            </div>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
-        );
-      })}
+        </div>
+      ))}
 
       {extensionBook && (
         <ExtensionRequestModal
