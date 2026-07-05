@@ -12,6 +12,13 @@ import PullToRefresh from "./PullToRefresh";
 const statusDot = { available: "bg-green-400", checked_out: "bg-amber-400" };
 const statusLabel = { available: "Available", checked_out: "Borrowed" };
 
+// A book counts as "newly added" if it was created within the last 7 days.
+const isNewBook = (book) => {
+  if (!book.created_date) return false;
+  const daysSince = (Date.now() - new Date(book.created_date).getTime()) / (1000 * 60 * 60 * 24);
+  return daysSince <= 7;
+};
+
 export default function FriendsFeed() {
   const { user } = useAuth();
   const [books, setBooks] = useState([]);
@@ -122,6 +129,11 @@ export default function FriendsFeed() {
                 <div className="w-full h-full flex items-center justify-center text-3xl">📖</div>
               )}
               <div className={`absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full border-2 border-white shadow-sm ${statusDot[book.status] || "bg-muted"}`} />
+              {isNewBook(book) && (
+                <span className="absolute top-1.5 left-1.5 bg-primary text-primary-foreground text-[10px] font-semibold px-1.5 py-0.5 rounded-full shadow-sm">
+                  New
+                </span>
+              )}
             </button>
             <div className="mt-2 flex-1">
               <button
