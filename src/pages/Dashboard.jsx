@@ -120,8 +120,8 @@ export default function Dashboard() {
     }
   };
 
-  const loadLibraries = async () => {
-    setLoading(true);
+  const loadLibraries = async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     try {
       const libs = await base44.entities.Library.filter({ owner_email: currentUser.email });
       setLibraries(libs);
@@ -140,7 +140,7 @@ export default function Dashboard() {
     } catch (e) {
       console.error("Failed to load libraries", e);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -329,7 +329,7 @@ export default function Dashboard() {
             <BorrowRequestsList
               ownerEmail={currentUser.email}
               pendingCount={pendingRequests}
-              onChange={(count) => { setPendingRequests(count); loadLibraries(); }}
+              onChange={(count) => { setPendingRequests(count); loadLibraries({ silent: true }); }}
             />
           </div>
         )}
