@@ -10,7 +10,11 @@ export default function BorrowRequestsList({ ownerEmail, onChange }) {
   const [actingId, setActingId] = useState(null);
 
   useEffect(() => {
-    if (ownerEmail) load();
+    if (ownerEmail) {
+      load();
+    } else {
+      setLoading(false);
+    }
   }, [ownerEmail]);
 
   const load = async () => {
