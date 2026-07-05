@@ -4,9 +4,11 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 
 // Owner view of pending borrow requests — approve (checks the book out) or decline.
-export default function BorrowRequestsList({ ownerEmail, onChange }) {
+export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount = 0 }) {
   const [requests, setRequests] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Only show the spinner when the dashboard already knows there are pending
+  // requests to fetch. If the count is 0, render the empty state immediately.
+  const [loading, setLoading] = useState(pendingCount > 0);
   const [actingId, setActingId] = useState(null);
 
   useEffect(() => {
@@ -18,7 +20,6 @@ export default function BorrowRequestsList({ ownerEmail, onChange }) {
   }, [ownerEmail]);
 
   const load = async () => {
-    setLoading(true);
     try {
       const items = await base44.entities.LendingRequest.filter(
         { owner_email: ownerEmail, status: "pending" },

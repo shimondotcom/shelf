@@ -328,6 +328,7 @@ export default function Dashboard() {
             </div>
             <BorrowRequestsList
               ownerEmail={currentUser.email}
+              pendingCount={pendingRequests}
               onChange={(count) => { setPendingRequests(count); loadLibraries(); }}
             />
           </div>
