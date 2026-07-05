@@ -34,6 +34,21 @@
       "type": "string",
       "title": "Book Title"
     },
+    "borrower_email": {
+      "type": "string",
+      "title": "Borrower Email",
+      "description": "For book_returned_lender notifications \u2014 the borrower being rated"
+    },
+    "borrower_name": {
+      "type": "string",
+      "title": "Borrower Name"
+    },
+    "rated": {
+      "type": "boolean",
+      "title": "Rated",
+      "default": false,
+      "description": "Whether the lender has already rated the borrower from this notification"
+    },
     "read": {
       "type": "boolean",
       "title": "Read",

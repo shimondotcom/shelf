@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownLeft, ArrowUpRight, CheckCircle, Check, Inbox, XCircle } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CheckCircle, Check, Inbox, XCircle, Star } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
+import RateBorrowerModal from "@/components/RateBorrowerModal";
 
 const typeConfig = {
   book_borrowed: { icon: ArrowDownLeft, bg: "bg-blue-100", color: "text-blue-600" },
@@ -16,11 +17,20 @@ const typeConfig = {
 export default function NotificationFeed({ userEmail, onUnreadChange }) {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [ratingNotification, setRatingNotification] = useState(null);
 
   useEffect(() => {
     if (!userEmail) return;
     load();
+    base44.auth.me().then(setCurrentUser).catch(() => {});
   }, [userEmail]);
+
+  const handleRated = async (notification) => {
+    setNotifications((prev) => prev.map((n) => (n.id === notification.id ? { ...n, rated: true } : n)));
+    setRatingNotification(null);
+    await base44.entities.Notification.update(notification.id, { rated: true }).catch(() => {});
+  };
 
   const load = async () => {
     setLoading(true);
@@ -97,6 +107,10 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
               <Link to="/dashboard?tab=requests">
                 <Button variant="ghost" size="sm">Review</Button>
               </Link>
+            ) : item.type === "book_returned_lender" && item.borrower_email && !item.rated ? (
+              <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setRatingNotification(item)}>
+                <Star className="w-3.5 h-3.5" /> Rate
+              </Button>
             ) : item.book_id ? (
               <Link to={`/book/${item.book_id}`}>
                 <Button variant="ghost" size="sm">View</Button>
@@ -105,6 +119,15 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
           </div>
         );
       })}
+
+      {ratingNotification && currentUser && (
+        <RateBorrowerModal
+          notification={ratingNotification}
+          currentUser={currentUser}
+          onSaved={() => handleRated(ratingNotification)}
+          onClose={() => setRatingNotification(null)}
+        />
+      )}
     </div>
   );
 }

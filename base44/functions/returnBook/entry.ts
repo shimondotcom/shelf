@@ -71,6 +71,8 @@ Deno.serve(async (req) => {
         message: `${borrowerName} returned "${book.title}" to you.`,
         book_id,
         book_title: book.title,
+        borrower_email: book.borrower_email,
+        borrower_name: borrowerName,
         read: false,
       });
     }

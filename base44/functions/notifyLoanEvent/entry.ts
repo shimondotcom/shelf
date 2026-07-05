@@ -54,7 +54,9 @@ Deno.serve(async (req) => {
           type: 'book_returned_lender',
           title: 'Your book was returned',
           message: `${borrowerLabel} returned "${book_title}".`,
-          book_id, book_title, read: false,
+          book_id, book_title,
+          borrower_email, borrower_name: borrowerLabel,
+          read: false,
         });
       }
     }
