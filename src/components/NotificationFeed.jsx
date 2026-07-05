@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownLeft, ArrowUpRight, CheckCircle, Check } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CheckCircle, Check, Inbox, XCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 
@@ -9,6 +9,8 @@ const typeConfig = {
   book_lent: { icon: ArrowUpRight, bg: "bg-amber-100", color: "text-amber-600" },
   book_returned_borrower: { icon: CheckCircle, bg: "bg-green-100", color: "text-green-600" },
   book_returned_lender: { icon: CheckCircle, bg: "bg-green-100", color: "text-green-600" },
+  borrow_requested: { icon: Inbox, bg: "bg-purple-100", color: "text-purple-600" },
+  borrow_rejected: { icon: XCircle, bg: "bg-red-100", color: "text-red-600" },
 };
 
 export default function NotificationFeed({ userEmail, onUnreadChange }) {

@@ -1,0 +1,112 @@
+import { useState, useEffect } from "react";
+import { Inbox, Loader2, Check, X } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+
+// Owner view of pending borrow requests — approve (checks the book out) or decline.
+export default function BorrowRequestsList({ ownerEmail, onChange }) {
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [actingId, setActingId] = useState(null);
+
+  useEffect(() => {
+    if (ownerEmail) load();
+  }, [ownerEmail]);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const items = await base44.entities.LendingRequest.filter(
+        { owner_email: ownerEmail, status: "pending" },
+        "-created_date",
+        100
+      );
+      setRequests(items);
+      onChange?.(items.length);
+    } catch (e) {
+      console.error("Failed to load borrow requests", e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const respond = async (request, action) => {
+    setActingId(request.id);
+    try {
+      const res = await base44.functions.invoke("respondLendingRequest", {
+        request_id: request.id,
+        action,
+      });
+      if (res?.data?.error) throw new Error(res.data.error);
+      const remaining = requests.filter((r) => r.id !== request.id);
+      setRequests(remaining);
+      onChange?.(remaining.length);
+    } catch (e) {
+      alert(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
+    } finally {
+      setActingId(null);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-10">
+        <div className="w-6 h-6 border-4 border-muted border-t-primary rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (requests.length === 0) {
+    return (
+      <div className="text-center py-14 border border-dashed border-border rounded-2xl">
+        <Inbox className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+        <h3 className="font-fraunces text-lg font-medium mb-1">No pending requests</h3>
+        <p className="text-muted-foreground text-sm">When a friend requests to borrow a book, it'll appear here for you to approve.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {requests.map((r) => (
+        <div key={r.id} className="flex items-start gap-3 p-4 border border-border rounded-xl bg-card">
+          <div className="w-9 h-9 rounded-full bg-purple-100 flex items-center justify-center shrink-0">
+            <Inbox className="w-4 h-4 text-purple-600" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium leading-snug">{r.requester_name || r.requester_email}</p>
+            <p className="text-sm text-muted-foreground">
+              wants to borrow <span className="font-medium text-foreground">"{r.book_title}"</span>
+            </p>
+            {r.due_date && (
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Requested until {new Date(r.due_date).toLocaleDateString()}
+              </p>
+            )}
+            {r.notes && <p className="text-xs text-muted-foreground mt-1 italic">"{r.notes}"</p>}
+            <div className="flex gap-2 mt-3">
+              <Button
+                size="sm"
+                onClick={() => respond(r, "approve")}
+                disabled={actingId === r.id}
+                className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90"
+              >
+                {actingId === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                Approve
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => respond(r, "reject")}
+                disabled={actingId === r.id}
+                className="gap-1"
+              >
+                <X className="w-3.5 h-3.5" /> Decline
+              </Button>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

@@ -13,7 +13,9 @@
         "book_borrowed",
         "book_lent",
         "book_returned_borrower",
-        "book_returned_lender"
+        "book_returned_lender",
+        "borrow_requested",
+        "borrow_rejected"
       ]
     },
     "title": {

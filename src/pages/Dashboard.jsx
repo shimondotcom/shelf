@@ -13,6 +13,7 @@ import CheckoutModal from "../components/CheckoutModal";
 import FriendsFeed from "../components/FriendsFeed";
 import BookFilterBar, { applyBookFilters, getGenres } from "../components/BookFilterBar";
 import LentBooksList from "../components/LentBooksList";
+import BorrowRequestsList from "../components/BorrowRequestsList";
 import BorrowedBooksList from "../components/BorrowedBooksList";
 import NotificationFeed from "../components/NotificationFeed";
 import DashboardTutorial from "../components/DashboardTutorial";
@@ -53,6 +54,7 @@ export default function Dashboard() {
   const [totalLentBooks, setTotalLentBooks] = useState(0);
   const [totalBorrowedBooks, setTotalBorrowedBooks] = useState(0);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [pendingRequests, setPendingRequests] = useState(0);
   const [showTutorial, setShowTutorial] = useState(false);
   const [libQuery, setLibQuery] = useState("");
   const [libGenre, setLibGenre] = useState("all");
@@ -69,6 +71,7 @@ export default function Dashboard() {
       loadLibraries();
       loadBorrowedCount();
       loadUnreadCount();
+      loadPendingRequestsCount();
       // Show tutorial for first-time users
       const hasSeenTutorial = localStorage.getItem("shelf_tutorial_seen");
       if (!hasSeenTutorial) {
@@ -83,6 +86,15 @@ export default function Dashboard() {
       setUnreadNotifications(items.length);
     } catch (e) {
       console.error("Failed to load unread notifications", e);
+    }
+  };
+
+  const loadPendingRequestsCount = async () => {
+    try {
+      const items = await base44.entities.LendingRequest.filter({ owner_email: currentUser.email, status: "pending" }, "-created_date", 100);
+      setPendingRequests(items.length);
+    } catch (e) {
+      console.error("Failed to load pending requests", e);
     }
   };
 
@@ -285,6 +297,7 @@ export default function Dashboard() {
           {[
             { key: "browse", label: "Friends Books", "data-tutorial": "browse-tab" },
             { key: "my-library", label: libraries.length > 1 ? "My Libraries" : "My Library" },
+            { key: "requests", label: "Requests", count: pendingRequests },
             { key: "lent-books", label: "Lent Books", count: totalLentBooks },
             { key: "borrowed-books", label: "Borrowed Books", count: totalBorrowedBooks },
           ].map((tab) => (
@@ -305,6 +318,20 @@ export default function Dashboard() {
             </button>
           ))}
         </div>
+
+        {/* Borrow Requests tab */}
+        {activeTab === "requests" && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="font-fraunces text-xl font-medium mb-1">Borrow Requests</h2>
+              <p className="text-muted-foreground text-sm">Friends asking to borrow your books. Approve to lend, or decline.</p>
+            </div>
+            <BorrowRequestsList
+              ownerEmail={currentUser.email}
+              onChange={(count) => { setPendingRequests(count); loadLibraries(); }}
+            />
+          </div>
+        )}
 
         {/* Lent Books tab */}
         {activeTab === "lent-books" && (

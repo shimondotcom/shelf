@@ -39,15 +39,18 @@ export function useBookAction({ onOptimistic, onSettled, onRollback, onError }) 
         return updated;
       }
       if (action === "borrow") {
-        const res = await base44.functions.invoke("borrowBook", {
+        // Borrowing now creates a PENDING request for the owner to approve —
+        // the book is NOT checked out here.
+        const res = await base44.functions.invoke("requestBook", {
           book_id: book.id,
           borrower_name: payload.borrowerName,
           borrower_email: payload.borrowerEmail,
           due_date: payload.dueDate,
         });
-        const updated = res?.data?.book;
-        if (!updated) throw new Error(res?.data?.error || "Could not borrow this book.");
-        return updated;
+        const request = res?.data?.request;
+        if (!request) throw new Error(res?.data?.error || "Could not send borrow request.");
+        // Book stays available (unchanged) until the owner approves.
+        return { ...book, _requestSent: true };
       }
       throw new Error("Unknown book action");
     },
@@ -56,8 +59,11 @@ export function useBookAction({ onOptimistic, onSettled, onRollback, onError }) 
       let optimistic;
       if (action === "return") {
         optimistic = { ...book, status: "available", borrower_name: null, borrower_email: null, due_date: null, checked_out_date: null };
+      } else if (action === "borrow") {
+        // Borrowing only sends a request — the book stays available, no optimistic change.
+        optimistic = { ...book };
       } else {
-        // borrow + lend both move the book to checked_out
+        // lend moves the book to checked_out
         optimistic = {
           ...book,
           status: "checked_out",

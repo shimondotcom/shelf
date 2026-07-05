@@ -139,7 +139,7 @@ export default function FriendsFeed() {
                 className="mt-2 w-full bg-primary text-primary-foreground hover:bg-primary/90 text-xs h-8"
                 onClick={() => setBorrowBook(book)}
               >
-                Borrow
+                Request
               </Button>
             ) : (
               <p className="text-xs mt-2 font-medium text-muted-foreground text-center py-1">

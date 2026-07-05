@@ -89,7 +89,7 @@ export default function BookDetailModal({ book, onBorrow, onClose }) {
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={() => onBorrow(book)}
             >
-              Borrow this book
+              Request to borrow
             </Button>
           </div>
         )}

@@ -18,6 +18,7 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
   const [dueDate, setDueDate] = useState(book.due_date || defaultDueDate());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [requestSent, setRequestSent] = useState(false);
   const [friends, setFriends] = useState([]);
   const [loadingFriends, setLoadingFriends] = useState(false);
   // null = still checking, true/false once known. Only relevant for non-owner borrow flow.
@@ -135,27 +136,17 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
     }
   };
 
-  // Non-owner borrower requesting
+  // Non-owner borrower — sends a PENDING request the owner must approve.
   const handleRequest = async () => {
     setSaving(true);
     setError(null);
     try {
-      // Core borrow runs optimistically through the backend function (RLS-safe).
       await bookAction.mutateAsync({
         action: "borrow",
         book,
         payload: { borrowerName, borrowerEmail, dueDate },
       });
-      // Send confirmation emails to both parties (best effort)
-      await base44.functions.invoke("sendLoanConfirmations", {
-        book_title: book.title,
-        borrower_name: borrowerName,
-        borrower_email: borrowerEmail,
-        lender_name: book.owner_name || "your friend",
-        lender_email: null,
-        library_id: book.library_id,
-        due_date: dueDate,
-      }).catch(() => {});
+      setRequestSent(true);
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
     } finally {
@@ -168,7 +159,7 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
       <div className="bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl">
         <div className="flex items-center justify-between p-5 border-b border-border">
           <h2 className="font-fraunces text-xl font-medium">
-            {isCheckedOut ? "Return Book" : isOwner ? "Lend Book" : "Borrow Book"}
+            {isCheckedOut ? "Return Book" : isOwner ? "Lend Book" : "Request to Borrow"}
           </h2>
           <Button variant="ghost" size="icon" onClick={onClose} className="min-touch"><X className="w-4 h-4" /></Button>
         </div>
@@ -186,7 +177,15 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
             </div>
           </div>
 
-          {!isOwner && !isCheckedOut && isLoggedIn === false ? (
+          {requestSent ? (
+            <div className="text-center py-4">
+              <div className="text-3xl mb-2">📨</div>
+              <p className="font-medium text-sm mb-1">Request sent!</p>
+              <p className="text-xs text-muted-foreground">
+                {book.owner_name || "The owner"} will be notified and can approve your request. You'll hear back once they respond.
+              </p>
+            </div>
+          ) : !isOwner && !isCheckedOut && isLoggedIn === false ? (
             <div className="text-center py-2">
               <div className="text-3xl mb-2">🔐</div>
               <p className="font-medium text-sm mb-1">Create an account to borrow</p>
@@ -255,6 +254,15 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
         </div>
 
         <div className="flex gap-2 p-5 border-t border-border safe-bottom">
+          {requestSent ? (
+            <Button
+              onClick={onClose}
+              className="flex-1 min-touch bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              Done
+            </Button>
+          ) : (
+          <>
           <Button variant="outline" onClick={onClose} className="flex-1 min-touch">Cancel</Button>
           {!isOwner && !isCheckedOut && isLoggedIn === false ? (
             <Button
@@ -277,8 +285,10 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
               disabled={saving || !borrowerEmail.trim()}
               className="flex-1 min-touch bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : isOwner ? "Lend Book" : "Borrow Book"}
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : isOwner ? "Lend Book" : "Send Request"}
             </Button>
+          )}
+          </>
           )}
         </div>
       </div>
