@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Clock, Mail, CheckCircle, AlertCircle, Bell, BellOff, MoreVertical, Calendar } from "lucide-react";
+import { Clock, Mail, CheckCircle, AlertCircle, Bell, MoreVertical, Calendar } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { format, differenceInDays, isPast, addDays } from "date-fns";
@@ -15,7 +15,75 @@ export default function LentBooksList({ books, onUpdated }) {
   const [extensionDays, setExtensionDays] = useState(7);
   const [extensionReason, setExtensionReason] = useState("");
   const [sending, setSending] = useState(false);
-  const [notificationsEnabled, setNotificationsEnabled] = useState({});
+  const [returningId, setReturningId] = useState(null);
+  const [remindingId, setRemindingId] = useState(null);
+
+  // Mark a lent book as returned — mirrors CheckoutModal's return flow so the
+  // status change, lending history and notifications all fire reliably.
+  const handleMarkReturned = async (book) => {
+    setReturningId(book.id);
+    try {
+      const todayStr = new Date().toISOString().split("T")[0];
+      const updated = await base44.entities.Book.update(book.id, {
+        status: "available",
+        borrower_name: null,
+        borrower_email: null,
+        due_date: null,
+        checked_out_date: null,
+        status_updated_at: new Date().toISOString(),
+      });
+
+      const historyRecords = await base44.entities.LendingHistory.filter({ book_id: book.id, status: "out" });
+      if (historyRecords[0]) {
+        const h = historyRecords[0];
+        const daysOverdue = book.due_date && todayStr > book.due_date
+          ? Math.floor((new Date(todayStr) - new Date(book.due_date)) / (1000 * 60 * 60 * 24))
+          : 0;
+        await base44.entities.LendingHistory.update(h.id, {
+          returned_date: todayStr,
+          days_overdue: daysOverdue,
+          status: daysOverdue > 0 ? "returned_late" : "returned_on_time",
+        });
+      }
+
+      await base44.functions.invoke("notifyLoanEvent", {
+        event: "returned",
+        book_id: book.id,
+        book_title: book.title,
+        borrower_name: book.borrower_name,
+        borrower_email: book.borrower_email,
+        owner_email: book.owner_email,
+        owner_name: book.owner_name,
+      }).catch(() => {});
+
+      onUpdated?.(updated);
+    } catch (err) {
+      console.error("Failed to mark returned:", err);
+    } finally {
+      setReturningId(null);
+    }
+  };
+
+  // Send an immediate reminder email nudging the borrower about the due date.
+  const handleSendReminder = async (book) => {
+    if (!book.borrower_email) return;
+    setRemindingId(book.id);
+    try {
+      const dueText = book.due_date
+        ? `It's due back on ${format(new Date(book.due_date), "MMMM d, yyyy")}.`
+        : "";
+      await base44.integrations.Core.SendEmail({
+        from_name: book.owner_name || "Shelf",
+        to: book.borrower_email,
+        subject: `Reminder: "${book.title}"`,
+        body: `Hi ${book.borrower_name || "there"},\n\nJust a friendly reminder about "${book.title}" that you borrowed. ${dueText}\n\nThanks!`,
+      });
+    } catch (err) {
+      console.error("Failed to send reminder:", err);
+    } finally {
+      setRemindingId(null);
+    }
+  };
 
   const handleRequestExtension = async (book) => {
     setSending(true);
@@ -39,13 +107,6 @@ export default function LentBooksList({ books, onUpdated }) {
     } finally {
       setSending(false);
     }
-  };
-
-  const toggleNotifications = (bookId) => {
-    setNotificationsEnabled(prev => ({
-      ...prev,
-      [bookId]: !prev[bookId]
-    }));
   };
 
   const getStatusColor = (dueDate) => {
@@ -87,7 +148,6 @@ export default function LentBooksList({ books, onUpdated }) {
         const statusClass = getStatusColor(book.due_date);
         const statusText = getStatusText(book.due_date);
         const isOverdue = isPast(new Date(book.due_date));
-        const hasNotifications = notificationsEnabled[book.id] || false;
 
         return (
           <div key={book.id} className="grid grid-cols-12 gap-4 px-4 py-4 bg-card border-b border-border last:border-0 hover:bg-accent/30 transition-colors items-center">
@@ -135,9 +195,12 @@ export default function LentBooksList({ books, onUpdated }) {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
-                  <DropdownMenuItem onClick={() => onUpdated?.(book)}>
+                  <DropdownMenuItem
+                    onClick={() => handleMarkReturned(book)}
+                    disabled={returningId === book.id}
+                  >
                     <CheckCircle className="w-4 h-4 mr-2" />
-                    Mark Returned
+                    {returningId === book.id ? "Returning..." : "Mark Returned"}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => {
@@ -147,18 +210,12 @@ export default function LentBooksList({ books, onUpdated }) {
                     <Mail className="w-4 h-4 mr-2" />
                     Message Borrower
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => toggleNotifications(book.id)}>
-                    {hasNotifications ? (
-                      <>
-                        <BellOff className="w-4 h-4 mr-2" />
-                        Disable Reminders
-                      </>
-                    ) : (
-                      <>
-                        <Bell className="w-4 h-4 mr-2" />
-                        Enable Reminders
-                      </>
-                    )}
+                  <DropdownMenuItem
+                    onClick={() => handleSendReminder(book)}
+                    disabled={remindingId === book.id || !book.borrower_email}
+                  >
+                    <Bell className="w-4 h-4 mr-2" />
+                    {remindingId === book.id ? "Sending..." : "Send Reminder"}
                   </DropdownMenuItem>
                   {isOverdue && (
                     <DropdownMenuItem
