@@ -6,6 +6,10 @@
       "type": "string",
       "title": "Book ID"
     },
+    "book_title": {
+      "type": "string",
+      "title": "Book Title"
+    },
     "library_id": {
       "type": "string",
       "title": "Library ID"
@@ -17,6 +21,14 @@
     "requester_name": {
       "type": "string",
       "title": "Requester Name"
+    },
+    "owner_email": {
+      "type": "string",
+      "title": "Owner Email"
+    },
+    "owner_name": {
+      "type": "string",
+      "title": "Owner Name"
     },
     "status": {
       "type": "string",
@@ -55,17 +67,7 @@
           "data.requester_email": "{{user.email}}"
         },
         {
-          "data.library_id": {
-            "$in": {
-              "subquery": {
-                "entity": "Library",
-                "filter": {
-                  "data.owner_email": "{{user.email}}"
-                },
-                "select": "id"
-              }
-            }
-          }
+          "data.owner_email": "{{user.email}}"
         },
         {
           "user_condition": {
@@ -89,17 +91,7 @@
           "data.requester_email": "{{user.email}}"
         },
         {
-          "data.library_id": {
-            "$in": {
-              "subquery": {
-                "entity": "Library",
-                "filter": {
-                  "data.owner_email": "{{user.email}}"
-                },
-                "select": "id"
-              }
-            }
-          }
+          "data.owner_email": "{{user.email}}"
         },
         {
           "user_condition": {
@@ -114,17 +106,7 @@
           "data.requester_email": "{{user.email}}"
         },
         {
-          "data.library_id": {
-            "$in": {
-              "subquery": {
-                "entity": "Library",
-                "filter": {
-                  "data.owner_email": "{{user.email}}"
-                },
-                "select": "id"
-              }
-            }
-          }
+          "data.owner_email": "{{user.email}}"
         },
         {
           "user_condition": {
