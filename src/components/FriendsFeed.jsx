@@ -91,6 +91,7 @@ export default function FriendsFeed() {
   const filtered = applyBookFilters(books, { query, genre, sort });
 
   return (
+    <>
     <PullToRefresh onRefresh={load}>
       <BookFilterBar
         query={query}
@@ -150,23 +151,24 @@ export default function FriendsFeed() {
         ))}
       </div>
       )}
-
-      {detailBook && (
-        <BookDetailModal
-          book={detailBook}
-          onBorrow={(b) => { setDetailBook(null); setBorrowBook(b); }}
-          onClose={() => setDetailBook(null)}
-        />
-      )}
-
-      {borrowBook && (
-        <CheckoutModal
-          book={borrowBook}
-          isOwner={false}
-          onUpdated={handleBorrowed}
-          onClose={() => setBorrowBook(null)}
-        />
-      )}
     </PullToRefresh>
+
+    {detailBook && (
+      <BookDetailModal
+        book={detailBook}
+        onBorrow={(b) => { setDetailBook(null); setBorrowBook(b); }}
+        onClose={() => setDetailBook(null)}
+      />
+    )}
+
+    {borrowBook && (
+      <CheckoutModal
+        book={borrowBook}
+        isOwner={false}
+        onUpdated={handleBorrowed}
+        onClose={() => setBorrowBook(null)}
+      />
+    )}
+    </>
   );
 }
