@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -22,8 +23,8 @@ export default function BookDetailModal({ book, onBorrow, onClose }) {
     ["ISBN", book.isbn],
   ].filter(([, v]) => v !== undefined && v !== null && v !== "");
 
-  return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+  return createPortal(
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
       <div
         className="bg-card border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-xl"
         onClick={(e) => e.stopPropagation()}
@@ -94,6 +95,7 @@ export default function BookDetailModal({ book, onBorrow, onClose }) {
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
