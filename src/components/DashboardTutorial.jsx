@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, ChevronRight, Sparkles, Plus, Settings, BookOpen, Users, Bell } from "lucide-react";
+import { X, ChevronRight, Sparkles, Plus, Settings, BookOpen, Users, Bell, Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const SAMPLE_BOOKS = [
@@ -37,9 +37,9 @@ const WelcomeIllustration = () => (
 
 const LibrariesIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
-    <div className="px-3 py-2 border-b border-border flex gap-2">
-      {["My Libraries", "Lent Books", "Browse"].map((t, i) => (
-        <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium ${i === 0 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{t}</div>
+    <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
+      {["Friends Books", "My Library", "Requests"].map((t, i) => (
+        <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium whitespace-nowrap ${i === 1 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{t}</div>
       ))}
     </div>
     <div className="px-3 py-2 space-y-2">
@@ -92,9 +92,9 @@ const AddBookIllustration = () => (
 
 const BrowseIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
-    <div className="px-3 py-2 border-b border-border flex gap-2">
-      {["My Libraries", "Lent Books", "Friends Books"].map((t, i) => (
-        <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium ${i === 2 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{t}</div>
+    <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
+      {["Friends Books", "My Library", "Requests"].map((t, i) => (
+        <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium whitespace-nowrap ${i === 0 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{t}</div>
       ))}
     </div>
     <div className="px-3 py-2">
@@ -110,6 +110,38 @@ const BrowseIllustration = () => (
           </div>
         ))}
       </div>
+    </div>
+  </div>
+);
+
+const RequestsIllustration = () => (
+  <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
+    <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
+      {["Friends Books", "My Library", "Requests"].map((t, i) => (
+        <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium whitespace-nowrap flex items-center gap-1 ${i === 2 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>
+          {t}
+          {i === 2 && <span className="text-[7px] bg-primary/10 text-primary px-1 rounded-full">2</span>}
+        </div>
+      ))}
+    </div>
+    <div className="px-3 py-2 space-y-1.5">
+      {[
+        { name: "Alex", book: "Atomic Habits" },
+        { name: "Jordan", book: "Dune" },
+      ].map((r, i) => (
+        <div key={i} className="bg-card rounded-lg border border-border p-2">
+          <div className="flex items-center gap-2 mb-1.5">
+            <div className="w-5 h-5 rounded-full bg-primary/15 flex items-center justify-center text-[8px] text-primary font-medium">{r.name[0]}</div>
+            <div className="text-[8px] text-foreground">
+              <span className="font-medium">{r.name}</span> wants <span className="text-primary">"{r.book}"</span>
+            </div>
+          </div>
+          <div className="flex gap-1">
+            <div className="flex-1 h-5 rounded bg-primary text-[8px] flex items-center justify-center text-primary-foreground font-medium">Approve</div>
+            <div className="flex-1 h-5 rounded bg-muted text-[8px] flex items-center justify-center text-muted-foreground">Decline</div>
+          </div>
+        </div>
+      ))}
     </div>
   </div>
 );
@@ -178,6 +210,14 @@ const TUTORIAL_STEPS = [
     icon: Users,
     illustration: BrowseIllustration,
     highlight: { selector: "[data-tutorial='browse-tab']", position: "below" },
+  },
+  {
+    id: "requests",
+    title: "Approve Borrow Requests",
+    description: "When a friend asks to borrow one of your books, it shows up under 'Requests'. Approve to lend it out, or decline.",
+    icon: Inbox,
+    illustration: RequestsIllustration,
+    highlight: null,
   },
   {
     id: "notifications",
