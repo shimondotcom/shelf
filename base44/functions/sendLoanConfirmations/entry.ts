@@ -27,7 +27,7 @@ async function sendEmail({ to, subject, html }) {
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const { book_title, borrower_name, borrower_email, library_id, due_date } = await req.json();
+    const { book_title, borrower_name, borrower_email, library_id, due_date, book_id } = await req.json();
 
     const dueDateFormatted = due_date
       ? new Date(due_date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
@@ -55,12 +55,21 @@ Deno.serve(async (req) => {
 
     const appUrlBase = Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app";
     const signupUrl = `${appUrlBase}/welcome?invite=1`;
+    const bookUrl = book_id ? `${appUrlBase}/book/${book_id}` : null;
+
+    const ctaLink = (href, label) =>
+      `<a href="${href}" style="color:#8B4513 !important;text-decoration:none;font-weight:600;font-size:14px;">${label} →</a>`;
 
     const signupBlock = isRegistered ? '' : `
       <div style="background:linear-gradient(135deg,#f5f0eb 0%,#faf8f5 100%);border:1px solid #e8e0d5;border-radius:12px;padding:20px;margin:20px 0;">
-        <h3 style="margin:0 0 8px;font-family:Georgia,serif;color:#2c1810;font-size:17px;">📚 Keep track of your reading with Shelf</h3>
-        <p style="margin:0 0 14px;color:#555;font-size:14px;line-height:1.6;">Create a free Shelf account to see which books you've borrowed, get return reminders, and share your own library with friends.</p>
-        <a href="${signupUrl}" style="display:inline-block;background:#8B4513;color:#ffffff !important;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:600;font-size:15px;">Create your free account →</a>
+        <h3 style="margin:0 0 8px;font-family:Georgia,serif;color:#2c1810;font-size:17px;">📚 Join Shelf — it's free</h3>
+        <p style="margin:0 0 16px;color:#555;font-size:14px;line-height:1.6;">You just borrowed a book from a friend. With a free Shelf account you can track your loans, discover more books to borrow, and share your own library.</p>
+        <a href="${signupUrl}" style="display:inline-block;background:#8B4513;color:#ffffff !important;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:600;font-size:15px;margin-bottom:16px;">Create your free account →</a>
+        <table style="width:100%;border-collapse:collapse;margin-top:8px;">
+          ${bookUrl ? `<tr><td style="padding:6px 0;border-top:1px solid #e8e0d5;">${ctaLink(bookUrl, `View "${book_title}"`)}</td></tr>` : ''}
+          <tr><td style="padding:6px 0;border-top:1px solid #e8e0d5;">${ctaLink(`${appUrlBase}/dashboard`, 'Browse more books to borrow')}</td></tr>
+          <tr><td style="padding:6px 0;border-top:1px solid #e8e0d5;">${ctaLink(`${appUrlBase}/dashboard?tab=my-library`, 'Share your own books')}</td></tr>
+        </table>
       </div>`;
 
     // Email to borrower

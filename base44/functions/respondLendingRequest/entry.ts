@@ -118,6 +118,7 @@ Deno.serve(async (req) => {
 
     await base44.asServiceRole.functions.invoke('sendLoanConfirmations', {
       book_title: book.title,
+      book_id: lr.book_id,
       borrower_name: borrowerName,
       borrower_email: lr.requester_email,
       lender_name: ownerName || 'your friend',

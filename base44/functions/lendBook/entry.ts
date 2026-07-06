@@ -101,6 +101,7 @@ Deno.serve(async (req) => {
     // Confirmation emails — reliable, awaited (not fire-and-forget).
     await base44.functions.invoke('sendLoanConfirmations', {
       book_title: book.title,
+      book_id: book.id,
       borrower_name: borrowerName,
       borrower_email: borrower_email,
       lender_name: ownerName || 'your friend',
