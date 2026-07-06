@@ -1,5 +1,28 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const RESEND_FROM = "Shelf <hello@shelfshare.org>";
+
+async function sendRequestEmail({ to, ownerName, borrowerName, bookTitle, appUrl }) {
+  const dashboardUrl = `${appUrl || 'https://shelfshare.org'}/dashboard?tab=requests`;
+  const html = `
+    <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2b2018;">
+      <h2 style="font-family: Georgia, serif; color: #7a3b1a;">📚 New borrow request</h2>
+      <p>Hi ${ownerName || 'there'},</p>
+      <p><strong>${borrowerName}</strong> would like to borrow <strong>"${bookTitle}"</strong> from your shelf.</p>
+      <p>Approve or decline the request from your dashboard:</p>
+      <p><a href="${dashboardUrl}" style="display:inline-block; background:#7a3b1a; color:#fff; padding:10px 20px; border-radius:8px; text-decoration:none;">Review request</a></p>
+      <p style="color:#8a7a6a; font-size:13px; margin-top:24px;">— Shelf</p>
+    </div>`;
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${RESEND_API_KEY}` },
+    body: JSON.stringify({ from: RESEND_FROM, to, subject: `${borrowerName} wants to borrow "${bookTitle}"`, html }),
+  });
+  if (!res.ok) throw new Error(`Resend error: ${await res.text()}`);
+  return res.json();
+}
+
 // Borrower-initiated flow. Instead of immediately checking the book out, this
 // creates a PENDING LendingRequest and notifies the owner so they can approve
 // or reject it. The book is NOT checked out until the owner approves.
@@ -71,6 +94,15 @@ Deno.serve(async (req) => {
         book_title: book.title,
         read: false,
       });
+
+      // Also email the owner so they don't have to be in the app to see it.
+      await sendRequestEmail({
+        to: ownerEmail,
+        ownerName,
+        borrowerName,
+        bookTitle: book.title,
+        appUrl: Deno.env.get("BASE44_APP_URL"),
+      }).catch((e) => console.error('Failed to send borrow request email', e?.message));
     }
 
     return Response.json({ request });

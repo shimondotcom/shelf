@@ -156,15 +156,15 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl">
-        <div className="flex items-center justify-between p-5 border-b border-border">
+      <div className="bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl flex flex-col max-h-[calc(100vh-2rem)]">
+        <div className="flex items-center justify-between p-5 border-b border-border shrink-0">
           <h2 className="font-fraunces text-xl font-medium">
             {isCheckedOut ? "Return Book" : isOwner ? "Lend Book" : "Request to Borrow"}
           </h2>
           <Button variant="ghost" size="icon" onClick={onClose} className="min-touch"><X className="w-4 h-4" /></Button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="p-5 space-y-4 overflow-y-auto">
           <div className="flex gap-3 items-center">
             {book.cover_image ? (
               <img src={book.cover_image} alt={book.title} className="w-10 h-14 rounded object-cover shrink-0" />
@@ -253,7 +253,7 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
           )}
         </div>
 
-        <div className="flex gap-2 p-5 border-t border-border safe-bottom">
+        <div className="flex gap-2 p-5 border-t border-border safe-bottom shrink-0">
           {requestSent ? (
             <Button
               onClick={onClose}

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Plus, Settings, BookOpen, User, Users, ShieldCheck, Bell, MapPin, Home, Building, Plane, School, Share2 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { base44 } from "@/api/base44Client";
@@ -41,6 +41,7 @@ const getCategoryFromName = (name) => {
 
 export default function Dashboard() {
   const { user: currentUser, isAuthenticated, isLoadingAuth } = useAuth();
+  const location = useLocation();
 
   const [libraries, setLibraries] = useState([]);
   const [libraryBooks, setLibraryBooks] = useState({});
@@ -54,6 +55,16 @@ export default function Dashboard() {
     const tab = new URLSearchParams(window.location.search).get("tab");
     return ["browse", "my-library", "requests", "lent-books", "borrowed-books"].includes(tab) ? tab : "browse";
   });
+
+  // Keep the active tab in sync with the ?tab= query param, so links like
+  // "?tab=requests" from the notifications panel switch tabs even when the
+  // user is already on the dashboard (route doesn't remount).
+  useEffect(() => {
+    const tab = new URLSearchParams(location.search).get("tab");
+    if (["browse", "my-library", "requests", "lent-books", "borrowed-books"].includes(tab)) {
+      setActiveTab(tab);
+    }
+  }, [location.search]);
   const [totalLentBooks, setTotalLentBooks] = useState(0);
   const [totalBorrowedBooks, setTotalBorrowedBooks] = useState(0);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
