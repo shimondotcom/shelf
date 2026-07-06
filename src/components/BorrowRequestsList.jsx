@@ -92,18 +92,18 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
               </p>
             )}
             {r.notes && <p className="text-xs text-muted-foreground mt-1 italic">"{r.notes}"</p>}
-            <div className="flex gap-2 mt-3">
+            <div className="flex flex-wrap gap-2 mt-3">
               <Button
                 size="sm"
                 onClick={() => respond(r, "approve")}
                 disabled={actingId === r.id}
-                className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90"
+                className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 sm:flex-none min-w-[130px]"
               >
                 {actingId === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                 Confirm Lending
               </Button>
               {r.requester_email && (
-                <Button size="sm" variant="outline" className="gap-1" asChild>
+                <Button size="sm" variant="outline" className="gap-1 flex-1 sm:flex-none" asChild>
                   <a href={`mailto:${r.requester_email}?subject=${encodeURIComponent(`Regarding your request for "${r.book_title}"`)}`}>
                     <Mail className="w-3.5 h-3.5" /> Message
                   </a>
@@ -114,7 +114,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                 variant="outline"
                 onClick={() => respond(r, "reject")}
                 disabled={actingId === r.id}
-                className="gap-1"
+                className="gap-1 flex-1 sm:flex-none"
               >
                 <X className="w-3.5 h-3.5" /> Decline
               </Button>
