@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Inbox, Loader2, Check, X } from "lucide-react";
+import { Inbox, Loader2, Check, X, Mail } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 
@@ -80,6 +80,9 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium leading-snug">{r.requester_name || r.requester_email}</p>
+            {r.requester_email && (
+              <p className="text-xs text-muted-foreground truncate">{r.requester_email}</p>
+            )}
             <p className="text-sm text-muted-foreground">
               wants to borrow <span className="font-medium text-foreground">"{r.book_title}"</span>
             </p>
@@ -97,8 +100,15 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                 className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90"
               >
                 {actingId === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                Approve
+                Confirm Lending
               </Button>
+              {r.requester_email && (
+                <Button size="sm" variant="outline" className="gap-1" asChild>
+                  <a href={`mailto:${r.requester_email}?subject=${encodeURIComponent(`Regarding your request for "${r.book_title}"`)}`}>
+                    <Mail className="w-3.5 h-3.5" /> Message
+                  </a>
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="outline"
