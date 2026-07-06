@@ -115,10 +115,18 @@ Deno.serve(async (req) => {
       `;
 
       const shelfUrl = `${appUrl}/shelf/${library.owner_username || library.owner_email.split('@')[0]}/${library.slug}`;
-      
+      const signupUrl = `${appUrl}/welcome?invite=1`;
+
       const subject = `📚 ${library.owner_name} added ${newBooks.length} new book${newBooks.length !== 1 ? 's' : ''} to their shelf!`;
-      
-      const body = `
+
+      const buildBody = (isRegistered) => {
+      const signupBlock = isRegistered ? '' : `
+  <div style="background: linear-gradient(135deg, #f5f0eb 0%, #faf8f5 100%); border: 1px solid #e8e0d5; border-radius: 12px; padding: 24px; margin: 24px 0; text-align: center;">
+    <h2 style="font-size: 20px; margin: 0 0 12px; color: #2c1810; font-family: Georgia, serif;">📚 Join ${library.owner_name} on Shelf — it's free</h2>
+    <p style="color: #555; font-size: 14px; margin: 0 0 18px;">Create a free account to borrow books from friends, get notified about new arrivals, and share your own library.</p>
+    <a href="${signupUrl}" style="display: inline-block; background: #8B4513; color: #ffffff !important; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 600; font-size: 15px;">Create your free account →</a>
+  </div>`;
+      return `
 <!DOCTYPE html>
 <html>
 <head>
@@ -153,17 +161,22 @@ Deno.serve(async (req) => {
     </div>
   </div>
 
+  ${signupBlock}
+
   <div class="footer">
     <p>You received this notification because you're connected with ${library.owner_name} on Shelf.</p>
   </div>
 </body>
 </html>
       `;
+      };
 
-      // Send to all friends
+      // Send to all friends — unregistered recipients get a signup CTA.
       for (const friendEmail of friendEmails) {
         try {
-          await sendEmail({ to: friendEmail, subject, html: body });
+          const existing = await base44.asServiceRole.entities.User.filter({ email: friendEmail.toLowerCase() }).catch(() => []);
+          const isRegistered = (existing || []).length > 0;
+          await sendEmail({ to: friendEmail, subject, html: buildBody(isRegistered) });
           notificationsSent++;
         } catch (err) {
           console.error(`Failed to send to ${friendEmail}:`, err);
