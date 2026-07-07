@@ -7,7 +7,6 @@ import { AnimatePresence } from 'framer-motion';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
-import BottomTabBar from '@/components/BottomTabBar';
 import PageTransition from '@/components/PageTransition';
 import Home from './pages/Home';
 
@@ -54,14 +53,11 @@ const AuthenticatedApp = () => {
 
   // Render the main app
   return (
-    <>
-      <div className={`safe-top ${isAuthenticated ? "pb-[calc(env(safe-area-inset-bottom)+4rem)] sm:pb-0" : ""}`}>
-        <Suspense fallback={<PageLoader />}>
-          <AnimatedRoutes />
-        </Suspense>
-      </div>
-      <BottomTabBar />
-    </>
+    <div className="safe-top">
+      <Suspense fallback={<PageLoader />}>
+        <AnimatedRoutes />
+      </Suspense>
+    </div>
   );
 };
 

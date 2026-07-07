@@ -242,11 +242,10 @@ export default function Dashboard() {
             <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
           </Link>
           <div className="flex items-center gap-2">
-            {/* Share & Profile live in the mobile bottom tab bar — show these header links on larger screens only to avoid duplicate nav. */}
-            <Link to="/friends" className="hidden sm:inline-flex">
+            <Link to="/friends">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
                 <Share2 className="w-3.5 h-3.5" />
-                <span>Share</span>
+                <span className="hidden sm:inline">Share</span>
               </Button>
             </Link>
             {currentUser?.role === "admin" && (
@@ -283,10 +282,10 @@ export default function Dashboard() {
                 </div>
               </PopoverContent>
             </Popover>
-            <Link to="/profile" className="hidden sm:inline-flex">
+            <Link to="/profile">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
                 <User className="w-3.5 h-3.5" />
-                <span>{currentUser?.full_name?.split(" ")[0] || "Profile"}</span>
+                <span className="hidden sm:inline">{currentUser?.full_name?.split(" ")[0] || "Profile"}</span>
               </Button>
             </Link>
           </div>
