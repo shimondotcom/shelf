@@ -59,7 +59,7 @@ export function applyBookFilters(books, { query, genre, sort }) {
   return result;
 }
 
-export default function BookFilterBar({ query, onQueryChange, genre, onGenreChange, sort, onSortChange, genres }) {
+export default function BookFilterBar({ query, onQueryChange, genre, onGenreChange, sort, onSortChange, genres, extraControl }) {
   return (
     <div className="flex flex-col sm:flex-row gap-2 mb-4">
       <div className="relative flex-1">
@@ -79,14 +79,20 @@ export default function BookFilterBar({ query, onQueryChange, genre, onGenreChan
         triggerClassName="sm:w-44"
         options={[{ value: "all", label: "All genres" }, ...genres.map((g) => ({ value: g, label: g }))]}
       />
-      <ResponsiveSelect
-        value={sort}
-        onValueChange={onSortChange}
-        placeholder="Sort by"
-        label="Sort by"
-        triggerClassName="sm:w-44"
-        options={SORT_OPTIONS}
-      />
+      {/* On mobile, sort shares a row with the optional extra control (e.g. the friend filter). */}
+      <div className="flex gap-2 sm:contents">
+        <div className="flex-1 sm:flex-none">
+          <ResponsiveSelect
+            value={sort}
+            onValueChange={onSortChange}
+            placeholder="Sort by"
+            label="Sort by"
+            triggerClassName="w-full sm:w-44"
+            options={SORT_OPTIONS}
+          />
+        </div>
+        {extraControl && <div className="flex-1 sm:hidden">{extraControl}</div>}
+      </div>
     </div>
   );
 }

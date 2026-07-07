@@ -103,6 +103,20 @@ export default function FriendsFeed() {
   const scoped = friend === "all" ? books : books.filter((b) => b.ownerName === friend);
   const filtered = applyBookFilters(scoped, { query, genre, sort });
 
+  const friendFilter = friendNames.length > 1 ? (
+    <ResponsiveSelect
+      value={friend}
+      onValueChange={setFriend}
+      placeholder="Friend"
+      label="Filter by friend"
+      triggerClassName="w-full sm:w-44"
+      options={[
+        { value: "all", label: "All friends" },
+        ...friendNames.map((name) => ({ value: name, label: name })),
+      ]}
+    />
+  ) : null;
+
   return (
     <>
     <PullToRefresh onRefresh={load}>
@@ -114,18 +128,12 @@ export default function FriendsFeed() {
         sort={sort}
         onSortChange={setSort}
         genres={getGenres(books)}
+        extraControl={friendFilter}
       />
-      {friendNames.length > 1 && (
-        <div className="mb-4 -mt-1 sm:max-w-xs">
-          <ResponsiveSelect
-            value={friend}
-            onValueChange={setFriend}
-            placeholder="Filter by friend"
-            options={[
-              { value: "all", label: "All friends" },
-              ...friendNames.map((name) => ({ value: name, label: name })),
-            ]}
-          />
+      {/* Desktop: friend filter gets its own full-width-ish control below the bar. On mobile it's inline with sort. */}
+      {friendFilter && (
+        <div className="hidden sm:block mb-4 -mt-1 sm:max-w-xs">
+          {friendFilter}
         </div>
       )}
       <p className="text-xs text-muted-foreground mb-4">
