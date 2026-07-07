@@ -8,6 +8,7 @@ import CheckoutModal from "./CheckoutModal";
 import BookDetailModal from "./BookDetailModal";
 import BookFilterBar, { applyBookFilters, getGenres } from "./BookFilterBar";
 import PullToRefresh from "./PullToRefresh";
+import ResponsiveSelect from "./ResponsiveSelect";
 
 const statusDot = { available: "bg-green-400", checked_out: "bg-amber-400" };
 const statusLabel = { available: "Available", checked_out: "Borrowed" };
@@ -29,6 +30,7 @@ export default function FriendsFeed() {
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState("all");
   const [sort, setSort] = useState("recent");
+  const [friend, setFriend] = useState("all");
 
   useEffect(() => {
     if (!user) return;
@@ -95,7 +97,11 @@ export default function FriendsFeed() {
     );
   }
 
-  const filtered = applyBookFilters(books, { query, genre, sort });
+  // Distinct friend (owner) names for the "borrow from" filter.
+  const friendNames = [...new Set(books.map((b) => b.ownerName).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
+  const scoped = friend === "all" ? books : books.filter((b) => b.ownerName === friend);
+  const filtered = applyBookFilters(scoped, { query, genre, sort });
 
   return (
     <>
@@ -109,6 +115,19 @@ export default function FriendsFeed() {
         onSortChange={setSort}
         genres={getGenres(books)}
       />
+      {friendNames.length > 1 && (
+        <div className="mb-4 -mt-1 sm:max-w-xs">
+          <ResponsiveSelect
+            value={friend}
+            onValueChange={setFriend}
+            placeholder="Filter by friend"
+            options={[
+              { value: "all", label: "All friends" },
+              ...friendNames.map((name) => ({ value: name, label: name })),
+            ]}
+          />
+        </div>
+      )}
       <p className="text-xs text-muted-foreground mb-4">
         {filtered.length} of {books.length} book{books.length !== 1 ? "s" : ""} from {friendCount} friend{friendCount !== 1 ? "s" : ""}
       </p>
