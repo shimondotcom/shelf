@@ -19,6 +19,11 @@
       "type": "string",
       "title": "Friends Reminder Sent At",
       "format": "date-time"
+    },
+    "friends_nudge_last_sent_at": {
+      "type": "string",
+      "title": "Friends Nudge Last Sent At",
+      "format": "date-time"
     }
   }
 }
