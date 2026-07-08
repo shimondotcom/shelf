@@ -23,6 +23,26 @@ async function sendRequestEmail({ to, ownerName, borrowerName, bookTitle, appUrl
   return res.json();
 }
 
+async function sendBorrowerConfirmationEmail({ to, borrowerName, ownerName, bookTitle, appUrl }) {
+  const dashboardUrl = `${appUrl || 'https://shelfshare.org'}/dashboard?tab=borrowed-books`;
+  const html = `
+    <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2b2018;">
+      <h2 style="font-family: Georgia, serif; color: #7a3b1a;">📚 Request sent</h2>
+      <p>Hi ${borrowerName || 'there'},</p>
+      <p>Your request to borrow <strong>"${bookTitle}"</strong> from <strong>${ownerName || 'the owner'}</strong> has been sent.</p>
+      <p>You'll be notified once they approve or decline it. You can track your requests from your dashboard:</p>
+      <p><a href="${dashboardUrl}" style="display:inline-block; background:#7a3b1a; color:#fff; padding:10px 20px; border-radius:8px; text-decoration:none;">View my requests</a></p>
+      <p style="color:#8a7a6a; font-size:13px; margin-top:24px;">— Shelf</p>
+    </div>`;
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${RESEND_API_KEY}` },
+    body: JSON.stringify({ from: RESEND_FROM, to, subject: `Your request to borrow "${bookTitle}" was sent`, html }),
+  });
+  if (!res.ok) throw new Error(`Resend error: ${await res.text()}`);
+  return res.json();
+}
+
 // Borrower-initiated flow. Instead of immediately checking the book out, this
 // creates a PENDING LendingRequest and notifies the owner so they can approve
 // or reject it. The book is NOT checked out until the owner approves.
@@ -103,6 +123,17 @@ Deno.serve(async (req) => {
         bookTitle: book.title,
         appUrl: Deno.env.get("BASE44_APP_URL"),
       }).catch((e) => console.error('Failed to send borrow request email', e?.message));
+    }
+
+    // Confirmation email to the borrower so they know the request went through.
+    if (borrower_email) {
+      await sendBorrowerConfirmationEmail({
+        to: borrower_email,
+        borrowerName,
+        ownerName,
+        bookTitle: book.title,
+        appUrl: Deno.env.get("BASE44_APP_URL"),
+      }).catch((e) => console.error('Failed to send borrower confirmation email', e?.message));
     }
 
     return Response.json({ request });
