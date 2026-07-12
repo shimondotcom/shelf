@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
       const book = await base44.asServiceRole.entities.Book.get(book_id);
       const library = await base44.asServiceRole.entities.Library.get(library_id);
       
-      const extensionRequest = await base44.entities.ExtensionRequest.create({
+      const extensionRequest = await base44.asServiceRole.entities.ExtensionRequest.create({
         book_id,
         book_title,
         library_id,
