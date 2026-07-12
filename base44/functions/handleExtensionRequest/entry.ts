@@ -36,8 +36,10 @@ Deno.serve(async (req) => {
     if (action === 'request') {
       const { book_id, book_title, library_id, requested_due_date, reason } = body;
       
-      const book = await base44.entities.Book.get(book_id);
-      const library = await base44.entities.Library.get(library_id);
+      // Use the service role: the borrower needs to read a book that is checked
+      // out to them (and its library), which their own RLS scope doesn't allow.
+      const book = await base44.asServiceRole.entities.Book.get(book_id);
+      const library = await base44.asServiceRole.entities.Library.get(library_id);
       
       const extensionRequest = await base44.entities.ExtensionRequest.create({
         book_id,
@@ -108,24 +110,24 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'approve' || action === 'reject') {
-      const extensionRequest = await base44.entities.ExtensionRequest.get(extensionRequestId);
+      const extensionRequest = await base44.asServiceRole.entities.ExtensionRequest.get(extensionRequestId);
       if (!extensionRequest) {
         return Response.json({ error: 'Extension request not found' }, { status: 404 });
       }
 
       // Verify the user is the library owner
-      const library = await base44.entities.Library.get(extensionRequest.library_id);
+      const library = await base44.asServiceRole.entities.Library.get(extensionRequest.library_id);
       if (library.owner_email !== user.email) {
         return Response.json({ error: 'Unauthorized' }, { status: 403 });
       }
 
-      await base44.entities.ExtensionRequest.update(extensionRequestId, {
+      await base44.asServiceRole.entities.ExtensionRequest.update(extensionRequestId, {
         status: action === 'approve' ? 'approved' : 'rejected',
       });
 
       if (action === 'approve') {
         // Update the book's due date
-        await base44.entities.Book.update(extensionRequest.book_id, {
+        await base44.asServiceRole.entities.Book.update(extensionRequest.book_id, {
           due_date: extensionRequest.requested_due_date,
         });
 
