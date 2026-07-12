@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, Loader2, CalendarClock } from "lucide-react";
+import { X, Loader2, CalendarClock, CheckCircle2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,7 @@ export default function ExtensionRequestModal({ book, onClose, onRequested }) {
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [sent, setSent] = useState(false);
 
   const minDate = book.due_date
     ? new Date(new Date(book.due_date).getTime() + 86400000).toISOString().split("T")[0]
@@ -35,7 +36,7 @@ export default function ExtensionRequestModal({ book, onClose, onRequested }) {
         requested_due_date: requestedDate,
         reason,
       });
-      onRequested?.();
+      setSent(true);
     } catch (e) {
       setError(e?.response?.data?.error || "Couldn't send your request. Please try again.");
       setSubmitting(false);
@@ -49,9 +50,29 @@ export default function ExtensionRequestModal({ book, onClose, onRequested }) {
           <h2 className="font-fraunces text-lg font-medium flex items-center gap-2">
             <CalendarClock className="w-4 h-4" /> Request more time
           </h2>
-          <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
+          <Button variant="ghost" size="icon" onClick={sent ? () => { onRequested?.(); onClose(); } : onClose}><X className="w-4 h-4" /></Button>
         </div>
 
+        {sent ? (
+          <>
+            <div className="p-6 text-center space-y-3">
+              <CheckCircle2 className="w-10 h-10 text-green-500 mx-auto" />
+              <p className="font-fraunces text-lg font-medium">Request sent!</p>
+              <p className="text-sm text-muted-foreground">
+                {book.owner_name || "The owner"} needs to approve it. The new due date will only update once they do — we'll notify you.
+              </p>
+            </div>
+            <div className="flex gap-2 px-4 py-3 border-t border-border">
+              <Button
+                onClick={() => { onRequested?.(); onClose(); }}
+                className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
+              >
+                Got it
+              </Button>
+            </div>
+          </>
+        ) : (
+        <>
         <div className="p-4 space-y-4">
           <p className="text-sm text-muted-foreground">
             Ask {book.owner_name || "the owner"} to extend the due date for <strong>"{book.title}"</strong>.
@@ -97,6 +118,8 @@ export default function ExtensionRequestModal({ book, onClose, onRequested }) {
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Send Request"}
           </Button>
         </div>
+        </>
+        )}
       </div>
     </div>
   );
