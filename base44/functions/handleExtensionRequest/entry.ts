@@ -116,15 +116,25 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'approve' || action === 'reject') {
-      const extensionRequest = await base44.asServiceRole.entities.ExtensionRequest.get(extensionRequestId);
+      let extensionRequest;
+      try {
+        extensionRequest = await base44.asServiceRole.entities.ExtensionRequest.get(extensionRequestId);
+      } catch {
+        extensionRequest = null;
+      }
       if (!extensionRequest) {
-        return Response.json({ error: 'Extension request not found' }, { status: 404 });
+        return Response.json({ error: 'This extension request could not be found. It may have already been removed.' }, { status: 404 });
       }
 
       // Verify the user is the library owner
       const library = await base44.asServiceRole.entities.Library.get(extensionRequest.library_id);
       if (library.owner_email !== user.email) {
         return Response.json({ error: 'Unauthorized' }, { status: 403 });
+      }
+
+      // Idempotent: if already responded to, just return the existing status.
+      if (extensionRequest.status !== 'pending') {
+        return Response.json({ success: true, status: extensionRequest.status, alreadyHandled: true });
       }
 
       await base44.asServiceRole.entities.ExtensionRequest.update(extensionRequestId, {

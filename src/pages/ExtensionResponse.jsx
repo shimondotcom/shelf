@@ -22,7 +22,7 @@ export default function ExtensionResponse() {
         setResult(response.data);
       } catch (err) {
         console.error("Failed to process extension:", err);
-        setError(err.message);
+        setError(err?.response?.data?.error || err.message || "Something went wrong. Please try again.");
       } finally {
         setProcessing(false);
       }
