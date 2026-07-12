@@ -93,10 +93,16 @@ Deno.serve(async (req) => {
               <div class="detail-row"><span class="detail-label">Current Due Date:</span> ${new Date(book.due_date).toLocaleDateString()}</div>
               <div class="detail-row"><span class="detail-label">Requested New Due Date:</span> ${new Date(requested_due_date).toLocaleDateString()}</div>
               ${reason ? `<div class="reason">"${reason}"</div>` : ''}
-              <div class="actions">
-                <a href="${approveUrl}" class="btn btn-approve">✓ Approve</a>
-                <a href="${rejectUrl}" class="btn btn-reject">✗ Decline</a>
-              </div>
+              <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 24px auto 0;">
+                <tr>
+                  <td style="padding: 0 6px;">
+                    <a href="${approveUrl}" style="display: inline-block; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; background: #22c55e; color: #ffffff;">&#10003; Approve</a>
+                  </td>
+                  <td style="padding: 0 6px;">
+                    <a href="${rejectUrl}" style="display: inline-block; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; background: #ef4444; color: #ffffff;">&#10007; Decline</a>
+                  </td>
+                </tr>
+              </table>
             </div>
             <div class="footer">
               <p>This request will expire in 7 days if not responded to.</p>
