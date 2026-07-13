@@ -53,12 +53,7 @@ Deno.serve(async (req) => {
         return createdDate >= oneWeekAgo && book.status === "available";
       });
 
-      // Books the owner is currently reading (marked "personal").
-      const readingBooks = allBooks.filter(book => book.status === "personal");
-
-      // Send a weekly update even with no new books, as long as there's
-      // something to share (new arrivals or currently-reading books).
-      if (newBooks.length === 0 && readingBooks.length === 0) continue;
+      if (newBooks.length === 0) continue;
 
       // Get accepted connections (friends) for this library owner
       const allConnections = await base44.asServiceRole.entities.Connection.filter({});
@@ -77,53 +72,52 @@ Deno.serve(async (req) => {
           : c.requester_email
       );
 
-      // Render a grid of up to 6 book covers under a section heading.
-      const renderBookGrid = (books, heading) => {
-        const cells = books.slice(0, 6).map(book => {
-          let imageUrl = book.cover_image || "";
-          if (imageUrl && !imageUrl.startsWith('http://') && !imageUrl.startsWith('https://')) {
-            imageUrl = imageUrl.startsWith('/') ? appUrl + imageUrl : appUrl + '/' + imageUrl;
-          }
-          if (imageUrl && imageUrl.includes('media.base44.com') && !imageUrl.startsWith('http')) {
-            imageUrl = 'https://' + imageUrl;
-          }
+      // Prepare book previews (up to 6)
+      const previewBooks = newBooks.slice(0, 6).map(book => ({
+        title: book.title,
+        author: book.author || "",
+        cover_image: book.cover_image || "",
+      }));
 
-          const hasValidImage = imageUrl && (imageUrl.startsWith('http://') || imageUrl.startsWith('https://'));
+      // Generate book cover grid HTML
+      const bookCells = previewBooks.map(book => {
+        let imageUrl = book.cover_image;
+        if (imageUrl && !imageUrl.startsWith('http://') && !imageUrl.startsWith('https://')) {
+          imageUrl = imageUrl.startsWith('/') ? appUrl + imageUrl : appUrl + '/' + imageUrl;
+        }
+        if (imageUrl && imageUrl.includes('media.base44.com') && !imageUrl.startsWith('http')) {
+          imageUrl = 'https://' + imageUrl;
+        }
+        
+        const hasValidImage = imageUrl && (imageUrl.startsWith('http://') || imageUrl.startsWith('https://'));
+        
+        const imageHtml = hasValidImage
+          ? `<img src="${imageUrl}" alt="${book.title}" style="width: 100%; max-width: 110px; height: 160px; object-fit: cover; border-radius: 8px; border: 1px solid #e0d8cf; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: block; margin: 0 auto;" />`
+          : `<div style="width: 100%; max-width: 110px; height: 160px; background: #f5f0eb; border-radius: 8px; border: 1px solid #e0d8cf; display: table; margin: 0 auto;"><div style="display: table-cell; vertical-align: middle; text-align: center; font-size: 36px;">📖</div></div>`;
+        
+        const titleHtml = `<div style="font-size: 11px; font-weight: 600; color: #2c1810; margin-top: 6px; line-height: 1.3; max-width: 110px; margin-left: auto; margin-right: auto; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">${book.title}</div>`;
+        const authorHtml = book.author ? `<div style="font-size: 10px; color: #888; margin-top: 2px; max-width: 110px; margin-left: auto; margin-right: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${book.author}</div>` : '';
+        
+        return `<td width="33%" style="padding: 6px; vertical-align: top; text-align: center;">
+          <a href="${appUrl}/library/${library.id}" style="text-decoration: none; display: block;">
+            ${imageHtml}${titleHtml}${authorHtml}
+          </a>
+        </td>`;
+      }).join('');
 
-          const imageHtml = hasValidImage
-            ? `<img src="${imageUrl}" alt="${book.title}" style="width: 100%; max-width: 110px; height: 160px; object-fit: cover; border-radius: 8px; border: 1px solid #e0d8cf; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: block; margin: 0 auto;" />`
-            : `<div style="width: 100%; max-width: 110px; height: 160px; background: #f5f0eb; border-radius: 8px; border: 1px solid #e0d8cf; display: table; margin: 0 auto;"><div style="display: table-cell; vertical-align: middle; text-align: center; font-size: 36px;">📖</div></div>`;
-
-          const titleHtml = `<div style="font-size: 11px; font-weight: 600; color: #2c1810; margin-top: 6px; line-height: 1.3; max-width: 110px; margin-left: auto; margin-right: auto; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">${book.title}</div>`;
-          const authorHtml = book.author ? `<div style="font-size: 10px; color: #888; margin-top: 2px; max-width: 110px; margin-left: auto; margin-right: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${book.author}</div>` : '';
-
-          return `<td width="33%" style="padding: 6px; vertical-align: top; text-align: center;">
-            <a href="${appUrl}/library/${library.id}" style="text-decoration: none; display: block;">
-              ${imageHtml}${titleHtml}${authorHtml}
-            </a>
-          </td>`;
-        }).join('');
-
-        return `
+      const bookPreviewHtml = `
         <div style="margin: 20px 0 8px; font-size: 13px; font-weight: 600; color: #6b4c3b; text-transform: uppercase; letter-spacing: 0.05em;">
-          ${heading}
+          New this week
         </div>
         <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 20px;">
-          <tr>${cells}</tr>
+          <tr>${bookCells}</tr>
         </table>
-        `;
-      };
-
-      const newBooksHtml = newBooks.length > 0 ? renderBookGrid(newBooks, "New this week") : '';
-      const readingHtml = readingBooks.length > 0 ? renderBookGrid(readingBooks, `📖 ${library.owner_name} is currently reading`) : '';
-      const bookPreviewHtml = newBooksHtml + readingHtml;
+      `;
 
       const shelfUrl = `${appUrl}/shelf/${library.owner_username || library.owner_email.split('@')[0]}/${library.slug}`;
       const signupUrl = `${appUrl}/welcome?invite=1`;
 
-      const subject = newBooks.length > 0
-        ? `📚 ${library.owner_name} added ${newBooks.length} new book${newBooks.length !== 1 ? 's' : ''} to their shelf!`
-        : `📖 What ${library.owner_name} is reading this week`;
+      const subject = `📚 ${library.owner_name} added ${newBooks.length} new book${newBooks.length !== 1 ? 's' : ''} to their shelf!`;
 
       const buildBody = (isRegistered) => {
       const signupBlock = isRegistered ? '' : `
@@ -156,11 +150,9 @@ Deno.serve(async (req) => {
   </div>
 
   <div class="invite-box">
-    <span class="new-badge">${newBooks.length > 0 ? '✨ New This Week' : '📖 This Week on Shelf'}</span>
-    <h2>${newBooks.length > 0
-      ? `${library.owner_name} added ${newBooks.length} new book${newBooks.length !== 1 ? 's' : ''}`
-      : `${library.owner_name}'s week in books`}</h2>
-    <p>${newBooks.length > 0 ? 'Their shelf just got bigger! Check out the latest additions.' : 'Here\'s what they\'re reading right now.'}</p>
+    <span class="new-badge">✨ New This Week</span>
+    <h2>${library.owner_name} added ${newBooks.length} new book${newBooks.length !== 1 ? 's' : ''}</h2>
+    <p>Their shelf just got bigger! Check out the latest additions.</p>
 
     ${bookPreviewHtml}
 
