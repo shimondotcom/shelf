@@ -26,6 +26,12 @@ async function sendEmail({ to, subject, html }) {
 }
 
 Deno.serve(async (req) => {
+  // Retired: new-book notifications are now delivered exclusively through the
+  // Weekly Shelf Digest (sendWeeklyDigest). This endpoint is a no-op so it can
+  // never send duplicate per-friend emails, even if triggered accidentally.
+  return Response.json({ success: true, disabled: true, reason: 'Handled by the weekly digest' });
+
+  // eslint-disable-next-line no-unreachable
   try {
     const base44 = createClientFromRequest(req);
     
