@@ -19,6 +19,7 @@ import NotificationFeed from "../components/NotificationFeed";
 import DashboardTutorial from "../components/DashboardTutorial";
 import PullToRefresh from "../components/PullToRefresh";
 import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
+import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
 
 const categoryIcons = {
   home: Home,
@@ -70,6 +71,8 @@ export default function Dashboard() {
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [pendingRequests, setPendingRequests] = useState(0);
   const [showTutorial, setShowTutorial] = useState(false);
+  const [showInvitePrompt, setShowInvitePrompt] = useState(false);
+  const [inviteBookCount, setInviteBookCount] = useState(0);
   const [libQuery, setLibQuery] = useState("");
   const [libGenre, setLibGenre] = useState("all");
   const [libSort, setLibSort] = useState("recent");
@@ -86,6 +89,7 @@ export default function Dashboard() {
       loadBorrowedCount();
       loadUnreadCount();
       loadPendingRequestsCount();
+      maybeShowInvitePrompt();
       // Show tutorial for first-time users
       const hasSeenTutorial = localStorage.getItem("shelf_tutorial_seen");
       if (!hasSeenTutorial) {
@@ -93,6 +97,39 @@ export default function Dashboard() {
       }
     }
   }, [currentUser?.email, isLoadingAuth, isAuthenticated]);
+
+  const maybeShowInvitePrompt = async () => {
+    // Nudge users who have invested in their shelf (>1 book) but haven't built
+    // their network yet (<3 accepted connections). Show at most once a week.
+    try {
+      const lastShown = localStorage.getItem("shelf_invite_prompt_shown");
+      if (lastShown && Date.now() - Number(lastShown) < 7 * 24 * 60 * 60 * 1000) return;
+
+      const [books, connections] = await Promise.all([
+        base44.entities.Book.filter({ owner_email: currentUser.email }, "-created_date", 100),
+        base44.entities.Connection.filter({ status: "accepted" }, "-created_date", 100),
+      ]);
+
+      const email = (currentUser.email || "").toLowerCase();
+      const friendCount = connections.filter(
+        (c) =>
+          (c.requester_email || "").toLowerCase() === email ||
+          (c.recipient_email || "").toLowerCase() === email
+      ).length;
+
+      if (books.length > 1 && friendCount < 3) {
+        setInviteBookCount(books.length);
+        setShowInvitePrompt(true);
+      }
+    } catch (e) {
+      console.error("Failed to evaluate invite prompt", e);
+    }
+  };
+
+  const handleCloseInvitePrompt = () => {
+    localStorage.setItem("shelf_invite_prompt_shown", String(Date.now()));
+    setShowInvitePrompt(false);
+  };
 
   const loadUnreadCount = async () => {
     try {
@@ -560,6 +597,10 @@ export default function Dashboard() {
           onUpdated={handleBookUpdated}
           onClose={() => setCheckoutBook(null)}
         />
+      )}
+
+      {showInvitePrompt && (
+        <InviteFriendsPrompt bookCount={inviteBookCount} onClose={handleCloseInvitePrompt} />
       )}
 
       {showTutorial && (
