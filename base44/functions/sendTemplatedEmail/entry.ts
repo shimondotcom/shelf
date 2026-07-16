@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-const RESEND_FROM = "Shelf <hello@shelfshare.org>";
+const RESEND_FROM = "Shelf <hello@shelf.is>";
 
 async function sendEmail({ to, subject, html }) {
   const res = await fetch("https://api.resend.com/emails", {

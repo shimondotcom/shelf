@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
         "Authorization": `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: "Shelf <hello@shelfshare.org>",
+        from: "Shelf <hello@shelf.is>",
         to: nextPerson.email,
         subject,
         html: htmlBody,

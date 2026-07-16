@@ -1,10 +1,10 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-const RESEND_FROM = "Shelf <hello@shelfshare.org>";
+const RESEND_FROM = "Shelf <hello@shelf.is>";
 
 async function sendRequestEmail({ to, ownerName, borrowerName, bookTitle, appUrl }) {
-  const dashboardUrl = `${appUrl || 'https://shelfshare.org'}/dashboard?tab=requests`;
+  const dashboardUrl = `${appUrl || 'https://shelf.is'}/dashboard?tab=requests`;
   const html = `
     <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2b2018;">
       <h2 style="font-family: Georgia, serif; color: #7a3b1a;">📚 New borrow request</h2>
@@ -24,7 +24,7 @@ async function sendRequestEmail({ to, ownerName, borrowerName, bookTitle, appUrl
 }
 
 async function sendBorrowerConfirmationEmail({ to, borrowerName, ownerName, bookTitle, appUrl }) {
-  const dashboardUrl = `${appUrl || 'https://shelfshare.org'}/dashboard?tab=borrowed-books`;
+  const dashboardUrl = `${appUrl || 'https://shelf.is'}/dashboard?tab=borrowed-books`;
   const html = `
     <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2b2018;">
       <h2 style="font-family: Georgia, serif; color: #7a3b1a;">📚 Request sent</h2>
