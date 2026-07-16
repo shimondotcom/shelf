@@ -68,38 +68,8 @@ export default function Friends() {
       setInviteEmail("");
       setSentMsg("Friend added!");
       load();
-
-      // Send invitation email — fully non-blocking, errors don't surface to user
-      (async () => {
-        try {
-          const libs = await base44.entities.Library.filter({ owner_email: user.email });
-          if (libs.length > 0) {
-            const library = libs[0];
-            const allBooks = await base44.entities.Book.filter({ library_id: library.id });
-            const recentBooks = allBooks.slice(0, 6);
-            const availableCount = allBooks.filter(b => b.status === "available").length;
-            const bookPreviews = recentBooks.map(b => ({
-              title: b.title,
-              author: b.author || "",
-              cover_image: b.cover_image || "",
-            }));
-            const shelfUrl = `${window.location.origin}/shelf/${library.owner_username}/${library.slug}`;
-            const inviteUrl = `${window.location.origin}/welcome?invite=1`;
-            await base44.functions.invoke("sendShelfInviteEmail", {
-              to: inviteEmail.trim(),
-              sender_name: user.full_name || user.email,
-              library_name: library.name,
-              book_previews: bookPreviews,
-              total_books: allBooks.length,
-              available_books: availableCount,
-              shelf_url: shelfUrl,
-              invite_url: inviteUrl,
-            });
-          }
-        } catch (err) {
-          console.error("Email send failed (non-blocking):", err);
-        }
-      })();
+      // The invite email is now sent server-side by addConnection so it delivers
+      // reliably regardless of the browser session.
     } catch (err) {
       console.error("Failed to add friend:", err);
       setSentMsg(`Failed to add friend: ${err.message || "Please try again."}`);
