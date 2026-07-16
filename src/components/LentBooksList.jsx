@@ -9,8 +9,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useConfirm } from "@/components/ConfirmDialogProvider";
 
 export default function LentBooksList({ books, onUpdated }) {
+  const confirm = useConfirm();
   const [requestingExtension, setRequestingExtension] = useState(null);
   const [extensionDays, setExtensionDays] = useState(7);
   const [extensionReason, setExtensionReason] = useState("");
@@ -21,6 +23,13 @@ export default function LentBooksList({ books, onUpdated }) {
   // Mark a lent book as returned — mirrors CheckoutModal's return flow so the
   // status change, lending history and notifications all fire reliably.
   const handleMarkReturned = async (book) => {
+    const ok = await confirm({
+      title: "Mark as returned?",
+      description: `Confirm that "${book.title}" has been returned by ${book.borrower_name || "the borrower"}.`,
+      confirmText: "Mark Returned",
+      destructive: false,
+    });
+    if (!ok) return;
     setReturningId(book.id);
     try {
       const todayStr = new Date().toISOString().split("T")[0];

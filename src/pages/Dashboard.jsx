@@ -20,6 +20,7 @@ import DashboardTutorial from "../components/DashboardTutorial";
 import PullToRefresh from "../components/PullToRefresh";
 import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
 import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
+import { useConfirm } from "@/components/ConfirmDialogProvider";
 
 const categoryIcons = {
   home: Home,
@@ -42,6 +43,7 @@ const getCategoryFromName = (name) => {
 
 export default function Dashboard() {
   const { user: currentUser, isAuthenticated, isLoadingAuth } = useAuth();
+  const confirm = useConfirm();
   const location = useLocation();
 
   const [libraries, setLibraries] = useState([]);
@@ -217,7 +219,12 @@ export default function Dashboard() {
   };
 
   const handleDeleteLibrary = async (libraryId) => {
-    if (!confirm("Delete this location? Books in this location will also be deleted.")) return;
+    const ok = await confirm({
+      title: "Delete this location?",
+      description: "All books stored at this location will also be permanently deleted.",
+      confirmText: "Delete Location",
+    });
+    if (!ok) return;
     await base44.entities.Library.delete(libraryId);
     const remainingLibs = libraries.filter((l) => l.id !== libraryId);
     setLibraries(remainingLibs);

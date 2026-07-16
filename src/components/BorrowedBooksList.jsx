@@ -10,8 +10,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import ExtensionRequestModal from "./ExtensionRequestModal.jsx";
+import { useConfirm } from "@/components/ConfirmDialogProvider";
 
 export default function BorrowedBooksList() {
+  const confirm = useConfirm();
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [returningId, setReturningId] = useState(null);
@@ -23,7 +25,13 @@ export default function BorrowedBooksList() {
   }, []);
 
   const handleReturn = async (book) => {
-    if (!confirm(`Mark "${book.title}" as returned?`)) return;
+    const ok = await confirm({
+      title: "Mark as returned?",
+      description: `Confirm that you've returned "${book.title}" to its owner.`,
+      confirmText: "Mark Returned",
+      destructive: false,
+    });
+    if (!ok) return;
     setReturningId(book.id);
     try {
       await base44.functions.invoke("returnBook", { book_id: book.id });

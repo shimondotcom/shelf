@@ -2,8 +2,10 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ConfirmDialogProvider";
 
 export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted, onUpdated, onClick }) {
+  const confirm = useConfirm();
   const [deleting, setDeleting] = useState(false);
   const [toggling, setToggling] = useState(false);
 
@@ -20,7 +22,12 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
   };
 
   const handleDelete = async () => {
-    if (!confirm(`Delete "${book.title}"?`)) return;
+    const ok = await confirm({
+      title: "Delete book?",
+      description: `"${book.title}" will be permanently removed from your library.`,
+      confirmText: "Delete",
+    });
+    if (!ok) return;
     setDeleting(true);
     await base44.entities.Book.delete(book.id);
     onDeleted?.(book.id);

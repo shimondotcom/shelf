@@ -5,9 +5,11 @@ import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useConfirm } from "@/components/ConfirmDialogProvider";
 
 export default function Friends() {
   const { user, isLoadingAuth } = useAuth();
+  const confirm = useConfirm();
   const [connections, setConnections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [inviteEmail, setInviteEmail] = useState("");
@@ -107,6 +109,12 @@ export default function Friends() {
   };
 
   const remove = async (conn) => {
+    const ok = await confirm({
+      title: "Remove friend?",
+      description: `You'll no longer be connected with ${friendName(conn)}, and you won't be able to lend books to each other.`,
+      confirmText: "Remove",
+    });
+    if (!ok) return;
     // Route through a backend function so case-mismatched emails aren't blocked by RLS.
     await base44.functions.invoke("removeConnection", { connectionId: conn.id });
     load();

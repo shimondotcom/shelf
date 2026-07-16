@@ -8,6 +8,7 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import PageTransition from '@/components/PageTransition';
+import { ConfirmDialogProvider } from '@/components/ConfirmDialogProvider';
 import Home from './pages/Home';
 
 // Lazy-load the rest so first-time visitors only download the landing page bundle.
@@ -95,10 +96,12 @@ function App() {
   return (
     <AuthProvider>
       <QueryClientProvider client={queryClientInstance}>
-        <Router>
-          <AuthenticatedApp />
-        </Router>
-        <Toaster />
+        <ConfirmDialogProvider>
+          <Router>
+            <AuthenticatedApp />
+          </Router>
+          <Toaster />
+        </ConfirmDialogProvider>
       </QueryClientProvider>
     </AuthProvider>
   )

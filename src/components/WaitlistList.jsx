@@ -2,8 +2,10 @@ import { useState, useEffect } from "react";
 import { Users, Mail, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ConfirmDialogProvider";
 
 export default function WaitlistList({ bookId, bookTitle, libraryId, onNotify }) {
+  const confirm = useConfirm();
   const [waitlist, setWaitlist] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -38,7 +40,12 @@ export default function WaitlistList({ bookId, bookTitle, libraryId, onNotify })
   };
 
   const handleRemove = async (id) => {
-    if (!confirm("Remove this person from the waitlist?")) return;
+    const ok = await confirm({
+      title: "Remove from waitlist?",
+      description: "This person will be removed from the waitlist for this book.",
+      confirmText: "Remove",
+    });
+    if (!ok) return;
     await base44.entities.Waitlist.delete(id);
     setWaitlist(prev => prev.filter(w => w.id !== id));
   };
