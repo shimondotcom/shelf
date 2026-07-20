@@ -51,7 +51,7 @@ function buildEmail({ recipientName, friendCount }) {
         </ol>
       </div>
 
-      <p style="margin:0 0 22px;color:#666;font-size:14px;">You're ${remaining} friend${remaining !== 1 ? 's' : ''} away from ${FRIEND_GOAL} — the sweet spot where there's almost always something good to borrow.</p>
+      <p style="margin:0 0 22px;color:#666;font-size:14px;">Add ${remaining} more friend${remaining !== 1 ? 's' : ''} to reach ${FRIEND_GOAL} — the sweet spot where there's almost always something good to borrow.</p>
 
       <div style="text-align:center;margin:0 0 8px;">
         <a href="${friendsUrl}" style="display:inline-block;background:#8B4513;color:#fff;text-decoration:none;padding:13px 32px;border-radius:8px;font-weight:600;font-size:15px;">Add Friends →</a>
