@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import BookCard from "../components/BookCard";
 import CheckoutModal from "../components/CheckoutModal";
+import JoinWaitlistModal from "../components/JoinWaitlistModal";
 
 export default function PublicLibrary() {
   const { libraryId } = useParams();
@@ -13,6 +14,7 @@ export default function PublicLibrary() {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [checkoutBook, setCheckoutBook] = useState(null);
+  const [waitlistBook, setWaitlistBook] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(null);
 
   useEffect(() => {
@@ -114,6 +116,7 @@ export default function PublicLibrary() {
                 book={book}
                 isOwner={false}
                 onCheckout={() => setCheckoutBook(book)}
+                onJoinWaitlist={() => setWaitlistBook(book)}
               />
             ))}
           </div>
@@ -137,6 +140,13 @@ export default function PublicLibrary() {
           </div>
         )}
       </div>
+
+      {waitlistBook && (
+        <JoinWaitlistModal
+          book={waitlistBook}
+          onClose={() => setWaitlistBook(null)}
+        />
+      )}
 
       {checkoutBook && (
         <CheckoutModal
