@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import { mapBook } from '../../shared/isbndb.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -24,49 +25,28 @@ Deno.serve(async (req) => {
       const book = data.book;
       if (!book) return Response.json({ found: false });
 
-      const rawDesc = book.synopsis || book.overview || "";
-      const cleanDesc = rawDesc.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
-
-      return Response.json({
-        found: true,
-        title: (() => {
-          const isGarbled = (s) => {
-            if (!s) return false;
-            // Count non-ASCII characters (codepoint > 127)
-            const nonAscii = Array.from(s).filter(c => c.codePointAt(0) > 127).length;
-            return nonAscii > 2;
-          };
-          for (const candidate of [book.title_long, book.title]) {
-            if (candidate && !isGarbled(candidate)) return candidate;
-          }
-          return "";
-        })(),
-        author: book.authors?.[0] || "",
-        description: cleanDesc,
-        cover_image: book.image || "",
-        published_year: book.date_published?.slice(0, 4) || "",
-        publisher: book.publisher || "",
-        pages: book.pages || null,
-        language: book.language || "",
-        subjects: book.subjects || [],
-        isbn10: book.isbn || "",
-        isbn13: book.isbn13 || "",
-        edition: book.edition || "",
-        binding: book.binding || "",
-      });
+      return Response.json({ found: true, ...mapBook(book) });
     }
 
-    // --- Title/author cover lookup ---
+    // --- Title/author full-metadata lookup (fuzzy) ---
     if (title) {
       const query = encodeURIComponent(`${title} ${author || ""}`.trim());
-      const res = await fetch(`https://api2.isbndb.com/books/${query}?page=1&pageSize=1`, {
+      const res = await fetch(`https://api2.isbndb.com/books/${query}?page=1&pageSize=5`, {
         headers: { 'Authorization': apiKey, 'Content-Type': 'application/json' },
       });
       if (!res.ok) return Response.json({ found: false });
       const data = await res.json();
-      const book = data.books?.[0];
-      if (!book || !book.image) return Response.json({ found: false });
-      return Response.json({ found: true, cover_image: book.image });
+      const books = data.books || [];
+      if (books.length === 0) return Response.json({ found: false });
+
+      // Prefer the first result that has a cover image; fall back to the first result.
+      const best = books.find((b) => b.image) || books[0];
+      return Response.json({
+        found: true,
+        ...mapBook(best),
+        // Include a few alternate matches so the UI can offer "did you mean" choices.
+        matches: books.slice(0, 5).map(mapBook),
+      });
     }
 
     return Response.json({ error: 'isbn or title is required' }, { status: 400 });

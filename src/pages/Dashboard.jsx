@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Plus, Settings, BookOpen, User, Users, ShieldCheck, Bell, MapPin, Home, Building, Plane, School, Share2 } from "lucide-react";
+import { Plus, Settings, BookOpen, User, Users, ShieldCheck, Bell, MapPin, Home, Building, Plane, School, Share2, Camera } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/AuthContext";
 import SiteFooter from "../components/SiteFooter";
 import BookCard from "../components/BookCard";
 import AddBookModal from "../components/AddBookModal";
+import ShelfScanModal from "../components/ShelfScanModal";
 import LibrarySetupModal from "../components/LibrarySetupModal";
 import CheckoutModal from "../components/CheckoutModal";
 import FriendsFeed from "../components/FriendsFeed";
@@ -50,6 +51,7 @@ export default function Dashboard() {
   const [libraryBooks, setLibraryBooks] = useState({});
   const [loading, setLoading] = useState(true);
   const [showAddBook, setShowAddBook] = useState(false);
+  const [showScanShelf, setShowScanShelf] = useState(false);
   const [showSetup, setShowSetup] = useState(false);
   const [editLibrary, setEditLibrary] = useState(null);
   const [checkoutBook, setCheckoutBook] = useState(null);
@@ -252,6 +254,17 @@ export default function Dashboard() {
   const handleAddBook = (libraryId) => {
     setAddBookLibraryId(libraryId);
     setShowAddBook(true);
+  };
+
+  const handleScanShelf = (libraryId) => {
+    setAddBookLibraryId(libraryId);
+    setShowScanShelf(true);
+  };
+
+  const handleBooksImported = () => {
+    setShowScanShelf(false);
+    setAddBookLibraryId(null);
+    loadLibraries();
   };
 
   const handleTutorialComplete = () => {
@@ -493,6 +506,14 @@ export default function Dashboard() {
                               <BookOpen className="w-3.5 h-3.5" /> Public View
                             </Button>
                           </Link>
+                          <Button
+                            onClick={() => handleScanShelf(lib.id)}
+                            size="sm"
+                            variant="outline"
+                            className="gap-1"
+                          >
+                            <Camera className="w-3.5 h-3.5" /> Scan Shelf
+                          </Button>
                           <Button 
                             onClick={() => handleAddBook(lib.id)} 
                             size="sm" 
@@ -525,9 +546,14 @@ export default function Dashboard() {
                         <div className="text-center py-10 border border-dashed border-border rounded-xl">
                           <div className="text-3xl mb-2">📖</div>
                           <p className="text-muted-foreground mb-3">No books yet at this location</p>
-                          <Button onClick={() => handleAddBook(lib.id)} variant="outline" className="gap-2">
-                            <Plus className="w-4 h-4" /> Add Book
-                          </Button>
+                          <div className="flex justify-center gap-2">
+                            <Button onClick={() => handleScanShelf(lib.id)} variant="outline" className="gap-2">
+                              <Camera className="w-4 h-4" /> Scan Shelf
+                            </Button>
+                            <Button onClick={() => handleAddBook(lib.id)} variant="outline" className="gap-2">
+                              <Plus className="w-4 h-4" /> Add Book
+                            </Button>
+                          </div>
                         </div>
                       ) : visibleBooks.length === 0 ? (
                         <div className="text-center py-8 text-muted-foreground text-sm border border-dashed border-border rounded-xl">
@@ -592,6 +618,17 @@ export default function Dashboard() {
           onAdded={handleBookAdded}
           onClose={() => {
             setShowAddBook(false);
+            setAddBookLibraryId(null);
+          }}
+        />
+      )}
+
+      {showScanShelf && addBookLibraryId && (
+        <ShelfScanModal
+          libraryId={addBookLibraryId}
+          onImported={handleBooksImported}
+          onClose={() => {
+            setShowScanShelf(false);
             setAddBookLibraryId(null);
           }}
         />
