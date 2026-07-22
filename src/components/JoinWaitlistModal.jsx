@@ -98,7 +98,7 @@ export default function JoinWaitlistModal({ book, onClose, onJoined }) {
                 disabled={saving || !email.trim()}
                 className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
               >
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Notify Me"}
+                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Join Waitlist"}
               </Button>
             </div>
           </>

@@ -90,7 +90,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
               className="w-full h-8 text-xs font-medium gap-1.5"
               onClick={(e) => { e.stopPropagation(); onJoinWaitlist(); }}
             >
-              <Bell className="w-3.5 h-3.5" /> Notify Me
+              <Bell className="w-3.5 h-3.5" /> Join Waitlist
             </Button>
           </div>
         )}

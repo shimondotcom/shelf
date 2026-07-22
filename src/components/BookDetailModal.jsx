@@ -102,7 +102,7 @@ export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClos
               className="w-full gap-2"
               onClick={() => onJoinWaitlist(book)}
             >
-              <Bell className="w-4 h-4" /> Notify me when available
+              <Bell className="w-4 h-4" /> Join waitlist
             </Button>
           </div>
         )}
