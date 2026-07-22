@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Clock, Mail, CheckCircle, AlertCircle, Bell, MoreVertical, Calendar } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Clock, Mail, CheckCircle, AlertCircle, Bell, MoreVertical, Calendar, Users } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { format, differenceInDays, isPast, addDays } from "date-fns";
@@ -19,6 +19,30 @@ export default function LentBooksList({ books, onUpdated }) {
   const [sending, setSending] = useState(false);
   const [returningId, setReturningId] = useState(null);
   const [remindingId, setRemindingId] = useState(null);
+  // Map of book_id -> array of waitlist entries ({ name, email }) not yet notified.
+  const [waitlists, setWaitlists] = useState({});
+
+  // Load who's waiting on each lent-out book so owners can factor it into
+  // extension decisions.
+  useEffect(() => {
+    const bookIds = books.map((b) => b.id);
+    if (bookIds.length === 0) {
+      setWaitlists({});
+      return;
+    }
+    (async () => {
+      try {
+        const entries = await base44.entities.Waitlist.filter({ book_id: { $in: bookIds }, notified: false });
+        const grouped = {};
+        for (const e of entries) {
+          (grouped[e.book_id] ||= []).push(e);
+        }
+        setWaitlists(grouped);
+      } catch (err) {
+        console.error("Failed to load waitlists:", err);
+      }
+    })();
+  }, [books]);
 
   // Mark a lent book as returned — mirrors CheckoutModal's return flow so the
   // status change, lending history and notifications all fire reliably.
@@ -170,6 +194,12 @@ export default function LentBooksList({ books, onUpdated }) {
               <div className="min-w-0">
                 <p className="font-medium text-sm leading-snug truncate">{book.title}</p>
                 {book.author && <p className="text-xs text-muted-foreground truncate">{book.author}</p>}
+                {(waitlists[book.id]?.length > 0) && (
+                  <span className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-medium">
+                    <Users className="w-3 h-3" />
+                    {waitlists[book.id].length} waiting
+                  </span>
+                )}
               </div>
             </div>
 
@@ -250,7 +280,16 @@ export default function LentBooksList({ books, onUpdated }) {
             <p className="text-sm text-muted-foreground mb-4">
               How many extra days do you need?
             </p>
-            
+
+            {(waitlists[requestingExtension]?.length > 0) && (
+              <div className="flex items-start gap-2 mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                <span>
+                  <strong>{waitlists[requestingExtension].length} {waitlists[requestingExtension].length === 1 ? "person is" : "people are"} waiting</strong> for this book. Extending the loan will keep them waiting longer — you may want to decline.
+                </span>
+              </div>
+            )}
+
             <div className="space-y-4">
               <div>
                 <label className="text-xs text-muted-foreground mb-2 block">Extra Days</label>
