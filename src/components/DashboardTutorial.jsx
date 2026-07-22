@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, ChevronRight, Sparkles, Plus, Settings, BookOpen, Users, Bell, Inbox } from "lucide-react";
+import { X, ChevronRight, Sparkles, Plus, Settings, BookOpen, Users, Bell, Inbox, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const SAMPLE_BOOKS = [
@@ -84,6 +84,41 @@ const AddBookIllustration = () => (
         <div className="space-y-1 flex-1">
           <div className="h-2 w-24 bg-muted rounded" />
           <div className="h-1.5 w-16 bg-muted/60 rounded" />
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const ScanShelfIllustration = () => (
+  <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
+    <div className="grid grid-cols-2 gap-2 p-3">
+      {/* Scan Shelf side */}
+      <div className="bg-card rounded-lg border border-primary/40 p-2 flex flex-col items-center text-center">
+        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center mb-1.5">
+          <Camera className="w-4 h-4 text-primary" />
+        </div>
+        <div className="text-[9px] font-semibold text-foreground mb-0.5">Scan Shelf</div>
+        <div className="text-[7px] text-muted-foreground leading-tight">One photo → many books at once</div>
+        <div className="grid grid-cols-4 gap-0.5 mt-2">
+          {[...Array(8)].map((_, i) => (
+            <div key={i} className="w-2 h-5 rounded-sm bg-accent border border-border" />
+          ))}
+        </div>
+      </div>
+      {/* Add Book side */}
+      <div className="bg-card rounded-lg border border-border p-2 flex flex-col items-center text-center">
+        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center mb-1.5">
+          <Plus className="w-4 h-4 text-primary" />
+        </div>
+        <div className="text-[9px] font-semibold text-foreground mb-0.5">Add Book</div>
+        <div className="text-[7px] text-muted-foreground leading-tight">One book at a time, precisely</div>
+        <div className="flex items-center gap-1.5 mt-2 p-1 bg-accent rounded">
+          <div className="w-3 h-4 rounded-sm bg-primary/20 border border-primary/30" />
+          <div className="space-y-0.5">
+            <div className="h-1 w-8 bg-muted rounded" />
+            <div className="h-1 w-5 bg-muted/60 rounded" />
+          </div>
         </div>
       </div>
     </div>
@@ -188,9 +223,17 @@ const TUTORIAL_STEPS = [
     highlight: { selector: "[data-tutorial='my-library']", position: "below" },
   },
   {
+    id: "scan-vs-add",
+    title: "Two Ways to Add Books",
+    description: "Use 'Scan Shelf' to snap one photo of your bookshelf and import many books at once — we read the spines for you. Use 'Add Book' to add a single book precisely, by scanning its barcode, searching ISBN, or entering it manually.",
+    icon: Camera,
+    illustration: ScanShelfIllustration,
+    highlight: { selector: "[data-tutorial='add-book-btn']", position: "below" },
+  },
+  {
     id: "add-book",
-    title: "Add Books",
-    description: "Click 'Add Book' to add books to your library. Scan barcodes or search by ISBN to auto-fill details.",
+    title: "Add a Single Book",
+    description: "Click 'Add Book' to add one book at a time. Scan its barcode or search by ISBN to auto-fill the details.",
     icon: Plus,
     illustration: AddBookIllustration,
     highlight: { selector: "[data-tutorial='add-book-btn']", position: "below" },
