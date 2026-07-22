@@ -78,7 +78,41 @@ Deno.serve(async (req) => {
     }
     await base44.asServiceRole.entities.Notification.bulkCreate(notifications.filter(n => n.recipient_email));
 
-    return Response.json({ book: updated });
+    // Notify anyone on the waitlist that this book is now available again.
+    let waitlistNotified = 0;
+    try {
+      const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+      const waitlist = await base44.asServiceRole.entities.Waitlist.filter({ book_id, notified: false });
+      if (RESEND_API_KEY && waitlist.length) {
+        await Promise.all(waitlist.map(async (entry) => {
+          try {
+            const res = await fetch('https://api.resend.com/emails', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${RESEND_API_KEY}`,
+              },
+              body: JSON.stringify({
+                from: 'Shelf <hello@shelf.is>',
+                to: entry.email,
+                subject: `"${book.title}" is available again on Shelf!`,
+                html: `<p>Hi ${entry.name || 'there'},</p><p>Good news — <strong>"${book.title}"</strong> has just been returned and is available to borrow again.</p><p>Head to Shelf to request it before someone else does!</p><p>— The Shelf Team</p>`,
+              }),
+            });
+            if (res.ok) {
+              await base44.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
+              waitlistNotified++;
+            }
+          } catch (e) {
+            console.error('Failed to notify waitlist entry', entry.id, e.message);
+          }
+        }));
+      }
+    } catch (e) {
+      console.error('Waitlist notification step failed:', e.message);
+    }
+
+    return Response.json({ book: updated, waitlistNotified });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

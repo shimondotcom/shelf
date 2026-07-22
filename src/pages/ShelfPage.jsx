@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import BookCard from "../components/BookCard";
 import CheckoutModal from "../components/CheckoutModal";
 import BookDetailModal from "../components/BookDetailModal";
+import JoinWaitlistModal from "../components/JoinWaitlistModal";
 
 export default function ShelfPage() {
   const { username, locationSlug } = useParams();
@@ -14,6 +15,7 @@ export default function ShelfPage() {
   const [loading, setLoading] = useState(true);
   const [checkoutBook, setCheckoutBook] = useState(null);
   const [detailBook, setDetailBook] = useState(null);
+  const [waitlistBook, setWaitlistBook] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(null);
 
   useEffect(() => {
@@ -118,6 +120,7 @@ export default function ShelfPage() {
                 book={book}
                 isOwner={false}
                 onCheckout={() => setCheckoutBook(book)}
+                onJoinWaitlist={() => setWaitlistBook(book)}
                 onClick={() => setDetailBook({ ...book, ownerName: library.owner_name })}
               />
             ))}
@@ -147,7 +150,15 @@ export default function ShelfPage() {
         <BookDetailModal
           book={detailBook}
           onBorrow={(b) => { setDetailBook(null); setCheckoutBook(b); }}
+          onJoinWaitlist={(b) => { setDetailBook(null); setWaitlistBook(b); }}
           onClose={() => setDetailBook(null)}
+        />
+      )}
+
+      {waitlistBook && (
+        <JoinWaitlistModal
+          book={waitlistBook}
+          onClose={() => setWaitlistBook(null)}
         />
       )}
 

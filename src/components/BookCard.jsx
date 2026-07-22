@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Trash2, Bell } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 
-export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted, onUpdated, onClick }) {
+export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted, onUpdated, onClick, onJoinWaitlist }) {
   const confirm = useConfirm();
   const [deleting, setDeleting] = useState(false);
   const [toggling, setToggling] = useState(false);
@@ -77,6 +77,20 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
               onClick={(e) => { e.stopPropagation(); onCheckout?.(); }}
             >
               Borrow
+            </Button>
+          </div>
+        )}
+
+        {/* Waitlist button for non-owners when the book is out on loan */}
+        {!isOwner && book.status === "checked_out" && onJoinWaitlist && (
+          <div className="mt-auto pt-2">
+            <Button
+              size="sm"
+              variant="outline"
+              className="w-full h-8 text-xs font-medium gap-1.5"
+              onClick={(e) => { e.stopPropagation(); onJoinWaitlist(); }}
+            >
+              <Bell className="w-3.5 h-3.5" /> Notify Me
             </Button>
           </div>
         )}

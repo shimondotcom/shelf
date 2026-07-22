@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { X, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const statusLabel = { available: "Available", checked_out: "Borrowed", personal: "Personal" };
@@ -9,7 +9,7 @@ const statusStyle = {
   personal: "bg-primary/10 border-primary/30 text-primary",
 };
 
-export default function BookDetailModal({ book, onBorrow, onClose }) {
+export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClose }) {
   if (!book) return null;
 
   const meta = [
@@ -91,6 +91,18 @@ export default function BookDetailModal({ book, onBorrow, onClose }) {
               onClick={() => onBorrow(book)}
             >
               Request to borrow
+            </Button>
+          </div>
+        )}
+
+        {onJoinWaitlist && book.status === "checked_out" && (
+          <div className="px-4 py-3 border-t border-border shrink-0">
+            <Button
+              variant="outline"
+              className="w-full gap-2"
+              onClick={() => onJoinWaitlist(book)}
+            >
+              <Bell className="w-4 h-4" /> Notify me when available
             </Button>
           </div>
         )}
