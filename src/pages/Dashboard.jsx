@@ -480,29 +480,30 @@ export default function Dashboard() {
                     <div key={lib.id} className="space-y-4">
                       {/* Location Header */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
-                        <div className="flex items-center gap-3">
-                          <div className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-border bg-card">
-                            <Icon className="w-4 h-4 text-muted-foreground" />
-                            <span className="font-medium text-sm">{lib.name}</span>
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-border bg-card min-w-0">
+                            <Icon className="w-4 h-4 text-muted-foreground shrink-0" />
+                            <span className="font-medium text-sm truncate">{lib.name}</span>
                           </div>
                           {lib.address && (
-                            <span className="text-muted-foreground text-sm hidden sm:inline-block">
+                            <span className="text-muted-foreground text-sm hidden sm:inline-block truncate">
                               {lib.address}
                             </span>
                           )}
                         </div>
-                        <div className="flex flex-wrap gap-2">
+                        {/* On mobile: 2-col grid so all four actions align evenly. On desktop: inline row. */}
+                        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:w-auto">
                           <Button 
                             variant="outline" 
                             size="sm" 
                             onClick={() => { setEditLibrary(lib); setShowSetup(true); }} 
-                            className="gap-1"
+                            className="gap-1.5 w-full sm:w-auto"
                             data-tutorial="edit-lib-btn"
                           >
                             <Settings className="w-3.5 h-3.5" /> Edit
                           </Button>
-                          <Link to={libraries.length === 1 ? `/shelf/${currentUser?.username}` : `/shelf/${currentUser?.username}/${lib.slug}`} target="_blank">
-                            <Button variant="outline" size="sm" className="gap-1">
+                          <Link to={libraries.length === 1 ? `/shelf/${currentUser?.username}` : `/shelf/${currentUser?.username}/${lib.slug}`} target="_blank" className="w-full sm:w-auto">
+                            <Button variant="outline" size="sm" className="gap-1.5 w-full sm:w-auto">
                               <BookOpen className="w-3.5 h-3.5" /> Public View
                             </Button>
                           </Link>
@@ -510,14 +511,14 @@ export default function Dashboard() {
                             onClick={() => handleScanShelf(lib.id)}
                             size="sm"
                             variant="outline"
-                            className="gap-1"
+                            className="gap-1.5 w-full sm:w-auto"
                           >
                             <Camera className="w-3.5 h-3.5" /> Scan Shelf
                           </Button>
                           <Button 
                             onClick={() => handleAddBook(lib.id)} 
                             size="sm" 
-                            className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1"
+                            className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1.5 w-full sm:w-auto"
                             data-tutorial="add-book-btn"
                           >
                             <Plus className="w-3.5 h-3.5" /> Add Book
