@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Inbox, Loader2, Check, X, Mail, Phone, MessageCircle } from "lucide-react";
+import { Inbox, Loader2, Check, X, Mail, Phone, MessageCircle, BookCheck } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 
@@ -22,7 +22,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
   const load = async () => {
     try {
       const items = await base44.entities.LendingRequest.filter(
-        { owner_email: ownerEmail, status: "pending" },
+        { owner_email: ownerEmail, status: { $in: ["pending", "approved"] } },
         "-created_date",
         100
       );
@@ -43,9 +43,14 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
         action,
       });
       if (res?.data?.error) throw new Error(res.data.error);
-      const remaining = requests.filter((r) => r.id !== request.id);
-      setRequests(remaining);
-      onChange?.(remaining.length);
+      if (action === "approve") {
+        // Approved requests stay in the list, awaiting handover.
+        setRequests(requests.map((r) => (r.id === request.id ? { ...r, status: "approved" } : r)));
+      } else {
+        const remaining = requests.filter((r) => r.id !== request.id);
+        setRequests(remaining);
+        onChange?.(remaining.length);
+      }
     } catch (e) {
       alert(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
     } finally {
@@ -91,6 +96,11 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
             <p className="text-sm text-muted-foreground">
               wants to borrow <span className="font-medium text-foreground">"{r.book_title}"</span>
             </p>
+            {r.status === "approved" && (
+              <span className="inline-block mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
+                ✓ Approved — mark as lent when you hand it over
+              </span>
+            )}
             {r.due_date && (
               <p className="text-xs text-muted-foreground mt-0.5">
                 Requested until {new Date(r.due_date).toLocaleDateString()}
@@ -98,15 +108,27 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
             )}
             {r.notes && <p className="text-xs text-muted-foreground mt-1 italic">"{r.notes}"</p>}
             <div className="flex flex-wrap gap-2 mt-3">
-              <Button
-                size="sm"
-                onClick={() => respond(r, "approve")}
-                disabled={actingId === r.id}
-                className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 sm:flex-none min-w-[130px]"
-              >
-                {actingId === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                Confirm Lending
-              </Button>
+              {r.status === "pending" ? (
+                <Button
+                  size="sm"
+                  onClick={() => respond(r, "approve")}
+                  disabled={actingId === r.id}
+                  className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 sm:flex-none min-w-[130px]"
+                >
+                  {actingId === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                  Approve Request
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  onClick={() => respond(r, "handover")}
+                  disabled={actingId === r.id}
+                  className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 sm:flex-none min-w-[130px]"
+                >
+                  {actingId === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <BookCheck className="w-3.5 h-3.5" />}
+                  Mark as Lent
+                </Button>
+              )}
               {r.requester_email && (
                 <Button size="sm" variant="outline" className="gap-1 flex-1 sm:flex-none" asChild>
                   <a href={`mailto:${r.requester_email}?subject=${encodeURIComponent(`Regarding your request for "${r.book_title}"`)}`}>
@@ -134,7 +156,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                 disabled={actingId === r.id}
                 className="gap-1 flex-1 sm:flex-none"
               >
-                <X className="w-3.5 h-3.5" /> Decline
+                <X className="w-3.5 h-3.5" /> {r.status === "approved" ? "Cancel" : "Decline"}
               </Button>
             </div>
           </div>

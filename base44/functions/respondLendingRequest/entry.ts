@@ -1,9 +1,12 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
-// Owner responds to a pending borrow request: 'approve' or 'reject'.
-// On approve, the book is actually checked out (mirrors lendBook: status change,
-// LendingHistory, in-app notifications, confirmation emails, auto-friend).
-// On reject, the request is marked rejected and the borrower is notified.
+// Owner responds to a borrow request. Two-step lending flow:
+//   'approve'  — pending -> approved. Informs the borrower it's approved, but the
+//                book stays on the shelf (NOT checked out yet).
+//   'handover' — approved -> lent. The owner physically hands the book over: marks
+//                it checked_out, creates LendingHistory, notifications, emails,
+//                and auto-connects the two as friends.
+//   'reject'   — pending or approved -> rejected. Borrower is notified.
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -11,15 +14,12 @@ Deno.serve(async (req) => {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { request_id, action } = await req.json();
-    if (!request_id || !['approve', 'reject'].includes(action)) {
+    if (!request_id || !['approve', 'reject', 'handover'].includes(action)) {
       return Response.json({ error: 'Missing or invalid request_id / action.' }, { status: 400 });
     }
 
     const lr = await base44.asServiceRole.entities.LendingRequest.get(request_id).catch(() => null);
     if (!lr) return Response.json({ error: 'Request not found.' }, { status: 404 });
-    if (lr.status !== 'pending') {
-      return Response.json({ error: 'This request has already been handled.' }, { status: 409 });
-    }
 
     const books = await base44.asServiceRole.entities.Book.filter({ id: lr.book_id });
     const book = books[0];
@@ -40,14 +40,21 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Only the book owner can respond to this request.' }, { status: 403 });
     }
 
-    // --- REJECT ---
+    const borrowerName = lr.requester_name || lr.requester_email;
+    const dueDate = lr.due_date || null;
+    const dueText = dueDate ? ` Due ${new Date(dueDate).toLocaleDateString()}.` : '';
+
+    // --- REJECT (allowed while pending or approved-but-not-handed-over) ---
     if (action === 'reject') {
+      if (!['pending', 'approved'].includes(lr.status)) {
+        return Response.json({ error: 'This request has already been handled.' }, { status: 409 });
+      }
       await base44.asServiceRole.entities.LendingRequest.update(request_id, { status: 'rejected' });
       await base44.asServiceRole.entities.Notification.create({
         recipient_email: lr.requester_email,
         type: 'borrow_rejected',
-        title: 'Borrow request declined',
-        message: `${ownerName || 'The owner'} declined your request to borrow "${book.title}".`,
+        title: lr.status === 'approved' ? 'Borrow request cancelled' : 'Borrow request declined',
+        message: `${ownerName || 'The owner'} ${lr.status === 'approved' ? 'cancelled' : 'declined'} your request to borrow "${book.title}".`,
         book_id: lr.book_id,
         book_title: book.title,
         read: false,
@@ -55,14 +62,61 @@ Deno.serve(async (req) => {
       return Response.json({ status: 'rejected' });
     }
 
-    // --- APPROVE ---
+    // --- APPROVE (step 1: inform the borrower; book is NOT checked out yet) ---
+    if (action === 'approve') {
+      if (lr.status !== 'pending') {
+        return Response.json({ error: 'This request has already been handled.' }, { status: 409 });
+      }
+      if (book.status === 'checked_out') {
+        return Response.json({ error: 'This book is already checked out.' }, { status: 409 });
+      }
+
+      await base44.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved' });
+
+      await base44.asServiceRole.entities.Notification.create({
+        recipient_email: lr.requester_email,
+        type: 'borrow_approved',
+        title: 'Your borrow request was approved',
+        message: `${ownerName || 'The owner'} approved your request for "${book.title}". Arrange a time to pick it up!`,
+        book_id: lr.book_id,
+        book_title: book.title,
+        read: false,
+      });
+
+      // Best-effort approval email to the borrower.
+      const resendKey = Deno.env.get('RESEND_API_KEY');
+      if (resendKey && lr.requester_email) {
+        await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            from: 'Shelf <notifications@shelf.is>',
+            to: [lr.requester_email],
+            subject: `Approved: "${book.title}" is yours to borrow 📗`,
+            html: `
+              <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2b2018;">
+                <h2 style="font-family: Georgia, serif; color: #7a3b1a;">📗 Request approved!</h2>
+                <p>Hi ${borrowerName || 'there'},</p>
+                <p><strong>${ownerName || 'The owner'}</strong> approved your request to borrow <strong>"${book.title}"</strong>.</p>
+                <p>Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.${dueText}</p>
+                <p style="color: #8a7a6a; font-size: 13px; margin-top: 24px;">— Shelf</p>
+              </div>`,
+          }),
+        }).catch((e) => console.error('Approval email failed', e?.message));
+      }
+
+      return Response.json({ status: 'approved' });
+    }
+
+    // --- HANDOVER (step 2: the book is physically handed over) ---
+    if (lr.status !== 'approved') {
+      return Response.json({ error: 'This request must be approved before marking it as lent.' }, { status: 409 });
+    }
     if (book.status === 'checked_out') {
       return Response.json({ error: 'This book is already checked out.' }, { status: 409 });
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
-    const dueDate = lr.due_date || null;
-    const borrowerName = lr.requester_name || lr.requester_email;
 
     const updated = await base44.asServiceRole.entities.Book.update(lr.book_id, {
       status: 'checked_out',
@@ -75,7 +129,7 @@ Deno.serve(async (req) => {
       status_updated_at: new Date().toISOString(),
     });
 
-    await base44.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved' });
+    await base44.asServiceRole.entities.LendingRequest.update(request_id, { status: 'lent' });
 
     const activeHistory = await base44.asServiceRole.entities.LendingHistory.filter({ book_id: lr.book_id, status: 'out' });
     if (activeHistory.length === 0) {
@@ -91,13 +145,12 @@ Deno.serve(async (req) => {
       });
     }
 
-    const dueText = dueDate ? ` Due ${new Date(dueDate).toLocaleDateString()}.` : '';
     const notifications = [
       {
         recipient_email: lr.requester_email,
         type: 'book_borrowed',
-        title: 'Your borrow request was approved',
-        message: `${ownerName || 'The owner'} approved your request — you borrowed "${book.title}".${dueText}`,
+        title: 'You borrowed a book',
+        message: `You picked up "${book.title}" from ${ownerName || 'the owner'}.${dueText}`,
         book_id: lr.book_id,
         book_title: book.title,
         read: false,
@@ -108,7 +161,7 @@ Deno.serve(async (req) => {
         recipient_email: ownerEmail,
         type: 'book_lent',
         title: 'Your book was lent out',
-        message: `You approved ${borrowerName}'s request and lent "${book.title}".${dueText}`,
+        message: `You lent "${book.title}" to ${borrowerName}.${dueText}`,
         book_id: lr.book_id,
         book_title: book.title,
         read: false,
@@ -150,7 +203,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return Response.json({ status: 'approved', book: updated });
+    return Response.json({ status: 'lent', book: updated });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

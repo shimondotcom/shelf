@@ -48,10 +48,12 @@
       "enum": [
         "pending",
         "approved",
+        "lent",
         "rejected",
         "returned"
       ],
-      "default": "pending"
+      "default": "pending",
+      "description": "pending = awaiting owner response; approved = owner approved, book not yet handed over; lent = book physically handed over"
     },
     "requested_date": {
       "type": "string",
