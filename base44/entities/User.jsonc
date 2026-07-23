@@ -2,28 +2,19 @@
   "name": "User",
   "type": "object",
   "properties": {
-    "username": {
+    "phone_number": {
       "type": "string",
-      "title": "Username"
+      "title": "Phone Number"
     },
-    "bio": {
+    "phone_type": {
       "type": "string",
-      "title": "Bio"
-    },
-    "role": {
-      "type": "string",
-      "title": "Role",
-      "default": "user"
-    },
-    "friends_reminder_sent_at": {
-      "type": "string",
-      "title": "Friends Reminder Sent At",
-      "format": "date-time"
-    },
-    "friends_nudge_last_sent_at": {
-      "type": "string",
-      "title": "Friends Nudge Last Sent At",
-      "format": "date-time"
+      "title": "Phone Type",
+      "enum": [
+        "regular",
+        "whatsapp"
+      ],
+      "default": "regular",
+      "description": "Whether this number is a regular phone or reachable on WhatsApp"
     }
   }
 }

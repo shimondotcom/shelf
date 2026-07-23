@@ -22,6 +22,18 @@
       "type": "string",
       "title": "Requester Name"
     },
+    "requester_phone": {
+      "type": "string",
+      "title": "Requester Phone"
+    },
+    "requester_phone_type": {
+      "type": "string",
+      "title": "Requester Phone Type",
+      "enum": [
+        "regular",
+        "whatsapp"
+      ]
+    },
     "owner_email": {
       "type": "string",
       "title": "Owner Email"

@@ -3,13 +3,17 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 
-async function sendRequestEmail({ to, ownerName, borrowerName, bookTitle, appUrl }) {
+async function sendRequestEmail({ to, ownerName, borrowerName, bookTitle, appUrl, phone, phoneType }) {
   const dashboardUrl = `${appUrl || 'https://shelf.is'}/dashboard?tab=requests`;
+  const phoneLine = phone
+    ? `<p>You can reach them at <strong>${phone}</strong>${phoneType === 'whatsapp' ? ' (WhatsApp)' : ''}.</p>`
+    : '';
   const html = `
     <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2b2018;">
       <h2 style="font-family: Georgia, serif; color: #7a3b1a;">📚 New borrow request</h2>
       <p>Hi ${ownerName || 'there'},</p>
       <p><strong>${borrowerName}</strong> would like to borrow <strong>"${bookTitle}"</strong> from your shelf.</p>
+      ${phoneLine}
       <p>Approve or decline the request from your dashboard:</p>
       <p><a href="${dashboardUrl}" style="display:inline-block; background:#7a3b1a; color:#fff; padding:10px 20px; border-radius:8px; text-decoration:none;">Review request</a></p>
       <p style="color:#8a7a6a; font-size:13px; margin-top:24px;">— Shelf</p>
@@ -95,6 +99,8 @@ Deno.serve(async (req) => {
       library_id: book.library_id,
       requester_email: borrower_email,
       requester_name: borrowerName,
+      requester_phone: user.phone_number || null,
+      requester_phone_type: user.phone_type || null,
       owner_email: ownerEmail,
       owner_name: ownerName,
       status: 'pending',
@@ -122,6 +128,8 @@ Deno.serve(async (req) => {
         borrowerName,
         bookTitle: book.title,
         appUrl: Deno.env.get("BASE44_APP_URL"),
+        phone: user.phone_number,
+        phoneType: user.phone_type,
       }).catch((e) => console.error('Failed to send borrow request email', e?.message));
     }
 

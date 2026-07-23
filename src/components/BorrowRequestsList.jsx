@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Inbox, Loader2, Check, X, Mail } from "lucide-react";
+import { Inbox, Loader2, Check, X, Mail, Phone, MessageCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 
@@ -83,6 +83,11 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
             {r.requester_email && (
               <p className="text-xs text-muted-foreground truncate">{r.requester_email}</p>
             )}
+            {r.requester_phone && (
+              <p className="text-xs text-muted-foreground truncate">
+                {r.requester_phone_type === "whatsapp" ? "💬 " : "📞 "}{r.requester_phone}
+              </p>
+            )}
             <p className="text-sm text-muted-foreground">
               wants to borrow <span className="font-medium text-foreground">"{r.book_title}"</span>
             </p>
@@ -107,6 +112,19 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                   <a href={`mailto:${r.requester_email}?subject=${encodeURIComponent(`Regarding your request for "${r.book_title}"`)}`}>
                     <Mail className="w-3.5 h-3.5" /> Message
                   </a>
+                </Button>
+              )}
+              {r.requester_phone && (
+                <Button size="sm" variant="outline" className="gap-1 flex-1 sm:flex-none" asChild>
+                  {r.requester_phone_type === "whatsapp" ? (
+                    <a href={`https://wa.me/${r.requester_phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noopener noreferrer">
+                      <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+                    </a>
+                  ) : (
+                    <a href={`tel:${r.requester_phone}`}>
+                      <Phone className="w-3.5 h-3.5" /> Call
+                    </a>
+                  )}
                 </Button>
               )}
               <Button

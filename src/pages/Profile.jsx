@@ -14,6 +14,8 @@ export default function Profile() {
   const [name, setName] = useState(user?.full_name || "");
   const [bio, setBio] = useState(user?.bio || "");
   const [username, setUsername] = useState(user?.username || "");
+  const [phoneNumber, setPhoneNumber] = useState(user?.phone_number || "");
+  const [phoneType, setPhoneType] = useState(user?.phone_type || "regular");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -45,7 +47,7 @@ export default function Profile() {
 
   const handleSave = async () => {
     setSaving(true);
-    await base44.auth.updateMe({ full_name: name, bio, username });
+    await base44.auth.updateMe({ full_name: name, bio, username, phone_number: phoneNumber, phone_type: phoneType });
     setSaving(false);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
@@ -117,6 +119,37 @@ export default function Profile() {
           <div>
             <Label className="text-xs text-muted-foreground mb-1.5 block">Email</Label>
             <Input value={user.email} disabled className="opacity-60" />
+          </div>
+          <div>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">Phone Number</Label>
+            <Input
+              type="tel"
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
+              placeholder="+1 555 123 4567"
+            />
+            <div className="flex gap-2 mt-2">
+              {[
+                { value: "regular", label: "📞 Regular" },
+                { value: "whatsapp", label: "💬 WhatsApp" },
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setPhoneType(opt.value)}
+                  className={`flex-1 py-2 text-xs rounded-lg border transition-colors ${
+                    phoneType === opt.value
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-background border-border hover:bg-accent"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground mt-1.5">
+              Shared with book owners when you request to borrow, so they can reach you.
+            </p>
           </div>
           <div>
             <Label className="text-xs text-muted-foreground mb-1.5 block">Bio</Label>
