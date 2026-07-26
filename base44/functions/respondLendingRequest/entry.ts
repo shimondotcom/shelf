@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { request_id, action } = await req.json();
+    const { request_id, action, note } = await req.json();
     if (!request_id || !['approve', 'reject', 'handover'].includes(action)) {
       return Response.json({ error: 'Missing or invalid request_id / action.' }, { status: 400 });
     }
@@ -49,16 +49,40 @@ Deno.serve(async (req) => {
       if (!['pending', 'approved'].includes(lr.status)) {
         return Response.json({ error: 'This request has already been handled.' }, { status: 409 });
       }
+      const rejectNote = (note || '').trim();
       await base44.asServiceRole.entities.LendingRequest.update(request_id, { status: 'rejected' });
       await base44.asServiceRole.entities.Notification.create({
         recipient_email: lr.requester_email,
         type: 'borrow_rejected',
         title: lr.status === 'approved' ? 'Borrow request cancelled' : 'Borrow request declined',
-        message: `${ownerName || 'The owner'} ${lr.status === 'approved' ? 'cancelled' : 'declined'} your request to borrow "${book.title}".`,
+        message: `${ownerName || 'The owner'} ${lr.status === 'approved' ? 'cancelled' : 'declined'} your request to borrow "${book.title}".${rejectNote ? ` Note: "${rejectNote}"` : ''}`,
         book_id: lr.book_id,
         book_title: book.title,
         read: false,
       });
+
+      // Best-effort email so the borrower sees the reason even off-app.
+      const rejectResendKey = Deno.env.get('RESEND_API_KEY');
+      if (rejectResendKey && lr.requester_email) {
+        await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${rejectResendKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            from: 'Shelf <hello@shelf.is>',
+            to: [lr.requester_email],
+            subject: `Your request for "${book.title}" was declined`,
+            html: `
+              <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2b2018;">
+                <h2 style="font-family: Georgia, serif; color: #7a3b1a;">📕 Request declined</h2>
+                <p>Hi ${borrowerName || 'there'},</p>
+                <p><strong>${ownerName || 'The owner'}</strong> ${lr.status === 'approved' ? 'cancelled' : 'declined'} your request to borrow <strong>"${book.title}"</strong>.</p>
+                ${rejectNote ? `<p style="background:#faf5ef; border-left:3px solid #7a3b1a; padding:10px 14px; border-radius:6px;">"${rejectNote}"</p>` : ''}
+                <p style="color: #8a7a6a; font-size: 13px; margin-top: 24px;">— Shelf</p>
+              </div>`,
+          }),
+        }).catch((e) => console.error('Rejection email failed', e?.message));
+      }
+
       return Response.json({ status: 'rejected' });
     }
 

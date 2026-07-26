@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Inbox, Loader2, Check, X, Mail, Phone, MessageCircle, BookCheck } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
+import DeclineRequestDialog from "@/components/DeclineRequestDialog";
 
 // Owner view of pending borrow requests — approve (checks the book out) or decline.
 export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount = 0 }) {
@@ -10,6 +11,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
   // requests to fetch. If the count is 0, render the empty state immediately.
   const [loading, setLoading] = useState(pendingCount > 0);
   const [actingId, setActingId] = useState(null);
+  const [decliningRequest, setDecliningRequest] = useState(null);
 
   useEffect(() => {
     if (ownerEmail) {
@@ -35,12 +37,13 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
     }
   };
 
-  const respond = async (request, action) => {
+  const respond = async (request, action, note) => {
     setActingId(request.id);
     try {
       const res = await base44.functions.invoke("respondLendingRequest", {
         request_id: request.id,
         action,
+        note: note || undefined,
       });
       if (res?.data?.error) throw new Error(res.data.error);
       if (action === "approve") {
@@ -55,6 +58,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
       alert(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
     } finally {
       setActingId(null);
+      setDecliningRequest(null);
     }
   };
 
@@ -152,7 +156,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => respond(r, "reject")}
+                onClick={() => setDecliningRequest(r)}
                 disabled={actingId === r.id}
                 className="gap-1 flex-1 sm:flex-none"
               >
@@ -162,6 +166,12 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
           </div>
         </div>
       ))}
+      <DeclineRequestDialog
+        request={decliningRequest}
+        busy={!!decliningRequest && actingId === decliningRequest.id}
+        onCancel={() => setDecliningRequest(null)}
+        onConfirm={(note) => respond(decliningRequest, "reject", note)}
+      />
     </div>
   );
 }
