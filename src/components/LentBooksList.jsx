@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Clock, Mail, CheckCircle, AlertCircle, Bell, MoreVertical, Calendar, Users } from "lucide-react";
+import { Clock, Mail, CheckCircle, AlertCircle, Bell, MoreVertical, Calendar, CalendarPlus, Users } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { format, differenceInDays, isPast, addDays } from "date-fns";
@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import ExtendLoanModal from "@/components/ExtendLoanModal";
 
 export default function LentBooksList({ books, onUpdated }) {
   const confirm = useConfirm();
@@ -19,6 +20,7 @@ export default function LentBooksList({ books, onUpdated }) {
   const [sending, setSending] = useState(false);
   const [returningId, setReturningId] = useState(null);
   const [remindingId, setRemindingId] = useState(null);
+  const [extendingBook, setExtendingBook] = useState(null);
   // Map of book_id -> array of waitlist entries ({ name, email }) not yet notified.
   const [waitlists, setWaitlists] = useState({});
 
@@ -256,6 +258,10 @@ export default function LentBooksList({ books, onUpdated }) {
                     <Bell className="w-4 h-4 mr-2" />
                     {remindingId === book.id ? "Sending..." : "Send Reminder"}
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setExtendingBook(book)}>
+                    <CalendarPlus className="w-4 h-4 mr-2" />
+                    Extend Lending Period
+                  </DropdownMenuItem>
                   {isOverdue && (
                     <DropdownMenuItem
                       onClick={() => setRequestingExtension(book.id)}
@@ -271,6 +277,15 @@ export default function LentBooksList({ books, onUpdated }) {
           </div>
         );
       })}
+
+      {/* Lender-initiated loan extension */}
+      {extendingBook && (
+        <ExtendLoanModal
+          book={extendingBook}
+          onClose={() => setExtendingBook(null)}
+          onUpdated={(updated) => onUpdated?.(updated)}
+        />
+      )}
 
       {/* Extension Request Modal */}
       {requestingExtension && (

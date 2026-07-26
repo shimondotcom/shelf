@@ -16,7 +16,8 @@
         "book_returned_lender",
         "borrow_requested",
         "borrow_approved",
-        "borrow_rejected"
+        "borrow_rejected",
+        "loan_extended"
       ]
     },
     "title": {
