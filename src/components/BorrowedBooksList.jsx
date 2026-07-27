@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Calendar, Clock, Check, CalendarClock, MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { format, differenceInDays } from "date-fns";
+import { format } from "date-fns";
+import { parseDueDate, getDueStatusColor, getDueStatusText } from "@/lib/loanDates";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -75,21 +76,6 @@ export default function BorrowedBooksList() {
     );
   }
 
-  const getStatusColor = (dueDate) => {
-    const daysLeft = differenceInDays(new Date(dueDate), new Date());
-    if (daysLeft < 0) return "text-red-600 bg-red-50 border-red-200";
-    if (daysLeft <= 3) return "text-amber-600 bg-amber-50 border-amber-200";
-    return "text-green-600 bg-green-50 border-green-200";
-  };
-
-  const getStatusText = (dueDate) => {
-    const daysLeft = differenceInDays(new Date(dueDate), new Date());
-    if (daysLeft < 0) return `${Math.abs(daysLeft)} days overdue`;
-    if (daysLeft === 0) return "Due today";
-    if (daysLeft === 1) return "1 day left";
-    return `${daysLeft} days left`;
-  };
-
   return (
     <div className="space-y-0">
       {/* Table Header */}
@@ -128,7 +114,7 @@ export default function BorrowedBooksList() {
             {book.due_date ? (
               <div className="flex items-center gap-1.5 text-sm">
                 <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
-                <span>{format(new Date(book.due_date), "MMM d, yyyy")}</span>
+                <span>{format(parseDueDate(book.due_date), "MMM d, yyyy")}</span>
               </div>
             ) : (
               <span className="text-sm text-muted-foreground">—</span>
@@ -138,9 +124,9 @@ export default function BorrowedBooksList() {
           {/* Status */}
           <div className="col-span-2">
             {book.due_date ? (
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium ${getStatusColor(book.due_date)}`}>
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium ${getDueStatusColor(book.due_date)}`}>
                 <Clock className="w-3 h-3" />
-                {getStatusText(book.due_date)}
+                {getDueStatusText(book.due_date)}
               </span>
             ) : (
               <span className="text-xs text-muted-foreground">No due date</span>

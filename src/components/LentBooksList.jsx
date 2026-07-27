@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { Clock, Mail, CheckCircle, AlertCircle, Bell, MoreVertical, Calendar, CalendarPlus, Users } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { format, differenceInDays, isPast, addDays } from "date-fns";
+import { format, addDays } from "date-fns";
+import { parseDueDate, daysUntilDue, getDueStatusColor, getDueStatusText } from "@/lib/loanDates";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -144,21 +145,6 @@ export default function LentBooksList({ books, onUpdated }) {
     }
   };
 
-  const getStatusColor = (dueDate) => {
-    const daysLeft = differenceInDays(new Date(dueDate), new Date());
-    if (daysLeft < 0) return "text-red-600 bg-red-50 border-red-200";
-    if (daysLeft <= 3) return "text-amber-600 bg-amber-50 border-amber-200";
-    return "text-green-600 bg-green-50 border-green-200";
-  };
-
-  const getStatusText = (dueDate) => {
-    const daysLeft = differenceInDays(new Date(dueDate), new Date());
-    if (daysLeft < 0) return `${Math.abs(daysLeft)} days overdue`;
-    if (daysLeft === 0) return "Due today";
-    if (daysLeft === 1) return "1 day left";
-    return `${daysLeft} days left`;
-  };
-
   if (books.length === 0) {
     return (
       <div className="text-center py-12 border border-dashed border-border rounded-xl">
@@ -180,9 +166,9 @@ export default function LentBooksList({ books, onUpdated }) {
 
       {/* Table Rows */}
       {books.map((book) => {
-        const statusClass = getStatusColor(book.due_date);
-        const statusText = getStatusText(book.due_date);
-        const isOverdue = isPast(new Date(book.due_date));
+        const statusClass = getDueStatusColor(book.due_date);
+        const statusText = getDueStatusText(book.due_date);
+        const isOverdue = daysUntilDue(book.due_date) < 0;
 
         return (
           <div key={book.id} className="grid grid-cols-12 gap-4 px-4 py-4 bg-card border-b border-border last:border-0 hover:bg-accent/30 transition-colors items-center">
@@ -215,7 +201,7 @@ export default function LentBooksList({ books, onUpdated }) {
             <div className="col-span-2">
               <div className="flex items-center gap-1.5 text-sm">
                 <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
-                <span>{format(new Date(book.due_date), "MMM d, yyyy")}</span>
+                <span>{format(parseDueDate(book.due_date), "MMM d, yyyy")}</span>
               </div>
             </div>
 
