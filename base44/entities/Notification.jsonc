@@ -17,7 +17,9 @@
         "borrow_requested",
         "borrow_approved",
         "borrow_rejected",
-        "loan_extended"
+        "loan_extended",
+        "borrower_reviewed",
+        "review_submitted"
       ]
     },
     "title": {
@@ -44,6 +46,20 @@
     "borrower_name": {
       "type": "string",
       "title": "Borrower Name"
+    },
+    "reviewer_email": {
+      "type": "string",
+      "title": "Reviewer Email",
+      "description": "For borrower_reviewed / review_submitted notifications \u2014 the lender who left the review"
+    },
+    "reviewer_name": {
+      "type": "string",
+      "title": "Reviewer Name"
+    },
+    "rating": {
+      "type": "number",
+      "title": "Rating",
+      "description": "The star rating left in the review (1-5), for borrower_reviewed notifications"
     },
     "rated": {
       "type": "boolean",

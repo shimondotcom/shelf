@@ -25,21 +25,19 @@ export default function ReviewModal({ historyRecord, currentUser, onSaved, onClo
     setSaving(true);
     setError(null);
     try {
-      const review = await base44.entities.Review.create({
-        lending_history_id: historyRecord.id,
-        book_id: historyRecord.book_id,
-        book_title: historyRecord.book_title,
-        reviewer_email: currentUser.email,
-        reviewer_name: currentUser.full_name || "",
+      const { data } = await base44.functions.invoke("submitReview", {
         reviewee_email: historyRecord.borrower_email,
         reviewee_name: historyRecord.borrower_name || "",
+        book_id: historyRecord.book_id,
+        book_title: historyRecord.book_title,
+        lending_history_id: historyRecord.id,
         rating,
         condition_score: conditionScore || rating,
         communication_score: communicationScore || rating,
         returned_on_time: returnedOnTime,
         comment: comment.trim(),
       });
-      onSaved?.(review);
+      onSaved?.(data?.review);
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
     } finally {

@@ -20,16 +20,15 @@ export default function RateBorrowerModal({ notification, currentUser, onSaved, 
     setSaving(true);
     setError(null);
     try {
-      const review = await base44.entities.Review.create({
-        book_id: notification.book_id,
-        book_title: notification.book_title,
-        reviewer_email: currentUser.email,
-        reviewer_name: currentUser.full_name || "",
+      const { data } = await base44.functions.invoke("submitReview", {
         reviewee_email: notification.borrower_email,
         reviewee_name: notification.borrower_name || "",
+        book_id: notification.book_id,
+        book_title: notification.book_title,
         rating,
+        notification_id: notification.id,
       });
-      onSaved?.(review);
+      onSaved?.(data?.review);
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
     } finally {
