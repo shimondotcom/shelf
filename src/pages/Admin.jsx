@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
 import EmailTemplateEditor from "@/components/admin/EmailTemplateEditor";
 import WeeklyActivity from "@/components/admin/WeeklyActivity";
+import SortableUserTable from "@/components/admin/SortableUserTable";
 
 const TABS = ["Overview", "Users", "Libraries", "Books", "Activity", "Communications"];
 
@@ -251,20 +252,8 @@ export default function Admin() {
               />
             </Section>
 
-            <Section title="Most Connected Users">
-              <Table
-                headers={["Name", "Email", "Friends", "Books"]}
-                rows={[...usersWithStats]
-                  .sort((a, b) => b.friendCount - a.friendCount)
-                  .slice(0, 20)
-                  .map(u => [
-                    u.full_name || "—",
-                    u.email,
-                    <span className="font-medium text-blue-600">{u.friendCount}</span>,
-                    u.bookCount,
-                  ])}
-                empty="No connections yet."
-              />
+            <Section title={`All Users (${usersWithStats.length})`}>
+              <SortableUserTable users={usersWithStats} />
             </Section>
           </div>
         )}
