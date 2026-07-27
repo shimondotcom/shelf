@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
 import EmailTemplateEditor from "@/components/admin/EmailTemplateEditor";
+import WeeklyActivity from "@/components/admin/WeeklyActivity";
 
 const TABS = ["Overview", "Users", "Libraries", "Books", "Activity", "Communications"];
 
@@ -25,11 +26,11 @@ export default function Admin() {
   const load = async () => {
     setLoading(true);
     const [books, libraries, history, users, connections] = await Promise.all([
-      base44.entities.Book.list("-created_date", 500),
-      base44.entities.Library.list("-created_date", 200),
-      base44.entities.LendingHistory.list("-created_date", 200),
-      base44.entities.User.list("-created_date", 500),
-      base44.entities.Connection.filter({}, "-created_date", 500),
+      base44.entities.Book.list("-created_date", 5000),
+      base44.entities.Library.list("-created_date", 1000),
+      base44.entities.LendingHistory.list("-created_date", 1000),
+      base44.entities.User.list("-created_date", 1000),
+      base44.entities.Connection.filter({}, "-created_date", 5000),
     ]);
     setData({ books, libraries, history, users, connections });
     setLoading(false);
@@ -88,6 +89,14 @@ export default function Admin() {
     );
     return { ...u, libCount: userLibs.length, bookCount: userBooks.length, friendCount: userConnections.length };
   });
+
+  // Engagement stats derived from the per-user rollup
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const isRecent = (d, days = 7) => d && Date.now() - new Date(d).getTime() < days * DAY_MS;
+  const newUsersThisWeek = users.filter(u => isRecent(u.created_date)).length;
+  const usersWithBooks = usersWithStats.filter(u => u.bookCount > 0).length;
+  const usersWithFriends = usersWithStats.filter(u => u.friendCount > 0).length;
+  const usersWithLibrary = usersWithStats.filter(u => u.libCount > 0).length;
 
   // Network growth: connections grouped by week
   const networkGrowthData = buildWeeklyGrowth(connections, users, books);
@@ -154,6 +163,17 @@ export default function Admin() {
         {/* Overview tab — network insights + lending activity */}
         {activeTab === "Overview" && (
           <div className="space-y-8">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <StatCard label="New Users This Week" value={newUsersThisWeek} color="text-green-600" />
+              <StatCard label="Users With a Library" value={`${usersWithLibrary}/${users.length}`} color="text-primary" />
+              <StatCard label="Users Who Added Books" value={`${usersWithBooks}/${users.length}`} color="text-primary" />
+              <StatCard label="Users With Friends" value={`${usersWithFriends}/${users.length}`} color="text-blue-600" />
+            </div>
+
+            <Section title="This Week's Activity">
+              <WeeklyActivity books={books} users={users} libraries={libraries} />
+            </Section>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <StatCard label="Total Connection Requests" value={connections.length} color="text-primary" />
               <StatCard label="Accepted Connections" value={acceptedConnections} color="text-green-600" />
@@ -260,7 +280,10 @@ export default function Admin() {
                 u.libCount > 0 ? `${u.libCount} library` : <span className="text-muted-foreground text-xs">No library</span>,
                 <span className={u.bookCount > 0 ? "font-medium text-primary" : "text-muted-foreground"}>{u.bookCount}</span>,
                 <span className={u.friendCount > 0 ? "font-medium text-blue-600" : "text-muted-foreground"}>{u.friendCount}</span>,
-                fmt(u.created_date),
+                <span className="whitespace-nowrap">
+                  {fmt(u.created_date)}
+                  {isRecent(u.created_date) && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 text-[10px] font-medium">New</span>}
+                </span>,
               ])}
               empty="No users yet."
             />
@@ -287,16 +310,22 @@ export default function Admin() {
         {activeTab === "Books" && (
           <Section title={`All Books (${books.length})`}>
             <Table
-              headers={["Title", "Author", "Library", "Status", "Borrower", "Added"]}
+              headers={["Title", "Author", "Added By", "Library", "Status", "Borrower", "Added"]}
               rows={books.map(b => {
                 const lib = libraries.find(l => l.id === b.library_id);
+                const ownerEmail = b.owner_email || lib?.owner_email;
+                const owner = users.find(u => u.email === ownerEmail);
                 return [
                   <Link to={`/book/${b.id}`} className="text-primary hover:underline">{b.title}</Link>,
                   b.author || "—",
+                  owner?.full_name || ownerEmail || "—",
                   lib ? lib.name : "—",
                   <StatusBadge status={b.status} />,
                   b.borrower_name || b.borrower_email || "—",
-                  fmt(b.created_date),
+                  <span className="whitespace-nowrap">
+                    {fmt(b.created_date)}
+                    {isRecent(b.created_date) && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 text-[10px] font-medium">New</span>}
+                  </span>,
                 ];
               })}
               empty="No books yet."
