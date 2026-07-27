@@ -1,10 +1,12 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import { appendUnsubscribeLink, shouldSkipEmail } from "../../shared/emailUnsubscribe.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app";
 
 async function sendEmail({ to, subject, html }) {
+  html = appendUnsubscribeLink(html, to);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -198,6 +200,18 @@ Deno.serve(async (req) => {
 
     for (const email of recipientEmails) {
       const events = byRecipient[email] || [];
+
+      // Skip recipients who have unsubscribed from marketing emails, but
+      // still mark their queued events processed so the queue drains.
+      if (await shouldSkipEmail(base44, email, "marketing")) {
+        for (const id of events.map(e => e.id)) {
+          await base44.asServiceRole.entities.NotificationQueue.update(id, {
+            status: 'processed',
+            processed_at: new Date().toISOString(),
+          });
+        }
+        continue;
+      }
 
       // Collect this recipient's friends' currently-reading books.
       const readingByFriend = {};

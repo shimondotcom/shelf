@@ -1,10 +1,12 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import { appendUnsubscribeLink, shouldSkipEmail } from "../../shared/emailUnsubscribe.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app";
 
 async function sendEmail({ to, subject, html }) {
+  html = appendUnsubscribeLink(html, to);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -150,6 +152,8 @@ Deno.serve(async (req) => {
       );
 
       if (newBooks.length === 0 && availableAgain.length === 0) { skipped++; continue; }
+
+      if (await shouldSkipEmail(base44, user.email, "marketing")) { skipped++; continue; }
 
       const html = buildEmail({
         recipientName: user.full_name?.split(' ')[0] || user.email.split('@')[0],

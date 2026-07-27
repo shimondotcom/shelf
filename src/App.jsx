@@ -25,6 +25,7 @@ const Onboarding = lazy(() => import('./pages/Onboarding'));
 const ExtensionResponse = lazy(() => import('./pages/ExtensionResponse'));
 const Welcome = lazy(() => import('./pages/Welcome'));
 const MakeAvailable = lazy(() => import('./pages/MakeAvailable'));
+const Unsubscribe = lazy(() => import('./pages/Unsubscribe'));
 
 const PageLoader = () => (
   <div className="fixed inset-0 flex items-center justify-center">
@@ -84,6 +85,7 @@ const AnimatedRoutes = () => {
         <Route path="/profile" element={wrap(<Profile />)} />
         <Route path="/extension/:extensionId/:action" element={wrap(<ExtensionResponse />)} />
         <Route path="/make-available/:bookId" element={wrap(<MakeAvailable />)} />
+        <Route path="/unsubscribe/:token" element={wrap(<Unsubscribe />)} />
         <Route path="*" element={wrap(<PageNotFound />)} />
       </Routes>
     </AnimatePresence>

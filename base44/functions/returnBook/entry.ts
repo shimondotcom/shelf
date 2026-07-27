@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import { appendUnsubscribeLink } from "../../shared/emailUnsubscribe.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -86,6 +87,10 @@ Deno.serve(async (req) => {
       if (RESEND_API_KEY && waitlist.length) {
         await Promise.all(waitlist.map(async (entry) => {
           try {
+            const waitlistHtml = appendUnsubscribeLink(
+              `<p>Hi ${entry.name || 'there'},</p><p>Good news — <strong>"${book.title}"</strong> has just been returned and is available to borrow again.</p><p>Head to Shelf to request it before someone else does!</p><p>— The Shelf Team</p>`,
+              entry.email
+            );
             const res = await fetch('https://api.resend.com/emails', {
               method: 'POST',
               headers: {
@@ -96,7 +101,7 @@ Deno.serve(async (req) => {
                 from: 'Shelf <hello@shelf.is>',
                 to: entry.email,
                 subject: `"${book.title}" is available again on Shelf!`,
-                html: `<p>Hi ${entry.name || 'there'},</p><p>Good news — <strong>"${book.title}"</strong> has just been returned and is available to borrow again.</p><p>Head to Shelf to request it before someone else does!</p><p>— The Shelf Team</p>`,
+                html: waitlistHtml,
               }),
             });
             if (res.ok) {

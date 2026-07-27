@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import { shouldSkipEmail } from "../../shared/emailUnsubscribe.ts";
 
 const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app";
 const MIN_FRIENDS = 3;
@@ -40,6 +41,8 @@ Deno.serve(async (req) => {
       ).length;
 
       if (friendCount >= MIN_FRIENDS) { skipped++; continue; }
+
+      if (await shouldSkipEmail(base44, user.email, "marketing")) { skipped++; continue; }
 
       try {
         await base44.asServiceRole.functions.invoke('sendTemplatedEmail', {

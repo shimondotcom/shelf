@@ -1,9 +1,11 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import { appendUnsubscribeLink } from "../../shared/emailUnsubscribe.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 
 async function sendEmail({ to, subject, html }) {
+  html = appendUnsubscribeLink(html, to);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
