@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { Clock, Mail, CheckCircle, AlertCircle, Bell, MoreVertical, Calendar, CalendarPlus, Users } from "lucide-react";
+import { Clock, Mail, CheckCircle, Bell, MoreVertical, Calendar, CalendarPlus, Users } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { format, addDays } from "date-fns";
-import { parseDueDate, daysUntilDue, getDueStatusColor, getDueStatusText } from "@/lib/loanDates";
+import { parseDueDate, getDueStatusColor, getDueStatusText } from "@/lib/loanDates";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,10 +15,6 @@ import ExtendLoanModal from "@/components/ExtendLoanModal";
 
 export default function LentBooksList({ books, onUpdated }) {
   const confirm = useConfirm();
-  const [requestingExtension, setRequestingExtension] = useState(null);
-  const [extensionDays, setExtensionDays] = useState(7);
-  const [extensionReason, setExtensionReason] = useState("");
-  const [sending, setSending] = useState(false);
   const [returningId, setReturningId] = useState(null);
   const [remindingId, setRemindingId] = useState(null);
   const [extendingBook, setExtendingBook] = useState(null);
@@ -121,30 +117,6 @@ export default function LentBooksList({ books, onUpdated }) {
     }
   };
 
-  const handleRequestExtension = async (book) => {
-    setSending(true);
-    try {
-      const newDueDate = new Date();
-      newDueDate.setDate(newDueDate.getDate() + extensionDays);
-      
-      await base44.functions.invoke("handleExtensionRequest", {
-        action: "request",
-        book_id: book.id,
-        book_title: book.title,
-        library_id: book.library_id,
-        requested_due_date: newDueDate.toISOString().split("T")[0],
-        reason: extensionReason,
-      });
-      setRequestingExtension(null);
-      setExtensionDays(7);
-      setExtensionReason("");
-    } catch (err) {
-      console.error("Failed to request extension:", err);
-    } finally {
-      setSending(false);
-    }
-  };
-
   if (books.length === 0) {
     return (
       <div className="text-center py-12 border border-dashed border-border rounded-xl">
@@ -168,8 +140,6 @@ export default function LentBooksList({ books, onUpdated }) {
       {books.map((book) => {
         const statusClass = getDueStatusColor(book.due_date);
         const statusText = getDueStatusText(book.due_date);
-        const isOverdue = daysUntilDue(book.due_date) < 0;
-
         return (
           <div key={book.id} className="grid grid-cols-12 gap-4 px-4 py-4 bg-card border-b border-border last:border-0 hover:bg-accent/30 transition-colors items-center">
             {/* Book */}
@@ -248,15 +218,6 @@ export default function LentBooksList({ books, onUpdated }) {
                     <CalendarPlus className="w-4 h-4 mr-2" />
                     Extend Lending Period
                   </DropdownMenuItem>
-                  {isOverdue && (
-                    <DropdownMenuItem
-                      onClick={() => setRequestingExtension(book.id)}
-                      className="text-amber-600"
-                    >
-                      <AlertCircle className="w-4 h-4 mr-2" />
-                      Request Extension
-                    </DropdownMenuItem>
-                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -273,79 +234,6 @@ export default function LentBooksList({ books, onUpdated }) {
         />
       )}
 
-      {/* Extension Request Modal */}
-      {requestingExtension && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-2xl w-full max-w-md shadow-xl p-6">
-            <h3 className="font-medium text-lg mb-4">Request Extension</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              How many extra days do you need?
-            </p>
-
-            {(waitlists[requestingExtension]?.length > 0) && (
-              <div className="flex items-start gap-2 mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                <span>
-                  <strong>{waitlists[requestingExtension].length} {waitlists[requestingExtension].length === 1 ? "person is" : "people are"} waiting</strong> for this book. Extending the loan will keep them waiting longer — you may want to decline.
-                </span>
-              </div>
-            )}
-
-            <div className="space-y-4">
-              <div>
-                <label className="text-xs text-muted-foreground mb-2 block">Extra Days</label>
-                <div className="flex gap-2">
-                  {[7, 14, 21, 30].map((days) => (
-                    <button
-                      key={days}
-                      onClick={() => setExtensionDays(days)}
-                      className={`flex-1 py-2 text-sm rounded-lg border ${
-                        extensionDays === days
-                          ? "bg-primary text-primary-foreground border-primary"
-                          : "bg-background border-border hover:bg-accent"
-                      }`}
-                    >
-                      +{days}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs text-muted-foreground mb-2 block">Reason (optional)</label>
-                <textarea
-                  value={extensionReason}
-                  onChange={(e) => setExtensionReason(e.target.value)}
-                  placeholder="Briefly explain why you need more time..."
-                  className="w-full p-3 text-sm border border-border rounded-lg resize-none"
-                  rows={3}
-                />
-              </div>
-
-              <div className="flex gap-2 pt-2">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setRequestingExtension(null);
-                    setExtensionDays(7);
-                    setExtensionReason("");
-                  }}
-                  className="flex-1"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={() => handleRequestExtension(books.find(b => b.id === requestingExtension))}
-                  disabled={sending}
-                  className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
-                >
-                  {sending ? "Sending..." : "Send Request"}
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
