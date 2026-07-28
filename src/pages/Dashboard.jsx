@@ -70,8 +70,13 @@ export default function Dashboard() {
       setActiveTab(tab);
     }
   }, [location.search]);
-  const [totalLentBooks, setTotalLentBooks] = useState(0);
   const [totalBorrowedBooks, setTotalBorrowedBooks] = useState(0);
+  // Derived from libraryBooks so the badge stays in sync after any book
+  // mutation (mark returned, checkout, delete) — no separate state to keep
+  // in lockstep.
+  const totalLentBooks = Object.values(libraryBooks)
+    .flat()
+    .filter((b) => b.status === "checked_out").length;
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [pendingRequests, setPendingRequests] = useState(0);
   const [showTutorial, setShowTutorial] = useState(false);
@@ -182,16 +187,13 @@ export default function Dashboard() {
       setLibraries(libs);
       
       const booksByLibrary = {};
-      let totalLent = 0;
       
       for (const lib of libs) {
         const books = await base44.entities.Book.filter({ library_id: lib.id });
         booksByLibrary[lib.id] = books;
-        totalLent += books.filter(b => b.status === "checked_out").length;
       }
       
       setLibraryBooks(booksByLibrary);
-      setTotalLentBooks(totalLent);
     } catch (e) {
       console.error("Failed to load libraries", e);
     } finally {
