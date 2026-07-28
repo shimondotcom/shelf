@@ -1,12 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, MapPin } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import BookCard from "../components/BookCard";
 import CheckoutModal from "../components/CheckoutModal";
 import BookDetailModal from "../components/BookDetailModal";
 import JoinWaitlistModal from "../components/JoinWaitlistModal";
+import Shelf3DCanvas from "@/components/shelf3d/Shelf3DCanvas";
+import Shelf3DOverlay from "@/components/shelf3d/Shelf3DOverlay";
 
 export default function ShelfPage() {
   const { username, locationSlug } = useParams();
@@ -17,6 +18,8 @@ export default function ShelfPage() {
   const [detailBook, setDetailBook] = useState(null);
   const [waitlistBook, setWaitlistBook] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(null);
+  const [selectedBook3D, setSelectedBook3D] = useState(null);
+  const canvasRef = useRef(null);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -113,17 +116,25 @@ export default function ShelfPage() {
             <p className="text-muted-foreground">No books on this shelf yet.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {books.map((book) => (
-              <BookCard
-                key={book.id}
-                book={book}
-                isOwner={false}
-                onCheckout={() => setCheckoutBook(book)}
-                onJoinWaitlist={() => setWaitlistBook(book)}
-                onClick={() => setDetailBook({ ...book, ownerName: library.owner_name })}
-              />
-            ))}
+          <div className="relative w-full h-[72vh] min-h-[460px] rounded-xl overflow-hidden border border-border shadow-sm bg-[hsl(var(--background))]">
+            <Shelf3DCanvas
+              ref={canvasRef}
+              books={books}
+              selectedBookId={selectedBook3D?.id ?? null}
+              onSelectBook={(b) => setSelectedBook3D(b)}
+            />
+            <Shelf3DOverlay
+              books={books}
+              selectedBook={selectedBook3D}
+              onClose={() => setSelectedBook3D(null)}
+              onNav={(cmd) => {
+                if (typeof cmd?.dir === "number") canvasRef.current?.scrollBy(cmd.dir);
+                else if (typeof cmd?.index === "number") canvasRef.current?.scrollToBook(cmd.index);
+              }}
+              onBorrow={(b) => { setSelectedBook3D(null); setCheckoutBook(b); }}
+              onWaitlist={(b) => { setSelectedBook3D(null); setWaitlistBook(b); }}
+              onDetails={(b) => { setSelectedBook3D(null); setDetailBook({ ...b, ownerName: library.owner_name }); }}
+            />
           </div>
         )}
 
