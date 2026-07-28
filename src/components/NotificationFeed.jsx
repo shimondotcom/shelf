@@ -17,13 +17,11 @@ const typeConfig = {
 export default function NotificationFeed({ userEmail, onUnreadChange }) {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [currentUser, setCurrentUser] = useState(null);
   const [ratingNotification, setRatingNotification] = useState(null);
 
   useEffect(() => {
     if (!userEmail) return;
     load();
-    base44.auth.me().then(setCurrentUser).catch(() => {});
   }, [userEmail]);
 
   const handleRated = async (notification) => {
@@ -120,10 +118,13 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
         );
       })}
 
-      {ratingNotification && currentUser && (
+      {ratingNotification && (
         <RateBorrowerModal
-          notification={ratingNotification}
-          currentUser={currentUser}
+          borrowerEmail={ratingNotification.borrower_email}
+          borrowerName={ratingNotification.borrower_name}
+          bookId={ratingNotification.book_id}
+          bookTitle={ratingNotification.book_title}
+          notificationId={ratingNotification.id}
           onSaved={() => handleRated(ratingNotification)}
           onClose={() => setRatingNotification(null)}
         />

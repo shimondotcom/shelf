@@ -3,7 +3,7 @@ import { User, Star } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import StarRating from "@/components/StarRating";
-import ReviewModal from "@/components/ReviewModal";
+import RateBorrowerModal from "@/components/RateBorrowerModal";
 
 export default function LendingHistoryList({ bookId }) {
   const [history, setHistory] = useState([]);
@@ -92,10 +92,13 @@ export default function LendingHistoryList({ bookId }) {
         })}
       </div>
 
-      {reviewing && currentUser && (
-        <ReviewModal
-          historyRecord={reviewing}
-          currentUser={currentUser}
+      {reviewing && (
+        <RateBorrowerModal
+          borrowerEmail={reviewing.borrower_email}
+          borrowerName={reviewing.borrower_name}
+          bookId={reviewing.book_id}
+          bookTitle={reviewing.book_title}
+          lendingHistoryId={reviewing.id}
           onSaved={handleReviewSaved}
           onClose={() => setReviewing(null)}
         />

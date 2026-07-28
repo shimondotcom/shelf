@@ -4,10 +4,21 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import StarRating from "@/components/StarRating";
 
-// Lightweight, stars-only prompt for a lender to rate a borrower after a
-// book comes back. Saves a Review record with just the overall rating.
-// `notification` is the book_returned_lender Notification; `currentUser` is the lender.
-export default function RateBorrowerModal({ notification, currentUser, onSaved, onClose }) {
+// The single, streamlined borrower-rating prompt for the whole app. Used from
+// the "book returned" notification AND from a book's lending-history row, so
+// there is only one rating UI. Stars only — the backend links the review to
+// the matching loan (and de-dupes) so a loan can't be rated twice from
+// different entry points.
+export default function RateBorrowerModal({
+  borrowerEmail,
+  borrowerName,
+  bookId,
+  bookTitle,
+  lendingHistoryId,
+  notificationId,
+  onSaved,
+  onClose,
+}) {
   const [rating, setRating] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -21,12 +32,13 @@ export default function RateBorrowerModal({ notification, currentUser, onSaved, 
     setError(null);
     try {
       const { data } = await base44.functions.invoke("submitReview", {
-        reviewee_email: notification.borrower_email,
-        reviewee_name: notification.borrower_name || "",
-        book_id: notification.book_id,
-        book_title: notification.book_title,
+        reviewee_email: borrowerEmail,
+        reviewee_name: borrowerName || "",
+        book_id: bookId,
+        book_title: bookTitle,
+        lending_history_id: lendingHistoryId,
+        notification_id: notificationId,
         rating,
-        notification_id: notification.id,
       });
       onSaved?.(data?.review);
     } catch (e) {
@@ -47,9 +59,9 @@ export default function RateBorrowerModal({ notification, currentUser, onSaved, 
         <div className="p-5 space-y-5 text-center">
           <p className="text-sm text-muted-foreground">
             How was lending{" "}
-            <span className="font-medium text-foreground">"{notification.book_title}"</span>
-            {notification.borrower_name && (
-              <> to <span className="font-medium text-foreground">{notification.borrower_name}</span></>
+            <span className="font-medium text-foreground">"{bookTitle}"</span>
+            {borrowerName && (
+              <> to <span className="font-medium text-foreground">{borrowerName}</span></>
             )}?
           </p>
 

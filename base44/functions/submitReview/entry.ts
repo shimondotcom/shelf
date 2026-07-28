@@ -31,22 +31,83 @@ export default async function(req) {
     const reviewer_email = user.email;
     const reviewer_name = user.full_name || '';
 
+    // Resolve the loan this review belongs to so the loan shows as already
+    // reviewed and can't be rated twice from another entry point (e.g. the
+    // "book returned" notification then the book page's lending history).
+    // Callers may pass lending_history_id directly (book page) or just
+    // book_id + reviewee_email (notification), in which case we find the most
+    // recent returned loan for that borrower/book.
+    let resolvedHistoryId = lending_history_id || null;
+    let resolvedOnTime = returned_on_time;
+    if (!resolvedHistoryId && book_id && reviewee_email) {
+      try {
+        const candidates = await base44.asServiceRole.entities.LendingHistory.filter({
+          book_id,
+          borrower_email: reviewee_email,
+        });
+        const returned = candidates
+          .filter((h) => h.status === "returned_on_time" || h.status === "returned_late")
+          .sort(
+            (a, b) =>
+              new Date(b.returned_date || b.checked_out_date) -
+              new Date(a.returned_date || a.checked_out_date)
+          );
+        if (returned[0]) resolvedHistoryId = returned[0].id;
+      } catch (e) {
+        console.error("Failed to resolve lending_history_id:", e.message);
+      }
+    }
+    // Derive "on time" from the loan's days_overdue when the caller didn't
+    // specify it (the streamlined rating UI doesn't capture it).
+    if (resolvedOnTime === undefined && resolvedHistoryId) {
+      try {
+        const h = await base44.asServiceRole.entities.LendingHistory.get(resolvedHistoryId);
+        resolvedOnTime = (h.days_overdue || 0) === 0;
+      } catch (e) {
+        resolvedOnTime = true;
+      }
+    }
+
+    // De-dupe: if a review already exists for this loan, update it instead of
+    // creating a second record (re-rating the same loan from another entry point).
+    let review;
+    if (resolvedHistoryId) {
+      try {
+        const existing = await base44.asServiceRole.entities.Review.filter({
+          lending_history_id: resolvedHistoryId,
+        });
+        if (existing[0]) {
+          review = await base44.asServiceRole.entities.Review.update(existing[0].id, {
+            rating,
+            condition_score: condition_score || rating,
+            communication_score: communication_score || rating,
+            returned_on_time: resolvedOnTime !== undefined ? resolvedOnTime : true,
+            comment: comment || "",
+          });
+        }
+      } catch (e) {
+        console.error("Duplicate review check failed:", e.message);
+      }
+    }
+
     // Persist the review (service role so the function owns the write even
     // though RLS on Review would also allow the reviewer themselves).
-    const review = await base44.asServiceRole.entities.Review.create({
-      lending_history_id: lending_history_id || null,
-      book_id: book_id || null,
-      book_title: book_title || '',
-      reviewer_email,
-      reviewer_name,
-      reviewee_email,
-      reviewee_name: reviewee_name || '',
-      rating,
-      condition_score: condition_score || rating,
-      communication_score: communication_score || rating,
-      returned_on_time: returned_on_time !== undefined ? returned_on_time : true,
-      comment: comment || '',
-    });
+    if (!review) {
+      review = await base44.asServiceRole.entities.Review.create({
+        lending_history_id: resolvedHistoryId,
+        book_id: book_id || null,
+        book_title: book_title || "",
+        reviewer_email,
+        reviewer_name,
+        reviewee_email,
+        reviewee_name: reviewee_name || "",
+        rating,
+        condition_score: condition_score || rating,
+        communication_score: communication_score || rating,
+        returned_on_time: resolvedOnTime !== undefined ? resolvedOnTime : true,
+        comment: comment || "",
+      });
+    }
 
     // In-app notifications to BOTH parties, keyed by email so they resolve
     // whenever that person is (or becomes) a registered user.
