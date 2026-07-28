@@ -8,6 +8,14 @@ Deno.serve(async (req) => {
 
     const uname = String(username).toLowerCase();
 
+    // Treat "null", "undefined", and empty strings (which leak in when a
+    // library was created without a slug and the share link naively embedded
+    // it) as "no slug" — fall back to the owner's first library so the link
+    // still resolves.
+    const slugRaw = locationSlug == null ? '' : String(locationSlug).trim();
+    const slugLower = slugRaw.toLowerCase();
+    const hasSlug = slugRaw && slugLower !== 'null' && slugLower !== 'undefined';
+
     // Service role: resolve the shelf owner and their books regardless of who is viewing.
     const users = await base44.asServiceRole.entities.User.filter({ username: uname });
     const owner = users[0];
@@ -18,9 +26,15 @@ Deno.serve(async (req) => {
     let libraries = allLibs;
 
     let library = null;
-    if (locationSlug) {
-      library = libraries.find((l) => l.slug === locationSlug) || null;
+    if (hasSlug) {
+      library = libraries.find((l) => l.slug === slugRaw) || null;
+    } else if (slugLower === 'null' || slugLower === 'undefined') {
+      // The share link embedded a missing slug (library created without one).
+      // Pick the owner's library that actually has no slug so the right shelf
+      // shows even for these broken links.
+      library = libraries.find((l) => !l.slug || l.slug === '') || null;
     } else {
+      // No slug segment at all (the simple /shelf/:username form) — first library.
       library = libraries[0] || null;
     }
 
