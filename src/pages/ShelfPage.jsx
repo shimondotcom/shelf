@@ -7,7 +7,6 @@ import BookCard from "../components/BookCard";
 import CheckoutModal from "../components/CheckoutModal";
 import BookDetailModal from "../components/BookDetailModal";
 import JoinWaitlistModal from "../components/JoinWaitlistModal";
-import Shelf3D from "../components/Shelf3D";
 
 export default function ShelfPage() {
   const { username, locationSlug } = useParams();
@@ -108,10 +107,25 @@ export default function ShelfPage() {
           <span><strong className="text-foreground font-medium">{books.filter(b => b.status === "available").length}</strong> available</span>
         </div>
 
-        <Shelf3D
-          books={books}
-          onSelect={(book) => setDetailBook({ ...book, ownerName: library.owner_name })}
-        />
+        {books.length === 0 ? (
+          <div className="text-center py-16 border border-dashed border-border rounded-xl">
+            <div className="text-4xl mb-3">📖</div>
+            <p className="text-muted-foreground">No books on this shelf yet.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {books.map((book) => (
+              <BookCard
+                key={book.id}
+                book={book}
+                isOwner={false}
+                onCheckout={() => setCheckoutBook(book)}
+                onJoinWaitlist={() => setWaitlistBook(book)}
+                onClick={() => setDetailBook({ ...book, ownerName: library.owner_name })}
+              />
+            ))}
+          </div>
+        )}
 
         {/* CTA to create own library - only for logged-out users */}
         {isAuthenticated === false && (
