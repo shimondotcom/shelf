@@ -1,4 +1,56 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.40';
+import { appendUnsubscribeLink, shouldSkipEmail } from "../../shared/emailUnsubscribe.ts";
+
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const RESEND_FROM = "Shelf <hello@shelf.is>";
+const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app";
+
+async function sendEmail({ to, subject, html }) {
+  html = appendUnsubscribeLink(html, to);
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${RESEND_API_KEY}`,
+    },
+    body: JSON.stringify({ from: RESEND_FROM, to, subject, html }),
+  });
+  if (!res.ok) throw new Error(`Resend error: ${await res.text()}`);
+  return res.json();
+}
+
+function starRow(rating) {
+  const filled = '★'.repeat(rating);
+  const empty = '☆'.repeat(5 - rating);
+  return `<span style="font-size:30px;letter-spacing:4px;color:#f5a623;">${filled}${empty}</span>`;
+}
+
+// Branded HTML email matching Shelf's other transactional templates
+// (gradient header, white card, footer). Includes a CTA button so the
+// recipient can jump straight to where the review is visible.
+function buildReviewEmail({ recipientName, subtitle, intro, bookTitle, rating, comment, ctaUrl, ctaLabel }) {
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.6;color:#333;background:#faf8f5;margin:0;padding:0;">
+  <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+    <div style="background:linear-gradient(135deg,#6b3a2a 0%,#8B4513 100%);padding:32px 32px 24px;text-align:center;">
+      <div style="font-size:36px;margin-bottom:6px;">📚</div>
+      <h1 style="margin:0;color:#fff;font-family:Georgia,serif;font-size:24px;font-weight:400;">${subtitle}</h1>
+    </div>
+    <div style="padding:28px 32px;">
+      <p style="margin:0 0 4px;color:#4a3728;font-size:15px;">Hi ${recipientName || 'there'},</p>
+      <p style="margin:0 0 20px;color:#666;font-size:15px;">${intro}</p>
+      <div style="text-align:center;margin:8px 0 24px;">${starRow(rating)}</div>
+      ${bookTitle ? `<div style="background:#faf8f5;border:1px solid #f0ebe4;border-radius:10px;padding:16px 20px;margin:0 0 24px;text-align:center;"><span style="font-size:11px;color:#9a8f80;text-transform:uppercase;letter-spacing:0.06em;">For the book</span><div style="font-size:15px;font-weight:600;color:#4a3728;margin-top:4px;">${bookTitle}</div></div>` : ''}
+      ${comment ? `<div style="background:#faf8f5;border-left:3px solid #8B4513;border-radius:6px;padding:14px 18px;margin:0 0 24px;font-style:italic;color:#555;font-size:14px;">&ldquo;${comment}&rdquo;</div>` : ''}
+      <div style="text-align:center;margin:32px 0 8px;">
+        <a href="${ctaUrl}" style="display:inline-block;background:#8B4513;color:#fff;text-decoration:none;padding:13px 32px;border-radius:8px;font-weight:600;font-size:15px;">${ctaLabel}</a>
+      </div>
+    </div>
+    <div style="padding:20px 32px;border-top:1px solid #f0ebe4;text-align:center;background:#faf8f5;">
+      <p style="margin:0;color:#aaa;font-size:11px;">You're receiving this email from <a href="${appUrl}" style="color:#8B4513;text-decoration:none;">Shelf</a>.</p>
+    </div>
+  </div>
+</body></html>`;
+}
 
 // Records a lender's review of a borrower and notifies both parties.
 // In-app notifications are written via the service role keyed by email, so a
@@ -150,27 +202,51 @@ export default async function(req) {
       }
     }
 
-    // Best-effort email to both parties. SendEmail only reaches registered
-    // users; for anyone not registered yet, the in-app notification above is
-    // the durable record they'll see on signup — so a failed send is fine.
-    const emailSubject = `You received a ${rating}-star review on Shelf`;
-    const emailBody = `Hi ${reviewee_name || 'there'},\n\n${reviewer_name || 'A lender'} just left you a ${rating}-star review${book_title ? ` for "${book_title}"` : ''} on Shelf.${comment ? `\n\nTheir note: "${comment}"` : ''}\n\n— The Shelf Team`;
+    // Best-effort email to both parties, sent via Resend with the branded
+    // HTML template used across Shelf's transactional emails. Each message
+    // includes a button linking to the recipient's profile, where their
+    // borrower reviews are visible. A review is a direct consequence of a
+    // loan the recipient participated in, so we treat it as transactional —
+    // it is still sent to users who opted out of marketing digests.
+    const profileUrl = `${appUrl}/profile`;
     try {
-      await base44.asServiceRole.integrations.Core.SendEmail({
-        to: reviewee_email,
-        subject: emailSubject,
-        body: emailBody,
-      });
+      if (!(await shouldSkipEmail(base44, reviewee_email, "transactional"))) {
+        await sendEmail({
+          to: reviewee_email,
+          subject: `You received a ${rating}-star review on Shelf`,
+          html: buildReviewEmail({
+            recipientName: reviewee_name,
+            subtitle: 'You got a review on Shelf',
+            intro: `${reviewer_name || 'A lender'} just left you a ${rating}-star review${book_title ? ` for &ldquo;${book_title}&rdquo;` : ''} on Shelf.`,
+            bookTitle: book_title || '',
+            rating,
+            comment: comment || '',
+            ctaUrl: profileUrl,
+            ctaLabel: 'See your reviews on Shelf →',
+          }),
+        });
+      }
     } catch (e) {
       console.error('Borrower review email skipped:', e.message);
     }
     if (reviewer_email && reviewer_email !== reviewee_email) {
       try {
-        await base44.asServiceRole.integrations.Core.SendEmail({
-          to: reviewer_email,
-          subject: 'Your Shelf review was recorded',
-          body: `Hi ${reviewer_name || 'there'},\n\nYour ${rating}-star review of ${reviewee_name || reviewee_email}${book_title ? ` for "${book_title}"` : ''} has been saved.\n\n— The Shelf Team`,
-        });
+        if (!(await shouldSkipEmail(base44, reviewer_email, "transactional"))) {
+          await sendEmail({
+            to: reviewer_email,
+            subject: 'Your Shelf review was recorded',
+            html: buildReviewEmail({
+              recipientName: reviewer_name,
+              subtitle: 'Your review was saved',
+              intro: `Your ${rating}-star review of ${reviewee_name || reviewee_email}${book_title ? ` for &ldquo;${book_title}&rdquo;` : ''} has been saved on Shelf.`,
+              bookTitle: book_title || '',
+              rating,
+              comment: '',
+              ctaUrl: `${appUrl}/dashboard`,
+              ctaLabel: 'Go to your Shelf →',
+            }),
+          });
+        }
       } catch (e) {
         console.error('Lender review email skipped:', e.message);
       }
