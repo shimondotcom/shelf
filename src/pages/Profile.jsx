@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/AuthContext";
 import BorrowerScore from "@/components/BorrowerScore";
+import ProfileLendingHistory from "@/components/ProfileLendingHistory";
 
 export default function Profile() {
   const { user, logout } = useAuth();
@@ -163,6 +164,11 @@ export default function Profile() {
             <Save className="w-4 h-4" />
             {saving ? "Saving…" : saved ? "Saved!" : "Save Changes"}
           </Button>
+        </div>
+
+        {/* Lending history */}
+        <div className="mt-8">
+          <ProfileLendingHistory email={user.email} />
         </div>
 
         {/* Danger zone */}
