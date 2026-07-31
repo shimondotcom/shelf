@@ -79,6 +79,7 @@ export default function Dashboard() {
     .filter((b) => b.status === "checked_out").length;
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [pendingRequests, setPendingRequests] = useState(0);
+  const [friendCount, setFriendCount] = useState(null);
   const [showTutorial, setShowTutorial] = useState(false);
   const [showInvitePrompt, setShowInvitePrompt] = useState(false);
   const [inviteBookCount, setInviteBookCount] = useState(0);
@@ -99,6 +100,7 @@ export default function Dashboard() {
       loadUnreadCount();
       loadPendingRequestsCount();
       maybeShowInvitePrompt();
+      loadFriendCount();
       // Show tutorial for first-time users
       const hasSeenTutorial = localStorage.getItem("shelf_tutorial_seen");
       if (!hasSeenTutorial) {
@@ -155,6 +157,17 @@ export default function Dashboard() {
       setPendingRequests(items.length);
     } catch (e) {
       console.error("Failed to load pending requests", e);
+    }
+  };
+
+  const loadFriendCount = async () => {
+    try {
+      // Service-role fetch so case-mismatched connection emails aren't hidden
+      // by RLS — matches how the Friends page loads connections.
+      const res = await base44.functions.invoke("getMyConnections", {});
+      setFriendCount((res?.data?.connections || []).length);
+    } catch (e) {
+      console.error("Failed to load friend count", e);
     }
   };
 
@@ -302,9 +315,12 @@ export default function Dashboard() {
           </Link>
           <div className="flex items-center gap-2">
             <Link to="/friends">
-              <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
+              <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground relative">
                 <Share2 className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Share</span>
+                {friendCount === 0 && (
+                  <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-card" />
+                )}
               </Button>
             </Link>
             {currentUser?.role === "admin" && (
