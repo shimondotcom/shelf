@@ -88,6 +88,29 @@ Deno.serve(async (req) => {
           }),
         }).catch((e) => console.error('Extension email failed', e?.message));
       }
+
+      // Confirm the extension back to the lender (owner).
+      if (RESEND_API_KEY && ownerEmail) {
+        const lenderHtml = `
+          <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2b2018;">
+            <h2 style="font-family: Georgia, serif; color: #7a3b1a;">📚 Loan extended</h2>
+            <p>Hi ${ownerName || 'there'},</p>
+            <p>You extended the loan of <strong>"${book.title}"</strong> to ${book.borrower_name || book.borrower_email}.</p>
+            <p>New due date: <strong>${newDateFormatted}</strong>${oldDueDate ? ` (was ${new Date(oldDueDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })})` : ''}.</p>
+            ${trimmedNote ? `<p style="background:#faf5ef; border-left:3px solid #7a3b1a; padding:10px 14px; border-radius:6px;">"${trimmedNote}"</p>` : ''}
+            <p style="color:#8a7a6a; font-size:13px; margin-top:24px;">— Shelf</p>
+          </div>`;
+        await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${RESEND_API_KEY}` },
+          body: JSON.stringify({
+            from: RESEND_FROM,
+            to: ownerEmail,
+            subject: `You extended the loan of "${book.title}" to ${newDateFormatted}`,
+            html: lenderHtml,
+          }),
+        }).catch((e) => console.error('Lender extension email failed', e?.message));
+      }
     }
 
     return Response.json({ book: updated });
