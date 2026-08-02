@@ -31,6 +31,7 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
     const today = new Date();
     const todayStr = today.toISOString().split('T')[0];
+    const appUrl = Deno.env.get("BASE44_APP_URL") || 'https://shelf.is';
 
     // Date 3 days from now
     const soonDate = new Date(today);
@@ -60,7 +61,7 @@ Deno.serve(async (req) => {
         await sendEmail({
           to: book.borrower_email,
           subject: `Reminder: "${book.title}" is due back in 3 days`,
-          html: `${iconHtml}<p>Hi ${book.borrower_name || 'there'},</p><p>Just a heads-up that <strong>"${book.title}"</strong> is due back in 3 days, on <strong>${dueDateFormatted}</strong>.</p><p>If you need more time, just reach out to ${lenderName} to arrange an extension.</p><p>Happy reading!<br>Shelf 📚</p>`,
+          html: `${iconHtml}<p>Hi ${book.borrower_name || 'there'},</p><p>Just a heads-up that <strong>"${book.title}"</strong> is due back in 3 days, on <strong>${dueDateFormatted}</strong>.</p><p>If you need more time, you can request an extension right from Shelf — ${lenderName} gets a prompt to approve it.</p><p style="margin:24px 0;"><a href="${appUrl}/dashboard?tab=borrowed-books" style="display:inline-block; background:#7a3b1a; color:#fff; padding:10px 20px; border-radius:8px; text-decoration:none; font-weight:500;">Request an extension</a></p><p>Happy reading!<br>Shelf 📚</p>`,
         });
         sent++;
 
