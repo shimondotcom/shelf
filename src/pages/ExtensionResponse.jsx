@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { CheckCircle, XCircle, Loader2, ArrowLeft } from "lucide-react";
+import { CheckCircle, XCircle, Loader2, ArrowLeft, Users } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 
@@ -15,9 +15,11 @@ export default function ExtensionResponse() {
     
     const handleResponse = async () => {
       try {
+        const token = new URLSearchParams(window.location.search).get("t");
         const response = await base44.functions.invoke("handleExtensionRequest", {
           action,
           extensionRequestId: extensionId,
+          token,
         });
         setResult(response.data);
       } catch (err) {
@@ -83,6 +85,24 @@ export default function ExtensionResponse() {
             </>
           )}
 
+          {result?.status === "waitlist_blocked" && (
+            <>
+              <Users className="w-16 h-16 mx-auto mb-6 text-amber-500" />
+              <h1 className="font-fraunces text-3xl font-medium mb-4 text-amber-600">Someone's waiting for this book</h1>
+              <p className="text-muted-foreground text-lg mb-8">
+                {result.waitlist_count > 1
+                  ? `${result.waitlist_count} people are on the waitlist behind this borrower.`
+                  : "Someone is already on the waitlist for this book."}{" "}
+                One-click approval is paused so the next person gets their turn — head to your dashboard to decide whether to grant the extension anyway or hand off the book.
+              </p>
+              <Link to="/dashboard?tab=borrowed-books">
+                <Button className="bg-primary text-primary-foreground hover:bg-primary/90 mb-4">
+                  Go to Dashboard
+                </Button>
+              </Link>
+            </>
+          )}
+
           {error && (
             <>
               <XCircle className="w-16 h-16 mx-auto mb-6 text-red-600" />
@@ -91,11 +111,13 @@ export default function ExtensionResponse() {
             </>
           )}
 
-          <Link to="/dashboard">
-            <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
-              Go to Dashboard
-            </Button>
-          </Link>
+          {result?.status !== "waitlist_blocked" && (
+            <Link to="/dashboard">
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
+                Go to Dashboard
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
     </div>

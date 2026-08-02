@@ -27,20 +27,25 @@ async function sendEmail({ to, subject, html }) {
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-
     const body = await req.json();
     const { action, extensionRequestId } = body;
 
     if (action === 'request') {
+      // Borrower must be logged in to create the request.
+      const user = await base44.auth.me();
+      if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
       const { book_id, book_title, library_id, requested_due_date, reason } = body;
-      
+
       // Use the service role: the borrower needs to read a book that is checked
       // out to them (and its library), which their own RLS scope doesn't allow.
       const book = await base44.asServiceRole.entities.Book.get(book_id);
       const library = await base44.asServiceRole.entities.Library.get(library_id);
-      
+
+      // Opaque one-time token so the lender can approve/reject from the email
+      // link without logging in. crypto.randomUUID() is available in Deno.
+      const approvalToken = crypto.randomUUID();
+
       const extensionRequest = await base44.asServiceRole.entities.ExtensionRequest.create({
         book_id,
         book_title,
@@ -53,56 +58,52 @@ Deno.serve(async (req) => {
         reason: reason || '',
         status: 'pending',
         requested_date: new Date().toISOString().split('T')[0],
+        approval_token: approvalToken,
       });
 
-      // Send email to library owner
+      // Send email to library owner with a one-click approve button.
       const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app";
-      const approveUrl = `${appUrl}/extension/${extensionRequest.id}/approve`;
-      const rejectUrl = `${appUrl}/extension/${extensionRequest.id}/reject`;
+      const approveUrl = `${appUrl}/extension/${extensionRequest.id}/approve?t=${approvalToken}`;
+      const rejectUrl = `${appUrl}/extension/${extensionRequest.id}/reject?t=${approvalToken}`;
+
+      const dueDateFmt = (s) => new Date(s).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
       await sendEmail({
         to: library.owner_email,
-        subject: `${user.full_name} requested a loan extension for "${book_title}"`,
+        subject: `${user.full_name} needs a little more time with "${book_title}"`,
         html: `
           <!DOCTYPE html>
           <html>
           <head>
+            <meta charset="utf-8">
             <style>
-              body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
-              .header { text-align: center; padding: 30px 0; border-bottom: 2px solid #f0f0f0; }
-              .header h1 { font-size: 28px; color: #8B4513; margin: 0; }
-              .request-box { background: #f9f9f9; border-radius: 12px; padding: 24px; margin: 24px 0; }
-              .request-box h2 { font-size: 18px; margin: 0 0 12px; color: #2c1810; }
-              .detail-row { margin: 8px 0; font-size: 14px; }
-              .detail-label { font-weight: 600; color: #555; }
-              .reason { background: white; padding: 12px; border-radius: 8px; margin: 12px 0; font-style: italic; color: #666; }
-              .actions { text-align: center; margin: 24px 0; }
-              .btn { display: inline-block; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 0 8px; }
-              .btn-approve { background: #22c55e; color: white; }
-              .btn-reject { background: #ef4444; color: white; }
-              .footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e0e0e0; color: #888; font-size: 12px; }
+              body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #2c1810; max-width: 520px; margin: 0 auto; padding: 20px; }
+              .header { text-align: center; padding: 24px 0 12px; }
+              .header img { border-radius: 12px; }
+              .request-box { background: #faf5ef; border: 1px solid #e8ddcd; border-radius: 14px; padding: 24px; margin: 20px 0; text-align: center; }
+              .request-box h2 { font-size: 19px; margin: 0 0 14px; color: #2c1810; font-family: Georgia, serif; }
+              .detail-row { margin: 6px 0; font-size: 14px; color: #555; }
+              .detail-label { font-weight: 600; color: #2c1810; }
+              .reason { background: #fff; padding: 12px 16px; border-radius: 8px; margin: 14px 0; font-style: italic; color: #666; font-size: 14px; }
+              .btn-approve { display: inline-block; padding: 14px 36px; border-radius: 9px; text-decoration: none; font-weight: 600; font-size: 16px; background: #22c55e; color: #ffffff; }
+              .btn-decline { display: inline-block; margin-top: 14px; font-size: 13px; color: #888; text-decoration: underline; }
+              .footer { text-align: center; margin-top: 28px; padding-top: 18px; border-top: 1px solid #e0d6c7; color: #8a7a6a; font-size: 12px; }
             </style>
           </head>
           <body>
             <div class="header">
-              <h1>📚 Extension Request</h1>
+              <img src="https://media.base44.com/images/public/69dce11f21a53c36c64f1f25/affd6d008_generated_image.png" alt="Shelf" width="56" height="56" style="border-radius:12px;" />
             </div>
             <div class="request-box">
-              <h2>${user.full_name} is requesting more time</h2>
+              <h2>${user.full_name} is asking for more time</h2>
               <div class="detail-row"><span class="detail-label">Book:</span> ${book_title}</div>
-              <div class="detail-row"><span class="detail-label">Current Due Date:</span> ${new Date(book.due_date).toLocaleDateString()}</div>
-              <div class="detail-row"><span class="detail-label">Requested New Due Date:</span> ${new Date(requested_due_date).toLocaleDateString()}</div>
+              <div class="detail-row"><span class="detail-label">Due now:</span> ${dueDateFmt(book.due_date)}</div>
+              <div class="detail-row"><span class="detail-label">Requested until:</span> ${dueDateFmt(requested_due_date)}</div>
               ${reason ? `<div class="reason">"${reason}"</div>` : ''}
-              <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 24px auto 0;">
-                <tr>
-                  <td style="padding: 0 6px;">
-                    <a href="${approveUrl}" style="display: inline-block; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; background: #22c55e; color: #ffffff;">&#10003; Approve</a>
-                  </td>
-                  <td style="padding: 0 6px;">
-                    <a href="${rejectUrl}" style="display: inline-block; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; background: #ef4444; color: #ffffff;">&#10007; Decline</a>
-                  </td>
-                </tr>
-              </table>
+              <p style="font-size: 13px; color: #666; margin: 16px 0 20px;">One click — no sign-in needed.</p>
+              <a href="${approveUrl}" class="btn-approve">✓ Approve extension</a>
+              <br />
+              <a href="${rejectUrl}" class="btn-decline">Decline this request</a>
             </div>
             <div class="footer">
               <p>This request will expire in 7 days if not responded to.</p>
@@ -116,6 +117,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'approve' || action === 'reject') {
+      const { token } = body;
       let extensionRequest;
       try {
         extensionRequest = await base44.asServiceRole.entities.ExtensionRequest.get(extensionRequestId);
@@ -126,10 +128,15 @@ Deno.serve(async (req) => {
         return Response.json({ error: 'This extension request could not be found. It may have already been removed.' }, { status: 404 });
       }
 
-      // Verify the user is the library owner
-      const library = await base44.asServiceRole.entities.Library.get(extensionRequest.library_id);
-      if (library.owner_email !== user.email) {
-        return Response.json({ error: 'Unauthorized' }, { status: 403 });
+      // Authorize: a valid one-click token (from the email) OR the logged-in
+      // library owner. The token path lets lenders approve without signing in.
+      const oneClick = !!(token && extensionRequest.approval_token && extensionRequest.approval_token === token);
+      if (!oneClick) {
+        const user = await base44.auth.me();
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+        if (extensionRequest.owner_email !== user.email && user.role !== 'admin') {
+          return Response.json({ error: 'Unauthorized' }, { status: 403 });
+        }
       }
 
       // Idempotent: if already responded to, just return the existing status.
@@ -137,17 +144,22 @@ Deno.serve(async (req) => {
         return Response.json({ success: true, status: extensionRequest.status, alreadyHandled: true });
       }
 
-      await base44.asServiceRole.entities.ExtensionRequest.update(extensionRequestId, {
-        status: action === 'approve' ? 'approved' : 'rejected',
-      });
-
       if (action === 'approve') {
-        // Update the book's due date
-        await base44.asServiceRole.entities.Book.update(extensionRequest.book_id, {
-          due_date: extensionRequest.requested_due_date,
-        });
+        // One-click approval must not jump someone queued on the waitlist.
+        // A logged-in owner approving from the dashboard is allowed to override.
+        if (oneClick) {
+          const waitlist = await base44.asServiceRole.entities.Waitlist.filter({ book_id: extensionRequest.book_id });
+          if (waitlist.length > 0) {
+            return Response.json({ success: true, status: 'waitlist_blocked', waitlist_count: waitlist.length });
+          }
+        }
 
-        // Notify borrower
+        await base44.asServiceRole.entities.ExtensionRequest.update(extensionRequestId, { status: 'approved' });
+        await base44.asServiceRole.entities.Book.update(extensionRequest.book_id, { due_date: extensionRequest.requested_due_date });
+
+        const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app";
+        const newDateFmt = new Date(extensionRequest.requested_due_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
         await base44.asServiceRole.integrations.Core.SendEmail({
           to: extensionRequest.borrower_email,
           subject: `Extension approved for "${extensionRequest.book_title}"`,
@@ -156,14 +168,18 @@ Deno.serve(async (req) => {
             <body style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
               <h2 style="color: #22c55e;">✓ Extension Approved</h2>
               <p>Good news! Your extension request for <strong>${extensionRequest.book_title}</strong> has been approved.</p>
-              <p><strong>New Due Date:</strong> ${new Date(extensionRequest.requested_due_date).toLocaleDateString()}</p>
+              <p><strong>New Due Date:</strong> ${newDateFmt}</p>
               <p>Please return the book by this date. Enjoy reading!</p>
+              <p><a href="${appUrl}/dashboard?tab=borrowed-books" style="display:inline-block;background:#7a3b1a;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;">View my borrowed books</a></p>
             </body>
             </html>
           `,
         });
+
+        return Response.json({ success: true, status: 'approved' });
       } else {
-        // Notify borrower
+        await base44.asServiceRole.entities.ExtensionRequest.update(extensionRequestId, { status: 'rejected' });
+
         await sendEmail({
           to: extensionRequest.borrower_email,
           subject: `Extension request for "${extensionRequest.book_title}"`,
@@ -178,9 +194,9 @@ Deno.serve(async (req) => {
             </html>
           `,
         });
-      }
 
-      return Response.json({ success: true, status: action === 'approve' ? 'approved' : 'rejected' });
+        return Response.json({ success: true, status: 'rejected' });
+      }
     }
 
     return Response.json({ error: 'Invalid action' }, { status: 400 });

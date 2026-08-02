@@ -46,7 +46,8 @@
       "enum": [
         "pending",
         "approved",
-        "rejected"
+        "rejected",
+        "waitlist_blocked"
       ],
       "default": "pending"
     },
@@ -54,6 +55,11 @@
       "type": "string",
       "title": "Requested Date",
       "format": "date"
+    },
+    "approval_token": {
+      "type": "string",
+      "title": "Approval Token",
+      "description": "Opaque one-time token that lets the lender approve/reject from the email without logging in"
     }
   },
   "required": [
