@@ -5,7 +5,7 @@ const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.base44.app";
 
-// Users with fewer than this many friends get nudged weekly.
+// Users with fewer than this many friends get nudged monthly.
 const FRIEND_GOAL = 5;
 
 async function sendEmail({ to, subject, html }) {
@@ -71,11 +71,11 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
-    // Only re-send if the last nudge was more than 6 days ago (weekly cadence,
+    // Only re-send if the last nudge was more than ~29 days ago (monthly cadence,
     // with a little slack so a slightly-early run doesn't skip everyone).
     const now = new Date();
     const cutoff = new Date(now);
-    cutoff.setDate(cutoff.getDate() - 6);
+    cutoff.setDate(cutoff.getDate() - 29);
 
     const [allUsers, allConnections] = await Promise.all([
       base44.asServiceRole.entities.User.list(),
