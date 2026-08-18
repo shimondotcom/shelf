@@ -1,7 +1,8 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
-// How many suggestions to surface in the "Suggested for you" list.
-const MAX_RESULTS = 8;
+// Return every friends-of-friends candidate — the UI cycles through them as
+// the user dismisses ("No") individual cards, so we don't cap here.
+const MAX_RESULTS = 50;
 
 Deno.serve(async (req) => {
   try {

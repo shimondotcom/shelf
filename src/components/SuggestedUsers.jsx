@@ -5,6 +5,10 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 
 const DISMISS_KEY = "shelf_suggested_dismissed";
+const NO_IDS_KEY = "shelf_suggested_no_ids";
+const ACCEPTED_KEY = "shelf_suggested_accepted";
+// How many cards to show at once in the grid.
+const PAGE_SIZE = 8;
 
 // Warm, Shelf-palette avatar colors keyed off the name so the same person
 // always gets the same color.
@@ -31,15 +35,33 @@ const initials = (name = "") => {
   return (parts[0][0] + (parts[1]?.[0] || "")).toUpperCase();
 };
 
+const loadNoIds = () => {
+  try {
+    const raw = localStorage.getItem(NO_IDS_KEY) || "";
+    return new Set(raw.split(",").filter(Boolean));
+  } catch {
+    return new Set();
+  }
+};
+const saveNoIds = (set) => {
+  localStorage.setItem(NO_IDS_KEY, [...set].join(","));
+};
+
 /**
  * "Suggested for you" grid of Shelf members to connect with — friends-of-
  * friends only. Renders nothing while loading or if there are no suggestions.
- * `onAdded` fires after a successful add so parents can refresh.
+ * The user can turn down an individual card ("No") — it won't reappear — and
+ * once they accept one, the section hides. `onAdded` fires after a successful
+ * add so parents can refresh.
  */
 export default function SuggestedUsers({ onAdded }) {
   const [suggestions, setSuggestions] = useState(null); // null = loading
   const [adding, setAdding] = useState(null);
   const [added, setAdded] = useState(new Set());
+  const [noIds, setNoIds] = useState(loadNoIds);
+  const [accepted, setAccepted] = useState(
+    () => localStorage.getItem(ACCEPTED_KEY) === "1"
+  );
   const [dismissed, setDismissed] = useState(
     () => localStorage.getItem(DISMISS_KEY) === "1"
   );
@@ -72,6 +94,9 @@ export default function SuggestedUsers({ onAdded }) {
     try {
       await base44.functions.invoke("addSuggestedFriend", { user_id: user.id });
       setAdded((prev) => new Set(prev).add(user.id));
+      // Once the user has accepted a suggestion, stop surfacing the section.
+      localStorage.setItem(ACCEPTED_KEY, "1");
+      setAccepted(true);
       onAdded?.();
     } catch (e) {
       console.error("Failed to add suggested friend", e);
@@ -80,8 +105,21 @@ export default function SuggestedUsers({ onAdded }) {
     }
   };
 
+  const handleNo = (user) => {
+    setNoIds((prev) => {
+      const next = new Set(prev).add(user.id);
+      saveNoIds(next);
+      return next;
+    });
+  };
+
   if (!suggestions) return null;
-  const visible = suggestions.filter((u) => !added.has(u.id));
+  // Once the user has accepted a suggested friend, hide the section entirely.
+  if (accepted) return null;
+
+  const visible = suggestions
+    .filter((u) => !added.has(u.id) && !noIds.has(u.id))
+    .slice(0, PAGE_SIZE);
   if (visible.length === 0) return null;
 
   if (dismissed) {
@@ -131,27 +169,30 @@ export default function SuggestedUsers({ onAdded }) {
           return (
             <div
               key={user.id}
-              className="flex flex-col items-center text-center bg-card border border-border rounded-2xl p-4"
+              className="relative flex flex-col items-center text-center bg-card border border-border rounded-2xl p-4"
             >
+              <button
+                type="button"
+                onClick={() => handleNo(user)}
+                aria-label={`No, not ${user.full_name}`}
+                title="No, remove this suggestion"
+                className="absolute top-2 right-2 text-muted-foreground/70 hover:text-foreground"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
               <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-medium ${colorFor(user.full_name)}`}>
                 {initials(user.full_name)}
               </div>
-              <p className="font-medium text-sm mt-2 w-full truncate">{user.full_name}</p>
+              <p className="font-medium text-sm mt-2 w-full truncate pr-4">{user.full_name}</p>
               <p className="text-xs text-muted-foreground mt-0.5 w-full truncate h-4">{mutualText}</p>
-              {added.has(user.id) ? (
-                <span className="mt-3 w-full text-xs font-medium text-green-600 border border-green-200 rounded-md py-1.5">
-                  Added
-                </span>
-              ) : (
-                <Button
-                  size="sm"
-                  onClick={() => handleAdd(user)}
-                  disabled={adding === user.id}
-                  className="mt-3 w-full bg-primary text-primary-foreground hover:bg-primary/90 h-8 text-xs"
-                >
-                  {adding === user.id ? "…" : "Add"}
-                </Button>
-              )}
+              <Button
+                size="sm"
+                onClick={() => handleAdd(user)}
+                disabled={adding === user.id}
+                className="mt-3 w-full bg-primary text-primary-foreground hover:bg-primary/90 h-8 text-xs"
+              >
+                {adding === user.id ? "…" : "Add"}
+              </Button>
             </div>
           );
         })}
