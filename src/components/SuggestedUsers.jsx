@@ -169,7 +169,7 @@ export default function SuggestedUsers({ onAdded }) {
           return (
             <div
               key={user.id}
-              className="relative flex flex-col items-center text-center bg-card border border-border rounded-2xl p-4"
+              className="group relative flex flex-col items-center text-center bg-card border border-border rounded-2xl p-4"
             >
               <button
                 type="button"
@@ -180,19 +180,26 @@ export default function SuggestedUsers({ onAdded }) {
               >
                 <X className="w-3.5 h-3.5" />
               </button>
-              <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-medium ${colorFor(user.full_name)}`}>
-                {initials(user.full_name)}
-              </div>
               {user.username ? (
                 <Link
                   to={`/shelf/${user.username}`}
-                  className="font-medium text-sm mt-2 w-full truncate pr-4 hover:underline"
                   title={`View ${user.full_name}'s shelf`}
+                  className="flex flex-col items-center w-full"
                 >
-                  {user.full_name}
+                  <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-medium ring-2 ring-transparent transition group-hover:ring-primary/30 ${colorFor(user.full_name)}`}>
+                    {initials(user.full_name)}
+                  </div>
+                  <span className="font-medium text-sm mt-2 w-full truncate pr-4 text-primary hover:underline">
+                    {user.full_name}
+                  </span>
                 </Link>
               ) : (
-                <p className="font-medium text-sm mt-2 w-full truncate pr-4">{user.full_name}</p>
+                <>
+                  <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-medium ${colorFor(user.full_name)}`}>
+                    {initials(user.full_name)}
+                  </div>
+                  <p className="font-medium text-sm mt-2 w-full truncate pr-4">{user.full_name}</p>
+                </>
               )}
               <p className="text-xs text-muted-foreground mt-0.5 w-full truncate h-4">{mutualText}</p>
               <Button
