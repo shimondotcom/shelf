@@ -183,7 +183,17 @@ export default function SuggestedUsers({ onAdded }) {
               <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-medium ${colorFor(user.full_name)}`}>
                 {initials(user.full_name)}
               </div>
-              <p className="font-medium text-sm mt-2 w-full truncate pr-4">{user.full_name}</p>
+              {user.username ? (
+                <Link
+                  to={`/shelf/${user.username}`}
+                  className="font-medium text-sm mt-2 w-full truncate pr-4 hover:underline"
+                  title={`View ${user.full_name}'s shelf`}
+                >
+                  {user.full_name}
+                </Link>
+              ) : (
+                <p className="font-medium text-sm mt-2 w-full truncate pr-4">{user.full_name}</p>
+              )}
               <p className="text-xs text-muted-foreground mt-0.5 w-full truncate h-4">{mutualText}</p>
               <Button
                 size="sm"

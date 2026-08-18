@@ -76,6 +76,7 @@ Deno.serve(async (req) => {
 
     const suggested = candidates.slice(0, MAX_RESULTS).map(({ user, mutuals, mutualCount }) => ({
       id: user.id,
+      username: user.username || null,
       full_name: user.full_name || (user.email ? user.email.split('@')[0] : 'Shelf member'),
       mutual_name: mutuals[0] ? (nameByEmail.get(mutuals[0]) || 'a friend') : null,
       mutual_count: mutualCount,
