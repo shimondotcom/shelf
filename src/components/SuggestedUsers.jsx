@@ -1,7 +1,10 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
+
+const DISMISS_KEY = "shelf_suggested_dismissed";
 
 // Warm, Shelf-palette avatar colors keyed off the name so the same person
 // always gets the same color.
@@ -37,10 +40,22 @@ export default function SuggestedUsers({ onAdded }) {
   const [suggestions, setSuggestions] = useState(null); // null = loading
   const [adding, setAdding] = useState(null);
   const [added, setAdded] = useState(new Set());
+  const [dismissed, setDismissed] = useState(
+    () => localStorage.getItem(DISMISS_KEY) === "1"
+  );
 
   useEffect(() => {
     load();
   }, []);
+
+  const dismiss = () => {
+    localStorage.setItem(DISMISS_KEY, "1");
+    setDismissed(true);
+  };
+  const restore = () => {
+    localStorage.removeItem(DISMISS_KEY);
+    setDismissed(false);
+  };
 
   const load = async () => {
     try {
@@ -69,13 +84,44 @@ export default function SuggestedUsers({ onAdded }) {
   const visible = suggestions.filter((u) => !added.has(u.id));
   if (visible.length === 0) return null;
 
+  if (dismissed) {
+    return (
+      <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-card/60 px-4 py-3">
+        <p className="text-sm text-muted-foreground">
+          Suggested friends are always available in the{" "}
+          <Link to="/friends" className="font-semibold text-primary hover:underline">
+            Share
+          </Link>{" "}
+          section, alongside your friends list.
+        </p>
+        <button
+          type="button"
+          onClick={restore}
+          className="text-sm font-semibold text-primary hover:underline whitespace-nowrap"
+        >
+          Show
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="mb-6">
       <div className="flex items-center justify-between mb-3">
         <h2 className="font-fraunces text-base font-semibold">Suggested for you</h2>
-        <Link to="/friends" className="text-sm font-semibold text-primary hover:underline">
-          See all
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link to="/friends" className="text-sm font-semibold text-primary hover:underline">
+            See all
+          </Link>
+          <button
+            type="button"
+            onClick={dismiss}
+            aria-label="Dismiss suggested friends"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
         {visible.map((user) => {
