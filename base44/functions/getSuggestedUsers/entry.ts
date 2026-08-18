@@ -4,6 +4,8 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 // the user dismisses ("No") individual cards, so we don't cap here.
 const MAX_RESULTS = 50;
 
+const slugify = (str) => String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14);
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -74,7 +76,30 @@ Deno.serve(async (req) => {
       return new Date(b.user.created_date || 0) - new Date(a.user.created_date || 0);
     });
 
-    const suggested = candidates.slice(0, MAX_RESULTS).map(({ user, mutuals, mutualCount }) => ({
+    const top = candidates.slice(0, MAX_RESULTS);
+
+    // Backfill a username for any suggested user missing one, so every card
+    // can link to a public shelf. Done once per user; subsequent calls skip.
+    const taken = new Set(
+      allUsers.map((u) => (u.username || '').toLowerCase()).filter(Boolean)
+    );
+    for (const { user } of top) {
+      if (user.username) continue;
+      let base = slugify(user.full_name) || slugify((user.email || '').split('@')[0]) || 'reader';
+      let candidate = base;
+      while (taken.has(candidate)) {
+        candidate = base + Math.random().toString(36).substring(2, 5);
+      }
+      taken.add(candidate);
+      try {
+        await base44.asServiceRole.entities.User.update(user.id, { username: candidate });
+        user.username = candidate;
+      } catch (e) {
+        // If the write fails, leave username null — the card just won't link.
+      }
+    }
+
+    const suggested = top.map(({ user, mutuals, mutualCount }) => ({
       id: user.id,
       username: user.username || null,
       full_name: user.full_name || (user.email ? user.email.split('@')[0] : 'Shelf member'),
