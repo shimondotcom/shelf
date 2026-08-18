@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CheckoutModal from "./CheckoutModal";
+import SuggestedUsers from "./SuggestedUsers";
 import BookDetailModal from "./BookDetailModal";
 import BookFilterBar, { applyBookFilters, getGenres } from "./BookFilterBar";
 import PullToRefresh from "./PullToRefresh";
@@ -72,30 +73,8 @@ export default function FriendsFeed() {
     );
   }
 
-  if (friendCount === 0) {
-    return (
-      <div className="text-center py-16 border border-dashed border-border rounded-2xl">
-        <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-        <h3 className="font-fraunces text-lg font-medium mb-1">No friends connected yet</h3>
-        <p className="text-muted-foreground text-sm mb-5 max-w-xs mx-auto">
-          Add friends to see what books they have available to borrow.
-        </p>
-        <Link to="/friends">
-          <Button className="bg-primary text-primary-foreground hover:bg-primary/90">Add Friends</Button>
-        </Link>
-      </div>
-    );
-  }
-
-  if (books.length === 0) {
-    return (
-      <div className="text-center py-16 border border-dashed border-border rounded-2xl">
-        <div className="text-4xl mb-3">📭</div>
-        <h3 className="font-fraunces text-lg font-medium mb-1">Your friends haven't added books yet</h3>
-        <p className="text-muted-foreground text-sm">Check back soon — or invite more friends!</p>
-      </div>
-    );
-  }
+  const noFriends = friendCount === 0;
+  const noBooks = !noFriends && books.length === 0;
 
   // Distinct friend (owner) names for the "borrow from" filter.
   const friendNames = [...new Set(books.map((b) => b.ownerName).filter(Boolean))].sort((a, b) => a.localeCompare(b));
@@ -119,7 +98,27 @@ export default function FriendsFeed() {
 
   return (
     <>
-    <PullToRefresh onRefresh={load}>
+      <SuggestedUsers onAdded={load} />
+
+      {noFriends ? (
+        <div className="text-center py-16 border border-dashed border-border rounded-2xl">
+          <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+          <h3 className="font-fraunces text-lg font-medium mb-1">No friends connected yet</h3>
+          <p className="text-muted-foreground text-sm mb-5 max-w-xs mx-auto">
+            Add friends to see what books they have available to borrow.
+          </p>
+          <Link to="/friends">
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90">Add Friends</Button>
+          </Link>
+        </div>
+      ) : noBooks ? (
+        <div className="text-center py-16 border border-dashed border-border rounded-2xl">
+          <div className="text-4xl mb-3">📭</div>
+          <h3 className="font-fraunces text-lg font-medium mb-1">Your friends haven't added books yet</h3>
+          <p className="text-muted-foreground text-sm">Check back soon — or invite more friends!</p>
+        </div>
+      ) : (
+        <PullToRefresh onRefresh={load}>
       <BookFilterBar
         query={query}
         onQueryChange={setQuery}
@@ -190,9 +189,10 @@ export default function FriendsFeed() {
         ))}
       </div>
       )}
-    </PullToRefresh>
+        </PullToRefresh>
+      )}
 
-    {detailBook && (
+      {detailBook && (
       <BookDetailModal
         book={detailBook}
         onBorrow={(b) => { setDetailBook(null); setBorrowBook(b); }}
