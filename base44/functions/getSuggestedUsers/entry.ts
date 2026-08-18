@@ -61,6 +61,9 @@ Deno.serve(async (req) => {
 
       const theirFriends = friendsByEmail.get(email) || new Set();
       const mutuals = [...theirFriends].filter((f) => myAcceptedFriends.has(f));
+      // Only suggest friends-of-friends — if someone has no mutual connection,
+      // don't surface random members.
+      if (mutuals.length === 0) continue;
       candidates.push({ user: u, mutuals, mutualCount: mutuals.length });
     }
 

@@ -29,9 +29,9 @@ const initials = (name = "") => {
 };
 
 /**
- * "Suggested for you" list of Shelf members to connect with, prioritizing
- * friends-of-friends. Renders nothing while loading or if there are no
- * suggestions. `onAdded` fires after a successful add so parents can refresh.
+ * "Suggested for you" grid of Shelf members to connect with — friends-of-
+ * friends only. Renders nothing while loading or if there are no suggestions.
+ * `onAdded` fires after a successful add so parents can refresh.
  */
 export default function SuggestedUsers({ onAdded }) {
   const [suggestions, setSuggestions] = useState(null); // null = loading
@@ -77,30 +77,31 @@ export default function SuggestedUsers({ onAdded }) {
           See all
         </Link>
       </div>
-      <div className="bg-card border border-border rounded-2xl divide-y divide-border overflow-hidden">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
         {visible.map((user) => {
-          const mutualText = user.mutual_count > 0
-            ? user.mutual_count > 1
-              ? `Friends with ${user.mutual_name} + ${user.mutual_count - 1} more`
-              : `Friends with ${user.mutual_name}`
-            : "On Shelf";
+          const mutualText = user.mutual_count > 1
+            ? `Friends with ${user.mutual_name} +${user.mutual_count - 1}`
+            : `Friends with ${user.mutual_name}`;
           return (
-            <div key={user.id} className="flex items-center gap-3 px-4 py-3">
-              <div className={`w-11 h-11 rounded-full flex items-center justify-center text-white font-medium text-sm shrink-0 ${colorFor(user.full_name)}`}>
+            <div
+              key={user.id}
+              className="flex flex-col items-center text-center bg-card border border-border rounded-2xl p-4"
+            >
+              <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-medium ${colorFor(user.full_name)}`}>
                 {initials(user.full_name)}
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm truncate">{user.full_name}</p>
-                <p className="text-xs text-muted-foreground truncate">{mutualText}</p>
-              </div>
+              <p className="font-medium text-sm mt-2 w-full truncate">{user.full_name}</p>
+              <p className="text-xs text-muted-foreground mt-0.5 w-full truncate h-4">{mutualText}</p>
               {added.has(user.id) ? (
-                <span className="text-xs font-medium text-green-600 shrink-0">Added</span>
+                <span className="mt-3 w-full text-xs font-medium text-green-600 border border-green-200 rounded-md py-1.5">
+                  Added
+                </span>
               ) : (
                 <Button
                   size="sm"
                   onClick={() => handleAdd(user)}
                   disabled={adding === user.id}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 shrink-0 h-8 px-3 text-xs"
+                  className="mt-3 w-full bg-primary text-primary-foreground hover:bg-primary/90 h-8 text-xs"
                 >
                   {adding === user.id ? "…" : "Add"}
                 </Button>
