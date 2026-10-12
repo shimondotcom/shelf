@@ -19,7 +19,8 @@
         "borrow_rejected",
         "loan_extended",
         "borrower_reviewed",
-        "review_submitted"
+        "review_submitted",
+        "loan_receipt_confirmed"
       ]
     },
     "title": {

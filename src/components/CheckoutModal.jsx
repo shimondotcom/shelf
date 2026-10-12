@@ -233,6 +233,12 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
                   onChange={(e) => setBorrowerEmail(e.target.value)}
                   placeholder="email@example.com"
                 />
+                {isOwner && (
+                  <p className="text-xs text-muted-foreground mt-1.5">
+                    Not on Shelf yet? They'll get the book details and a link to confirm they
+                    received it, plus an invite to create an account.
+                  </p>
+                )}
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground mb-1.5 block">Expected Return Date</Label>

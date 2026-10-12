@@ -41,6 +41,24 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'This book is already checked out.' }, { status: 409 });
     }
 
+    // Is the borrower already a Shelf member? If not, this is a guest loan —
+    // the book is checked out to them and they get an emailed invite with a
+    // secure link to confirm receipt (plus an invitation to create an account).
+    const borrowerTrimmed = borrower_email.trim();
+    const borrowerLower = borrowerTrimmed.toLowerCase();
+    let isGuestLoan = false;
+    try {
+      const [exactMatch, lowerMatch] = await Promise.all([
+        base44.asServiceRole.entities.User.filter({ email: borrowerTrimmed }),
+        borrowerTrimmed !== borrowerLower
+          ? base44.asServiceRole.entities.User.filter({ email: borrowerLower })
+          : Promise.resolve([]),
+      ]);
+      isGuestLoan = exactMatch.length === 0 && lowerMatch.length === 0;
+    } catch (e) {
+      isGuestLoan = false;
+    }
+
     const todayStr = new Date().toISOString().split('T')[0];
     const borrowerName = borrower_name || borrower_email;
 
@@ -98,16 +116,52 @@ Deno.serve(async (req) => {
     }
     await base44.asServiceRole.entities.Notification.bulkCreate(notifications);
 
+    // Guest loan: the borrower isn't on Shelf yet. Create the record that holds
+    // their receipt confirmation (distinct from the lender's handoff record),
+    // then email them the loan details, a confirm-receipt link and an invite.
+    if (isGuestLoan) {
+      const confirmToken = `${crypto.randomUUID().replace(/-/g, '')}${crypto.randomUUID().replace(/-/g, '')}`;
+      try {
+        await base44.asServiceRole.entities.GuestLoan.create({
+          book_id,
+          book_title: book.title,
+          book_author: book.author || null,
+          library_id: book.library_id,
+          owner_email: ownerEmail,
+          owner_name: ownerName,
+          guest_name: borrowerName,
+          guest_email: borrowerTrimmed,
+          due_date: due_date || null,
+          status: 'invited',
+          confirm_token: confirmToken,
+          invited_at: new Date().toISOString(),
+        });
+
+        await base44.functions.invoke('sendGuestLoanInvite', {
+          book_title: book.title,
+          book_author: book.author || null,
+          guest_name: borrowerName,
+          guest_email: borrowerTrimmed,
+          lender_name: ownerName || 'your friend',
+          due_date: due_date || null,
+          token: confirmToken,
+        }).catch((e) => console.error('sendGuestLoanInvite failed', e?.message));
+      } catch (e) {
+        console.error('Guest loan setup failed', e?.message);
+      }
+    }
+
     // Confirmation emails — reliable, awaited (not fire-and-forget).
     await base44.functions.invoke('sendLoanConfirmations', {
       book_title: book.title,
       book_id: book.id,
       borrower_name: borrowerName,
-      borrower_email: borrower_email,
+      borrower_email: borrowerTrimmed,
       lender_name: ownerName || 'your friend',
       lender_email: ownerEmail,
       library_id: book.library_id,
       due_date: due_date || null,
+      guest: isGuestLoan,
     }).catch((e) => console.error('sendLoanConfirmations failed', e?.message));
 
     // Lending implies trust — auto-connect lender & borrower (idempotent).
@@ -133,7 +187,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return Response.json({ book: updated });
+    return Response.json({ book: updated, is_guest_loan: isGuestLoan });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

@@ -29,7 +29,7 @@ async function sendEmail({ to, subject, html }) {
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const { book_title, borrower_name, borrower_email, library_id, due_date, book_id } = await req.json();
+    const { book_title, borrower_name, borrower_email, library_id, due_date, book_id, guest } = await req.json();
 
     const dueDateFormatted = due_date
       ? new Date(due_date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
@@ -57,8 +57,10 @@ Deno.serve(async (req) => {
         </div>
       </div>`;
 
-    // Email to borrower — branded template, no book/CTA/sign-up links.
-    await sendEmail({
+    // Email to borrower — a guest borrower gets the richer invite email from
+    // sendGuestLoanInvite instead (it carries the confirm-receipt link), so skip
+    // them here to avoid emailing them twice.
+    if (!guest) await sendEmail({
       to: borrower_email,
       subject: `You've borrowed "${book_title}" 📚`,
       html: emailShell(`<p>Hi ${borrower_name || 'there'},</p><p>You've successfully borrowed <strong>"${book_title}"</strong> from ${lenderName}.</p>${dueDateFormatted ? `<p>Please return it by <strong>${dueDateFormatted}</strong>.</p>` : ''}<p>If you need more time, you can request an extension from your dashboard, or just reach out to ${lenderName} to arrange one.</p><p>Enjoy the read!<br>Shelf 📚</p>`),

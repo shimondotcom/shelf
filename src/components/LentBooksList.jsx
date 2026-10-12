@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Clock, Mail, CheckCircle, Bell, MoreVertical, Calendar, CalendarPlus, Users } from "lucide-react";
+import { Clock, Mail, CheckCircle, Bell, MoreVertical, Calendar, CalendarPlus, Users, BookOpen } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { format, addDays } from "date-fns";
@@ -12,12 +12,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import ExtendLoanModal from "@/components/ExtendLoanModal";
+import GuestLoanStatus from "@/components/GuestLoanStatus";
 
 export default function LentBooksList({ books, onUpdated }) {
   const confirm = useConfirm();
   const [returningId, setReturningId] = useState(null);
   const [remindingId, setRemindingId] = useState(null);
   const [extendingBook, setExtendingBook] = useState(null);
+  const [handingOverId, setHandingOverId] = useState(null);
+  // book_id -> guest-loan record, for books lent to someone not on Shelf yet.
+  const [guestLoans, setGuestLoans] = useState({});
   // Map of book_id -> array of waitlist entries ({ name, email }) not yet notified.
   const [waitlists, setWaitlists] = useState({});
 
@@ -39,6 +43,28 @@ export default function LentBooksList({ books, onUpdated }) {
         setWaitlists(grouped);
       } catch (err) {
         console.error("Failed to load waitlists:", err);
+      }
+    })();
+  }, [books]);
+
+  // Load the guest-loan state (receipt confirmation + handoff) for these books.
+  useEffect(() => {
+    const bookIds = books.map((b) => b.id);
+    if (bookIds.length === 0) {
+      setGuestLoans({});
+      return;
+    }
+    (async () => {
+      try {
+        const loans = await base44.entities.GuestLoan.filter({ book_id: { $in: bookIds } });
+        const grouped = {};
+        for (const l of loans) {
+          if (l.status === "returned" || l.status === "cancelled") continue;
+          grouped[l.book_id] = l;
+        }
+        setGuestLoans(grouped);
+      } catch (err) {
+        console.error("Failed to load guest loans:", err);
       }
     })();
   }, [books]);
@@ -117,6 +143,23 @@ export default function LentBooksList({ books, onUpdated }) {
     }
   };
 
+  // Lender records that the physical handoff happened (the borrower may or may
+  // not have confirmed receipt from their own email).
+  const handleMarkHandedOver = async (book) => {
+    const loan = guestLoans[book.id];
+    if (!loan) return;
+    setHandingOverId(book.id);
+    try {
+      const res = await base44.functions.invoke("markGuestLoanHandedOver", { guest_loan_id: loan.id });
+      const updated = res?.data?.loan;
+      if (updated) setGuestLoans((prev) => ({ ...prev, [book.id]: updated }));
+    } catch (err) {
+      console.error("Failed to record handover:", err);
+    } finally {
+      setHandingOverId(null);
+    }
+  };
+
   if (books.length === 0) {
     return (
       <div className="text-center py-12 border border-dashed border-border rounded-xl">
@@ -165,6 +208,7 @@ export default function LentBooksList({ books, onUpdated }) {
             <div className="col-span-3">
               <p className="text-sm font-medium">{book.borrower_name || "Unknown"}</p>
               <p className="text-xs text-muted-foreground truncate">{book.borrower_email}</p>
+              <GuestLoanStatus loan={guestLoans[book.id]} />
             </div>
 
             {/* Due Date */}
@@ -192,6 +236,15 @@ export default function LentBooksList({ books, onUpdated }) {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
+                  {guestLoans[book.id] && guestLoans[book.id].status !== "handed_over" && (
+                    <DropdownMenuItem
+                      onClick={() => handleMarkHandedOver(book)}
+                      disabled={handingOverId === book.id}
+                    >
+                      <BookOpen className="w-4 h-4 mr-2" />
+                      {handingOverId === book.id ? "Saving..." : "Mark Handed Over"}
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem
                     onClick={() => handleMarkReturned(book)}
                     disabled={returningId === book.id}

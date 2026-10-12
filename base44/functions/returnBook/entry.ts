@@ -52,6 +52,17 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Close out any guest-loan record for this book.
+    const guestLoans = await base44.asServiceRole.entities.GuestLoan.filter({
+      book_id,
+      status: { $in: ['invited', 'handed_over'] },
+    });
+    if (guestLoans.length) {
+      await base44.asServiceRole.entities.GuestLoan.bulkUpdate(
+        guestLoans.map((g) => ({ id: g.id, status: 'returned', returned_at: todayStr }))
+      );
+    }
+
     // Notify both parties (in-app).
     const notifications = [
       {

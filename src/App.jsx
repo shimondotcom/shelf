@@ -26,6 +26,7 @@ const ExtensionResponse = lazy(() => import('./pages/ExtensionResponse'));
 const Welcome = lazy(() => import('./pages/Welcome'));
 const MakeAvailable = lazy(() => import('./pages/MakeAvailable'));
 const Unsubscribe = lazy(() => import('./pages/Unsubscribe'));
+const GuestLoanResponse = lazy(() => import('./pages/GuestLoanResponse'));
 
 const PageLoader = () => (
   <div className="fixed inset-0 flex items-center justify-center">
@@ -86,6 +87,7 @@ const AnimatedRoutes = () => {
         <Route path="/extension/:extensionId/:action" element={wrap(<ExtensionResponse />)} />
         <Route path="/make-available/:bookId" element={wrap(<MakeAvailable />)} />
         <Route path="/unsubscribe/:token" element={wrap(<Unsubscribe />)} />
+        <Route path="/guest-loan/:token" element={wrap(<GuestLoanResponse />)} />
         <Route path="*" element={wrap(<PageNotFound />)} />
       </Routes>
     </AnimatePresence>
