@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, ChevronRight, Sparkles, Plus, Settings, BookOpen, Users, Bell, Inbox, Camera } from "lucide-react";
+import { X, ChevronRight, Sparkles, Plus, Settings, BookOpen, Users, UsersRound, Bell, Inbox, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const SAMPLE_BOOKS = [
@@ -149,6 +149,41 @@ const BrowseIllustration = () => (
   </div>
 );
 
+const GroupsIllustration = () => (
+  <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
+    <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
+      {["Friends Books", "My Library", "Groups"].map((t, i) => (
+        <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium whitespace-nowrap ${i === 2 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{t}</div>
+      ))}
+    </div>
+    <div className="px-3 py-2">
+      <div className="bg-card rounded-lg border border-border p-2">
+        <div className="flex items-center gap-1.5 mb-1.5">
+          <UsersRound className="w-3 h-3 text-primary" />
+          <span className="text-[9px] font-semibold text-foreground">Book Club</span>
+          <span className="text-[7px] bg-primary/10 text-primary px-1.5 py-0.5 rounded-full ml-auto">Admin</span>
+        </div>
+        <div className="flex items-center gap-1 mb-2">
+          {["A", "J", "S"].map((l, i) => (
+            <div key={i} className="w-4 h-4 rounded-full bg-primary/15 text-primary text-[7px] font-medium flex items-center justify-center border border-card -ml-0.5 first:ml-0">{l}</div>
+          ))}
+          <span className="text-[7px] text-muted-foreground ml-1">6 members · 4 books shared</span>
+        </div>
+        <div className="grid grid-cols-4 gap-1">
+          {["bg-blue-300", "bg-amber-300", "bg-green-300", "bg-purple-300"].map((c, i) => (
+            <div key={i} className="aspect-[2/3] rounded bg-card border border-border relative overflow-hidden">
+              <div className={`absolute inset-0 opacity-30 ${c}`} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex items-center justify-center gap-1 mt-2 py-1 rounded bg-primary text-[8px] text-primary-foreground font-medium">
+        + Share a book with this group
+      </div>
+    </div>
+  </div>
+);
+
 const RequestsIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
@@ -253,6 +288,14 @@ const TUTORIAL_STEPS = [
     icon: Users,
     illustration: BrowseIllustration,
     highlight: { selector: "[data-tutorial='browse-tab']", position: "below" },
+  },
+  {
+    id: "groups",
+    title: "Share Within a Group",
+    description: "Beyond friends, you can lend within a private group — a book club, your family, your building. Share a book with the group and every member can see and request it, while admins decide who joins. Find your groups under 'Groups' in the top bar.",
+    icon: UsersRound,
+    illustration: GroupsIllustration,
+    highlight: null,
   },
   {
     id: "requests",
