@@ -42,6 +42,12 @@ const getCategoryFromName = (name) => {
   return "other";
 };
 
+// Requests, lent books and borrowed books all live in one "Lending" tab.
+// Old ?tab= links keep working by mapping onto the merged tab.
+const TAB_KEYS = ["browse", "my-library", "lending"];
+const LEGACY_TABS = { requests: "lending", "lent-books": "lending", "borrowed-books": "lending" };
+const normalizeTab = (tab) => LEGACY_TABS[tab] || (TAB_KEYS.includes(tab) ? tab : "browse");
+
 export default function Dashboard() {
   const { user: currentUser, isAuthenticated, isLoadingAuth } = useAuth();
   const confirm = useConfirm();
@@ -56,19 +62,16 @@ export default function Dashboard() {
   const [editLibrary, setEditLibrary] = useState(null);
   const [checkoutBook, setCheckoutBook] = useState(null);
   const [addBookLibraryId, setAddBookLibraryId] = useState(null);
-  const [activeTab, setActiveTab] = useState(() => {
-    const tab = new URLSearchParams(window.location.search).get("tab");
-    return ["browse", "my-library", "requests", "lent-books", "borrowed-books"].includes(tab) ? tab : "browse";
-  });
+  const [activeTab, setActiveTab] = useState(() =>
+    normalizeTab(new URLSearchParams(window.location.search).get("tab"))
+  );
 
   // Keep the active tab in sync with the ?tab= query param, so links like
   // "?tab=requests" from the notifications panel switch tabs even when the
   // user is already on the dashboard (route doesn't remount).
   useEffect(() => {
     const tab = new URLSearchParams(location.search).get("tab");
-    if (["browse", "my-library", "requests", "lent-books", "borrowed-books"].includes(tab)) {
-      setActiveTab(tab);
-    }
+    if (tab) setActiveTab(normalizeTab(tab));
   }, [location.search]);
   const [totalBorrowedBooks, setTotalBorrowedBooks] = useState(0);
   // Derived from libraryBooks so the badge stays in sync after any book
@@ -77,6 +80,10 @@ export default function Dashboard() {
   const totalLentBooks = Object.values(libraryBooks)
     .flat()
     .filter((b) => b.status === "checked_out").length;
+  // Lent books grouped by location, locations with nothing out dropped.
+  const lentByLibrary = libraries
+    .map((lib) => ({ lib, books: (libraryBooks[lib.id] || []).filter((b) => b.status === "checked_out") }))
+    .filter((entry) => entry.books.length > 0);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [pendingRequests, setPendingRequests] = useState(0);
   const [friendCount, setFriendCount] = useState(null);
@@ -391,9 +398,11 @@ export default function Dashboard() {
           {[
             { key: "browse", label: "Shared With Me", "data-tutorial": "browse-tab" },
             { key: "my-library", label: libraries.length > 1 ? "My Libraries" : "My Library" },
-            { key: "requests", label: "Requests", count: pendingRequests },
-            { key: "lent-books", label: "Lent Books", count: totalLentBooks },
-            { key: "borrowed-books", label: "Borrowed Books", count: totalBorrowedBooks },
+            {
+              key: "lending",
+              label: "Lending",
+              count: pendingRequests + totalLentBooks + totalBorrowedBooks,
+            },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -413,53 +422,55 @@ export default function Dashboard() {
           ))}
         </div>
 
-        {/* Borrow Requests tab */}
-        {activeTab === "requests" && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="font-fraunces text-xl font-medium mb-1">Borrow Requests</h2>
-              <p className="text-muted-foreground text-sm">Friends asking to borrow your books. Approve to lend, or decline.</p>
-            </div>
-            <BorrowRequestsList
-              ownerEmail={currentUser.email}
-              pendingCount={pendingRequests}
-              onChange={(count) => { setPendingRequests(count); loadLibraries({ silent: true }); }}
-            />
-          </div>
-        )}
+        {/* Lending tab — requests, books lent out, and books borrowed, in one place */}
+        {activeTab === "lending" && (
+          <div className="space-y-8">
+            <section className="space-y-4">
+              <div>
+                <h2 className="font-fraunces text-xl font-medium mb-1">Borrow requests</h2>
+                <p className="text-muted-foreground text-sm">Friends asking to borrow your books. Approve to lend, or decline.</p>
+              </div>
+              <BorrowRequestsList
+                ownerEmail={currentUser.email}
+                pendingCount={pendingRequests}
+                onChange={(count) => { setPendingRequests(count); loadLibraries({ silent: true }); }}
+              />
+            </section>
 
-        {/* Lent Books tab */}
-        {activeTab === "lent-books" && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="font-fraunces text-xl font-medium mb-1">Books You've Lent</h2>
-              <p className="text-muted-foreground text-sm">Track and manage books currently with borrowers across all locations.</p>
-            </div>
-            {libraries.map((lib) => {
-              const lentBooks = (libraryBooks[lib.id] || []).filter(b => b.status === "checked_out");
-              if (lentBooks.length === 0) return null;
-              const Icon = categoryIcons[getCategoryFromName(lib.name)] || MapPin;
-              return (
-                <div key={lib.id} className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Icon className="w-4 h-4 text-muted-foreground" />
-                    <h3 className="font-medium">{lib.name}</h3>
-                  </div>
-                  <LentBooksList books={lentBooks} onUpdated={handleBookUpdated} />
+            <section className="space-y-4 border-t border-border pt-8">
+              <div>
+                <h2 className="font-fraunces text-xl font-medium mb-1">Books you've lent</h2>
+                <p className="text-muted-foreground text-sm">Track and manage books currently with borrowers across all locations.</p>
+              </div>
+              {lentByLibrary.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center border border-dashed border-border rounded-xl px-4 py-8">
+                  None of your books are out on loan right now.
+                </p>
+              ) : (
+                <div className="space-y-6">
+                  {lentByLibrary.map(({ lib, books }) => {
+                    const Icon = categoryIcons[getCategoryFromName(lib.name)] || MapPin;
+                    return (
+                      <div key={lib.id} className="space-y-3">
+                        <div className="flex items-center gap-2">
+                          <Icon className="w-4 h-4 text-muted-foreground" />
+                          <h3 className="font-medium">{lib.name}</h3>
+                        </div>
+                        <LentBooksList books={books} onUpdated={handleBookUpdated} />
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
-          </div>
-        )}
+              )}
+            </section>
 
-        {/* Borrowed Books tab */}
-        {activeTab === "borrowed-books" && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="font-fraunces text-xl font-medium mb-1">Books You've Borrowed</h2>
-              <p className="text-muted-foreground text-sm">Books currently on loan to you from friends' shelves.</p>
-            </div>
-            <BorrowedBooksList />
+            <section className="space-y-4 border-t border-border pt-8">
+              <div>
+                <h2 className="font-fraunces text-xl font-medium mb-1">Books you've borrowed</h2>
+                <p className="text-muted-foreground text-sm">Books currently on loan to you from friends' shelves.</p>
+              </div>
+              <BorrowedBooksList />
+            </section>
           </div>
         )}
 

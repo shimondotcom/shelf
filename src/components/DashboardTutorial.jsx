@@ -38,7 +38,7 @@ const WelcomeIllustration = () => (
 const LibrariesIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
-      {["Friends Books", "My Library", "Requests"].map((t, i) => (
+      {["Friends Books", "My Library", "Lending"].map((t, i) => (
         <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium whitespace-nowrap ${i === 1 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{t}</div>
       ))}
     </div>
@@ -128,7 +128,7 @@ const ScanShelfIllustration = () => (
 const BrowseIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
-      {["Friends Books", "My Library", "Requests"].map((t, i) => (
+      {["Friends Books", "My Library", "Lending"].map((t, i) => (
         <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium whitespace-nowrap ${i === 0 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{t}</div>
       ))}
     </div>
@@ -187,7 +187,7 @@ const GroupsIllustration = () => (
 const RequestsIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
-      {["Friends Books", "My Library", "Requests"].map((t, i) => (
+      {["Friends Books", "My Library", "Lending"].map((t, i) => (
         <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium whitespace-nowrap flex items-center gap-1 ${i === 2 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>
           {t}
           {i === 2 && <span className="text-[7px] bg-primary/10 text-primary px-1 rounded-full">2</span>}
@@ -300,7 +300,7 @@ const TUTORIAL_STEPS = [
   {
     id: "requests",
     title: "Approve Borrow Requests",
-    description: "When a friend asks to borrow one of your books, it shows up under 'Requests'. Approve to lend it out, or decline.",
+    description: "When a friend asks to borrow one of your books, it shows up under 'Lending' — the same tab where you track books you've lent out and books you've borrowed. Approve to lend it out, or decline.",
     icon: Inbox,
     illustration: RequestsIllustration,
     highlight: null,
