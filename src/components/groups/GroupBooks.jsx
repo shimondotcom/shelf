@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 const statusLabel = { available: "Available", checked_out: "On loan" };
 
 // Books group members have shared with this group. Any member can request one.
-export default function GroupBooks({ books, myEmail, onBorrowed }) {
+export default function GroupBooks({ books, myEmail, groupId, onBorrowed }) {
   const [borrowBook, setBorrowBook] = useState(null);
 
   if (books.length === 0) {
@@ -14,7 +14,7 @@ export default function GroupBooks({ books, myEmail, onBorrowed }) {
         <div className="text-4xl mb-3">📚</div>
         <h3 className="font-fraunces text-lg font-medium mb-1">No books shared with this group yet</h3>
         <p className="text-muted-foreground text-sm max-w-xs mx-auto">
-          Share a book from your own library and it will show up here for every member.
+          Books members own appear here automatically as soon as they join — nothing to set up book by book.
         </p>
       </div>
     );
@@ -72,6 +72,7 @@ export default function GroupBooks({ books, myEmail, onBorrowed }) {
         <CheckoutModal
           book={borrowBook}
           isOwner={false}
+          groupId={groupId}
           onUpdated={() => { onBorrowed?.(); setBorrowBook(null); }}
           onClose={() => setBorrowBook(null)}
         />

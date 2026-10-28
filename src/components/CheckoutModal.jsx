@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import FriendPicker from "@/components/FriendPicker";
 import { useBookAction } from "@/hooks/useBookAction";
 
-export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
+export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClose }) {
   const defaultDueDate = () => {
     const d = new Date();
     d.setMonth(d.getMonth() + 1);
@@ -144,7 +144,7 @@ export default function CheckoutModal({ book, isOwner, onUpdated, onClose }) {
       await bookAction.mutateAsync({
         action: "borrow",
         book,
-        payload: { borrowerName, borrowerEmail, dueDate },
+        payload: { borrowerName, borrowerEmail, dueDate, groupId },
       });
       setRequestSent(true);
     } catch (e) {

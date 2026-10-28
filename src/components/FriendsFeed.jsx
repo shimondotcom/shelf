@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
-import { Users } from "lucide-react";
+import { Users, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CheckoutModal from "./CheckoutModal";
 import SuggestedUsers from "./SuggestedUsers";
@@ -26,6 +26,7 @@ export default function FriendsFeed() {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [friendCount, setFriendCount] = useState(0);
+  const [groupCount, setGroupCount] = useState(0);
   const [borrowBook, setBorrowBook] = useState(null);
   const [detailBook, setDetailBook] = useState(null);
   const [query, setQuery] = useState("");
@@ -42,13 +43,14 @@ export default function FriendsFeed() {
     setLoading(true);
     try {
       const res = await base44.functions.invoke('getFriendBooks', {});
-      const { libraries: friendLibs = [], books: friendBooks = [], friendCount: fc = 0 } = res.data || {};
+      const { libraries: friendLibs = [], books: friendBooks = [], friendCount: fc = 0, groupCount: gc = 0 } = res.data || {};
 
       setFriendCount(fc);
+      setGroupCount(gc);
 
       const enriched = friendBooks.map((b) => ({
         ...b,
-        ownerName: friendLibs.find((l) => l.id === b.library_id)?.owner_name || "A friend",
+        ownerName: b.ownerName || friendLibs.find((l) => l.id === b.library_id)?.owner_name || "A friend",
         libraryName: friendLibs.find((l) => l.id === b.library_id)?.name || "",
       }));
 
@@ -73,8 +75,8 @@ export default function FriendsFeed() {
     );
   }
 
-  const noFriends = friendCount === 0;
-  const noBooks = !noFriends && books.length === 0;
+  const noSources = friendCount === 0 && groupCount === 0;
+  const noBooks = !noSources && books.length === 0;
 
   // Distinct friend (owner) names for the "borrow from" filter.
   const friendNames = [...new Set(books.map((b) => b.ownerName).filter(Boolean))].sort((a, b) => a.localeCompare(b));
@@ -86,11 +88,11 @@ export default function FriendsFeed() {
     <ResponsiveSelect
       value={friend}
       onValueChange={setFriend}
-      placeholder="Friend"
-      label="Filter by friend"
+      placeholder="Lender"
+      label="Filter by lender"
       triggerClassName="w-full sm:w-44"
       options={[
-        { value: "all", label: "All friends" },
+        { value: "all", label: "Everyone" },
         ...friendNames.map((name) => ({ value: name, label: name })),
       ]}
     />
@@ -100,21 +102,26 @@ export default function FriendsFeed() {
     <>
       <SuggestedUsers onAdded={load} />
 
-      {noFriends ? (
+      {noSources ? (
         <div className="text-center py-16 border border-dashed border-border rounded-2xl">
           <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-          <h3 className="font-fraunces text-lg font-medium mb-1">No friends connected yet</h3>
+          <h3 className="font-fraunces text-lg font-medium mb-1">No books to borrow yet</h3>
           <p className="text-muted-foreground text-sm mb-5 max-w-xs mx-auto">
-            Add friends to see what books they have available to borrow.
+            Add a friend, or join a lending group to see books you can request without a friendship.
           </p>
-          <Link to="/friends">
-            <Button className="bg-primary text-primary-foreground hover:bg-primary/90">Add Friends</Button>
-          </Link>
+          <div className="flex flex-wrap gap-2 justify-center">
+            <Link to="/friends">
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90">Add Friends</Button>
+            </Link>
+            <Link to="/groups">
+              <Button variant="outline">Lending groups</Button>
+            </Link>
+          </div>
         </div>
       ) : noBooks ? (
         <div className="text-center py-16 border border-dashed border-border rounded-2xl">
           <div className="text-4xl mb-3">📭</div>
-          <h3 className="font-fraunces text-lg font-medium mb-1">Your friends haven't added books yet</h3>
+          <h3 className="font-fraunces text-lg font-medium mb-1">No books here yet</h3>
           <p className="text-muted-foreground text-sm">Check back soon — or invite more friends!</p>
         </div>
       ) : (
@@ -136,7 +143,9 @@ export default function FriendsFeed() {
         </div>
       )}
       <p className="text-xs text-muted-foreground mb-4">
-        {filtered.length} of {books.length} book{books.length !== 1 ? "s" : ""} from {friendCount} friend{friendCount !== 1 ? "s" : ""}
+        {filtered.length} of {books.length} book{books.length !== 1 ? "s" : ""} from {friendCount} friend
+        {friendCount !== 1 ? "s" : ""}
+        {groupCount > 0 ? ` and ${groupCount} group${groupCount !== 1 ? "s" : ""}` : ""}
       </p>
       {filtered.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground text-sm">No books match your filters.</div>
@@ -171,6 +180,16 @@ export default function FriendsFeed() {
               </button>
               {book.author && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{book.author}</p>}
               <p className="text-xs text-muted-foreground mt-0.5 truncate">{book.ownerName}'s shelf</p>
+              {book.source === "group" ? (
+                <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-primary/10 text-primary max-w-full">
+                  <UsersRound className="w-2.5 h-2.5 shrink-0" />
+                  <span className="truncate">{book.group_name}</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center mt-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
+                  Friend
+                </span>
+              )}
             </div>
             {book.status === "available" ? (
               <Button

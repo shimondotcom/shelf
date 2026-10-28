@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/lib/AuthContext";
 import BorrowerScore from "@/components/BorrowerScore";
 import ProfileLendingHistory from "@/components/ProfileLendingHistory";
@@ -21,6 +22,8 @@ export default function Profile() {
   const [saved, setSaved] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [shareWithGroups, setShareWithGroups] = useState(user?.share_books_with_groups !== false);
+  const [savingSharing, setSavingSharing] = useState(false);
 
   // Auto-assign a username so every user always has a short shareable URL.
   useEffect(() => {
@@ -45,6 +48,19 @@ export default function Profile() {
     base44.auth.redirectToLogin(window.location.href);
     return null;
   }
+
+  // Group sharing is one switch for every group: all of my books, or none of them.
+  const handleGroupSharing = async (next) => {
+    setShareWithGroups(next);
+    setSavingSharing(true);
+    try {
+      await base44.auth.updateMe({ share_books_with_groups: next });
+    } catch {
+      setShareWithGroups(!next);
+    } finally {
+      setSavingSharing(false);
+    }
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -164,6 +180,32 @@ export default function Profile() {
             <Save className="w-4 h-4" />
             {saving ? "Saving…" : saved ? "Saved!" : "Save Changes"}
           </Button>
+        </div>
+
+        {/* Group sharing */}
+        <div className="mt-8 bg-card border border-border rounded-2xl p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="font-fraunces text-lg font-medium mb-1">Share my books with my groups</h2>
+              <p className="text-sm text-muted-foreground">
+                On by default. Everything on your shelf is visible to the lending groups you belong to, so members
+                can request it without adding you as a friend. Books you're currently reading stay private, and you
+                still approve every request.
+              </p>
+            </div>
+            <Switch
+              checked={shareWithGroups}
+              onCheckedChange={handleGroupSharing}
+              disabled={savingSharing}
+              aria-label="Share my books with my groups"
+              className="shrink-0 mt-1"
+            />
+          </div>
+          <p className="text-xs text-muted-foreground mt-3">
+            {shareWithGroups
+              ? "Your books appear in your groups automatically — nothing to pick book by book."
+              : "Your books are hidden from every group. Turn this back on to share your whole shelf again."}
+          </p>
         </div>
 
         {/* Lending history */}

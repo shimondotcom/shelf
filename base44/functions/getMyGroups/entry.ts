@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
-import { normEmail } from "../../shared/groups.ts";
+import { normEmail, groupSharedBooks } from "../../shared/groups.ts";
 
 // The signed-in member's groups, plus invitations and requests awaiting them.
 Deno.serve(async (req) => {
@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
         group_id: group.id,
         status: 'active',
       });
-      const books = await base44.asServiceRole.entities.Book.filter({ shared_group_ids: group.id });
+      const books = await groupSharedBooks(base44, group.id);
       const pendingRequests = membership.role === 'admin'
         ? await base44.asServiceRole.entities.GroupJoinRequest.filter({ group_id: group.id, status: 'pending' })
         : [];
@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
         description: group.description || '',
         role: membership.role,
         memberCount: members.length,
-        bookCount: books.filter((b) => b.status !== 'personal').length,
+        bookCount: books.length,
         pendingRequestCount: pendingRequests.length,
       });
     }

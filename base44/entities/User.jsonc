@@ -15,6 +15,12 @@
       ],
       "default": "regular",
       "description": "Whether this number is a regular phone or reachable on WhatsApp"
+    },
+    "share_books_with_groups": {
+      "type": "boolean",
+      "title": "Share My Books With My Groups",
+      "default": true,
+      "description": "On by default. When on, every book a member owns that isn't marked as currently reading is visible to their lending groups."
     }
   }
 }

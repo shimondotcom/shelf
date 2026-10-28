@@ -62,6 +62,33 @@ export async function upsertActiveMember(base44, { group, email, name, role = "m
   return await base44.asServiceRole.entities.GroupMembership.create(data);
 }
 
+// Group sharing is on by default: a member's whole shelf is visible to their
+// groups unless they switch it off once, in settings, for all groups at a time.
+export const groupSharingOn = (user) => (user?.share_books_with_groups ?? true) !== false;
+
+// Every book a group can see: owned by an active member, not marked "currently
+// reading", and the owner hasn't turned group sharing off. Books on loan are
+// included (shown as unavailable) so members can see what's coming back.
+export async function groupSharedBooks(base44, groupId) {
+  const members = await base44.asServiceRole.entities.GroupMembership.filter({
+    group_id: groupId,
+    status: "active",
+  });
+  const emails = [...new Set(members.map((m) => normEmail(m.user_email)).filter(Boolean))];
+  if (emails.length === 0) return [];
+
+  const users = await base44.asServiceRole.entities.User.filter({ email: { $in: emails } });
+  const optedOut = new Set(users.filter((u) => !groupSharingOn(u)).map((u) => normEmail(u.email)));
+
+  const books = await base44.asServiceRole.entities.Book.filter({ owner_email: { $in: emails } });
+  return books
+    .filter((b) => b.status !== "personal" && !optedOut.has(normEmail(b.owner_email)))
+    .sort((a, b) => {
+      if (a.status !== b.status) return a.status === "available" ? -1 : 1;
+      return (a.title || "").localeCompare(b.title || "");
+    });
+}
+
 // The link an invited person clicks. Reaching it only offers a join request;
 // admins still approve.
 export const inviteUrl = (token) => `${APP_URL()}/group-invite/${token}`;

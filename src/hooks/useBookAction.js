@@ -46,6 +46,7 @@ export function useBookAction({ onOptimistic, onSettled, onRollback, onError }) 
           borrower_name: payload.borrowerName,
           borrower_email: payload.borrowerEmail,
           due_date: payload.dueDate,
+          group_id: payload.groupId || undefined,
         });
         const request = res?.data?.request;
         if (!request) throw new Error(res?.data?.error || "Could not send borrow request.");

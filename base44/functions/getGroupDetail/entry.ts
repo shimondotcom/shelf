@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
-import { activeMembership, normEmail } from "../../shared/groups.ts";
+import { activeMembership, normEmail, groupSharedBooks } from "../../shared/groups.ts";
 
 // Everything on a group's page. Private: only approved members get it back.
 Deno.serve(async (req) => {
@@ -33,14 +33,8 @@ Deno.serve(async (req) => {
       ? await base44.asServiceRole.entities.GroupInvitation.filter({ group_id, status: 'pending' })
       : [];
 
-    const books = await base44.asServiceRole.entities.Book.filter({ shared_group_ids: group_id });
-    const readable = books
-      .filter((b) => b.status !== 'personal')
-      .sort((a, b) => {
-        if (a.status !== b.status) return a.status === 'available' ? -1 : 1;
-        return (a.title || '').localeCompare(b.title || '');
-      })
-      .map((b) => ({
+    const books = await groupSharedBooks(base44, group_id);
+    const readable = books.map((b) => ({
         id: b.id,
         title: b.title,
         author: b.author,

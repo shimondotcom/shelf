@@ -89,9 +89,21 @@ export default function GroupPage() {
         <section>
           <h2 className="font-fraunces text-xl font-medium mb-1">Shared books</h2>
           <p className="text-muted-foreground text-sm mb-4">
-            Every member of this group can see and request these.
+            Every member's shelf is shared with this group automatically, so you can request any available book
+            without adding the owner as a friend.
           </p>
-          <GroupBooks books={books} myEmail={members.find((m) => m.isMe)?.user_email} onBorrowed={load} />
+          <GroupBooks
+            books={books}
+            myEmail={members.find((m) => m.isMe)?.user_email}
+            groupId={group.id}
+            onBorrowed={load}
+          />
+          <p className="text-xs text-muted-foreground mt-3">
+            Your own books are included.{" "}
+            <Link to="/profile" className="text-primary underline underline-offset-4">
+              Change sharing settings
+            </Link>
+          </p>
         </section>
 
         {/* Members */}

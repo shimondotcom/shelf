@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import { activeMembership } from "../../shared/groups.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -56,10 +57,15 @@ Deno.serve(async (req) => {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { book_id, borrower_name, borrower_email, due_date, notes } = await req.json();
+    const { book_id, borrower_name, borrower_email, due_date, notes, group_id } = await req.json();
 
     if (!book_id || !borrower_email) {
       return Response.json({ error: 'Missing required fields: book_id and borrower_email' }, { status: 400 });
+    }
+
+    // Requests that come from a group page must come from a member of that group.
+    if (group_id && !(await activeMembership(base44, group_id, user.email))) {
+      return Response.json({ error: 'You are not a member of this group.' }, { status: 403 });
     }
 
     const books = await base44.asServiceRole.entities.Book.filter({ id: book_id });

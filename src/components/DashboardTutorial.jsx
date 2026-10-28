@@ -178,7 +178,7 @@ const GroupsIllustration = () => (
         </div>
       </div>
       <div className="flex items-center justify-center gap-1 mt-2 py-1 rounded bg-primary text-[8px] text-primary-foreground font-medium">
-        + Share a book with this group
+        Your whole shelf is shared here
       </div>
     </div>
   </div>
@@ -292,7 +292,7 @@ const TUTORIAL_STEPS = [
   {
     id: "groups",
     title: "Share Within a Group",
-    description: "Beyond friends, you can lend within a private group — a book club, your family, your building. Share a book with the group and every member can see and request it, while admins decide who joins. Find your groups under 'Groups' in the top bar.",
+    description: "Beyond friends, you can lend within a private group — a book club, your family, your building. Everything on your shelf is shared with the group automatically, so members can request it without being your friend. Find your groups under 'Groups' in the top bar.",
     icon: UsersRound,
     illustration: GroupsIllustration,
     highlight: null,
