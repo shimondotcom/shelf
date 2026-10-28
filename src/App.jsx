@@ -27,6 +27,9 @@ const Welcome = lazy(() => import('./pages/Welcome'));
 const MakeAvailable = lazy(() => import('./pages/MakeAvailable'));
 const Unsubscribe = lazy(() => import('./pages/Unsubscribe'));
 const GuestLoanResponse = lazy(() => import('./pages/GuestLoanResponse'));
+const Groups = lazy(() => import('./pages/Groups'));
+const GroupPage = lazy(() => import('./pages/GroupPage'));
+const GroupInvite = lazy(() => import('./pages/GroupInvite'));
 
 const PageLoader = () => (
   <div className="fixed inset-0 flex items-center justify-center">
@@ -88,6 +91,9 @@ const AnimatedRoutes = () => {
         <Route path="/make-available/:bookId" element={wrap(<MakeAvailable />)} />
         <Route path="/unsubscribe/:token" element={wrap(<Unsubscribe />)} />
         <Route path="/guest-loan/:token" element={wrap(<GuestLoanResponse />)} />
+        <Route path="/groups" element={wrap(<Groups />)} />
+        <Route path="/groups/:groupId" element={wrap(<GroupPage />)} />
+        <Route path="/group-invite/:token" element={wrap(<GroupInvite />)} />
         <Route path="*" element={wrap(<PageNotFound />)} />
       </Routes>
     </AnimatePresence>

@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Trash2, Bell } from "lucide-react";
+import { Trash2, Bell, UsersRound } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import ShareToGroupsModal from "@/components/groups/ShareToGroupsModal";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 
@@ -8,6 +9,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
   const confirm = useConfirm();
   const [deleting, setDeleting] = useState(false);
   const [toggling, setToggling] = useState(false);
+  const [showShare, setShowShare] = useState(false);
 
   const handleToggleReading = async (e) => {
     e.stopPropagation();
@@ -133,9 +135,18 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
         )}
       </div>
 
-      {/* Hover actions (delete) */}
+      {/* Hover actions (share with groups / delete) */}
       {isOwner && (
-        <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="absolute top-2 left-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <Button
+            size="icon"
+            variant="secondary"
+            className={`w-7 h-7 shadow-sm ${book.shared_group_ids?.length ? "bg-primary/10 text-primary hover:bg-primary/20" : "bg-white/90 hover:bg-white text-foreground"}`}
+            onClick={(e) => { e.stopPropagation(); setShowShare(true); }}
+            title="Share with groups"
+          >
+            <UsersRound className="w-3.5 h-3.5" />
+          </Button>
           <Button
             size="icon"
             variant="secondary"
@@ -146,6 +157,14 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
             <Trash2 className="w-3.5 h-3.5" />
           </Button>
         </div>
+      )}
+
+      {showShare && (
+        <ShareToGroupsModal
+          book={book}
+          onSaved={(updated) => { setShowShare(false); onUpdated?.(updated); }}
+          onClose={() => setShowShare(false)}
+        />
       )}
     </div>
   );

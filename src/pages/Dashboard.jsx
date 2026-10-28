@@ -314,6 +314,12 @@ export default function Dashboard() {
             <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
           </Link>
           <div className="flex items-center gap-2">
+            <Link to="/groups">
+              <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
+                <Users className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Groups</span>
+              </Button>
+            </Link>
             <Link to="/friends">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground relative">
                 <Share2 className="w-3.5 h-3.5" />

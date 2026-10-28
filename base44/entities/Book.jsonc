@@ -105,6 +105,14 @@
       "title": "Checked Out Date",
       "format": "date"
     },
+    "shared_group_ids": {
+      "type": "array",
+      "title": "Shared With Groups",
+      "description": "IDs of lending groups the owner has shared this book with. Members of those groups can see and request it.",
+      "items": {
+        "type": "string"
+      }
+    },
     "qr_code_id": {
       "type": "string",
       "title": "QR Code ID"

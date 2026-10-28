@@ -1,0 +1,91 @@
+{
+  "name": "GroupMembership",
+  "type": "object",
+  "properties": {
+    "group_id": {
+      "type": "string",
+      "title": "Group ID"
+    },
+    "group_name": {
+      "type": "string",
+      "title": "Group Name"
+    },
+    "user_email": {
+      "type": "string",
+      "title": "Member Email"
+    },
+    "user_name": {
+      "type": "string",
+      "title": "Member Name"
+    },
+    "role": {
+      "type": "string",
+      "title": "Role",
+      "enum": [
+        "admin",
+        "member"
+      ],
+      "default": "member"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "active",
+        "removed"
+      ],
+      "default": "active"
+    },
+    "join_method": {
+      "type": "string",
+      "title": "How They Joined",
+      "enum": [
+        "created",
+        "invite",
+        "link"
+      ]
+    },
+    "invited_by_email": {
+      "type": "string",
+      "title": "Invited By"
+    },
+    "joined_at": {
+      "type": "string",
+      "title": "Joined At",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "group_id",
+    "user_email"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "name": "LendingGroup",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Group Name"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "owner_email": {
+      "type": "string",
+      "title": "Creator Email"
+    },
+    "owner_name": {
+      "type": "string",
+      "title": "Creator Name"
+    },
+    "join_token": {
+      "type": "string",
+      "title": "Join Link Token",
+      "description": "Revocable token behind the shareable join link. Regenerating it invalidates the old link."
+    },
+    "join_link_active": {
+      "type": "boolean",
+      "title": "Join Link Active",
+      "default": true
+    },
+    "join_token_created_at": {
+      "type": "string",
+      "title": "Join Token Created At",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "name",
+    "owner_email"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "data.owner_email": "{{user.email}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,131 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Plus, Loader2, Mail, Clock } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import GroupShell from "@/components/groups/GroupShell";
+import GroupCard from "@/components/groups/GroupCard";
+import CreateGroupModal from "@/components/groups/CreateGroupModal";
+
+export default function Groups() {
+  const navigate = useNavigate();
+  const [data, setData] = useState({ groups: [], invitations: [], requests: [] });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [showCreate, setShowCreate] = useState(false);
+
+  const load = async () => {
+    try {
+      const res = await base44.functions.invoke("getMyGroups", {});
+      setData(res.data || { groups: [], invitations: [], requests: [] });
+      setError(null);
+    } catch (e) {
+      setError(e?.response?.data?.error || e?.message || "Could not load your groups.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const { groups, invitations, requests } = data;
+
+  return (
+    <GroupShell>
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+        <div>
+          <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">Lending groups</h1>
+          <p className="text-muted-foreground text-sm max-w-lg">
+            Private communities you lend within. Books shared with a group are visible to its members, and admins
+            decide who gets in.
+          </p>
+        </div>
+        <Button className="gap-1.5 shrink-0" onClick={() => setShowCreate(true)}>
+          <Plus className="w-4 h-4" /> Create a group
+        </Button>
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center py-16">
+          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+        </div>
+      ) : (
+        <div className="space-y-8">
+          {error && <p className="text-sm text-destructive">{error}</p>}
+
+          {invitations.length > 0 && (
+            <section className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-2">
+              <h2 className="text-sm font-medium inline-flex items-center gap-1.5">
+                <Mail className="w-4 h-4 text-primary" /> Invitations for you
+              </h2>
+              <ul className="space-y-1.5">
+                {invitations.map((inv) => (
+                  <li key={inv.id} className="flex items-center justify-between gap-3 text-sm">
+                    <span className="min-w-0 truncate">
+                      {inv.group_name}
+                      {inv.invited_by_name ? (
+                        <span className="text-muted-foreground"> — invited by {inv.invited_by_name}</span>
+                      ) : null}
+                    </span>
+                    <Link to={`/group-invite/${inv.token}`} className="shrink-0">
+                      <Button size="sm" variant="outline">
+                        Review
+                      </Button>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {requests.length > 0 && (
+            <section className="rounded-2xl border border-border bg-card p-4 space-y-2">
+              <h2 className="text-sm font-medium inline-flex items-center gap-1.5">
+                <Clock className="w-4 h-4 text-muted-foreground" /> Waiting for approval
+              </h2>
+              <ul className="space-y-1 text-sm text-muted-foreground">
+                {requests.map((r) => (
+                  <li key={r.id} className="truncate">
+                    {r.group_name}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {groups.length === 0 ? (
+            <div className="text-center py-16 border border-dashed border-border rounded-2xl">
+              <div className="text-5xl mb-4">🤝</div>
+              <h2 className="font-fraunces text-xl font-medium mb-1">No groups yet</h2>
+              <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
+                Start a group for your synagogue, building, or book club, and share books with people who know you.
+              </p>
+              <Button className="gap-1.5" onClick={() => setShowCreate(true)}>
+                <Plus className="w-4 h-4" /> Create your first group
+              </Button>
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {groups.map((group) => (
+                <GroupCard key={group.id} group={group} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {showCreate && (
+        <CreateGroupModal
+          onCreated={(group) => {
+            setShowCreate(false);
+            if (group?.id) navigate(`/groups/${group.id}`);
+            else load();
+          }}
+          onClose={() => setShowCreate(false)}
+        />
+      )}
+    </GroupShell>
+  );
+}
