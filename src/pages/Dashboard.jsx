@@ -397,7 +397,7 @@ export default function Dashboard() {
         <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-1 sm:border-b sm:border-border mb-6">
           {[
             { key: "browse", label: "Shared With Me", "data-tutorial": "browse-tab" },
-            { key: "my-library", label: libraries.length > 1 ? "My Libraries" : "My Library" },
+            { key: "my-library", label: "What I'm Sharing" },
             {
               key: "lending",
               label: "Lending",
