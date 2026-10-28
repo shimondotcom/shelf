@@ -3,7 +3,6 @@ import { useParams, Link } from "react-router-dom";
 import { Loader2, Users, ShieldCheck } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import GroupShell from "@/components/groups/GroupShell";
-import GroupBooks from "@/components/groups/GroupBooks";
 import GroupMembers from "@/components/groups/GroupMembers";
 import GroupJoinRequests from "@/components/groups/GroupJoinRequests";
 import GroupInvitePanel from "@/components/groups/GroupInvitePanel";
@@ -75,6 +74,16 @@ export default function GroupPage() {
           {members.length} {members.length === 1 ? "member" : "members"} · {books.length}{" "}
           {books.length === 1 ? "book" : "books"} shared
         </p>
+        <p className="text-xs text-muted-foreground mt-2">
+          Member books are shared here automatically and appear in your dashboard under{" "}
+          <Link to="/dashboard" className="text-primary underline underline-offset-4">
+            Books shared with me
+          </Link>
+          .{" "}
+          <Link to="/profile" className="text-primary underline underline-offset-4">
+            Sharing settings
+          </Link>
+        </p>
       </header>
 
       {isAdmin && (requests.length > 0 || invitations.length > 0) && (
@@ -85,27 +94,6 @@ export default function GroupPage() {
       )}
 
       <div className="space-y-10">
-        {/* Shared books */}
-        <section>
-          <h2 className="font-fraunces text-xl font-medium mb-1">Shared books</h2>
-          <p className="text-muted-foreground text-sm mb-4">
-            Every member's shelf is shared with this group automatically, so you can request any available book
-            without adding the owner as a friend.
-          </p>
-          <GroupBooks
-            books={books}
-            myEmail={members.find((m) => m.isMe)?.user_email}
-            groupId={group.id}
-            onBorrowed={load}
-          />
-          <p className="text-xs text-muted-foreground mt-3">
-            Your own books are included.{" "}
-            <Link to="/profile" className="text-primary underline underline-offset-4">
-              Change sharing settings
-            </Link>
-          </p>
-        </section>
-
         {/* Members */}
         <section>
           <h2 className="font-fraunces text-xl font-medium mb-1">Members</h2>

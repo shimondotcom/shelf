@@ -380,7 +380,7 @@ export default function Dashboard() {
           <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">
             Welcome back, {currentUser?.full_name?.split(" ")[0] || "there"} 👋
           </h1>
-          <p className="text-muted-foreground text-sm">Manage your libraries and browse books from your friends' shelves.</p>
+          <p className="text-muted-foreground text-sm">Manage your libraries and browse books shared by your friends and groups.</p>
         </div>
 
         {/* "Still reading?" check-in prompt for books sitting in reading status too long */}
@@ -389,7 +389,7 @@ export default function Dashboard() {
         {/* Tabs — 2x2 grid on mobile (no horizontal scroll), inline underlined row on larger screens */}
         <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-1 sm:border-b sm:border-border mb-6">
           {[
-            { key: "browse", label: "Friends Books", "data-tutorial": "browse-tab" },
+            { key: "browse", label: "Shared With Me", "data-tutorial": "browse-tab" },
             { key: "my-library", label: libraries.length > 1 ? "My Libraries" : "My Library" },
             { key: "requests", label: "Requests", count: pendingRequests },
             { key: "lent-books", label: "Lent Books", count: totalLentBooks },
@@ -465,7 +465,13 @@ export default function Dashboard() {
 
         {/* Browse tab */}
         {activeTab === "browse" && (
-          <FriendsFeed />
+          <div>
+            <h2 className="font-fraunces text-xl font-medium mb-1">Books shared with me</h2>
+            <p className="text-muted-foreground text-sm mb-5">
+              From your friends' shelves and your lending groups.
+            </p>
+            <FriendsFeed />
+          </div>
         )}
 
         {/* My Libraries tab */}

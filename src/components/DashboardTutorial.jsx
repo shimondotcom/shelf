@@ -283,8 +283,8 @@ const TUTORIAL_STEPS = [
   },
   {
     id: "browse",
-    title: "Browse Friends' Books",
-    description: "Switch to 'Friends Books' to see what's available from your connected friends' shelves.",
+    title: "Browse Shared Books",
+    description: "Switch to 'Shared With Me' to see books from your friends' shelves and your lending groups.",
     icon: Users,
     illustration: BrowseIllustration,
     highlight: { selector: "[data-tutorial='browse-tab']", position: "below" },
