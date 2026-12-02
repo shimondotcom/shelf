@@ -31,6 +31,7 @@ const Groups = lazy(() => import('./pages/Groups'));
 const GroupPage = lazy(() => import('./pages/GroupPage'));
 const GroupInvite = lazy(() => import('./pages/GroupInvite'));
 const Login = lazy(() => import('./pages/Login'));
+const Privacy = lazy(() => import('./pages/Privacy'));
 
 const PageLoader = () => (
   <div className="fixed inset-0 flex items-center justify-center">
@@ -77,6 +78,7 @@ const AnimatedRoutes = () => {
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={wrap(<Home />)} />
         <Route path="/login" element={wrap(<Login />)} />
+        <Route path="/privacy" element={wrap(<Privacy />)} />
         <Route path="/dashboard" element={wrap(<Dashboard />)} />
         <Route path="/library/:libraryId" element={wrap(<PublicLibrary />)} />
         <Route path="/shelf/:username/:locationSlug" element={wrap(<ShelfPage />)} />

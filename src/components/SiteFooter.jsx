@@ -12,6 +12,8 @@ export default function SiteFooter() {
           >
             Shimon
           </a>
+          {" · "}
+          <a href="/privacy" className="hover:underline">Privacy</a>
         </p>
       </div>
     </footer>
