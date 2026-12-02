@@ -1,0 +1,20 @@
+{
+  "Book": "books",
+  "Connection": "connections",
+  "EmailPreference": "email_preferences",
+  "EmailTemplate": "email_templates",
+  "ExtensionRequest": "extension_requests",
+  "GroupInvitation": "group_invitations",
+  "GroupJoinRequest": "group_join_requests",
+  "GroupMembership": "group_memberships",
+  "GuestLoan": "guest_loans",
+  "LendingGroup": "lending_groups",
+  "LendingHistory": "lending_history",
+  "LendingRequest": "lending_requests",
+  "Library": "libraries",
+  "Notification": "notifications",
+  "NotificationQueue": "notification_queue",
+  "Review": "reviews",
+  "User": "users",
+  "Waitlist": "waitlist"
+}
