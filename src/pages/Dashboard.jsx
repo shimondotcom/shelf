@@ -23,6 +23,7 @@ import PullToRefresh from "../components/PullToRefresh";
 import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
 import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import { setNavBadge } from "@/lib/navBadges";
 
 const categoryIcons = {
   home: Home,
@@ -87,6 +88,8 @@ export default function Dashboard() {
     .filter((entry) => entry.books.length > 0);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [pendingRequests, setPendingRequests] = useState(0);
+  // Show waiting borrow requests on the phone tab bar ("Lending").
+  useEffect(() => { setNavBadge("lending", pendingRequests); }, [pendingRequests]);
   const [friendCount, setFriendCount] = useState(null);
   const [showTutorial, setShowTutorial] = useState(false);
   const [showInvitePrompt, setShowInvitePrompt] = useState(false);

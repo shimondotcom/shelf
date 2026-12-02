@@ -293,7 +293,7 @@ const TUTORIAL_STEPS = [
   {
     id: "groups",
     title: "Share Within a Group",
-    description: "Beyond friends, you can lend within a private group — a book club, your family, your building. Everything on your shelf is shared with the group automatically, so members can request it without being your friend. Find your groups under 'Groups' in the top bar.",
+    description: "Beyond friends, you can lend within a private group — a book club, your family, your building. Everything on your shelf is shared with the group automatically, so members can request it without being your friend. Find them under 'Groups' (in the top bar on a computer, or the bottom bar on your phone).",
     icon: UsersRound,
     illustration: GroupsIllustration,
     highlight: null,

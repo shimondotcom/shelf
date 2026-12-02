@@ -3,9 +3,11 @@ import { Users, Mail, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import { useToast } from "@/components/ui/use-toast";
 
 export default function WaitlistList({ bookId, bookTitle, libraryId, onNotify }) {
   const confirm = useConfirm();
+  const { toast } = useToast();
   const [waitlist, setWaitlist] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -23,19 +25,14 @@ export default function WaitlistList({ bookId, bookTitle, libraryId, onNotify })
 
   const handleNotify = async (person) => {
     try {
-      await base44.functions.invoke("sendTemplatedEmail", {
-        to: person.email,
-        template_key: "book_available",
-        variables: {
-          name: person.name || person.email,
-          book_title: bookTitle,
-        },
-      });
-      await base44.entities.Waitlist.update(person.id, { notified: true });
+      const res = await base44.functions.invoke("notifyWaitlistPerson", { waitlist_id: person.id });
+      if (res?.data?.error) throw new Error(res.data.error);
       setWaitlist(prev => prev.map(w => w.id === person.id ? { ...w, notified: true } : w));
       onNotify?.(person);
+      toast({ title: "Email sent", description: `${person.name || person.email} knows "${bookTitle}" is available.` });
     } catch (error) {
       console.error("Failed to send notification:", error);
+      toast({ title: "Couldn't send the email", description: error?.response?.data?.error || error.message, variant: "destructive" });
     }
   };
 
