@@ -1,0 +1,121 @@
+// Ported from base44/functions/returnBook/entry.ts — do not edit by hand.
+import { createClientFromRequest } from "../base44.js";
+import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
+var stdin_default = (async (req) => {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+    const { book_id } = await req.json();
+    if (!book_id) {
+      return Response.json({ error: "Missing required field: book_id" }, { status: 400 });
+    }
+    const books = await base44.asServiceRole.entities.Book.filter({ id: book_id });
+    const book = books[0];
+    if (!book) {
+      return Response.json({ error: "Book not found" }, { status: 404 });
+    }
+    if (book.borrower_email !== user.email && book.owner_email !== user.email && user.role !== "admin") {
+      return Response.json({ error: "You are not the borrower of this book." }, { status: 403 });
+    }
+    if (book.status !== "checked_out") {
+      return Response.json({ error: "This book is not currently checked out." }, { status: 409 });
+    }
+    const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
+    const borrowerName = book.borrower_name || book.borrower_email || "A borrower";
+    const updated = await base44.asServiceRole.entities.Book.update(book_id, {
+      status: "available",
+      borrower_name: null,
+      borrower_email: null,
+      due_date: null,
+      checked_out_date: null,
+      status_updated_at: (/* @__PURE__ */ new Date()).toISOString()
+    });
+    const historyRecords = await base44.asServiceRole.entities.LendingHistory.filter({ book_id, status: "out" });
+    if (historyRecords[0]) {
+      const h = historyRecords[0];
+      const daysOverdue = book.due_date && todayStr > book.due_date ? Math.floor((new Date(todayStr).getTime() - new Date(book.due_date).getTime()) / (1e3 * 60 * 60 * 24)) : 0;
+      await base44.asServiceRole.entities.LendingHistory.update(h.id, {
+        returned_date: todayStr,
+        days_overdue: daysOverdue,
+        status: daysOverdue > 0 ? "returned_late" : "returned_on_time"
+      });
+    }
+    const guestLoans = await base44.asServiceRole.entities.GuestLoan.filter({
+      book_id,
+      status: { $in: ["invited", "handed_over"] }
+    });
+    if (guestLoans.length) {
+      await base44.asServiceRole.entities.GuestLoan.bulkUpdate(
+        guestLoans.map((g) => ({ id: g.id, status: "returned", returned_at: todayStr }))
+      );
+    }
+    const notifications = [
+      {
+        recipient_email: book.borrower_email,
+        type: "book_returned_borrower",
+        title: "You returned a book",
+        message: `You returned "${book.title}" to ${book.owner_name || "its owner"}.`,
+        book_id,
+        book_title: book.title,
+        read: false
+      }
+    ];
+    if (book.owner_email) {
+      notifications.push({
+        recipient_email: book.owner_email,
+        type: "book_returned_lender",
+        title: "Your book was returned",
+        message: `${borrowerName} returned "${book.title}" to you.`,
+        book_id,
+        book_title: book.title,
+        borrower_email: book.borrower_email,
+        borrower_name: borrowerName,
+        read: false
+      });
+    }
+    await base44.asServiceRole.entities.Notification.bulkCreate(notifications.filter((n) => n.recipient_email));
+    let waitlistNotified = 0;
+    try {
+      const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+      const waitlist = await base44.asServiceRole.entities.Waitlist.filter({ book_id, notified: false });
+      if (RESEND_API_KEY && waitlist.length) {
+        await Promise.all(waitlist.map(async (entry) => {
+          try {
+            const waitlistHtml = appendUnsubscribeLink(
+              `<p>Hi ${entry.name || "there"},</p><p>Good news \u2014 <strong>"${book.title}"</strong> has just been returned and is available to borrow again.</p><p>Head to Shelf to request it before someone else does!</p><p>\u2014 The Shelf Team</p>`,
+              entry.email
+            );
+            const res = await fetch("https://api.resend.com/emails", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${RESEND_API_KEY}`
+              },
+              body: JSON.stringify({
+                from: "Shelf <hello@shelf.is>",
+                to: entry.email,
+                subject: `"${book.title}" is available again on Shelf!`,
+                html: waitlistHtml
+              })
+            });
+            if (res.ok) {
+              await base44.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
+              waitlistNotified++;
+            }
+          } catch (e) {
+            console.error("Failed to notify waitlist entry", entry.id, e.message);
+          }
+        }));
+      }
+    } catch (e) {
+      console.error("Waitlist notification step failed:", e.message);
+    }
+    return Response.json({ book: updated, waitlistNotified });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+});
+export {
+  stdin_default as default
+};

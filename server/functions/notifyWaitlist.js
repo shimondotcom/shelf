@@ -1,0 +1,50 @@
+// Ported from base44/functions/notifyWaitlist/entry.ts — do not edit by hand.
+import { createClientFromRequest } from "../base44.js";
+import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
+const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const RESEND_FROM = "Shelf <hello@shelf.is>";
+async function sendEmail({ to, subject, html }) {
+  html = appendUnsubscribeLink(html, to);
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${RESEND_API_KEY}`
+    },
+    body: JSON.stringify({
+      from: RESEND_FROM,
+      to,
+      subject,
+      html
+    })
+  });
+  if (!res.ok) {
+    const error = await res.text();
+    throw new Error(`Resend error: ${error}`);
+  }
+  return res.json();
+}
+var stdin_default = (async (req) => {
+  try {
+    const base44 = createClientFromRequest(req);
+    const body = await req.json();
+    const book_id = body.book_id || body.event?.entity_id || body.data?.id;
+    const book_title = body.book_title || body.data?.title || "A book";
+    const waitlist = await base44.asServiceRole.entities.Waitlist.filter({ book_id, notified: false });
+    if (!waitlist.length) return Response.json({ notified: 0 });
+    await Promise.all(waitlist.map(async (entry) => {
+      await sendEmail({
+        to: entry.email,
+        subject: `"${book_title}" is now available on Shelf!`,
+        html: `<p>Hi ${entry.name || "there"},</p><p>Great news! <strong>"${book_title}"</strong> is now available to borrow.</p><p>Head to Shelf to request it before someone else does!</p><p>\u2014 The Shelf Team</p>`
+      });
+      await base44.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
+    }));
+    return Response.json({ notified: waitlist.length });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+});
+export {
+  stdin_default as default
+};

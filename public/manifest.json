@@ -1,0 +1,13 @@
+{
+  "name": "Shelf",
+  "short_name": "Shelf",
+  "description": "A community-driven lending library that helps neighbors share books and discover new reads nearby.",
+  "icons": [
+    { "src": "https://uaxgvfogsennfnrrtvmr.supabase.co/storage/v1/object/public/covers/brand/logo.png", "sizes": "any", "type": "image/png", "purpose": "any" }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#000000",
+  "background_color": "#ffffff",
+  "scope": "/"
+}

@@ -1,0 +1,49 @@
+// Ported from base44/functions/updateLendingGroup/entry.ts — do not edit by hand.
+import { createClientFromRequest } from "../base44.js";
+import { adminMembership, newToken, normEmail } from "../shared/groups.js";
+var stdin_default = (async (req) => {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+    const { group_id, name, description, join_link_active, regenerate_link } = await req.json();
+    if (!group_id) return Response.json({ error: "Missing group_id" }, { status: 400 });
+    const admin = await adminMembership(base44, group_id, normEmail(user.email));
+    if (!admin) {
+      return Response.json({ error: "Only a group admin can change these settings." }, { status: 403 });
+    }
+    const patch = {};
+    if (typeof name === "string" && name.trim()) patch.name = name.trim();
+    if (typeof description === "string") patch.description = description.trim();
+    if (typeof join_link_active === "boolean") patch.join_link_active = join_link_active;
+    if (regenerate_link) {
+      patch.join_token = newToken();
+      patch.join_token_created_at = (/* @__PURE__ */ new Date()).toISOString();
+      patch.join_link_active = true;
+    }
+    if (Object.keys(patch).length === 0) {
+      return Response.json({ error: "Nothing to update." }, { status: 400 });
+    }
+    const group = await base44.asServiceRole.entities.LendingGroup.update(group_id, patch);
+    if (patch.name) {
+      await base44.asServiceRole.entities.GroupMembership.updateMany(
+        { group_id, status: "active" },
+        { $set: { group_name: patch.name } }
+      );
+      await base44.asServiceRole.entities.GroupJoinRequest.updateMany(
+        { group_id, status: "pending" },
+        { $set: { group_name: patch.name } }
+      );
+      await base44.asServiceRole.entities.GroupInvitation.updateMany(
+        { group_id, status: "pending" },
+        { $set: { group_name: patch.name } }
+      );
+    }
+    return Response.json({ group });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+});
+export {
+  stdin_default as default
+};
