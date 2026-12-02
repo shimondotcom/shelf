@@ -1,6 +1,7 @@
 // Ported from base44/functions/sendTemplatedEmail/entry.ts — do not edit by hand.
 import { createClientFromRequest } from "../base44.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
+import { renderEmail } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 async function sendEmail({ to, subject, html }) {
@@ -40,7 +41,10 @@ var stdin_default = (async (req) => {
       return Response.json({ error: `Template "${template_key}" not found. Save it from the Admin > Communications tab first.` }, { status: 404 });
     }
     const subject = applyVars(tpl.subject, vars);
-    const body = applyVars(tpl.html_body, vars);
+    let body = applyVars(tpl.html_body, vars);
+    if (!/<html[\s>]|<body[\s>]/i.test(body)) {
+      body = renderEmail({ heading: "", preheader: "", bodyHtml: body });
+    }
     await sendEmail({ to, subject, html: body });
     return Response.json({ success: true, subject });
   } catch (error) {

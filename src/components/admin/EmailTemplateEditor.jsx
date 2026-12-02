@@ -2,155 +2,103 @@ import { useState, useEffect } from "react";
 import { Loader2, Save, Eye, EyeOff, ChevronDown, ChevronUp, Mail, Play } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
+import {
+  renderEmail, paragraph, subheading, list, bookCard, sectionTitle, signoff,
+} from "../../../base44/shared/emailLayout.ts";
 
-const WELCOME_HTML = `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#faf8f5;font-family:Georgia,serif;">
-  <div style="max-width:560px;margin:40px auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.07);">
-    <div style="background:#6b3a1f;padding:32px 40px;text-align:center;">
-      <p style="margin:0;font-size:36px;">📚</p>
-      <h1 style="margin:8px 0 0;color:#faf8f5;font-size:26px;font-weight:normal;letter-spacing:-0.5px;">Welcome to Shelf</h1>
-    </div>
-    <div style="padding:36px 40px;">
-      <p style="font-size:17px;color:#2d1a0e;margin:0 0 16px;">Hi {{user_name}},</p>
-      <p style="color:#555;line-height:1.7;margin:0 0 24px;">Your private library is live. Shelf is the easiest way to share books with friends — no strangers, no confusion, just books you love in the hands of people you trust.</p>
-      <h2 style="color:#6b3a1f;font-size:16px;margin:0 0 12px;">Here's how to get started:</h2>
-      <div style="background:#faf8f5;border-radius:10px;padding:14px 18px;margin:0 0 10px;">
-        <span style="font-size:20px;">📖</span>
-        <strong style="display:block;color:#2d1a0e;margin-top:4px;">1. Add your books</strong>
-        <span style="color:#777;font-size:14px;line-height:1.5;">Scan an ISBN or enter a title. We pull the cover and details automatically.</span>
-      </div>
-      <div style="background:#faf8f5;border-radius:10px;padding:14px 18px;margin:0 0 10px;">
-        <span style="font-size:20px;">👥</span>
-        <strong style="display:block;color:#2d1a0e;margin-top:4px;">2. Invite your friends</strong>
-        <span style="color:#777;font-size:14px;line-height:1.5;">Send an invite by email. Your shelf is private — only connected friends can browse it.</span>
-      </div>
-      <div style="background:#faf8f5;border-radius:10px;padding:14px 18px;margin:0 0 24px;">
-        <span style="font-size:20px;">🔄</span>
-        <strong style="display:block;color:#2d1a0e;margin-top:4px;">3. Lend &amp; borrow</strong>
-        <span style="color:#777;font-size:14px;line-height:1.5;">Friends can request a book. Approve it with one tap and track when it's due back.</span>
-      </div>
-      <div style="text-align:center;margin:28px 0 8px;">
-        <a href="{{app_url}}" style="background:#6b3a1f;color:#faf8f5;padding:14px 32px;border-radius:10px;text-decoration:none;font-size:16px;display:inline-block;">Go to my shelf →</a>
-      </div>
-    </div>
-    <div style="padding:20px 40px;border-top:1px solid #f0ebe4;text-align:center;">
-      <p style="color:#aaa;font-size:12px;margin:0;">You're receiving this because you signed up for Shelf.</p>
-    </div>
-  </div>
-</body>
-</html>`;
+// Default template bodies use the same shared layout as every backend email
+// (base44/shared/emailLayout.ts), so a saved default matches the rest of the
+// email program. {{placeholders}} are filled in at send time.
+const WELCOME_HTML = renderEmail({
+  appUrl: "{{app_url}}",
+  preheader: "Your private library is live. Here's how to get started.",
+  eyebrow: "Welcome",
+  heading: "Welcome to Shelf",
+  bodyHtml:
+    paragraph("Hi {{user_name}},") +
+    paragraph("Your private library is live. Shelf is the easiest way to share books with friends: no strangers, no confusion, just books you love in the hands of people you trust.") +
+    subheading("Here's how to get started") +
+    list([
+      "<strong>Add your books.</strong> Scan an ISBN or enter a title. We pull the cover and details automatically.",
+      "<strong>Invite your friends.</strong> Send an invite by email. Your shelf is private: only connected friends can browse it.",
+      "<strong>Lend &amp; borrow.</strong> Friends can request a book. Approve it with one tap and track when it's due back.",
+    ], true),
+  cta: { label: "Go to my shelf", url: "{{app_url}}" },
+  footerNote: "You're receiving this because you signed up for Shelf.",
+});
 
-const FRIEND_INVITE_HTML = `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#faf8f5;font-family:Georgia,serif;">
-  <div style="max-width:560px;margin:40px auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.07);">
-    <div style="background:#6b3a1f;padding:32px 40px;text-align:center;">
-      <p style="margin:0;font-size:36px;">📚</p>
-      <h1 style="margin:8px 0 0;color:#faf8f5;font-size:22px;font-weight:normal;">{{sender_name}} wants to share books with you</h1>
-    </div>
-    <div style="padding:36px 40px;">
-      <p style="font-size:17px;color:#2d1a0e;margin:0 0 16px;">Hi there,</p>
-      <p style="color:#555;line-height:1.7;margin:0 0 20px;"><strong>{{sender_name}}</strong> has invited you to connect on <strong>Shelf</strong> — a private app for lending books to friends.</p>
-      {{book_list}}
-      <p style="color:#555;font-size:14px;line-height:1.6;margin:0 0 28px;">Shelf is free, private, and built for real friendships. Your reading list stays between you and the people you choose to connect with.</p>
-      <div style="text-align:center;margin:28px 0 8px;">
-        <a href="{{app_url}}" style="background:#6b3a1f;color:#faf8f5;padding:14px 32px;border-radius:10px;text-decoration:none;font-size:16px;display:inline-block;">View {{sender_name}}'s shelf →</a>
-      </div>
-      <p style="color:#aaa;font-size:12px;text-align:center;margin-top:12px;">You'll sign in or create a free account to browse and borrow.</p>
-    </div>
-    <div style="padding:20px 40px;border-top:1px solid #f0ebe4;text-align:center;">
-      <p style="color:#aaa;font-size:12px;margin:0;">Shelf — books worth sharing.</p>
-    </div>
-  </div>
-</body>
-</html>`;
+const FRIEND_INVITE_HTML = renderEmail({
+  appUrl: "{{app_url}}",
+  preheader: "{{sender_name}} invited you to connect on Shelf, a private app for lending books to friends.",
+  eyebrow: "You're invited",
+  headingHtml: "{{sender_name}} wants to share books with you",
+  bodyHtml:
+    paragraph("Hi there,") +
+    paragraph("<strong>{{sender_name}}</strong> has invited you to connect on <strong>Shelf</strong>, a private app for lending books to friends.") +
+    "{{book_list}}" +
+    paragraph("Shelf is free, private, and built for real friendships. Your reading list stays between you and the people you choose to connect with.", { muted: true }),
+  cta: { label: "View {{sender_name}}'s shelf", url: "{{app_url}}" },
+  afterCtaHtml: paragraph("You'll sign in or create a free account to browse and borrow.", { muted: true, small: true, margin: "12px 0 0" }),
+});
 
-const LOAN_CONFIRMATION_HTML = `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#faf8f5;font-family:Georgia,serif;">
-  <div style="max-width:560px;margin:40px auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.07);">
-    <div style="background:#6b3a1f;padding:32px 40px;text-align:center;">
-      <p style="margin:0;font-size:36px;">📖</p>
-      <h1 style="margin:8px 0 0;color:#faf8f5;font-size:22px;font-weight:normal;">Enjoy the read!</h1>
-    </div>
-    <div style="padding:36px 40px;">
-      <p style="font-size:17px;color:#2d1a0e;margin:0 0 16px;">Hi {{borrower_name}},</p>
-      <p style="color:#555;line-height:1.7;margin:0 0 20px;">You've successfully borrowed <strong>"{{book_title}}"</strong> from <strong>{{lender_name}}</strong>.</p>
-      <div style="background:#faf8f5;border-radius:10px;padding:16px 20px;margin:0 0 24px;">
-        <p style="margin:0;color:#777;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">Return by</p>
-        <p style="margin:6px 0 0;color:#6b3a1f;font-size:20px;font-weight:bold;">{{due_date}}</p>
-      </div>
-      <p style="color:#555;font-size:14px;line-height:1.6;margin:0 0 28px;">If you need more time, reach out to {{lender_name}} to arrange an extension. We'll send you a reminder a few days before it's due.</p>
-      <div style="text-align:center;">
-        <a href="{{app_url}}" style="background:#6b3a1f;color:#faf8f5;padding:12px 28px;border-radius:10px;text-decoration:none;font-size:15px;display:inline-block;">View on Shelf →</a>
-      </div>
-    </div>
-    <div style="padding:20px 40px;border-top:1px solid #f0ebe4;text-align:center;">
-      <p style="color:#aaa;font-size:12px;margin:0;">Shelf — books worth sharing.</p>
-    </div>
-  </div>
-</body>
-</html>`;
+const LOAN_CONFIRMATION_HTML = renderEmail({
+  appUrl: "{{app_url}}",
+  preheader: "You borrowed \"{{book_title}}\" from {{lender_name}}. Due back {{due_date}}.",
+  eyebrow: "Loan confirmed",
+  heading: "Enjoy the read!",
+  bodyHtml:
+    paragraph("Hi {{borrower_name}},") +
+    paragraph("You've successfully borrowed this book from <strong>{{lender_name}}</strong>.") +
+    bookCard({ title: "{{book_title}}", metaHtml: ["Return by <strong>{{due_date}}</strong>"] }) +
+    paragraph("If you need more time, reach out to {{lender_name}} to arrange an extension. We'll send you a reminder a few days before it's due.", { muted: true }),
+  cta: { label: "View on Shelf", url: "{{app_url}}" },
+});
 
-const OVERDUE_HTML = `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#faf8f5;font-family:Georgia,serif;">
-  <div style="max-width:560px;margin:40px auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.07);">
-    <div style="background:#b45309;padding:32px 40px;text-align:center;">
-      <p style="margin:0;font-size:36px;">⏰</p>
-      <h1 style="margin:8px 0 0;color:#fff;font-size:22px;font-weight:normal;">Return reminder</h1>
-    </div>
-    <div style="padding:36px 40px;">
-      <p style="font-size:17px;color:#2d1a0e;margin:0 0 16px;">Hi {{borrower_name}},</p>
-      <p style="color:#555;line-height:1.7;margin:0 0 20px;">Just a friendly nudge — <strong>"{{book_title}}"</strong> borrowed from <strong>{{lender_name}}</strong> is due back on <strong>{{due_date}}</strong>.</p>
-      <p style="color:#555;font-size:14px;line-height:1.6;margin:0 0 28px;">If you've already returned it, no worries — your lender will mark it returned on Shelf. If you need more time, drop them a note!</p>
-      <div style="text-align:center;">
-        <a href="{{app_url}}" style="background:#6b3a1f;color:#faf8f5;padding:12px 28px;border-radius:10px;text-decoration:none;font-size:15px;display:inline-block;">View on Shelf →</a>
-      </div>
-    </div>
-    <div style="padding:20px 40px;border-top:1px solid #f0ebe4;text-align:center;">
-      <p style="color:#aaa;font-size:12px;margin:0;">Shelf — books worth sharing.</p>
-    </div>
-  </div>
-</body>
-</html>`;
+const OVERDUE_HTML = renderEmail({
+  appUrl: "{{app_url}}",
+  preheader: "\"{{book_title}}\" is due back on {{due_date}}.",
+  eyebrow: "Return reminder",
+  heading: "A friendly nudge",
+  bodyHtml:
+    paragraph("Hi {{borrower_name}},") +
+    paragraph("Just a friendly nudge: this book, borrowed from <strong>{{lender_name}}</strong>, is due back soon.") +
+    bookCard({ title: "{{book_title}}", metaHtml: ["Due back <strong>{{due_date}}</strong>"] }) +
+    paragraph("If you've already returned it, no worries: your lender will mark it returned on Shelf. If you need more time, drop them a note!", { muted: true }),
+  cta: { label: "View on Shelf", url: "{{app_url}}" },
+});
 
-const WEEKLY_UPDATE_HTML = `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#faf8f5;font-family:Georgia,serif;">
-  <div style="max-width:600px;margin:40px auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
-    <div style="background:linear-gradient(135deg,#6b3a2a 0%,#8B4513 100%);padding:32px;text-align:center;">
-      <p style="margin:0;font-size:36px;">📚</p>
-      <h1 style="margin:8px 0 0;color:#fff;font-family:Georgia,serif;font-size:26px;font-weight:400;">Your Weekly Shelf Update</h1>
-      <p style="margin:8px 0 0;color:rgba(255,255,255,0.75);font-size:14px;">What's happening in your reading community</p>
-    </div>
-    <div style="padding:28px 32px;">
-      <p style="margin:0 0 4px;color:#4a3728;">Hi {{recipient_name}},</p>
-      <p style="margin:0 0 20px;color:#666;font-size:14px;">Here's what's new across your friends' shelves this week.</p>
-      <div style="margin:28px 0 10px;">
-        <div style="font-size:13px;font-weight:700;color:#5a7a4a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">✨ New on the shelf</div>
-        <p style="color:#888;font-size:13px;">{{new_books_section}}</p>
-      </div>
-      <div style="margin:28px 0 10px;">
-        <div style="font-size:13px;font-weight:700;color:#8B4513;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">🔓 Back &amp; available</div>
-        <p style="color:#888;font-size:13px;">{{available_again_section}}</p>
-      </div>
-      <div style="text-align:center;margin:32px 0 8px;">
-        <a href="{{app_url}}/dashboard" style="display:inline-block;background:#8B4513;color:#fff;text-decoration:none;padding:13px 32px;border-radius:8px;font-weight:600;font-size:15px;">Browse Your Friends' Books →</a>
-      </div>
-    </div>
-    <div style="padding:20px 32px;border-top:1px solid #f0ebe4;text-align:center;background:#faf8f5;">
-      <p style="margin:0;color:#aaa;font-size:11px;">You're receiving this because you have friends on Shelf. Sent every Monday.</p>
-    </div>
-  </div>
-</body>
-</html>`;
+const WEEKLY_UPDATE_HTML = renderEmail({
+  appUrl: "{{app_url}}",
+  preheader: "New books and newly available ones from your friends this week.",
+  eyebrow: "Weekly update",
+  heading: "Your week on Shelf",
+  bodyHtml:
+    paragraph("Hi {{recipient_name}},") +
+    paragraph("Here's what's new across your friends' shelves this week.", { margin: "0" }) +
+    sectionTitle("New on the shelf") +
+    "{{new_books_section}}" +
+    sectionTitle("Back & available") +
+    "{{available_again_section}}",
+  cta: { label: "Browse your friends' books", url: "{{app_url}}/dashboard" },
+  footerNote: "You're receiving this because you have friends on Shelf. Sent every Monday.",
+});
+
+// Used by sendFriendsReminder (via sendTemplatedEmail) about a week after sign-up.
+const FRIENDS_ONBOARDING_HTML = renderEmail({
+  appUrl: "{{app_url}}",
+  preheader: "Shelf comes to life when a few friends are connected. Adding one takes a moment.",
+  eyebrow: "Better with friends",
+  heading: "Shelf is better with friends",
+  bodyHtml:
+    paragraph("Hi {{recipient_name}},") +
+    paragraph("We've noticed you've been exploring your Shelf library, but it looks like you haven't connected with many friends yet.") +
+    paragraph("Shelf really comes to life when you can browse, borrow, and lend books within your own circle. Having just a few friends connected makes it much easier to find your next great read or share your own collection."),
+  cta: { label: "Add your friends", url: "{{app_url}}/friends" },
+  afterCtaHtml:
+    paragraph("It only takes a moment to send an invite. Why not add 3 of your book-loving friends today?", { margin: "16px 0 0" }) +
+    signoff("Happy reading,"),
+  footerNote: "You're receiving this because you recently joined Shelf.",
+});
 
 const DEFAULT_TEMPLATES = [
   {
@@ -193,6 +141,14 @@ const DEFAULT_TEMPLATES = [
     subject: "📚 Your weekly shelf update from friends",
     html_body: WEEKLY_UPDATE_HTML,
     _isAutomated: true,
+  },
+  {
+    key: "friends_onboarding_reminder",
+    name: "Friends Onboarding Reminder",
+    description: "Sent about a week after sign-up to users with fewer than 3 friends (sendFriendsReminder).",
+    variables: ["{{recipient_name}}", "{{app_url}}"],
+    subject: "Shelf is better with friends! 📚",
+    html_body: FRIENDS_ONBOARDING_HTML,
   },
 ];
 

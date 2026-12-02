@@ -1,21 +1,22 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { X, ChevronRight, Sparkles, Plus, Settings, BookOpen, Users, UsersRound, Bell, Inbox, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LogoMark } from "@/components/brand/Logo";
 
 const SAMPLE_BOOKS = [
-  { title: "Atomic Habits", color: "bg-blue-200" },
-  { title: "Dune", color: "bg-amber-200" },
-  { title: "The Alchemist", color: "bg-green-200" },
-  { title: "1984", color: "bg-red-200" },
-  { title: "Sapiens", color: "bg-purple-200" },
-  { title: "Deep Work", color: "bg-teal-200" },
+  { title: "Atomic Habits", color: "bg-primary text-primary-foreground" },
+  { title: "Dune", color: "bg-marigold" },
+  { title: "The Alchemist", color: "bg-accent" },
+  { title: "1984", color: "bg-clay text-white" },
+  { title: "Sapiens", color: "bg-[#2E3A4B] text-white" },
+  { title: "Deep Work", color: "bg-[#E9DCC4]" },
 ];
 
 const WelcomeIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="bg-card border-b border-border px-3 py-2 flex items-center gap-2">
-      <span className="text-base">📚</span>
-      <span className="text-xs font-semibold text-primary">Shelf</span>
+      <LogoMark className="w-4 h-4" />
+      <span className="text-xs font-semibold text-foreground font-fraunces">Shelf</span>
       <div className="ml-auto flex gap-1.5">
         <div className="h-5 w-14 rounded bg-muted text-[9px] flex items-center justify-center text-muted-foreground">Friends</div>
         <div className="h-5 w-14 rounded bg-primary text-[9px] flex items-center justify-center text-primary-foreground font-medium">Dashboard</div>
@@ -27,7 +28,7 @@ const WelcomeIllustration = () => (
       <div className="grid grid-cols-3 gap-2">
         {SAMPLE_BOOKS.map((book, i) => (
           <div key={i} className={`aspect-[2/3] rounded-lg ${book.color} border border-border flex flex-col items-center justify-center p-1.5`}>
-            <div className="text-[7px] font-semibold text-center leading-tight text-foreground/70 line-clamp-3">{book.title}</div>
+            <div className="text-[7px] font-semibold text-center leading-tight opacity-80 line-clamp-3 font-fraunces">{book.title}</div>
           </div>
         ))}
       </div>
@@ -138,7 +139,7 @@ const BrowseIllustration = () => (
         {[..."🟫🟤🟥🟦🟩🟧🟪⬛"].map((c, i) => (
           <div key={i} className="space-y-1">
             <div className="aspect-[2/3] rounded-lg bg-card border border-border relative overflow-hidden">
-              <div className={`absolute inset-0 opacity-30 ${["bg-red-300","bg-blue-300","bg-green-300","bg-yellow-300","bg-purple-300","bg-pink-300","bg-orange-300","bg-teal-300"][i]}`} />
+              <div className={`absolute inset-0 opacity-30 ${["bg-primary","bg-marigold","bg-clay","bg-accent","bg-[#2E3A4B]","bg-[#E9DCC4]","bg-primary","bg-marigold"][i]}`} />
               <div className={`absolute top-1 right-1 w-2 h-2 rounded-full border border-white ${i < 5 ? "bg-green-400" : "bg-amber-400"}`} />
             </div>
             <div className="h-1.5 w-full bg-muted rounded" />
@@ -170,7 +171,7 @@ const GroupsIllustration = () => (
           <span className="text-[7px] text-muted-foreground ml-1">6 members · 4 books shared</span>
         </div>
         <div className="grid grid-cols-4 gap-1">
-          {["bg-blue-300", "bg-amber-300", "bg-green-300", "bg-purple-300"].map((c, i) => (
+          {["bg-primary", "bg-marigold", "bg-clay", "bg-accent"].map((c, i) => (
             <div key={i} className="aspect-[2/3] rounded bg-card border border-border relative overflow-hidden">
               <div className={`absolute inset-0 opacity-30 ${c}`} />
             </div>

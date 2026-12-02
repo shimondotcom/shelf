@@ -1,21 +1,19 @@
 // Ported from base44/functions/requestBook/entry.ts — do not edit by hand.
 import { createClientFromRequest } from "../base44.js";
 import { activeMembership } from "../shared/groups.js";
+import { renderEmail, greeting, paragraph, bookCard, strong } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
-async function sendRequestEmail({ to, ownerName, borrowerName, bookTitle, appUrl, phone, phoneType }) {
+async function sendRequestEmail({ to, ownerName, borrowerName, bookTitle, bookAuthor = "", bookCover = "", appUrl, phone, phoneType }) {
   const dashboardUrl = `${appUrl || "https://shelf.is"}/dashboard?tab=requests`;
-  const phoneLine = phone ? `<p>You can reach them at <strong>${phone}</strong>${phoneType === "whatsapp" ? " (WhatsApp)" : ""}.</p>` : "";
-  const html = `
-    <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2b2018;">
-      <h2 style="font-family: Georgia, serif; color: #7a3b1a;">\u{1F4DA} New borrow request</h2>
-      <p>Hi ${ownerName || "there"},</p>
-      <p><strong>${borrowerName}</strong> would like to borrow <strong>"${bookTitle}"</strong> from your shelf.</p>
-      ${phoneLine}
-      <p>Approve or decline the request from your dashboard:</p>
-      <p><a href="${dashboardUrl}" style="display:inline-block; background:#7a3b1a; color:#fff; padding:10px 20px; border-radius:8px; text-decoration:none;">Review request</a></p>
-      <p style="color:#8a7a6a; font-size:13px; margin-top:24px;">\u2014 Shelf</p>
-    </div>`;
+  const phoneLine = phone ? paragraph(`You can reach them at ${strong(phone)}${phoneType === "whatsapp" ? " (WhatsApp)" : ""}.`) : "";
+  const html = renderEmail({
+    preheader: `${borrowerName} would like to borrow "${bookTitle}". Approve or decline in a tap.`,
+    eyebrow: "New borrow request",
+    heading: `${borrowerName} would like to borrow a book`,
+    bodyHtml: greeting(ownerName) + paragraph(`${strong(borrowerName)} would like to borrow this book from your shelf.`) + bookCard({ title: bookTitle, author: bookAuthor, cover: bookCover }) + phoneLine + paragraph(`Approve or decline the request from your dashboard.`),
+    cta: { label: "Review request", url: dashboardUrl }
+  });
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${RESEND_API_KEY}` },
@@ -24,17 +22,15 @@ async function sendRequestEmail({ to, ownerName, borrowerName, bookTitle, appUrl
   if (!res.ok) throw new Error(`Resend error: ${await res.text()}`);
   return res.json();
 }
-async function sendBorrowerConfirmationEmail({ to, borrowerName, ownerName, bookTitle, appUrl }) {
+async function sendBorrowerConfirmationEmail({ to, borrowerName, ownerName, bookTitle, bookAuthor = "", bookCover = "", appUrl }) {
   const dashboardUrl = `${appUrl || "https://shelf.is"}/dashboard?tab=borrowed-books`;
-  const html = `
-    <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2b2018;">
-      <h2 style="font-family: Georgia, serif; color: #7a3b1a;">\u{1F4DA} Request sent</h2>
-      <p>Hi ${borrowerName || "there"},</p>
-      <p>Your request to borrow <strong>"${bookTitle}"</strong> from <strong>${ownerName || "the owner"}</strong> has been sent.</p>
-      <p>You'll be notified once they approve or decline it. You can track your requests from your dashboard:</p>
-      <p><a href="${dashboardUrl}" style="display:inline-block; background:#7a3b1a; color:#fff; padding:10px 20px; border-radius:8px; text-decoration:none;">View my requests</a></p>
-      <p style="color:#8a7a6a; font-size:13px; margin-top:24px;">\u2014 Shelf</p>
-    </div>`;
+  const html = renderEmail({
+    preheader: `We've let ${ownerName || "the owner"} know. You'll hear back once they respond.`,
+    eyebrow: "Request sent",
+    heading: "Your request is on its way",
+    bodyHtml: greeting(borrowerName) + paragraph(`Your request to borrow this book from ${strong(ownerName || "the owner")} has been sent.`) + bookCard({ title: bookTitle, author: bookAuthor, cover: bookCover }) + paragraph(`You'll be notified once they approve or decline it. You can track your requests from your dashboard.`),
+    cta: { label: "View my requests", url: dashboardUrl }
+  });
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${RESEND_API_KEY}` },
@@ -110,6 +106,8 @@ var stdin_default = (async (req) => {
         ownerName,
         borrowerName,
         bookTitle: book.title,
+        bookAuthor: book.author,
+        bookCover: book.cover_image,
         appUrl: Deno.env.get("BASE44_APP_URL"),
         phone: user.phone_number,
         phoneType: user.phone_type
@@ -121,6 +119,8 @@ var stdin_default = (async (req) => {
         borrowerName,
         ownerName,
         bookTitle: book.title,
+        bookAuthor: book.author,
+        bookCover: book.cover_image,
         appUrl: Deno.env.get("BASE44_APP_URL")
       }).catch((e) => console.error("Failed to send borrower confirmation email", e?.message));
     }

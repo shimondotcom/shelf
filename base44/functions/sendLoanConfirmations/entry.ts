@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { appendUnsubscribeLink } from "../../shared/emailUnsubscribe.ts";
+import { renderEmail, greeting, paragraph, bookCard, signoff, esc } from "../../shared/emailLayout.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -46,24 +47,29 @@ Deno.serve(async (req) => {
       }
     }
 
-    const iconHtml = `<div style="text-align:center;margin-bottom:16px;"><img src="https://media.base44.com/images/public/69dce11f21a53c36c64f1f25/affd6d008_generated_image.png" alt="Shelf" width="56" height="56" style="border-radius:12px;" /></div>`;
-
-    // Wraps body content in the standard branded email shell (matches the other templates).
-    const emailShell = (body) => `
-      <div style="background:#faf8f5;padding:32px 16px;font-family:-apple-system,Helvetica,Arial,sans-serif;">
-        <div style="max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #e8e0d5;border-radius:16px;padding:32px 28px;color:#2c1810;line-height:1.6;">
-          ${iconHtml}
-          ${body}
-        </div>
-      </div>`;
-
     // Email to borrower — a guest borrower gets the richer invite email from
     // sendGuestLoanInvite instead (it carries the confirm-receipt link), so skip
     // them here to avoid emailing them twice.
     if (!guest) await sendEmail({
       to: borrower_email,
       subject: `You've borrowed "${book_title}" 📚`,
-      html: emailShell(`<p>Hi ${borrower_name || 'there'},</p><p>You've successfully borrowed <strong>"${book_title}"</strong> from ${lenderName}.</p>${dueDateFormatted ? `<p>Please return it by <strong>${dueDateFormatted}</strong>.</p>` : ''}<p>If you need more time, you can request an extension from your dashboard, or just reach out to ${lenderName} to arrange one.</p><p>Enjoy the read!<br>Shelf 📚</p>`),
+      html: renderEmail({
+        preheader: `You borrowed "${book_title}" from ${lenderName}.${dueDateFormatted ? ` Due back ${dueDateFormatted}.` : ''}`,
+        eyebrow: 'Loan confirmed',
+        heading: 'Enjoy the read!',
+        bodyHtml:
+          greeting(borrower_name) +
+          paragraph(`You've successfully borrowed this book from ${esc(lenderName)}.`) +
+          bookCard({
+            title: book_title,
+            metaHtml: [
+              `Lent by <strong>${esc(lenderName)}</strong>`,
+              dueDateFormatted ? `Please return by <strong>${esc(dueDateFormatted)}</strong>` : '',
+            ],
+          }) +
+          paragraph(`If you need more time, you can request an extension from your dashboard, or just reach out to ${esc(lenderName)} to arrange one.`) +
+          signoff('Happy reading!'),
+      }),
     });
 
     // Email to lender
@@ -71,7 +77,22 @@ Deno.serve(async (req) => {
       await sendEmail({
         to: lenderEmail,
         subject: `"${book_title}" has been lent to ${borrower_name || borrower_email}`,
-        html: emailShell(`<p>Hi ${lenderName},</p><p>You've lent <strong>"${book_title}"</strong> to ${borrower_name || borrower_email} (${borrower_email}).</p>${dueDateFormatted ? `<p>They should return it by <strong>${dueDateFormatted}</strong>.</p>` : ''}<p>We'll send you both a reminder as the due date approaches.</p><p>Shelf 📚</p>`),
+        html: renderEmail({
+          preheader: `You lent "${book_title}" to ${borrower_name || borrower_email}.${dueDateFormatted ? ` Due back ${dueDateFormatted}.` : ''}`,
+          eyebrow: 'Book lent',
+          heading: 'Your book is out in the world',
+          bodyHtml:
+            greeting(lenderName) +
+            paragraph(`You've lent this book to ${esc(borrower_name || borrower_email)} (${esc(borrower_email)}).`) +
+            bookCard({
+              title: book_title,
+              metaHtml: [
+                `Borrowed by <strong>${esc(borrower_name || borrower_email)}</strong>`,
+                dueDateFormatted ? `Due back <strong>${esc(dueDateFormatted)}</strong>` : '',
+              ],
+            }) +
+            paragraph(`We'll send you both a reminder as the due date approaches.`),
+        }),
       });
     }
 

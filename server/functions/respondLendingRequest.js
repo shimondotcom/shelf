@@ -1,5 +1,6 @@
 // Ported from base44/functions/respondLendingRequest/entry.ts — do not edit by hand.
 import { createClientFromRequest } from "../base44.js";
+import { renderEmail, greeting, paragraph, bookCard, quote, strong, esc } from "../shared/emailLayout.js";
 var stdin_default = (async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -54,14 +55,12 @@ var stdin_default = (async (req) => {
             from: "Shelf <hello@shelf.is>",
             to: [lr.requester_email],
             subject: `Your request for "${book.title}" was declined`,
-            html: `
-              <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2b2018;">
-                <h2 style="font-family: Georgia, serif; color: #7a3b1a;">\u{1F4D5} Request declined</h2>
-                <p>Hi ${borrowerName || "there"},</p>
-                <p><strong>${ownerName || "The owner"}</strong> ${lr.status === "approved" ? "cancelled" : "declined"} your request to borrow <strong>"${book.title}"</strong>.</p>
-                ${rejectNote ? `<p style="background:#faf5ef; border-left:3px solid #7a3b1a; padding:10px 14px; border-radius:6px;">"${rejectNote}"</p>` : ""}
-                <p style="color: #8a7a6a; font-size: 13px; margin-top: 24px;">\u2014 Shelf</p>
-              </div>`
+            html: renderEmail({
+              preheader: `${ownerName || "The owner"} ${lr.status === "approved" ? "cancelled" : "declined"} your request to borrow "${book.title}".`,
+              eyebrow: lr.status === "approved" ? "Request cancelled" : "Request declined",
+              heading: lr.status === "approved" ? "Your borrow request was cancelled" : "Your borrow request was declined",
+              bodyHtml: greeting(borrowerName) + paragraph(`${strong(ownerName || "The owner")} ${lr.status === "approved" ? "cancelled" : "declined"} your request to borrow this book.`) + bookCard({ title: book.title, author: book.author, cover: book.cover_image }) + (rejectNote ? quote(rejectNote, ownerName || void 0) : "") + paragraph(`There are plenty more books on your friends' shelves.`, { muted: true, small: true })
+            })
           })
         }).catch((e) => console.error("Rejection email failed", e?.message));
       }
@@ -93,14 +92,17 @@ var stdin_default = (async (req) => {
             from: "Shelf <notifications@shelf.is>",
             to: [lr.requester_email],
             subject: `Approved: "${book.title}" is yours to borrow \u{1F4D7}`,
-            html: `
-              <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2b2018;">
-                <h2 style="font-family: Georgia, serif; color: #7a3b1a;">\u{1F4D7} Request approved!</h2>
-                <p>Hi ${borrowerName || "there"},</p>
-                <p><strong>${ownerName || "The owner"}</strong> approved your request to borrow <strong>"${book.title}"</strong>.</p>
-                <p>Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.${dueText}</p>
-                <p style="color: #8a7a6a; font-size: 13px; margin-top: 24px;">\u2014 Shelf</p>
-              </div>`
+            html: renderEmail({
+              preheader: `${ownerName || "The owner"} said yes. Arrange a time to pick up "${book.title}".`,
+              eyebrow: "Request approved",
+              heading: "Good news: it\u2019s a yes!",
+              bodyHtml: greeting(borrowerName) + paragraph(`${strong(ownerName || "The owner")} approved your request to borrow this book.`) + bookCard({
+                title: book.title,
+                author: book.author,
+                cover: book.cover_image,
+                metaHtml: [dueDate ? `Due ${esc(new Date(dueDate).toLocaleDateString())}` : ""]
+              }) + paragraph(`Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.`)
+            })
           })
         }).catch((e) => console.error("Approval email failed", e?.message));
       }

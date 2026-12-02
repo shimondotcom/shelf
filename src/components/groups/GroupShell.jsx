@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { LogoMark } from "@/components/brand/Logo";
 import { ArrowLeft } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -9,8 +10,8 @@ export default function GroupShell({ children, backTo = "/dashboard", backLabel 
       <nav className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link to="/dashboard" className="flex items-center gap-2">
-            <span className="text-2xl">📚</span>
-            <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
+            <LogoMark className="w-7 h-7" />
+            <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
           </Link>
           <Link
             to={backTo}

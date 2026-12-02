@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { appendUnsubscribeLink, shouldSkipEmail } from "../../shared/emailUnsubscribe.ts";
+import { renderEmail, paragraph, bookCard, button, divider, subheading, esc } from "../../shared/emailLayout.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -34,40 +35,28 @@ Deno.serve(async (req) => {
     const confirmUrl = `${APP_URL()}/guest-loan/${token}`;
     const joinUrl = `${APP_URL()}/welcome`;
 
-    const html = `
-      <div style="background:#faf8f5;padding:32px 16px;font-family:'Arial',Arial,sans-serif;">
-        <div style="max-width:520px;margin:0 auto;">
-          <div style="background:#763b19;border-radius:12px 12px 0 0;padding:20px 28px;text-align:center;">
-            <img src="https://media.base44.com/images/public/69dce11f21a53c36c64f1f25/a1a462c50_logo.png" alt="Shelf" width="40" height="40" style="border-radius:8px;vertical-align:middle;" />
-            <span style="color:#faf8f5;font-size:20px;font-weight:bold;margin-left:10px;vertical-align:middle;">Shelf</span>
-          </div>
-
-          <div style="background:#ffffff;border:1px solid #e7e2da;border-top:none;border-radius:0 0 12px 12px;padding:32px 28px;color:#231e1a;line-height:1.6;font-size:15px;">
-            <p style="margin:0 0 6px;font-size:22px;font-weight:bold;">${guest_name || 'Hello'}, ${lender} lent you a book</p>
-            <p style="margin:0 0 22px;color:#7e7167;font-size:14px;">Here's what you have, and how to let ${lender} know you got it.</p>
-
-            <div style="background:#faf8f5;border:1px solid #e7e2da;border-radius:12px;padding:18px 20px;">
-              <p style="margin:0;font-size:17px;font-weight:bold;">${book_title}</p>
-              ${book_author ? `<p style="margin:4px 0 0;color:#7e7167;font-size:14px;">by ${book_author}</p>` : ''}
-              <p style="margin:12px 0 0;font-size:14px;">Lent to you by <strong>${lender}</strong></p>
-              ${dueDateFormatted ? `<p style="margin:4px 0 0;font-size:14px;">Due back <strong>${dueDateFormatted}</strong></p>` : ''}
-            </div>
-
-            <p style="margin:24px 0 0;font-size:14px;">Let ${lender} know the book reached you — one tap, no account needed:</p>
-            <div style="text-align:center;margin:18px 0 0;">
-              <a href="${confirmUrl}" style="display:inline-block;background:#763b19;color:#faf8f5;text-decoration:none;font-weight:bold;font-size:15px;padding:14px 28px;border-radius:12px;">Confirm I received it</a>
-            </div>
-
-            <div style="border-top:1px solid #e7e2da;margin:28px 0 0;padding-top:22px;">
-              <p style="margin:0;font-size:15px;font-weight:bold;">Want to keep track of it?</p>
-              <p style="margin:6px 0 14px;color:#7e7167;font-size:14px;">Create a free Shelf account with this email address and the loan shows up on your own shelf, with due-date reminders.</p>
-              <div style="text-align:center;">
-                <a href="${joinUrl}" style="display:inline-block;background:#ffffff;color:#763b19;border:1px solid #763b19;text-decoration:none;font-weight:bold;font-size:14px;padding:12px 24px;border-radius:12px;">Create your free account</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>`;
+    const html = renderEmail({
+      preheader: `${lender} lent you "${book_title}". Let them know it reached you, no account needed.`,
+      eyebrow: 'A book for you',
+      heading: `${guest_name || 'Hello'}, ${lender} lent you a book`,
+      bodyHtml:
+        paragraph(`Here's what you have, and how to let ${esc(lender)} know you got it.`, { muted: true }) +
+        bookCard({
+          title: book_title,
+          author: book_author,
+          metaHtml: [
+            `Lent to you by <strong>${esc(lender)}</strong>`,
+            dueDateFormatted ? `Due back <strong>${esc(dueDateFormatted)}</strong>` : '',
+          ],
+        }) +
+        paragraph(`Let ${esc(lender)} know the book reached you. One tap, no account needed:`),
+      cta: { label: 'Confirm I received it', url: confirmUrl },
+      afterCtaHtml:
+        divider() +
+        subheading('Want to keep track of it?') +
+        paragraph(`Create a free Shelf account with this email address and the loan shows up on your own shelf, with due-date reminders.`, { muted: true }) +
+        button('Create your free account', joinUrl, 'secondary'),
+    });
 
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",

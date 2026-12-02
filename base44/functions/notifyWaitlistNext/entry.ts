@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import { renderEmail, paragraph, bookCard, strong } from "../../shared/emailLayout.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -43,40 +44,18 @@ Deno.serve(async (req) => {
     // Send email notification directly via Resend
     const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
     const bookUrl = `${Deno.env.get('BASE44_APP_URL')}/book/${book.id}`;
-    const subject = `${book.title} is now available!`;
-    const htmlBody = `
-<!DOCTYPE html>
-<html>
-<head>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
-    .header { text-align: center; padding: 30px 0; border-bottom: 2px solid #f0f0f0; margin-bottom: 30px; }
-    .header h1 { font-size: 28px; color: #8B4513; margin: 0; font-family: Georgia, serif; }
-    .content { background: #f5f0eb; border-radius: 12px; padding: 24px; margin: 24px 0; }
-    .cta-button { display: inline-block; background: #8B4513; color: white !important; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 600; font-size: 15px; margin: 20px 0; }
-    .footer { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e0e0e0; color: #888; font-size: 12px; }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <h1>Shelf</h1>
-    <p>Share books with friends</p>
-  </div>
-  <div class="content">
-    <h2>Great news, ${nextPerson.name || nextPerson.email.split('@')[0]}! 📚</h2>
-    <p><strong>${book.title}</strong> ${book.author ? 'by ' + book.author : ''} is now available to borrow!</p>
-    <p>You're next in line at <strong>${library.name}</strong>.</p>
-    <div style="text-align:center;">
-      <a href="${bookUrl}" class="cta-button">Borrow This Book →</a>
-    </div>
-    <p style="margin-top:20px;font-size:14px;color:#666;">This book is available on a first-come, first-served basis. Reserve it soon to ensure you get it!</p>
-  </div>
-  <div class="footer">
-    <p>You received this email because you joined the waitlist for this book on Shelf.</p>
-  </div>
-</body>
-</html>
-    `;
+    const subject = `"${book.title}" is available, and you're next in line`;
+    const htmlBody = renderEmail({
+      preheader: `You're next in line for "${book.title}" at ${library.name}. First come, first served.`,
+      eyebrow: 'You’re next in line',
+      heading: `Great news, ${nextPerson.name || nextPerson.email.split('@')[0]}!`,
+      bodyHtml:
+        paragraph(`A book you've been waiting for is now available to borrow. You're next in line at ${strong(library.name)}.`) +
+        bookCard({ title: book.title, author: book.author, cover: book.cover_image, url: bookUrl }),
+      cta: { label: 'Borrow this book', url: bookUrl },
+      afterCtaHtml: paragraph(`This book is available on a first-come, first-served basis. Reserve it soon to make sure you get it!`, { muted: true, small: true, margin: '16px 0 0' }),
+      footerNote: `You received this email because you joined the waitlist for this book on Shelf.`,
+    });
 
     await fetch("https://api.resend.com/emails", {
       method: "POST",

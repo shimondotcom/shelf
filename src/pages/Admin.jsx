@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
+import { LogoMark } from "@/components/brand/Logo";
 import { Link } from "react-router-dom";
-import { BookOpen, Library, Users, Clock, ArrowUpRight, AlertTriangle, CheckCircle, RefreshCw, UserCheck, TrendingUp, TrendingDown } from "lucide-react";
+import { BookOpen, Library, Users, Clock, ArrowUpRight, RefreshCw, UserCheck, TrendingUp, TrendingDown } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -115,13 +116,13 @@ export default function Admin() {
       <nav className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <span className="text-2xl">📚</span>
-            <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
+            <LogoMark className="w-7 h-7" />
+            <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
             <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">Admin</span>
           </Link>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={load} className="gap-1 text-muted-foreground">
-              <RefreshCw className="w-3.5 h-3.5" /> Refresh
+              <RefreshCw className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Refresh</span>
             </Button>
             <Link to="/dashboard">
               <Button variant="outline" size="sm">Dashboard</Button>
@@ -130,8 +131,8 @@ export default function Admin() {
         </div>
       </nav>
 
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        <h1 className="font-fraunces text-3xl font-medium mb-6">Admin Panel</h1>
+      <div className="max-w-6xl mx-auto px-4 py-6 md:py-8">
+        <h1 className="font-fraunces text-2xl md:text-3xl font-semibold mb-6">Admin</h1>
 
         {/* Stats grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
@@ -145,15 +146,15 @@ export default function Admin() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 border-b border-border mb-6 overflow-x-auto">
+        <div className="flex gap-1.5 mb-6 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
           {TABS.map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px whitespace-nowrap ${
+              className={`px-4 h-9 rounded-full text-sm font-medium transition-colors whitespace-nowrap border ${
                 activeTab === tab
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-card border-border text-muted-foreground hover:text-foreground"
               }`}
             >
               {tab}
@@ -205,7 +206,7 @@ export default function Admin() {
                     <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                     <Tooltip />
                     <Area type="monotone" dataKey="totalUsers" name="Total Users" stroke="hsl(var(--primary))" fill="hsl(var(--accent))" strokeWidth={2} />
-                    <Area type="monotone" dataKey="totalBooks" name="Total Books" stroke="hsl(217 91% 60%)" fill="hsl(217 91% 60% / 0.15)" strokeWidth={2} />
+                    <Area type="monotone" dataKey="totalBooks" name="Total Books" stroke="hsl(var(--marigold))" fill="hsl(var(--marigold) / 0.2)" strokeWidth={2} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -218,7 +219,7 @@ export default function Admin() {
                     <XAxis dataKey="day" tick={{ fontSize: 10 }} tickLine={false} interval={3} />
                     <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} allowDecimals={false} />
                     <Tooltip />
-                    <Bar dataKey="books" name="Books Added" fill="hsl(217 91% 60%)" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="books" name="Books Added" fill="hsl(var(--marigold))" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

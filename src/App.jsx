@@ -10,6 +10,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import PageTransition from '@/components/PageTransition';
 import { ConfirmDialogProvider } from '@/components/ConfirmDialogProvider';
 import Home from './pages/Home';
+import MobileTabBar from '@/components/MobileTabBar';
 
 // Lazy-load the rest so first-time visitors only download the landing page bundle.
 const PublicLibrary = lazy(() => import('./pages/PublicLibrary'));
@@ -35,7 +36,7 @@ const Privacy = lazy(() => import('./pages/Privacy'));
 
 const PageLoader = () => (
   <div className="fixed inset-0 flex items-center justify-center">
-    <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
+    <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin"></div>
   </div>
 );
 
@@ -46,7 +47,7 @@ const AuthenticatedApp = () => {
   if (isLoadingPublicSettings || isLoadingAuth) {
     return (
       <div className="fixed inset-0 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
+        <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -65,6 +66,7 @@ const AuthenticatedApp = () => {
       <Suspense fallback={<PageLoader />}>
         <AnimatedRoutes />
       </Suspense>
+      <MobileTabBar />
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { appendUnsubscribeLink, shouldSkipEmail } from "../../shared/emailUnsubscribe.ts";
+import { renderEmail, greeting, paragraph, callout, list, esc } from "../../shared/emailLayout.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -31,40 +32,27 @@ function buildEmail({ recipientName, friendCount }) {
     ? `You've got your first friend on Shelf — nice start! Books get a lot more fun to share once you have a few more people in your circle.`
     : `You're on your way! You have ${friendCount} friend${friendCount !== 1 ? 's' : ''} on Shelf. A handful more and there'll be plenty of books flowing both ways.`;
 
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.6;color:#333;background:#faf8f5;margin:0;padding:0;">
-  <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
-
-    <div style="background:linear-gradient(135deg,#6b3a2a 0%,#8B4513 100%);padding:32px 32px 24px;text-align:center;">
-      <div style="font-size:36px;margin-bottom:6px;">🤝</div>
-      <h1 style="margin:0;color:#fff;font-family:Georgia,serif;font-size:26px;font-weight:400;">Add a few more friends</h1>
-      <p style="margin:8px 0 0;color:rgba(255,255,255,0.75);font-size:14px;">More friends means more books to borrow &amp; share</p>
-    </div>
-
-    <div style="padding:28px 32px;">
-      <p style="margin:0 0 4px;color:#4a3728;">Hi ${recipientName || 'there'},</p>
-      <p style="margin:0 0 18px;color:#666;font-size:14px;">${intro}</p>
-
-      <div style="background:#f7f2ec;border:1px solid #ece3d8;border-radius:12px;padding:20px;margin:0 0 22px;">
-        <div style="font-size:15px;font-weight:600;color:#2c1810;margin-bottom:10px;">Adding a friend takes seconds:</div>
-        <ol style="margin:0;padding-left:20px;color:#4a3728;font-size:14px;">
-          <li style="margin-bottom:6px;">Open your <strong>Friends</strong> page.</li>
-          <li style="margin-bottom:6px;">Type in your friend's email address.</li>
-          <li>That's it — they're connected, and you can see each other's books.</li>
-        </ol>
-      </div>
-
-      <p style="margin:0 0 22px;color:#666;font-size:14px;">Add ${remaining} more friend${remaining !== 1 ? 's' : ''} to reach ${FRIEND_GOAL} — the sweet spot where there's almost always something good to borrow.</p>
-
-      <div style="text-align:center;margin:0 0 8px;">
-        <a href="${friendsUrl}" style="display:inline-block;background:#8B4513;color:#fff;text-decoration:none;padding:13px 32px;border-radius:8px;font-weight:600;font-size:15px;">Add Friends →</a>
-      </div>
-    </div>
-
-    <div style="padding:20px 32px;border-top:1px solid #f0ebe4;text-align:center;background:#faf8f5;">
-      <p style="margin:0;color:#aaa;font-size:11px;">You're receiving this because you have fewer than ${FRIEND_GOAL} friends on <a href="${appUrl}" style="color:#8B4513;text-decoration:none;">Shelf</a>.</p>
-    </div>
-  </div>
-</body></html>`;
+  return renderEmail({
+    appUrl,
+    preheader: `More friends means more books to borrow and share. Adding one takes seconds.`,
+    eyebrow: 'More friends, more books',
+    heading: 'Add a few more friends',
+    bodyHtml:
+      greeting(recipientName) +
+      paragraph(esc(intro)) +
+      callout(
+        `<div style="font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;margin:0 0 8px;">Adding a friend takes seconds:</div>` +
+        list([
+          `Open your <strong>Friends</strong> page.`,
+          `Type in your friend's email address.`,
+          `That's it: they're connected, and you can see each other's books.`,
+        ], true).replace('margin:0 0 20px', 'margin:0'),
+        'green'
+      ) +
+      paragraph(`Add ${remaining} more friend${remaining !== 1 ? 's' : ''} to reach ${FRIEND_GOAL}, the sweet spot where there's almost always something good to borrow.`),
+    cta: { label: 'Add friends', url: friendsUrl },
+    footerNote: `You're receiving this because you have fewer than ${FRIEND_GOAL} friends on Shelf.`,
+  });
 }
 
 Deno.serve(async (req) => {

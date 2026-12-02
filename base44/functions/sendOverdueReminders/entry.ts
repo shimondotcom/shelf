@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { appendUnsubscribeLink } from "../../shared/emailUnsubscribe.ts";
+import { renderEmail, greeting, paragraph, bookCard, signoff, esc } from "../../shared/emailLayout.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -41,8 +42,6 @@ Deno.serve(async (req) => {
     const libraryMap = {};
     for (const lib of allLibraries) libraryMap[lib.id] = lib;
 
-    const iconHtml = `<div style="text-align:center;margin-bottom:16px;"><img src="https://media.base44.com/images/public/69dce11f21a53c36c64f1f25/affd6d008_generated_image.png" alt="Shelf" width="56" height="56" style="border-radius:12px;" /></div>`;
-
     let sent = 0;
 
     for (const book of overdue) {
@@ -55,7 +54,22 @@ Deno.serve(async (req) => {
       await sendEmail({
         to: book.borrower_email,
         subject: `A friendly reminder about "${book.title}"`,
-        html: `${iconHtml}<p>Hi ${book.borrower_name || 'there'},</p><p>Just a friendly nudge — <strong>"${book.title}"</strong> was due back on <strong>${dueDateFormatted}</strong>, a couple of days ago.</p><p>Whenever you get a chance, please return it to ${lenderName} or reach out to arrange a little more time. No rush — we just wanted to remind you.</p><p>Happy reading!<br>Shelf 📚</p>`,
+        html: renderEmail({
+          preheader: `"${book.title}" was due back on ${dueDateFormatted}. No rush, just a reminder.`,
+          eyebrow: 'Gentle reminder',
+          heading: `Still enjoying this one?`,
+          bodyHtml:
+            greeting(book.borrower_name) +
+            paragraph(`Just a friendly nudge: this book was due back a couple of days ago.`) +
+            bookCard({
+              title: book.title,
+              author: book.author,
+              cover: book.cover_image,
+              metaHtml: [`Was due <strong>${esc(dueDateFormatted)}</strong>`, `Borrowed from ${esc(lenderName)}`],
+            }) +
+            paragraph(`Whenever you get a chance, please return it to ${esc(lenderName)} or reach out to arrange a little more time. No rush, we just wanted to remind you.`) +
+            signoff('Happy reading!'),
+        }),
       });
       sent++;
     }

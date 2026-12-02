@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,52 +6,59 @@
 
 @layer base {
   :root {
-    --background: 36 33% 97%;
-    --foreground: 25 15% 12%;
-    --card: 0 0% 100%;
-    --card-foreground: 25 15% 12%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 25 15% 12%;
-    --primary: 22 65% 28%;
-    --primary-foreground: 36 33% 97%;
-    --secondary: 36 25% 92%;
-    --secondary-foreground: 25 15% 12%;
-    --muted: 36 20% 93%;
-    --muted-foreground: 25 10% 45%;
-    --accent: 22 50% 88%;
-    --accent-foreground: 22 65% 22%;
-    --destructive: 0 84.2% 60.2%;
+    /* Shelf identity: warm paper, library green, marigold accent, ink. */
+    --background: 40 45% 95%;
+    --foreground: 30 18% 10%;
+    --card: 40 60% 99%;
+    --card-foreground: 30 18% 10%;
+    --popover: 40 60% 99%;
+    --popover-foreground: 30 18% 10%;
+    --primary: 153 42% 21%;
+    --primary-foreground: 40 60% 97%;
+    --secondary: 40 32% 90%;
+    --secondary-foreground: 30 18% 12%;
+    --muted: 40 28% 91%;
+    --muted-foreground: 30 8% 38%;
+    --accent: 140 22% 89%;
+    --accent-foreground: 153 42% 18%;
+    --destructive: 4 70% 50%;
     --destructive-foreground: 0 0% 98%;
-    --border: 36 20% 88%;
-    --input: 36 20% 88%;
-    --ring: 22 65% 28%;
-    --radius: 0.75rem;
-    --shelf-brown: 22 65% 28%;
-    --shelf-cream: 36 33% 97%;
-    --shelf-warm: 36 25% 92%;
-    --font-dm-serif: 'DM Serif Display', serif;
+    --border: 38 26% 85%;
+    --input: 38 26% 82%;
+    --ring: 153 42% 28%;
+    --radius: 0.875rem;
+    --marigold: 37 75% 56%;
+    --clay: 12 62% 52%;
+    --ink: 30 18% 10%;
+    --shelf-brown: 153 42% 21%;
+    --shelf-cream: 40 45% 95%;
+    --shelf-warm: 40 32% 90%;
+    --font-dm-serif: 'Fraunces', Georgia, serif;
   }
 
   .dark {
-    --background: 25 20% 8%;
-    --foreground: 36 20% 92%;
-    --card: 25 18% 11%;
-    --card-foreground: 36 20% 92%;
-    --popover: 25 18% 11%;
-    --popover-foreground: 36 20% 92%;
-    --primary: 22 55% 55%;
-    --primary-foreground: 25 20% 8%;
-    --secondary: 25 15% 16%;
-    --secondary-foreground: 36 20% 92%;
-    --muted: 25 15% 16%;
-    --muted-foreground: 36 15% 55%;
-    --accent: 22 30% 22%;
-    --accent-foreground: 22 55% 70%;
-    --destructive: 0 62.8% 30.6%;
+    --background: 150 14% 7%;
+    --foreground: 40 30% 92%;
+    --card: 150 12% 10%;
+    --card-foreground: 40 30% 92%;
+    --popover: 150 12% 10%;
+    --popover-foreground: 40 30% 92%;
+    --primary: 145 35% 58%;
+    --primary-foreground: 150 14% 7%;
+    --secondary: 150 10% 15%;
+    --secondary-foreground: 40 30% 92%;
+    --muted: 150 10% 15%;
+    --muted-foreground: 40 10% 62%;
+    --accent: 150 18% 18%;
+    --accent-foreground: 145 35% 72%;
+    --destructive: 4 62% 40%;
     --destructive-foreground: 0 0% 98%;
-    --border: 25 15% 18%;
-    --input: 25 15% 18%;
-    --ring: 22 55% 55%;
+    --border: 150 10% 18%;
+    --input: 150 10% 20%;
+    --ring: 145 35% 58%;
+    --marigold: 37 75% 60%;
+    --clay: 12 62% 58%;
+    --ink: 40 30% 92%;
   }
 }
 
@@ -63,10 +70,13 @@
     overscroll-behavior: none;
   }
   body {
-    @apply bg-background text-foreground font-inter;
+    @apply bg-background text-foreground font-inter antialiased;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
   }
   h1, h2, h3, h4 {
-    @apply font-playfair;
+    @apply font-fraunces tracking-tight;
+    font-optical-sizing: auto;
   }
   /* Prevent accidental text selection on interactive UI while keeping
      real content (book descriptions, inputs) selectable. */
@@ -84,6 +94,14 @@
   .safe-top { padding-top: env(safe-area-inset-top); }
   .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
   .min-touch { min-width: 44px; min-height: 44px; }
+  .safe-x { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+  .paper-grain {
+    background-image: radial-gradient(hsl(var(--foreground) / 0.035) 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .text-balance { text-wrap: balance; }
 }
 
 /* On touch/mobile widths, give form controls a comfortable 44px tap height. */

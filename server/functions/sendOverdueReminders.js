@@ -1,6 +1,7 @@
 // Ported from base44/functions/sendOverdueReminders/entry.ts — do not edit by hand.
 import { createClientFromRequest } from "../base44.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
+import { renderEmail, greeting, paragraph, bookCard, signoff, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 async function sendEmail({ to, subject, html }) {
@@ -33,7 +34,6 @@ var stdin_default = (async (req) => {
     const allLibraries = await base44.asServiceRole.entities.Library.list();
     const libraryMap = {};
     for (const lib of allLibraries) libraryMap[lib.id] = lib;
-    const iconHtml = `<div style="text-align:center;margin-bottom:16px;"><img src="https://uaxgvfogsennfnrrtvmr.supabase.co/storage/v1/object/public/covers/brand/icon.png" alt="Shelf" width="56" height="56" style="border-radius:12px;" /></div>`;
     let sent = 0;
     for (const book of overdue) {
       const lib = libraryMap[book.library_id];
@@ -47,7 +47,17 @@ var stdin_default = (async (req) => {
       await sendEmail({
         to: book.borrower_email,
         subject: `A friendly reminder about "${book.title}"`,
-        html: `${iconHtml}<p>Hi ${book.borrower_name || "there"},</p><p>Just a friendly nudge \u2014 <strong>"${book.title}"</strong> was due back on <strong>${dueDateFormatted}</strong>, a couple of days ago.</p><p>Whenever you get a chance, please return it to ${lenderName} or reach out to arrange a little more time. No rush \u2014 we just wanted to remind you.</p><p>Happy reading!<br>Shelf \u{1F4DA}</p>`
+        html: renderEmail({
+          preheader: `"${book.title}" was due back on ${dueDateFormatted}. No rush, just a reminder.`,
+          eyebrow: "Gentle reminder",
+          heading: `Still enjoying this one?`,
+          bodyHtml: greeting(book.borrower_name) + paragraph(`Just a friendly nudge: this book was due back a couple of days ago.`) + bookCard({
+            title: book.title,
+            author: book.author,
+            cover: book.cover_image,
+            metaHtml: [`Was due <strong>${esc(dueDateFormatted)}</strong>`, `Borrowed from ${esc(lenderName)}`]
+          }) + paragraph(`Whenever you get a chance, please return it to ${esc(lenderName)} or reach out to arrange a little more time. No rush, we just wanted to remind you.`) + signoff("Happy reading!")
+        })
       });
       sent++;
     }

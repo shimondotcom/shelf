@@ -1,6 +1,7 @@
 // Ported from base44/functions/submitReview/entry.ts — do not edit by hand.
 import { createClientFromRequest } from "../base44.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
+import { renderEmail, greeting, paragraph, bookCard, quote, stars, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
@@ -17,33 +18,14 @@ async function sendEmail({ to, subject, html }) {
   if (!res.ok) throw new Error(`Resend error: ${await res.text()}`);
   return res.json();
 }
-function starRow(rating) {
-  const filled = "\u2605".repeat(rating);
-  const empty = "\u2606".repeat(5 - rating);
-  return `<span style="font-size:30px;letter-spacing:4px;color:#f5a623;">${filled}${empty}</span>`;
-}
-function buildReviewEmail({ recipientName, subtitle, intro, bookTitle, rating, comment, ctaUrl, ctaLabel }) {
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.6;color:#333;background:#faf8f5;margin:0;padding:0;">
-  <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
-    <div style="background:linear-gradient(135deg,#6b3a2a 0%,#8B4513 100%);padding:32px 32px 24px;text-align:center;">
-      <div style="font-size:36px;margin-bottom:6px;">\u{1F4DA}</div>
-      <h1 style="margin:0;color:#fff;font-family:Georgia,serif;font-size:24px;font-weight:400;">${subtitle}</h1>
-    </div>
-    <div style="padding:28px 32px;">
-      <p style="margin:0 0 4px;color:#4a3728;font-size:15px;">Hi ${recipientName || "there"},</p>
-      <p style="margin:0 0 20px;color:#666;font-size:15px;">${intro}</p>
-      <div style="text-align:center;margin:8px 0 24px;">${starRow(rating)}</div>
-      ${bookTitle ? `<div style="background:#faf8f5;border:1px solid #f0ebe4;border-radius:10px;padding:16px 20px;margin:0 0 24px;text-align:center;"><span style="font-size:11px;color:#9a8f80;text-transform:uppercase;letter-spacing:0.06em;">For the book</span><div style="font-size:15px;font-weight:600;color:#4a3728;margin-top:4px;">${bookTitle}</div></div>` : ""}
-      ${comment ? `<div style="background:#faf8f5;border-left:3px solid #8B4513;border-radius:6px;padding:14px 18px;margin:0 0 24px;font-style:italic;color:#555;font-size:14px;">&ldquo;${comment}&rdquo;</div>` : ""}
-      <div style="text-align:center;margin:32px 0 8px;">
-        <a href="${ctaUrl}" style="display:inline-block;background:#8B4513;color:#fff;text-decoration:none;padding:13px 32px;border-radius:8px;font-weight:600;font-size:15px;">${ctaLabel}</a>
-      </div>
-    </div>
-    <div style="padding:20px 32px;border-top:1px solid #f0ebe4;text-align:center;background:#faf8f5;">
-      <p style="margin:0;color:#aaa;font-size:11px;">You're receiving this email from <a href="${appUrl}" style="color:#8B4513;text-decoration:none;">Shelf</a>.</p>
-    </div>
-  </div>
-</body></html>`;
+function buildReviewEmail({ recipientName, subtitle, introHtml, bookTitle, rating, comment, ctaUrl, ctaLabel, preheader }) {
+  return renderEmail({
+    preheader,
+    eyebrow: "Review",
+    heading: subtitle,
+    bodyHtml: greeting(recipientName) + paragraph(introHtml) + stars(rating) + (bookTitle ? bookCard({ title: bookTitle, label: "For the book" }) : "") + (comment ? quote(comment) : ""),
+    cta: { label: ctaLabel, url: ctaUrl }
+  });
 }
 async function stdin_default(req) {
   try {
@@ -172,12 +154,13 @@ async function stdin_default(req) {
           html: buildReviewEmail({
             recipientName: reviewee_name,
             subtitle: "You got a review on Shelf",
-            intro: `${reviewer_name || "A lender"} just left you a ${rating}-star review${book_title ? ` for &ldquo;${book_title}&rdquo;` : ""} on Shelf.`,
+            introHtml: `${esc(reviewer_name || "A lender")} just left you a ${esc(rating)}-star review${book_title ? ` for &ldquo;${esc(book_title)}&rdquo;` : ""} on Shelf.`,
+            preheader: `${reviewer_name || "A lender"} left you a ${rating}-star review${book_title ? ` for "${book_title}"` : ""}.`,
             bookTitle: book_title || "",
             rating,
             comment: comment || "",
             ctaUrl: profileUrl,
-            ctaLabel: "See your reviews on Shelf \u2192"
+            ctaLabel: "See your reviews"
           })
         });
       }
@@ -193,12 +176,13 @@ async function stdin_default(req) {
             html: buildReviewEmail({
               recipientName: reviewer_name,
               subtitle: "Your review was saved",
-              intro: `Your ${rating}-star review of ${reviewee_name || reviewee_email}${book_title ? ` for &ldquo;${book_title}&rdquo;` : ""} has been saved on Shelf.`,
+              introHtml: `Your ${esc(rating)}-star review of ${esc(reviewee_name || reviewee_email)}${book_title ? ` for &ldquo;${esc(book_title)}&rdquo;` : ""} has been saved on Shelf.`,
+              preheader: `Your ${rating}-star review of ${reviewee_name || reviewee_email} was saved. Thanks for keeping Shelf friendly.`,
               bookTitle: book_title || "",
               rating,
               comment: "",
               ctaUrl: `${appUrl}/dashboard`,
-              ctaLabel: "Go to your Shelf \u2192"
+              ctaLabel: "Go to your Shelf"
             })
           });
         }

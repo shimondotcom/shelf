@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { BookOpen, Loader2 } from "lucide-react";
+import { Loader2, MailCheck } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,51 +60,69 @@ export default function Login() {
 
   return (
     <AuthLayout
-      icon={BookOpen}
-      title="Sign in to Shelf"
-      subtitle={step === "email" ? "Lend and borrow books with friends" : `We sent a 6-digit code to ${email}`}
+      icon={step === "email" ? null : MailCheck}
+      title={step === "email" ? "Welcome to Shelf" : "Check your email"}
+      subtitle={step === "email"
+        ? "Sign in or create your free account. No password needed."
+        : <>We sent a sign-in code to <span className="font-medium text-foreground">{email}</span>. Enter it below.</>}
     >
       {step === "email" ? (
-        <div className="space-y-4">
-          <Button type="button" variant="outline" className="w-full h-11" onClick={google}>
-            Continue with Google
+        <div className="space-y-5">
+          <Button type="button" variant="outline" className="w-full h-12 rounded-xl bg-card text-[15px] gap-3" onClick={google}>
+            <GoogleIcon /> Continue with Google
           </Button>
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <div className="flex items-center gap-3 text-xs uppercase tracking-wider text-muted-foreground">
             <div className="h-px flex-1 bg-border" /> or <div className="h-px flex-1 bg-border" />
           </div>
           <form onSubmit={sendCode} className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" autoComplete="email" required value={email}
-                onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+              <Label htmlFor="email">Email address</Label>
+              <Input id="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" required value={email}
+                onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
+                className="h-12 rounded-xl bg-card text-base" />
             </div>
-            <Button type="submit" className="w-full h-11" disabled={busy || !email}>
+            <Button type="submit" className="w-full h-12 rounded-xl text-[15px]" disabled={busy || !email}>
               {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Email me a code
             </Button>
           </form>
+          <p className="text-sm text-muted-foreground">
+            New here? Use the same button. We'll set up your shelf when you sign in for the first time.
+          </p>
         </div>
       ) : (
         <form onSubmit={verify} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="code">Code</Label>
+            <Label htmlFor="code">Sign-in code</Label>
             <Input id="code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} required autoFocus
-              value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="123456"
-              className="text-center text-lg tracking-[0.4em]" />
+              value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="••••••"
+              className="h-14 rounded-xl bg-card text-center text-2xl font-semibold tracking-[0.5em]" />
           </div>
-          <Button type="submit" className="w-full h-11" disabled={busy || code.length < 6}>
+          <Button type="submit" className="w-full h-12 rounded-xl text-[15px]" disabled={busy || code.length < 6}>
             {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Sign in
           </Button>
-          <div className="flex justify-between text-sm">
-            <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => { setStep("email"); setCode(""); }}>
-              Use a different email
+          <div className="flex justify-between text-sm pt-1">
+            <button type="button" className="text-muted-foreground hover:text-foreground min-h-[44px]" onClick={() => { setStep("email"); setCode(""); }}>
+              ← Different email
             </button>
-            <button type="button" className="text-muted-foreground hover:text-foreground" onClick={sendCode} disabled={busy}>
+            <button type="button" className="text-primary font-medium hover:underline min-h-[44px]" onClick={sendCode} disabled={busy}>
               Resend code
             </button>
           </div>
+          <p className="text-xs text-muted-foreground">Can't find it? Check your spam folder for an email from hello@shelf.is.</p>
         </form>
       )}
-      {error && <p className="mt-4 text-sm text-destructive text-center">{error}</p>}
+      {error && <p role="alert" className="mt-4 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>}
     </AuthLayout>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
+      <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z" />
+      <path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9H1.3v3.1A12 12 0 0 0 12 24z" />
+      <path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9l4-3.1z" />
+      <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z" />
+    </svg>
   );
 }

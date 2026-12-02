@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { appendUnsubscribeLink } from "../../shared/emailUnsubscribe.ts";
+import { renderEmail } from "../../shared/emailLayout.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -49,7 +50,12 @@ Deno.serve(async (req) => {
     }
 
     const subject = applyVars(tpl.subject, vars);
-    const body = applyVars(tpl.html_body, vars);
+    let body = applyVars(tpl.html_body, vars);
+    // Templates saved as a body fragment (no <html>/<body>) are wrapped in the
+    // shared Shelf layout; full HTML documents are sent as-is.
+    if (!/<html[\s>]|<body[\s>]/i.test(body)) {
+      body = renderEmail({ heading: '', preheader: '', bodyHtml: body });
+    }
 
     await sendEmail({ to, subject, html: body });
 

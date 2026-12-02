@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { LogoMark } from "@/components/brand/Logo";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, MapPin } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -76,8 +77,8 @@ export default function ShelfPage() {
       <nav className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <span className="text-2xl">📚</span>
-            <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
+            <LogoMark className="w-7 h-7" />
+            <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
           </Link>
           <Link to="/">
             <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground">

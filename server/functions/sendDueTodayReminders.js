@@ -1,6 +1,7 @@
 // Ported from base44/functions/sendDueTodayReminders/entry.ts — do not edit by hand.
 import { createClientFromRequest } from "../base44.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
+import { renderEmail, greeting, paragraph, bookCard, signoff, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 async function sendEmail({ to, subject, html }) {
@@ -31,7 +32,6 @@ var stdin_default = (async (req) => {
     const allLibraries = await base44.asServiceRole.entities.Library.list();
     const libraryMap = {};
     for (const lib of allLibraries) libraryMap[lib.id] = lib;
-    const iconHtml = `<div style="text-align:center;margin-bottom:16px;"><img src="https://uaxgvfogsennfnrrtvmr.supabase.co/storage/v1/object/public/covers/brand/icon.png" alt="Shelf" width="56" height="56" style="border-radius:12px;" /></div>`;
     let sent = 0;
     for (const book of dueToday) {
       const lib = libraryMap[book.library_id];
@@ -41,14 +41,37 @@ var stdin_default = (async (req) => {
       await sendEmail({
         to: book.borrower_email,
         subject: `"${book.title}" is due back today`,
-        html: `${iconHtml}<p>Hi ${book.borrower_name || "there"},</p><p><strong>"${book.title}"</strong> is due back to ${lenderName} <strong>today</strong>.</p><p>If you need more time, you can request an extension from your dashboard, or reach out to ${lenderName} directly.</p><p><a href="${appUrl}/dashboard?tab=borrowed-books" style="display:inline-block; background:#7a3b1a; color:#fff; padding:10px 20px; border-radius:8px; text-decoration:none;">Manage my borrowed books</a></p><p>Happy reading!<br>Shelf \u{1F4DA}</p>`
+        html: renderEmail({
+          preheader: `"${book.title}" is due back to ${lenderName} today. Need more time? Request an extension.`,
+          eyebrow: "Due today",
+          heading: "Your book is due back today",
+          bodyHtml: greeting(book.borrower_name) + bookCard({
+            title: book.title,
+            author: book.author,
+            cover: book.cover_image,
+            metaHtml: [`Due back to ${esc(lenderName)} <strong>today</strong>`]
+          }) + paragraph(`If you need more time, you can request an extension from your dashboard, or reach out to ${esc(lenderName)} directly.`),
+          cta: { label: "Manage my borrowed books", url: `${appUrl}/dashboard?tab=borrowed-books` },
+          afterCtaHtml: signoff("Happy reading!")
+        })
       }).catch((e) => console.error(`Borrower due-today email failed for book ${book.id}`, e?.message));
       sent++;
       if (lenderEmail) {
         await sendEmail({
           to: lenderEmail,
           subject: `Your book "${book.title}" is due back today`,
-          html: `${iconHtml}<p>Hi ${lenderName},</p><p>Your book <strong>"${book.title}"</strong>, borrowed by <strong>${borrowerName}</strong>, is due back <strong>today</strong>.</p><p>They may reach out if they need more time \u2014 you can also check in with them or manage the loan from your dashboard.</p><p><a href="${appUrl}/dashboard?tab=lending" style="display:inline-block; background:#7a3b1a; color:#fff; padding:10px 20px; border-radius:8px; text-decoration:none;">View my lent books</a></p><p>\u2014 Shelf \u{1F4DA}</p>`
+          html: renderEmail({
+            preheader: `${borrowerName} is due to return "${book.title}" today.`,
+            eyebrow: "Due today",
+            heading: "Your book is due back today",
+            bodyHtml: greeting(lenderName) + bookCard({
+              title: book.title,
+              author: book.author,
+              cover: book.cover_image,
+              metaHtml: [`Borrowed by <strong>${esc(borrowerName)}</strong>`, `Due back <strong>today</strong>`]
+            }) + paragraph(`They may reach out if they need more time. You can also check in with them or manage the loan from your dashboard.`),
+            cta: { label: "View my lent books", url: `${appUrl}/dashboard?tab=lending` }
+          })
         }).catch((e) => console.error(`Lender due-today email failed for book ${book.id}`, e?.message));
         sent++;
       }

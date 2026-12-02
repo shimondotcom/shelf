@@ -2,6 +2,7 @@
 // Group membership, join requests and invitations are all written server-side
 // with the service-role client, so every authorization decision lives here and
 // in the functions that import it.
+import { renderEmail, paragraph, strong, esc } from "./emailLayout.ts";
 
 const APP_URL = () => (Deno.env.get("BASE44_APP_URL") || "https://shelf.is").replace(/\/+$/, "");
 
@@ -98,15 +99,17 @@ export async function sendGroupInviteEmail({ to, groupName, inviterName, token }
   if (!apiKey || !to) return { sent: false };
 
   const link = inviteUrl(token);
-  const html = `
-    <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2b2018;">
-      <h2 style="font-family: Georgia, serif; color: #7a3b1a;">📚 You're invited to ${groupName}</h2>
-      <p>${inviterName || "A Shelf member"} invited you to join <strong>${groupName}</strong>, a private lending group on Shelf.</p>
-      <p>Members share books with each other, so you can borrow from people in your community without adding them one by one.</p>
-      <p><a href="${link}" style="display:inline-block; background:#7a3b1a; color:#fff; padding:10px 20px; border-radius:8px; text-decoration:none;">Review the invitation</a></p>
-      <p style="color:#8a7a6a; font-size:13px;">If you don't have a Shelf account yet, signing up takes a minute and this invitation will be waiting.</p>
-      <p style="color:#8a7a6a; font-size:13px; margin-top:24px;">— Shelf</p>
-    </div>`;
+  const html = renderEmail({
+    appUrl: APP_URL(),
+    preheader: `${inviterName || "A Shelf member"} invited you to ${groupName}, a private lending group on Shelf.`,
+    eyebrow: "Group invitation",
+    heading: `You're invited to ${groupName}`,
+    bodyHtml:
+      paragraph(`${esc(inviterName || "A Shelf member")} invited you to join ${strong(groupName)}, a private lending group on Shelf.`) +
+      paragraph(`Members share books with each other, so you can borrow from people in your community without adding them one by one.`),
+    cta: { label: "Review the invitation", url: link },
+    afterCtaHtml: paragraph(`If you don't have a Shelf account yet, signing up takes a minute and this invitation will be waiting.`, { muted: true, small: true, margin: "16px 0 0" }),
+  });
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",

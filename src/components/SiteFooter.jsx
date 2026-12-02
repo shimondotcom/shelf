@@ -1,19 +1,29 @@
+import Logo from "@/components/brand/Logo";
+
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-border mt-8">
-      <div className="max-w-5xl mx-auto px-4 py-6 text-center">
-        <p className="text-sm text-muted-foreground">
-          Created by{" "}
-          <a
-            href="https://www.shimon.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-primary hover:underline"
-          >
+    <footer className="border-t border-border mt-8 safe-bottom">
+      <div className="max-w-6xl mx-auto safe-x py-10 flex flex-col md:flex-row items-center md:items-start justify-between gap-6 text-center md:text-left">
+        <div>
+          <Logo markClassName="w-7 h-7" textClassName="text-lg" />
+          <p className="mt-2 text-sm text-muted-foreground max-w-xs">
+            A lending library for you and your friends.
+          </p>
+        </div>
+        <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+          <a href="/#how" className="hover:text-foreground">How it works</a>
+          <a href="/#faq" className="hover:text-foreground">FAQ</a>
+          <a href="/privacy" className="hover:text-foreground">Privacy</a>
+          <a href="mailto:hello@shelf.is" className="hover:text-foreground">Contact</a>
+        </nav>
+      </div>
+      <div className="max-w-6xl mx-auto safe-x pb-8 text-center md:text-left">
+        <p className="text-xs text-muted-foreground">
+          Made with love for books by{" "}
+          <a href="https://www.shimon.com" target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">
             Shimon
           </a>
-          {" · "}
-          <a href="/privacy" className="hover:underline">Privacy</a>
+          .
         </p>
       </div>
     </footer>

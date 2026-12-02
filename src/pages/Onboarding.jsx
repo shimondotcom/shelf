@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LogoMark } from "@/components/brand/Logo";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import OnboardingStep1Books from "@/components/onboarding/OnboardingStep1Books";
@@ -31,8 +32,8 @@ export default function Onboarding() {
       {/* Header */}
       <div className="border-b border-border bg-card/80 backdrop-blur-sm">
         <div className="max-w-xl mx-auto px-4 h-14 flex items-center gap-2">
-          <span className="text-2xl">📚</span>
-          <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
+          <LogoMark className="w-7 h-7" />
+          <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
         </div>
       </div>
 

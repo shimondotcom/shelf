@@ -1,5 +1,6 @@
 // Ported from base44/functions/extendLoan/entry.ts — do not edit by hand.
 import { createClientFromRequest } from "../base44.js";
+import { renderEmail, greeting, paragraph, bookCard, quote, strong, signoff, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 var stdin_default = (async (req) => {
@@ -45,6 +46,8 @@ var stdin_default = (async (req) => {
       day: "numeric"
     });
     const trimmedNote = (note || "").trim();
+    const wasText = oldDueDate ? new Date(oldDueDate).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "";
+    const dueMeta = `New due date: <strong>${esc(newDateFormatted)}</strong>${wasText ? ` <span style="color:#6B6257;">(was ${esc(wasText)})</span>` : ""}`;
     if (book.borrower_email) {
       await base44.asServiceRole.entities.Notification.create({
         recipient_email: book.borrower_email,
@@ -56,15 +59,12 @@ var stdin_default = (async (req) => {
         read: false
       });
       if (RESEND_API_KEY) {
-        const html = `
-          <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2b2018;">
-            <h2 style="font-family: Georgia, serif; color: #7a3b1a;">\u{1F4DA} More time to read!</h2>
-            <p>Hi ${book.borrower_name || "there"},</p>
-            <p><strong>${ownerName || "The owner"}</strong> extended your loan of <strong>"${book.title}"</strong>.</p>
-            <p>New due date: <strong>${newDateFormatted}</strong>${oldDueDate ? ` (was ${new Date(oldDueDate).toLocaleDateString("en-US", { month: "long", day: "numeric" })})` : ""}.</p>
-            ${trimmedNote ? `<p style="background:#faf5ef; border-left:3px solid #7a3b1a; padding:10px 14px; border-radius:6px;">"${trimmedNote}"</p>` : ""}
-            <p style="color:#8a7a6a; font-size:13px; margin-top:24px;">\u2014 Shelf</p>
-          </div>`;
+        const html = renderEmail({
+          preheader: `${ownerName || "The owner"} extended your loan of "${book.title}" to ${newDateFormatted}.`,
+          eyebrow: "Loan extended",
+          heading: "More time to read!",
+          bodyHtml: greeting(book.borrower_name) + paragraph(`${strong(ownerName || "The owner")} extended your loan of this book.`) + bookCard({ title: book.title, author: book.author, cover: book.cover_image, metaHtml: [dueMeta] }) + (trimmedNote ? quote(trimmedNote, ownerName || void 0) : "") + signoff("Happy reading!")
+        });
         await fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${RESEND_API_KEY}` },
@@ -77,15 +77,12 @@ var stdin_default = (async (req) => {
         }).catch((e) => console.error("Extension email failed", e?.message));
       }
       if (RESEND_API_KEY && ownerEmail) {
-        const lenderHtml = `
-          <div style="font-family: -apple-system, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2b2018;">
-            <h2 style="font-family: Georgia, serif; color: #7a3b1a;">\u{1F4DA} Loan extended</h2>
-            <p>Hi ${ownerName || "there"},</p>
-            <p>You extended the loan of <strong>"${book.title}"</strong> to ${book.borrower_name || book.borrower_email}.</p>
-            <p>New due date: <strong>${newDateFormatted}</strong>${oldDueDate ? ` (was ${new Date(oldDueDate).toLocaleDateString("en-US", { month: "long", day: "numeric" })})` : ""}.</p>
-            ${trimmedNote ? `<p style="background:#faf5ef; border-left:3px solid #7a3b1a; padding:10px 14px; border-radius:6px;">"${trimmedNote}"</p>` : ""}
-            <p style="color:#8a7a6a; font-size:13px; margin-top:24px;">\u2014 Shelf</p>
-          </div>`;
+        const lenderHtml = renderEmail({
+          preheader: `${book.borrower_name || book.borrower_email} now has "${book.title}" until ${newDateFormatted}.`,
+          eyebrow: "Loan extended",
+          heading: "Loan extended",
+          bodyHtml: greeting(ownerName) + paragraph(`You extended the loan of this book to ${esc(book.borrower_name || book.borrower_email)}.`) + bookCard({ title: book.title, author: book.author, cover: book.cover_image, metaHtml: [dueMeta] }) + (trimmedNote ? quote(trimmedNote, "Your note") : "")
+        });
         await fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${RESEND_API_KEY}` },

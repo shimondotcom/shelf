@@ -1,180 +1,494 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import {
+  ArrowRight, ScanLine, Camera, Users, BellRing, QrCode, ListOrdered, Mail, Library,
+  Lock, Check, BookOpen, Handshake, Undo2, Plus, ChevronDown, Menu, X,
+} from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
-import { ArrowRight } from "lucide-react";
+import Logo from "@/components/brand/Logo";
+import ShelfIllustration from "@/components/landing/ShelfIllustration";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
 import { formatDistanceToNow } from "date-fns";
+import { cn } from "@/lib/utils";
 
-// Stored timestamps have no timezone suffix (e.g. "2026-06-24T15:21:49.852000").
-// JS parses those as LOCAL time, which is wrong — they're UTC. Append "Z" so the
-// browser interprets them correctly regardless of the viewer's timezone.
+// Stored timestamps have no timezone suffix; they're UTC, so append "Z".
 const parseUTC = (s) => {
   if (!s) return new Date();
   const hasZone = /[zZ]|[+-]\d{2}:?\d{2}$/.test(s);
   return new Date(hasZone ? s : s + "Z");
 };
 
-const statusConfig = {
-  available: { dot: "bg-green-400", label: "Available", color: "text-green-600" },
-  checked_out: { dot: "bg-amber-400", label: "Borrowed", color: "text-amber-600" },
-  pending: { dot: "bg-blue-400", label: "Pending", color: "text-muted-foreground" },
+const signIn = () => base44.auth.redirectToLogin(window.location.origin + "/dashboard");
+
+const fadeUp = {
+  initial: { opacity: 0, y: 18 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-60px" },
+  transition: { duration: 0.5, ease: "easeOut" },
 };
+
+const STEPS = [
+  {
+    icon: Plus,
+    title: "Put your books on Shelf",
+    body: "Scan a barcode, search by title, or snap one photo of your bookcase and we'll pick out every book on it.",
+  },
+  {
+    icon: Users,
+    title: "Invite your people",
+    body: "Friends, family, your book club, the office. Your shelf is private and only people you connect with can see it.",
+  },
+  {
+    icon: Handshake,
+    title: "Lend and borrow",
+    body: "Friends tap “Borrow”, you approve, and you hand the book over. Shelf records who has it and when it's due.",
+  },
+  {
+    icon: Undo2,
+    title: "Get it back",
+    body: "Shelf sends the reminders so you don't have to. Borrowers can ask for more time, and you get the book back.",
+  },
+];
+
+const LOAN_STORY = [
+  { when: "Mon", who: "Sam", text: "asked to borrow", book: "Piranesi", tag: "Request", tone: "bg-accent text-accent-foreground" },
+  { when: "Mon", who: "You", text: "approved it, due back in 4 weeks", book: null, tag: "Approved", tone: "bg-primary text-primary-foreground" },
+  { when: "3 wks", who: "Shelf", text: "reminded Sam it's due in 2 days", book: null, tag: "Reminder", tone: "bg-marigold/25 text-ink" },
+  { when: "4 wks", who: "Sam", text: "returned it and rated it ★★★★★", book: null, tag: "Returned", tone: "bg-secondary text-secondary-foreground" },
+  { when: "4 wks", who: "Shelf", text: "told Jo, next on the waitlist, that it's free", book: null, tag: "Waitlist", tone: "bg-clay/15 text-clay" },
+];
+
+const FEATURES = [
+  { icon: Camera, title: "Scan your whole shelf", body: "Photograph a bookcase and Shelf finds the titles. You don't have to type anything." },
+  { icon: ScanLine, title: "Barcode scanner", body: "Point your phone at the ISBN and the book is added with its cover and author." },
+  { icon: Lock, title: "Private by default", body: "Only friends you've connected with see your books. Share a public shelf link only if you want to." },
+  { icon: BellRing, title: "Friendly reminders", body: "Borrowers get a note before the due date, on the day, and if it runs late. You don't have to ask." },
+  { icon: ListOrdered, title: "Waitlists", body: "Someone already has it? Join the queue and you'll get an email when it's back." },
+  { icon: Users, title: "Lending groups", body: "Book clubs, offices, buildings and classrooms can pool their books into one shared library." },
+  { icon: Mail, title: "Lend to anyone", body: "Your friend isn't on Shelf? Lend to their email. They confirm with one tap, no account needed." },
+  { icon: QrCode, title: "QR stickers", body: "Print stickers for the inside cover. Anyone who finds the book can scan it and see whose it is." },
+  { icon: Library, title: "More than one shelf", body: "Keep separate shelves for home, the office, the holiday house or a little free library." },
+];
+
+const FAQ = [
+  { q: "How much does Shelf cost?", a: "Nothing. Shelf is free to use: no subscription, no ads, and no fee for lending or borrowing. We don't sell your data." },
+  { q: "Who can see my books?", a: "Only people you're connected with, and members of lending groups you join. You can also share a link to one of your shelves if you want to." },
+  { q: "What if a book doesn't come back?", a: "Every loan has a due date. Shelf emails the borrower before it's due, on the day, and afterwards if it's late, so you never have to send the awkward message. You can always see who has what." },
+  { q: "Can I lend to someone who isn't on Shelf?", a: "Yes. Enter their email when you lend the book. They get a short note to confirm, and the same reminders, without needing an account." },
+  { q: "Is this for e-books?", a: "No. Shelf is for the paper books on your shelves." },
+  { q: "How do I add a lot of books quickly?", a: "Take a photo of a bookcase and Shelf picks out the titles for you. You can also scan barcodes one after another, or search by title." },
+];
+
+function SectionHeading({ eyebrow, title, sub, center = true }) {
+  return (
+    <motion.div {...fadeUp} className={cn("max-w-2xl mb-10 md:mb-14", center && "mx-auto text-center")}>
+      {eyebrow && (
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary mb-3">{eyebrow}</p>
+      )}
+      <h2 className="font-fraunces text-3xl md:text-[44px] leading-[1.08] font-semibold text-balance">{title}</h2>
+      {sub && <p className="mt-4 text-muted-foreground text-base md:text-lg leading-relaxed">{sub}</p>}
+    </motion.div>
+  );
+}
+
+function Nav() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const links = [
+    ["How it works", "#how"],
+    ["Features", "#features"],
+    ["Pricing", "#pricing"],
+    ["FAQ", "#faq"],
+  ];
+  return (
+    <header className={cn(
+      "sticky top-0 z-50 transition-colors",
+      scrolled || open ? "bg-background/90 backdrop-blur-md border-b border-border" : "bg-transparent border-b border-transparent",
+    )}>
+      <div className="max-w-6xl mx-auto safe-x h-16 flex items-center justify-between gap-4">
+        <Logo />
+        <nav className="hidden md:flex items-center gap-7 text-sm text-muted-foreground">
+          {links.map(([l, h]) => (
+            <a key={h} href={h} className="hover:text-foreground transition-colors">{l}</a>
+          ))}
+        </nav>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={signIn}>Sign in</Button>
+          <Button size="sm" className="rounded-full px-4" onClick={signIn}>
+            Start your shelf
+          </Button>
+          <button
+            className="md:hidden -mr-2 p-2 text-foreground min-touch flex items-center justify-center"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+      {open && (
+        <div className="md:hidden border-t border-border bg-background safe-x pb-4">
+          {links.map(([l, h]) => (
+            <a key={h} href={h} onClick={() => setOpen(false)} className="block py-3 text-base font-medium border-b border-border/60">
+              {l}
+            </a>
+          ))}
+          <button onClick={signIn} className="block w-full text-left py-3 text-base font-medium">Sign in</button>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function RecentBooks({ books, loading }) {
+  if (!loading && books.length === 0) return null;
+  const items = books.length ? books : Array.from({ length: 8 }).map((_, i) => ({ id: `s${i}`, skeleton: true }));
+  // Duplicate for a seamless marquee.
+  const loop = [...items, ...items];
+  return (
+    <section className="py-16 md:py-20 overflow-hidden">
+      <div className="max-w-6xl mx-auto safe-x flex items-end justify-between gap-4 mb-8">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary mb-2">Live on Shelf</p>
+          <h2 className="font-fraunces text-2xl md:text-3xl font-semibold">Just added to friends' shelves</h2>
+        </div>
+        <span className="hidden sm:inline-flex items-center gap-2 text-xs text-muted-foreground">
+          <span className="w-2 h-2 rounded-full bg-primary animate-pulse" /> updated live
+        </span>
+      </div>
+      <div className="relative">
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-10 md:w-24 bg-gradient-to-r from-background to-transparent z-10" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-10 md:w-24 bg-gradient-to-l from-background to-transparent z-10" />
+        <div className="flex gap-4 md:gap-6 w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none">
+          {loop.map((book, i) => (
+            <div key={`${book.id}-${i}`} className="w-28 md:w-36 shrink-0">
+              <div className="relative aspect-[2/3] rounded-md overflow-hidden bg-muted shadow-md shadow-ink/10 ring-1 ring-black/5">
+                {book.skeleton ? (
+                  <div className="w-full h-full animate-pulse" />
+                ) : book.cover_image ? (
+                  <img src={book.cover_image} alt={book.title} loading="lazy" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center p-3 bg-primary text-primary-foreground text-center font-fraunces text-sm leading-tight">
+                    {book.title}
+                  </div>
+                )}
+                {!book.skeleton && book.status === "available" && (
+                  <span className="absolute bottom-1.5 left-1.5 rounded-full bg-card/95 px-1.5 py-0.5 text-[9px] font-semibold text-primary">Available</span>
+                )}
+              </div>
+              {!book.skeleton && (
+                <div className="mt-2">
+                  <p className="text-xs font-medium leading-tight line-clamp-2">{book.title}</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">
+                    {formatDistanceToNow(parseUTC(book.created_date), { addSuffix: true })}
+                  </p>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FaqItem({ q, a }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b border-border">
+      <button
+        className="w-full flex items-center justify-between gap-4 py-5 text-left min-touch"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+      >
+        <span className="font-fraunces text-lg md:text-xl font-medium">{q}</span>
+        <ChevronDown className={cn("w-5 h-5 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
+      </button>
+      <div className={cn("grid transition-all duration-300", open ? "grid-rows-[1fr] opacity-100 pb-5" : "grid-rows-[0fr] opacity-0")}>
+        <p className="overflow-hidden text-muted-foreground leading-relaxed">{a}</p>
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   const navigate = useNavigate();
-  const { user, isAuthenticated, isLoadingAuth } = useAuth();
+  const { isAuthenticated, isLoadingAuth } = useAuth();
   const CACHE_KEY = "shelf_recent_books";
 
-  // Cache-first: always return whatever we last saw, regardless of age.
   const getCached = () => {
     try {
       const raw = localStorage.getItem(CACHE_KEY);
       if (!raw) return null;
-      const { books } = JSON.parse(raw);
-      return books || null;
+      return JSON.parse(raw).books || null;
     } catch { return null; }
   };
 
   const cached = getCached();
   const [recentBooks, setRecentBooks] = useState(() => cached || []);
-  // Only show skeletons on the very first visit, when we have nothing cached yet.
   const [loadingBooks, setLoadingBooks] = useState(() => !cached);
   const [stats, setStats] = useState(null);
 
   useEffect(() => {
-    // Refresh quietly in the background; cached content stays on screen meanwhile.
-    base44.functions.invoke('getRecentBooks').then(res => {
+    base44.functions.invoke("getRecentBooks").then((res) => {
       if (res.data?.books) {
         setRecentBooks(res.data.books);
         localStorage.setItem(CACHE_KEY, JSON.stringify({ books: res.data.books, ts: Date.now() }));
       }
     }).catch(console.error).finally(() => setLoadingBooks(false));
 
-    base44.functions.invoke('getPlatformStats').then(res => {
+    base44.functions.invoke("getPlatformStats").then((res) => {
       if (res.data?.totalBooks != null) setStats(res.data);
     }).catch(console.error);
   }, []);
 
   useEffect(() => {
-    // Redirect authenticated users to dashboard
-    if (!isLoadingAuth && isAuthenticated) {
-      navigate("/dashboard", { replace: true });
-    }
+    if (!isLoadingAuth && isAuthenticated) navigate("/dashboard", { replace: true });
   }, [isAuthenticated, isLoadingAuth, navigate]);
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Nav */}
-      <nav className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="text-2xl">📚</span>
-            <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
-          </Link>
-          <Button
-            size="sm"
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
-            onClick={() => base44.auth.redirectToLogin(window.location.href)}
-          >
-            Sign In
+    <div className="min-h-screen bg-background overflow-x-hidden">
+      <Nav />
+
+      {/* ───────────── Hero ───────────── */}
+      <section className="relative">
+        <div className="absolute inset-0 paper-grain opacity-70 pointer-events-none" />
+        <div className="relative max-w-6xl mx-auto safe-x pt-10 md:pt-20 pb-24 md:pb-28 grid md:grid-cols-[1.05fr_1fr] gap-14 md:gap-10 items-center">
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+              <BookOpen className="w-3.5 h-3.5 text-primary" />
+              A lending library for you and your friends
+            </span>
+            <h1 className="mt-5 font-fraunces text-[42px] leading-[1.02] sm:text-6xl md:text-[68px] font-semibold tracking-tight text-balance">
+              Your friends' books, <em className="text-primary font-medium">one tap away.</em>
+            </h1>
+            <p className="mt-6 text-lg md:text-xl text-muted-foreground leading-relaxed max-w-xl">
+              Shelf lets you lend and borrow the paper books you already own, with your friends.
+              Add your books in seconds and see what everyone has. Shelf keeps track of who has what and gets your books back.
+            </p>
+            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+              <Button size="lg" className="h-12 rounded-full px-7 text-base gap-2 shadow-lg shadow-primary/20" onClick={signIn}>
+                Start your shelf, free <ArrowRight className="w-4 h-4" />
+              </Button>
+              <Button size="lg" variant="outline" className="h-12 rounded-full px-7 text-base bg-card" asChild>
+                <a href="#how">See how it works</a>
+              </Button>
+            </div>
+            <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              {["Free, no catch", "Private to your friends", "Automatic reminders"].map((t) => (
+                <li key={t} className="flex items-center gap-1.5">
+                  <Check className="w-4 h-4 text-primary" /> {t}
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+
+          <div className="px-4 sm:px-8 md:px-0">
+            <ShelfIllustration />
+          </div>
+        </div>
+      </section>
+
+      {/* ───────────── Stats strip ───────────── */}
+      {stats && stats.totalBooks > 0 && (
+        <section className="border-y border-border bg-card">
+          <div className="max-w-6xl mx-auto safe-x py-8 grid grid-cols-3 gap-4 text-center">
+            {[
+              [stats.totalBooks, "books on Shelf"],
+              [stats.availableBooks, "ready to borrow"],
+              ["$0", "to join, ever"],
+            ].map(([n, l]) => (
+              <div key={l}>
+                <p className="font-fraunces text-3xl md:text-5xl font-semibold text-primary tabular-nums">
+                  {typeof n === "number" ? n.toLocaleString() : n}
+                </p>
+                <p className="mt-1 text-xs md:text-sm text-muted-foreground">{l}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ───────────── The why ───────────── */}
+      <section className="max-w-4xl mx-auto safe-x py-20 md:py-28 text-center">
+        <motion.p {...fadeUp} className="font-fraunces text-2xl md:text-4xl leading-snug font-medium text-balance">
+          Between you and your friends there are <span className="text-primary">hundreds of great books</span> sitting on shelves.
+          <span className="text-muted-foreground"> People don't lend them because nobody knows who owns what, and nobody likes asking for a book back.</span>
+        </motion.p>
+        <motion.p {...fadeUp} className="mt-6 text-muted-foreground text-lg">Shelf takes care of both.</motion.p>
+      </section>
+
+      {/* ───────────── How it works ───────────── */}
+      <section id="how" className="scroll-mt-20 bg-secondary/60 border-y border-border py-20 md:py-28">
+        <div className="max-w-6xl mx-auto safe-x">
+          <SectionHeading
+            eyebrow="How it works"
+            title="From your bookcase to your friend's nightstand, and back"
+            sub="It takes about five minutes to set up. After that you don't have to keep track of anything."
+          />
+          <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+            {STEPS.map((s, i) => (
+              <motion.li
+                key={s.title}
+                {...fadeUp}
+                transition={{ ...fadeUp.transition, delay: i * 0.08 }}
+                className="relative rounded-2xl bg-card border border-border p-6"
+              >
+                <div className="flex items-center justify-between mb-5">
+                  <span className="w-11 h-11 rounded-xl bg-accent text-accent-foreground flex items-center justify-center">
+                    <s.icon className="w-5 h-5" />
+                  </span>
+                  <span className="font-fraunces text-4xl font-semibold text-border">{i + 1}</span>
+                </div>
+                <h3 className="font-fraunces text-xl font-semibold mb-2">{s.title}</h3>
+                <p className="text-muted-foreground text-[15px] leading-relaxed">{s.body}</p>
+              </motion.li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ───────────── Life of a loan ───────────── */}
+      <section className="max-w-6xl mx-auto safe-x py-20 md:py-28 grid md:grid-cols-2 gap-12 md:gap-16 items-center">
+        <div>
+          <SectionHeading
+            center={false}
+            eyebrow="The life of a loan"
+            title="No spreadsheets, and no awkward texts"
+            sub="Every loan has a due date and a paper trail. Shelf sends the reminders, tells the next person in line when the book is back, and remembers who returns books on time."
+          />
+          <Button className="rounded-full h-11 px-6 gap-2 -mt-4" onClick={signIn}>
+            Lend your first book <ArrowRight className="w-4 h-4" />
           </Button>
         </div>
-      </nav>
-
-      {/* Hero */}
-      <div className="max-w-3xl mx-auto px-4 pt-16 md:pt-28 pb-12 text-center">
-        <h1 className="font-dm-serif text-4xl md:text-6xl text-foreground mb-4 leading-tight">
-          Borrow books from <span className="text-primary">your friends</span>
-        </h1>
-        <p className="text-muted-foreground text-base md:text-lg mb-10 font-light max-w-xl mx-auto">
-          A private shelf for your circle. Lend and borrow the <span className="font-medium text-foreground">physical books</span> you already own with friends — and never lose track of who has what.
-        </p>
-        <Button
-          size="lg"
-          className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2 px-8"
-          onClick={() => base44.auth.redirectToLogin(window.location.href)}
-        >
-          Get Started — it's free
-          <ArrowRight className="w-4 h-4" />
-        </Button>
-      </div>
-
-      {/* Recently Added */}
-      {(loadingBooks || recentBooks.length > 0) && (
-        <div className="max-w-5xl mx-auto px-4 pb-12">
-          <h2 className="font-fraunces text-xl font-medium mb-5 text-center text-muted-foreground">
-            Recently added to the network
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
-            {loadingBooks && recentBooks.length === 0
-              ? Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i}>
-                    <div className="aspect-[2/3] rounded-lg bg-muted animate-pulse" />
-                    <div className="mt-2 space-y-1.5">
-                      <div className="h-3 rounded bg-muted animate-pulse" />
-                      <div className="h-3 w-2/3 rounded bg-muted animate-pulse" />
-                    </div>
-                  </div>
-                ))
-              : recentBooks.map((book) => {
-              const s = statusConfig[book.status] || statusConfig.available;
-              return (
-                <div key={book.id} className="group">
-                  <div className="relative aspect-[2/3] rounded-lg overflow-hidden bg-accent shadow-sm">
-                    {book.cover_image ? (
-                      <img src={book.cover_image} alt={book.title} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-2xl">📖</div>
-                    )}
-                    <div className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full border border-white shadow-sm ${s.dot}`} />
-                  </div>
-                  <div className="mt-2">
-                    <p className="text-xs font-medium leading-tight line-clamp-2">{book.title}</p>
-                    {book.author && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{book.author}</p>}
-                    <p className="text-[10px] text-muted-foreground/70 mt-1">
-                      Added {formatDistanceToNow(parseUTC(book.created_date), { addSuffix: true })}
-                    </p>
-                  </div>
+        <motion.ol {...fadeUp} className="relative rounded-3xl bg-card border border-border p-5 md:p-7 shadow-sm">
+          <span className="absolute left-[38px] md:left-[46px] top-10 bottom-10 w-px bg-border" />
+          {LOAN_STORY.map((e, i) => (
+            <li key={i} className="relative flex gap-4 py-3">
+              <span className={cn("relative z-10 shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold ring-4 ring-card", e.tone)}>
+                {e.who[0]}
+              </span>
+              <div className="min-w-0 flex-1 pt-1">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide", e.tone)}>{e.tag}</span>
+                  <span className="text-[11px] text-muted-foreground">{e.when}</span>
                 </div>
-              );
-            })}
-          </div>
-        </div>
-      )}{/* end Recently Added */}
-
-      {/* Feature cards */}
-      <div className="max-w-3xl mx-auto px-4 pb-24">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {[
-            { icon: "👥", title: "Friends only", desc: "Your library is private by default — only the people you connect with can see your books." },
-            { icon: "📖", title: "Real, physical books", desc: "Shelf is for the paper books on your shelves — not e-books. Lend a copy to a friend and get it back when they're done." },
-            { icon: "🔔", title: "No more lost books", desc: "Shelf tracks due dates and sends automatic reminders — so you never have to awkwardly ask for your book back." },
-          ].map((item) => (
-            <div key={item.title} className="bg-card border border-border rounded-2xl p-5 text-left">
-              <div className="text-2xl mb-3">{item.icon}</div>
-              <h3 className="font-fraunces text-base font-medium mb-1.5">{item.title}</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">{item.desc}</p>
-            </div>
+                <p className="text-[15px] leading-snug">
+                  <span className="font-semibold">{e.who}</span> {e.text}
+                  {e.book && <> <span className="font-fraunces italic">{e.book}</span></>}
+                </p>
+              </div>
+            </li>
           ))}
-        </div>
-      </div>
+        </motion.ol>
+      </section>
 
-      {/* Platform stats — social proof */}
-      {stats && stats.totalBooks > 0 && (
-        <div className="border-t border-border bg-secondary/40">
-          <div className="max-w-3xl mx-auto px-4 py-8 text-center">
-            <p className="text-sm text-muted-foreground">
-              Join a growing community sharing{" "}
-              <span className="font-fraunces font-medium text-primary">
-                {stats.totalBooks.toLocaleString()}
-              </span>{" "}
-              books on Shelf.
-            </p>
+      {/* ───────────── Features ───────────── */}
+      <section id="features" className="scroll-mt-20 bg-ink text-[#F3EBDD] py-20 md:py-28">
+        <div className="max-w-6xl mx-auto safe-x">
+          <motion.div {...fadeUp} className="max-w-2xl mx-auto text-center mb-12 md:mb-16">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-marigold mb-3">Everything included</p>
+            <h2 className="font-fraunces text-3xl md:text-[44px] leading-[1.08] font-semibold text-balance">
+              Built for lending real books
+            </h2>
+            <p className="mt-4 text-[#F3EBDD]/70 text-lg">The tools a good little library would have, sized for your circle of friends.</p>
+          </motion.div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px rounded-3xl overflow-hidden bg-white/10 border border-white/10">
+            {FEATURES.map((f) => (
+              <div key={f.title} className="bg-ink p-6 md:p-8 hover:bg-white/[0.03] transition-colors">
+                <f.icon className="w-6 h-6 text-marigold mb-4" />
+                <h3 className="font-fraunces text-xl font-semibold mb-2">{f.title}</h3>
+                <p className="text-[15px] leading-relaxed text-[#F3EBDD]/70">{f.body}</p>
+              </div>
+            ))}
           </div>
         </div>
-      )}
+      </section>
+
+      <RecentBooks books={recentBooks} loading={loadingBooks} />
+
+      {/* ───────────── Pricing ───────────── */}
+      <section id="pricing" className="scroll-mt-20 max-w-6xl mx-auto safe-x pb-20 md:pb-28">
+        <SectionHeading eyebrow="Pricing" title="How much? Nothing." sub="Lending a book to a friend has always been free. Shelf is too." />
+        <motion.div {...fadeUp} className="max-w-3xl mx-auto rounded-3xl border-2 border-primary bg-card overflow-hidden grid md:grid-cols-[1fr_1.2fr]">
+          <div className="bg-primary text-primary-foreground p-8 md:p-10 flex flex-col justify-between">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] opacity-80">Shelf</p>
+              <p className="mt-4 font-fraunces text-6xl font-semibold">$0</p>
+              <p className="mt-1 opacity-80">for you and every friend you invite</p>
+            </div>
+            <Button size="lg" variant="secondary" className="mt-8 h-12 rounded-full text-base gap-2" onClick={signIn}>
+              Start your shelf <ArrowRight className="w-4 h-4" />
+            </Button>
+          </div>
+          <ul className="p-8 md:p-10 space-y-3.5">
+            {[
+              "Unlimited books and shelves",
+              "Unlimited friends and lending groups",
+              "Barcode and whole-shelf photo scanning",
+              "Due dates, reminders and waitlists",
+              "Lend to people without an account",
+              "No ads, and we never sell your data",
+            ].map((t) => (
+              <li key={t} className="flex items-start gap-3">
+                <span className="mt-0.5 w-5 h-5 rounded-full bg-accent flex items-center justify-center shrink-0">
+                  <Check className="w-3 h-3 text-accent-foreground" />
+                </span>
+                <span className="text-[15px]">{t}</span>
+              </li>
+            ))}
+          </ul>
+        </motion.div>
+      </section>
+
+      {/* ───────────── Manifesto line ───────────── */}
+      <section className="bg-secondary/60 border-y border-border">
+        <div className="max-w-3xl mx-auto safe-x py-16 md:py-20 text-center">
+          <BookOpen className="w-7 h-7 mx-auto mb-5 text-marigold" />
+          <p className="font-fraunces text-2xl md:text-3xl leading-snug font-medium text-balance">
+            “A book on your shelf gets read once. A book on Shelf gets read by everyone you know.”
+          </p>
+        </div>
+      </section>
+
+      {/* ───────────── FAQ ───────────── */}
+      <section id="faq" className="scroll-mt-20 max-w-3xl mx-auto safe-x py-20 md:py-28">
+        <SectionHeading eyebrow="Questions" title="Good questions, short answers" />
+        <div className="border-t border-border">
+          {FAQ.map((f) => <FaqItem key={f.q} {...f} />)}
+        </div>
+      </section>
+
+      {/* ───────────── Final CTA ───────────── */}
+      <section className="safe-x pb-16 md:pb-24">
+        <motion.div {...fadeUp} className="relative max-w-6xl mx-auto rounded-[32px] bg-primary text-primary-foreground overflow-hidden px-6 py-14 md:p-20 text-center">
+          <div className="absolute inset-0 paper-grain opacity-30" />
+          <div className="absolute -bottom-6 left-0 right-0 flex justify-center gap-1.5 opacity-25" aria-hidden="true">
+            {[60, 84, 70, 96, 64, 88, 76, 92, 58, 80, 72, 90, 66].map((h, i) => (
+              <span key={i} className="w-5 md:w-7 rounded-t-sm bg-primary-foreground" style={{ height: h }} />
+            ))}
+          </div>
+          <div className="relative">
+            <h2 className="font-fraunces text-3xl md:text-5xl font-semibold leading-tight text-balance">
+              Your next favourite book is probably on a friend's shelf.
+            </h2>
+            <p className="mt-4 text-lg opacity-80 max-w-xl mx-auto">Set up your shelf in five minutes and invite the people whose taste you trust.</p>
+            <Button size="lg" variant="secondary" className="mt-8 h-12 rounded-full px-8 text-base gap-2" onClick={signIn}>
+              Start your shelf, free <ArrowRight className="w-4 h-4" />
+            </Button>
+          </div>
+        </motion.div>
+      </section>
 
       <SiteFooter />
     </div>

@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { X, Search, Loader2, Camera, ScanLine, ChevronDown } from "lucide-react";
+import { X, Search, Loader2, Camera, ScanLine } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

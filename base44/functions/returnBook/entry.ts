@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { appendUnsubscribeLink } from "../../shared/emailUnsubscribe.ts";
+import { renderEmail, greeting, paragraph, bookCard } from "../../shared/emailLayout.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -95,11 +96,22 @@ Deno.serve(async (req) => {
     try {
       const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
       const waitlist = await base44.asServiceRole.entities.Waitlist.filter({ book_id, notified: false });
+      const bookUrl = `${Deno.env.get('BASE44_APP_URL') || 'https://shelf.is'}/book/${book_id}`;
       if (RESEND_API_KEY && waitlist.length) {
         await Promise.all(waitlist.map(async (entry) => {
           try {
             const waitlistHtml = appendUnsubscribeLink(
-              `<p>Hi ${entry.name || 'there'},</p><p>Good news — <strong>"${book.title}"</strong> has just been returned and is available to borrow again.</p><p>Head to Shelf to request it before someone else does!</p><p>— The Shelf Team</p>`,
+              renderEmail({
+                preheader: `"${book.title}" was just returned and is available to borrow again.`,
+                eyebrow: 'Waitlist',
+                heading: 'Back on the shelf',
+                bodyHtml:
+                  greeting(entry.name) +
+                  paragraph(`Good news: a book you were waiting for has just been returned and is available to borrow again.`) +
+                  bookCard({ title: book.title, author: book.author, cover: book.cover_image, url: bookUrl }) +
+                  paragraph(`Head to Shelf to request it before someone else does!`),
+                cta: { label: 'Request this book', url: bookUrl },
+              }),
               entry.email
             );
             const res = await fetch('https://api.resend.com/emails', {

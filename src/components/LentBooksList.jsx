@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Clock, Mail, CheckCircle, Bell, MoreVertical, Calendar, CalendarPlus, Users, BookOpen } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { format, addDays } from "date-fns";
+import { format } from "date-fns";
 import { parseDueDate, getDueStatusColor, getDueStatusText } from "@/lib/loanDates";
 import {
   DropdownMenu,

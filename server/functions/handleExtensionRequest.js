@@ -1,5 +1,6 @@
 // Ported from base44/functions/handleExtensionRequest/entry.ts — do not edit by hand.
 import { createClientFromRequest } from "../base44.js";
+import { renderEmail, paragraph, bookCard, quote, link, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 async function sendEmail({ to, subject, html }) {
@@ -55,46 +56,23 @@ var stdin_default = (async (req) => {
       await sendEmail({
         to: library.owner_email,
         subject: `${user.full_name} needs a little more time with "${book_title}"`,
-        html: `
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <meta charset="utf-8">
-            <style>
-              body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #2c1810; max-width: 520px; margin: 0 auto; padding: 20px; }
-              .header { text-align: center; padding: 24px 0 12px; }
-              .header img { border-radius: 12px; }
-              .request-box { background: #faf5ef; border: 1px solid #e8ddcd; border-radius: 14px; padding: 24px; margin: 20px 0; text-align: center; }
-              .request-box h2 { font-size: 19px; margin: 0 0 14px; color: #2c1810; font-family: Georgia, serif; }
-              .detail-row { margin: 6px 0; font-size: 14px; color: #555; }
-              .detail-label { font-weight: 600; color: #2c1810; }
-              .reason { background: #fff; padding: 12px 16px; border-radius: 8px; margin: 14px 0; font-style: italic; color: #666; font-size: 14px; }
-              .btn-approve { display: inline-block; padding: 14px 36px; border-radius: 9px; text-decoration: none; font-weight: 600; font-size: 16px; background: #22c55e; color: #ffffff; }
-              .btn-decline { display: inline-block; margin-top: 14px; font-size: 13px; color: #888; text-decoration: underline; }
-              .footer { text-align: center; margin-top: 28px; padding-top: 18px; border-top: 1px solid #e0d6c7; color: #8a7a6a; font-size: 12px; }
-            </style>
-          </head>
-          <body>
-            <div class="header">
-              <img src="https://uaxgvfogsennfnrrtvmr.supabase.co/storage/v1/object/public/covers/brand/icon.png" alt="Shelf" width="56" height="56" style="border-radius:12px;" />
-            </div>
-            <div class="request-box">
-              <h2>${user.full_name} is asking for more time</h2>
-              <div class="detail-row"><span class="detail-label">Book:</span> ${book_title}</div>
-              <div class="detail-row"><span class="detail-label">Due now:</span> ${dueDateFmt(book.due_date)}</div>
-              <div class="detail-row"><span class="detail-label">Requested until:</span> ${dueDateFmt(requested_due_date)}</div>
-              ${reason ? `<div class="reason">"${reason}"</div>` : ""}
-              <p style="font-size: 13px; color: #666; margin: 16px 0 20px;">One click \u2014 no sign-in needed.</p>
-              <a href="${approveUrl}" class="btn-approve">\u2713 Approve extension</a>
-              <br />
-              <a href="${rejectUrl}" class="btn-decline">Decline this request</a>
-            </div>
-            <div class="footer">
-              <p>This request will expire in 7 days if not responded to.</p>
-            </div>
-          </body>
-          </html>
-        `
+        html: renderEmail({
+          preheader: `${user.full_name} would like to keep "${book_title}" until ${dueDateFmt(requested_due_date)}. Approve in one click.`,
+          eyebrow: "Extension request",
+          heading: `${user.full_name} is asking for more time`,
+          bodyHtml: bookCard({
+            title: book_title,
+            author: book.author,
+            cover: book.cover_image,
+            metaHtml: [
+              `Due now: <strong>${esc(dueDateFmt(book.due_date))}</strong>`,
+              `Requested until: <strong>${esc(dueDateFmt(requested_due_date))}</strong>`
+            ]
+          }) + (reason ? quote(reason, user.full_name) : "") + paragraph("One click, no sign-in needed.", { muted: true, small: true, margin: "0" }),
+          cta: { label: "\u2713 Approve extension", url: approveUrl },
+          afterCtaHtml: paragraph(`Not this time? ${link("Decline this request", rejectUrl)}`, { small: true, muted: true, margin: "4px 0 0" }),
+          footerNote: "This request will expire in 7 days if not responded to."
+        })
       });
       return Response.json({ success: true, extensionRequestId: extensionRequest.id });
     }
@@ -134,17 +112,17 @@ var stdin_default = (async (req) => {
         await base44.asServiceRole.integrations.Core.SendEmail({
           to: extensionRequest.borrower_email,
           subject: `Extension approved for "${extensionRequest.book_title}"`,
-          body: `
-            <html>
-            <body style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-              <h2 style="color: #22c55e;">\u2713 Extension Approved</h2>
-              <p>Good news! Your extension request for <strong>${extensionRequest.book_title}</strong> has been approved.</p>
-              <p><strong>New Due Date:</strong> ${newDateFmt}</p>
-              <p>Please return the book by this date. Enjoy reading!</p>
-              <p><a href="${appUrl}/dashboard?tab=borrowed-books" style="display:inline-block;background:#7a3b1a;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;">View my borrowed books</a></p>
-            </body>
-            </html>
-          `
+          body: renderEmail({
+            appUrl,
+            preheader: `Good news: you can keep "${extensionRequest.book_title}" until ${newDateFmt}.`,
+            eyebrow: "Extension approved",
+            heading: "You\u2019ve got more time",
+            bodyHtml: paragraph(`Good news! Your extension request has been approved.`) + bookCard({
+              title: extensionRequest.book_title,
+              metaHtml: [`New due date: <strong>${esc(newDateFmt)}</strong>`]
+            }) + paragraph(`Please return the book by this date. Enjoy reading!`),
+            cta: { label: "View my borrowed books", url: `${appUrl}/dashboard?tab=borrowed-books` }
+          })
         });
         return Response.json({ success: true, status: "approved" });
       } else {
@@ -152,16 +130,15 @@ var stdin_default = (async (req) => {
         await sendEmail({
           to: extensionRequest.borrower_email,
           subject: `Extension request for "${extensionRequest.book_title}"`,
-          html: `
-            <html>
-            <body style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-              <h2 style="color: #ef4444;">Extension Request Update</h2>
-              <p>Your extension request for <strong>${extensionRequest.book_title}</strong> has been declined.</p>
-              <p><strong>Original Due Date:</strong> ${new Date(extensionRequest.original_due_date).toLocaleDateString()}</p>
-              <p>Please return the book by the original due date. Thank you!</p>
-            </body>
-            </html>
-          `
+          html: renderEmail({
+            preheader: `Your extension request for "${extensionRequest.book_title}" was declined.`,
+            eyebrow: "Extension request",
+            heading: "Extension request update",
+            bodyHtml: paragraph(`Your extension request for this book has been declined.`) + bookCard({
+              title: extensionRequest.book_title,
+              metaHtml: [`Original due date: <strong>${esc(new Date(extensionRequest.original_due_date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }))}</strong>`]
+            }) + paragraph(`Please return the book by the original due date. Thank you!`)
+          })
         });
         return Response.json({ success: true, status: "rejected" });
       }

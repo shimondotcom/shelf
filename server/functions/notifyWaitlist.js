@@ -1,8 +1,10 @@
 // Ported from base44/functions/notifyWaitlist/entry.ts — do not edit by hand.
 import { createClientFromRequest } from "../base44.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
+import { renderEmail, greeting, paragraph, bookCard } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
+const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
 async function sendEmail({ to, subject, html }) {
   html = appendUnsubscribeLink(html, to);
   const res = await fetch("https://api.resend.com/emails", {
@@ -36,7 +38,13 @@ var stdin_default = (async (req) => {
       await sendEmail({
         to: entry.email,
         subject: `"${book_title}" is now available on Shelf!`,
-        html: `<p>Hi ${entry.name || "there"},</p><p>Great news! <strong>"${book_title}"</strong> is now available to borrow.</p><p>Head to Shelf to request it before someone else does!</p><p>\u2014 The Shelf Team</p>`
+        html: renderEmail({
+          preheader: `"${book_title}" is available to borrow. Request it before someone else does.`,
+          eyebrow: "Waitlist",
+          heading: "Good news: it\u2019s available",
+          bodyHtml: greeting(entry.name) + paragraph(`A book you were waiting for is now available to borrow.`) + bookCard({ title: book_title }) + paragraph(`Head to Shelf to request it before someone else does!`),
+          cta: { label: "Open Shelf", url: book_id ? `${appUrl}/book/${book_id}` : appUrl }
+        })
       });
       await base44.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
     }));

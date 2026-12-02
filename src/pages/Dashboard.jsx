@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { LogoMark } from "@/components/brand/Logo";
 import { Link, useLocation } from "react-router-dom";
 import { Plus, Settings, BookOpen, User, Users, ShieldCheck, Bell, MapPin, Home, Building, Plane, School, Share2, Camera } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -72,7 +73,7 @@ export default function Dashboard() {
   useEffect(() => {
     const tab = new URLSearchParams(location.search).get("tab");
     if (tab) setActiveTab(normalizeTab(tab));
-  }, [location.search]);
+  }, [location.search, location.key]);
   const [totalBorrowedBooks, setTotalBorrowedBooks] = useState(0);
   // Derived from libraryBooks so the badge stays in sync after any book
   // mutation (mark returned, checkout, delete) — no separate state to keep
@@ -317,11 +318,11 @@ export default function Dashboard() {
       <nav className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <span className="text-2xl">📚</span>
-            <span className="font-fraunces text-xl font-semibold text-primary">Shelf</span>
+            <LogoMark className="w-7 h-7" />
+            <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
           </Link>
           <div className="flex items-center gap-2">
-            <Link to="/groups">
+            <Link to="/groups" className="hidden md:block">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
                 <Users className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Groups</span>
@@ -381,7 +382,7 @@ export default function Dashboard() {
       </nav>
 
       <PullToRefresh onRefresh={handleRefresh}>
-      <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="max-w-5xl mx-auto px-4 py-6 md:py-8">
         {/* Welcome */}
         <div className="mb-8">
           <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">
@@ -394,7 +395,10 @@ export default function Dashboard() {
         <ReadingCheckinBanner books={Object.values(libraryBooks).flat()} onUpdated={handleBookUpdated} />
 
         {/* Tabs — 2x2 grid on mobile (no horizontal scroll), inline underlined row on larger screens */}
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-1 sm:border-b sm:border-border mb-6">
+        <p className="md:hidden mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+          {{ browse: "Shared with me", "my-library": "What I'm sharing", lending: "Lending" }[activeTab]}
+        </p>
+        <div className="hidden md:flex md:gap-1 md:border-b md:border-border mb-6">
           {[
             { key: "browse", label: "Shared With Me", "data-tutorial": "browse-tab" },
             { key: "my-library", label: "What I'm Sharing" },

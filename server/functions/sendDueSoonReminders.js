@@ -1,6 +1,7 @@
 // Ported from base44/functions/sendDueSoonReminders/entry.ts — do not edit by hand.
 import { createClientFromRequest } from "../base44.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
+import { renderEmail, greeting, paragraph, bookCard, signoff, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 async function sendEmail({ to, subject, html }) {
@@ -33,7 +34,6 @@ var stdin_default = (async (req) => {
     const allLibraries = await base44.asServiceRole.entities.Library.list();
     const libraryMap = {};
     for (const lib of allLibraries) libraryMap[lib.id] = lib;
-    const iconHtml = `<div style="text-align:center;margin-bottom:16px;"><img src="https://uaxgvfogsennfnrrtvmr.supabase.co/storage/v1/object/public/covers/brand/icon.png" alt="Shelf" width="56" height="56" style="border-radius:12px;" /></div>`;
     let sent = 0;
     for (const book of dueSoon) {
       const lib = libraryMap[book.library_id];
@@ -47,7 +47,17 @@ var stdin_default = (async (req) => {
       await sendEmail({
         to: book.borrower_email,
         subject: `Reminder: "${book.title}" is due back in 48 hours`,
-        html: `${iconHtml}<p>Hi ${book.borrower_name || "there"},</p><p>Just a friendly reminder that <strong>"${book.title}"</strong> is due back in 48 hours, on <strong>${dueDateFormatted}</strong>.</p><p>If you need more time, reach out to ${lenderName} to arrange an extension.</p><p>Happy reading!<br>Shelf \u{1F4DA}</p>`
+        html: renderEmail({
+          preheader: `"${book.title}" is due back to ${lenderName} on ${dueDateFormatted}.`,
+          eyebrow: "Due in 2 days",
+          heading: "A friendly heads-up",
+          bodyHtml: greeting(book.borrower_name) + paragraph(`Just a reminder that this book is due back in 48 hours.`) + bookCard({
+            title: book.title,
+            author: book.author,
+            cover: book.cover_image,
+            metaHtml: [`Due back <strong>${esc(dueDateFormatted)}</strong>`, `Borrowed from ${esc(lenderName)}`]
+          }) + paragraph(`If you need more time, reach out to ${esc(lenderName)} to arrange an extension.`) + signoff("Happy reading!")
+        })
       });
       sent++;
     }

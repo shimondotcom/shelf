@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { appendUnsubscribeLink } from "../../shared/emailUnsubscribe.ts";
+import { renderEmail, greeting, paragraph, bookCard, signoff, esc } from "../../shared/emailLayout.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -41,8 +42,6 @@ Deno.serve(async (req) => {
     const libraryMap = {};
     for (const lib of allLibraries) libraryMap[lib.id] = lib;
 
-    const iconHtml = `<div style="text-align:center;margin-bottom:16px;"><img src="https://media.base44.com/images/public/69dce11f21a53c36c64f1f25/affd6d008_generated_image.png" alt="Shelf" width="56" height="56" style="border-radius:12px;" /></div>`;
-
     let sent = 0;
 
     for (const book of dueSoon) {
@@ -55,7 +54,22 @@ Deno.serve(async (req) => {
       await sendEmail({
         to: book.borrower_email,
         subject: `Reminder: "${book.title}" is due back in 48 hours`,
-        html: `${iconHtml}<p>Hi ${book.borrower_name || 'there'},</p><p>Just a friendly reminder that <strong>"${book.title}"</strong> is due back in 48 hours, on <strong>${dueDateFormatted}</strong>.</p><p>If you need more time, reach out to ${lenderName} to arrange an extension.</p><p>Happy reading!<br>Shelf 📚</p>`,
+        html: renderEmail({
+          preheader: `"${book.title}" is due back to ${lenderName} on ${dueDateFormatted}.`,
+          eyebrow: 'Due in 2 days',
+          heading: 'A friendly heads-up',
+          bodyHtml:
+            greeting(book.borrower_name) +
+            paragraph(`Just a reminder that this book is due back in 48 hours.`) +
+            bookCard({
+              title: book.title,
+              author: book.author,
+              cover: book.cover_image,
+              metaHtml: [`Due back <strong>${esc(dueDateFormatted)}</strong>`, `Borrowed from ${esc(lenderName)}`],
+            }) +
+            paragraph(`If you need more time, reach out to ${esc(lenderName)} to arrange an extension.`) +
+            signoff('Happy reading!'),
+        }),
       });
       sent++;
     }

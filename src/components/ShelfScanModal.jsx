@@ -3,7 +3,6 @@ import { X, Camera, Loader2, Check, AlertCircle, ScanLine, Pencil, Trash2 } from
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import BarcodeScanner from "./BarcodeScanner.jsx";
 
 // Recommended sweet spot for a single shelf photo.

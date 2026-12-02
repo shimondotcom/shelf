@@ -1,6 +1,7 @@
 // Ported from base44/functions/sendLateReminders/entry.ts — do not edit by hand.
 import { createClientFromRequest } from "../base44.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
+import { renderEmail, greeting, paragraph, bookCard, signoff, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 async function sendEmail({ to, subject, html }) {
@@ -38,7 +39,6 @@ var stdin_default = (async (req) => {
     const allLibraries = await base44.asServiceRole.entities.Library.list();
     const libraryMap = {};
     for (const lib of allLibraries) libraryMap[lib.id] = lib;
-    const iconHtml = `<div style="text-align:center;margin-bottom:16px;"><img src="https://uaxgvfogsennfnrrtvmr.supabase.co/storage/v1/object/public/covers/brand/icon.png" alt="Shelf" width="56" height="56" style="border-radius:12px;" /></div>`;
     let sent = 0;
     for (const book of checkedOut) {
       const lib = libraryMap[book.library_id];
@@ -49,14 +49,36 @@ var stdin_default = (async (req) => {
         await sendEmail({
           to: book.borrower_email,
           subject: `Reminder: "${book.title}" is due back in 3 days`,
-          html: `${iconHtml}<p>Hi ${book.borrower_name || "there"},</p><p>Just a heads-up that <strong>"${book.title}"</strong> is due back in 3 days, on <strong>${dueDateFormatted}</strong>.</p><p>If you need more time, you can request an extension right from Shelf \u2014 ${lenderName} gets a prompt to approve it.</p><p style="margin:24px 0;"><a href="${appUrl}/dashboard?tab=borrowed-books" style="display:inline-block; background:#7a3b1a; color:#fff; padding:10px 20px; border-radius:8px; text-decoration:none; font-weight:500;">Request an extension</a></p><p>Happy reading!<br>Shelf \u{1F4DA}</p>`
+          html: renderEmail({
+            preheader: `"${book.title}" is due back on ${dueDateFormatted}. Need longer? Request an extension in one tap.`,
+            eyebrow: "Due in 3 days",
+            heading: "Your book is due back soon",
+            bodyHtml: greeting(book.borrower_name) + paragraph(`Just a heads-up that this book is due back in 3 days.`) + bookCard({
+              title: book.title,
+              author: book.author,
+              cover: book.cover_image,
+              metaHtml: [`Due back <strong>${esc(dueDateFormatted)}</strong>`, `Borrowed from ${esc(lenderName)}`]
+            }) + paragraph(`If you need more time, you can request an extension right from Shelf. ${esc(lenderName)} gets a prompt to approve it.`),
+            cta: { label: "Request an extension", url: `${appUrl}/dashboard?tab=borrowed-books` },
+            afterCtaHtml: signoff("Happy reading!")
+          })
         });
         sent++;
         if (lenderEmail) {
           await sendEmail({
             to: lenderEmail,
             subject: `"${book.title}" is due back from ${book.borrower_name || book.borrower_email} in 3 days`,
-            html: `${iconHtml}<p>Hi ${lenderName},</p><p>Just to let you know, <strong>"${book.title}"</strong> is due back from ${book.borrower_name || book.borrower_email} in 3 days, on <strong>${dueDateFormatted}</strong>.</p><p>Shelf \u{1F4DA}</p>`
+            html: renderEmail({
+              preheader: `${book.borrower_name || book.borrower_email} is due to return "${book.title}" on ${dueDateFormatted}.`,
+              eyebrow: "Due in 3 days",
+              heading: "Your book is coming home soon",
+              bodyHtml: greeting(lenderName) + paragraph(`Just to let you know, this book is due back in 3 days.`) + bookCard({
+                title: book.title,
+                author: book.author,
+                cover: book.cover_image,
+                metaHtml: [`Borrowed by <strong>${esc(book.borrower_name || book.borrower_email)}</strong>`, `Due back <strong>${esc(dueDateFormatted)}</strong>`]
+              })
+            })
           });
           sent++;
         }
@@ -65,14 +87,37 @@ var stdin_default = (async (req) => {
         await sendEmail({
           to: book.borrower_email,
           subject: `"${book.title}" is ${daysOverdue} day${daysOverdue !== 1 ? "s" : ""} overdue`,
-          html: `${iconHtml}<p>Hi ${book.borrower_name || "there"},</p><p><strong>"${book.title}"</strong> was due back on ${dueDateFormatted} \u2014 that's ${daysOverdue} day${daysOverdue !== 1 ? "s" : ""} ago.</p><p>Please return it when you get a chance, or reach out to ${lenderName} to arrange an extension.</p><p>Thanks!<br>Shelf \u{1F4DA}</p>`
+          html: renderEmail({
+            preheader: `"${book.title}" was due back ${daysOverdue} day${daysOverdue !== 1 ? "s" : ""} ago.`,
+            eyebrow: "Overdue",
+            heading: "This book is overdue",
+            bodyHtml: greeting(book.borrower_name) + bookCard({
+              title: book.title,
+              author: book.author,
+              cover: book.cover_image,
+              metaHtml: [`Was due <strong>${esc(dueDateFormatted)}</strong>`, `That's ${daysOverdue} day${daysOverdue !== 1 ? "s" : ""} ago`]
+            }) + paragraph(`Please return it when you get a chance, or reach out to ${esc(lenderName)} to arrange an extension.`) + signoff("Thanks!")
+          })
         });
         sent++;
         if (lenderEmail) {
           await sendEmail({
             to: lenderEmail,
             subject: `"${book.title}" is ${daysOverdue} day${daysOverdue !== 1 ? "s" : ""} overdue \u2014 borrowed by ${book.borrower_name || book.borrower_email}`,
-            html: `${iconHtml}<p>Hi ${lenderName},</p><p><strong>"${book.title}"</strong> borrowed by ${book.borrower_name || book.borrower_email} is now ${daysOverdue} day${daysOverdue !== 1 ? "s" : ""} overdue (was due ${dueDateFormatted}).</p><p>Shelf \u{1F4DA}</p>`
+            html: renderEmail({
+              preheader: `"${book.title}" is ${daysOverdue} day${daysOverdue !== 1 ? "s" : ""} overdue.`,
+              eyebrow: "Overdue",
+              heading: "Your book is overdue",
+              bodyHtml: greeting(lenderName) + bookCard({
+                title: book.title,
+                author: book.author,
+                cover: book.cover_image,
+                metaHtml: [
+                  `Borrowed by <strong>${esc(book.borrower_name || book.borrower_email)}</strong>`,
+                  `<strong>${daysOverdue} day${daysOverdue !== 1 ? "s" : ""} overdue</strong> (was due ${esc(dueDateFormatted)})`
+                ]
+              })
+            })
           });
           sent++;
         }
