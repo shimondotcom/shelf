@@ -18,16 +18,16 @@ const WelcomeIllustration = () => (
       <LogoMark className="w-4 h-4" />
       <span className="text-xs font-semibold text-foreground font-fraunces">Shelf</span>
       <div className="ml-auto flex gap-1.5">
-        <div className="h-5 w-14 rounded bg-muted text-[9px] flex items-center justify-center text-muted-foreground">Friends</div>
-        <div className="h-5 w-14 rounded bg-primary text-[9px] flex items-center justify-center text-primary-foreground font-medium">Dashboard</div>
+        <div className="h-5 px-2 whitespace-nowrap rounded bg-muted text-[9px] flex items-center justify-center text-muted-foreground">Friends</div>
+        <div className="h-5 px-2 whitespace-nowrap rounded bg-primary text-[9px] flex items-center justify-center text-primary-foreground font-medium">Dashboard</div>
       </div>
     </div>
     <div className="px-3 py-3">
-      <div className="h-4 w-40 bg-muted rounded mb-1" />
-      <div className="h-2.5 w-56 bg-muted/60 rounded mb-3" />
-      <div className="grid grid-cols-3 gap-2">
+      <div className="h-3 w-32 bg-foreground/10 rounded mb-1.5" />
+      <div className="h-2 w-48 bg-foreground/[0.06] rounded mb-3" />
+      <div className="grid grid-cols-6 gap-1.5">
         {SAMPLE_BOOKS.map((book, i) => (
-          <div key={i} className={`aspect-[2/3] rounded-lg ${book.color} border border-border flex flex-col items-center justify-center p-1.5`}>
+          <div key={i} className={`aspect-[2/3] rounded-md ${book.color} shadow-sm flex flex-col items-center justify-center p-1`}>
             <div className="text-[7px] font-semibold text-center leading-tight opacity-80 line-clamp-3 font-fraunces">{book.title}</div>
           </div>
         ))}
@@ -39,7 +39,7 @@ const WelcomeIllustration = () => (
 const LibrariesIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
-      {["Friends Books", "My Library", "Lending"].map((t, i) => (
+      {["Shared With Me", "What I'm Sharing", "Lending"].map((t, i) => (
         <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium whitespace-nowrap ${i === 1 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{t}</div>
       ))}
     </div>
@@ -51,8 +51,8 @@ const LibrariesIllustration = () => (
             <div className="h-2.5 w-20 bg-muted rounded" />
           </div>
           <div className="flex gap-1">
-            <div className="h-5 w-10 rounded bg-muted text-[8px] flex items-center justify-center text-muted-foreground">Edit</div>
-            <div className="h-5 w-14 rounded bg-primary text-[8px] flex items-center justify-center text-primary-foreground">+ Add Book</div>
+            <div className="h-5 px-2 whitespace-nowrap rounded bg-muted text-[8px] flex items-center justify-center text-muted-foreground">Edit</div>
+            <div className="h-5 px-2 whitespace-nowrap rounded bg-primary text-[8px] flex items-center justify-center text-primary-foreground">+ Add Book</div>
           </div>
         </div>
         <div className="grid grid-cols-5 gap-1">
@@ -129,20 +129,20 @@ const ScanShelfIllustration = () => (
 const BrowseIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
-      {["Friends Books", "My Library", "Lending"].map((t, i) => (
+      {["Shared With Me", "What I'm Sharing", "Lending"].map((t, i) => (
         <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium whitespace-nowrap ${i === 0 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{t}</div>
       ))}
     </div>
     <div className="px-3 py-2">
       <div className="text-[9px] text-muted-foreground mb-2">12 books from 3 friends</div>
-      <div className="grid grid-cols-4 gap-1.5">
-        {[..."🟫🟤🟥🟦🟩🟧🟪⬛"].map((c, i) => (
+      <div className="grid grid-cols-6 gap-1.5">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
           <div key={i} className="space-y-1">
-            <div className="aspect-[2/3] rounded-lg bg-card border border-border relative overflow-hidden">
-              <div className={`absolute inset-0 opacity-30 ${["bg-primary","bg-marigold","bg-clay","bg-accent","bg-[#2E3A4B]","bg-[#E9DCC4]","bg-primary","bg-marigold"][i]}`} />
-              <div className={`absolute top-1 right-1 w-2 h-2 rounded-full border border-white ${i < 5 ? "bg-green-400" : "bg-amber-400"}`} />
+            <div className="aspect-[2/3] rounded-md shadow-sm relative overflow-hidden">
+              <div className={`absolute inset-0 ${["bg-primary","bg-marigold","bg-clay","bg-accent","bg-[#2E3A4B]","bg-[#E9DCC4]"][i]}`} />
+              <div className={`absolute top-1 right-1 w-1.5 h-1.5 rounded-full ring-1 ring-white ${i < 4 ? "bg-green-400" : "bg-amber-400"}`} />
             </div>
-            <div className="h-1.5 w-full bg-muted rounded" />
+            <div className="h-1 w-full bg-foreground/10 rounded" />
           </div>
         ))}
       </div>
@@ -153,7 +153,7 @@ const BrowseIllustration = () => (
 const GroupsIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
-      {["Friends Books", "My Library", "Groups"].map((t, i) => (
+      {["Shared With Me", "What I'm Sharing", "Groups"].map((t, i) => (
         <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium whitespace-nowrap ${i === 2 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{t}</div>
       ))}
     </div>
@@ -170,10 +170,10 @@ const GroupsIllustration = () => (
           ))}
           <span className="text-[7px] text-muted-foreground ml-1">6 members · 4 books shared</span>
         </div>
-        <div className="grid grid-cols-4 gap-1">
-          {["bg-primary", "bg-marigold", "bg-clay", "bg-accent"].map((c, i) => (
-            <div key={i} className="aspect-[2/3] rounded bg-card border border-border relative overflow-hidden">
-              <div className={`absolute inset-0 opacity-30 ${c}`} />
+        <div className="grid grid-cols-6 gap-1">
+          {["bg-primary", "bg-marigold", "bg-clay", "bg-accent", "bg-[#2E3A4B]", "bg-[#E9DCC4]"].map((c, i) => (
+            <div key={i} className="aspect-[2/3] rounded shadow-sm relative overflow-hidden">
+              <div className={`absolute inset-0 ${c}`} />
             </div>
           ))}
         </div>
@@ -188,7 +188,7 @@ const GroupsIllustration = () => (
 const RequestsIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
-      {["Friends Books", "My Library", "Lending"].map((t, i) => (
+      {["Shared With Me", "What I'm Sharing", "Lending"].map((t, i) => (
         <div key={t} className={`text-[9px] px-2 py-1 rounded font-medium whitespace-nowrap flex items-center gap-1 ${i === 2 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>
           {t}
           {i === 2 && <span className="text-[7px] bg-primary/10 text-primary px-1 rounded-full">2</span>}
@@ -220,8 +220,8 @@ const RequestsIllustration = () => (
 const NotificationsIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="px-3 py-2 border-b border-border">
-      <div className="h-3 w-24 bg-muted rounded mb-1" />
-      <div className="h-2 w-36 bg-muted/60 rounded" />
+      <div className="text-[10px] font-semibold font-fraunces text-foreground">Notifications</div>
+      <div className="text-[8px] text-muted-foreground">Your borrowing and lending activity</div>
     </div>
     <div className="px-3 py-2 space-y-1.5">
       {[
@@ -361,7 +361,7 @@ export default function DashboardTutorial({ onComplete, onDismiss, hasLibraries 
 
       {/* Tutorial card */}
       <div 
-        className={`relative bg-card border border-border rounded-2xl shadow-2xl max-w-md w-full p-6 z-10 ${
+        className={`relative bg-card border border-border rounded-2xl shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto px-6 pb-6 pt-12 z-10 ${
           currentVisibleStep.highlight ? "pointer-events-auto" : ""
         }`}
         data-tutorial="tutorial-card"
@@ -369,7 +369,8 @@ export default function DashboardTutorial({ onComplete, onDismiss, hasLibraries 
         {/* Close button */}
         <button
           onClick={skipTutorial}
-          className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors"
+          aria-label="Close tour"
+          className="absolute top-2 right-2 w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -382,7 +383,7 @@ export default function DashboardTutorial({ onComplete, onDismiss, hasLibraries 
           <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
             <CurrentIcon className="w-4 h-4 text-primary" />
           </div>
-          <h2 className="font-fraunces text-lg font-medium">
+          <h2 className="font-fraunces text-xl font-semibold leading-snug">
             {currentVisibleStep.title}
           </h2>
         </div>
