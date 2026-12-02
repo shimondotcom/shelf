@@ -58,7 +58,8 @@
     --ring: 145 35% 58%;
     --marigold: 37 75% 60%;
     --clay: 12 62% 58%;
-    --ink: 40 30% 92%;
+    /* Ink is a brand colour (dark spines, dark cards), not the text colour: keep it dark in both themes. */
+    --ink: 30 18% 10%;
   }
 }
 

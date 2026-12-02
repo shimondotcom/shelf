@@ -31,7 +31,7 @@ function Spine({ s, i }) {
       initial={{ y: 24, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: 0.15 + i * 0.05, type: "spring", stiffness: 180, damping: 18 }}
-      className={`relative self-end rounded-[3px] ${s.c} shadow-[inset_-3px_0_0_rgba(0,0,0,0.12),inset_2px_0_0_rgba(255,255,255,0.15)] flex items-center justify-center overflow-hidden`}
+      className={`relative self-end rounded-[3px] ${s.c} dark:ring-1 dark:ring-white/10 shadow-[inset_-3px_0_0_rgba(0,0,0,0.12),inset_2px_0_0_rgba(255,255,255,0.15)] flex items-center justify-center overflow-hidden`}
       style={{ width: s.w, height: s.h * 1.9 }}
     >
       <span className="absolute top-2 inset-x-1 h-px bg-current opacity-20" />
@@ -90,7 +90,7 @@ export default function ShelfIllustration() {
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 1.1 }}
-        className="absolute -right-2 sm:-right-8 -top-8 w-[210px] rounded-2xl bg-ink text-[#F3EBDD] shadow-lg p-3"
+        className="absolute -right-2 sm:-right-8 -top-8 w-[210px] rounded-2xl bg-ink text-[#F3EBDD] shadow-lg ring-1 ring-white/10 p-3"
         style={{ animation: "float 8s ease-in-out 1s infinite" }}
       >
         <div className="flex items-start gap-2">

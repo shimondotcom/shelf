@@ -56,7 +56,7 @@ const STEPS = [
 const LOAN_STORY = [
   { when: "Mon", who: "Sam", text: "asked to borrow", book: "Piranesi", tag: "Request", tone: "bg-accent text-accent-foreground" },
   { when: "Mon", who: "You", text: "approved it, due back in 4 weeks", book: null, tag: "Approved", tone: "bg-primary text-primary-foreground" },
-  { when: "3 wks", who: "Shelf", text: "reminded Sam it's due in 2 days", book: null, tag: "Reminder", tone: "bg-marigold/25 text-ink" },
+  { when: "3 wks", who: "Shelf", text: "reminded Sam it's due in 2 days", book: null, tag: "Reminder", tone: "bg-marigold text-ink" },
   { when: "4 wks", who: "Sam", text: "returned it and rated it ★★★★★", book: null, tag: "Returned", tone: "bg-secondary text-secondary-foreground" },
   { when: "4 wks", who: "Shelf", text: "told Jo, next on the waitlist, that it's free", book: null, tag: "Waitlist", tone: "bg-clay/15 text-clay" },
 ];
