@@ -28,8 +28,10 @@ function buildEmail({ recipientName, friendCount }) {
   const remaining = FRIEND_GOAL - friendCount;
 
   // Escalated, warmer copy when they have only one friend.
-  const intro = friendCount <= 1
-    ? `You've got your first friend on Shelf — nice start! Books get a lot more fun to share once you have a few more people in your circle.`
+  const intro = friendCount === 0
+    ? `You haven't connected with any friends on Shelf yet. Once you add a few, you'll see the books on their shelves and they'll see yours.`
+    : friendCount === 1
+    ? `You've got your first friend on Shelf. Nice start! Books get a lot more fun to share once you have a few more people in your circle.`
     : `You're on your way! You have ${friendCount} friend${friendCount !== 1 ? 's' : ''} on Shelf. A handful more and there'll be plenty of books flowing both ways.`;
 
   return renderEmail({
@@ -96,7 +98,7 @@ Deno.serve(async (req) => {
       try {
         await sendEmail({
           to: user.email,
-          subject: friendCount <= 1
+          subject: friendCount === 0
             ? "Add a friend on Shelf to start sharing books 📚"
             : `You're ${FRIEND_GOAL - friendCount} friend${FRIEND_GOAL - friendCount !== 1 ? 's' : ''} away from more books to borrow`,
           html: buildEmail({
