@@ -11,6 +11,8 @@ export async function GET(request) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
   }
   const job = new URL(request.url).pathname.split('/').pop();
+  // Off until cutover so Base44 and Vercel never both send the same reminders.
+  if (process.env.CRONS_ENABLED !== 'true') return Response.json({ job, skipped: 'CRONS_ENABLED is not true' });
   const fn = CRON_JOBS[job];
   if (!fn) return Response.json({ error: 'Unknown job' }, { status: 404 });
   try {

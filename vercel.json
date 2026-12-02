@@ -3,20 +3,54 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/**/*.js": { "maxDuration": 60 },
-    "api/cron/*.js": { "maxDuration": 300 }
+    "api/**/*.js": {
+      "maxDuration": 60
+    },
+    "api/cron/*.js": {
+      "maxDuration": 300
+    }
   },
   "crons": [
-    { "path": "/api/cron/weekly-digest", "schedule": "0 5 * * 1" },
-    { "path": "/api/cron/due-soon", "schedule": "0 6 * * *" },
-    { "path": "/api/cron/late", "schedule": "0 6 * * *" },
-    { "path": "/api/cron/due-today", "schedule": "0 6 * * *" },
-    { "path": "/api/cron/reading-checkin", "schedule": "0 6 1 * *" },
-    { "path": "/api/cron/add-friends-nudge", "schedule": "0 4 1 * *" },
-    { "path": "/api/cron/friends-reminder", "schedule": "0 7 * * *" },
-    { "path": "/api/cron/overdue", "schedule": "0 7 * * *" }
+    {
+      "path": "/api/cron/weekly-digest",
+      "schedule": "0 5 * * 1"
+    },
+    {
+      "path": "/api/cron/due-soon",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/late",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/due-today",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/reading-checkin",
+      "schedule": "0 6 1 * *"
+    },
+    {
+      "path": "/api/cron/add-friends-nudge",
+      "schedule": "0 4 1 * *"
+    },
+    {
+      "path": "/api/cron/friends-reminder",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/overdue",
+      "schedule": "0 7 * * *"
+    }
   ],
   "rewrites": [
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "regions": [
+    "fra1"
   ]
 }
