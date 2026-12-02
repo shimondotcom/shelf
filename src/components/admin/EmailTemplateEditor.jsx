@@ -36,9 +36,9 @@ const FRIEND_INVITE_HTML = renderEmail({
     paragraph("Hi there,") +
     paragraph("<strong>{{sender_name}}</strong> has invited you to connect on <strong>Shelf</strong>, a private app for lending books to friends.") +
     "{{book_list}}" +
-    paragraph("Shelf is free, private, and built for real friendships. Your reading list stays between you and the people you choose to connect with.", { muted: true }),
+    paragraph("Shelf is private and built for real friendships. Your reading list stays between you and the people you choose to connect with.", { muted: true }),
   cta: { label: "View {{sender_name}}'s shelf", url: "{{app_url}}" },
-  afterCtaHtml: paragraph("You'll sign in or create a free account to browse and borrow.", { muted: true, small: true, margin: "12px 0 0" }),
+  afterCtaHtml: paragraph("You'll sign in or create an account to browse and borrow.", { muted: true, small: true, margin: "12px 0 0" }),
 });
 
 const LOAN_CONFIRMATION_HTML = renderEmail({

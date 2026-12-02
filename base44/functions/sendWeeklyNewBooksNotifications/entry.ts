@@ -114,9 +114,9 @@ Deno.serve(async (req) => {
         cta: { label: 'Browse their library', url: shelfUrl },
         afterCtaHtml: isRegistered ? '' :
           divider() +
-          subheading(`Join ${esc(library.owner_name)} on Shelf. It's free.`) +
-          paragraph('Create a free account to borrow books from friends, get notified about new arrivals, and share your own library.', { muted: true }) +
-          `<a href="${signupUrl}" style="color:#1F4D3A;font-weight:700;">Create your free account →</a>`,
+          subheading(`Join ${esc(library.owner_name)} on Shelf.`) +
+          paragraph('Create an account to borrow books from friends, get notified about new arrivals, and share your own library.', { muted: true }) +
+          `<a href="${signupUrl}" style="color:#1F4D3A;font-weight:700;">Create your account →</a>`,
         footerNote: `You received this notification because you're connected with ${esc(library.owner_name)} on Shelf.`,
       });
 

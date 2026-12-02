@@ -74,7 +74,7 @@ const FEATURES = [
 ];
 
 const FAQ = [
-  { q: "How much does Shelf cost?", a: "Nothing. Shelf is free to use: no subscription, no ads, and no fee for lending or borrowing. We don't sell your data." },
+  { q: "How much does Shelf cost?", a: "Shelf is free to use right now, with no fee for lending or borrowing. We may add paid options in the future. We don't sell your data." },
   { q: "Who can see my books?", a: "Only people you're connected with, and members of lending groups you join. You can also share a link to one of your shelves if you want to." },
   { q: "What if a book doesn't come back?", a: "Every loan has a due date. Shelf emails the borrower before it's due, on the day, and afterwards if it's late, so you never have to send the awkward message. You can always see who has what." },
   { q: "Can I lend to someone who isn't on Shelf?", a: "Yes. Enter their email when you lend the book. They get a short note to confirm, and the same reminders, without needing an account." },
@@ -269,8 +269,8 @@ export default function Home() {
               <BookOpen className="w-3.5 h-3.5 text-primary" />
               A lending library for you and your friends
             </span>
-            <h1 className="mt-5 font-fraunces text-[42px] leading-[1.02] sm:text-6xl md:text-[68px] font-semibold tracking-tight text-balance">
-              Your friends' books, <em className="text-primary font-medium">one tap away.</em>
+            <h1 className="mt-5 font-fraunces text-[40px] leading-[1.08] sm:text-6xl md:text-[64px] font-semibold tracking-[-0.02em] text-balance">
+              Your friends' books, <span className="text-primary">one tap away.</span>
             </h1>
             <p className="mt-6 text-lg md:text-xl text-muted-foreground leading-relaxed max-w-xl">
               Shelf lets you lend and borrow the paper books you already own, with your friends.
@@ -278,14 +278,14 @@ export default function Home() {
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
               <Button size="lg" className="h-12 rounded-full px-7 text-base gap-2 shadow-lg shadow-primary/20" onClick={signIn}>
-                Start your shelf, free <ArrowRight className="w-4 h-4" />
+                Start your shelf <ArrowRight className="w-4 h-4" />
               </Button>
               <Button size="lg" variant="outline" className="h-12 rounded-full px-7 text-base bg-card" asChild>
                 <a href="#how">See how it works</a>
               </Button>
             </div>
             <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              {["Free, no catch", "Private to your friends", "Automatic reminders"].map((t) => (
+              {["Free to start", "Private to your friends", "Automatic reminders"].map((t) => (
                 <li key={t} className="flex items-center gap-1.5">
                   <Check className="w-4 h-4 text-primary" /> {t}
                 </li>
@@ -306,7 +306,7 @@ export default function Home() {
             {[
               [stats.totalBooks, "books on Shelf"],
               [stats.availableBooks, "ready to borrow"],
-              ["$0", "to join, ever"],
+              ["5 min", "to set up your shelf"],
             ].map(([n, l]) => (
               <div key={l}>
                 <p className="font-fraunces text-3xl md:text-5xl font-semibold text-primary tabular-nums">
@@ -419,13 +419,13 @@ export default function Home() {
 
       {/* ───────────── Pricing ───────────── */}
       <section id="pricing" className="scroll-mt-20 max-w-6xl mx-auto safe-x pb-20 md:pb-28">
-        <SectionHeading eyebrow="Pricing" title="How much? Nothing." sub="Lending a book to a friend has always been free. Shelf is too." />
+        <SectionHeading eyebrow="Pricing" title="What does it cost?" sub="Shelf is free to use right now. Here's everything you get." />
         <motion.div {...fadeUp} className="max-w-3xl mx-auto rounded-3xl border-2 border-primary bg-card overflow-hidden grid md:grid-cols-[1fr_1.2fr]">
           <div className="bg-primary text-primary-foreground p-8 md:p-10 flex flex-col justify-between">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.14em] opacity-80">Shelf</p>
-              <p className="mt-4 font-fraunces text-6xl font-semibold">$0</p>
-              <p className="mt-1 opacity-80">for you and every friend you invite</p>
+              <p className="mt-4 font-fraunces text-6xl font-semibold">Free</p>
+              <p className="mt-1 opacity-80">to use today, for you and the friends you invite</p>
             </div>
             <Button size="lg" variant="secondary" className="mt-8 h-12 rounded-full text-base gap-2" onClick={signIn}>
               Start your shelf <ArrowRight className="w-4 h-4" />
@@ -484,7 +484,7 @@ export default function Home() {
             </h2>
             <p className="mt-4 text-lg opacity-80 max-w-xl mx-auto">Set up your shelf in five minutes and invite the people whose taste you trust.</p>
             <Button size="lg" variant="secondary" className="mt-8 h-12 rounded-full px-8 text-base gap-2" onClick={signIn}>
-              Start your shelf, free <ArrowRight className="w-4 h-4" />
+              Start your shelf <ArrowRight className="w-4 h-4" />
             </Button>
           </div>
         </motion.div>

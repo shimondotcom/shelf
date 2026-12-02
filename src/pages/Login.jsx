@@ -63,7 +63,7 @@ export default function Login() {
       icon={step === "email" ? null : MailCheck}
       title={step === "email" ? "Welcome to Shelf" : "Check your email"}
       subtitle={step === "email"
-        ? "Sign in or create your free account. No password needed."
+        ? "Sign in or create your account. No password needed."
         : <>We sent a sign-in code to <span className="font-medium text-foreground">{email}</span>. Enter it below.</>}
     >
       {step === "email" ? (

@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
       cta: { label: 'Browse their full library', url: shelf_url },
       afterCtaHtml:
         divider() +
-        paragraph(`Don't have an account yet? <a href="${shelf_url}" style="color:#1F4D3A;font-weight:600;">Create your free account &amp; share your books →</a>`, { small: true, muted: true, margin: '0' }),
+        paragraph(`Don't have an account yet? <a href="${shelf_url}" style="color:#1F4D3A;font-weight:600;">Create your account &amp; share your books →</a>`, { small: true, muted: true, margin: '0' }),
       footerNote: `You received this notification because you're connected with ${esc(sender_name)} on Shelf.<br><a href="${shelf_url}" style="color:#6B6257;text-decoration:underline;">Browse shelf</a> &nbsp;·&nbsp; <a href="${appUrl}" style="color:#6B6257;text-decoration:underline;">Unsubscribe</a>`,
     });
 

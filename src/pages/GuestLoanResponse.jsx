@@ -131,7 +131,7 @@ export default function GuestLoanResponse() {
             <div className="border-t border-border mt-8 pt-6 text-center">
               <p className="font-medium mb-1">Want to keep track of it?</p>
               <p className="text-sm text-muted-foreground mb-4">
-                Create a free account with this email address and the book appears on your own
+                Create an account with this email address and the book appears on your own
                 shelf, with due-date reminders.
               </p>
               <Button
@@ -139,7 +139,7 @@ export default function GuestLoanResponse() {
                 onClick={() => base44.auth.redirectToLogin("/welcome")}
                 className="border-primary text-primary hover:bg-primary/5"
               >
-                Create your free account
+                Create your account
               </Button>
             </div>
           </div>

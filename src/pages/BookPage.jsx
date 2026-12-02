@@ -199,7 +199,7 @@ export default function BookPage() {
                   >
                     Sign in to Borrow
                   </Button>
-                  <p className="text-xs text-muted-foreground">Free account required to request books.</p>
+                  <p className="text-xs text-muted-foreground">An account is required to request books.</p>
                 </div>
               )
             )}

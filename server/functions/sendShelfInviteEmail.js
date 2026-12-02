@@ -64,16 +64,16 @@ var stdin_default = (async (req) => {
         <tr>${statCell(total_books, "books total")}<td width="12" style="width:12px;">&nbsp;</td>${statCell(available_books, "available now")}</tr>
       </table>`;
     const body = renderEmail({
-      preheader: `${sender_name} is sharing their personal library with you. Create a free account to browse and borrow.`,
+      preheader: `${sender_name} is sharing their personal library with you. Create an account to browse and borrow.`,
       eyebrow: "You\u2019re invited",
       heading: `${sender_name} invited you to browse their library`,
-      bodyHtml: paragraph(`${esc(sender_name)} is sharing their personal library with you on Shelf. Create your free account to browse their collection and borrow books!`) + statsHtml + bookPreviewHtml,
+      bodyHtml: paragraph(`${esc(sender_name)} is sharing their personal library with you on Shelf. Create your account to browse their collection and borrow books!`) + statsHtml + bookPreviewHtml,
       cta: { label: "Create your account", url: ctaUrl },
       afterCtaHtml: divider() + subheading("Create your own shelf too") + list([
         `<strong>Share your books.</strong> Let friends borrow books you've already read.`,
         `<strong>Discover new reads.</strong> Browse books from people you trust.`,
         `<strong>Build your community.</strong> Connect with friends who love reading.`,
-        `<strong>It's free.</strong> No fees, just sharing books with friends.`
+        `<strong>Keep it private.</strong> Only people you connect with see your books.`
       ]) + paragraph(link("Create your account & upload your books in 2 minutes \u2192", ctaUrl), { margin: "0" }),
       footerNote: `You received this invitation because ${esc(sender_name)} added you as a friend on Shelf.<br><a href="${escUrl(ctaUrl)}" style="color:#6B6257;text-decoration:underline;">Create account</a> &nbsp;\xB7&nbsp; <a href="${escUrl(appHome)}" style="color:#6B6257;text-decoration:underline;">Learn more</a>`
     });

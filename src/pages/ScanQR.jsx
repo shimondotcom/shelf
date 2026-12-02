@@ -104,7 +104,7 @@ export default function ScanQR() {
 
           <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
             <p className="text-sm font-medium">Sign in to borrow this book</p>
-            <p className="text-xs text-muted-foreground">Create a free account to add this book to your shelf and track your borrowing.</p>
+            <p className="text-xs text-muted-foreground">Create an account to add this book to your shelf and track your borrowing.</p>
             <Button
               onClick={() => base44.auth.redirectToLogin(window.location.href)}
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"

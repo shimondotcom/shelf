@@ -53,7 +53,7 @@ var stdin_default = (async (req) => {
       heading: `${sender_name} just added ${n} new book${n !== 1 ? "s" : ""}`,
       bodyHtml: paragraph(`Their shelf just got bigger! Check out the latest additions to ${esc(sender_name)}'s library.${n > 6 ? ` And ${n - 6} more book${n - 6 !== 1 ? "s" : ""}...` : ""}`) + sectionTitle("New books added") + coverGrid(previewBooks),
       cta: { label: "Browse their full library", url: shelf_url },
-      afterCtaHtml: divider() + paragraph(`Don't have an account yet? <a href="${shelf_url}" style="color:#1F4D3A;font-weight:600;">Create your free account &amp; share your books \u2192</a>`, { small: true, muted: true, margin: "0" }),
+      afterCtaHtml: divider() + paragraph(`Don't have an account yet? <a href="${shelf_url}" style="color:#1F4D3A;font-weight:600;">Create your account &amp; share your books \u2192</a>`, { small: true, muted: true, margin: "0" }),
       footerNote: `You received this notification because you're connected with ${esc(sender_name)} on Shelf.<br><a href="${shelf_url}" style="color:#6B6257;text-decoration:underline;">Browse shelf</a> &nbsp;\xB7&nbsp; <a href="${appUrl}" style="color:#6B6257;text-decoration:underline;">Unsubscribe</a>`
     });
     await sendEmail({ to, subject, html: body });

@@ -139,7 +139,7 @@ export default function ShelfPage() {
               </p>
               <Link to="/">
                 <Button className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2">
-                  Join Shelf — It's Free →
+                  Join Shelf →
                 </Button>
               </Link>
             </div>

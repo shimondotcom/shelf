@@ -1,7 +1,7 @@
 {
   "name": "Shelf",
   "short_name": "Shelf",
-  "description": "A free lending library for you and your friends. Share the books you own, borrow theirs, and get them back.",
+  "description": "A lending library for you and your friends. Share the books you own, borrow theirs, and get them back.",
   "icons": [
     {
       "src": "https://uaxgvfogsennfnrrtvmr.supabase.co/storage/v1/object/public/covers/brand/logo.png",

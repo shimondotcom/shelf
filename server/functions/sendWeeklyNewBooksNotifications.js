@@ -79,7 +79,7 @@ var stdin_default = (async (req) => {
         heading: `${library.owner_name} added ${n} new book${n !== 1 ? "s" : ""}`,
         bodyHtml: paragraph("Their shelf just got bigger! Check out the latest additions.") + sectionTitle("New this week") + coverGrid(gridBooks),
         cta: { label: "Browse their library", url: shelfUrl },
-        afterCtaHtml: isRegistered ? "" : divider() + subheading(`Join ${esc(library.owner_name)} on Shelf. It's free.`) + paragraph("Create a free account to borrow books from friends, get notified about new arrivals, and share your own library.", { muted: true }) + `<a href="${signupUrl}" style="color:#1F4D3A;font-weight:700;">Create your free account \u2192</a>`,
+        afterCtaHtml: isRegistered ? "" : divider() + subheading(`Join ${esc(library.owner_name)} on Shelf.`) + paragraph("Create an account to borrow books from friends, get notified about new arrivals, and share your own library.", { muted: true }) + `<a href="${signupUrl}" style="color:#1F4D3A;font-weight:700;">Create your account \u2192</a>`,
         footerNote: `You received this notification because you're connected with ${esc(library.owner_name)} on Shelf.`
       });
       for (const friendEmail of friendEmails) {

@@ -54,8 +54,8 @@ Deno.serve(async (req) => {
       afterCtaHtml:
         divider() +
         subheading('Want to keep track of it?') +
-        paragraph(`Create a free Shelf account with this email address and the loan shows up on your own shelf, with due-date reminders.`, { muted: true }) +
-        button('Create your free account', joinUrl, 'secondary'),
+        paragraph(`Create a Shelf account with this email address and the loan shows up on your own shelf, with due-date reminders.`, { muted: true }) +
+        button('Create your account', joinUrl, 'secondary'),
     });
 
     const res = await fetch("https://api.resend.com/emails", {
