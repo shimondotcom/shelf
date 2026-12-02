@@ -4,6 +4,7 @@ import { setRegistry, runHandler, contextFromRequest } from '../../server/base44
 import { INTERNAL_ONLY } from '../../server/access.js';
 
 setRegistry(handlers);
+export const maxDuration = 60;
 
 export async function POST(request) {
   const name = new URL(request.url).pathname.split('/').pop();
