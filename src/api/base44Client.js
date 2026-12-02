@@ -7,7 +7,15 @@ import { createEntities, EntityError } from '../../lib/entities.js';
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_ANON_KEY,
-  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } },
+  {
+    auth: {
+      persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce',
+      // Pinned so sessions survive moving VITE_SUPABASE_URL to the custom domain
+      // (auth.shelf.is). supabase-js otherwise derives the key from the URL's
+      // hostname, and changing it would sign every user out.
+      storageKey: 'sb-uaxgvfogsennfnrrtvmr-auth-token',
+    },
+  },
 );
 
 async function session() {
