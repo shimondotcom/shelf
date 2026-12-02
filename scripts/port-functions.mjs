@@ -33,7 +33,7 @@ for (const f of readdirSync(join(src, 'shared'))) {
 }
 
 const names = [];
-const SKIP = new Set(['exportAllData']); // Base44-only migration helper
+const SKIP = new Set();
 for (const name of readdirSync(join(src, 'functions')).sort()) {
   if (SKIP.has(name)) continue;
   const file = join(src, 'functions', name, 'entry.ts');
