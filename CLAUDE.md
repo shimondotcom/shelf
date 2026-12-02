@@ -16,6 +16,7 @@ Moved off Base44 on 2026-12-02. Stack: React + Vite on **Vercel**, **Supabase** 
 - **Scheduled jobs:** schedules in `vercel.json` → `api/cron/[job].js` → mapping in `server/access.js` (`CRON_JOBS`). They only run in production when `CRONS_ENABLED=true`.
 - **Waitlist trigger:** Postgres trigger `books_status_hook` → `POST /api/hooks/entity` (secret in `migration.settings`) → `server/extra/entityHook.js`.
 - **Database:** Supabase project `shelf` (ref `uaxgvfogsennfnrrtvmr`, eu-central-1). Schema and RLS in `supabase/migrations/`.
+  - Browser traffic uses the custom domain `https://auth.shelf.is` (`VITE_SUPABASE_URL`); server functions use the `supabase.co` URL (`SUPABASE_URL`). Both work. The auth `storageKey` is pinned in `src/api/base44Client.js` so changing the URL doesn't sign users out.
   - Every table has `id text`, `created_date`, `updated_date`, `created_by`, plus an `extra jsonb` column for fields not yet promoted to real columns.
   - When adding a column, also add it to `lib/schema.js`.
   - People are linked by **email**, not user id (`owner_email`, `borrower_email`, …). `public.users` holds profiles; `auth_user_id` links to Supabase Auth.
