@@ -263,7 +263,7 @@ export default function Home() {
       {/* ───────────── Hero ───────────── */}
       <section className="relative">
         <div className="absolute inset-0 paper-grain opacity-70 pointer-events-none" />
-        <div className="relative max-w-6xl mx-auto safe-x pt-10 md:pt-20 pb-24 md:pb-28 grid md:grid-cols-[1.05fr_1fr] gap-14 md:gap-10 items-center">
+        <div className="relative max-w-6xl mx-auto safe-x pt-10 md:pt-20 pb-24 md:pb-28 grid lg:grid-cols-[1.05fr_1fr] gap-14 lg:gap-10 items-center">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
               <BookOpen className="w-3.5 h-3.5 text-primary" />
@@ -293,7 +293,7 @@ export default function Home() {
             </ul>
           </motion.div>
 
-          <div className="px-4 sm:px-8 md:px-0">
+          <div className="px-4 sm:px-8 lg:px-0">
             <ShelfIllustration />
           </div>
         </div>
@@ -405,7 +405,7 @@ export default function Home() {
           </motion.div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px rounded-3xl overflow-hidden bg-white/10 border border-white/10">
             {FEATURES.map((f) => (
-              <div key={f.title} className="bg-ink p-6 md:p-8 hover:bg-white/[0.03] transition-colors">
+              <div key={f.title} className="bg-ink p-6 md:p-8 hover:bg-white/[0.03] transition-colors sm:last:odd:col-span-2 lg:last:odd:col-span-1">
                 <f.icon className="w-6 h-6 text-marigold mb-4" />
                 <h3 className="font-fraunces text-xl font-semibold mb-2">{f.title}</h3>
                 <p className="text-[15px] leading-relaxed text-[#F3EBDD]/70">{f.body}</p>

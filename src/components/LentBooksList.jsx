@@ -169,14 +169,14 @@ export default function LentBooksList({ books, onUpdated }) {
   }
 
   return (
-    <div className="space-y-0">
+    <div className="rounded-xl overflow-hidden">
       {/* Table Header */}
-      <div className="grid grid-cols-12 gap-4 px-4 py-3 bg-muted/50 rounded-t-xl text-xs font-medium text-muted-foreground border-b border-border">
-        <div className="col-span-4">Book</div>
-        <div className="col-span-3">Borrower</div>
-        <div className="col-span-2">Due Date</div>
-        <div className="col-span-2">Status</div>
-        <div className="col-span-1"></div>
+      <div className="hidden md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_7.25rem_9.5rem_2rem] gap-4 px-4 py-3 bg-muted/50 rounded-t-xl text-xs font-medium text-muted-foreground border-b border-border">
+        <div>Book</div>
+        <div>Borrower</div>
+        <div>Due Date</div>
+        <div>Status</div>
+        <div />
       </div>
 
       {/* Table Rows */}
@@ -184,16 +184,16 @@ export default function LentBooksList({ books, onUpdated }) {
         const statusClass = getDueStatusColor(book.due_date);
         const statusText = getDueStatusText(book.due_date);
         return (
-          <div key={book.id} className="grid grid-cols-12 gap-4 px-4 py-4 bg-card border-b border-border last:border-0 hover:bg-accent/30 transition-colors items-center">
+          <div key={book.id} className="grid grid-cols-[minmax(0,1fr)_2rem] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_7.25rem_9.5rem_2rem] gap-x-3 gap-y-2 md:gap-4 px-4 py-4 bg-card border-b border-border last:border-0 hover:bg-accent/30 transition-colors items-center">
             {/* Book */}
-            <div className="col-span-4 flex items-center gap-3">
+            <div className="col-start-1 row-start-1 md:col-start-auto md:row-start-auto flex items-center gap-3">
               {book.cover_image ? (
                 <img src={book.cover_image} alt={book.title} className="w-10 h-14 rounded object-cover shrink-0" />
               ) : (
                 <div className="w-10 h-14 bg-accent rounded flex items-center justify-center text-xl shrink-0">📖</div>
               )}
               <div className="min-w-0">
-                <p className="font-medium text-sm leading-snug truncate">{book.title}</p>
+                <p className="font-medium text-sm leading-snug line-clamp-2">{book.title}</p>
                 {book.author && <p className="text-xs text-muted-foreground truncate">{book.author}</p>}
                 {(waitlists[book.id]?.length > 0) && (
                   <span className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-medium">
@@ -205,30 +205,32 @@ export default function LentBooksList({ books, onUpdated }) {
             </div>
 
             {/* Borrower */}
-            <div className="col-span-3">
-              <p className="text-sm font-medium">{book.borrower_name || "Unknown"}</p>
-              <p className="text-xs text-muted-foreground truncate">{book.borrower_email}</p>
-              <GuestLoanStatus loan={guestLoans[book.id]} />
-            </div>
+            <div className="col-span-2 row-start-2 pl-[52px] flex flex-wrap items-center gap-x-4 gap-y-1.5 md:contents">
+              <div className="min-w-0 basis-full sm:basis-auto sm:mr-2 md:mr-0">
+                <p className="text-sm font-medium truncate">{book.borrower_name || "Unknown"}</p>
+                <p className="text-xs text-muted-foreground truncate">{book.borrower_email}</p>
+                <GuestLoanStatus loan={guestLoans[book.id]} />
+              </div>
 
-            {/* Due Date */}
-            <div className="col-span-2">
-              <div className="flex items-center gap-1.5 text-sm">
-                <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
-                <span>{format(parseDueDate(book.due_date), "MMM d, yyyy")}</span>
+              {/* Due Date */}
+              <div className="whitespace-nowrap">
+                <div className="flex items-center gap-1.5 text-sm">
+                  <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
+                  <span>{format(parseDueDate(book.due_date), "MMM d, yyyy")}</span>
+                </div>
+              </div>
+
+              {/* Status */}
+              <div className="whitespace-nowrap">
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium ${statusClass}`}>
+                  <Clock className="w-3 h-3" />
+                  {statusText}
+                </span>
               </div>
             </div>
 
-            {/* Status */}
-            <div className="col-span-2">
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium ${statusClass}`}>
-                <Clock className="w-3 h-3" />
-                {statusText}
-              </span>
-            </div>
-
             {/* Actions */}
-            <div className="col-span-1 flex justify-end">
+            <div className="col-start-2 row-start-1 md:col-start-auto md:row-start-auto flex justify-end self-start md:self-center">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" className="w-8 h-8">

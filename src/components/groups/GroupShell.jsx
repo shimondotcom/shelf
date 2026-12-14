@@ -22,7 +22,7 @@ export default function GroupShell({ children, backTo = "/dashboard", backLabel 
         </div>
       </nav>
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-8">{children}</main>
-      <SiteFooter />
+      <SiteFooter width="max-w-5xl" />
     </div>
   );
 }

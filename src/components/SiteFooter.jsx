@@ -1,9 +1,10 @@
 import Logo from "@/components/brand/Logo";
 
-export default function SiteFooter() {
+// `width` should match the page's content container so the footer lines up with it.
+export default function SiteFooter({ width = "max-w-6xl" }) {
   return (
     <footer className="border-t border-border mt-8 safe-bottom">
-      <div className="max-w-6xl mx-auto safe-x py-10 flex flex-col md:flex-row items-center md:items-start justify-between gap-6 text-center md:text-left">
+      <div className={`${width} mx-auto safe-x py-10 flex flex-col md:flex-row items-center md:items-start justify-between gap-6 text-center md:text-left`}>
         <div>
           <Logo markClassName="w-7 h-7" textClassName="text-lg" />
           <p className="mt-2 text-sm text-muted-foreground max-w-xs">
@@ -17,7 +18,7 @@ export default function SiteFooter() {
           <a href="mailto:hello@shelf.is" className="hover:text-foreground">Contact</a>
         </nav>
       </div>
-      <div className="max-w-6xl mx-auto safe-x pb-8 text-center md:text-left">
+      <div className={`${width} mx-auto safe-x pb-8 text-center md:text-left`}>
         <p className="text-xs text-muted-foreground">
           Made with love for books by{" "}
           <a href="https://www.shimon.com" target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">

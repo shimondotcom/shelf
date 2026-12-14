@@ -645,7 +645,7 @@ export default function Dashboard() {
       </div>
       </PullToRefresh>
 
-      <SiteFooter />
+      <SiteFooter width="max-w-5xl" />
 
       {showSetup && (
         <LibrarySetupModal
