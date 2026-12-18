@@ -363,12 +363,12 @@ export async function handleConfirmation(user, text, deps, state) {
 const WANTS_LINK = /^(link|web|website|site|login|log in|sign in|my shelf|shelf|open shelf)[.!?]*$/i;
 
 const welcome = (user) => [
-  `Hi${user.full_name ? ` ${user.full_name.split(' ')[0]}` : ''}, welcome to Shelf! Your number is your account, no app or password needed.`,
+  `Hi${user.full_name ? ` ${user.full_name.split(' ')[0]}` : ''}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.`,
   "Send me a photo of your books and I'll add them to your shelf. Spines work; photos of the backs (the ISBN barcodes), sent in HD, work best. Lay out about 6 at a time.",
 ].join('\n\n');
 
 const HELP = [
-  "Hi, I'm Shelf. Send me a photo of your books and I'll add them to your shelf.",
+  "Hi, I'm Dewey 🤓 from Shelf. Send me a photo of your books and I'll add them to your shelf.",
   'Spines work; photos of the backs (the ISBN barcodes), sent in HD, work best. Lay out about 6 at a time.',
 ].join('\n');
 

@@ -44,5 +44,5 @@ export async function POST(request) {
   }
 
   waitUntil(respond(inbound, user, isNew));
-  return twiml(inbound.media.length ? 'Got it, reading your books…' : '');
+  return twiml(inbound.media.length ? 'Got it 🤓 reading your books…' : '');
 }
