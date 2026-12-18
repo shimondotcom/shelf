@@ -2,6 +2,7 @@
 // thread; sends to /api/agent/sim, which runs the same conversation as the Twilio
 // webhook and writes to your real shelf. Admins only.
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { supabase } from "@/api/base44Client";
 import { ImagePlus, Send, RotateCcw } from "lucide-react";
 
@@ -31,10 +32,24 @@ export default function AgentSim() {
   ]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [signedIn, setSignedIn] = useState(null);
   const fileRef = useRef(null);
   const endRef = useRef(null);
 
   useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages, busy]);
+  // Each preview URL is its own site, so a shelf.is sign-in doesn't carry over.
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+  }, []);
+
+  if (signedIn === false) {
+    return (
+      <div className="min-h-[100dvh] flex flex-col items-center justify-center gap-3 p-6 text-center">
+        <p className="text-muted-foreground">Sign in on this site to try the texting agent.</p>
+        <Link to="/login?next=/agent-sim" className="underline">Sign in</Link>
+      </div>
+    );
+  }
 
   async function send(payload, bubble) {
     setMessages((m) => [...m, bubble]);
@@ -47,6 +62,7 @@ export default function AgentSim() {
         body: JSON.stringify(payload),
       });
       const body = await res.json().catch(() => ({}));
+      if (res.status === 401) setSignedIn(false);
       const replies = res.ok ? body.replies : [`Error: ${body.error || res.status}`];
       setMessages((m) => [...m, ...replies.map((r) => ({ from: "agent", text: r }))]);
     } catch (e) {
