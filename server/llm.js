@@ -1,8 +1,13 @@
-// Replacement for Base44's Core.InvokeLLM, using Claude via the Vercel AI Gateway.
-// On Vercel the gateway authenticates automatically (OIDC); locally set AI_GATEWAY_API_KEY.
+// Replacement for Base44's Core.InvokeLLM, using Claude.
+// Default: Vercel AI Gateway (authenticates automatically on Vercel via OIDC; locally
+// set AI_GATEWAY_API_KEY). If ANTHROPIC_API_KEY is set, calls Anthropic directly instead.
 import { generateObject, generateText, jsonSchema } from 'ai';
+import { createAnthropic } from '@ai-sdk/anthropic';
 
-const MODEL = process.env.LLM_MODEL || 'anthropic/claude-sonnet-5.5';
+const GATEWAY_MODEL = process.env.LLM_MODEL || 'anthropic/claude-sonnet-5.5';
+const MODEL = process.env.ANTHROPIC_API_KEY
+  ? createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY })(process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5')
+  : GATEWAY_MODEL;
 
 // file_urls: public image URLs the model fetches itself.
 // images: [{ data: Uint8Array | base64 string, mediaType }] for images we already hold
