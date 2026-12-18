@@ -15,7 +15,7 @@ const toBase64 = (blob) => new Promise((resolve, reject) => {
 
 export default function AgentSim() {
   const [messages, setMessages] = useState([
-    { from: "agent", text: "Text me a photo of your books, spines facing out, and I'll add them to your shelf." },
+    { from: "agent", text: "Hi, I'm Dewey 🤓. Send me a photo of the backs of a few books and I'll add them to your shelf." },
   ]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -145,9 +145,12 @@ export default function AgentSim() {
     <div className="min-h-[100dvh] bg-muted/30 flex justify-center">
       <div className="w-full max-w-md flex flex-col bg-background border-x border-border min-h-[100dvh]">
         <header className="flex items-center justify-between px-4 py-3 border-b border-border">
-          <div>
-            <div className="font-medium">Shelf</div>
-            <div className="text-xs text-muted-foreground">Texting prototype</div>
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-full bg-muted flex items-center justify-center text-xl" aria-hidden>🤓</div>
+            <div>
+              <div className="font-medium">Dewey</div>
+              <div className="text-xs text-muted-foreground">Shelf librarian · prototype</div>
+            </div>
           </div>
           <button
             onClick={() => send({ reset: true }, { from: "me", text: "(reset)" })}
@@ -200,12 +203,12 @@ export default function AgentSim() {
   );
 }
 
-// "Shelf is reading… 12s": photos take a while, so show that it's still working.
+// "Dewey is reading… 12s": photos take a while, so show that it's still working.
 function Elapsed() {
   const [secs, setSecs] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setSecs((s) => s + 1), 1000);
     return () => clearInterval(t);
   }, []);
-  return <>Shelf is reading… {secs}s{secs > 10 ? " (photos can take up to a minute)" : ""}</>;
+  return <>Dewey is reading… {secs}s{secs > 10 ? " (photos can take up to a minute)" : ""}</>;
 }

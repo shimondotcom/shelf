@@ -173,7 +173,7 @@ test('new WhatsApp user gets a welcome; "link" sends a sign-in link', async () =
   deps.signInLink = async () => 'https://shelf.is/auth/link?token_hash=abc';
   const user = { id: 'u', full_name: 'Dana Levi' };
   const hi = await handleMessage({ user, text: 'hi', isNew: true }, deps);
-  assert.match(hi.replies[0], /^Hi Dana, welcome to Shelf/);
+  assert.match(hi.replies[0], /^Hi Dana, I.m Dewey/);
   const link = await handleMessage({ user, text: 'Link' }, deps);
   assert.match(link.replies[0], /auth\/link\?token_hash=abc/);
 });
