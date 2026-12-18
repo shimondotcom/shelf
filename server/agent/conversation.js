@@ -181,6 +181,9 @@ export async function handlePhoto(user, images, deps, state) {
   }
   if (pending.length) parts.push(describePending(pending));
   if (unreadable > 0) parts.push(`I couldn't read ${plural(unreadable, 'other book')}. The spine isn't always enough: a photo of the front or back works better.`);
+  if (!found.some((g) => validIsbn(g.isbn)) && (pending.length || addedBare.length)) {
+    parts.push('Tip: a photo of the backs of the books, sent in HD, lets me read the barcodes for exact matches.');
+  }
   if (!pending.length) parts.push(`See your shelf: ${deps.shelfUrl(user)}`);
 
   return { state: { ...state, pending, recent_dupes: dupes }, replies: [parts.join('\n\n')] };
@@ -267,12 +270,12 @@ const WANTS_LINK = /^(link|web|website|site|login|log in|sign in|my shelf|shelf|
 
 const welcome = (user) => [
   `Hi${user.full_name ? ` ${user.full_name.split(' ')[0]}` : ''}, welcome to Shelf! Your number is your account, no app or password needed.`,
-  "Send me a photo of your books and I'll add them to your shelf. Spines work; photos of the backs (the ISBN barcodes) work best. Lay out about 6 at a time.",
+  "Send me a photo of your books and I'll add them to your shelf. Spines work; photos of the backs (the ISBN barcodes), sent in HD, work best. Lay out about 6 at a time.",
 ].join('\n\n');
 
 const HELP = [
   "Hi, I'm Shelf. Send me a photo of your books and I'll add them to your shelf.",
-  'Spines work; photos of the backs (the ISBN barcodes) work best. Lay out about 6 at a time.',
+  'Spines work; photos of the backs (the ISBN barcodes), sent in HD, work best. Lay out about 6 at a time.',
 ].join('\n');
 
 export async function handleMessage({ user, text, images = [], audio = null, isNew = false }, deps) {
