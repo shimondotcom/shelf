@@ -99,6 +99,11 @@ export const shelfDeps = {
     return { added, failed };
   },
 
+  async existingBooks(user) {
+    const books = await db.Book.filter({ owner_email: user.email }, null, 5000);
+    return books.map((b) => ({ title: b.title, author: b.author, isbn: b.isbn }));
+  },
+
   async loadState(user) {
     const fresh = await db.User.get(user.id);
     return fresh?.agent_state || {};

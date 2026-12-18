@@ -117,3 +117,35 @@ test('new WhatsApp user gets a welcome; "link" sends a sign-in link', async () =
   const link = await handleMessage({ user, text: 'Link' }, deps);
   assert.match(link.replies[0], /auth\/link\?token_hash=abc/);
 });
+
+test('books already on the shelf are not re-added unless confirmed as a second copy', async () => {
+  const { deps, shelf } = fakeDeps({
+    books: [
+      { title: 'Piranesi', author: 'Susanna Clarke', visible_text: 'PIRANESI', confidence: 'high' },
+      { title: 'The Overstory', author: 'Richard Powers', visible_text: 'THE OVERSTORY', confidence: 'high' },
+      { title: 'A Man Called Ove', author: '', visible_text: 'OVE', confidence: 'medium' },
+    ],
+    unreadable_count: 0,
+  });
+  deps.existingBooks = async () => [{ title: 'Piranesi', author: 'Susanna Clarke', isbn: '' }];
+  const user = { id: 'u1', email: 'd@example.com' };
+  const r = await handleMessage({ user, images: [{ url: 'x' }] }, deps);
+  assert.match(r.replies[0], /Added 1 book to your shelf: The Overstory/);
+  assert.match(r.replies[0], /1\. A Man Called Ove by Fredrik Backman\?/);
+  assert.match(r.replies[0], /2\. Piranesi is already on your shelf\. Reply "add 2" if this is a second copy\./);
+  assert.match(r.replies[0], /Reply Y to add the new ones/);
+  // "yes" adds the new guess but not the duplicate
+  await handleMessage({ user, text: 'yes' }, deps);
+  assert.deepEqual(shelf.map((b) => b.title), ['The Overstory', 'A Man Called Ove']);
+});
+
+test('a duplicate can be added as a second copy', async () => {
+  const { deps, shelf } = fakeDeps({ books: [{ title: 'Piranesi', author: 'Susanna Clarke', visible_text: 'PIRANESI', confidence: 'high' }], unreadable_count: 0 });
+  deps.existingBooks = async () => [{ title: 'Piranesi: A Novel', author: 'Clarke', isbn: '' }];
+  const user = { id: 'u1', email: 'd@example.com' };
+  const r = await handleMessage({ user, images: [{ url: 'x' }] }, deps);
+  assert.match(r.replies[0], /Already on your shelf, so I left these out/);
+  assert.equal(shelf.length, 0);
+  await handleMessage({ user, text: 'add 1' }, deps);
+  assert.deepEqual(shelf.map((b) => b.title), ['Piranesi']);
+});

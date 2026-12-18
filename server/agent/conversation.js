@@ -13,6 +13,7 @@
 //   addBooks(user, books)       -> { added: [book], failed: [book] }
 //   loadState(user) / saveState(user, state)
 //   shelfUrl(user)              -> link to their shelf on the web
+//   existingBooks(user)         -> optional; [{ title, author, isbn }] already on their shelf
 //   signInLink(user)            -> optional; one-tap sign-in link, sent when they text "link"
 
 import { parseConfirmation } from './parse.js';
@@ -33,6 +34,20 @@ export function titlesAgree(a, b) {
   return shared / Math.max(tx.size, ty.length) >= 0.6;
 }
 
+const digits = (s) => String(s || '').replace(/[^0-9X]/gi, '');
+const lastName = (a) => norm(a).split(' ').pop() || '';
+
+// Is this book already on the person's shelf? Same ISBN, or the same title (ignoring
+// subtitles) with no conflicting author.
+export function isOnShelf(book, existing) {
+  const isbns = [book.isbn13, book.isbn10, book.isbn].map(digits).filter(Boolean);
+  return existing.some((e) => {
+    if (isbns.length && isbns.includes(digits(e.isbn))) return true;
+    if (norm(e.title) !== norm(book.title)) return false;
+    return !e.author || !book.author || lastName(e.author) === lastName(book.author);
+  });
+}
+
 const byline = (b) => (b.author ? `${b.title} by ${b.author}` : b.title);
 const list = (books) => {
   const shown = books.slice(0, MAX_LISTED).map((b) => b.title);
@@ -42,17 +57,22 @@ const list = (books) => {
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 function describePending(pending) {
+  const dupes = pending.filter((p) => p.duplicate).length;
+  const fresh = pending.length - dupes;
   const lines = pending.map((p, i) => {
+    if (p.duplicate) return `${i + 1}. ${p.match.title} is already on your shelf. Reply "add ${i + 1}" if this is a second copy.`;
     if (p.match) return `${i + 1}. ${byline(p.match)}?`;
     return `${i + 1}. "${p.guess.visible_text || p.guess.title}" (no match found)`;
   });
+  let footer;
+  if (fresh === 0) footer = dupes === 1 ? 'Reply N to skip it.' : 'Reply N to skip them all.';
+  else if (pending.length === 1) footer = 'Reply Y to add it, N to skip, or text the right title.';
+  else footer = `Reply Y to add ${dupes ? 'the new ones' : 'them all'}, "skip 2" to leave one out, or "2 The Real Title" to fix one.`;
   return [
-    `I wasn't sure about ${pending.length === 1 ? 'this one' : `these ${pending.length}`}:`,
+    fresh === 0 ? 'Already on your shelf, so I left these out:' : `I wasn't sure about ${pending.length === 1 ? 'this one' : `these ${pending.length}`}:`,
     ...lines,
     '',
-    pending.length === 1
-      ? 'Reply Y to add it, N to skip, or text the right title.'
-      : 'Reply Y to add them all, "skip 2" to leave one out, or "2 The Real Title" to fix one.',
+    footer,
   ].join('\n');
 }
 
@@ -72,17 +92,21 @@ export async function handlePhoto(user, images, deps, state) {
   }
 
   const results = await deps.lookup(found.map((b) => ({ title: b.title, author: b.author })), user);
+  const existing = deps.existingBooks ? await deps.existingBooks(user) : [];
   const sure = [];
   const unsure = [];
+  const dupes = [];
   found.forEach((guess, i) => {
     const r = results[i];
     const match = r?.found ? r : null;
-    if (match && guess.confidence === 'high' && titlesAgree(guess.title, match.title)) sure.push(match);
+    if (match && isOnShelf(match, existing)) dupes.push({ guess, match, duplicate: true });
+    else if (!match && isOnShelf(guess, existing)) return; // unverified guess that matches a book they have
+    else if (match && guess.confidence === 'high' && titlesAgree(guess.title, match.title)) sure.push(match);
     else unsure.push({ guess, match });
   });
 
   const { added, failed } = sure.length ? await deps.addBooks(user, sure) : { added: [], failed: [] };
-  const pending = [...(state.pending || []), ...unsure, ...failed.map((b) => ({ guess: { title: b.title, author: b.author, confidence: 'high' }, match: b }))];
+  const pending = [...(state.pending || []), ...unsure, ...dupes, ...failed.map((b) => ({ guess: { title: b.title, author: b.author, confidence: 'high' }, match: b }))];
 
   const parts = [];
   if (added.length) parts.push(`Added ${plural(added.length, 'book')} to your shelf: ${list(added)}.`);
@@ -121,7 +145,7 @@ export async function handleConfirmation(user, text, deps, state) {
   if (rest) {
     pending.forEach((p, i) => {
       if (decided.has(i)) return;
-      if (rest.kind === 'reject_rest' || !p.match) decided.set(i, { skip: true });
+      if (rest.kind === 'reject_rest' || !p.match || p.duplicate) decided.set(i, { skip: true });
       else decided.set(i, { add: p.match });
     });
   }
