@@ -98,7 +98,6 @@ export async function crop(jpeg, box, maxSide = 1400) {
   return sharp(jpeg).extract(region).resize(maxSide, maxSide, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer();
 }
 
-const inside = (pt, box) => box && pt[0] >= box[0] - 0.03 && pt[0] <= box[2] + 0.03 && pt[1] >= box[1] - 0.03 && pt[1] <= box[3] + 0.03;
 // How far a point is from a box (0 when inside).
 const gap = (pt, box) => Math.hypot(Math.max(box[0] - pt[0], 0, pt[0] - box[2]), Math.max(box[1] - pt[1], 0, pt[1] - box[3]));
 const centre = (box) => [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
@@ -146,18 +145,36 @@ export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsb
     .filter((b) => b.title || b.isbn || b.visible_text);
   const books = onePerBook(listed);
 
-  // Each decoded barcode belongs to the smallest book box around it.
+  // Match barcodes to books, best fits first, one barcode per book. A fit is how far
+  // the barcode is outside the book's (rough) box, then how far from its middle, so a
+  // big box that spills over a neighbour doesn't take the neighbour's barcode.
+  const fits = [];
   for (const code of codes) {
     const at = centre(code.box);
-    const owners = books.filter((b) => inside(at, b.box)).sort((a, b) => area(a.box) - area(b.box));
-    // The model's boxes are rough: failing a box around it, the nearest book without an ISBN.
-    const near = books.filter((b) => b.box && !b.isbn && gap(at, b.box) < 0.15).sort((a, b) => gap(at, a.box) - gap(at, b.box));
-    const owner = owners.find((b) => !b.isbn || b.isbn === code.isbn) || near[0] || null;
-    if (owner) Object.assign(owner, { isbn: code.isbn, isbn_source: 'barcode' });
-    else if (!books.some((b) => b.isbn === code.isbn)) {
-      books.push({ title: '', author: '', isbn: code.isbn, isbn_source: 'barcode', visible_text: '', looks: '', confidence: 'high', box: cropBox(code.box, 0.08) });
+    for (const b of books) {
+      if (!b.box || (b.isbn && b.isbn !== code.isbn)) continue;
+      const out = gap(at, b.box);
+      if (out > 0.15) continue;
+      const [cx, cy] = centre(b.box);
+      fits.push({ code, b, cost: out * 3 + Math.hypot(at[0] - cx, at[1] - cy) });
     }
   }
+  const usedCodes = new Set();
+  const usedBooks = new Set();
+  for (const { code, b } of fits.sort((x, y) => x.cost - y.cost)) {
+    if (usedCodes.has(code) || usedBooks.has(b)) continue;
+    usedCodes.add(code);
+    usedBooks.add(b);
+    Object.assign(b, { isbn: code.isbn, isbn_source: 'barcode' });
+  }
+  for (const code of codes) {
+    if (usedCodes.has(code) || books.some((b) => b.isbn === code.isbn)) continue;
+    books.push({ title: '', author: '', isbn: code.isbn, isbn_source: 'barcode', visible_text: '', looks: '', confidence: 'high', box: cropBox(code.box, 0.08) });
+  }
+  console.log('agent identify', JSON.stringify({
+    codes: codes.map((c) => [c.isbn, c.box.map((v) => +v.toFixed(2))]),
+    books: books.map((b) => [b.title.slice(0, 40), b.isbn, b.confidence, b.box && b.box.map((v) => +v.toFixed(2))]),
+  }));
 
   // Close-ups for books still without an ISBN.
   const need = books.filter((b) => !b.isbn && b.box);

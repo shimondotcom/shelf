@@ -271,3 +271,25 @@ test('a barcode just outside the model\'s rough box still goes to that book', as
   assert.equal(r.books.length, 1);
   assert.equal(r.books[0].isbn, '9789655320589');
 });
+
+test('a big box spilling over a neighbour does not take the neighbour\'s barcode', async () => {
+  const { identifyBooks } = await import('../server/agent/vision.js');
+  const sharp = (await import('sharp')).default;
+  const data = await sharp({ create: { width: 400, height: 600, channels: 3, background: '#888' } }).jpeg().toBuffer();
+  const llm = async ({ prompt }) => (/close-up/.test(prompt) ? { books: [] } : {
+    books: [
+      { title: 'Jewish Wisdom in the Numbers', author: '', isbn: '', visible_text: '', looks: '', confidence: 'high', box: [0.3, 0.02, 0.55, 0.62] },
+      { title: 'The Inner Dimension', author: '', isbn: '', visible_text: '', looks: '', confidence: 'medium', box: [0.1, 0.4, 0.48, 0.57] },
+    ],
+    unreadable_count: 0,
+  });
+  const barcodes = async () => [
+    { isbn: '9789655320589', box: [0.41, 0.6, 0.45, 0.6] },
+    { isbn: '9781422613443', box: [0.26, 0.25, 0.3, 0.25] },
+  ];
+  const r = await identifyBooks({ data, mediaType: 'image/jpeg' }, { llm, barcodes });
+  assert.deepEqual(r.books.map((b) => [b.title, b.isbn]), [
+    ['Jewish Wisdom in the Numbers', '9781422613443'],
+    ['The Inner Dimension', '9789655320589'],
+  ]);
+});

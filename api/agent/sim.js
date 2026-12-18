@@ -1,5 +1,6 @@
 // POST /api/agent/sim — drive the texting agent from the browser (/agent-sim) without
-// a phone number. Admins only; acts as the signed-in user and writes to their shelf.
+// a phone number. Any signed-in user (the page is unlisted); acts as that user and
+// writes to their own shelf.
 // Body: { text?, image?: { data: base64, mediaType }, image_path?: path in the covers bucket,
 //         audio?: { data: base64, mediaType }, reset? }
 import { createClientFromRequest } from '../../server/base44.js';
@@ -12,7 +13,6 @@ export const maxDuration = 120;
 export async function POST(request) {
   const user = await createClientFromRequest(request).auth.me();
   if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-  if (user.role !== 'admin') return Response.json({ error: 'Admins only for now' }, { status: 403 });
 
   const { text = '', image, image_path, audio, reset } = await request.json();
   try {
@@ -23,7 +23,7 @@ export async function POST(request) {
     const images = image?.data ? [{ data: image.data, mediaType: image.mediaType || 'image/jpeg' }] : [];
     // Full-resolution photos are too big for a request body, so the page uploads them
     // first. Read it, then delete it: it's someone's living room, not a cover.
-    if (image_path && image_path.startsWith(`uploads/${user.auth_user_id}/`)) {
+    if (image_path && image_path.startsWith(`uploads/${user.auth_user_id}/`) && !image_path.includes('..')) {
       const { data, error } = await admin.storage.from('covers').download(image_path);
       if (error) throw error;
       images.push({ data: new Uint8Array(await data.arrayBuffer()), mediaType: data.type });
