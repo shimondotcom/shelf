@@ -1,0 +1,295 @@
+// node --test tests/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseConfirmation } from '../server/agent/parse.js';
+import { handleMessage, titlesAgree } from '../server/agent/conversation.js';
+import { validSignature, parseInbound } from '../server/agent/channels/twilio.js';
+import { createHmac } from 'node:crypto';
+
+test('parses confirmation replies', () => {
+  const p = (t, n = 3) => parseConfirmation(t, n);
+  assert.deepEqual(p('Yes').actions, [{ kind: 'accept_rest' }]);
+  assert.deepEqual(p('nope').actions, [{ kind: 'reject_rest' }]);
+  assert.deepEqual(p('skip 2').actions, [{ kind: 'reject', n: 2 }]);
+  assert.deepEqual(p('no 1 and 3').actions, [{ kind: 'reject', n: 1 }, { kind: 'reject', n: 3 }]);
+  assert.deepEqual(p('yes, skip 2').actions, [{ kind: 'accept_rest' }, { kind: 'reject', n: 2 }]);
+  assert.deepEqual(p('add 1, 3').actions, [{ kind: 'accept', n: 1 }, { kind: 'accept', n: 3 }]);
+  assert.deepEqual(p('2 The Overstory').actions, [{ kind: 'correct', n: 2, text: 'The Overstory' }]);
+  assert.deepEqual(p('3: Piranesi').actions, [{ kind: 'correct', n: 3, text: 'Piranesi' }]);
+  assert.deepEqual(p('skip 9').understood, false); // out of range
+  assert.equal(p('what is this?').understood, false);
+});
+
+test('title agreement', () => {
+  assert.ok(titlesAgree('Piranesi', 'Piranesi'));
+  assert.ok(titlesAgree('Sapiens', 'Sapiens: A Brief History of Humankind'));
+  assert.ok(titlesAgree('The Overstory', 'Overstory'));
+  assert.ok(!titlesAgree('Piranesi', 'Jonathan Strange & Mr Norrell'));
+});
+
+function fakeDeps(vision) {
+  const shelf = [];
+  let state = {};
+  const catalog = {
+    piranesi: { title: 'Piranesi', author: 'Susanna Clarke' },
+    'a man called ove': { title: 'A Man Called Ove', author: 'Fredrik Backman' },
+    'the overstory': { title: 'The Overstory', author: 'Richard Powers' },
+    'sapiens': { title: 'Sapiens: A Brief History of Humankind', author: 'Yuval Noah Harari' },
+  };
+  return {
+    shelf,
+    deps: {
+      identify: async () => vision,
+      lookup: async (qs) => qs.map((q) => {
+        const hit = catalog[q.title.toLowerCase()];
+        return hit ? { found: true, ...hit, isbn13: '978' } : { found: false };
+      }),
+      addBooks: async (_u, books) => { shelf.push(...books); return { added: books, failed: [] }; },
+      loadState: async () => state,
+      saveState: async (_u, s) => { state = s; },
+      shelfUrl: () => 'https://shelf.is/shelf/dana',
+    },
+  };
+}
+
+test('photo: adds sure books, asks about the rest, then applies the reply', async () => {
+  const { deps, shelf } = fakeDeps({
+    books: [
+      { title: 'Piranesi', author: 'Susanna Clarke', visible_text: 'PIRANESI', confidence: 'high' },
+      { title: 'Sapiens', author: 'Harari', visible_text: 'SAPIENS', confidence: 'high' },
+      { title: 'A Man Called Ove', author: '', visible_text: 'A MAN CALL', confidence: 'medium' },
+      { title: 'The Overs', author: '', visible_text: 'THE OVERS', confidence: 'low' },
+    ],
+    unreadable_count: 2,
+  });
+  const user = { id: 'u1', email: 'dana@example.com' };
+
+  const first = await handleMessage({ user, images: [{ url: 'x' }] }, deps);
+  const reply = first.replies[0];
+  assert.match(reply, /✓ Added 2 books: Piranesi, Sapiens\./);
+  assert.match(reply, /Is this A Man Called Ove by Fredrik Backman\?\nReply yes to add it/);
+  assert.match(reply, /Couldn't identify 3 books/);
+  assert.doesNotMatch(reply, /OVERS/);
+  assert.equal(shelf.length, 2);
+
+  const second = await handleMessage({ user, text: 'yes' }, deps);
+  assert.match(second.replies[0], /✓ Added A Man Called Ove\./);
+  assert.match(second.replies[0], /All done/);
+  assert.deepEqual(shelf.map((b) => b.title), ['Piranesi', 'Sapiens: A Brief History of Humankind', 'A Man Called Ove']);
+});
+
+test('a clearly read book the catalogue lacks is added with a cropped cover and flagged', async () => {
+  const { deps, shelf } = fakeDeps({ books: [{ title: 'State Makers', author: '', visible_text: 'STATE MAKERS', confidence: 'high', box: [0.5, 0.3, 0.8, 0.6] }], unreadable_count: 0 });
+  deps.cropCover = async () => 'https://img/crop.jpg';
+  const r = await handleMessage({ user: { id: 'u', email: 'd@x' }, images: [{ url: 'x' }] }, deps);
+  assert.match(r.replies[0], /✓ Added State Makers from the photo/);
+  assert.deepEqual(shelf, [{ title: 'State Makers', author: '', cover_image: 'https://img/crop.jpg', needs_isbn: true }]);
+});
+
+test('a title search that returns a different book counts as no match', async () => {
+  const { deps, shelf } = fakeDeps({ books: [{ title: 'History Makers', author: '', visible_text: 'HISTORY', confidence: 'medium' }], unreadable_count: 0 });
+  deps.lookup = async () => [{ found: true, title: 'Spanish in 60 Days', author: 'Not Stated' }];
+  const r = await handleMessage({ user: { id: 'u', email: 'd@x' }, images: [{ url: 'x' }] }, deps);
+  assert.match(r.replies[0], /Couldn't identify 1 book\./);
+  assert.doesNotMatch(r.replies[0], /Spanish/);
+  assert.equal(shelf.length, 0);
+});
+
+test('an ISBN read from the back is looked up exactly and added without asking', async () => {
+  const { deps, shelf } = fakeDeps({ books: [{ title: 'ISBN 9781571896995', author: '', isbn: '9781571896995', visible_text: '', confidence: 'medium' }], unreadable_count: 0 });
+  deps.lookupIsbn = async (isbns) => isbns.map(() => ({ found: true, title: 'The Power of Kabbalah', author: 'Yehuda Berg', isbn13: '9781571896995' }));
+  deps.lookup = async () => { throw new Error('should not search by title'); };
+  const r = await handleMessage({ user: { id: 'u', email: 'd@x' }, images: [{ url: 'x' }] }, deps);
+  assert.match(r.replies[0], /✓ Added 1 book: The Power of Kabbalah/);
+  assert.equal(shelf[0].isbn13, '9781571896995');
+});
+
+test('the same book twice in a photo is added once; catalogue text is tidied', async () => {
+  const { deps, shelf } = fakeDeps({
+    books: [
+      { title: 'Laws', author: '', visible_text: 'LAWS', confidence: 'high' },
+      { title: 'Laws', author: '', visible_text: 'LAWS', confidence: 'high' },
+    ],
+    unreadable_count: 0,
+  });
+  deps.lookup = async (qs) => qs.map(() => ({ found: true, title: 'The Laws of Lashon Hara &amp; Rechilus', author: 'Not Stated' }));
+  const r = await handleMessage({ user: { id: 'u', email: 'd@x' }, images: [{ url: 'x' }] }, deps);
+  assert.match(r.replies[0], /✓ Added 1 book: The Laws of Lashon Hara & Rechilus\./);
+  assert.equal(shelf.length, 1);
+  assert.equal(shelf[0].author, '');
+});
+
+test('free-form replies and voice notes are understood', async () => {
+  const { deps, shelf } = fakeDeps({ books: [{ title: 'Pirkei', author: '', visible_text: 'PIRKEI', confidence: 'medium' }], unreadable_count: 0 });
+  deps.interpret = async (text, pending) => {
+    assert.equal(text, 'the first one is Pirkei Avot by Steinsaltz');
+    assert.equal(pending.length, 1);
+    return { items: [{ n: 1, action: 'rename', title: 'Pirkei Avot', author: 'Steinsaltz' }], rest: 'leave', second_copies: [] };
+  };
+  deps.transcribe = async () => 'the first one is Pirkei Avot by Steinsaltz';
+  deps.lookup = async (qs) => qs.map((q) => (q.title === 'Pirkei Avot'
+    ? { found: true, title: 'Pirkei Avot: With Commentary', author: 'Adin Even-Israel Steinsaltz' }
+    : { found: true, title: 'Pirkei Avot Illustrated', author: 'Someone Else' }));
+  const user = { id: 'u', email: 'd@x' };
+  await handleMessage({ user, images: [{ url: 'x' }] }, deps);
+  const r = await handleMessage({ user, audio: { data: 'AAAA', mediaType: 'audio/ogg' } }, deps);
+  assert.match(r.replies[0], /^\(Heard: "the first one is Pirkei Avot by Steinsaltz"\)/);
+  assert.match(r.replies[0], /✓ Added Pirkei Avot\./);
+  assert.equal(shelf.length, 1);
+});
+
+test('unclear reply re-asks without losing the list', async () => {
+  const { deps } = fakeDeps({ books: [{ title: 'A Man Called Ove', author: '', visible_text: 'OVE', confidence: 'medium' }], unreadable_count: 0 });
+  const user = { id: 'u1', email: 'd@example.com' };
+  await handleMessage({ user, images: [{ url: 'x' }] }, deps);
+  const r = await handleMessage({ user, text: 'hmm which one' }, deps);
+  assert.match(r.replies[0], /didn't follow/);
+  const r2 = await handleMessage({ user, text: 'n' }, deps);
+  assert.match(r2.replies[0], /Skipped that one/);
+});
+
+test('no photo and nothing pending gets the help text', async () => {
+  const { deps } = fakeDeps({ books: [], unreadable_count: 0 });
+  const r = await handleMessage({ user: { id: 'u' }, text: 'hi' }, deps);
+  assert.match(r.replies[0], /photo of your books/);
+});
+
+test('twilio signature and inbound parsing', () => {
+  const url = 'https://shelf.is/api/agent/twilio';
+  const params = { From: 'whatsapp:+15551234567', To: 'whatsapp:+15550000000', Body: 'hi', NumMedia: '1', MediaUrl0: 'https://api.twilio.com/m/1', MediaContentType0: 'image/jpeg' };
+  const data = url + Object.keys(params).sort().map((k) => k + params[k]).join('');
+  const sig = createHmac('sha1', 'secret').update(data).digest('base64');
+  assert.ok(validSignature(url, params, sig, 'secret'));
+  assert.ok(!validSignature(url, { ...params, Body: 'tampered' }, sig, 'secret'));
+  assert.deepEqual(parseInbound(params).media, [{ url: 'https://api.twilio.com/m/1', mediaType: 'image/jpeg' }]);
+});
+
+test('bare numbers continue the previous command', () => {
+  assert.deepEqual(parseConfirmation('skip 1, 3', 3).actions, [{ kind: 'reject', n: 1 }, { kind: 'reject', n: 3 }]);
+});
+
+test('new WhatsApp user gets a welcome; "link" sends a sign-in link', async () => {
+  const { deps } = fakeDeps({ books: [], unreadable_count: 0 });
+  deps.signInLink = async () => 'https://shelf.is/auth/link?token_hash=abc';
+  const user = { id: 'u', full_name: 'Dana Levi' };
+  const hi = await handleMessage({ user, text: 'hi', isNew: true }, deps);
+  assert.match(hi.replies[0], /^Hi Dana, welcome to Shelf/);
+  const link = await handleMessage({ user, text: 'Link' }, deps);
+  assert.match(link.replies[0], /auth\/link\?token_hash=abc/);
+});
+
+test('books already on the shelf are summarized, not re-added, and can be added as a second copy', async () => {
+  const { deps, shelf } = fakeDeps({
+    books: [
+      { title: 'Piranesi', author: 'Susanna Clarke', visible_text: 'PIRANESI', confidence: 'high' },
+      { title: 'The Overstory', author: 'Richard Powers', visible_text: 'THE OVERSTORY', confidence: 'high' },
+      { title: 'A Man Called Ove', author: '', visible_text: 'OVE', confidence: 'medium' },
+    ],
+    unreadable_count: 0,
+  });
+  deps.existingBooks = async () => [{ title: 'Piranesi: A Novel', author: 'Clarke', isbn: '' }];
+  const user = { id: 'u1', email: 'd@example.com' };
+  const r = await handleMessage({ user, images: [{ url: 'x' }] }, deps);
+  assert.match(r.replies[0], /✓ Added 1 book: The Overstory/);
+  assert.match(r.replies[0], /Skipped 1 already on your shelf/);
+  assert.match(r.replies[0], /Is this A Man Called Ove by Fredrik Backman\?/);
+  await handleMessage({ user, text: 'yes' }, deps);
+  assert.deepEqual(shelf.map((b) => b.title), ['The Overstory', 'A Man Called Ove']);
+
+  deps.interpret = async () => ({ items: [], rest: 'leave', second_copies: ['Piranesi'] });
+  const c = await handleMessage({ user, text: 'actually piranesi is a second copy' }, deps);
+  assert.match(c.replies[0], /✓ Added Piranesi\./);
+  assert.deepEqual(shelf.map((b) => b.title), ['The Overstory', 'A Man Called Ove', 'Piranesi']);
+});
+
+test('a new photo starts a fresh list instead of piling onto old guesses', async () => {
+  const { deps } = fakeDeps({ books: [{ title: 'A Man Called Ove', author: '', visible_text: 'OVE', confidence: 'medium' }], unreadable_count: 0 });
+  const user = { id: 'u', email: 'd@x' };
+  await handleMessage({ user, images: [{ url: 'x' }] }, deps);
+  const r = await handleMessage({ user, images: [{ url: 'y' }] }, deps);
+  assert.doesNotMatch(r.replies[0], /2\./);
+});
+
+test('unsure and unknown books are described by look and place, with a picture', async () => {
+  const { deps } = fakeDeps({
+    books: [
+      { title: 'Piranesi', author: 'Susanna Clarke', visible_text: 'PIRANESI', confidence: 'high', looks: 'white paperback', box: [0.05, 0.05, 0.3, 0.3] },
+      { title: 'A Man Called Ove', author: '', visible_text: 'A MAN CALL', confidence: 'medium', looks: 'a blue hardcover', box: [0.05, 0.05, 0.3, 0.3] },
+      { title: 'The Overs', author: '', visible_text: 'THE OVERS', confidence: 'low', looks: 'red paperback', box: [0.7, 0.7, 0.95, 0.95] },
+    ],
+    unreadable_count: 0,
+  });
+  deps.cropCover = async () => 'https://img/ove.jpg';
+  const r = await handleMessage({ user: { id: 'u1', email: 'd@example.com' }, images: [{ url: 'x' }] }, deps);
+  assert.match(r.replies[0], /Couldn't identify the red paperback at bottom right\./);
+  const q = r.replies[1];
+  assert.equal(q.image, 'https://img/ove.jpg');
+  assert.match(q.text, /^The blue hardcover at top left looks like A Man Called Ove by Fredrik Backman\. Is that right\?/);
+});
+
+test('the photo comes back marked: numbers for guesses, * for unknown books', async () => {
+  const { deps } = fakeDeps({
+    books: [
+      { title: 'A Man Called Ove', author: '', visible_text: 'A MAN CALL', confidence: 'medium', looks: 'blue hardcover', box: [0.05, 0.05, 0.3, 0.3] },
+      { title: 'The Overs', author: '', visible_text: 'THE OVERS', confidence: 'low', looks: 'red paperback', box: [0.7, 0.7, 0.95, 0.95] },
+    ],
+    unreadable_count: 0,
+  });
+  let marks;
+  deps.markPhoto = async (_img, m) => { marks = m; return 'https://img/marked.jpg'; };
+  const r = await handleMessage({ user: { id: 'u1', email: 'd@example.com' }, images: [{ url: 'x' }] }, deps);
+  assert.deepEqual(marks.map((m) => m.label), ['1', '*']);
+  assert.equal(r.replies[0].image, 'https://img/marked.jpg');
+  assert.match(r.replies[0].text, /Couldn't identify the book marked \* in the photo\./);
+  assert.match(r.replies[0].text, /Book 1 in the photo \(the blue hardcover at top left\) looks like A Man Called Ove/);
+});
+
+test('an unidentified entry on top of an identified book is not counted twice', async () => {
+  const { deps } = fakeDeps({
+    books: [
+      { title: 'Piranesi', author: 'Susanna Clarke', visible_text: 'PIRANESI', confidence: 'high', box: [0.2, 0.3, 0.5, 0.6] },
+      { title: 'Open my eyes that I may gaze', author: '', visible_text: 'Open my eyes', confidence: 'low', box: [0.22, 0.32, 0.48, 0.5] },
+    ],
+    unreadable_count: 0,
+  });
+  deps.existingBooks = async () => [{ title: 'Piranesi', author: 'Clarke', isbn: '' }];
+  const r = await handleMessage({ user: { id: 'u1', email: 'd@example.com' }, images: [{ url: 'x' }] }, deps);
+  assert.match(r.replies[0], /Skipped 1 already on your shelf/);
+  assert.doesNotMatch(r.replies[0], /Couldn't identify/);
+});
+
+test('a barcode just outside the model\'s rough box still goes to that book', async () => {
+  const { identifyBooks } = await import('../server/agent/vision.js');
+  const sharp = (await import('sharp')).default;
+  const data = await sharp({ create: { width: 400, height: 600, channels: 3, background: '#888' } }).jpeg().toBuffer();
+  const llm = async ({ prompt }) => (/close-up/.test(prompt) ? { books: [] } : {
+    books: [{ title: 'The Inner Dimension', author: '', isbn: '', visible_text: 'Open my eyes', looks: 'brown hardcover', confidence: 'medium', box: [0.2, 0.3, 0.5, 0.55] }],
+    unreadable_count: 0,
+  });
+  const barcodes = async () => [{ isbn: '9789655320589', box: [0.4, 0.58, 0.5, 0.62] }];
+  const r = await identifyBooks({ data, mediaType: 'image/jpeg' }, { llm, barcodes });
+  assert.equal(r.books.length, 1);
+  assert.equal(r.books[0].isbn, '9789655320589');
+});
+
+test('a big box spilling over a neighbour does not take the neighbour\'s barcode', async () => {
+  const { identifyBooks } = await import('../server/agent/vision.js');
+  const sharp = (await import('sharp')).default;
+  const data = await sharp({ create: { width: 400, height: 600, channels: 3, background: '#888' } }).jpeg().toBuffer();
+  const llm = async ({ prompt }) => (/close-up/.test(prompt) ? { books: [] } : {
+    books: [
+      { title: 'Jewish Wisdom in the Numbers', author: '', isbn: '', visible_text: '', looks: '', confidence: 'high', box: [0.3, 0.02, 0.55, 0.62] },
+      { title: 'The Inner Dimension', author: '', isbn: '', visible_text: '', looks: '', confidence: 'medium', box: [0.1, 0.4, 0.48, 0.57] },
+    ],
+    unreadable_count: 0,
+  });
+  const barcodes = async () => [
+    { isbn: '9789655320589', box: [0.41, 0.6, 0.45, 0.6] },
+    { isbn: '9781422613443', box: [0.26, 0.25, 0.3, 0.25] },
+  ];
+  const r = await identifyBooks({ data, mediaType: 'image/jpeg' }, { llm, barcodes });
+  assert.deepEqual(r.books.map((b) => [b.title, b.isbn]), [
+    ['Jewish Wisdom in the Numbers', '9781422613443'],
+    ['The Inner Dimension', '9789655320589'],
+  ]);
+});
