@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseConfirmation } from '../server/agent/parse.js';
-import { handleMessage, titlesAgree } from '../server/agent/conversation.js';
+import { handleMessage, titlesAgree, isOnShelf } from '../server/agent/conversation.js';
 import { validSignature, parseInbound } from '../server/agent/channels/twilio.js';
 import { createHmac } from 'node:crypto';
 
@@ -292,4 +292,24 @@ test('a big box spilling over a neighbour does not take the neighbour\'s barcode
     ['Jewish Wisdom in the Numbers', '9781422613443'],
     ['The Inner Dimension', '9789655320589'],
   ]);
+});
+
+test('an ISBN-10 the model read and the barcode\'s ISBN-13 are the same book', async () => {
+  const { identifyBooks } = await import('../server/agent/vision.js');
+  const sharp = (await import('sharp')).default;
+  const data = await sharp({ create: { width: 400, height: 600, channels: 3, background: '#888' } }).jpeg().toBuffer();
+  const llm = async ({ prompt }) => (/close-up/.test(prompt) ? { books: [] } : {
+    books: [{ title: '', author: '', isbn: '0940118904', visible_text: '', looks: 'yellow', confidence: 'low', box: [0.17, 0.55, 0.47, 0.89] }],
+    unreadable_count: 0,
+  });
+  const barcodes = async () => [{ isbn: '9780940118904', box: [0.27, 0.78, 0.32, 0.78] }];
+  const r = await identifyBooks({ data, mediaType: 'image/jpeg' }, { llm, barcodes });
+  assert.equal(r.books.length, 1);
+  assert.equal(r.books[0].isbn, '9780940118904');
+});
+
+test('a catalogue subtitle without a colon still counts as the same book on the shelf', () => {
+  const shelf = [{ title: "The Garden of Peace The Real Man's Guide to Marriage", author: '', isbn: '9789659134250' }];
+  assert.ok(isOnShelf({ title: 'The Garden of Peace: A Marital Guide for Men Only', author: 'Shalom Arush' }, shelf));
+  assert.ok(!isOnShelf({ title: 'The Garden', author: '' }, shelf));
 });

@@ -10,6 +10,22 @@ import { admin } from '../../server/base44.js';
 
 export const maxDuration = 120;
 
+// The conversation, kept so a refresh doesn't lose it (text and our pictures; their
+// photo itself is deleted after reading, so it shows as "📷 Photo").
+const LOG_MAX = 60;
+async function appendLog(user, entries) {
+  const state = (await shelfDeps.loadState(user)) || {};
+  const log = [...(state.sim_log || []), ...entries.map((e) => ({ ...e, at: new Date().toISOString() }))].slice(-LOG_MAX);
+  await shelfDeps.saveState(user, { ...state, sim_log: log });
+}
+
+export async function GET(request) {
+  const user = await createClientFromRequest(request).auth.me();
+  if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  const state = (await shelfDeps.loadState(user)) || {};
+  return Response.json({ log: state.sim_log || [] });
+}
+
 export async function POST(request) {
   const user = await createClientFromRequest(request).auth.me();
   if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
@@ -17,7 +33,7 @@ export async function POST(request) {
   const { text = '', image, image_path, audio, reset } = await request.json();
   try {
     if (reset) {
-      await shelfDeps.saveState(user, {});
+      await shelfDeps.saveState(user, {}); // and the conversation log
       return Response.json({ replies: ['(Cleared the pending list.)'] });
     }
     const images = image?.data ? [{ data: image.data, mediaType: image.mediaType || 'image/jpeg' }] : [];
@@ -29,7 +45,9 @@ export async function POST(request) {
       images.push({ data: new Uint8Array(await data.arrayBuffer()), mediaType: data.type });
       await admin.storage.from('covers').remove([image_path]).catch(() => {});
     }
+    await appendLog(user, [{ from: 'me', text: [images.length ? '📷 Photo' : '', audio?.data ? '🎤 Voice note' : '', text].filter(Boolean).join('\n') }]);
     const { replies } = await handleMessage({ user, text, images, audio: audio?.data ? audio : null }, shelfDeps);
+    await appendLog(user, replies.map((r) => (typeof r === 'string' ? { from: 'agent', text: r } : { from: 'agent', text: r.text, image: r.image })));
     return Response.json({ replies });
   } catch (e) {
     console.error('agent sim', e);

@@ -14,3 +14,12 @@ export function validIsbn(raw) {
   }
   return null;
 }
+
+// One form for comparing: ISBN-10s become their ISBN-13 (978 prefix).
+export function toIsbn13(raw) {
+  const d = validIsbn(raw);
+  if (!d || d.length === 13) return d;
+  const core = '978' + d.slice(0, 9);
+  const sum = [...core].reduce((s, c, i) => s + Number(c) * (i % 2 ? 3 : 1), 0);
+  return core + ((10 - (sum % 10)) % 10);
+}
