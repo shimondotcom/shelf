@@ -45,17 +45,22 @@ export default function AgentSim() {
     setBusy(true);
     try {
       const { data } = await supabase.auth.getSession();
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 150000);
       const res = await fetch("/api/agent/sim", {
+        signal: ctrl.signal,
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token || ""}` },
         body: JSON.stringify(payload),
       });
       const body = await res.json().catch(() => ({}));
+      clearTimeout(timer);
       if (res.status === 401) setSignedIn(false);
-      const replies = res.ok ? body.replies : [`Error: ${body.error || res.status}`];
+      const replies = res.ok && body.replies ? body.replies : [`Error: ${body.error || (res.status === 504 ? "it took too long, try again" : res.status)}`];
       setMessages((m) => [...m, ...replies.map((r) => (typeof r === "string" ? { from: "agent", text: r } : { from: "agent", text: r.text, image: r.image }))]);
     } catch (e) {
-      setMessages((m) => [...m, { from: "agent", text: `Error: ${e.message}` }]);
+      const msg = e.name === "AbortError" ? "No reply after 2.5 minutes. Try again." : e.message;
+      setMessages((m) => [...m, { from: "agent", text: `Error: ${msg}` }]);
     } finally {
       setBusy(false);
     }
@@ -147,7 +152,7 @@ export default function AgentSim() {
               </div>
             </div>
           ))}
-          {busy && <div className="text-xs text-muted-foreground px-2">{recording ? "Recording…" : "Shelf is reading…"}</div>}
+          {busy && <div className="text-xs text-muted-foreground px-2">{recording ? "Recording…" : <Elapsed />}</div>}
           <div ref={endRef} />
         </div>
 
@@ -172,4 +177,14 @@ export default function AgentSim() {
       </div>
     </div>
   );
+}
+
+// "Shelf is reading… 12s": photos take a while, so show that it's still working.
+function Elapsed() {
+  const [secs, setSecs] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setSecs((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return <>Shelf is reading… {secs}s{secs > 10 ? " (photos can take up to a minute)" : ""}</>;
 }
