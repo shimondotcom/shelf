@@ -10,12 +10,12 @@
 import sharp from 'sharp';
 import { invokeLLM } from '../llm.js';
 import { findIsbnBarcodes } from './barcodes.js';
-import { validIsbn } from './isbn.js';
+import { toIsbn13 } from './isbn.js';
 
 const OVERVIEW = `You are looking at a photo someone sent of their books. It may show spines on a shelf, a stack, front covers, or the backs of books laid out side by side.
 
 Identify every distinct physical book, once each (a back cover's title, blurb and barcode are all the same book). For each one return:
-- title: the book's title (expand truncated text when you recognise the book), never a quote or blurb from the cover. Keep the original language and script (Hebrew stays Hebrew).
+- title: the book's title (expand truncated text when you recognise the book), never a quote or blurb from the cover, and "" if you can't tell (never a description like "unknown yellow book"). Keep the original language and script (Hebrew stays Hebrew).
 - author: the author, or "" if you can't tell
 - isbn: the ISBN if you can clearly read it printed on the book, digits only, else "". Never guess a digit.
 - visible_text: the exact text you can actually read for this book
@@ -136,7 +136,7 @@ export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsb
     .map((b) => ({
       title: (b.title || '').trim(),
       author: (b.author || '').trim(),
-      isbn: validIsbn(b.isbn) || '',
+      isbn: toIsbn13(b.isbn) || '',
       visible_text: (b.visible_text || '').trim(),
       looks: (b.looks || '').trim(),
       confidence: b.confidence || 'low',
@@ -185,7 +185,7 @@ export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsb
       for (const c of r?.books || []) {
         const b = need[c.index - 1];
         if (!b) continue;
-        const isbn = validIsbn(c.isbn);
+        const isbn = toIsbn13(c.isbn);
         if (isbn) Object.assign(b, { isbn, isbn_source: 'closeup' });
         if (!b.title && c.title) Object.assign(b, { title: c.title.trim(), author: b.author || (c.author || '').trim() });
       }

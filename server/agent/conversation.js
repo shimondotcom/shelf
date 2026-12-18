@@ -26,7 +26,7 @@
 //   signInLink(user)                -> optional; one-tap sign-in link, sent when they text "link"
 
 import { parseConfirmation } from './parse.js';
-import { validIsbn } from './isbn.js';
+import { validIsbn, toIsbn13 } from './isbn.js';
 
 // Shared share of two [l, t, r, b] boxes, relative to the smaller one.
 function overlap(a, b) {
@@ -68,21 +68,34 @@ export function titlesAgree(a, b) {
 const digits = (s) => String(s || '').replace(/[^0-9X]/gi, '').toUpperCase();
 const lastName = (a) => norm(a).split(' ').pop() || '';
 
+// "The Garden of Peace" is "The Garden of Peace The Real Man's Guide to Marriage":
+// catalogues glue subtitles on without a colon. Same title, or one starts with the
+// other and the shorter has at least three words.
+const fullNorm = (s) => decode(s).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
+function sameTitle(a, b) {
+  if (norm(a) && norm(a) === norm(b)) return true;
+  const prefix = (p, q) => {
+    const [x, y] = [p, q].sort((m, n) => m.length - n.length);
+    return !!x && x.split(' ').length >= 3 && (y === x || y.startsWith(`${x} `));
+  };
+  return prefix(fullNorm(a), fullNorm(b)) || prefix(norm(a), fullNorm(b)) || prefix(fullNorm(a), norm(b));
+}
+
 // The book on the person's shelf that this one is, if any: same ISBN, or the same
 // title (ignoring subtitles) with no conflicting author.
 export function findOnShelf(book, existing) {
-  const isbns = [book.isbn13, book.isbn10, book.isbn].map(digits).filter(Boolean);
+  const isbns = [book.isbn13, book.isbn10, book.isbn].map(toIsbn13).filter(Boolean);
   return existing.find((e) => {
-    if (isbns.length && isbns.includes(digits(e.isbn))) return true;
-    if (norm(e.title) !== norm(book.title)) return false;
+    if (isbns.length && isbns.includes(toIsbn13(e.isbn))) return true;
+    if (!sameTitle(e.title, book.title)) return false;
     return !e.author || !book.author || lastName(e.author) === lastName(book.author);
   }) || null;
 }
 export const isOnShelf = (book, existing) => !!findOnShelf(book, existing);
 
 const key = (b) => {
-  const isbn = digits(b.isbn13 || b.isbn10 || b.isbn);
-  return isbn.length >= 10 ? isbn : `${norm(b.title)}|${lastName(b.author)}`;
+  const isbn = toIsbn13(b.isbn13) || toIsbn13(b.isbn10) || toIsbn13(b.isbn) || '';
+  return isbn ? isbn : `${norm(b.title)}|${lastName(b.author)}`;
 };
 const byline = (b) => (b.author ? `${b.title} by ${b.author}` : b.title);
 const list = (books) => {

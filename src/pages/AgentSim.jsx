@@ -31,6 +31,27 @@ export default function AgentSim() {
     supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
   }, []);
 
+  // Pick the conversation back up after a refresh. If the last message is still
+  // being read, keep checking until the reply lands.
+  useEffect(() => {
+    if (!signedIn) return;
+    let stop = false;
+    let timer;
+    async function load(tries = 0) {
+      const { data } = await supabase.auth.getSession();
+      const res = await fetch("/api/agent/sim", { headers: { Authorization: `Bearer ${data.session?.access_token || ""}` } });
+      const body = await res.json().catch(() => ({}));
+      if (stop || !body.log?.length) return;
+      setMessages(body.log);
+      const last = body.log[body.log.length - 1];
+      const waiting = last.from === "me" && Date.now() - new Date(last.at).getTime() < 150000;
+      setBusy(waiting);
+      if (waiting && tries < 40) timer = setTimeout(() => load(tries + 1), 4000);
+    }
+    load();
+    return () => { stop = true; clearTimeout(timer); };
+  }, [signedIn]);
+
   if (signedIn === false) {
     return (
       <div className="min-h-[100dvh] flex flex-col items-center justify-center gap-3 p-6 text-center">
