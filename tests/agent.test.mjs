@@ -66,16 +66,74 @@ test('photo: adds sure books, asks about the rest, then applies the reply', asyn
 
   const first = await handleMessage({ user, images: [{ url: 'x' }] }, deps);
   const reply = first.replies[0];
-  assert.match(reply, /Added 2 books to your shelf: Piranesi, Sapiens/);
+  assert.match(reply, /Added 2 books: Piranesi, Sapiens/);
   assert.match(reply, /1\. A Man Called Ove by Fredrik Backman\?/);
-  assert.match(reply, /2\. "THE OVERS" \(no match found\)/);
-  assert.match(reply, /2 books I couldn't read/);
+  assert.match(reply, /2\. "THE OVERS" \(couldn't make it out\)/);
+  assert.match(reply, /couldn't read 2 other books/);
   assert.equal(shelf.length, 2);
 
   const second = await handleMessage({ user, text: 'yes, 2 The Overstory' }, deps);
   assert.match(second.replies[0], /Added A Man Called Ove, The Overstory\./);
-  assert.match(second.replies[0], /That's everything/);
+  assert.match(second.replies[0], /All done/);
   assert.deepEqual(shelf.map((b) => b.title), ['Piranesi', 'Sapiens: A Brief History of Humankind', 'A Man Called Ove', 'The Overstory']);
+});
+
+test('a clearly read book the catalogue lacks is added with a cropped cover and flagged', async () => {
+  const { deps, shelf } = fakeDeps({ books: [{ title: 'State Makers', author: '', visible_text: 'STATE MAKERS', confidence: 'high', box: [0.5, 0.3, 0.8, 0.6] }], unreadable_count: 0 });
+  deps.cropCover = async () => 'https://img/crop.jpg';
+  const r = await handleMessage({ user: { id: 'u', email: 'd@x' }, images: [{ url: 'x' }] }, deps);
+  assert.match(r.replies[0], /Also added State Makers, but I couldn't find it in the book catalogue/);
+  assert.deepEqual(shelf, [{ title: 'State Makers', author: '', cover_image: 'https://img/crop.jpg', needs_isbn: true }]);
+});
+
+test('a title search that returns a different book counts as no match', async () => {
+  const { deps, shelf } = fakeDeps({ books: [{ title: 'History Makers', author: '', visible_text: 'HISTORY', confidence: 'medium' }], unreadable_count: 0 });
+  deps.lookup = async () => [{ found: true, title: 'Spanish in 60 Days', author: 'Not Stated' }];
+  const r = await handleMessage({ user: { id: 'u', email: 'd@x' }, images: [{ url: 'x' }] }, deps);
+  assert.match(r.replies[0], /1\. "HISTORY" \(couldn't make it out\)/);
+  assert.doesNotMatch(r.replies[0], /Spanish/);
+  assert.equal(shelf.length, 0);
+});
+
+test('an ISBN read from the back is looked up exactly and added without asking', async () => {
+  const { deps, shelf } = fakeDeps({ books: [{ title: 'ISBN 9781571896995', author: '', isbn: '9781571896995', visible_text: '', confidence: 'medium' }], unreadable_count: 0 });
+  deps.lookupIsbn = async (isbns) => isbns.map(() => ({ found: true, title: 'The Power of Kabbalah', author: 'Yehuda Berg', isbn13: '9781571896995' }));
+  deps.lookup = async () => { throw new Error('should not search by title'); };
+  const r = await handleMessage({ user: { id: 'u', email: 'd@x' }, images: [{ url: 'x' }] }, deps);
+  assert.match(r.replies[0], /Added 1 book: The Power of Kabbalah/);
+  assert.equal(shelf[0].isbn13, '9781571896995');
+});
+
+test('the same book twice in a photo is added once; catalogue text is tidied', async () => {
+  const { deps, shelf } = fakeDeps({
+    books: [
+      { title: 'Laws', author: '', visible_text: 'LAWS', confidence: 'high' },
+      { title: 'Laws', author: '', visible_text: 'LAWS', confidence: 'high' },
+    ],
+    unreadable_count: 0,
+  });
+  deps.lookup = async (qs) => qs.map(() => ({ found: true, title: 'The Laws of Lashon Hara &amp; Rechilus', author: 'Not Stated' }));
+  const r = await handleMessage({ user: { id: 'u', email: 'd@x' }, images: [{ url: 'x' }] }, deps);
+  assert.match(r.replies[0], /Added 1 book: The Laws of Lashon Hara & Rechilus\./);
+  assert.equal(shelf.length, 1);
+  assert.equal(shelf[0].author, '');
+});
+
+test('free-form replies and voice notes are understood', async () => {
+  const { deps, shelf } = fakeDeps({ books: [{ title: 'Pirkei', author: '', visible_text: 'PIRKEI', confidence: 'low' }], unreadable_count: 0 });
+  deps.interpret = async (text, pending) => {
+    assert.equal(text, 'the first one is Pirkei Avot by Steinsaltz');
+    assert.equal(pending.length, 1);
+    return { items: [{ n: 1, action: 'rename', title: 'Pirkei Avot', author: 'Steinsaltz' }], rest: 'leave', second_copies: [] };
+  };
+  deps.transcribe = async () => 'the first one is Pirkei Avot by Steinsaltz';
+  deps.lookup = async (qs) => qs.map((q) => (q.title === 'Pirkei Avot' ? { found: true, title: 'Pirkei Avot: With Commentary', author: 'Adin Even-Israel Steinsaltz' } : { found: false }));
+  const user = { id: 'u', email: 'd@x' };
+  await handleMessage({ user, images: [{ url: 'x' }] }, deps);
+  const r = await handleMessage({ user, audio: { data: 'AAAA', mediaType: 'audio/ogg' } }, deps);
+  assert.match(r.replies[0], /^\(Heard: "the first one is Pirkei Avot by Steinsaltz"\)/);
+  assert.match(r.replies[0], /Added Pirkei Avot: With Commentary\./);
+  assert.equal(shelf.length, 1);
 });
 
 test('unclear reply re-asks without losing the list', async () => {
@@ -118,7 +176,7 @@ test('new WhatsApp user gets a welcome; "link" sends a sign-in link', async () =
   assert.match(link.replies[0], /auth\/link\?token_hash=abc/);
 });
 
-test('books already on the shelf are not re-added unless confirmed as a second copy', async () => {
+test('books already on the shelf are summarized, not re-added, and can be added as a second copy', async () => {
   const { deps, shelf } = fakeDeps({
     books: [
       { title: 'Piranesi', author: 'Susanna Clarke', visible_text: 'PIRANESI', confidence: 'high' },
@@ -127,25 +185,18 @@ test('books already on the shelf are not re-added unless confirmed as a second c
     ],
     unreadable_count: 0,
   });
-  deps.existingBooks = async () => [{ title: 'Piranesi', author: 'Susanna Clarke', isbn: '' }];
-  const user = { id: 'u1', email: 'd@example.com' };
-  const r = await handleMessage({ user, images: [{ url: 'x' }] }, deps);
-  assert.match(r.replies[0], /Added 1 book to your shelf: The Overstory/);
-  assert.match(r.replies[0], /1\. A Man Called Ove by Fredrik Backman\?/);
-  assert.match(r.replies[0], /2\. Piranesi is already on your shelf\. Reply "add 2" if this is a second copy\./);
-  assert.match(r.replies[0], /Reply Y to add the new ones/);
-  // "yes" adds the new guess but not the duplicate
-  await handleMessage({ user, text: 'yes' }, deps);
-  assert.deepEqual(shelf.map((b) => b.title), ['The Overstory', 'A Man Called Ove']);
-});
-
-test('a duplicate can be added as a second copy', async () => {
-  const { deps, shelf } = fakeDeps({ books: [{ title: 'Piranesi', author: 'Susanna Clarke', visible_text: 'PIRANESI', confidence: 'high' }], unreadable_count: 0 });
   deps.existingBooks = async () => [{ title: 'Piranesi: A Novel', author: 'Clarke', isbn: '' }];
   const user = { id: 'u1', email: 'd@example.com' };
   const r = await handleMessage({ user, images: [{ url: 'x' }] }, deps);
-  assert.match(r.replies[0], /Already on your shelf, so I left these out/);
-  assert.equal(shelf.length, 0);
-  await handleMessage({ user, text: 'add 1' }, deps);
-  assert.deepEqual(shelf.map((b) => b.title), ['Piranesi']);
+  assert.match(r.replies[0], /Added 1 book: The Overstory/);
+  assert.match(r.replies[0], /1 book was already on your shelf, so I skipped it/);
+  assert.match(r.replies[0], /1\. A Man Called Ove by Fredrik Backman\?/);
+  assert.doesNotMatch(r.replies[0], /2\./);
+  await handleMessage({ user, text: 'yes' }, deps);
+  assert.deepEqual(shelf.map((b) => b.title), ['The Overstory', 'A Man Called Ove']);
+
+  deps.interpret = async () => ({ items: [], rest: 'leave', second_copies: ['Piranesi'] });
+  const c = await handleMessage({ user, text: 'actually piranesi is a second copy' }, deps);
+  assert.match(c.replies[0], /Added Piranesi\./);
+  assert.deepEqual(shelf.map((b) => b.title), ['The Overstory', 'A Man Called Ove', 'Piranesi']);
 });

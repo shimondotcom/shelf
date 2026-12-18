@@ -22,11 +22,13 @@ export function validSignature(url, params, signature, authToken = TOKEN()) {
 export function parseInbound(params) {
   const count = Number(params.NumMedia || 0);
   const media = [];
+  const audio = [];
   for (let i = 0; i < count; i++) {
     const type = params[`MediaContentType${i}`] || '';
     if (type.startsWith('image/')) media.push({ url: params[`MediaUrl${i}`], mediaType: type });
+    if (type.startsWith('audio/')) audio.push({ url: params[`MediaUrl${i}`], mediaType: type });
   }
-  return { from: params.From, to: params.To, text: params.Body || '', media };
+  return { from: params.From, to: params.To, text: params.Body || '', media, audio };
 }
 
 // Twilio media URLs need the account credentials, so download them ourselves

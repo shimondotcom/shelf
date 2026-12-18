@@ -3,7 +3,10 @@
 import { createEntities } from '../../lib/entities.js';
 import { admin, invokeFunction, setRegistry } from '../base44.js';
 import { handlers } from '../registry.js';
-import { identifyBooks } from './vision.js';
+import { randomUUID } from 'node:crypto';
+import { identifyBooks, crop } from './vision.js';
+import { interpretReply } from './interpret.js';
+import { transcribeAudio } from '../llm.js';
 
 setRegistry(handlers);
 const db = createEntities(admin);
@@ -65,6 +68,7 @@ function toBookData(libraryId, b) {
     status: 'available',
     qr_code_id: `shelf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     added_via: 'agent_photo',
+    needs_isbn: b.needs_isbn || undefined,
   };
   return data;
 }
@@ -82,6 +86,31 @@ export const shelfDeps = {
     }
     return queries.map((_, i) => out[i] || { found: false });
   },
+
+  async lookupIsbn(isbns, user) {
+    return Promise.all(isbns.map((isbn) =>
+      invokeFunction('lookupBook', { isbn }, { actorEmail: user.email }).then((r) => r.data).catch(() => ({ found: false }))));
+  },
+
+  // Cut one book out of the photo and store it as its cover.
+  async cropCover(image, box, user) {
+    const jpeg = await crop(image.data, box, 800);
+    const path = `agent/${user.id}/${randomUUID()}.jpg`;
+    const { error } = await admin.storage.from('covers').upload(path, jpeg, { contentType: 'image/jpeg' });
+    if (error) throw error;
+    return admin.storage.from('covers').getPublicUrl(path).data.publicUrl;
+  },
+
+  // A book added from its photo alone, now matched in the catalogue: fill it in.
+  async updateBook(id, b) {
+    const data = toBookData(null, b);
+    delete data.library_id; delete data.status; delete data.qr_code_id; delete data.added_via;
+    for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];
+    await db.Book.update(id, { ...data, needs_isbn: false });
+  },
+
+  interpret: (text, pending, dupes) => interpretReply(text, pending, dupes),
+  transcribe: (audio) => transcribeAudio(audio),
 
   async addBooks(user, books) {
     const lib = await ensureLibrary(user);
@@ -101,7 +130,7 @@ export const shelfDeps = {
 
   async existingBooks(user) {
     const books = await db.Book.filter({ owner_email: user.email }, null, 5000);
-    return books.map((b) => ({ title: b.title, author: b.author, isbn: b.isbn }));
+    return books.map((b) => ({ id: b.id, title: b.title, author: b.author, isbn: b.isbn, needs_isbn: !!b.needs_isbn }));
   },
 
   async loadState(user) {

@@ -1,7 +1,7 @@
 // Replacement for Base44's Core.InvokeLLM, using Claude.
 // Default: Vercel AI Gateway (authenticates automatically on Vercel via OIDC; locally
 // set AI_GATEWAY_API_KEY). If ANTHROPIC_API_KEY is set, calls Anthropic directly instead.
-import { generateObject, generateText, jsonSchema } from 'ai';
+import { generateObject, generateText, jsonSchema, transcribe, gateway } from 'ai';
 import { createAnthropic } from '@ai-sdk/anthropic';
 
 const GATEWAY_MODEL = process.env.LLM_MODEL || 'anthropic/claude-sonnet-5.5';
@@ -23,5 +23,13 @@ export async function invokeLLM({ prompt, file_urls, images, response_json_schem
     return object;
   }
   const { text } = await generateText({ model: MODEL, messages });
+  return text;
+}
+
+// Voice notes -> text, via the AI Gateway (handles Hebrew and English).
+const TRANSCRIBE_MODEL = process.env.TRANSCRIBE_MODEL || 'openai/gpt-4o-mini-transcribe';
+export async function transcribeAudio({ data }) {
+  const audio = typeof data === 'string' ? Buffer.from(data, 'base64') : data;
+  const { text } = await transcribe({ model: gateway.transcriptionModel(TRANSCRIBE_MODEL), audio });
   return text;
 }

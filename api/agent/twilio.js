@@ -14,7 +14,8 @@ const APP_URL = process.env.APP_URL || 'https://shelf.is';
 async function respond(inbound, user, isNew) {
   try {
     const images = await Promise.all(inbound.media.slice(0, 4).map(downloadMedia));
-    const { replies } = await handleMessage({ user, text: inbound.text, images, isNew }, shelfDeps);
+    const audio = inbound.audio[0] ? await downloadMedia(inbound.audio[0]) : null;
+    const { replies } = await handleMessage({ user, text: inbound.text, images, audio, isNew }, shelfDeps);
     for (const body of replies) await sendMessage({ to: inbound.from, from: inbound.to, body });
   } catch (e) {
     console.error('agent twilio', e);

@@ -1,0 +1,46 @@
+// Reads a free-form reply to the "not sure about these" list: typed in any language,
+// or transcribed from a voice note. "Yes, and the second one is Pirkei Avot by
+// Steinsaltz, the Pirkei Avot is a second copy" -> structured actions.
+import { invokeLLM } from '../llm.js';
+
+const SCHEMA = {
+  type: 'object',
+  properties: {
+    items: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          n: { type: 'number' },
+          action: { type: 'string', enum: ['add', 'skip', 'rename'] },
+          title: { type: 'string' },
+          author: { type: 'string' },
+        },
+        required: ['n', 'action', 'title', 'author'],
+      },
+    },
+    rest: { type: 'string', enum: ['add', 'skip', 'leave'] },
+    second_copies: { type: 'array', items: { type: 'string' } },
+  },
+  required: ['items', 'rest', 'second_copies'],
+};
+
+export async function interpretReply(text, pending, dupes, { llm = invokeLLM } = {}) {
+  const listed = pending.map((p, i) =>
+    p.match ? `${i + 1}. Our guess: "${p.match.title}"${p.match.author ? ` by ${p.match.author}` : ''}` : `${i + 1}. Unidentified, the text we could read: "${p.guess.visible_text || p.guess.title}"`);
+  const prompt = `You help someone add books to their library by text message. We showed them books we weren't sure about:
+${listed.join('\n') || '(none)'}
+
+Books we skipped because they are already in their library:
+${dupes.map((d) => `- ${d.title}`).join('\n') || '(none)'}
+
+Their reply (typed or transcribed from a voice note, any language):
+"""${text}"""
+
+Work out what they want:
+- items: for each numbered book they mention, "add" (our guess is right), "skip" (leave it out), or "rename" (they told you what it really is: put the title and author they gave, in the book's own language)
+- rest: what to do with numbered books they didn't mention: "add" if they said yes to everything else, "skip" if they said no to everything else, otherwise "leave"
+- second_copies: titles from the skipped list that they say are a second copy to add anyway
+They may refer to books by position ("the second one", "the last one") or by name. Use "" for unused title and author.`;
+  return llm({ prompt, response_json_schema: SCHEMA });
+}

@@ -4,27 +4,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/api/base44Client";
-import { ImagePlus, Send, RotateCcw } from "lucide-react";
+import { ImagePlus, Send, RotateCcw, Mic, Square } from "lucide-react";
 
-const MAX_SIDE = 1600;
-
-function resize(file) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, MAX_SIDE / Math.max(img.width, img.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
-      URL.revokeObjectURL(img.src);
-      resolve(dataUrl);
-    };
-    img.onerror = reject;
-    img.src = URL.createObjectURL(file);
-  });
-}
+const toBase64 = (blob) => new Promise((resolve, reject) => {
+  const r = new FileReader();
+  r.onload = () => resolve(String(r.result).split(",")[1]);
+  r.onerror = reject;
+  r.readAsDataURL(blob);
+});
 
 export default function AgentSim() {
   const [messages, setMessages] = useState([
@@ -34,6 +21,8 @@ export default function AgentSim() {
   const [busy, setBusy] = useState(false);
   const [signedIn, setSignedIn] = useState(null);
   const fileRef = useRef(null);
+  const recorderRef = useRef(null);
+  const [recording, setRecording] = useState(false);
   const endRef = useRef(null);
 
   useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages, busy]);
@@ -52,7 +41,7 @@ export default function AgentSim() {
   }
 
   async function send(payload, bubble) {
-    setMessages((m) => [...m, bubble]);
+    if (bubble) setMessages((m) => [...m, bubble]);
     setBusy(true);
     try {
       const { data } = await supabase.auth.getSession();
@@ -72,14 +61,51 @@ export default function AgentSim() {
     }
   }
 
+  // Photos go up at full resolution (barcodes need every pixel), so upload them to
+  // storage first; the server reads the photo, then deletes it. HEIC is fine.
   async function onPhoto(e) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    const dataUrl = await resize(file);
-    const [, mediaType, b64] = dataUrl.match(/^data:([^;]+);base64,(.*)$/);
-    send({ text, image: { data: b64, mediaType } }, { from: "me", text, image: dataUrl });
+    const preview = URL.createObjectURL(file);
+    setMessages((m) => [...m, { from: "me", text, image: preview }]);
+    setBusy(true);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const path = `uploads/${data.session.user.id}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage.from("covers").upload(path, file, { contentType: file.type || undefined });
+      if (error) throw error;
+      await send({ text, image_path: path }, null);
+    } catch (err) {
+      setMessages((m) => [...m, { from: "agent", text: `Error: ${err.message}` }]);
+      setBusy(false);
+    }
     setText("");
+  }
+
+  async function toggleRecording() {
+    if (recording) {
+      recorderRef.current?.stop();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(stream);
+      const chunks = [];
+      rec.ondataavailable = (ev) => chunks.push(ev.data);
+      rec.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        setRecording(false);
+        const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+        send({ audio: { data: await toBase64(blob), mediaType: blob.type } }, { from: "me", text: "🎤 Voice note" });
+      };
+      recorderRef.current = rec;
+      rec.start();
+      setRecording(true);
+    } catch (err) {
+      setMessages((m) => [...m, { from: "agent", text: `Microphone unavailable: ${err.message}` }]);
+    }
   }
 
   function onSend(e) {
@@ -114,12 +140,14 @@ export default function AgentSim() {
                   m.from === "me" ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-muted rounded-bl-sm"
                 }`}
               >
-                {m.image && <img src={m.image} alt="" className="rounded-lg mb-1 max-h-64" />}
+                {m.image && (
+                  <img src={m.image} alt="Photo" className="rounded-lg mb-1 max-h-64" onError={(e) => { e.currentTarget.replaceWith(document.createTextNode("📷 Photo")); }} />
+                )}
                 {m.text}
               </div>
             </div>
           ))}
-          {busy && <div className="text-xs text-muted-foreground px-2">Shelf is typing…</div>}
+          {busy && <div className="text-xs text-muted-foreground px-2">{recording ? "Recording…" : "Shelf is reading…"}</div>}
           <div ref={endRef} />
         </div>
 
@@ -127,7 +155,10 @@ export default function AgentSim() {
           <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} className="p-2 text-muted-foreground hover:text-foreground">
             <ImagePlus className="w-5 h-5" />
           </button>
-          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPhoto} />
+          <input ref={fileRef} type="file" accept="image/*,.heic,.heif" className="hidden" onChange={onPhoto} />
+          <button type="button" onClick={toggleRecording} disabled={busy && !recording} className={`p-2 ${recording ? "text-red-500" : "text-muted-foreground hover:text-foreground"}`} title={recording ? "Stop and send" : "Record a voice note"}>
+            {recording ? <Square className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+          </button>
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}

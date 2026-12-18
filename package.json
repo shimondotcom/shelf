@@ -58,6 +58,7 @@
     "embla-carousel-react": "^8.5.2",
     "esbuild": "^0.28.2",
     "framer-motion": "^11.16.4",
+    "heic-convert": "^2.1.0",
     "html2canvas": "^1.4.1",
     "input-otp": "^1.4.2",
     "jspdf": "^4.0.0",
@@ -76,12 +77,14 @@
     "react-resizable-panels": "^2.1.7",
     "react-router-dom": "^6.26.0",
     "recharts": "^2.15.4",
+    "sharp": "^0.35.6",
     "sonner": "^2.0.1",
     "tailwind-merge": "^3.0.2",
     "tailwindcss-animate": "^1.0.7",
     "three": "^0.171.0",
     "vaul": "^1.1.2",
-    "zod": "^3.24.2"
+    "zod": "^3.24.2",
+    "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
     "@eslint/js": "^9.19.0",

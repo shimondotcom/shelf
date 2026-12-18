@@ -1,21 +1,33 @@
-// Reads a photo of books (spines or covers) and returns what the model can identify,
-// with a confidence level per book so the agent knows what to confirm with the person.
+// Reads a photo of books (spines, covers, or backs) and returns what it can identify.
+//
+// 1. Barcodes: EAN-13 barcodes on the backs are decoded straight from the full-
+//    resolution photo. A decoded barcode is an exact ISBN.
+// 2. Overview: the vision model looks at the whole photo and lists every book, with
+//    its title, author, where it is, and how sure it is.
+// 3. Close-ups: books still without an ISBN are cut out of the full-resolution photo
+//    and shown to the model one by one, so it can read small print like the ISBN
+//    under a barcode it couldn't decode.
+import sharp from 'sharp';
 import { invokeLLM } from '../llm.js';
+import { findIsbnBarcodes } from './barcodes.js';
+import { validIsbn } from './isbn.js';
 
-const PROMPT = `You are looking at a photo someone texted of their books. It may show spines on a shelf, a stack, or covers on a table.
+const OVERVIEW = `You are looking at a photo someone sent of their books. It may show spines on a shelf, a stack, front covers, or the backs of books laid out side by side.
 
 Identify every distinct book. For each one return:
-- title: the full known title (expand truncated spine text when you recognise the book)
+- title: the full known title (expand truncated text when you recognise the book). Keep the original language and script (Hebrew stays Hebrew).
 - author: the author, or "" if you can't tell
+- isbn: the ISBN if you can clearly read it printed on the book, digits only, else "". Never guess a digit.
 - visible_text: the exact text you can actually read for this book
-- confidence: "high" if the title is clearly legible and you are sure which book it is; "medium" if partly legible or you are inferring from partial text; "low" if you are mostly guessing
+- confidence: "high" if you are sure which book it is; "medium" if you are inferring from partial text; "low" if you are mostly guessing
+- box: where the whole book is in the photo, as [left, top, right, bottom] fractions of the image width and height (0 to 1)
 
 Rules:
-- Do not invent books. Only include books whose text you can at least partly read.
-- Also count the spines or covers you can see but cannot read at all (unreadable_count).
+- Do not invent books. Include every book you can see at least partly, even the back of a book with only a barcode.
+- Also count the books you can see but cannot read at all (unreadable_count).
 - Order books as they appear: left to right, top to bottom.`;
 
-const SCHEMA = {
+const OVERVIEW_SCHEMA = {
   type: 'object',
   properties: {
     books: {
@@ -25,10 +37,12 @@ const SCHEMA = {
         properties: {
           title: { type: 'string' },
           author: { type: 'string' },
+          isbn: { type: 'string' },
           visible_text: { type: 'string' },
           confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
+          box: { type: 'array', items: { type: 'number' } },
         },
-        required: ['title', 'author', 'visible_text', 'confidence'],
+        required: ['title', 'author', 'isbn', 'visible_text', 'confidence', 'box'],
       },
     },
     unreadable_count: { type: 'number' },
@@ -36,14 +50,108 @@ const SCHEMA = {
   required: ['books', 'unreadable_count'],
 };
 
-// image: { url } for a public URL, or { data, mediaType } for bytes we downloaded.
-export async function identifyBooks(image, { llm = invokeLLM } = {}) {
-  const args = { prompt: PROMPT, response_json_schema: SCHEMA };
-  if (image.url) args.file_urls = [image.url];
-  else args.images = [image];
-  const result = await llm(args);
-  const books = (result?.books || [])
-    .filter((b) => b.title && b.title.trim())
-    .map((b) => ({ ...b, title: b.title.trim(), author: (b.author || '').trim() }));
-  return { books, unreadable_count: Math.max(0, Math.round(result?.unreadable_count || 0)) };
+const CLOSEUP = `Each image is a close-up of one book from a photo, in order (image 1, image 2, ...). For each image, read:
+- isbn: the ISBN printed on it (usually "ISBN 978-..." above or below the barcode), digits only, or "" if not legible. Copy every digit exactly; never guess one.
+- title and author, if printed, else "".
+Return one entry per image, with its index starting at 1.`;
+
+const CLOSEUP_SCHEMA = {
+  type: 'object',
+  properties: {
+    books: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { index: { type: 'number' }, isbn: { type: 'string' }, title: { type: 'string' }, author: { type: 'string' } },
+        required: ['index', 'isbn', 'title', 'author'],
+      },
+    },
+  },
+  required: ['books'],
+};
+
+const isHeic = (buf, type) => /hei[cf]/i.test(type || '') || /^ftyp(heic|heix|hevc|mif1|msf1)/.test(buf.subarray(4, 12).toString('latin1'));
+
+// Any photo -> upright full-resolution JPEG bytes.
+export async function toJpeg(image) {
+  let buf = typeof image.data === 'string' ? Buffer.from(image.data, 'base64') : Buffer.from(image.data);
+  if (isHeic(buf, image.mediaType)) {
+    const { default: convert } = await import('heic-convert');
+    buf = Buffer.from(await convert({ buffer: buf, format: 'JPEG', quality: 0.92 }));
+  }
+  return sharp(buf).rotate().jpeg({ quality: 90 }).toBuffer();
+}
+
+const clamp = (v) => Math.min(1, Math.max(0, Number(v) || 0));
+export function cropBox(box, pad = 0.02) {
+  const [l, t, r, b] = (box || []).map(clamp);
+  if (!(r > l && b > t)) return null;
+  return [clamp(l - pad), clamp(t - pad), clamp(r + pad), clamp(b + pad)];
+}
+
+export async function crop(jpeg, box, maxSide = 1400) {
+  const { width: W, height: H } = await sharp(jpeg).metadata();
+  const [l, t, r, b] = cropBox(box);
+  const region = { left: Math.floor(l * W), top: Math.floor(t * H), width: Math.max(1, Math.round((r - l) * W)), height: Math.max(1, Math.round((b - t) * H)) };
+  return sharp(jpeg).extract(region).resize(maxSide, maxSide, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer();
+}
+
+const inside = (pt, box) => box && pt[0] >= box[0] - 0.03 && pt[0] <= box[2] + 0.03 && pt[1] >= box[1] - 0.03 && pt[1] <= box[3] + 0.03;
+const centre = (box) => [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+const area = (box) => (box[2] - box[0]) * (box[3] - box[1]);
+
+// image: { data, mediaType } -> { books, unreadable_count, image: { data: jpeg, mediaType } }
+export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsbnBarcodes } = {}) {
+  const jpeg = await toJpeg(image);
+  const preview = await sharp(jpeg).resize(1568, 1568, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
+
+  const [overview, codes] = await Promise.all([
+    llm({ prompt: OVERVIEW, images: [{ data: preview, mediaType: 'image/jpeg' }], response_json_schema: OVERVIEW_SCHEMA }),
+    barcodes({ data: jpeg }).catch((e) => { console.error('barcodes', e.message); return []; }),
+  ]);
+
+  const books = (overview?.books || [])
+    .map((b) => ({
+      title: (b.title || '').trim(),
+      author: (b.author || '').trim(),
+      isbn: validIsbn(b.isbn) || '',
+      visible_text: (b.visible_text || '').trim(),
+      confidence: b.confidence || 'low',
+      box: cropBox(b.box, 0),
+    }))
+    .filter((b) => b.title || b.isbn || b.visible_text);
+
+  // Each decoded barcode belongs to the smallest book box around it.
+  for (const code of codes) {
+    const owners = books.filter((b) => inside(centre(code.box), b.box)).sort((a, b) => area(a.box) - area(b.box));
+    const owner = owners.find((b) => !b.isbn || b.isbn === code.isbn) || null;
+    if (owner) Object.assign(owner, { isbn: code.isbn, isbn_source: 'barcode' });
+    else if (!books.some((b) => b.isbn === code.isbn)) {
+      books.push({ title: '', author: '', isbn: code.isbn, isbn_source: 'barcode', visible_text: '', confidence: 'high', box: cropBox(code.box, 0.08) });
+    }
+  }
+
+  // Close-ups for books still without an ISBN.
+  const need = books.filter((b) => !b.isbn && b.box);
+  if (need.length) {
+    try {
+      const crops = await Promise.all(need.map((b) => crop(jpeg, b.box)));
+      const r = await llm({ prompt: CLOSEUP, images: crops.map((data) => ({ data, mediaType: 'image/jpeg' })), response_json_schema: CLOSEUP_SCHEMA });
+      for (const c of r?.books || []) {
+        const b = need[c.index - 1];
+        if (!b) continue;
+        const isbn = validIsbn(c.isbn);
+        if (isbn) Object.assign(b, { isbn, isbn_source: 'closeup' });
+        if (!b.title && c.title) Object.assign(b, { title: c.title.trim(), author: b.author || (c.author || '').trim() });
+      }
+    } catch (e) {
+      console.error('closeups', e.message);
+    }
+  }
+
+  return {
+    books: books.map((b) => ({ ...b, title: b.title || (b.isbn ? `ISBN ${b.isbn}` : b.visible_text) })),
+    unreadable_count: Math.max(0, Math.round(overview?.unreadable_count || 0)),
+    image: { data: jpeg, mediaType: 'image/jpeg' },
+  };
 }
