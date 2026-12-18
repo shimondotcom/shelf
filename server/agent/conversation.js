@@ -83,17 +83,19 @@ const list = (books) => {
 };
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+// "Sefer Chofetz Chaim Student Size Slipcased Set The Laws of..." -> something readable.
+const short = (t) => {
+  const main = decode(t).split(/[:(]/)[0].trim();
+  return main.length > 45 ? `${main.slice(0, 42).replace(/\s+\S*$/, '')}…` : main;
+};
+
 function describePending(pending) {
   const lines = pending.map((p, i) =>
-    p.match ? `${i + 1}. ${byline(p.match)}?` : `${i + 1}. "${p.guess.visible_text || p.guess.title}" (couldn't make it out)`);
-  const anyGuess = pending.some((p) => p.match);
+    p.match ? `${i + 1}. ${short(p.match.title)}${p.match.author ? `, ${p.match.author}` : ''}?` : `${i + 1}. ${short(p.guess.title || p.guess.visible_text)}?`);
   return [
-    `Not sure about ${pending.length === 1 ? 'this one' : `these ${pending.length}`}:`,
+    pending.length === 1 ? 'Is this right?' : 'Are these right?',
     ...lines,
-    '',
-    anyGuess
-      ? 'Say yes to add the ones with a ?, or just tell me what they are, typed or as a voice note. Say skip to drop them.'
-      : 'Tell me what they are, typed or as a voice note, or say skip.',
+    pending.length === 1 ? 'Say yes, no, or tell me what it is.' : 'Say yes, or tell me which are wrong (typing or a voice note).',
   ].join('\n');
 }
 
@@ -131,10 +133,11 @@ export async function handlePhoto(user, images, deps, state) {
 
   const results = await lookupAll(found, user, deps);
   const existing = deps.existingBooks ? await deps.existingBooks(user) : [];
-  const seen = new Set((state.pending || []).map((p) => key(p.match || p.guess)));
+  const seen = new Set();
   const sure = [];
   const clear = []; // read clearly, not in the catalogue
-  const unsure = [];
+  const unsure = []; // a plausible catalogue match to confirm
+  let unknown = 0; // couldn't identify at all
   const dupes = [];
   const completed = []; // needs_isbn books we can now fill in
   found.forEach((guess, i) => {
@@ -151,7 +154,8 @@ export async function handlePhoto(user, images, deps, state) {
       else dupes.push(tidy(book));
     } else if (match && (match.via === 'isbn' || guess.confidence === 'high')) sure.push(match);
     else if (!match && guess.confidence === 'high') clear.push(guess);
-    else unsure.push({ guess, match });
+    else if (match) unsure.push({ guess, match });
+    else unknown++;
   });
 
   // Books we can read but the catalogue doesn't know: keep them, with a picture.
@@ -166,25 +170,21 @@ export async function handlePhoto(user, images, deps, state) {
   for (const c of completed) {
     try { await deps.updateBook(c.id, c.details, user); filled.push(c.details); } catch (e) { console.error('agent updateBook', e.message); }
   }
-  const pending = [...(state.pending || []), ...unsure, ...failed.map((b) => ({ guess: { title: b.title, author: b.author }, match: b.needs_isbn ? null : b }))];
+  // A new photo starts a new list: earlier unanswered guesses are dropped.
+  const pending = [...unsure, ...failed.map((b) => ({ guess: { title: b.title, author: b.author }, match: b }))];
+  unknown += unreadable;
 
   const addedFull = added.filter((b) => !b.needs_isbn);
   const addedBare = added.filter((b) => b.needs_isbn);
-  const parts = [];
-  if (addedFull.length) parts.push(`Added ${plural(addedFull.length, 'book')}: ${list(addedFull)}.`);
-  if (addedBare.length) {
-    parts.push(`Also added ${list(addedBare)}, but I couldn't find ${addedBare.length === 1 ? 'it' : 'them'} in the book catalogue, so ${addedBare.length === 1 ? 'it has' : 'they have'} no details yet. When you can, send a photo of the back (the ISBN barcode) and I'll fill them in.`);
-  }
-  if (filled.length) parts.push(`Filled in the details for ${list(filled)}.`);
-  if (dupes.length) {
-    parts.push(`${dupes.length === 1 ? '1 book was' : `${dupes.length} books were`} already on your shelf, so I skipped ${dupes.length === 1 ? 'it' : 'them'}. If one is a second copy, just say which.`);
-  }
+  const lines = [];
+  if (addedFull.length) lines.push(`✓ Added ${plural(addedFull.length, 'book')}: ${addedFull.map((b) => short(b.title)).join(', ')}.`);
+  if (addedBare.length) lines.push(`✓ Added ${addedBare.map((b) => short(b.title)).join(', ')} from the photo (no catalogue details yet; a photo of the back fills them in).`);
+  if (filled.length) lines.push(`✓ Filled in details for ${filled.map((b) => short(b.title)).join(', ')}.`);
+  if (dupes.length) lines.push(`Skipped ${dupes.length} already on your shelf.`);
+  if (unknown) lines.push(`Couldn't identify ${plural(unknown, 'book')}. A closer photo of the back${unknown === 1 ? '' : 's'}, sent in HD, would help.`);
+  const parts = [lines.join('\n')];
   if (pending.length) parts.push(describePending(pending));
-  if (unreadable > 0) parts.push(`I couldn't read ${plural(unreadable, 'other book')}. The spine isn't always enough: a photo of the front or back works better.`);
-  if (!found.some((g) => validIsbn(g.isbn)) && (pending.length || addedBare.length)) {
-    parts.push('Tip: a photo of the backs of the books, sent in HD, lets me read the barcodes for exact matches.');
-  }
-  if (!pending.length) parts.push(`See your shelf: ${deps.shelfUrl(user)}`);
+  else if (added.length || filled.length) parts.push(`Your shelf: ${deps.shelfUrl(user)}`);
 
   return { state: { ...state, pending, recent_dupes: dupes }, replies: [parts.join('\n\n')] };
 }
@@ -257,11 +257,11 @@ export async function handleConfirmation(user, text, deps, state) {
   const leftover = [...stillPending, ...failed.map((b) => ({ guess: { title: b.title, author: b.author }, match: b }))];
 
   const parts = [];
-  if (added.length) parts.push(`Added ${list(added)}.`);
+  if (added.length) parts.push(`✓ Added ${added.map((b) => short(b.title)).join(', ')}.`);
   if (skipped && !added.length) parts.push(`Skipped ${skipped === 1 ? 'that one' : 'those'}.`);
   if (failed.length) parts.push(`I couldn't save ${list(failed)}. I'll keep ${failed.length === 1 ? 'it' : 'them'} on the list.`);
   if (leftover.length) parts.push(describePending(leftover));
-  else parts.push(`All done. Send another photo any time, or see your shelf: ${deps.shelfUrl(user)}`);
+  else parts.push(`All done. Your shelf: ${deps.shelfUrl(user)}`);
 
   return { state: { ...state, pending: leftover, recent_dupes: dupes.filter((d) => !copies.includes(d)) }, replies: [parts.join('\n\n')] };
 }

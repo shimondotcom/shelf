@@ -14,8 +14,8 @@ import { validIsbn } from './isbn.js';
 
 const OVERVIEW = `You are looking at a photo someone sent of their books. It may show spines on a shelf, a stack, front covers, or the backs of books laid out side by side.
 
-Identify every distinct book. For each one return:
-- title: the full known title (expand truncated text when you recognise the book). Keep the original language and script (Hebrew stays Hebrew).
+Identify every distinct physical book, once each (a back cover's title, blurb and barcode are all the same book). For each one return:
+- title: the book's title (expand truncated text when you recognise the book), never a quote or blurb from the cover. Keep the original language and script (Hebrew stays Hebrew).
 - author: the author, or "" if you can't tell
 - isbn: the ISBN if you can clearly read it printed on the book, digits only, else "". Never guess a digit.
 - visible_text: the exact text you can actually read for this book
@@ -99,6 +99,25 @@ export async function crop(jpeg, box, maxSide = 1400) {
 const inside = (pt, box) => box && pt[0] >= box[0] - 0.03 && pt[0] <= box[2] + 0.03 && pt[1] >= box[1] - 0.03 && pt[1] <= box[3] + 0.03;
 const centre = (box) => [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
 const area = (box) => (box[2] - box[0]) * (box[3] - box[1]);
+function overlap(a, b) {
+  if (!a || !b) return 0;
+  const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
+  const h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+  if (w <= 0 || h <= 0) return 0;
+  return (w * h) / Math.min(area(a), area(b));
+}
+const rank = { high: 3, medium: 2, low: 1 };
+
+// The model sometimes lists one book several times (a title, then a blurb from the
+// same back cover). Keep one entry per place in the photo: the most confident.
+export function onePerBook(books) {
+  const kept = [];
+  for (const b of [...books].sort((x, y) => (rank[y.confidence] || 0) - (rank[x.confidence] || 0))) {
+    if (kept.some((k) => overlap(k.box, b.box) > 0.5)) continue;
+    kept.push(b);
+  }
+  return books.filter((b) => kept.includes(b));
+}
 
 // image: { data, mediaType } -> { books, unreadable_count, image: { data: jpeg, mediaType } }
 export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsbnBarcodes } = {}) {
@@ -110,7 +129,7 @@ export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsb
     barcodes({ data: jpeg }).catch((e) => { console.error('barcodes', e.message); return []; }),
   ]);
 
-  const books = (overview?.books || [])
+  const listed = (overview?.books || [])
     .map((b) => ({
       title: (b.title || '').trim(),
       author: (b.author || '').trim(),
@@ -120,6 +139,7 @@ export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsb
       box: cropBox(b.box, 0),
     }))
     .filter((b) => b.title || b.isbn || b.visible_text);
+  const books = onePerBook(listed);
 
   // Each decoded barcode belongs to the smallest book box around it.
   for (const code of codes) {
