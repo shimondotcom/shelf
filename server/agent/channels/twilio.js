@@ -39,8 +39,9 @@ export async function downloadMedia({ url, mediaType }) {
   return { data: new Uint8Array(await res.arrayBuffer()), mediaType: res.headers.get('content-type') || mediaType };
 }
 
-export async function sendMessage({ to, from, body }) {
-  const form = new URLSearchParams({ To: to, From: from, Body: body.slice(0, 1600) });
+export async function sendMessage({ to, from, body, mediaUrl }) {
+  const form = new URLSearchParams({ To: to, From: from, Body: (body || '').slice(0, 1600) });
+  if (mediaUrl) form.set('MediaUrl', mediaUrl);
   const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${SID()}/Messages.json`, {
     method: 'POST',
     headers: { Authorization: basic(), 'Content-Type': 'application/x-www-form-urlencoded' },

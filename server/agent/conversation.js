@@ -1,6 +1,6 @@
 // The photo-to-library conversation, independent of the messaging channel.
 //
-//   handleMessage({ user, text, images, audio, isNew }, deps) -> { replies: string[] }
+//   handleMessage({ user, text, images, audio, isNew }, deps) -> { replies: (string | { text, image })[] }
 //
 // A photo goes through: vision model (titles, and ISBNs when the backs are showing)
 // -> catalogue lookup (ISBNdb) -> then each book is one of:
@@ -89,14 +89,55 @@ const short = (t) => {
   return main.length > 45 ? `${main.slice(0, 42).replace(/\s+\S*$/, '')}…` : main;
 };
 
+// Where a book is in the photo, in words: "top left", "in the middle".
+export function position(box) {
+  if (!Array.isArray(box) || box.length !== 4) return '';
+  const x = (box[0] + box[2]) / 2, y = (box[1] + box[3]) / 2;
+  const col = x < 0.36 ? 'left' : x > 0.64 ? 'right' : '';
+  const row = y < 0.36 ? 'top' : y > 0.64 ? 'bottom' : '';
+  if (row && col) return `at ${row} ${col}`;
+  if (row) return `at the ${row}`;
+  if (col) return `on the ${col}`;
+  return 'in the middle';
+}
+
+// "the blue hardcover at top left", so they know which physical book we mean.
+export function describeBook(guess, alone = false) {
+  const looks = decode(guess?.looks).replace(/^(an?|the)\s+/i, '');
+  const where = alone ? '' : position(guess?.box);
+  if (!looks && !where) return '';
+  return `the ${looks || 'book'}${where ? ` ${where}` : ''}`;
+}
+
+const named = (b) => `${short(b.title)}${b.author ? ` by ${b.author}` : ''}`;
+
+// The question about books we aren't sure of. Each one is described by how it looks
+// and where it is, with a cut-out of it when we have one. Returns messages: strings,
+// or { text, image } for a message with a picture.
 function describePending(pending) {
-  const lines = pending.map((p, i) =>
-    p.match ? `${i + 1}. ${short(p.match.title)}${p.match.author ? `, ${p.match.author}` : ''}?` : `${i + 1}. ${short(p.guess.title || p.guess.visible_text)}?`);
-  return [
-    pending.length === 1 ? 'Is this right?' : 'Are these right?',
-    ...lines,
-    pending.length === 1 ? 'Say yes, no, or tell me what it is.' : 'Say yes, or tell me which are wrong (typing or a voice note).',
-  ].join('\n');
+  const what = (p) => named(p.match || { title: p.guess.title || p.guess.visible_text, author: p.guess.author });
+  if (pending.length === 1) {
+    const p = pending[0];
+    const which = p.where ? `${p.where[0].toUpperCase()}${p.where.slice(1)} looks like ${what(p)}. Is that right?` : `Is this ${what(p)}?`;
+    const text = `${which}\nReply yes to add it, no to skip it, or tell me the right title.`;
+    return [p.thumb ? { text, image: p.thumb } : text];
+  }
+  const items = pending.map((p, i) => {
+    const text = `${i + 1}. ${p.where ? `${p.where[0].toUpperCase()}${p.where.slice(1)}: ` : ''}${what(p)}?`;
+    return p.thumb ? { text, image: p.thumb } : text;
+  });
+  const intro = `I'm not sure about ${pending.length} books:`;
+  const outro = 'Reply yes to add them all, or tell me which are wrong (like "2 no" or "1 is Pirkei Avot").';
+  if (items.every((m) => typeof m === 'string')) return [[intro, ...items, outro].join('\n')];
+  return [intro, ...items, outro];
+}
+
+// Text parts, then the pending question: one message when it's all text.
+function compose(parts, pending) {
+  const q = pending.length ? describePending(pending) : [];
+  const text = parts.filter(Boolean).join('\n\n');
+  if (q.length && typeof q[0] === 'string') return [[text, q[0]].filter(Boolean).join('\n\n'), ...q.slice(1)];
+  return [text, ...q].filter(Boolean);
 }
 
 async function lookupAll(guesses, user, deps) {
@@ -137,7 +178,7 @@ export async function handlePhoto(user, images, deps, state) {
   const sure = [];
   const clear = []; // read clearly, not in the catalogue
   const unsure = []; // a plausible catalogue match to confirm
-  let unknown = 0; // couldn't identify at all
+  const unknown = []; // couldn't identify at all
   const dupes = [];
   const completed = []; // needs_isbn books we can now fill in
   found.forEach((guess, i) => {
@@ -155,7 +196,7 @@ export async function handlePhoto(user, images, deps, state) {
     } else if (match && (match.via === 'isbn' || guess.confidence === 'high')) sure.push(match);
     else if (!match && guess.confidence === 'high') clear.push(guess);
     else if (match) unsure.push({ guess, match });
-    else unknown++;
+    else unknown.push(guess);
   });
 
   // Books we can read but the catalogue doesn't know: keep them, with a picture.
@@ -171,8 +212,15 @@ export async function handlePhoto(user, images, deps, state) {
     try { await deps.updateBook(c.id, c.details, user); filled.push(c.details); } catch (e) { console.error('agent updateBook', e.message); }
   }
   // A new photo starts a new list: earlier unanswered guesses are dropped.
+  const alone = found.length === 1;
+  for (const u of unsure) {
+    u.where = describeBook(u.guess, alone);
+    if (deps.cropCover && u.guess.box && prepared[u.guess.imageIndex]) {
+      u.thumb = await deps.cropCover(prepared[u.guess.imageIndex], u.guess.box, user).catch(() => null) || undefined;
+    }
+    u.guess = { title: u.guess.title, author: u.guess.author, visible_text: u.guess.visible_text };
+  }
   const pending = [...unsure, ...failed.map((b) => ({ guess: { title: b.title, author: b.author }, match: b }))];
-  unknown += unreadable;
 
   const addedFull = added.filter((b) => !b.needs_isbn);
   const addedBare = added.filter((b) => b.needs_isbn);
@@ -181,12 +229,14 @@ export async function handlePhoto(user, images, deps, state) {
   if (addedBare.length) lines.push(`✓ Added ${addedBare.map((b) => short(b.title)).join(', ')} from the photo (no catalogue details yet; a photo of the back fills them in).`);
   if (filled.length) lines.push(`✓ Filled in details for ${filled.map((b) => short(b.title)).join(', ')}.`);
   if (dupes.length) lines.push(`Skipped ${dupes.length} already on your shelf.`);
-  if (unknown) lines.push(`Couldn't identify ${plural(unknown, 'book')}. A closer photo of the back${unknown === 1 ? '' : 's'}, sent in HD, would help.`);
-  const parts = [lines.join('\n')];
-  if (pending.length) parts.push(describePending(pending));
-  else if (added.length || filled.length) parts.push(`Your shelf: ${deps.shelfUrl(user)}`);
-
-  return { state: { ...state, pending, recent_dupes: dupes }, replies: [parts.join('\n\n')] };
+  const total = unknown.length + unreadable;
+  if (total) {
+    const seenAs = unknown.map((g) => describeBook(g, alone)).filter(Boolean);
+    const which = seenAs.length === total && total <= 2 ? seenAs.join(' and ') : plural(total, 'book');
+    lines.push(`Couldn't identify ${which}. A closer photo of the back${total === 1 ? '' : 's'}, sent in HD, would help.`);
+  }
+  const shelf = !pending.length && (added.length || filled.length) ? `Your shelf: ${deps.shelfUrl(user)}` : '';
+  return { state: { ...state, pending, recent_dupes: dupes }, replies: compose([lines.join('\n'), shelf], pending) };
 }
 
 // Free-form replies ("the second one is X", a voice note) go through the LLM when
@@ -218,8 +268,8 @@ export async function handleConfirmation(user, text, deps, state) {
   const dupes = state.recent_dupes || [];
   const actions = await readReply(text, pending, dupes, deps);
   if (!actions) {
-    const again = pending.length ? describePending(pending) : 'Send me a photo of your books, or tell me which of the skipped ones is a second copy.';
-    return { state, replies: [`Sorry, I didn't follow. ${again}`] };
+    if (!pending.length) return { state, replies: ["Sorry, I didn't follow. Send me a photo of your books, or tell me which of the skipped ones is a second copy."] };
+    return { state, replies: compose(["Sorry, I didn't follow."], pending) };
   }
 
   const decided = new Map(); // index -> { add: book } | { skip: true }
@@ -260,10 +310,9 @@ export async function handleConfirmation(user, text, deps, state) {
   if (added.length) parts.push(`✓ Added ${added.map((b) => short(b.title)).join(', ')}.`);
   if (skipped && !added.length) parts.push(`Skipped ${skipped === 1 ? 'that one' : 'those'}.`);
   if (failed.length) parts.push(`I couldn't save ${list(failed)}. I'll keep ${failed.length === 1 ? 'it' : 'them'} on the list.`);
-  if (leftover.length) parts.push(describePending(leftover));
-  else parts.push(`All done. Your shelf: ${deps.shelfUrl(user)}`);
+  if (!leftover.length) parts.push(`All done. Your shelf: ${deps.shelfUrl(user)}`);
 
-  return { state: { ...state, pending: leftover, recent_dupes: dupes.filter((d) => !copies.includes(d)) }, replies: [parts.join('\n\n')] };
+  return { state: { ...state, pending: leftover, recent_dupes: dupes.filter((d) => !copies.includes(d)) }, replies: compose(parts, leftover) };
 }
 
 const WANTS_LINK = /^(link|web|website|site|login|log in|sign in|my shelf|shelf|open shelf)[.!?]*$/i;
@@ -298,5 +347,8 @@ export async function handleMessage({ user, text, images = [], audio = null, isN
   else if (audio && !heard) out = { state, replies: ["Sorry, I couldn't make out that voice note. Try again, or type it."] };
   else out = { state, replies: [HELP] };
   await deps.saveState(user, { ...out.state, updated_at: new Date().toISOString() });
-  return { replies: heard ? [`(Heard: "${heard}")\n\n${out.replies[0]}`, ...out.replies.slice(1)] : out.replies };
+  if (!heard) return { replies: out.replies };
+  const [first, ...more] = out.replies;
+  const prefix = `(Heard: "${heard}")`;
+  return { replies: [typeof first === 'string' ? `${prefix}\n\n${first}` : prefix, ...(typeof first === 'string' ? [] : [first]), ...more] };
 }

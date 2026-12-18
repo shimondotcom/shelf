@@ -19,6 +19,7 @@ Identify every distinct physical book, once each (a back cover's title, blurb an
 - author: the author, or "" if you can't tell
 - isbn: the ISBN if you can clearly read it printed on the book, digits only, else "". Never guess a digit.
 - visible_text: the exact text you can actually read for this book
+- looks: 2 to 5 plain words so the owner can spot it, colour first, e.g. "blue hardcover", "white paperback with red title"
 - confidence: "high" if you are sure which book it is; "medium" if you are inferring from partial text; "low" if you are mostly guessing
 - box: where the whole book is in the photo, as [left, top, right, bottom] fractions of the image width and height (0 to 1)
 
@@ -39,10 +40,11 @@ const OVERVIEW_SCHEMA = {
           author: { type: 'string' },
           isbn: { type: 'string' },
           visible_text: { type: 'string' },
+          looks: { type: 'string' },
           confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
           box: { type: 'array', items: { type: 'number' } },
         },
-        required: ['title', 'author', 'isbn', 'visible_text', 'confidence', 'box'],
+        required: ['title', 'author', 'isbn', 'visible_text', 'looks', 'confidence', 'box'],
       },
     },
     unreadable_count: { type: 'number' },
@@ -135,6 +137,7 @@ export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsb
       author: (b.author || '').trim(),
       isbn: validIsbn(b.isbn) || '',
       visible_text: (b.visible_text || '').trim(),
+      looks: (b.looks || '').trim(),
       confidence: b.confidence || 'low',
       box: cropBox(b.box, 0),
     }))
@@ -147,7 +150,7 @@ export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsb
     const owner = owners.find((b) => !b.isbn || b.isbn === code.isbn) || null;
     if (owner) Object.assign(owner, { isbn: code.isbn, isbn_source: 'barcode' });
     else if (!books.some((b) => b.isbn === code.isbn)) {
-      books.push({ title: '', author: '', isbn: code.isbn, isbn_source: 'barcode', visible_text: '', confidence: 'high', box: cropBox(code.box, 0.08) });
+      books.push({ title: '', author: '', isbn: code.isbn, isbn_source: 'barcode', visible_text: '', looks: '', confidence: 'high', box: cropBox(code.box, 0.08) });
     }
   }
 

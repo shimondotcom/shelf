@@ -53,7 +53,7 @@ export default function AgentSim() {
       const body = await res.json().catch(() => ({}));
       if (res.status === 401) setSignedIn(false);
       const replies = res.ok ? body.replies : [`Error: ${body.error || res.status}`];
-      setMessages((m) => [...m, ...replies.map((r) => ({ from: "agent", text: r }))]);
+      setMessages((m) => [...m, ...replies.map((r) => (typeof r === "string" ? { from: "agent", text: r } : { from: "agent", text: r.text, image: r.image }))]);
     } catch (e) {
       setMessages((m) => [...m, { from: "agent", text: `Error: ${e.message}` }]);
     } finally {

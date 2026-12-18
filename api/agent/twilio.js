@@ -16,7 +16,10 @@ async function respond(inbound, user, isNew) {
     const images = await Promise.all(inbound.media.slice(0, 4).map(downloadMedia));
     const audio = inbound.audio[0] ? await downloadMedia(inbound.audio[0]) : null;
     const { replies } = await handleMessage({ user, text: inbound.text, images, audio, isNew }, shelfDeps);
-    for (const body of replies) await sendMessage({ to: inbound.from, from: inbound.to, body });
+    for (const r of replies) {
+      const msg = typeof r === 'string' ? { body: r } : { body: r.text, mediaUrl: r.image };
+      await sendMessage({ to: inbound.from, from: inbound.to, ...msg });
+    }
   } catch (e) {
     console.error('agent twilio', e);
     await sendMessage({ to: inbound.from, from: inbound.to, body: 'Sorry, something went wrong on my end. Try that again in a minute.' }).catch(() => {});
