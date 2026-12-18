@@ -226,3 +226,20 @@ test('unsure and unknown books are described by look and place, with a picture',
   assert.equal(q.image, 'https://img/ove.jpg');
   assert.match(q.text, /^The blue hardcover at top left looks like A Man Called Ove by Fredrik Backman\. Is that right\?/);
 });
+
+test('the photo comes back marked: numbers for guesses, * for unknown books', async () => {
+  const { deps } = fakeDeps({
+    books: [
+      { title: 'A Man Called Ove', author: '', visible_text: 'A MAN CALL', confidence: 'medium', looks: 'blue hardcover', box: [0.05, 0.05, 0.3, 0.3] },
+      { title: 'The Overs', author: '', visible_text: 'THE OVERS', confidence: 'low', looks: 'red paperback', box: [0.7, 0.7, 0.95, 0.95] },
+    ],
+    unreadable_count: 0,
+  });
+  let marks;
+  deps.markPhoto = async (_img, m) => { marks = m; return 'https://img/marked.jpg'; };
+  const r = await handleMessage({ user: { id: 'u1', email: 'd@example.com' }, images: [{ url: 'x' }] }, deps);
+  assert.deepEqual(marks.map((m) => m.label), ['1', '*']);
+  assert.equal(r.replies[0].image, 'https://img/marked.jpg');
+  assert.match(r.replies[0].text, /Couldn't identify the book marked \* in the photo\./);
+  assert.match(r.replies[0].text, /Book 1 in the photo \(the blue hardcover at top left\) looks like A Man Called Ove/);
+});

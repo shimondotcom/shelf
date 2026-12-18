@@ -212,10 +212,21 @@ export async function handlePhoto(user, images, deps, state) {
     try { await deps.updateBook(c.id, c.details, user); filled.push(c.details); } catch (e) { console.error('agent updateBook', e.message); }
   }
   // A new photo starts a new list: earlier unanswered guesses are dropped.
+  // The books we ask about are marked on their photo: numbers for our guesses, * for
+  // the ones we couldn't identify, so they know which to answer about or retake.
   const alone = found.length === 1;
-  for (const u of unsure) {
-    u.where = describeBook(u.guess, alone);
-    if (deps.cropCover && u.guess.box && prepared[u.guess.imageIndex]) {
+  let marked = null;
+  const toMark = [...unsure.map((u, i) => ({ g: u.guess, label: String(i + 1), color: '#d97706' })), ...unknown.map((g) => ({ g, label: '*', color: '#dc2626' }))]
+    .filter((m) => m.g.box);
+  if (deps.markPhoto && toMark.length) {
+    const idx = toMark[0].g.imageIndex;
+    const marks = toMark.filter((m) => m.g.imageIndex === idx).map((m) => ({ box: m.g.box, label: m.label, color: m.color }));
+    marked = await deps.markPhoto(prepared[idx], marks, user).catch((e) => { console.error('agent markPhoto', e.message); return null; });
+  }
+  for (const [i, u] of unsure.entries()) {
+    const look = describeBook(u.guess, alone);
+    u.where = marked && u.guess.box ? `${unsure.length === 1 ? 'book' : 'number'} ${i + 1} in the photo${look ? ` (${look})` : ''}` : look;
+    if (!marked && deps.cropCover && u.guess.box && prepared[u.guess.imageIndex]) {
       u.thumb = await deps.cropCover(prepared[u.guess.imageIndex], u.guess.box, user).catch(() => null) || undefined;
     }
     u.guess = { title: u.guess.title, author: u.guess.author, visible_text: u.guess.visible_text };
@@ -231,12 +242,16 @@ export async function handlePhoto(user, images, deps, state) {
   if (dupes.length) lines.push(`Skipped ${dupes.length} already on your shelf.`);
   const total = unknown.length + unreadable;
   if (total) {
+    const starred = marked ? unknown.filter((g) => g.box).length : 0;
     const seenAs = unknown.map((g) => describeBook(g, alone)).filter(Boolean);
-    const which = seenAs.length === total && total <= 2 ? seenAs.join(' and ') : plural(total, 'book');
+    let which = seenAs.length === total && total <= 2 ? seenAs.join(' and ') : plural(total, 'book');
+    if (starred) which = starred === total ? `the ${starred === 1 ? 'book' : 'books'} marked * in the photo` : `${plural(total, 'book')} (the ones marked * in the photo, and ${total - starred} I couldn't read at all)`;
     lines.push(`Couldn't identify ${which}. A closer photo of the back${total === 1 ? '' : 's'}, sent in HD, would help.`);
   }
   const shelf = !pending.length && (added.length || filled.length) ? `Your shelf: ${deps.shelfUrl(user)}` : '';
-  return { state: { ...state, pending, recent_dupes: dupes }, replies: compose([lines.join('\n'), shelf], pending) };
+  const replies = compose([lines.join('\n'), shelf], pending);
+  if (marked) replies[0] = { text: replies[0], image: marked };
+  return { state: { ...state, pending, recent_dupes: dupes }, replies };
 }
 
 // Free-form replies ("the second one is X", a voice note) go through the LLM when

@@ -178,3 +178,36 @@ export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsb
     image: { data: jpeg, mediaType: 'image/jpeg' },
   };
 }
+
+// Stroke glyphs on a 10x16 grid, so labels draw without relying on fonts being
+// installed on the server.
+const GLYPHS = {
+  0: 'M0,0 H10 V16 H0 Z', 1: 'M2,3 L5,0 V16', 2: 'M0,0 H10 V8 H0 V16 H10', 3: 'M0,0 H10 V16 H0 M0,8 H10',
+  4: 'M0,0 V8 H10 M10,0 V16', 5: 'M10,0 H0 V8 H10 V16 H0', 6: 'M10,0 H0 V16 H10 V8 H0', 7: 'M0,0 H10 V16',
+  8: 'M0,0 H10 V16 H0 Z M0,8 H10', 9: 'M10,8 H0 V0 H10 V16 H0', '*': 'M5,1 V15 M0,4.5 L10,11.5 M0,11.5 L10,4.5',
+};
+
+// The photo with a box and a label on each book we need to ask about:
+// marks = [{ box, label: '1' | '*', color }]. Returns a JPEG, at most 1600px.
+export async function annotate(jpeg, marks) {
+  const img = sharp(jpeg).resize(1600, 1600, { fit: 'inside', withoutEnlargement: true });
+  const small = await img.jpeg({ quality: 85 }).toBuffer();
+  const { width: W, height: H } = await sharp(small).metadata();
+  const unit = Math.max(W, H) / 1600;
+  const stroke = Math.max(3, Math.round(5 * unit));
+  const r = Math.round(34 * unit);
+  const shapes = marks.filter((m) => m.box).map((m) => {
+    const [l, t, rr, b] = m.box;
+    const x = l * W, y = t * H, w = (rr - l) * W, h = (b - t) * H;
+    const cx = Math.min(W - r, Math.max(r, x + w / 2)), cy = Math.min(H - r, Math.max(r, y + h / 2));
+    const chars = String(m.label).split('').filter((c) => GLYPHS[c]);
+    const s = (r * 0.9) / 16; // glyph scale
+    const gw = 10 * s, gap = 4 * s, total = chars.length * gw + (chars.length - 1) * gap;
+    const glyphs = chars.map((c, i) =>
+      `<path d="${GLYPHS[c]}" transform="translate(${cx - total / 2 + i * (gw + gap)},${cy - 8 * s}) scale(${s})" fill="none" stroke="#fff" stroke-width="${(stroke * 0.8) / s}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${m.color}" stroke-width="${stroke}" rx="${stroke * 2}"/>`
+      + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${m.color}" stroke="#fff" stroke-width="${stroke * 0.6}"/>${glyphs}`;
+  }).join('');
+  const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${shapes}</svg>`);
+  return sharp(small).composite([{ input: svg }]).jpeg({ quality: 85 }).toBuffer();
+}

@@ -4,7 +4,7 @@ import { createEntities } from '../../lib/entities.js';
 import { admin, invokeFunction, setRegistry } from '../base44.js';
 import { handlers } from '../registry.js';
 import { randomUUID } from 'node:crypto';
-import { identifyBooks, crop } from './vision.js';
+import { identifyBooks, crop, annotate } from './vision.js';
 import { interpretReply } from './interpret.js';
 import { transcribeAudio } from '../llm.js';
 
@@ -93,6 +93,15 @@ export const shelfDeps = {
   },
 
   // Cut one book out of the photo and store it as its cover.
+  // Their photo with the books we're asking about marked, as a public URL.
+  async markPhoto(image, marks, user) {
+    const jpeg = await annotate(image.data, marks);
+    const path = `agent/${user.id}/marked-${randomUUID()}.jpg`;
+    const { error } = await admin.storage.from('covers').upload(path, jpeg, { contentType: 'image/jpeg' });
+    if (error) throw error;
+    return admin.storage.from('covers').getPublicUrl(path).data.publicUrl;
+  },
+
   async cropCover(image, box, user) {
     const jpeg = await crop(image.data, box, 800);
     const path = `agent/${user.id}/${randomUUID()}.jpg`;
