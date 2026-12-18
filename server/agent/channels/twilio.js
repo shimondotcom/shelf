@@ -1,0 +1,58 @@
+// Twilio transport for the agent: one webhook serves both SMS/MMS and WhatsApp
+// ("whatsapp:+1..." addresses). Inbound messages are acknowledged at once and the
+// real reply is sent through the REST API, because reading a photo can take longer
+// than Twilio's 15 second webhook timeout.
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+const SID = () => process.env.TWILIO_ACCOUNT_SID;
+const TOKEN = () => process.env.TWILIO_AUTH_TOKEN;
+const basic = () => 'Basic ' + Buffer.from(`${SID()}:${TOKEN()}`).toString('base64');
+
+// https://www.twilio.com/docs/usage/security#validating-requests
+export function validSignature(url, params, signature, authToken = TOKEN()) {
+  if (!authToken || !signature) return false;
+  const data = url + Object.keys(params).sort().map((k) => k + params[k]).join('');
+  const expected = createHmac('sha1', authToken).update(Buffer.from(data, 'utf8')).digest('base64');
+  const a = Buffer.from(expected);
+  const b = Buffer.from(signature);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+// Webhook form fields -> channel-neutral inbound message.
+export function parseInbound(params) {
+  const count = Number(params.NumMedia || 0);
+  const media = [];
+  for (let i = 0; i < count; i++) {
+    const type = params[`MediaContentType${i}`] || '';
+    if (type.startsWith('image/')) media.push({ url: params[`MediaUrl${i}`], mediaType: type });
+  }
+  return { from: params.From, to: params.To, text: params.Body || '', media };
+}
+
+// Twilio media URLs need the account credentials, so download them ourselves
+// rather than handing the URL to the model.
+export async function downloadMedia({ url, mediaType }) {
+  const res = await fetch(url, { headers: { Authorization: basic() }, redirect: 'follow' });
+  if (!res.ok) throw new Error(`media download failed: ${res.status}`);
+  return { data: new Uint8Array(await res.arrayBuffer()), mediaType: res.headers.get('content-type') || mediaType };
+}
+
+export async function sendMessage({ to, from, body }) {
+  const form = new URLSearchParams({ To: to, From: from, Body: body.slice(0, 1600) });
+  const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${SID()}/Messages.json`, {
+    method: 'POST',
+    headers: { Authorization: basic(), 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: form,
+  });
+  if (!res.ok) throw new Error(`twilio send failed: ${res.status} ${await res.text()}`);
+  return res.json();
+}
+
+const escapeXml = (s) => s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+
+export function twiml(message) {
+  const body = message ? `<Message>${escapeXml(message)}</Message>` : '';
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?><Response>${body}</Response>`, {
+    headers: { 'Content-Type': 'text/xml' },
+  });
+}
