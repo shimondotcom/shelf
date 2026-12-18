@@ -28,6 +28,15 @@
 import { parseConfirmation } from './parse.js';
 import { validIsbn } from './isbn.js';
 
+// Shared share of two [l, t, r, b] boxes, relative to the smaller one.
+function overlap(a, b) {
+  const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
+  const h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+  if (w <= 0 || h <= 0) return 0;
+  const area = (x) => Math.max(1e-6, (x[2] - x[0]) * (x[3] - x[1]));
+  return (w * h) / Math.min(area(a), area(b));
+}
+
 export { validIsbn };
 
 const MAX_LISTED = 12;
@@ -198,6 +207,14 @@ export async function handlePhoto(user, images, deps, state) {
     else if (match) unsure.push({ guess, match });
     else unknown.push(guess);
   });
+
+  // An unidentified entry on top of a book we did identify is that same book (a blurb,
+  // or a box the model drew twice): don't count it again.
+  const placed = found.filter((g) => g.box && !unknown.includes(g));
+  for (let i = unknown.length - 1; i >= 0; i--) {
+    const u = unknown[i];
+    if (u.box && placed.some((g) => g.imageIndex === u.imageIndex && overlap(g.box, u.box) > 0.3)) unknown.splice(i, 1);
+  }
 
   // Books we can read but the catalogue doesn't know: keep them, with a picture.
   const homemade = [];

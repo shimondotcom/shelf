@@ -243,3 +243,31 @@ test('the photo comes back marked: numbers for guesses, * for unknown books', as
   assert.match(r.replies[0].text, /Couldn't identify the book marked \* in the photo\./);
   assert.match(r.replies[0].text, /Book 1 in the photo \(the blue hardcover at top left\) looks like A Man Called Ove/);
 });
+
+test('an unidentified entry on top of an identified book is not counted twice', async () => {
+  const { deps } = fakeDeps({
+    books: [
+      { title: 'Piranesi', author: 'Susanna Clarke', visible_text: 'PIRANESI', confidence: 'high', box: [0.2, 0.3, 0.5, 0.6] },
+      { title: 'Open my eyes that I may gaze', author: '', visible_text: 'Open my eyes', confidence: 'low', box: [0.22, 0.32, 0.48, 0.5] },
+    ],
+    unreadable_count: 0,
+  });
+  deps.existingBooks = async () => [{ title: 'Piranesi', author: 'Clarke', isbn: '' }];
+  const r = await handleMessage({ user: { id: 'u1', email: 'd@example.com' }, images: [{ url: 'x' }] }, deps);
+  assert.match(r.replies[0], /Skipped 1 already on your shelf/);
+  assert.doesNotMatch(r.replies[0], /Couldn't identify/);
+});
+
+test('a barcode just outside the model\'s rough box still goes to that book', async () => {
+  const { identifyBooks } = await import('../server/agent/vision.js');
+  const sharp = (await import('sharp')).default;
+  const data = await sharp({ create: { width: 400, height: 600, channels: 3, background: '#888' } }).jpeg().toBuffer();
+  const llm = async ({ prompt }) => (/close-up/.test(prompt) ? { books: [] } : {
+    books: [{ title: 'The Inner Dimension', author: '', isbn: '', visible_text: 'Open my eyes', looks: 'brown hardcover', confidence: 'medium', box: [0.2, 0.3, 0.5, 0.55] }],
+    unreadable_count: 0,
+  });
+  const barcodes = async () => [{ isbn: '9789655320589', box: [0.4, 0.58, 0.5, 0.62] }];
+  const r = await identifyBooks({ data, mediaType: 'image/jpeg' }, { llm, barcodes });
+  assert.equal(r.books.length, 1);
+  assert.equal(r.books[0].isbn, '9789655320589');
+});

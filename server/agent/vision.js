@@ -99,9 +99,11 @@ export async function crop(jpeg, box, maxSide = 1400) {
 }
 
 const inside = (pt, box) => box && pt[0] >= box[0] - 0.03 && pt[0] <= box[2] + 0.03 && pt[1] >= box[1] - 0.03 && pt[1] <= box[3] + 0.03;
+// How far a point is from a box (0 when inside).
+const gap = (pt, box) => Math.hypot(Math.max(box[0] - pt[0], 0, pt[0] - box[2]), Math.max(box[1] - pt[1], 0, pt[1] - box[3]));
 const centre = (box) => [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
 const area = (box) => (box[2] - box[0]) * (box[3] - box[1]);
-function overlap(a, b) {
+export function overlap(a, b) {
   if (!a || !b) return 0;
   const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
   const h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
@@ -146,8 +148,11 @@ export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsb
 
   // Each decoded barcode belongs to the smallest book box around it.
   for (const code of codes) {
-    const owners = books.filter((b) => inside(centre(code.box), b.box)).sort((a, b) => area(a.box) - area(b.box));
-    const owner = owners.find((b) => !b.isbn || b.isbn === code.isbn) || null;
+    const at = centre(code.box);
+    const owners = books.filter((b) => inside(at, b.box)).sort((a, b) => area(a.box) - area(b.box));
+    // The model's boxes are rough: failing a box around it, the nearest book without an ISBN.
+    const near = books.filter((b) => b.box && !b.isbn && gap(at, b.box) < 0.15).sort((a, b) => gap(at, a.box) - gap(at, b.box));
+    const owner = owners.find((b) => !b.isbn || b.isbn === code.isbn) || near[0] || null;
     if (owner) Object.assign(owner, { isbn: code.isbn, isbn_source: 'barcode' });
     else if (!books.some((b) => b.isbn === code.isbn)) {
       books.push({ title: '', author: '', isbn: code.isbn, isbn_source: 'barcode', visible_text: '', looks: '', confidence: 'high', box: cropBox(code.box, 0.08) });
