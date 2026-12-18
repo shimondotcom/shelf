@@ -1,6 +1,6 @@
 // /agent-sim — try the texting agent without a phone number. Looks like a message
 // thread; sends to /api/agent/sim, which runs the same conversation as the Twilio
-// webhook and writes to your real shelf. Admins only.
+// webhook and writes to your real shelf. Open to any signed-in user; unlisted.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/api/base44Client";
