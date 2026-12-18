@@ -277,6 +277,8 @@ const HELP = [
 
 export async function handleMessage({ user, text, images = [], audio = null, isNew = false }, deps) {
   const state = (await deps.loadState(user)) || {};
+  // Older versions kept already-owned books on the pending list; they're skipped now.
+  if (state.pending) state.pending = state.pending.filter((p) => !p.duplicate);
   let said = String(text || '').trim();
   let heard = '';
   if (audio && deps.transcribe) {
