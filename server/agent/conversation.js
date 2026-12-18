@@ -13,6 +13,7 @@
 //   addBooks(user, books)       -> { added: [book], failed: [book] }
 //   loadState(user) / saveState(user, state)
 //   shelfUrl(user)              -> link to their shelf on the web
+//   signInLink(user)            -> optional; one-tap sign-in link, sent when they text "link"
 
 import { parseConfirmation } from './parse.js';
 
@@ -142,15 +143,26 @@ export async function handleConfirmation(user, text, deps, state) {
   return { state: { ...state, pending: leftover }, replies: [parts.join('\n\n')] };
 }
 
+const WANTS_LINK = /^(link|web|website|site|login|log in|sign in|my shelf|shelf|open shelf)[.!?]*$/i;
+
+const welcome = (user) => [
+  `Hi${user.full_name ? ` ${user.full_name.split(' ')[0]}` : ''}, welcome to Shelf! Your number is your account, no app or password needed.`,
+  'Text me a photo of your books, spines facing out, and I\'ll add them to your shelf. Up to about 20 books per photo works well.',
+].join('\n\n');
+
 const HELP = [
   "Hi, I'm Shelf. Text me a photo of your books, spines facing out, and I'll add them to your shelf.",
   'Up to about 20 books per photo works well. Send as many photos as you like.',
 ].join('\n');
 
-export async function handleMessage({ user, text, images = [] }, deps) {
+export async function handleMessage({ user, text, images = [], isNew = false }, deps) {
   const state = (await deps.loadState(user)) || {};
   let out;
-  if (images.length) out = await handlePhoto(user, images, deps, state);
+  if (isNew && !images.length) out = { state, replies: [welcome(user)] };
+  else if (images.length) out = await handlePhoto(user, images, deps, state);
+  else if (WANTS_LINK.test(String(text || '').trim()) && deps.signInLink) {
+    out = { state, replies: [`Here's your shelf on the web (the link signs you in, so don't share it): ${await deps.signInLink(user)}`] };
+  }
   else if (state.pending?.length && text?.trim()) out = await handleConfirmation(user, text, deps, state);
   else out = { state, replies: [HELP] };
   await deps.saveState(user, { ...out.state, updated_at: new Date().toISOString() });

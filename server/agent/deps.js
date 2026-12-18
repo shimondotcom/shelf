@@ -9,11 +9,12 @@ setRegistry(handlers);
 const db = createEntities(admin);
 const APP_URL = process.env.APP_URL || 'https://shelf.is';
 
-// The digits that identify a phone number regardless of formatting: the last 10
-// for North American numbers typed without +1, otherwise all of them.
+// The digits that identify a phone number regardless of how it was typed: the last
+// 9, which drops country codes and trunk zeros (Israel: 054-123-4567 and
+// +972 54 123 4567; US: (555) 123-4567 and +1 555 123 4567).
 export function phoneKey(raw) {
   const digits = String(raw || '').replace(/^whatsapp:/, '').replace(/\D/g, '');
-  return digits.length >= 10 ? digits.slice(-10) : digits;
+  return digits.length >= 9 ? digits.slice(-9) : digits;
 }
 
 // Prototype: users type their number freely on the Profile page, so match on
@@ -106,6 +107,8 @@ export const shelfDeps = {
   async saveState(user, state) {
     await db.User.update(user.id, { agent_state: state });
   },
+
+  signInLink: async (user) => (await import('./identity.js')).signInLink(user),
 
   shelfUrl: (user) => (user.username ? `${APP_URL}/shelf/${user.username}` : `${APP_URL}/dashboard`),
 };

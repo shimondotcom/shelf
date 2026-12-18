@@ -20,6 +20,7 @@ const ScanQR = lazy(() => import('./pages/ScanQR'));
 const Analytics = lazy(() => import('./pages/Analytics'));
 const Profile = lazy(() => import('./pages/Profile'));
 const AgentSim = lazy(() => import('./pages/AgentSim'));
+const AuthLink = lazy(() => import('./pages/AuthLink'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Friends = lazy(() => import('./pages/Friends'));
@@ -95,6 +96,7 @@ const AnimatedRoutes = () => {
         <Route path="/welcome" element={wrap(<Welcome />)} />
         <Route path="/profile" element={wrap(<Profile />)} />
         <Route path="/agent-sim" element={wrap(<AgentSim />)} />
+        <Route path="/auth/link" element={wrap(<AuthLink />)} />
         <Route path="/extension/:extensionId/:action" element={wrap(<ExtensionResponse />)} />
         <Route path="/make-available/:bookId" element={wrap(<MakeAvailable />)} />
         <Route path="/unsubscribe/:token" element={wrap(<Unsubscribe />)} />

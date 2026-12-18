@@ -107,3 +107,13 @@ test('twilio signature and inbound parsing', () => {
 test('bare numbers continue the previous command', () => {
   assert.deepEqual(parseConfirmation('skip 1, 3', 3).actions, [{ kind: 'reject', n: 1 }, { kind: 'reject', n: 3 }]);
 });
+
+test('new WhatsApp user gets a welcome; "link" sends a sign-in link', async () => {
+  const { deps } = fakeDeps({ books: [], unreadable_count: 0 });
+  deps.signInLink = async () => 'https://shelf.is/auth/link?token_hash=abc';
+  const user = { id: 'u', full_name: 'Dana Levi' };
+  const hi = await handleMessage({ user, text: 'hi', isNew: true }, deps);
+  assert.match(hi.replies[0], /^Hi Dana, welcome to Shelf/);
+  const link = await handleMessage({ user, text: 'Link' }, deps);
+  assert.match(link.replies[0], /auth\/link\?token_hash=abc/);
+});

@@ -1,18 +1,20 @@
 // POST /api/agent/twilio — Twilio Messaging webhook (SMS/MMS and WhatsApp).
-// Set this URL as the "A message comes in" webhook on the Twilio number.
+// Set this URL as the "A message comes in" webhook on the Twilio number, or on the
+// WhatsApp sandbox (Messaging > Try it out > Send a WhatsApp message > Sandbox settings).
 // Needs TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN; off (503) without them.
 import { waitUntil } from '@vercel/functions';
 import { handleMessage } from '../../server/agent/conversation.js';
-import { shelfDeps, findUserByPhone } from '../../server/agent/deps.js';
+import { shelfDeps } from '../../server/agent/deps.js';
+import { resolveSender } from '../../server/agent/identity.js';
 import { validSignature, parseInbound, downloadMedia, sendMessage, twiml } from '../../server/agent/channels/twilio.js';
 
 export const maxDuration = 120;
 const APP_URL = process.env.APP_URL || 'https://shelf.is';
 
-async function respond(inbound, user) {
+async function respond(inbound, user, isNew) {
   try {
     const images = await Promise.all(inbound.media.slice(0, 4).map(downloadMedia));
-    const { replies } = await handleMessage({ user, text: inbound.text, images }, shelfDeps);
+    const { replies } = await handleMessage({ user, text: inbound.text, images, isNew }, shelfDeps);
     for (const body of replies) await sendMessage({ to: inbound.from, from: inbound.to, body });
   } catch (e) {
     console.error('agent twilio', e);
@@ -31,11 +33,12 @@ export async function POST(request) {
   }
 
   const inbound = parseInbound(params);
-  const user = await findUserByPhone(inbound.from);
+  // WhatsApp senders get an account on first message; SMS numbers must already be on a profile.
+  const { user, isNew } = await resolveSender({ from: inbound.from, profileName: params.ProfileName });
   if (!user) {
     return twiml(`Hi, I'm Shelf! I don't know this number yet. Add it to your profile at ${APP_URL}/profile, then text me a photo of your books.`);
   }
 
-  waitUntil(respond(inbound, user));
+  waitUntil(respond(inbound, user, isNew));
   return twiml(inbound.media.length ? 'Got it, reading your books…' : '');
 }
