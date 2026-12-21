@@ -2,7 +2,9 @@
 -- "Notify Waitlist When Book Returned"). When a book's status changes to 'available',
 -- Postgres calls the app's hook endpoint, which runs notifyWaitlist / notifyWaitlistNext.
 -- Apply at cutover, once shelf.is points at Vercel. Replace :hook_secret with DB_HOOK_SECRET.
+-- Self-hosting: also replace https://shelf.is with your own deployment URL.
 create extension if not exists pg_net;
+create schema if not exists migration;
 
 create table if not exists migration.settings (key text primary key, value text not null);
 insert into migration.settings (key, value) values
