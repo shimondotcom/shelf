@@ -23,17 +23,6 @@ export default function SiteFooter({ width = "max-w-6xl" }) {
       </div>
       <div className={`${width} mx-auto safe-x pb-8 text-center md:text-left`}>
         <p className="text-xs text-muted-foreground">
-          Made with love for books by{" "}
-          <a href="https://www.shimon.com" target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">
-            Shimon
-          </a>
-          . Shelf is{" "}
-          <a href="https://github.com/shimondotcom/shelf" target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">
-            open source
-          </a>
-          .
-        </p>
-        <p className="mt-1 text-xs text-muted-foreground">
           © {new Date().getFullYear()} Ageless Industries, LLC
         </p>
       </div>
