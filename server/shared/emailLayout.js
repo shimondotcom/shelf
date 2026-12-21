@@ -64,11 +64,12 @@ function button(label, url, variant = "primary", opts = {}) {
   </tr>
 </table>`;
 }
-function buttons(primary, secondary) {
+function buttons(primary, secondary, align = "left") {
   if (!primary && !secondary) return "";
+  const opts = align === "center" ? { align, margin: "0 auto 12px" } : { margin: "0 0 12px" };
   let html = `<div style="margin:28px 0 4px;">`;
-  if (primary) html += button(primary.label, primary.url, "primary", { margin: "0 0 12px" });
-  if (secondary) html += button(secondary.label, secondary.url, "secondary", { margin: "0 0 12px" });
+  if (primary) html += button(primary.label, primary.url, "primary", opts);
+  if (secondary) html += button(secondary.label, secondary.url, "secondary", opts);
   return html + `</div>`;
 }
 function coverPlaceholder(width, height) {
@@ -217,7 +218,7 @@ ${pre}
                 <td class="sh-pad" style="padding:40px 40px 36px;font-family:${FONT_SANS};font-size:16px;line-height:1.6;color:${C.ink};text-align:left;">
                   ${eyebrow}${h1}
                   ${opts.bodyHtml || ""}
-                  ${buttons(opts.cta, opts.secondaryCta)}
+                  ${buttons(opts.cta, opts.secondaryCta, opts.ctaAlign)}
                   ${opts.afterCtaHtml || ""}
                 </td>
               </tr>
