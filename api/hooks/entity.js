@@ -1,6 +1,6 @@
 // POST /api/hooks/entity — called by the Postgres trigger on books (pg_net).
 import { handlers } from '../../server/registry.js';
-import { setRegistry, invokeFunction } from '../../server/base44.js';
+import { setRegistry, invokeFunction } from '../../server/client.js';
 
 setRegistry(handlers);
 

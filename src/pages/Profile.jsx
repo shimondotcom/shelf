@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link, useNavigate } from "react-router-dom";
 import { LogOut, Trash2, Save, User, Copy, Check } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,7 +30,7 @@ export default function Profile() {
   // Auto-assign a username so every user always has a short shareable URL.
   useEffect(() => {
     if (user && !user.username) {
-      base44.functions.invoke("ensureUsername", {}).then((res) => {
+      api.functions.invoke("ensureUsername", {}).then((res) => {
         const assigned = res?.data?.username;
         if (assigned) setUsername(assigned);
       }).catch(() => {});
@@ -47,7 +47,7 @@ export default function Profile() {
   };
 
   if (!user) {
-    base44.auth.redirectToLogin(window.location.href);
+    api.auth.redirectToLogin(window.location.href);
     return null;
   }
 
@@ -56,7 +56,7 @@ export default function Profile() {
     setShareWithGroups(next);
     setSavingSharing(true);
     try {
-      await base44.auth.updateMe({ share_books_with_groups: next });
+      await api.auth.updateMe({ share_books_with_groups: next });
     } catch {
       setShareWithGroups(!next);
     } finally {
@@ -66,14 +66,14 @@ export default function Profile() {
 
   const handleSave = async () => {
     setSaving(true);
-    await base44.auth.updateMe({ full_name: name, bio, username, phone_number: phoneNumber, phone_type: phoneType });
+    await api.auth.updateMe({ full_name: name, bio, username, phone_number: phoneNumber, phone_type: phoneType });
     setSaving(false);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
 
   const handleDelete = async () => {
-    await base44.auth.deleteMe?.();
+    await api.auth.deleteMe?.();
     logout(true);
   };
 
@@ -89,7 +89,7 @@ export default function Profile() {
             variant="ghost"
             size="sm"
             className="gap-1.5 text-muted-foreground"
-            onClick={() => base44.auth.logout(window.location.origin)}
+            onClick={() => api.auth.logout(window.location.origin)}
           >
             <LogOut className="w-4 h-4" /> Sign out
           </Button>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { X, Loader2, Home, Building, Plane, School, BookOpen, MapPin } from "lucide-react";
 import AddressAutocomplete from "./AddressAutocomplete";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -36,7 +36,7 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
   const geocodeAddress = async (addr) => {
     if (!addr.trim()) return { lat: null, lng: null };
     setGeocoding(true);
-    const res = await base44.functions.invoke('geocode', { address: addr });
+    const res = await api.functions.invoke('geocode', { address: addr });
     setGeocoding(false);
     if (res.data?.found) return { lat: res.data.lat, lng: res.data.lng };
     return { lat: null, lng: null };
@@ -75,9 +75,9 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
     const payload = { ...form, ...coords, slug, owner_email: ownerEmail, owner_name: ownerName, owner_username: ownerUsername || null, category };
     let saved;
     if (library?.id) {
-      saved = await base44.entities.Library.update(library.id, payload);
+      saved = await api.entities.Library.update(library.id, payload);
     } else {
-      saved = await base44.entities.Library.create(payload);
+      saved = await api.entities.Library.create(payload);
     }
     onSaved(saved);
   };

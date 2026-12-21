@@ -1,4 +1,4 @@
-// Ported from base44/functions/geocode/entry.ts — do not edit by hand.
+// Generated from functions/geocode.ts by scripts/port-functions.mjs. Do not edit by hand.
 var stdin_default = (async (req) => {
   try {
     const { address } = await req.json();

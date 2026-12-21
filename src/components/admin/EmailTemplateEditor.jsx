@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { Loader2, Save, Eye, EyeOff, ChevronDown, ChevronUp, Mail, Play } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import {
   renderEmail, paragraph, subheading, list, bookCard, sectionTitle, signoff,
-} from "../../../base44/shared/emailLayout.ts";
+} from "../../../functions/shared/emailLayout.ts";
 
 // Default template bodies use the same shared layout as every backend email
-// (base44/shared/emailLayout.ts), so a saved default matches the rest of the
+// (functions/shared/emailLayout.ts), so a saved default matches the rest of the
 // email program. {{placeholders}} are filled in at send time.
 const WELCOME_HTML = renderEmail({
   appUrl: "{{app_url}}",
@@ -165,7 +165,7 @@ export default function EmailTemplateEditor() {
 
   const load = async () => {
     setLoading(true);
-    const existing = await base44.entities.EmailTemplate.list();
+    const existing = await api.entities.EmailTemplate.list();
     const merged = DEFAULT_TEMPLATES.map(def => {
       const saved = existing.find(e => e.key === def.key);
       return saved ? { ...def, ...saved, _unsaved: false } : { ...def, _unsaved: true };
@@ -178,9 +178,9 @@ export default function EmailTemplateEditor() {
     setSaving(tpl.key);
     const { _unsaved, ...payload } = tpl;
     if (tpl.id) {
-      await base44.entities.EmailTemplate.update(tpl.id, payload);
+      await api.entities.EmailTemplate.update(tpl.id, payload);
     } else {
-      await base44.entities.EmailTemplate.create(payload);
+      await api.entities.EmailTemplate.create(payload);
     }
     setSaving(null);
     load();
@@ -190,7 +190,7 @@ export default function EmailTemplateEditor() {
     setSendingNow(true);
     setSendResult(null);
     try {
-      const res = await base44.functions.invoke('sendWeeklyCommunityUpdate', {});
+      const res = await api.functions.invoke('sendWeeklyCommunityUpdate', {});
       setSendResult({ success: true, message: `Sent to ${res.data?.emailsSent ?? 0} users.` });
     } catch (e) {
       setSendResult({ success: false, message: e.message });

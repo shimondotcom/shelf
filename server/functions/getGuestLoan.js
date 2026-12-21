@@ -1,13 +1,13 @@
-// Ported from base44/functions/getGuestLoan/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/getGuestLoan.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const api = createClientFromRequest(req);
     const { token } = await req.json();
     if (!token || typeof token !== "string" || !token.trim()) {
       return Response.json({ error: "Missing confirmation code." }, { status: 400 });
     }
-    const loans = await base44.asServiceRole.entities.GuestLoan.filter({ confirm_token: token.trim() });
+    const loans = await api.asServiceRole.entities.GuestLoan.filter({ confirm_token: token.trim() });
     const loan = loans[0];
     if (!loan) {
       return Response.json({ error: "This confirmation link is not valid." }, { status: 404 });

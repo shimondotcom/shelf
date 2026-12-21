@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Sparkles } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
 // Profile card: current plan and this month's photo scans. Hidden when billing is off.
 export default function PlanCard() {
   const [info, setInfo] = useState(null);
   useEffect(() => {
-    base44.functions.invoke("getMyPlan", {}).then((r) => setInfo(r.data)).catch(() => {});
+    api.functions.invoke("getMyPlan", {}).then((r) => setInfo(r.data)).catch(() => {});
   }, []);
   if (!info?.billing || !info.signed_in) return null;
   const plus = info.plan === "plus";

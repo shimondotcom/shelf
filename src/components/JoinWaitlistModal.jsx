@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { X, Loader2, Check } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,7 @@ export default function JoinWaitlistModal({ book, onClose, onJoined }) {
 
   // Prefill for logged-in visitors.
   useEffect(() => {
-    base44.auth.me().then((u) => {
+    api.auth.me().then((u) => {
       if (u?.email) setEmail(u.email);
       if (u?.full_name) setName(u.full_name);
     }).catch(() => {});
@@ -25,7 +25,7 @@ export default function JoinWaitlistModal({ book, onClose, onJoined }) {
     setSaving(true);
     setError(null);
     try {
-      await base44.functions.invoke("joinWaitlist", {
+      await api.functions.invoke("joinWaitlist", {
         book_id: book.id,
         name: name.trim() || null,
         email: email.trim(),

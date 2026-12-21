@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Check, Loader2, Sparkles } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import GroupShell from "@/components/groups/GroupShell";
 
@@ -33,7 +33,7 @@ export default function Plan() {
     let timer;
     const load = async () => {
       try {
-        const res = await base44.functions.invoke("getMyPlan", {});
+        const res = await api.functions.invoke("getMyPlan", {});
         setInfo(res.data);
         // Right after Checkout the webhook can be a few seconds behind.
         if (justPaid && res.data?.plan === "free" && tries++ < 6) timer = setTimeout(load, 2000);
@@ -49,7 +49,7 @@ export default function Plan() {
     setBusy(true);
     setError(null);
     try {
-      const res = await base44.functions.invoke(fn, payload);
+      const res = await api.functions.invoke(fn, payload);
       window.location.href = res.data.url;
     } catch (e) {
       if (e?.status === 401) {

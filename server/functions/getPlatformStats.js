@@ -1,16 +1,16 @@
-// Ported from base44/functions/getPlatformStats/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/getPlatformStats.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 let cached = null;
 let cachedAt = 0;
 const TTL_MS = 60 * 60 * 1e3;
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const api = createClientFromRequest(req);
     const now = Date.now();
     if (cached && now - cachedAt < TTL_MS) {
       return Response.json({ ...cached, cached: true });
     }
-    const books = await base44.asServiceRole.entities.Book.list("-created_date", 1e5);
+    const books = await api.asServiceRole.entities.Book.list("-created_date", 1e5);
     const totalBooks = books.length;
     const availableBooks = books.filter((b) => b.status === "available").length;
     const owners = new Set(books.map((b) => b.owner_email).filter(Boolean));

@@ -10,7 +10,7 @@ import Logo from "@/components/brand/Logo";
 import ShelfIllustration from "@/components/landing/ShelfIllustration";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +23,7 @@ const parseUTC = (s) => {
 
 const REPO_URL = "https://github.com/shimondotcom/shelf";
 
-const signIn = () => base44.auth.redirectToLogin(window.location.origin + "/dashboard");
+const signIn = () => api.auth.redirectToLogin(window.location.origin + "/dashboard");
 
 const fadeUp = {
   initial: { opacity: 0, y: 18 },
@@ -75,7 +75,7 @@ const FEATURES = [
   { icon: Library, title: "More than one shelf", body: "Keep separate shelves for home, the office, the holiday house or a little free library." },
 ];
 
-// Keep in step with base44/shared/plans.ts (FREE_LIMITS, PRICES).
+// Keep in step with functions/shared/plans.ts (FREE_LIMITS, PRICES).
 const PLANS = [
   {
     name: "Free",
@@ -284,14 +284,14 @@ export default function Home() {
   const [stats, setStats] = useState(null);
 
   useEffect(() => {
-    base44.functions.invoke("getRecentBooks").then((res) => {
+    api.functions.invoke("getRecentBooks").then((res) => {
       if (res.data?.books) {
         setRecentBooks(res.data.books);
         localStorage.setItem(CACHE_KEY, JSON.stringify({ books: res.data.books, ts: Date.now() }));
       }
     }).catch(console.error).finally(() => setLoadingBooks(false));
 
-    base44.functions.invoke("getPlatformStats").then((res) => {
+    api.functions.invoke("getPlatformStats").then((res) => {
       if (res.data?.totalBooks != null) setStats(res.data);
     }).catch(console.error);
   }, []);

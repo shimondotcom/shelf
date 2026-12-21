@@ -1,11 +1,11 @@
-// Ported from base44/functions/createLendingGroup/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/createLendingGroup.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { newToken, normEmail } from "../shared/groups.js";
 import { canStartGroup, planUrl } from "../shared/plans.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { name, description } = await req.json();
     const cleanName = (name || "").trim();
@@ -13,7 +13,7 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "Give your group a name." }, { status: 400 });
     }
     const email = normEmail(user.email);
-    const allowed = await canStartGroup(base44.asServiceRole.entities, email);
+    const allowed = await canStartGroup(api.asServiceRole.entities, email);
     if (!allowed.ok) {
       return Response.json({
         error: `The free plan includes ${allowed.limit} group you run. Shelf Plus lets you start as many as you like.`,
@@ -21,7 +21,7 @@ var stdin_default = (async (req) => {
         upgrade_url: planUrl()
       }, { status: 402 });
     }
-    const group = await base44.asServiceRole.entities.LendingGroup.create({
+    const group = await api.asServiceRole.entities.LendingGroup.create({
       name: cleanName,
       description: (description || "").trim(),
       owner_email: email,
@@ -30,7 +30,7 @@ var stdin_default = (async (req) => {
       join_link_active: true,
       join_token_created_at: (/* @__PURE__ */ new Date()).toISOString()
     });
-    await base44.asServiceRole.entities.GroupMembership.create({
+    await api.asServiceRole.entities.GroupMembership.create({
       group_id: group.id,
       group_name: group.name,
       user_email: email,

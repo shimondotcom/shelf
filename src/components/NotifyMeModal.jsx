@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { X, Bell, Loader2, CheckCircle2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,7 +13,7 @@ export default function NotifyMeModal({ book, onClose }) {
 
   const handleSubmit = async () => {
     setSaving(true);
-    await base44.entities.Waitlist.create({
+    await api.entities.Waitlist.create({
       book_id: book.id,
       book_title: book.title,
       library_id: book.library_id,

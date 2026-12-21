@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { BookOpen, ArrowUpRight, ArrowDownLeft } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 
 // Shows a user's lending activity split into books they borrowed and books
 // they lent. Reads from LendingHistory (RLS already restricts to the user's
@@ -10,7 +10,7 @@ export default function ProfileLendingHistory({ email }) {
 
   useEffect(() => {
     if (!email) return;
-    base44.entities.LendingHistory.filter({})
+    api.entities.LendingHistory.filter({})
       .then((h) => {
         h.sort(
           (a, b) =>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Mail, CheckCircle2, Loader2 } from "lucide-react";
 
@@ -28,7 +28,7 @@ export default function Unsubscribe() {
   async function submit() {
     setStatus("loading");
     try {
-      const { data } = await base44.functions.invoke("manageUnsubscribe", {
+      const { data } = await api.functions.invoke("manageUnsubscribe", {
         token: rawToken,
         marketing_unsubscribed: marketing,
         all_unsubscribed: false,

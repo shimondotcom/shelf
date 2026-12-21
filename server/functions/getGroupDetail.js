@@ -1,28 +1,28 @@
-// Ported from base44/functions/getGroupDetail/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/getGroupDetail.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { activeMembership, normEmail, groupSharedBooks } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { group_id } = await req.json();
     if (!group_id) return Response.json({ error: "Missing group_id" }, { status: 400 });
     const email = normEmail(user.email);
-    const membership = await activeMembership(base44, group_id, email);
+    const membership = await activeMembership(api, group_id, email);
     if (!membership && user.role !== "admin") {
       return Response.json({ error: "You are not a member of this group." }, { status: 403 });
     }
-    const group = await base44.asServiceRole.entities.LendingGroup.get(group_id).catch(() => null);
+    const group = await api.asServiceRole.entities.LendingGroup.get(group_id).catch(() => null);
     if (!group) return Response.json({ error: "Group not found." }, { status: 404 });
-    const members = await base44.asServiceRole.entities.GroupMembership.filter({
+    const members = await api.asServiceRole.entities.GroupMembership.filter({
       group_id,
       status: "active"
     });
     const isAdmin = membership?.role === "admin" || user.role === "admin";
-    const requests = isAdmin ? await base44.asServiceRole.entities.GroupJoinRequest.filter({ group_id, status: "pending" }) : [];
-    const invitations = isAdmin ? await base44.asServiceRole.entities.GroupInvitation.filter({ group_id, status: "pending" }) : [];
-    const books = await groupSharedBooks(base44, group_id);
+    const requests = isAdmin ? await api.asServiceRole.entities.GroupJoinRequest.filter({ group_id, status: "pending" }) : [];
+    const invitations = isAdmin ? await api.asServiceRole.entities.GroupInvitation.filter({ group_id, status: "pending" }) : [];
+    const books = await groupSharedBooks(api, group_id);
     const readable = books.map((b) => ({
       id: b.id,
       title: b.title,

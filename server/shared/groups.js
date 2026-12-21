@@ -1,31 +1,31 @@
 import { renderEmail, paragraph, strong, esc } from "./emailLayout.js";
-const APP_URL = () => (Deno.env.get("BASE44_APP_URL") || "https://shelf.is").replace(/\/+$/, "");
+const APP_URL = () => (Deno.env.get("APP_URL") || "https://shelf.is").replace(/\/+$/, "");
 const normEmail = (email) => (email || "").trim().toLowerCase();
 function newToken() {
   return crypto.randomUUID().replace(/-/g, "");
 }
-async function activeMembership(base44, groupId, email) {
+async function activeMembership(api, groupId, email) {
   if (!groupId || !email) return null;
-  const rows = await base44.asServiceRole.entities.GroupMembership.filter({
+  const rows = await api.asServiceRole.entities.GroupMembership.filter({
     group_id: groupId,
     user_email: normEmail(email),
     status: "active"
   });
   return rows[0] || null;
 }
-async function adminMembership(base44, groupId, email) {
-  const membership = await activeMembership(base44, groupId, email);
+async function adminMembership(api, groupId, email) {
+  const membership = await activeMembership(api, groupId, email);
   return membership && membership.role === "admin" ? membership : null;
 }
-async function adminCount(base44, groupId) {
-  const rows = await base44.asServiceRole.entities.GroupMembership.filter({
+async function adminCount(api, groupId) {
+  const rows = await api.asServiceRole.entities.GroupMembership.filter({
     group_id: groupId,
     role: "admin",
     status: "active"
   });
   return rows.length;
 }
-async function upsertActiveMember(base44, { group, email, name, role = "member", joinMethod, invitedBy = null }) {
+async function upsertActiveMember(api, { group, email, name, role = "member", joinMethod, invitedBy = null }) {
   const normalized = normEmail(email);
   const data = {
     group_id: group.id,
@@ -38,26 +38,26 @@ async function upsertActiveMember(base44, { group, email, name, role = "member",
     invited_by_email: invitedBy,
     joined_at: (/* @__PURE__ */ new Date()).toISOString()
   };
-  const existing = await base44.asServiceRole.entities.GroupMembership.filter({
+  const existing = await api.asServiceRole.entities.GroupMembership.filter({
     group_id: group.id,
     user_email: normalized
   });
   if (existing[0]) {
-    return await base44.asServiceRole.entities.GroupMembership.update(existing[0].id, data);
+    return await api.asServiceRole.entities.GroupMembership.update(existing[0].id, data);
   }
-  return await base44.asServiceRole.entities.GroupMembership.create(data);
+  return await api.asServiceRole.entities.GroupMembership.create(data);
 }
 const groupSharingOn = (user) => (user?.share_books_with_groups ?? true) !== false;
-async function groupSharedBooks(base44, groupId) {
-  const members = await base44.asServiceRole.entities.GroupMembership.filter({
+async function groupSharedBooks(api, groupId) {
+  const members = await api.asServiceRole.entities.GroupMembership.filter({
     group_id: groupId,
     status: "active"
   });
   const emails = [...new Set(members.map((m) => normEmail(m.user_email)).filter(Boolean))];
   if (emails.length === 0) return [];
-  const users = await base44.asServiceRole.entities.User.filter({ email: { $in: emails } });
+  const users = await api.asServiceRole.entities.User.filter({ email: { $in: emails } });
   const optedOut = new Set(users.filter((u) => !groupSharingOn(u)).map((u) => normEmail(u.email)));
-  const books = await base44.asServiceRole.entities.Book.filter({ owner_email: { $in: emails } });
+  const books = await api.asServiceRole.entities.Book.filter({ owner_email: { $in: emails } });
   return books.filter((b) => b.status !== "personal" && !optedOut.has(normEmail(b.owner_email))).sort((a, b) => {
     if (a.status !== b.status) return a.status === "available" ? -1 : 1;
     return (a.title || "").localeCompare(b.title || "");

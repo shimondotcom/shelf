@@ -1,4 +1,4 @@
-// Ported from base44/functions/placesAutocomplete/entry.ts — do not edit by hand.
+// Generated from functions/placesAutocomplete.ts by scripts/port-functions.mjs. Do not edit by hand.
 var stdin_default = (async (req) => {
   try {
     const { input } = await req.json();

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { User, Star } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import StarRating from "@/components/StarRating";
 import RateBorrowerModal from "@/components/RateBorrowerModal";
@@ -14,9 +14,9 @@ export default function LendingHistoryList({ bookId }) {
 
   const load = async () => {
     const [h, me, reviews] = await Promise.all([
-      base44.entities.LendingHistory.filter({ book_id: bookId }),
-      base44.auth.me().catch(() => null),
-      base44.entities.Review.filter({ book_id: bookId }).catch(() => []),
+      api.entities.LendingHistory.filter({ book_id: bookId }),
+      api.auth.me().catch(() => null),
+      api.entities.Review.filter({ book_id: bookId }).catch(() => []),
     ]);
     setHistory(h.sort((a, b) => new Date(b.checked_out_date) - new Date(a.checked_out_date)));
     const map = {};

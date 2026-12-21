@@ -1,19 +1,19 @@
-// Ported from base44/functions/sendFriendsReminder/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/sendFriendsReminder.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { shouldSkipEmail } from "../shared/emailUnsubscribe.js";
-const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const MIN_FRIENDS = 3;
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const api = createClientFromRequest(req);
     const now = /* @__PURE__ */ new Date();
     const windowEnd = new Date(now);
     windowEnd.setDate(windowEnd.getDate() - 7);
     const windowStart = new Date(now);
     windowStart.setDate(windowStart.getDate() - 8);
     const [allUsers, allConnections] = await Promise.all([
-      base44.asServiceRole.entities.User.list(),
-      base44.asServiceRole.entities.Connection.list()
+      api.asServiceRole.entities.User.list(),
+      api.asServiceRole.entities.Connection.list()
     ]);
     const acceptedConnections = allConnections.filter((c) => c.status === "accepted");
     let emailsSent = 0;
@@ -39,12 +39,12 @@ var stdin_default = (async (req) => {
         skipped++;
         continue;
       }
-      if (await shouldSkipEmail(base44, user.email, "marketing")) {
+      if (await shouldSkipEmail(api, user.email, "marketing")) {
         skipped++;
         continue;
       }
       try {
-        await base44.asServiceRole.functions.invoke("sendTemplatedEmail", {
+        await api.asServiceRole.functions.invoke("sendTemplatedEmail", {
           template_key: "friends_onboarding_reminder",
           to: user.email,
           vars: {
@@ -52,7 +52,7 @@ var stdin_default = (async (req) => {
             app_url: appUrl
           }
         });
-        await base44.asServiceRole.entities.User.update(user.id, {
+        await api.asServiceRole.entities.User.update(user.id, {
           friends_reminder_sent_at: (/* @__PURE__ */ new Date()).toISOString()
         });
         emailsSent++;

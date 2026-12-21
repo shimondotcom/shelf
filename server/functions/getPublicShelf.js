@@ -1,18 +1,18 @@
-// Ported from base44/functions/getPublicShelf/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/getPublicShelf.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const api = createClientFromRequest(req);
     const { username, locationSlug } = await req.json();
     if (!username) return Response.json({ error: "Missing username" }, { status: 400 });
     const uname = String(username).toLowerCase();
     const slugRaw = locationSlug == null ? "" : String(locationSlug).trim();
     const slugLower = slugRaw.toLowerCase();
     const hasSlug = slugRaw && slugLower !== "null" && slugLower !== "undefined";
-    const users = await base44.asServiceRole.entities.User.filter({ username: uname });
+    const users = await api.asServiceRole.entities.User.filter({ username: uname });
     const owner = users[0];
     if (!owner) return Response.json({ owner: null, library: null, books: [] });
-    const allLibs = await base44.asServiceRole.entities.Library.filter({ owner_email: owner.email });
+    const allLibs = await api.asServiceRole.entities.Library.filter({ owner_email: owner.email });
     let libraries = allLibs;
     let library = null;
     if (hasSlug) {
@@ -25,7 +25,7 @@ var stdin_default = (async (req) => {
     if (!library) {
       return Response.json({ owner: { full_name: owner.full_name, email: owner.email, username: owner.username }, library: null, books: [] });
     }
-    const books = await base44.asServiceRole.entities.Book.filter({ library_id: library.id });
+    const books = await api.asServiceRole.entities.Book.filter({ library_id: library.id });
     const visible = books.filter((b) => b.status !== "personal");
     return Response.json({
       owner: { full_name: owner.full_name, email: owner.email, username: owner.username },

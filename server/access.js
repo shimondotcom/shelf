@@ -1,6 +1,5 @@
-// Functions that must never be called from a browser. On Base44 these were reachable
-// without a login (they only check nothing); here only cron, the DB hook and other
-// server functions can run them.
+// Functions that must never be called from a browser. They don't check the caller
+// themselves, so only cron, the DB hook and other server functions can run them.
 export const INTERNAL_ONLY = new Set([
   'checkPersonalBookStatus', 'notifyWaitlist', 'sendDueSoonReminders', 'sendDueTodayReminders',
   'sendFewFriendsNudge', 'sendFriendsReminder', 'sendGuestLoanInvite', 'sendLateReminders',
@@ -8,7 +7,7 @@ export const INTERNAL_ONLY = new Set([
   '_entityHook',
 ]);
 
-// Base44 workflows -> Vercel cron (schedules in vercel.json)
+// Scheduled jobs -> Vercel cron (schedules in vercel.json)
 export const CRON_JOBS = {
   'due-soon': 'sendDueSoonReminders',
   'late': 'sendLateReminders',

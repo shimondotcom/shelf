@@ -1,18 +1,18 @@
-// Ported from base44/functions/sendGuestLoanInvite/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/sendGuestLoanInvite.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
 import { renderEmail, paragraph, bookCard, button, divider, subheading, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
-const APP_URL = () => Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+const APP_URL = () => Deno.env.get("APP_URL") || "https://shelf.is";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const api = createClientFromRequest(req);
     const { book_title, book_author, guest_name, guest_email, lender_name, due_date, token } = await req.json();
     if (!guest_email || !token) {
       return Response.json({ error: "Missing required fields: guest_email and token" }, { status: 400 });
     }
-    if (await shouldSkipEmail(base44, guest_email, "transactional")) {
+    if (await shouldSkipEmail(api, guest_email, "transactional")) {
       return Response.json({ skipped: true });
     }
     if (!RESEND_API_KEY) {

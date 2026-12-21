@@ -1,18 +1,18 @@
-// Ported from base44/functions/extendLoan/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/extendLoan.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { renderEmail, greeting, paragraph, bookCard, quote, strong, signoff, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { book_id, new_due_date, note } = await req.json();
     if (!book_id || !new_due_date) {
       return Response.json({ error: "Missing required fields: book_id and new_due_date" }, { status: 400 });
     }
-    const books = await base44.asServiceRole.entities.Book.filter({ id: book_id });
+    const books = await api.asServiceRole.entities.Book.filter({ id: book_id });
     const book = books[0];
     if (!book) return Response.json({ error: "Book not found" }, { status: 404 });
     if (book.status !== "checked_out") {
@@ -21,7 +21,7 @@ var stdin_default = (async (req) => {
     let ownerEmail = book.owner_email;
     let ownerName = book.owner_name;
     if ((!ownerEmail || !ownerName) && book.library_id) {
-      const lib = await base44.asServiceRole.entities.Library.get(book.library_id).catch(() => null);
+      const lib = await api.asServiceRole.entities.Library.get(book.library_id).catch(() => null);
       if (lib) {
         ownerEmail = ownerEmail || lib.owner_email;
         ownerName = ownerName || lib.owner_name;
@@ -31,13 +31,13 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "Only the book owner can extend this loan." }, { status: 403 });
     }
     const oldDueDate = book.due_date;
-    const updated = await base44.asServiceRole.entities.Book.update(book_id, {
+    const updated = await api.asServiceRole.entities.Book.update(book_id, {
       due_date: new_due_date,
       status_updated_at: (/* @__PURE__ */ new Date()).toISOString()
     });
-    const historyRecords = await base44.asServiceRole.entities.LendingHistory.filter({ book_id, status: "out" });
+    const historyRecords = await api.asServiceRole.entities.LendingHistory.filter({ book_id, status: "out" });
     if (historyRecords[0]) {
-      await base44.asServiceRole.entities.LendingHistory.update(historyRecords[0].id, { due_date: new_due_date });
+      await api.asServiceRole.entities.LendingHistory.update(historyRecords[0].id, { due_date: new_due_date });
     }
     const newDateFormatted = new Date(new_due_date).toLocaleDateString("en-US", {
       weekday: "long",
@@ -49,7 +49,7 @@ var stdin_default = (async (req) => {
     const wasText = oldDueDate ? new Date(oldDueDate).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "";
     const dueMeta = `New due date: <strong>${esc(newDateFormatted)}</strong>${wasText ? ` <span style="color:#6B6257;">(was ${esc(wasText)})</span>` : ""}`;
     if (book.borrower_email) {
-      await base44.asServiceRole.entities.Notification.create({
+      await api.asServiceRole.entities.Notification.create({
         recipient_email: book.borrower_email,
         type: "loan_extended",
         title: "Loan extended",

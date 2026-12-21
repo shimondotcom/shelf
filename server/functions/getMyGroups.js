@@ -1,26 +1,26 @@
-// Ported from base44/functions/getMyGroups/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/getMyGroups.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { normEmail, groupSharedBooks } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const email = normEmail(user.email);
-    const memberships = await base44.asServiceRole.entities.GroupMembership.filter({
+    const memberships = await api.asServiceRole.entities.GroupMembership.filter({
       user_email: email,
       status: "active"
     });
     const groups = [];
     for (const membership of memberships) {
-      const group = await base44.asServiceRole.entities.LendingGroup.get(membership.group_id).catch(() => null);
+      const group = await api.asServiceRole.entities.LendingGroup.get(membership.group_id).catch(() => null);
       if (!group) continue;
-      const members = await base44.asServiceRole.entities.GroupMembership.filter({
+      const members = await api.asServiceRole.entities.GroupMembership.filter({
         group_id: group.id,
         status: "active"
       });
-      const books = await groupSharedBooks(base44, group.id);
-      const pendingRequests = membership.role === "admin" ? await base44.asServiceRole.entities.GroupJoinRequest.filter({ group_id: group.id, status: "pending" }) : [];
+      const books = await groupSharedBooks(api, group.id);
+      const pendingRequests = membership.role === "admin" ? await api.asServiceRole.entities.GroupJoinRequest.filter({ group_id: group.id, status: "pending" }) : [];
       groups.push({
         id: group.id,
         name: group.name,
@@ -32,11 +32,11 @@ var stdin_default = (async (req) => {
       });
     }
     groups.sort((a, b) => a.name.localeCompare(b.name));
-    const invitations = await base44.asServiceRole.entities.GroupInvitation.filter({
+    const invitations = await api.asServiceRole.entities.GroupInvitation.filter({
       invited_email: email,
       status: "pending"
     });
-    const requests = await base44.asServiceRole.entities.GroupJoinRequest.filter({
+    const requests = await api.asServiceRole.entities.GroupJoinRequest.filter({
       requester_email: email,
       status: "pending"
     });

@@ -3,7 +3,7 @@
 // events checkout.session.completed and customer.subscription.created/updated/deleted.
 // Its signing secret goes in STRIPE_WEBHOOK_SECRET. Off (503) without it.
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { admin } from '../../server/base44.js';
+import { admin } from '../../server/client.js';
 import { createEntities } from '../../lib/entities.js';
 import { stripe } from '../../server/shared/stripe.js';
 

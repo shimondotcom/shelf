@@ -1,4 +1,4 @@
--- Shelf schema, generated from base44/entities/*.jsonc
+-- Shelf schema: tables, row-level security and triggers.
 
 create extension if not exists pgcrypto;
 

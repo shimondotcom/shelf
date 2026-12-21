@@ -1,16 +1,16 @@
-// Ported from base44/functions/borrowBook/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/borrowBook.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const body = await req.json();
     const { book_id, borrower_name, borrower_email, due_date } = body;
     if (!book_id || !borrower_email) {
       return Response.json({ error: "Missing required fields: book_id and borrower_email" }, { status: 400 });
     }
-    const books = await base44.asServiceRole.entities.Book.filter({ id: book_id });
+    const books = await api.asServiceRole.entities.Book.filter({ id: book_id });
     const book = books[0];
     if (!book) {
       return Response.json({ error: "Book not found" }, { status: 404 });
@@ -19,7 +19,7 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "This book is no longer available to borrow." }, { status: 409 });
     }
     const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
-    const updated = await base44.asServiceRole.entities.Book.update(book_id, {
+    const updated = await api.asServiceRole.entities.Book.update(book_id, {
       status: "checked_out",
       borrower_name: borrower_name || user.full_name || "",
       borrower_email,
@@ -27,7 +27,7 @@ var stdin_default = (async (req) => {
       checked_out_date: todayStr,
       status_updated_at: (/* @__PURE__ */ new Date()).toISOString()
     });
-    await base44.asServiceRole.entities.LendingHistory.create({
+    await api.asServiceRole.entities.LendingHistory.create({
       book_id,
       book_title: book.title,
       library_id: book.library_id,
@@ -61,19 +61,19 @@ var stdin_default = (async (req) => {
         read: false
       });
     }
-    await base44.asServiceRole.entities.Notification.bulkCreate(notifications);
+    await api.asServiceRole.entities.Notification.bulkCreate(notifications);
     if (book.owner_email && borrower_email) {
       const lenderLower = book.owner_email.toLowerCase();
       const borrowerLower = borrower_email.toLowerCase();
       if (lenderLower !== borrowerLower) {
-        const allConnections = await base44.asServiceRole.entities.Connection.list("-created_date", 1e3);
+        const allConnections = await api.asServiceRole.entities.Connection.list("-created_date", 1e3);
         const alreadyConnected = allConnections.find((c) => {
           const r = (c.requester_email || "").toLowerCase();
           const p = (c.recipient_email || "").toLowerCase();
           return r === lenderLower && p === borrowerLower || r === borrowerLower && p === lenderLower;
         });
         if (!alreadyConnected) {
-          await base44.asServiceRole.entities.Connection.create({
+          await api.asServiceRole.entities.Connection.create({
             requester_email: book.owner_email,
             requester_name: book.owner_name || "",
             recipient_email: borrower_email,

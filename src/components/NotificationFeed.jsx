@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDownLeft, ArrowUpRight, CheckCircle, Check, Inbox, XCircle, Star } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import RateBorrowerModal from "@/components/RateBorrowerModal";
 
@@ -27,13 +27,13 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
   const handleRated = async (notification) => {
     setNotifications((prev) => prev.map((n) => (n.id === notification.id ? { ...n, rated: true } : n)));
     setRatingNotification(null);
-    await base44.entities.Notification.update(notification.id, { rated: true }).catch(() => {});
+    await api.entities.Notification.update(notification.id, { rated: true }).catch(() => {});
   };
 
   const load = async () => {
     setLoading(true);
     try {
-      const items = await base44.entities.Notification.filter({ recipient_email: userEmail }, "-created_date", 50);
+      const items = await api.entities.Notification.filter({ recipient_email: userEmail }, "-created_date", 50);
       setNotifications(items);
       onUnreadChange?.(items.filter((n) => !n.read).length);
     } catch (e) {
@@ -47,7 +47,7 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
     const unread = notifications.filter((n) => !n.read);
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     onUnreadChange?.(0);
-    await Promise.all(unread.map((n) => base44.entities.Notification.update(n.id, { read: true }))).catch(() => {});
+    await Promise.all(unread.map((n) => api.entities.Notification.update(n.id, { read: true }))).catch(() => {});
   };
 
   if (loading) {

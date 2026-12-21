@@ -1,9 +1,9 @@
-// Ported from base44/functions/sendWeeklyNewBooksNotifications/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/sendWeeklyNewBooksNotifications.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { renderEmail, paragraph, sectionTitle, coverGrid, subheading, divider, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
-const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 async function sendEmail({ to, subject, html }) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -27,17 +27,17 @@ async function sendEmail({ to, subject, html }) {
 var stdin_default = (async (req) => {
   return Response.json({ success: true, disabled: true, reason: "Handled by the weekly digest" });
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user || user.role !== "admin") {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const allLibraries = await base44.asServiceRole.entities.Library.list();
+    const allLibraries = await api.asServiceRole.entities.Library.list();
     let notificationsSent = 0;
     const oneWeekAgo = /* @__PURE__ */ new Date();
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
     for (const library of allLibraries) {
-      const allBooks = await base44.asServiceRole.entities.Book.filter({
+      const allBooks = await api.asServiceRole.entities.Book.filter({
         library_id: library.id
       });
       const newBooks = allBooks.filter((book) => {
@@ -45,7 +45,7 @@ var stdin_default = (async (req) => {
         return createdDate >= oneWeekAgo && book.status === "available";
       });
       if (newBooks.length === 0) continue;
-      const allConnections = await base44.asServiceRole.entities.Connection.filter({});
+      const allConnections = await api.asServiceRole.entities.Connection.filter({});
       const friendConnections = allConnections.filter(
         (c) => c.status === "accepted" && (c.requester_email.toLowerCase() === library.owner_email.toLowerCase() || c.recipient_email.toLowerCase() === library.owner_email.toLowerCase())
       );
@@ -65,9 +65,6 @@ var stdin_default = (async (req) => {
         if (imageUrl && !imageUrl.startsWith("http://") && !imageUrl.startsWith("https://")) {
           imageUrl = imageUrl.startsWith("/") ? appUrl + imageUrl : appUrl + "/" + imageUrl;
         }
-        if (imageUrl && imageUrl.includes("media.base44.com") && !imageUrl.startsWith("http")) {
-          imageUrl = "https://" + imageUrl;
-        }
         return { title: book.title, author: book.author, cover: imageUrl, url: `${appUrl}/library/${library.id}` };
       });
       const n = newBooks.length;
@@ -84,7 +81,7 @@ var stdin_default = (async (req) => {
       });
       for (const friendEmail of friendEmails) {
         try {
-          const existing = await base44.asServiceRole.entities.User.filter({ email: friendEmail.toLowerCase() }).catch(() => []);
+          const existing = await api.asServiceRole.entities.User.filter({ email: friendEmail.toLowerCase() }).catch(() => []);
           const isRegistered = (existing || []).length > 0;
           await sendEmail({ to: friendEmail, subject, html: buildBody(isRegistered) });
           notificationsSent++;

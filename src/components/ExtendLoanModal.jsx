@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { format, addDays } from "date-fns";
 
@@ -20,7 +20,7 @@ export default function ExtendLoanModal({ book, onClose, onUpdated }) {
     setSaving(true);
     setError(null);
     try {
-      const res = await base44.functions.invoke("extendLoan", {
+      const res = await api.functions.invoke("extendLoan", {
         book_id: book.id,
         new_due_date: format(newDueDate, "yyyy-MM-dd"),
         note: note.trim() || undefined,

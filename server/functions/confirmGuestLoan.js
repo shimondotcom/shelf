@@ -1,13 +1,13 @@
-// Ported from base44/functions/confirmGuestLoan/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/confirmGuestLoan.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const api = createClientFromRequest(req);
     const { token } = await req.json();
     if (!token || typeof token !== "string" || !token.trim()) {
       return Response.json({ error: "Missing confirmation code." }, { status: 400 });
     }
-    const loans = await base44.asServiceRole.entities.GuestLoan.filter({ confirm_token: token.trim() });
+    const loans = await api.asServiceRole.entities.GuestLoan.filter({ confirm_token: token.trim() });
     const loan = loans[0];
     if (!loan) {
       return Response.json({ error: "This confirmation link is not valid." }, { status: 404 });
@@ -16,9 +16,9 @@ var stdin_default = (async (req) => {
       return Response.json({ already_confirmed: true, confirmed: true });
     }
     const now = (/* @__PURE__ */ new Date()).toISOString();
-    await base44.asServiceRole.entities.GuestLoan.update(loan.id, { recipient_confirmed_at: now });
+    await api.asServiceRole.entities.GuestLoan.update(loan.id, { recipient_confirmed_at: now });
     if (loan.owner_email) {
-      await base44.asServiceRole.entities.Notification.create({
+      await api.asServiceRole.entities.Notification.create({
         recipient_email: loan.owner_email,
         type: "loan_receipt_confirmed",
         title: "Receipt confirmed",

@@ -1,21 +1,21 @@
-// Ported from base44/functions/joinLendingGroup/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/joinLendingGroup.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { activeMembership, normEmail, upsertActiveMember } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { action = "resolve", token, message } = await req.json();
     if (!token) return Response.json({ error: "Missing token" }, { status: 400 });
     const email = normEmail(user.email);
-    const invitation = (await base44.asServiceRole.entities.GroupInvitation.filter({ token }))[0] || null;
-    const group = invitation ? await base44.asServiceRole.entities.LendingGroup.get(invitation.group_id).catch(() => null) : (await base44.asServiceRole.entities.LendingGroup.filter({ join_token: token }))[0] || null;
+    const invitation = (await api.asServiceRole.entities.GroupInvitation.filter({ token }))[0] || null;
+    const group = invitation ? await api.asServiceRole.entities.LendingGroup.get(invitation.group_id).catch(() => null) : (await api.asServiceRole.entities.LendingGroup.filter({ join_token: token }))[0] || null;
     if (!group) {
       return Response.json({ error: "This link is no longer valid." }, { status: 404 });
     }
-    const membership = await activeMembership(base44, group.id, email);
-    const pendingRequest = (await base44.asServiceRole.entities.GroupJoinRequest.filter({
+    const membership = await activeMembership(api, group.id, email);
+    const pendingRequest = (await api.asServiceRole.entities.GroupJoinRequest.filter({
       group_id: group.id,
       requester_email: email,
       status: "pending"
@@ -39,7 +39,7 @@ var stdin_default = (async (req) => {
       if (invitation.status !== "pending") {
         return Response.json({ error: "This invitation is no longer open." }, { status: 409 });
       }
-      await upsertActiveMember(base44, {
+      await upsertActiveMember(api, {
         group,
         email,
         name: user.full_name,
@@ -47,7 +47,7 @@ var stdin_default = (async (req) => {
         joinMethod: "invite",
         invitedBy: invitation.invited_by_email
       });
-      await base44.asServiceRole.entities.GroupInvitation.update(invitation.id, {
+      await api.asServiceRole.entities.GroupInvitation.update(invitation.id, {
         status: "accepted",
         accepted_at: (/* @__PURE__ */ new Date()).toISOString()
       });
@@ -55,7 +55,7 @@ var stdin_default = (async (req) => {
     }
     if (action === "decline_invite") {
       if (!invitation) return Response.json({ error: "This invitation is no longer valid." }, { status: 404 });
-      await base44.asServiceRole.entities.GroupInvitation.update(invitation.id, { status: "declined" });
+      await api.asServiceRole.entities.GroupInvitation.update(invitation.id, { status: "declined" });
       return Response.json({ status: "declined" });
     }
     if (action === "request") {
@@ -68,7 +68,7 @@ var stdin_default = (async (req) => {
       if (pendingRequest) {
         return Response.json({ status: "pending", group: { id: group.id, name: group.name } });
       }
-      await base44.asServiceRole.entities.GroupJoinRequest.create({
+      await api.asServiceRole.entities.GroupJoinRequest.create({
         group_id: group.id,
         group_name: group.name,
         requester_email: email,

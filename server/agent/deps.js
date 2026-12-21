@@ -1,7 +1,7 @@
 // Real implementations of the conversation's dependencies, backed by Supabase and
 // the existing Shelf functions (bulkLookupBooks, createBook).
 import { createEntities } from '../../lib/entities.js';
-import { admin, invokeFunction, setRegistry } from '../base44.js';
+import { admin, invokeFunction, setRegistry } from '../client.js';
 import { handlers } from '../registry.js';
 import { randomUUID } from 'node:crypto';
 import { identifyBooks, crop, annotate } from './vision.js';

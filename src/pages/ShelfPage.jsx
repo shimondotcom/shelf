@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, MapPin } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import BookCard from "../components/BookCard";
 import CheckoutModal from "../components/CheckoutModal";
@@ -21,7 +21,7 @@ export default function ShelfPage() {
 
   useEffect(() => {
     const checkAuth = async () => {
-      const authenticated = await base44.auth.isAuthenticated();
+      const authenticated = await api.auth.isAuthenticated();
       setIsAuthenticated(authenticated);
     };
     checkAuth();
@@ -32,7 +32,7 @@ export default function ShelfPage() {
       setLoading(true);
       // Resolve the public shelf via a backend function so visitors can see it
       // regardless of RLS / library visibility settings.
-      const res = await base44.functions.invoke("getPublicShelf", { username, locationSlug });
+      const res = await api.functions.invoke("getPublicShelf", { username, locationSlug });
       const { library: lib, books: bks = [], owner } = res.data || {};
 
       if (lib) {

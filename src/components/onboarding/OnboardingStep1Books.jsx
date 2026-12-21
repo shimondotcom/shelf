@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Search, Loader2, Plus, BookOpen } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -19,7 +19,7 @@ export default function OnboardingStep1Books({ libraryId, onNext }) {
     setFetching(true);
     setNotFound(false);
     setPreview(null);
-    const res = await base44.functions.invoke("lookupBook", { isbn: isbn.trim() });
+    const res = await api.functions.invoke("lookupBook", { isbn: isbn.trim() });
     const data = res.data;
     if (data?.found) {
       setPreview(data);
@@ -33,7 +33,7 @@ export default function OnboardingStep1Books({ libraryId, onNext }) {
   const addBook = async (bookData) => {
     setSaving(true);
     const qrId = `shelf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const book = await base44.entities.Book.create({
+    const book = await api.entities.Book.create({
       library_id: libraryId,
       title: bookData.title,
       author: bookData.author || "",

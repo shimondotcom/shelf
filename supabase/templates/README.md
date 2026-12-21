@@ -10,4 +10,4 @@ not in our functions. Copies are kept here for reference.
 
 Login uses 6-digit codes (`signInWithOtp` + `verifyOtp`), so both templates show `{{ .Token }}`.
 Existing users get Magic Link; first-time users get Confirm signup.
-They were generated with the shared layout in `base44/shared/emailLayout.ts`.
+They were generated with the shared layout in `functions/shared/emailLayout.ts`.

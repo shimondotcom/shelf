@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { UserPlus, Loader2, Check } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -13,14 +13,14 @@ export default function OnboardingStep3Friends({ user, libraryId, onFinish }) {
   const sendInviteEmail = async (recipientEmail) => {
     let bookPreviews = [];
     if (libraryId) {
-      const books = await base44.entities.Book.filter({ library_id: libraryId }, "-created_date", 6);
+      const books = await api.entities.Book.filter({ library_id: libraryId }, "-created_date", 6);
       bookPreviews = books.slice(0, 6).map((b) => ({
         title: b.title,
         author: b.author,
         cover_image: b.cover_image,
       }));
     }
-    await base44.functions.invoke("sendShelfInviteEmail", {
+    await api.functions.invoke("sendShelfInviteEmail", {
       to: recipientEmail,
       sender_name: user.full_name,
       library_name: "",
@@ -40,7 +40,7 @@ export default function OnboardingStep3Friends({ user, libraryId, onFinish }) {
     }
     setSending(true);
     setError("");
-    await base44.entities.Connection.create({
+    await api.entities.Connection.create({
       requester_email: user.email,
       requester_name: user.full_name,
       recipient_email: trimmed,

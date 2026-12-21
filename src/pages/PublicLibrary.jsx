@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, MapPin } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import BookCard from "../components/BookCard";
 import CheckoutModal from "../components/CheckoutModal";
@@ -20,7 +20,7 @@ export default function PublicLibrary() {
 
   useEffect(() => {
     const checkAuth = async () => {
-      const authenticated = await base44.auth.isAuthenticated();
+      const authenticated = await api.auth.isAuthenticated();
       setIsAuthenticated(authenticated);
     };
     checkAuth();
@@ -31,7 +31,7 @@ export default function PublicLibrary() {
   }, [libraryId]);
 
   const loadLibrary = async () => {
-    const libs = await base44.entities.Library.list();
+    const libs = await api.entities.Library.list();
     // Find by ID
     const lib = libs.find(l => l.id === libraryId);
     if (lib) {

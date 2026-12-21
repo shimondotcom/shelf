@@ -16,7 +16,7 @@ const C = COLORS;
 function envAppUrl() {
   try {
     const D = globalThis.Deno;
-    return D && D.env && D.env.get("BASE44_APP_URL") || "https://shelf.is";
+    return D && D.env && D.env.get("APP_URL") || "https://shelf.is";
   } catch {
     return "https://shelf.is";
   }

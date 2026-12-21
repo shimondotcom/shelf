@@ -1,5 +1,5 @@
 import { FOOTER_MARKER, footerLinksHtml, legacyFooterHtml } from "./emailLayout.js";
-const APP_URL = () => Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+const APP_URL = () => Deno.env.get("APP_URL") || "https://shelf.is";
 function encodeEmailToken(email) {
   try {
     return encodeURIComponent(btoa(email || ""));
@@ -14,10 +14,10 @@ function decodeEmailToken(token) {
     return "";
   }
 }
-async function shouldSkipEmail(base44, email, category = "marketing") {
+async function shouldSkipEmail(api, email, category = "marketing") {
   if (!email) return false;
   try {
-    const prefs = await base44.asServiceRole.entities.EmailPreference.filter({ email: email.toLowerCase() });
+    const prefs = await api.asServiceRole.entities.EmailPreference.filter({ email: email.toLowerCase() });
     const p = prefs && prefs[0];
     if (!p) return false;
     if (p.all_unsubscribed) return true;

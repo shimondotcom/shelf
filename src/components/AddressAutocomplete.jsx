@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { MapPin } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Input } from "@/components/ui/input";
 
 export default function AddressAutocomplete({ value, onChange, onSelect, placeholder, className }) {
@@ -26,7 +26,7 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
     if (!val.trim()) { setSuggestions([]); setOpen(false); return; }
     debounceRef.current = setTimeout(async () => {
       try {
-        const res = await base44.functions.invoke("placesAutocomplete", { input: val });
+        const res = await api.functions.invoke("placesAutocomplete", { input: val });
         const preds = res.data?.predictions || [];
         setSuggestions(preds);
         setOpen(preds.length > 0);

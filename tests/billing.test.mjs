@@ -5,7 +5,7 @@ import { createHmac } from 'node:crypto';
 process.env.SUPABASE_URL ||= 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
-await import('../server/base44.js'); // the Deno.env shim the ported code reads
+await import('../server/client.js'); // the Deno.env shim the ported code reads
 const plans = await import('../server/shared/plans.js');
 const { verifySignature } = await import('../api/billing/webhook.js');
 const { handleMessage } = await import('../server/agent/conversation.js');

@@ -1,15 +1,15 @@
-// Ported from base44/functions/getMyPlan/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/getMyPlan.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { planFor, photoScansThisMonth, FREE_LIMITS, PRICES } from "../shared/plans.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     const prices = { month: PRICES.month.amount, year: PRICES.year.amount };
     if (!user) {
       return Response.json({ billing: !!Deno.env.get("STRIPE_SECRET_KEY"), signed_in: false, free_limits: FREE_LIMITS, prices });
     }
-    const db = base44.asServiceRole.entities;
+    const db = api.asServiceRole.entities;
     const plan = await planFor(db, user.email);
     const sub = plan.subscription;
     const groups = plan.billing ? (await db.LendingGroup.filter({ owner_email: user.email.toLowerCase() }, null, 50)).length : null;

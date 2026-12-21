@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Plus, Loader2, Mail, Clock } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import GroupShell from "@/components/groups/GroupShell";
 import GroupCard from "@/components/groups/GroupCard";
@@ -16,7 +16,7 @@ export default function Groups() {
 
   const load = async () => {
     try {
-      const res = await base44.functions.invoke("getMyGroups", {});
+      const res = await api.functions.invoke("getMyGroups", {});
       setData(res.data || { groups: [], invitations: [], requests: [] });
       setError(null);
     } catch (e) {

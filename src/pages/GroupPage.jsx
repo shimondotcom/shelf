@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Loader2, Users, ShieldCheck } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import GroupShell from "@/components/groups/GroupShell";
 import GroupMembers from "@/components/groups/GroupMembers";
 import GroupJoinRequests from "@/components/groups/GroupJoinRequests";
@@ -15,7 +15,7 @@ export default function GroupPage() {
 
   const load = async () => {
     try {
-      const res = await base44.functions.invoke("getGroupDetail", { group_id: groupId });
+      const res = await api.functions.invoke("getGroupDetail", { group_id: groupId });
       setDetail(res.data);
       setError(null);
     } catch (e) {

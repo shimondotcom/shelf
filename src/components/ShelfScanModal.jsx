@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { X, Camera, Loader2, Check, AlertCircle, ScanLine, Pencil, Trash2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import BarcodeScanner from "./BarcodeScanner.jsx";
@@ -32,10 +32,10 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
     setStep("processing");
     try {
       setProgressText("Uploading your shelf photo…");
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      const { file_url } = await api.integrations.Core.UploadFile({ file });
 
       setProgressText("Reading the spines…");
-      const extractRes = await base44.functions.invoke("extractBooksFromShelf", { image_url: file_url });
+      const extractRes = await api.functions.invoke("extractBooksFromShelf", { image_url: file_url });
       const detected = extractRes?.data?.books || [];
       const totalSpines = extractRes?.data?.total_spines_detected || detected.length;
 
@@ -51,7 +51,7 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
       }
 
       setProgressText(`Verifying ${detected.length} book${detected.length !== 1 ? "s" : ""} against ISBNdb…`);
-      const lookupRes = await base44.functions.invoke("bulkLookupBooks", { queries: detected });
+      const lookupRes = await api.functions.invoke("bulkLookupBooks", { queries: detected });
       const results = lookupRes?.data?.results || [];
 
       const mapped = results.map((r, idx) => {
@@ -128,7 +128,7 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
     const cleanIsbn = code.replace(/[^0-9Xx]/g, "");
     updateItem(id, { isbn: cleanIsbn });
     try {
-      const res = await base44.functions.invoke("lookupBook", { isbn: cleanIsbn });
+      const res = await api.functions.invoke("lookupBook", { isbn: cleanIsbn });
       const data = res.data;
       if (data?.found) {
         updateItem(id, {
@@ -181,7 +181,7 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
       };
       try {
         // allowDuplicate so a shelf import never stalls on a duplicate prompt.
-        const res = await base44.functions.invoke("createBook", { bookData, allowDuplicate: true });
+        const res = await api.functions.invoke("createBook", { bookData, allowDuplicate: true });
         if (res?.data?.book) added++;
         else skipped++;
       } catch (err) {
