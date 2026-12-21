@@ -14,6 +14,7 @@ export default function SiteFooter({ width = "max-w-6xl" }) {
         <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
           <a href="/#how" className="hover:text-foreground">How it works</a>
           <a href="/#faq" className="hover:text-foreground">FAQ</a>
+          <a href="/plan" className="hover:text-foreground">Pricing</a>
           <a href="/privacy" className="hover:text-foreground">Privacy</a>
           <a href="https://github.com/shimondotcom/shelf" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Open source</a>
           <a href="mailto:hello@shelf.is" className="hover:text-foreground">Contact</a>

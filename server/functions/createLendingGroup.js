@@ -1,6 +1,7 @@
 // Ported from base44/functions/createLendingGroup/entry.ts — do not edit by hand.
 import { createClientFromRequest } from "../base44.js";
 import { newToken, normEmail } from "../shared/groups.js";
+import { canStartGroup, planUrl } from "../shared/plans.js";
 var stdin_default = (async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -12,6 +13,14 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "Give your group a name." }, { status: 400 });
     }
     const email = normEmail(user.email);
+    const allowed = await canStartGroup(base44.asServiceRole.entities, email);
+    if (!allowed.ok) {
+      return Response.json({
+        error: `The free plan includes ${allowed.limit} group you run. Shelf Plus lets you start as many as you like.`,
+        upgrade: true,
+        upgrade_url: planUrl()
+      }, { status: 402 });
+    }
     const group = await base44.asServiceRole.entities.LendingGroup.create({
       name: cleanName,
       description: (description || "").trim(),

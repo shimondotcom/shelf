@@ -1,0 +1,48 @@
+import { PRICES } from "./plans.js";
+function encode(obj, prefix = "", out = []) {
+  for (const [k, v] of Object.entries(obj || {})) {
+    if (v === void 0 || v === null) continue;
+    const key = prefix ? `${prefix}[${k}]` : k;
+    if (typeof v === "object") encode(v, key, out);
+    else out.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(v))}`);
+  }
+  return out;
+}
+async function stripe(method, path, params) {
+  const key = Deno.env.get("STRIPE_SECRET_KEY");
+  if (!key) throw new Error("Billing is not set up on this server.");
+  const body = params ? encode(params).join("&") : "";
+  const url = `https://api.stripe.com/v1/${path}${method === "GET" && body ? `?${body}` : ""}`;
+  const res = await fetch(url, {
+    method,
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded" },
+    body: method === "GET" ? void 0 : body
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data?.error?.message || `Stripe error ${res.status}`);
+  return data;
+}
+const PRODUCT_ID = "shelf_plus";
+async function plusPriceId(interval) {
+  const p = PRICES[interval];
+  const found = await stripe("GET", "prices", { "lookup_keys[]": p.lookup_key, active: "true", limit: 1 });
+  if (found.data?.[0]) return found.data[0].id;
+  try {
+    await stripe("GET", `products/${PRODUCT_ID}`);
+  } catch {
+    await stripe("POST", "products", { id: PRODUCT_ID, name: "Shelf Plus", description: "Unlimited Dewey photo scans and lending groups." });
+  }
+  const price = await stripe("POST", "prices", {
+    product: PRODUCT_ID,
+    currency: "usd",
+    unit_amount: p.amount,
+    recurring: { interval },
+    lookup_key: p.lookup_key,
+    nickname: `Shelf Plus (${p.label})`
+  });
+  return price.id;
+}
+export {
+  plusPriceId,
+  stripe
+};

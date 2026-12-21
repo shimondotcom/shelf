@@ -23,7 +23,8 @@
 //   transcribe(audio)               -> optional; voice note -> text
 //   loadState(user) / saveState(user, state)
 //   shelfUrl(user)                  -> link to their shelf on the web
-//   signInLink(user)                -> optional; one-tap sign-in link, sent when they text "link"
+//   signInLink(user, next?)         -> optional; one-tap sign-in link, sent when they text "link"
+//   usePhotoScans(user, count)      -> optional; { ok, limit } plan check before reading photos (Shelf Plus)
 
 import { parseConfirmation } from './parse.js';
 import { askedFor, handleFind, readOffer, handleOffer } from './find.js';
@@ -373,6 +374,11 @@ const HELP = [
   'Spines work; photos of the backs (the ISBN barcodes), sent in HD, work best. Lay out about 6 at a time.',
 ].join('\n');
 
+async function scanLimitReply(user, limit, deps) {
+  const link = deps.signInLink ? await deps.signInLink(user, '/plan').catch(() => null) : null;
+  return `You've used your ${limit} free photo scans this month 📚 Shelf Plus ($4 a month) has no limit${link ? `: ${link}` : '.'}`;
+}
+
 export async function handleMessage({ user, text, images = [], audio = null, isNew = false }, deps) {
   const state = (await deps.loadState(user)) || {};
   // Older versions kept already-owned books on the pending list; they're skipped now.
@@ -394,7 +400,12 @@ export async function handleMessage({ user, text, images = [], audio = null, isN
 
   let out;
   if (isNew && !images.length && !wanted) out = { state, replies: [welcome(user)] };
-  else if (images.length) out = await handlePhoto(user, images, deps, { ...state, offer: null });
+  else if (images.length) {
+    const quota = deps.usePhotoScans ? await deps.usePhotoScans(user, images.length) : { ok: true };
+    out = quota.ok
+      ? await handlePhoto(user, images, deps, { ...state, offer: null })
+      : { state, replies: [await scanLimitReply(user, quota.limit, deps)] };
+  }
   else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);
   else if (wanted) out = await handleFind(user, wanted, deps, state);
   else if (WANTS_LINK.test(said) && deps.signInLink) {

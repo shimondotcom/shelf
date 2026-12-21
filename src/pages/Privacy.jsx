@@ -20,7 +20,7 @@ export default function Privacy() {
       <main className="max-w-3xl mx-auto px-4 py-10 space-y-8">
         <header className="space-y-1">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Privacy Policy</h1>
-          <p className="text-sm text-muted-foreground">Last updated December 2, 2026</p>
+          <p className="text-sm text-muted-foreground">Last updated December 21, 2026</p>
         </header>
 
         <Section title="What Shelf is">
@@ -43,7 +43,7 @@ export default function Privacy() {
         </Section>
 
         <Section title="Services we use">
-          <p>Shelf relies on these providers, who process data on our behalf: Supabase (database, sign-in and file storage), Vercel (hosting), Resend (email delivery), Google (Google sign-in and address search), ISBNdb (book details), and Anthropic's Claude via Vercel (reading book titles from shelf photos you choose to scan).</p>
+          <p>Shelf relies on these providers, who process data on our behalf: Supabase (database, sign-in and file storage), Vercel (hosting), Resend (email delivery), Google (Google sign-in and address search), ISBNdb (book details), Anthropic's Claude via Vercel (reading book titles from shelf photos you choose to scan), and Stripe (payments for Shelf Plus; we never see or store your card number).</p>
         </Section>
 
         <Section title="Deleting your account">

@@ -18,6 +18,7 @@ export default function CreateGroupModal({ onCreated, onClose }) {
   const [description, setDescription] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [upgrade, setUpgrade] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -35,6 +36,7 @@ export default function CreateGroupModal({ onCreated, onClose }) {
       onCreated?.(res.data?.group);
     } catch (e2) {
       setError(e2?.response?.data?.error || e2?.message || "Could not create the group.");
+      setUpgrade(!!e2?.data?.upgrade);
       setSaving(false);
     }
   };
@@ -71,7 +73,12 @@ export default function CreateGroupModal({ onCreated, onClose }) {
             />
           </div>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && (
+            <p className="text-sm text-destructive">
+              {error}
+              {upgrade && <> <a href="/plan" className="underline font-medium">See Shelf Plus</a></>}
+            </p>
+          )}
 
           <div className="flex justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>

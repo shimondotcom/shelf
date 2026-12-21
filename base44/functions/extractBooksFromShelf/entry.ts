@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import { usePhotoScans, planUrl } from "../../shared/plans.ts";
 
 // Reads a photo of a bookshelf (spines facing out) and returns a list of
 // { title, author } guesses using an AI vision model. It does NOT verify the
@@ -11,6 +12,14 @@ Deno.serve(async (req) => {
 
     const { image_url } = await req.json();
     if (!image_url) return Response.json({ error: 'image_url is required' }, { status: 400 });
+
+    const quota = await usePhotoScans(base44.asServiceRole.entities, user.email, 1);
+    if (!quota.ok) {
+      return Response.json({
+        error: `You've used your ${quota.limit} free photo scans this month. Shelf Plus has no limit.`,
+        upgrade: true, upgrade_url: planUrl(),
+      }, { status: 402 });
+    }
 
     const result = await base44.integrations.Core.InvokeLLM({
       prompt: `You are looking at a photograph of a bookshelf. The books are shown by their SPINES, so titles and author names may be partially visible, truncated, or at an angle.
