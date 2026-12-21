@@ -184,7 +184,7 @@ export default function Plan() {
                 <Link to={LOGIN}>Sign in to upgrade</Link>
               </Button>
             ))}
-          <p className="text-xs text-muted-foreground">Cancel any time. Payments are handled by Stripe.</p>
+          <p className="text-xs text-muted-foreground">Cancel any time. Billed by Ageless Industries, LLC through Stripe. See the <a className="underline" href="/terms">terms</a>.</p>
         </section>
       </div>
     </GroupShell>
