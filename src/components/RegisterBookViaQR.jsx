@@ -17,8 +17,10 @@ export default function RegisterBookViaQR({ qrId, library, onRegistered }) {
     setError("");
     setBookData(null);
 
+    // Google Books works without a key at a lower quota; set VITE_GOOGLE_BOOKS_API_KEY to raise it.
+    const key = import.meta.env.VITE_GOOGLE_BOOKS_API_KEY;
     const res = await fetch(
-      `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn.trim()}&key=AIzaSyD-9tSrke72PouQMnMX-a7eZSW0jkFMBWY`
+      `https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn.trim())}${key ? `&key=${key}` : ""}`
     );
     const data = await res.json();
     const item = data.items?.[0]?.volumeInfo;

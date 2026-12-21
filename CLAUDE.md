@@ -1,6 +1,6 @@
 # Shelf — notes for Claude
 
-Shelf (https://shelf.is) lets friends lend and borrow physical books. Owner: Shimon (sir@shimon.com).
+Shelf (https://shelf.is) lets friends lend and borrow physical books. Maintainer: Shimon ([@shimondotcom](https://github.com/shimondotcom)). Open source under AGPL-3.0.
 Moved off Base44 on 2026-12-02. Stack: React + Vite on **Vercel**, **Supabase** (Postgres, auth, storage), **Resend** email.
 
 ## Deploying
