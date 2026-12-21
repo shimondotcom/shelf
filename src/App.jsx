@@ -35,6 +35,7 @@ const GroupPage = lazy(() => import('./pages/GroupPage'));
 const GroupInvite = lazy(() => import('./pages/GroupInvite'));
 const Login = lazy(() => import('./pages/Login'));
 const Privacy = lazy(() => import('./pages/Privacy'));
+const Terms = lazy(() => import('./pages/Terms'));
 const Plan = lazy(() => import('./pages/Plan'));
 
 const PageLoader = () => (
@@ -84,6 +85,7 @@ const AnimatedRoutes = () => {
         <Route path="/" element={wrap(<Home />)} />
         <Route path="/login" element={wrap(<Login />)} />
         <Route path="/privacy" element={wrap(<Privacy />)} />
+        <Route path="/terms" element={wrap(<Terms />)} />
         <Route path="/plan" element={wrap(<Plan />)} />
         <Route path="/pricing" element={wrap(<Plan />)} />
         <Route path="/dashboard" element={wrap(<Dashboard />)} />

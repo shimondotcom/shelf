@@ -73,4 +73,6 @@ If you find a security problem, please email hello@shelf.is instead of opening a
 
 ## License
 
+Copyright © 2026 Ageless Industries, LLC. The hosted service at shelf.is is run by Ageless Industries, LLC.
+
 [AGPL-3.0](LICENSE). You can use, change and self-host Shelf freely. If you run a modified version as a public service, you must share your changes under the same license.

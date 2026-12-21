@@ -16,6 +16,7 @@ export default function SiteFooter({ width = "max-w-6xl" }) {
           <a href="/#faq" className="hover:text-foreground">FAQ</a>
           <a href="/plan" className="hover:text-foreground">Pricing</a>
           <a href="/privacy" className="hover:text-foreground">Privacy</a>
+          <a href="/terms" className="hover:text-foreground">Terms</a>
           <a href="https://github.com/shimondotcom/shelf" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Open source</a>
           <a href="mailto:hello@shelf.is" className="hover:text-foreground">Contact</a>
         </nav>
@@ -31,6 +32,9 @@ export default function SiteFooter({ width = "max-w-6xl" }) {
             open source
           </a>
           .
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          © {new Date().getFullYear()} Ageless Industries, LLC. shelf.is is run by Ageless Industries, LLC.
         </p>
       </div>
     </footer>

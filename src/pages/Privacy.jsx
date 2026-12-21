@@ -24,7 +24,7 @@ export default function Privacy() {
         </header>
 
         <Section title="What Shelf is">
-          <p>Shelf helps friends lend and borrow physical books. This policy explains what we store to make that work and who helps us run it.</p>
+          <p>Shelf helps friends lend and borrow physical books. The hosted service at shelf.is is run by Ageless Industries, LLC ("we"). This policy explains what we store to make that work and who helps us run it.</p>
         </Section>
 
         <Section title="What we collect">
