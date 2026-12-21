@@ -151,7 +151,7 @@ function Nav() {
     )}>
       <div className="max-w-6xl mx-auto safe-x h-16 flex items-center justify-between gap-4">
         <Logo />
-        <nav className="hidden md:flex items-center gap-7 text-sm text-muted-foreground">
+        <nav className="hidden lg:flex items-center gap-6 xl:gap-7 text-sm text-muted-foreground whitespace-nowrap">
           {links.map(([l, h]) => (
             <a key={h} href={h} className="hover:text-foreground transition-colors">{l}</a>
           ))}
@@ -171,7 +171,7 @@ function Nav() {
             Start your shelf
           </Button>
           <button
-            className="md:hidden -mr-2 p-2 text-foreground min-touch flex items-center justify-center"
+            className="lg:hidden -mr-2 p-2 text-foreground min-touch flex items-center justify-center"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -181,7 +181,7 @@ function Nav() {
         </div>
       </div>
       {open && (
-        <div className="md:hidden border-t border-border bg-background safe-x pb-4">
+        <div className="lg:hidden border-t border-border bg-background safe-x pb-4">
           {links.map(([l, h]) => (
             <a key={h} href={h} onClick={() => setOpen(false)} className="block py-3 text-base font-medium border-b border-border/60">
               {l}
@@ -478,7 +478,7 @@ export default function Home() {
       <RecentBooks books={recentBooks} loading={loadingBooks} />
 
       {/* ───────────── Pricing ───────────── */}
-      <section id="pricing" className="scroll-mt-20 max-w-6xl mx-auto safe-x pb-20 md:pb-28">
+      <section id="pricing" className="scroll-mt-20 max-w-6xl mx-auto safe-x py-20 md:py-28">
         <SectionHeading
           eyebrow="Pricing"
           title="What does it cost?"
@@ -526,7 +526,7 @@ export default function Home() {
 
       {/* ───────────── Open source ───────────── */}
       <section id="open-source" className="scroll-mt-20 bg-ink text-[#F3EBDD] py-20 md:py-28">
-        <div className="max-w-6xl mx-auto safe-x grid md:grid-cols-[1.1fr_1fr] gap-12 md:gap-16 items-center">
+        <div className="max-w-6xl mx-auto safe-x grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.1fr_1fr] gap-12 lg:gap-16 items-center">
           <motion.div {...fadeUp}>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-marigold mb-3">Open source</p>
             <h2 className="font-fraunces text-3xl md:text-[44px] leading-[1.08] font-semibold text-balance">
@@ -550,13 +550,13 @@ export default function Home() {
               </Button>
             </div>
           </motion.div>
-          <motion.ul {...fadeUp} className="grid gap-4">
+          <motion.ul {...fadeUp} className="grid sm:grid-cols-3 lg:grid-cols-1 gap-4">
             {[
               { icon: Eye, title: "Nothing hidden", body: "See exactly what Shelf does with your books and your data." },
               { icon: Code, title: "Built with readers", body: "Spot a bug or want a feature? Open an issue or send a pull request." },
               { icon: Server, title: "Yours to keep", body: "Shelf can't be taken away. Anyone can host their own copy, free." },
             ].map(({ icon: Icon, title, body }) => (
-              <li key={title} className="flex gap-4 rounded-2xl border border-[#F3EBDD]/15 bg-[#F3EBDD]/5 p-5">
+              <li key={title} className="flex sm:flex-col lg:flex-row gap-4 rounded-2xl border border-[#F3EBDD]/15 bg-[#F3EBDD]/5 p-5">
                 <span className="w-10 h-10 rounded-xl bg-marigold/20 text-marigold flex items-center justify-center shrink-0">
                   <Icon className="w-5 h-5" />
                 </span>

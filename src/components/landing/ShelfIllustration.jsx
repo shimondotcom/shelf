@@ -90,7 +90,7 @@ export default function ShelfIllustration() {
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 1.1 }}
-        className="absolute -right-2 sm:-right-8 -top-8 w-[210px] rounded-2xl bg-ink text-[#F3EBDD] shadow-lg ring-1 ring-white/10 p-3"
+        className="absolute -right-2 sm:-right-8 lg:-right-2 xl:-right-8 -top-8 w-[210px] rounded-2xl bg-ink text-[#F3EBDD] shadow-lg ring-1 ring-white/10 p-3"
         style={{ animation: "float 8s ease-in-out 1s infinite" }}
       >
         <div className="flex items-start gap-2">
