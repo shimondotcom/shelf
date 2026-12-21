@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Book, CheckCircle, Clock } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
 export default function NotificationsList({ userEmail, libraryId }) {
@@ -17,13 +17,13 @@ export default function NotificationsList({ userEmail, libraryId }) {
   const loadNotifications = async () => {
     setLoading(true);
     // Get all books in this library
-    const allBooks = await base44.entities.Book.filter({ library_id: libraryId });
+    const allBooks = await api.entities.Book.filter({ library_id: libraryId });
     const bookIds = allBooks.map(b => b.id);
 
     // Get recent lending history (last 30 days)
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    const allHistory = await base44.entities.LendingHistory.filter({ library_id: libraryId });
+    const allHistory = await api.entities.LendingHistory.filter({ library_id: libraryId });
     const recent = allHistory.filter(h => {
       const checkoutDate = new Date(h.checked_out_date);
       return checkoutDate >= thirtyDaysAgo && h.borrower_email !== userEmail;

@@ -1,10 +1,10 @@
-// Ported from base44/functions/submitReview/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/submitReview.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
 import { renderEmail, greeting, paragraph, bookCard, quote, stars, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
-const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 async function sendEmail({ to, subject, html }) {
   html = appendUnsubscribeLink(html, to);
   const res = await fetch("https://api.resend.com/emails", {
@@ -29,8 +29,8 @@ function buildReviewEmail({ recipientName, subtitle, introHtml, bookTitle, ratin
 }
 async function stdin_default(req) {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const body = await req.json();
     const {
@@ -54,7 +54,7 @@ async function stdin_default(req) {
     let resolvedOnTime = returned_on_time;
     if (!resolvedHistoryId && book_id && reviewee_email) {
       try {
-        const candidates = await base44.asServiceRole.entities.LendingHistory.filter({
+        const candidates = await api.asServiceRole.entities.LendingHistory.filter({
           book_id,
           borrower_email: reviewee_email
         });
@@ -68,7 +68,7 @@ async function stdin_default(req) {
     }
     if (resolvedOnTime === void 0 && resolvedHistoryId) {
       try {
-        const h = await base44.asServiceRole.entities.LendingHistory.get(resolvedHistoryId);
+        const h = await api.asServiceRole.entities.LendingHistory.get(resolvedHistoryId);
         resolvedOnTime = (h.days_overdue || 0) === 0;
       } catch (e) {
         resolvedOnTime = true;
@@ -77,11 +77,11 @@ async function stdin_default(req) {
     let review;
     if (resolvedHistoryId) {
       try {
-        const existing = await base44.asServiceRole.entities.Review.filter({
+        const existing = await api.asServiceRole.entities.Review.filter({
           lending_history_id: resolvedHistoryId
         });
         if (existing[0]) {
-          review = await base44.asServiceRole.entities.Review.update(existing[0].id, {
+          review = await api.asServiceRole.entities.Review.update(existing[0].id, {
             rating,
             condition_score: condition_score || rating,
             communication_score: communication_score || rating,
@@ -94,7 +94,7 @@ async function stdin_default(req) {
       }
     }
     if (!review) {
-      review = await base44.asServiceRole.entities.Review.create({
+      review = await api.asServiceRole.entities.Review.create({
         lending_history_id: resolvedHistoryId,
         book_id: book_id || null,
         book_title: book_title || "",
@@ -137,17 +137,17 @@ async function stdin_default(req) {
         read: false
       });
     }
-    await base44.asServiceRole.entities.Notification.bulkCreate(notifications);
+    await api.asServiceRole.entities.Notification.bulkCreate(notifications);
     if (notification_id) {
       try {
-        await base44.asServiceRole.entities.Notification.update(notification_id, { rated: true });
+        await api.asServiceRole.entities.Notification.update(notification_id, { rated: true });
       } catch (e) {
         console.error("Failed to mark notification rated:", e.message);
       }
     }
     const profileUrl = `${appUrl}/profile`;
     try {
-      if (!await shouldSkipEmail(base44, reviewee_email, "transactional")) {
+      if (!await shouldSkipEmail(api, reviewee_email, "transactional")) {
         await sendEmail({
           to: reviewee_email,
           subject: `You received a ${rating}-star review on Shelf`,
@@ -169,7 +169,7 @@ async function stdin_default(req) {
     }
     if (reviewer_email && reviewer_email !== reviewee_email) {
       try {
-        if (!await shouldSkipEmail(base44, reviewer_email, "transactional")) {
+        if (!await shouldSkipEmail(api, reviewer_email, "transactional")) {
           await sendEmail({
             to: reviewer_email,
             subject: "Your Shelf review was recorded",

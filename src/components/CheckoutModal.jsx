@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { X, Loader2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,7 +38,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
   // Pre-fill borrower info from current user when borrowing (non-owner)
   useEffect(() => {
     if (!isOwner && !isCheckedOut) {
-      base44.auth.me().then((u) => {
+      api.auth.me().then((u) => {
         if (u) {
           setIsLoggedIn(true);
           setBorrowerName(u.full_name || "");
@@ -56,8 +56,8 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
   const loadFriends = async () => {
     setLoadingFriends(true);
     try {
-      const user = await base44.auth.me();
-      const allConns = await base44.entities.Connection.list("-created_date", 200);
+      const user = await api.auth.me();
+      const allConns = await api.entities.Connection.list("-created_date", 200);
       const accepted = allConns.filter(
         (c) => c.status === "accepted" &&
           (c.requester_email === user.email || c.recipient_email === user.email)
@@ -107,20 +107,20 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
       // Core status change runs optimistically (UI updates instantly).
       await bookAction.mutateAsync({ action: "return", book });
       // Update lending history record
-      const historyRecords = await base44.entities.LendingHistory.filter({ book_id: book.id, status: "out" });
+      const historyRecords = await api.entities.LendingHistory.filter({ book_id: book.id, status: "out" });
       if (historyRecords[0]) {
         const h = historyRecords[0];
         const daysOverdue = book.due_date && todayStr > book.due_date
           ? Math.floor((new Date(todayStr) - new Date(book.due_date)) / (1000 * 60 * 60 * 24))
           : 0;
-        await base44.entities.LendingHistory.update(h.id, {
+        await api.entities.LendingHistory.update(h.id, {
           returned_date: todayStr,
           days_overdue: daysOverdue,
           status: daysOverdue > 0 ? "returned_late" : "returned_on_time",
         });
       }
       // In-app notifications for both parties
-      await base44.functions.invoke("notifyLoanEvent", {
+      await api.functions.invoke("notifyLoanEvent", {
         event: "returned",
         book_id: book.id,
         book_title: book.title,
@@ -272,7 +272,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
           <Button variant="outline" onClick={onClose} className="flex-1 min-touch">Cancel</Button>
           {!isOwner && !isCheckedOut && isLoggedIn === false ? (
             <Button
-              onClick={() => base44.auth.redirectToLogin(window.location.href)}
+              onClick={() => api.auth.redirectToLogin(window.location.href)}
               className="flex-1 min-touch bg-primary text-primary-foreground hover:bg-primary/90"
             >
               Create Account / Sign In

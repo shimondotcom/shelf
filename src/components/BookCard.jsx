@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Trash2, Bell } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 
@@ -13,7 +13,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
     e.stopPropagation();
     setToggling(true);
     const newStatus = book.status === "personal" ? "available" : "personal";
-    const updated = await base44.entities.Book.update(book.id, {
+    const updated = await api.entities.Book.update(book.id, {
       status: newStatus,
       status_updated_at: new Date().toISOString(),
     });
@@ -29,7 +29,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
     });
     if (!ok) return;
     setDeleting(true);
-    await base44.entities.Book.delete(book.id);
+    await api.entities.Book.delete(book.id);
     onDeleted?.(book.id);
   };
 

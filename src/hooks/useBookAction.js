@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 
 /**
  * Optimistic book-action mutations (Borrow / Lend / Return).
@@ -17,7 +17,7 @@ export function useBookAction({ onOptimistic, onSettled, onRollback, onError }) 
       if (action === "lend") {
         // Server-side so LendingHistory, notifications and the confirmation
         // email always fire reliably (not best-effort from the client).
-        const res = await base44.functions.invoke("lendBook", {
+        const res = await api.functions.invoke("lendBook", {
           book_id: book.id,
           borrower_name: payload.borrowerName,
           borrower_email: payload.borrowerEmail,
@@ -28,7 +28,7 @@ export function useBookAction({ onOptimistic, onSettled, onRollback, onError }) 
         return updated;
       }
       if (action === "return") {
-        const updated = await base44.entities.Book.update(book.id, {
+        const updated = await api.entities.Book.update(book.id, {
           status: "available",
           borrower_name: null,
           borrower_email: null,
@@ -41,7 +41,7 @@ export function useBookAction({ onOptimistic, onSettled, onRollback, onError }) 
       if (action === "borrow") {
         // Borrowing now creates a PENDING request for the owner to approve —
         // the book is NOT checked out here.
-        const res = await base44.functions.invoke("requestBook", {
+        const res = await api.functions.invoke("requestBook", {
           book_id: book.id,
           borrower_name: payload.borrowerName,
           borrower_email: payload.borrowerEmail,

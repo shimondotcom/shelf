@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
 import { Users, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,7 +42,7 @@ export default function FriendsFeed() {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await base44.functions.invoke('getFriendBooks', {});
+      const res = await api.functions.invoke('getFriendBooks', {});
       const { libraries: friendLibs = [], books: friendBooks = [], friendCount: fc = 0, groupCount: gc = 0 } = res.data || {};
 
       setFriendCount(fc);

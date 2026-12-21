@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { X, Search, Loader2, Camera, ScanLine } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,7 +33,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
     try {
       // Clean ISBN before sending (remove dashes, spaces)
       const cleanIsbn = isbnToFetch.replace(/[^0-9Xx]/g, '');
-      const res = await base44.functions.invoke('lookupBook', { isbn: cleanIsbn });
+      const res = await api.functions.invoke('lookupBook', { isbn: cleanIsbn });
       const data = res.data;
       if (data?.found) {
         setForm({
@@ -63,7 +63,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
   const lookupCoverByTitle = async () => {
     if (!form.title.trim()) return;
     setLookingUpCover(true);
-    const res = await base44.functions.invoke('lookupBook', { title: form.title, author: form.author });
+    const res = await api.functions.invoke('lookupBook', { title: form.title, author: form.author });
     if (res.data?.found && res.data?.cover_image) {
       setForm(f => ({ ...f, cover_image: res.data.cover_image }));
     }
@@ -74,7 +74,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingPhoto(true);
-    const { file_url } = await base44.integrations.Core.UploadFile({ file });
+    const { file_url } = await api.integrations.Core.UploadFile({ file });
     setForm(f => ({ ...f, cover_image: file_url }));
     setUploadingPhoto(false);
   };
@@ -98,7 +98,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
     setSaving(true);
     try {
       // Verify user is authenticated
-      const user = await base44.auth.me();
+      const user = await api.auth.me();
       if (!user) {
         alert('You must be logged in to add books. Please log in and try again.');
         setSaving(false);
@@ -107,7 +107,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
       // If no cover image set and we have a title, try to auto-fetch one via ISBNdb
       let finalForm = { ...form };
       if (!finalForm.cover_image && finalForm.title) {
-        const res = await base44.functions.invoke('lookupBook', { title: finalForm.title, author: finalForm.author }).catch(() => null);
+        const res = await api.functions.invoke('lookupBook', { title: finalForm.title, author: finalForm.author }).catch(() => null);
         if (res?.data?.found && res?.data?.cover_image) {
           finalForm.cover_image = res.data.cover_image;
         }
@@ -135,7 +135,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
         qr_code_id: qrId,
       };
       console.log('Creating book with data:', bookData);
-      const res = await base44.functions.invoke('createBook', { bookData, allowDuplicate });
+      const res = await api.functions.invoke('createBook', { bookData, allowDuplicate });
       const book = res?.data?.book;
       if (!book) {
         throw new Error(res?.data?.error || 'Book was not created');

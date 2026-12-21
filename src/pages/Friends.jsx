@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link } from "react-router-dom";
 import { UserPlus, Users, ArrowLeft, Loader2, Link2, Copy, Check, ExternalLink, AlertCircle } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,7 +40,7 @@ export default function Friends() {
     setLoading(true);
     // Use a backend function (service role) so connections stored with a different
     // email casing aren't hidden by case-sensitive row-level security.
-    const res = await base44.functions.invoke("getMyConnections", {});
+    const res = await api.functions.invoke("getMyConnections", {});
     setConnections(res?.data?.connections || []);
     setLoading(false);
   };
@@ -52,7 +52,7 @@ export default function Friends() {
     try {
       // Route through a service-role backend function so case-mismatched emails and
       // RLS session edge cases can't silently block the connection from being created.
-      const res = await base44.functions.invoke("addConnection", {
+      const res = await api.functions.invoke("addConnection", {
         recipient_email: inviteEmail.trim(),
       });
       if (res?.data?.error) {
@@ -87,7 +87,7 @@ export default function Friends() {
     });
     if (!ok) return;
     // Route through a backend function so case-mismatched emails aren't blocked by RLS.
-    await base44.functions.invoke("removeConnection", { connectionId: conn.id });
+    await api.functions.invoke("removeConnection", { connectionId: conn.id });
     load();
   };
 

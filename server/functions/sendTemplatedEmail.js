@@ -1,5 +1,5 @@
-// Ported from base44/functions/sendTemplatedEmail/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/sendTemplatedEmail.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { renderEmail } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -30,12 +30,12 @@ function applyVars(str, vars) {
 }
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const api = createClientFromRequest(req);
     const { template_key, to, vars = {} } = await req.json();
     if (!template_key || !to) {
       return Response.json({ error: "template_key and to are required" }, { status: 400 });
     }
-    const templates = await base44.asServiceRole.entities.EmailTemplate.filter({ key: template_key });
+    const templates = await api.asServiceRole.entities.EmailTemplate.filter({ key: template_key });
     const tpl = templates[0];
     if (!tpl) {
       return Response.json({ error: `Template "${template_key}" not found. Save it from the Admin > Communications tab first.` }, { status: 404 });

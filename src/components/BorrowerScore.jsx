@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import StarRating from "@/components/StarRating";
 
 // Shows a user's aggregated borrower reputation, based on reviews left about them.
@@ -8,7 +8,7 @@ export default function BorrowerScore({ email }) {
 
   useEffect(() => {
     if (!email) return;
-    base44.entities.Review.filter({ reviewee_email: email })
+    api.entities.Review.filter({ reviewee_email: email })
       .then(setReviews)
       .catch(() => setReviews([]));
   }, [email]);

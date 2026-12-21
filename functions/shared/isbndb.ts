@@ -1,0 +1,119 @@
+// Shared helpers for normalizing ISBNdb book records into our app's shape.
+// Used by both the single lookup (lookupBook) and the bulk lookup (bulkLookupBooks).
+
+export const isGarbled = (s: string) => {
+  if (!s) return false;
+  const nonAscii = Array.from(s).filter((c) => (c.codePointAt(0) || 0) > 127).length;
+  return nonAscii > 2;
+};
+
+export const cleanText = (raw: string) =>
+  (raw || '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .trim();
+
+export const pickTitle = (book: any) => {
+  for (const candidate of [book.title_long, book.title]) {
+    if (candidate && !isGarbled(candidate)) return candidate;
+  }
+  return book.title || '';
+};
+
+// Maps a raw ISBNdb book object into the normalized shape the app expects.
+export const mapBook = (book: any) => ({
+  title: pickTitle(book),
+  author: book.authors?.[0] || '',
+  description: cleanText(book.synopsis || book.overview || ''),
+  cover_image: book.image || '',
+  published_year: book.date_published?.slice(0, 4) || '',
+  publisher: book.publisher || '',
+  pages: book.pages || null,
+  language: book.language || '',
+  subjects: book.subjects || [],
+  isbn10: book.isbn || '',
+  isbn13: book.isbn13 || '',
+  edition: book.edition || '',
+  binding: book.binding || '',
+});
+// ---------------------------------------------------------------------------
+// Catalogue lookups. ISBNdb is used when ISBN_DB_API_KEY is set (shelf.is pays
+// for it). Without a key (e.g. a self-hosted copy), lookups use the free
+// Open Library API instead. Both return raw ISBNdb-shaped records for mapBook.
+
+const OL = 'https://openlibrary.org';
+const OL_HEADERS = { 'User-Agent': 'Shelf (open-source book lending app)' };
+
+const pickIsbn13 = (list: string[] = []) => list.find((i) => /^\d{13}$/.test(i)) || '';
+const pickIsbn10 = (list: string[] = []) => list.find((i) => /^\d{9}[\dXx]$/.test(i)) || '';
+
+// One Open Library search doc -> ISBNdb-shaped record.
+const fromOpenLibraryDoc = (d: any) => ({
+  title: d.title || '',
+  authors: d.author_name || [],
+  synopsis: '',
+  image: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : '',
+  date_published: d.first_publish_year ? String(d.first_publish_year) : '',
+  publisher: (d.publisher || [])[0] || '',
+  pages: d.number_of_pages_median || null,
+  language: (d.language || [])[0] || '',
+  subjects: (d.subject || []).slice(0, 10),
+  isbn: pickIsbn10(d.isbn),
+  isbn13: pickIsbn13(d.isbn),
+});
+
+async function openLibrarySearch(query: string) {
+  const fields = 'title,author_name,first_publish_year,isbn,cover_i,publisher,number_of_pages_median,subject,language';
+  const res = await fetch(`${OL}/search.json?q=${encodeURIComponent(query)}&limit=5&fields=${fields}`, { headers: OL_HEADERS });
+  if (!res.ok) return [];
+  const data = await res.json();
+  return (data.docs || []).map(fromOpenLibraryDoc);
+}
+
+async function openLibraryByIsbn(isbn: string) {
+  const res = await fetch(`${OL}/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`, { headers: OL_HEADERS });
+  if (!res.ok) return null;
+  const b = (await res.json())[`ISBN:${isbn}`];
+  if (!b) return null;
+  const ids = b.identifiers || {};
+  return {
+    title: b.subtitle ? `${b.title}: ${b.subtitle}` : b.title || '',
+    authors: (b.authors || []).map((a: any) => a.name),
+    synopsis: typeof b.notes === 'string' ? b.notes : '',
+    image: b.cover?.large || b.cover?.medium || '',
+    date_published: (String(b.publish_date || '').match(/\d{4}/) || [''])[0],
+    publisher: b.publishers?.[0]?.name || '',
+    pages: b.number_of_pages || null,
+    language: '',
+    subjects: (b.subjects || []).slice(0, 10).map((s: any) => s.name),
+    isbn: ids.isbn_10?.[0] || (isbn.length === 10 ? isbn : ''),
+    isbn13: ids.isbn_13?.[0] || (isbn.length === 13 ? isbn : ''),
+  };
+}
+
+// Search by "title author". Returns up to 5 raw records; [] when nothing matched.
+// Throws only when ISBNdb itself fails, so callers can report the error.
+export async function searchBooks(apiKey: string | undefined, query: string) {
+  if (!apiKey) return openLibrarySearch(query);
+  const res = await fetch(`https://api2.isbndb.com/books/${encodeURIComponent(query)}?page=1&pageSize=5`, {
+    headers: { 'Authorization': apiKey, 'Content-Type': 'application/json' },
+  });
+  if (!res.ok) return [];
+  const data = await res.json();
+  return data.books || [];
+}
+
+// Exact lookup by ISBN. Returns a raw record, or null when not found.
+export async function bookByIsbn(apiKey: string | undefined, isbn: string) {
+  if (!apiKey) return openLibraryByIsbn(isbn);
+  const res = await fetch(`https://api2.isbndb.com/book/${isbn}`, {
+    headers: { 'Authorization': apiKey, 'Content-Type': 'application/json' },
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`ISBNdb error: ${res.status}`);
+  const data = await res.json();
+  return data.book || null;
+}

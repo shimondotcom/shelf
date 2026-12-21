@@ -1,26 +1,26 @@
-// Ported from base44/functions/notifyWaitlistNext/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/notifyWaitlistNext.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { renderEmail, paragraph, bookCard, strong } from "../shared/emailLayout.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { book_id, library_id } = await req.json();
     if (!book_id) {
       return Response.json({ error: "Missing book_id" }, { status: 400 });
     }
-    const books = await base44.entities.Book.filter({ id: book_id });
+    const books = await api.entities.Book.filter({ id: book_id });
     if (!books[0]) {
       return Response.json({ error: "Book not found" }, { status: 404 });
     }
     const book = books[0];
-    const libraries = await base44.entities.Library.filter({ id: library_id || book.library_id });
+    const libraries = await api.entities.Library.filter({ id: library_id || book.library_id });
     if (!libraries[0]) {
       return Response.json({ error: "Library not found" }, { status: 404 });
     }
     const library = libraries[0];
-    const waitlist = await base44.entities.Waitlist.filter({ book_id });
+    const waitlist = await api.entities.Waitlist.filter({ book_id });
     waitlist.sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
     const nextPerson = waitlist.find((w) => !w.notified);
     if (!nextPerson) {
@@ -30,7 +30,7 @@ var stdin_default = (async (req) => {
       });
     }
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-    const bookUrl = `${Deno.env.get("BASE44_APP_URL")}/book/${book.id}`;
+    const bookUrl = `${Deno.env.get("APP_URL")}/book/${book.id}`;
     const subject = `"${book.title}" is available, and you're next in line`;
     const htmlBody = renderEmail({
       preheader: `You're next in line for "${book.title}" at ${library.name}. First come, first served.`,
@@ -54,7 +54,7 @@ var stdin_default = (async (req) => {
         html: htmlBody
       })
     });
-    await base44.entities.Waitlist.update(nextPerson.id, { notified: true });
+    await api.entities.Waitlist.update(nextPerson.id, { notified: true });
     return Response.json({
       success: true,
       message: `Notified ${nextPerson.name || nextPerson.email}`,

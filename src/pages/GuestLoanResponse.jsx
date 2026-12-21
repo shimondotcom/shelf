@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { CheckCircle2, Loader2, AlertCircle, BookOpen } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { parseDueDate } from "@/lib/loanDates";
 
@@ -21,7 +21,7 @@ export default function GuestLoanResponse() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await base44.functions.invoke("getGuestLoan", { token });
+        const res = await api.functions.invoke("getGuestLoan", { token });
         const l = res?.data?.loan;
         if (!l) {
           setError(res?.data?.error || "This confirmation link is not valid.");
@@ -41,7 +41,7 @@ export default function GuestLoanResponse() {
     setConfirming(true);
     setError(null);
     try {
-      await base44.functions.invoke("confirmGuestLoan", { token });
+      await api.functions.invoke("confirmGuestLoan", { token });
       setConfirmed(true);
     } catch (e) {
       setError(e?.response?.data?.error || "Something went wrong. Please try again.");
@@ -136,7 +136,7 @@ export default function GuestLoanResponse() {
               </p>
               <Button
                 variant="outline"
-                onClick={() => base44.auth.redirectToLogin("/welcome")}
+                onClick={() => api.auth.redirectToLogin("/welcome")}
                 className="border-primary text-primary hover:bg-primary/5"
               >
                 Create your account

@@ -1,10 +1,10 @@
-// Ported from base44/functions/sendWeeklyCommunityUpdate/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/sendWeeklyCommunityUpdate.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
 import { renderEmail, greeting, paragraph, sectionTitle, coverGrid, esc, escUrl } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
-const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 async function sendEmail({ to, subject, html }) {
   html = appendUnsubscribeLink(html, to);
   const res = await fetch("https://api.resend.com/emails", {
@@ -58,15 +58,15 @@ function buildEmail({ recipientName, newBooks, availableAgain, libraries, friend
 }
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const api = createClientFromRequest(req);
     const oneWeekAgo = /* @__PURE__ */ new Date();
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
     const oneWeekAgoISO = oneWeekAgo.toISOString();
     const [allUsers, allConnections, allLibraries, allBooks] = await Promise.all([
-      base44.asServiceRole.entities.User.list(),
-      base44.asServiceRole.entities.Connection.list(),
-      base44.asServiceRole.entities.Library.list(),
-      base44.asServiceRole.entities.Book.list("-created_date", 500)
+      api.asServiceRole.entities.User.list(),
+      api.asServiceRole.entities.Connection.list(),
+      api.asServiceRole.entities.Library.list(),
+      api.asServiceRole.entities.Book.list("-created_date", 500)
     ]);
     const acceptedConnections = allConnections.filter((c) => c.status === "accepted");
     let emailsSent = 0;
@@ -95,7 +95,7 @@ var stdin_default = (async (req) => {
         skipped++;
         continue;
       }
-      if (await shouldSkipEmail(base44, user.email, "marketing")) {
+      if (await shouldSkipEmail(api, user.email, "marketing")) {
         skipped++;
         continue;
       }

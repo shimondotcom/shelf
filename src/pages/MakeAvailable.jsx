@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { useParams, Link } from "react-router-dom";
 import { CheckCircle, XCircle, Loader2, ArrowLeft } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
 export default function MakeAvailable() {
@@ -17,12 +17,12 @@ export default function MakeAvailable() {
     const run = async () => {
       try {
         // Make sure the owner is logged in before we attempt the update.
-        const authed = await base44.auth.isAuthenticated();
+        const authed = await api.auth.isAuthenticated();
         if (!authed) {
-          base44.auth.redirectToLogin(window.location.href);
+          api.auth.redirectToLogin(window.location.href);
           return;
         }
-        const response = await base44.functions.invoke("markBookAvailable", { bookId });
+        const response = await api.functions.invoke("markBookAvailable", { bookId });
         setResult(response.data);
       } catch (err) {
         console.error("Failed to mark book available:", err);

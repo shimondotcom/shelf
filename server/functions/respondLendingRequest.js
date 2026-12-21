@@ -1,25 +1,25 @@
-// Ported from base44/functions/respondLendingRequest/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/respondLendingRequest.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { renderEmail, greeting, paragraph, bookCard, quote, strong, esc } from "../shared/emailLayout.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { request_id, action, note } = await req.json();
     if (!request_id || !["approve", "reject", "handover"].includes(action)) {
       return Response.json({ error: "Missing or invalid request_id / action." }, { status: 400 });
     }
-    const lr = await base44.asServiceRole.entities.LendingRequest.get(request_id).catch(() => null);
+    const lr = await api.asServiceRole.entities.LendingRequest.get(request_id).catch(() => null);
     if (!lr) return Response.json({ error: "Request not found." }, { status: 404 });
-    const books = await base44.asServiceRole.entities.Book.filter({ id: lr.book_id });
+    const books = await api.asServiceRole.entities.Book.filter({ id: lr.book_id });
     const book = books[0];
     if (!book) return Response.json({ error: "Book not found" }, { status: 404 });
     let ownerEmail = lr.owner_email || book.owner_email;
     let ownerName = lr.owner_name || book.owner_name;
     let lib = null;
     if (book.library_id) {
-      lib = await base44.asServiceRole.entities.Library.get(book.library_id).catch(() => null);
+      lib = await api.asServiceRole.entities.Library.get(book.library_id).catch(() => null);
     }
     if (!ownerEmail && lib) {
       ownerEmail = lib.owner_email;
@@ -36,8 +36,8 @@ var stdin_default = (async (req) => {
         return Response.json({ error: "This request has already been handled." }, { status: 409 });
       }
       const rejectNote = (note || "").trim();
-      await base44.asServiceRole.entities.LendingRequest.update(request_id, { status: "rejected" });
-      await base44.asServiceRole.entities.Notification.create({
+      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "rejected" });
+      await api.asServiceRole.entities.Notification.create({
         recipient_email: lr.requester_email,
         type: "borrow_rejected",
         title: lr.status === "approved" ? "Borrow request cancelled" : "Borrow request declined",
@@ -73,8 +73,8 @@ var stdin_default = (async (req) => {
       if (book.status === "checked_out") {
         return Response.json({ error: "This book is already checked out." }, { status: 409 });
       }
-      await base44.asServiceRole.entities.LendingRequest.update(request_id, { status: "approved" });
-      await base44.asServiceRole.entities.Notification.create({
+      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "approved" });
+      await api.asServiceRole.entities.Notification.create({
         recipient_email: lr.requester_email,
         type: "borrow_approved",
         title: "Your borrow request was approved",
@@ -115,7 +115,7 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "This book is already checked out." }, { status: 409 });
     }
     const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
-    const updated = await base44.asServiceRole.entities.Book.update(lr.book_id, {
+    const updated = await api.asServiceRole.entities.Book.update(lr.book_id, {
       status: "checked_out",
       owner_email: ownerEmail || book.owner_email,
       owner_name: ownerName || book.owner_name,
@@ -125,10 +125,10 @@ var stdin_default = (async (req) => {
       checked_out_date: todayStr,
       status_updated_at: (/* @__PURE__ */ new Date()).toISOString()
     });
-    await base44.asServiceRole.entities.LendingRequest.update(request_id, { status: "lent" });
-    const activeHistory = await base44.asServiceRole.entities.LendingHistory.filter({ book_id: lr.book_id, status: "out" });
+    await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "lent" });
+    const activeHistory = await api.asServiceRole.entities.LendingHistory.filter({ book_id: lr.book_id, status: "out" });
     if (activeHistory.length === 0) {
-      await base44.asServiceRole.entities.LendingHistory.create({
+      await api.asServiceRole.entities.LendingHistory.create({
         book_id: lr.book_id,
         book_title: book.title,
         library_id: book.library_id,
@@ -161,8 +161,8 @@ var stdin_default = (async (req) => {
         read: false
       });
     }
-    await base44.asServiceRole.entities.Notification.bulkCreate(notifications);
-    await base44.asServiceRole.functions.invoke("sendLoanConfirmations", {
+    await api.asServiceRole.entities.Notification.bulkCreate(notifications);
+    await api.asServiceRole.functions.invoke("sendLoanConfirmations", {
       book_title: book.title,
       book_id: lr.book_id,
       borrower_name: borrowerName,
@@ -176,14 +176,14 @@ var stdin_default = (async (req) => {
       const lenderLower = ownerEmail.toLowerCase();
       const borrowerLower = lr.requester_email.toLowerCase();
       if (lenderLower !== borrowerLower) {
-        const allConnections = await base44.asServiceRole.entities.Connection.list("-created_date", 1e3);
+        const allConnections = await api.asServiceRole.entities.Connection.list("-created_date", 1e3);
         const alreadyConnected = allConnections.find((c) => {
           const r = (c.requester_email || "").toLowerCase();
           const p = (c.recipient_email || "").toLowerCase();
           return r === lenderLower && p === borrowerLower || r === borrowerLower && p === lenderLower;
         });
         if (!alreadyConnected) {
-          await base44.asServiceRole.entities.Connection.create({
+          await api.asServiceRole.entities.Connection.create({
             requester_email: ownerEmail,
             requester_name: ownerName || "",
             recipient_email: lr.requester_email,

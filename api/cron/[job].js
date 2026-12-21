@@ -1,6 +1,6 @@
-// GET /api/cron/:job — Vercel Cron replacement for the 8 scheduled Base44 workflows.
+// GET /api/cron/:job — runs one of the 8 scheduled jobs (Vercel Cron).
 import { handlers } from '../../server/registry.js';
-import { setRegistry, invokeFunction } from '../../server/base44.js';
+import { setRegistry, invokeFunction } from '../../server/client.js';
 import { CRON_JOBS } from '../../server/access.js';
 
 setRegistry(handlers);
@@ -11,7 +11,7 @@ export async function GET(request) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
   }
   const job = new URL(request.url).pathname.split('/').pop();
-  // Off until cutover so Base44 and Vercel never both send the same reminders.
+  // Off unless CRONS_ENABLED=true, so preview deployments never send reminders.
   if (process.env.CRONS_ENABLED !== 'true') return Response.json({ job, skipped: 'CRONS_ENABLED is not true' });
   const fn = CRON_JOBS[job];
   if (!fn) return Response.json({ error: 'Unknown job' }, { status: 404 });

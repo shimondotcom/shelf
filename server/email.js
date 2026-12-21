@@ -1,4 +1,4 @@
-// Resend helper used for Base44's Core.SendEmail replacement.
+// Resend helper behind Core.SendEmail.
 const FROM_ADDRESS = 'hello@shelf.is';
 
 // Phone-only accounts (signed up over WhatsApp) have a placeholder address on this

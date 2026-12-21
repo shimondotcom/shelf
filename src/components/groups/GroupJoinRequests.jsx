@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, X } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
 // People waiting to be let in through the group's shareable link.
@@ -16,7 +16,7 @@ export default function GroupJoinRequests({ requests, onChanged }) {
     setBusyId(request.id);
     setError(null);
     try {
-      await base44.functions.invoke("respondGroupJoinRequest", { request_id: request.id, action });
+      await api.functions.invoke("respondGroupJoinRequest", { request_id: request.id, action });
       await onChanged?.();
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Could not update this request.");

@@ -1,10 +1,10 @@
-// Ported from base44/functions/notifyWaitlist/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/notifyWaitlist.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { renderEmail, greeting, paragraph, bookCard } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
-const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 async function sendEmail({ to, subject, html }) {
   html = appendUnsubscribeLink(html, to);
   const res = await fetch("https://api.resend.com/emails", {
@@ -28,11 +28,11 @@ async function sendEmail({ to, subject, html }) {
 }
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const api = createClientFromRequest(req);
     const body = await req.json();
     const book_id = body.book_id || body.event?.entity_id || body.data?.id;
     const book_title = body.book_title || body.data?.title || "A book";
-    const waitlist = await base44.asServiceRole.entities.Waitlist.filter({ book_id, notified: false });
+    const waitlist = await api.asServiceRole.entities.Waitlist.filter({ book_id, notified: false });
     if (!waitlist.length) return Response.json({ notified: 0 });
     await Promise.all(waitlist.map(async (entry) => {
       await sendEmail({
@@ -46,7 +46,7 @@ var stdin_default = (async (req) => {
           cta: { label: "Open Shelf", url: book_id ? `${appUrl}/book/${book_id}` : appUrl }
         })
       });
-      await base44.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
+      await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
     }));
     return Response.json({ notified: waitlist.length });
   } catch (error) {

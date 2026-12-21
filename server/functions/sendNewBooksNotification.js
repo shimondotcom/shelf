@@ -1,5 +1,5 @@
-// Ported from base44/functions/sendNewBooksNotification/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/sendNewBooksNotification.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { renderEmail, paragraph, sectionTitle, coverGrid, divider, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -26,7 +26,7 @@ async function sendEmail({ to, subject, html }) {
 var stdin_default = (async (req) => {
   return Response.json({ success: true, disabled: true, reason: "Handled by the weekly digest" });
   try {
-    const base44 = createClientFromRequest(req);
+    const api = createClientFromRequest(req);
     const { to, sender_name, library_name, new_books = [], shelf_url } = await req.json();
     if (!to || !sender_name || !shelf_url) {
       return Response.json({ error: "Missing required fields" }, { status: 400 });
@@ -34,14 +34,11 @@ var stdin_default = (async (req) => {
     if (new_books.length === 0) {
       return Response.json({ error: "No new books to notify about" }, { status: 400 });
     }
-    const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+    const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
     const previewBooks = new_books.slice(0, 6).map((book) => {
       let imageUrl = book.cover_image;
       if (imageUrl && !imageUrl.startsWith("http://") && !imageUrl.startsWith("https://")) {
         imageUrl = imageUrl.startsWith("/") ? appUrl + imageUrl : appUrl + "/" + imageUrl;
-      }
-      if (imageUrl && imageUrl.includes("media.base44.com") && !imageUrl.startsWith("http")) {
-        imageUrl = "https://" + imageUrl;
       }
       return { title: book.title, author: book.author, cover: imageUrl, url: shelf_url };
     });

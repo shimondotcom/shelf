@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { X } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
 const DISMISS_KEY = "shelf_suggested_dismissed";
@@ -81,7 +81,7 @@ export default function SuggestedUsers({ onAdded }) {
 
   const load = async () => {
     try {
-      const res = await base44.functions.invoke("getSuggestedUsers", {});
+      const res = await api.functions.invoke("getSuggestedUsers", {});
       setSuggestions(res?.data?.suggested || []);
     } catch (e) {
       console.error("Failed to load suggested users", e);
@@ -92,7 +92,7 @@ export default function SuggestedUsers({ onAdded }) {
   const handleAdd = async (user) => {
     setAdding(user.id);
     try {
-      await base44.functions.invoke("addSuggestedFriend", { user_id: user.id });
+      await api.functions.invoke("addSuggestedFriend", { user_id: user.id });
       setAdded((prev) => new Set(prev).add(user.id));
       // Once the user has accepted a suggestion, stop surfacing the section.
       localStorage.setItem(ACCEPTED_KEY, "1");

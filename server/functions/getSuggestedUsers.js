@@ -1,16 +1,16 @@
-// Ported from base44/functions/getSuggestedUsers/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/getSuggestedUsers.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 const MAX_RESULTS = 50;
 const slugify = (str) => String(str || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14);
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const me = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const me = await api.auth.me();
     if (!me) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const myEmail = (me.email || "").toLowerCase();
     const [allUsers, allConnections] = await Promise.all([
-      base44.asServiceRole.entities.User.list("-created_date", 500),
-      base44.asServiceRole.entities.Connection.list("-created_date", 1e3)
+      api.asServiceRole.entities.User.list("-created_date", 500),
+      api.asServiceRole.entities.Connection.list("-created_date", 1e3)
     ]);
     const myAcceptedFriends = /* @__PURE__ */ new Set();
     const myAllContacts = /* @__PURE__ */ new Set();
@@ -69,7 +69,7 @@ var stdin_default = (async (req) => {
       }
       taken.add(candidate);
       try {
-        await base44.asServiceRole.entities.User.update(user.id, { username: candidate });
+        await api.asServiceRole.entities.User.update(user.id, { username: candidate });
         user.username = candidate;
       } catch (e) {
       }

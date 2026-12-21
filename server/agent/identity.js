@@ -7,7 +7,7 @@
 // The person can add a real email later; until then the agent texts them a
 // one-tap sign-in link whenever they need the website.
 import { createEntities } from '../../lib/entities.js';
-import { admin } from '../base44.js';
+import { admin } from '../client.js';
 import { findUserByPhone } from './deps.js';
 
 export const PHONE_EMAIL_DOMAIN = 'phone.shelf.is';

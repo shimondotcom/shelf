@@ -1,5 +1,5 @@
-// Ported from base44/functions/sendDueSoonReminders/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/sendDueSoonReminders.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { renderEmail, greeting, paragraph, bookCard, signoff, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -22,16 +22,16 @@ async function sendEmail({ to, subject, html }) {
 }
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const api = createClientFromRequest(req);
     const today = /* @__PURE__ */ new Date();
     const targetDate = new Date(today);
     targetDate.setDate(targetDate.getDate() + 2);
     const targetStr = targetDate.toISOString().split("T")[0];
-    const allBooks = await base44.asServiceRole.entities.Book.list();
+    const allBooks = await api.asServiceRole.entities.Book.list();
     const dueSoon = allBooks.filter(
       (b) => b.status === "checked_out" && b.due_date === targetStr && b.borrower_email
     );
-    const allLibraries = await base44.asServiceRole.entities.Library.list();
+    const allLibraries = await api.asServiceRole.entities.Library.list();
     const libraryMap = {};
     for (const lib of allLibraries) libraryMap[lib.id] = lib;
     let sent = 0;

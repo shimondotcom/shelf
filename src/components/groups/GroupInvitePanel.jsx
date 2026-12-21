@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Copy, Check, Link2, RefreshCw, Loader2, Mail } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
@@ -23,7 +23,7 @@ export default function GroupInvitePanel({ group, invitations, onChanged }) {
     setBusy(true);
     setError(null);
     try {
-      await base44.functions.invoke("updateLendingGroup", { group_id: group.id, ...payload });
+      await api.functions.invoke("updateLendingGroup", { group_id: group.id, ...payload });
       await onChanged?.();
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Could not update the link.");
@@ -38,7 +38,7 @@ export default function GroupInvitePanel({ group, invitations, onChanged }) {
     setError(null);
     setNotice(null);
     try {
-      await base44.functions.invoke("inviteToGroup", { group_id: group.id, email: email.trim() });
+      await api.functions.invoke("inviteToGroup", { group_id: group.id, email: email.trim() });
       setNotice(`Invitation sent to ${email.trim()}.`);
       setEmail("");
       await onChanged?.();

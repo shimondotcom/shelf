@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import BookActivation from "../components/BookActivation";
@@ -21,17 +21,17 @@ export default function ScanQR() {
 
   const loadBook = async () => {
     // Try qr_code_id first, fallback to id
-    let books = await base44.entities.Book.filter({ qr_code_id: qrId });
+    let books = await api.entities.Book.filter({ qr_code_id: qrId });
     if (!books[0]) {
-      books = await base44.entities.Book.filter({ id: qrId });
+      books = await api.entities.Book.filter({ id: qrId });
     }
     if (books[0]) {
       setBook(books[0]);
-      const libs = await base44.entities.Library.filter({ id: books[0].library_id });
+      const libs = await api.entities.Library.filter({ id: books[0].library_id });
       if (libs[0]) setLibrary(libs[0]);
     } else if (user?.email) {
       // QR not yet assigned — check if this user has a library (owner registration flow)
-      const ownerLibs = await base44.entities.Library.filter({ owner_email: user.email });
+      const ownerLibs = await api.entities.Library.filter({ owner_email: user.email });
       if (ownerLibs[0]) setOwnerLibrary(ownerLibs[0]);
     }
     setLoading(false);
@@ -69,7 +69,7 @@ export default function ScanQR() {
             <div className="text-5xl">🏷️</div>
             <h2 className="font-fraunces text-2xl">Unregistered sticker</h2>
             <p className="text-muted-foreground text-sm">Sign in as the library owner to link this sticker to a book.</p>
-            <Button onClick={() => base44.auth.redirectToLogin(window.location.href)} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
+            <Button onClick={() => api.auth.redirectToLogin(window.location.href)} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
               Sign In to Register
             </Button>
           </div>
@@ -106,7 +106,7 @@ export default function ScanQR() {
             <p className="text-sm font-medium">Sign in to borrow this book</p>
             <p className="text-xs text-muted-foreground">Create an account to add this book to your shelf and track your borrowing.</p>
             <Button
-              onClick={() => base44.auth.redirectToLogin(window.location.href)}
+              onClick={() => api.auth.redirectToLogin(window.location.href)}
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
             >
               Sign In / Create Account

@@ -1,20 +1,20 @@
-// Ported from base44/functions/notifyWaitlistPerson/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/notifyWaitlistPerson.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { renderEmail, greeting, paragraph, bookCard } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
-const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const me = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const me = await api.auth.me();
     if (!me) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { waitlist_id } = await req.json();
     if (!waitlist_id) return Response.json({ error: "waitlist_id is required" }, { status: 400 });
-    const entry = await base44.asServiceRole.entities.Waitlist.get(waitlist_id);
+    const entry = await api.asServiceRole.entities.Waitlist.get(waitlist_id);
     if (!entry) return Response.json({ error: "Waitlist entry not found" }, { status: 404 });
-    const book = entry.book_id ? await base44.asServiceRole.entities.Book.get(entry.book_id) : null;
+    const book = entry.book_id ? await api.asServiceRole.entities.Book.get(entry.book_id) : null;
     if (!book) return Response.json({ error: "Book not found" }, { status: 404 });
     if (book.owner_email !== me.email && me.role !== "admin") {
       return Response.json({ error: "Only the book owner can notify the waitlist" }, { status: 403 });
@@ -33,7 +33,7 @@ var stdin_default = (async (req) => {
       body: JSON.stringify({ from: RESEND_FROM, to: entry.email, subject: `"${title}" is now available on Shelf!`, html })
     });
     if (!res.ok) throw new Error(`Resend error: ${await res.text()}`);
-    await base44.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
+    await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
     return Response.json({ success: true });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

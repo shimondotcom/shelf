@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { X, Loader2, Users } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 
@@ -12,7 +12,7 @@ export default function WaitlistModal({ book, onJoined, onClose }) {
   const handleJoinWaitlist = async () => {
     setJoining(true);
     try {
-      await base44.entities.Waitlist.create({
+      await api.entities.Waitlist.create({
         book_id: book.id,
         book_title: book.title,
         library_id: book.library_id,

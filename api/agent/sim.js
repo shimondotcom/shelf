@@ -3,10 +3,10 @@
 // writes to their own shelf.
 // Body: { text?, image?: { data: base64, mediaType }, image_path?: path in the covers bucket,
 //         audio?: { data: base64, mediaType }, reset? }
-import { createClientFromRequest } from '../../server/base44.js';
+import { createClientFromRequest } from '../../server/client.js';
 import { handleMessage } from '../../server/agent/conversation.js';
 import { shelfDeps } from '../../server/agent/deps.js';
-import { admin } from '../../server/base44.js';
+import { admin } from '../../server/client.js';
 
 export const maxDuration = 120;
 

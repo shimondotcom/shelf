@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Users, Mail, X } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { useToast } from "@/components/ui/use-toast";
@@ -16,7 +16,7 @@ export default function WaitlistList({ bookId, bookTitle, libraryId, onNotify })
   }, [bookId]);
 
   const loadWaitlist = async () => {
-    const records = await base44.entities.Waitlist.filter({ book_id: bookId });
+    const records = await api.entities.Waitlist.filter({ book_id: bookId });
     // Sort by created_date (first to join = first in line)
     const sorted = records.sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
     setWaitlist(sorted);
@@ -25,7 +25,7 @@ export default function WaitlistList({ bookId, bookTitle, libraryId, onNotify })
 
   const handleNotify = async (person) => {
     try {
-      const res = await base44.functions.invoke("notifyWaitlistPerson", { waitlist_id: person.id });
+      const res = await api.functions.invoke("notifyWaitlistPerson", { waitlist_id: person.id });
       if (res?.data?.error) throw new Error(res.data.error);
       setWaitlist(prev => prev.map(w => w.id === person.id ? { ...w, notified: true } : w));
       onNotify?.(person);
@@ -43,7 +43,7 @@ export default function WaitlistList({ bookId, bookTitle, libraryId, onNotify })
       confirmText: "Remove",
     });
     if (!ok) return;
-    await base44.entities.Waitlist.delete(id);
+    await api.entities.Waitlist.delete(id);
     setWaitlist(prev => prev.filter(w => w.id !== id));
   };
 

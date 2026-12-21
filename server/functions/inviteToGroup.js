@@ -1,5 +1,5 @@
-// Ported from base44/functions/inviteToGroup/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/inviteToGroup.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import {
   activeMembership,
   adminMembership,
@@ -9,13 +9,13 @@ import {
 } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { group_id, email: inviteEmail, name } = await req.json();
     if (!group_id) return Response.json({ error: "Missing group_id" }, { status: 400 });
     const email = normEmail(user.email);
-    const admin = await adminMembership(base44, group_id, email);
+    const admin = await adminMembership(api, group_id, email);
     if (!admin) {
       return Response.json({ error: "Only a group admin can invite people." }, { status: 403 });
     }
@@ -23,18 +23,18 @@ var stdin_default = (async (req) => {
     if (!target || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(target)) {
       return Response.json({ error: "Enter a valid email address." }, { status: 400 });
     }
-    const group = await base44.asServiceRole.entities.LendingGroup.get(group_id).catch(() => null);
+    const group = await api.asServiceRole.entities.LendingGroup.get(group_id).catch(() => null);
     if (!group) return Response.json({ error: "Group not found." }, { status: 404 });
-    if (await activeMembership(base44, group_id, target)) {
+    if (await activeMembership(api, group_id, target)) {
       return Response.json({ error: "They are already a member of this group." }, { status: 409 });
     }
-    let invitation = (await base44.asServiceRole.entities.GroupInvitation.filter({
+    let invitation = (await api.asServiceRole.entities.GroupInvitation.filter({
       group_id,
       invited_email: target,
       status: "pending"
     }))[0] || null;
     if (!invitation) {
-      invitation = await base44.asServiceRole.entities.GroupInvitation.create({
+      invitation = await api.asServiceRole.entities.GroupInvitation.create({
         group_id,
         group_name: group.name,
         invited_email: target,

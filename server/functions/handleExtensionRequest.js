@@ -1,5 +1,5 @@
-// Ported from base44/functions/handleExtensionRequest/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/handleExtensionRequest.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { renderEmail, paragraph, bookCard, quote, link, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -25,17 +25,17 @@ async function sendEmail({ to, subject, html }) {
 }
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const api = createClientFromRequest(req);
     const body = await req.json();
     const { action, extensionRequestId } = body;
     if (action === "request") {
-      const user = await base44.auth.me();
+      const user = await api.auth.me();
       if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
       const { book_id, book_title, library_id, requested_due_date, reason } = body;
-      const book = await base44.asServiceRole.entities.Book.get(book_id);
-      const library = await base44.asServiceRole.entities.Library.get(library_id);
+      const book = await api.asServiceRole.entities.Book.get(book_id);
+      const library = await api.asServiceRole.entities.Library.get(library_id);
       const approvalToken = crypto.randomUUID();
-      const extensionRequest = await base44.asServiceRole.entities.ExtensionRequest.create({
+      const extensionRequest = await api.asServiceRole.entities.ExtensionRequest.create({
         book_id,
         book_title,
         library_id,
@@ -49,7 +49,7 @@ var stdin_default = (async (req) => {
         requested_date: (/* @__PURE__ */ new Date()).toISOString().split("T")[0],
         approval_token: approvalToken
       });
-      const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+      const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
       const approveUrl = `${appUrl}/extension/${extensionRequest.id}/approve?t=${approvalToken}`;
       const rejectUrl = `${appUrl}/extension/${extensionRequest.id}/reject?t=${approvalToken}`;
       const dueDateFmt = (s) => new Date(s).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
@@ -80,7 +80,7 @@ var stdin_default = (async (req) => {
       const { token } = body;
       let extensionRequest;
       try {
-        extensionRequest = await base44.asServiceRole.entities.ExtensionRequest.get(extensionRequestId);
+        extensionRequest = await api.asServiceRole.entities.ExtensionRequest.get(extensionRequestId);
       } catch {
         extensionRequest = null;
       }
@@ -89,7 +89,7 @@ var stdin_default = (async (req) => {
       }
       const oneClick = !!(token && extensionRequest.approval_token && extensionRequest.approval_token === token);
       if (!oneClick) {
-        const user = await base44.auth.me();
+        const user = await api.auth.me();
         if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
         if (extensionRequest.owner_email !== user.email && user.role !== "admin") {
           return Response.json({ error: "Unauthorized" }, { status: 403 });
@@ -100,16 +100,16 @@ var stdin_default = (async (req) => {
       }
       if (action === "approve") {
         if (oneClick) {
-          const waitlist = await base44.asServiceRole.entities.Waitlist.filter({ book_id: extensionRequest.book_id });
+          const waitlist = await api.asServiceRole.entities.Waitlist.filter({ book_id: extensionRequest.book_id });
           if (waitlist.length > 0) {
             return Response.json({ success: true, status: "waitlist_blocked", waitlist_count: waitlist.length });
           }
         }
-        await base44.asServiceRole.entities.ExtensionRequest.update(extensionRequestId, { status: "approved" });
-        await base44.asServiceRole.entities.Book.update(extensionRequest.book_id, { due_date: extensionRequest.requested_due_date });
-        const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+        await api.asServiceRole.entities.ExtensionRequest.update(extensionRequestId, { status: "approved" });
+        await api.asServiceRole.entities.Book.update(extensionRequest.book_id, { due_date: extensionRequest.requested_due_date });
+        const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
         const newDateFmt = new Date(extensionRequest.requested_due_date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-        await base44.asServiceRole.integrations.Core.SendEmail({
+        await api.asServiceRole.integrations.Core.SendEmail({
           to: extensionRequest.borrower_email,
           subject: `Extension approved for "${extensionRequest.book_title}"`,
           body: renderEmail({
@@ -126,7 +126,7 @@ var stdin_default = (async (req) => {
         });
         return Response.json({ success: true, status: "approved" });
       } else {
-        await base44.asServiceRole.entities.ExtensionRequest.update(extensionRequestId, { status: "rejected" });
+        await api.asServiceRole.entities.ExtensionRequest.update(extensionRequestId, { status: "rejected" });
         await sendEmail({
           to: extensionRequest.borrower_email,
           subject: `Extension request for "${extensionRequest.book_title}"`,

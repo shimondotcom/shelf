@@ -1,17 +1,17 @@
-// Ported from base44/functions/returnBook/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/returnBook.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { renderEmail, greeting, paragraph, bookCard } from "../shared/emailLayout.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { book_id } = await req.json();
     if (!book_id) {
       return Response.json({ error: "Missing required field: book_id" }, { status: 400 });
     }
-    const books = await base44.asServiceRole.entities.Book.filter({ id: book_id });
+    const books = await api.asServiceRole.entities.Book.filter({ id: book_id });
     const book = books[0];
     if (!book) {
       return Response.json({ error: "Book not found" }, { status: 404 });
@@ -24,7 +24,7 @@ var stdin_default = (async (req) => {
     }
     const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
     const borrowerName = book.borrower_name || book.borrower_email || "A borrower";
-    const updated = await base44.asServiceRole.entities.Book.update(book_id, {
+    const updated = await api.asServiceRole.entities.Book.update(book_id, {
       status: "available",
       borrower_name: null,
       borrower_email: null,
@@ -32,22 +32,22 @@ var stdin_default = (async (req) => {
       checked_out_date: null,
       status_updated_at: (/* @__PURE__ */ new Date()).toISOString()
     });
-    const historyRecords = await base44.asServiceRole.entities.LendingHistory.filter({ book_id, status: "out" });
+    const historyRecords = await api.asServiceRole.entities.LendingHistory.filter({ book_id, status: "out" });
     if (historyRecords[0]) {
       const h = historyRecords[0];
       const daysOverdue = book.due_date && todayStr > book.due_date ? Math.floor((new Date(todayStr).getTime() - new Date(book.due_date).getTime()) / (1e3 * 60 * 60 * 24)) : 0;
-      await base44.asServiceRole.entities.LendingHistory.update(h.id, {
+      await api.asServiceRole.entities.LendingHistory.update(h.id, {
         returned_date: todayStr,
         days_overdue: daysOverdue,
         status: daysOverdue > 0 ? "returned_late" : "returned_on_time"
       });
     }
-    const guestLoans = await base44.asServiceRole.entities.GuestLoan.filter({
+    const guestLoans = await api.asServiceRole.entities.GuestLoan.filter({
       book_id,
       status: { $in: ["invited", "handed_over"] }
     });
     if (guestLoans.length) {
-      await base44.asServiceRole.entities.GuestLoan.bulkUpdate(
+      await api.asServiceRole.entities.GuestLoan.bulkUpdate(
         guestLoans.map((g) => ({ id: g.id, status: "returned", returned_at: todayStr }))
       );
     }
@@ -75,12 +75,12 @@ var stdin_default = (async (req) => {
         read: false
       });
     }
-    await base44.asServiceRole.entities.Notification.bulkCreate(notifications.filter((n) => n.recipient_email));
+    await api.asServiceRole.entities.Notification.bulkCreate(notifications.filter((n) => n.recipient_email));
     let waitlistNotified = 0;
     try {
       const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-      const waitlist = await base44.asServiceRole.entities.Waitlist.filter({ book_id, notified: false });
-      const bookUrl = `${Deno.env.get("BASE44_APP_URL") || "https://shelf.is"}/book/${book_id}`;
+      const waitlist = await api.asServiceRole.entities.Waitlist.filter({ book_id, notified: false });
+      const bookUrl = `${Deno.env.get("APP_URL") || "https://shelf.is"}/book/${book_id}`;
       if (RESEND_API_KEY && waitlist.length) {
         await Promise.all(waitlist.map(async (entry) => {
           try {
@@ -108,7 +108,7 @@ var stdin_default = (async (req) => {
               })
             });
             if (res.ok) {
-              await base44.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
+              await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
               waitlistNotified++;
             }
           } catch (e) {

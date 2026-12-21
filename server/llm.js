@@ -1,4 +1,4 @@
-// Replacement for Base44's Core.InvokeLLM, using Claude.
+// LLM helper (Core.InvokeLLM), using Claude.
 // Default: Vercel AI Gateway (authenticates automatically on Vercel via OIDC; locally
 // set AI_GATEWAY_API_KEY). If ANTHROPIC_API_KEY is set, calls Anthropic directly instead.
 import { generateObject, generateText, jsonSchema, transcribe, gateway } from 'ai';

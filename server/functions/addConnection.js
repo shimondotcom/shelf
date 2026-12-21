@@ -1,9 +1,9 @@
-// Ported from base44/functions/addConnection/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/addConnection.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { recipient_email } = await req.json();
     if (!recipient_email || !recipient_email.trim()) {
@@ -14,7 +14,7 @@ var stdin_default = (async (req) => {
     if (inviteeLower === userLower) {
       return Response.json({ error: "You can't add yourself." }, { status: 400 });
     }
-    const all = await base44.asServiceRole.entities.Connection.list("-created_date", 1e3);
+    const all = await api.asServiceRole.entities.Connection.list("-created_date", 1e3);
     const exists = all.find((c) => {
       const r = (c.requester_email || "").toLowerCase();
       const p = (c.recipient_email || "").toLowerCase();
@@ -23,22 +23,22 @@ var stdin_default = (async (req) => {
     if (exists) {
       return Response.json({ connection: exists, alreadyExists: true });
     }
-    const connection = await base44.asServiceRole.entities.Connection.create({
+    const connection = await api.asServiceRole.entities.Connection.create({
       requester_email: user.email,
       requester_name: user.full_name,
       recipient_email: recipient_email.trim(),
       status: "accepted"
     });
-    const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+    const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
     try {
-      const libs = await base44.asServiceRole.entities.Library.filter({ owner_email: user.email });
+      const libs = await api.asServiceRole.entities.Library.filter({ owner_email: user.email });
       const library = libs && libs.length > 0 ? libs[0] : null;
       let bookPreviews = [];
       let totalBooks = 0;
       let availableBooks = 0;
       let shelfUrl = appUrl;
       if (library) {
-        const allBooks = await base44.asServiceRole.entities.Book.filter({ library_id: library.id });
+        const allBooks = await api.asServiceRole.entities.Book.filter({ library_id: library.id });
         totalBooks = allBooks.length;
         availableBooks = allBooks.filter((b) => b.status === "available").length;
         bookPreviews = allBooks.slice(0, 6).map((b) => ({
@@ -49,7 +49,7 @@ var stdin_default = (async (req) => {
         const uname = library.owner_username || user.email.split("@")[0];
         shelfUrl = `${appUrl}/shelf/${uname}/${library.slug}`;
       }
-      await base44.functions.invoke("sendShelfInviteEmail", {
+      await api.functions.invoke("sendShelfInviteEmail", {
         to: recipient_email.trim(),
         sender_name: user.full_name || user.email,
         library_name: library ? library.name : "their shelf",

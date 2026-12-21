@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Loader2, Users, Check, X } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import GroupShell from "@/components/groups/GroupShell";
@@ -18,15 +18,15 @@ export default function GroupInvite() {
   const [actionError, setActionError] = useState(null);
 
   const call = async (action, extra = {}) => {
-    const res = await base44.functions.invoke("joinLendingGroup", { action, token, ...extra });
+    const res = await api.functions.invoke("joinLendingGroup", { action, token, ...extra });
     return res.data;
   };
 
   useEffect(() => {
     (async () => {
-      const user = await base44.auth.me().catch(() => null);
+      const user = await api.auth.me().catch(() => null);
       if (!user) {
-        base44.auth.redirectToLogin(window.location.href);
+        api.auth.redirectToLogin(window.location.href);
         return;
       }
       try {

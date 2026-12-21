@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Calendar, User, QrCode, Bell, BookOpen, BookMarked, Users } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import CheckoutModal from "../components/CheckoutModal";
@@ -31,13 +31,13 @@ export default function BookPage() {
   }, [bookId]);
 
   const loadBook = async () => {
-    const books = await base44.entities.Book.filter({ id: bookId });
+    const books = await api.entities.Book.filter({ id: bookId });
     if (books[0]) {
       setBook(books[0]);
-      const libs = await base44.entities.Library.filter({ id: books[0].library_id });
+      const libs = await api.entities.Library.filter({ id: books[0].library_id });
       if (libs[0]) setLibrary(libs[0]);
       // Load waitlist count
-      const waitlist = await base44.entities.Waitlist.filter({ book_id: books[0].id });
+      const waitlist = await api.entities.Waitlist.filter({ book_id: books[0].id });
       setWaitlistCount(waitlist.length);
     }
     setLoading(false);
@@ -54,7 +54,7 @@ export default function BookPage() {
 
   const togglePersonal = async () => {
     const newStatus = book.status === "personal" ? "available" : "personal";
-    await base44.entities.Book.update(book.id, { status: newStatus });
+    await api.entities.Book.update(book.id, { status: newStatus });
     setBook(prev => ({ ...prev, status: newStatus }));
   };
 
@@ -194,7 +194,7 @@ export default function BookPage() {
               ) : (
                 <div className="space-y-2">
                   <Button
-                    onClick={() => base44.auth.redirectToLogin(window.location.href)}
+                    onClick={() => api.auth.redirectToLogin(window.location.href)}
                     className="bg-primary text-primary-foreground hover:bg-primary/90"
                   >
                     Sign in to Borrow

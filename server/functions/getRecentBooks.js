@@ -1,9 +1,9 @@
-// Ported from base44/functions/getRecentBooks/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/getRecentBooks.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const recentBooks = await base44.asServiceRole.entities.Book.list("-created_date", 6);
+    const api = createClientFromRequest(req);
+    const recentBooks = await api.asServiceRole.entities.Book.list("-created_date", 6);
     const safeBooks = recentBooks.map((book) => ({
       id: book.id,
       title: book.title,

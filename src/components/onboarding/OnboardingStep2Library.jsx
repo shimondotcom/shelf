@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import AddressAutocomplete from "@/components/AddressAutocomplete";
@@ -20,7 +20,7 @@ export default function OnboardingStep2Library({ user, onLibraryCreated }) {
     // Geocode address if provided
     let coords = { lat: null, lng: null };
     if (form.address.trim()) {
-      const geo = await base44.functions.invoke("geocode", { address: form.address });
+      const geo = await api.functions.invoke("geocode", { address: form.address });
       if (geo.data?.found) {
         coords = { lat: geo.data.lat, lng: geo.data.lng };
       }
@@ -28,7 +28,7 @@ export default function OnboardingStep2Library({ user, onLibraryCreated }) {
 
     // Create library - use username as slug if available
     const slug = user.username || user.full_name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 30);
-    const library = await base44.entities.Library.create({
+    const library = await api.entities.Library.create({
       ...form,
       ...coords,
       slug,

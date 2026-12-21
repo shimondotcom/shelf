@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link } from "react-router-dom";
 import { BookOpen, Library, ArrowUpRight, Clock } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 
 export default function Analytics() {
   const [stats, setStats] = useState(null);
@@ -15,9 +15,9 @@ export default function Analytics() {
 
   const loadStats = async () => {
     const [books, libraries, history] = await Promise.all([
-      base44.entities.Book.list(),
-      base44.entities.Library.list(),
-      base44.entities.LendingHistory.list('-created_date', 20),
+      api.entities.Book.list(),
+      api.entities.Library.list(),
+      api.entities.LendingHistory.list('-created_date', 20),
     ]);
 
     const available = books.filter((b) => b.status === "available").length;

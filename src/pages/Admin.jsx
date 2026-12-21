@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link } from "react-router-dom";
 import { BookOpen, Library, Users, Clock, ArrowUpRight, RefreshCw, UserCheck, TrendingUp, TrendingDown } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
@@ -20,7 +20,7 @@ export default function Admin() {
 
   useEffect(() => {
     if (isLoadingAuth) return;
-    if (!user) { base44.auth.redirectToLogin(window.location.href); return; }
+    if (!user) { api.auth.redirectToLogin(window.location.href); return; }
     if (user.role !== "admin") return;
     load();
   }, [user, isLoadingAuth]);
@@ -28,11 +28,11 @@ export default function Admin() {
   const load = async () => {
     setLoading(true);
     const [books, libraries, history, users, connections] = await Promise.all([
-      base44.entities.Book.list("-created_date", 5000),
-      base44.entities.Library.list("-created_date", 1000),
-      base44.entities.LendingHistory.list("-created_date", 1000),
-      base44.entities.User.list("-created_date", 1000),
-      base44.entities.Connection.filter({}, "-created_date", 5000),
+      api.entities.Book.list("-created_date", 5000),
+      api.entities.Library.list("-created_date", 1000),
+      api.entities.LendingHistory.list("-created_date", 1000),
+      api.entities.User.list("-created_date", 1000),
+      api.entities.Connection.filter({}, "-created_date", 5000),
     ]);
     setData({ books, libraries, history, users, connections });
     setLoading(false);

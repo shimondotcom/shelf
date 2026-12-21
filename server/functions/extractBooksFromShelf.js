@@ -1,13 +1,13 @@
-// Ported from base44/functions/extractBooksFromShelf/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/extractBooksFromShelf.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { image_url } = await req.json();
     if (!image_url) return Response.json({ error: "image_url is required" }, { status: 400 });
-    const result = await base44.integrations.Core.InvokeLLM({
+    const result = await api.integrations.Core.InvokeLLM({
       prompt: `You are looking at a photograph of a bookshelf. The books are shown by their SPINES, so titles and author names may be partially visible, truncated, or at an angle.
 
 Identify every distinct book you can read in the image. For each book, return your best guess of its full title and author (expand truncated titles to the full known title where you recognize the book).
