@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { newToken, normEmail } from "./shared/groups.ts";
+import { canStartGroup, planUrl } from "./shared/plans.ts";
 
 // Any Shelf member can start a group. They become its first admin.
 Deno.serve(async (req) => {
@@ -15,6 +16,13 @@ Deno.serve(async (req) => {
     }
 
     const email = normEmail(user.email);
+    const allowed = await canStartGroup(api.asServiceRole.entities, email);
+    if (!allowed.ok) {
+      return Response.json({
+        error: `The free plan includes ${allowed.limit} group you run. Shelf Plus lets you start as many as you like.`,
+        upgrade: true, upgrade_url: planUrl(),
+      }, { status: 402 });
+    }
     const group = await api.asServiceRole.entities.LendingGroup.create({
       name: cleanName,
       description: (description || '').trim(),

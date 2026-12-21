@@ -12,6 +12,7 @@ const MAX_BOOKS = 20;
 export default function ShelfScanModal({ libraryId, onImported, onClose }) {
   const [step, setStep] = useState("capture");
   const [error, setError] = useState(null);
+  const [upgrade, setUpgrade] = useState(false);
   const [tooMany, setTooMany] = useState(null); // number detected when over the limit
   const [progressText, setProgressText] = useState("");
   const [items, setItems] = useState([]); // { id, status: 'verified'|'unverified', ...bookFields, matches: [] }
@@ -26,6 +27,7 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
     const file = e.target.files?.[0];
     if (!file) return;
     setError(null);
+    setUpgrade(false);
     setTooMany(null);
     setStep("processing");
     try {
@@ -92,7 +94,9 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
       setStep("review");
     } catch (err) {
       console.error("Shelf scan failed:", err);
-      setError("Something went wrong scanning your shelf. Please try again.");
+      const overLimit = err?.data?.upgrade;
+      setError(overLimit ? err.data.error : "Something went wrong scanning your shelf. Please try again.");
+      setUpgrade(!!overLimit);
       setStep("capture");
     }
   };
@@ -232,7 +236,10 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
               {error && (
                 <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-left">
                   <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                  <p className="text-xs text-amber-700">{error}</p>
+                  <p className="text-xs text-amber-700">
+                    {error}
+                    {upgrade && <> <a href="/plan" className="underline font-medium">See Shelf Plus</a></>}
+                  </p>
                 </div>
               )}
 

@@ -75,8 +75,39 @@ const FEATURES = [
   { icon: Library, title: "More than one shelf", body: "Keep separate shelves for home, the office, the holiday house or a little free library." },
 ];
 
+// Keep in step with functions/shared/plans.ts (FREE_LIMITS, PRICES).
+const PLANS = [
+  {
+    name: "Free",
+    price: "$0",
+    note: "for you and the friends you invite",
+    items: [
+      "Unlimited books, shelves and friends",
+      "Due dates, reminders and waitlists",
+      "Lend to people without an account",
+      "Join as many lending groups as you like",
+      "30 photo scans a month with Dewey 🤓",
+      "Start 1 lending group of your own",
+    ],
+    cta: "Start your shelf",
+  },
+  {
+    name: "Shelf Plus",
+    price: "$4",
+    note: "a month, or $36 a year",
+    items: [
+      "Everything in Free",
+      "Unlimited photo scans with Dewey",
+      "Start as many lending groups as you like",
+      "Keeps Shelf running for everyone",
+    ],
+    cta: "Get Shelf Plus",
+    featured: true,
+  },
+];
+
 const FAQ = [
-  { q: "How much does Shelf cost?", a: "Shelf is free to use right now, with no fee for lending or borrowing. We may add paid options in the future. We don't sell your data." },
+  { q: "How much does Shelf cost?", a: "Lending and borrowing are free. The free plan includes 30 photo scans a month with Dewey and one lending group you run. Shelf Plus ($4 a month or $36 a year) removes those limits and pays for hosting. Running your own copy of the open source code is free. We don't sell your data." },
   { q: "Who can see my books?", a: "Only people you're connected with, and members of lending groups you join. You can also share a link to one of your shelves if you want to." },
   { q: "What if a book doesn't come back?", a: "Every loan has a due date. Shelf emails the borrower before it's due, on the day, and afterwards if it's late, so you never have to send the awkward message. You can always see who has what." },
   { q: "Can I lend to someone who isn't on Shelf?", a: "Yes. Enter their email when you lend the book. They get a short note to confirm, and the same reminders, without needing an account." },
@@ -444,37 +475,49 @@ export default function Home() {
 
       {/* ───────────── Pricing ───────────── */}
       <section id="pricing" className="scroll-mt-20 max-w-6xl mx-auto safe-x pb-20 md:pb-28">
-        <SectionHeading eyebrow="Pricing" title="What does it cost?" sub="Shelf is free to use right now. Here's everything you get." />
-        <motion.div {...fadeUp} className="max-w-3xl mx-auto rounded-3xl border-2 border-primary bg-card overflow-hidden grid md:grid-cols-[1fr_1.2fr]">
-          <div className="bg-primary text-primary-foreground p-8 md:p-10 flex flex-col justify-between">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.14em] opacity-80">Shelf</p>
-              <p className="mt-4 font-fraunces text-6xl font-semibold">Free</p>
-              <p className="mt-1 opacity-80">to use today, for you and the friends you invite</p>
+        <SectionHeading
+          eyebrow="Pricing"
+          title="What does it cost?"
+          sub="Lending and borrowing are free. Shelf Plus is for heavy photo scanning and running lots of groups."
+        />
+        <motion.div {...fadeUp} className="max-w-4xl mx-auto grid md:grid-cols-2 gap-5">
+          {PLANS.map((p) => (
+            <div
+              key={p.name}
+              className={cn(
+                "rounded-3xl p-8 md:p-10 flex flex-col",
+                p.featured ? "bg-primary text-primary-foreground" : "border-2 border-border bg-card"
+              )}
+            >
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] opacity-80">{p.name}</p>
+              <p className="mt-4 font-fraunces text-6xl font-semibold">{p.price}</p>
+              <p className="mt-1 opacity-80">{p.note}</p>
+              <ul className="mt-8 space-y-3.5 flex-1">
+                {p.items.map((t) => (
+                  <li key={t} className="flex items-start gap-3">
+                    <span className="mt-0.5 w-5 h-5 rounded-full bg-accent flex items-center justify-center shrink-0">
+                      <Check className="w-3 h-3 text-accent-foreground" />
+                    </span>
+                    <span className="text-[15px]">{t}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button
+                size="lg"
+                variant={p.featured ? "secondary" : "default"}
+                className="mt-8 h-12 rounded-full text-base gap-2"
+                onClick={p.featured ? () => navigate("/plan") : signIn}
+              >
+                {p.cta} <ArrowRight className="w-4 h-4" />
+              </Button>
             </div>
-            <Button size="lg" variant="secondary" className="mt-8 h-12 rounded-full text-base gap-2" onClick={signIn}>
-              Start your shelf <ArrowRight className="w-4 h-4" />
-            </Button>
-          </div>
-          <ul className="p-8 md:p-10 space-y-3.5">
-            {[
-              "Unlimited books and shelves",
-              "Unlimited friends and lending groups",
-              "Barcode and whole-shelf photo scanning",
-              "Due dates, reminders and waitlists",
-              "Lend to people without an account",
-              "No ads, and we never sell your data",
-              "Open source, so you can always run your own",
-            ].map((t) => (
-              <li key={t} className="flex items-start gap-3">
-                <span className="mt-0.5 w-5 h-5 rounded-full bg-accent flex items-center justify-center shrink-0">
-                  <Check className="w-3 h-3 text-accent-foreground" />
-                </span>
-                <span className="text-[15px]">{t}</span>
-              </li>
-            ))}
-          </ul>
+          ))}
         </motion.div>
+        <motion.p {...fadeUp} className="max-w-2xl mx-auto mt-8 text-center text-muted-foreground">
+          No ads, and we never sell your data. Shelf is open source, so{" "}
+          <a href="#open-source" className="underline underline-offset-4 hover:text-foreground">running your own copy</a>{" "}
+          is free, with no limits.
+        </motion.p>
       </section>
 
       {/* ───────────── Open source ───────────── */}

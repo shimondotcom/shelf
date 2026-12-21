@@ -40,7 +40,8 @@ Run the tests with `npm test` and the linter with `npm run lint`.
 2. **Resend.** Verify a sending domain and create an API key. Shelf sends from `hello@shelf.is`; search the code for that address and change it to yours.
 3. **Vercel.** Use the Deploy button above, or import the repo, and set the environment variables listed in [`.env.example`](.env.example).
    Set `CRONS_ENABLED=true` in production when you want the scheduled reminder emails to run.
-4. **Make yourself an admin:** after signing in once, run `update public.users set role = 'admin' where email = 'you@example.com';`.
+4. **Billing (optional).** Without `STRIPE_SECRET_KEY` there are no plans or limits. shelf.is uses it to sell Shelf Plus: see `functions/shared/plans.ts` for the limits and `api/billing/webhook.js` for the Stripe webhook setup.
+5. **Make yourself an admin:** after signing in once, run `update public.users set role = 'admin' where email = 'you@example.com';`.
 
 Branding (the shelf.is name, logo URLs in `index.html` and `public/manifest.json`, and email footers) is hard-coded for the hosted version. Change it for your own deployment.
 
@@ -57,6 +58,7 @@ Branding (the shelf.is name, logo URLs in `index.html` and `public/manifest.json
 | `server/extra/` | Extra server functions: account deletion, owner-to-borrower email, waitlist hook. |
 | `api/fn/[name].js` | `POST /api/fn/:name` runs a backend function. Bulk-email functions are blocked from browsers (`server/access.js`). |
 | `api/cron/[job].js` | The scheduled jobs (schedules in `vercel.json`). Only run when `CRONS_ENABLED=true`. |
+| `api/billing/webhook.js` | Stripe webhook for Shelf Plus (optional billing; limits in `functions/shared/plans.ts`). |
 | `api/hooks/entity.js` | Called by a Postgres trigger when a book becomes available, to send waitlist emails. |
 | `supabase/migrations/` | Database schema, access rules and triggers. |
 

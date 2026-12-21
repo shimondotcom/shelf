@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/lib/AuthContext";
 import BorrowerScore from "@/components/BorrowerScore";
 import ProfileLendingHistory from "@/components/ProfileLendingHistory";
+import PlanCard from "@/components/billing/PlanCard";
 
 export default function Profile() {
   const { user, logout } = useAuth();
@@ -208,6 +209,8 @@ export default function Profile() {
               : "Your books are hidden from every group. Turn this back on to share your whole shelf again."}
           </p>
         </div>
+
+        <PlanCard />
 
         {/* Lending history */}
         <div className="mt-8">

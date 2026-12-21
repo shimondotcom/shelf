@@ -8,6 +8,7 @@ import { identifyBooks, crop, annotate } from './vision.js';
 import { interpretReply, classifyMessage } from './interpret.js';
 import { titlesAgree, isOnShelf } from './conversation.js';
 import { transcribeAudio } from '../llm.js';
+import { usePhotoScans } from '../shared/plans.js';
 
 setRegistry(handlers);
 const db = createEntities(admin);
@@ -190,7 +191,8 @@ export const shelfDeps = {
     await db.User.update(user.id, { agent_state: state });
   },
 
-  signInLink: async (user) => (await import('./identity.js')).signInLink(user),
+  signInLink: async (user, next) => (await import('./identity.js')).signInLink(user, next),
+  usePhotoScans: (user, count) => usePhotoScans(db, user.email, count),
 
   shelfUrl: (user) => (user.username ? `${APP_URL}/shelf/${user.username}` : `${APP_URL}/dashboard`),
 };

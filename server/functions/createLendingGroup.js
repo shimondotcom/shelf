@@ -1,6 +1,7 @@
 // Generated from functions/createLendingGroup.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { newToken, normEmail } from "../shared/groups.js";
+import { canStartGroup, planUrl } from "../shared/plans.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -12,6 +13,14 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "Give your group a name." }, { status: 400 });
     }
     const email = normEmail(user.email);
+    const allowed = await canStartGroup(api.asServiceRole.entities, email);
+    if (!allowed.ok) {
+      return Response.json({
+        error: `The free plan includes ${allowed.limit} group you run. Shelf Plus lets you start as many as you like.`,
+        upgrade: true,
+        upgrade_url: planUrl()
+      }, { status: 402 });
+    }
     const group = await api.asServiceRole.entities.LendingGroup.create({
       name: cleanName,
       description: (description || "").trim(),

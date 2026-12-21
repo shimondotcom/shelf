@@ -1,5 +1,6 @@
 // Generated from functions/extractBooksFromShelf.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
+import { usePhotoScans, planUrl } from "../shared/plans.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -7,6 +8,14 @@ var stdin_default = (async (req) => {
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { image_url } = await req.json();
     if (!image_url) return Response.json({ error: "image_url is required" }, { status: 400 });
+    const quota = await usePhotoScans(api.asServiceRole.entities, user.email, 1);
+    if (!quota.ok) {
+      return Response.json({
+        error: `You've used your ${quota.limit} free photo scans this month. Shelf Plus has no limit.`,
+        upgrade: true,
+        upgrade_url: planUrl()
+      }, { status: 402 });
+    }
     const result = await api.integrations.Core.InvokeLLM({
       prompt: `You are looking at a photograph of a bookshelf. The books are shown by their SPINES, so titles and author names may be partially visible, truncated, or at an angle.
 

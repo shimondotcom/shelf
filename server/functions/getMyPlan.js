@@ -1,0 +1,37 @@
+// Generated from functions/getMyPlan.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
+import { planFor, photoScansThisMonth, FREE_LIMITS, PRICES } from "../shared/plans.js";
+var stdin_default = (async (req) => {
+  try {
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
+    const prices = { month: PRICES.month.amount, year: PRICES.year.amount };
+    if (!user) {
+      return Response.json({ billing: !!Deno.env.get("STRIPE_SECRET_KEY"), signed_in: false, free_limits: FREE_LIMITS, prices });
+    }
+    const db = api.asServiceRole.entities;
+    const plan = await planFor(db, user.email);
+    const sub = plan.subscription;
+    const groups = plan.billing ? (await db.LendingGroup.filter({ owner_email: user.email.toLowerCase() }, null, 50)).length : null;
+    return Response.json({
+      billing: plan.billing,
+      signed_in: true,
+      plan: plan.plan,
+      free_limits: FREE_LIMITS,
+      prices,
+      usage: plan.billing ? { photo_scans: await photoScansThisMonth(db, user.email), groups } : null,
+      subscription: sub ? {
+        status: sub.status,
+        interval: sub.price_interval,
+        current_period_end: sub.current_period_end,
+        cancel_at_period_end: !!sub.cancel_at_period_end,
+        has_customer: !!sub.stripe_customer_id
+      } : null
+    });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+});
+export {
+  stdin_default as default
+};
