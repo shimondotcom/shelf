@@ -78,6 +78,7 @@ const FAQ = [
   { q: "Who can see my books?", a: "Only people you're connected with, and members of lending groups you join. You can also share a link to one of your shelves if you want to." },
   { q: "What if a book doesn't come back?", a: "Every loan has a due date. Shelf emails the borrower before it's due, on the day, and afterwards if it's late, so you never have to send the awkward message. You can always see who has what." },
   { q: "Can I lend to someone who isn't on Shelf?", a: "Yes. Enter their email when you lend the book. They get a short note to confirm, and the same reminders, without needing an account." },
+  { q: "Is Shelf open source?", a: "Yes. All of Shelf's code is public on GitHub (github.com/shimondotcom/shelf) under the AGPL license. You can read it, suggest changes, or run your own copy." },
   { q: "Is this for e-books?", a: "No. Shelf is for the paper books on your shelves." },
   { q: "How do I add a lot of books quickly?", a: "Take a photo of a bookcase and Shelf picks out the titles for you. You can also scan barcodes one after another, or search by title." },
 ];

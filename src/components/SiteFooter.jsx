@@ -15,6 +15,7 @@ export default function SiteFooter({ width = "max-w-6xl" }) {
           <a href="/#how" className="hover:text-foreground">How it works</a>
           <a href="/#faq" className="hover:text-foreground">FAQ</a>
           <a href="/privacy" className="hover:text-foreground">Privacy</a>
+          <a href="https://github.com/shimondotcom/shelf" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Open source</a>
           <a href="mailto:hello@shelf.is" className="hover:text-foreground">Contact</a>
         </nav>
       </div>
@@ -23,6 +24,10 @@ export default function SiteFooter({ width = "max-w-6xl" }) {
           Made with love for books by{" "}
           <a href="https://www.shimon.com" target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">
             Shimon
+          </a>
+          . Shelf is{" "}
+          <a href="https://github.com/shimondotcom/shelf" target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">
+            open source
           </a>
           .
         </p>
