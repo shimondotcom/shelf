@@ -5,7 +5,8 @@ import { admin, invokeFunction, setRegistry } from '../base44.js';
 import { handlers } from '../registry.js';
 import { randomUUID } from 'node:crypto';
 import { identifyBooks, crop, annotate } from './vision.js';
-import { interpretReply } from './interpret.js';
+import { interpretReply, classifyMessage } from './interpret.js';
+import { titlesAgree, isOnShelf } from './conversation.js';
 import { transcribeAudio } from '../llm.js';
 
 setRegistry(handlers);
@@ -119,6 +120,44 @@ export const shelfDeps = {
   },
 
   interpret: (text, pending, dupes) => interpretReply(text, pending, dupes),
+  classify: (text) => classifyMessage(text),
+
+  // Copies on friends' and groups' shelves (what getFriendBooks shows on the
+  // website), and how many other people on Shelf have it, without who.
+  async findBooks(user, q) {
+    const same = (b) => titlesAgree(q.title, b.title) || isOnShelf(q, [{ title: b.title, author: b.author, isbn: '' }]);
+    const { data } = await invokeFunction('getFriendBooks', {}, { actorEmail: user.email });
+    const mine = (data?.books || []).filter(same).map((b) => ({
+      book_id: b.id, title: b.title, author: b.author || '', owner: b.ownerName || b.owner_name || 'A friend',
+      source: b.source, group_name: b.group_name || '', group_id: b.group_id || '', status: b.status,
+    }));
+    const word = (q.title.split(/\s+/).find((w) => w.length > 3) || q.title).replace(/[%_\\]/g, '');
+    const { data: rows } = await admin.from('books').select('id,title,author,status,owner_email')
+      .ilike('title', `%${word}%`).neq('status', 'personal').limit(300);
+    const known = new Set(mine.map((m) => m.book_id));
+    const me = String(user.email).toLowerCase();
+    const owners = new Set((rows || [])
+      .filter((b) => !known.has(b.id) && String(b.owner_email || '').toLowerCase() !== me && same(b))
+      .map((b) => String(b.owner_email).toLowerCase()));
+    return { mine, elsewhere: owners.size };
+  },
+
+  async requestBorrow(user, o) {
+    const { data } = await invokeFunction('requestBook', {
+      book_id: o.book_id,
+      borrower_name: user.full_name || user.username || 'A Shelf member',
+      borrower_email: user.email,
+      ...(o.source === 'group' && o.group_id ? { group_id: o.group_id } : {}),
+    }, { actorEmail: user.email });
+    if (data?.error) throw new Error(data.error);
+    return data;
+  },
+
+  async watchBook(user, o) {
+    const { data } = await invokeFunction('joinWaitlist', { book_id: o.book_id, name: user.full_name || '', email: user.email }, { actorEmail: user.email });
+    if (data?.error) throw new Error(data.error);
+    return data;
+  },
   transcribe: (audio) => transcribeAudio(audio),
 
   async addBooks(user, books) {

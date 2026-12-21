@@ -313,3 +313,32 @@ test('a catalogue subtitle without a colon still counts as the same book on the 
   assert.ok(isOnShelf({ title: 'The Garden of Peace: A Marital Guide for Men Only', author: 'Shalom Arush' }, shelf));
   assert.ok(!isOnShelf({ title: 'The Garden', author: '' }, shelf));
 });
+
+test('who has a book: friends by name, asks to borrow on yes', async () => {
+  const { deps } = fakeDeps({ books: [], unreadable_count: 0 });
+  const asked = [];
+  deps.findBooks = async (_u, q) => ({
+    mine: q.title === 'Piranesi' ? [{ book_id: 'b1', title: 'Piranesi', author: 'Susanna Clarke', owner: 'Sam', source: 'friend', status: 'available' }] : [],
+    elsewhere: q.title === 'Dune' ? 2 : 0,
+  });
+  deps.requestBorrow = async (_u, o) => { asked.push(o.book_id); };
+  const user = { id: 'u1', email: 'd@example.com' };
+  const r = await handleMessage({ user, text: 'anyone have Piranesi?' }, deps);
+  assert.match(r.replies[0], /Sam has Piranesi\. Want me to ask to borrow it\?/);
+  const y = await handleMessage({ user, text: 'yes please' }, deps);
+  assert.match(y.replies[0], /Asked Sam for Piranesi/);
+  assert.deepEqual(asked, ['b1']);
+  const d = await handleMessage({ user, text: 'who has Dune' }, deps);
+  assert.match(d.replies[0], /None of your friends or groups has Dune yet\. 2 other people on Shelf have it/);
+  assert.doesNotMatch(d.replies[0], /Sam/);
+});
+
+test('a voice note asking for a book is understood', async () => {
+  const { deps } = fakeDeps({ books: [], unreadable_count: 0 });
+  deps.transcribe = async () => 'hey do any of my friends have that Kahneman book about fast and slow thinking';
+  deps.classify = async () => ({ intent: 'find_book', title: 'Thinking, Fast and Slow', author: 'Daniel Kahneman' });
+  deps.findBooks = async () => ({ mine: [{ book_id: 'b2', title: 'Thinking, Fast and Slow', owner: 'Ari', source: 'group', group_name: 'Book Club', status: 'on_loan' }], elsewhere: 0 });
+  deps.watchBook = async () => {};
+  const r = await handleMessage({ user: { id: 'u1', email: 'd@example.com' }, audio: { data: 'x' } }, deps);
+  assert.match(r.replies[0], /Ari \(Book Club\) has Thinking, Fast and Slow, but it's lent out right now\. Want me to tell you when it's back\?/);
+});
