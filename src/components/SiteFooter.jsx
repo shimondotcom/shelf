@@ -34,7 +34,7 @@ export default function SiteFooter({ width = "max-w-6xl" }) {
           .
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
-          © {new Date().getFullYear()} Ageless Industries, LLC. shelf.is is run by Ageless Industries, LLC.
+          © {new Date().getFullYear()} Ageless Industries, LLC
         </p>
       </div>
     </footer>
