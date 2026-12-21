@@ -307,21 +307,23 @@ export default function Home() {
       {/* ───────────── Hero ───────────── */}
       <section className="relative">
         <div className="absolute inset-0 paper-grain opacity-70 pointer-events-none" />
-        <div className="relative max-w-6xl mx-auto safe-x pt-10 md:pt-20 pb-24 md:pb-28 grid lg:grid-cols-[1.05fr_1fr] gap-14 lg:gap-10 items-center">
+        <div className="relative max-w-6xl mx-auto safe-x pt-10 md:pt-20 pb-24 md:pb-28 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.05fr_1fr] gap-14 lg:gap-10 items-center">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground whitespace-nowrap">
                 <BookOpen className="w-3.5 h-3.5 text-primary" />
-                A lending library for you and your friends
+                <span className="sm:hidden">A library for friends</span>
+                <span className="hidden sm:inline">A lending library for you and your friends</span>
               </span>
               <a
                 href={REPO_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-ink text-[#F3EBDD] px-3 py-1 text-xs font-semibold hover:opacity-90 transition-opacity"
+                className="inline-flex items-center gap-1.5 rounded-full bg-ink text-[#F3EBDD] px-3 py-1 text-xs font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
               >
                 <Github className="w-3.5 h-3.5" />
-                100% open source
+                <span className="sm:hidden">Open source</span>
+                <span className="hidden sm:inline">100% open source</span>
                 <ArrowRight className="w-3 h-3" />
               </a>
             </div>
@@ -340,10 +342,12 @@ export default function Home() {
                 <a href="#how">See how it works</a>
               </Button>
             </div>
-            <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              {["Free to start", "Private to your friends", "Open source"].map((t) => (
-                <li key={t} className="flex items-center gap-1.5">
-                  <Check className="w-4 h-4 text-primary" /> {t}
+            <ul className="mt-7 flex flex-wrap gap-x-4 sm:gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              {[["Free", "Free to start"], ["Private", "Private to your friends"], ["Open source", "Open source"]].map(([short, long]) => (
+                <li key={long} className="flex items-center gap-1.5 whitespace-nowrap">
+                  <Check className="w-4 h-4 text-primary" />
+                  <span className="sm:hidden">{short}</span>
+                  <span className="hidden sm:inline">{long}</span>
                 </li>
               ))}
             </ul>
