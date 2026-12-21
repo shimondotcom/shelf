@@ -90,12 +90,13 @@ export default function Plan() {
       <div className="mb-8 max-w-2xl">
         <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">Shelf Plus</h1>
         <p className="text-muted-foreground text-sm">
-          Lending and borrowing on Shelf is free. Dewey reading your photos costs real money per photo, so heavy use
-          and running several groups is part of Shelf Plus. Shelf is{" "}
+          Shelf Plus is the paid plan for Shelf hosted at shelf.is. Lending and borrowing are free; Dewey reading your
+          photos costs real money per photo, so heavy use and running several groups is part of Plus, which pays for
+          hosting. Shelf is{" "}
           <a className="underline" href="https://github.com/shimondotcom/shelf" target="_blank" rel="noopener noreferrer">
             open source
           </a>
-          , and Plus pays for hosting it.
+          , so if you run your own copy it's free and unlimited.
         </p>
       </div>
 
