@@ -107,7 +107,7 @@ const PLANS = [
 ];
 
 const FAQ = [
-  { q: "How much does Shelf cost?", a: "Lending and borrowing are free. The free plan includes 30 photo scans a month with Dewey and one lending group you run. Shelf Plus ($4 a month or $36 a year) removes those limits and pays for hosting. Running your own copy of the open source code is free. We don't sell your data." },
+  { q: "How much does Shelf cost?", a: "Lending and borrowing are free. The free plan includes 30 photo scans a month with Dewey and one lending group you run. Shelf Plus ($4 a month or $36 a year) removes those limits on shelf.is and pays for hosting it. These plans are only for the hosted site: if you run your own copy of the open source code, it is free and unlimited. We don't sell your data." },
   { q: "Who can see my books?", a: "Only people you're connected with, and members of lending groups you join. You can also share a link to one of your shelves if you want to." },
   { q: "What if a book doesn't come back?", a: "Every loan has a due date. Shelf emails the borrower before it's due, on the day, and afterwards if it's late, so you never have to send the awkward message. You can always see who has what." },
   { q: "Can I lend to someone who isn't on Shelf?", a: "Yes. Enter their email when you lend the book. They get a short note to confirm, and the same reminders, without needing an account." },
@@ -478,7 +478,7 @@ export default function Home() {
         <SectionHeading
           eyebrow="Pricing"
           title="What does it cost?"
-          sub="Lending and borrowing are free. Shelf Plus is for heavy photo scanning and running lots of groups."
+          sub="Plans for Shelf hosted at shelf.is. Lending and borrowing are free; Plus is for heavy photo scanning and running lots of groups. Running your own copy is free."
         />
         <motion.div {...fadeUp} className="max-w-4xl mx-auto grid md:grid-cols-2 gap-5">
           {PLANS.map((p) => (
@@ -514,9 +514,9 @@ export default function Home() {
           ))}
         </motion.div>
         <motion.p {...fadeUp} className="max-w-2xl mx-auto mt-8 text-center text-muted-foreground">
-          No ads, and we never sell your data. Shelf is open source, so{" "}
-          <a href="#open-source" className="underline underline-offset-4 hover:text-foreground">running your own copy</a>{" "}
-          is free, with no limits.
+          Prefer to run it yourself? Shelf is open source, so{" "}
+          <a href="#open-source" className="underline underline-offset-4 hover:text-foreground">self-hosting your own copy</a>{" "}
+          is free, with no limits and no plans. No ads either way, and we never sell your data.
         </motion.p>
       </section>
 
