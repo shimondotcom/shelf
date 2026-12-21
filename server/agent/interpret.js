@@ -44,3 +44,24 @@ Work out what they want:
 They may refer to books by position ("the second one", "the last one") or by name. Use "" for unused title and author.`;
   return llm({ prompt, response_json_schema: SCHEMA });
 }
+
+// Is a message (typed, or a transcribed voice note) asking to find a book?
+// "hey dewey do any of my friends have that Kahneman book about thinking"
+const CLASSIFY_SCHEMA = {
+  type: 'object',
+  properties: {
+    intent: { type: 'string', enum: ['find_book', 'other'] },
+    title: { type: 'string' },
+    author: { type: 'string' },
+  },
+  required: ['intent', 'title', 'author'],
+};
+
+export async function classifyMessage(text, { llm = invokeLLM } = {}) {
+  const prompt = `A message sent to Dewey, a librarian bot that helps friends lend each other books:
+"""${text}"""
+
+intent: "find_book" if they want to find, borrow or read a specific book (asking who has it, whether anyone has it, or saying they want it); otherwise "other".
+title and author: the book they mean, as they named it (fix obvious typos; give the real title if they describe a well-known book unambiguously), or "" if not find_book.`;
+  return llm({ prompt, response_json_schema: CLASSIFY_SCHEMA });
+}

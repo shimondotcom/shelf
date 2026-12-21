@@ -26,6 +26,7 @@
 //   signInLink(user)                -> optional; one-tap sign-in link, sent when they text "link"
 
 import { parseConfirmation } from './parse.js';
+import { askedFor, handleFind, readOffer, handleOffer } from './find.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
 // Shared share of two [l, t, r, b] boxes, relative to the smaller one.
@@ -368,7 +369,7 @@ const welcome = (user) => [
 ].join('\n\n');
 
 const HELP = [
-  "Hi, I'm Dewey 🤓 from Shelf. Send me a photo of your books and I'll add them to your shelf.",
+  "Hi, I'm Dewey 🤓 from Shelf. Send me a photo of your books and I'll add them to your shelf, or ask me who has a book (\"anyone have Piranesi?\").",
   'Spines work; photos of the backs (the ISBN barcodes), sent in HD, work best. Lay out about 6 at a time.',
 ].join('\n');
 
@@ -383,9 +384,19 @@ export async function handleMessage({ user, text, images = [], audio = null, isN
     said = [said, heard].filter(Boolean).join(' ');
   }
 
+  // A book they're looking for: "anyone have Piranesi?", or a voice note saying so.
+  const offerAnswer = !images.length && state.offer ? readOffer(said, state.offer) : null;
+  let wanted = !images.length && !offerAnswer && deps.findBooks ? askedFor(said) : null;
+  if (!wanted && !images.length && !offerAnswer && said && deps.findBooks && deps.classify && !state.pending?.length && !WANTS_LINK.test(said) && said.split(/\s+/).length >= 3) {
+    const c = await deps.classify(said).catch(() => null);
+    if (c?.intent === 'find_book' && c.title) wanted = { title: c.title, author: c.author || '' };
+  }
+
   let out;
-  if (isNew && !images.length) out = { state, replies: [welcome(user)] };
-  else if (images.length) out = await handlePhoto(user, images, deps, state);
+  if (isNew && !images.length && !wanted) out = { state, replies: [welcome(user)] };
+  else if (images.length) out = await handlePhoto(user, images, deps, { ...state, offer: null });
+  else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);
+  else if (wanted) out = await handleFind(user, wanted, deps, state);
   else if (WANTS_LINK.test(said) && deps.signInLink) {
     out = { state, replies: [`Here's your shelf on the web (the link signs you in, so don't share it): ${await deps.signInLink(user)}`] };
   } else if (said && (state.pending?.length || state.recent_dupes?.length)) out = await handleConfirmation(user, said, deps, state);
