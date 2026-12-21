@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ArrowRight, ScanLine, Camera, Users, BellRing, QrCode, ListOrdered, Mail, Library,
-  Lock, Check, BookOpen, Handshake, Undo2, Plus, ChevronDown, Menu, X,
+  Lock, Check, BookOpen, Handshake, Undo2, Plus, ChevronDown, Menu, X, Github, Code, Server, Eye,
 } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 import Logo from "@/components/brand/Logo";
@@ -20,6 +20,8 @@ const parseUTC = (s) => {
   const hasZone = /[zZ]|[+-]\d{2}:?\d{2}$/.test(s);
   return new Date(hasZone ? s : s + "Z");
 };
+
+const REPO_URL = "https://github.com/shimondotcom/shelf";
 
 const signIn = () => base44.auth.redirectToLogin(window.location.origin + "/dashboard");
 
@@ -108,6 +110,7 @@ function Nav() {
     ["How it works", "#how"],
     ["Features", "#features"],
     ["Pricing", "#pricing"],
+    ["Open source", "#open-source"],
     ["FAQ", "#faq"],
   ];
   return (
@@ -123,6 +126,15 @@ function Nav() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Shelf on GitHub"
+            className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+          >
+            <Github className="w-5 h-5" />
+          </a>
           <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={signIn}>Sign in</Button>
           <Button size="sm" className="rounded-full px-4" onClick={signIn}>
             Start your shelf
@@ -266,10 +278,22 @@ export default function Home() {
         <div className="absolute inset-0 paper-grain opacity-70 pointer-events-none" />
         <div className="relative max-w-6xl mx-auto safe-x pt-10 md:pt-20 pb-24 md:pb-28 grid lg:grid-cols-[1.05fr_1fr] gap-14 lg:gap-10 items-center">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-              <BookOpen className="w-3.5 h-3.5 text-primary" />
-              A lending library for you and your friends
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+                <BookOpen className="w-3.5 h-3.5 text-primary" />
+                A lending library for you and your friends
+              </span>
+              <a
+                href={REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-ink text-[#F3EBDD] px-3 py-1 text-xs font-semibold hover:opacity-90 transition-opacity"
+              >
+                <Github className="w-3.5 h-3.5" />
+                100% open source
+                <ArrowRight className="w-3 h-3" />
+              </a>
+            </div>
             <h1 className="mt-5 font-fraunces text-[40px] leading-[1.08] sm:text-6xl md:text-[64px] font-semibold tracking-[-0.02em] text-balance">
               Your friends' books, <span className="text-primary">one tap away.</span>
             </h1>
@@ -286,7 +310,7 @@ export default function Home() {
               </Button>
             </div>
             <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              {["Free to start", "Private to your friends", "Automatic reminders"].map((t) => (
+              {["Free to start", "Private to your friends", "Open source"].map((t) => (
                 <li key={t} className="flex items-center gap-1.5">
                   <Check className="w-4 h-4 text-primary" /> {t}
                 </li>
@@ -440,6 +464,7 @@ export default function Home() {
               "Due dates, reminders and waitlists",
               "Lend to people without an account",
               "No ads, and we never sell your data",
+              "Open source, so you can always run your own",
             ].map((t) => (
               <li key={t} className="flex items-start gap-3">
                 <span className="mt-0.5 w-5 h-5 rounded-full bg-accent flex items-center justify-center shrink-0">
@@ -450,6 +475,52 @@ export default function Home() {
             ))}
           </ul>
         </motion.div>
+      </section>
+
+      {/* ───────────── Open source ───────────── */}
+      <section id="open-source" className="scroll-mt-20 bg-ink text-[#F3EBDD] py-20 md:py-28">
+        <div className="max-w-6xl mx-auto safe-x grid md:grid-cols-[1.1fr_1fr] gap-12 md:gap-16 items-center">
+          <motion.div {...fadeUp}>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-marigold mb-3">Open source</p>
+            <h2 className="font-fraunces text-3xl md:text-[44px] leading-[1.08] font-semibold text-balance">
+              Shelf is open source. Every line of it.
+            </h2>
+            <p className="mt-5 text-base md:text-lg leading-relaxed text-[#F3EBDD]/75 max-w-xl">
+              Like a public library, Shelf belongs to the people who use it. All of the code is on GitHub
+              under the AGPL license. Read it, suggest improvements, or run your own Shelf for your book club,
+              school or neighbourhood.
+            </p>
+            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+              <Button size="lg" variant="secondary" className="h-12 rounded-full px-7 text-base gap-2" asChild>
+                <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+                  <Github className="w-4 h-4" /> View the code on GitHub
+                </a>
+              </Button>
+              <Button size="lg" variant="outline" className="h-12 rounded-full px-7 text-base gap-2 bg-transparent border-[#F3EBDD]/30 text-[#F3EBDD] hover:bg-[#F3EBDD]/10 hover:text-[#F3EBDD]" asChild>
+                <a href={`${REPO_URL}#set-up-your-own-copy`} target="_blank" rel="noopener noreferrer">
+                  Run your own Shelf <ArrowRight className="w-4 h-4" />
+                </a>
+              </Button>
+            </div>
+          </motion.div>
+          <motion.ul {...fadeUp} className="grid gap-4">
+            {[
+              { icon: Eye, title: "Nothing hidden", body: "See exactly what Shelf does with your books and your data." },
+              { icon: Code, title: "Built with readers", body: "Spot a bug or want a feature? Open an issue or send a pull request." },
+              { icon: Server, title: "Yours to keep", body: "Shelf can't be taken away. Anyone can host their own copy, free." },
+            ].map(({ icon: Icon, title, body }) => (
+              <li key={title} className="flex gap-4 rounded-2xl border border-[#F3EBDD]/15 bg-[#F3EBDD]/5 p-5">
+                <span className="w-10 h-10 rounded-xl bg-marigold/20 text-marigold flex items-center justify-center shrink-0">
+                  <Icon className="w-5 h-5" />
+                </span>
+                <div>
+                  <p className="font-fraunces text-lg font-semibold">{title}</p>
+                  <p className="mt-1 text-sm text-[#F3EBDD]/70 leading-relaxed">{body}</p>
+                </div>
+              </li>
+            ))}
+          </motion.ul>
+        </div>
       </section>
 
       {/* ───────────── Manifesto line ───────────── */}
