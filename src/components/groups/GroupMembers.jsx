@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ShieldCheck, Shield, UserMinus } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 
@@ -22,7 +22,7 @@ export default function GroupMembers({ members, isAdmin, onChanged }) {
     setBusyId(membership.id);
     setError(null);
     try {
-      await base44.functions.invoke("updateGroupMember", { membership_id: membership.id, action });
+      await api.functions.invoke("updateGroupMember", { membership_id: membership.id, action });
       await onChanged?.();
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Could not update this member.");

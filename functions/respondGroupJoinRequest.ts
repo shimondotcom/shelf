@@ -1,0 +1,51 @@
+import { createClientFromRequest } from '../server/client.js';
+import { adminMembership, normEmail, upsertActiveMember } from "./shared/groups.ts";
+
+// An admin approves or declines someone asking to join through the group link.
+Deno.serve(async (req) => {
+  try {
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const { request_id, action } = await req.json();
+    if (!request_id || !['approve', 'decline'].includes(action)) {
+      return Response.json({ error: 'Missing or invalid request_id / action.' }, { status: 400 });
+    }
+
+    const joinRequest = await api.asServiceRole.entities.GroupJoinRequest.get(request_id).catch(() => null);
+    if (!joinRequest) return Response.json({ error: 'Request not found.' }, { status: 404 });
+
+    const email = normEmail(user.email);
+    const admin = await adminMembership(api, joinRequest.group_id, email);
+    if (!admin) {
+      return Response.json({ error: 'Only a group admin can respond to join requests.' }, { status: 403 });
+    }
+    if (joinRequest.status !== 'pending') {
+      return Response.json({ error: 'This request has already been handled.' }, { status: 409 });
+    }
+
+    if (action === 'approve') {
+      const group = await api.asServiceRole.entities.LendingGroup.get(joinRequest.group_id).catch(() => null);
+      if (!group) return Response.json({ error: 'Group not found.' }, { status: 404 });
+      await upsertActiveMember(api, {
+        group,
+        email: joinRequest.requester_email,
+        name: joinRequest.requester_name,
+        role: 'member',
+        joinMethod: 'link',
+        invitedBy: email,
+      });
+    }
+
+    const updated = await api.asServiceRole.entities.GroupJoinRequest.update(request_id, {
+      status: action === 'approve' ? 'approved' : 'declined',
+      decided_by_email: email,
+      decided_at: new Date().toISOString(),
+    });
+
+    return Response.json({ request: updated });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+});

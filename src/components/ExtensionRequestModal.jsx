@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { X, Loader2, CalendarClock, CheckCircle2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,7 +28,7 @@ export default function ExtensionRequestModal({ book, onClose, onRequested }) {
     setSubmitting(true);
     setError(null);
     try {
-      await base44.functions.invoke("handleExtensionRequest", {
+      await api.functions.invoke("handleExtensionRequest", {
         action: "request",
         book_id: book.id,
         book_title: book.title,

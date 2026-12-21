@@ -1,5 +1,5 @@
-// Ported from base44/functions/sendLoanConfirmations/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/sendLoanConfirmations.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { renderEmail, greeting, paragraph, bookCard, signoff, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -27,13 +27,13 @@ async function sendEmail({ to, subject, html }) {
 }
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const api = createClientFromRequest(req);
     const { book_title, borrower_name, borrower_email, library_id, due_date, book_id, guest } = await req.json();
     const dueDateFormatted = due_date ? new Date(due_date).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" }) : null;
     let lenderEmail = null;
     let lenderName = "your friend";
     if (library_id) {
-      const lib = await base44.asServiceRole.entities.Library.get(library_id);
+      const lib = await api.asServiceRole.entities.Library.get(library_id);
       if (lib) {
         lenderEmail = lib.owner_email;
         lenderName = lib.owner_name || lenderName;

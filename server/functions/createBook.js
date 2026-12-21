@@ -1,16 +1,16 @@
-// Ported from base44/functions/createBook/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/createBook.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const body = await req.json();
     const { bookData, allowDuplicate } = body;
     if (!bookData || !bookData.library_id || !bookData.title) {
       return Response.json({ error: "Missing required fields: library_id and title" }, { status: 400 });
     }
-    const library = await base44.asServiceRole.entities.Library.filter({ id: bookData.library_id });
+    const library = await api.asServiceRole.entities.Library.filter({ id: bookData.library_id });
     const lib = library[0];
     if (!lib) {
       return Response.json({ error: "Library not found" }, { status: 404 });
@@ -20,7 +20,7 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "You do not have permission to add books to this library" }, { status: 403 });
     }
     if (bookData.isbn && !allowDuplicate) {
-      const existing = await base44.asServiceRole.entities.Book.filter({
+      const existing = await api.asServiceRole.entities.Book.filter({
         library_id: bookData.library_id,
         isbn: bookData.isbn
       });
@@ -31,7 +31,7 @@ var stdin_default = (async (req) => {
         );
       }
     }
-    const created = await base44.asServiceRole.entities.Book.create({
+    const created = await api.asServiceRole.entities.Book.create({
       ...bookData,
       owner_email: lib.owner_email || user.email,
       created_by: user.email,
@@ -40,8 +40,8 @@ var stdin_default = (async (req) => {
     if (created.status === "available") {
       try {
         const ownerEmail = (lib.owner_email || user.email || "").toLowerCase();
-        const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
-        const allConnections = await base44.asServiceRole.entities.Connection.filter({ status: "accepted" });
+        const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
+        const allConnections = await api.asServiceRole.entities.Connection.filter({ status: "accepted" });
         const friendEmails = allConnections.filter((c) => c.requester_email?.toLowerCase() === ownerEmail || c.recipient_email?.toLowerCase() === ownerEmail).map((c) => c.requester_email?.toLowerCase() === ownerEmail ? c.recipient_email : c.requester_email).filter(Boolean);
         if (friendEmails.length > 0) {
           const shelfUsername = lib.owner_username || (lib.owner_email || "").split("@")[0];
@@ -54,7 +54,7 @@ var stdin_default = (async (req) => {
             author: created.author || "",
             cover_image: created.cover_image || ""
           };
-          await base44.asServiceRole.entities.NotificationQueue.bulkCreate(
+          await api.asServiceRole.entities.NotificationQueue.bulkCreate(
             friendEmails.map((email) => ({
               recipient_email: email,
               category: "digestible",

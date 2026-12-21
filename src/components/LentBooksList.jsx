@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Clock, Mail, CheckCircle, Bell, MoreVertical, Calendar, CalendarPlus, Users, BookOpen } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import { parseDueDate, getDueStatusColor, getDueStatusText } from "@/lib/loanDates";
@@ -35,7 +35,7 @@ export default function LentBooksList({ books, onUpdated }) {
     }
     (async () => {
       try {
-        const entries = await base44.entities.Waitlist.filter({ book_id: { $in: bookIds }, notified: false });
+        const entries = await api.entities.Waitlist.filter({ book_id: { $in: bookIds }, notified: false });
         const grouped = {};
         for (const e of entries) {
           (grouped[e.book_id] ||= []).push(e);
@@ -56,7 +56,7 @@ export default function LentBooksList({ books, onUpdated }) {
     }
     (async () => {
       try {
-        const loans = await base44.entities.GuestLoan.filter({ book_id: { $in: bookIds } });
+        const loans = await api.entities.GuestLoan.filter({ book_id: { $in: bookIds } });
         const grouped = {};
         for (const l of loans) {
           if (l.status === "returned" || l.status === "cancelled") continue;
@@ -82,7 +82,7 @@ export default function LentBooksList({ books, onUpdated }) {
     setReturningId(book.id);
     try {
       const todayStr = new Date().toISOString().split("T")[0];
-      const updated = await base44.entities.Book.update(book.id, {
+      const updated = await api.entities.Book.update(book.id, {
         status: "available",
         borrower_name: null,
         borrower_email: null,
@@ -91,20 +91,20 @@ export default function LentBooksList({ books, onUpdated }) {
         status_updated_at: new Date().toISOString(),
       });
 
-      const historyRecords = await base44.entities.LendingHistory.filter({ book_id: book.id, status: "out" });
+      const historyRecords = await api.entities.LendingHistory.filter({ book_id: book.id, status: "out" });
       if (historyRecords[0]) {
         const h = historyRecords[0];
         const daysOverdue = book.due_date && todayStr > book.due_date
           ? Math.floor((new Date(todayStr) - new Date(book.due_date)) / (1000 * 60 * 60 * 24))
           : 0;
-        await base44.entities.LendingHistory.update(h.id, {
+        await api.entities.LendingHistory.update(h.id, {
           returned_date: todayStr,
           days_overdue: daysOverdue,
           status: daysOverdue > 0 ? "returned_late" : "returned_on_time",
         });
       }
 
-      await base44.functions.invoke("notifyLoanEvent", {
+      await api.functions.invoke("notifyLoanEvent", {
         event: "returned",
         book_id: book.id,
         book_title: book.title,
@@ -130,7 +130,7 @@ export default function LentBooksList({ books, onUpdated }) {
       const dueText = book.due_date
         ? `It's due back on ${format(new Date(book.due_date), "MMMM d, yyyy")}.`
         : "";
-      await base44.integrations.Core.SendEmail({
+      await api.integrations.Core.SendEmail({
         from_name: book.owner_name || "Shelf",
         to: book.borrower_email,
         subject: `Reminder: "${book.title}"`,
@@ -150,7 +150,7 @@ export default function LentBooksList({ books, onUpdated }) {
     if (!loan) return;
     setHandingOverId(book.id);
     try {
-      const res = await base44.functions.invoke("markGuestLoanHandedOver", { guest_loan_id: loan.id });
+      const res = await api.functions.invoke("markGuestLoanHandedOver", { guest_loan_id: loan.id });
       const updated = res?.data?.loan;
       if (updated) setGuestLoans((prev) => ({ ...prev, [book.id]: updated }));
     } catch (err) {

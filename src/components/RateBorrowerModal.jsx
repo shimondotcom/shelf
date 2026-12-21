@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { X, Loader2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import StarRating from "@/components/StarRating";
 
@@ -31,7 +31,7 @@ export default function RateBorrowerModal({
     setSaving(true);
     setError(null);
     try {
-      const { data } = await base44.functions.invoke("submitReview", {
+      const { data } = await api.functions.invoke("submitReview", {
         reviewee_email: borrowerEmail,
         reviewee_name: borrowerName || "",
         book_id: bookId,

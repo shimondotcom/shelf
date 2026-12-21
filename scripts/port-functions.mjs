@@ -1,26 +1,20 @@
-// Converts base44/functions/*/entry.ts (Deno) into server/functions/*.js (Node ESM)
-// and writes server/registry.js. Re-run after editing anything under base44/.
+// Converts functions/*.ts (Deno-style handlers) into server/functions/*.js (Node ESM)
+// and writes server/registry.js. Re-run after editing anything under functions/.
 //   node scripts/port-functions.mjs
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { transformSync } from 'esbuild';
 
 const root = new URL('..', import.meta.url).pathname;
-const src = join(root, 'base44');
+const src = join(root, 'functions');
 const out = join(root, 'server');
 
-const BRAND = 'https://uaxgvfogsennfnrrtvmr.supabase.co/storage/v1/object/public/covers/brand/';
-
-function convert(code, { isShared }) {
+function convert(code) {
   code = code
-    .replace(/import\s*\{\s*createClientFromRequest\s*\}\s*from\s*['"]npm:@base44\/sdk@[^'"]+['"];?/g,
-      `import { createClientFromRequest } from '${isShared ? '../base44.js' : '../base44.js'}';`)
-    .replace(/(['"])\.\.\/\.\.\/shared\/([\w-]+)\.ts\1/g, `'../shared/$2.js'`)
+    .replace(/(['"])(?:\.\.\/)+server\/client\.js\1/g, `'../client.js'`)
+    .replace(/(['"])\.\/shared\/([\w-]+)\.ts\1/g, `'../shared/$2.js'`)
     .replace(/(['"])\.\/([\w-]+)\.ts\1/g, `'./$2.js'`)
-    .replace(/\bDeno\.serve\(/g, 'export default (')
-    .replace(/https:\/\/shelf\.base44\.app/g, 'https://shelf.is')
-    .replace(/https:\/\/media\.base44\.com\/images\/public\/69dce11f21a53c36c64f1f25\/a1a462c50_logo\.png/g, BRAND + 'logo.png')
-    .replace(/https:\/\/media\.base44\.com\/images\/public\/69dce11f21a53c36c64f1f25\/affd6d008_generated_image\.png/g, BRAND + 'icon.png');
+    .replace(/\bDeno\.serve\(/g, 'export default (');
   if (/npm:|jsr:|https:\/\/deno\.land/.test(code)) throw new Error('Unhandled Deno import');
   return transformSync(code, { loader: 'ts', format: 'esm', target: 'node20' }).code;
 }
@@ -28,19 +22,16 @@ function convert(code, { isShared }) {
 for (const d of ['functions', 'shared']) mkdirSync(join(out, d), { recursive: true });
 
 for (const f of readdirSync(join(src, 'shared'))) {
-  const code = convert(readFileSync(join(src, 'shared', f), 'utf8'), { isShared: true });
+  const code = convert(readFileSync(join(src, 'shared', f), 'utf8'));
   writeFileSync(join(out, 'shared', f.replace(/\.ts$/, '.js')), code);
 }
 
 const names = [];
-const SKIP = new Set();
-for (const name of readdirSync(join(src, 'functions')).sort()) {
-  if (SKIP.has(name)) continue;
-  const file = join(src, 'functions', name, 'entry.ts');
-  if (!existsSync(file)) continue;
-  const code = convert(readFileSync(file, 'utf8'), { isShared: false });
+for (const f of readdirSync(src).filter((f) => f.endsWith('.ts')).sort()) {
+  const name = f.replace(/\.ts$/, '');
+  const code = convert(readFileSync(join(src, f), 'utf8'));
   if (!/export default|as default/.test(code)) throw new Error(`${name}: no handler export`);
-  writeFileSync(join(out, 'functions', `${name}.js`), `// Ported from base44/functions/${name}/entry.ts — do not edit by hand.\n${code}`);
+  writeFileSync(join(out, 'functions', `${name}.js`), `// Generated from functions/${name}.ts by scripts/port-functions.mjs. Do not edit by hand.\n${code}`);
   names.push(name);
 }
 

@@ -3,7 +3,7 @@
 // webhook and writes to your real shelf. Open to any signed-in user; unlisted.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { supabase } from "@/api/base44Client";
+import { supabase } from "@/api/client";
 import { ImagePlus, Send, RotateCcw, Mic, Square } from "lucide-react";
 
 const toBase64 = (blob) => new Promise((resolve, reject) => {

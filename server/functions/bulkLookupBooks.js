@@ -1,10 +1,10 @@
-// Ported from base44/functions/bulkLookupBooks/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
-import { mapBook } from "../shared/isbndb.js";
+// Generated from functions/bulkLookupBooks.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
+import { mapBook, searchBooks } from "../shared/isbndb.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { queries } = await req.json();
     if (!Array.isArray(queries) || queries.length === 0) {
@@ -16,13 +16,7 @@ var stdin_default = (async (req) => {
       const title = (q.title || "").trim();
       if (!title) return { found: false, query: q, matches: [] };
       try {
-        const query = encodeURIComponent(`${title} ${q.author || ""}`.trim());
-        const res = await fetch(`https://api2.isbndb.com/books/${query}?page=1&pageSize=5`, {
-          headers: { "Authorization": apiKey, "Content-Type": "application/json" }
-        });
-        if (!res.ok) return { found: false, query: q, matches: [] };
-        const data = await res.json();
-        const books = data.books || [];
+        const books = await searchBooks(apiKey, `${title} ${q.author || ""}`.trim());
         if (books.length === 0) return { found: false, query: q, matches: [] };
         const best = books.find((b) => b.image) || books[0];
         return {

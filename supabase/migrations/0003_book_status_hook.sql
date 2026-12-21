@@ -1,8 +1,6 @@
--- Replaces Base44's two entity-triggered workflows ("Notify waitlist when book available",
--- "Notify Waitlist When Book Returned"). When a book's status changes to 'available',
+-- Waitlist notifications. When a book's status changes to 'available',
 -- Postgres calls the app's hook endpoint, which runs notifyWaitlist / notifyWaitlistNext.
--- Apply at cutover, once shelf.is points at Vercel. Replace :hook_secret with DB_HOOK_SECRET.
--- Self-hosting: also replace https://shelf.is with your own deployment URL.
+-- Before applying, replace :hook_secret with DB_HOOK_SECRET and https://shelf.is with your deployment URL.
 create extension if not exists pg_net;
 create schema if not exists migration;
 

@@ -1,5 +1,5 @@
-// Ported from base44/functions/requestBook/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/requestBook.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { activeMembership } from "../shared/groups.js";
 import { renderEmail, greeting, paragraph, bookCard, strong } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -41,17 +41,17 @@ async function sendBorrowerConfirmationEmail({ to, borrowerName, ownerName, book
 }
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { book_id, borrower_name, borrower_email, due_date, notes, group_id } = await req.json();
     if (!book_id || !borrower_email) {
       return Response.json({ error: "Missing required fields: book_id and borrower_email" }, { status: 400 });
     }
-    if (group_id && !await activeMembership(base44, group_id, user.email)) {
+    if (group_id && !await activeMembership(api, group_id, user.email)) {
       return Response.json({ error: "You are not a member of this group." }, { status: 403 });
     }
-    const books = await base44.asServiceRole.entities.Book.filter({ id: book_id });
+    const books = await api.asServiceRole.entities.Book.filter({ id: book_id });
     const book = books[0];
     if (!book) return Response.json({ error: "Book not found" }, { status: 404 });
     if (book.status !== "available") {
@@ -60,7 +60,7 @@ var stdin_default = (async (req) => {
     let ownerEmail = book.owner_email;
     let ownerName = book.owner_name;
     if ((!ownerEmail || !ownerName) && book.library_id) {
-      const lib = await base44.asServiceRole.entities.Library.get(book.library_id).catch(() => null);
+      const lib = await api.asServiceRole.entities.Library.get(book.library_id).catch(() => null);
       if (lib) {
         ownerEmail = ownerEmail || lib.owner_email;
         ownerName = ownerName || lib.owner_name;
@@ -68,7 +68,7 @@ var stdin_default = (async (req) => {
     }
     const borrowerName = borrower_name || user.full_name || borrower_email;
     const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
-    const existing = await base44.asServiceRole.entities.LendingRequest.filter({
+    const existing = await api.asServiceRole.entities.LendingRequest.filter({
       book_id,
       requester_email: borrower_email,
       status: "pending"
@@ -76,7 +76,7 @@ var stdin_default = (async (req) => {
     if (existing.length > 0) {
       return Response.json({ error: "You already have a pending request for this book." }, { status: 409 });
     }
-    const request = await base44.asServiceRole.entities.LendingRequest.create({
+    const request = await api.asServiceRole.entities.LendingRequest.create({
       book_id,
       book_title: book.title,
       library_id: book.library_id,
@@ -92,7 +92,7 @@ var stdin_default = (async (req) => {
       notes: notes || null
     });
     if (ownerEmail) {
-      await base44.asServiceRole.entities.Notification.create({
+      await api.asServiceRole.entities.Notification.create({
         recipient_email: ownerEmail,
         type: "borrow_requested",
         title: "New borrow request",
@@ -108,7 +108,7 @@ var stdin_default = (async (req) => {
         bookTitle: book.title,
         bookAuthor: book.author,
         bookCover: book.cover_image,
-        appUrl: Deno.env.get("BASE44_APP_URL"),
+        appUrl: Deno.env.get("APP_URL"),
         phone: user.phone_number,
         phoneType: user.phone_type
       }).catch((e) => console.error("Failed to send borrow request email", e?.message));
@@ -121,7 +121,7 @@ var stdin_default = (async (req) => {
         bookTitle: book.title,
         bookAuthor: book.author,
         bookCover: book.cover_image,
-        appUrl: Deno.env.get("BASE44_APP_URL")
+        appUrl: Deno.env.get("APP_URL")
       }).catch((e) => console.error("Failed to send borrower confirmation email", e?.message));
     }
     return Response.json({ request });

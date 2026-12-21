@@ -1,7 +1,7 @@
 // /auth/link?token_hash=…&next=/dashboard — the one-tap sign-in link the texting
 // agent sends to people whose account is just their phone number.
 import { useEffect, useState } from "react";
-import { supabase } from "@/api/base44Client";
+import { supabase } from "@/api/client";
 
 function safeNext(raw) {
   try {

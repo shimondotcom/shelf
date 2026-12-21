@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { X, Loader2, BookOpen, Share2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import StarRating from "@/components/StarRating";
@@ -19,7 +19,7 @@ export default function ReadingCheckinModal({ book, onUpdated, onClose }) {
     setSaving("keep");
     setError(null);
     try {
-      const updated = await base44.entities.Book.update(book.id, {
+      const updated = await api.entities.Book.update(book.id, {
         personal_last_checkin: nowIso(),
         ...(rating ? { personal_rating: rating } : {}),
       });
@@ -35,7 +35,7 @@ export default function ReadingCheckinModal({ book, onUpdated, onClose }) {
     setSaving("available");
     setError(null);
     try {
-      const updated = await base44.entities.Book.update(book.id, {
+      const updated = await api.entities.Book.update(book.id, {
         status: "available",
         status_updated_at: nowIso(),
         personal_last_checkin: nowIso(),

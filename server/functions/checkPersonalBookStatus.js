@@ -1,9 +1,9 @@
-// Ported from base44/functions/checkPersonalBookStatus/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/checkPersonalBookStatus.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { renderEmail, greeting, paragraph, bookCard } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
-const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const STALE_DAYS = 30;
 async function sendEmail({ to, subject, html }) {
   const res = await fetch("https://api.resend.com/emails", {
@@ -37,8 +37,8 @@ function buildEmail({ recipientName, book }) {
 }
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const personalBooks = await base44.asServiceRole.entities.Book.filter({ status: "personal" });
+    const api = createClientFromRequest(req);
+    const personalBooks = await api.asServiceRole.entities.Book.filter({ status: "personal" });
     const cutoff = Date.now() - STALE_DAYS * 24 * 60 * 60 * 1e3;
     const stale = personalBooks.filter((b) => {
       const updated = parseUTC(b.status_updated_at || b.updated_date);
@@ -47,7 +47,7 @@ var stdin_default = (async (req) => {
     if (stale.length === 0) {
       return Response.json({ success: true, emailsSent: 0, staleBooks: 0 });
     }
-    const allUsers = await base44.asServiceRole.entities.User.list();
+    const allUsers = await api.asServiceRole.entities.User.list();
     const nameByEmail = {};
     for (const u of allUsers) {
       if (u.email) nameByEmail[u.email.toLowerCase()] = u.full_name?.split(" ")[0] || u.email.split("@")[0];

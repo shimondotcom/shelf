@@ -1,5 +1,5 @@
-// Ported from base44/functions/sendShelfInviteEmail/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/sendShelfInviteEmail.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
 import { renderEmail, paragraph, sectionTitle, subheading, coverGrid, divider, list, link, esc, escUrl } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -27,33 +27,30 @@ async function sendEmail({ to, subject, html }) {
 }
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const api = createClientFromRequest(req);
     const { to, sender_name, library_name, book_previews = [], total_books, available_books, shelf_url, invite_url } = await req.json();
     if (!to || !sender_name) {
       return Response.json({ error: "Missing required fields" }, { status: 400 });
     }
-    if (await shouldSkipEmail(base44, to, "marketing")) {
+    if (await shouldSkipEmail(api, to, "marketing")) {
       return Response.json({ success: true, skipped: "unsubscribed" });
     }
-    const appUrlBase = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+    const appUrlBase = Deno.env.get("APP_URL") || "https://shelf.is";
     const ctaUrl = invite_url || `${appUrlBase}/welcome?invite=1`;
     let bookPreviewHtml = "";
     if (book_previews.length > 0) {
-      const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+      const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
       const previewBooks = book_previews.slice(0, 6).map((book) => {
         let imageUrl = book.cover_image;
         if (imageUrl && !imageUrl.startsWith("http://") && !imageUrl.startsWith("https://")) {
           imageUrl = imageUrl.startsWith("/") ? appUrl + imageUrl : appUrl + "/" + imageUrl;
-        }
-        if (imageUrl && imageUrl.includes("media.base44.com") && !imageUrl.startsWith("http")) {
-          imageUrl = "https://" + imageUrl;
         }
         return { title: book.title, author: book.author, cover: imageUrl, url: ctaUrl };
       });
       bookPreviewHtml = sectionTitle("A few books on their shelf") + coverGrid(previewBooks);
     }
     const subject = `${sender_name} invited you to browse their bookshelf on Shelf`;
-    const appHome = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+    const appHome = Deno.env.get("APP_URL") || "https://shelf.is";
     const statCell = (value, label) => `
       <td width="50%" align="center" bgcolor="#E6EFE8" style="width:50%;background:#E6EFE8;border-radius:12px;padding:14px 8px;text-align:center;">
         <div style="font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.1;font-weight:700;color:#1F4D3A;">${esc(value ?? 0)}</div>

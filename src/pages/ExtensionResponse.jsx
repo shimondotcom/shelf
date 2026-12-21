@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { useParams, Link } from "react-router-dom";
 import { CheckCircle, XCircle, Loader2, ArrowLeft, Users } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
 export default function ExtensionResponse() {
@@ -17,7 +17,7 @@ export default function ExtensionResponse() {
     const handleResponse = async () => {
       try {
         const token = new URLSearchParams(window.location.search).get("t");
-        const response = await base44.functions.invoke("handleExtensionRequest", {
+        const response = await api.functions.invoke("handleExtensionRequest", {
           action,
           extensionRequestId: extensionId,
           token,

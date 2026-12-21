@@ -4,7 +4,7 @@ Lend and borrow physical books with friends. Add your books (or snap a photo of 
 
 The hosted version runs at **https://shelf.is**. This repository is the full source, licensed under the [GNU AGPL-3.0](LICENSE).
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fshimondotcom%2Fshelf&env=VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY,SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,RESEND_API_KEY,BASE44_APP_URL,APP_URL,CRON_SECRET,DB_HOOK_SECRET&envDescription=Supabase%20keys%2C%20a%20Resend%20key%2C%20your%20app%20URL%20and%20two%20random%20secrets&envLink=https%3A%2F%2Fgithub.com%2Fshimondotcom%2Fshelf%2Fblob%2Fmain%2F.env.example)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fshimondotcom%2Fshelf&env=VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY,SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,RESEND_API_KEY,APP_URL,CRON_SECRET,DB_HOOK_SECRET&envDescription=Supabase%20keys%2C%20a%20Resend%20key%2C%20your%20app%20URL%20and%20two%20random%20secrets&envLink=https%3A%2F%2Fgithub.com%2Fshimondotcom%2Fshelf%2Fblob%2Fmain%2F.env.example)
 
 ## Stack
 
@@ -12,7 +12,7 @@ The hosted version runs at **https://shelf.is**. This repository is the full sou
 - **Supabase**: Postgres with row-level security, sign-in (email code + Google), file storage (`covers` bucket)
 - **Resend** for all email, including Supabase sign-in emails (via SMTP)
 - **Claude** (through Vercel AI Gateway or the Anthropic API) to read book titles from shelf photos
-- **ISBNdb**, **Google Books** and **Google Maps** for book details and address search
+- **Open Library** (free) or **ISBNdb** (if you set a key) for book details, and **Google Maps** for address search
 - **Twilio** (optional) for Dewey, the WhatsApp/SMS librarian agent
 
 ## Run it locally
@@ -48,11 +48,11 @@ Branding (the shelf.is name, logo URLs in `index.html` and `public/manifest.json
 
 | Path | What it is |
 |---|---|
-| `src/` | The React app. `src/api/base44Client.js` keeps the original Base44 SDK shape (`base44.entities.*`, `auth`, `functions.invoke`) but talks to Supabase. |
+| `src/` | The React app. `src/api/client.js` is the data client (`api.entities.*`, `api.auth`, `api.functions.invoke`) over Supabase. |
 | `lib/entities.js`, `lib/schema.js` | Entity API (list / filter / get / create / update…) over Supabase, shared by browser and server. |
-| `base44/functions/*/entry.ts` | Source of the backend functions (originally written for Base44). Edit these. |
+| `functions/*.ts` | Source of the backend functions. Edit these. |
 | `server/functions/*.js` | Generated from the above by `npm run port` (runs automatically in `npm run build`). Don't edit by hand. |
-| `server/base44.js` | Server version of `createClientFromRequest`: auth, entities, service role, email, LLM. |
+| `server/client.js` | Server version of `createClientFromRequest`: auth, entities, service role, email, LLM. |
 | `server/agent/` | Dewey, the texting agent (WhatsApp/SMS via Twilio). |
 | `server/extra/` | Extra server functions: account deletion, owner-to-borrower email, waitlist hook. |
 | `api/fn/[name].js` | `POST /api/fn/:name` runs a backend function. Bulk-email functions are blocked from browsers (`server/access.js`). |

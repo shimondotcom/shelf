@@ -5,7 +5,7 @@ import { Printer, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/AuthContext";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 
 function generateStickerId() {
   return "sticker_" + Math.random().toString(36).slice(2, 11) + Date.now().toString(36);
@@ -136,7 +136,7 @@ export default function PrintStickers() {
   }
 
   if (!user) {
-    base44.auth.redirectToLogin(window.location.href);
+    api.auth.redirectToLogin(window.location.href);
     return null;
   }
 

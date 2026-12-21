@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,7 +28,7 @@ export default function CreateGroupModal({ onCreated, onClose }) {
     setSaving(true);
     setError(null);
     try {
-      const res = await base44.functions.invoke("createLendingGroup", {
+      const res = await api.functions.invoke("createLendingGroup", {
         name: name.trim(),
         description: description.trim(),
       });

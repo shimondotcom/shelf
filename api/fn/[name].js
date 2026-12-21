@@ -1,6 +1,6 @@
-// POST /api/fn/:name — replaces base44.functions.invoke(name, payload)
+// POST /api/fn/:name — replaces api.functions.invoke(name, payload)
 import { handlers } from '../../server/registry.js';
-import { setRegistry, runHandler, contextFromRequest } from '../../server/base44.js';
+import { setRegistry, runHandler, contextFromRequest } from '../../server/client.js';
 import { INTERNAL_ONLY } from '../../server/access.js';
 
 setRegistry(handlers);

@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { LogoMark } from "@/components/brand/Logo";
 
 // Landing target for the "Create your account" button in friend-invite emails.
-// It immediately sends the visitor into the Base44 login/signup flow, then lands
+// It immediately sends the visitor into the login/signup flow, then lands
 // them on the Dashboard (where the tutorial auto-runs for first-time users and
 // the inviting friend + their lent books already appear via the accepted connection).
 export default function Welcome() {
@@ -17,7 +17,7 @@ export default function Welcome() {
     if (isAuthenticated) {
       navigate("/dashboard", { replace: true });
     } else {
-      base44.auth.redirectToLogin(`${window.location.origin}/dashboard`);
+      api.auth.redirectToLogin(`${window.location.origin}/dashboard`);
     }
   }, [isAuthenticated, isLoadingAuth, navigate]);
 

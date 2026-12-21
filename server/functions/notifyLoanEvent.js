@@ -1,9 +1,9 @@
-// Ported from base44/functions/notifyLoanEvent/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/notifyLoanEvent.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { event, book_id, book_title, borrower_name, borrower_email, owner_email, owner_name, due_date } = await req.json();
     if (!event || !book_id) {
@@ -63,7 +63,7 @@ var stdin_default = (async (req) => {
       }
     }
     if (notifications.length > 0) {
-      await base44.asServiceRole.entities.Notification.bulkCreate(notifications);
+      await api.asServiceRole.entities.Notification.bulkCreate(notifications);
     }
     return Response.json({ created: notifications.length });
   } catch (error) {

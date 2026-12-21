@@ -1,10 +1,10 @@
-// Ported from base44/functions/sendFewFriendsNudge/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/sendFewFriendsNudge.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
 import { renderEmail, greeting, paragraph, callout, list, esc } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
-const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const FRIEND_GOAL = 5;
 async function sendEmail({ to, subject, html }) {
   html = appendUnsubscribeLink(html, to);
@@ -42,13 +42,13 @@ function buildEmail({ recipientName, friendCount }) {
 }
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
+    const api = createClientFromRequest(req);
     const now = /* @__PURE__ */ new Date();
     const cutoff = new Date(now);
     cutoff.setDate(cutoff.getDate() - 29);
     const [allUsers, allConnections] = await Promise.all([
-      base44.asServiceRole.entities.User.list(),
-      base44.asServiceRole.entities.Connection.list()
+      api.asServiceRole.entities.User.list(),
+      api.asServiceRole.entities.Connection.list()
     ]);
     const acceptedConnections = allConnections.filter((c) => c.status === "accepted");
     let emailsSent = 0;
@@ -72,7 +72,7 @@ var stdin_default = (async (req) => {
           continue;
         }
       }
-      if (await shouldSkipEmail(base44, user.email, "marketing")) {
+      if (await shouldSkipEmail(api, user.email, "marketing")) {
         skipped++;
         continue;
       }
@@ -85,7 +85,7 @@ var stdin_default = (async (req) => {
             friendCount
           })
         });
-        await base44.asServiceRole.entities.User.update(user.id, {
+        await api.asServiceRole.entities.User.update(user.id, {
           friends_nudge_last_sent_at: (/* @__PURE__ */ new Date()).toISOString()
         });
         emailsSent++;

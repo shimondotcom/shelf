@@ -1,22 +1,22 @@
-// Ported from base44/functions/lendBook/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/lendBook.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { book_id, borrower_name, borrower_email, due_date } = await req.json();
     if (!book_id || !borrower_email) {
       return Response.json({ error: "Missing required fields: book_id and borrower_email" }, { status: 400 });
     }
-    const books = await base44.asServiceRole.entities.Book.filter({ id: book_id });
+    const books = await api.asServiceRole.entities.Book.filter({ id: book_id });
     const book = books[0];
     if (!book) return Response.json({ error: "Book not found" }, { status: 404 });
     let ownerEmail = book.owner_email;
     let ownerName = book.owner_name;
     let lib = null;
     if (book.library_id) {
-      lib = await base44.asServiceRole.entities.Library.get(book.library_id).catch(() => null);
+      lib = await api.asServiceRole.entities.Library.get(book.library_id).catch(() => null);
     }
     if (!ownerEmail && lib) {
       ownerEmail = lib.owner_email;
@@ -33,8 +33,8 @@ var stdin_default = (async (req) => {
     let isGuestLoan = false;
     try {
       const [exactMatch, lowerMatch] = await Promise.all([
-        base44.asServiceRole.entities.User.filter({ email: borrowerTrimmed }),
-        borrowerTrimmed !== borrowerLower ? base44.asServiceRole.entities.User.filter({ email: borrowerLower }) : Promise.resolve([])
+        api.asServiceRole.entities.User.filter({ email: borrowerTrimmed }),
+        borrowerTrimmed !== borrowerLower ? api.asServiceRole.entities.User.filter({ email: borrowerLower }) : Promise.resolve([])
       ]);
       isGuestLoan = exactMatch.length === 0 && lowerMatch.length === 0;
     } catch (e) {
@@ -42,7 +42,7 @@ var stdin_default = (async (req) => {
     }
     const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
     const borrowerName = borrower_name || borrower_email;
-    const updated = await base44.asServiceRole.entities.Book.update(book_id, {
+    const updated = await api.asServiceRole.entities.Book.update(book_id, {
       status: "checked_out",
       owner_email: ownerEmail || book.owner_email,
       owner_name: ownerName || book.owner_name,
@@ -52,9 +52,9 @@ var stdin_default = (async (req) => {
       checked_out_date: todayStr,
       status_updated_at: (/* @__PURE__ */ new Date()).toISOString()
     });
-    const activeHistory = await base44.asServiceRole.entities.LendingHistory.filter({ book_id, status: "out" });
+    const activeHistory = await api.asServiceRole.entities.LendingHistory.filter({ book_id, status: "out" });
     if (activeHistory.length === 0) {
-      await base44.asServiceRole.entities.LendingHistory.create({
+      await api.asServiceRole.entities.LendingHistory.create({
         book_id,
         book_title: book.title,
         library_id: book.library_id,
@@ -88,11 +88,11 @@ var stdin_default = (async (req) => {
         read: false
       });
     }
-    await base44.asServiceRole.entities.Notification.bulkCreate(notifications);
+    await api.asServiceRole.entities.Notification.bulkCreate(notifications);
     if (isGuestLoan) {
       const confirmToken = `${crypto.randomUUID().replace(/-/g, "")}${crypto.randomUUID().replace(/-/g, "")}`;
       try {
-        await base44.asServiceRole.entities.GuestLoan.create({
+        await api.asServiceRole.entities.GuestLoan.create({
           book_id,
           book_title: book.title,
           book_author: book.author || null,
@@ -106,7 +106,7 @@ var stdin_default = (async (req) => {
           confirm_token: confirmToken,
           invited_at: (/* @__PURE__ */ new Date()).toISOString()
         });
-        await base44.functions.invoke("sendGuestLoanInvite", {
+        await api.functions.invoke("sendGuestLoanInvite", {
           book_title: book.title,
           book_author: book.author || null,
           guest_name: borrowerName,
@@ -119,7 +119,7 @@ var stdin_default = (async (req) => {
         console.error("Guest loan setup failed", e?.message);
       }
     }
-    await base44.functions.invoke("sendLoanConfirmations", {
+    await api.functions.invoke("sendLoanConfirmations", {
       book_title: book.title,
       book_id: book.id,
       borrower_name: borrowerName,
@@ -134,14 +134,14 @@ var stdin_default = (async (req) => {
       const lenderLower = ownerEmail.toLowerCase();
       const borrowerLower2 = borrower_email.toLowerCase();
       if (lenderLower !== borrowerLower2) {
-        const allConnections = await base44.asServiceRole.entities.Connection.list("-created_date", 1e3);
+        const allConnections = await api.asServiceRole.entities.Connection.list("-created_date", 1e3);
         const alreadyConnected = allConnections.find((c) => {
           const r = (c.requester_email || "").toLowerCase();
           const p = (c.recipient_email || "").toLowerCase();
           return r === lenderLower && p === borrowerLower2 || r === borrowerLower2 && p === lenderLower;
         });
         if (!alreadyConnected) {
-          await base44.asServiceRole.entities.Connection.create({
+          await api.asServiceRole.entities.Connection.create({
             requester_email: ownerEmail,
             requester_name: ownerName || "",
             recipient_email: borrower_email,

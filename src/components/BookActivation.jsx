@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Loader2, BookOpen, CheckCircle2 } from "lucide-react";
 
@@ -15,7 +15,7 @@ export default function BookActivation({ book, library, user, onActivated }) {
     const dueDate = new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
 
     // Check out the book to this user
-    await base44.entities.Book.update(book.id, {
+    await api.entities.Book.update(book.id, {
       status: "checked_out",
       borrower_name: user.full_name || user.email,
       borrower_email: user.email,
@@ -24,7 +24,7 @@ export default function BookActivation({ book, library, user, onActivated }) {
     });
 
     // Record lending history
-    await base44.entities.LendingHistory.create({
+    await api.entities.LendingHistory.create({
       book_id: book.id,
       book_title: book.title,
       library_id: book.library_id,

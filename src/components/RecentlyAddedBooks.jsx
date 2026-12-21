@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 
 const statusDot = {
   available: "bg-green-400",
@@ -19,7 +19,7 @@ export default function RecentlyAddedBooks() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    base44.entities.Book.list("-created_date", 6).then((data) => {
+    api.entities.Book.list("-created_date", 6).then((data) => {
       setBooks(data);
       setLoading(false);
     });

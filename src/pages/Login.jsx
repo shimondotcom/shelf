@@ -4,9 +4,9 @@ import AuthLayout from "@/components/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/api/base44Client";
+import { supabase } from "@/api/client";
 
-// Same sign-in experience as Base44: email a 6-digit code, or continue with Google.
+// Sign in: email a 6-digit code, or continue with Google.
 // Existing users land on their existing data because accounts are matched by email.
 function safeNext() {
   const next = new URLSearchParams(window.location.search).get("next") || "/dashboard";

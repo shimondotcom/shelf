@@ -3,7 +3,7 @@ import { LogoMark } from "@/components/brand/Logo";
 import { Link, useLocation } from "react-router-dom";
 import { Plus, Settings, BookOpen, User, Users, ShieldCheck, Bell, MapPin, Home, Building, Plane, School, Share2, Camera } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import SiteFooter from "../components/SiteFooter";
@@ -101,7 +101,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (isLoadingAuth) return;
     if (!isAuthenticated) {
-      base44.auth.redirectToLogin(window.location.href);
+      api.auth.redirectToLogin(window.location.href);
       return;
     }
     if (currentUser?.email) {
@@ -128,8 +128,8 @@ export default function Dashboard() {
       if (lastShown && Date.now() - Number(lastShown) < 7 * 24 * 60 * 60 * 1000) return;
 
       const [books, connections] = await Promise.all([
-        base44.entities.Book.filter({ owner_email: currentUser.email }, "-created_date", 100),
-        base44.entities.Connection.filter({ status: "accepted" }, "-created_date", 100),
+        api.entities.Book.filter({ owner_email: currentUser.email }, "-created_date", 100),
+        api.entities.Connection.filter({ status: "accepted" }, "-created_date", 100),
       ]);
 
       const email = (currentUser.email || "").toLowerCase();
@@ -155,7 +155,7 @@ export default function Dashboard() {
 
   const loadUnreadCount = async () => {
     try {
-      const items = await base44.entities.Notification.filter({ recipient_email: currentUser.email, read: false }, "-created_date", 50);
+      const items = await api.entities.Notification.filter({ recipient_email: currentUser.email, read: false }, "-created_date", 50);
       setUnreadNotifications(items.length);
     } catch (e) {
       console.error("Failed to load unread notifications", e);
@@ -164,7 +164,7 @@ export default function Dashboard() {
 
   const loadPendingRequestsCount = async () => {
     try {
-      const items = await base44.entities.LendingRequest.filter({ owner_email: currentUser.email, status: "pending" }, "-created_date", 100);
+      const items = await api.entities.LendingRequest.filter({ owner_email: currentUser.email, status: "pending" }, "-created_date", 100);
       setPendingRequests(items.length);
     } catch (e) {
       console.error("Failed to load pending requests", e);
@@ -175,7 +175,7 @@ export default function Dashboard() {
     try {
       // Service-role fetch so case-mismatched connection emails aren't hidden
       // by RLS — matches how the Friends page loads connections.
-      const res = await base44.functions.invoke("getMyConnections", {});
+      const res = await api.functions.invoke("getMyConnections", {});
       setFriendCount((res?.data?.connections || []).length);
     } catch (e) {
       console.error("Failed to load friend count", e);
@@ -184,7 +184,7 @@ export default function Dashboard() {
 
   const loadBorrowedCount = async () => {
     try {
-      const res = await base44.functions.invoke("getBorrowedBooks", {});
+      const res = await api.functions.invoke("getBorrowedBooks", {});
       setTotalBorrowedBooks((res?.data?.books || []).length);
     } catch (e) {
       console.error("Failed to load borrowed count", e);
@@ -194,10 +194,10 @@ export default function Dashboard() {
   const autoAcceptPendingConnections = async () => {
     // When a new user logs in, auto-accept any pending connections where they are the recipient
     // Use case-insensitive check since emails may have been stored with different casing
-    const allPending = await base44.entities.Connection.filter({ status: "pending" });
+    const allPending = await api.entities.Connection.filter({ status: "pending" });
     const pending = allPending.filter(c => (c.recipient_email || "").toLowerCase() === (currentUser.email || "").toLowerCase());
     for (const conn of pending) {
-      await base44.entities.Connection.update(conn.id, {
+      await api.entities.Connection.update(conn.id, {
         status: "accepted",
         recipient_name: currentUser.full_name || conn.recipient_name,
       });
@@ -207,13 +207,13 @@ export default function Dashboard() {
   const loadLibraries = async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
     try {
-      const libs = await base44.entities.Library.filter({ owner_email: currentUser.email });
+      const libs = await api.entities.Library.filter({ owner_email: currentUser.email });
       setLibraries(libs);
       
       const booksByLibrary = {};
       
       for (const lib of libs) {
-        const books = await base44.entities.Book.filter({ library_id: lib.id });
+        const books = await api.entities.Book.filter({ library_id: lib.id });
         booksByLibrary[lib.id] = books;
       }
       
@@ -253,7 +253,7 @@ export default function Dashboard() {
       confirmText: "Delete Location",
     });
     if (!ok) return;
-    await base44.entities.Library.delete(libraryId);
+    await api.entities.Library.delete(libraryId);
     const remainingLibs = libraries.filter((l) => l.id !== libraryId);
     setLibraries(remainingLibs);
     const newLibraryBooks = { ...libraryBooks };

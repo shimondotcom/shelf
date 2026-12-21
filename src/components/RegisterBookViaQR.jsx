@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Loader2, Search, CheckCircle2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -44,7 +44,7 @@ export default function RegisterBookViaQR({ qrId, library, onRegistered }) {
   const handleSave = async () => {
     if (!bookData?.title?.trim()) return;
     setSaving(true);
-    const newBook = await base44.entities.Book.create({
+    const newBook = await api.entities.Book.create({
       library_id: library.id,
       qr_code_id: qrId,
       title: bookData.title,

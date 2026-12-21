@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Calendar, Clock, Check, CalendarClock, MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
@@ -35,7 +35,7 @@ export default function BorrowedBooksList() {
     if (!ok) return;
     setReturningId(book.id);
     try {
-      await base44.functions.invoke("returnBook", { book_id: book.id });
+      await api.functions.invoke("returnBook", { book_id: book.id });
       setBooks((prev) => prev.filter((b) => b.id !== book.id));
     } catch (e) {
       alert(e?.response?.data?.error || "Couldn't mark this book as returned. Please try again.");
@@ -47,7 +47,7 @@ export default function BorrowedBooksList() {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await base44.functions.invoke("getBorrowedBooks", {});
+      const res = await api.functions.invoke("getBorrowedBooks", {});
       setBooks(res?.data?.books || []);
     } catch (e) {
       console.error("Failed to load borrowed books", e);

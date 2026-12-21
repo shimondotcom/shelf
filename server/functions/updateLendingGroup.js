@@ -1,14 +1,14 @@
-// Ported from base44/functions/updateLendingGroup/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/updateLendingGroup.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { adminMembership, newToken, normEmail } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const api = createClientFromRequest(req);
+    const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { group_id, name, description, join_link_active, regenerate_link } = await req.json();
     if (!group_id) return Response.json({ error: "Missing group_id" }, { status: 400 });
-    const admin = await adminMembership(base44, group_id, normEmail(user.email));
+    const admin = await adminMembership(api, group_id, normEmail(user.email));
     if (!admin) {
       return Response.json({ error: "Only a group admin can change these settings." }, { status: 403 });
     }
@@ -24,17 +24,17 @@ var stdin_default = (async (req) => {
     if (Object.keys(patch).length === 0) {
       return Response.json({ error: "Nothing to update." }, { status: 400 });
     }
-    const group = await base44.asServiceRole.entities.LendingGroup.update(group_id, patch);
+    const group = await api.asServiceRole.entities.LendingGroup.update(group_id, patch);
     if (patch.name) {
-      await base44.asServiceRole.entities.GroupMembership.updateMany(
+      await api.asServiceRole.entities.GroupMembership.updateMany(
         { group_id, status: "active" },
         { $set: { group_name: patch.name } }
       );
-      await base44.asServiceRole.entities.GroupJoinRequest.updateMany(
+      await api.asServiceRole.entities.GroupJoinRequest.updateMany(
         { group_id, status: "pending" },
         { $set: { group_name: patch.name } }
       );
-      await base44.asServiceRole.entities.GroupInvitation.updateMany(
+      await api.asServiceRole.entities.GroupInvitation.updateMany(
         { group_id, status: "pending" },
         { $set: { group_name: patch.name } }
       );

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Inbox, Loader2, Check, X, Mail, Phone, MessageCircle, BookCheck } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import DeclineRequestDialog from "@/components/DeclineRequestDialog";
 
@@ -23,7 +23,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
 
   const load = async () => {
     try {
-      const items = await base44.entities.LendingRequest.filter(
+      const items = await api.entities.LendingRequest.filter(
         { owner_email: ownerEmail, status: { $in: ["pending", "approved"] } },
         "-created_date",
         100
@@ -40,7 +40,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
   const respond = async (request, action, note) => {
     setActingId(request.id);
     try {
-      const res = await base44.functions.invoke("respondLendingRequest", {
+      const res = await api.functions.invoke("respondLendingRequest", {
         request_id: request.id,
         action,
         note: note || undefined,

@@ -1,10 +1,10 @@
-// Ported from base44/functions/sendWeeklyDigest/entry.ts — do not edit by hand.
-import { createClientFromRequest } from "../base44.js";
+// Generated from functions/sendWeeklyDigest.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
 import { renderEmail, greeting, paragraph, sectionTitle, coverGrid, esc, escUrl } from "../shared/emailLayout.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
-const appUrl = Deno.env.get("BASE44_APP_URL") || "https://shelf.is";
+const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 async function sendEmail({ to, subject, html }) {
   html = appendUnsubscribeLink(html, to);
   const res = await fetch("https://api.resend.com/emails", {
@@ -78,8 +78,8 @@ function buildEmail({ recipientName, events, readingByFriend }) {
 }
 var stdin_default = (async (req) => {
   try {
-    const base44 = createClientFromRequest(req);
-    const pending = await base44.asServiceRole.entities.NotificationQueue.filter({
+    const api = createClientFromRequest(req);
+    const pending = await api.asServiceRole.entities.NotificationQueue.filter({
       status: "pending",
       category: "digestible"
     });
@@ -90,12 +90,12 @@ var stdin_default = (async (req) => {
       if (!byRecipient[key]) byRecipient[key] = [];
       byRecipient[key].push(item);
     }
-    const allUsers = await base44.asServiceRole.entities.User.list();
+    const allUsers = await api.asServiceRole.entities.User.list();
     const nameByEmail = {};
     for (const u of allUsers) {
       if (u.email) nameByEmail[u.email.toLowerCase()] = u.full_name?.split(" ")[0] || u.email.split("@")[0];
     }
-    const connections = await base44.asServiceRole.entities.Connection.filter({ status: "accepted" });
+    const connections = await api.asServiceRole.entities.Connection.filter({ status: "accepted" });
     const friendsOf = {};
     const addFriend = (a, b) => {
       if (!a || !b) return;
@@ -107,8 +107,8 @@ var stdin_default = (async (req) => {
       addFriend(c.requester_email, c.recipient_email);
       addFriend(c.recipient_email, c.requester_email);
     }
-    const personalBooks = await base44.asServiceRole.entities.Book.filter({ status: "personal" });
-    const libraries = await base44.asServiceRole.entities.Library.list();
+    const personalBooks = await api.asServiceRole.entities.Book.filter({ status: "personal" });
+    const libraries = await api.asServiceRole.entities.Library.list();
     const libById = {};
     for (const l of libraries) libById[l.id] = l;
     const readingByOwner = {};
@@ -130,9 +130,9 @@ var stdin_default = (async (req) => {
     let eventsProcessed = 0;
     for (const email of recipientEmails) {
       const events = byRecipient[email] || [];
-      if (await shouldSkipEmail(base44, email, "marketing")) {
+      if (await shouldSkipEmail(api, email, "marketing")) {
         for (const id of events.map((e) => e.id)) {
-          await base44.asServiceRole.entities.NotificationQueue.update(id, {
+          await api.asServiceRole.entities.NotificationQueue.update(id, {
             status: "processed",
             processed_at: (/* @__PURE__ */ new Date()).toISOString()
           });
@@ -158,7 +158,7 @@ var stdin_default = (async (req) => {
           emailsSent++;
         }
         for (const id of idsToMark) {
-          await base44.asServiceRole.entities.NotificationQueue.update(id, {
+          await api.asServiceRole.entities.NotificationQueue.update(id, {
             status: "processed",
             processed_at: (/* @__PURE__ */ new Date()).toISOString()
           });
@@ -167,7 +167,7 @@ var stdin_default = (async (req) => {
       } catch (err) {
         console.error(`Failed digest for ${email}:`, err.message);
         for (const id of idsToMark) {
-          await base44.asServiceRole.entities.NotificationQueue.update(id, { status: "failed" });
+          await api.asServiceRole.entities.NotificationQueue.update(id, { status: "failed" });
         }
       }
     }
