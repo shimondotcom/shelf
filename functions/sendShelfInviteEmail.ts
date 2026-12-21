@@ -82,7 +82,8 @@ Deno.serve(async (req) => {
         paragraph(`${esc(sender_name)} is sharing their personal library with you on Shelf. Create your account to browse their collection and borrow books!`) +
         statsHtml +
         bookPreviewHtml,
-      cta: { label: 'Create your account', url: ctaUrl },
+      cta: { label: `Borrow from ${sender_name}'s shelf`, url: ctaUrl },
+      ctaAlign: 'center',
       afterCtaHtml:
         divider() +
         subheading('Create your own shelf too') +

@@ -109,11 +109,12 @@ export function button(label, url, variant: string = "primary", opts: { align?: 
 
 // A row of one or two buttons (primary + optional secondary). Stacks on narrow screens
 // naturally because each button is its own inline table.
-export function buttons(primary?: { label: string; url: string } | null, secondary?: { label: string; url: string } | null) {
+export function buttons(primary?: { label: string; url: string } | null, secondary?: { label: string; url: string } | null, align: string = "left") {
   if (!primary && !secondary) return "";
+  const opts = align === "center" ? { align, margin: "0 auto 12px" } : { margin: "0 0 12px" };
   let html = `<div style="margin:28px 0 4px;">`;
-  if (primary) html += button(primary.label, primary.url, "primary", { margin: "0 0 12px" });
-  if (secondary) html += button(secondary.label, secondary.url, "secondary", { margin: "0 0 12px" });
+  if (primary) html += button(primary.label, primary.url, "primary", opts);
+  if (secondary) html += button(secondary.label, secondary.url, "secondary", opts);
   return html + `</div>`;
 }
 
@@ -270,6 +271,7 @@ export type RenderEmailOptions = {
   bodyHtml?: string;      // main content
   cta?: { label: string; url: string } | null;
   secondaryCta?: { label: string; url: string } | null;
+  ctaAlign?: "left" | "center"; // button alignment (default left)
   afterCtaHtml?: string;  // content after the buttons (e.g. a muted note)
   footerNote?: string;    // HTML line above the footer links ("You're receiving this because…")
   appUrl?: string;        // overrides APP_URL for header/footer links
@@ -320,7 +322,7 @@ ${pre}
                 <td class="sh-pad" style="padding:40px 40px 36px;font-family:${FONT_SANS};font-size:16px;line-height:1.6;color:${C.ink};text-align:left;">
                   ${eyebrow}${h1}
                   ${opts.bodyHtml || ""}
-                  ${buttons(opts.cta, opts.secondaryCta)}
+                  ${buttons(opts.cta, opts.secondaryCta, opts.ctaAlign)}
                   ${opts.afterCtaHtml || ""}
                 </td>
               </tr>

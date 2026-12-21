@@ -65,7 +65,8 @@ var stdin_default = (async (req) => {
       eyebrow: "You\u2019re invited",
       heading: `${sender_name} invited you to browse their library`,
       bodyHtml: paragraph(`${esc(sender_name)} is sharing their personal library with you on Shelf. Create your account to browse their collection and borrow books!`) + statsHtml + bookPreviewHtml,
-      cta: { label: "Create your account", url: ctaUrl },
+      cta: { label: `Borrow from ${sender_name}'s shelf`, url: ctaUrl },
+      ctaAlign: "center",
       afterCtaHtml: divider() + subheading("Create your own shelf too") + list([
         `<strong>Share your books.</strong> Let friends borrow books you've already read.`,
         `<strong>Discover new reads.</strong> Browse books from people you trust.`,
