@@ -72,6 +72,12 @@ Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
 
+    // Emails every user, so only an admin (Admin > Communications) may run it.
+    const caller = await api.auth.me().catch(() => null);
+    if (caller?.role !== 'admin') {
+      return Response.json({ error: 'Only an admin can send this' }, { status: 403 });
+    }
+
     const oneWeekAgo = new Date();
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
     const oneWeekAgoISO = oneWeekAgo.toISOString();

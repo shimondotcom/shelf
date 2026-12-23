@@ -61,6 +61,10 @@ function buildEmail({ recipientName, newBooks, availableAgain, libraries, friend
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
+    const caller = await api.auth.me().catch(() => null);
+    if (caller?.role !== "admin") {
+      return Response.json({ error: "Only an admin can send this" }, { status: 403 });
+    }
     const oneWeekAgo = /* @__PURE__ */ new Date();
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
     const oneWeekAgoISO = oneWeekAgo.toISOString();

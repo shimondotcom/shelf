@@ -3,7 +3,8 @@
 export const INTERNAL_ONLY = new Set([
   'checkPersonalBookStatus', 'notifyWaitlist', 'sendDueSoonReminders', 'sendDueTodayReminders',
   'sendFewFriendsNudge', 'sendFriendsReminder', 'sendGuestLoanInvite', 'sendLateReminders',
-  'sendLoanConfirmations', 'sendNewBooksNotification', 'sendOverdueReminders', 'sendWeeklyDigest',
+  'sendLoanConfirmations', 'sendNewBooksNotification', 'sendOverdueReminders', 'sendTemplatedEmail',
+  'sendWeeklyDigest',
   '_entityHook',
 ]);
 
