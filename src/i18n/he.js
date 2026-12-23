@@ -1138,6 +1138,7 @@ export const serverMessages = {
   "The free plan includes {limit} group you run. Shelf Plus lets you start as many as you like.": "תוכנית החינם כוללת קבוצות בניהולכם: {limit}. עם Shelf Plus אפשר לפתוח כמה שתרצו.",
   "Request failed ({status})": "הבקשה נכשלה ({status})",
   "Unauthorized": "צריך להתחבר כדי להמשיך",
+  "Only an admin can send this": "רק מנהלי האתר יכולים לשלוח את זה",
   "Not authenticated": "צריך להתחבר כדי להמשיך",
   "Forbidden": "אין לכם הרשאה לפעולה הזאת",
   "Book not found": "הספר לא נמצא",
