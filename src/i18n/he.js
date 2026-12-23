@@ -886,7 +886,6 @@ export const messages = {
   "No. Shelf is for the paper books on your shelves.": "לא. Shelf מיועד לספרי הנייר שעל המדפים שלכם.",
   "How do I add a lot of books quickly?": "איך מוסיפים הרבה ספרים במהירות?",
   "Take a photo of a bookcase and Shelf picks out the titles for you. You can also scan barcodes one after another, or search by title.": "מצלמים את ארון הספרים ו-Shelf מזהה את השמות. אפשר גם לסרוק ברקודים בזה אחר זה, או לחפש לפי שם.",
-  "Features": "יכולות",
   "Shelf on GitHub": "Shelf ב-GitHub",
   "Close menu": "סגירת התפריט",
   "Open menu": "פתיחת התפריט",
