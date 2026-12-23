@@ -10,6 +10,7 @@ Stack: React + Vite on **Vercel**, **Supabase** (Postgres, auth, storage), **Res
 
 ## Where to make changes
 - **Frontend:** `src/`. Data access goes through `src/api/client.js`, a small entity/auth/functions client over Supabase (`api.entities.X.filter/list/get/create/update/delete`, `api.auth.*`, `api.functions.invoke`). Keep using that API instead of calling Supabase directly, unless there's a reason.
+- **Languages:** the site is in English and Hebrew (right to left). English text is the key: wrap UI text in `t("…")` (or `tn` for counts, `rich` for text with links/bold) from `src/i18n`, and add the Hebrew to `src/i18n/he.js`. Text the server writes (notifications, errors) goes in its `serverMessages`. `npm test` fails when Hebrew is missing. Use `ms-/me-/ps-/pe-/start-/end-` and `text-start/text-end`, not left/right classes. `?lang=he` opens a page in Hebrew.
 - **Backend functions:** edit `functions/<name>.ts` (the source), then run `npm run port`. **Never edit `server/functions/*.js` by hand**; it's generated.
   - `Deno.env.get(...)` and `createClientFromRequest` work via the shim in `server/client.js`.
   - New functions are reachable at `POST /api/fn/<name>`. Functions that send bulk email or run on a schedule must be added to `INTERNAL_ONLY` in `server/access.js`.

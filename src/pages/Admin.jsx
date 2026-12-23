@@ -9,8 +9,14 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, 
 import EmailTemplateEditor from "@/components/admin/EmailTemplateEditor";
 import WeeklyActivity from "@/components/admin/WeeklyActivity";
 import SortableUserTable from "@/components/admin/SortableUserTable";
+import LanguageToggle from "@/components/LanguageToggle";
+import { locale, t, tn } from "@/i18n";
 
 const TABS = ["Overview", "Users", "Libraries", "Books", "Activity", "Communications"];
+const TAB_LABELS = {
+  Overview: t("Overview"), Users: t("Users"), Libraries: t("Libraries"),
+  Books: t("Books"), Activity: t("Activity"), Communications: t("Communications"),
+};
 
 export default function Admin() {
   const { user, isLoadingAuth } = useAuth();
@@ -51,8 +57,8 @@ export default function Admin() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <div className="text-4xl mb-3">🔒</div>
-          <p className="font-fraunces text-xl mb-2">Admin only</p>
-          <Link to="/dashboard"><Button variant="outline">Back to Dashboard</Button></Link>
+          <p className="font-fraunces text-xl mb-2">{t("Admin only")}</p>
+          <Link to="/dashboard"><Button variant="outline">{t("Back to Dashboard")}</Button></Link>
         </div>
       </div>
     );
@@ -73,12 +79,12 @@ export default function Admin() {
   const acceptedConnections = connections.filter(c => c.status === "accepted").length;
 
   const stats = [
-    { label: "Total Users", value: users.length, icon: Users, color: "text-primary" },
-    { label: "Libraries", value: libraries.length, icon: Library, color: "text-primary" },
-    { label: "Total Books", value: books.length, icon: BookOpen, color: "text-primary" },
-    { label: "Connections", value: acceptedConnections, icon: UserCheck, color: "text-blue-600" },
-    { label: "Books Lent", value: totalLent, icon: ArrowUpRight, color: "text-amber-600" },
-    { label: "Currently Out", value: currentlyOut, icon: Clock, color: "text-amber-600" },
+    { label: t("Total Users"), value: users.length, icon: Users, color: "text-primary" },
+    { label: t("Libraries"), value: libraries.length, icon: Library, color: "text-primary" },
+    { label: t("Total Books"), value: books.length, icon: BookOpen, color: "text-primary" },
+    { label: t("Connections"), value: acceptedConnections, icon: UserCheck, color: "text-blue-600" },
+    { label: t("Books Lent"), value: totalLent, icon: ArrowUpRight, color: "text-amber-600" },
+    { label: t("Currently Out"), value: currentlyOut, icon: Clock, color: "text-amber-600" },
   ];
 
   // Per-user stats for Users tab
@@ -118,21 +124,22 @@ export default function Admin() {
           <Link to="/" className="flex items-center gap-2">
             <LogoMark className="w-7 h-7" />
             <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
-            <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">Admin</span>
+            <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">{t("Admin")}</span>
           </Link>
+          <LanguageToggle className="ms-auto" />
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={load} className="gap-1 text-muted-foreground">
-              <RefreshCw className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Refresh</span>
+              <RefreshCw className="w-3.5 h-3.5" /> <span className="hidden sm:inline">{t("Refresh")}</span>
             </Button>
             <Link to="/dashboard">
-              <Button variant="outline" size="sm">Dashboard</Button>
+              <Button variant="outline" size="sm">{t("Dashboard")}</Button>
             </Link>
           </div>
         </div>
       </nav>
 
       <div className="max-w-6xl mx-auto px-4 py-6 md:py-8">
-        <h1 className="font-fraunces text-2xl md:text-3xl font-semibold mb-6">Admin</h1>
+        <h1 className="font-fraunces text-2xl md:text-3xl font-semibold mb-6">{t("Admin")}</h1>
 
         {/* Stats grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
@@ -157,7 +164,7 @@ export default function Admin() {
                   : "bg-card border-border text-muted-foreground hover:text-foreground"
               }`}
             >
-              {tab}
+              {TAB_LABELS[tab]}
             </button>
           ))}
         </div>
@@ -166,81 +173,81 @@ export default function Admin() {
         {activeTab === "Overview" && (
           <div className="space-y-8">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <StatCard label="New Users This Week" value={newUsersThisWeek} color="text-green-600" />
-              <StatCard label="Users With a Library" value={`${usersWithLibrary}/${users.length}`} color="text-primary" />
-              <StatCard label="Users Who Added Books" value={`${usersWithBooks}/${users.length}`} color="text-primary" />
-              <StatCard label="Users With Friends" value={`${usersWithFriends}/${users.length}`} color="text-blue-600" />
+              <StatCard label={t("New Users This Week")} value={newUsersThisWeek} color="text-green-600" />
+              <StatCard label={t("Users With a Library")} value={`${usersWithLibrary}/${users.length}`} color="text-primary" />
+              <StatCard label={t("Users Who Added Books")} value={`${usersWithBooks}/${users.length}`} color="text-primary" />
+              <StatCard label={t("Users With Friends")} value={`${usersWithFriends}/${users.length}`} color="text-blue-600" />
             </div>
 
-            <Section title="This Week's Activity">
+            <Section title={t("This Week's Activity")}>
               <WeeklyActivity books={books} users={users} libraries={libraries} />
             </Section>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <StatCard label="Total Connection Requests" value={connections.length} color="text-primary" />
-              <StatCard label="Accepted Connections" value={acceptedConnections} color="text-green-600" />
-              <StatCard label="Pending Requests" value={connections.filter(c => c.status === "pending").length} color="text-amber-600" />
+              <StatCard label={t("Total Connection Requests")} value={connections.length} color="text-primary" />
+              <StatCard label={t("Accepted Connections")} value={acceptedConnections} color="text-green-600" />
+              <StatCard label={t("Pending Requests")} value={connections.filter(c => c.status === "pending").length} color="text-amber-600" />
             </div>
 
             {/* Book growth percentage cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <GrowthCard
-                label="Books Added This Week"
+                label={t("Books Added This Week")}
                 value={bookGrowth.thisWeek}
                 pct={bookGrowth.wow}
-                compareLabel={`vs ${bookGrowth.lastWeek} last week`}
+                compareLabel={t("vs {lastWeek} last week", { lastWeek: bookGrowth.lastWeek })}
               />
               <GrowthCard
-                label="Books Added This Month"
+                label={t("Books Added This Month")}
                 value={bookGrowth.thisMonth}
                 pct={bookGrowth.mom}
-                compareLabel={`vs ${bookGrowth.lastMonth} last month`}
+                compareLabel={t("vs {lastMonth} last month", { lastMonth: bookGrowth.lastMonth })}
               />
             </div>
 
-            <Section title="User & Book Growth Over Time">
+            <Section title={t("User & Book Growth Over Time")}>
               <div className="bg-card border border-border rounded-xl p-4">
                 <ResponsiveContainer width="100%" height={220}>
                   <AreaChart data={networkGrowthData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                     <XAxis dataKey="week" tick={{ fontSize: 11 }} tickLine={false} />
                     <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                     <Tooltip />
-                    <Area type="monotone" dataKey="totalUsers" name="Total Users" stroke="hsl(var(--primary))" fill="hsl(var(--accent))" strokeWidth={2} />
-                    <Area type="monotone" dataKey="totalBooks" name="Total Books" stroke="hsl(var(--marigold))" fill="hsl(var(--marigold) / 0.2)" strokeWidth={2} />
+                    <Area type="monotone" dataKey="totalUsers" name={t("Total Users")} stroke="hsl(var(--primary))" fill="hsl(var(--accent))" strokeWidth={2} />
+                    <Area type="monotone" dataKey="totalBooks" name={t("Total Books")} stroke="hsl(var(--marigold))" fill="hsl(var(--marigold) / 0.2)" strokeWidth={2} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
             </Section>
 
-            <Section title="Books Added Per Day (Last 30 Days)">
+            <Section title={t("Books Added Per Day (Last 30 Days)")}>
               <div className="bg-card border border-border rounded-xl p-4">
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={dailyBooksData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                     <XAxis dataKey="day" tick={{ fontSize: 10 }} tickLine={false} interval={3} />
                     <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} allowDecimals={false} />
                     <Tooltip />
-                    <Bar dataKey="books" name="Books Added" fill="hsl(var(--marigold))" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="books" name={t("Books Added")} fill="hsl(var(--marigold))" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </Section>
 
-            <Section title="New Connections Per Week">
+            <Section title={t("New Connections Per Week")}>
               <div className="bg-card border border-border rounded-xl p-4">
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={networkGrowthData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                     <XAxis dataKey="week" tick={{ fontSize: 11 }} tickLine={false} />
                     <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                     <Tooltip />
-                    <Bar dataKey="newConnections" name="New Connections" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="newConnections" name={t("New Connections")} fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </Section>
 
-            <Section title="Recent Lending Activity">
+            <Section title={t("Recent Lending Activity")}>
               <Table
-                headers={["Book", "Borrower", "Lender", "Checked Out", "Due", "Status"]}
+                headers={[t("Book"), t("Borrower"), t("Lender"), t("Checked Out"), t("Due"), t("Status")]}
                 rows={lendingRows.slice(0, 20).map(r => [
                   r.book_title,
                   r.borrower,
@@ -249,11 +256,11 @@ export default function Admin() {
                   r.due ? fmt(r.due) : "—",
                   <StatusBadge status={r.status} />,
                 ])}
-                empty="No lending activity yet."
+                empty={t("No lending activity yet.")}
               />
             </Section>
 
-            <Section title={`All Users (${usersWithStats.length})`}>
+            <Section title={t("All Users ({count})", { count: usersWithStats.length })}>
               <SortableUserTable users={usersWithStats} />
             </Section>
           </div>
@@ -261,46 +268,46 @@ export default function Admin() {
 
         {/* Users tab */}
         {activeTab === "Users" && (
-          <Section title={`All Users (${users.length})`}>
+          <Section title={t("All Users ({count})", { count: users.length })}>
             <Table
-              headers={["Name", "Email", "Library", "Books", "Friends", "Joined"]}
+              headers={[t("Name"), t("Email"), t("Library"), t("Books"), t("Friends"), t("Joined")]}
               rows={usersWithStats.map(u => [
                 u.full_name || "—",
                 u.email,
-                u.libCount > 0 ? `${u.libCount} library` : <span className="text-muted-foreground text-xs">No library</span>,
+                u.libCount > 0 ? tn(u.libCount, "{count} library", "{count} libraries") : <span className="text-muted-foreground text-xs">{t("No library")}</span>,
                 <span className={u.bookCount > 0 ? "font-medium text-primary" : "text-muted-foreground"}>{u.bookCount}</span>,
                 <span className={u.friendCount > 0 ? "font-medium text-blue-600" : "text-muted-foreground"}>{u.friendCount}</span>,
                 <span className="whitespace-nowrap">
                   {fmt(u.created_date)}
-                  {isRecent(u.created_date) && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 text-[10px] font-medium">New</span>}
+                  {isRecent(u.created_date) && <span className="ms-1.5 px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 text-[10px] font-medium">{t("New")}</span>}
                 </span>,
               ])}
-              empty="No users yet."
+              empty={t("No users yet.")}
             />
           </Section>
         )}
 
         {/* Libraries tab */}
         {activeTab === "Libraries" && (
-          <Section title={`All Libraries (${libraries.length})`}>
+          <Section title={t("All Libraries ({count})", { count: libraries.length })}>
             <Table
-              headers={["Name", "Owner", "Address", "Created"]}
+              headers={[t("Name"), t("Owner"), t("Address"), t("Created")]}
               rows={libraries.map(l => [
                 <Link to={`/library/${l.id}`} className="text-primary hover:underline">{l.name}</Link>,
                 l.owner_name || l.owner_email || "—",
                 l.address || "—",
                 fmt(l.created_date),
               ])}
-              empty="No libraries yet."
+              empty={t("No libraries yet.")}
             />
           </Section>
         )}
 
         {/* Books tab */}
         {activeTab === "Books" && (
-          <Section title={`All Books (${books.length})`}>
+          <Section title={t("All Books ({count})", { count: books.length })}>
             <Table
-              headers={["Title", "Author", "Added By", "Library", "Status", "Borrower", "Added"]}
+              headers={[t("Title"), t("Author"), t("Added By"), t("Library"), t("Status"), t("Borrower"), t("Added")]}
               rows={books.map(b => {
                 const lib = libraries.find(l => l.id === b.library_id);
                 const ownerEmail = b.owner_email || lib?.owner_email;
@@ -314,11 +321,11 @@ export default function Admin() {
                   b.borrower_name || b.borrower_email || "—",
                   <span className="whitespace-nowrap">
                     {fmt(b.created_date)}
-                    {isRecent(b.created_date) && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 text-[10px] font-medium">New</span>}
+                    {isRecent(b.created_date) && <span className="ms-1.5 px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 text-[10px] font-medium">{t("New")}</span>}
                   </span>,
                 ];
               })}
-              empty="No books yet."
+              empty={t("No books yet.")}
             />
           </Section>
         )}
@@ -330,9 +337,9 @@ export default function Admin() {
 
         {/* Activity tab */}
         {activeTab === "Activity" && (
-          <Section title={`All Lending History (${history.length})`}>
+          <Section title={t("All Lending History ({count})", { count: history.length })}>
             <Table
-              headers={["Book", "Borrower", "Email", "Checked Out", "Returned", "Status"]}
+              headers={[t("Book"), t("Borrower"), t("Email"), t("Checked Out"), t("Returned"), t("Status")]}
               rows={history.map(h => [
                 h.book_title || "—",
                 h.borrower_name || "—",
@@ -341,7 +348,7 @@ export default function Admin() {
                 h.returned_date ? fmt(h.returned_date) : "—",
                 <StatusBadge status={h.status} />,
               ])}
-              empty="No activity yet."
+              empty={t("No activity yet.")}
             />
           </Section>
         )}
@@ -367,7 +374,7 @@ function buildWeeklyGrowth(connections, users, books = []) {
   // Group by week
   const weeks = {};
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 7)) {
-    const key = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    const key = d.toLocaleDateString(locale || "en-US", { month: "short", day: "numeric" });
     weeks[key] = { week: key, newUsers: 0, newConnections: 0, newBooks: 0, date: new Date(d) };
   }
 
@@ -445,7 +452,7 @@ function buildDailyBooks(books, days = 30) {
   for (let i = days - 1; i >= 0; i--) {
     const d = new Date(today);
     d.setDate(d.getDate() - i);
-    const key = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    const key = d.toLocaleDateString(locale || "en-US", { month: "short", day: "numeric" });
     buckets[key] = { day: key, books: 0 };
     order.push(key);
   }
@@ -453,7 +460,7 @@ function buildDailyBooks(books, days = 30) {
     if (!b.created_date) continue;
     const d = new Date(b.created_date);
     d.setHours(0, 0, 0, 0);
-    const key = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    const key = d.toLocaleDateString(locale || "en-US", { month: "short", day: "numeric" });
     if (buckets[key]) buckets[key].books++;
   }
   return order.map(k => buckets[k]);
@@ -539,7 +546,7 @@ function Table({ headers, rows, empty }) {
         <thead>
           <tr className="border-b border-border bg-muted/40">
             {headers.map((h) => (
-              <th key={h} className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">{h}</th>
+              <th key={h} className="text-start px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">{h}</th>
             ))}
           </tr>
         </thead>
@@ -559,12 +566,12 @@ function Table({ headers, rows, empty }) {
 
 function StatusBadge({ status }) {
   const map = {
-    available: { label: "Available", cls: "bg-green-100 text-green-700" },
-    checked_out: { label: "Checked Out", cls: "bg-amber-100 text-amber-700" },
-    pending: { label: "Pending", cls: "bg-blue-100 text-blue-700" },
-    out: { label: "Out", cls: "bg-amber-100 text-amber-700" },
-    returned_on_time: { label: "Returned", cls: "bg-green-100 text-green-700" },
-    returned_late: { label: "Late Return", cls: "bg-red-100 text-red-700" },
+    available: { label: t("Available"), cls: "bg-green-100 text-green-700" },
+    checked_out: { label: t("Checked Out"), cls: "bg-amber-100 text-amber-700" },
+    pending: { label: t("Pending"), cls: "bg-blue-100 text-blue-700" },
+    out: { label: t("Out"), cls: "bg-amber-100 text-amber-700" },
+    returned_on_time: { label: t("Returned"), cls: "bg-green-100 text-green-700" },
+    returned_late: { label: t("Late Return"), cls: "bg-red-100 text-red-700" },
   };
   const s = map[status] || { label: status, cls: "bg-muted text-muted-foreground" };
   return <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${s.cls}`}>{s.label}</span>;
@@ -572,5 +579,5 @@ function StatusBadge({ status }) {
 
 function fmt(dateStr) {
   if (!dateStr) return "—";
-  return new Date(dateStr).toLocaleDateString();
+  return new Date(dateStr).toLocaleDateString(locale);
 }

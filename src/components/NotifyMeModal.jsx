@@ -4,6 +4,7 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { rich, t } from "@/i18n";
 
 export default function NotifyMeModal({ book, onClose }) {
   const [name, setName] = useState("");
@@ -30,7 +31,7 @@ export default function NotifyMeModal({ book, onClose }) {
       <div className="bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl">
         <div className="flex items-center justify-between p-5 border-b border-border">
           <h2 className="font-fraunces text-xl font-medium flex items-center gap-2">
-            <Bell className="w-4 h-4 text-primary" /> Notify Me
+            <Bell className="w-4 h-4 text-primary" /> {t("Notify Me")}
           </h2>
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
         </div>
@@ -39,33 +40,33 @@ export default function NotifyMeModal({ book, onClose }) {
           {done ? (
             <div className="text-center py-4 space-y-3">
               <CheckCircle2 className="w-10 h-10 text-green-500 mx-auto" />
-              <p className="font-medium">You're on the list!</p>
+              <p className="font-medium">{t("You're on the list!")}</p>
               <p className="text-sm text-muted-foreground">
-                We'll email you as soon as <strong>{book.title}</strong> becomes available.
+                {rich("We'll email you as soon as <0>{title}</0> becomes available.", { title: book.title }, [<strong />])}
               </p>
-              <Button onClick={onClose} className="w-full mt-2">Done</Button>
+              <Button onClick={onClose} className="w-full mt-2">{t("Done")}</Button>
             </div>
           ) : (
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                <strong className="text-foreground">{book.title}</strong> is currently checked out. Enter your details and we'll notify you when it's back.
+                {rich("<0>{title}</0> is currently checked out. Enter your details and we'll notify you when it's back.", { title: book.title }, [<strong className="text-foreground" />])}
               </p>
               <div>
-                <Label className="text-xs text-muted-foreground mb-1.5 block">Your Name</Label>
-                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" />
+                <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Your Name")}</Label>
+                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Full name")} />
               </div>
               <div>
-                <Label className="text-xs text-muted-foreground mb-1.5 block">Email Address</Label>
+                <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Email Address")}</Label>
                 <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
               </div>
               <div className="flex gap-2 pt-1">
-                <Button variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
+                <Button variant="outline" onClick={onClose} className="flex-1">{t("Cancel")}</Button>
                 <Button
                   onClick={handleSubmit}
                   disabled={saving || !email.trim()}
                   className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
                 >
-                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Notify Me"}
+                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Notify Me")}
                 </Button>
               </div>
             </div>

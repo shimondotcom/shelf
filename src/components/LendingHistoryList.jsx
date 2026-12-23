@@ -4,6 +4,7 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import StarRating from "@/components/StarRating";
 import RateBorrowerModal from "@/components/RateBorrowerModal";
+import { locale, t } from "@/i18n";
 
 export default function LendingHistoryList({ bookId }) {
   const [history, setHistory] = useState([]);
@@ -41,7 +42,7 @@ export default function LendingHistoryList({ bookId }) {
 
   return (
     <div className="mt-8">
-      <h2 className="font-fraunces text-xl font-medium mb-4">Lending History</h2>
+      <h2 className="font-fraunces text-xl font-medium mb-4">{t("Lending History")}</h2>
       <div className="space-y-3">
         {history.map((h) => {
           const review = reviewsByHistory[h.id];
@@ -54,15 +55,15 @@ export default function LendingHistoryList({ bookId }) {
             <div key={h.id} className="flex items-start gap-3 text-sm border-b border-border pb-3 last:border-0">
               <User className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
               <div className="flex-1">
-                <span className="font-medium">{h.borrower_name || h.borrower_email || "Unknown"}</span>
+                <span className="font-medium">{h.borrower_name || h.borrower_email || t("Unknown")}</span>
                 <div className="text-xs text-muted-foreground mt-0.5 flex gap-2 flex-wrap">
-                  {h.checked_out_date && <span>Out: {new Date(h.checked_out_date).toLocaleDateString()}</span>}
-                  {h.returned_date && <span>Returned: {new Date(h.returned_date).toLocaleDateString()}</span>}
-                  {h.status === "out" && <span className="text-amber-600 font-medium">Currently out</span>}
+                  {h.checked_out_date && <span>{t("Out: {checkedOutDate}", { checkedOutDate: new Date(h.checked_out_date).toLocaleDateString(locale) })}</span>}
+                  {h.returned_date && <span>{t("Returned: {returnedDate}", { returnedDate: new Date(h.returned_date).toLocaleDateString(locale) })}</span>}
+                  {h.status === "out" && <span className="text-amber-600 font-medium">{t("Currently out")}</span>}
                   {h.status === "returned_late" && h.days_overdue > 0 && (
-                    <span className="text-red-500 font-medium">{h.days_overdue}d late</span>
+                    <span className="text-red-500 font-medium">{t("{daysOverdue}d late", { daysOverdue: h.days_overdue })}</span>
                   )}
-                  {h.status === "returned_on_time" && <span className="text-green-600 font-medium">On time</span>}
+                  {h.status === "returned_on_time" && <span className="text-green-600 font-medium">{t("On time")}</span>}
                 </div>
 
                 {/* Existing review */}
@@ -83,7 +84,7 @@ export default function LendingHistoryList({ bookId }) {
                     className="mt-2 gap-1.5 text-xs"
                     onClick={() => setReviewing(h)}
                   >
-                    <Star className="w-3.5 h-3.5" /> Leave Review
+                    <Star className="w-3.5 h-3.5" /> {t("Leave Review")}
                   </Button>
                 )}
               </div>

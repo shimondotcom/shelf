@@ -9,6 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { t } from "@/i18n";
 
 const ConfirmContext = createContext(null);
 
@@ -39,10 +40,10 @@ export function ConfirmDialogProvider({ children }) {
   };
 
   const {
-    title = "Are you sure?",
+    title = t("Are you sure?"),
     description,
-    confirmText = "Confirm",
-    cancelText = "Cancel",
+    confirmText = t("Confirm"),
+    cancelText = t("Cancel"),
     destructive = true,
   } = options;
 

@@ -105,6 +105,19 @@
   .text-balance { text-wrap: balance; }
 }
 
+/* Hebrew: fonts with Hebrew letters (loaded in src/i18n), Latin text still uses the site fonts. */
+html[lang="he"] {
+  --font-dm-serif: 'Source Serif 4', 'Frank Ruhl Libre', Georgia, serif;
+}
+html[lang="he"] :is(.tracking-tight, .tracking-wide, h1, h2, h3, h4) {
+  letter-spacing: normal;
+}
+/* Emails, phone numbers and links read left to right in both languages. */
+[dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"]) {
+  direction: ltr;
+  text-align: right;
+}
+
 /* On touch/mobile widths, give form controls a comfortable 44px tap height. */
 @media (max-width: 767px) {
   input:not([type="checkbox"]):not([type="radio"]),

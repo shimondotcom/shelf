@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import StarRating from "@/components/StarRating";
+import { t, tn } from "@/i18n";
 
 // Shows a user's aggregated borrower reputation, based on reviews left about them.
 export default function BorrowerScore({ email }) {
@@ -15,7 +16,7 @@ export default function BorrowerScore({ email }) {
 
   if (reviews === null) return null;
   if (reviews.length === 0) {
-    return <p className="text-xs text-muted-foreground mt-0.5">No borrower reviews yet</p>;
+    return <p className="text-xs text-muted-foreground mt-0.5">{t("No borrower reviews yet")}</p>;
   }
 
   const avg = reviews.reduce((s, r) => s + (r.rating || 0), 0) / reviews.length;
@@ -25,8 +26,8 @@ export default function BorrowerScore({ email }) {
     <div className="flex items-center gap-2 mt-1">
       <StarRating value={Math.round(avg)} readOnly size="w-4 h-4" />
       <span className="text-xs text-muted-foreground">
-        {avg.toFixed(1)} · {reviews.length} review{reviews.length !== 1 ? "s" : ""}
-        {onTime === reviews.length && reviews.length > 0 && " · always on time"}
+        {avg.toFixed(1)} · {tn(reviews.length, "{count} review", "{count} reviews")}
+        {onTime === reviews.length && reviews.length > 0 && <> · {t("always on time")}</>}
       </span>
     </div>
   );

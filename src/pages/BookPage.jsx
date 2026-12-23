@@ -11,6 +11,8 @@ import LendingHistoryList from "../components/LendingHistoryList";
 import NotifyMeModal from "../components/NotifyMeModal";
 import JoinWaitlistModal from "../components/JoinWaitlistModal";
 import WaitlistList from "../components/WaitlistList";
+import LanguageToggle from "@/components/LanguageToggle";
+import { locale, rich, t, tn } from "@/i18n";
 
 export default function BookPage() {
   const { bookId } = useParams();
@@ -70,8 +72,8 @@ export default function BookPage() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center flex-col gap-4">
         <div className="text-5xl">📖</div>
-        <p className="text-muted-foreground">Book not found.</p>
-        <Link to="/"><Button variant="outline">Go Home</Button></Link>
+        <p className="text-muted-foreground">{t("Book not found.")}</p>
+        <Link to="/"><Button variant="outline">{t("Go Home")}</Button></Link>
       </div>
     );
   }
@@ -83,9 +85,9 @@ export default function BookPage() {
   };
 
   const statusLabels = {
-    available: "Available",
-    checked_out: "Checked Out",
-    personal: "Currently Reading",
+    available: t("Available"),
+    checked_out: t("Checked Out"),
+    personal: t("Currently Reading"),
   };
 
   return (
@@ -96,10 +98,11 @@ export default function BookPage() {
             <LogoMark className="w-7 h-7" />
             <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
           </Link>
+          <LanguageToggle className="ms-auto" />
           {library && (
             <Link to={`/shelf/${library.owner_username}/${library.slug}`}>
               <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground">
-                <ArrowLeft className="w-4 h-4" /> {library.name}
+                <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> {library.name}
               </Button>
             </Link>
           )}
@@ -130,7 +133,7 @@ export default function BookPage() {
                   className="flex-1 gap-1 text-xs text-muted-foreground"
                   onClick={() => setShowQR(true)}
                 >
-                  <QrCode className="w-3 h-3" /> Book QR Code
+                  <QrCode className="w-3 h-3" /> {t("Book QR Code")}
                 </Button>
                 <Button
                   variant={book.status === "personal" ? "secondary" : "ghost"}
@@ -140,8 +143,8 @@ export default function BookPage() {
                   disabled={book.status === "checked_out"}
                 >
                   {book.status === "personal"
-                    ? <><BookMarked className="w-3 h-3" /> Mark Available</>
-                    : <><BookOpen className="w-3 h-3" /> Currently Reading</>
+                    ? <><BookMarked className="w-3 h-3" /> {t("Mark Available")}</>
+                    : <><BookOpen className="w-3 h-3" /> {t("Currently Reading")}</>
                   }
                 </Button>
               </div>
@@ -153,8 +156,8 @@ export default function BookPage() {
             <span className={`inline-block text-xs font-medium px-2.5 py-1 rounded-full mb-3 ${statusColors[book.status] || "bg-muted text-muted-foreground"}`}>
               {statusLabels[book.status] || book.status}
             </span>
-            <h1 className="font-fraunces text-2xl sm:text-3xl font-medium leading-tight mb-1">{book.title}</h1>
-            {book.author && <p className="text-muted-foreground mb-4">by {book.author}</p>}
+            <h1 className="font-fraunces text-2xl sm:text-3xl font-medium leading-tight mb-1"><bdi>{book.title}</bdi></h1>
+            {book.author && <p className="text-muted-foreground mb-4">{t("by {author}", { author: book.author })}</p>}
             {book.description && (
               <p className="text-sm text-muted-foreground leading-relaxed mb-6">{book.description}</p>
             )}
@@ -165,19 +168,19 @@ export default function BookPage() {
                 {book.borrower_name && (
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <User className="w-3.5 h-3.5" />
-                    Currently with: <strong className="text-foreground">{book.borrower_name}</strong>
+                    {rich("Currently with: <0>{borrowerName}</0>", { borrowerName: book.borrower_name }, [<strong className="text-foreground" />])}
                   </div>
                 )}
                 {book.due_date && (
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Calendar className="w-3.5 h-3.5" />
-                    Due back: <strong className="text-foreground">{new Date(book.due_date).toLocaleDateString()}</strong>
+                    {rich("Due back: <0>{dueDate}</0>", { dueDate: new Date(book.due_date).toLocaleDateString(locale) }, [<strong className="text-foreground" />])}
                   </div>
                 )}
                 {waitlistCount > 0 && (
                   <div className="flex items-center gap-2 text-muted-foreground pt-2 border-t border-border mt-2">
                     <Users className="w-3.5 h-3.5" />
-                    <strong className="text-foreground">{waitlistCount}</strong> {waitlistCount === 1 ? "person" : "people"} waiting
+                    {tn(waitlistCount, "{count} person waiting", "{count} people waiting")}
                   </div>
                 )}
               </div>
@@ -189,7 +192,7 @@ export default function BookPage() {
                   onClick={() => setShowCheckout(true)}
                   className="bg-primary text-primary-foreground hover:bg-primary/90"
                 >
-                  Request to Borrow
+                  {t("Request to Borrow")}
                 </Button>
               ) : (
                 <div className="space-y-2">
@@ -197,9 +200,9 @@ export default function BookPage() {
                     onClick={() => api.auth.redirectToLogin(window.location.href)}
                     className="bg-primary text-primary-foreground hover:bg-primary/90"
                   >
-                    Sign in to Borrow
+                    {t("Sign in to Borrow")}
                   </Button>
-                  <p className="text-xs text-muted-foreground">An account is required to request books.</p>
+                  <p className="text-xs text-muted-foreground">{t("An account is required to request books.")}</p>
                 </div>
               )
             )}
@@ -210,7 +213,7 @@ export default function BookPage() {
                   onClick={() => setShowWaitlist(true)}
                   className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
                 >
-                  <Users className="w-4 h-4" /> Join Waitlist
+                  <Users className="w-4 h-4" /> {t("Join Waitlist")}
                   {waitlistCount > 0 && <span className="text-xs bg-primary-foreground/20 px-1.5 py-0.5 rounded-full">{waitlistCount}</span>}
                 </Button>
                 <Button
@@ -218,7 +221,7 @@ export default function BookPage() {
                   onClick={() => setShowNotify(true)}
                   className="w-full gap-2"
                 >
-                  <Bell className="w-4 h-4" /> Notify Me When Available
+                  <Bell className="w-4 h-4" /> {t("Notify Me When Available")}
                 </Button>
               </div>
             )}

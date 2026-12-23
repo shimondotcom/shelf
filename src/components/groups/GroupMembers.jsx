@@ -3,6 +3,7 @@ import { ShieldCheck, Shield, UserMinus } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import { t } from "@/i18n";
 
 // Members list with the admin controls. A group always keeps one admin.
 export default function GroupMembers({ members, isAdmin, onChanged }) {
@@ -13,9 +14,9 @@ export default function GroupMembers({ members, isAdmin, onChanged }) {
   const act = async (membership, action) => {
     if (action === "remove") {
       const ok = await confirm({
-        title: "Remove member?",
-        description: `${membership.user_name || membership.user_email} will lose access to this group and its books.`,
-        confirmText: "Remove",
+        title: t("Remove member?"),
+        description: t("{userName} will lose access to this group and its books.", { userName: membership.user_name || membership.user_email }),
+        confirmText: t("Remove"),
       });
       if (!ok) return;
     }
@@ -25,7 +26,7 @@ export default function GroupMembers({ members, isAdmin, onChanged }) {
       await api.functions.invoke("updateGroupMember", { membership_id: membership.id, action });
       await onChanged?.();
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || "Could not update this member.");
+      setError(e?.response?.data?.error || e?.message || t("Could not update this member."));
     } finally {
       setBusyId(null);
     }
@@ -43,7 +44,7 @@ export default function GroupMembers({ members, isAdmin, onChanged }) {
             <div className="min-w-0">
               <p className="text-sm font-medium break-words">
                 {m.user_name || m.user_email}
-                {m.isMe && <span className="text-muted-foreground font-normal"> (you)</span>}
+                {m.isMe && <span className="text-muted-foreground font-normal"> {t("(you)")}</span>}
               </p>
               <p className="text-xs text-muted-foreground break-all">{m.user_email}</p>
             </div>
@@ -51,10 +52,10 @@ export default function GroupMembers({ members, isAdmin, onChanged }) {
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
               {m.role === "admin" ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-full bg-primary/10 text-primary">
-                  <ShieldCheck className="w-3 h-3" /> Admin
+                  <ShieldCheck className="w-3 h-3" /> {t("Admin")}
                 </span>
               ) : (
-                <span className="text-[11px] text-muted-foreground">Member</span>
+                <span className="text-[11px] text-muted-foreground">{t("Member")}</span>
               )}
 
               {isAdmin && (
@@ -67,7 +68,7 @@ export default function GroupMembers({ members, isAdmin, onChanged }) {
                       disabled={busyId === m.id}
                       onClick={() => act(m, "demote")}
                     >
-                      Make member
+                      {t("Make member")}
                     </Button>
                   ) : (
                     <Button
@@ -77,7 +78,7 @@ export default function GroupMembers({ members, isAdmin, onChanged }) {
                       disabled={busyId === m.id}
                       onClick={() => act(m, "promote")}
                     >
-                      <Shield className="w-3 h-3" /> Make admin
+                      <Shield className="w-3 h-3" /> {t("Make admin")}
                     </Button>
                   )}
                   <Button
@@ -87,7 +88,7 @@ export default function GroupMembers({ members, isAdmin, onChanged }) {
                     disabled={busyId === m.id}
                     onClick={() => act(m, "remove")}
                   >
-                    <UserMinus className="w-3 h-3" /> Remove
+                    <UserMinus className="w-3 h-3" /> {t("Remove")}
                   </Button>
                 </>
               )}

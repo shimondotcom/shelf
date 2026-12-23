@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import BookCard from "../components/BookCard";
 import CheckoutModal from "../components/CheckoutModal";
 import JoinWaitlistModal from "../components/JoinWaitlistModal";
+import LanguageToggle from "@/components/LanguageToggle";
+import { rich, t } from "@/i18n";
 
 export default function PublicLibrary() {
   const { libraryId } = useParams();
@@ -59,8 +61,8 @@ export default function PublicLibrary() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center flex-col gap-4">
         <div className="text-5xl">📚</div>
-        <p className="text-muted-foreground">Library not found.</p>
-        <Link to="/"><Button variant="outline">Go Home</Button></Link>
+        <p className="text-muted-foreground">{t("Library not found.")}</p>
+        <Link to="/"><Button variant="outline">{t("Go Home")}</Button></Link>
       </div>
     );
   }
@@ -73,9 +75,10 @@ export default function PublicLibrary() {
             <LogoMark className="w-7 h-7" />
             <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
           </Link>
+          <LanguageToggle className="ms-auto" />
           <Link to="/">
             <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground">
-              <ArrowLeft className="w-4 h-4" /> Back
+              <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> {t("Back")}
             </Button>
           </Link>
         </div>
@@ -85,7 +88,7 @@ export default function PublicLibrary() {
         {/* Library header */}
         <div className="mb-6 md:mb-8">
           <h1 className="font-fraunces text-3xl md:text-4xl font-light mb-1">{library.name}</h1>
-          <p className="text-muted-foreground text-sm">Curated by {library.owner_name || library.owner_email}</p>
+          <p className="text-muted-foreground text-sm">{t("Curated by {ownerName}", { ownerName: library.owner_name || library.owner_email })}</p>
           {library.address && (
             <div className="flex items-center gap-1 text-muted-foreground text-sm mt-1">
               <MapPin className="w-3.5 h-3.5" />
@@ -99,15 +102,15 @@ export default function PublicLibrary() {
 
         {/* Stats */}
         <div className="flex gap-4 mb-8 text-sm text-muted-foreground">
-          <span><strong className="text-foreground font-medium">{books.length}</strong> books</span>
-          <span><strong className="text-foreground font-medium">{books.filter(b => b.status === "available").length}</strong> available</span>
+          <span>{rich("<0>{count}</0> books", { count: books.length }, [<strong className="text-foreground font-medium" />])}</span>
+          <span>{rich("<0>{count}</0> available", { count: books.filter(b => b.status === "available").length }, [<strong className="text-foreground font-medium" />])}</span>
         </div>
 
         {/* Books */}
         {books.length === 0 ? (
           <div className="text-center py-16 border border-dashed border-border rounded-xl">
             <div className="text-4xl mb-3">📖</div>
-            <p className="text-muted-foreground">No books on this shelf yet.</p>
+            <p className="text-muted-foreground">{t("No books on this shelf yet.")}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
@@ -128,13 +131,13 @@ export default function PublicLibrary() {
           <div className="mt-16 mb-8 text-center">
             <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-2xl p-8 max-w-2xl mx-auto">
               <div className="text-4xl mb-3">🏡</div>
-              <h2 className="font-fraunces text-2xl font-medium mb-2">Share your books with friends too</h2>
+              <h2 className="font-fraunces text-2xl font-medium mb-2">{t("Share your books with friends too")}</h2>
               <p className="text-muted-foreground text-sm mb-5 max-w-md mx-auto">
-                Join Shelf and create your own library. Let friends borrow your books and discover new reads from your network.
+                {t("Join Shelf and create your own library. Let friends borrow your books and discover new reads from your network.")}
               </p>
               <Link to="/">
                 <Button className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2">
-                  Join Shelf →
+                  {t("Join Shelf →")}
                 </Button>
               </Link>
             </div>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BookMarked, ChevronRight } from "lucide-react";
 import ReadingCheckinModal from "@/components/ReadingCheckinModal";
+import { t } from "@/i18n";
 
 // Stored timestamps may lack a timezone suffix — treat those as UTC.
 function parseUTC(s) {
@@ -39,19 +40,19 @@ export default function ReadingCheckinBanner({ books, onUpdated }) {
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium text-amber-900">
-            Still reading "{book.title}"?
+            {t("Still reading \"{title}\"?", { title: book.title })}
           </p>
           <p className="text-xs text-amber-700">
             {stale.length > 1
-              ? `You have ${stale.length} books marked as reading for a while. Tap to check in.`
-              : "You marked this as reading a while ago — check in or make it available to borrow."}
+              ? t("You have {count} books marked as reading for a while. Tap to check in.", { count: stale.length })
+              : t("You marked this as reading a while ago — check in or make it available to borrow.")}
           </p>
         </div>
         <button
           onClick={() => setActiveBook(book)}
           className="shrink-0 inline-flex items-center gap-1 text-sm font-medium text-amber-800 hover:text-amber-900 min-touch px-2"
         >
-          Check in <ChevronRight className="w-4 h-4" />
+          {t("Check in")} <ChevronRight className="w-4 h-4 rtl:rotate-180" />
         </button>
       </div>
 

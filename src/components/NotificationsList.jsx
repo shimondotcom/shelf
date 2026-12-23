@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Book, CheckCircle, Clock } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
+import { locale, t } from "@/i18n";
 
 export default function NotificationsList({ userEmail, libraryId }) {
   const [lendingRequests, setLendingRequests] = useState([]);
@@ -58,24 +59,24 @@ export default function NotificationsList({ userEmail, libraryId }) {
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium">
               <span className="text-foreground">{item.borrower_name || item.borrower_email}</span>
-              <span className="text-muted-foreground"> borrowed </span>
+              <span className="text-muted-foreground"> {t("borrowed")} </span>
               <span className="text-foreground">"{item.book_title}"</span>
             </p>
             <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
               <span className="flex items-center gap-1">
                 <Clock className="w-3 h-3" />
-                Borrowed {new Date(item.checked_out_date).toLocaleDateString()}
+                {t("Borrowed {checkedOutDate}", { checkedOutDate: new Date(item.checked_out_date).toLocaleDateString(locale) })}
               </span>
               {item.due_date && (
                 <span className="flex items-center gap-1">
                   <Book className="w-3 h-3" />
-                  Due {new Date(item.due_date).toLocaleDateString()}
+                  {t("Due {dueDate}", { dueDate: new Date(item.due_date).toLocaleDateString(locale) })}
                 </span>
               )}
             </div>
           </div>
           <Link to={`/book/${item.book_id}`}>
-            <Button variant="ghost" size="sm">View</Button>
+            <Button variant="ghost" size="sm">{t("View")}</Button>
           </Link>
         </div>
       ))}

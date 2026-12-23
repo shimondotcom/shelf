@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Loader2, BookOpen, CheckCircle2 } from "lucide-react";
+import { locale, rich, t } from "@/i18n";
 
 const STEPS = ["welcome", "details", "confirm"];
 
@@ -63,15 +64,15 @@ export default function BookActivation({ book, library, user, onActivated }) {
         {step === "welcome" && (
           <div className="text-center space-y-4">
             <div className="text-3xl">👋</div>
-            <h1 className="font-fraunces text-2xl font-medium">You found a book!</h1>
+            <h1 className="font-fraunces text-2xl font-medium">{t("You found a book!")}</h1>
             <p className="text-muted-foreground text-sm">
-              You're about to borrow a book through Shelf, a community book-sharing network.
+              {t("You're about to borrow a book through Shelf, a community book-sharing network.")}
             </p>
             <Button
               onClick={() => setStep("details")}
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              See Book Details
+              {t("See Book Details")}
             </Button>
           </div>
         )}
@@ -93,12 +94,12 @@ export default function BookActivation({ book, library, user, onActivated }) {
                   </div>
                 )}
                 <div>
-                  <h2 className="font-fraunces text-lg font-medium leading-tight">{book.title}</h2>
-                  {book.author && <p className="text-sm text-muted-foreground mt-0.5">by {book.author}</p>}
+                  <h2 className="font-fraunces text-lg font-medium leading-tight"><bdi>{book.title}</bdi></h2>
+                  {book.author && <p className="text-sm text-muted-foreground mt-0.5">{t("by {author}", { author: book.author })}</p>}
                   {book.published_year && <p className="text-xs text-muted-foreground mt-1">{book.published_year}</p>}
                   {library && (
                     <p className="text-xs text-muted-foreground mt-2 border-t border-border pt-2">
-                      From <strong>{library.name}</strong>
+                      {rich("From <0>{name}</0>", { name: library.name }, [<strong />])}
                     </p>
                   )}
                 </div>
@@ -111,15 +112,15 @@ export default function BookActivation({ book, library, user, onActivated }) {
             <div className="bg-accent/50 border border-border rounded-xl p-4 text-sm space-y-2">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                <span>You'll have <strong>3 weeks</strong> to return this book</span>
+                <span>{rich("You'll have <0>3 weeks</0> to return this book", {}, [<strong />])}</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                <span>Borrowing is <strong>completely free</strong></span>
+                <span>{rich("Borrowing is <0>completely free</0>", {}, [<strong />])}</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                <span>Return to the same shelf when done</span>
+                <span>{t("Return to the same shelf when done")}</span>
               </div>
             </div>
 
@@ -128,10 +129,10 @@ export default function BookActivation({ book, library, user, onActivated }) {
               disabled={book.status !== "available"}
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              {book.status === "available" ? "Continue to Borrow" : "Book is not available"}
+              {book.status === "available" ? t("Continue to Borrow") : t("Book is not available")}
             </Button>
             {book.status !== "available" && (
-              <p className="text-xs text-center text-muted-foreground">This book is currently checked out.</p>
+              <p className="text-xs text-center text-muted-foreground">{t("This book is currently checked out.")}</p>
             )}
           </div>
         )}
@@ -140,25 +141,25 @@ export default function BookActivation({ book, library, user, onActivated }) {
           <div className="space-y-4">
             <div className="text-center">
               <div className="text-3xl mb-2">📖</div>
-              <h1 className="font-fraunces text-2xl font-medium mb-1">Add to your shelf?</h1>
+              <h1 className="font-fraunces text-2xl font-medium mb-1">{t("Add to your shelf?")}</h1>
               <p className="text-muted-foreground text-sm">
-                Borrowing as <strong>{user.full_name || user.email}</strong>
+                {rich("Borrowing as <0>{fullName}</0>", { fullName: user.full_name || user.email }, [<strong />])}
               </p>
             </div>
 
             <div className="bg-card border border-border rounded-xl p-4 text-sm space-y-2 text-muted-foreground">
               <div className="flex justify-between">
-                <span>Book</span>
-                <span className="font-medium text-foreground line-clamp-1 max-w-[60%] text-right">{book.title}</span>
+                <span>{t("Book")}</span>
+                <span className="font-medium text-foreground line-clamp-1 max-w-[60%] text-end"><bdi>{book.title}</bdi></span>
               </div>
               <div className="flex justify-between">
-                <span>Due back</span>
+                <span>{t("Due back")}</span>
                 <span className="font-medium text-foreground">
-                  {new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toLocaleDateString()}
+                  {new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toLocaleDateString(locale)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>Library</span>
+                <span>{t("Library")}</span>
                 <span className="font-medium text-foreground">{library?.name || "—"}</span>
               </div>
             </div>
@@ -168,10 +169,10 @@ export default function BookActivation({ book, library, user, onActivated }) {
               disabled={saving}
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "✓ Confirm & Add to My Shelf"}
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : t("✓ Confirm & Add to My Shelf")}
             </Button>
             <Button variant="ghost" onClick={() => setStep("details")} className="w-full text-muted-foreground">
-              Go back
+              {t("Go back")}
             </Button>
           </div>
         )}

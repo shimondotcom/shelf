@@ -1,3 +1,4 @@
+import LanguageToggle from "@/components/LanguageToggle";
 import { useState } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { useNavigate } from "react-router-dom";
@@ -5,11 +6,12 @@ import { useAuth } from "@/lib/AuthContext";
 import OnboardingStep1Books from "@/components/onboarding/OnboardingStep1Books";
 import OnboardingStep2Library from "@/components/onboarding/OnboardingStep2Library";
 import OnboardingStep3Friends from "@/components/onboarding/OnboardingStep3Friends";
+import { t } from "@/i18n";
 
 const STEPS = [
-  { number: 1, label: "Your Library" },
-  { number: 2, label: "Add Books" },
-  { number: 3, label: "Invite Friends" },
+  { number: 1, label: t("Your Library") },
+  { number: 2, label: t("Add Books") },
+  { number: 3, label: t("Invite Friends") },
 ];
 
 export default function Onboarding() {
@@ -34,6 +36,7 @@ export default function Onboarding() {
         <div className="max-w-xl mx-auto px-4 h-14 flex items-center gap-2">
           <LogoMark className="w-7 h-7" />
           <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
+          <LanguageToggle className="ms-auto" />
         </div>
       </div>
 

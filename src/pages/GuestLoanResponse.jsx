@@ -4,6 +4,8 @@ import { CheckCircle2, Loader2, AlertCircle, BookOpen } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { parseDueDate } from "@/lib/loanDates";
+import LanguageToggle from "@/components/LanguageToggle";
+import { locale, t } from "@/i18n";
 
 /**
  * Public page reached from the guest-loan email. The recipient isn't a Shelf
@@ -24,13 +26,13 @@ export default function GuestLoanResponse() {
         const res = await api.functions.invoke("getGuestLoan", { token });
         const l = res?.data?.loan;
         if (!l) {
-          setError(res?.data?.error || "This confirmation link is not valid.");
+          setError(res?.data?.error || t("This confirmation link is not valid."));
         } else {
           setLoan(l);
           setConfirmed(!!l.recipient_confirmed_at);
         }
       } catch (e) {
-        setError(e?.response?.data?.error || "This confirmation link is not valid.");
+        setError(e?.response?.data?.error || t("This confirmation link is not valid."));
       } finally {
         setLoading(false);
       }
@@ -44,14 +46,14 @@ export default function GuestLoanResponse() {
       await api.functions.invoke("confirmGuestLoan", { token });
       setConfirmed(true);
     } catch (e) {
-      setError(e?.response?.data?.error || "Something went wrong. Please try again.");
+      setError(e?.response?.data?.error || t("Something went wrong. Please try again."));
     } finally {
       setConfirming(false);
     }
   };
 
   const dueText = loan?.due_date
-    ? parseDueDate(loan.due_date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
+    ? parseDueDate(loan.due_date).toLocaleDateString(locale || "en-US", { month: "long", day: "numeric", year: "numeric" })
     : null;
 
   return (
@@ -61,6 +63,7 @@ export default function GuestLoanResponse() {
           <Link to="/" className="flex items-center gap-2">
             <span className="font-playfair text-xl font-semibold text-primary">Shelf</span>
           </Link>
+          <LanguageToggle className="ms-auto" />
         </div>
       </nav>
 
@@ -68,15 +71,15 @@ export default function GuestLoanResponse() {
         {loading ? (
           <div className="text-center">
             <Loader2 className="w-7 h-7 animate-spin mx-auto mb-4 text-primary" />
-            <p className="text-muted-foreground">Loading your book...</p>
+            <p className="text-muted-foreground">{t("Loading your book...")}</p>
           </div>
         ) : error && !loan ? (
           <div className="text-center">
             <AlertCircle className="w-12 h-12 mx-auto mb-5 text-muted-foreground/60" />
-            <h1 className="font-playfair text-2xl mb-3">We couldn't open this link</h1>
+            <h1 className="font-playfair text-2xl mb-3">{t("We couldn't open this link")}</h1>
             <p className="text-muted-foreground mb-8">{error}</p>
             <Link to="/" className="text-primary font-medium underline underline-offset-4">
-              Go to Shelf
+              {t("Go to Shelf")}
             </Link>
           </div>
         ) : (
@@ -84,18 +87,18 @@ export default function GuestLoanResponse() {
             {confirmed ? (
               <div className="text-center mb-8">
                 <CheckCircle2 className="w-14 h-14 mx-auto mb-5 text-green-600" />
-                <h1 className="font-playfair text-3xl mb-3">Thanks for confirming</h1>
+                <h1 className="font-playfair text-3xl mb-3">{t("Thanks for confirming")}</h1>
                 <p className="text-muted-foreground">
-                  {loan.owner_name || "Your lender"} knows the book reached you.
+                  {t("{ownerName} knows the book reached you.", { ownerName: loan.owner_name || t("Your lender") })}
                 </p>
               </div>
             ) : (
               <div className="text-center mb-8">
                 <h1 className="font-playfair text-3xl mb-3">
-                  Did you receive this book?
+                  {t("Did you receive this book?")}
                 </h1>
                 <p className="text-muted-foreground">
-                  Let {loan.owner_name || "your lender"} know it got to you.
+                  {t("Let {ownerName} know it got to you.", { ownerName: loan.owner_name || t("your lender") })}
                 </p>
               </div>
             )}
@@ -104,11 +107,11 @@ export default function GuestLoanResponse() {
               <BookOpen className="w-6 h-6 mx-auto mb-3 text-primary" />
               <p className="font-playfair text-xl leading-snug">{loan.book_title}</p>
               {loan.book_author && (
-                <p className="text-sm text-muted-foreground mt-1">by {loan.book_author}</p>
+                <p className="text-sm text-muted-foreground mt-1">{t("by {bookAuthor}", { bookAuthor: loan.book_author })}</p>
               )}
               <div className="text-sm text-muted-foreground mt-4 space-y-1">
-                <p>Lent to you by {loan.owner_name || "a Shelf member"}</p>
-                {dueText && <p>Due back {dueText}</p>}
+                <p>{t("Lent to you by {ownerName}", { ownerName: loan.owner_name || t("a Shelf member") })}</p>
+                {dueText && <p>{t("Due back {dueText}", { dueText })}</p>}
               </div>
             </div>
 
@@ -124,22 +127,21 @@ export default function GuestLoanResponse() {
                 disabled={confirming}
                 className="w-full mt-6 py-6 text-base bg-primary text-primary-foreground hover:bg-primary/90"
               >
-                {confirming ? <Loader2 className="w-5 h-5 animate-spin" /> : "Yes, I received it"}
+                {confirming ? <Loader2 className="w-5 h-5 animate-spin" /> : t("Yes, I received it")}
               </Button>
             )}
 
             <div className="border-t border-border mt-8 pt-6 text-center">
-              <p className="font-medium mb-1">Want to keep track of it?</p>
+              <p className="font-medium mb-1">{t("Want to keep track of it?")}</p>
               <p className="text-sm text-muted-foreground mb-4">
-                Create an account with this email address and the book appears on your own
-                shelf, with due-date reminders.
+                {t("Create an account with this email address and the book appears on your own shelf, with due-date reminders.")}
               </p>
               <Button
                 variant="outline"
                 onClick={() => api.auth.redirectToLogin("/welcome")}
                 className="border-primary text-primary hover:bg-primary/5"
               >
-                Create your account
+                {t("Create your account")}
               </Button>
             </div>
           </div>

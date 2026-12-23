@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { X } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
+import { rich, t } from "@/i18n";
 
 const DISMISS_KEY = "shelf_suggested_dismissed";
 const NO_IDS_KEY = "shelf_suggested_no_ids";
@@ -126,18 +127,14 @@ export default function SuggestedUsers({ onAdded }) {
     return (
       <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-card/60 px-4 py-3">
         <p className="text-sm text-muted-foreground">
-          Suggested friends are always available in the{" "}
-          <Link to="/friends" className="font-semibold text-primary hover:underline">
-            Share
-          </Link>{" "}
-          section, alongside your friends list.
+          {rich("Suggested friends are always available in the <0>Share</0> section, alongside your friends list.", {}, [<Link to="/friends" className="font-semibold text-primary hover:underline" />])}
         </p>
         <button
           type="button"
           onClick={restore}
           className="text-sm font-semibold text-primary hover:underline whitespace-nowrap"
         >
-          Show
+          {t("Show")}
         </button>
       </div>
     );
@@ -146,15 +143,15 @@ export default function SuggestedUsers({ onAdded }) {
   return (
     <div className="mb-6">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="font-fraunces text-base font-semibold">Suggested for you</h2>
+        <h2 className="font-fraunces text-base font-semibold">{t("Suggested for you")}</h2>
         <div className="flex items-center gap-3">
           <Link to="/friends" className="text-sm font-semibold text-primary hover:underline">
-            See all
+            {t("See all")}
           </Link>
           <button
             type="button"
             onClick={dismiss}
-            aria-label="Dismiss suggested friends"
+            aria-label={t("Dismiss suggested friends")}
             className="text-muted-foreground hover:text-foreground"
           >
             <X className="w-4 h-4" />
@@ -164,8 +161,8 @@ export default function SuggestedUsers({ onAdded }) {
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
         {visible.map((user) => {
           const mutualText = user.mutual_count > 1
-            ? `Friends with ${user.mutual_name} +${user.mutual_count - 1}`
-            : `Friends with ${user.mutual_name}`;
+            ? t("Friends with {mutualName} +{mutualCount}", { mutualName: user.mutual_name, mutualCount: user.mutual_count - 1 })
+            : t("Friends with {mutualName}", { mutualName: user.mutual_name });
           return (
             <div
               key={user.id}
@@ -174,22 +171,22 @@ export default function SuggestedUsers({ onAdded }) {
               <button
                 type="button"
                 onClick={() => handleNo(user)}
-                aria-label={`No, not ${user.full_name}`}
-                title="No, remove this suggestion"
-                className="absolute top-2 right-2 text-muted-foreground/70 hover:text-foreground"
+                aria-label={t("No, not {fullName}", { fullName: user.full_name })}
+                title={t("No, remove this suggestion")}
+                className="absolute top-2 end-2 text-muted-foreground/70 hover:text-foreground"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
               {user.username ? (
                 <Link
                   to={`/shelf/${user.username}`}
-                  title={`View ${user.full_name}'s shelf`}
+                  title={t("View {fullName}'s shelf", { fullName: user.full_name })}
                   className="flex flex-col items-center w-full"
                 >
                   <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-medium ring-2 ring-transparent transition group-hover:ring-primary/30 ${colorFor(user.full_name)}`}>
                     {initials(user.full_name)}
                   </div>
-                  <span className="font-medium text-sm mt-2 w-full truncate pr-4 text-primary hover:underline">
+                  <span className="font-medium text-sm mt-2 w-full truncate pe-4 text-primary hover:underline">
                     {user.full_name}
                   </span>
                 </Link>
@@ -198,7 +195,7 @@ export default function SuggestedUsers({ onAdded }) {
                   <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-medium ${colorFor(user.full_name)}`}>
                     {initials(user.full_name)}
                   </div>
-                  <p className="font-medium text-sm mt-2 w-full truncate pr-4">{user.full_name}</p>
+                  <p className="font-medium text-sm mt-2 w-full truncate pe-4">{user.full_name}</p>
                 </>
               )}
               <p className="text-xs text-muted-foreground mt-0.5 w-full truncate h-4">{mutualText}</p>
@@ -208,7 +205,7 @@ export default function SuggestedUsers({ onAdded }) {
                 disabled={adding === user.id}
                 className="mt-3 w-full bg-primary text-primary-foreground hover:bg-primary/90 h-8 text-xs"
               >
-                {adding === user.id ? "…" : "Add"}
+                {adding === user.id ? "…" : t("Add")}
               </Button>
             </div>
           );

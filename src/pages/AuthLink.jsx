@@ -2,6 +2,7 @@
 // agent sends to people whose account is just their phone number.
 import { useEffect, useState } from "react";
 import { supabase } from "@/api/client";
+import { t } from "@/i18n";
 
 function safeNext(raw) {
   try {
@@ -20,18 +21,18 @@ export default function AuthLink() {
     const tokenHash = params.get("token_hash");
     const next = safeNext(params.get("next"));
     if (!tokenHash) {
-      setError("This link is missing its code.");
+      setError(t("This link is missing its code."));
       return;
     }
     supabase.auth.verifyOtp({ token_hash: tokenHash, type: "magiclink" }).then(({ error }) => {
-      if (error) setError("This link has expired or was already used. Text \"link\" to Shelf for a new one.");
+      if (error) setError(t("This link has expired or was already used. Text \"link\" to Shelf for a new one."));
       else window.location.replace(next);
     });
   }, []);
 
   return (
     <div className="min-h-[100dvh] flex items-center justify-center p-6 text-center">
-      <p className="text-muted-foreground">{error || "Signing you in…"}</p>
+      <p className="text-muted-foreground">{error || t("Signing you in…")}</p>
     </div>
   );
 }

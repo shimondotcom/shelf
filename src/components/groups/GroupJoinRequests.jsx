@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, X } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 
 // People waiting to be let in through the group's shareable link.
 export default function GroupJoinRequests({ requests, onChanged }) {
@@ -9,7 +10,7 @@ export default function GroupJoinRequests({ requests, onChanged }) {
   const [error, setError] = useState(null);
 
   if (requests.length === 0) {
-    return <p className="text-sm text-muted-foreground">No one is waiting to join right now.</p>;
+    return <p className="text-sm text-muted-foreground">{t("No one is waiting to join right now.")}</p>;
   }
 
   const respond = async (request, action) => {
@@ -19,7 +20,7 @@ export default function GroupJoinRequests({ requests, onChanged }) {
       await api.functions.invoke("respondGroupJoinRequest", { request_id: request.id, action });
       await onChanged?.();
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || "Could not update this request.");
+      setError(e?.response?.data?.error || e?.message || t("Could not update this request."));
     } finally {
       setBusyId(null);
     }
@@ -44,7 +45,7 @@ export default function GroupJoinRequests({ requests, onChanged }) {
                   disabled={busyId === r.id}
                   onClick={() => respond(r, "approve")}
                 >
-                  <Check className="w-3.5 h-3.5" /> Approve
+                  <Check className="w-3.5 h-3.5" /> {t("Approve")}
                 </Button>
                 <Button
                   size="sm"
@@ -53,7 +54,7 @@ export default function GroupJoinRequests({ requests, onChanged }) {
                   disabled={busyId === r.id}
                   onClick={() => respond(r, "decline")}
                 >
-                  <X className="w-3.5 h-3.5" /> Decline
+                  <X className="w-3.5 h-3.5" /> {t("Decline")}
                 </Button>
               </div>
             </div>

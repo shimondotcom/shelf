@@ -4,6 +4,7 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { useToast } from "@/components/ui/use-toast";
+import { locale, t } from "@/i18n";
 
 export default function WaitlistList({ bookId, bookTitle, libraryId, onNotify }) {
   const confirm = useConfirm();
@@ -29,18 +30,18 @@ export default function WaitlistList({ bookId, bookTitle, libraryId, onNotify })
       if (res?.data?.error) throw new Error(res.data.error);
       setWaitlist(prev => prev.map(w => w.id === person.id ? { ...w, notified: true } : w));
       onNotify?.(person);
-      toast({ title: "Email sent", description: `${person.name || person.email} knows "${bookTitle}" is available.` });
+      toast({ title: t("Email sent"), description: t("{name} knows \"{bookTitle}\" is available.", { name: person.name || person.email, bookTitle }) });
     } catch (error) {
       console.error("Failed to send notification:", error);
-      toast({ title: "Couldn't send the email", description: error?.response?.data?.error || error.message, variant: "destructive" });
+      toast({ title: t("Couldn't send the email"), description: error?.response?.data?.error || error.message, variant: "destructive" });
     }
   };
 
   const handleRemove = async (id) => {
     const ok = await confirm({
-      title: "Remove from waitlist?",
-      description: "This person will be removed from the waitlist for this book.",
-      confirmText: "Remove",
+      title: t("Remove from waitlist?"),
+      description: t("This person will be removed from the waitlist for this book."),
+      confirmText: t("Remove"),
     });
     if (!ok) return;
     await api.entities.Waitlist.delete(id);
@@ -48,7 +49,7 @@ export default function WaitlistList({ bookId, bookTitle, libraryId, onNotify })
   };
 
   if (loading) {
-    return <div className="text-center py-4 text-sm text-muted-foreground">Loading waitlist...</div>;
+    return <div className="text-center py-4 text-sm text-muted-foreground">{t("Loading waitlist...")}</div>;
   }
 
   if (waitlist.length === 0) {
@@ -59,7 +60,7 @@ export default function WaitlistList({ bookId, bookTitle, libraryId, onNotify })
     <div className="mt-6 border-t border-border pt-6">
       <div className="flex items-center gap-2 mb-4">
         <Users className="w-5 h-5 text-primary" />
-        <h3 className="font-fraunces text-lg font-medium">Waitlist ({waitlist.length})</h3>
+        <h3 className="font-fraunces text-lg font-medium">{t("Waitlist ({count})", { count: waitlist.length })}</h3>
       </div>
       <div className="space-y-3">
         {waitlist.map((person, index) => (
@@ -74,8 +75,8 @@ export default function WaitlistList({ bookId, bookTitle, libraryId, onNotify })
               <div>
                 <p className="text-sm font-medium">{person.name || person.email}</p>
                 <p className="text-xs text-muted-foreground">
-                  Joined {new Date(person.created_date).toLocaleDateString()}
-                  {person.notified && " • Notified"}
+                  {t("Joined {createdDate}", { createdDate: new Date(person.created_date).toLocaleDateString(locale) })}
+                  {person.notified && <> • {t("Notified")}</>}
                 </p>
               </div>
             </div>

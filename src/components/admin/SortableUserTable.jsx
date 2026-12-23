@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowUp, ArrowDown } from "lucide-react";
+import { t } from "@/i18n";
 
 // All users, sortable by Friends or Books (click a heading to toggle asc/desc).
 export default function SortableUserTable({ users }) {
@@ -17,11 +18,11 @@ export default function SortableUserTable({ users }) {
   });
 
   if (users.length === 0) {
-    return <p className="text-muted-foreground text-sm py-8 text-center">No users yet.</p>;
+    return <p className="text-muted-foreground text-sm py-8 text-center">{t("No users yet.")}</p>;
   }
 
   const SortHeader = ({ label, sortField }) => (
-    <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+    <th className="text-start px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
       <button onClick={() => toggle(sortField)} className="inline-flex items-center gap-1 hover:text-foreground transition-colors uppercase">
         {label}
         {sortKey === sortField && (dir === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />)}
@@ -34,10 +35,10 @@ export default function SortableUserTable({ users }) {
       <table className="w-full text-sm min-w-[600px]">
         <thead>
           <tr className="border-b border-border bg-muted/40">
-            <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">Name</th>
-            <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">Email</th>
-            <SortHeader label="Friends" sortField="friendCount" />
-            <SortHeader label="Books" sortField="bookCount" />
+            <th className="text-start px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">{t("Name")}</th>
+            <th className="text-start px-4 py-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">{t("Email")}</th>
+            <SortHeader label={t("Friends")} sortField="friendCount" />
+            <SortHeader label={t("Books")} sortField="bookCount" />
           </tr>
         </thead>
         <tbody>

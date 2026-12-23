@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
-import { format, addDays } from "date-fns";
+import { addDays, format } from "date-fns";
+import { formatDate, rich, t } from "@/i18n";
 
 // Lender extends the borrower's due date directly. The borrower gets an
 // in-app notification and email via the extendLoan backend function.
@@ -29,7 +30,7 @@ export default function ExtendLoanModal({ book, onClose, onUpdated }) {
       onUpdated?.(res.data.book);
       onClose();
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
+      setError(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
     } finally {
       setSaving(false);
     }
@@ -38,14 +39,14 @@ export default function ExtendLoanModal({ book, onClose, onUpdated }) {
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-card border border-border rounded-2xl w-full max-w-md shadow-xl p-6">
-        <h3 className="font-medium text-lg mb-1">Extend Lending Period</h3>
+        <h3 className="font-medium text-lg mb-1">{t("Extend Lending Period")}</h3>
         <p className="text-sm text-muted-foreground mb-4">
-          Give {book.borrower_name || "the borrower"} more time with "{book.title}". They'll be notified.
+          {t("Give {borrowerName} more time with \"{title}\". They'll be notified.", { borrowerName: book.borrower_name || t("the borrower"), title: book.title })}
         </p>
 
         <div className="space-y-4">
           <div>
-            <label className="text-xs text-muted-foreground mb-2 block">Extra Days</label>
+            <label className="text-xs text-muted-foreground mb-2 block">{t("Extra Days")}</label>
             <div className="flex gap-2">
               {[7, 14, 21, 30].map((days) => (
                 <button
@@ -62,17 +63,17 @@ export default function ExtendLoanModal({ book, onClose, onUpdated }) {
               ))}
             </div>
             <p className="text-xs text-muted-foreground mt-2">
-              New due date: <span className="font-medium text-foreground">{format(newDueDate, "MMMM d, yyyy")}</span>
-              {book.due_date && <> (was {format(new Date(book.due_date), "MMM d")})</>}
+              {rich("New due date: <0>{date}</0>", { date: formatDate(newDueDate, "MMMM d, yyyy") }, [<span className="font-medium text-foreground" />])}
+              {book.due_date && <> {t("(was {date})", { date: formatDate(new Date(book.due_date), "MMM d") })}</>}
             </p>
           </div>
 
           <div>
-            <label className="text-xs text-muted-foreground mb-2 block">Note to borrower (optional)</label>
+            <label className="text-xs text-muted-foreground mb-2 block">{t("Note to borrower (optional)")}</label>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g. Take your time — no rush!"
+              placeholder={t("e.g. Take your time — no rush!")}
               className="w-full p-3 text-sm border border-border rounded-lg resize-none bg-background"
               rows={3}
               maxLength={300}
@@ -83,14 +84,14 @@ export default function ExtendLoanModal({ book, onClose, onUpdated }) {
 
           <div className="flex gap-2 pt-2">
             <Button variant="outline" onClick={onClose} disabled={saving} className="flex-1">
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button
               onClick={handleExtend}
               disabled={saving}
               className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              {saving ? "Extending..." : "Extend Loan"}
+              {saving ? t("Extending...") : t("Extend Loan")}
             </Button>
           </div>
         </div>

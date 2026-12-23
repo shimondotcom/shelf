@@ -46,12 +46,12 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
   return (
     <div ref={containerRef} className="relative">
       <div className="relative">
-        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+        <MapPin className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
         <Input
           value={value}
           onChange={handleChange}
           placeholder={placeholder}
-          className={`pl-9 ${className || ""}`}
+          className={`ps-9 ${className || ""}`}
         />
       </div>
       {open && suggestions.length > 0 && (

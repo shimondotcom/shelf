@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { X, Loader2 } from "lucide-react";
+import { t } from "@/i18n";
 
 export default function BarcodeScanner({ onScanned, onClose }) {
   const videoRef = useRef(null);
@@ -55,8 +56,8 @@ export default function BarcodeScanner({ onScanned, onClose }) {
         });
       } catch (e) {
         if (!stopped) setError(e.name === "NotAllowedError"
-          ? "Camera access denied. Please allow camera access and try again."
-          : "Could not start camera. Please type the ISBN manually.");
+          ? t("Camera access denied. Please allow camera access and try again.")
+          : t("Could not start camera. Please type the ISBN manually."));
         setLoading(false);
       }
     };
@@ -75,8 +76,8 @@ export default function BarcodeScanner({ onScanned, onClose }) {
       {/* Always-visible close button, pinned to a safe-area-aware top-right corner */}
       <button
         onClick={onClose}
-        className="fixed top-[calc(env(safe-area-inset-top)+0.75rem)] right-3 z-10 bg-white/15 hover:bg-white/25 rounded-full p-2.5 text-white min-touch flex items-center justify-center"
-        aria-label="Close scanner"
+        className="fixed top-[calc(env(safe-area-inset-top)+0.75rem)] end-3 z-10 bg-white/15 hover:bg-white/25 rounded-full p-2.5 text-white min-touch flex items-center justify-center"
+        aria-label={t("Close scanner")}
       >
         <X className="w-5 h-5" />
       </button>
@@ -108,7 +109,7 @@ export default function BarcodeScanner({ onScanned, onClose }) {
         )}
 
         <p className="text-white/70 text-xs text-center py-3">
-          {error ? "Close and type the ISBN instead" : "Point the barcode at the camera"}
+          {error ? t("Close and type the ISBN instead") : t("Point the barcode at the camera")}
         </p>
       </div>
     </div>

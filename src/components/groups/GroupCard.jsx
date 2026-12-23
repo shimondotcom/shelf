@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Users, BookOpen, ShieldCheck, Clock } from "lucide-react";
+import { t, tn } from "@/i18n";
 
 export default function GroupCard({ group }) {
   return (
@@ -16,7 +17,7 @@ export default function GroupCard({ group }) {
         </div>
         {group.role === "admin" && (
           <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-full bg-primary/10 text-primary">
-            <ShieldCheck className="w-3 h-3" /> Admin
+            <ShieldCheck className="w-3 h-3" /> {t("Admin")}
           </span>
         )}
       </div>
@@ -24,16 +25,16 @@ export default function GroupCard({ group }) {
       <div className="flex flex-wrap items-center gap-4 mt-4 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <Users className="w-3.5 h-3.5" />
-          {group.memberCount} {group.memberCount === 1 ? "member" : "members"}
+          {tn(group.memberCount, "{count} member", "{count} members")}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <BookOpen className="w-3.5 h-3.5" />
-          {group.bookCount} {group.bookCount === 1 ? "book" : "books"}
+          {tn(group.bookCount, "{count} book", "{count} books")}
         </span>
         {group.pendingRequestCount > 0 && (
           <span className="inline-flex items-center gap-1.5 text-primary font-medium">
             <Clock className="w-3.5 h-3.5" />
-            {group.pendingRequestCount} waiting
+            {t("{pendingRequestCount} waiting", { pendingRequestCount: group.pendingRequestCount })}
           </span>
         )}
       </div>
