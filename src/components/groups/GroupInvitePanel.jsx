@@ -4,6 +4,7 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import { t } from "@/i18n";
 
 // Admin controls: invite by email, share the join link, regenerate or turn it off.
 export default function GroupInvitePanel({ group, invitations, onChanged }) {
@@ -26,7 +27,7 @@ export default function GroupInvitePanel({ group, invitations, onChanged }) {
       await api.functions.invoke("updateLendingGroup", { group_id: group.id, ...payload });
       await onChanged?.();
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || "Could not update the link.");
+      setError(e?.response?.data?.error || e?.message || t("Could not update the link."));
     } finally {
       setBusy(false);
     }
@@ -39,11 +40,11 @@ export default function GroupInvitePanel({ group, invitations, onChanged }) {
     setNotice(null);
     try {
       await api.functions.invoke("inviteToGroup", { group_id: group.id, email: email.trim() });
-      setNotice(`Invitation sent to ${email.trim()}.`);
+      setNotice(t("Invitation sent to {email}.", { email: email.trim() }));
       setEmail("");
       await onChanged?.();
     } catch (e2) {
-      setError(e2?.response?.data?.error || e2?.message || "Could not send the invitation.");
+      setError(e2?.response?.data?.error || e2?.message || t("Could not send the invitation."));
     } finally {
       setSending(false);
     }
@@ -55,15 +56,15 @@ export default function GroupInvitePanel({ group, invitations, onChanged }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      setError("Could not copy — select the link and copy it manually.");
+      setError(t("Could not copy — select the link and copy it manually."));
     }
   };
 
   const regenerate = async () => {
     const ok = await confirm({
-      title: "Create a new link?",
-      description: "The old link stops working immediately. Anyone who already has it will need the new one.",
-      confirmText: "Create new link",
+      title: t("Create a new link?"),
+      description: t("The old link stops working immediately. Anyone who already has it will need the new one."),
+      confirmText: t("Create new link"),
     });
     if (ok) await updateGroup({ regenerate_link: true });
   };
@@ -73,10 +74,10 @@ export default function GroupInvitePanel({ group, invitations, onChanged }) {
       {/* Invite by email */}
       <div>
         <h3 className="text-sm font-medium mb-1.5 inline-flex items-center gap-1.5">
-          <Mail className="w-4 h-4 text-muted-foreground" /> Invite someone
+          <Mail className="w-4 h-4 text-muted-foreground" /> {t("Invite someone")}
         </h3>
         <p className="text-xs text-muted-foreground mb-2">
-          Only admins can invite, and everyone who joins needs an admin to approve them.
+          {t("Only admins can invite, and everyone who joins needs an admin to approve them.")}
         </p>
         <form onSubmit={sendInvite} className="flex flex-col sm:flex-row gap-2">
           <Input
@@ -88,7 +89,7 @@ export default function GroupInvitePanel({ group, invitations, onChanged }) {
           />
           <Button type="submit" disabled={sending || !email.trim()} className="gap-1.5">
             {sending && <Loader2 className="w-4 h-4 animate-spin" />}
-            Send invite
+            {t("Send invite")}
           </Button>
         </form>
         {notice && <p className="text-xs text-green-700 mt-2">{notice}</p>}
@@ -97,10 +98,10 @@ export default function GroupInvitePanel({ group, invitations, onChanged }) {
       {/* Shareable link */}
       <div>
         <h3 className="text-sm font-medium mb-1.5 inline-flex items-center gap-1.5">
-          <Link2 className="w-4 h-4 text-muted-foreground" /> Shareable join link
+          <Link2 className="w-4 h-4 text-muted-foreground" /> {t("Shareable join link")}
         </h3>
         <p className="text-xs text-muted-foreground mb-2">
-          Anyone with this link can ask to join. You still approve each request.
+          {t("Anyone with this link can ask to join. You still approve each request.")}
         </p>
 
         {group.join_link_active ? (
@@ -109,12 +110,12 @@ export default function GroupInvitePanel({ group, invitations, onChanged }) {
               <Input readOnly value={joinUrl} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
               <Button type="button" variant="outline" onClick={copyLink} className="gap-1.5 shrink-0">
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                {copied ? "Copied" : "Copy"}
+                {copied ? t("Copied") : t("Copy")}
               </Button>
             </div>
             <div className="flex flex-wrap gap-2 mt-2">
               <Button type="button" variant="ghost" size="sm" className="gap-1.5" disabled={busy} onClick={regenerate}>
-                <RefreshCw className="w-3.5 h-3.5" /> Create new link
+                <RefreshCw className="w-3.5 h-3.5" /> {t("Create new link")}
               </Button>
               <Button
                 type="button"
@@ -124,15 +125,15 @@ export default function GroupInvitePanel({ group, invitations, onChanged }) {
                 disabled={busy}
                 onClick={() => updateGroup({ join_link_active: false })}
               >
-                Turn off link
+                {t("Turn off link")}
               </Button>
             </div>
           </>
         ) : (
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm text-muted-foreground">The join link is off.</p>
+            <p className="text-sm text-muted-foreground">{t("The join link is off.")}</p>
             <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => updateGroup({ join_link_active: true })}>
-              Turn link back on
+              {t("Turn link back on")}
             </Button>
           </div>
         )}
@@ -141,7 +142,7 @@ export default function GroupInvitePanel({ group, invitations, onChanged }) {
       {/* Pending invitations */}
       {invitations.length > 0 && (
         <div>
-          <h3 className="text-sm font-medium mb-1.5">Invited, not joined yet</h3>
+          <h3 className="text-sm font-medium mb-1.5">{t("Invited, not joined yet")}</h3>
           <ul className="text-sm text-muted-foreground space-y-1">
             {invitations.map((i) => (
               <li key={i.id} className="truncate">

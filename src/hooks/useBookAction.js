@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { api } from "@/api/client";
+import { t } from "@/i18n";
 
 /**
  * Optimistic book-action mutations (Borrow / Lend / Return).
@@ -24,7 +25,7 @@ export function useBookAction({ onOptimistic, onSettled, onRollback, onError }) 
           due_date: payload.dueDate,
         });
         const updated = res?.data?.book;
-        if (!updated) throw new Error(res?.data?.error || "Could not lend this book.");
+        if (!updated) throw new Error(res?.data?.error || t("Could not lend this book."));
         return updated;
       }
       if (action === "return") {
@@ -49,11 +50,11 @@ export function useBookAction({ onOptimistic, onSettled, onRollback, onError }) 
           group_id: payload.groupId || undefined,
         });
         const request = res?.data?.request;
-        if (!request) throw new Error(res?.data?.error || "Could not send borrow request.");
+        if (!request) throw new Error(res?.data?.error || t("Could not send borrow request."));
         // Book stays available (unchanged) until the owner approves.
         return { ...book, _requestSent: true };
       }
-      throw new Error("Unknown book action");
+      throw new Error(t("Unknown book action"));
     },
     onMutate: ({ action, book, payload }) => {
       const previous = { ...book };

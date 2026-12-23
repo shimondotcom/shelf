@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { api } from "@/api/client";
 import { Calendar, Clock, Check, CalendarClock, MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { format } from "date-fns";
 import { parseDueDate, getDueStatusColor, getDueStatusText } from "@/lib/loanDates";
 import {
   DropdownMenu,
@@ -12,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import ExtensionRequestModal from "./ExtensionRequestModal.jsx";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import { formatDate, t } from "@/i18n";
 
 export default function BorrowedBooksList() {
   const confirm = useConfirm();
@@ -27,9 +27,9 @@ export default function BorrowedBooksList() {
 
   const handleReturn = async (book) => {
     const ok = await confirm({
-      title: "Mark as returned?",
-      description: `Confirm that you've returned "${book.title}" to its owner.`,
-      confirmText: "Mark Returned",
+      title: t("Mark as returned?"),
+      description: t("Confirm that you've returned \"{title}\" to its owner.", { title: book.title }),
+      confirmText: t("Mark Returned"),
       destructive: false,
     });
     if (!ok) return;
@@ -38,7 +38,7 @@ export default function BorrowedBooksList() {
       await api.functions.invoke("returnBook", { book_id: book.id });
       setBooks((prev) => prev.filter((b) => b.id !== book.id));
     } catch (e) {
-      alert(e?.response?.data?.error || "Couldn't mark this book as returned. Please try again.");
+      alert(e?.response?.data?.error || t("Couldn't mark this book as returned. Please try again."));
     } finally {
       setReturningId(null);
     }
@@ -68,9 +68,9 @@ export default function BorrowedBooksList() {
     return (
       <div className="text-center py-16 border border-dashed border-border rounded-2xl">
         <div className="text-4xl mb-3">📚</div>
-        <h3 className="font-fraunces text-lg mb-1">No borrowed books</h3>
+        <h3 className="font-fraunces text-lg mb-1">{t("No borrowed books")}</h3>
         <p className="text-muted-foreground text-sm max-w-sm mx-auto">
-          Books you borrow from friends' shelves will appear here.
+          {t("Books you borrow from friends' shelves will appear here.")}
         </p>
       </div>
     );
@@ -80,10 +80,10 @@ export default function BorrowedBooksList() {
     <div className="rounded-xl overflow-hidden">
       {/* Table Header */}
       <div className="hidden md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_7.25rem_9.5rem_2rem] gap-4 px-4 py-3 bg-muted/50 rounded-t-xl text-xs font-medium text-muted-foreground border-b border-border">
-        <div>Book</div>
-        <div>From</div>
-        <div>Due Date</div>
-        <div>Status</div>
+        <div>{t("Book")}</div>
+        <div>{t("From")}</div>
+        <div>{t("Due Date")}</div>
+        <div>{t("Status")}</div>
         <div />
       </div>
 
@@ -98,15 +98,15 @@ export default function BorrowedBooksList() {
               <div className="w-10 h-14 bg-accent rounded flex items-center justify-center text-xl shrink-0">📖</div>
             )}
             <div className="min-w-0">
-              <p className="font-medium text-sm leading-snug line-clamp-2">{book.title}</p>
-              {book.author && <p className="text-xs text-muted-foreground truncate">{book.author}</p>}
+              <p className="font-medium text-sm leading-snug line-clamp-2"><bdi>{book.title}</bdi></p>
+              {book.author && <p className="text-xs text-muted-foreground truncate"><bdi>{book.author}</bdi></p>}
             </div>
           </div>
 
           {/* From (owner) */}
-          <div className="col-span-2 row-start-2 pl-[52px] flex flex-wrap items-center gap-x-4 gap-y-1.5 md:contents">
-            <div className="min-w-0 basis-full sm:basis-auto sm:mr-2 md:mr-0">
-              <p className="text-sm font-medium truncate">{book.owner_name || "Unknown"}</p>
+          <div className="col-span-2 row-start-2 ps-[52px] flex flex-wrap items-center gap-x-4 gap-y-1.5 md:contents">
+            <div className="min-w-0 basis-full sm:basis-auto sm:me-2 md:me-0">
+              <p className="text-sm font-medium truncate">{book.owner_name || t("Unknown")}</p>
               {book.library_name && <p className="text-xs text-muted-foreground truncate">{book.library_name}</p>}
             </div>
 
@@ -115,7 +115,7 @@ export default function BorrowedBooksList() {
               {book.due_date ? (
                 <div className="flex items-center gap-1.5 text-sm">
                   <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span>{format(parseDueDate(book.due_date), "MMM d, yyyy")}</span>
+                  <span>{formatDate(parseDueDate(book.due_date), "MMM d, yyyy")}</span>
                 </div>
               ) : (
                 <span className="text-sm text-muted-foreground">—</span>
@@ -130,7 +130,7 @@ export default function BorrowedBooksList() {
                   {getDueStatusText(book.due_date)}
                 </span>
               ) : (
-                <span className="text-xs text-muted-foreground">No due date</span>
+                <span className="text-xs text-muted-foreground">{t("No due date")}</span>
               )}
             </div>
           </div>
@@ -148,15 +148,15 @@ export default function BorrowedBooksList() {
                   onClick={() => handleReturn(book)}
                   disabled={returningId === book.id}
                 >
-                  <Check className="w-4 h-4 mr-2" />
-                  {returningId === book.id ? "Returning..." : "Mark as Returned"}
+                  <Check className="w-4 h-4 me-2" />
+                  {returningId === book.id ? t("Returning...") : t("Mark as Returned")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => setExtensionBook(book)}
                   disabled={requestedIds.includes(book.id)}
                 >
-                  <CalendarClock className="w-4 h-4 mr-2" />
-                  {requestedIds.includes(book.id) ? "Request sent" : "Request more time"}
+                  <CalendarClock className="w-4 h-4 me-2" />
+                  {requestedIds.includes(book.id) ? t("Request sent") : t("Request more time")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

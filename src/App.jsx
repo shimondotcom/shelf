@@ -10,6 +10,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import PageTransition from '@/components/PageTransition';
 import { ConfirmDialogProvider } from '@/components/ConfirmDialogProvider';
 import Home from './pages/Home';
+import LanguageToggle from "@/components/LanguageToggle";
 import MobileTabBar from '@/components/MobileTabBar';
 
 // Lazy-load the rest so first-time visitors only download the landing page bundle.
@@ -93,7 +94,7 @@ const AnimatedRoutes = () => {
         <Route path="/shelf/:username/:locationSlug" element={wrap(<ShelfPage />)} />
         <Route path="/shelf/:username" element={wrap(<ShelfPage />)} />
         <Route path="/book/:bookId" element={wrap(<BookPage />)} />
-        <Route path="/scan/:qrId" element={wrap(<ScanQR />)} />
+        <Route path="/scan/:qrId" element={wrap(<><LanguageToggle className="absolute top-3 end-3 z-10" /><ScanQR /></>)} />
         <Route path="/analytics" element={wrap(<Analytics />)} />
         <Route path="/admin" element={wrap(<Admin />)} />
         <Route path="/friends" element={wrap(<Friends />)} />

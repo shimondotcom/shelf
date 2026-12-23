@@ -7,6 +7,8 @@ import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import LanguageToggle from "@/components/LanguageToggle";
+import { rich, t } from "@/i18n";
 
 export default function Friends() {
   const { user, isLoadingAuth } = useAuth();
@@ -61,19 +63,19 @@ export default function Friends() {
         return;
       }
       if (res?.data?.alreadyExists) {
-        setSentMsg("Already connected.");
+        setSentMsg(t("Already connected."));
         setSending(false);
         return;
       }
 
       setInviteEmail("");
-      setSentMsg("Friend added!");
+      setSentMsg(t("Friend added!"));
       load();
       // The invite email is now sent server-side by addConnection so it delivers
       // reliably regardless of the browser session.
     } catch (err) {
       console.error("Failed to add friend:", err);
-      setSentMsg(`Failed to add friend: ${err.message || "Please try again."}`);
+      setSentMsg(t("Failed to add friend: {message}", { message: err.message || t("Please try again.") }));
     } finally {
       setSending(false);
     }
@@ -81,9 +83,9 @@ export default function Friends() {
 
   const remove = async (conn) => {
     const ok = await confirm({
-      title: "Remove friend?",
-      description: `You'll no longer be connected with ${friendName(conn)}, and you won't be able to lend books to each other.`,
-      confirmText: "Remove",
+      title: t("Remove friend?"),
+      description: t("You'll no longer be connected with {name}, and you won't be able to lend books to each other.", { name: friendName(conn) }),
+      confirmText: t("Remove"),
     });
     if (!ok) return;
     // Route through a backend function so case-mismatched emails aren't blocked by RLS.
@@ -111,9 +113,10 @@ export default function Friends() {
             <LogoMark className="w-7 h-7" />
             <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
           </Link>
+          <LanguageToggle className="ms-auto" />
           <Link to="/dashboard">
             <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground">
-              <ArrowLeft className="w-4 h-4" /> Dashboard
+              <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> {t("Dashboard")}
             </Button>
           </Link>
         </div>
@@ -122,20 +125,20 @@ export default function Friends() {
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
         <div>
           <h1 className="font-fraunces text-3xl font-medium mb-1 flex items-center gap-2">
-            <Users className="w-6 h-6 text-primary" /> Share
+            <Users className="w-6 h-6 text-primary" /> {t("Share")}
           </h1>
           <p className="text-muted-foreground text-sm">
-            Share your shelf publicly or connect with friends to lend books to each other.
+            {t("Share your shelf publicly or connect with friends to lend books to each other.")}
           </p>
         </div>
 
         {/* Share link */}
         <div className="bg-card border border-border rounded-2xl p-5">
           <p className="text-sm font-medium mb-1 flex items-center gap-1.5">
-            <Link2 className="w-4 h-4 text-primary" /> Share your shelf
+            <Link2 className="w-4 h-4 text-primary" /> {t("Share your shelf")}
           </p>
           <p className="text-xs text-muted-foreground mb-3">
-            Anyone with this link can view your public shelf and request to borrow books.
+            {t("Anyone with this link can view your public shelf and request to borrow books.")}
           </p>
           {user?.username ? (
             <>
@@ -143,12 +146,12 @@ export default function Friends() {
                 <Input value={shelfUrl} readOnly className="flex-1 text-muted-foreground" />
                 <Button onClick={handleCopyLink} variant="outline" className="gap-1.5 shrink-0">
                   {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
-                  {copied ? "Copied" : "Copy"}
+                  {copied ? t("Copied") : t("Copy")}
                 </Button>
               </div>
               <a href={shelfUrl} target="_blank" rel="noopener noreferrer">
                 <Button variant="ghost" size="sm" className="mt-2 gap-1.5 text-primary hover:text-primary">
-                  <ExternalLink className="w-3.5 h-3.5" /> View public profile
+                  <ExternalLink className="w-3.5 h-3.5" /> {t("View public profile")}
                 </Button>
               </a>
             </>
@@ -156,9 +159,7 @@ export default function Friends() {
             <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg p-3">
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <p className="text-xs text-amber-700">
-                Set a username on your{" "}
-                <Link to="/profile" className="font-medium underline">profile</Link>{" "}
-                to get a shareable link to your public shelf.
+                {rich("Set a username on your <0>profile</0> to get a shareable link to your public shelf.", {}, [<Link to="/profile" className="font-medium underline" />])}
               </p>
             </div>
           )}
@@ -166,7 +167,7 @@ export default function Friends() {
 
         {/* Add friend */}
         <div className="bg-card border border-border rounded-2xl p-5">
-          <p className="text-sm font-medium mb-3">Add a friend by email</p>
+          <p className="text-sm font-medium mb-3">{t("Add a friend by email")}</p>
           <div className="flex gap-2">
             <Input
               type="email"
@@ -178,12 +179,12 @@ export default function Friends() {
             />
             <Button onClick={sendRequest} disabled={sending || !inviteEmail.trim()} className="gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90">
               {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-              Add
+              {t("Add")}
             </Button>
           </div>
           {sentMsg && <p className="text-xs mt-2 text-muted-foreground">{sentMsg}</p>}
           <p className="text-xs text-muted-foreground mt-3">
-            They'll receive an email with a preview of your books and a link to browse your shelf.
+            {t("They'll receive an email with a preview of your books and a link to browse your shelf.")}
           </p>
         </div>
 
@@ -194,17 +195,17 @@ export default function Friends() {
         ) : (
           <>
             {/* Friends */}
-            <Section title={`Your Friends (${friends.length})`}>
+            <Section title={t("Your Friends ({count})", { count: friends.length })}>
               {friends.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-4 text-center">No friends yet. Send an invite above!</p>
+                <p className="text-sm text-muted-foreground py-4 text-center">{t("No friends yet. Send an invite above!")}</p>
               ) : friends.map((c) => (
                 <Row key={c.id}
                   name={friendName(c)}
                   email={friendEmail(c)}
-                  badge={<span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Connected</span>}
+                  badge={<span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">{t("Connected")}</span>}
                   actions={
                     <Button size="sm" variant="ghost" onClick={() => remove(c)} className="h-8 text-muted-foreground hover:text-destructive">
-                      Remove
+                      {t("Remove")}
                     </Button>
                   }
                 />

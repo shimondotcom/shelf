@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { Clock, Mail, CheckCircle, Bell, MoreVertical, Calendar, CalendarPlus, Users, BookOpen } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
-import { format } from "date-fns";
 import { parseDueDate, getDueStatusColor, getDueStatusText } from "@/lib/loanDates";
 import {
   DropdownMenu,
@@ -13,6 +12,7 @@ import {
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import ExtendLoanModal from "@/components/ExtendLoanModal";
 import GuestLoanStatus from "@/components/GuestLoanStatus";
+import { formatDate, t } from "@/i18n";
 
 export default function LentBooksList({ books, onUpdated }) {
   const confirm = useConfirm();
@@ -73,9 +73,9 @@ export default function LentBooksList({ books, onUpdated }) {
   // status change, lending history and notifications all fire reliably.
   const handleMarkReturned = async (book) => {
     const ok = await confirm({
-      title: "Mark as returned?",
-      description: `Confirm that "${book.title}" has been returned by ${book.borrower_name || "the borrower"}.`,
-      confirmText: "Mark Returned",
+      title: t("Mark as returned?"),
+      description: t("Confirm that \"{title}\" has been returned by {borrowerName}.", { title: book.title, borrowerName: book.borrower_name || t("the borrower") }),
+      confirmText: t("Mark Returned"),
       destructive: false,
     });
     if (!ok) return;
@@ -128,7 +128,7 @@ export default function LentBooksList({ books, onUpdated }) {
     setRemindingId(book.id);
     try {
       const dueText = book.due_date
-        ? `It's due back on ${format(new Date(book.due_date), "MMMM d, yyyy")}.`
+        ? `It's due back on ${formatDate(new Date(book.due_date), "MMMM d, yyyy")}.`
         : "";
       await api.integrations.Core.SendEmail({
         from_name: book.owner_name || "Shelf",
@@ -163,7 +163,7 @@ export default function LentBooksList({ books, onUpdated }) {
   if (books.length === 0) {
     return (
       <div className="text-center py-12 border border-dashed border-border rounded-xl">
-        <p className="text-muted-foreground text-sm">No books currently lent out</p>
+        <p className="text-muted-foreground text-sm">{t("No books currently lent out")}</p>
       </div>
     );
   }
@@ -172,10 +172,10 @@ export default function LentBooksList({ books, onUpdated }) {
     <div className="rounded-xl overflow-hidden">
       {/* Table Header */}
       <div className="hidden md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_7.25rem_9.5rem_2rem] gap-4 px-4 py-3 bg-muted/50 rounded-t-xl text-xs font-medium text-muted-foreground border-b border-border">
-        <div>Book</div>
-        <div>Borrower</div>
-        <div>Due Date</div>
-        <div>Status</div>
+        <div>{t("Book")}</div>
+        <div>{t("Borrower")}</div>
+        <div>{t("Due Date")}</div>
+        <div>{t("Status")}</div>
         <div />
       </div>
 
@@ -193,21 +193,21 @@ export default function LentBooksList({ books, onUpdated }) {
                 <div className="w-10 h-14 bg-accent rounded flex items-center justify-center text-xl shrink-0">📖</div>
               )}
               <div className="min-w-0">
-                <p className="font-medium text-sm leading-snug line-clamp-2">{book.title}</p>
-                {book.author && <p className="text-xs text-muted-foreground truncate">{book.author}</p>}
+                <p className="font-medium text-sm leading-snug line-clamp-2"><bdi>{book.title}</bdi></p>
+                {book.author && <p className="text-xs text-muted-foreground truncate"><bdi>{book.author}</bdi></p>}
                 {(waitlists[book.id]?.length > 0) && (
                   <span className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-medium">
                     <Users className="w-3 h-3" />
-                    {waitlists[book.id].length} waiting
+                    {t("{count} waiting", { count: waitlists[book.id].length })}
                   </span>
                 )}
               </div>
             </div>
 
             {/* Borrower */}
-            <div className="col-span-2 row-start-2 pl-[52px] flex flex-wrap items-center gap-x-4 gap-y-1.5 md:contents">
-              <div className="min-w-0 basis-full sm:basis-auto sm:mr-2 md:mr-0">
-                <p className="text-sm font-medium truncate">{book.borrower_name || "Unknown"}</p>
+            <div className="col-span-2 row-start-2 ps-[52px] flex flex-wrap items-center gap-x-4 gap-y-1.5 md:contents">
+              <div className="min-w-0 basis-full sm:basis-auto sm:me-2 md:me-0">
+                <p className="text-sm font-medium truncate">{book.borrower_name || t("Unknown")}</p>
                 <p className="text-xs text-muted-foreground truncate">{book.borrower_email}</p>
                 <GuestLoanStatus loan={guestLoans[book.id]} />
               </div>
@@ -216,7 +216,7 @@ export default function LentBooksList({ books, onUpdated }) {
               <div className="whitespace-nowrap">
                 <div className="flex items-center gap-1.5 text-sm">
                   <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span>{format(parseDueDate(book.due_date), "MMM d, yyyy")}</span>
+                  <span>{formatDate(parseDueDate(book.due_date), "MMM d, yyyy")}</span>
                 </div>
               </div>
 
@@ -243,35 +243,37 @@ export default function LentBooksList({ books, onUpdated }) {
                       onClick={() => handleMarkHandedOver(book)}
                       disabled={handingOverId === book.id}
                     >
-                      <BookOpen className="w-4 h-4 mr-2" />
-                      {handingOverId === book.id ? "Saving..." : "Mark Handed Over"}
+                      <BookOpen className="w-4 h-4 me-2" />
+                      {handingOverId === book.id ? t("Saving...") : t("Mark Handed Over")}
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem
                     onClick={() => handleMarkReturned(book)}
                     disabled={returningId === book.id}
                   >
-                    <CheckCircle className="w-4 h-4 mr-2" />
-                    {returningId === book.id ? "Returning..." : "Mark Returned"}
+                    <CheckCircle className="w-4 h-4 me-2" />
+                    {returningId === book.id ? t("Returning...") : t("Mark Returned")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => {
-                      window.location.href = `mailto:${book.borrower_email}?subject=About "${book.title}"&body=Hi ${book.borrower_name || 'there'},\n\nI hope you're enjoying the book!\n\nBest regards`;
+                      window.location.href = `mailto:${book.borrower_email}?subject=${encodeURIComponent(t('About "{title}"', { title: book.title }))}&body=${encodeURIComponent(
+                        t("Hi {name},\n\nI hope you're enjoying the book!\n\nBest regards", { name: book.borrower_name || t("there") }),
+                      )}`;
                     }}
                   >
-                    <Mail className="w-4 h-4 mr-2" />
-                    Message Borrower
+                    <Mail className="w-4 h-4 me-2" />
+                    {t("Message Borrower")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => handleSendReminder(book)}
                     disabled={remindingId === book.id || !book.borrower_email}
                   >
-                    <Bell className="w-4 h-4 mr-2" />
-                    {remindingId === book.id ? "Sending..." : "Send Reminder"}
+                    <Bell className="w-4 h-4 me-2" />
+                    {remindingId === book.id ? t("Sending...") : t("Send Reminder")}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setExtendingBook(book)}>
-                    <CalendarPlus className="w-4 h-4 mr-2" />
-                    Extend Lending Period
+                    <CalendarPlus className="w-4 h-4 me-2" />
+                    {t("Extend Lending Period")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

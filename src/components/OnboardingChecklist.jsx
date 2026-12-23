@@ -1,37 +1,38 @@
 import { Link } from "react-router-dom";
 import { CheckCircle2, Circle, Sticker, BookPlus, LibraryBig, Share2, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 
 const steps = [
   {
     key: "stickers",
     icon: Sticker,
-    title: "Place your stickers",
-    desc: "Stick a QR label inside the front cover of each book. You can use stickers we gave you, or print your own.",
-    action: { label: "Print Stickers", to: "/print-stickers" },
+    title: t("Place your stickers"),
+    desc: t("Stick a QR label inside the front cover of each book. You can use stickers we gave you, or print your own."),
+    action: { label: t("Print Stickers"), to: "/print-stickers" },
     // always shown as actionable — user decides if they already have them
     manualDismiss: true,
   },
   {
     key: "books",
     icon: BookPlus,
-    title: "Add your books",
-    desc: "Add the books in your collection so people can discover and borrow them.",
-    action: { label: "Add a Book", onClick: true },
+    title: t("Add your books"),
+    desc: t("Add the books in your collection so people can discover and borrow them."),
+    action: { label: t("Add a Book"), onClick: true },
   },
   {
     key: "library",
     icon: LibraryBig,
-    title: "Set up your library",
-    desc: "Give your library a name, address and description so neighbors can find it.",
-    action: { label: "Create Library", onClick: true },
+    title: t("Set up your library"),
+    desc: t("Give your library a name, address and description so neighbors can find it."),
+    action: { label: t("Create Library"), onClick: true },
   },
   {
     key: "share",
     icon: Share2,
-    title: "Share your library link",
-    desc: "Send your public library link to friends or post it online so people can browse your shelf.",
-    action: { label: "Copy Link", onClick: true },
+    title: t("Share your library link"),
+    desc: t("Send your public library link to friends or post it online so people can browse your shelf."),
+    action: { label: t("Copy Link"), onClick: true },
   },
 ];
 
@@ -66,11 +67,11 @@ export default function OnboardingChecklist({ library, books, onAddBook, onEditL
     <div className="bg-card border border-border rounded-2xl overflow-hidden mb-8">
       <div className="px-5 py-4 border-b border-border flex items-center justify-between">
         <div>
-          <h2 className="font-fraunces text-lg font-medium">Getting started</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">{completedCount} of {steps.length} steps complete</p>
+          <h2 className="font-fraunces text-lg font-medium">{t("Getting started")}</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">{t("{completedCount} of {count} steps complete", { completedCount, count: steps.length })}</p>
         </div>
         <button onClick={onDismiss} className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2">
-          Dismiss
+          {t("Dismiss")}
         </button>
       </div>
 
@@ -106,26 +107,26 @@ export default function OnboardingChecklist({ library, books, onAddBook, onEditL
                   {step.key === "stickers" && (
                     <div className="flex gap-2">
                       <Link to="/print-stickers">
-                        <Button size="sm" variant="outline" className="text-xs h-7">Print Stickers</Button>
+                        <Button size="sm" variant="outline" className="text-xs h-7">{t("Print Stickers")}</Button>
                       </Link>
                       <Button size="sm" variant="ghost" className="text-xs h-7 text-muted-foreground" onClick={handleStickersDone}>
-                        I have them ✓
+                        {t("I have them ✓")}
                       </Button>
                     </div>
                   )}
                   {step.key === "books" && (
                     <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs h-7 gap-1" onClick={onAddBook}>
-                      Add Book <ChevronRight className="w-3 h-3" />
+                      {t("Add Book")} <ChevronRight className="w-3 h-3 rtl:rotate-180" />
                     </Button>
                   )}
                   {step.key === "library" && (
                     <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 text-xs h-7 gap-1" onClick={onEditLibrary}>
-                      {library ? "Edit Library" : "Create Library"} <ChevronRight className="w-3 h-3" />
+                      {library ? t("Edit Library") : t("Create Library")} <ChevronRight className="w-3 h-3 rtl:rotate-180" />
                     </Button>
                   )}
                   {step.key === "share" && library && (
                     <Button size="sm" variant="outline" className="text-xs h-7 gap-1" onClick={handleShare}>
-                      Copy Link <ChevronRight className="w-3 h-3" />
+                      {t("Copy Link")} <ChevronRight className="w-3 h-3 rtl:rotate-180" />
                     </Button>
                   )}
                 </div>

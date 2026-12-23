@@ -11,14 +11,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { t } from "@/i18n";
 
 const locationCategories = [
-  { value: "home", label: "Home", icon: Home, description: "Your primary residence" },
-  { value: "office", label: "Office", icon: Building, description: "Workplace or office" },
-  { value: "vacation", label: "Vacation Home", icon: Plane, description: "Holiday or vacation property" },
-  { value: "school", label: "School / University", icon: School, description: "Educational institution" },
-  { value: "community", label: "Community Center", icon: BookOpen, description: "Library or community space" },
-  { value: "other", label: "Other", icon: MapPin, description: "Custom location" },
+  { value: "home", label: t("Home"), icon: Home, description: t("Your primary residence") },
+  { value: "office", label: t("Office"), icon: Building, description: t("Workplace or office") },
+  { value: "vacation", label: t("Vacation Home"), icon: Plane, description: t("Holiday or vacation property") },
+  { value: "school", label: t("School / University"), icon: School, description: t("Educational institution") },
+  { value: "community", label: t("Community Center"), icon: BookOpen, description: t("Library or community space") },
+  { value: "other", label: t("Other"), icon: MapPin, description: t("Custom location") },
 ];
 
 export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmail, ownerName, ownerUsername }) {
@@ -68,8 +69,9 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
     }
 
     // Generate unique slug for each location (location name only, username is separate in URL)
-    const locationName = form.name || ownerName || "My Shelf";
-    const locationSlug = generateSlug(locationName);
+    const locationName = form.name || ownerName || t("My Shelf");
+    // Hebrew names have no Latin letters to build a slug from, so fall back to the category.
+    const locationSlug = generateSlug(locationName) || category;
     // For new libraries, create a unique slug; for existing, keep the same
     const slug = library?.slug || locationSlug;
     const payload = { ...form, ...coords, slug, owner_email: ownerEmail, owner_name: ownerName, owner_username: ownerUsername || null, category };
@@ -89,16 +91,16 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-card border border-border rounded-2xl w-full max-w-md shadow-xl">
         <div className="flex items-center justify-between p-5 border-b border-border">
-          <h2 className="font-fraunces text-xl font-medium">{library ? "Edit Location" : "Add New Location"}</h2>
+          <h2 className="font-fraunces text-xl font-medium">{library ? t("Edit Location") : t("Add New Location")}</h2>
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
         </div>
 
         <div className="p-5 space-y-4">
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">Location Type</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Location Type")}</Label>
             <Select value={category} onValueChange={handleCategoryChange}>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select a location type" />
+                <SelectValue placeholder={t("Select a location type")} />
               </SelectTrigger>
               <SelectContent>
                 {locationCategories.map((cat) => (
@@ -117,44 +119,44 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
           </div>
 
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">Location Name</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Location Name")}</Label>
             <input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="e.g. Home, Office, Vacation Home"
+              placeholder={t("e.g. Home, Office, Vacation Home")}
               className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">Description</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Description")}</Label>
             <textarea
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              placeholder="Tell neighbors about your collection..."
+              placeholder={t("Tell neighbors about your collection...")}
               rows={3}
               className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">Address (for discovery)</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Address (for discovery)")}</Label>
             <AddressAutocomplete
               value={form.address}
               onChange={(val) => setForm({ ...form, address: val })}
-              placeholder="e.g. 123 Main St, Brooklyn, NY"
+              placeholder={t("e.g. 123 Main St, Brooklyn, NY")}
             />
-            <p className="text-xs text-muted-foreground mt-1">Used only for distance search — your full address is never shown to others.</p>
+            <p className="text-xs text-muted-foreground mt-1">{t("Used only for distance search — your full address is never shown to others.")}</p>
           </div>
 
         </div>
 
         <div className="flex gap-2 p-5 border-t border-border">
-          <Button variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
+          <Button variant="outline" onClick={onClose} className="flex-1">{t("Cancel")}</Button>
           <Button
             onClick={handleSave}
             disabled={saving || geocoding}
             className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
           >
-            {saving || geocoding ? <Loader2 className="w-4 h-4 animate-spin" /> : library ? "Save Changes" : "Add Location"}
+            {saving || geocoding ? <Loader2 className="w-4 h-4 animate-spin" /> : library ? t("Save Changes") : t("Add Location")}
           </Button>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { Trash2, Bell } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import { t } from "@/i18n";
 
 export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted, onUpdated, onClick, onJoinWaitlist }) {
   const confirm = useConfirm();
@@ -23,9 +24,9 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
 
   const handleDelete = async () => {
     const ok = await confirm({
-      title: "Delete book?",
-      description: `"${book.title}" will be permanently removed from your library.`,
-      confirmText: "Delete",
+      title: t("Delete book?"),
+      description: t("\"{title}\" will be permanently removed from your library.", { title: book.title }),
+      confirmText: t("Delete"),
     });
     if (!ok) return;
     setDeleting(true);
@@ -34,9 +35,9 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
   };
 
   const statusConfig = {
-    available: { dot: "bg-green-400", label: "Available", pill: "bg-green-50 text-green-700 border-green-200" },
-    checked_out: { dot: "bg-amber-400", label: "Out on Loan", pill: "bg-amber-50 text-amber-700 border-amber-200" },
-    personal: { dot: "bg-slate-400", label: "Currently Reading", pill: "bg-slate-50 text-slate-600 border-slate-200" },
+    available: { dot: "bg-green-400", label: t("Available"), pill: "bg-green-50 text-green-700 border-green-200" },
+    checked_out: { dot: "bg-amber-400", label: t("Out on Loan"), pill: "bg-amber-50 text-amber-700 border-amber-200" },
+    personal: { dot: "bg-slate-400", label: t("Currently Reading"), pill: "bg-slate-50 text-slate-600 border-slate-200" },
   };
   const status = statusConfig[book.status] || statusConfig.available;
 
@@ -53,7 +54,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
           <div className="w-full h-full flex items-center justify-center text-3xl">📖</div>
         )}
         {/* Status indicator dot */}
-        <div className={`absolute top-2 right-2 w-2.5 h-2.5 rounded-full ${status.dot} border border-white shadow-sm`} />
+        <div className={`absolute top-2 end-2 w-2.5 h-2.5 rounded-full ${status.dot} border border-white shadow-sm`} />
 
         {/* Overlay on hover */}
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
@@ -62,8 +63,8 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
       {/* Info */}
       <div className="p-2.5 flex flex-col flex-1">
         {/* Fixed-height title block so cards with shorter titles still align their buttons */}
-        <p className="text-xs font-medium leading-tight line-clamp-2 text-foreground min-h-[2rem]">{book.title}</p>
-        {book.author && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{book.author}</p>}
+        <p className="text-xs font-medium leading-tight line-clamp-2 text-foreground min-h-[2rem]"><bdi>{book.title}</bdi></p>
+        {book.author && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1"><bdi>{book.author}</bdi></p>}
         <span className={`inline-block mt-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded border ${status.pill} self-start`}>
           {status.label}
         </span>
@@ -76,7 +77,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
               className="w-full h-8 text-xs font-medium"
               onClick={(e) => { e.stopPropagation(); onCheckout?.(); }}
             >
-              Borrow
+              {t("Borrow")}
             </Button>
           </div>
         )}
@@ -90,7 +91,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
               className="w-full h-8 text-xs font-medium gap-1.5"
               onClick={(e) => { e.stopPropagation(); onJoinWaitlist(); }}
             >
-              <Bell className="w-3.5 h-3.5" /> Join Waitlist
+              <Bell className="w-3.5 h-3.5" /> {t("Join Waitlist")}
             </Button>
           </div>
         )}
@@ -105,7 +106,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
                 className="w-full h-7 text-[10px] px-2"
                 onClick={(e) => { e.stopPropagation(); onLend?.(); }}
               >
-                Lend Book
+                {t("Lend Book")}
               </Button>
             )}
             <Button
@@ -115,7 +116,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
               onClick={(e) => { e.stopPropagation(); handleToggleReading(e); }}
               disabled={toggling}
             >
-              {book.status === "personal" ? "✓ Currently Reading" : "Mark as Reading"}
+              {book.status === "personal" ? t("✓ Currently Reading") : t("Mark as Reading")}
             </Button>
           </div>
         )}
@@ -127,7 +128,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
               className="w-full h-7 text-[10px] px-2"
               onClick={(e) => { e.stopPropagation(); onLend?.(); }}
             >
-              Return / Manage
+              {t("Return / Manage")}
             </Button>
           </div>
         )}
@@ -135,7 +136,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
 
       {/* Hover actions (delete) */}
       {isOwner && (
-        <div className="absolute top-2 left-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="absolute top-2 start-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           <Button
             size="icon"
             variant="secondary"

@@ -1,8 +1,9 @@
 import { useState } from "react";
 import CheckoutModal from "@/components/CheckoutModal";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 
-const statusLabel = { available: "Available", checked_out: "On loan" };
+const statusLabel = { available: t("Available"), checked_out: t("On loan") };
 
 // Books group members have shared with this group. Any member can request one.
 export default function GroupBooks({ books, myEmail, groupId, onBorrowed }) {
@@ -12,9 +13,9 @@ export default function GroupBooks({ books, myEmail, groupId, onBorrowed }) {
     return (
       <div className="text-center py-14 border border-dashed border-border rounded-2xl">
         <div className="text-4xl mb-3">📚</div>
-        <h3 className="font-fraunces text-lg font-medium mb-1">No books shared with this group yet</h3>
+        <h3 className="font-fraunces text-lg font-medium mb-1">{t("No books shared with this group yet")}</h3>
         <p className="text-muted-foreground text-sm max-w-xs mx-auto">
-          Books members own appear here automatically as soon as they join — nothing to set up book by book.
+          {t("Books members own appear here automatically as soon as they join — nothing to set up book by book.")}
         </p>
       </div>
     );
@@ -34,29 +35,29 @@ export default function GroupBooks({ books, myEmail, groupId, onBorrowed }) {
                   <div className="w-full h-full flex items-center justify-center text-3xl">📖</div>
                 )}
                 <div
-                  className={`absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full border-2 border-white shadow-sm ${
+                  className={`absolute top-1.5 end-1.5 w-2.5 h-2.5 rounded-full border-2 border-white shadow-sm ${
                     book.status === "available" ? "bg-green-400" : "bg-amber-400"
                   }`}
                 />
               </div>
 
               <div className="mt-2 flex-1">
-                <p className="text-sm font-medium leading-tight line-clamp-2">{book.title}</p>
-                {book.author && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{book.author}</p>}
+                <p className="text-sm font-medium leading-tight line-clamp-2"><bdi>{book.title}</bdi></p>
+                {book.author && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5"><bdi>{book.author}</bdi></p>}
                 <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                  {isMine ? "Your book" : `${book.owner_name || "A member"}'s shelf`}
+                  {isMine ? t("Your book") : t("{ownerName}'s shelf", { ownerName: book.owner_name || t("A member") })}
                 </p>
               </div>
 
               {isMine ? (
-                <p className="text-xs mt-2 font-medium text-muted-foreground text-center py-1.5">Shared by you</p>
+                <p className="text-xs mt-2 font-medium text-muted-foreground text-center py-1.5">{t("Shared by you")}</p>
               ) : book.status === "available" ? (
                 <Button
                   size="sm"
                   className="mt-2 w-full bg-primary text-primary-foreground hover:bg-primary/90 text-xs h-8"
                   onClick={() => setBorrowBook(book)}
                 >
-                  Request
+                  {t("Request")}
                 </Button>
               ) : (
                 <p className="text-xs mt-2 font-medium text-muted-foreground text-center py-1.5">

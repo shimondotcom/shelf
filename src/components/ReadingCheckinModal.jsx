@@ -4,6 +4,7 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import StarRating from "@/components/StarRating";
+import { t } from "@/i18n";
 
 // A gentle "still reading?" check-in for a book the owner marked as currently reading.
 // They can keep reading (which snoozes the reminder), or mark it available to borrow.
@@ -26,7 +27,7 @@ export default function ReadingCheckinModal({ book, onUpdated, onClose }) {
       onUpdated?.(updated);
       onClose?.();
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
+      setError(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
       setSaving(null);
     }
   };
@@ -44,7 +45,7 @@ export default function ReadingCheckinModal({ book, onUpdated, onClose }) {
       onUpdated?.(updated);
       onClose?.();
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
+      setError(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
       setSaving(null);
     }
   };
@@ -53,7 +54,7 @@ export default function ReadingCheckinModal({ book, onUpdated, onClose }) {
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl">
         <div className="flex items-center justify-between p-5 border-b border-border">
-          <h2 className="font-fraunces text-xl font-medium">Still reading?</h2>
+          <h2 className="font-fraunces text-xl font-medium">{t("Still reading?")}</h2>
           <Button variant="ghost" size="icon" onClick={onClose} className="min-touch"><X className="w-4 h-4" /></Button>
         </div>
 
@@ -65,17 +66,17 @@ export default function ReadingCheckinModal({ book, onUpdated, onClose }) {
               <div className="w-12 h-16 bg-accent rounded flex items-center justify-center text-xl shrink-0">📖</div>
             )}
             <div>
-              <p className="font-medium text-sm leading-snug">{book.title}</p>
-              {book.author && <p className="text-xs text-muted-foreground">{book.author}</p>}
+              <p className="font-medium text-sm leading-snug"><bdi>{book.title}</bdi></p>
+              {book.author && <p className="text-xs text-muted-foreground"><bdi>{book.author}</bdi></p>}
             </div>
           </div>
 
           <p className="text-sm text-muted-foreground">
-            You marked this as currently reading a while ago. Finished with it? Make it available so friends can borrow it.
+            {t("You marked this as currently reading a while ago. Finished with it? Make it available so friends can borrow it.")}
           </p>
 
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">How are you liking it? (optional)</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("How are you liking it? (optional)")}</Label>
             <StarRating value={rating} onChange={setRating} />
           </div>
 
@@ -92,7 +93,7 @@ export default function ReadingCheckinModal({ book, onUpdated, onClose }) {
             disabled={!!saving}
             className="w-full min-touch bg-primary text-primary-foreground hover:bg-primary/90 gap-2"
           >
-            {saving === "available" ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Share2 className="w-4 h-4" /> Make available to borrow</>}
+            {saving === "available" ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Share2 className="w-4 h-4" /> {t("Make available to borrow")}</>}
           </Button>
           <Button
             variant="outline"
@@ -100,7 +101,7 @@ export default function ReadingCheckinModal({ book, onUpdated, onClose }) {
             disabled={!!saving}
             className="w-full min-touch gap-2"
           >
-            {saving === "keep" ? <Loader2 className="w-4 h-4 animate-spin" /> : <><BookOpen className="w-4 h-4" /> Still reading it</>}
+            {saving === "keep" ? <Loader2 className="w-4 h-4 animate-spin" /> : <><BookOpen className="w-4 h-4" /> {t("Still reading it")}</>}
           </Button>
         </div>
       </div>

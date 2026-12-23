@@ -5,6 +5,7 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import GroupShell from "@/components/groups/GroupShell";
+import { t } from "@/i18n";
 
 // Landing page for a group join link or an invitation email. Nothing here grants
 // access by itself — an invitation must be accepted, and a join link only files a
@@ -36,7 +37,7 @@ export default function GroupInvite() {
         setState({
           loading: false,
           data: null,
-          error: e?.response?.data?.error || e?.message || "This link is no longer valid.",
+          error: e?.response?.data?.error || e?.message || t("This link is no longer valid."),
         });
       }
     })();
@@ -49,14 +50,14 @@ export default function GroupInvite() {
       const data = await call(action, extra);
       setOutcome(data?.status || action);
     } catch (e) {
-      setActionError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
+      setActionError(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
     } finally {
       setBusy(false);
     }
   };
 
   const shell = (children) => (
-    <GroupShell backTo="/groups" backLabel="My groups">
+    <GroupShell backTo="/groups" backLabel={t("My groups")}>
       {children}
     </GroupShell>
   );
@@ -73,10 +74,10 @@ export default function GroupInvite() {
     return shell(
       <div className="max-w-md mx-auto text-center py-16">
         <div className="text-4xl mb-3">🔗</div>
-        <h1 className="font-fraunces text-xl font-medium mb-2">This link is no longer valid</h1>
+        <h1 className="font-fraunces text-xl font-medium mb-2">{t("This link is no longer valid")}</h1>
         <p className="text-sm text-muted-foreground mb-6">{state.error}</p>
         <Link to="/groups">
-          <Button variant="outline">Go to my groups</Button>
+          <Button variant="outline">{t("Go to my groups")}</Button>
         </Link>
       </div>,
     );
@@ -88,12 +89,12 @@ export default function GroupInvite() {
     return shell(
       <div className="max-w-md mx-auto text-center py-16">
         <div className="text-4xl mb-3">✅</div>
-        <h1 className="font-fraunces text-xl font-medium mb-2">You are in {group.name}</h1>
+        <h1 className="font-fraunces text-xl font-medium mb-2">{t("You are in {name}", { name: group.name })}</h1>
         <p className="text-sm text-muted-foreground mb-6">
-          {role === "admin" ? "You are an admin of this group." : "You can browse the books shared with this group."}
+          {role === "admin" ? t("You are an admin of this group.") : t("You can browse the books shared with this group.")}
         </p>
         <Link to={`/groups/${group.id}`}>
-          <Button>Open group</Button>
+          <Button>{t("Open group")}</Button>
         </Link>
       </div>,
     );
@@ -104,15 +105,15 @@ export default function GroupInvite() {
       <div className="max-w-md mx-auto text-center py-16">
         <div className="text-4xl mb-3">{outcome === "member" ? "✅" : "⏳"}</div>
         <h1 className="font-fraunces text-xl font-medium mb-2">
-          {outcome === "member" ? `You joined ${group.name}` : "Request sent"}
+          {outcome === "member" ? t("You joined {name}", { name: group.name }) : t("Request sent")}
         </h1>
         <p className="text-sm text-muted-foreground mb-6">
           {outcome === "member"
-            ? "The group's shared books are now on your dashboard."
-            : "An admin will review your request. You will see the group in your list once you are approved."}
+            ? t("The group's shared books are now on your dashboard.")
+            : t("An admin will review your request. You will see the group in your list once you are approved.")}
         </p>
         <Link to={outcome === "member" ? `/groups/${group.id}` : "/groups"}>
-          <Button>{outcome === "member" ? "Open group" : "Go to my groups"}</Button>
+          <Button>{outcome === "member" ? t("Open group") : t("Go to my groups")}</Button>
         </Link>
       </div>,
     );
@@ -125,55 +126,55 @@ export default function GroupInvite() {
     <div className="max-w-md mx-auto py-10">
       <div className="bg-card border border-border rounded-2xl p-6">
         <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2 inline-flex items-center gap-1.5">
-          <Users className="w-3.5 h-3.5" /> Private lending group
+          <Users className="w-3.5 h-3.5" /> {t("Private lending group")}
         </p>
         <h1 className="font-fraunces text-2xl font-medium mb-2">{group.name}</h1>
         {group.description && <p className="text-sm text-muted-foreground mb-5">{group.description}</p>}
 
         {declined ? (
           <p className="text-sm text-muted-foreground">
-            You declined this invitation. Ask an admin to invite you again if you change your mind.
+            {t("You declined this invitation. Ask an admin to invite you again if you change your mind.")}
           </p>
         ) : canAcceptInvite ? (
           <>
             <p className="text-sm text-muted-foreground mb-4">
-              You were invited to join. Accepting lets you borrow from and share with this group.
+              {t("You were invited to join. Accepting lets you borrow from and share with this group.")}
             </p>
             {actionError && <p className="text-sm text-destructive mb-3">{actionError}</p>}
             <div className="flex flex-col sm:flex-row gap-2">
               <Button className="gap-1.5 flex-1" disabled={busy} onClick={() => run("accept_invite")}>
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                Accept invitation
+                {t("Accept invitation")}
               </Button>
               <Button variant="ghost" className="gap-1.5" disabled={busy} onClick={() => run("decline_invite")}>
-                <X className="w-4 h-4" /> Decline
+                <X className="w-4 h-4" /> {t("Decline")}
               </Button>
             </div>
           </>
         ) : requestPending ? (
           <p className="text-sm text-muted-foreground">
-            Your request is waiting for an admin to approve it. You will see the group in your list once you are in.
+            {t("Your request is waiting for an admin to approve it. You will see the group in your list once you are in.")}
           </p>
         ) : !linkActive ? (
           <p className="text-sm text-muted-foreground">
-            This group is not accepting new members right now. Ask one of its admins for an invitation.
+            {t("This group is not accepting new members right now. Ask one of its admins for an invitation.")}
           </p>
         ) : (
           <>
             <p className="text-sm text-muted-foreground mb-3">
-              Ask to join. An admin of this group approves every request.
+              {t("Ask to join. An admin of this group approves every request.")}
             </p>
             <Textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Say hello, or share how you know the group (optional)"
+              placeholder={t("Say hello, or share how you know the group (optional)")}
               rows={3}
               className="mb-3"
             />
             {actionError && <p className="text-sm text-destructive mb-3">{actionError}</p>}
             <Button className="w-full" disabled={busy} onClick={() => run("request", { message })}>
-              {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              Request to join
+              {busy && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
+              {t("Request to join")}
             </Button>
           </>
         )}

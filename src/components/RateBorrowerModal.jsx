@@ -3,6 +3,7 @@ import { X, Loader2 } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import StarRating from "@/components/StarRating";
+import { rich, t } from "@/i18n";
 
 // The single, streamlined borrower-rating prompt for the whole app. Used from
 // the "book returned" notification AND from a book's lending-history row, so
@@ -25,7 +26,7 @@ export default function RateBorrowerModal({
 
   const handleSubmit = async () => {
     if (!rating) {
-      setError("Please tap a star rating.");
+      setError(t("Please tap a star rating."));
       return;
     }
     setSaving(true);
@@ -42,7 +43,7 @@ export default function RateBorrowerModal({
       });
       onSaved?.(data?.review);
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
+      setError(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
     } finally {
       setSaving(false);
     }
@@ -52,17 +53,17 @@ export default function RateBorrowerModal({
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl">
         <div className="flex items-center justify-between p-5 border-b border-border">
-          <h2 className="font-fraunces text-xl font-medium">Rate Borrower</h2>
+          <h2 className="font-fraunces text-xl font-medium">{t("Rate Borrower")}</h2>
           <Button variant="ghost" size="icon" onClick={onClose} className="min-touch"><X className="w-4 h-4" /></Button>
         </div>
 
         <div className="p-5 space-y-5 text-center">
           <p className="text-sm text-muted-foreground">
-            How was lending{" "}
-            <span className="font-medium text-foreground">"{bookTitle}"</span>
-            {borrowerName && (
-              <> to <span className="font-medium text-foreground">{borrowerName}</span></>
-            )}?
+            {rich(
+              borrowerName ? "How was lending <0>\"{bookTitle}\"</0> to <0>{borrowerName}</0>?" : "How was lending <0>\"{bookTitle}\"</0>?",
+              { bookTitle, borrowerName },
+              [<span className="font-medium text-foreground" />],
+            )}
           </p>
 
           <div className="flex justify-center">
@@ -77,13 +78,13 @@ export default function RateBorrowerModal({
         </div>
 
         <div className="flex gap-2 p-5 border-t border-border safe-bottom">
-          <Button variant="outline" onClick={onClose} className="flex-1 min-touch">Not now</Button>
+          <Button variant="outline" onClick={onClose} className="flex-1 min-touch">{t("Not now")}</Button>
           <Button
             onClick={handleSubmit}
             disabled={saving}
             className="flex-1 min-touch bg-primary text-primary-foreground hover:bg-primary/90"
           >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Submit Rating"}
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Submit Rating")}
           </Button>
         </div>
       </div>

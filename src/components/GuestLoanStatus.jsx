@@ -1,4 +1,5 @@
 import { CheckCircle2, Clock, UserPlus, BookOpen } from "lucide-react";
+import { t } from "@/i18n";
 
 const CHIP = "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium";
 
@@ -16,15 +17,15 @@ export default function GuestLoanStatus({ loan }) {
     <div className="flex flex-wrap items-center gap-1 mt-1">
       <span className={`${CHIP} bg-amber-100 text-amber-900`}>
         <UserPlus className="w-3 h-3" />
-        Guest
+        {t("Guest")}
       </span>
       <span className={`${CHIP} ${handedOver ? "bg-green-100 text-green-800" : "bg-muted text-muted-foreground"}`}>
         <BookOpen className="w-3 h-3" />
-        {handedOver ? "Handed over" : "Not handed over"}
+        {handedOver ? t("Handed over") : t("Not handed over")}
       </span>
       <span className={`${CHIP} ${confirmed ? "bg-green-100 text-green-800" : "bg-muted text-muted-foreground"}`}>
         {confirmed ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-        {confirmed ? "Receipt confirmed" : "Awaiting receipt"}
+        {confirmed ? t("Receipt confirmed") : t("Awaiting receipt")}
       </span>
     </div>
   );

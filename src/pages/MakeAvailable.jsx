@@ -4,6 +4,8 @@ import { useParams, Link } from "react-router-dom";
 import { CheckCircle, XCircle, Loader2, ArrowLeft } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
+import LanguageToggle from "@/components/LanguageToggle";
+import { rich, t } from "@/i18n";
 
 export default function MakeAvailable() {
   const { bookId } = useParams();
@@ -40,7 +42,7 @@ export default function MakeAvailable() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-primary" />
-          <p className="text-muted-foreground">Updating your book...</p>
+          <p className="text-muted-foreground">{t("Updating your book...")}</p>
         </div>
       </div>
     );
@@ -56,9 +58,10 @@ export default function MakeAvailable() {
             <LogoMark className="w-7 h-7" />
             <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
           </Link>
+          <LanguageToggle className="ms-auto" />
           <Link to="/dashboard">
             <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground">
-              <ArrowLeft className="w-4 h-4" /> Dashboard
+              <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> {t("Dashboard")}
             </Button>
           </Link>
         </div>
@@ -69,28 +72,32 @@ export default function MakeAvailable() {
           <>
             <CheckCircle className="w-16 h-16 mx-auto mb-6 text-green-600" />
             <h1 className="font-fraunces text-3xl font-medium mb-4 text-green-600">
-              {result.alreadyAvailable ? "Already Available" : "Now Available!"}
+              {result.alreadyAvailable ? t("Already Available") : t("Now Available!")}
             </h1>
             <p className="text-muted-foreground text-lg mb-8">
               {result.title ? (
-                <>
-                  <strong>"{result.title}"</strong> {result.alreadyAvailable ? "was already" : "is now"} available for your friends to borrow.
-                </>
+                rich(
+                  result.alreadyAvailable
+                    ? "<0>\"{title}\"</0> was already available for your friends to borrow."
+                    : "<0>\"{title}\"</0> is now available for your friends to borrow.",
+                  { title: result.title },
+                  [<strong />],
+                )
               ) : (
-                "Your book is now available to borrow."
+                t("Your book is now available to borrow.")
               )}
             </p>
           </>
         ) : (
           <>
             <XCircle className="w-16 h-16 mx-auto mb-6 text-red-600" />
-            <h1 className="font-fraunces text-3xl font-medium mb-4 text-red-600">Something went wrong</h1>
-            <p className="text-muted-foreground text-lg mb-8">{error || "We couldn't update this book."}</p>
+            <h1 className="font-fraunces text-3xl font-medium mb-4 text-red-600">{t("Something went wrong")}</h1>
+            <p className="text-muted-foreground text-lg mb-8">{error || t("We couldn't update this book.")}</p>
           </>
         )}
 
         <Link to="/dashboard">
-          <Button className="bg-primary text-primary-foreground hover:bg-primary/90">Go to Dashboard</Button>
+          <Button className="bg-primary text-primary-foreground hover:bg-primary/90">{t("Go to Dashboard")}</Button>
         </Link>
       </div>
     </div>

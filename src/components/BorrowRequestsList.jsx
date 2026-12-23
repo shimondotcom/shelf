@@ -3,6 +3,7 @@ import { Inbox, Loader2, Check, X, Mail, Phone, MessageCircle, BookCheck } from 
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import DeclineRequestDialog from "@/components/DeclineRequestDialog";
+import { locale, rich, t } from "@/i18n";
 
 // Owner view of pending borrow requests — approve (checks the book out) or decline.
 export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount = 0 }) {
@@ -55,7 +56,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
         onChange?.(remaining.length);
       }
     } catch (e) {
-      alert(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
+      alert(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
     } finally {
       setActingId(null);
       setDecliningRequest(null);
@@ -74,8 +75,8 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
     return (
       <div className="text-center py-14 border border-dashed border-border rounded-2xl">
         <Inbox className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-        <h3 className="font-fraunces text-lg font-medium mb-1">No pending requests</h3>
-        <p className="text-muted-foreground text-sm">When a friend requests to borrow a book, it'll appear here for you to approve.</p>
+        <h3 className="font-fraunces text-lg font-medium mb-1">{t("No pending requests")}</h3>
+        <p className="text-muted-foreground text-sm">{t("When a friend requests to borrow a book, it'll appear here for you to approve.")}</p>
       </div>
     );
   }
@@ -98,16 +99,16 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
               </p>
             )}
             <p className="text-sm text-muted-foreground">
-              wants to borrow <span className="font-medium text-foreground">"{r.book_title}"</span>
+              {rich("wants to borrow <0>\"{bookTitle}\"</0>", { bookTitle: r.book_title }, [<span className="font-medium text-foreground" />])}
             </p>
             {r.status === "approved" && (
               <span className="inline-block mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
-                ✓ Approved — mark as lent when you hand it over
+                {t("✓ Approved — mark as lent when you hand it over")}
               </span>
             )}
             {r.due_date && (
               <p className="text-xs text-muted-foreground mt-0.5">
-                Requested until {new Date(r.due_date).toLocaleDateString()}
+                {t("Requested until {dueDate}", { dueDate: new Date(r.due_date).toLocaleDateString(locale) })}
               </p>
             )}
             {r.notes && <p className="text-xs text-muted-foreground mt-1 italic">"{r.notes}"</p>}
@@ -120,7 +121,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                   className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 sm:flex-none min-w-[130px]"
                 >
                   {actingId === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                  Approve Request
+                  {t("Approve Request")}
                 </Button>
               ) : (
                 <Button
@@ -130,13 +131,13 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                   className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 sm:flex-none min-w-[130px]"
                 >
                   {actingId === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <BookCheck className="w-3.5 h-3.5" />}
-                  Mark as Lent
+                  {t("Mark as Lent")}
                 </Button>
               )}
               {r.requester_email && (
                 <Button size="sm" variant="outline" className="gap-1 flex-1 sm:flex-none" asChild>
-                  <a href={`mailto:${r.requester_email}?subject=${encodeURIComponent(`Regarding your request for "${r.book_title}"`)}`}>
-                    <Mail className="w-3.5 h-3.5" /> Message
+                  <a href={`mailto:${r.requester_email}?subject=${encodeURIComponent(t("Regarding your request for \"{bookTitle}\"", { bookTitle: r.book_title }))}`}>
+                    <Mail className="w-3.5 h-3.5" /> {t("Message")}
                   </a>
                 </Button>
               )}
@@ -148,7 +149,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                     </a>
                   ) : (
                     <a href={`tel:${r.requester_phone}`}>
-                      <Phone className="w-3.5 h-3.5" /> Call
+                      <Phone className="w-3.5 h-3.5" /> {t("Call")}
                     </a>
                   )}
                 </Button>
@@ -160,7 +161,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                 disabled={actingId === r.id}
                 className="gap-1 flex-1 sm:flex-none"
               >
-                <X className="w-3.5 h-3.5" /> {r.status === "approved" ? "Cancel" : "Decline"}
+                <X className="w-3.5 h-3.5" /> {r.status === "approved" ? t("Cancel") : t("Decline")}
               </Button>
             </div>
           </div>

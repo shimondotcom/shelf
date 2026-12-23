@@ -4,6 +4,7 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import BarcodeScanner from "./BarcodeScanner.jsx";
+import { rich, t, tn } from "@/i18n";
 
 // Recommended sweet spot for a single shelf photo.
 const MAX_BOOKS = 20;
@@ -31,10 +32,10 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
     setTooMany(null);
     setStep("processing");
     try {
-      setProgressText("Uploading your shelf photo…");
+      setProgressText(t("Uploading your shelf photo…"));
       const { file_url } = await api.integrations.Core.UploadFile({ file });
 
-      setProgressText("Reading the spines…");
+      setProgressText(t("Reading the spines…"));
       const extractRes = await api.functions.invoke("extractBooksFromShelf", { image_url: file_url });
       const detected = extractRes?.data?.books || [];
       const totalSpines = extractRes?.data?.total_spines_detected || detected.length;
@@ -45,12 +46,12 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
         return;
       }
       if (detected.length === 0) {
-        setError("We couldn't read any book titles in that photo. Try again with a clearer, closer shot of the spines.");
+        setError(t("We couldn't read any book titles in that photo. Try again with a clearer, closer shot of the spines."));
         setStep("capture");
         return;
       }
 
-      setProgressText(`Verifying ${detected.length} book${detected.length !== 1 ? "s" : ""} against ISBNdb…`);
+      setProgressText(tn(detected.length, "Verifying {count} book against ISBNdb…", "Verifying {count} books against ISBNdb…"));
       const lookupRes = await api.functions.invoke("bulkLookupBooks", { queries: detected });
       const results = lookupRes?.data?.results || [];
 
@@ -95,7 +96,7 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
     } catch (err) {
       console.error("Shelf scan failed:", err);
       const overLimit = err?.data?.upgrade;
-      setError(overLimit ? err.data.error : "Something went wrong scanning your shelf. Please try again.");
+      setError(overLimit ? err.data.error : t("Something went wrong scanning your shelf. Please try again."));
       setUpgrade(!!overLimit);
       setStep("capture");
     }
@@ -160,7 +161,7 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
     let skipped = 0;
     for (let i = 0; i < toImport.length; i++) {
       const it = toImport[i];
-      setProgressText(`Adding book ${i + 1} of ${toImport.length}…`);
+      setProgressText(t("Adding book {current} of {total}…", { current: i + 1, total: toImport.length }));
       const qrId = `shelf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const bookData = {
         library_id: libraryId,
@@ -199,14 +200,14 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0 safe-top sm:pt-3">
           <div>
-            <h2 className="font-fraunces text-lg font-medium">Scan a Shelf</h2>
+            <h2 className="font-fraunces text-lg font-medium">{t("Scan a Shelf")}</h2>
             {step === "review" && (
               <p className="text-xs text-muted-foreground">
-                {verifiedCount} of {includedCount} verified
+                {t("{verifiedCount} of {includedCount} verified", { verifiedCount, includedCount })}
               </p>
             )}
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose} className="h-11 w-11 -mr-2 rounded-full" aria-label="Close">
+          <Button variant="ghost" size="icon" onClick={onClose} className="h-11 w-11 -me-2 rounded-full" aria-label={t("Close")}>
             <X className="w-6 h-6" />
           </Button>
         </div>
@@ -216,29 +217,28 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
           {step === "capture" && (
             <div className="p-6 flex flex-col items-center text-center">
               <div className="text-5xl mb-4">📸</div>
-              <h3 className="font-fraunces text-xl mb-2">Snap a photo of your shelf</h3>
+              <h3 className="font-fraunces text-xl mb-2">{t("Snap a photo of your shelf")}</h3>
               <p className="text-sm text-muted-foreground mb-1 max-w-sm">
-                Take a clear photo of the book spines and we'll identify them for you automatically.
+                {t("Take a clear photo of the book spines and we'll identify them for you automatically.")}
               </p>
               <p className="text-sm text-muted-foreground mb-6 max-w-sm">
-                For best results, capture <strong>up to {MAX_BOOKS} books</strong> at a time.
+                {rich("For best results, capture <0>up to {MAX_BOOKS} books</0> at a time.", { MAX_BOOKS }, [<strong />])}
               </p>
 
               {tooMany && (
-                <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-left">
+                <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-start">
                   <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <p className="text-xs text-amber-700">
-                    We spotted around <strong>{tooMany} books</strong> — that's a lot to read accurately.
-                    Please retake the photo with {MAX_BOOKS} books or fewer.
+                    {rich("We spotted around <0>{tooMany} books</0> — that's a lot to read accurately. Please retake the photo with {MAX_BOOKS} books or fewer.", { tooMany, MAX_BOOKS }, [<strong />])}
                   </p>
                 </div>
               )}
               {error && (
-                <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-left">
+                <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-start">
                   <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <p className="text-xs text-amber-700">
                     {error}
-                    {upgrade && <> <a href="/plan" className="underline font-medium">See Shelf Plus</a></>}
+                    {upgrade && <> <a href="/plan" className="underline font-medium">{t("See Shelf Plus")}</a></>}
                   </p>
                 </div>
               )}
@@ -247,7 +247,7 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
                 onClick={() => fileInputRef.current?.click()}
                 className="w-full max-w-xs h-14 text-base gap-3 bg-primary text-primary-foreground hover:bg-primary/90"
               >
-                <Camera className="w-5 h-5" /> Take / Upload Photo
+                <Camera className="w-5 h-5" /> {t("Take / Upload Photo")}
               </Button>
               <input
                 ref={fileInputRef}
@@ -270,7 +270,7 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
           {step === "review" && (
             <div className="p-4 space-y-3">
               <p className="text-xs text-muted-foreground">
-                We verified the books below against ISBNdb. Review the highlighted ones, then import.
+                {t("We verified the books below against ISBNdb. Review the highlighted ones, then import.")}
               </p>
               {items.map((it) => (
                 <ReviewRow
@@ -290,11 +290,11 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
               <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mb-4">
                 <Check className="w-8 h-8 text-green-600" />
               </div>
-              <h3 className="font-fraunces text-xl mb-2">Added {importResult.added} book{importResult.added !== 1 ? "s" : ""}!</h3>
+              <h3 className="font-fraunces text-xl mb-2">{tn(importResult.added, "Added {count} book!", "Added {count} books!")}</h3>
               {importResult.skipped > 0 && (
-                <p className="text-sm text-muted-foreground mb-4">{importResult.skipped} couldn't be added.</p>
+                <p className="text-sm text-muted-foreground mb-4">{t("{skipped} couldn't be added.", { skipped: importResult.skipped })}</p>
               )}
-              <Button onClick={onImported} className="bg-primary text-primary-foreground hover:bg-primary/90">Done</Button>
+              <Button onClick={onImported} className="bg-primary text-primary-foreground hover:bg-primary/90">{t("Done")}</Button>
             </div>
           )}
         </div>
@@ -302,13 +302,13 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
         {/* Footer */}
         {step === "review" && (
           <div className="flex gap-2 px-4 py-3 border-t border-border shrink-0">
-            <Button variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
+            <Button variant="outline" onClick={onClose} className="flex-1">{t("Cancel")}</Button>
             <Button
               onClick={handleImport}
               disabled={includedCount === 0}
               className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              Import {includedCount} book{includedCount !== 1 ? "s" : ""}
+              {tn(includedCount, "Import {count} book", "Import {count} books")}
             </Button>
           </div>
         )}
@@ -352,41 +352,41 @@ function ReviewRow({ item, onUpdate, onApplyMatch, onScan, onToggleExclude }) {
               <Input
                 value={item.title}
                 onChange={(e) => onUpdate({ title: e.target.value })}
-                placeholder="Title"
+                placeholder={t("Title")}
                 className="h-8 text-sm"
               />
               <Input
                 value={item.author}
                 onChange={(e) => onUpdate({ author: e.target.value })}
-                placeholder="Author"
+                placeholder={t("Author")}
                 className="h-8 text-sm"
               />
             </div>
           ) : (
             <>
-              <p className="text-sm font-medium leading-snug line-clamp-2">{item.title || "Untitled"}</p>
-              {item.author && <p className="text-xs text-muted-foreground truncate">{item.author}</p>}
+              <p className="text-sm font-medium leading-snug line-clamp-2">{item.title || t("Untitled")}</p>
+              {item.author && <p className="text-xs text-muted-foreground truncate"><bdi>{item.author}</bdi></p>}
             </>
           )}
 
           <div className="flex items-center gap-2 mt-1.5 flex-wrap">
             {verified ? (
               <span className="inline-flex items-center gap-1 text-[11px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full">
-                <Check className="w-3 h-3" /> Verified
+                <Check className="w-3 h-3" /> {t("Verified")}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 text-[11px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full">
-                <AlertCircle className="w-3 h-3" /> Needs review
+                <AlertCircle className="w-3 h-3" /> {t("Needs review")}
               </span>
             )}
           </div>
         </div>
 
         <div className="flex flex-col gap-1 shrink-0">
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setEditing((v) => !v)} aria-label="Edit">
+          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setEditing((v) => !v)} aria-label={t("Edit")}>
             <Pencil className="w-3.5 h-3.5" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={onToggleExclude} aria-label="Remove">
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={onToggleExclude} aria-label={t("Remove")}>
             <Trash2 className="w-3.5 h-3.5" />
           </Button>
         </div>
@@ -397,12 +397,12 @@ function ReviewRow({ item, onUpdate, onApplyMatch, onScan, onToggleExclude }) {
         <div className="mt-2 pt-2 border-t border-amber-200/60 space-y-2">
           {item.matches?.length > 0 && (
             <div className="space-y-1">
-              <p className="text-[11px] text-muted-foreground">Did you mean…</p>
+              <p className="text-[11px] text-muted-foreground">{t("Did you mean…")}</p>
               {item.matches.slice(0, 3).map((m, i) => (
                 <button
                   key={i}
                   onClick={() => onApplyMatch(m)}
-                  className="w-full text-left text-xs bg-card border border-border rounded-lg px-2 py-1.5 hover:border-primary transition-colors"
+                  className="w-full text-start text-xs bg-card border border-border rounded-lg px-2 py-1.5 hover:border-primary transition-colors"
                 >
                   <span className="font-medium">{m.title}</span>
                   {m.author && <span className="text-muted-foreground"> — {m.author}</span>}
@@ -411,7 +411,7 @@ function ReviewRow({ item, onUpdate, onApplyMatch, onScan, onToggleExclude }) {
             </div>
           )}
           <Button variant="outline" size="sm" className="w-full gap-1.5 text-xs" onClick={onScan}>
-            <ScanLine className="w-3.5 h-3.5" /> Scan barcode to confirm
+            <ScanLine className="w-3.5 h-3.5" /> {t("Scan barcode to confirm")}
           </Button>
         </div>
       )}

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { BookOpen, ArrowUpRight, ArrowDownLeft } from "lucide-react";
 import { api } from "@/api/client";
+import { locale, t } from "@/i18n";
 
 // Shows a user's lending activity split into books they borrowed and books
 // they lent. Reads from LendingHistory (RLS already restricts to the user's
@@ -25,7 +26,7 @@ export default function ProfileLendingHistory({ email }) {
   if (records === null) {
     return (
       <div className="text-sm text-muted-foreground py-4">
-        Loading your lending history…
+        {t("Loading your lending history…")}
       </div>
     );
   }
@@ -39,9 +40,9 @@ export default function ProfileLendingHistory({ email }) {
   );
 
   const statusBadge = (h) => {
-    if (h.status === "out") return "Currently out";
-    if (h.status === "returned_late") return `${h.days_overdue || 1}d late`;
-    if (h.status === "returned_on_time") return "On time";
+    if (h.status === "out") return t("Currently out");
+    if (h.status === "returned_late") return t("{daysOverdue}d late", { daysOverdue: h.days_overdue || 1 });
+    if (h.status === "returned_on_time") return t("On time");
     return "";
   };
   const statusColor = (h) =>
@@ -62,18 +63,18 @@ export default function ProfileLendingHistory({ email }) {
       </div>
       <div className="flex-1 min-w-0">
         <span className="font-medium truncate block">
-          {h.book_title || "Untitled book"}
+          {h.book_title || t("Untitled book")}
         </span>
         <div className="text-xs text-muted-foreground mt-0.5 flex gap-2 flex-wrap">
           {lentByMe ? (
-            <span>to {h.borrower_name || h.borrower_email || "a borrower"}</span>
+            <span>{t("to {borrowerName}", { borrowerName: h.borrower_name || h.borrower_email || t("a borrower") })}</span>
           ) : null}
           {h.checked_out_date && (
-            <span>Out {new Date(h.checked_out_date).toLocaleDateString()}</span>
+            <span>{t("Out {checkedOutDate}", { checkedOutDate: new Date(h.checked_out_date).toLocaleDateString(locale) })}</span>
           )}
           {h.returned_date && (
             <span>
-              Returned {new Date(h.returned_date).toLocaleDateString()}
+              {t("Returned {returnedDate}", { returnedDate: new Date(h.returned_date).toLocaleDateString(locale) })}
             </span>
           )}
           <span className={`font-medium ${statusColor(h)}`}>
@@ -111,8 +112,7 @@ export default function ProfileLendingHistory({ email }) {
       <div className="bg-card border border-border rounded-2xl p-6 text-center">
         <BookOpen className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
         <p className="text-sm text-muted-foreground">
-          No lending history yet. Once you borrow or lend a book, it'll show up
-          here.
+          {t("No lending history yet. Once you borrow or lend a book, it'll show up here.")}
         </p>
       </div>
     );
@@ -121,18 +121,18 @@ export default function ProfileLendingHistory({ email }) {
   return (
     <div className="bg-card border border-border rounded-2xl p-6 space-y-8">
       <Section
-        title="Books You Borrowed"
+        title={t("Books You Borrowed")}
         count={borrowed.length}
         items={borrowed}
         lentByMe={false}
-        emptyText="You haven't borrowed any books yet."
+        emptyText={t("You haven't borrowed any books yet.")}
       />
       <Section
-        title="Books You Lent"
+        title={t("Books You Lent")}
         count={lent.length}
         items={lent}
         lentByMe={true}
-        emptyText="You haven't lent any books yet."
+        emptyText={t("You haven't lent any books yet.")}
       />
     </div>
   );

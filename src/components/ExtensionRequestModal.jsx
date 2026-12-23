@@ -4,6 +4,7 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { locale, rich, t } from "@/i18n";
 
 export default function ExtensionRequestModal({ book, onClose, onRequested }) {
   // Default the requested date to 14 days past the current due date.
@@ -38,7 +39,7 @@ export default function ExtensionRequestModal({ book, onClose, onRequested }) {
       });
       setSent(true);
     } catch (e) {
-      setError(e?.response?.data?.error || "Couldn't send your request. Please try again.");
+      setError(e?.response?.data?.error || t("Couldn't send your request. Please try again."));
       setSubmitting(false);
     }
   };
@@ -48,7 +49,7 @@ export default function ExtensionRequestModal({ book, onClose, onRequested }) {
       <div className="relative bg-card border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-sm shadow-xl">
         <div className="flex items-center justify-between px-4 py-3 border-b border-border">
           <h2 className="font-fraunces text-lg font-medium flex items-center gap-2">
-            <CalendarClock className="w-4 h-4" /> Request more time
+            <CalendarClock className="w-4 h-4" /> {t("Request more time")}
           </h2>
           <Button variant="ghost" size="icon" onClick={sent ? () => { onRequested?.(); onClose(); } : onClose}><X className="w-4 h-4" /></Button>
         </div>
@@ -57,9 +58,9 @@ export default function ExtensionRequestModal({ book, onClose, onRequested }) {
           <>
             <div className="p-6 text-center space-y-3">
               <CheckCircle2 className="w-10 h-10 text-green-500 mx-auto" />
-              <p className="font-fraunces text-lg font-medium">Request sent!</p>
+              <p className="font-fraunces text-lg font-medium">{t("Request sent!")}</p>
               <p className="text-sm text-muted-foreground">
-                {book.owner_name || "The owner"} needs to approve it. The new due date will only update once they do — we'll notify you.
+                {t("{ownerName} needs to approve it. The new due date will only update once they do — we'll notify you.", { ownerName: book.owner_name || t("The owner") })}
               </p>
             </div>
             <div className="flex gap-2 px-4 py-3 border-t border-border">
@@ -67,7 +68,7 @@ export default function ExtensionRequestModal({ book, onClose, onRequested }) {
                 onClick={() => { onRequested?.(); onClose(); }}
                 className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
               >
-                Got it
+                {t("Got it")}
               </Button>
             </div>
           </>
@@ -75,17 +76,17 @@ export default function ExtensionRequestModal({ book, onClose, onRequested }) {
         <>
         <div className="p-4 space-y-4">
           <p className="text-sm text-muted-foreground">
-            Ask {book.owner_name || "the owner"} to extend the due date for <strong>"{book.title}"</strong>.
+            {rich("Ask {ownerName} to extend the due date for <0>\"{title}\"</0>.", { ownerName: book.owner_name || t("the owner"), title: book.title }, [<strong />])}
           </p>
 
           {book.due_date && (
             <p className="text-xs text-muted-foreground">
-              Current due date: {new Date(book.due_date).toLocaleDateString()}
+              {t("Current due date: {dueDate}", { dueDate: new Date(book.due_date).toLocaleDateString(locale) })}
             </p>
           )}
 
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">New due date</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("New due date")}</Label>
             <Input
               type="date"
               value={requestedDate}
@@ -95,11 +96,11 @@ export default function ExtensionRequestModal({ book, onClose, onRequested }) {
           </div>
 
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">Reason (optional)</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Reason (optional)")}</Label>
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Almost done, just need a few more days…"
+              placeholder={t("Almost done, just need a few more days…")}
               rows={2}
               className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
             />
@@ -109,13 +110,13 @@ export default function ExtensionRequestModal({ book, onClose, onRequested }) {
         </div>
 
         <div className="flex gap-2 px-4 py-3 border-t border-border">
-          <Button variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
+          <Button variant="outline" onClick={onClose} className="flex-1">{t("Cancel")}</Button>
           <Button
             onClick={handleSubmit}
             disabled={submitting || !requestedDate}
             className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
           >
-            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Send Request"}
+            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Send Request")}
           </Button>
         </div>
         </>

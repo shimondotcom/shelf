@@ -4,10 +4,11 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import AddressAutocomplete from "@/components/AddressAutocomplete";
+import { t } from "@/i18n";
 
 export default function OnboardingStep2Library({ user, onLibraryCreated }) {
   const [form, setForm] = useState({
-    name: user?.full_name || "My Shelf",
+    name: user?.full_name || t("My Shelf"),
     description: "",
     address: "",
     visibility: "friends_only",
@@ -45,30 +46,30 @@ export default function OnboardingStep2Library({ user, onLibraryCreated }) {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="font-fraunces text-2xl font-medium mb-1">Create your shelf</h1>
+        <h1 className="font-fraunces text-2xl font-medium mb-1">{t("Create your shelf")}</h1>
         <p className="text-muted-foreground text-sm">
-          Set up your personal library. Your shelf is visible only to friends you connect with.
+          {t("Set up your personal library. Your shelf is visible only to friends you connect with.")}
         </p>
       </div>
 
       <div className="bg-card border border-border rounded-2xl p-5 space-y-4 mb-6">
         <div>
-          <Label className="text-xs text-muted-foreground mb-1.5 block">Description (optional)</Label>
+          <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Description (optional)")}</Label>
           <textarea
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
-            placeholder="A short note about your collection..."
+            placeholder={t("A short note about your collection...")}
             rows={2}
             className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
 
         <div>
-          <Label className="text-xs text-muted-foreground mb-1.5 block">Address (optional, for local discovery)</Label>
+          <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Address (optional, for local discovery)")}</Label>
           <AddressAutocomplete
             value={form.address}
             onChange={(val) => setForm({ ...form, address: val })}
-            placeholder="e.g. 123 Main St, Brooklyn, NY"
+            placeholder={t("e.g. 123 Main St, Brooklyn, NY")}
           />
         </div>
 
@@ -80,7 +81,7 @@ export default function OnboardingStep2Library({ user, onLibraryCreated }) {
           disabled={saving}
           className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
         >
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create My Library →"}
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Create My Library →")}
         </Button>
       </div>
     </div>

@@ -1,8 +1,9 @@
 import { createPortal } from "react-dom";
 import { X, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 
-const statusLabel = { available: "Available", checked_out: "Borrowed", personal: "Personal" };
+const statusLabel = { available: t("Available"), checked_out: t("Borrowed"), personal: t("Personal") };
 const statusStyle = {
   available: "bg-green-50 border-green-300 text-green-700",
   checked_out: "bg-amber-50 border-amber-300 text-amber-700",
@@ -13,13 +14,13 @@ export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClos
   if (!book) return null;
 
   const meta = [
-    ["Author", book.author],
-    ["Published", book.published_year],
-    ["Publisher", book.publisher],
-    ["Pages", book.pages],
-    ["Language", book.language],
-    ["Edition", book.edition],
-    ["Binding", book.binding],
+    [t("Author"), book.author],
+    [t("Published"), book.published_year],
+    [t("Publisher"), book.publisher],
+    [t("Pages"), book.pages],
+    [t("Language"), book.language],
+    [t("Edition"), book.edition],
+    [t("Binding"), book.binding],
     ["ISBN", book.isbn],
   ].filter(([, v]) => v !== undefined && v !== null && v !== "");
 
@@ -30,7 +31,7 @@ export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClos
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
-          <h2 className="font-playfair text-lg font-medium pr-4 line-clamp-1">{book.title}</h2>
+          <h2 className="font-playfair text-lg font-medium pe-4 line-clamp-1"><bdi>{book.title}</bdi></h2>
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
         </div>
 
@@ -42,9 +43,9 @@ export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClos
                 : <div className="w-full h-full flex items-center justify-center text-4xl">📖</div>}
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-playfair text-xl font-medium leading-tight">{book.title}</h3>
-              {book.author && <p className="text-sm text-muted-foreground mt-1">{book.author}</p>}
-              {book.ownerName && <p className="text-xs text-muted-foreground mt-2">{book.ownerName}'s shelf</p>}
+              <h3 className="font-playfair text-xl font-medium leading-tight"><bdi>{book.title}</bdi></h3>
+              {book.author && <p className="text-sm text-muted-foreground mt-1"><bdi>{book.author}</bdi></p>}
+              {book.ownerName && <p className="text-xs text-muted-foreground mt-2">{t("{ownerName}'s shelf", { ownerName: book.ownerName })}</p>}
               <span className={`inline-block mt-3 text-xs font-medium px-2.5 py-1 rounded-full border ${statusStyle[book.status] || "bg-muted border-border text-muted-foreground"}`}>
                 {statusLabel[book.status] || book.status}
               </span>
@@ -53,14 +54,14 @@ export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClos
 
           {book.description && (
             <div className="mt-5">
-              <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1.5">Description</h4>
+              <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1.5">{t("Description")}</h4>
               <p className="text-sm leading-relaxed whitespace-pre-line">{book.description}</p>
             </div>
           )}
 
           {meta.length > 0 && (
             <div className="mt-5">
-              <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Details</h4>
+              <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">{t("Details")}</h4>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
                 {meta.map(([label, value]) => (
                   <div key={label} className="min-w-0">
@@ -74,7 +75,7 @@ export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClos
 
           {Array.isArray(book.subjects) && book.subjects.length > 0 && (
             <div className="mt-5">
-              <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Subjects</h4>
+              <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">{t("Subjects")}</h4>
               <div className="flex flex-wrap gap-1.5">
                 {book.subjects.map((s, i) => (
                   <span key={i} className="text-xs bg-accent text-accent-foreground px-2 py-0.5 rounded-full">{s}</span>
@@ -90,7 +91,7 @@ export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClos
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={() => onBorrow(book)}
             >
-              Request to borrow
+              {t("Request to borrow")}
             </Button>
           </div>
         )}
@@ -102,7 +103,7 @@ export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClos
               className="w-full gap-2"
               onClick={() => onJoinWaitlist(book)}
             >
-              <Bell className="w-4 h-4" /> Join waitlist
+              <Bell className="w-4 h-4" /> {t("Join waitlist")}
             </Button>
           </div>
         )}

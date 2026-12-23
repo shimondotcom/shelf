@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { X, Users, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 
 export default function InviteFriendsPrompt({ bookCount, onClose }) {
   return (
@@ -16,7 +17,7 @@ export default function InviteFriendsPrompt({ bookCount, onClose }) {
           variant="ghost"
           size="icon"
           onClick={onClose}
-          className="absolute top-3 right-3 text-muted-foreground"
+          className="absolute top-3 end-3 text-muted-foreground"
         >
           <X className="w-4 h-4" />
         </Button>
@@ -26,21 +27,20 @@ export default function InviteFriendsPrompt({ bookCount, onClose }) {
             <Users className="w-7 h-7 text-primary" />
           </div>
           <h2 className="font-fraunces text-2xl font-medium mb-2">
-            Your shelf is looking great! 📚
+            {t("Your shelf is looking great! 📚")}
           </h2>
           <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
-            You've got {bookCount} books ready to share. Invite a few friends so they
-            can browse your collection — and you can borrow from theirs too.
+            {t("You've got {bookCount} books ready to share. Invite a few friends so they can browse your collection — and you can borrow from theirs too.", { bookCount })}
           </p>
 
           <div className="flex flex-col gap-2">
             <Link to="/friends" onClick={onClose}>
               <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 gap-2">
-                <Sparkles className="w-4 h-4" /> Invite Friends
+                <Sparkles className="w-4 h-4" /> {t("Invite Friends")}
               </Button>
             </Link>
             <Button variant="ghost" onClick={onClose} className="text-muted-foreground">
-              Maybe later
+              {t("Maybe later")}
             </Button>
           </div>
         </div>

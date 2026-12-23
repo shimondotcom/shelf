@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { X, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 
 export default function QRCodeDisplay({ bookId, bookTitle, onClose }) {
   const canvasRef = useRef(null);
@@ -24,21 +25,21 @@ export default function QRCodeDisplay({ bookId, bookTitle, onClose }) {
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-card border border-border rounded-2xl w-full max-w-xs shadow-xl text-center">
         <div className="flex items-center justify-between p-4 border-b border-border">
-          <h2 className="font-fraunces text-lg font-medium">QR Code</h2>
+          <h2 className="font-fraunces text-lg font-medium">{t("QR Code")}</h2>
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
         </div>
         <div className="p-6">
           <p className="text-sm text-muted-foreground mb-4 line-clamp-1">{bookTitle}</p>
           <img
             src={qrImageUrl}
-            alt="QR Code"
+            alt={t("QR Code")}
             className="w-48 h-48 mx-auto rounded-lg"
           />
           <p className="text-xs text-muted-foreground mt-4 break-all">{qrUrl}</p>
         </div>
         <div className="p-4 border-t border-border">
           <Button onClick={handleDownload} variant="outline" className="w-full gap-2">
-            <Download className="w-4 h-4" /> Download QR Code
+            <Download className="w-4 h-4" /> {t("Download QR Code")}
           </Button>
         </div>
       </div>

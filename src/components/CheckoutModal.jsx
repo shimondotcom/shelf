@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import FriendPicker from "@/components/FriendPicker";
 import { useBookAction } from "@/hooks/useBookAction";
+import { locale, rich, t } from "@/i18n";
 
 export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClose }) {
   const defaultDueDate = () => {
@@ -32,7 +33,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
     onOptimistic: (optimistic) => onUpdated(optimistic),
     onSettled: (serverBook) => { if (serverBook) onUpdated(serverBook); },
     onRollback: (previous) => onUpdated(previous),
-    onError: (err) => setError(err?.response?.data?.error || err?.message || "Something went wrong. Please try again."),
+    onError: (err) => setError(err?.response?.data?.error || err?.message || t("Something went wrong. Please try again.")),
   });
 
   // Pre-fill borrower info from current user when borrowing (non-owner)
@@ -92,7 +93,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
         payload: { borrowerName, borrowerEmail, dueDate },
       });
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
+      setError(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
     } finally {
       setSaving(false);
     }
@@ -130,7 +131,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
         owner_name: book.owner_name,
       }).catch(() => {});
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
+      setError(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
     } finally {
       setSaving(false);
     }
@@ -148,7 +149,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
       });
       setRequestSent(true);
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || "Something went wrong. Please try again.");
+      setError(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
     } finally {
       setSaving(false);
     }
@@ -159,7 +160,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
       <div className="bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl flex flex-col max-h-[calc(100vh-2rem)]">
         <div className="flex items-center justify-between p-5 border-b border-border shrink-0">
           <h2 className="font-fraunces text-xl font-medium">
-            {isCheckedOut ? "Return Book" : isOwner ? "Lend Book" : "Request to Borrow"}
+            {isCheckedOut ? t("Return Book") : isOwner ? t("Lend Book") : t("Request to Borrow")}
           </h2>
           <Button variant="ghost" size="icon" onClick={onClose} className="min-touch"><X className="w-4 h-4" /></Button>
         </div>
@@ -172,38 +173,38 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
               <div className="w-10 h-14 bg-accent rounded flex items-center justify-center text-xl shrink-0">📖</div>
             )}
             <div>
-              <p className="font-medium text-sm leading-snug">{book.title}</p>
-              {book.author && <p className="text-xs text-muted-foreground">{book.author}</p>}
+              <p className="font-medium text-sm leading-snug"><bdi>{book.title}</bdi></p>
+              {book.author && <p className="text-xs text-muted-foreground"><bdi>{book.author}</bdi></p>}
             </div>
           </div>
 
           {requestSent ? (
             <div className="text-center py-4">
               <div className="text-3xl mb-2">📨</div>
-              <p className="font-medium text-sm mb-1">Request sent!</p>
+              <p className="font-medium text-sm mb-1">{t("Request sent!")}</p>
               <p className="text-xs text-muted-foreground">
-                {book.owner_name || "The owner"} will be notified and can approve your request. You'll hear back once they respond.
+                {t("{ownerName} will be notified and can approve your request. You'll hear back once they respond.", { ownerName: book.owner_name || t("The owner") })}
               </p>
             </div>
           ) : !isOwner && !isCheckedOut && isLoggedIn === false ? (
             <div className="text-center py-2">
               <div className="text-3xl mb-2">🔐</div>
-              <p className="font-medium text-sm mb-1">Create an account to borrow</p>
+              <p className="font-medium text-sm mb-1">{t("Create an account to borrow")}</p>
               <p className="text-xs text-muted-foreground">
-                Borrowing keeps track of due dates and lets your friend know who has their book. Sign up free — it only takes a minute.
+                {t("Borrowing keeps track of due dates and lets your friend know who has their book. Sign up free — it only takes a minute.")}
               </p>
             </div>
           ) : isCheckedOut ? (
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">
-              Currently with: <strong>{book.borrower_name || book.borrower_email}</strong>
-              {book.due_date && <div>Due: {new Date(book.due_date).toLocaleDateString()}</div>}
+              {rich("Currently with: <0>{borrowerName}</0>", { borrowerName: book.borrower_name || book.borrower_email }, [<strong />])}
+              {book.due_date && <div>{t("Due: {dueDate}", { dueDate: new Date(book.due_date).toLocaleDateString(locale) })}</div>}
             </div>
           ) : (
             <>
               {/* Friend selector for owners */}
               {isOwner && friends.length > 0 && (
                 <div className="mb-3">
-                  <Label className="text-xs text-muted-foreground mb-1.5 block">Select a Friend</Label>
+                  <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Select a Friend")}</Label>
                   <FriendPicker
                     friends={friends}
                     selectedEmail={borrowerEmail}
@@ -215,17 +216,17 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
               
               <div>
                 <Label className="text-xs text-muted-foreground mb-1.5 block">
-                  {isOwner ? "Borrower's Name" : "Your Name"}
+                  {isOwner ? t("Borrower's Name") : t("Your Name")}
                 </Label>
                 <Input
                   value={borrowerName}
                   onChange={(e) => setBorrowerName(e.target.value)}
-                  placeholder="Full name"
+                  placeholder={t("Full name")}
                 />
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground mb-1.5 block">
-                  {isOwner ? "Borrower's Email" : "Your Email"}
+                  {isOwner ? t("Borrower's Email") : t("Your Email")}
                 </Label>
                 <Input
                   type="email"
@@ -235,13 +236,12 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
                 />
                 {isOwner && (
                   <p className="text-xs text-muted-foreground mt-1.5">
-                    Not on Shelf yet? They'll get the book details and a link to confirm they
-                    received it, plus an invite to create an account.
+                    {t("Not on Shelf yet? They'll get the book details and a link to confirm they received it, plus an invite to create an account.")}
                   </p>
                 )}
               </div>
               <div>
-                <Label className="text-xs text-muted-foreground mb-1.5 block">Expected Return Date</Label>
+                <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Expected Return Date")}</Label>
                 <Input
                   type="date"
                   value={dueDate}
@@ -265,17 +265,17 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
               onClick={onClose}
               className="flex-1 min-touch bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              Done
+              {t("Done")}
             </Button>
           ) : (
           <>
-          <Button variant="outline" onClick={onClose} className="flex-1 min-touch">Cancel</Button>
+          <Button variant="outline" onClick={onClose} className="flex-1 min-touch">{t("Cancel")}</Button>
           {!isOwner && !isCheckedOut && isLoggedIn === false ? (
             <Button
               onClick={() => api.auth.redirectToLogin(window.location.href)}
               className="flex-1 min-touch bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              Create Account / Sign In
+              {t("Create Account / Sign In")}
             </Button>
           ) : isCheckedOut ? (
             <Button
@@ -283,7 +283,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
               disabled={saving}
               className="flex-1 min-touch bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Mark as Returned"}
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Mark as Returned")}
             </Button>
           ) : (
             <Button
@@ -291,7 +291,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
               disabled={saving || !borrowerEmail.trim()}
               className="flex-1 min-touch bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : isOwner ? "Lend Book" : "Send Request"}
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : isOwner ? t("Lend Book") : t("Send Request")}
             </Button>
           )}
           </>

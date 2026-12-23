@@ -3,6 +3,7 @@ import { Loader2, Search, CheckCircle2 } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { rich, t } from "@/i18n";
 
 export default function RegisterBookViaQR({ qrId, library, onRegistered }) {
   const [isbn, setIsbn] = useState("");
@@ -26,7 +27,7 @@ export default function RegisterBookViaQR({ qrId, library, onRegistered }) {
     const item = data.items?.[0]?.volumeInfo;
 
     if (!item) {
-      setError("No book found for that ISBN. Try entering the details manually.");
+      setError(t("No book found for that ISBN. Try entering the details manually."));
       setBookData({ title: "", author: "", description: "", cover_image: "", published_year: "", isbn: isbn.trim() });
     } else {
       setBookData({
@@ -70,9 +71,9 @@ export default function RegisterBookViaQR({ qrId, library, onRegistered }) {
         <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
           <div className="text-center">
             <div className="text-3xl mb-2">🏷️</div>
-            <h1 className="font-fraunces text-xl font-medium mb-1">Register this sticker</h1>
+            <h1 className="font-fraunces text-xl font-medium mb-1">{t("Register this sticker")}</h1>
             <p className="text-muted-foreground text-sm">
-              Enter the ISBN from the back of the book to link it to this QR sticker.
+              {t("Enter the ISBN from the back of the book to link it to this QR sticker.")}
             </p>
           </div>
 
@@ -83,7 +84,7 @@ export default function RegisterBookViaQR({ qrId, library, onRegistered }) {
                 <Input
                   value={isbn}
                   onChange={(e) => setIsbn(e.target.value)}
-                  placeholder="e.g. 9780140283334"
+                  placeholder={t("e.g. {example}", { example: "9780140283334" })}
                   onKeyDown={(e) => e.key === "Enter" && handleLookup()}
                   className="flex-1"
                 />
@@ -92,7 +93,7 @@ export default function RegisterBookViaQR({ qrId, library, onRegistered }) {
                 </Button>
               </div>
               {error && <p className="text-xs text-destructive">{error}</p>}
-              <p className="text-xs text-muted-foreground">The ISBN is usually on the back cover near the barcode (10 or 13 digits).</p>
+              <p className="text-xs text-muted-foreground">{t("The ISBN is usually on the back cover near the barcode (10 or 13 digits).")}</p>
             </div>
           )}
 
@@ -109,13 +110,13 @@ export default function RegisterBookViaQR({ qrId, library, onRegistered }) {
                   <Input
                     value={bookData.title}
                     onChange={(e) => setBookData(d => ({ ...d, title: e.target.value }))}
-                    placeholder="Book title"
+                    placeholder={t("Book title")}
                     className="mb-1.5 h-7 text-sm font-medium"
                   />
                   <Input
                     value={bookData.author}
                     onChange={(e) => setBookData(d => ({ ...d, author: e.target.value }))}
-                    placeholder="Author"
+                    placeholder={t("Author")}
                     className="h-7 text-xs"
                   />
                 </div>
@@ -123,7 +124,7 @@ export default function RegisterBookViaQR({ qrId, library, onRegistered }) {
 
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
-                Will be added to <strong className="text-foreground">{library.name}</strong> as available
+                {rich("Will be added to <0>{name}</0> as available", { name: library.name }, [<strong className="text-foreground" />])}
               </div>
 
               <Button
@@ -131,10 +132,10 @@ export default function RegisterBookViaQR({ qrId, library, onRegistered }) {
                 disabled={saving || !bookData.title.trim()}
                 className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
               >
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Add Book to My Library"}
+                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Add Book to My Library")}
               </Button>
               <Button variant="ghost" className="w-full text-xs text-muted-foreground" onClick={() => setBookData(null)}>
-                Try a different ISBN
+                {t("Try a different ISBN")}
               </Button>
             </div>
           )}

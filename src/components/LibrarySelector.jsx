@@ -8,6 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { t } from "@/i18n";
 
 const categoryIcons = {
   home: Home,
@@ -19,11 +20,11 @@ const categoryIcons = {
 
 const getCategoryFromName = (name) => {
   const lowerName = (name || "").toLowerCase();
-  if (lowerName.includes("home")) return "home";
-  if (lowerName.includes("office") || lowerName.includes("work")) return "office";
-  if (lowerName.includes("vacation") || lowerName.includes("holiday")) return "vacation";
-  if (lowerName.includes("school") || lowerName.includes("university")) return "school";
-  if (lowerName.includes("community") || lowerName.includes("library")) return "community";
+  if (lowerName.includes("home") || lowerName === "בית") return "home";
+  if (lowerName.includes("office") || lowerName.includes("work") || lowerName.includes("משרד")) return "office";
+  if (lowerName.includes("vacation") || lowerName.includes("holiday") || lowerName.includes("נופש")) return "vacation";
+  if (lowerName.includes("school") || lowerName.includes("university") || lowerName.includes("בית ספר") || lowerName.includes("אוניברסיטה")) return "school";
+  if (lowerName.includes("community") || lowerName.includes("library") || lowerName.includes("קהילתי") || lowerName.includes("ספרייה")) return "community";
   return "other";
 };
 
@@ -69,8 +70,8 @@ export default function LibrarySelector({ libraries, selectedLibrary, onSelect, 
         })}
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={onAddNew} className="text-primary">
-          <Plus className="w-3.5 h-3.5 mr-2" />
-          Add New Location
+          <Plus className="w-3.5 h-3.5 me-2" />
+          {t("Add New Location")}
         </DropdownMenuItem>
         {libraries.length > 1 && selectedLibrary && (
           <DropdownMenuItem
@@ -80,8 +81,8 @@ export default function LibrarySelector({ libraries, selectedLibrary, onSelect, 
             }}
             className="text-destructive"
           >
-            <X className="w-3.5 h-3.5 mr-2" />
-            Delete This Location
+            <X className="w-3.5 h-3.5 me-2" />
+            {t("Delete This Location")}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

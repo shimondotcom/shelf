@@ -1,5 +1,7 @@
 import React from "react";
+import LanguageToggle from "@/components/LanguageToggle";
 import Logo from "@/components/brand/Logo";
+import { rich, t } from "@/i18n";
 
 // Split layout: a calm form column plus (on desktop) a brand panel that reminds
 // people what Shelf is for. On phones it collapses to a single, thumb-friendly column.
@@ -7,7 +9,10 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer, childr
   return (
     <div className="min-h-[100dvh] bg-background grid lg:grid-cols-2">
       <div className="flex flex-col safe-x py-6 lg:px-16">
-        <Logo />
+        <div className="flex items-center justify-between">
+          <Logo />
+          <LanguageToggle />
+        </div>
         <div className="flex-1 flex items-center justify-center py-10">
           <div className="w-full max-w-[400px]">
             {Icon && (
@@ -21,8 +26,8 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer, childr
             {footer && <div className="text-sm text-muted-foreground mt-8">{footer}</div>}
           </div>
         </div>
-        <p className="text-xs text-muted-foreground text-center lg:text-left">
-          By continuing you agree to Shelf's <a href="/privacy" className="underline hover:text-foreground">privacy policy</a>.
+        <p className="text-xs text-muted-foreground text-center lg:text-start">
+          {rich("By continuing you agree to Shelf's <0>privacy policy</0>.", {}, [<a href="/privacy" className="underline hover:text-foreground" />])}
         </p>
       </div>
 
@@ -31,13 +36,12 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer, childr
         <div className="relative max-w-md">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-marigold">Shelf</p>
           <p className="mt-6 font-fraunces text-4xl leading-tight font-medium">
-            “Can I borrow that?”<br />
-            <span className="opacity-70">“Of course. It's on my Shelf.”</span>
+            {rich("“Can I borrow that?”<0/><1>“Of course. It's on my Shelf.”</1>", {}, [<br />, <span className="opacity-70" />])}
           </p>
           <ul className="mt-10 space-y-3 text-[15px] opacity-90">
-            <li>📚 See every book your friends own</li>
-            <li>🤝 Lend with a due date, not a sticky note</li>
-            <li>🔔 Reminders are sent for you</li>
+            <li>{t("📚 See every book your friends own")}</li>
+            <li>{t("🤝 Lend with a due date, not a sticky note")}</li>
+            <li>{t("🔔 Reminders are sent for you")}</li>
           </ul>
         </div>
         <div className="relative" aria-hidden="true">

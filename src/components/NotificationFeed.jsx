@@ -4,6 +4,7 @@ import { ArrowDownLeft, ArrowUpRight, CheckCircle, Check, Inbox, XCircle, Star }
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import RateBorrowerModal from "@/components/RateBorrowerModal";
+import { locale, t, tServer } from "@/i18n";
 
 const typeConfig = {
   book_borrowed: { icon: ArrowDownLeft, bg: "bg-blue-100", color: "text-blue-600" },
@@ -62,9 +63,9 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
     return (
       <div className="text-center py-16 border border-dashed border-border rounded-2xl">
         <div className="text-4xl mb-3">🔔</div>
-        <h3 className="font-fraunces text-lg mb-1">No notifications yet</h3>
+        <h3 className="font-fraunces text-lg mb-1">{t("No notifications yet")}</h3>
         <p className="text-muted-foreground text-sm max-w-sm mx-auto">
-          You'll be notified here when you borrow, lend, or return books.
+          {t("You'll be notified here when you borrow, lend, or return books.")}
         </p>
       </div>
     );
@@ -77,7 +78,7 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
       {hasUnread && (
         <div className="flex justify-end">
           <Button variant="ghost" size="sm" onClick={markAllRead} className="gap-1.5 text-muted-foreground">
-            <Check className="w-3.5 h-3.5" /> Mark all as read
+            <Check className="w-3.5 h-3.5" /> {t("Mark all as read")}
           </Button>
         </div>
       )}
@@ -95,23 +96,23 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
               <Icon className={`w-4 h-4 ${config.color}`} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium">{item.title}</p>
-              <p className="text-sm text-muted-foreground">{item.message}</p>
+              <p className="text-sm font-medium">{tServer(item.title)}</p>
+              <p className="text-sm text-muted-foreground">{tServer(item.message)}</p>
               <p className="text-xs text-muted-foreground mt-1">
-                {new Date(item.created_date).toLocaleDateString()}
+                {new Date(item.created_date).toLocaleDateString(locale)}
               </p>
             </div>
             {item.type === "borrow_requested" ? (
               <Link to="/dashboard?tab=requests">
-                <Button variant="ghost" size="sm">Review</Button>
+                <Button variant="ghost" size="sm">{t("Review")}</Button>
               </Link>
             ) : item.type === "book_returned_lender" && item.borrower_email && !item.rated ? (
               <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setRatingNotification(item)}>
-                <Star className="w-3.5 h-3.5" /> Rate
+                <Star className="w-3.5 h-3.5" /> {t("Rate")}
               </Button>
             ) : item.book_id ? (
               <Link to={`/book/${item.book_id}`}>
-                <Button variant="ghost" size="sm">View</Button>
+                <Button variant="ghost" size="sm">{t("View")}</Button>
               </Link>
             ) : null}
           </div>

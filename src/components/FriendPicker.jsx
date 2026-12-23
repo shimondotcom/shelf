@@ -15,6 +15,7 @@ import {
   DrawerTrigger,
   DrawerClose,
 } from "@/components/ui/drawer";
+import { t } from "@/i18n";
 
 /**
  * Friend selector. Standard dropdown on desktop, vaul bottom drawer on mobile.
@@ -24,7 +25,7 @@ import {
 export default function FriendPicker({ friends, selectedEmail, onSelect, loading }) {
   const isMobile = useIsMobile();
   const current = friends.find((f) => f.email === selectedEmail);
-  const triggerLabel = current ? (current.name || current.email) : "Choose a friend...";
+  const triggerLabel = current ? (current.name || current.email) : t("Choose a friend...");
 
   const FriendRow = ({ friend }) => (
     <>
@@ -72,7 +73,7 @@ export default function FriendPicker({ friends, selectedEmail, onSelect, loading
       </DrawerTrigger>
       <DrawerContent className="safe-bottom">
         <DrawerHeader>
-          <DrawerTitle>Select a friend</DrawerTitle>
+          <DrawerTitle>{t("Select a friend")}</DrawerTitle>
         </DrawerHeader>
         <div className="px-2 pb-2 max-h-[60vh] overflow-y-auto">
           {loading ? (
@@ -84,7 +85,7 @@ export default function FriendPicker({ friends, selectedEmail, onSelect, loading
               <DrawerClose asChild key={idx}>
                 <button
                   onClick={() => onSelect(friend)}
-                  className="w-full flex items-center gap-2 px-4 py-3 min-touch rounded-lg text-left hover:bg-accent"
+                  className="w-full flex items-center gap-2 px-4 py-3 min-touch rounded-lg text-start hover:bg-accent"
                 >
                   <FriendRow friend={friend} />
                   {friend.email === selectedEmail && <Check className="w-4 h-4 text-primary shrink-0" />}

@@ -10,9 +10,10 @@ import BookDetailModal from "./BookDetailModal";
 import BookFilterBar, { applyBookFilters, getGenres } from "./BookFilterBar";
 import PullToRefresh from "./PullToRefresh";
 import ResponsiveSelect from "./ResponsiveSelect";
+import { t, tn } from "@/i18n";
 
 const statusDot = { available: "bg-green-400", checked_out: "bg-amber-400" };
-const statusLabel = { available: "Available", checked_out: "Borrowed" };
+const statusLabel = { available: t("Available"), checked_out: t("Borrowed") };
 
 // A book counts as "newly added" if it was created within the last 7 days.
 const isNewBook = (book) => {
@@ -50,7 +51,7 @@ export default function FriendsFeed() {
 
       const enriched = friendBooks.map((b) => ({
         ...b,
-        ownerName: b.ownerName || friendLibs.find((l) => l.id === b.library_id)?.owner_name || "A friend",
+        ownerName: b.ownerName || friendLibs.find((l) => l.id === b.library_id)?.owner_name || t("A friend"),
         libraryName: friendLibs.find((l) => l.id === b.library_id)?.name || "",
       }));
 
@@ -88,11 +89,11 @@ export default function FriendsFeed() {
     <ResponsiveSelect
       value={friend}
       onValueChange={setFriend}
-      placeholder="Lender"
-      label="Filter by lender"
+      placeholder={t("Lender")}
+      label={t("Filter by lender")}
       triggerClassName="w-full sm:w-44"
       options={[
-        { value: "all", label: "Everyone" },
+        { value: "all", label: t("Everyone") },
         ...friendNames.map((name) => ({ value: name, label: name })),
       ]}
     />
@@ -105,24 +106,24 @@ export default function FriendsFeed() {
       {noSources ? (
         <div className="text-center py-16 border border-dashed border-border rounded-2xl">
           <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-          <h3 className="font-fraunces text-lg font-medium mb-1">No books to borrow yet</h3>
+          <h3 className="font-fraunces text-lg font-medium mb-1">{t("No books to borrow yet")}</h3>
           <p className="text-muted-foreground text-sm mb-5 max-w-xs mx-auto">
-            Add a friend, or join a lending group to see books you can request without a friendship.
+            {t("Add a friend, or join a lending group to see books you can request without a friendship.")}
           </p>
           <div className="flex flex-wrap gap-2 justify-center">
             <Link to="/friends">
-              <Button className="bg-primary text-primary-foreground hover:bg-primary/90">Add Friends</Button>
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90">{t("Add Friends")}</Button>
             </Link>
             <Link to="/groups">
-              <Button variant="outline">Lending groups</Button>
+              <Button variant="outline">{t("Lending groups")}</Button>
             </Link>
           </div>
         </div>
       ) : noBooks ? (
         <div className="text-center py-16 border border-dashed border-border rounded-2xl">
           <div className="text-4xl mb-3">📭</div>
-          <h3 className="font-fraunces text-lg font-medium mb-1">No books here yet</h3>
-          <p className="text-muted-foreground text-sm">Check back soon — or invite more friends!</p>
+          <h3 className="font-fraunces text-lg font-medium mb-1">{t("No books here yet")}</h3>
+          <p className="text-muted-foreground text-sm">{t("Check back soon — or invite more friends!")}</p>
         </div>
       ) : (
         <PullToRefresh onRefresh={load}>
@@ -143,12 +144,15 @@ export default function FriendsFeed() {
         </div>
       )}
       <p className="text-xs text-muted-foreground mb-4">
-        {filtered.length} of {books.length} book{books.length !== 1 ? "s" : ""} from {friendCount} friend
-        {friendCount !== 1 ? "s" : ""}
-        {groupCount > 0 ? ` and ${groupCount} group${groupCount !== 1 ? "s" : ""}` : ""}
+        {t(groupCount > 0 ? "{shown} of {books} from {friends} and {groups}" : "{shown} of {books} from {friends}", {
+          shown: filtered.length,
+          books: tn(books.length, "{count} book", "{count} books"),
+          friends: tn(friendCount, "{count} friend", "{count} friends"),
+          groups: tn(groupCount, "{count} group", "{count} groups"),
+        })}
       </p>
       {filtered.length === 0 ? (
-        <div className="text-center py-12 text-muted-foreground text-sm">No books match your filters.</div>
+        <div className="text-center py-12 text-muted-foreground text-sm">{t("No books match your filters.")}</div>
       ) : (
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
         {filtered.map((book) => (
@@ -156,17 +160,17 @@ export default function FriendsFeed() {
             <button
               type="button"
               onClick={() => setDetailBook(book)}
-              className="relative aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm text-left transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm text-start transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {book.cover_image ? (
                 <img src={book.cover_image} alt={book.title} className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-3xl">📖</div>
               )}
-              <div className={`absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full border-2 border-white shadow-sm ${statusDot[book.status] || "bg-muted"}`} />
+              <div className={`absolute top-1.5 end-1.5 w-2.5 h-2.5 rounded-full border-2 border-white shadow-sm ${statusDot[book.status] || "bg-muted"}`} />
               {isNewBook(book) && (
-                <span className="absolute top-1.5 left-1.5 bg-primary text-primary-foreground text-[10px] font-semibold px-1.5 py-0.5 rounded-full shadow-sm">
-                  New
+                <span className="absolute top-1.5 start-1.5 bg-primary text-primary-foreground text-[10px] font-semibold px-1.5 py-0.5 rounded-full shadow-sm">
+                  {t("New")}
                 </span>
               )}
             </button>
@@ -174,12 +178,12 @@ export default function FriendsFeed() {
               <button
                 type="button"
                 onClick={() => setDetailBook(book)}
-                className="text-left w-full hover:text-primary transition-colors"
+                className="text-start w-full hover:text-primary transition-colors"
               >
-                <p className="text-sm font-medium leading-tight line-clamp-2">{book.title}</p>
+                <p className="text-sm font-medium leading-tight line-clamp-2"><bdi>{book.title}</bdi></p>
               </button>
-              {book.author && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{book.author}</p>}
-              <p className="text-xs text-muted-foreground mt-0.5 truncate">{book.ownerName}'s shelf</p>
+              {book.author && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5"><bdi>{book.author}</bdi></p>}
+              <p className="text-xs text-muted-foreground mt-0.5 truncate">{t("{ownerName}'s shelf", { ownerName: book.ownerName })}</p>
               {book.source === "group" ? (
                 <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-primary/10 text-primary max-w-full">
                   <UsersRound className="w-2.5 h-2.5 shrink-0" />
@@ -187,7 +191,7 @@ export default function FriendsFeed() {
                 </span>
               ) : (
                 <span className="inline-flex items-center mt-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
-                  Friend
+                  {t("Friend")}
                 </span>
               )}
             </div>
@@ -197,7 +201,7 @@ export default function FriendsFeed() {
                 className="mt-2 w-full bg-primary text-primary-foreground hover:bg-primary/90 text-xs h-8"
                 onClick={() => setBorrowBook(book)}
               >
-                Request
+                {t("Request")}
               </Button>
             ) : (
               <p className="text-xs mt-2 font-medium text-muted-foreground text-center py-1">

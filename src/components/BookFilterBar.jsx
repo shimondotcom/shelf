@@ -1,13 +1,14 @@
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import ResponsiveSelect from "@/components/ResponsiveSelect";
+import { t } from "@/i18n";
 
 export const SORT_OPTIONS = [
-  { value: "recent", label: "Recently added" },
-  { value: "title", label: "Title (A–Z)" },
-  { value: "author", label: "Author (A–Z)" },
-  { value: "year_new", label: "Newest published" },
-  { value: "year_old", label: "Oldest published" },
+  { value: "recent", label: t("Recently added") },
+  { value: "title", label: t("Title (A–Z)") },
+  { value: "author", label: t("Author (A–Z)") },
+  { value: "year_new", label: t("Newest published") },
+  { value: "year_old", label: t("Oldest published") },
 ];
 
 // Derive a unique, sorted list of genres from a book list
@@ -63,21 +64,21 @@ export default function BookFilterBar({ query, onQueryChange, genre, onGenreChan
   return (
     <div className="flex flex-col sm:flex-row gap-2 mb-4">
       <div className="relative flex-1">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
-          placeholder="Search by title or author..."
-          className="pl-9"
+          placeholder={t("Search by title or author...")}
+          className="ps-9"
         />
       </div>
       <ResponsiveSelect
         value={genre}
         onValueChange={onGenreChange}
-        placeholder="Genre"
-        label="Filter by genre"
+        placeholder={t("Genre")}
+        label={t("Filter by genre")}
         triggerClassName="sm:w-44"
-        options={[{ value: "all", label: "All genres" }, ...genres.map((g) => ({ value: g, label: g }))]}
+        options={[{ value: "all", label: t("All genres") }, ...genres.map((g) => ({ value: g, label: g }))]}
       />
       {/* On mobile, sort shares a row with the optional extra control (e.g. the friend filter). */}
       <div className="flex gap-2 sm:contents">
@@ -85,8 +86,8 @@ export default function BookFilterBar({ query, onQueryChange, genre, onGenreChan
           <ResponsiveSelect
             value={sort}
             onValueChange={onSortChange}
-            placeholder="Sort by"
-            label="Sort by"
+            placeholder={t("Sort by")}
+            label={t("Sort by")}
             triggerClassName="w-full sm:w-44"
             options={SORT_OPTIONS}
           />

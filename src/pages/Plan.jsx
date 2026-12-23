@@ -4,6 +4,7 @@ import { Check, Loader2, Sparkles } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import GroupShell from "@/components/groups/GroupShell";
+import { locale, rich, t, tn } from "@/i18n";
 
 const dollars = (cents) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
 const errorText = (e, fallback) => e?.response?.data?.error || e?.message || fallback;
@@ -38,7 +39,7 @@ export default function Plan() {
         // Right after Checkout the webhook can be a few seconds behind.
         if (justPaid && res.data?.plan === "free" && tries++ < 6) timer = setTimeout(load, 2000);
       } catch (e) {
-        setError(errorText(e, "Could not load your plan."));
+        setError(errorText(e, t("Could not load your plan.")));
       }
     };
     load();
@@ -56,7 +57,7 @@ export default function Plan() {
         window.location.href = LOGIN;
         return;
       }
-      setError(errorText(e, "Something went wrong. Try again."));
+      setError(errorText(e, t("Something went wrong. Try again.")));
       setBusy(false);
     }
   };
@@ -74,8 +75,8 @@ export default function Plan() {
   if (info && !info.billing) {
     return (
       <GroupShell>
-        <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-2">Your plan</h1>
-        <p className="text-muted-foreground">Everything is unlimited on this Shelf server.</p>
+        <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-2">{t("Your plan")}</h1>
+        <p className="text-muted-foreground">{t("Everything is unlimited on this Shelf server.")}</p>
       </GroupShell>
     );
   }
@@ -90,36 +91,30 @@ export default function Plan() {
       <div className="mb-8 max-w-2xl">
         <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">Shelf Plus</h1>
         <p className="text-muted-foreground text-sm">
-          Shelf Plus is the paid plan for Shelf hosted at shelf.is. Lending and borrowing are free; Dewey reading your
-          photos costs real money per photo, so heavy use and running several groups is part of Plus, which pays for
-          hosting. Shelf is{" "}
-          <a className="underline" href="https://github.com/shimondotcom/shelf" target="_blank" rel="noopener noreferrer">
-            open source
-          </a>
-          , so if you run your own copy it's free and unlimited.
+          {rich("Shelf Plus is the paid plan for Shelf hosted at shelf.is. Lending and borrowing are free; Dewey reading your photos costs real money per photo, so heavy use and running several groups is part of Plus, which pays for hosting. Shelf is <0>open source</0>, so if you run your own copy it's free and unlimited.", {}, [<a className="underline" href="https://github.com/shimondotcom/shelf" target="_blank" rel="noopener noreferrer" />])}
         </p>
       </div>
 
       {justPaid && !isPlus && (
-        <p className="mb-6 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm">Thanks! Finishing your upgrade…</p>
+        <p className="mb-6 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm">{t("Thanks! Finishing your upgrade…")}</p>
       )}
 
       {isPlus && (
         <div className="mb-6 rounded-2xl border border-primary/30 bg-primary/5 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="text-sm">
             <p className="font-medium inline-flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-primary" /> You have Shelf Plus{justPaid ? ". Thank you!" : ""}
+              <Sparkles className="w-4 h-4 text-primary" /> {justPaid ? t("You have Shelf Plus. Thank you!") : t("You have Shelf Plus")}
             </p>
             {sub?.current_period_end && (
               <p className="text-muted-foreground">
-                {sub.cancel_at_period_end ? "Ends" : "Renews"} {new Date(sub.current_period_end).toLocaleDateString()}
-                {sub.status === "past_due" ? ". Your last payment failed, so please update your card." : ""}
+                {sub.cancel_at_period_end ? t("Ends") : t("Renews")} {new Date(sub.current_period_end).toLocaleDateString(locale)}
+                {sub.status === "past_due" ? t(". Your last payment failed, so please update your card.") : ""}
               </p>
             )}
           </div>
           {sub?.has_customer && (
             <Button variant="outline" disabled={busy} onClick={() => go("createBillingPortal", {})}>
-              Manage billing
+              {t("Manage billing")}
             </Button>
           )}
         </div>
@@ -130,19 +125,18 @@ export default function Plan() {
       <div className="grid gap-4 sm:grid-cols-2">
         <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
           <div>
-            <h2 className="font-fraunces text-xl">Free</h2>
+            <h2 className="font-fraunces text-xl">{t("Free")}</h2>
             <p className="text-2xl font-semibold">$0</p>
           </div>
           <ul className="space-y-2">
-            <Feature>Your shelf, friends, lending, borrowing and waitlists</Feature>
-            <Feature>Join as many lending groups as you like</Feature>
-            <Feature>{limits.photo_scans} photo scans a month, with Dewey on WhatsApp or the shelf scan here</Feature>
-            <Feature>Start {limits.groups} lending group of your own</Feature>
+            <Feature>{t("Your shelf, friends, lending, borrowing and waitlists")}</Feature>
+            <Feature>{t("Join as many lending groups as you like")}</Feature>
+            <Feature>{t("{photoScans} photo scans a month, with Dewey on WhatsApp or the shelf scan here", { photoScans: limits.photo_scans })}</Feature>
+            <Feature>{tn(limits.groups, "Start {count} lending group of your own", "Start {count} lending groups of your own")}</Feature>
           </ul>
           {info?.signed_in && !isPlus && info.usage && (
             <p className="text-xs text-muted-foreground">
-              This month: {info.usage.photo_scans} of {limits.photo_scans} photo scans. Groups you run:{" "}
-              {info.usage.groups} of {limits.groups}.
+              {t("This month: {photoScans} of {limit} photo scans. Groups you run: {groups} of {groupLimit}.", { photoScans: info.usage.photo_scans, limit: limits.photo_scans, groups: info.usage.groups, groupLimit: limits.groups })}
             </p>
           )}
         </section>
@@ -153,7 +147,7 @@ export default function Plan() {
               Plus <Sparkles className="w-4 h-4 text-primary" />
             </h2>
             <p className="text-2xl font-semibold">
-              {period === "year" ? `${dollars(prices.year)} a year` : `${dollars(prices.month)} a month`}
+              {period === "year" ? t("{year} a year", { year: dollars(prices.year) }) : t("{month} a month", { month: dollars(prices.month) })}
             </p>
             <div className="mt-2 inline-flex rounded-full border border-border p-0.5 text-xs">
               {["month", "year"].map((p) => (
@@ -163,28 +157,28 @@ export default function Plan() {
                   onClick={() => setPeriod(p)}
                   className={`px-3 py-1 rounded-full ${period === p ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
                 >
-                  {p === "month" ? "Monthly" : `Yearly (save ${dollars(prices.month * 12 - prices.year)})`}
+                  {p === "month" ? t("Monthly") : t("Yearly (save {month})", { month: dollars(prices.month * 12 - prices.year) })}
                 </button>
               ))}
             </div>
           </div>
           <ul className="space-y-2">
-            <Feature>Everything in Free</Feature>
-            <Feature>Unlimited photo scans with Dewey</Feature>
-            <Feature>Start as many lending groups as you like</Feature>
-            <Feature>Keeps Shelf running for everyone</Feature>
+            <Feature>{t("Everything in Free")}</Feature>
+            <Feature>{t("Unlimited photo scans with Dewey")}</Feature>
+            <Feature>{t("Start as many lending groups as you like")}</Feature>
+            <Feature>{t("Keeps Shelf running for everyone")}</Feature>
           </ul>
           {!isPlus &&
             (info?.signed_in ? (
               <Button className="w-full" disabled={busy} onClick={() => go("createCheckout", { interval: period })}>
-                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Upgrade to Plus"}
+                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Upgrade to Plus")}
               </Button>
             ) : (
               <Button asChild className="w-full">
-                <Link to={LOGIN}>Sign in to upgrade</Link>
+                <Link to={LOGIN}>{t("Sign in to upgrade")}</Link>
               </Button>
             ))}
-          <p className="text-xs text-muted-foreground">Cancel any time. Billed by Ageless Industries, LLC through Stripe. See the <a className="underline" href="/terms">terms</a>.</p>
+          <p className="text-xs text-muted-foreground">{rich("Cancel any time. Billed by Ageless Industries, LLC through Stripe. See the <0>terms</0>.", {}, [<a className="underline" href="/terms" />])}</p>
         </section>
       </div>
     </GroupShell>

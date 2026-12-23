@@ -16,6 +16,7 @@ import {
   DrawerTrigger,
   DrawerClose,
 } from "@/components/ui/drawer";
+import { t } from "@/i18n";
 
 /**
  * A select control that renders the standard dropdown on desktop and a
@@ -30,7 +31,7 @@ export default function ResponsiveSelect({
   value,
   onValueChange,
   options,
-  placeholder = "Select",
+  placeholder = t("Select"),
   label,
   triggerClassName = "",
 }) {
@@ -74,7 +75,7 @@ export default function ResponsiveSelect({
             <DrawerClose asChild key={o.value}>
               <button
                 onClick={() => onValueChange(o.value)}
-                className="w-full flex items-center justify-between gap-2 px-4 py-3 min-touch rounded-lg text-left text-sm hover:bg-accent"
+                className="w-full flex items-center justify-between gap-2 px-4 py-3 min-touch rounded-lg text-start text-sm hover:bg-accent"
               >
                 <span>{o.label}</span>
                 {o.value === value && <Check className="w-4 h-4 text-primary" />}

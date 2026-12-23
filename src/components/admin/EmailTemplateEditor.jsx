@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   renderEmail, paragraph, subheading, list, bookCard, sectionTitle, signoff,
 } from "../../../functions/shared/emailLayout.ts";
+import { rich, t } from "@/i18n";
 
 // Default template bodies use the same shared layout as every backend email
 // (functions/shared/emailLayout.ts), so a saved default matches the rest of the
@@ -103,40 +104,40 @@ const FRIENDS_ONBOARDING_HTML = renderEmail({
 const DEFAULT_TEMPLATES = [
   {
     key: "welcome",
-    name: "Welcome Email",
-    description: "Sent when a new user joins Shelf for the first time.",
+    name: t("Welcome Email"),
+    description: t("Sent when a new user joins Shelf for the first time."),
     variables: ["{{user_name}}", "{{app_url}}"],
     subject: "Welcome to Shelf \uD83D\uDCDA — your private library is ready",
     html_body: WELCOME_HTML,
   },
   {
     key: "friend_invite",
-    name: "Friend Invitation",
-    description: "Sent when a user invites a friend to connect and share their library.",
+    name: t("Friend Invitation"),
+    description: t("Sent when a user invites a friend to connect and share their library."),
     variables: ["{{sender_name}}", "{{book_list}}", "{{app_url}}"],
     subject: "{{sender_name}} is sharing their library with you on Shelf \uD83D\uDCDA",
     html_body: FRIEND_INVITE_HTML,
   },
   {
     key: "loan_confirmation",
-    name: "Loan Confirmation",
-    description: "Sent to both borrower and lender when a book is checked out.",
+    name: t("Loan Confirmation"),
+    description: t("Sent to both borrower and lender when a book is checked out."),
     variables: ["{{borrower_name}}", "{{lender_name}}", "{{book_title}}", "{{due_date}}", "{{app_url}}"],
     subject: "You've borrowed a book \uD83D\uDCDA",
     html_body: LOAN_CONFIRMATION_HTML,
   },
   {
     key: "overdue_reminder",
-    name: "Overdue / Return Reminder",
-    description: "Sent to borrower and lender when a book is approaching or past due date.",
+    name: t("Overdue / Return Reminder"),
+    description: t("Sent to borrower and lender when a book is approaching or past due date."),
     variables: ["{{borrower_name}}", "{{lender_name}}", "{{book_title}}", "{{due_date}}", "{{app_url}}"],
     subject: "Reminder: your borrowed book is due back soon",
     html_body: OVERDUE_HTML,
   },
   {
     key: "weekly_community_update",
-    name: "Weekly Community Update",
-    description: "Sent every Monday to all users with connected friends — shows new books added and books back on the shelf.",
+    name: t("Weekly Community Update"),
+    description: t("Sent every Monday to all users with connected friends — shows new books added and books back on the shelf."),
     variables: ["{{recipient_name}}", "{{new_books_section}}", "{{available_again_section}}", "{{app_url}}"],
     subject: "📚 Your weekly shelf update from friends",
     html_body: WEEKLY_UPDATE_HTML,
@@ -144,8 +145,8 @@ const DEFAULT_TEMPLATES = [
   },
   {
     key: "friends_onboarding_reminder",
-    name: "Friends Onboarding Reminder",
-    description: "Sent about a week after sign-up to users with fewer than 3 friends (sendFriendsReminder).",
+    name: t("Friends Onboarding Reminder"),
+    description: t("Sent about a week after sign-up to users with fewer than 3 friends (sendFriendsReminder)."),
     variables: ["{{recipient_name}}", "{{app_url}}"],
     subject: "Shelf is better with friends! 📚",
     html_body: FRIENDS_ONBOARDING_HTML,
@@ -191,7 +192,7 @@ export default function EmailTemplateEditor() {
     setSendResult(null);
     try {
       const res = await api.functions.invoke('sendWeeklyCommunityUpdate', {});
-      setSendResult({ success: true, message: `Sent to ${res.data?.emailsSent ?? 0} users.` });
+      setSendResult({ success: true, message: t("Sent to {emailsSent} users.", { emailsSent: res.data?.emailsSent ?? 0 }) });
     } catch (e) {
       setSendResult({ success: false, message: e.message });
     }
@@ -211,9 +212,9 @@ export default function EmailTemplateEditor() {
       <div className="flex items-start gap-3 mb-4">
         <Mail className="w-5 h-5 text-primary mt-0.5" />
         <div>
-          <h2 className="font-fraunces text-lg font-medium">Email Templates</h2>
+          <h2 className="font-fraunces text-lg font-medium">{t("Email Templates")}</h2>
           <p className="text-sm text-muted-foreground">
-            Edit subject lines and HTML bodies. Use <code className="bg-muted px-1 rounded text-xs font-mono">{"{{variable}}"}</code> placeholders — they're replaced at send time. Click "Show Preview" to see a live render.
+            {rich("Edit subject lines and HTML bodies. Use <0>{{variable}}</0> placeholders — they're replaced at send time. Click \"Show Preview\" to see a live render.", {}, [<code className="bg-muted px-1 rounded text-xs font-mono" />])}
           </p>
         </div>
       </div>
@@ -221,7 +222,7 @@ export default function EmailTemplateEditor() {
       {templates.map((tpl) => (
         <div key={tpl.key} className="bg-card border border-border rounded-xl overflow-hidden">
           <button
-            className="w-full flex items-center justify-between px-5 py-4 hover:bg-muted/30 transition-colors text-left"
+            className="w-full flex items-center justify-between px-5 py-4 hover:bg-muted/30 transition-colors text-start"
             onClick={() => setExpandedKey(expandedKey === tpl.key ? null : tpl.key)}
           >
             <div className="flex items-center gap-3">
@@ -231,8 +232,8 @@ export default function EmailTemplateEditor() {
                 <p className="text-xs text-muted-foreground">{tpl.description}</p>
               </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0 ml-4">
-              {tpl._unsaved && <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">unsaved</span>}
+            <div className="flex items-center gap-2 shrink-0 ms-4">
+              {tpl._unsaved && <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">{t("unsaved")}</span>}
               {expandedKey === tpl.key
                 ? <ChevronUp className="w-4 h-4 text-muted-foreground" />
                 : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
@@ -250,7 +251,7 @@ export default function EmailTemplateEditor() {
 
               {/* Subject */}
               <div>
-                <label className="text-xs text-muted-foreground mb-1 block font-medium">Subject Line</label>
+                <label className="text-xs text-muted-foreground mb-1 block font-medium">{t("Subject Line")}</label>
                 <input
                   value={tpl.subject}
                   onChange={e => update(tpl.key, "subject", e.target.value)}
@@ -261,14 +262,14 @@ export default function EmailTemplateEditor() {
               {/* HTML Body */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs text-muted-foreground font-medium">HTML Body</label>
+                  <label className="text-xs text-muted-foreground font-medium">{t("HTML Body")}</label>
                   <button
                     onClick={() => setPreviewKey(previewKey === tpl.key ? null : tpl.key)}
                     className="flex items-center gap-1 text-xs text-primary hover:underline"
                   >
                     {previewKey === tpl.key
-                      ? <><EyeOff className="w-3 h-3" /> Hide Preview</>
-                      : <><Eye className="w-3 h-3" /> Show Preview</>}
+                      ? <><EyeOff className="w-3 h-3" /> {t("Hide Preview")}</>
+                      : <><Eye className="w-3 h-3" /> {t("Show Preview")}</>}
                   </button>
                 </div>
 
@@ -302,7 +303,7 @@ export default function EmailTemplateEditor() {
                       className="gap-1.5 text-primary border-primary/30 hover:bg-primary/5"
                     >
                       {sendingNow ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
-                      Send Now
+                      {t("Send Now")}
                     </Button>
                     {sendResult && (
                       <span className={`text-xs px-2 py-0.5 rounded-full ${sendResult.success ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
@@ -314,11 +315,11 @@ export default function EmailTemplateEditor() {
                 <Button
                   onClick={() => save(tpl)}
                   disabled={saving === tpl.key}
-                  className="gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 ml-auto"
+                  className="gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 ms-auto"
                   size="sm"
                 >
                   {saving === tpl.key ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-                  Save Template
+                  {t("Save Template")}
                 </Button>
               </div>
             </div>

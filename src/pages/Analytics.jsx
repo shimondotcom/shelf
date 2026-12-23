@@ -3,6 +3,8 @@ import { LogoMark } from "@/components/brand/Logo";
 import { Link } from "react-router-dom";
 import { BookOpen, Library, ArrowUpRight, Clock } from "lucide-react";
 import { api } from "@/api/client";
+import LanguageToggle from "@/components/LanguageToggle";
+import { locale, t } from "@/i18n";
 
 export default function Analytics() {
   const [stats, setStats] = useState(null);
@@ -45,13 +47,14 @@ export default function Analytics() {
             <LogoMark className="w-7 h-7" />
             <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
           </Link>
-          <span className="text-xs text-muted-foreground">Network Stats</span>
+          <LanguageToggle className="ms-auto" />
+          <span className="text-xs text-muted-foreground">{t("Network Stats")}</span>
         </div>
       </nav>
 
       <div className="max-w-3xl mx-auto px-4 py-8 md:py-12">
-        <h1 className="font-fraunces text-3xl md:text-4xl font-medium mb-2">The Shelf Network</h1>
-        <p className="text-muted-foreground mb-10">Live stats from the community lending library.</p>
+        <h1 className="font-fraunces text-3xl md:text-4xl font-medium mb-2">{t("The Shelf Network")}</h1>
+        <p className="text-muted-foreground mb-10">{t("Live stats from the community lending library.")}</p>
 
         {loading ? (
           <div className="flex justify-center py-16">
@@ -62,12 +65,12 @@ export default function Analytics() {
             {/* Stat cards */}
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-12">
               {[
-                { label: "Books Registered", value: stats.totalBooks, icon: BookOpen, color: "text-primary" },
-                { label: "Shelves", value: stats.totalLibraries, icon: Library, color: "text-primary" },
-                { label: "Currently On Loan", value: stats.checkedOut, icon: ArrowUpRight, color: "text-amber-600" },
-                { label: "Available Now", value: stats.available, icon: BookOpen, color: "text-green-600" },
-                { label: "Total Returns", value: stats.totalReturns, icon: Clock, color: "text-blue-600" },
-                { label: "Returned Late", value: stats.lateReturns, icon: Clock, color: "text-red-500" },
+                { label: t("Books Registered"), value: stats.totalBooks, icon: BookOpen, color: "text-primary" },
+                { label: t("Shelves"), value: stats.totalLibraries, icon: Library, color: "text-primary" },
+                { label: t("Currently On Loan"), value: stats.checkedOut, icon: ArrowUpRight, color: "text-amber-600" },
+                { label: t("Available Now"), value: stats.available, icon: BookOpen, color: "text-green-600" },
+                { label: t("Total Returns"), value: stats.totalReturns, icon: Clock, color: "text-blue-600" },
+                { label: t("Returned Late"), value: stats.lateReturns, icon: Clock, color: "text-red-500" },
               ].map((s) => (
                 <div key={s.label} className="bg-card border border-border rounded-xl p-5">
                   <s.icon className={`w-5 h-5 mb-2 ${s.color}`} />
@@ -80,7 +83,7 @@ export default function Analytics() {
             {/* Recent activity */}
             {recentActivity.length > 0 && (
               <div>
-                <h2 className="font-fraunces text-2xl font-medium mb-4">Recent Activity</h2>
+                <h2 className="font-fraunces text-2xl font-medium mb-4">{t("Recent Activity")}</h2>
                 <div className="space-y-3">
                   {recentActivity.map((h) => (
                     <div key={h.id} className="flex items-start gap-3 bg-card border border-border rounded-xl p-4">
@@ -89,17 +92,17 @@ export default function Analytics() {
                         h.status === "returned_late" ? "bg-red-400" : "bg-green-400"
                       }`} />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{h.book_title || "Unknown Book"}</p>
+                        <p className="text-sm font-medium truncate">{h.book_title || t("Unknown Book")}</p>
                         <p className="text-xs text-muted-foreground">
                           {h.status === "out"
-                            ? `Borrowed by ${h.borrower_name || h.borrower_email || "someone"}`
+                            ? t("Borrowed by {borrowerName}", { borrowerName: h.borrower_name || h.borrower_email || t("someone") })
                             : h.status === "returned_late"
-                            ? `Returned ${h.days_overdue}d late by ${h.borrower_name || h.borrower_email || "someone"}`
-                            : `Returned on time by ${h.borrower_name || h.borrower_email || "someone"}`}
+                            ? t("Returned {daysOverdue}d late by {borrowerName}", { daysOverdue: h.days_overdue, borrowerName: h.borrower_name || h.borrower_email || t("someone") })
+                            : t("Returned on time by {borrowerName}", { borrowerName: h.borrower_name || h.borrower_email || t("someone") })}
                         </p>
                       </div>
                       <span className="text-xs text-muted-foreground shrink-0 hidden sm:block">
-                        {h.checked_out_date ? new Date(h.checked_out_date).toLocaleDateString() : ""}
+                        {h.checked_out_date ? new Date(h.checked_out_date).toLocaleDateString(locale) : ""}
                       </span>
                     </div>
                   ))}
@@ -110,7 +113,7 @@ export default function Analytics() {
             {recentActivity.length === 0 && (
               <div className="text-center py-12 text-muted-foreground">
                 <p className="text-4xl mb-3">📖</p>
-                <p>No lending activity yet. Be the first to borrow a book!</p>
+                <p>{t("No lending activity yet. Be the first to borrow a book!")}</p>
               </div>
             )}
           </>

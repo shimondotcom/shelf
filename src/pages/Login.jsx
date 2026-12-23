@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/api/client";
+import { rich, t, tServer } from "@/i18n";
 
 // Sign in: email a 6-digit code, or continue with Google.
 // Existing users land on their existing data because accounts are matched by email.
@@ -35,7 +36,7 @@ export default function Login() {
       options: { shouldCreateUser: true, emailRedirectTo: window.location.origin + next },
     });
     setBusy(false);
-    if (error) return setError(error.message);
+    if (error) return setError(tServer(error.message));
     setStep("code");
   };
 
@@ -45,7 +46,7 @@ export default function Login() {
     setError("");
     const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: "email" });
     setBusy(false);
-    if (error) return setError(error.message);
+    if (error) return setError(tServer(error.message));
     window.location.replace(next);
   };
 
@@ -55,60 +56,60 @@ export default function Login() {
       provider: "google",
       options: { redirectTo: window.location.origin + next },
     });
-    if (error) setError(error.message);
+    if (error) setError(tServer(error.message));
   };
 
   return (
     <AuthLayout
       icon={step === "email" ? null : MailCheck}
-      title={step === "email" ? "Welcome to Shelf" : "Check your email"}
+      title={step === "email" ? t("Welcome to Shelf") : t("Check your email")}
       subtitle={step === "email"
-        ? "Sign in or create your account. No password needed."
-        : <>We sent a sign-in code to <span className="font-medium text-foreground">{email}</span>. Enter it below.</>}
+        ? t("Sign in or create your account. No password needed.")
+        : <>{rich("We sent a sign-in code to <0>{email}</0>. Enter it below.", { email }, [<span className="font-medium text-foreground" />])}</>}
     >
       {step === "email" ? (
         <div className="space-y-5">
           <Button type="button" variant="outline" className="w-full h-12 rounded-xl bg-card text-[15px] gap-3" onClick={google}>
-            <GoogleIcon /> Continue with Google
+            <GoogleIcon /> {t("Continue with Google")}
           </Button>
           <div className="flex items-center gap-3 text-xs uppercase tracking-wider text-muted-foreground">
-            <div className="h-px flex-1 bg-border" /> or <div className="h-px flex-1 bg-border" />
+            <div className="h-px flex-1 bg-border" /> {t("or")} <div className="h-px flex-1 bg-border" />
           </div>
           <form onSubmit={sendCode} className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email address</Label>
+              <Label htmlFor="email">{t("Email address")}</Label>
               <Input id="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" required value={email}
                 onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
                 className="h-12 rounded-xl bg-card text-base" />
             </div>
             <Button type="submit" className="w-full h-12 rounded-xl text-[15px]" disabled={busy || !email}>
-              {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Email me a code
+              {busy && <Loader2 className="w-4 h-4 me-2 animate-spin" />}{t("Email me a code")}
             </Button>
           </form>
           <p className="text-sm text-muted-foreground">
-            New here? Use the same button. We'll set up your shelf when you sign in for the first time.
+            {t("New here? Use the same button. We'll set up your shelf when you sign in for the first time.")}
           </p>
         </div>
       ) : (
         <form onSubmit={verify} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="code">Sign-in code</Label>
+            <Label htmlFor="code">{t("Sign-in code")}</Label>
             <Input id="code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} required autoFocus
               value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="••••••"
               className="h-14 rounded-xl bg-card text-center text-2xl font-semibold tracking-[0.5em]" />
           </div>
           <Button type="submit" className="w-full h-12 rounded-xl text-[15px]" disabled={busy || code.length < 6}>
-            {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Sign in
+            {busy && <Loader2 className="w-4 h-4 me-2 animate-spin" />}{t("Sign in")}
           </Button>
           <div className="flex justify-between text-sm pt-1">
             <button type="button" className="text-muted-foreground hover:text-foreground min-h-[44px]" onClick={() => { setStep("email"); setCode(""); }}>
-              ← Different email
+              {t("← Different email")}
             </button>
             <button type="button" className="text-primary font-medium hover:underline min-h-[44px]" onClick={sendCode} disabled={busy}>
-              Resend code
+              {t("Resend code")}
             </button>
           </div>
-          <p className="text-xs text-muted-foreground">Can't find it? Check your spam folder for an email from hello@shelf.is.</p>
+          <p className="text-xs text-muted-foreground">{t("Can't find it? Check your spam folder for an email from hello@shelf.is.")}</p>
         </form>
       )}
       {error && <p role="alert" className="mt-4 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>}

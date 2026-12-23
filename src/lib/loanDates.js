@@ -1,4 +1,5 @@
 import { differenceInCalendarDays } from "date-fns";
+import { t } from "@/i18n";
 
 // Due dates are stored as date-only strings ("2026-07-28"). Parse them as
 // LOCAL dates (new Date("2026-07-28") would parse as UTC midnight and can
@@ -23,9 +24,9 @@ export function getDueStatusColor(dueDate) {
 
 export function getDueStatusText(dueDate) {
   const daysLeft = daysUntilDue(dueDate);
-  if (daysLeft < -1) return `Overdue by ${Math.abs(daysLeft)} days`;
-  if (daysLeft === -1) return "Overdue by 1 day";
-  if (daysLeft === 0) return "Due today";
-  if (daysLeft === 1) return "Due tomorrow";
-  return `${daysLeft} days left`;
+  if (daysLeft < -1) return t("Overdue by {count} days", { count: Math.abs(daysLeft) });
+  if (daysLeft === -1) return t("Overdue by 1 day");
+  if (daysLeft === 0) return t("Due today");
+  if (daysLeft === 1) return t("Due tomorrow");
+  return t("{count} days left", { count: daysLeft });
 }

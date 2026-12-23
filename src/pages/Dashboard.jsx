@@ -24,6 +24,8 @@ import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
 import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { setNavBadge } from "@/lib/navBadges";
+import LanguageToggle from "@/components/LanguageToggle";
+import { t } from "@/i18n";
 
 const categoryIcons = {
   home: Home,
@@ -36,11 +38,11 @@ const categoryIcons = {
 
 const getCategoryFromName = (name) => {
   const lowerName = (name || "").toLowerCase();
-  if (lowerName.includes("home")) return "home";
-  if (lowerName.includes("office") || lowerName.includes("work")) return "office";
-  if (lowerName.includes("vacation") || lowerName.includes("holiday")) return "vacation";
-  if (lowerName.includes("school") || lowerName.includes("university")) return "school";
-  if (lowerName.includes("community") || lowerName.includes("library")) return "community";
+  if (lowerName.includes("home") || lowerName === "בית") return "home";
+  if (lowerName.includes("office") || lowerName.includes("work") || lowerName.includes("משרד")) return "office";
+  if (lowerName.includes("vacation") || lowerName.includes("holiday") || lowerName.includes("נופש")) return "vacation";
+  if (lowerName.includes("school") || lowerName.includes("university") || lowerName.includes("בית ספר") || lowerName.includes("אוניברסיטה")) return "school";
+  if (lowerName.includes("community") || lowerName.includes("library") || lowerName.includes("קהילתי") || lowerName.includes("ספרייה")) return "community";
   return "other";
 };
 
@@ -248,9 +250,9 @@ export default function Dashboard() {
 
   const handleDeleteLibrary = async (libraryId) => {
     const ok = await confirm({
-      title: "Delete this location?",
-      description: "All books stored at this location will also be permanently deleted.",
-      confirmText: "Delete Location",
+      title: t("Delete this location?"),
+      description: t("All books stored at this location will also be permanently deleted."),
+      confirmText: t("Delete Location"),
     });
     if (!ok) return;
     await api.entities.Library.delete(libraryId);
@@ -324,19 +326,20 @@ export default function Dashboard() {
             <LogoMark className="w-7 h-7" />
             <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
           </Link>
+          <LanguageToggle className="ms-auto" />
           <div className="flex items-center gap-2">
             <Link to="/groups" className="hidden md:block">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
                 <Users className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Groups</span>
+                <span className="hidden sm:inline">{t("Groups")}</span>
               </Button>
             </Link>
             <Link to="/friends">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground relative">
                 <Share2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Share</span>
+                <span className="hidden sm:inline">{t("Share")}</span>
                 {friendCount === 0 && (
-                  <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-card" />
+                  <span className="absolute top-0.5 end-0.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-card" />
                 )}
               </Button>
             </Link>
@@ -344,7 +347,7 @@ export default function Dashboard() {
               <Link to="/admin">
                 <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Admin</span>
+                  <span className="hidden sm:inline">{t("Admin")}</span>
                 </Button>
               </Link>
             )}
@@ -358,7 +361,7 @@ export default function Dashboard() {
                 >
                   <Bell className="w-4 h-4" />
                   {unreadNotifications > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-medium rounded-full flex items-center justify-center">
+                    <span className="absolute -top-1 -end-1 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-medium rounded-full flex items-center justify-center">
                       {unreadNotifications}
                     </span>
                   )}
@@ -366,8 +369,8 @@ export default function Dashboard() {
               </PopoverTrigger>
               <PopoverContent align="end" className="w-80 sm:w-96 max-h-[70vh] overflow-y-auto p-0">
                 <div className="p-4 border-b border-border">
-                  <h3 className="font-fraunces text-base font-medium">Notifications</h3>
-                  <p className="text-xs text-muted-foreground">Your borrowing and lending activity.</p>
+                  <h3 className="font-fraunces text-base font-medium">{t("Notifications")}</h3>
+                  <p className="text-xs text-muted-foreground">{t("Your borrowing and lending activity.")}</p>
                 </div>
                 <div className="p-3">
                   <NotificationFeed userEmail={currentUser.email} onUnreadChange={setUnreadNotifications} />
@@ -377,7 +380,7 @@ export default function Dashboard() {
             <Link to="/profile">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
                 <User className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{currentUser?.full_name?.split(" ")[0] || "Profile"}</span>
+                <span className="hidden sm:inline">{currentUser?.full_name?.split(" ")[0] || t("Profile")}</span>
               </Button>
             </Link>
           </div>
@@ -389,9 +392,9 @@ export default function Dashboard() {
         {/* Welcome */}
         <div className="mb-8">
           <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">
-            Welcome back, {currentUser?.full_name?.split(" ")[0] || "there"} 👋
+            {t("Welcome back, {fullName} 👋", { fullName: currentUser?.full_name?.split(" ")[0] || t("there") })}
           </h1>
-          <p className="text-muted-foreground text-sm">Manage your libraries and browse books shared by your friends and groups.</p>
+          <p className="text-muted-foreground text-sm">{t("Manage your libraries and browse books shared by your friends and groups.")}</p>
         </div>
 
         {/* "Still reading?" check-in prompt for books sitting in reading status too long */}
@@ -399,15 +402,15 @@ export default function Dashboard() {
 
         {/* Tabs — 2x2 grid on mobile (no horizontal scroll), inline underlined row on larger screens */}
         <p className="md:hidden mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-          {{ browse: "Shared with me", "my-library": "What I'm sharing", lending: "Lending" }[activeTab]}
+          {{ browse: t("Shared with me"), "my-library": t("What I'm sharing"), lending: t("Lending") }[activeTab]}
         </p>
         <div className="hidden md:flex md:gap-1 md:border-b md:border-border mb-6">
           {[
-            { key: "browse", label: "Shared With Me", "data-tutorial": "browse-tab" },
-            { key: "my-library", label: "What I'm Sharing" },
+            { key: "browse", label: t("Shared With Me"), "data-tutorial": "browse-tab" },
+            { key: "my-library", label: t("What I'm Sharing") },
             {
               key: "lending",
-              label: "Lending",
+              label: t("Lending"),
               count: pendingRequests + totalLentBooks + totalBorrowedBooks,
             },
           ].map((tab) => (
@@ -434,8 +437,8 @@ export default function Dashboard() {
           <div className="space-y-8">
             <section className="space-y-4">
               <div>
-                <h2 className="font-fraunces text-xl font-medium mb-1">Borrow requests</h2>
-                <p className="text-muted-foreground text-sm">Friends asking to borrow your books. Approve to lend, or decline.</p>
+                <h2 className="font-fraunces text-xl font-medium mb-1">{t("Borrow requests")}</h2>
+                <p className="text-muted-foreground text-sm">{t("Friends asking to borrow your books. Approve to lend, or decline.")}</p>
               </div>
               <BorrowRequestsList
                 ownerEmail={currentUser.email}
@@ -446,12 +449,12 @@ export default function Dashboard() {
 
             <section className="space-y-4 border-t border-border pt-8">
               <div>
-                <h2 className="font-fraunces text-xl font-medium mb-1">Books you've lent</h2>
-                <p className="text-muted-foreground text-sm">Track and manage books currently with borrowers across all locations.</p>
+                <h2 className="font-fraunces text-xl font-medium mb-1">{t("Books you've lent")}</h2>
+                <p className="text-muted-foreground text-sm">{t("Track and manage books currently with borrowers across all locations.")}</p>
               </div>
               {lentByLibrary.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center border border-dashed border-border rounded-xl px-4 py-8">
-                  None of your books are out on loan right now.
+                  {t("None of your books are out on loan right now.")}
                 </p>
               ) : (
                 <div className="space-y-6">
@@ -473,8 +476,8 @@ export default function Dashboard() {
 
             <section className="space-y-4 border-t border-border pt-8">
               <div>
-                <h2 className="font-fraunces text-xl font-medium mb-1">Books you've borrowed</h2>
-                <p className="text-muted-foreground text-sm">Books currently on loan to you from friends' shelves.</p>
+                <h2 className="font-fraunces text-xl font-medium mb-1">{t("Books you've borrowed")}</h2>
+                <p className="text-muted-foreground text-sm">{t("Books currently on loan to you from friends' shelves.")}</p>
               </div>
               <BorrowedBooksList />
             </section>
@@ -484,9 +487,9 @@ export default function Dashboard() {
         {/* Browse tab */}
         {activeTab === "browse" && (
           <div>
-            <h2 className="font-fraunces text-xl font-medium mb-1">Books shared with me</h2>
+            <h2 className="font-fraunces text-xl font-medium mb-1">{t("Books shared with me")}</h2>
             <p className="text-muted-foreground text-sm mb-5">
-              From your friends' shelves and your lending groups.
+              {t("From your friends' shelves and your lending groups.")}
             </p>
             <FriendsFeed />
           </div>
@@ -498,12 +501,12 @@ export default function Dashboard() {
             {libraries.length === 0 ? (
               <div className="text-center py-20 border border-dashed border-border rounded-2xl">
                 <div className="text-5xl mb-4">🏡</div>
-                <h2 className="font-fraunces text-2xl mb-2">Set up your library</h2>
+                <h2 className="font-fraunces text-2xl mb-2">{t("Set up your library")}</h2>
                 <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
-                  Add your books and share them with friends. It only takes a minute.
+                  {t("Add your books and share them with friends. It only takes a minute.")}
                 </p>
                 <Button className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2" onClick={() => setShowSetup(true)}>
-                  <Plus className="w-4 h-4" /> Create My Library
+                  <Plus className="w-4 h-4" /> {t("Create My Library")}
                 </Button>
               </div>
             ) : (
@@ -548,11 +551,11 @@ export default function Dashboard() {
                             className="gap-1.5 w-full sm:w-auto"
                             data-tutorial="edit-lib-btn"
                           >
-                            <Settings className="w-3.5 h-3.5" /> Edit
+                            <Settings className="w-3.5 h-3.5" /> {t("Edit")}
                           </Button>
                           <Link to={libraries.length === 1 || !lib.slug ? `/shelf/${currentUser?.username}` : `/shelf/${currentUser?.username}/${lib.slug}`} target="_blank" className="w-full sm:w-auto">
                             <Button variant="outline" size="sm" className="gap-1.5 w-full sm:w-auto">
-                              <BookOpen className="w-3.5 h-3.5" /> Public View
+                              <BookOpen className="w-3.5 h-3.5" /> {t("Public View")}
                             </Button>
                           </Link>
                           <Button
@@ -561,7 +564,7 @@ export default function Dashboard() {
                             variant="outline"
                             className="gap-1.5 w-full sm:w-auto"
                           >
-                            <Camera className="w-3.5 h-3.5" /> Scan Shelf
+                            <Camera className="w-3.5 h-3.5" /> {t("Scan Shelf")}
                           </Button>
                           <Button 
                             onClick={() => handleAddBook(lib.id)} 
@@ -569,7 +572,7 @@ export default function Dashboard() {
                             className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1.5 w-full sm:w-auto"
                             data-tutorial="add-book-btn"
                           >
-                            <Plus className="w-3.5 h-3.5" /> Add Book
+                            <Plus className="w-3.5 h-3.5" /> {t("Add Book")}
                           </Button>
                         </div>
                       </div>
@@ -578,15 +581,15 @@ export default function Dashboard() {
                       <div className="grid grid-cols-3 gap-3">
                         <div className="bg-card border border-border rounded-lg p-3 text-center">
                           <div className="font-fraunces text-lg font-medium text-primary">{books.length}</div>
-                          <div className="text-xs text-muted-foreground">Total</div>
+                          <div className="text-xs text-muted-foreground">{t("Total")}</div>
                         </div>
                         <div className="bg-card border border-border rounded-lg p-3 text-center">
                           <div className="font-fraunces text-lg font-medium text-green-600">{availableCount}</div>
-                          <div className="text-xs text-muted-foreground">Available</div>
+                          <div className="text-xs text-muted-foreground">{t("Available")}</div>
                         </div>
                         <div className="bg-card border border-border rounded-lg p-3 text-center">
                           <div className="font-fraunces text-lg font-medium text-amber-600">{lentCount}</div>
-                          <div className="text-xs text-muted-foreground">Out</div>
+                          <div className="text-xs text-muted-foreground">{t("Out")}</div>
                         </div>
                       </div>
 
@@ -594,19 +597,19 @@ export default function Dashboard() {
                       {books.length === 0 ? (
                         <div className="text-center py-10 border border-dashed border-border rounded-xl">
                           <div className="text-3xl mb-2">📖</div>
-                          <p className="text-muted-foreground mb-3">No books yet at this location</p>
+                          <p className="text-muted-foreground mb-3">{t("No books yet at this location")}</p>
                           <div className="flex justify-center gap-2">
                             <Button onClick={() => handleScanShelf(lib.id)} variant="outline" className="gap-2">
-                              <Camera className="w-4 h-4" /> Scan Shelf
+                              <Camera className="w-4 h-4" /> {t("Scan Shelf")}
                             </Button>
                             <Button onClick={() => handleAddBook(lib.id)} variant="outline" className="gap-2">
-                              <Plus className="w-4 h-4" /> Add Book
+                              <Plus className="w-4 h-4" /> {t("Add Book")}
                             </Button>
                           </div>
                         </div>
                       ) : visibleBooks.length === 0 ? (
                         <div className="text-center py-8 text-muted-foreground text-sm border border-dashed border-border rounded-xl">
-                          No books match your filters at this location.
+                          {t("No books match your filters at this location.")}
                         </div>
                       ) : (
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
@@ -635,7 +638,7 @@ export default function Dashboard() {
                     className="gap-2 text-muted-foreground"
                     onClick={() => { setEditLibrary(null); setShowSetup(true); }}
                   >
-                    <Plus className="w-4 h-4" /> Add another location
+                    <Plus className="w-4 h-4" /> {t("Add another location")}
                   </Button>
                 </div>
               </div>

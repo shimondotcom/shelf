@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import BookActivation from "../components/BookActivation";
 import RegisterBookViaQR from "../components/RegisterBookViaQR";
+import { t } from "@/i18n";
 
 export default function ScanQR() {
   const { qrId } = useParams();
@@ -67,10 +68,10 @@ export default function ScanQR() {
         <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
           <div className="max-w-sm w-full text-center space-y-4">
             <div className="text-5xl">🏷️</div>
-            <h2 className="font-fraunces text-2xl">Unregistered sticker</h2>
-            <p className="text-muted-foreground text-sm">Sign in as the library owner to link this sticker to a book.</p>
+            <h2 className="font-fraunces text-2xl">{t("Unregistered sticker")}</h2>
+            <p className="text-muted-foreground text-sm">{t("Sign in as the library owner to link this sticker to a book.")}</p>
             <Button onClick={() => api.auth.redirectToLogin(window.location.href)} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
-              Sign In to Register
+              {t("Sign In to Register")}
             </Button>
           </div>
         </div>
@@ -80,9 +81,9 @@ export default function ScanQR() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center flex-col gap-4">
         <div className="text-5xl">🔍</div>
-        <h2 className="font-fraunces text-2xl">Book not found</h2>
-        <p className="text-muted-foreground text-sm">This QR code doesn't match any book in Shelf.</p>
-        <Link to="/"><Button variant="outline">Go Home</Button></Link>
+        <h2 className="font-fraunces text-2xl">{t("Book not found")}</h2>
+        <p className="text-muted-foreground text-sm">{t("This QR code doesn't match any book in Shelf.")}</p>
+        <Link to="/"><Button variant="outline">{t("Go Home")}</Button></Link>
       </div>
     );
   }
@@ -98,18 +99,18 @@ export default function ScanQR() {
           {book.cover_image && (
             <img src={book.cover_image} alt={book.title} className="w-28 mx-auto rounded-lg shadow-md mb-4 object-cover" />
           )}
-          <h1 className="font-fraunces text-2xl font-medium mb-1">{book.title}</h1>
-          {book.author && <p className="text-muted-foreground text-sm mb-1">by {book.author}</p>}
-          {library && <p className="text-xs text-muted-foreground mb-6">from {library.name}</p>}
+          <h1 className="font-fraunces text-2xl font-medium mb-1"><bdi>{book.title}</bdi></h1>
+          {book.author && <p className="text-muted-foreground text-sm mb-1">{t("by {author}", { author: book.author })}</p>}
+          {library && <p className="text-xs text-muted-foreground mb-6">{t("from {name}", { name: library.name })}</p>}
 
           <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
-            <p className="text-sm font-medium">Sign in to borrow this book</p>
-            <p className="text-xs text-muted-foreground">Create an account to add this book to your shelf and track your borrowing.</p>
+            <p className="text-sm font-medium">{t("Sign in to borrow this book")}</p>
+            <p className="text-xs text-muted-foreground">{t("Create an account to add this book to your shelf and track your borrowing.")}</p>
             <Button
               onClick={() => api.auth.redirectToLogin(window.location.href)}
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              Sign In / Create Account
+              {t("Sign In / Create Account")}
             </Button>
           </div>
         </div>
@@ -125,22 +126,22 @@ export default function ScanQR() {
         <div className="max-w-sm w-full text-center">
           <div className="text-5xl mb-3">🎉</div>
           <h1 className="font-fraunces text-2xl font-medium mb-2">
-            {isOwnerRegistration ? "Book registered!" : "You're all set!"}
+            {isOwnerRegistration ? t("Book registered!") : t("You're all set!")}
           </h1>
           <p className="text-muted-foreground text-sm mb-6">
             {isOwnerRegistration
-              ? `"${book.title}" has been added to your library and linked to this sticker.`
-              : `"${book.title}" has been added to your shelf.`}
+              ? t("\"{title}\" has been added to your library and linked to this sticker.", { title: book.title })
+              : t("\"{title}\" has been added to your shelf.", { title: book.title })}
           </p>
           <div className="flex flex-col gap-2">
             <Link to="/dashboard">
               <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
-                {isOwnerRegistration ? "Go to Dashboard" : "Go to My Library"}
+                {isOwnerRegistration ? t("Go to Dashboard") : t("Go to My Library")}
               </Button>
             </Link>
             {!isOwnerRegistration && (
               <Link to="/">
-                <Button variant="ghost" className="w-full text-muted-foreground">Browse more books</Button>
+                <Button variant="ghost" className="w-full text-muted-foreground">{t("Browse more books")}</Button>
               </Link>
             )}
           </div>

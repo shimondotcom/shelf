@@ -3,6 +3,7 @@
 // `api.integrations.Core.*`) so the rest of the app is unchanged.
 import { createClient } from '@supabase/supabase-js';
 import { createEntities, EntityError } from '../../lib/entities.js';
+import { t, tServer } from '@/i18n';
 
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
@@ -50,7 +51,11 @@ async function invoke(name, payload) {
   });
   const text = await res.text();
   let data; try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-  if (!res.ok) throw new EntityError(data?.error || `Request failed (${res.status})`, res.status, data);
+  if (!res.ok) {
+    // Screens show this text, so put it in the visitor's language.
+    const message = data?.error ? tServer(data.error) : t('Request failed ({status})', { status: res.status });
+    throw new EntityError(message, res.status, data?.error ? { ...data, error: message } : data);
+  }
   return { data, status: res.status };
 }
 

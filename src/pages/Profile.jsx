@@ -11,6 +11,8 @@ import { useAuth } from "@/lib/AuthContext";
 import BorrowerScore from "@/components/BorrowerScore";
 import ProfileLendingHistory from "@/components/ProfileLendingHistory";
 import PlanCard from "@/components/billing/PlanCard";
+import LanguageToggle from "@/components/LanguageToggle";
+import { t } from "@/i18n";
 
 export default function Profile() {
   const { user, logout } = useAuth();
@@ -85,13 +87,14 @@ export default function Profile() {
             <LogoMark className="w-7 h-7" />
             <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
           </Link>
+          <LanguageToggle className="ms-auto" />
           <Button
             variant="ghost"
             size="sm"
             className="gap-1.5 text-muted-foreground"
             onClick={() => api.auth.logout(window.location.origin)}
           >
-            <LogOut className="w-4 h-4" /> Sign out
+            <LogOut className="w-4 h-4" /> {t("Sign out")}
           </Button>
         </div>
       </nav>
@@ -100,12 +103,12 @@ export default function Profile() {
         <div className="flex items-center gap-4 mb-8">
           <div className="w-14 h-14 rounded-full bg-accent flex items-center justify-center">
             {user.avatar_url
-              ? <img src={user.avatar_url} alt="avatar" className="w-14 h-14 rounded-full object-cover" />
+              ? <img src={user.avatar_url} alt={t("avatar")} className="w-14 h-14 rounded-full object-cover" />
               : <User className="w-6 h-6 text-primary" />
             }
           </div>
           <div>
-            <h1 className="font-fraunces text-2xl font-medium">{user.full_name || "Your Profile"}</h1>
+            <h1 className="font-fraunces text-2xl font-medium">{user.full_name || t("Your Profile")}</h1>
             <p className="text-sm text-muted-foreground">{user.email}</p>
             <BorrowerScore email={user.email} />
           </div>
@@ -113,34 +116,34 @@ export default function Profile() {
 
         <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">Display Name</Label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Display Name")}</Label>
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Your name")} />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">Username</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Username")}</Label>
             <Input
               value={username}
               onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, ""))}
               placeholder="your-username"
             />
             <p className="text-xs text-muted-foreground mt-1.5">
-              Customize your username to personalize your public shelf link.
+              {t("Customize your username to personalize your public shelf link.")}
             </p>
             {username && (
               <div className="mt-3 flex items-center gap-2 bg-muted/50 border border-border rounded-lg p-2">
                 <span className="text-xs text-muted-foreground truncate flex-1">{shelfUrl}</span>
                 <Button type="button" variant="outline" size="sm" onClick={handleCopy} className="shrink-0 gap-1.5 text-xs">
-                  {copied ? <><Check className="w-3.5 h-3.5" /> Copied</> : <><Copy className="w-3.5 h-3.5" /> Copy</>}
+                  {copied ? <><Check className="w-3.5 h-3.5" /> {t("Copied")}</> : <><Copy className="w-3.5 h-3.5" /> {t("Copy")}</>}
                 </Button>
               </div>
             )}
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">Email</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Email")}</Label>
             <Input value={user.email} disabled className="opacity-60" />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">Phone Number</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Phone Number")}</Label>
             <Input
               type="tel"
               value={phoneNumber}
@@ -149,8 +152,8 @@ export default function Profile() {
             />
             <div className="flex gap-2 mt-2">
               {[
-                { value: "regular", label: "📞 Regular" },
-                { value: "whatsapp", label: "💬 WhatsApp" },
+                { value: "regular", label: t("📞 Regular") },
+                { value: "whatsapp", label: t("💬 WhatsApp") },
               ].map((opt) => (
                 <button
                   key={opt.value}
@@ -167,12 +170,12 @@ export default function Profile() {
               ))}
             </div>
             <p className="text-xs text-muted-foreground mt-1.5">
-              Shared with book owners when you request to borrow, so they can reach you.
+              {t("Shared with book owners when you request to borrow, so they can reach you.")}
             </p>
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">Bio</Label>
-            <Input value={bio} onChange={(e) => setBio(e.target.value)} placeholder="A short bio (optional)" />
+            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Bio")}</Label>
+            <Input value={bio} onChange={(e) => setBio(e.target.value)} placeholder={t("A short bio (optional)")} />
           </div>
           <Button
             onClick={handleSave}
@@ -180,7 +183,7 @@ export default function Profile() {
             className="w-full bg-primary text-primary-foreground hover:bg-primary/90 gap-2"
           >
             <Save className="w-4 h-4" />
-            {saving ? "Saving…" : saved ? "Saved!" : "Save Changes"}
+            {saving ? t("Saving…") : saved ? t("Saved!") : t("Save Changes")}
           </Button>
         </div>
 
@@ -188,25 +191,23 @@ export default function Profile() {
         <div className="mt-8 bg-card border border-border rounded-2xl p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="font-fraunces text-lg font-medium mb-1">Share my books with my groups</h2>
+              <h2 className="font-fraunces text-lg font-medium mb-1">{t("Share my books with my groups")}</h2>
               <p className="text-sm text-muted-foreground">
-                On by default. Everything on your shelf is visible to the lending groups you belong to, so members
-                can request it without adding you as a friend. Books you're currently reading stay private, and you
-                still approve every request.
+                {t("On by default. Everything on your shelf is visible to the lending groups you belong to, so members can request it without adding you as a friend. Books you're currently reading stay private, and you still approve every request.")}
               </p>
             </div>
             <Switch
               checked={shareWithGroups}
               onCheckedChange={handleGroupSharing}
               disabled={savingSharing}
-              aria-label="Share my books with my groups"
+              aria-label={t("Share my books with my groups")}
               className="shrink-0 mt-1"
             />
           </div>
           <p className="text-xs text-muted-foreground mt-3">
             {shareWithGroups
-              ? "Your books appear in your groups automatically — nothing to pick book by book."
-              : "Your books are hidden from every group. Turn this back on to share your whole shelf again."}
+              ? t("Your books appear in your groups automatically — nothing to pick book by book.")
+              : t("Your books are hidden from every group. Turn this back on to share your whole shelf again.")}
           </p>
         </div>
 
@@ -219,9 +220,9 @@ export default function Profile() {
 
         {/* Danger zone */}
         <div className="mt-8 bg-card border border-destructive/30 rounded-2xl p-6">
-          <h2 className="font-fraunces text-lg font-medium text-destructive mb-2">Danger Zone</h2>
+          <h2 className="font-fraunces text-lg font-medium text-destructive mb-2">{t("Danger Zone")}</h2>
           <p className="text-sm text-muted-foreground mb-4">
-            Permanently delete your account. This cannot be undone.
+            {t("Permanently delete your account. This cannot be undone.")}
           </p>
           {!confirmDelete ? (
             <Button
@@ -229,18 +230,18 @@ export default function Profile() {
               className="border-destructive/50 text-destructive hover:bg-destructive/10 gap-2"
               onClick={() => setConfirmDelete(true)}
             >
-              <Trash2 className="w-4 h-4" /> Delete Account
+              <Trash2 className="w-4 h-4" /> {t("Delete Account")}
             </Button>
           ) : (
             <div className="space-y-3">
-              <p className="text-sm font-medium text-destructive">Are you sure? This will remove your account and library.</p>
+              <p className="text-sm font-medium text-destructive">{t("Are you sure? This will remove your account and library.")}</p>
               <div className="flex gap-2">
-                <Button variant="outline" onClick={() => setConfirmDelete(false)} className="flex-1">Cancel</Button>
+                <Button variant="outline" onClick={() => setConfirmDelete(false)} className="flex-1">{t("Cancel")}</Button>
                 <Button
                   onClick={handleDelete}
                   className="flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 >
-                  Yes, delete
+                  {t("Yes, delete")}
                 </Button>
               </div>
             </div>
