@@ -139,13 +139,7 @@ function Nav() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const links = [
-    [t("How it works"), "#how"],
-    [t("Features"), "#features"],
-    [t("Pricing"), "#pricing"],
-    [t("Open source"), "#open-source"],
-    [t("FAQ"), "#faq"],
-  ];
+  // Only links that open their own page belong here, not sections of the homepage.
   return (
     <header className={cn(
       "sticky top-0 z-50 transition-colors",
@@ -153,12 +147,10 @@ function Nav() {
     )}>
       <div className="max-w-6xl mx-auto safe-x h-16 flex items-center justify-between gap-4">
         <Logo />
-        <nav className="hidden lg:flex items-center gap-6 xl:gap-7 text-sm text-muted-foreground whitespace-nowrap">
-          {links.map(([l, h]) => (
-            <a key={h} href={h} className="hover:text-foreground transition-colors">{l}</a>
-          ))}
-        </nav>
-        <div className="flex items-center gap-1 sm:gap-2">
+        <nav className="flex items-center gap-1 sm:gap-2">
+          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex text-muted-foreground">
+            <a href="/plan">{t("Pricing")}</a>
+          </Button>
           <LanguageToggle />
           <a
             href={REPO_URL}
@@ -174,22 +166,18 @@ function Nav() {
             {t("Start your shelf")}
           </Button>
           <button
-            className="lg:hidden -me-2 p-2 text-foreground min-touch flex items-center justify-center"
+            className="sm:hidden -me-2 p-2 text-foreground min-touch flex items-center justify-center"
             aria-label={open ? t("Close menu") : t("Open menu")}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
-        </div>
+        </nav>
       </div>
       {open && (
-        <div className="lg:hidden border-t border-border bg-background safe-x pb-4">
-          {links.map(([l, h]) => (
-            <a key={h} href={h} onClick={() => setOpen(false)} className="block py-3 text-base font-medium border-b border-border/60">
-              {l}
-            </a>
-          ))}
+        <div className="sm:hidden border-t border-border bg-background safe-x pb-4">
+          <a href="/plan" className="block py-3 text-base font-medium border-b border-border/60">{t("Pricing")}</a>
           <button onClick={signIn} className="block w-full text-start py-3 text-base font-medium">{t("Sign in")}</button>
         </div>
       )}
