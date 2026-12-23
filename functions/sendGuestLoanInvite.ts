@@ -1,6 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
-import { renderEmail, paragraph, bookCard, button, divider, subheading, esc } from "./shared/emailLayout.ts";
+import { paragraph, button, divider, subheading, esc } from "./shared/emailLayout.ts";
+import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -27,35 +28,39 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Email is not configured.' }, { status: 500 });
     }
 
-    const lender = lender_name || 'A friend';
+    // The guest has no account, so write to them in the language of the person lending the book.
+    const me = await api.auth.me();
+    const { t, subjectLine, formatDate, renderEmail, bookCard } = emailKit(await emailLang(api, guest_email, me?.email));
+
+    const lender = lender_name || t("A friend");
     const dueDateFormatted = due_date
-      ? new Date(due_date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+      ? formatDate(due_date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
       : null;
 
     const confirmUrl = `${APP_URL()}/guest-loan/${token}`;
     const joinUrl = `${APP_URL()}/welcome`;
 
     const html = renderEmail({
-      preheader: `${lender} lent you "${book_title}". Let them know it reached you, no account needed.`,
-      eyebrow: 'A book for you',
-      heading: `${guest_name || 'Hello'}, ${lender} lent you a book`,
+      preheader: t("{lender} lent you \"{bookTitle}\". Let them know it reached you, no account needed.", { lender, bookTitle: book_title }),
+      eyebrow: t("A book for you"),
+      heading: t("{guestName}, {lender} lent you a book", { guestName: guest_name || t('Hello'), lender }),
       bodyHtml:
-        paragraph(`Here's what you have, and how to let ${esc(lender)} know you got it.`, { muted: true }) +
+        paragraph(t("Here's what you have, and how to let {lender} know you got it.", { lender: esc(lender) }), { muted: true }) +
         bookCard({
           title: book_title,
           author: book_author,
           metaHtml: [
-            `Lent to you by <strong>${esc(lender)}</strong>`,
-            dueDateFormatted ? `Due back <strong>${esc(dueDateFormatted)}</strong>` : '',
+            t("Lent to you by <strong>{lender}</strong>", { lender: esc(lender) }),
+            dueDateFormatted ? t("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }) : '',
           ],
         }) +
-        paragraph(`Let ${esc(lender)} know the book reached you. One tap, no account needed:`),
-      cta: { label: 'Confirm I received it', url: confirmUrl },
+        paragraph(t("Let {lender} know the book reached you. One tap, no account needed:", { lender: esc(lender) })),
+      cta: { label: t("Confirm I received it"), url: confirmUrl },
       afterCtaHtml:
         divider() +
-        subheading('Want to keep track of it?') +
-        paragraph(`Create a Shelf account with this email address and the loan shows up on your own shelf, with due-date reminders.`, { muted: true }) +
-        button('Create your account', joinUrl, 'secondary'),
+        subheading(t("Want to keep track of it?")) +
+        paragraph(t("Create a Shelf account with this email address and the loan shows up on your own shelf, with due-date reminders."), { muted: true }) +
+        button(t("Create your account"), joinUrl, 'secondary'),
     });
 
     const res = await fetch("https://api.resend.com/emails", {
@@ -67,7 +72,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         from: RESEND_FROM,
         to: guest_email,
-        subject: `${lender} lent you "${book_title}" 📚`,
+        subject: subjectLine(t("{lender} lent you \"{bookTitle}\" 📚", { lender, bookTitle: book_title })),
         html: appendUnsubscribeLink(html, guest_email),
       }),
       signal: AbortSignal.timeout(15000),

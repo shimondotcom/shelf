@@ -54,7 +54,7 @@ export function appendUnsubscribeLink(html, email, label = "Unsubscribe") {
   const unsubscribeUrl = `${APP_URL()}/unsubscribe/${token}`;
   const settingsUrl = `${APP_URL()}/dashboard`;
   if (html && html.includes(FOOTER_MARKER)) {
-    return html.replace(FOOTER_MARKER, footerLinksHtml({ unsubscribeUrl, settingsUrl, label }));
+    return html.replace(FOOTER_MARKER, footerLinksHtml({ unsubscribeUrl, settingsUrl, label, lang: /<html lang="he"/.test(html) ? "he" : "en" }));
   }
   const footer = legacyFooterHtml({ appUrl: APP_URL(), unsubscribeUrl, settingsUrl, label });
   if (html && html.includes("</body>")) {

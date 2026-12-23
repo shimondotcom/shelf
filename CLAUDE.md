@@ -23,6 +23,8 @@ Stack: React + Vite on **Vercel**, **Supabase** (Postgres, auth, storage), **Res
   - People are linked by **email**, not user id (`owner_email`, `borrower_email`, …). `public.users` holds profiles; `auth_user_id` links to Supabase Auth.
   - `public.is_admin()` checks `users.role = 'admin'`.
 - **Email:** Resend, from `hello@shelf.is`. Templates are inline HTML in the functions, plus the `email_templates` table. Sign-in codes are sent by Supabase Auth through Resend SMTP.
+  - Emails go out in the recipient's language (`users.locale`, set at sign-up and in the profile): build them with `emailKit(await emailLang(api, to))` from `functions/shared/emailLanguage.ts` and add the Hebrew to `emailHebrew.ts`.
+  - The sign-in code emails come from `scripts/auth-emails.mjs` and must be pasted into the Supabase dashboard (`supabase/templates/README.md`).
 - **Billing (Shelf Plus):** Stripe, on only when `STRIPE_SECRET_KEY` is set (off = unlimited, for self-hosters). Limits and prices in `functions/shared/plans.ts`; Stripe calls in `functions/shared/stripe.ts` (no SDK); webhook `api/billing/webhook.js` writes `subscriptions`; AI photo scans are counted in `usage_events`. Gate new paid features with `planFor`.
 - **AI:** `server/llm.js` (Claude Sonnet via Vercel AI Gateway), used by `extractBooksFromShelf`.
 

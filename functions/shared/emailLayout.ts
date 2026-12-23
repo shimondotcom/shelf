@@ -9,6 +9,10 @@
 //
 // Everything here is plain string building with no runtime dependencies, so it
 // also runs in the browser (the admin email-template editor imports it).
+//
+// Helpers whose words or direction depend on the language take a trailing `lang`
+// ("en" or "he"). Emails get them with it filled in from emailKit() in emailLanguage.ts.
+import { translator } from "./emailText.ts";
 
 export const COLORS = {
   paper: "#F6F1E7",
@@ -28,6 +32,9 @@ export const FONT_SERIF = "Georgia,'Times New Roman',Times,serif";
 export const FOOTER_MARKER = "<!--shelf:footer-->";
 
 const C = COLORS;
+
+// Where a line starts and ends: Hebrew emails run right to left.
+const sides = (lang) => (lang === "he" ? { start: "right", end: "left" } : { start: "left", end: "right" });
 
 function envAppUrl() {
   try {
@@ -70,8 +77,9 @@ export function paragraph(html, opts: { muted?: boolean; small?: boolean; align?
 }
 export const p = paragraph;
 
-export function greeting(name) {
-  return paragraph(`Hi ${esc(name || "there")},`);
+export function greeting(name, lang = "en") {
+  const { t } = translator(lang);
+  return paragraph(t("Hi {name},", { name: esc(name || t("there")) }));
 }
 
 // Bold inline text (escaped).
@@ -85,8 +93,8 @@ export function link(label, url) {
 }
 
 // Sign-off line, e.g. "Happy reading!" + "The Shelf team".
-export function signoff(line = "Happy reading!") {
-  return `<p style="margin:24px 0 0;font-family:${FONT_SANS};font-size:16px;line-height:1.6;color:${C.ink};">${esc(line)}<br><span style="color:${C.muted};">The Shelf team</span></p>`;
+export function signoff(line = "Happy reading!", lang = "en") {
+  return `<p style="margin:24px 0 0;font-family:${FONT_SANS};font-size:16px;line-height:1.6;color:${C.ink};">${esc(line)}<br><span style="color:${C.muted};">${translator(lang).t("The Shelf team")}</span></p>`;
 }
 
 // Bulletproof button. variant: "primary" (green), "secondary" (outlined), "brass".
@@ -139,22 +147,23 @@ function isAbsoluteUrl(u) {
 
 // "Book card": cover (if any) + title + author (+ optional meta lines) in a tinted box.
 // metaHtml: array of HTML strings shown under the author.
-export function bookCard(book: { title?: string; author?: string; cover?: string; url?: string; metaHtml?: string[]; label?: string }) {
+export function bookCard(book: { title?: string; author?: string; cover?: string; url?: string; metaHtml?: string[]; label?: string }, lang = "en") {
+  const { t, asIs } = translator(lang);
   const cover = isAbsoluteUrl(book.cover) ? coverImg(book.cover, book.title, 64, 96) : coverPlaceholder(64, 96);
   const coverCell = book.url ? `<a href="${escUrl(book.url)}" target="_blank" style="text-decoration:none;">${cover}</a>` : cover;
   const title = book.url
-    ? `<a href="${escUrl(book.url)}" target="_blank" style="color:${C.ink};text-decoration:none;">${esc(book.title || "Untitled")}</a>`
-    : esc(book.title || "Untitled");
+    ? `<a href="${escUrl(book.url)}" target="_blank" style="color:${C.ink};text-decoration:none;">${asIs(esc(book.title || t("Untitled")))}</a>`
+    : asIs(esc(book.title || t("Untitled")));
   const meta = (book.metaHtml || []).filter(Boolean)
     .map((m) => `<div style="margin-top:6px;font-family:${FONT_SANS};font-size:14px;line-height:1.5;color:${C.ink};">${m}</div>`).join("");
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;border-collapse:separate;">
   <tr><td bgcolor="${C.tint}" style="background:${C.tint};border-radius:12px;padding:16px;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-      <td width="64" valign="top" style="width:64px;vertical-align:top;padding-right:16px;">${coverCell}</td>
+      <td width="64" valign="top" style="width:64px;vertical-align:top;padding-${sides(lang).end}:16px;">${coverCell}</td>
       <td valign="middle" style="vertical-align:middle;">
         ${book.label ? `<div style="font-family:${FONT_SANS};font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${C.green};margin-bottom:4px;">${esc(book.label)}</div>` : ""}
         <div style="font-family:${FONT_SERIF};font-size:18px;line-height:1.3;font-weight:700;color:${C.ink};">${title}</div>
-        ${book.author ? `<div style="margin-top:2px;font-family:${FONT_SANS};font-size:14px;line-height:1.4;color:${C.muted};">by ${esc(book.author)}</div>` : ""}
+        ${book.author ? `<div style="margin-top:2px;font-family:${FONT_SANS};font-size:14px;line-height:1.4;color:${C.muted};">${t("by {author}", { author: esc(book.author) })}</div>` : ""}
         ${meta}
       </td>
     </tr></table>
@@ -180,10 +189,12 @@ export function callout(html, tone: string = "paper") {
 }
 
 // A quoted personal note (e.g. the lender's message). `text` is escaped.
-export function quote(text, attribution?: string) {
+export function quote(text, attribution?: string, lang = "en") {
+  const { asIs } = translator(lang);
+  const { start } = sides(lang);
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px;">
-  <tr><td style="border-left:3px solid ${C.brass};padding:4px 0 4px 16px;font-family:${FONT_SERIF};font-size:17px;line-height:1.55;font-style:italic;color:${C.ink};">
-    &ldquo;${esc(text)}&rdquo;${attribution ? `<div style="margin-top:6px;font-family:${FONT_SANS};font-size:13px;font-style:normal;color:${C.muted};">— ${esc(attribution)}</div>` : ""}
+  <tr><td style="border-${start}:3px solid ${C.brass};padding:${start === "left" ? "4px 0 4px 16px" : "4px 16px 4px 0"};font-family:${FONT_SERIF};font-size:17px;line-height:1.55;font-style:italic;color:${C.ink};">
+    &ldquo;${asIs(esc(text))}&rdquo;${attribution ? `<div style="margin-top:6px;font-family:${FONT_SANS};font-size:13px;font-style:normal;color:${C.muted};">— ${esc(attribution)}</div>` : ""}
   </td></tr>
 </table>`;
 }
@@ -199,10 +210,11 @@ export function subheading(html) {
 }
 
 // Bulleted / numbered list. items are HTML strings.
-export function list(items: string[], ordered = false) {
+export function list(items: string[], ordered = false, lang = "en") {
+  const { start } = sides(lang);
   const tag = ordered ? "ol" : "ul";
-  const lis = items.map((i) => `<li style="margin:0 0 8px;padding-left:4px;">${i}</li>`).join("");
-  return `<${tag} style="margin:0 0 20px;padding-left:22px;font-family:${FONT_SANS};font-size:15px;line-height:1.6;color:${C.ink};">${lis}</${tag}>`;
+  const lis = items.map((i) => `<li style="margin:0 0 8px;padding-${start}:4px;">${i}</li>`).join("");
+  return `<${tag} style="margin:0 0 20px;padding-${start}:22px;font-family:${FONT_SANS};font-size:15px;line-height:1.6;color:${C.ink};">${lis}</${tag}>`;
 }
 
 // Stars for a 1–5 rating.
@@ -223,7 +235,7 @@ export function coverGrid(books: Array<{ title?: string; author?: string; cover?
   const cell = (b) => {
     const img = isAbsoluteUrl(b.cover) ? coverImg(b.cover, b.title, W, H) : coverPlaceholder(W, H);
     const inner = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;"><tr><td align="center">${img}</td></tr></table>
-      <div style="margin:8px auto 0;max-width:120px;font-family:${FONT_SANS};font-size:12px;line-height:1.35;font-weight:700;color:${C.ink};">${esc(b.title || "")}</div>
+      <div dir="auto" style="margin:8px auto 0;max-width:120px;font-family:${FONT_SANS};font-size:12px;line-height:1.35;font-weight:700;color:${C.ink};">${esc(b.title || "")}</div>
       ${b.author ? `<div style="margin:2px auto 0;max-width:120px;font-family:${FONT_SANS};font-size:11px;line-height:1.35;color:${C.muted};">${esc(b.author)}</div>` : ""}`;
     return `<td width="${pct}%" valign="top" align="center" style="width:${pct}%;padding:10px 4px;vertical-align:top;text-align:center;">${
       b.url ? `<a href="${escUrl(b.url)}" target="_blank" style="text-decoration:none;display:block;">${inner}</a>` : inner
@@ -246,8 +258,9 @@ function spine(color, height) {
   return `<td valign="bottom" style="vertical-align:bottom;padding:0 2px 0 0;"><div style="width:6px;height:${height}px;line-height:${height}px;font-size:0;background:${color};border-radius:1px 1px 0 0;">&nbsp;</div></td>`;
 }
 
-function header(appUrl) {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
+function header(appUrl, lang) {
+  // The logo keeps its left-to-right order in every language.
+  return `<table role="presentation"${lang === "he" ? ` dir="ltr"` : ""} cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
   <tr>
     <td valign="bottom" style="vertical-align:bottom;padding-right:10px;">
       <a href="${escUrl(appUrl)}" target="_blank" style="text-decoration:none;">
@@ -276,23 +289,28 @@ export type RenderEmailOptions = {
   footerNote?: string;    // HTML line above the footer links ("You're receiving this because…")
   appUrl?: string;        // overrides APP_URL for header/footer links
   title?: string;         // <title>
+  lang?: string;          // "en" (default) or "he", which also lays the email out right to left
 };
 
 export function renderEmail(opts: RenderEmailOptions = {}) {
   const appUrl = opts.appUrl || envAppUrl();
+  const lang = opts.lang || "en";
+  const { start, end } = sides(lang);
+  // Gmail drops the attributes of <html> and <body>, so the tables carry the direction too.
+  const dir = lang === "he" ? ` dir="rtl"` : "";
   const headingInner = opts.headingHtml || esc(opts.heading || "");
   const pre = opts.preheader
     ? `<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;color:${C.paper};">${esc(opts.preheader)}${"&#847;&zwnj;&nbsp;".repeat(60)}</div>`
     : "";
   const eyebrow = opts.eyebrow
-    ? `<div style="margin:0 0 10px;font-family:${FONT_SANS};font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${C.green};"><span style="display:inline-block;width:18px;height:3px;line-height:3px;font-size:0;background:${C.brass};vertical-align:middle;margin-right:8px;border-radius:2px;">&nbsp;</span>${esc(opts.eyebrow)}</div>`
+    ? `<div style="margin:0 0 10px;font-family:${FONT_SANS};font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${C.green};"><span style="display:inline-block;width:18px;height:3px;line-height:3px;font-size:0;background:${C.brass};vertical-align:middle;margin-${end}:8px;border-radius:2px;">&nbsp;</span>${esc(opts.eyebrow)}</div>`
     : "";
   const h1 = headingInner
     ? `<h1 class="sh-h1" style="margin:0 0 20px;font-family:${FONT_SERIF};font-size:28px;line-height:1.25;font-weight:700;color:${C.ink};letter-spacing:-0.3px;">${headingInner}</h1>`
     : "";
 
   return `<!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<html lang="${lang}"${dir} xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -310,16 +328,16 @@ export function renderEmail(opts: RenderEmailOptions = {}) {
 </head>
 <body style="margin:0;padding:0;background:${C.paper};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
 ${pre}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.paper}" style="background:${C.paper};">
+<table role="presentation"${dir} width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.paper}" style="background:${C.paper};">
   <tr>
     <td align="center" class="sh-outer" style="padding:32px 16px 40px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%;">
-        <tr><td align="center" style="padding:0 0 20px;">${header(appUrl)}</td></tr>
+        <tr><td align="center" style="padding:0 0 20px;">${header(appUrl, lang)}</td></tr>
         <tr>
           <td bgcolor="${C.card}" style="background:${C.card};border:1px solid ${C.border};border-radius:16px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td class="sh-pad" style="padding:40px 40px 36px;font-family:${FONT_SANS};font-size:16px;line-height:1.6;color:${C.ink};text-align:left;">
+                <td class="sh-pad"${dir} style="padding:40px 40px 36px;font-family:${FONT_SANS};font-size:16px;line-height:1.6;color:${C.ink};text-align:${start};">
                   ${eyebrow}${h1}
                   ${opts.bodyHtml || ""}
                   ${buttons(opts.cta, opts.secondaryCta, opts.ctaAlign)}
@@ -333,7 +351,7 @@ ${pre}
           <td align="center" style="padding:24px 20px 0;font-family:${FONT_SANS};font-size:12px;line-height:1.6;color:${C.muted};text-align:center;">
             ${opts.footerNote ? `<p style="margin:0 0 10px;">${opts.footerNote}</p>` : ""}
             ${FOOTER_MARKER}
-            <p style="margin:0;"><a href="${escUrl(appUrl)}" target="_blank" style="font-family:${FONT_SERIF};font-weight:700;color:${C.green};text-decoration:none;">Shelf</a> &nbsp;·&nbsp; Lend and borrow books with friends</p>
+            <p style="margin:0;"><a href="${escUrl(appUrl)}" target="_blank" style="font-family:${FONT_SERIF};font-weight:700;color:${C.green};text-decoration:none;">Shelf</a> &nbsp;·&nbsp; ${translator(lang).t("Lend and borrow books with friends")}</p>
           </td>
         </tr>
       </table>
@@ -345,9 +363,10 @@ ${pre}
 }
 
 // Footer links block used by appendUnsubscribeLink (kept here so styles live in one place).
-export function footerLinksHtml({ unsubscribeUrl, settingsUrl, label = "Unsubscribe" }) {
+export function footerLinksHtml({ unsubscribeUrl, settingsUrl, label = "Unsubscribe", lang = "en" }) {
+  const { t } = translator(lang);
   const a = `color:${C.muted};text-decoration:underline;`;
-  return `<p style="margin:0 0 10px;font-family:${FONT_SANS};font-size:12px;line-height:1.6;color:${C.muted};"><a href="${escUrl(unsubscribeUrl)}" target="_blank" style="${a}">${esc(label)}</a> &nbsp;·&nbsp; <a href="${escUrl(settingsUrl)}" target="_blank" style="${a}">Email settings</a></p>`;
+  return `<p style="margin:0 0 10px;font-family:${FONT_SANS};font-size:12px;line-height:1.6;color:${C.muted};"><a href="${escUrl(unsubscribeUrl)}" target="_blank" style="${a}">${esc(t(label))}</a> &nbsp;·&nbsp; <a href="${escUrl(settingsUrl)}" target="_blank" style="${a}">${t("Email settings")}</a></p>`;
 }
 
 // Standalone footer (for legacy HTML that wasn't built with renderEmail, e.g. old DB templates).

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/api/client";
-import { rich, t, tServer } from "@/i18n";
+import { lang, rich, t, tServer } from "@/i18n";
 
 // Sign in: email a 6-digit code, or continue with Google.
 // Existing users land on their existing data because accounts are matched by email.
@@ -33,7 +33,8 @@ export default function Login() {
     setError("");
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim().toLowerCase(),
-      options: { shouldCreateUser: true, emailRedirectTo: window.location.origin + next },
+      // `data` is only used for new accounts: it sets the language of their first email.
+      options: { shouldCreateUser: true, emailRedirectTo: window.location.origin + next, data: { language: lang } },
     });
     setBusy(false);
     if (error) return setError(tServer(error.message));

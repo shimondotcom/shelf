@@ -1,7 +1,8 @@
 // Generated from functions/sendWeeklyCommunityUpdate.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
-import { renderEmail, greeting, paragraph, sectionTitle, coverGrid, esc, escUrl } from "../shared/emailLayout.js";
+import { paragraph, sectionTitle, coverGrid, esc, escUrl } from "../shared/emailLayout.js";
+import { emailKit, userLang } from "../shared/emailLanguage.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -18,7 +19,7 @@ async function sendEmail({ to, subject, html }) {
   if (!res.ok) throw new Error(`Resend error: ${await res.text()}`);
   return res.json();
 }
-function sectionHtml({ heading, books, libraries }) {
+function sectionHtml({ heading, books, libraries, t }) {
   if (books.length === 0) return "";
   const byOwner = {};
   for (const book of books) {
@@ -36,24 +37,25 @@ function sectionHtml({ heading, books, libraries }) {
     html += `
       <div style="margin:0 0 20px;">
         <div style="font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;color:#1F1A14;margin:0 0 2px;">
-          <a href="${escUrl(shelfUrl)}" style="color:#1F1A14;text-decoration:none;">${esc(lib.owner_name || lib.owner_email.split("@")[0])}'s shelf</a>
+          <a href="${escUrl(shelfUrl)}" style="color:#1F1A14;text-decoration:none;">${t("{sender}'s shelf", { sender: esc(lib.owner_name || lib.owner_email.split("@")[0]) })}</a>
         </div>
         ${coverGrid(preview.map((book) => ({ title: book.title, author: book.author, cover: book.cover_image, url: shelfUrl })))}
       </div>`;
   }
   return html;
 }
-function buildEmail({ recipientName, newBooks, availableAgain, libraries, friendCount }) {
-  const newSection = sectionHtml({ heading: "New on the shelf", books: newBooks, libraries });
-  const availSection = sectionHtml({ heading: "Back & available", books: availableAgain, libraries });
+function buildEmail({ recipientName, newBooks, availableAgain, libraries, friendCount, kit }) {
+  const { t, tn, renderEmail, greeting } = kit;
+  const newSection = sectionHtml({ heading: t("New on the shelf"), books: newBooks, libraries, t });
+  const availSection = sectionHtml({ heading: t("Back & available"), books: availableAgain, libraries, t });
   return renderEmail({
     appUrl,
-    preheader: `New books and newly available ones from your friends this week.`,
-    eyebrow: "Weekly update",
-    heading: "Your week on Shelf",
-    bodyHtml: greeting(recipientName) + paragraph(`Here's what's new across your ${friendCount} friend${friendCount !== 1 ? "s" : ""}'s ${friendCount !== 1 ? "shelves" : "shelf"} this week.`, { margin: "0" }) + newSection + availSection,
-    cta: { label: "Browse your friends' books", url: `${appUrl}/dashboard` },
-    footerNote: `You're receiving this because you have friends on Shelf. Weekly digest every Monday.`
+    preheader: t("New books and newly available ones from your friends this week."),
+    eyebrow: t("Weekly update"),
+    heading: t("Your week on Shelf"),
+    bodyHtml: greeting(recipientName) + paragraph(tn(friendCount, "Here's what's new across your {count} friend's shelf this week.", "Here's what's new across your {count} friends' shelves this week."), { margin: "0" }) + newSection + availSection,
+    cta: { label: t("Browse your friends' books"), url: `${appUrl}/dashboard` },
+    footerNote: t("You're receiving this because you have friends on Shelf. Weekly digest every Monday.")
   });
 }
 var stdin_default = (async (req) => {
@@ -99,7 +101,9 @@ var stdin_default = (async (req) => {
         skipped++;
         continue;
       }
+      const kit = emailKit(userLang(user));
       const html = buildEmail({
+        kit,
         recipientName: user.full_name?.split(" ")[0] || user.email.split("@")[0],
         newBooks,
         availableAgain,
@@ -107,7 +111,7 @@ var stdin_default = (async (req) => {
         friendCount: friendEmails.length
       });
       const totalCount = newBooks.length + availableAgain.length;
-      const subject = `\u{1F4DA} ${totalCount} book${totalCount !== 1 ? "s" : ""} update${totalCount !== 1 ? "s" : ""} from your friends this week`;
+      const subject = kit.subjectLine(kit.tn(totalCount, "\u{1F4DA} {count} book update from your friends this week", "\u{1F4DA} {count} book updates from your friends this week"));
       try {
         await sendEmail({ to: user.email, subject, html });
         emailsSent++;

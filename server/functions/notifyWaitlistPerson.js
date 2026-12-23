@@ -1,7 +1,8 @@
 // Generated from functions/notifyWaitlistPerson.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
-import { renderEmail, greeting, paragraph, bookCard } from "../shared/emailLayout.js";
+import { paragraph } from "../shared/emailLayout.js";
+import { emailKit, emailLang } from "../shared/emailLanguage.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -20,17 +21,18 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "Only the book owner can notify the waitlist" }, { status: 403 });
     }
     const title = book.title || entry.book_title || "A book";
+    const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, entry.email, me.email));
     const html = appendUnsubscribeLink(renderEmail({
-      preheader: `"${title}" is available to borrow. Request it before someone else does.`,
-      eyebrow: "Waitlist",
-      heading: "Good news: it\u2019s available",
-      bodyHtml: greeting(entry.name) + paragraph(`A book you were waiting for is now available to borrow.`) + bookCard({ title, author: book.author, cover: book.cover_image }) + paragraph(`Head to Shelf to request it before someone else does!`),
-      cta: { label: "Open Shelf", url: `${appUrl}/book/${book.id}` }
+      preheader: t('"{title}" is available to borrow. Request it before someone else does.', { title }),
+      eyebrow: t("Waitlist"),
+      heading: t("Good news: it\u2019s available"),
+      bodyHtml: greeting(entry.name) + paragraph(t("A book you were waiting for is now available to borrow.")) + bookCard({ title, author: book.author, cover: book.cover_image }) + paragraph(t("Head to Shelf to request it before someone else does!")),
+      cta: { label: t("Open Shelf"), url: `${appUrl}/book/${book.id}` }
     }), entry.email);
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${RESEND_API_KEY}` },
-      body: JSON.stringify({ from: RESEND_FROM, to: entry.email, subject: `"${title}" is now available on Shelf!`, html })
+      body: JSON.stringify({ from: RESEND_FROM, to: entry.email, subject: subjectLine(t('"{title}" is now available on Shelf!', { title })), html })
     });
     if (!res.ok) throw new Error(`Resend error: ${await res.text()}`);
     await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });

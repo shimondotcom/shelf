@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
-import { renderEmail, greeting, paragraph, bookCard } from "./shared/emailLayout.ts";
+import { paragraph } from "./shared/emailLayout.ts";
+import { emailKit, userLang } from "./shared/emailLanguage.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -28,20 +29,21 @@ function parseUTC(s) {
   return new Date(hasZone ? s : s + "Z");
 }
 
-function buildEmail({ recipientName, book }) {
+function buildEmail({ recipientName, book, kit }) {
+  const { t, renderEmail, greeting, bookCard } = kit;
   const makeAvailableUrl = `${appUrl}/make-available/${book.id}`;
   return renderEmail({
     appUrl,
-    preheader: `Finished "${book.title}"? Freeing it up lets your friends borrow it.`,
-    eyebrow: 'Quick check-in',
-    heading: 'Still reading this one?',
+    preheader: t("Finished \"{title}\"? Freeing it up lets your friends borrow it.", { title: book.title }),
+    eyebrow: t("Quick check-in"),
+    heading: t("Still reading this one?"),
     bodyHtml:
       greeting(recipientName) +
-      paragraph(`You marked this book as <strong>currently reading</strong> a little while ago. If you've finished, freeing it up lets your friends borrow it.`) +
+      paragraph(t("You marked this book as <strong>currently reading</strong> a little while ago. If you've finished, freeing it up lets your friends borrow it.")) +
       bookCard({ title: book.title, author: book.author, cover: book.cover_image }),
-    cta: { label: 'Make it available to borrow', url: makeAvailableUrl },
-    afterCtaHtml: paragraph('Still reading? No action needed. Just keep enjoying it.', { muted: true, small: true, margin: '12px 0 0' }),
-    footerNote: 'A friendly check-in from Shelf to keep your library fresh.',
+    cta: { label: t("Make it available to borrow"), url: makeAvailableUrl },
+    afterCtaHtml: paragraph(t("Still reading? No action needed. Just keep enjoying it."), { muted: true, small: true, margin: '12px 0 0' }),
+    footerNote: t("A friendly check-in from Shelf to keep your library fresh."),
   });
 }
 
@@ -64,19 +66,24 @@ Deno.serve(async (req) => {
     // Resolve owner display names.
     const allUsers = await api.asServiceRole.entities.User.list();
     const nameByEmail = {};
+    const langByEmail = {};
     for (const u of allUsers) {
-      if (u.email) nameByEmail[u.email.toLowerCase()] = u.full_name?.split(' ')[0] || u.email.split('@')[0];
+      if (!u.email) continue;
+      nameByEmail[u.email.toLowerCase()] = u.full_name?.split(' ')[0] || u.email.split('@')[0];
+      langByEmail[u.email.toLowerCase()] = userLang(u);
     }
 
     let emailsSent = 0;
     for (const book of stale) {
       const ownerEmail = book.owner_email;
       if (!ownerEmail) continue;
+      const kit = emailKit(langByEmail[ownerEmail.toLowerCase()]);
+      const { t, subjectLine } = kit;
       try {
         await sendEmail({
           to: ownerEmail,
-          subject: `📚 Still reading "${book.title}"?`,
-          html: buildEmail({ recipientName: nameByEmail[ownerEmail.toLowerCase()], book }),
+          subject: subjectLine(t("📚 Still reading \"{title}\"?", { title: book.title })),
+          html: buildEmail({ recipientName: nameByEmail[ownerEmail.toLowerCase()], book, kit }),
         });
         emailsSent++;
       } catch (err) {

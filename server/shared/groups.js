@@ -1,4 +1,5 @@
-import { renderEmail, paragraph, strong, esc } from "./emailLayout.js";
+import { paragraph, strong, esc } from "./emailLayout.js";
+import { emailKit, emailLang } from "./emailLanguage.js";
 const APP_URL = () => (Deno.env.get("APP_URL") || "https://shelf.is").replace(/\/+$/, "");
 const normEmail = (email) => (email || "").trim().toLowerCase();
 function newToken() {
@@ -64,18 +65,19 @@ async function groupSharedBooks(api, groupId) {
   });
 }
 const inviteUrl = (token) => `${APP_URL()}/group-invite/${token}`;
-async function sendGroupInviteEmail({ to, groupName, inviterName, token }) {
+async function sendGroupInviteEmail(api, { to, groupName, inviterName, inviterEmail, token }) {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   if (!apiKey || !to) return { sent: false };
+  const { t, subjectLine, renderEmail } = emailKit(await emailLang(api, to, inviterEmail));
   const link = inviteUrl(token);
   const html = renderEmail({
     appUrl: APP_URL(),
-    preheader: `${inviterName || "A Shelf member"} invited you to ${groupName}, a private lending group on Shelf.`,
-    eyebrow: "Group invitation",
-    heading: `You're invited to ${groupName}`,
-    bodyHtml: paragraph(`${esc(inviterName || "A Shelf member")} invited you to join ${strong(groupName)}, a private lending group on Shelf.`) + paragraph(`Members share books with each other, so you can borrow from people in your community without adding them one by one.`),
-    cta: { label: "Review the invitation", url: link },
-    afterCtaHtml: paragraph(`If you don't have a Shelf account yet, signing up takes a minute and this invitation will be waiting.`, { muted: true, small: true, margin: "16px 0 0" })
+    preheader: t("{inviterName} invited you to {groupName}, a private lending group on Shelf.", { inviterName: inviterName || t("A Shelf member"), groupName }),
+    eyebrow: t("Group invitation"),
+    heading: t("You're invited to {groupName}", { groupName }),
+    bodyHtml: paragraph(t("{inviterName} invited you to join {groupName}, a private lending group on Shelf.", { inviterName: esc(inviterName || t("A Shelf member")), groupName: strong(groupName) })) + paragraph(t("Members share books with each other, so you can borrow from people in your community without adding them one by one.")),
+    cta: { label: t("Review the invitation"), url: link },
+    afterCtaHtml: paragraph(t("If you don't have a Shelf account yet, signing up takes a minute and this invitation will be waiting."), { muted: true, small: true, margin: "16px 0 0" })
   });
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -83,7 +85,7 @@ async function sendGroupInviteEmail({ to, groupName, inviterName, token }) {
     body: JSON.stringify({
       from: "Shelf <hello@shelf.is>",
       to,
-      subject: `You're invited to join ${groupName} on Shelf`,
+      subject: subjectLine(t("You're invited to join {groupName} on Shelf", { groupName })),
       html
     })
   });

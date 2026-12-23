@@ -1,6 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
-import { renderEmail, paragraph, sectionTitle, subheading, coverGrid, divider, list, link, esc, escUrl } from "./shared/emailLayout.ts";
+import { paragraph, sectionTitle, subheading, coverGrid, divider, link, esc, escUrl } from "./shared/emailLayout.ts";
+import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -40,6 +41,10 @@ Deno.serve(async (req) => {
       return Response.json({ success: true, skipped: 'unsubscribed' });
     }
 
+    // Someone without an account gets the invitation in the language of the friend inviting them.
+    const me = await api.auth.me();
+    const { t, subjectLine, renderEmail, list } = emailKit(await emailLang(api, to, me?.email));
+
     // The button should send invitees into account creation + onboarding, not the
     // public shelf. Fall back to a /welcome route on the app if no invite_url given.
     const appUrlBase = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -58,10 +63,10 @@ Deno.serve(async (req) => {
         }
         return { title: book.title, author: book.author, cover: imageUrl, url: ctaUrl };
       });
-      bookPreviewHtml = sectionTitle('A few books on their shelf') + coverGrid(previewBooks);
+      bookPreviewHtml = sectionTitle(t("A few books on their shelf")) + coverGrid(previewBooks);
     }
 
-    const subject = `${sender_name} invited you to browse their bookshelf on Shelf`;
+    const subject = subjectLine(t("{senderName} invited you to browse their bookshelf on Shelf", { senderName: sender_name }));
     const appHome = Deno.env.get("APP_URL") || "https://shelf.is";
 
     const statCell = (value, label) => `
@@ -71,30 +76,30 @@ Deno.serve(async (req) => {
       </td>`;
     const statsHtml = `
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 8px;border-collapse:separate;border-spacing:0;">
-        <tr>${statCell(total_books, 'books total')}<td width="12" style="width:12px;">&nbsp;</td>${statCell(available_books, 'available now')}</tr>
+        <tr>${statCell(total_books, t("books total"))}<td width="12" style="width:12px;">&nbsp;</td>${statCell(available_books, t("available now"))}</tr>
       </table>`;
 
     const body = renderEmail({
-      preheader: `${sender_name} is sharing their personal library with you. Create an account to browse and borrow.`,
-      eyebrow: 'You’re invited',
-      heading: `${sender_name} invited you to browse their library`,
+      preheader: t("{senderName} is sharing their personal library with you. Create an account to browse and borrow.", { senderName: sender_name }),
+      eyebrow: t("You’re invited"),
+      heading: t("{senderName} invited you to browse their library", { senderName: sender_name }),
       bodyHtml:
-        paragraph(`${esc(sender_name)} is sharing their personal library with you on Shelf. Create your account to browse their collection and borrow books!`) +
+        paragraph(t("{senderName} is sharing their personal library with you on Shelf. Create your account to browse their collection and borrow books!", { senderName: esc(sender_name) })) +
         statsHtml +
         bookPreviewHtml,
-      cta: { label: `Borrow from ${sender_name}'s shelf`, url: ctaUrl },
+      cta: { label: t("Borrow from {senderName}'s shelf", { senderName: sender_name }), url: ctaUrl },
       ctaAlign: 'center',
       afterCtaHtml:
         divider() +
-        subheading('Create your own shelf too') +
+        subheading(t("Create your own shelf too")) +
         list([
-          `<strong>Share your books.</strong> Let friends borrow books you've already read.`,
-          `<strong>Discover new reads.</strong> Browse books from people you trust.`,
-          `<strong>Build your community.</strong> Connect with friends who love reading.`,
-          `<strong>Keep it private.</strong> Only people you connect with see your books.`,
+          t("<strong>Share your books.</strong> Let friends borrow books you've already read."),
+          t("<strong>Discover new reads.</strong> Browse books from people you trust."),
+          t("<strong>Build your community.</strong> Connect with friends who love reading."),
+          t("<strong>Keep it private.</strong> Only people you connect with see your books."),
         ]) +
-        paragraph(link('Create your account & upload your books in 2 minutes →', ctaUrl), { margin: '0' }),
-      footerNote: `You received this invitation because ${esc(sender_name)} added you as a friend on Shelf.<br><a href="${escUrl(ctaUrl)}" style="color:#6B6257;text-decoration:underline;">Create account</a> &nbsp;·&nbsp; <a href="${escUrl(appHome)}" style="color:#6B6257;text-decoration:underline;">Learn more</a>`,
+        paragraph(link(t("Create your account & upload your books in 2 minutes →"), ctaUrl), { margin: '0' }),
+      footerNote: `${t("You received this invitation because {senderName} added you as a friend on Shelf.", { senderName: esc(sender_name) })}<br><a href="${escUrl(ctaUrl)}" style="color:#6B6257;text-decoration:underline;">${t("Create account")}</a> &nbsp;·&nbsp; <a href="${escUrl(appHome)}" style="color:#6B6257;text-decoration:underline;">${t("Learn more")}</a>`,
     });
 
     await sendEmail({ to, subject, html: body });

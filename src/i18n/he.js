@@ -228,6 +228,7 @@ export const messages = {
   "Decline this request?": "לדחות את הבקשה?",
   "{requesterName} will be notified about <0>\"{bookTitle}\"</0>. You can add a short note to let them know why (optional).": "נשלח אל {requesterName} הודעה לגבי <0>\"{bookTitle}\"</0>. אפשר להוסיף הערה קצרה עם הסיבה (לא חובה).",
   "e.g. {example}": "למשל {example}",
+  "Used on the website and in every email we send you.": "השפה של האתר ושל כל האימיילים שנשלח לכם.",
   "e.g. I've promised this book to someone else right now — try again next month!": "למשל: הבטחתי את הספר למישהו אחר כרגע, נסו שוב בחודש הבא!",
   "Keep Request": "להשאיר את הבקשה",
   "Cancel Loan": "ביטול ההשאלה",

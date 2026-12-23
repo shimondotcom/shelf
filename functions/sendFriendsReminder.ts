@@ -1,8 +1,35 @@
 import { createClientFromRequest } from '../server/client.js';
-import { shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
+import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
+import { paragraph } from "./shared/emailLayout.ts";
+import { emailKit, userLang } from "./shared/emailLanguage.ts";
 
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const MIN_FRIENDS = 3;
+
+// The English version is the saved "friends_onboarding_reminder" template, which admins
+// can edit. The Hebrew one is this translation of its default text.
+async function sendTranslated(api, user, recipientName) {
+  const { t, subjectLine, renderEmail, greeting, signoff } = emailKit(userLang(user));
+  await api.asServiceRole.integrations.Core.SendEmail({
+    to: user.email,
+    subject: subjectLine(t("Shelf is better with friends! 📚")),
+    body: appendUnsubscribeLink(renderEmail({
+      appUrl,
+      preheader: t("Shelf comes to life when a few friends are connected. Adding one takes a moment."),
+      eyebrow: t("Better with friends"),
+      heading: t("Shelf is better with friends"),
+      bodyHtml:
+        greeting(recipientName) +
+        paragraph(t("We've noticed you've been exploring your Shelf library, but it looks like you haven't connected with many friends yet.")) +
+        paragraph(t("Shelf really comes to life when you can browse, borrow, and lend books within your own circle. Having just a few friends connected makes it much easier to find your next great read or share your own collection.")),
+      cta: { label: t("Add your friends"), url: `${appUrl}/friends` },
+      afterCtaHtml:
+        paragraph(t("It only takes a moment to send an invite. Why not add 3 of your book-loving friends today?"), { margin: '16px 0 0' }) +
+        signoff(t("Happy reading!")),
+      footerNote: t("You're receiving this because you recently joined Shelf."),
+    }), user.email),
+  });
+}
 
 Deno.serve(async (req) => {
   try {
@@ -45,14 +72,16 @@ Deno.serve(async (req) => {
       if (await shouldSkipEmail(api, user.email, "marketing")) { skipped++; continue; }
 
       try {
-        await api.asServiceRole.functions.invoke('sendTemplatedEmail', {
-          template_key: 'friends_onboarding_reminder',
-          to: user.email,
-          vars: {
-            recipient_name: user.full_name?.split(' ')[0] || user.email.split('@')[0],
-            app_url: appUrl,
-          },
-        });
+        const recipientName = user.full_name?.split(' ')[0] || user.email.split('@')[0];
+        if (userLang(user) === 'en') {
+          await api.asServiceRole.functions.invoke('sendTemplatedEmail', {
+            template_key: 'friends_onboarding_reminder',
+            to: user.email,
+            vars: { recipient_name: recipientName, app_url: appUrl },
+          });
+        } else {
+          await sendTranslated(api, user, recipientName);
+        }
         await api.asServiceRole.entities.User.update(user.id, {
           friends_reminder_sent_at: new Date().toISOString(),
         });
