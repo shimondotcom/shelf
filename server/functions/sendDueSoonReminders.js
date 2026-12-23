@@ -1,7 +1,8 @@
 // Generated from functions/sendDueSoonReminders.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
-import { renderEmail, greeting, paragraph, bookCard, signoff, esc } from "../shared/emailLayout.js";
+import { paragraph, esc } from "../shared/emailLayout.js";
+import { emailKit, emailLang } from "../shared/emailLanguage.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 async function sendEmail({ to, subject, html }) {
@@ -37,8 +38,9 @@ var stdin_default = (async (req) => {
     let sent = 0;
     for (const book of dueSoon) {
       const lib = libraryMap[book.library_id];
-      const lenderName = lib?.owner_name || "your friend";
-      const dueDateFormatted = new Date(book.due_date).toLocaleDateString("en-US", {
+      const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = emailKit(await emailLang(api, book.borrower_email, lib?.owner_email));
+      const lenderName = lib?.owner_name || t("your friend");
+      const dueDateFormatted = formatDate(book.due_date, {
         weekday: "long",
         year: "numeric",
         month: "long",
@@ -46,17 +48,17 @@ var stdin_default = (async (req) => {
       });
       await sendEmail({
         to: book.borrower_email,
-        subject: `Reminder: "${book.title}" is due back in 48 hours`,
+        subject: subjectLine(t('Reminder: "{title}" is due back in 48 hours', { title: book.title })),
         html: renderEmail({
-          preheader: `"${book.title}" is due back to ${lenderName} on ${dueDateFormatted}.`,
-          eyebrow: "Due in 2 days",
-          heading: "A friendly heads-up",
-          bodyHtml: greeting(book.borrower_name) + paragraph(`Just a reminder that this book is due back in 48 hours.`) + bookCard({
+          preheader: t('"{title}" is due back to {lenderName} on {dueDate}.', { title: book.title, lenderName, dueDate: dueDateFormatted }),
+          eyebrow: t("Due in 2 days"),
+          heading: t("A friendly heads-up"),
+          bodyHtml: greeting(book.borrower_name) + paragraph(t("Just a reminder that this book is due back in 48 hours.")) + bookCard({
             title: book.title,
             author: book.author,
             cover: book.cover_image,
-            metaHtml: [`Due back <strong>${esc(dueDateFormatted)}</strong>`, `Borrowed from ${esc(lenderName)}`]
-          }) + paragraph(`If you need more time, reach out to ${esc(lenderName)} to arrange an extension.`) + signoff("Happy reading!")
+            metaHtml: [t("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }), t("Borrowed from {lenderName}", { lenderName: esc(lenderName) })]
+          }) + paragraph(t("If you need more time, reach out to {lenderName} to arrange an extension.", { lenderName: esc(lenderName) })) + signoff(t("Happy reading!"))
         })
       });
       sent++;

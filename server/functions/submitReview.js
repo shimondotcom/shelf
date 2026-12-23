@@ -1,7 +1,8 @@
 // Generated from functions/submitReview.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
-import { renderEmail, greeting, paragraph, bookCard, quote, stars, esc } from "../shared/emailLayout.js";
+import { paragraph, stars, esc } from "../shared/emailLayout.js";
+import { emailKit, emailLang } from "../shared/emailLanguage.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -18,12 +19,13 @@ async function sendEmail({ to, subject, html }) {
   if (!res.ok) throw new Error(`Resend error: ${await res.text()}`);
   return res.json();
 }
-function buildReviewEmail({ recipientName, subtitle, introHtml, bookTitle, rating, comment, ctaUrl, ctaLabel, preheader }) {
+function buildReviewEmail({ kit, recipientName, subtitle, introHtml, bookTitle, rating, comment, ctaUrl, ctaLabel, preheader }) {
+  const { t, renderEmail, greeting, bookCard, quote } = kit;
   return renderEmail({
     preheader,
-    eyebrow: "Review",
+    eyebrow: t("Review"),
     heading: subtitle,
-    bodyHtml: greeting(recipientName) + paragraph(introHtml) + stars(rating) + (bookTitle ? bookCard({ title: bookTitle, label: "For the book" }) : "") + (comment ? quote(comment) : ""),
+    bodyHtml: greeting(recipientName) + paragraph(introHtml) + stars(rating) + (bookTitle ? bookCard({ title: bookTitle, label: t("For the book") }) : "") + (comment ? quote(comment) : ""),
     cta: { label: ctaLabel, url: ctaUrl }
   });
 }
@@ -148,19 +150,23 @@ async function stdin_default(req) {
     const profileUrl = `${appUrl}/profile`;
     try {
       if (!await shouldSkipEmail(api, reviewee_email, "transactional")) {
+        const kit = emailKit(await emailLang(api, reviewee_email, reviewer_email));
+        const { t, subjectLine } = kit;
+        const reviewer = reviewer_name || t("A lender");
         await sendEmail({
           to: reviewee_email,
-          subject: `You received a ${rating}-star review on Shelf`,
+          subject: subjectLine(t("You received a {rating}-star review on Shelf", { rating })),
           html: buildReviewEmail({
+            kit,
             recipientName: reviewee_name,
-            subtitle: "You got a review on Shelf",
-            introHtml: `${esc(reviewer_name || "A lender")} just left you a ${esc(rating)}-star review${book_title ? ` for &ldquo;${esc(book_title)}&rdquo;` : ""} on Shelf.`,
-            preheader: `${reviewer_name || "A lender"} left you a ${rating}-star review${book_title ? ` for "${book_title}"` : ""}.`,
+            subtitle: t("You got a review on Shelf"),
+            introHtml: book_title ? t("{reviewer} just left you a {rating}-star review for &ldquo;{bookTitle}&rdquo; on Shelf.", { reviewer: esc(reviewer), rating: esc(rating), bookTitle: esc(book_title) }) : t("{reviewer} just left you a {rating}-star review on Shelf.", { reviewer: esc(reviewer), rating: esc(rating) }),
+            preheader: book_title ? t('{reviewer} left you a {rating}-star review for "{bookTitle}".', { reviewer, rating, bookTitle: book_title }) : t("{reviewer} left you a {rating}-star review.", { reviewer, rating }),
             bookTitle: book_title || "",
             rating,
             comment: comment || "",
             ctaUrl: profileUrl,
-            ctaLabel: "See your reviews"
+            ctaLabel: t("See your reviews")
           })
         });
       }
@@ -170,19 +176,22 @@ async function stdin_default(req) {
     if (reviewer_email && reviewer_email !== reviewee_email) {
       try {
         if (!await shouldSkipEmail(api, reviewer_email, "transactional")) {
+          const kit = emailKit(await emailLang(api, reviewer_email));
+          const { t, subjectLine } = kit;
           await sendEmail({
             to: reviewer_email,
-            subject: "Your Shelf review was recorded",
+            subject: subjectLine(t("Your Shelf review was recorded")),
             html: buildReviewEmail({
+              kit,
               recipientName: reviewer_name,
-              subtitle: "Your review was saved",
-              introHtml: `Your ${esc(rating)}-star review of ${esc(reviewee_name || reviewee_email)}${book_title ? ` for &ldquo;${esc(book_title)}&rdquo;` : ""} has been saved on Shelf.`,
-              preheader: `Your ${rating}-star review of ${reviewee_name || reviewee_email} was saved. Thanks for keeping Shelf friendly.`,
+              subtitle: t("Your review was saved"),
+              introHtml: book_title ? t("Your {rating}-star review of {revieweeName} for &ldquo;{bookTitle}&rdquo; has been saved on Shelf.", { rating: esc(rating), revieweeName: esc(reviewee_name || reviewee_email), bookTitle: esc(book_title) }) : t("Your {rating}-star review of {revieweeName} has been saved on Shelf.", { rating: esc(rating), revieweeName: esc(reviewee_name || reviewee_email) }),
+              preheader: t("Your {rating}-star review of {revieweeName} was saved. Thanks for keeping Shelf friendly.", { rating, revieweeName: reviewee_name || reviewee_email }),
               bookTitle: book_title || "",
               rating,
               comment: "",
               ctaUrl: `${appUrl}/dashboard`,
-              ctaLabel: "Go to your Shelf"
+              ctaLabel: t("Go to your Shelf")
             })
           });
         }

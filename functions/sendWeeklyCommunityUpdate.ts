@@ -1,6 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
-import { renderEmail, greeting, paragraph, sectionTitle, coverGrid, esc, escUrl } from "./shared/emailLayout.ts";
+import { paragraph, sectionTitle, coverGrid, esc, escUrl } from "./shared/emailLayout.ts";
+import { emailKit, userLang } from "./shared/emailLanguage.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -20,7 +21,7 @@ async function sendEmail({ to, subject, html }) {
   return res.json();
 }
 
-function sectionHtml({ heading, books, libraries }) {
+function sectionHtml({ heading, books, libraries, t }) {
   if (books.length === 0) return '';
   // Group by owner
   const byOwner = {};
@@ -39,7 +40,7 @@ function sectionHtml({ heading, books, libraries }) {
     html += `
       <div style="margin:0 0 20px;">
         <div style="font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;color:#1F1A14;margin:0 0 2px;">
-          <a href="${escUrl(shelfUrl)}" style="color:#1F1A14;text-decoration:none;">${esc(lib.owner_name || lib.owner_email.split('@')[0])}'s shelf</a>
+          <a href="${escUrl(shelfUrl)}" style="color:#1F1A14;text-decoration:none;">${t("{sender}'s shelf", { sender: esc(lib.owner_name || lib.owner_email.split('@')[0]) })}</a>
         </div>
         ${coverGrid(preview.map((book) => ({ title: book.title, author: book.author, cover: book.cover_image, url: shelfUrl })))}
       </div>`;
@@ -47,22 +48,23 @@ function sectionHtml({ heading, books, libraries }) {
   return html;
 }
 
-function buildEmail({ recipientName, newBooks, availableAgain, libraries, friendCount }) {
-  const newSection = sectionHtml({ heading: "New on the shelf", books: newBooks, libraries });
-  const availSection = sectionHtml({ heading: "Back & available", books: availableAgain, libraries });
+function buildEmail({ recipientName, newBooks, availableAgain, libraries, friendCount, kit }) {
+  const { t, tn, renderEmail, greeting } = kit;
+  const newSection = sectionHtml({ heading: t("New on the shelf"), books: newBooks, libraries, t });
+  const availSection = sectionHtml({ heading: t("Back & available"), books: availableAgain, libraries, t });
 
   return renderEmail({
     appUrl,
-    preheader: `New books and newly available ones from your friends this week.`,
-    eyebrow: 'Weekly update',
-    heading: 'Your week on Shelf',
+    preheader: t("New books and newly available ones from your friends this week."),
+    eyebrow: t("Weekly update"),
+    heading: t("Your week on Shelf"),
     bodyHtml:
       greeting(recipientName) +
-      paragraph(`Here's what's new across your ${friendCount} friend${friendCount !== 1 ? 's' : ''}'s ${friendCount !== 1 ? 'shelves' : 'shelf'} this week.`, { margin: '0' }) +
+      paragraph(tn(friendCount, "Here's what's new across your {count} friend's shelf this week.", "Here's what's new across your {count} friends' shelves this week."), { margin: '0' }) +
       newSection +
       availSection,
-    cta: { label: "Browse your friends' books", url: `${appUrl}/dashboard` },
-    footerNote: `You're receiving this because you have friends on Shelf. Weekly digest every Monday.`,
+    cta: { label: t("Browse your friends' books"), url: `${appUrl}/dashboard` },
+    footerNote: t("You're receiving this because you have friends on Shelf. Weekly digest every Monday."),
   });
 }
 
@@ -123,7 +125,9 @@ Deno.serve(async (req) => {
 
       if (await shouldSkipEmail(api, user.email, "marketing")) { skipped++; continue; }
 
+      const kit = emailKit(userLang(user));
       const html = buildEmail({
+        kit,
         recipientName: user.full_name?.split(' ')[0] || user.email.split('@')[0],
         newBooks,
         availableAgain,
@@ -132,7 +136,7 @@ Deno.serve(async (req) => {
       });
 
       const totalCount = newBooks.length + availableAgain.length;
-      const subject = `📚 ${totalCount} book${totalCount !== 1 ? 's' : ''} update${totalCount !== 1 ? 's' : ''} from your friends this week`;
+      const subject = kit.subjectLine(kit.tn(totalCount, "📚 {count} book update from your friends this week", "📚 {count} book updates from your friends this week"));
 
       try {
         await sendEmail({ to: user.email, subject, html });

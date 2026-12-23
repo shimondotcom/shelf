@@ -1,6 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
-import { renderEmail, greeting, paragraph, bookCard } from "./shared/emailLayout.ts";
+import { paragraph } from "./shared/emailLayout.ts";
+import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -41,19 +42,20 @@ Deno.serve(async (req) => {
     if (!waitlist.length) return Response.json({ notified: 0 });
 
     await Promise.all(waitlist.map(async (entry) => {
+      const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, entry.email, body.data?.owner_email));
       await sendEmail({
         to: entry.email,
-        subject: `"${book_title}" is now available on Shelf!`,
+        subject: subjectLine(t("\"{bookTitle}\" is now available on Shelf!", { bookTitle: book_title })),
         html: renderEmail({
-          preheader: `"${book_title}" is available to borrow. Request it before someone else does.`,
-          eyebrow: 'Waitlist',
-          heading: 'Good news: it’s available',
+          preheader: t("\"{bookTitle}\" is available to borrow. Request it before someone else does.", { bookTitle: book_title }),
+          eyebrow: t("Waitlist"),
+          heading: t("Good news: it’s available"),
           bodyHtml:
             greeting(entry.name) +
-            paragraph(`A book you were waiting for is now available to borrow.`) +
+            paragraph(t("A book you were waiting for is now available to borrow.")) +
             bookCard({ title: book_title }) +
-            paragraph(`Head to Shelf to request it before someone else does!`),
-          cta: { label: 'Open Shelf', url: book_id ? `${appUrl}/book/${book_id}` : appUrl },
+            paragraph(t("Head to Shelf to request it before someone else does!")),
+          cta: { label: t("Open Shelf"), url: book_id ? `${appUrl}/book/${book_id}` : appUrl },
         }),
       });
       await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });

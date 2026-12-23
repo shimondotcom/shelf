@@ -1,7 +1,8 @@
 // Generated from functions/returnBook.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
-import { renderEmail, greeting, paragraph, bookCard } from "../shared/emailLayout.js";
+import { paragraph } from "../shared/emailLayout.js";
+import { emailKit, emailLang } from "../shared/emailLanguage.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -84,13 +85,14 @@ var stdin_default = (async (req) => {
       if (RESEND_API_KEY && waitlist.length) {
         await Promise.all(waitlist.map(async (entry) => {
           try {
+            const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, entry.email, book.owner_email));
             const waitlistHtml = appendUnsubscribeLink(
               renderEmail({
-                preheader: `"${book.title}" was just returned and is available to borrow again.`,
-                eyebrow: "Waitlist",
-                heading: "Back on the shelf",
-                bodyHtml: greeting(entry.name) + paragraph(`Good news: a book you were waiting for has just been returned and is available to borrow again.`) + bookCard({ title: book.title, author: book.author, cover: book.cover_image, url: bookUrl }) + paragraph(`Head to Shelf to request it before someone else does!`),
-                cta: { label: "Request this book", url: bookUrl }
+                preheader: t('"{title}" was just returned and is available to borrow again.', { title: book.title }),
+                eyebrow: t("Waitlist"),
+                heading: t("Back on the shelf"),
+                bodyHtml: greeting(entry.name) + paragraph(t("Good news: a book you were waiting for has just been returned and is available to borrow again.")) + bookCard({ title: book.title, author: book.author, cover: book.cover_image, url: bookUrl }) + paragraph(t("Head to Shelf to request it before someone else does!")),
+                cta: { label: t("Request this book"), url: bookUrl }
               }),
               entry.email
             );
@@ -103,7 +105,7 @@ var stdin_default = (async (req) => {
               body: JSON.stringify({
                 from: "Shelf <hello@shelf.is>",
                 to: entry.email,
-                subject: `"${book.title}" is available again on Shelf!`,
+                subject: subjectLine(t('"{title}" is available again on Shelf!', { title: book.title })),
                 html: waitlistHtml
               })
             });

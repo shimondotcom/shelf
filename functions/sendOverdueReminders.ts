@@ -1,6 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
-import { renderEmail, greeting, paragraph, bookCard, signoff, esc } from "./shared/emailLayout.ts";
+import { paragraph, esc } from "./shared/emailLayout.ts";
+import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -46,29 +47,30 @@ Deno.serve(async (req) => {
 
     for (const book of overdue) {
       const lib = libraryMap[book.library_id];
-      const lenderName = lib?.owner_name || "your friend";
-      const dueDateFormatted = new Date(book.due_date).toLocaleDateString('en-US', {
+      const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = emailKit(await emailLang(api, book.borrower_email, lib?.owner_email));
+      const lenderName = lib?.owner_name || t("your friend");
+      const dueDateFormatted = formatDate(book.due_date, {
         weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
       });
 
       await sendEmail({
         to: book.borrower_email,
-        subject: `A friendly reminder about "${book.title}"`,
+        subject: subjectLine(t("A friendly reminder about \"{title}\"", { title: book.title })),
         html: renderEmail({
-          preheader: `"${book.title}" was due back on ${dueDateFormatted}. No rush, just a reminder.`,
-          eyebrow: 'Gentle reminder',
-          heading: `Still enjoying this one?`,
+          preheader: t("\"{title}\" was due back on {dueDate}. No rush, just a reminder.", { title: book.title, dueDate: dueDateFormatted }),
+          eyebrow: t("Gentle reminder"),
+          heading: t("Still enjoying this one?"),
           bodyHtml:
             greeting(book.borrower_name) +
-            paragraph(`Just a friendly nudge: this book was due back a couple of days ago.`) +
+            paragraph(t("Just a friendly nudge: this book was due back a couple of days ago.")) +
             bookCard({
               title: book.title,
               author: book.author,
               cover: book.cover_image,
-              metaHtml: [`Was due <strong>${esc(dueDateFormatted)}</strong>`, `Borrowed from ${esc(lenderName)}`],
+              metaHtml: [t("Was due <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }), t("Borrowed from {lenderName}", { lenderName: esc(lenderName) })],
             }) +
-            paragraph(`Whenever you get a chance, please return it to ${esc(lenderName)} or reach out to arrange a little more time. No rush, we just wanted to remind you.`) +
-            signoff('Happy reading!'),
+            paragraph(t("Whenever you get a chance, please return it to {lenderName} or reach out to arrange a little more time. No rush, we just wanted to remind you.", { lenderName: esc(lenderName) })) +
+            signoff(t("Happy reading!")),
         }),
       });
       sent++;

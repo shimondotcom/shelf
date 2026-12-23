@@ -1,40 +1,43 @@
 // Generated from functions/requestBook.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { activeMembership } from "../shared/groups.js";
-import { renderEmail, greeting, paragraph, bookCard, strong } from "../shared/emailLayout.js";
+import { paragraph, strong } from "../shared/emailLayout.js";
+import { emailKit, emailLang } from "../shared/emailLanguage.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
-async function sendRequestEmail({ to, ownerName, borrowerName, bookTitle, bookAuthor = "", bookCover = "", appUrl, phone, phoneType }) {
+async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, bookAuthor = "", bookCover = "", appUrl, phone, phoneType }) {
+  const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(lang);
   const dashboardUrl = `${appUrl || "https://shelf.is"}/dashboard?tab=requests`;
-  const phoneLine = phone ? paragraph(`You can reach them at ${strong(phone)}${phoneType === "whatsapp" ? " (WhatsApp)" : ""}.`) : "";
+  const phoneLine = phone ? paragraph(phoneType === "whatsapp" ? t("You can reach them at {phone} (WhatsApp).", { phone: strong(phone) }) : t("You can reach them at {phone}.", { phone: strong(phone) })) : "";
   const html = renderEmail({
-    preheader: `${borrowerName} would like to borrow "${bookTitle}". Approve or decline in a tap.`,
-    eyebrow: "New borrow request",
-    heading: `${borrowerName} would like to borrow a book`,
-    bodyHtml: greeting(ownerName) + paragraph(`${strong(borrowerName)} would like to borrow this book from your shelf.`) + bookCard({ title: bookTitle, author: bookAuthor, cover: bookCover }) + phoneLine + paragraph(`Approve or decline the request from your dashboard.`),
-    cta: { label: "Review request", url: dashboardUrl }
+    preheader: t('{borrowerName} would like to borrow "{bookTitle}". Approve or decline in a tap.', { borrowerName, bookTitle }),
+    eyebrow: t("New borrow request"),
+    heading: t("{borrowerName} would like to borrow a book", { borrowerName }),
+    bodyHtml: greeting(ownerName) + paragraph(t("{borrowerName} would like to borrow this book from your shelf.", { borrowerName: strong(borrowerName) })) + bookCard({ title: bookTitle, author: bookAuthor, cover: bookCover }) + phoneLine + paragraph(t("Approve or decline the request from your dashboard.")),
+    cta: { label: t("Review request"), url: dashboardUrl }
   });
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${RESEND_API_KEY}` },
-    body: JSON.stringify({ from: RESEND_FROM, to, subject: `${borrowerName} wants to borrow "${bookTitle}"`, html })
+    body: JSON.stringify({ from: RESEND_FROM, to, subject: subjectLine(t('{borrowerName} wants to borrow "{bookTitle}"', { borrowerName, bookTitle })), html })
   });
   if (!res.ok) throw new Error(`Resend error: ${await res.text()}`);
   return res.json();
 }
-async function sendBorrowerConfirmationEmail({ to, borrowerName, ownerName, bookTitle, bookAuthor = "", bookCover = "", appUrl }) {
+async function sendBorrowerConfirmationEmail({ lang, to, borrowerName, ownerName, bookTitle, bookAuthor = "", bookCover = "", appUrl }) {
+  const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(lang);
   const dashboardUrl = `${appUrl || "https://shelf.is"}/dashboard?tab=borrowed-books`;
   const html = renderEmail({
-    preheader: `We've let ${ownerName || "the owner"} know. You'll hear back once they respond.`,
-    eyebrow: "Request sent",
-    heading: "Your request is on its way",
-    bodyHtml: greeting(borrowerName) + paragraph(`Your request to borrow this book from ${strong(ownerName || "the owner")} has been sent.`) + bookCard({ title: bookTitle, author: bookAuthor, cover: bookCover }) + paragraph(`You'll be notified once they approve or decline it. You can track your requests from your dashboard.`),
-    cta: { label: "View my requests", url: dashboardUrl }
+    preheader: t("We've let {ownerName} know. You'll hear back once they respond.", { ownerName: ownerName || t("the owner") }),
+    eyebrow: t("Request sent"),
+    heading: t("Your request is on its way"),
+    bodyHtml: greeting(borrowerName) + paragraph(t("Your request to borrow this book from {ownerName} has been sent.", { ownerName: strong(ownerName || t("the owner")) })) + bookCard({ title: bookTitle, author: bookAuthor, cover: bookCover }) + paragraph(t("You'll be notified once they approve or decline it. You can track your requests from your dashboard.")),
+    cta: { label: t("View my requests"), url: dashboardUrl }
   });
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${RESEND_API_KEY}` },
-    body: JSON.stringify({ from: RESEND_FROM, to, subject: `Your request to borrow "${bookTitle}" was sent`, html })
+    body: JSON.stringify({ from: RESEND_FROM, to, subject: subjectLine(t('Your request to borrow "{bookTitle}" was sent', { bookTitle })), html })
   });
   if (!res.ok) throw new Error(`Resend error: ${await res.text()}`);
   return res.json();
@@ -102,6 +105,7 @@ var stdin_default = (async (req) => {
         read: false
       });
       await sendRequestEmail({
+        lang: await emailLang(api, ownerEmail),
         to: ownerEmail,
         ownerName,
         borrowerName,
@@ -115,6 +119,7 @@ var stdin_default = (async (req) => {
     }
     if (borrower_email) {
       await sendBorrowerConfirmationEmail({
+        lang: await emailLang(api, borrower_email, user.email),
         to: borrower_email,
         borrowerName,
         ownerName,

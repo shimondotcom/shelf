@@ -61,6 +61,11 @@ export async function loadLanguage() {
   document.head.append(fonts);
 }
 
+// Whether this person picked a language on this device, rather than getting the browser's.
+export function hasChosenLanguage() {
+  try { return LANGUAGES.includes(localStorage.getItem(STORAGE_KEY)); } catch { return false; }
+}
+
 export function setLanguage(next) {
   try { localStorage.setItem(STORAGE_KEY, next); } catch { /* ?lang= below still applies it */ }
   const url = new URL(window.location.href);

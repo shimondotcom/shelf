@@ -1,7 +1,8 @@
 // Generated from functions/sendDueTodayReminders.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
-import { renderEmail, greeting, paragraph, bookCard, signoff, esc } from "../shared/emailLayout.js";
+import { paragraph, esc } from "../shared/emailLayout.js";
+import { emailKit, emailLang } from "../shared/emailLanguage.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 async function sendEmail({ to, subject, html }) {
@@ -35,42 +36,45 @@ var stdin_default = (async (req) => {
     let sent = 0;
     for (const book of dueToday) {
       const lib = libraryMap[book.library_id];
-      const lenderName = book.owner_name || lib?.owner_name || "your friend";
       const lenderEmail = book.owner_email || lib?.owner_email;
       const borrowerName = book.borrower_name || book.borrower_email;
+      const { t, subjectLine, renderEmail, greeting, bookCard, signoff } = emailKit(await emailLang(api, book.borrower_email, lenderEmail));
+      const lenderName = book.owner_name || lib?.owner_name || t("your friend");
       await sendEmail({
         to: book.borrower_email,
-        subject: `"${book.title}" is due back today`,
+        subject: subjectLine(t('"{title}" is due back today', { title: book.title })),
         html: renderEmail({
-          preheader: `"${book.title}" is due back to ${lenderName} today. Need more time? Request an extension.`,
-          eyebrow: "Due today",
-          heading: "Your book is due back today",
+          preheader: t('"{title}" is due back to {lenderName} today. Need more time? Request an extension.', { title: book.title, lenderName }),
+          eyebrow: t("Due today"),
+          heading: t("Your book is due back today"),
           bodyHtml: greeting(book.borrower_name) + bookCard({
             title: book.title,
             author: book.author,
             cover: book.cover_image,
-            metaHtml: [`Due back to ${esc(lenderName)} <strong>today</strong>`]
-          }) + paragraph(`If you need more time, you can request an extension from your dashboard, or reach out to ${esc(lenderName)} directly.`),
-          cta: { label: "Manage my borrowed books", url: `${appUrl}/dashboard?tab=borrowed-books` },
-          afterCtaHtml: signoff("Happy reading!")
+            metaHtml: [t("Due back to {lenderName} <strong>today</strong>", { lenderName: esc(lenderName) })]
+          }) + paragraph(t("If you need more time, you can request an extension from your dashboard, or reach out to {lenderName} directly.", { lenderName: esc(lenderName) })),
+          cta: { label: t("Manage my borrowed books"), url: `${appUrl}/dashboard?tab=borrowed-books` },
+          afterCtaHtml: signoff(t("Happy reading!"))
         })
       }).catch((e) => console.error(`Borrower due-today email failed for book ${book.id}`, e?.message));
       sent++;
       if (lenderEmail) {
+        const { t: t2, subjectLine: subjectLine2, renderEmail: renderEmail2, greeting: greeting2, bookCard: bookCard2 } = emailKit(await emailLang(api, lenderEmail));
+        const lenderName2 = book.owner_name || lib?.owner_name || t2("your friend");
         await sendEmail({
           to: lenderEmail,
-          subject: `Your book "${book.title}" is due back today`,
-          html: renderEmail({
-            preheader: `${borrowerName} is due to return "${book.title}" today.`,
-            eyebrow: "Due today",
-            heading: "Your book is due back today",
-            bodyHtml: greeting(lenderName) + bookCard({
+          subject: subjectLine2(t2('Your book "{title}" is due back today', { title: book.title })),
+          html: renderEmail2({
+            preheader: t2('{borrowerName} is due to return "{title}" today.', { borrowerName, title: book.title }),
+            eyebrow: t2("Due today"),
+            heading: t2("Your book is due back today"),
+            bodyHtml: greeting2(lenderName2) + bookCard2({
               title: book.title,
               author: book.author,
               cover: book.cover_image,
-              metaHtml: [`Borrowed by <strong>${esc(borrowerName)}</strong>`, `Due back <strong>today</strong>`]
-            }) + paragraph(`They may reach out if they need more time. You can also check in with them or manage the loan from your dashboard.`),
-            cta: { label: "View my lent books", url: `${appUrl}/dashboard?tab=lending` }
+              metaHtml: [t2("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(borrowerName) }), t2("Due back <strong>today</strong>")]
+            }) + paragraph(t2("They may reach out if they need more time. You can also check in with them or manage the loan from your dashboard.")),
+            cta: { label: t2("View my lent books"), url: `${appUrl}/dashboard?tab=lending` }
           })
         }).catch((e) => console.error(`Lender due-today email failed for book ${book.id}`, e?.message));
         sent++;

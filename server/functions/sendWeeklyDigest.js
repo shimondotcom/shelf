@@ -1,7 +1,8 @@
 // Generated from functions/sendWeeklyDigest.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
-import { renderEmail, greeting, paragraph, sectionTitle, coverGrid, esc, escUrl } from "../shared/emailLayout.js";
+import { paragraph, sectionTitle, coverGrid, esc, escUrl } from "../shared/emailLayout.js";
+import { emailKit, userLang } from "../shared/emailLanguage.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -26,9 +27,9 @@ function gridItems(books) {
     url: book.shelf_url || `${appUrl}/dashboard`
   }));
 }
-function friendBlock(label, shelfUrl, books) {
+function friendBlock(label, shelfUrl, books, t) {
   const preview = books.slice(0, 9);
-  const more = books.length > 9 ? ` <span style="font-weight:400;color:#6B6257;">(+${books.length - 9} more)</span>` : "";
+  const more = books.length > 9 ? ` <span style="font-weight:400;color:#6B6257;">${t("(+{count} more)", { count: books.length - 9 })}</span>` : "";
   return `
     <div style="margin:0 0 20px;">
       <div style="font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;color:#1F1A14;margin:0 0 2px;">
@@ -37,43 +38,44 @@ function friendBlock(label, shelfUrl, books) {
       ${coverGrid(gridItems(preview))}
     </div>`;
 }
-function newBooksSection(events) {
+function newBooksSection(events, t) {
   const newBookEvents = events.filter((e) => e.event_type === "new_book_added");
   if (newBookEvents.length === 0) return "";
   const bySender = {};
   for (const e of newBookEvents) {
     const p = e.payload || {};
-    const key = p.sender_name || p.sender_email || "A friend";
+    const key = p.sender_name || p.sender_email || t("A friend");
     if (!bySender[key]) bySender[key] = { shelf_url: p.shelf_url, books: [] };
     bySender[key].books.push(p);
   }
-  let html = sectionTitle("New on your friends' shelves");
+  let html = sectionTitle(t("New on your friends' shelves"));
   for (const [sender, { shelf_url, books }] of Object.entries(bySender)) {
-    html += friendBlock(`${sender}'s shelf`, shelf_url, books);
+    html += friendBlock(t("{sender}'s shelf", { sender }), shelf_url, books, t);
   }
   return html;
 }
-function readingSection(readingByFriend) {
+function readingSection(readingByFriend, t) {
   const friends = Object.entries(readingByFriend).filter(([, v]) => v.books.length > 0);
   if (friends.length === 0) return "";
-  let html = sectionTitle("What your friends are reading");
+  let html = sectionTitle(t("What your friends are reading"));
   for (const [friend, { shelf_url, books }] of friends) {
-    html += friendBlock(`${friend} is reading`, shelf_url, books);
+    html += friendBlock(t("{friend} is reading", { friend }), shelf_url, books, t);
   }
   return html;
 }
-function buildEmail({ recipientName, events, readingByFriend }) {
-  const newSection = newBooksSection(events);
-  const readSection = readingSection(readingByFriend || {});
+function buildEmail({ recipientName, events, readingByFriend, kit }) {
+  const { t, renderEmail, greeting } = kit;
+  const newSection = newBooksSection(events, t);
+  const readSection = readingSection(readingByFriend || {}, t);
   if (!newSection && !readSection) return null;
   return renderEmail({
     appUrl,
-    preheader: `New books and current reads from your friends this week.`,
-    eyebrow: "Weekly digest",
-    heading: "Your week on Shelf",
-    bodyHtml: greeting(recipientName) + paragraph(`Here's what's happening on your friends' shelves this week, all in one place.`, { margin: "0" }) + newSection + readSection,
-    cta: { label: "Browse your friends' books", url: `${appUrl}/dashboard` },
-    footerNote: `You're receiving this weekly digest because you have friends on Shelf.`
+    preheader: t("New books and current reads from your friends this week."),
+    eyebrow: t("Weekly digest"),
+    heading: t("Your week on Shelf"),
+    bodyHtml: greeting(recipientName) + paragraph(t("Here's what's happening on your friends' shelves this week, all in one place."), { margin: "0" }) + newSection + readSection,
+    cta: { label: t("Browse your friends' books"), url: `${appUrl}/dashboard` },
+    footerNote: t("You're receiving this weekly digest because you have friends on Shelf.")
   });
 }
 var stdin_default = (async (req) => {
@@ -92,8 +94,11 @@ var stdin_default = (async (req) => {
     }
     const allUsers = await api.asServiceRole.entities.User.list();
     const nameByEmail = {};
+    const langByEmail = {};
     for (const u of allUsers) {
-      if (u.email) nameByEmail[u.email.toLowerCase()] = u.full_name?.split(" ")[0] || u.email.split("@")[0];
+      if (!u.email) continue;
+      nameByEmail[u.email.toLowerCase()] = u.full_name?.split(" ")[0] || u.email.split("@")[0];
+      langByEmail[u.email.toLowerCase()] = userLang(u);
     }
     const connections = await api.asServiceRole.entities.Connection.filter({ status: "accepted" });
     const friendsOf = {};
@@ -146,13 +151,15 @@ var stdin_default = (async (req) => {
           readingByFriend[r.name] = { shelf_url: r.shelf_url, books: r.books };
         }
       }
-      const html = buildEmail({ recipientName: nameByEmail[email], events, readingByFriend });
+      const kit = emailKit(langByEmail[email]);
+      const { t, subjectLine } = kit;
+      const html = buildEmail({ recipientName: nameByEmail[email], events, readingByFriend, kit });
       const idsToMark = events.map((e) => e.id);
       try {
         if (html) {
           await sendEmail({
             to: email,
-            subject: `\u{1F4DA} Your weekly Shelf digest`,
+            subject: subjectLine(t("\u{1F4DA} Your weekly Shelf digest")),
             html
           });
           emailsSent++;

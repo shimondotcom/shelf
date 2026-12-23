@@ -1,6 +1,7 @@
 // Generated from functions/handleExtensionRequest.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { renderEmail, paragraph, bookCard, quote, link, esc } from "../shared/emailLayout.js";
+import { paragraph, link, esc } from "../shared/emailLayout.js";
+import { emailKit, emailLang } from "../shared/emailLanguage.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 async function sendEmail({ to, subject, html }) {
@@ -52,26 +53,27 @@ var stdin_default = (async (req) => {
       const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
       const approveUrl = `${appUrl}/extension/${extensionRequest.id}/approve?t=${approvalToken}`;
       const rejectUrl = `${appUrl}/extension/${extensionRequest.id}/reject?t=${approvalToken}`;
-      const dueDateFmt = (s) => new Date(s).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+      const { t, subjectLine, formatDate, renderEmail, bookCard, quote } = emailKit(await emailLang(api, library.owner_email));
+      const dueDateFmt = (s) => formatDate(s, { month: "long", day: "numeric", year: "numeric" });
       await sendEmail({
         to: library.owner_email,
-        subject: `${user.full_name} needs a little more time with "${book_title}"`,
+        subject: subjectLine(t('{fullName} needs a little more time with "{bookTitle}"', { fullName: user.full_name, bookTitle: book_title })),
         html: renderEmail({
-          preheader: `${user.full_name} would like to keep "${book_title}" until ${dueDateFmt(requested_due_date)}. Approve in one click.`,
-          eyebrow: "Extension request",
-          heading: `${user.full_name} is asking for more time`,
+          preheader: t('{fullName} would like to keep "{bookTitle}" until {date}. Approve in one click.', { fullName: user.full_name, bookTitle: book_title, date: dueDateFmt(requested_due_date) }),
+          eyebrow: t("Extension request"),
+          heading: t("{fullName} is asking for more time", { fullName: user.full_name }),
           bodyHtml: bookCard({
             title: book_title,
             author: book.author,
             cover: book.cover_image,
             metaHtml: [
-              `Due now: <strong>${esc(dueDateFmt(book.due_date))}</strong>`,
-              `Requested until: <strong>${esc(dueDateFmt(requested_due_date))}</strong>`
+              t("Due now: <strong>{date}</strong>", { date: esc(dueDateFmt(book.due_date)) }),
+              t("Requested until: <strong>{date}</strong>", { date: esc(dueDateFmt(requested_due_date)) })
             ]
-          }) + (reason ? quote(reason, user.full_name) : "") + paragraph("One click, no sign-in needed.", { muted: true, small: true, margin: "0" }),
-          cta: { label: "\u2713 Approve extension", url: approveUrl },
-          afterCtaHtml: paragraph(`Not this time? ${link("Decline this request", rejectUrl)}`, { small: true, muted: true, margin: "4px 0 0" }),
-          footerNote: "This request will expire in 7 days if not responded to."
+          }) + (reason ? quote(reason, user.full_name) : "") + paragraph(t("One click, no sign-in needed."), { muted: true, small: true, margin: "0" }),
+          cta: { label: t("\u2713 Approve extension"), url: approveUrl },
+          afterCtaHtml: paragraph(`${t("Not this time?")} ${link(t("Decline this request"), rejectUrl)}`, { small: true, muted: true, margin: "4px 0 0" }),
+          footerNote: t("This request will expire in 7 days if not responded to.")
         })
       });
       return Response.json({ success: true, extensionRequestId: extensionRequest.id });
@@ -108,36 +110,38 @@ var stdin_default = (async (req) => {
         await api.asServiceRole.entities.ExtensionRequest.update(extensionRequestId, { status: "approved" });
         await api.asServiceRole.entities.Book.update(extensionRequest.book_id, { due_date: extensionRequest.requested_due_date });
         const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
-        const newDateFmt = new Date(extensionRequest.requested_due_date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+        const { t, subjectLine, formatDate, renderEmail, bookCard } = emailKit(await emailLang(api, extensionRequest.borrower_email));
+        const newDateFmt = formatDate(extensionRequest.requested_due_date, { month: "long", day: "numeric", year: "numeric" });
         await api.asServiceRole.integrations.Core.SendEmail({
           to: extensionRequest.borrower_email,
-          subject: `Extension approved for "${extensionRequest.book_title}"`,
+          subject: subjectLine(t('Extension approved for "{bookTitle}"', { bookTitle: extensionRequest.book_title })),
           body: renderEmail({
             appUrl,
-            preheader: `Good news: you can keep "${extensionRequest.book_title}" until ${newDateFmt}.`,
-            eyebrow: "Extension approved",
-            heading: "You\u2019ve got more time",
-            bodyHtml: paragraph(`Good news! Your extension request has been approved.`) + bookCard({
+            preheader: t('Good news: you can keep "{bookTitle}" until {newDate}.', { bookTitle: extensionRequest.book_title, newDate: newDateFmt }),
+            eyebrow: t("Extension approved"),
+            heading: t("You\u2019ve got more time"),
+            bodyHtml: paragraph(t("Good news! Your extension request has been approved.")) + bookCard({
               title: extensionRequest.book_title,
-              metaHtml: [`New due date: <strong>${esc(newDateFmt)}</strong>`]
-            }) + paragraph(`Please return the book by this date. Enjoy reading!`),
-            cta: { label: "View my borrowed books", url: `${appUrl}/dashboard?tab=borrowed-books` }
+              metaHtml: [t("New due date: <strong>{newDate}</strong>", { newDate: esc(newDateFmt) })]
+            }) + paragraph(t("Please return the book by this date. Enjoy reading!")),
+            cta: { label: t("View my borrowed books"), url: `${appUrl}/dashboard?tab=borrowed-books` }
           })
         });
         return Response.json({ success: true, status: "approved" });
       } else {
         await api.asServiceRole.entities.ExtensionRequest.update(extensionRequestId, { status: "rejected" });
+        const { t, subjectLine, formatDate, renderEmail, bookCard } = emailKit(await emailLang(api, extensionRequest.borrower_email));
         await sendEmail({
           to: extensionRequest.borrower_email,
-          subject: `Extension request for "${extensionRequest.book_title}"`,
+          subject: subjectLine(t('Extension request for "{bookTitle}"', { bookTitle: extensionRequest.book_title })),
           html: renderEmail({
-            preheader: `Your extension request for "${extensionRequest.book_title}" was declined.`,
-            eyebrow: "Extension request",
-            heading: "Extension request update",
-            bodyHtml: paragraph(`Your extension request for this book has been declined.`) + bookCard({
+            preheader: t('Your extension request for "{bookTitle}" was declined.', { bookTitle: extensionRequest.book_title }),
+            eyebrow: t("Extension request"),
+            heading: t("Extension request update"),
+            bodyHtml: paragraph(t("Your extension request for this book has been declined.")) + bookCard({
               title: extensionRequest.book_title,
-              metaHtml: [`Original due date: <strong>${esc(new Date(extensionRequest.original_due_date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }))}</strong>`]
-            }) + paragraph(`Please return the book by the original due date. Thank you!`)
+              metaHtml: [t("Original due date: <strong>{date}</strong>", { date: esc(formatDate(extensionRequest.original_due_date, { month: "long", day: "numeric", year: "numeric" })) })]
+            }) + paragraph(t("Please return the book by the original due date. Thank you!"))
           })
         });
         return Response.json({ success: true, status: "rejected" });

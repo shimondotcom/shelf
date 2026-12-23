@@ -55,10 +55,11 @@ Deno.serve(async (req) => {
       });
     }
 
-    await sendGroupInviteEmail({
+    await sendGroupInviteEmail(api, {
       to: target,
       groupName: group.name,
       inviterName: user.full_name || email,
+      inviterEmail: email,
       token: invitation.token,
     }).catch((e) => console.error('Group invite email failed', e?.message));
 

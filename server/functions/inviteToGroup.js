@@ -45,10 +45,11 @@ var stdin_default = (async (req) => {
         status: "pending"
       });
     }
-    await sendGroupInviteEmail({
+    await sendGroupInviteEmail(api, {
       to: target,
       groupName: group.name,
       inviterName: user.full_name || email,
+      inviterEmail: email,
       token: invitation.token
     }).catch((e) => console.error("Group invite email failed", e?.message));
     return Response.json({ invitation });

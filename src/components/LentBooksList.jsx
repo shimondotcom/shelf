@@ -127,15 +127,7 @@ export default function LentBooksList({ books, onUpdated }) {
     if (!book.borrower_email) return;
     setRemindingId(book.id);
     try {
-      const dueText = book.due_date
-        ? `It's due back on ${formatDate(new Date(book.due_date), "MMMM d, yyyy")}.`
-        : "";
-      await api.integrations.Core.SendEmail({
-        from_name: book.owner_name || "Shelf",
-        to: book.borrower_email,
-        subject: `Reminder: "${book.title}"`,
-        body: `Hi ${book.borrower_name || "there"},\n\nJust a friendly reminder about "${book.title}" that you borrowed. ${dueText}\n\nThanks!`,
-      });
+      await api.functions.invoke("sendLoanReminder", { book_id: book.id });
     } catch (err) {
       console.error("Failed to send reminder:", err);
     } finally {

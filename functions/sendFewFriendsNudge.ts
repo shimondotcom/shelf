@@ -1,6 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
-import { renderEmail, greeting, paragraph, callout, list, esc } from "./shared/emailLayout.ts";
+import { paragraph, callout, esc } from "./shared/emailLayout.ts";
+import { emailKit, userLang } from "./shared/emailLanguage.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -23,37 +24,41 @@ async function sendEmail({ to, subject, html }) {
   return res.json();
 }
 
-function buildEmail({ recipientName, friendCount }) {
+function buildEmail({ recipientName, friendCount, kit }) {
+  const { t, tn, renderEmail, greeting, list } = kit;
   const friendsUrl = `${appUrl}/friends`;
   const remaining = FRIEND_GOAL - friendCount;
 
   // Escalated, warmer copy when they have only one friend.
   const intro = friendCount === 0
-    ? `You haven't connected with any friends on Shelf yet. Once you add a few, you'll see the books on their shelves and they'll see yours.`
+    ? t("You haven't connected with any friends on Shelf yet. Once you add a few, you'll see the books on their shelves and they'll see yours.")
     : friendCount === 1
-    ? `You've got your first friend on Shelf. Nice start! Books get a lot more fun to share once you have a few more people in your circle.`
-    : `You're on your way! You have ${friendCount} friend${friendCount !== 1 ? 's' : ''} on Shelf. A handful more and there'll be plenty of books flowing both ways.`;
+    ? t("You've got your first friend on Shelf. Nice start! Books get a lot more fun to share once you have a few more people in your circle.")
+    : t("You're on your way! You have {friendCount} friends on Shelf. A handful more and there'll be plenty of books flowing both ways.", { friendCount });
 
   return renderEmail({
     appUrl,
-    preheader: `More friends means more books to borrow and share. Adding one takes seconds.`,
-    eyebrow: 'More friends, more books',
-    heading: 'Add a few more friends',
+    preheader: t("More friends means more books to borrow and share. Adding one takes seconds."),
+    eyebrow: t("More friends, more books"),
+    heading: t("Add a few more friends"),
     bodyHtml:
       greeting(recipientName) +
       paragraph(esc(intro)) +
       callout(
-        `<div style="font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;margin:0 0 8px;">Adding a friend takes seconds:</div>` +
+        `<div style="font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;margin:0 0 8px;">${t("Adding a friend takes seconds:")}</div>` +
         list([
-          `Open your <strong>Friends</strong> page.`,
-          `Type in your friend's email address.`,
-          `That's it: they're connected, and you can see each other's books.`,
+          t("Open your <strong>Friends</strong> page."),
+          t("Type in your friend's email address."),
+          t("That's it: they're connected, and you can see each other's books."),
         ], true).replace('margin:0 0 20px', 'margin:0'),
         'green'
       ) +
-      paragraph(`Add ${remaining} more friend${remaining !== 1 ? 's' : ''} to reach ${FRIEND_GOAL}, the sweet spot where there's almost always something good to borrow.`),
-    cta: { label: 'Add friends', url: friendsUrl },
-    footerNote: `You're receiving this because you have fewer than ${FRIEND_GOAL} friends on Shelf.`,
+      paragraph(tn(remaining,
+        "Add {count} more friend to reach {goal}, the sweet spot where there's almost always something good to borrow.",
+        "Add {count} more friends to reach {goal}, the sweet spot where there's almost always something good to borrow.",
+        { goal: FRIEND_GOAL })),
+    cta: { label: t("Add friends"), url: friendsUrl },
+    footerNote: t("You're receiving this because you have fewer than {goal} friends on Shelf.", { goal: FRIEND_GOAL }),
   });
 }
 
@@ -95,15 +100,18 @@ Deno.serve(async (req) => {
 
       if (await shouldSkipEmail(api, user.email, "marketing")) { skipped++; continue; }
 
+      const kit = emailKit(userLang(user));
+      const { t, tn, subjectLine } = kit;
       try {
         await sendEmail({
           to: user.email,
-          subject: friendCount === 0
-            ? "Add a friend on Shelf to start sharing books 📚"
-            : `You're ${FRIEND_GOAL - friendCount} friend${FRIEND_GOAL - friendCount !== 1 ? 's' : ''} away from more books to borrow`,
+          subject: subjectLine(friendCount === 0
+            ? t("Add a friend on Shelf to start sharing books 📚")
+            : tn(FRIEND_GOAL - friendCount, "You're {count} friend away from more books to borrow", "You're {count} friends away from more books to borrow")),
           html: buildEmail({
             recipientName: user.full_name?.split(' ')[0] || user.email.split('@')[0],
             friendCount,
+            kit,
           }),
         });
         await api.asServiceRole.entities.User.update(user.id, {

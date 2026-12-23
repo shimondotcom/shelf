@@ -1,6 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
-import { renderEmail, greeting, paragraph, bookCard, signoff, esc } from "./shared/emailLayout.ts";
+import { paragraph, esc } from "./shared/emailLayout.ts";
+import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -52,50 +53,57 @@ Deno.serve(async (req) => {
     for (const book of checkedOut) {
       const lib = libraryMap[book.library_id];
       const lenderEmail = lib?.owner_email;
-      const lenderName = lib?.owner_name || "your friend";
-      const dueDateFormatted = new Date(book.due_date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      if (book.due_date !== soonStr && book.due_date >= todayStr) continue;
+
+      const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      const { t, tn, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = emailKit(await emailLang(api, book.borrower_email, lenderEmail));
+      const lenderName = lib?.owner_name || t("your friend");
+      const dueDateFormatted = formatDate(book.due_date, dateOptions);
 
       if (book.due_date === soonStr) {
         // Upcoming reminder — 3 days before due
         await sendEmail({
           to: book.borrower_email,
-          subject: `Reminder: "${book.title}" is due back in 3 days`,
+          subject: subjectLine(t("Reminder: \"{title}\" is due back in 3 days", { title: book.title })),
           html: renderEmail({
-            preheader: `"${book.title}" is due back on ${dueDateFormatted}. Need longer? Request an extension in one tap.`,
-            eyebrow: 'Due in 3 days',
-            heading: 'Your book is due back soon',
+            preheader: t("\"{title}\" is due back on {dueDate}. Need longer? Request an extension in one tap.", { title: book.title, dueDate: dueDateFormatted }),
+            eyebrow: t("Due in 3 days"),
+            heading: t("Your book is due back soon"),
             bodyHtml:
               greeting(book.borrower_name) +
-              paragraph(`Just a heads-up that this book is due back in 3 days.`) +
+              paragraph(t("Just a heads-up that this book is due back in 3 days.")) +
               bookCard({
                 title: book.title,
                 author: book.author,
                 cover: book.cover_image,
-                metaHtml: [`Due back <strong>${esc(dueDateFormatted)}</strong>`, `Borrowed from ${esc(lenderName)}`],
+                metaHtml: [t("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }), t("Borrowed from {lenderName}", { lenderName: esc(lenderName) })],
               }) +
-              paragraph(`If you need more time, you can request an extension right from Shelf. ${esc(lenderName)} gets a prompt to approve it.`),
-            cta: { label: 'Request an extension', url: `${appUrl}/dashboard?tab=borrowed-books` },
-            afterCtaHtml: signoff('Happy reading!'),
+              paragraph(t("If you need more time, you can request an extension right from Shelf. {lenderName} gets a prompt to approve it.", { lenderName: esc(lenderName) })),
+            cta: { label: t("Request an extension"), url: `${appUrl}/dashboard?tab=borrowed-books` },
+            afterCtaHtml: signoff(t("Happy reading!")),
           }),
         });
         sent++;
 
         if (lenderEmail) {
+          const { t, tn, subjectLine, formatDate, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, lenderEmail));
+          const lenderName = lib?.owner_name || t("your friend");
+          const dueDateFormatted = formatDate(book.due_date, dateOptions);
           await sendEmail({
             to: lenderEmail,
-            subject: `"${book.title}" is due back from ${book.borrower_name || book.borrower_email} in 3 days`,
+            subject: subjectLine(t("\"{title}\" is due back from {borrowerName} in 3 days", { title: book.title, borrowerName: book.borrower_name || book.borrower_email })),
             html: renderEmail({
-              preheader: `${book.borrower_name || book.borrower_email} is due to return "${book.title}" on ${dueDateFormatted}.`,
-              eyebrow: 'Due in 3 days',
-              heading: 'Your book is coming home soon',
+              preheader: t("{borrowerName} is due to return \"{title}\" on {dueDate}.", { borrowerName: book.borrower_name || book.borrower_email, title: book.title, dueDate: dueDateFormatted }),
+              eyebrow: t("Due in 3 days"),
+              heading: t("Your book is coming home soon"),
               bodyHtml:
                 greeting(lenderName) +
-                paragraph(`Just to let you know, this book is due back in 3 days.`) +
+                paragraph(t("Just to let you know, this book is due back in 3 days.")) +
                 bookCard({
                   title: book.title,
                   author: book.author,
                   cover: book.cover_image,
-                  metaHtml: [`Borrowed by <strong>${esc(book.borrower_name || book.borrower_email)}</strong>`, `Due back <strong>${esc(dueDateFormatted)}</strong>`],
+                  metaHtml: [t("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(book.borrower_name || book.borrower_email) }), t("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) })],
                 }),
             }),
           });
@@ -107,33 +115,36 @@ Deno.serve(async (req) => {
         const daysOverdue = Math.floor((today - new Date(book.due_date)) / (1000 * 60 * 60 * 24));
         await sendEmail({
           to: book.borrower_email,
-          subject: `"${book.title}" is ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} overdue`,
+          subject: subjectLine(tn(daysOverdue, "\"{title}\" is {count} day overdue", "\"{title}\" is {count} days overdue", { title: book.title })),
           html: renderEmail({
-            preheader: `"${book.title}" was due back ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} ago.`,
-            eyebrow: 'Overdue',
-            heading: 'This book is overdue',
+            preheader: tn(daysOverdue, "\"{title}\" was due back {count} day ago.", "\"{title}\" was due back {count} days ago.", { title: book.title }),
+            eyebrow: t("Overdue"),
+            heading: t("This book is overdue"),
             bodyHtml:
               greeting(book.borrower_name) +
               bookCard({
                 title: book.title,
                 author: book.author,
                 cover: book.cover_image,
-                metaHtml: [`Was due <strong>${esc(dueDateFormatted)}</strong>`, `That's ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} ago`],
+                metaHtml: [t("Was due <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }), tn(daysOverdue, "That's {count} day ago", "That's {count} days ago")],
               }) +
-              paragraph(`Please return it when you get a chance, or reach out to ${esc(lenderName)} to arrange an extension.`) +
-              signoff('Thanks!'),
+              paragraph(t("Please return it when you get a chance, or reach out to {lenderName} to arrange an extension.", { lenderName: esc(lenderName) })) +
+              signoff(t("Thanks!")),
           }),
         });
         sent++;
 
         if (lenderEmail) {
+          const { t, tn, subjectLine, formatDate, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, lenderEmail));
+          const lenderName = lib?.owner_name || t("your friend");
+          const dueDateFormatted = formatDate(book.due_date, dateOptions);
           await sendEmail({
             to: lenderEmail,
-            subject: `"${book.title}" is ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} overdue — borrowed by ${book.borrower_name || book.borrower_email}`,
+            subject: subjectLine(tn(daysOverdue, "\"{title}\" is {count} day overdue — borrowed by {borrowerName}", "\"{title}\" is {count} days overdue — borrowed by {borrowerName}", { title: book.title, borrowerName: book.borrower_name || book.borrower_email })),
             html: renderEmail({
-              preheader: `"${book.title}" is ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} overdue.`,
-              eyebrow: 'Overdue',
-              heading: 'Your book is overdue',
+              preheader: tn(daysOverdue, "\"{title}\" is {count} day overdue.", "\"{title}\" is {count} days overdue.", { title: book.title }),
+              eyebrow: t("Overdue"),
+              heading: t("Your book is overdue"),
               bodyHtml:
                 greeting(lenderName) +
                 bookCard({
@@ -141,8 +152,8 @@ Deno.serve(async (req) => {
                   author: book.author,
                   cover: book.cover_image,
                   metaHtml: [
-                    `Borrowed by <strong>${esc(book.borrower_name || book.borrower_email)}</strong>`,
-                    `<strong>${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} overdue</strong> (was due ${esc(dueDateFormatted)})`,
+                    t("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(book.borrower_name || book.borrower_email) }),
+                    tn(daysOverdue, "<strong>{count} day overdue</strong> (was due {dueDate})", "<strong>{count} days overdue</strong> (was due {dueDate})", { dueDate: esc(dueDateFormatted) }),
                   ],
                 }),
             }),

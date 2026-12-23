@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
-import { renderEmail, greeting, paragraph, bookCard, quote, strong, esc } from "./shared/emailLayout.ts";
+import { paragraph, strong, esc } from "./shared/emailLayout.ts";
+import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 
 // Owner responds to a borrow request. Two-step lending flow:
 //   'approve'  — pending -> approved. Informs the borrower it's approved, but the
@@ -65,23 +66,25 @@ Deno.serve(async (req) => {
       // Best-effort email so the borrower sees the reason even off-app.
       const rejectResendKey = Deno.env.get('RESEND_API_KEY');
       if (rejectResendKey && lr.requester_email) {
+        const { t, subjectLine, renderEmail, greeting, bookCard, quote } = emailKit(await emailLang(api, lr.requester_email, ownerEmail));
+        const cancelled = lr.status === 'approved';
         await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${rejectResendKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
             from: 'Shelf <hello@shelf.is>',
             to: [lr.requester_email],
-            subject: `Your request for "${book.title}" was declined`,
+            subject: subjectLine(t("Your request for \"{title}\" was declined", { title: book.title })),
             html: renderEmail({
-              preheader: `${ownerName || 'The owner'} ${lr.status === 'approved' ? 'cancelled' : 'declined'} your request to borrow "${book.title}".`,
-              eyebrow: lr.status === 'approved' ? 'Request cancelled' : 'Request declined',
-              heading: lr.status === 'approved' ? 'Your borrow request was cancelled' : 'Your borrow request was declined',
+              preheader: t(cancelled ? "{ownerName} cancelled your request to borrow \"{title}\"." : "{ownerName} declined your request to borrow \"{title}\".", { ownerName: ownerName || t("The owner"), title: book.title }),
+              eyebrow: cancelled ? t("Request cancelled") : t("Request declined"),
+              heading: cancelled ? t("Your borrow request was cancelled") : t("Your borrow request was declined"),
               bodyHtml:
                 greeting(borrowerName) +
-                paragraph(`${strong(ownerName || 'The owner')} ${lr.status === 'approved' ? 'cancelled' : 'declined'} your request to borrow this book.`) +
+                paragraph(t(cancelled ? "{ownerName} cancelled your request to borrow this book." : "{ownerName} declined your request to borrow this book.", { ownerName: strong(ownerName || t("The owner")) })) +
                 bookCard({ title: book.title, author: book.author, cover: book.cover_image }) +
                 (rejectNote ? quote(rejectNote, ownerName || undefined) : '') +
-                paragraph(`There are plenty more books on your friends' shelves.`, { muted: true, small: true }),
+                paragraph(t("There are plenty more books on your friends' shelves."), { muted: true, small: true }),
             }),
           }),
         }).catch((e) => console.error('Rejection email failed', e?.message));
@@ -114,27 +117,28 @@ Deno.serve(async (req) => {
       // Best-effort approval email to the borrower.
       const resendKey = Deno.env.get('RESEND_API_KEY');
       if (resendKey && lr.requester_email) {
+        const { t, subjectLine, formatDate, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, lr.requester_email, ownerEmail));
         await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
             from: 'Shelf <notifications@shelf.is>',
             to: [lr.requester_email],
-            subject: `Approved: "${book.title}" is yours to borrow 📗`,
+            subject: subjectLine(t("Approved: \"{title}\" is yours to borrow 📗", { title: book.title })),
             html: renderEmail({
-              preheader: `${ownerName || 'The owner'} said yes. Arrange a time to pick up "${book.title}".`,
-              eyebrow: 'Request approved',
-              heading: 'Good news: it’s a yes!',
+              preheader: t("{ownerName} said yes. Arrange a time to pick up \"{title}\".", { ownerName: ownerName || t('The owner'), title: book.title }),
+              eyebrow: t("Request approved"),
+              heading: t("Good news: it’s a yes!"),
               bodyHtml:
                 greeting(borrowerName) +
-                paragraph(`${strong(ownerName || 'The owner')} approved your request to borrow this book.`) +
+                paragraph(t("{ownerName} approved your request to borrow this book.", { ownerName: strong(ownerName || t('The owner')) })) +
                 bookCard({
                   title: book.title,
                   author: book.author,
                   cover: book.cover_image,
-                  metaHtml: [dueDate ? `Due ${esc(new Date(dueDate).toLocaleDateString())}` : ''],
+                  metaHtml: [dueDate ? t("Due {dueDate}", { dueDate: esc(formatDate(dueDate)) }) : ''],
                 }) +
-                paragraph(`Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.`),
+                paragraph(t("Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.")),
             }),
           }),
         }).catch((e) => console.error('Approval email failed', e?.message));

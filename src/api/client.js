@@ -82,6 +82,14 @@ export const api = {
       meCache = Promise.resolve(updated);
       return updated;
     },
+    // The language for the site and for every email we send this person. It's also kept on
+    // the login, because Supabase Auth sends the sign-in codes and only sees that.
+    async saveLanguage(language) {
+      await Promise.all([
+        this.updateMe({ locale: language }),
+        supabase.auth.updateUser({ data: { language } }).then(({ error }) => { if (error) throw error; }),
+      ]);
+    },
     async deleteMe() {
       await invoke('_deleteMe', {});
       await supabase.auth.signOut();

@@ -1,6 +1,7 @@
 // Generated from functions/notifyWaitlistNext.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { renderEmail, paragraph, bookCard, strong } from "../shared/emailLayout.js";
+import { paragraph, strong } from "../shared/emailLayout.js";
+import { emailKit, emailLang } from "../shared/emailLanguage.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -31,15 +32,16 @@ var stdin_default = (async (req) => {
     }
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     const bookUrl = `${Deno.env.get("APP_URL")}/book/${book.id}`;
-    const subject = `"${book.title}" is available, and you're next in line`;
+    const { t, subjectLine, renderEmail, bookCard } = emailKit(await emailLang(api, nextPerson.email, user.email));
+    const subject = subjectLine(t(`"{title}" is available, and you're next in line`, { title: book.title }));
     const htmlBody = renderEmail({
-      preheader: `You're next in line for "${book.title}" at ${library.name}. First come, first served.`,
-      eyebrow: "You\u2019re next in line",
-      heading: `Great news, ${nextPerson.name || nextPerson.email.split("@")[0]}!`,
-      bodyHtml: paragraph(`A book you've been waiting for is now available to borrow. You're next in line at ${strong(library.name)}.`) + bookCard({ title: book.title, author: book.author, cover: book.cover_image, url: bookUrl }),
-      cta: { label: "Borrow this book", url: bookUrl },
-      afterCtaHtml: paragraph(`This book is available on a first-come, first-served basis. Reserve it soon to make sure you get it!`, { muted: true, small: true, margin: "16px 0 0" }),
-      footerNote: `You received this email because you joined the waitlist for this book on Shelf.`
+      preheader: t(`You're next in line for "{title}" at {libraryName}. First come, first served.`, { title: book.title, libraryName: library.name }),
+      eyebrow: t("You\u2019re next in line"),
+      heading: t("Great news, {nextPersonName}!", { nextPersonName: nextPerson.name || nextPerson.email.split("@")[0] }),
+      bodyHtml: paragraph(t("A book you've been waiting for is now available to borrow. You're next in line at {libraryName}.", { libraryName: strong(library.name) })) + bookCard({ title: book.title, author: book.author, cover: book.cover_image, url: bookUrl }),
+      cta: { label: t("Borrow this book"), url: bookUrl },
+      afterCtaHtml: paragraph(t("This book is available on a first-come, first-served basis. Reserve it soon to make sure you get it!"), { muted: true, small: true, margin: "16px 0 0" }),
+      footerNote: t("You received this email because you joined the waitlist for this book on Shelf.")
     });
     await fetch("https://api.resend.com/emails", {
       method: "POST",

@@ -1,6 +1,7 @@
 // Generated from functions/extendLoan.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { renderEmail, greeting, paragraph, bookCard, quote, strong, signoff, esc } from "../shared/emailLayout.js";
+import { paragraph, strong, esc } from "../shared/emailLayout.js";
+import { emailKit, emailLang } from "../shared/emailLanguage.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 var stdin_default = (async (req) => {
@@ -46,8 +47,11 @@ var stdin_default = (async (req) => {
       day: "numeric"
     });
     const trimmedNote = (note || "").trim();
-    const wasText = oldDueDate ? new Date(oldDueDate).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "";
-    const dueMeta = `New due date: <strong>${esc(newDateFormatted)}</strong>${wasText ? ` <span style="color:#6B6257;">(was ${esc(wasText)})</span>` : ""}`;
+    const dueMeta = ({ t, formatDate }) => {
+      const newDate = esc(formatDate(new_due_date, { weekday: "long", year: "numeric", month: "long", day: "numeric" }));
+      const oldDate = oldDueDate ? esc(formatDate(oldDueDate, { month: "long", day: "numeric" })) : "";
+      return t("New due date: <strong>{newDate}</strong>", { newDate }) + (oldDate ? ` <span style="color:#6B6257;">${t("(was {oldDate})", { oldDate })}</span>` : "");
+    };
     if (book.borrower_email) {
       await api.asServiceRole.entities.Notification.create({
         recipient_email: book.borrower_email,
@@ -59,11 +63,14 @@ var stdin_default = (async (req) => {
         read: false
       });
       if (RESEND_API_KEY) {
+        const kit = emailKit(await emailLang(api, book.borrower_email, ownerEmail));
+        const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, quote, signoff } = kit;
+        const newDate = formatDate(new_due_date, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
         const html = renderEmail({
-          preheader: `${ownerName || "The owner"} extended your loan of "${book.title}" to ${newDateFormatted}.`,
-          eyebrow: "Loan extended",
-          heading: "More time to read!",
-          bodyHtml: greeting(book.borrower_name) + paragraph(`${strong(ownerName || "The owner")} extended your loan of this book.`) + bookCard({ title: book.title, author: book.author, cover: book.cover_image, metaHtml: [dueMeta] }) + (trimmedNote ? quote(trimmedNote, ownerName || void 0) : "") + signoff("Happy reading!")
+          preheader: t('{ownerName} extended your loan of "{title}" to {newDate}.', { ownerName: ownerName || t("The owner"), title: book.title, newDate }),
+          eyebrow: t("Loan extended"),
+          heading: t("More time to read!"),
+          bodyHtml: greeting(book.borrower_name) + paragraph(t("{ownerName} extended your loan of this book.", { ownerName: strong(ownerName || t("The owner")) })) + bookCard({ title: book.title, author: book.author, cover: book.cover_image, metaHtml: [dueMeta(kit)] }) + (trimmedNote ? quote(trimmedNote, ownerName || void 0) : "") + signoff(t("Happy reading!"))
         });
         await fetch("https://api.resend.com/emails", {
           method: "POST",
@@ -71,17 +78,20 @@ var stdin_default = (async (req) => {
           body: JSON.stringify({
             from: RESEND_FROM,
             to: book.borrower_email,
-            subject: `Your loan of "${book.title}" was extended to ${newDateFormatted}`,
+            subject: subjectLine(t('Your loan of "{title}" was extended to {newDate}', { title: book.title, newDate })),
             html
           })
         }).catch((e) => console.error("Extension email failed", e?.message));
       }
       if (RESEND_API_KEY && ownerEmail) {
+        const kit = emailKit(await emailLang(api, ownerEmail));
+        const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, quote } = kit;
+        const newDate = formatDate(new_due_date, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
         const lenderHtml = renderEmail({
-          preheader: `${book.borrower_name || book.borrower_email} now has "${book.title}" until ${newDateFormatted}.`,
-          eyebrow: "Loan extended",
-          heading: "Loan extended",
-          bodyHtml: greeting(ownerName) + paragraph(`You extended the loan of this book to ${esc(book.borrower_name || book.borrower_email)}.`) + bookCard({ title: book.title, author: book.author, cover: book.cover_image, metaHtml: [dueMeta] }) + (trimmedNote ? quote(trimmedNote, "Your note") : "")
+          preheader: t('{borrowerName} now has "{title}" until {newDate}.', { borrowerName: book.borrower_name || book.borrower_email, title: book.title, newDate }),
+          eyebrow: t("Loan extended"),
+          heading: t("Loan extended"),
+          bodyHtml: greeting(ownerName) + paragraph(t("You extended the loan of this book to {borrowerName}.", { borrowerName: esc(book.borrower_name || book.borrower_email) })) + bookCard({ title: book.title, author: book.author, cover: book.cover_image, metaHtml: [dueMeta(kit)] }) + (trimmedNote ? quote(trimmedNote, t("Your note")) : "")
         });
         await fetch("https://api.resend.com/emails", {
           method: "POST",
@@ -89,7 +99,7 @@ var stdin_default = (async (req) => {
           body: JSON.stringify({
             from: RESEND_FROM,
             to: ownerEmail,
-            subject: `You extended the loan of "${book.title}" to ${newDateFormatted}`,
+            subject: subjectLine(t('You extended the loan of "{title}" to {newDate}', { title: book.title, newDate })),
             html: lenderHtml
           })
         }).catch((e) => console.error("Lender extension email failed", e?.message));

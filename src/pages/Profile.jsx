@@ -12,10 +12,10 @@ import BorrowerScore from "@/components/BorrowerScore";
 import ProfileLendingHistory from "@/components/ProfileLendingHistory";
 import PlanCard from "@/components/billing/PlanCard";
 import LanguageToggle from "@/components/LanguageToggle";
-import { t } from "@/i18n";
+import { lang, t } from "@/i18n";
 
 export default function Profile() {
-  const { user, logout } = useAuth();
+  const { user, logout, chooseLanguage } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState(user?.full_name || "");
   const [bio, setBio] = useState(user?.bio || "");
@@ -28,6 +28,7 @@ export default function Profile() {
   const [copied, setCopied] = useState(false);
   const [shareWithGroups, setShareWithGroups] = useState(user?.share_books_with_groups !== false);
   const [savingSharing, setSavingSharing] = useState(false);
+  const [switchingTo, setSwitchingTo] = useState(null);
 
   // Auto-assign a username so every user always has a short shareable URL.
   useEffect(() => {
@@ -64,6 +65,13 @@ export default function Profile() {
     } finally {
       setSavingSharing(false);
     }
+  };
+
+  // Saves the setting, then reloads the page in the new language.
+  const handleLanguage = (next) => {
+    if (next === lang && next === user.locale) return;
+    setSwitchingTo(next);
+    chooseLanguage(next);
   };
 
   const handleSave = async () => {
@@ -185,6 +193,35 @@ export default function Profile() {
             <Save className="w-4 h-4" />
             {saving ? t("Saving…") : saved ? t("Saved!") : t("Save Changes")}
           </Button>
+        </div>
+
+        {/* Language of the site and of emails */}
+        <div className="mt-8 bg-card border border-border rounded-2xl p-6">
+          <h2 id="language-heading" className="font-fraunces text-lg font-medium mb-1">{t("Language")}</h2>
+          <p className="text-sm text-muted-foreground">{t("Used on the website and in every email we send you.")}</p>
+          <div role="radiogroup" aria-labelledby="language-heading" className="flex gap-2 mt-4">
+            {[{ value: "en", label: "English" }, { value: "he", label: "עברית" }].map((opt) => {
+              const selected = (switchingTo || user.locale || lang) === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  lang={opt.value}
+                  disabled={!!switchingTo}
+                  onClick={() => handleLanguage(opt.value)}
+                  className={`flex-1 h-11 text-sm rounded-lg border transition-colors ${
+                    selected
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-background border-border hover:bg-accent"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Group sharing */}

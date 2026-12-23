@@ -1,6 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
-import { renderEmail, greeting, paragraph, bookCard } from "./shared/emailLayout.ts";
+import { paragraph } from "./shared/emailLayout.ts";
+import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -100,17 +101,18 @@ Deno.serve(async (req) => {
       if (RESEND_API_KEY && waitlist.length) {
         await Promise.all(waitlist.map(async (entry) => {
           try {
+            const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, entry.email, book.owner_email));
             const waitlistHtml = appendUnsubscribeLink(
               renderEmail({
-                preheader: `"${book.title}" was just returned and is available to borrow again.`,
-                eyebrow: 'Waitlist',
-                heading: 'Back on the shelf',
+                preheader: t("\"{title}\" was just returned and is available to borrow again.", { title: book.title }),
+                eyebrow: t("Waitlist"),
+                heading: t("Back on the shelf"),
                 bodyHtml:
                   greeting(entry.name) +
-                  paragraph(`Good news: a book you were waiting for has just been returned and is available to borrow again.`) +
+                  paragraph(t("Good news: a book you were waiting for has just been returned and is available to borrow again.")) +
                   bookCard({ title: book.title, author: book.author, cover: book.cover_image, url: bookUrl }) +
-                  paragraph(`Head to Shelf to request it before someone else does!`),
-                cta: { label: 'Request this book', url: bookUrl },
+                  paragraph(t("Head to Shelf to request it before someone else does!")),
+                cta: { label: t("Request this book"), url: bookUrl },
               }),
               entry.email
             );
@@ -123,7 +125,7 @@ Deno.serve(async (req) => {
               body: JSON.stringify({
                 from: 'Shelf <hello@shelf.is>',
                 to: entry.email,
-                subject: `"${book.title}" is available again on Shelf!`,
+                subject: subjectLine(t("\"{title}\" is available again on Shelf!", { title: book.title })),
                 html: waitlistHtml,
               }),
             });

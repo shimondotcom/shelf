@@ -1,7 +1,21 @@
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import { api, supabase } from '@/api/client';
+import { hasChosenLanguage, lang, setLanguage } from '@/i18n';
 
 const AuthContext = createContext();
+
+// The language is part of the account, so emails can use it. New accounts get the language
+// they signed up in. On a device where nobody has picked one, the account's language wins.
+let languageSynced = false;
+function syncLanguage(user) {
+  if (languageSynced || !user) return;
+  languageSynced = true;
+  if (!user.locale) {
+    api.auth.saveLanguage(lang).catch((e) => console.error('Could not save the language:', e));
+  } else if (user.locale !== lang && ['en', 'he'].includes(user.locale) && !hasChosenLanguage()) {
+    setLanguage(user.locale);
+  }
+}
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -21,6 +35,8 @@ export const AuthProvider = ({ children }) => {
       const currentUser = await api.auth.me();
       setUser(currentUser);
       setIsAuthenticated(true);
+      // The login page is about to move on; the page it opens does this instead.
+      if (window.location.pathname !== '/login') syncLanguage(currentUser);
     } catch (error) {
       console.error('User auth check failed:', error);
       setUser(null);
@@ -47,6 +63,12 @@ export const AuthProvider = ({ children }) => {
     api.auth.logout(shouldRedirect ? '/' : undefined);
   };
 
+  // Changes the language of the site and, when signed in, of the emails too.
+  const chooseLanguage = async (next) => {
+    if (user) await api.auth.saveLanguage(next).catch((e) => console.error('Could not save the language:', e));
+    setLanguage(next);
+  };
+
   const navigateToLogin = () => api.auth.redirectToLogin(window.location.href);
 
   return (
@@ -58,6 +80,7 @@ export const AuthProvider = ({ children }) => {
       authError,
       appPublicSettings: null,
       logout,
+      chooseLanguage,
       navigateToLogin,
       checkAppState: checkUserAuth,
     }}>
