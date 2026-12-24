@@ -8,7 +8,7 @@ const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const MIN_FRIENDS = 3;
 
 // The English version is the saved "friends_onboarding_reminder" template, which admins
-// can edit. The Hebrew one is this translation of its default text.
+// can edit. The other languages are translations of its default text.
 async function sendTranslated(api, user, recipientName) {
   const { t, subjectLine, renderEmail, greeting, signoff } = emailKit(userLang(user));
   await api.asServiceRole.integrations.Core.SendEmail({

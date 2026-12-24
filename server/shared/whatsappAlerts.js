@@ -1,13 +1,13 @@
 import { sendMessage, twilioContent, twilioConfigured } from "../agent/channels/twilio.js";
 import { isPhoneOnly } from "./whatsapp.js";
 import { userLang } from "./emailLanguage.js";
-import { translator } from "./emailText.js";
+import { isRtl, translator } from "./emailText.js";
 import { TEMPLATES, LANGS, templateName, templateContent } from "./whatsappTemplates.js";
 const hasInbox = (email) => !!email && !isPhoneOnly(email);
 function cleanVar(value, lang = "en") {
   const text = String(value ?? "").replace(/\s+/g, " ").trim();
   const short = text.length > 200 ? `${text.slice(0, 199)}\u2026` : text || "-";
-  return lang === "he" && !/^https?:/.test(short) ? `\u2068${short}\u2069` : short;
+  return isRtl(lang) && !/^https?:/.test(short) ? `\u2068${short}\u2069` : short;
 }
 const alertDate = (date, lang) => translator(lang).formatDate(date, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 let sids = null;
@@ -32,16 +32,19 @@ async function alertContact(api, email) {
   if (!contact || contact.stopped_at) return null;
   return { ...contact, lang: user.locale ? userLang(user) : contact.lang || "en" };
 }
+const templateLang = (kind, lang) => TEMPLATES[kind][lang] ? lang : "en";
 async function sendTemplate(contact, kind, values) {
-  let sid = await contentSid(templateName(kind, contact.lang));
+  const lang = templateLang(kind, contact.lang);
+  const list = typeof values === "function" ? values(lang) : values;
+  let sid = await contentSid(templateName(kind, lang));
   if (!sid && TEMPLATES[kind].sessionOnly) {
-    sid = (await twilioContent("POST", "/Content", templateContent(kind, contact.lang))).sid;
-    if (sids && sid) sids[templateName(kind, contact.lang)] = sid;
+    sid = (await twilioContent("POST", "/Content", templateContent(kind, lang))).sid;
+    if (sids && sid) sids[templateName(kind, lang)] = sid;
   }
-  if (!sid) throw new Error(`template ${templateName(kind, contact.lang)} isn't set up in Twilio`);
-  const vars = Object.fromEntries(values.map((v, i) => {
+  if (!sid) throw new Error(`template ${templateName(kind, lang)} isn't set up in Twilio`);
+  const vars = Object.fromEntries(list.map((v, i) => {
     const inButton = TEMPLATES[kind].buttons?.some(([id]) => id.includes(`{{${i + 1}}}`));
-    return [String(i + 1), inButton ? String(v) : cleanVar(v, contact.lang)];
+    return [String(i + 1), inButton ? String(v) : cleanVar(v, lang)];
   }));
   return sendMessage({ to: contact.address, from: contact.sender, contentSid: sid, contentVariables: vars });
 }
@@ -59,7 +62,7 @@ async function sendAlert(api, email, kind, values, { key, text = null }) {
       throw e;
     }
     claimed = true;
-    const msg = text ? await sendMessage({ to: contact.address, from: contact.sender, body: text(contact.lang) }) : await sendTemplate(contact, kind, typeof values === "function" ? values(contact.lang) : values);
+    const msg = text ? await sendMessage({ to: contact.address, from: contact.sender, body: text(contact.lang) }) : await sendTemplate(contact, kind, values);
     await WhatsappAlert.update(key, { message_sid: msg.sid }).catch(() => {
     });
     return true;

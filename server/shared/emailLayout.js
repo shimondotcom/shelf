@@ -1,4 +1,4 @@
-import { translator } from "./emailText.js";
+import { isRtl, translator } from "./emailText.js";
 const COLORS = {
   paper: "#F6F1E7",
   card: "#FFFFFF",
@@ -14,7 +14,7 @@ const FONT_SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,
 const FONT_SERIF = "Georgia,'Times New Roman',Times,serif";
 const FOOTER_MARKER = "<!--shelf:footer-->";
 const C = COLORS;
-const sides = (lang) => lang === "he" ? { start: "right", end: "left" } : { start: "left", end: "right" };
+const sides = (lang) => isRtl(lang) ? { start: "right", end: "left" } : { start: "left", end: "right" };
 function envAppUrl() {
   try {
     const D = globalThis.Deno;
@@ -173,7 +173,7 @@ function spine(color, height) {
   return `<td valign="bottom" style="vertical-align:bottom;padding:0 2px 0 0;"><div style="width:6px;height:${height}px;line-height:${height}px;font-size:0;background:${color};border-radius:1px 1px 0 0;">&nbsp;</div></td>`;
 }
 function header(appUrl, lang) {
-  return `<table role="presentation"${lang === "he" ? ` dir="ltr"` : ""} cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
+  return `<table role="presentation"${isRtl(lang) ? ` dir="ltr"` : ""} cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
   <tr>
     <td valign="bottom" style="vertical-align:bottom;padding-right:10px;">
       <a href="${escUrl(appUrl)}" target="_blank" style="text-decoration:none;">
@@ -192,12 +192,12 @@ function renderEmail(opts = {}) {
   const appUrl = opts.appUrl || envAppUrl();
   const lang = opts.lang || "en";
   const { start, end } = sides(lang);
-  const dir = lang === "he" ? ` dir="rtl"` : "";
+  const dir = isRtl(lang) ? ` dir="rtl"` : "";
   const headingInner = opts.headingHtml || esc(opts.heading || "");
   const pre = opts.preheader ? `<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;color:${C.paper};">${esc(opts.preheader)}${"&#847;&zwnj;&nbsp;".repeat(60)}</div>` : "";
   const eyebrow = opts.eyebrow ? `<div style="margin:0 0 10px;font-family:${FONT_SANS};font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${C.green};"><span style="display:inline-block;width:18px;height:3px;line-height:3px;font-size:0;background:${C.brass};vertical-align:middle;margin-${end}:8px;border-radius:2px;">&nbsp;</span>${esc(opts.eyebrow)}</div>` : "";
   const h1 = headingInner ? `<h1 class="sh-h1" style="margin:0 0 20px;font-family:${FONT_SERIF};font-size:28px;line-height:1.25;font-weight:700;color:${C.ink};letter-spacing:-0.3px;">${headingInner}</h1>` : "";
-  return `<!DOCTYPE html>
+  const html = `<!DOCTYPE html>
 <html lang="${lang}"${dir} xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta charset="UTF-8">
@@ -248,6 +248,7 @@ ${pre}
 </table>
 </body>
 </html>`;
+  return ["ar", "hi", "zh"].includes(lang) ? html.replace(/(letter-spacing|font-style):[^;"]+;/g, "") : html;
 }
 function footerLinksHtml({ unsubscribeUrl, settingsUrl, label = "Unsubscribe", lang = "en" }) {
   const { t } = translator(lang);

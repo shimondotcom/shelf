@@ -2,14 +2,18 @@
 //
 //   const { t, renderEmail, greeting } = emailKit(await emailLang(api, to));
 //
-// English text is the key, like on the website: t("Hi {name},", { name }). The Hebrew
-// is in emailHebrew.ts, and "npm test" fails when a string has none. Values are
+// English text is the key, like on the website: t("Hi {name},", { name }). The translations
+// are in emailHebrew.ts, emailArabic.ts and so on, and "npm test" fails when one is missing
+// (only the admins' report may skip the languages other than Hebrew). Values are
 // inserted as they are, so escape them with esc() when the text goes into HTML.
 import * as layout from "./emailLayout.ts";
-import { translator } from "./emailText.ts";
+import { EMAIL_LANGS, translator } from "./emailText.ts";
 
 // The language saved on a person's account ("locale", set at sign-up and in their profile).
-export const userLang = (user) => (/^(he|iw)/i.test(user?.locale || "") ? "he" : "en");
+export function userLang(user) {
+  const code = String(user?.locale || "").slice(0, 2).toLowerCase().replace("iw", "he");
+  return EMAIL_LANGS.includes(code) ? code : "en";
+}
 
 // People without an account have no saved language, so an email that someone's action
 // sends them (an invite, a loan) uses that person's language: pass them as `senderEmail`.

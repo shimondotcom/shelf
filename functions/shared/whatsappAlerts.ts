@@ -7,7 +7,7 @@
 import { sendMessage, twilioContent, twilioConfigured } from "../../server/agent/channels/twilio.js";
 import { isPhoneOnly } from "./whatsapp.ts";
 import { userLang } from "./emailLanguage.ts";
-import { translator } from "./emailText.ts";
+import { isRtl, translator } from "./emailText.ts";
 import { TEMPLATES, LANGS, templateName, templateContent } from "./whatsappTemplates.ts";
 
 // People who joined over WhatsApp have a placeholder address that gets no mail.
@@ -17,8 +17,8 @@ export const hasInbox = (email) => !!email && !isPhoneOnly(email);
 export function cleanVar(value, lang = "en") {
   const text = String(value ?? "").replace(/\s+/g, " ").trim();
   const short = text.length > 200 ? `${text.slice(0, 199)}…` : text || "-";
-  // Keep an English title from scrambling the Hebrew sentence around it.
-  return lang === "he" && !/^https?:/.test(short) ? `\u2068${short}\u2069` : short;
+  // Keep an English title from scrambling the right-to-left sentence around it.
+  return isRtl(lang) && !/^https?:/.test(short) ? `\u2068${short}\u2069` : short;
 }
 
 export const alertDate = (date, lang) => translator(lang).formatDate(date, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
@@ -51,22 +51,29 @@ export async function alertContact(api, email) {
   return { ...contact, lang: user.locale ? userLang(user) : contact.lang || "en" };
 }
 
+// Meta approves templates one language at a time, so people whose language has none yet
+// get the English one.
+const templateLang = (kind, lang) => (TEMPLATES[kind][lang] ? lang : "en");
+
+// values: an array, or (lang) => array when they include a date.
 export async function sendTemplate(contact, kind, values) {
-  let sid = await contentSid(templateName(kind, contact.lang));
+  const lang = templateLang(kind, contact.lang);
+  const list = typeof values === "function" ? values(lang) : values;
+  let sid = await contentSid(templateName(kind, lang));
   // Session-only templates need no approval from Meta, so make them the first time.
   if (!sid && TEMPLATES[kind].sessionOnly) {
-    sid = (await twilioContent("POST", "/Content", templateContent(kind, contact.lang))).sid;
-    if (sids && sid) sids[templateName(kind, contact.lang)] = sid;
+    sid = (await twilioContent("POST", "/Content", templateContent(kind, lang))).sid;
+    if (sids && sid) sids[templateName(kind, lang)] = sid;
   }
-  if (!sid) throw new Error(`template ${templateName(kind, contact.lang)} isn't set up in Twilio`);
-  const vars = Object.fromEntries(values.map((v, i) => {
+  if (!sid) throw new Error(`template ${templateName(kind, lang)} isn't set up in Twilio`);
+  const vars = Object.fromEntries(list.map((v, i) => {
     const inButton = TEMPLATES[kind].buttons?.some(([id]) => id.includes(`{{${i + 1}}}`)); // ids stay exactly as they are
-    return [String(i + 1), inButton ? String(v) : cleanVar(v, contact.lang)];
+    return [String(i + 1), inButton ? String(v) : cleanVar(v, lang)];
   }));
   return sendMessage({ to: contact.address, from: contact.sender, contentSid: sid, contentVariables: vars });
 }
 
-// values: an array, or (lang) => array when they include a date.
+// values: as in sendTemplate.
 // key: names this alert, so a second run or a second caller doesn't repeat it.
 // text: (lang) => string sends plain words instead of a template. Only for people who
 // wrote in the last 24 hours; WhatsApp drops it otherwise.
@@ -86,7 +93,7 @@ export async function sendAlert(api, email, kind, values, { key, text = null }) 
     claimed = true;
     const msg = text
       ? await sendMessage({ to: contact.address, from: contact.sender, body: text(contact.lang) })
-      : await sendTemplate(contact, kind, typeof values === "function" ? values(contact.lang) : values);
+      : await sendTemplate(contact, kind, values);
     await WhatsappAlert.update(key, { message_sid: msg.sid }).catch(() => {});
     return true;
   } catch (e) {

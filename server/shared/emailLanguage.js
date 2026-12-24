@@ -1,6 +1,9 @@
 import * as layout from "./emailLayout.js";
-import { translator } from "./emailText.js";
-const userLang = (user) => /^(he|iw)/i.test(user?.locale || "") ? "he" : "en";
+import { EMAIL_LANGS, translator } from "./emailText.js";
+function userLang(user) {
+  const code = String(user?.locale || "").slice(0, 2).toLowerCase().replace("iw", "he");
+  return EMAIL_LANGS.includes(code) ? code : "en";
+}
 async function emailLang(api, email, senderEmail = null) {
   try {
     for (const address of [email, senderEmail]) {
