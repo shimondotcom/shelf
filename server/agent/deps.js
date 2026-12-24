@@ -10,6 +10,7 @@ import { titlesAgree, isOnShelf } from './conversation.js';
 import { transcribeAudio } from '../llm.js';
 import { usePhotoScans } from '../shared/plans.js';
 import { inviteDeps } from './inviteDeps.js';
+import { normEmail, publicName } from '../shared/groups.js';
 import { learnRow } from './learn.js';
 import { areFriends, currencyFor, depositsEnabled, money } from '../shared/deposits.js';
 
@@ -207,6 +208,23 @@ export const shelfDeps = {
   async existingBooks(user) {
     const books = await db.Book.filter({ owner_email: user.email }, null, 5000);
     return books.map((b) => ({ id: b.id, title: b.title, author: b.author, isbn: b.isbn, needs_isbn: !!b.needs_isbn }));
+  },
+
+  // For questions about their own books and about Shelf (about.js).
+  async myBooks(user) {
+    const books = await db.Book.filter({ owner_email: { $in: [...new Set([user.email, normEmail(user.email)])] } }, null, 5000);
+    return books.map((b) => ({ title: b.title, author: b.author || '', status: b.status, who: publicName(b.borrower_name, 'A member'), due: b.due_date || '' }));
+  },
+
+  async borrowedBooks(user) {
+    const { data } = await invokeFunction('getBorrowedBooks', {}, { actorEmail: user.email });
+    return (data?.books || []).map((b) => ({ title: b.title, who: publicName(b.owner_name, 'A member'), due: b.due_date || '' }));
+  },
+
+  // The same numbers as the homepage.
+  async shelfTotals() {
+    const { data } = await invokeFunction('getPlatformStats', {});
+    return { books: data.totalBooks, people: data.sharingMembers };
   },
 
   async loadState(user) {
