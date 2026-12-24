@@ -15,6 +15,7 @@
 //   undoJoin, removeFriend, leaveGroup, people, bookPageLink (all the covers on a web page),
 //   and signInLink for the plan page.
 import { readJoinCode } from '../shared/invites.js';
+import { PHOTO_EXAMPLE } from './conversation.js';
 import { say, sayN } from './lang.js';
 
 const PAGE = 5;
@@ -129,7 +130,7 @@ async function join(user, code, isNew, deps, state) {
       : say(lang, 'Nobody has added books yet, so you can be the first.');
   }
   const replies = [parts(hello, intro, books)];
-  if (!r.already) replies.push(photoTip(lang));
+  if (!r.already) replies.push({ text: photoTip(lang), image: PHOTO_EXAMPLE });
   return { state: after, replies };
 }
 
