@@ -86,10 +86,10 @@ test('an alert goes out once, as a template, in the person\'s language', async (
 
 test('the empty-shelf follow-up is plain text, sent once', async () => {
   calls = [];
-  const { HE } = await import('../server/agent/he.js');
+  const { REPLIES } = await import('../server/agent/lang.js');
   const { readFileSync } = await import('node:fs');
   const line = readFileSync('functions/sendDeweyFirstBooks.ts', 'utf8').match(/say\(lang, '((?:\\'|[^'])+)'\)/)[1].replace(/\\'/g, "'");
-  assert.ok(HE[line]);
+  for (const lang in REPLIES) assert.ok(REPLIES[lang][line], lang);
   const api = apiFor(memory({ WhatsappLink: [link], User: [person], WhatsappContact: [contactRow] }));
   const opts = { key: 'first_books:x', text: () => 'Your shelf is still empty' };
   assert.equal(await sendAlert(api, person.email, 'first_books', [], opts), true);
@@ -154,7 +154,9 @@ test('the first message is remembered, with one notice about alerts', async () =
   const c = await noteInbound(person, inbound, { entities });
   assert.equal(c.lang, 'he');
   assert.match(await firstNotice(c, { entities }), /עצור/);
-  const again = await noteInbound(person, { ...inbound, text: 'Piranesi' }, { entities });
+  const title = await noteInbound(person, { ...inbound, text: 'Piranesi' }, { entities });
+  assert.equal(title.lang, 'he'); // a title says nothing about their language
+  const again = await noteInbound(person, { ...inbound, text: 'anyone have Piranesi?' }, { entities });
   assert.equal(again.lang, 'en'); // follows the conversation, like Dewey's other replies
   assert.equal(await firstNotice(again, { entities }), null);
   assert.equal(entities.WhatsappContact.rows.length, 1);

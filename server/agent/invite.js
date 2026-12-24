@@ -39,7 +39,7 @@ export function readCommand(text, state = {}) {
   const code = readJoinCode(t);
   if (code) return { type: 'join', code };
   // The answer to "What should the group be called?"
-  if (state.naming_group && /^(?:no|nope|cancel|never ?mind|stop|לא|ביטול|בטל|עזוב|עזבו)[.! ]*$/i.test(t)) return { type: 'cancel_group' };
+  if (state.naming_group && /^(?:no|nope|no thanks|cancel|undo|never ?mind|stop|לא|ביטול|בטל|עזוב|עזבו)[.! ]*$/i.test(t)) return { type: 'cancel_group' };
   let m;
   if ((m = first(t, START_GROUP))) return { type: 'start_group', name: cleanName(m[1]) };
   if (BOOKS.test(t)) return { type: 'books' };

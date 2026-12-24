@@ -1,25 +1,64 @@
-// Dewey answers in the language of the message: Hebrew if it has Hebrew letters,
-// English if it has Latin ones, otherwise the language of the conversation so far
-// (or the person's site language, users.locale).
+// Dewey answers in the language of the message: by its script (Hebrew, Arabic, Hindi,
+// Chinese), by everyday words for the languages in Latin letters, and otherwise in the
+// language of the conversation so far, or the person's site language (users.locale).
 //
 // Adding a message: write the English with {placeholders} inside say(lang, '…', vars),
-// and add the same English as a key in he.js with its Hebrew. Hebrew speaks to people
-// in the plural (אתם), Dewey is דיואי, Shelf stays "Shelf". tests/agent.test.mjs fails
-// when a say('…') key has no Hebrew.
+// and add the same English as a key in he.js, ar.js, es.js, fr.js, hi.js, pt.js and zh.js
+// with its translation. Hebrew speaks to people in the plural (אתם), Dewey is דיואי, Shelf
+// stays "Shelf". tests/agent.test.mjs fails when a say('…') key is missing somewhere.
+// A word a message tells people to write must be understood too: see words.js.
+import { userLang } from '../shared/emailLanguage.js';
+import { inviteLang, readJoinCode } from '../shared/invites.js';
+import { AR } from './ar.js';
+import { ES } from './es.js';
+import { FR } from './fr.js';
 import { HE } from './he.js';
+import { HI } from './hi.js';
+import { PT } from './pt.js';
+import { ZH } from './zh.js';
 
-export const HEBREW = /[\u0590-\u05FF]/;
+export const REPLIES = { he: HE, ar: AR, es: ES, fr: FR, hi: HI, pt: PT, zh: ZH };
 
-export function detectLang(text) {
-  const t = String(text || '');
-  if (HEBREW.test(t)) return 'he';
-  if (/[A-Za-z]{2,}/.test(t)) return 'en';
-  return null;
+const SCRIPTS = [
+  ['he', /[\u0590-\u05FF]/],
+  ['ar', /\p{Script=Arabic}/u],
+  ['hi', /\p{Script=Devanagari}/u],
+  ['zh', /\p{Script=Han}/u],
+];
+
+// Words people use when talking to someone, not ones that mostly turn up in book titles:
+// "Les Misérables" doesn't make a chat French.
+const EVERYDAY = {
+  en: "hi hey hello hiya have has anyone anybody someone somebody who's looking find search borrow lend want would like can could do does did invite books help yes yep yeah sure thanks thank please my your what how where which i'm i'd add remove leave start stop undo more friends group link sign login skip none is deposit card disconnect photo never",
+  es: 'hola buenas gracias quiero quisiera busco buscar alguien quien quién tiene tienen tengo puedo puedes podrias podrías libros libro mis tus prestar prestado pedir enviar agregar invitar ayuda sí cómo dónde qué está estoy usted ustedes deshacer unirme conectar',
+  fr: "bonjour bonsoir salut coucou merci je j'ai j'aimerais cherche chercher quelqu'un qui livres livre mes vos veux voudrais peux puis-je emprunter prêter preter ajouter inviter aide oui vous avez-vous est-ce êtes où comment d'accord rejoindre annuler connecter",
+  pt: 'oi olá ola obrigado obrigada quero queria procuro procurando alguém alguem quem tem têm tenho posso você voce vocês livros livro meus minha emprestar emprestado pegar adicionar convidar ajuda sim não nao como onde está estou desfazer entrar conectar',
+};
+const VOCABULARY = Object.fromEntries(Object.entries(EVERYDAY).map(([lang, words]) => [lang, new Set(words.split(' '))]));
+
+// The language a message is in, or null when it doesn't say ("ok", "Dune", a number).
+// `current` settles a tie, such as a word Spanish and Portuguese share.
+export function detectLang(text, current = null) {
+  const t = String(text || '').replace(/’/g, "'");
+  // An invite link's text was written by the link, in the language of whoever shared it.
+  const link = readJoinCode(t) ? inviteLang(t) : undefined;
+  if (link !== undefined) return link;
+  const script = SCRIPTS.find(([, re]) => re.test(t));
+  if (script) return script[0];
+  const words = t.toLowerCase().normalize('NFC').match(/[\p{L}]+(?:['-]\p{L}+)*/gu) || [];
+  const scores = Object.entries(VOCABULARY).map(([lang, known]) => [lang, words.filter((w) => known.has(w)).length]);
+  const best = Math.max(...scores.map(([, n]) => n));
+  if (!best) return /[¿¡]/.test(t) ? 'es' : null;
+  const top = scores.filter(([, n]) => n === best).map(([lang]) => lang);
+  return top.includes(current) ? current : top[0];
 }
 
-// This message's language: its script, else the conversation's, else the site's.
+// The language they're using so far: this conversation's, else the site's.
+export const currentLang = (state = {}, user = {}) => state.lang || userLang(user);
+
 export function chooseLang(text, state = {}, user = {}) {
-  return detectLang(text) || state.lang || (String(user.locale || '').startsWith('he') ? 'he' : 'en');
+  const current = currentLang(state, user);
+  return detectLang(text, current) || current;
 }
 
 // A Hebrew prefix letter takes a hyphen only before Latin letters or digits: "למאיה",
@@ -31,8 +70,7 @@ const fill = (s, vars) => s.replace(/([א-ת]?)\{(\w+)\}/g, (m, prefix, k) => {
 });
 
 export function say(lang, en, vars = {}) {
-  const s = lang === 'he' && HE[en] !== undefined ? HE[en] : en;
-  return fill(s, vars);
+  return fill(REPLIES[lang]?.[en] ?? en, vars);
 }
 
 // Two English forms, by count: sayN(lang, n, '{count} book', '{count} books', vars).
@@ -40,8 +78,5 @@ export function sayN(lang, n, one, many, vars = {}) {
   return say(lang, n === 1 ? one : many, { count: n, ...vars });
 }
 
-// "A, B and C" / "A, B ו-C"
-export function joinList(lang, items) {
-  if (items.length < 2) return items.join('');
-  return `${items.slice(0, -1).join(', ')}${lang === 'he' ? ' ו-' : ' and '}${items[items.length - 1]}`;
-}
+const AND = { en: ' and ', he: ' ו', ar: ' و', es: ' y ', fr: ' et ', hi: ' और ', pt: ' e ', zh: '和' };
+export const joinTwo = (lang, items) => items.join(AND[lang] || AND.en);

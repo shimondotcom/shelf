@@ -31,7 +31,6 @@
 import { parseConfirmation } from './parse.js';
 import { askedFor, handleFind, readOffer, handleOffer } from './find.js';
 import { handleDeposit } from './deposit.js';
-import { readJoinCode } from '../shared/invites.js';
 import { readCommand, handleCommand, inviteNudge } from './invite.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
@@ -45,7 +44,9 @@ function overlap(a, b) {
 }
 
 export { validIsbn };
-import { say, sayN, chooseLang, HEBREW } from './lang.js';
+import { say, sayN, joinTwo, chooseLang, currentLang } from './lang.js';
+import { toEnglish } from './words.js';
+import { readJoinCode } from '../shared/invites.js';
 
 const MAX_LISTED = 12;
 
@@ -117,16 +118,24 @@ const short = (t) => {
   return main.length > 45 ? `${main.slice(0, 42).replace(/\s+\S*$/, '')}…` : main;
 };
 
+const PLACES = {
+  he: { top: 'למעלה', bottom: 'למטה', left: 'משמאל', right: 'מימין', middle: 'באמצע' },
+  ar: { top: 'في الأعلى', bottom: 'في الأسفل', left: 'على اليسار', right: 'على اليمين', middle: 'في الوسط' },
+  es: { top: 'arriba', bottom: 'abajo', left: 'a la izquierda', right: 'a la derecha', middle: 'en el centro' },
+  fr: { top: 'en haut', bottom: 'en bas', left: 'à gauche', right: 'à droite', middle: 'au milieu' },
+  hi: { top: 'ऊपर', bottom: 'नीचे', left: 'बाईं ओर', right: 'दाईं ओर', middle: 'बीच में' },
+  pt: { top: 'em cima', bottom: 'embaixo', left: 'à esquerda', right: 'à direita', middle: 'no meio' },
+  zh: { top: '上方', bottom: '下方', left: '左侧', right: '右侧', middle: '中间', join: '' },
+};
+
 // Where a book is in the photo, in words: "top left", "in the middle".
 export function position(box, lang = 'en') {
   if (!Array.isArray(box) || box.length !== 4) return '';
   const x = (box[0] + box[2]) / 2, y = (box[1] + box[3]) / 2;
   const col = x < 0.36 ? 'left' : x > 0.64 ? 'right' : '';
   const row = y < 0.36 ? 'top' : y > 0.64 ? 'bottom' : '';
-  if (lang === 'he') {
-    const w = { top: 'למעלה', bottom: 'למטה', left: 'משמאל', right: 'מימין' };
-    return [w[row], w[col]].filter(Boolean).join(' ') || 'באמצע';
-  }
+  const w = PLACES[lang];
+  if (w) return [w[row], w[col]].filter(Boolean).join(w.join ?? ' ') || w.middle;
   if (row && col) return `at ${row} ${col}`;
   if (row) return `at the ${row}`;
   if (col) return `on the ${col}`;
@@ -135,7 +144,8 @@ export function position(box, lang = 'en') {
 
 // "the blue hardcover at top left", so they know which physical book we mean.
 export function describeBook(guess, alone = false, lang = 'en') {
-  const looks = decode(guess?.looks).replace(/^(an?|the)\s+/i, '');
+  // The photo reader describes books in English, so other languages only say where.
+  const looks = lang !== 'en' ? '' : decode(guess?.looks).replace(/^(an?|the)\s+/i, '');
   const where = alone ? '' : position(guess?.box, lang);
   if (!looks && !where) return '';
   const vars = { looks: looks || say(lang, 'book'), where };
@@ -288,7 +298,7 @@ export async function handlePhoto(user, images, deps, state) {
     const starred = marked ? unknown.filter((g) => g.box).length : 0;
     const seenAs = unknown.map((g) => describeBook(g, alone, lang)).filter(Boolean);
     const nBooks = sayN(lang, total, '{count} book', '{count} books');
-    let which = seenAs.length === total && total <= 2 ? seenAs.join(lang === 'he' ? ' ו' : ' and ') : nBooks;
+    let which = seenAs.length === total && total <= 2 ? joinTwo(lang, seenAs) : nBooks;
     if (starred) which = starred === total ? say(lang, starred === 1 ? 'the book marked * in the photo' : 'the books marked * in the photo') : say(lang, "{books} (the ones marked * in the photo, and {count} I couldn't read at all)", { books: nBooks, count: total - starred });
     lines.push(say(lang, total === 1 ? "Couldn't identify {which}. A closer photo of the back, sent in HD, would help." : "Couldn't identify {which}. A closer photo of the backs, sent in HD, would help.", { which }));
   }
@@ -440,6 +450,8 @@ function scanLimitReply(user, limit) {
   return say(user.lang, "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.", { limit });
 }
 
+const NOT_A_TITLE = /[?？؟]|^(?:how|what|why|where|when|who|is|are|do|does|can|i|i'm|איך|מה|למה|איפה|מתי|מי|אני|האם|cómo|por qué|comment|pourquoi|كيف|لماذا|क्या|कैसे)(?=\s|$)|怎么|为什么/i;
+
 export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '' }, deps) {
   const state = (await deps.loadState(who)) || {};
   // Older versions kept already-owned books on the pending list; they're skipped now.
@@ -451,10 +463,16 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     said = [said, heard].filter(Boolean).join(' ');
   }
   // Answer in the language they wrote in (see lang.js).
-  // An invite link's text was written by the link, not by them: English there doesn't mean
-  // they want English, and it can hold a Hebrew name.
-  const fromLink = readJoinCode(said) && (!HEBREW.test(said) || /\binvite code\b/i.test(said));
-  const lang = chooseLang(fromLink ? '' : said, state, who);
+  // Commands and questions in the newer languages become the English for them; `written`
+  // keeps their own words. An invite link's text is read as it is.
+  const written = said;
+  const known = readJoinCode(said) ? null : toEnglish(said, currentLang(state, who));
+  if (known) said = known.text;
+  // After joining, a title is only a hint: "how does this work?" isn't one.
+  const question = state.awaiting_title === 'maybe' && NOT_A_TITLE.test(said);
+  // The title we asked for says nothing about their language: "Dune", "El Aleph".
+  const titleOnly = state.awaiting_title && !known && !question && !askedFor(said) && !GREETING.test(said) && !menuChoice(said) && !readCommand(said);
+  const lang = known?.lang || (titleOnly ? currentLang(state, who) : chooseLang(said, state, who));
   state.lang = lang;
   const user = { ...who, lang };
 
@@ -475,14 +493,12 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // The answer to "Tell me a title or an author": a bare "Dune" is the title.
   const awaiting = state.awaiting_title;
   state.awaiting_title = false;
-  // After joining it's only a hint: "how does this work?" isn't a title.
-  const question = awaiting === 'maybe' && /\?|^(?:how|what|why|where|when|who|is|are|do|does|can|i|i'm|איך|מה|למה|איפה|מתי|מי|אני|האם)(?=\s|$)/i.test(said);
-  if (!wanted && awaiting && !question && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks
+  if (!wanted && awaiting && !known && !question && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks
     && !/^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה|yes|yeah|cool|great|wow|nice|כן|מעולה|איזה יופי)[.!? ]*$/i.test(said) && !GREETING.test(said) && !WANTS_LINK.test(said)) {
     const by = said.replace(/[?.!]+$/, '').match(/^(.+?)\s+(?:by|מאת|של)\s+(.+)$/i);
     wanted = by ? { title: by[1].trim(), author: by[2].trim() } : { title: said.replace(/[?.!]+$/, '').trim(), author: '' };
   }
-  if (!wanted && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks && deps.classify && !state.pending?.length && !WANTS_LINK.test(said) && said.split(/\s+/).length >= 3) {
+  if (!wanted && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks && deps.classify && !state.pending?.length && !WANTS_LINK.test(said) && !known && (said.split(/\s+/).length >= 3 || /\p{Script=Han}{4}/u.test(said))) {
     const c = await deps.classify(said).catch(() => null);
     if (c?.intent === 'find_book' && c.title) wanted = { title: c.title, author: c.author || '' };
     else if (deps.joinByCode && c?.intent === 'browse') command = { type: 'books' };
@@ -510,7 +526,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (wanted) out = await handleFind(user, wanted, deps, state);
   else if (WANTS_LINK.test(said) && deps.signInLink) {
     out = { state, kind: 'link', replies: [say(lang, "Here's your shelf on the web (the link signs you in, so don't share it): {url}", { url: await deps.signInLink(user) })] };
-  } else if (said && (state.pending?.length || state.recent_dupes?.length)) out = await handleConfirmation(user, said, deps, state);
+  } else if (said && (state.pending?.length || state.recent_dupes?.length)) out = await handleConfirmation(user, written, deps, state);
   else if (audio && !heard) out = { state, kind: 'unheard', replies: [say(lang, "Sorry, I couldn't make out that voice note. Try again, or type it.")] };
   else out = { state, kind: !said || HELP.test(said) ? 'help' : 'unclear', replies: [help(lang)] };
   // What this message led to, for getting better (learn.js). handleFind, handleOffer
@@ -527,7 +543,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (out.asked && !out.state.picked_lend && !out.state.offered_lend) out = { state: { ...out.state, offered_lend: true }, replies: [...out.replies, offerLend(lang)] };
   await deps.saveState(user, { ...out.state, updated_at: new Date().toISOString() });
   if (deps.record) {
-    await deps.record(user, { kind, text: kind === 'find_none' ? wanted?.title : said });
+    await deps.record(user, { kind, text: kind === 'find_none' ? wanted?.title : written });
     if (added) await deps.record(user, { kind: 'added_books' });
   }
   if (!heard) return { replies: out.replies };

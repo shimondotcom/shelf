@@ -25,15 +25,63 @@ const COPY = {
     how: 'WhatsApp ייפתח עם הודעה מוכנה. שולחים אותה, וזהו.',
     button: 'פתיחת WhatsApp',
   },
+  ar: {
+    friend: (name) => `دعاك ${name} إلى Shelf`,
+    group: (name) => `انضم إلى ${name} على Shelf`,
+    plain: 'أنت مدعو إلى Shelf',
+    about: 'استعيروا الكتب بعضكم من بعض عبر WhatsApp. بلا تطبيق.',
+    how: 'سيُفتح WhatsApp ومعه رسالة جاهزة. اضغط إرسال وينتهي الأمر.',
+    button: 'فتح WhatsApp',
+  },
+  es: {
+    friend: (name) => `${name} te invitó a Shelf`,
+    group: (name) => `Únete a ${name} en Shelf`,
+    plain: 'Tienes una invitación a Shelf',
+    about: 'Préstense libros por WhatsApp. Sin instalar nada.',
+    how: 'WhatsApp se abre con un mensaje listo. Pulsa enviar y ya está.',
+    button: 'Abrir WhatsApp',
+  },
+  fr: {
+    friend: (name) => `${name} vous invite sur Shelf`,
+    group: (name) => `Rejoignez ${name} sur Shelf`,
+    plain: 'Vous êtes invité sur Shelf',
+    about: 'Empruntez-vous des livres, directement sur WhatsApp. Sans application.',
+    how: 'WhatsApp s\'ouvre avec un message prêt. Appuyez sur envoyer, c\'est tout.',
+    button: 'Ouvrir WhatsApp',
+  },
+  hi: {
+    friend: (name) => `${name} ने आपको Shelf पर बुलाया है`,
+    group: (name) => `Shelf पर ${name} से जुड़ें`,
+    plain: 'आपको Shelf पर बुलाया गया है',
+    about: 'WhatsApp पर ही एक-दूसरे की किताबें उधार लें। किसी ऐप की ज़रूरत नहीं।',
+    how: 'WhatsApp तैयार संदेश के साथ खुलेगा। भेजें दबाएँ, बस हो गया।',
+    button: 'WhatsApp खोलें',
+  },
+  pt: {
+    friend: (name) => `${name} convidou você para o Shelf`,
+    group: (name) => `Entre em ${name} no Shelf`,
+    plain: 'Você recebeu um convite para o Shelf',
+    about: 'Peguem livros emprestados uns com os outros, direto no WhatsApp. Sem app.',
+    how: 'O WhatsApp abre com uma mensagem pronta. Toque em enviar e pronto.',
+    button: 'Abrir WhatsApp',
+  },
+  zh: {
+    friend: (name) => `${name} 邀请你加入 Shelf`,
+    group: (name) => `加入 Shelf 上的 ${name}`,
+    plain: '你收到了 Shelf 的邀请',
+    about: '直接在 WhatsApp 上互相借书。不需要下载应用。',
+    how: 'WhatsApp 会打开并备好一条消息。点发送就行。',
+    button: '打开 WhatsApp',
+  },
 };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export function render({ locale, from, group, chatUrl }) {
-  const c = COPY[locale];
+  const c = COPY[locale] || COPY.en;
   const title = esc(group ? c.group(group) : from ? c.friend(from) : c.plain);
   return `<!doctype html>
-<html lang="${locale}" dir="${locale === 'he' ? 'rtl' : 'ltr'}">
+<html lang="${locale}" dir="${['he', 'ar'].includes(locale) ? 'rtl' : 'ltr'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

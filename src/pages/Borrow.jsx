@@ -8,7 +8,7 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/brand/Logo";
 import LanguageToggle from "@/components/LanguageToggle";
-import { DEWEY_PHONE } from "@/lib/dewey";
+import { askToBorrow, DEWEY_PHONE, listBooks } from "@/lib/dewey";
 import { lang, t, tn } from "@/i18n";
 
 const DEVICE_KEY = "shelf_borrow_device";
@@ -23,15 +23,6 @@ function deviceSecret() {
 }
 
 const chatUrl = (text) => `https://wa.me/${DEWEY_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
-
-// Dewey reads these, and only knows English and Hebrew.
-const askFor = ({ title, author }) => {
-  const name = title.split(":")[0].trim();
-  return lang === "he"
-    ? `אפשר לשאול את ${name}${author ? ` מאת ${author}` : ""}?`
-    : `Can I borrow ${name}${author ? ` by ${author}` : ""}?`;
-};
-const LIST_BOOKS = lang === "he" ? "ספרים" : "books";
 
 export default function Borrow() {
   const { id } = useParams();
@@ -77,7 +68,7 @@ export default function Borrow() {
           <div className="text-center py-20">
             <div className="text-5xl mb-4">📚</div>
             <p className="text-muted-foreground max-w-xs mx-auto mb-5">{problem || t("Something went wrong. Please try again.")}</p>
-            <a href={chatUrl(LIST_BOOKS)}>
+            <a href={chatUrl(listBooks(lang))}>
               <Button className="gap-1.5"><MessageCircle className="w-4 h-4" /> {t("Text Dewey")}</Button>
             </a>
           </div>
@@ -91,7 +82,7 @@ export default function Borrow() {
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4 md:gap-x-5 md:gap-y-6">
               {books.map((book, i) => (
-                <a key={i} href={chatUrl(askFor(book))} className="flex flex-col group">
+                <a key={i} href={chatUrl(askToBorrow(book, lang))} className="flex flex-col group">
                   <div className="aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm">
                     {book.cover
                       ? <img src={book.cover} alt="" loading="lazy" className="w-full h-full object-cover" />

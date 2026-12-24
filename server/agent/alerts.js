@@ -3,7 +3,8 @@
 import { createEntities } from '../../lib/entities.js';
 import { admin, invokeFunction } from '../client.js';
 import { sendTemplate } from '../shared/whatsappAlerts.js';
-import { say, detectLang } from './lang.js';
+import { say, currentLang, detectLang } from './lang.js';
+import { toEnglish } from './words.js';
 import { userLang } from '../shared/emailLanguage.js';
 import { CURRENCIES, currencyFor, money } from '../shared/deposits.js';
 import { signInLink } from './identity.js';
@@ -12,7 +13,7 @@ const STOP = /^(stop|stop all|stop alerts|unsubscribe|עצור|עצרו|הסר|�
 const START = /^(start|start alerts|unstop|התחל|התחילו)[.!]*$/i;
 
 export const alertCommand = (text) => {
-  const t = String(text || '').trim();
+  const t = String(toEnglish(text)?.text || text || '').trim();
   return STOP.test(t) ? 'stop' : START.test(t) ? 'start' : null;
 };
 
@@ -56,7 +57,7 @@ async function handleDepositButton({ user, contact }, { step, depositId }, { ent
 // Records that this number wrote, and in which language. Alerts use the language set
 // on the website, or this one for people who joined over WhatsApp and have none.
 export async function noteInbound(user, inbound, { entities = db } = {}) {
-  const lang = detectLang(inbound.text);
+  const lang = toEnglish(inbound.text, currentLang({}, user))?.lang || detectLang(inbound.text, currentLang({}, user));
   const now = new Date().toISOString();
   const patch = { sender: inbound.to, user_email: user.email.toLowerCase(), last_inbound_at: now, ...(lang && { lang }) };
   const [known] = await entities.WhatsappContact.filter({ address: inbound.from }, null, 1);

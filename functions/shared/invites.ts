@@ -11,6 +11,7 @@
 //
 // `entities` is a service-role entity client.
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.ts";
+import { userLang } from "./emailLanguage.ts";
 import { sendAlert } from "./whatsappAlerts.ts";
 
 const DEWEY_NUMBER = () => (Deno.env.get("DEWEY_WHATSAPP_NUMBER") || "16206478408").replace(/\D/g, "");
@@ -32,11 +33,17 @@ export function newCode() {
   }
 }
 
-// The code in a message from an invite link. Links sent before December 2026 say
-// "Join <code>". People also edit the text around the code, or send only the code.
+// The first word of the message in links sent before December 25, 2026: "Join <code>".
+export const JOIN_WORDS = {
+  en: "Join", he: "הצטרפות", ar: "انضمام", es: "Unirme", fr: "Rejoindre", hi: "जुड़ें", pt: "Entrar", zh: "加入",
+};
+const JOIN = new RegExp(`^(?:(?:hi|hey|hello|hola|bonjour|oi|היי|הי|שלום|مرحبا|नमस्ते|你好)?[\\s,!]*(?:dewey|דיואי|ديوي|ड्यूई)?[\\s,!]*)?(?:${Object.values(JOIN_WORDS).join("|")})[\\s:]+([a-z0-9]{8})(?![a-z0-9])`.normalize("NFC"), "i");
+
+// The code in a message from an invite link. People also edit the text around the code,
+// or send only the code.
 export function readJoinCode(text) {
-  const t = String(text || "").trim();
-  const m = t.match(/^(?:(?:hi|hey|hello|היי|הי|שלום)?[\s,!]*(?:dewey|דיואי)?[\s,!]*)?(?:join|הצטרפות)[\s:]+([a-z0-9]{8})(?![a-z0-9])/i)
+  const t = String(text || "").normalize("NFC").trim();
+  const m = t.match(JOIN)
     || t.match(/(?:\bcode|קוד(?: ההזמנה)?(?: שלי)?)(?:\s+(?:is|הוא))?[\s:"“״*]+([a-z0-9]{8})(?![a-z0-9])/i)
     || t.match(/(?<![A-Za-z0-9-])(?=[A-Z0-9]*[A-Z])([A-HJKMNP-Z2-9]{8})(?![A-Za-z0-9-])/);
   return m && /\d/.test(m[1]) ? m[1].toUpperCase() : null;
@@ -46,17 +53,79 @@ export function readJoinCode(text) {
 const plain = (s) => String(s || "").replace(/[\u{10000}-\u{10FFFF}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
 const firstName = (user) => plain(publicName(user.full_name, "")).split(" ")[0];
 
-// What the new person sends Dewey, so it has to make sense to them.
+// What the new person sends Dewey, so it has to make sense to them. {why} is who or what
+// invited them. The code comes last: that part says which language the link is in.
+const INVITED = {
+  en: {
+    friend: "{name} invited me to Shelf",
+    group: "I'd like to join {group} on Shelf",
+    plain: "I was invited to Shelf",
+    text: "Hi Dewey! {why}. My invite code is {code}",
+  },
+  he: {
+    friend: "קיבלתי הזמנה ל-Shelf מ{name}",
+    group: "אשמח להצטרף ל\"{group}\" ב-Shelf",
+    plain: "קיבלתי הזמנה ל-Shelf",
+    text: "היי דיואי! {why}. קוד ההזמנה שלי: {code}",
+  },
+  ar: {
+    friend: "دعاني {name} إلى Shelf",
+    group: "أود الانضمام إلى {group} على Shelf",
+    plain: "تلقيت دعوة إلى Shelf",
+    text: "مرحبا ديوي! {why}. رمز دعوتي: {code}",
+  },
+  es: {
+    friend: "{name} me invitó a Shelf",
+    group: "Quiero unirme a {group} en Shelf",
+    plain: "Me invitaron a Shelf",
+    text: "¡Hola, Dewey! {why}. Mi código de invitación es {code}",
+  },
+  fr: {
+    friend: "{name} m'a invité sur Shelf",
+    group: "Je voudrais rejoindre {group} sur Shelf",
+    plain: "J'ai reçu une invitation pour Shelf",
+    text: "Bonjour Dewey ! {why}. Mon code d'invitation : {code}",
+  },
+  hi: {
+    friend: "{name} ने मुझे Shelf पर बुलाया है",
+    group: "मैं Shelf पर {group} से जुड़ना चाहता/चाहती हूँ",
+    plain: "मुझे Shelf पर बुलाया गया है",
+    text: "नमस्ते ड्यूई! {why}। मेरा आमंत्रण कोड: {code}",
+  },
+  pt: {
+    friend: "{name} me convidou para o Shelf",
+    group: "Quero entrar em {group} no Shelf",
+    plain: "Recebi um convite para o Shelf",
+    text: "Oi Dewey! {why}. Meu código de convite é {code}",
+  },
+  zh: {
+    friend: "{name} 邀请我加入 Shelf",
+    group: "我想加入 Shelf 上的 {group}",
+    plain: "我收到了 Shelf 的邀请",
+    text: "你好 Dewey！{why}。我的邀请码：{code}",
+  },
+};
+
 // from: the first name of whoever invited them. group: the group's name.
 export function joinText(code, locale = "en", { from = "", group = "" } = {}) {
-  const [name, club] = [plain(from), plain(group)];
-  if (locale === "he") {
-    const why = club ? `אשמח להצטרף ל"${club}" ב-Shelf`
-      : `קיבלתי הזמנה ל-Shelf${name ? ` מ${/^[א-ת]/.test(name) ? "" : "-"}${name}` : ""}`;
-    return `היי דיואי! ${why}. קוד ההזמנה שלי: ${code}`;
+  const c = INVITED[locale] || INVITED.en;
+  let [name, club] = [plain(from), plain(group)];
+  if (locale === "he" && name && !/^[א-ת]/.test(name)) name = `-${name}`;
+  const why = club ? c.group.replace("{group}", () => club) : name ? c.friend.replace("{name}", () => name) : c.plain;
+  return c.text.replace("{why}", () => why).replace("{code}", code);
+}
+
+// The language of a text an invite link typed in, whatever the names in it are written in.
+// English counts as unknown (null): it doesn't mean the new person wants English.
+// undefined: they wrote it themselves.
+export function inviteLang(text) {
+  const t = String(text || "").normalize("NFC").toLowerCase();
+  for (const lang of Object.keys(INVITED)) {
+    const ending = INVITED[lang].text.split("{why}")[1].replace("{code}", "").replace(/^[.。।\s]+/, "").trim();
+    const old = new RegExp(`(?:^|[\\s,!])${JOIN_WORDS[lang]}[\\s:]+[a-z0-9]{8}(?![a-z0-9])`.normalize("NFC"), "i");
+    if (t.includes(ending.normalize("NFC").toLowerCase()) || old.test(t)) return lang === "en" ? null : lang;
   }
-  const why = club ? `I'd like to join ${club} on Shelf` : name ? `${name} invited me to Shelf` : "I was invited to Shelf";
-  return `Hi Dewey! ${why}. My invite code is ${code}`;
+  return undefined;
 }
 
 // Short enough to forward. api/join/[code].js opens WhatsApp from it with joinText typed in.
@@ -69,7 +138,7 @@ export async function joinPage(entities, rawCode) {
   if (!/^[A-Z0-9]{8}$/.test(code)) return null;
   const { inviter, group } = await findCode(entities, code);
   const [host] = inviter ? [inviter] : group ? await entities.User.filter({ email: group.owner_email }, null, 1) : [];
-  const locale = host?.agent_state?.lang === "he" || (!host?.agent_state?.lang && host?.locale === "he") ? "he" : "en";
+  const locale = host?.agent_state?.lang || userLang(host);
   const from = inviter && !inviter.disabled ? firstName(inviter) : "";
   const club = group?.join_link_active ? plain(group.name) : "";
   const text = encodeURIComponent(joinText(code, locale, { from, group: club }));
@@ -77,13 +146,31 @@ export async function joinPage(entities, rawCode) {
 }
 
 // Forwarded to friends, so it's in the sender's own language (the chat's, or users.locale).
-export const friendMessage = (code, locale = "en") => (locale === "he"
-  ? `📚 בואו נשאיל ספרים אחד לשני ב-Shelf. לוחצים כאן ושולחים את ההודעה, ונוכל לראות אחד את הספרים של השני. בלי אפליקציה:\n${joinLink(code)}`
-  : `📚 Let's borrow each other's books on Shelf. Tap this and press send, and we'll see each other's books. No app needed:\n${joinLink(code)}`);
+const FRIEND = {
+  en: "Let's borrow each other's books on Shelf. Tap this and press send, and we'll see each other's books. No app needed:",
+  he: "בואו נשאיל ספרים אחד לשני ב-Shelf. לוחצים כאן ושולחים את ההודעה, ונוכל לראות אחד את הספרים של השני. בלי אפליקציה:",
+  ar: "لنتبادل استعارة الكتب على Shelf. اضغط هنا وأرسل الرسالة، وسيرى كل منا كتب الآخر. بلا تطبيق:",
+  es: "Prestémonos libros en Shelf. Toca aquí y pulsa enviar, y veremos los libros del otro. Sin instalar nada:",
+  fr: "Prêtons-nous nos livres sur Shelf. Touchez ce lien et appuyez sur envoyer, et chacun verra les livres de l'autre. Sans application :",
+  hi: "चलिए Shelf पर एक-दूसरे की किताबें पढ़ें। यहाँ टैप करके संदेश भेजें, फिर हम एक-दूसरे की किताबें देख सकेंगे। किसी ऐप की ज़रूरत नहीं:",
+  pt: "Vamos emprestar livros um ao outro no Shelf. Toque aqui e envie a mensagem, e veremos os livros um do outro. Sem precisar de app:",
+  zh: "我们在 Shelf 上互相借书吧。点这里，再点发送，就能看到彼此的书。不需要下载应用：",
+};
+const GROUP = {
+  en: "Let's lend each other books! Tap this and press send to join \"{name}\" on Shelf. No app needed. Members see each other's names and books:",
+  he: "בואו נשאיל ספרים אחד לשני! לוחצים כאן ושולחים את ההודעה כדי להצטרף ל\"{name}\" ב-Shelf. בלי אפליקציה. חברי הקבוצה רואים את השמות והספרים של כולם:",
+  ar: "لنُعِر بعضنا كتبًا! اضغط هنا وأرسل الرسالة للانضمام إلى \"{name}\" على Shelf. بلا تطبيق. يرى الأعضاء أسماء بعضهم وكتبهم:",
+  es: "¡Prestémonos libros! Toca aquí y pulsa enviar para unirte a \"{name}\" en Shelf. Sin instalar nada. Los miembros ven los nombres y libros de todos:",
+  fr: "Prêtons-nous des livres ! Touchez ce lien et appuyez sur envoyer pour rejoindre « {name} » sur Shelf. Sans application. Les membres voient les noms et les livres de chacun :",
+  hi: "चलिए एक-दूसरे को किताबें उधार दें! Shelf पर \"{name}\" में जुड़ने के लिए यहाँ टैप करके संदेश भेजें। किसी ऐप की ज़रूरत नहीं। सदस्य एक-दूसरे के नाम और किताबें देख सकते हैं:",
+  pt: "Vamos emprestar livros uns aos outros! Toque aqui e envie a mensagem para entrar em \"{name}\" no Shelf. Sem precisar de app. Os membros veem os nomes e os livros de todos:",
+  zh: "我们来互相借书吧！点这里，再点发送，就能加入 Shelf 上的“{name}”。不需要下载应用。成员可以看到彼此的名字和书：",
+};
 
-export const groupMessage = (code, name, locale = "en") => (locale === "he"
-  ? `📚 בואו נשאיל ספרים אחד לשני! לוחצים כאן ושולחים את ההודעה כדי להצטרף ל"${name}" ב-Shelf. בלי אפליקציה. חברי הקבוצה רואים את השמות והספרים של כולם:\n${joinLink(code)}`
-  : `📚 Let's lend each other books! Tap this and press send to join "${name}" on Shelf. No app needed. Members see each other's names and books:\n${joinLink(code)}`);
+export const friendMessage = (code, locale = "en") => `📚 ${FRIEND[locale] || FRIEND.en}\n${joinLink(code)}`;
+
+export const groupMessage = (code, name, locale = "en") =>
+  `📚 ${(GROUP[locale] || GROUP.en).replace("{name}", () => name)}\n${joinLink(code)}`;
 
 export async function friendInvite(entities, user, { reset = false } = {}) {
   const fresh = await entities.User.get(user.id);

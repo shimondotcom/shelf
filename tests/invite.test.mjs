@@ -324,7 +324,7 @@ test('turning to something else instead of naming the group starts no group', as
 });
 
 test('messages people share start with the book emoji', () => {
-  for (const lang of ['en', 'he']) {
+  for (const lang of ['en', 'he', 'ar', 'es', 'fr', 'hi', 'pt', 'zh']) {
     for (const text of [friendMessage('AB12CD34', lang), groupMessage('AB12CD34', 'Page Turners', lang)]) {
       assert.ok(text.startsWith('📚 '), text);
     }
