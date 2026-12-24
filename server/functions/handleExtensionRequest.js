@@ -2,7 +2,8 @@
 import { createClientFromRequest } from "../client.js";
 import { paragraph, link, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
-import { hasInbox } from "../shared/whatsappAlerts.js";
+import { alertDate, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
+import { normEmail, personName } from "../shared/groups.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 async function sendEmail({ to, subject, html }) {
@@ -26,6 +27,11 @@ async function sendEmail({ to, subject, html }) {
   }
   return res.json();
 }
+async function tellBorrower(api, kind, request, date) {
+  if (!date) return;
+  const [book] = await api.asServiceRole.entities.Book.filter({ id: request.book_id });
+  await sendAlert(api, request.borrower_email, kind, (lang) => [book?.owner_name || "The owner", request.book_title, alertDate(date, lang)], { key: `${kind}:${request.id}` });
+}
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -34,17 +40,30 @@ var stdin_default = (async (req) => {
     if (action === "request") {
       const user = await api.auth.me();
       if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-      const { book_id, book_title, library_id, requested_due_date, reason } = body;
-      const book = await api.asServiceRole.entities.Book.get(book_id);
-      const library = await api.asServiceRole.entities.Library.get(library_id);
+      const { book_id, requested_due_date, reason } = body;
+      if (!book_id || !/^\d{4}-\d{2}-\d{2}$/.test(requested_due_date || "")) {
+        return Response.json({ error: "Missing required fields: book_id and requested_due_date" }, { status: 400 });
+      }
+      const book = (await api.asServiceRole.entities.Book.filter({ id: book_id }))[0];
+      if (!book) return Response.json({ error: "Book not found" }, { status: 404 });
+      if (book.status !== "checked_out" || normEmail(book.borrower_email) !== normEmail(user.email)) {
+        return Response.json({ error: "You are not the borrower of this book." }, { status: 403 });
+      }
+      const book_title = book.title;
+      const library_id = book.library_id;
+      const library = library_id ? await api.asServiceRole.entities.Library.get(library_id).catch(() => null) : null;
+      const ownerEmail = book.owner_email || library?.owner_email;
+      const fullName = personName(user.full_name || user.username, user.email);
+      const earlier = await api.asServiceRole.entities.ExtensionRequest.filter({ book_id, borrower_email: user.email, status: "pending" });
+      for (const r of earlier) await api.asServiceRole.entities.ExtensionRequest.update(r.id, { status: "replaced" });
       const approvalToken = crypto.randomUUID();
       const extensionRequest = await api.asServiceRole.entities.ExtensionRequest.create({
         book_id,
         book_title,
         library_id,
         borrower_email: user.email,
-        borrower_name: user.full_name,
-        owner_email: library.owner_email,
+        borrower_name: fullName,
+        owner_email: ownerEmail,
         original_due_date: book.due_date,
         requested_due_date,
         reason: reason || "",
@@ -52,27 +71,28 @@ var stdin_default = (async (req) => {
         requested_date: (/* @__PURE__ */ new Date()).toISOString().split("T")[0],
         approval_token: approvalToken
       });
+      await sendAlert(api, ownerEmail, "extension_request", (lang) => [fullName, book_title, alertDate(requested_due_date, lang), extensionRequest.id], { key: `extension_request:${extensionRequest.id}` });
       const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
       const approveUrl = `${appUrl}/extension/${extensionRequest.id}/approve?t=${approvalToken}`;
       const rejectUrl = `${appUrl}/extension/${extensionRequest.id}/reject?t=${approvalToken}`;
-      const { t, subjectLine, formatDate, renderEmail, bookCard, quote } = emailKit(await emailLang(api, library.owner_email));
+      const { t, subjectLine, formatDate, renderEmail, bookCard, quote } = emailKit(await emailLang(api, ownerEmail));
       const dueDateFmt = (s) => formatDate(s, { month: "long", day: "numeric", year: "numeric" });
       await sendEmail({
-        to: library.owner_email,
-        subject: subjectLine(t('{fullName} needs a little more time with "{bookTitle}"', { fullName: user.full_name, bookTitle: book_title })),
+        to: ownerEmail,
+        subject: subjectLine(t('{fullName} needs a little more time with "{bookTitle}"', { fullName, bookTitle: book_title })),
         html: renderEmail({
-          preheader: t('{fullName} would like to keep "{bookTitle}" until {date}. Approve in one click.', { fullName: user.full_name, bookTitle: book_title, date: dueDateFmt(requested_due_date) }),
+          preheader: t('{fullName} would like to keep "{bookTitle}" until {date}. Approve in one click.', { fullName, bookTitle: book_title, date: dueDateFmt(requested_due_date) }),
           eyebrow: t("Extension request"),
-          heading: t("{fullName} is asking for more time", { fullName: user.full_name }),
+          heading: t("{fullName} is asking for more time", { fullName }),
           bodyHtml: bookCard({
             title: book_title,
             author: book.author,
             cover: book.cover_image,
             metaHtml: [
-              t("Due now: <strong>{date}</strong>", { date: esc(dueDateFmt(book.due_date)) }),
+              book.due_date ? t("Due now: <strong>{date}</strong>", { date: esc(dueDateFmt(book.due_date)) }) : "",
               t("Requested until: <strong>{date}</strong>", { date: esc(dueDateFmt(requested_due_date)) })
             ]
-          }) + (reason ? quote(reason, user.full_name) : "") + paragraph(t("One click, no sign-in needed."), { muted: true, small: true, margin: "0" }),
+          }) + (reason ? quote(reason, fullName) : "") + paragraph(t("One click, no sign-in needed."), { muted: true, small: true, margin: "0" }),
           cta: { label: t("\u2713 Approve extension"), url: approveUrl },
           afterCtaHtml: paragraph(`${t("Not this time?")} ${link(t("Decline this request"), rejectUrl)}`, { small: true, muted: true, margin: "4px 0 0" }),
           footerNote: t("This request will expire in 7 days if not responded to.")
@@ -111,6 +131,9 @@ var stdin_default = (async (req) => {
         }
         await api.asServiceRole.entities.ExtensionRequest.update(extensionRequestId, { status: "approved" });
         await api.asServiceRole.entities.Book.update(extensionRequest.book_id, { due_date: extensionRequest.requested_due_date });
+        const [loan] = await api.asServiceRole.entities.LendingHistory.filter({ book_id: extensionRequest.book_id, status: "out" });
+        if (loan) await api.asServiceRole.entities.LendingHistory.update(loan.id, { due_date: extensionRequest.requested_due_date });
+        await tellBorrower(api, "extension_approved", extensionRequest, extensionRequest.requested_due_date);
         const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
         const { t, subjectLine, formatDate, renderEmail, bookCard } = emailKit(await emailLang(api, extensionRequest.borrower_email));
         const newDateFmt = formatDate(extensionRequest.requested_due_date, { month: "long", day: "numeric", year: "numeric" });
@@ -132,6 +155,7 @@ var stdin_default = (async (req) => {
         return Response.json({ success: true, status: "approved" });
       } else {
         await api.asServiceRole.entities.ExtensionRequest.update(extensionRequestId, { status: "rejected" });
+        await tellBorrower(api, "extension_declined", extensionRequest, extensionRequest.original_due_date);
         const { t, subjectLine, formatDate, renderEmail, bookCard } = emailKit(await emailLang(api, extensionRequest.borrower_email));
         await sendEmail({
           to: extensionRequest.borrower_email,
@@ -142,7 +166,7 @@ var stdin_default = (async (req) => {
             heading: t("Extension request update"),
             bodyHtml: paragraph(t("Your extension request for this book has been declined.")) + bookCard({
               title: extensionRequest.book_title,
-              metaHtml: [t("Original due date: <strong>{date}</strong>", { date: esc(formatDate(extensionRequest.original_due_date, { month: "long", day: "numeric", year: "numeric" })) })]
+              metaHtml: [extensionRequest.original_due_date ? t("Original due date: <strong>{date}</strong>", { date: esc(formatDate(extensionRequest.original_due_date, { month: "long", day: "numeric", year: "numeric" })) }) : ""]
             }) + paragraph(t("Please return the book by the original due date. Thank you!"))
           })
         });

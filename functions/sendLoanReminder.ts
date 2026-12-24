@@ -37,7 +37,8 @@ Deno.serve(async (req) => {
         { key: `reminder:${book.id}:${today}` });
     }
 
-    if (!(await alsoEmail(api, book.borrower_email, alerted))) return Response.json({ success: true });
+    // sent: false when nothing reached them, 'already' when today's WhatsApp reminder had gone out.
+    if (!(await alsoEmail(api, book.borrower_email, alerted))) return Response.json({ success: true, sent: alerted });
 
     const kit = emailKit(await emailLang(api, book.borrower_email, user.email));
     const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = kit;
@@ -68,7 +69,7 @@ Deno.serve(async (req) => {
         footerNote: channelNote(t, alerted),
       }), book.borrower_email),
     });
-    return Response.json({ success: true });
+    return Response.json({ success: true, sent: true });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

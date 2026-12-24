@@ -6,8 +6,8 @@
 // Privacy: people hear about their own loans; about everyone else, only Shelf's totals.
 //
 // deps:
-//   myBooks(user)       -> [{ title, author, status, who, due }]   everything on their shelf
-//   borrowedBooks(user) -> [{ title, who, due }]                   what they have from others
+//   myBooks(user)       -> [{ id, title, author, status, who, due }]   everything on their shelf
+//   borrowedBooks(user) -> [{ id, title, who, due }]                   what they have from others
 //   shelfTotals()       -> { books, people }
 
 import { emailKit } from '../shared/emailLanguage.js';
@@ -37,7 +37,7 @@ export const TOPICS = ['my_books', 'my_book', 'lent_out', 'borrowed', 'loans', '
 
 const short = (t) => String(t).split(':')[0].trim();
 
-export async function handleAbout(user, { topic, title = '' }, deps, state) {
+export async function handleAbout(user, { topic, title = '', author = '' }, deps, state) {
   const { lang } = user;
   const answer = (...lines) => ({ kind: 'about', state, replies: [lines.filter(Boolean).join('\n')] });
   const name = (b) => (b.who ? say(lang, b.who) : say(lang, 'A member'));
@@ -78,6 +78,16 @@ export async function handleAbout(user, { topic, title = '' }, deps, state) {
     return answer(copies.length
       ? say(lang, '{title} is on your shelf, and nobody is borrowing it.', { title: short(copies[0].title) })
       : say(lang, "I don't see {title} on your shelf.", { title }));
+  }
+
+  if (author && mine.length) {
+    const words = author.toLowerCase().split(/\s+/);
+    const by = mine.filter((b) => words.every((w) => String(b.author).toLowerCase().includes(w)))
+      .concat(words.length > 1 ? mine.filter((b) => !words.every((w) => String(b.author).toLowerCase().includes(w)) && String(b.author).toLowerCase().split(/\s+/).pop() === words.at(-1)) : []);
+    if (!by.length) return answer(say(lang, "I don't see any books by {author} on your shelf.", { author }));
+    return answer(sayN(lang, by.length, 'You have {count} book by {author}:', 'You have {count} books by {author}:', { author }),
+      ...by.slice(0, MOST).map((b) => `• ${short(b.title)}${b.status === 'checked_out' ? ` (${name(b)})` : ''}`),
+      by.length > MOST ? say(lang, 'And {count} more.', { count: by.length - MOST }) : '');
   }
 
   if (!mine.length) return answer(say(lang, 'You have no books on your shelf yet. Send me a photo of the backs of some, and I\'ll add them.'));

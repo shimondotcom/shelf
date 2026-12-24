@@ -46,34 +46,63 @@ They may refer to books by position ("the second one", "the last one") or by nam
   return llm({ prompt, response_json_schema: SCHEMA });
 }
 
-// What is a message (typed, or a transcribed voice note) asking for? Finding a book:
-// "hey dewey do any of my friends have that Kahneman book about thinking"
+// What does a message (typed, or a transcribed voice note) want? Ordinary sentences, in any
+// language: "hey dewey do any of my friends have that Kahneman book about thinking", "gave
+// dana the book yesterday". Only the message is sent, never anyone's books or names.
+const INTENTS = {
+  find_book: 'they want to find, borrow or read one specific book (who has it, does anyone have it, they want it)',
+  browse: 'they want to see which books they could borrow, without naming one',
+  invite: 'they want to add or invite friends',
+  start_group: 'they want to set up a lending group or book club for several people',
+  question: 'they ask about their own books or loans, or how many books Shelf has (see topic)',
+  lend: 'they say they gave or lent one of their books to someone, or want it recorded as lent',
+  got_back: 'they say someone returned a book of theirs',
+  gave_back: 'they say they themselves returned a book they had borrowed',
+  give_time: 'they let someone keep a book of theirs for longer, or set a later due date for that person',
+  ask_time: 'they want to keep a book they borrowed for longer',
+  remind: 'they want Dewey to remind or chase someone who has a book of theirs, or complain that it was never returned',
+  approve: 'they say yes to someone who asked to borrow a book of theirs',
+  decline: 'they say no to someone who asked to borrow a book of theirs',
+  remove: 'they want a book taken off their own shelf (sold, lost, given away, added by mistake)',
+  hide: 'they want to keep a book of theirs on their shelf but not lend it, or keep it private',
+  show: 'they want a book they had kept to themselves to be available to borrow again',
+  about_shelf: 'they ask how Shelf or Dewey works: getting started, adding books, groups, cost, privacy, deposits, reminders, alerts, what he can do',
+  thanks: 'they only say thanks, or something friendly that needs no action',
+  other: 'anything else',
+};
+
+const text = { type: 'string' };
 const CLASSIFY_SCHEMA = {
   type: 'object',
   properties: {
-    intent: { type: 'string', enum: ['find_book', 'browse', 'invite', 'start_group', 'question', 'other'] },
+    intent: { type: 'string', enum: Object.keys(INTENTS) },
     topic: { type: 'string', enum: [...TOPICS, ''] },
-    title: { type: 'string' },
-    author: { type: 'string' },
-    group_name: { type: 'string' },
+    title: text, author: text, group_name: text, person: text, until: text,
+    days: { type: 'number' },
   },
-  required: ['intent', 'topic', 'title', 'author', 'group_name'],
+  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'until', 'days'],
 };
 
-export async function classifyMessage(text, { llm = invokeLLM } = {}) {
+export async function classifyMessage(message, { llm = invokeLLM, today = new Date() } = {}) {
   const prompt = `A message sent to Dewey, a librarian bot that helps friends lend each other books:
-"""${text}"""
+"""${message}"""
 
-intent: "find_book" if they want to find, borrow or read a specific book (asking who has it, whether anyone has it, or saying they want it); "browse" if they want to see which books they could borrow, without naming one; "invite" if they want to add or invite friends; "start_group" if they want to set up a lending group or book club for several people; "question" if they ask about their own books or loans, or how many books Shelf has, as listed under topic; otherwise "other".
+It was sent on ${today.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })}, ${today.toISOString().slice(0, 10)}.
+
+intent, the one that fits best:
+${Object.entries(INTENTS).map(([k, v]) => `- "${k}": ${v}`).join('\n')}
 topic, for "question" only, else "":
-- "my_books": how many or which books they have, own, list or offer to lend
+- "my_books": how many or which books they have, own, list or offer to lend, also by one author
 - "my_book": one particular book of their own: whether they have it on their shelf, or who has their copy
 - "lent_out": which or how many of their books other people have now, who has them, when they are due back
 - "borrowed": which or how many books they are borrowing from others now, or when they must return them
 - "loans": books "on loan", when it isn't clear whether they mean lent out or borrowed
 - "shelf_total": how many books, or how many people sharing books, there are on Shelf altogether
-Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking to change something (add, remove, return a book) is "other".
-title and author: the book they mean, as they named it (fix obvious typos; give the real title if they describe a well-known book unambiguously), or "" if not find_book or my_book.
-group_name: the name they gave the new group, or "".`;
+Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action.
+title and author: the book they mean, as they named it (fix obvious typos; give the real title if they describe a well-known book unambiguously), else "". Words like "it", "the book" or "my book" aren't a title.
+person: the name of the other person, as they wrote it, else "". "She" or "my friend" isn't a name.
+group_name: the name they gave the new group, else "".
+until: the date a loan should last until, as YYYY-MM-DD, if they named a day or date, else "".
+days: how much longer or how long in days, if they gave a length of time instead ("another week" is 7), else 0.`;
   return llm({ prompt, response_json_schema: CLASSIFY_SCHEMA });
 }

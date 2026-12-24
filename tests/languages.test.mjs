@@ -151,6 +151,7 @@ for (const lang of LANGS) {
     const unknown = [];
     for (const [en, reply] of Object.entries(R)) {
       if (/on your Shelf dashboard/.test(en)) continue; // the name of a button on the website
+      if (en.startsWith('You can also just tell me things')) continue; // ordinary sentences, which the model reads
       for (const [, word] of reply.replace(/„([^“]*)“/g, '"$1"').matchAll(quoted)) {
         if (/^(?:STOP|START|no|link|\d no)$/.test(word)) continue; // read as they are
         // Some are the start of a command ("invite to" and a name).

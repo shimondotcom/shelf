@@ -1,0 +1,101 @@
+// Real implementations of what about.js and tasks.js need. Each change goes through the
+// function the website uses, as this person, so the same checks and messages apply.
+import { invokeFunction } from '../client.js';
+import { normEmail, publicName } from '../shared/groups.js';
+import { connectionsOf } from '../shared/invites.js';
+
+const both = (email) => ({ $in: [...new Set([email, normEmail(email)])] });
+
+export function taskDeps(db) {
+  const own = async (user, id) => {
+    const book = (await db.Book.filter({ id }))[0];
+    const status = !book ? 404 : normEmail(book.owner_email) !== normEmail(user.email) ? 403 : 0;
+    if (status) throw Object.assign(new Error('not their book'), { status });
+    if (book.status === 'checked_out') throw Object.assign(new Error('lent out'), { status: 409 });
+    return book;
+  };
+
+  // Friends and members of their groups, with addresses.
+  const people = async (user) => {
+    const me = normEmail(user.email);
+    const [friends, groups] = await Promise.all([connectionsOf(db, me), db.GroupMembership.filter({ user_email: me, status: 'active' })]);
+    const members = groups.length ? await db.GroupMembership.filter({ group_id: { $in: groups.map((g) => g.group_id) }, status: 'active' }) : [];
+    const found = new Map();
+    for (const p of [...friends.filter((c) => c.status === 'accepted'), ...members.map((m) => ({ id: m.id, name: m.user_name, email: m.user_email }))]) {
+      const email = normEmail(p.email);
+      const name = publicName(p.name, '');
+      if (email && email !== me && name && !found.has(email)) found.set(email, { id: p.id, name, email });
+    }
+    return [...found.values()];
+  };
+
+  return {
+    async myBooks(user) {
+      const books = await db.Book.filter({ owner_email: both(user.email) }, null, 5000);
+      return books.map((b) => ({ id: b.id, title: b.title, author: b.author || '', status: b.status, who: publicName(b.borrower_name, 'A member'), due: b.due_date || '' }));
+    },
+
+    async borrowedBooks(user) {
+      const { data } = await invokeFunction('getBorrowedBooks', {}, { actorEmail: user.email });
+      return (data?.books || []).map((b) => ({ id: b.id, library_id: b.library_id, title: b.title, author: b.author || '', status: b.status, who: publicName(b.owner_name, 'A member'), due: b.due_date || '' }));
+    },
+
+    // The same numbers as the homepage.
+    async shelfTotals() {
+      const { data } = await invokeFunction('getPlatformStats', {});
+      return { books: data.totalBooks, people: data.sharingMembers };
+    },
+
+    async openRequests(user) {
+      const rows = await db.LendingRequest.filter({ owner_email: both(user.email), status: { $in: ['pending', 'approved'] } }, '-created_date', 50);
+      return rows.map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || '', name: publicName(r.requester_name, 'A member'), status: r.status, due: r.due_date || '' }));
+    },
+
+    // Without email addresses: these end up in the saved conversation, and members never
+    // get to see each other's (publicEmail).
+    contacts: async (user) => (await people(user)).map(({ id, name }) => ({ id, name })),
+
+    async doTask(user, kind, { book, to, date }) {
+      const call = async (name, body) => (await invokeFunction(name, body, { actorEmail: user.email })).data || {};
+      switch (kind) {
+        case 'lend': {
+          if (!book.request_id) {
+            const email = to.email || (await people(user)).find((p) => p.id === to.id)?.email;
+            if (!email) throw Object.assign(new Error('no longer connected'), { status: 409 });
+            return call('lendBook', { book_id: book.id, borrower_name: to.name || '', borrower_email: email, due_date: date });
+          }
+          const [request] = await db.LendingRequest.filter({ id: book.request_id, owner_email: both(user.email) });
+          if (!request || !['pending', 'approved'].includes(request.status)) throw Object.assign(new Error('request closed'), { status: 409 });
+          // Handing the book over is a yes, if they hadn't said it yet.
+          await db.LendingRequest.update(request.id, { status: 'approved', due_date: date });
+          return call('respondLendingRequest', { request_id: request.id, action: 'handover' });
+        }
+        case 'approve':
+        case 'decline': {
+          await call('respondLendingRequest', { request_id: book.request_id, action: kind === 'approve' ? 'approve' : 'reject' });
+          const request = kind === 'approve' ? await db.LendingRequest.get(book.request_id).catch(() => null) : null;
+          return { phone: request?.requester_phone || '' };
+        }
+        case 'got_back':
+        case 'gave_back':
+          return { awaiting: !!(await call('returnBook', { book_id: book.id })).awaiting_owner };
+        case 'give_time':
+          return call('extendLoan', { book_id: book.id, new_due_date: date });
+        case 'ask_time':
+          return call('handleExtensionRequest', { action: 'request', book_id: book.id, requested_due_date: date });
+        case 'remind': {
+          const r = await call('sendLoanReminder', { book_id: book.id });
+          return { sent: r.skipped ? false : r.sent };
+        }
+        case 'remove':
+          await own(user, book.id);
+          return db.Book.delete(book.id);
+        case 'hide':
+        case 'show':
+          await own(user, book.id);
+          return db.Book.update(book.id, { status: kind === 'hide' ? 'personal' : 'available', status_updated_at: new Date().toISOString() });
+      }
+      throw new Error(`unknown task ${kind}`);
+    },
+  };
+}

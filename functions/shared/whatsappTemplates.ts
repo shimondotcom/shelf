@@ -54,6 +54,26 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. \"{{1}}\", which you borrowed from {{2}}, was due back on {{3}}. Please return it when you can, or ask them for more time.",
     he: "היי, כאן דיואי מ-Shelf. הספר \"{{1}}\" ששאלתם מ-{{2}} היה אמור לחזור עד {{3}}. נא להחזיר אותו כשאפשר, או לבקש עוד זמן.",
   },
+  // More time with a book (handleExtensionRequest, extendLoan).
+  extension_request: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "Sunday, January 10", "request"],
+    buttons: [["extend:approve:{{4}}", { en: "Approve", he: "לאשר" }], ["extend:reject:{{4}}", { en: "Decline", he: "לדחות" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} asked to keep your book \"{{2}}\" until {{3}}. Would you like to approve?",
+    he: "היי, כאן דיואי מ-Shelf. התקבלה בקשה מ-{{1}} להחזיק בספר שלכם \"{{2}}\" עד {{3}}. לאשר?",
+  },
+  extension_approved: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "Sunday, January 10"],
+    en: "Hi, it's Dewey from Shelf. {{1}} gave you more time with \"{{2}}\". It's now due back on {{3}}.",
+    he: "היי, כאן דיואי מ-Shelf. קיבלתם עוד זמן מ-{{1}} עם הספר \"{{2}}\". מועד ההחזרה החדש הוא {{3}}.",
+  },
+  extension_declined: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "Sunday, January 10"],
+    en: "Hi, it's Dewey from Shelf. {{1}} can't give you more time with \"{{2}}\", so it's still due back on {{3}}.",
+    he: "היי, כאן דיואי מ-Shelf. הבקשה שלכם לעוד זמן עם \"{{2}}\" לא אושרה על ידי {{1}}, ולכן מועד ההחזרה נשאר {{3}}.",
+  },
   book_back: {
     version: 1,
     samples: ["Piranesi", "https://shelf.is/book/123"],
