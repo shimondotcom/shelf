@@ -154,7 +154,7 @@ export const FR = {
 
   // Alerts (alerts.js)
   'I\'ll also message you here when someone asks for one of your books, answers your request, or a book is due back. Text STOP any time to turn that off.': 'Je vous écrirai aussi ici quand quelqu\'un demande un de vos livres, répond à votre demande, ou qu\'un livre est à rendre. Écrivez STOP à tout moment pour désactiver ces messages.',
-  "I keep our chats for 90 days, so the Shelf team can make me better. More about that: {url}": "Je garde nos conversations pendant 90 jours pour que l'équipe de Shelf puisse m'améliorer. En savoir plus : {url}",
+  "I keep our chats, with no time limit, so the Shelf team can make me better. They're deleted if you delete your account or ask us to. More about that: {url}": "Je garde nos conversations sans limite de durée pour que l'équipe de Shelf puisse m'améliorer. Elles sont supprimées si vous supprimez votre compte ou nous le demandez. En savoir plus : {url}",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'D\'accord, je ne vous écrirai plus en premier. Vous pouvez toujours m\'écrire. Écrivez START pour réactiver les alertes.',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'Les alertes sont réactivées. Je vous écrirai pour les demandes d\'emprunt et les dates de retour. Écrivez STOP pour les désactiver.',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ J\'ai dit oui à {name}. Une fois le livre remis, marquez-le comme prêté dans votre tableau de bord Shelf.',

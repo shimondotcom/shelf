@@ -94,10 +94,11 @@ async function sayOnce(id, contact, entities) {
 export async function firstNotice(contact, user, { entities = db } = {}) {
   const channel = alertChannel(user);
   const alerts = !contact.stopped_at && channel !== 'email' && await sayOnce(`notice:${contact.address}`, contact, entities);
-  const keeps = await sayOnce(`keeps:${contact.address}`, contact, entities);
+  // A new id when what we keep changes, so people already told hear the new version.
+  const keeps = await sayOnce(`keeps-always:${contact.address}`, contact, entities);
   return [
     alerts && [say(contact.lang, 'I\'ll also message you here when someone asks for one of your books, answers your request, or a book is due back. Text STOP any time to turn that off.'), channel === 'both' && choice(contact.lang)].filter(Boolean).join(' '),
-    keeps && say(contact.lang, 'I keep our chats for 90 days, so the Shelf team can make me better. More about that: {url}', { url: `${APP_URL}/privacy` }),
+    keeps && say(contact.lang, "I keep our chats, with no time limit, so the Shelf team can make me better. They're deleted if you delete your account or ask us to. More about that: {url}", { url: `${APP_URL}/privacy` }),
   ].filter(Boolean).join('\n\n') || null;
 }
 

@@ -154,7 +154,7 @@ export const HI = {
 
   // Alerts (alerts.js)
   'I\'ll also message you here when someone asks for one of your books, answers your request, or a book is due back. Text STOP any time to turn that off.': 'जब कोई आपकी किताब माँगेगा, आपके अनुरोध का जवाब देगा या किताब लौटाने का समय होगा, तब भी मैं यहाँ लिखूँगा। इसे बंद करने के लिए कभी भी STOP लिखें।',
-  "I keep our chats for 90 days, so the Shelf team can make me better. More about that: {url}": "मैं हमारी बातचीत 90 दिन तक रखता हूँ, ताकि Shelf की टीम मुझे बेहतर बना सके। इसके बारे में और जानें: {url}",
+  "I keep our chats, with no time limit, so the Shelf team can make me better. They're deleted if you delete your account or ask us to. More about that: {url}": "मैं हमारी बातचीत बिना किसी समय-सीमा के रखता हूँ, ताकि Shelf की टीम मुझे बेहतर बना सके। अगर आप अपना खाता मिटाते हैं या हमसे कहते हैं, तो इसे मिटा दिया जाता है। इसके बारे में और जानें: {url}",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'ठीक है, अब मैं पहले संदेश नहीं भेजूँगा। आप जब चाहें मुझे लिख सकते हैं। सूचनाएँ फिर चालू करने के लिए START लिखें।',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'सूचनाएँ फिर चालू हैं। किताब के अनुरोधों और लौटाने की तारीखों पर लिखूँगा। बंद करने के लिए STOP लिखें।',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ मैंने {name} को हाँ कह दी। किताब देने के बाद Shelf के डैशबोर्ड पर "उधार दी का निशान लगाएँ" दबाएँ।',

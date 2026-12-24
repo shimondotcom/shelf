@@ -1,10 +1,10 @@
 // Dewey's conversations, kept to make him better: one row per message, with what the
 // person wrote, what he answered, and what it led to ("find_none", "unclear", "photo"…).
 // Phone numbers, emails, links and one-time or invite codes are taken out first, and
-// photos and recordings aren't kept (a voice note is kept as text). Rows are deleted
-// after 90 days by the weekly report (functions/sendDeweyReport.ts), or when the person
-// deletes their account. The Privacy page and Dewey's first notice (alerts.js) say all
-// this, so change them together.
+// photos and recordings aren't kept (a voice note is kept as text). There is no time
+// limit: rows are deleted when the person deletes their account (server/extra/deleteMe.js)
+// or asks us to. The Privacy page and Dewey's first notice (alerts.js) say all this, so
+// change them together.
 import { readJoinCode } from '../shared/invites.js';
 
 const MOST = 2000;
