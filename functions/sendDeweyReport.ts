@@ -12,7 +12,8 @@ const MOST = 25;
 // The same words from several people count once, with how often: [["piranesi", 3], …].
 export function tally(rows) {
   const seen = new Map();
-  for (const { said } of rows) {
+  for (const { said: words, wanted } of rows) {
+    const said = wanted || words;
     if (!said) continue;
     const key = said.toLowerCase().replace(/[?.!\s]+$/, "");
     const entry = seen.get(key) || [said, 0];

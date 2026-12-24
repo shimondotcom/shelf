@@ -26,7 +26,7 @@
 //   signInLink(user, next?)         -> optional; one-tap sign-in link, sent when they text "link"
 //   depositState, askDeposit        -> optional; deposits for lending to strangers (see deposit.js)
 //   usePhotoScans(user, count)      -> optional; { ok, limit } daily fair-use check before reading photos
-//   record(user, { kind, text })    -> optional; notes what the message led to (learn.js)
+//   record(user, { kind, text, … }) -> optional; keeps the message and the answer (learn.js)
 
 import { parseConfirmation } from './parse.js';
 import { askedFor, handleFind, readOffer, handleOffer } from './find.js';
@@ -543,7 +543,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (out.asked && !out.state.picked_lend && !out.state.offered_lend) out = { state: { ...out.state, offered_lend: true }, replies: [...out.replies, offerLend(lang)] };
   await deps.saveState(user, { ...out.state, updated_at: new Date().toISOString() });
   if (deps.record) {
-    await deps.record(user, { kind, text: kind === 'find_none' ? wanted?.title : written });
+    await deps.record(user, { kind, text: written, wanted: kind === 'find_none' ? wanted?.title : '', photos: images.length, voice: !!audio, replies: out.replies });
     if (added) await deps.record(user, { kind: 'added_books' });
   }
   if (!heard) return { replies: out.replies };

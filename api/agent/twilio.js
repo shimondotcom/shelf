@@ -25,6 +25,7 @@ async function respond(inbound, user, isNew) {
       const answers = await handleAlertReply({ user, contact, text: inbound.text, payload: inbound.payload });
       if (answers) {
         for (const body of answers) await sendMessage({ to: inbound.from, from: inbound.to, body });
+        await shelfDeps.record({ ...user, lang: contact.lang }, { kind: 'alert_reply', text: inbound.text, replies: answers });
         return;
       }
     }
@@ -45,7 +46,7 @@ async function respond(inbound, user, isNew) {
     if (notice) await sendMessage({ to: inbound.from, from: inbound.to, body: notice });
   } catch (e) {
     console.error('agent twilio', e);
-    await shelfDeps.record(user, { kind: 'error' });
+    await shelfDeps.record(user, { kind: 'error', text: inbound.text, photos: inbound.media.length, voice: !!inbound.audio.length });
     const lang = chooseLang(inbound.text, {}, user);
     await sendMessage({ to: inbound.from, from: inbound.to, body: say(lang, 'Sorry, something went wrong on my end. Try that again in a minute.') }).catch(() => {});
   }

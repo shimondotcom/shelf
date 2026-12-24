@@ -154,6 +154,7 @@ export const HE = {
 
   // Alerts (alerts.js)
   'I\'ll also message you here when someone asks for one of your books, answers your request, or a book is due back. Text STOP any time to turn that off.': 'אכתוב לכם כאן גם כשמבקשים מכם ספר, כשעונים לבקשה שלכם או כשצריך להחזיר ספר. כדי להפסיק, כתבו "עצור" בכל שלב.',
+  "I keep our chats for 90 days, so the Shelf team can make me better. More about that: {url}": "אני שומר את השיחות שלנו ל-90 יום, כדי שצוות Shelf יוכל לשפר אותי. עוד על זה: {url}",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'בסדר, לא אכתוב יותר ביוזמתי. תמיד אפשר לכתוב לי. כדי לחזור לקבל עדכונים כתבו "התחל".',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'העדכונים חזרו לפעול. אכתוב לכם על בקשות השאלה ועל מועדי החזרה. כדי להפסיק, כתבו "עצור".',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ הודעתי ל-{name} שאישרתם. אחרי שתמסרו את הספר, לחצו "מסרתי את הספר" בעמוד "בהשאלה" ב-Shelf.',
