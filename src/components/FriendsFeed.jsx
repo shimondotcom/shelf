@@ -101,7 +101,7 @@ export default function FriendsFeed() {
   return (
     <>
       {noSources ? (
-        <div className="text-center py-16 border border-dashed border-border rounded-2xl">
+        <div className="text-center px-4 py-10 border border-dashed border-border rounded-2xl">
           <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
           <h3 className="font-fraunces text-lg font-medium mb-1">{t("No books to borrow yet")}</h3>
           <p className="text-muted-foreground text-sm mb-5 max-w-xs mx-auto">
@@ -117,7 +117,7 @@ export default function FriendsFeed() {
           </div>
         </div>
       ) : noBooks ? (
-        <div className="text-center py-16 border border-dashed border-border rounded-2xl">
+        <div className="text-center px-4 py-10 border border-dashed border-border rounded-2xl">
           <div className="text-4xl mb-3">📭</div>
           <h3 className="font-fraunces text-lg font-medium mb-1">{t("No books here yet")}</h3>
           <p className="text-muted-foreground text-sm">{t("Check back soon — or invite more friends!")}</p>

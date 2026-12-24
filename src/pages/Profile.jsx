@@ -110,7 +110,7 @@ export default function Profile() {
         </div>
       </nav>
 
-      <div className="max-w-lg lg:max-w-5xl mx-auto px-4 lg:px-8 py-12 lg:py-8">
+      <div className="max-w-lg lg:max-w-5xl mx-auto px-4 lg:px-8 py-12 md:pt-6 lg:pb-8">
         <div className="flex items-center gap-4 mb-8">
           <div className="w-14 h-14 rounded-full bg-accent flex items-center justify-center">
             {user.avatar_url

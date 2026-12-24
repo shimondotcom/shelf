@@ -52,7 +52,7 @@ const LibrariesIllustration = () => (
             <div className="h-2.5 w-20 bg-muted rounded" />
           </div>
           <div className="flex gap-1">
-            <div className="h-5 px-2 whitespace-nowrap rounded bg-muted text-[8px] flex items-center justify-center text-muted-foreground">{t("Edit")}</div>
+            <div className="h-5 px-2 whitespace-nowrap rounded bg-muted text-[8px] flex items-center justify-center text-muted-foreground">⋯</div>
             <div className="h-5 px-2 whitespace-nowrap rounded bg-primary text-[8px] flex items-center justify-center text-primary-foreground">{t("+ Add Book")}</div>
           </div>
         </div>
@@ -278,7 +278,7 @@ const TUTORIAL_STEPS = [
   {
     id: "edit-library",
     title: t("Edit Settings"),
-    description: t("Use the Edit button to update your library name, address, or visibility settings."),
+    description: t("Open the ⋯ menu on 'My shelf' and pick 'Shelf settings' to update its name, address, or who can see it."),
     icon: Settings,
     illustration: LibrariesIllustration,
     highlight: { selector: "[data-tutorial='edit-lib-btn']", position: "below" },

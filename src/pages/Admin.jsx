@@ -138,7 +138,7 @@ export default function Admin() {
         </div>
       </nav>
 
-      <div className="max-w-6xl mx-auto px-4 py-6 md:py-8">
+      <div className="max-w-6xl mx-auto px-4 py-6">
         <div className="flex items-center justify-between gap-4 mb-6">
           <h1 className="font-fraunces text-2xl md:text-3xl font-semibold">{t("Admin")}</h1>
           <Button variant="outline" size="sm" onClick={load} className="hidden md:inline-flex gap-1.5">

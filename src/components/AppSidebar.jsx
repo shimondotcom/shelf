@@ -1,22 +1,17 @@
-import { forwardRef } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Bell, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { LogoMark } from "@/components/brand/Logo";
-import LanguageToggle from "@/components/LanguageToggle";
-import NotificationsPopover from "@/components/NotificationsPopover";
 import { useAuth } from "@/lib/AuthContext";
 import { useNavBadges } from "@/lib/navBadges";
 import { NAV_ITEMS, dashboardTab } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
-import { isRtl, t } from "@/i18n";
+import { t } from "@/i18n";
 
 // One row of the menu. Tablets get a narrow strip with only the icons.
-const Item = forwardRef(function Item({ to, label, icon: Icon, active, count = 0, dot, ...props }, ref) {
-  const Tag = to ? Link : "button";
+function Item({ to, label, icon: Icon, active, count = 0, dot }) {
   return (
-    <Tag
-      ref={ref}
-      {...(to ? { to } : { type: "button" })}
+    <Link
+      to={to}
       title={label}
       aria-label={count > 0 ? t("{label} ({count} pending)", { label, count }) : label}
       aria-current={active ? "page" : undefined}
@@ -26,7 +21,6 @@ const Item = forwardRef(function Item({ to, label, icon: Icon, active, count = 0
           ? "border-border bg-accent text-foreground"
           : "border-transparent text-muted-foreground hover:text-foreground hover:bg-secondary",
       )}
-      {...props}
     >
       <Icon className={cn("w-5 h-5 shrink-0", active && "text-primary")} />
       <span className="hidden lg:inline truncate">{label}</span>
@@ -36,9 +30,9 @@ const Item = forwardRef(function Item({ to, label, icon: Icon, active, count = 0
         </span>
       )}
       {dot && <span className="absolute top-1.5 end-1.5 lg:static lg:ms-auto w-2 h-2 rounded-full bg-clay" />}
-    </Tag>
+    </Link>
   );
-});
+}
 
 export default function AppSidebar() {
   const { user } = useAuth();
@@ -66,9 +60,6 @@ export default function AppSidebar() {
             dot={to === "/friends" && badges.friends === 0}
           />
         ))}
-        <NotificationsPopover side={isRtl ? "left" : "right"} align="start">
-          <Item label={t("Notifications")} icon={Bell} count={badges.unread} />
-        </NotificationsPopover>
         {user?.role === "admin" && (
           <div className="pt-3 !mt-3 border-t border-border">
             <Item to="/admin" label={t("Admin")} icon={ShieldCheck} active={pathname === "/admin"} />
@@ -76,8 +67,7 @@ export default function AppSidebar() {
         )}
       </nav>
 
-      <div className="shrink-0 border-t border-border p-2 space-y-1">
-        <LanguageToggle className="hidden lg:inline-flex w-full gap-3 px-3" />
+      <div className="shrink-0 border-t border-border p-2">
         <Link
           to="/profile"
           title={name}
