@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
-import deweyAvatar from "@/assets/dewey-avatar.png";
 import DeweyQr from "@/components/landing/DeweyQr";
 import { Button } from "@/components/ui/button";
 import { lang, t } from "@/i18n";
@@ -83,7 +82,7 @@ export default function TextDewey() {
         className="mx-auto w-full max-w-[420px] rounded-3xl bg-card border border-border shadow-xl shadow-primary/5 overflow-hidden select-none"
       >
         <div className="flex items-center gap-3 border-b border-border px-5 py-4">
-          <img src={deweyAvatar} alt="" className="w-12 h-12 rounded-full object-cover" />
+          <span className="w-10 h-10 rounded-full bg-accent flex items-center justify-center text-xl">🤓</span>
           <div>
             <p className="font-semibold leading-tight">Dewey</p>
             <p className="text-xs text-muted-foreground">WhatsApp</p>
