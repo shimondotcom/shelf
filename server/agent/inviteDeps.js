@@ -1,0 +1,77 @@
+// Real implementations of what invite.js needs, on the logic the website shares.
+import { invokeFunction } from '../client.js';
+import { normEmail } from '../shared/groups.js';
+import * as invites from '../shared/invites.js';
+
+const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+
+// The one item they named: an exact name, or else the only one containing it.
+function pick(items, name) {
+  const exact = items.filter((i) => same(i.name, name));
+  if (exact.length) return exact;
+  const q = String(name || '').trim().toLowerCase();
+  return q ? items.filter((i) => String(i.name || '').toLowerCase().includes(q)) : [];
+}
+
+export function inviteDeps(db) {
+  const memberships = async (user) =>
+    (await db.GroupMembership.filter({ user_email: normEmail(user.email), status: 'active' })).map((m) => ({ ...m, name: m.group_name }));
+  const friends = async (user) =>
+    (await invites.connectionsOf(db, user.email)).filter((c) => c.status === 'accepted');
+
+  return {
+    joinByCode: (user, code) => invites.joinByCode(db, user, code),
+    friendInvite: (user, options) => invites.friendInvite(db, user, options),
+    availableBooks: (user, scope) => invites.availableBooks(db, user, scope),
+
+    async groupInvite(user, name) {
+      const all = await memberships(user);
+      const mine = all.filter((m) => m.role === 'admin');
+      const hits = name ? pick(mine, name) : mine;
+      if (hits.length === 1) {
+        const group = await db.LendingGroup.get(hits[0].group_id);
+        if (!group.join_link_active) return { off: true, name: group.name };
+        return { name: group.name, ...(await invites.groupInvite(db, group, user.locale)) };
+      }
+      if (hits.length) return { choose: hits.map((m) => m.name) };
+      return name && pick(all, name).length ? { notAdmin: true, name: pick(all, name)[0].name } : { none: true };
+    },
+
+    async startGroup(user, name) {
+      try {
+        const { data } = await invokeFunction('createLendingGroup', { name }, { actorEmail: user.email });
+        return { name: data.group.name, ...(await invites.groupInvite(db, data.group, user.locale)) };
+      } catch (e) {
+        if (e.data?.upgrade) return { limit: true };
+        throw e;
+      }
+    },
+
+    async undoJoin(user, undo) {
+      if (undo.kind === 'friend') {
+        const mine = (await friends(user)).find((c) => c.id === undo.id);
+        if (mine) await db.Connection.delete(mine.id);
+        return true;
+      }
+      const m = (await memberships(user)).find((x) => x.id === undo.id);
+      return m ? invites.leaveGroup(db, m) : true;
+    },
+
+    async removeFriend(user, name) {
+      const hits = pick(await friends(user), name);
+      if (hits.length === 1) await db.Connection.delete(hits[0].id);
+      return hits.map((c) => c.name);
+    },
+
+    async leaveGroup(user, name) {
+      const hits = pick(await memberships(user), name);
+      const left = hits.length === 1 ? await invites.leaveGroup(db, hits[0]) : false;
+      return { names: hits.map((m) => m.name), left };
+    },
+
+    async people(user) {
+      const [f, g] = await Promise.all([friends(user), memberships(user)]);
+      return { friends: f.map((c) => (c.name && !c.name.includes('@') ? c.name : 'Someone without a name')), groups: g.map((m) => m.name) };
+    },
+  };
+}

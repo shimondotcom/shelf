@@ -9,6 +9,7 @@ import { interpretReply, classifyMessage } from './interpret.js';
 import { titlesAgree, isOnShelf } from './conversation.js';
 import { transcribeAudio } from '../llm.js';
 import { usePhotoScans } from '../shared/plans.js';
+import { inviteDeps } from './inviteDeps.js';
 
 setRegistry(handlers);
 const db = createEntities(admin);
@@ -76,6 +77,8 @@ function toBookData(libraryId, b) {
 }
 
 export const shelfDeps = {
+  ...inviteDeps(db),
+
   identify: (image) => identifyBooks(image),
 
   async lookup(queries, user) {

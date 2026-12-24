@@ -96,7 +96,8 @@ export function readOffer(text, offer) {
 
 export async function handleOffer(user, answer, deps, state) {
   const offer = state.offer;
-  const next = { ...state, offer: null };
+  // A list of available books stays on offer, so they can ask for several.
+  const next = { ...state, offer: offer.browse && offer.options.length > 1 && !answer.no ? offer : null };
   if (answer.no) return { state: next, replies: ['OK, I won\'t ask.'] };
   const o = answer.pick;
   try {
