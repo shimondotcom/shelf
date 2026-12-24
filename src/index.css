@@ -33,7 +33,8 @@
     --shelf-brown: 153 42% 21%;
     --shelf-cream: 40 45% 95%;
     --shelf-warm: 40 32% 90%;
-    --font-dm-serif: 'Source Serif 4', Georgia, serif;
+    /* The later fonts have Hebrew, Arabic, Hindi and Chinese letters; src/i18n loads the one in use. */
+    --font-dm-serif: 'Source Serif 4', 'Frank Ruhl Libre', 'Noto Naskh Arabic', 'Noto Serif Devanagari', 'Songti SC', 'Noto Serif SC', Georgia, serif;
   }
 
   .dark {
@@ -105,14 +106,17 @@
   .text-balance { text-wrap: balance; }
 }
 
-/* Hebrew: fonts with Hebrew letters (loaded in src/i18n), Latin text still uses the site fonts. */
-html[lang="he"] {
-  --font-dm-serif: 'Source Serif 4', 'Frank Ruhl Libre', Georgia, serif;
-}
 html[lang="he"] :is(.tracking-tight, .tracking-wide, h1, h2, h3, h4) {
   letter-spacing: normal;
 }
-/* Emails, phone numbers and links read left to right in both languages. */
+/* Letter spacing pulls joined Arabic and Devanagari letters apart, and tall marks need room. */
+html:is([lang="ar"], [lang="hi"]) * {
+  letter-spacing: normal !important;
+}
+html:is([lang="ar"], [lang="hi"]) :is(h1, h2) {
+  line-height: 1.35;
+}
+/* Emails, phone numbers and links read left to right in every language. */
 [dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"]) {
   direction: ltr;
   text-align: right;

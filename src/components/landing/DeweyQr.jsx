@@ -8,7 +8,7 @@ const CODES = {
 };
 
 export default function DeweyQr({ className, label }) {
-  const { size, path } = CODES[lang];
+  const { size, path } = CODES[lang] || CODES.en;
   return (
     <svg viewBox={`-2 -2 ${size + 4} ${size + 4}`} role="img" aria-label={label} shapeRendering="crispEdges" className={className}>
       <rect x="-2" y="-2" width={size + 4} height={size + 4} fill="#fff" />

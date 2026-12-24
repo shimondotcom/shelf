@@ -1,6 +1,6 @@
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import { api, supabase } from '@/api/client';
-import { hasChosenLanguage, lang, setLanguage } from '@/i18n';
+import { hasChosenLanguage, isLanguage, lang, setLanguage } from '@/i18n';
 
 const AuthContext = createContext();
 
@@ -12,7 +12,7 @@ function syncLanguage(user) {
   languageSynced = true;
   if (!user.locale) {
     api.auth.saveLanguage(lang).catch((e) => console.error('Could not save the language:', e));
-  } else if (user.locale !== lang && ['en', 'he'].includes(user.locale) && !hasChosenLanguage()) {
+  } else if (user.locale !== lang && isLanguage(user.locale) && !hasChosenLanguage()) {
     setLanguage(user.locale);
   }
 }
