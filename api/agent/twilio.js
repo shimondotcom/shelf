@@ -7,6 +7,7 @@ import { handleMessage } from '../../server/agent/conversation.js';
 import { shelfDeps } from '../../server/agent/deps.js';
 import { isWhatsApp, resolveSender } from '../../server/agent/identity.js';
 import { askAboutClaim, handleLinking } from '../../server/agent/link.js';
+import { say, chooseLang, detectLang } from '../../server/agent/lang.js';
 import { validSignature, parseInbound, downloadMedia, sendMessage, twiml } from '../../server/agent/channels/twilio.js';
 
 export const maxDuration = 120;
@@ -23,7 +24,8 @@ async function respond(inbound, user, isNew) {
     }
   } catch (e) {
     console.error('agent twilio', e);
-    await sendMessage({ to: inbound.from, from: inbound.to, body: 'Sorry, something went wrong on my end. Try that again in a minute.' }).catch(() => {});
+    const lang = chooseLang(inbound.text, {}, user);
+    await sendMessage({ to: inbound.from, from: inbound.to, body: say(lang, 'Sorry, something went wrong on my end. Try that again in a minute.') }).catch(() => {});
   }
 }
 
@@ -47,9 +49,11 @@ export async function POST(request) {
   if (disabled) return twiml('');
   if (claim) return twiml(await askAboutClaim(inbound, claim));
   if (!user) {
-    return twiml(`Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Message me on WhatsApp to get started, or visit ${APP_URL}.`);
+    return twiml(say(detectLang(inbound.text), "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Message me on WhatsApp to get started, or visit {url}.", { url: APP_URL }));
   }
 
   waitUntil(respond(inbound, user, isNew));
-  return twiml(inbound.media.length ? 'Got it 🤓 reading your books…' : '');
+  if (!inbound.media.length) return twiml('');
+  const state = await shelfDeps.loadState(user).catch(() => null);
+  return twiml(say(chooseLang(inbound.text, state || {}, user), 'Got it 🤓 reading your books…'));
 }

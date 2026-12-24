@@ -32,7 +32,7 @@ function fakeStore({ current = null, ttl = 60_000 } = {}) {
   };
   return s;
 }
-const say = (store, text) => handleLinking({ from, text }, store);
+const send = (store, text) => handleLinking({ from, text }, store);
 
 test('codes are read out of any message', () => {
   const code = newLinkCode();
@@ -44,58 +44,65 @@ test('codes are read out of any message', () => {
 
 test('a new number connects at once', async () => {
   const s = fakeStore();
-  assert.match((await say(s, `Connect my Shelf account: ${CODE}`)).reply, /Connected to a•••@example\.com/);
+  assert.match((await send(s, `Connect my Shelf account: ${CODE}`)).reply, /Connected to a•••@example\.com/);
   assert.equal(s.current, ann);
 });
 
 test('a number with its own shelf is only joined after a yes', async () => {
   const s = fakeStore({ current: phoneOnly });
-  assert.match((await say(s, CODE)).reply, /Move everything/);
+  assert.match((await send(s, CODE)).reply, /Move everything/);
   assert.equal(s.current, phoneOnly);
-  assert.match((await say(s, 'Yes!')).reply, /Done/);
+  assert.match((await send(s, 'Yes!')).reply, /Done/);
   assert.equal(s.current, ann);
 });
 
 test('no, or any other message, leaves the accounts apart', async () => {
   for (const answer of ['no', 'anyone have Emma?']) {
     const s = fakeStore({ current: bob });
-    assert.match((await say(s, CODE)).reply, /Switch it/);
-    await say(s, answer);
-    assert.deepEqual(await say(s, 'yes'), {});
+    assert.match((await send(s, CODE)).reply, /Switch it/);
+    await send(s, answer);
+    assert.deepEqual(await send(s, 'yes'), {});
     assert.equal(s.current, bob);
   }
 });
 
 test('expired and unknown codes do nothing', async () => {
   const s = fakeStore({ ttl: -1 });
-  assert.match((await say(s, CODE)).reply, /expired/);
-  assert.match((await say(s, 'SHELF-ZZZZ9999')).reply, /expired/);
+  assert.match((await send(s, CODE)).reply, /expired/);
+  assert.match((await send(s, 'SHELF-ZZZZ9999')).reply, /expired/);
   assert.equal(s.current, null);
 });
 
 test('a code waiting for one number is no use to another', async () => {
   const s = fakeStore({ current: phoneOnly });
-  await say(s, CODE);
+  await send(s, CODE);
   assert.match((await handleLinking({ from: 'whatsapp:+15550001111', text: CODE }, s)).reply, /expired/);
 });
 
 test('a number typed on a profile needs its owner to agree', async () => {
   const yes = fakeStore();
   assert.match(await askAboutClaim({ from }, bob, yes), /b•••@example\.com.*Is that you/);
-  await say(yes, 'כן');
+  await send(yes, 'כן');
   assert.equal(yes.current, bob);
 
   const no = fakeStore();
   await askAboutClaim({ from }, bob, no);
-  assert.deepEqual(await say(no, 'no'), { ownShelf: true });
+  assert.deepEqual(await send(no, 'no'), { ownShelf: true });
   assert.equal(no.current, null);
 });
 
 test('disconnect works for web accounts, not WhatsApp-only ones', async () => {
   const web = fakeStore({ current: ann });
-  assert.match((await say(web, 'disconnect')).reply, /Disconnected/);
+  assert.match((await send(web, 'disconnect')).reply, /Disconnected/);
   assert.equal(web.current, null);
-  assert.deepEqual(await say(fakeStore({ current: phoneOnly }), 'disconnect'), {});
+  assert.deepEqual(await send(fakeStore({ current: phoneOnly }), 'disconnect'), {});
+});
+
+test('answers in the language they write in', async () => {
+  const he = fakeStore({ current: phoneOnly });
+  assert.match((await send(he, `חיבור חשבון Shelf שלי: ${CODE}`)).reply, /להעביר/);
+  assert.match((await send(he, 'כן')).reply, /סיימנו/);
+  assert.match((await send(he, 'ניתוק')).reply, /נותק/);
 });
 
 test('masked emails', () => assert.equal(maskEmail('sam@example.com'), 's•••@example.com'));
