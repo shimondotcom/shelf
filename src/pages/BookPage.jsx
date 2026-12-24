@@ -13,6 +13,7 @@ import JoinWaitlistModal from "../components/JoinWaitlistModal";
 import WaitlistList from "../components/WaitlistList";
 import LanguageToggle from "@/components/LanguageToggle";
 import { locale, rich, t, tn } from "@/i18n";
+import { personName } from "@/lib/personName";
 
 export default function BookPage() {
   const { bookId } = useParams();
@@ -168,7 +169,7 @@ export default function BookPage() {
                 {book.borrower_name && (
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <User className="w-3.5 h-3.5" />
-                    {rich("Currently with: <0>{borrowerName}</0>", { borrowerName: book.borrower_name }, [<strong className="text-foreground" />])}
+                    {rich("Currently with: <0>{borrowerName}</0>", { borrowerName: personName(book.borrower_name) }, [<strong className="text-foreground" />])}
                   </div>
                 )}
                 {book.due_date && (

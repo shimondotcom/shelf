@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { t } from "@/i18n";
+import { personName } from "@/lib/personName";
 
 // A book on your own shelf. Tapping the cover lends it or takes it back; the rest is in
 // the menu. Only books you can't lend right now say so.
@@ -47,7 +48,7 @@ export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
     }
   };
 
-  const borrower = book.borrower_name || book.borrower_email;
+  const borrower = personName(book.borrower_name, book.borrower_email);
 
   return (
     <div className="relative">

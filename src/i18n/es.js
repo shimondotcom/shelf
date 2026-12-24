@@ -463,6 +463,8 @@ export const messages = {
   "Share on WhatsApp": "Compartir por WhatsApp",
   "Could not get the invite. Try again.": "No se pudo obtener la invitación. Inténtalo de nuevo.",
   "Get the invite message": "Obtener el mensaje de invitación",
+  "Someone from WhatsApp": "Alguien de WhatsApp",
+  "Friend from WhatsApp": "Amigo de WhatsApp",
   "A member": "Un miembro",
   "Shared by you": "Compartido por ti",
   "{count} member": "{count} miembro",

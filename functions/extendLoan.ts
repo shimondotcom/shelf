@@ -2,6 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { paragraph, strong, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { hasInbox } from "./shared/whatsappAlerts.ts";
+import { personName } from "./shared/groups.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -110,12 +111,12 @@ Deno.serve(async (req) => {
         const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, quote } = kit;
         const newDate = formatDate(new_due_date, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
         const lenderHtml = renderEmail({
-          preheader: t("{borrowerName} now has \"{title}\" until {newDate}.", { borrowerName: book.borrower_name || book.borrower_email, title: book.title, newDate }),
+          preheader: t("{borrowerName} now has \"{title}\" until {newDate}.", { borrowerName: personName(book.borrower_name, book.borrower_email, t), title: book.title, newDate }),
           eyebrow: t("Loan extended"),
           heading: t("Loan extended"),
           bodyHtml:
             greeting(ownerName) +
-            paragraph(t("You extended the loan of this book to {borrowerName}.", { borrowerName: esc(book.borrower_name || book.borrower_email) })) +
+            paragraph(t("You extended the loan of this book to {borrowerName}.", { borrowerName: esc(personName(book.borrower_name, book.borrower_email, t)) })) +
             bookCard({ title: book.title, author: book.author, cover: book.cover_image, metaHtml: [dueMeta(kit)] }) +
             (trimmedNote ? quote(trimmedNote, t("Your note")) : ''),
         });

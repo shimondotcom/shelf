@@ -463,6 +463,8 @@ export const messages = {
   "Share on WhatsApp": "分享到 WhatsApp",
   "Could not get the invite. Try again.": "无法获取邀请。请重试。",
   "Get the invite message": "获取邀请消息",
+  "Someone from WhatsApp": "一位 WhatsApp 用户",
+  "Friend from WhatsApp": "WhatsApp 好友",
   "A member": "一位成员",
   "Shared by you": "由你共享",
   "{count} member": "{count} 位成员",

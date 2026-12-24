@@ -1,5 +1,6 @@
 // Generated from functions/confirmGuestLoan.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
+import { personName } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -22,7 +23,7 @@ var stdin_default = (async (req) => {
         recipient_email: loan.owner_email,
         type: "loan_receipt_confirmed",
         title: "Receipt confirmed",
-        message: `${loan.guest_name || loan.guest_email} confirmed they received "${loan.book_title}".`,
+        message: `${personName(loan.guest_name, loan.guest_email)} confirmed they received "${loan.book_title}".`,
         book_id: loan.book_id,
         book_title: loan.book_title,
         read: false

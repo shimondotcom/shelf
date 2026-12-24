@@ -1,5 +1,6 @@
 // Generated from functions/addConnection.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
+import { personName } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -51,7 +52,7 @@ var stdin_default = (async (req) => {
       }
       await api.functions.invoke("sendShelfInviteEmail", {
         to: recipient_email.trim(),
-        sender_name: user.full_name || user.email,
+        sender_name: personName(user.full_name, user.email),
         library_name: library ? library.name : "their shelf",
         book_previews: bookPreviews,
         total_books: totalBooks,

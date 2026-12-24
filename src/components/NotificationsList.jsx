@@ -4,6 +4,7 @@ import { Book, CheckCircle, Clock } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { locale, t } from "@/i18n";
+import { personName } from "@/lib/personName";
 
 export default function NotificationsList({ userEmail, libraryId }) {
   const [lendingRequests, setLendingRequests] = useState([]);
@@ -58,7 +59,7 @@ export default function NotificationsList({ userEmail, libraryId }) {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium">
-              <span className="text-foreground">{item.borrower_name || item.borrower_email}</span>
+              <span className="text-foreground">{personName(item.borrower_name, item.borrower_email)}</span>
               <span className="text-muted-foreground"> {t("borrowed")} </span>
               <span className="text-foreground">"{item.book_title}"</span>
             </p>
