@@ -8,18 +8,22 @@ function encode(obj, prefix = "", out = []) {
   }
   return out;
 }
-async function stripe(method, path, params) {
+async function stripe(method, path, params, opts = {}) {
   const key = Deno.env.get("STRIPE_SECRET_KEY");
   if (!key) throw new Error("Billing is not set up on this server.");
   const body = params ? encode(params).join("&") : "";
   const url = `https://api.stripe.com/v1/${path}${method === "GET" && body ? `?${body}` : ""}`;
   const res = await fetch(url, {
     method,
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded" },
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+      ...opts.idempotencyKey ? { "Idempotency-Key": opts.idempotencyKey } : {}
+    },
     body: method === "GET" ? void 0 : body
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data?.error?.message || `Stripe error ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(data?.error?.message || `Stripe error ${res.status}`), { stripe: data?.error || {}, status: res.status });
   return data;
 }
 const PRODUCT_ID = "shelf_plus";

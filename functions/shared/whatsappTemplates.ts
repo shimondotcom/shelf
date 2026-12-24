@@ -67,6 +67,58 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. {{1}} joined through your invite link and can now see your books. To undo it, reply \"remove\" and their name.",
     he: "היי, כאן דיואי מ-Shelf. הצטרפות חדשה דרך קישור ההזמנה שלכם: {{1}}. מעכשיו הספרים שלכם גלויים שם. כדי לבטל, אפשר להשיב \"להסיר\" ואת השם.",
   },
+  // Deposits (functions/shared/deposits.ts): only between people who aren't friends.
+  borrow_request_deposit: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [
+      ["lend:approve:{{3}}", { en: "Approve", he: "לאשר" }],
+      ["lend:deposit:{{3}}", { en: "Ask for a deposit", he: "לבקש פיקדון" }],
+      ["lend:reject:{{3}}", { en: "Decline", he: "לדחות" }],
+    ],
+    en: "Hi, it's Dewey from Shelf. {{1}} asked to borrow your book \"{{2}}\". You aren't friends on Shelf yet, so you can ask for a deposit: they save a card, and it's charged only if the book never comes back. Would you like to lend it?",
+    he: "היי, כאן דיואי מ-Shelf. התקבלה בקשה מ-{{1}} לשאול ממך את הספר \"{{2}}\". אתם עדיין לא חברים ב-Shelf, אז אפשר לבקש פיקדון: שומרים כרטיס, והוא מחויב רק אם הספר לא חוזר. לאשר את ההשאלה?",
+  },
+  deposit_card_needed: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "$20", "deposit"],
+    buttons: [["deposit:card:{{4}}", { en: "Save a card", he: "לשמור כרטיס" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} approved your request to borrow \"{{2}}\" and asked for a {{3}} deposit. Save a card to go ahead. Nothing is charged unless the book never comes back.",
+    he: "היי, כאן דיואי מ-Shelf. הבקשה שלך אושרה על ידי {{1}}: אפשר לשאול את \"{{2}}\" עם פיקדון של {{3}}. כדי להמשיך צריך לשמור כרטיס. לא יהיה חיוב, אלא אם הספר לא יחזור.",
+  },
+  deposit_card_saved: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["lend:handover:{{3}}", { en: "I handed it over", he: "מסרתי את הספר" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} saved a card for the deposit on \"{{2}}\", so you can hand the book over. Tap below once you have.",
+    he: "היי, כאן דיואי מ-Shelf. נשמר כרטיס לפיקדון על ידי {{1}}, ואפשר למסור את הספר \"{{2}}\". אחרי המסירה, לחצו כאן.",
+  },
+  deposit_return_reported: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "deposit"],
+    buttons: [["deposit:back:{{3}}", { en: "I have it back", he: "הספר חזר אליי" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} says your book \"{{2}}\" is back with you. Tap below to confirm, and I'll release the deposit.",
+    he: "היי, כאן דיואי מ-Shelf. קיבלנו עדכון מ-{{1}} שהספר \"{{2}}\" חזר אליך. לחצו כאן לאישור, והפיקדון ישוחרר.",
+  },
+  deposit_claimed: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "$20", "Sunday, January 10", "deposit"],
+    buttons: [["deposit:returned:{{5}}", { en: "I returned it", he: "החזרתי אותו" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} says \"{{2}}\" never came back. Your card will be charged {{3}} on {{4}} unless you return the book. If you already returned it, tap below and a person will look into it.",
+    he: "היי, כאן דיואי מ-Shelf. לפי {{1}}, הספר \"{{2}}\" לא חזר. הכרטיס שלך יחויב ב-{{3}} בתאריך {{4}}, אלא אם הספר יוחזר. אם כבר החזרת אותו, לחצו כאן ואדם מהצוות יבדוק.",
+  },
+  deposit_charged_borrower: {
+    version: 1,
+    samples: ["Piranesi", "$20"],
+    en: "Hi, it's Dewey from Shelf. \"{{1}}\" wasn't returned, so your card was charged {{2}} for a new copy. If that's a mistake, write to hello@shelf.is.",
+    he: "היי, כאן דיואי מ-Shelf. הספר \"{{1}}\" לא הוחזר, ולכן הכרטיס שלך חויב ב-{{2}} עבור עותק חדש. אם זו טעות, כתבו אל hello@shelf.is.",
+  },
+  deposit_charged_lender: {
+    version: 1,
+    samples: ["Piranesi"],
+    en: "Hi, it's Dewey from Shelf. The deposit for \"{{1}}\" was charged, and we'll order you a new copy. We'll write to you to arrange delivery.",
+    he: "היי, כאן דיואי מ-Shelf. הפיקדון על \"{{1}}\" חויב, ונזמין עבורך עותק חדש. נכתוב לך כדי לתאם את המשלוח.",
+  },
   handover: {
     version: 1,
     sessionOnly: true,

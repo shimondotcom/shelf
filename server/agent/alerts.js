@@ -5,6 +5,8 @@ import { admin, invokeFunction } from '../client.js';
 import { sendTemplate } from '../shared/whatsappAlerts.js';
 import { say, detectLang } from './lang.js';
 import { userLang } from '../shared/emailLanguage.js';
+import { CURRENCIES, currencyFor, money } from '../shared/deposits.js';
+import { signInLink } from './identity.js';
 
 const STOP = /^(stop|stop all|stop alerts|unsubscribe|עצור|עצרו|הסר|הסירו|די)[.!]*$/i;
 const START = /^(start|start alerts|unstop|התחל|התחילו)[.!]*$/i;
@@ -16,11 +18,40 @@ export const alertCommand = (text) => {
 
 // "lend:approve:<request id>" -> { action, requestId }
 export function lendButton(payload) {
-  const m = String(payload || '').match(/^lend:(approve|reject|handover):([\w-]+)$/);
+  const m = String(payload || '').match(/^lend:(approve|reject|handover|deposit):([\w-]+)$/);
   return m ? { action: m[1], requestId: m[2] } : null;
 }
 
+// "deposit:card:<deposit id>" -> { step, depositId }
+export function depositButton(payload) {
+  const m = String(payload || '').match(/^deposit:(card|back|returned):([\w-]+)$/);
+  return m ? { step: m[1], depositId: m[2] } : null;
+}
+
 const db = createEntities(admin);
+
+// Buttons on the deposit messages. The functions they call check who is asking.
+async function handleDepositButton({ user, contact }, { step, depositId }, { entities, invoke, link }) {
+  const d = await entities.Deposit.get(depositId).catch(() => null);
+  const me = user.email.toLowerCase();
+  if (!d || me !== (step === 'back' ? d.lender_email : d.borrower_email)) return [say(contact.lang, 'I can\'t find that request anymore.')];
+  try {
+    if (step === 'card') {
+      if (d.status !== 'requested') return [say(contact.lang, 'That\'s already been taken care of.')];
+      return [say(contact.lang, 'Save your card here (the link signs you in, so don\'t share it): {link}', { link: await link(user, `/deposit/${d.id}`) })];
+    }
+    if (step === 'back') {
+      if (!['active', 'claimed', 'disputed', 'charge_failed'].includes(d.status)) return [say(contact.lang, 'That\'s already been taken care of.')];
+      await invoke('returnBook', { book_id: d.book_id }, { actorEmail: user.email });
+      return [say(contact.lang, '✓ "{title}" is back on your shelf and the deposit is released.', { title: d.book_title })];
+    }
+    await invoke('depositAction', { deposit_id: d.id, action: 'returned' }, { actorEmail: user.email });
+    return [say(contact.lang, 'OK, I\'ve passed that on. Your card won\'t be charged unless a person has looked into it.')];
+  } catch (e) {
+    console.error('agent deposit button', step, e.message);
+    return [e.status === 409 ? say(contact.lang, 'That\'s already been taken care of.') : say(contact.lang, 'Sorry, that didn\'t work. Try again in a minute.')];
+  }
+}
 
 // Records that this number wrote, and in which language. Alerts use the language set
 // on the website, or this one for people who joined over WhatsApp and have none.
@@ -52,7 +83,7 @@ export async function firstNotice(contact, { entities = db } = {}) {
 
 // Handles STOP, START and taps on alert buttons. Returns the texts to send back, or
 // null when the message is for the usual conversation.
-export async function handleAlertReply({ user, contact, text, payload }, { entities = db, invoke = invokeFunction, send = sendTemplate } = {}) {
+export async function handleAlertReply({ user, contact, text, payload }, { entities = db, invoke = invokeFunction, send = sendTemplate, link = signInLink } = {}) {
   const command = alertCommand(text);
   if (command) {
     await entities.WhatsappContact.update(contact.id, { stopped_at: command === 'stop' ? new Date().toISOString() : null });
@@ -61,6 +92,9 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
       : say(contact.lang, 'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.')];
   }
 
+  const onDeposit = depositButton(payload);
+  if (onDeposit) return handleDepositButton({ user, contact }, onDeposit, { entities, invoke, link });
+
   const button = lendButton(payload);
   if (!button) return null;
   const { action, requestId } = button;
@@ -68,7 +102,11 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
   if (!request) return [say(contact.lang, 'I can\'t find that request anymore.')];
   try {
     // respondLendingRequest checks that this person owns the book.
-    await invoke('respondLendingRequest', { request_id: requestId, action }, { actorEmail: user.email });
+    // "Ask for a deposit" is an approval with the usual amount.
+    const deposit = action === 'deposit' ? CURRENCIES[currencyFor(user)].suggested : 0;
+    await invoke('respondLendingRequest', deposit
+      ? { request_id: requestId, action: 'approve', deposit_amount: deposit / 100 }
+      : { request_id: requestId, action }, { actorEmail: user.email });
   } catch (e) {
     console.error('agent lend button', action, e.message);
     return [e.status === 409 ? say(contact.lang, 'That request was already answered, or the book is lent out.')
@@ -79,6 +117,10 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
   const title = request.book_title || 'the book';
   if (action === 'reject') return [say(contact.lang, 'OK, I let {name} know you can\'t lend "{title}" right now.', { name, title })];
   if (action === 'handover') return [say(contact.lang, '✓ "{title}" is marked as lent to {name}.', { name, title })];
+  if (action === 'deposit') {
+    const currency = currencyFor(user);
+    return [say(contact.lang, '✓ I asked {name} to save a card for a {amount} deposit on {title}. I\'ll tell you when it\'s ready, so hold on to the book until then.', { name, title, amount: money(CURRENCIES[currency].suggested, currency) })];
+  }
   // The approval already went through, so never let the follow-up look like a failure.
   const asked = await send(contact, 'handover', [name, title, requestId]).then(() => true, (e) => { console.error('agent handover', e.message); return false; });
   return [

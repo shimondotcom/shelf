@@ -1,0 +1,398 @@
+// Deposits: a lender can ask for one when lending to someone who isn't a friend, such as
+// a stranger from the same group. Friends are never asked.
+//
+//   requested  the lender approved the loan and asked for a deposit
+//   saved      the borrower saved a card with Stripe (nothing is charged or held)
+//   active     the book was handed over
+//   claimed    the lender says it never came back; the borrower has CONTEST_DAYS to answer
+//   disputed   the borrower says it was returned; an admin decides, nothing is automatic
+//   charging -> charged | charge_failed. The money pays for a replacement copy, which Shelf's
+//              owner orders for the lender (tellAdmin), so lenders never need a payout account.
+//   released   the book came back; the card can't be charged any more
+//   cancelled  the request was cancelled, or the lender dropped the deposit
+//
+// A card is saved rather than held because card holds expire long before a loan ends.
+// Off unless DEPOSITS_ENABLED=true and Stripe is set up.
+import { billingEnabled } from './plans.ts';
+import { stripe as stripeApi } from './stripe.ts';
+import { paragraph, esc } from './emailLayout.ts';
+import { emailKit, emailLang, userLang } from './emailLanguage.ts';
+import { alertDate, hasInbox, sendAlert } from './whatsappAlerts.ts';
+
+export const CLAIM_AFTER_DAYS = 14; // days past the due date before a lender can claim
+export const CONTEST_DAYS = 7; // days the borrower has to answer before the charge
+export const DEFAULT_LOAN_DAYS = 30; // when a request has no due date
+const ADMIN_EMAIL = 'hello@shelf.is';
+
+// Amounts are in the currency's smallest unit (cents, agorot).
+export const CURRENCIES = {
+  usd: { min: 500, max: 10000, suggested: 2000, symbol: '$' },
+  ils: { min: 2000, max: 35000, suggested: 7000, symbol: '₪' },
+};
+
+// Statuses where the book is out and the card could still end up being charged.
+export const OPEN = ['active', 'claimed', 'disputed', 'charge_failed'];
+
+const APP_URL = () => (Deno.env.get('APP_URL') || 'https://shelf.is').replace(/\/+$/, '');
+const lower = (s: any) => String(s || '').trim().toLowerCase();
+const DAY = 24 * 60 * 60 * 1000;
+const dayOnly = (d: any) => String(d || '').slice(0, 10);
+export const addDays = (date: any, n: number) => new Date(new Date(dayOnly(date)).getTime() + n * DAY).toISOString().slice(0, 10);
+
+export const depositUrl = (id: string) => `${APP_URL()}/deposit/${id}`;
+
+export function depositsEnabled(): boolean {
+  return Deno.env.get('DEPOSITS_ENABLED') === 'true' && billingEnabled();
+}
+
+export function money(amount: number, currency: string): string {
+  const symbol = CURRENCIES[currency]?.symbol || `${currency.toUpperCase()} `;
+  return `${symbol}${(amount / 100).toFixed(amount % 100 ? 2 : 0)}`;
+}
+
+// Shekels for Hebrew speakers and Israeli numbers, dollars for everyone else.
+export function currencyFor(user: any): string {
+  const phone = String(user?.phone_number || '').replace(/[^\d+]/g, '');
+  return userLang(user) === 'he' || /^\+?972/.test(phone) ? 'ils' : 'usd';
+}
+
+// A whole-number amount as people type it (70) -> smallest unit, or an error to show.
+export function parseAmount(value: any, currency: string) {
+  const c = CURRENCIES[currency];
+  const amount = Math.round(Number(value) * 100);
+  if (!Number.isFinite(amount) || amount < c.min || amount > c.max) {
+    return { error: `A deposit can be between ${money(c.min, currency)} and ${money(c.max, currency)}.` };
+  }
+  return { amount };
+}
+
+export async function areFriends(entities: any, a: string, b: string): Promise<boolean> {
+  const [x, y] = [lower(a), lower(b)];
+  const [sent, received] = await Promise.all([
+    entities.Connection.filter({ requester_email: { $in: [x, a] }, status: 'accepted' }),
+    entities.Connection.filter({ recipient_email: { $in: [x, a] }, status: 'accepted' }),
+  ]);
+  return sent.some((c: any) => lower(c.recipient_email) === y) || received.some((c: any) => lower(c.requester_email) === y);
+}
+
+export async function depositForRequest(entities: any, requestId: string) {
+  const rows = await entities.Deposit.filter({ lending_request_id: requestId }, '-created_date', 1);
+  return rows[0] || null;
+}
+
+// The deposit covering the loan a book is out on right now, if there is one.
+export async function openDepositForBook(entities: any, book: any) {
+  const rows = await entities.Deposit.filter({ book_id: book.id, status: { $in: OPEN } }, '-created_date', 5);
+  return rows.find((d: any) => lower(d.borrower_email) === lower(book.borrower_email)) || null;
+}
+
+// The book is back: nothing can be charged any more.
+export async function releaseForBook(entities: any, bookId: string) {
+  const rows = await entities.Deposit.filter({ book_id: bookId, status: { $in: OPEN } });
+  for (const d of rows) await entities.Deposit.update(d.id, { status: 'released' });
+  return rows.length;
+}
+
+// ---------------------------------------------------------------- messages
+
+// The text of each message, used for the website notification and the email.
+const MESSAGES = {
+  card_needed: (t: any, v: any) => ({
+    title: t('Approved: save a card to pick up the book'),
+    text: t('{lender} approved your request for "{title}" and asked for a {amount} deposit. Save a card to go ahead. Nothing is charged unless the book never comes back.', v),
+    cta: t('Save a card'),
+  }),
+  card_saved: (t: any, v: any) => ({
+    title: t('Deposit ready'),
+    text: t('{borrower} saved a card for the {amount} deposit on "{title}". You can hand the book over.', v),
+    cta: t('See the deposit'),
+  }),
+  return_reported: (t: any, v: any) => ({
+    title: t('Did you get your book back?'),
+    text: t('{borrower} says "{title}" is back with you. Mark it as returned to release the deposit.', v),
+    cta: t('Confirm the return'),
+  }),
+  claimed: (t: any, v: any) => ({
+    title: t('Your deposit is about to be charged'),
+    text: t('{lender} says "{title}" never came back. Your card will be charged {amount} on {due} unless you return the book or tell us you already did.', v),
+    cta: t('Answer now'),
+  }),
+  charged_borrower: (t: any, v: any) => ({
+    title: t('Your deposit was charged'),
+    text: t('"{title}" wasn\'t returned, so your card was charged {amount} for a new copy. If that\'s a mistake, write to hello@shelf.is.', v),
+    cta: t('See the deposit'),
+  }),
+  charged_lender: (t: any, v: any) => ({
+    title: t('The deposit was charged'),
+    text: t('{borrower} was charged {amount} for "{title}". We\'ll order you a new copy and write to you to arrange delivery.', v),
+    cta: t('See the deposit'),
+  }),
+  charge_failed: (t: any, v: any) => ({
+    title: t('The deposit couldn\'t be charged'),
+    text: t('The card saved for "{title}" was declined. We\'ll follow up with {borrower}.', v),
+    cta: t('See the deposit'),
+  }),
+};
+
+const SENT_TO = {
+  card_needed: 'borrower', card_saved: 'lender', return_reported: 'lender', claimed: 'borrower',
+  charged_borrower: 'borrower', charged_lender: 'lender', charge_failed: 'lender',
+};
+
+// The same messages from Dewey (whatsappTemplates.ts). A tapped button carries the last value.
+const ALERTS = {
+  card_needed: (d: any, v: any) => [v.lender, d.book_title, v.amount, d.id],
+  card_saved: (d: any, v: any) => [v.borrower, d.book_title, d.lending_request_id],
+  return_reported: (d: any, v: any) => [v.borrower, d.book_title, d.id],
+  claimed: (d: any, v: any, lang: string) => [v.lender, d.book_title, v.amount, alertDate(v.due, lang), d.id],
+  charged_borrower: (d: any, v: any) => [d.book_title, v.amount],
+  charged_lender: (d: any) => [d.book_title],
+};
+
+// Website notification, WhatsApp alert and email. Never throws: a message that fails to send must not
+// undo what already happened.
+export async function notifyDeposit(api: any, kind: string, d: any) {
+  try {
+    const to = SENT_TO[kind] === 'borrower' ? d.borrower_email : d.lender_email;
+    const chargeOn = d.claimed_at ? addDays(d.claimed_at, CONTEST_DAYS) : '';
+    const vars = {
+      lender: d.lender_name || 'The owner', borrower: d.borrower_name || 'The borrower',
+      title: d.book_title, amount: money(d.amount, d.currency), due: chargeOn,
+    };
+    const inEnglish = emailKit('en');
+    const en = MESSAGES[kind](inEnglish.t, { ...vars, due: chargeOn ? inEnglish.formatDate(chargeOn) : '' });
+    await api.asServiceRole.entities.Notification.create({
+      recipient_email: to, type: `deposit_${kind}`, title: en.title, message: en.text,
+      book_id: d.book_id, book_title: d.book_title, deposit_id: d.id, read: false,
+    });
+
+    if (ALERTS[kind]) {
+      await sendAlert(api, to, `deposit_${kind}`, (lang: string) => ALERTS[kind](d, vars, lang), { key: `deposit_${kind}:${d.id}` });
+    }
+
+    const key = Deno.env.get('RESEND_API_KEY');
+    if (!key || !hasInbox(to)) return;
+    const { t, subjectLine, formatDate, renderEmail } = emailKit(await emailLang(api, to));
+    const m = MESSAGES[kind](t, Object.fromEntries(Object.entries({ ...vars, due: chargeOn ? formatDate(chargeOn) : '' }).map(([k, x]) => [k, esc(x)])));
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        from: 'Shelf <hello@shelf.is>', to: [to], subject: subjectLine(m.title),
+        html: renderEmail({ preheader: m.title, eyebrow: t('Deposit'), heading: m.title, bodyHtml: paragraph(m.text), cta: { label: m.cta, url: depositUrl(d.id) } }),
+      }),
+    });
+    if (!res.ok) console.error('deposit email failed', kind, await res.text());
+  } catch (e) {
+    console.error('notifyDeposit', kind, e?.message);
+  }
+}
+
+// Disputes and failed charges need a person, so they go to Shelf's own inbox.
+async function tellAdmin(subject: string, d: any) {
+  const key = Deno.env.get('RESEND_API_KEY');
+  if (!key) return;
+  await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      from: 'Shelf <hello@shelf.is>', to: [ADMIN_EMAIL], subject: `${subject}: ${d.book_title}`,
+      html: paragraph(`${esc(d.lender_name || d.lender_email)} lent "${esc(d.book_title)}" to ${esc(d.borrower_name || d.borrower_email)} with a ${money(d.amount, d.currency)} deposit.`)
+        + paragraph(`Lender: ${esc(d.lender_email)}. Borrower: ${esc(d.borrower_email)}.`)
+        + paragraph(`<a href="${depositUrl(d.id)}">Open the deposit</a>`),
+    }),
+  }).catch((e) => console.error('deposit admin email', e?.message));
+}
+
+// ---------------------------------------------------------------- the steps
+
+// The lender approves a request and asks for a deposit.
+export async function askForDeposit(api: any, { request, book, lender, lenderEmail, lenderName, amount: typed }: any) {
+  if (!depositsEnabled()) return { error: 'Deposits are not turned on here.', status: 400 };
+  const entities = api.asServiceRole.entities;
+  if (await areFriends(entities, lenderEmail, request.requester_email)) {
+    return { error: 'Deposits are only for people who aren\'t your friends on Shelf.', status: 400 };
+  }
+  const currency = currencyFor(lender);
+  const { amount, error } = parseAmount(typed, currency) as any;
+  if (error) return { error, status: 400 };
+  const data = {
+    lending_request_id: request.id, book_id: book.id, book_title: book.title,
+    lender_email: lower(lenderEmail), lender_name: lenderName || null,
+    borrower_email: lower(request.requester_email), borrower_name: request.requester_name || null,
+    amount, currency, status: 'requested',
+    due_date: dayOnly(request.due_date) || addDays(new Date().toISOString(), DEFAULT_LOAN_DAYS),
+  };
+  return { deposit: await entities.Deposit.create(data) };
+}
+
+// The Stripe page where the borrower saves a card.
+export async function startCard(api: any, d: any, stripe = stripeApi) {
+  const entities = api.asServiceRole.entities;
+  let customer = d.stripe_customer_id;
+  if (!customer) {
+    const c = await stripe('POST', 'customers', {
+      email: hasInbox(d.borrower_email) ? d.borrower_email : undefined, name: d.borrower_name || undefined,
+      metadata: { user_email: d.borrower_email },
+    });
+    customer = c.id;
+    await entities.Deposit.update(d.id, { stripe_customer_id: customer });
+  }
+  const { t } = emailKit(await emailLang(api, d.borrower_email));
+  const session = await stripe('POST', 'checkout/sessions', {
+    mode: 'setup', customer, payment_method_types: { 0: 'card' },
+    metadata: { deposit_id: d.id },
+    setup_intent_data: { metadata: { deposit_id: d.id } },
+    custom_text: { submit: { message: t('Nothing is charged now. By saving this card you agree that Shelf may charge it {amount} if "{title}" is not returned.', { amount: money(d.amount, d.currency), title: String(d.book_title || '').slice(0, 200) }) } },
+    success_url: `${depositUrl(d.id)}?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: depositUrl(d.id),
+  });
+  return session.url;
+}
+
+// A finished Stripe page -> the deposit is ready. Called by the webhook and when the
+// borrower lands back on Shelf, whichever comes first.
+export async function finishCard(api: any, sessionId: string, stripe = stripeApi) {
+  const entities = api.asServiceRole.entities;
+  const s = await stripe('GET', `checkout/sessions/${encodeURIComponent(sessionId)}`, { expand: { 0: 'setup_intent.payment_method' } });
+  if (s.mode !== 'setup' || s.status !== 'complete' || !s.metadata?.deposit_id) return null;
+  const pm = s.setup_intent?.payment_method;
+  if (s.setup_intent?.status !== 'succeeded' || !pm?.id) return null;
+  const d = await entities.Deposit.get(s.metadata.deposit_id);
+  if (d.status !== 'requested') return d;
+  return attachCard(api, d, {
+    stripe_customer_id: typeof s.customer === 'string' ? s.customer : s.customer?.id,
+    stripe_payment_method_id: pm.id, card_brand: pm.card?.brand || null, card_last4: pm.card?.last4 || null,
+  });
+}
+
+async function attachCard(api: any, d: any, card: any) {
+  const saved = await api.asServiceRole.entities.Deposit.update(d.id, { ...card, status: 'saved' });
+  await notifyDeposit(api, 'card_saved', saved);
+  return saved;
+}
+
+// The card this person used for an earlier deposit, so the next one takes one tap.
+export async function savedCard(entities: any, email: string) {
+  const rows = await entities.Deposit.filter({ borrower_email: lower(email), stripe_payment_method_id: { $ne: null } }, '-created_date', 5);
+  const d = rows.find((r: any) => r.status !== 'charge_failed');
+  if (!d) return null;
+  const { stripe_customer_id, stripe_payment_method_id, card_brand, card_last4 } = d;
+  return { stripe_customer_id, stripe_payment_method_id, card_brand, card_last4 };
+}
+
+export async function useSavedCard(api: any, d: any) {
+  const card = await savedCard(api.asServiceRole.entities, d.borrower_email);
+  if (!card) return null;
+  return attachCard(api, d, card);
+}
+
+// The first day the lender can say the book never came back. Uses the later of the date
+// agreed at handover and the book's current one, so an extension counts and moving the
+// date earlier doesn't.
+export function claimableFrom(d: any, book: any) {
+  const due = [dayOnly(d.due_date), dayOnly(book?.due_date)].filter(Boolean).sort().pop();
+  return due ? addDays(due, CLAIM_AFTER_DAYS) : null;
+}
+
+export const stillOut = (d: any, book: any) =>
+  book?.status === 'checked_out' && lower(book.borrower_email) === lower(d.borrower_email);
+
+export async function claim(api: any, d: any, book: any, now = new Date()) {
+  const entities = api.asServiceRole.entities;
+  if (d.status !== 'active' || !stillOut(d, book)) return { error: 'This deposit can\'t be claimed.', status: 409 };
+  const from = claimableFrom(d, book);
+  if (!from || now.toISOString().slice(0, 10) < from) return { error: `You can report this book as not returned from ${from}.`, status: 409 };
+  // They already said they returned it, so a person has to look at it.
+  const disputed = !!d.borrower_returned_at;
+  const next = await entities.Deposit.update(d.id, { status: disputed ? 'disputed' : 'claimed', claimed_at: now.toISOString() });
+  if (disputed) await tellAdmin('Deposit dispute', next);
+  else await notifyDeposit(api, 'claimed', next);
+  return { deposit: next };
+}
+
+// The borrower says the book is back. The lender confirms; until then the loan stays open.
+export async function reportReturned(api: any, d: any) {
+  const wasClaimed = d.status === 'claimed';
+  const next = await api.asServiceRole.entities.Deposit.update(d.id, {
+    borrower_returned_at: d.borrower_returned_at || new Date().toISOString(),
+    ...(wasClaimed ? { status: 'disputed' } : {}),
+  });
+  if (wasClaimed) await tellAdmin('Deposit dispute', next);
+  if (!d.borrower_returned_at) await notifyDeposit(api, 'return_reported', next);
+  return next;
+}
+
+// Charge the saved card. Safe to call twice: an earlier charge for this deposit is found
+// first, and Stripe's idempotency key covers calls that overlap.
+export async function charge(api: any, d: any, stripe = stripeApi) {
+  const entities = api.asServiceRole.entities;
+  const book = await entities.Book.get(d.book_id).catch(() => null);
+  if (!stillOut(d, book)) {
+    // Being 'charging' means an earlier attempt may have gone through: check below first.
+    if (d.status !== 'charging') return entities.Deposit.update(d.id, { status: 'released' });
+  }
+  const earlier = await stripe('GET', 'payment_intents', { customer: d.stripe_customer_id, limit: 100 });
+  const attempts = (earlier.data || []).filter((p: any) => p.metadata?.deposit_id === d.id);
+  let pi = attempts.find((p: any) => p.status === 'succeeded');
+  if (!pi && !stillOut(d, book)) return entities.Deposit.update(d.id, { status: 'released' });
+  if (!pi) {
+    await entities.Deposit.update(d.id, { status: 'charging' });
+    try {
+      pi = await stripe('POST', 'payment_intents', {
+        amount: d.amount, currency: d.currency, customer: d.stripe_customer_id,
+        payment_method: d.stripe_payment_method_id, payment_method_types: { 0: 'card' },
+        off_session: 'true', confirm: 'true',
+        description: `Deposit for a book that wasn't returned: ${d.book_title}`.slice(0, 500),
+        statement_descriptor_suffix: 'BOOK DEPOSIT',
+        metadata: { deposit_id: d.id },
+      }, { idempotencyKey: `deposit-${d.id}-${attempts.length}` });
+    } catch (e) {
+      // No answer from Stripe at all: stay 'charging' and let the next run find out.
+      if (!e?.stripe) throw e;
+      console.error('deposit charge', d.id, e.message);
+    }
+  }
+  if (pi?.status !== 'succeeded') {
+    const failed = await entities.Deposit.update(d.id, { status: 'charge_failed' });
+    await notifyDeposit(api, 'charge_failed', failed);
+    await tellAdmin('Deposit charge failed', failed);
+    return failed;
+  }
+  const done = await entities.Deposit.update(d.id, { status: 'charged', charged_at: new Date().toISOString(), stripe_payment_intent_id: pi.id });
+  await notifyDeposit(api, 'charged_borrower', done);
+  await notifyDeposit(api, 'charged_lender', done);
+  await tellAdmin('Deposit charged, lender needs a replacement', done);
+  return done;
+}
+
+// Daily: charge claims the borrower didn't answer in time.
+export async function chargeDue(api: any, stripe = stripeApi, now = new Date()) {
+  const entities = api.asServiceRole.entities;
+  const before = new Date(now.getTime() - CONTEST_DAYS * DAY).toISOString();
+  const due = [
+    ...await entities.Deposit.filter({ status: 'claimed', claimed_at: { $lte: before } }),
+    ...await entities.Deposit.filter({ status: 'charging' }),
+  ];
+  const results = [];
+  for (const d of due) {
+    try { results.push({ id: d.id, status: (await charge(api, d, stripe)).status }); }
+    catch (e) { console.error('chargeDue', d.id, e.message); results.push({ id: d.id, error: e.message }); }
+  }
+  return results;
+}
+
+// What a person may see of a deposit. No Stripe ids, and the lender never sees the card.
+export function view(d: any, email: string, book: any = null) {
+  const role = lower(d.borrower_email) === lower(email) ? 'borrower' : lower(d.lender_email) === lower(email) ? 'lender' : 'admin';
+  return {
+    id: d.id, role, status: d.status, lending_request_id: d.lending_request_id,
+    book_id: d.book_id, book_title: d.book_title, book_author: book?.author || null, book_cover: book?.cover_image || null,
+    lender_name: d.lender_name, borrower_name: d.borrower_name,
+    amount: d.amount, currency: d.currency, amount_text: money(d.amount, d.currency),
+    due_date: d.due_date, borrower_returned: !!d.borrower_returned_at,
+    claimable_from: d.status === 'active' ? claimableFrom(d, book) : null,
+    charge_on: d.status === 'claimed' ? addDays(d.claimed_at, CONTEST_DAYS) : null,
+    card: role === 'borrower' && d.card_last4 ? { brand: d.card_brand, last4: d.card_last4 } : null,
+  };
+}

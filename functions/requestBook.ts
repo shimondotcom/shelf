@@ -3,6 +3,7 @@ import { activeMembership } from "./shared/groups.ts";
 import { paragraph, strong } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
+import { areFriends, depositsEnabled } from "./shared/deposits.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -138,7 +139,9 @@ Deno.serve(async (req) => {
         read: false,
       });
 
-      await sendAlert(api, ownerEmail, 'borrow_request', [borrowerName, book.title, request.id], { key: `borrow_request:${request.id}` });
+      // Someone who isn't a friend: the owner can also ask for a deposit.
+      const stranger = depositsEnabled() && !(await areFriends(api.asServiceRole.entities, ownerEmail, borrower_email));
+      await sendAlert(api, ownerEmail, stranger ? 'borrow_request_deposit' : 'borrow_request', [borrowerName, book.title, request.id], { key: `borrow_request:${request.id}` });
 
       // Also email the owner so they don't have to be in the app to see it.
       if (hasInbox(ownerEmail)) await sendRequestEmail({
