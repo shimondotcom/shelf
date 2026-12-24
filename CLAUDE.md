@@ -12,7 +12,8 @@ Stack: React + Vite on **Vercel**, **Supabase** (Postgres, auth, storage), **Res
 - **Frontend:** `src/`. Data access goes through `src/api/client.js`, a small entity/auth/functions client over Supabase (`api.entities.X.filter/list/get/create/update/delete`, `api.auth.*`, `api.functions.invoke`). Keep using that API instead of calling Supabase directly, unless there's a reason.
 - **Languages:** the site is in English, Hebrew, Arabic (both right to left), Spanish, French, Hindi, Portuguese (Brazil) and Chinese (Simplified). English text is the key: wrap UI text in `t("…")` (or `tn` for counts, `rich` for text with links/bold) from `src/i18n`, and add the translation to **every** dictionary in `src/i18n/` (`he.js`, `ar.js`, …). Text the server writes (notifications, errors) goes in their `serverMessages`. `npm test` fails when one is missing; only admin pages may skip the languages other than Hebrew. Use `ms-/me-/ps-/pe-/start-/end-` and `text-start/text-end`, not left/right classes. `?lang=he` opens a page in Hebrew.
   - Without a saved choice the site opens in the browser's language. `LANGUAGES` in `src/i18n/index.jsx` lists them all, for the 🌐 menu and the profile.
-  - Emails, WhatsApp templates and Dewey's replies are only in English and Hebrew so far; other languages get English.
+  - A page in another language is marked `notranslate` (`loadLanguage`), so Chrome doesn't translate it a second time.
+  - WhatsApp templates and Dewey's replies are only in English and Hebrew so far; other languages get English.
 - **Backend functions:** edit `functions/<name>.ts` (the source), then run `npm run port`. **Never edit `server/functions/*.js` by hand**; it's generated.
   - `Deno.env.get(...)` and `createClientFromRequest` work via the shim in `server/client.js`.
   - New functions are reachable at `POST /api/fn/<name>`. Functions that send bulk email or run on a schedule must be added to `INTERNAL_ONLY` in `server/access.js`.
@@ -26,7 +27,7 @@ Stack: React + Vite on **Vercel**, **Supabase** (Postgres, auth, storage), **Res
   - People are linked by **email**, not user id (`owner_email`, `borrower_email`, …). `public.users` holds profiles; `auth_user_id` links to Supabase Auth.
   - `public.is_admin()` checks `users.role = 'admin'`.
 - **Email:** Resend, from `hello@shelf.is`. Templates are inline HTML in the functions, plus the `email_templates` table. Sign-in codes are sent by Supabase Auth through Resend SMTP.
-  - Emails go out in the recipient's language (`users.locale`, set at sign-up and in the profile): build them with `emailKit(await emailLang(api, to))` from `functions/shared/emailLanguage.ts` and add the Hebrew to `emailHebrew.ts`.
+  - Emails go out in the recipient's language (`users.locale`, set at sign-up and in the profile): build them with `emailKit(await emailLang(api, to))` from `functions/shared/emailLanguage.ts` and add the text to **every** dictionary next to it (`emailHebrew.ts`, `emailArabic.ts`, …). `npm test` fails when one is missing.
   - The sign-in code emails come from `scripts/auth-emails.mjs` and must be pasted into the Supabase dashboard (`supabase/templates/README.md`).
 - **Learning from Dewey's chats:** `handleMessage` notes the `kind` of every message, saved in `dewey_events` (`server/agent/learn.js`). Words are kept only for `unclear` and `find_none`, scrubbed, for 90 days; the Privacy page says so, so change both together. `sendDeweyReport` emails admins a summary on Mondays.
 - **WhatsApp alerts:** Dewey messages people about borrow requests, answers and due dates with `sendAlert` (`functions/shared/whatsappAlerts.ts`), next to the email for the same event. Only numbers connected to the account (`whatsapp_links`) that haven't texted STOP (`whatsapp_contacts`) get them.

@@ -11,8 +11,8 @@
 // also runs in the browser (the admin email-template editor imports it).
 //
 // Helpers whose words or direction depend on the language take a trailing `lang`
-// ("en" or "he"). Emails get them with it filled in from emailKit() in emailLanguage.ts.
-import { translator } from "./emailText.ts";
+// ("en", "he"…). Emails get them with it filled in from emailKit() in emailLanguage.ts.
+import { isRtl, translator } from "./emailText.ts";
 
 export const COLORS = {
   paper: "#F6F1E7",
@@ -33,8 +33,8 @@ export const FOOTER_MARKER = "<!--shelf:footer-->";
 
 const C = COLORS;
 
-// Where a line starts and ends: Hebrew emails run right to left.
-const sides = (lang) => (lang === "he" ? { start: "right", end: "left" } : { start: "left", end: "right" });
+// Where a line starts and ends: Hebrew and Arabic emails run right to left.
+const sides = (lang) => (isRtl(lang) ? { start: "right", end: "left" } : { start: "left", end: "right" });
 
 function envAppUrl() {
   try {
@@ -260,7 +260,7 @@ function spine(color, height) {
 
 function header(appUrl, lang) {
   // The logo keeps its left-to-right order in every language.
-  return `<table role="presentation"${lang === "he" ? ` dir="ltr"` : ""} cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
+  return `<table role="presentation"${isRtl(lang) ? ` dir="ltr"` : ""} cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
   <tr>
     <td valign="bottom" style="vertical-align:bottom;padding-right:10px;">
       <a href="${escUrl(appUrl)}" target="_blank" style="text-decoration:none;">
@@ -289,7 +289,7 @@ export type RenderEmailOptions = {
   footerNote?: string;    // HTML line above the footer links ("You're receiving this because…")
   appUrl?: string;        // overrides APP_URL for header/footer links
   title?: string;         // <title>
-  lang?: string;          // "en" (default) or "he", which also lays the email out right to left
+  lang?: string;          // "en" by default; "he" and "ar" also lay the email out right to left
 };
 
 export function renderEmail(opts: RenderEmailOptions = {}) {
@@ -297,7 +297,7 @@ export function renderEmail(opts: RenderEmailOptions = {}) {
   const lang = opts.lang || "en";
   const { start, end } = sides(lang);
   // Gmail drops the attributes of <html> and <body>, so the tables carry the direction too.
-  const dir = lang === "he" ? ` dir="rtl"` : "";
+  const dir = isRtl(lang) ? ` dir="rtl"` : "";
   const headingInner = opts.headingHtml || esc(opts.heading || "");
   const pre = opts.preheader
     ? `<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;color:${C.paper};">${esc(opts.preheader)}${"&#847;&zwnj;&nbsp;".repeat(60)}</div>`
@@ -309,7 +309,7 @@ export function renderEmail(opts: RenderEmailOptions = {}) {
     ? `<h1 class="sh-h1" style="margin:0 0 20px;font-family:${FONT_SERIF};font-size:28px;line-height:1.25;font-weight:700;color:${C.ink};letter-spacing:-0.3px;">${headingInner}</h1>`
     : "";
 
-  return `<!DOCTYPE html>
+  const html = `<!DOCTYPE html>
 <html lang="${lang}"${dir} xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta charset="UTF-8">
@@ -360,6 +360,8 @@ ${pre}
 </table>
 </body>
 </html>`;
+  // Spacing pulls joined Arabic and Hindi letters apart, and Chinese has no italics.
+  return ["ar", "hi", "zh"].includes(lang) ? html.replace(/(letter-spacing|font-style):[^;"]+;/g, "") : html;
 }
 
 // Footer links block used by appendUnsubscribeLink (kept here so styles live in one place).
