@@ -49,6 +49,14 @@ const TEXTS = {
     ignore: "Si vous n'avez pas essayé de vous connecter à Shelf, ignorez cet e-mail. Personne ne peut accéder à votre compte sans ce code.",
     footer: "Cet e-mail a été envoyé parce que quelqu'un a saisi cette adresse sur shelf.is.",
   },
+  de: {
+    signIn: { eyebrow: 'Anmelden', heading: 'Dein Anmeldecode für Shelf', intro: 'Gib diesen Code auf shelf.is ein, um dich anzumelden.' },
+    welcome: { eyebrow: 'Willkommen bei Shelf', heading: 'Bestätige deine E-Mail-Adresse und leg los', intro: 'Willkommen bei Shelf! Gib diesen Code auf shelf.is ein, um dein Konto fertig einzurichten.' },
+    code: 'Dein Anmeldecode',
+    expires: 'Der Code läuft bald ab und gilt nur einmal.',
+    ignore: 'Wenn du dich nicht bei Shelf anmelden wolltest, kannst du diese E-Mail ignorieren. Ohne diesen Code kommt niemand in dein Konto.',
+    footer: 'Du bekommst diese E-Mail, weil jemand diese Adresse auf shelf.is eingegeben hat.',
+  },
   hi: {
     signIn: { eyebrow: 'साइन इन', heading: 'आपका Shelf साइन-इन कोड', intro: 'साइन इन करने के लिए यह कोड shelf.is पर डालें।' },
     welcome: { eyebrow: 'Shelf में स्वागत है', heading: 'शुरू करने के लिए अपना ईमेल पक्का करें', intro: 'Shelf में स्वागत है! खाता बनाना पूरा करने के लिए यह कोड shelf.is पर डालें।' },
@@ -123,7 +131,7 @@ function render(kind, langs) {
 
 // Supabase allows 255 characters for a subject, so both emails share one short line.
 const SUBJECT_WORDS = [
-  [['he'], 'קוד כניסה'], [['ar'], 'رمز الدخول'], [['es', 'pt'], 'Código'], [['fr'], 'Votre code'],
+  [['he'], 'קוד כניסה'], [['ar'], 'رمز الدخول'], [['es', 'pt'], 'Código'], [['fr', 'de'], 'Code'],
   [['hi'], 'आपका कोड'], [['zh'], '验证码'],
 ];
 const subject = `Shelf · {{$l:=print .Data.language}}${SUBJECT_WORDS.map(([langs, word], i) =>

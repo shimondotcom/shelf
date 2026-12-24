@@ -70,7 +70,7 @@ test('every string in the emails has a Hebrew translation', () => {
 });
 
 const emailDictionaries = Object.fromEntries(await Promise.all(
-  Object.entries({ ar: 'Arabic', es: 'Spanish', fr: 'French', hi: 'Hindi', pt: 'Portuguese', zh: 'Chinese' })
+  Object.entries({ ar: 'Arabic', de: 'German', es: 'Spanish', fr: 'French', hi: 'Hindi', pt: 'Portuguese', zh: 'Chinese' })
     .map(async ([lang, name]) => [lang, (await import(`../server/shared/email${name}.js`)).messages])));
 const publicEmailStrings = new Map(files('functions').filter((f) => !f.endsWith('sendDeweyReport.ts')).flatMap((f) => [...usedStrings(f)]));
 

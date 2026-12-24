@@ -1,5 +1,6 @@
 // Text lookup for emails. See emailLanguage.ts for how emails use it.
 import { messages as ar } from "./emailArabic.ts";
+import { messages as de } from "./emailGerman.ts";
 import { messages as es } from "./emailSpanish.ts";
 import { messages as fr } from "./emailFrench.ts";
 import { messages as he } from "./emailHebrew.ts";
@@ -7,9 +8,9 @@ import { messages as hi } from "./emailHindi.ts";
 import { messages as pt } from "./emailPortuguese.ts";
 import { messages as zh } from "./emailChinese.ts";
 
-const dictionaries = { ar, es, fr, he, hi, pt, zh };
+const dictionaries = { ar, de, es, fr, he, hi, pt, zh };
 // The languages emails come in, and how each writes dates.
-const DATES = { en: "en-US", ar: "ar-u-nu-latn", es: "es", fr: "fr-FR", he: "he-IL", hi: "hi-IN", pt: "pt-BR", zh: "zh-CN" };
+const DATES = { en: "en-US", ar: "ar-u-nu-latn", es: "es", fr: "fr-FR", de: "de-DE", he: "he-IL", hi: "hi-IN", pt: "pt-BR", zh: "zh-CN" };
 export const EMAIL_LANGS = Object.keys(DATES);
 export const isRtl = (lang) => lang === "he" || lang === "ar";
 

@@ -3,13 +3,14 @@
 // language of the conversation so far, or the person's site language (users.locale).
 //
 // Adding a message: write the English with {placeholders} inside say(lang, '…', vars),
-// and add the same English as a key in he.js, ar.js, es.js, fr.js, hi.js, pt.js and zh.js
+// and add the same English as a key in he.js, ar.js, de.js, es.js, fr.js, hi.js, pt.js and zh.js
 // with its translation. Hebrew speaks to people in the plural (אתם), Dewey is דיואי, Shelf
 // stays "Shelf". tests/agent.test.mjs fails when a say('…') key is missing somewhere.
 // A word a message tells people to write must be understood too: see words.js.
 import { userLang } from '../shared/emailLanguage.js';
 import { inviteLang, readJoinCode } from '../shared/invites.js';
 import { AR } from './ar.js';
+import { DE } from './de.js';
 import { ES } from './es.js';
 import { FR } from './fr.js';
 import { HE } from './he.js';
@@ -17,7 +18,7 @@ import { HI } from './hi.js';
 import { PT } from './pt.js';
 import { ZH } from './zh.js';
 
-export const REPLIES = { he: HE, ar: AR, es: ES, fr: FR, hi: HI, pt: PT, zh: ZH };
+export const REPLIES = { he: HE, ar: AR, de: DE, es: ES, fr: FR, hi: HI, pt: PT, zh: ZH };
 
 const SCRIPTS = [
   ['he', /[\u0590-\u05FF]/],
@@ -32,6 +33,8 @@ const EVERYDAY = {
   en: "hi hey hello hiya have has anyone anybody someone somebody who's looking find search borrow lend want would like can could do does did invite books help yes yep yeah sure thanks thank please my your what how where which i'm i'd add remove leave start stop undo more friends group link sign login skip none is deposit card disconnect photo never",
   es: 'hola buenas gracias quiero quisiera busco buscar alguien quien quién tiene tienen tengo puedo puedes podrias podrías libros libro mis tus prestar prestado pedir enviar agregar invitar ayuda sí cómo dónde qué está estoy usted ustedes deshacer unirme conectar',
   fr: "bonjour bonsoir salut coucou merci je j'ai j'aimerais cherche chercher quelqu'un qui livres livre mes vos veux voudrais peux puis-je emprunter prêter preter ajouter inviter aide oui vous avez-vous est-ce êtes où comment d'accord rejoindre annuler connecter",
+  // No "hat", "mein" or "und": they turn up in titles ("The Cat in the Hat").
+  de: 'hallo moin servus danke bitte ich mir mich suche suchen jemand wer habe hast hätte habt buch bücher meine meinen dein deine möchte würde gern gerne kann kannst ausleihen leihen verleihen einladen hinzufügen entfernen verlassen hilfe ja nein rückgängig abbrechen verbinden trennen kaution',
   pt: 'oi olá ola obrigado obrigada quero queria procuro procurando alguém alguem quem tem têm tenho posso você voce vocês livros livro meus minha emprestar emprestado pegar adicionar convidar ajuda sim não nao como onde está estou desfazer entrar conectar',
 };
 const VOCABULARY = Object.fromEntries(Object.entries(EVERYDAY).map(([lang, words]) => [lang, new Set(words.split(' '))]));
@@ -78,5 +81,5 @@ export function sayN(lang, n, one, many, vars = {}) {
   return say(lang, n === 1 ? one : many, { count: n, ...vars });
 }
 
-const AND = { en: ' and ', he: ' ו', ar: ' و', es: ' y ', fr: ' et ', hi: ' और ', pt: ' e ', zh: '和' };
+const AND = { en: ' and ', he: ' ו', ar: ' و', es: ' y ', fr: ' et ', de: ' und ', hi: ' और ', pt: ' e ', zh: '和' };
 export const joinTwo = (lang, items) => items.join(AND[lang] || AND.en);

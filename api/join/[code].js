@@ -49,6 +49,14 @@ const COPY = {
     how: 'WhatsApp s\'ouvre avec un message prêt. Appuyez sur envoyer, c\'est tout.',
     button: 'Ouvrir WhatsApp',
   },
+  de: {
+    friend: (name) => `${name} lädt dich zu Shelf ein`,
+    group: (name) => `Mach bei ${name} auf Shelf mit`,
+    plain: 'Du bist zu Shelf eingeladen',
+    about: 'Leiht euch gegenseitig Bücher, direkt in WhatsApp. Ganz ohne App.',
+    how: 'WhatsApp öffnet sich mit einer fertigen Nachricht. Tipp auf Senden, und du bist dabei.',
+    button: 'WhatsApp öffnen',
+  },
   hi: {
     friend: (name) => `${name} ने आपको Shelf पर बुलाया है`,
     group: (name) => `Shelf पर ${name} से जुड़ें`,

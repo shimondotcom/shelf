@@ -1,4 +1,4 @@
-// Dewey in Arabic, Spanish, French, Hindi, Portuguese and Chinese: what people write
+// Dewey in Arabic, Spanish, French, German, Hindi, Portuguese and Chinese: what people write
 // (server/agent/words.js), the language he answers in (lang.js), and that every word he
 // tells people to write is one he understands.
 import test from 'node:test';
@@ -19,7 +19,7 @@ process.env.SUPABASE_ANON_KEY ||= 'test';
 const { render } = await import('../api/join/[code].js');
 const { alertCommand } = await import('../server/agent/alerts.js');
 
-const LANGS = ['ar', 'es', 'fr', 'hi', 'pt', 'zh'];
+const LANGS = ['ar', 'de', 'es', 'fr', 'hi', 'pt', 'zh'];
 
 const SAID = {
   ar: {
@@ -36,6 +36,11 @@ const SAID = {
     hi: 'Bonjour Dewey', who: 'Est-ce que quelqu’un a « La Peste » ?', title: 'La Peste', yes: 'Oui !', no: 'non', books: 'livres', find: 'chercher', lend: 'prêter', more: 'suite', undo: 'annuler',
     invite: 'inviter', inviteTo: 'inviter dans Les Lectrices', group: 'créer un groupe Les Lectrices', club: 'Les Lectrices', remove: 'retirer Les Lectrices', leave: 'quitter Les Lectrices',
     twoNo: '2 non', oneIs: '1 est La Peste', both: 'oui, 2 non', deposit: 'caution 50', card: 'carte', back: 'elle ne l’a jamais rendu', stop: 'arrêter', start: 'réactiver', disconnect: 'déconnecter',
+  },
+  de: {
+    hi: 'Hallo Dewey!', who: 'Hat jemand „Momo“?', title: 'Momo', yes: 'Ja!', no: 'nein', books: 'Bücher', find: 'suchen', lend: 'verleihen', more: 'mehr', undo: 'rückgängig',
+    invite: 'einladen', inviteTo: 'einladen in Lesekreis Nord', group: 'Gruppe erstellen Lesekreis Nord', club: 'Lesekreis Nord', remove: 'Lesekreis Nord entfernen', leave: 'Lesekreis Nord verlassen',
+    twoNo: '2 nein', oneIs: '1 ist Momo', both: 'ja, 2 nein', deposit: 'Kaution 50 €', card: 'Karte', back: 'Sie hat das Buch nie zurückgegeben', stop: 'stopp', start: 'aktivieren', disconnect: 'trennen',
   },
   hi: {
     hi: 'नमस्ते ड्यूई', who: 'किसी के पास गोदान है?', title: 'गोदान', yes: 'हाँ', no: 'नहीं', books: 'किताबें', find: 'खोजें', lend: 'उधार दें', more: 'और', undo: 'वापस लें',
@@ -104,7 +109,7 @@ for (const lang of LANGS) {
     assert.equal(alertCommand(s.start), 'start');
     assert.equal(alertCommand('STOP'), 'stop');
     for (const [en, channel] of [['OK, borrow requests and due dates will come only here.', 'both'], ['You get these by email too.', 'whatsapp']]) {
-      const [, first, second] = R[Object.keys(R).find((k) => k.startsWith(en))].match(/["“«]\s?([^"”»]+?)\s?["”»](?:[^"“«]*["“«]\s?([^"”»]+?)\s?["”»])?/);
+      const [, first, second] = R[Object.keys(R).find((k) => k.startsWith(en))].replace(/„([^“]*)“/g, '"$1"').match(/["“«]\s?([^"”»]+?)\s?["”»](?:[^"“«]*["“«]\s?([^"”»]+?)\s?["”»])?/);
       assert.equal(alertCommand(first), channel, first);
       if (second) assert.equal(alertCommand(second), 'email', second);
     }
@@ -146,7 +151,7 @@ for (const lang of LANGS) {
     const unknown = [];
     for (const [en, reply] of Object.entries(R)) {
       if (/on your Shelf dashboard/.test(en)) continue; // the name of a button on the website
-      for (const [, word] of reply.matchAll(quoted)) {
+      for (const [, word] of reply.replace(/„([^“]*)“/g, '"$1"').matchAll(quoted)) {
         if (/^(?:STOP|START|no|link|\d no)$/.test(word)) continue; // read as they are
         // Some are the start of a command ("invite to" and a name).
         if (!toEnglish(word, lang) && !toEnglish(`${word}${lang === 'zh' ? '' : ' '}Abc`, lang)) unknown.push(word);
@@ -184,7 +189,7 @@ test('the invite page speaks the language of whoever shared the link', async () 
 test('which language a message is in', () => {
   for (const [text, lang] of [
     ['anyone have Les Misérables?', 'en'], ['Les Misérables', null], ['Cien años de soledad', null], ['ok', null], ['Dune', null], ['invite', 'en'],
-    ['quiero un libro', 'es'], ['je cherche un livre', 'fr'], ['quero um livro', 'pt'], ['मुझे किताब चाहिए', 'hi'], ['我想看书', 'zh'], ['أريد كتابا', 'ar'], ['רוצה ספר', 'he'],
+    ['quiero un libro', 'es'], ['je cherche un livre', 'fr'], ['quero um livro', 'pt'], ['ich suche ein Buch', 'de'], ['The Cat in the Hat', null], ['Krieg und Frieden', null], ['मुझे किताब चाहिए', 'hi'], ['我想看书', 'zh'], ['أريد كتابا', 'ar'], ['רוצה ספר', 'he'],
   ]) assert.equal(detectLang(text), lang, text);
   // Words that Spanish and Portuguese share follow the conversation.
   assert.equal(toEnglish('amigos', 'pt').lang, 'pt');

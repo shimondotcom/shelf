@@ -1,4 +1,4 @@
-// What people write to Dewey in Arabic, Spanish, French, Hindi, Portuguese and Chinese,
+// What people write to Dewey in Arabic, Spanish, French, German, Hindi, Portuguese and Chinese,
 // turned into the English he already understands: "¿alguien tiene Rayuela?" becomes
 // "anyone have Rayuela", "sí" becomes "yes". The commands themselves are read in one
 // place (invite.js, find.js, parse.js…), in English and Hebrew.
@@ -23,12 +23,13 @@ const fold = (text) => [...text].map((c) => {
 const HI = {
   es: String.raw`(?:(?:hola|buenas|oye)[\s,!]*)?(?:dewey[\s,!]*)?`,
   fr: String.raw`(?:(?:bonjour|salut|coucou)[\s,!]*)?(?:dewey[\s,!]*)?(?:est-ce que? ?'?)?`,
+  de: String.raw`(?:(?:hallo|hi|hey|moin|servus|guten (?:tag|morgen|abend))[\s,!]*)?(?:dewey[\s,!]*)?`,
   pt: String.raw`(?:(?:oi|ola|e ai)[\s,!]*)?(?:dewey[\s,!]*)?`,
   ar: String.raw`(?:(?:مرحبا|اهلا|هلا)[\s,،!]*)?(?:ديوي[\s,،!]*)?`,
   hi: String.raw`(?:(?:नमस्ते|हाय|हैलो)[\s,!]*)?(?:ड्यूई[\s,!]*)?(?:क्या\s+)?`,
   zh: String.raw`(?:(?:你好|您好|嗨)[\s,，!！]*)?(?:dewey[\s,，!！]*)?(?:请问)?`,
 };
-const NUMS = String.raw`(\d+(?:\s*(?:,|、|，|y|et|e|و|और|和)\s*\d+)*)`;
+const NUMS = String.raw`(\d+(?:\s*(?:,|、|，|y|et|und|e|و|और|和)\s*\d+)*)`;
 
 // [what it means, how it's said]
 const WORDS = {
@@ -112,6 +113,54 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.fr}(?:quelqu'un|qui) (?:a-t-il|a|aurait|possede) (?:le livre )?(.+?)`],
     ['anyone have $1', String.raw`${HI.fr}(?:je cherche|cherche|chercher|trouver) (?:le livre )?(.+?)`],
     ['anyone have $1', String.raw`${HI.fr}(?:je veux|je voudrais|j'aimerais|puis-je|je peux) (?:lire|emprunter) (?:le livre )?(.+?)`],
+  ],
+  de: [
+    ['hi', String.raw`(?:hallo|moin|servus|gruss gott|guten (?:tag|morgen|abend))(?:[\s,]+dewey)?`],
+    ['yes', String.raw`ja|ja,? (?:bitte|gerne?|klar|genau|mach das|alle)|jep|jawohl|gerne?|(?:na )?klar|sicher|naturlich|einverstanden|in ordnung|bitte|passt|stimmt|genau|richtig|alle|hinzufugen|fuge? (?:es|sie|alle) hinzu|frag (?:bitte )?(?:nach|an)`],
+    ['no thanks', String.raw`nein,? danke|lass (?:es|mal|gut sein)|vergiss es|schon gut|egal|nichts`],
+    ['no', String.raw`nein|nee?`],
+    ['none', String.raw`keine?s|keine[rn]?|uberspringen`],
+    ['thanks', String.raw`danke|danke (?:schon|sehr|dir)|vielen dank|dankeschon`],
+    ['cancel', String.raw`abbrechen|stornieren`],
+    ['undo', String.raw`ruckgangig(?: machen)?`],
+    ['find', String.raw`(?:ich )?suche?(?: (?:ein|nach einem))? buch|(?:ich mochte )?(?:ein )?buch (?:suchen|finden|ausleihen)|suchen|suche|ausleihen`],
+    ['lend', String.raw`(?:(?:ich mochte )?(?:meine |ein )?buch(?:er)? )?(?:verleihen|teilen)|(?:meine |ein )?buch(?:er)? hinzufugen`],
+    ['books', String.raw`(?:die |alle )?bucher(?: (?:zeigen|anzeigen|ansehen))?|(?:was|welche bucher) (?:gibt es|habt ihr|kann ich (?:aus)?leihen)|stobern`],
+    ['more', String.raw`mehr|weitere?|mehr (?:bucher|zeigen|anzeigen)|nachste`],
+    ['new link', String.raw`neuer link`],
+    ['invite', String.raw`(?:(?:ich mochte|ich will|wie kann ich|kann ich) )?(?:(?:meine |einen |neue )?freund(?:e|in|innen)? )?(?:einladen|hinzufugen)|einladung`],
+    ['invite to $1', String.raw`(?:einladen|einladung) (?:in die gruppe|zur gruppe|in|zu) (.+?)`],
+    ['invite to $1', String.raw`(?:in die gruppe|zur gruppe|in|zu) (.+?) einladen`],
+    ['start a group', String.raw`(?:ich mochte )?(?:eine[n]? )?(?:neue[n]? )?(?:leih)?(?:gruppe|lesekreis|buchclub) (?:erstellen|grunden|anlegen|starten)`],
+    ['start a group for $1', String.raw`(?:ich mochte )?(?:eine[n]? )?(?:neue[n]? )?(?:leih)?(?:gruppe|lesekreis|buchclub) (?:erstellen|grunden|anlegen|starten)(?: (?:fur|namens|mit dem namen))? (.+?)`],
+    ['start a group for $1', String.raw`(?:ich mochte )?(?:eine[n]? )?(?:neue[n]? )?(?:leih)?(?:gruppe|lesekreis|buchclub) (?:(?:fur|namens) )?(.+?) (?:erstellen|grunden|anlegen|starten)`],
+    ['friends', String.raw`(?:meine )?(?:freunde|gruppen|freunde und gruppen)`],
+    ['no $1', String.raw`(?:nein|nicht|ohne|uberspringen|entfernen) (?:die |das )?${NUMS}`],
+    ['yes $1', String.raw`(?:ja|nur|hinzufugen) (?:die |das )?${NUMS}`],
+    ['$1 no', String.raw`${NUMS} (?:nein|nicht|entfernen)`],
+    ['$1 yes', String.raw`${NUMS} ja`],
+    ['remove $1', String.raw`(?:entfernen?|loschen?) (\D.*?)`],
+    ['remove $1', String.raw`(\D.*?) (?:entfernen|loschen)`],
+    ['leave $1', String.raw`(?:verlassen|verlasse|austreten aus) (?:(?:die )?gruppe )?(.+?)`],
+    ['leave $1', String.raw`(?:(?:die )?gruppe )?(.+?) verlassen`],
+    ['link', String.raw`mein (?:link|regal)|regal|anmelden|einloggen`],
+    ['help', String.raw`hilfe|was kannst du(?: alles)?(?: (?:machen|tun))?`],
+    ['card', String.raw`(?:meine |eine )?karte(?: (?:hinterlegen|speichern))?`],
+    ['deposit $1', String.raw`(?:(?:um )?eine )?kaution (?:von |uber )?[$€]?\s*(\d+(?:[.]\d+)?)\s*(?:[$€]|euro|dollar)?(?: verlangen)?`],
+    ['deposit $1', String.raw`[$€]?\s*(\d+(?:[.]\d+)?)\s*(?:[$€]|euro|dollar)? kaution`],
+    ['deposit', String.raw`(?:(?:um )?eine )?kaution(?: (?:verlangen|bitten))?`],
+    ['never returned it', String.raw`.*\b(?:nie|nicht|niemals)\b.*\b(?:zuruck(?:gegeben|gekommen|bekommen|gebracht)?|wiederbekommen)\b.*`],
+    ['disconnect', String.raw`(?:verbindung )?trennen`],
+    ['whatsapp only', String.raw`nur (?:per |uber |auf )?whats ?app|whats ?app (?:nur|reicht)`],
+    ['email only', String.raw`nur (?:per |uber )?(?:e-?mails?|mails?)|(?:e-?mails?|mails?) (?:nur|reicht)`],
+    ['whatsapp and email', String.raw`whats ?app und (?:per )?(?:e-?mails?|mails?)|(?:e-?mails?|mails?) und (?:per )?whats ?app`],
+    ['stop', String.raw`stopp|anhalten|aufhoren|beenden`],
+    ['start', String.raw`starten|aktivieren|einschalten`],
+    ['$1 is $2', String.raw`(?:nummer |buch )?(\d+) (?:ist|heißt|heisst|ware) (.{2,}?)`],
+    ['anyone have $1', String.raw`${HI.de}(?:(?:hat|hatte|besitzt) (?:irgend)?(?:jemand|wer)|wer (?:hat|hatte|besitzt)|habt ihr|hast du|gibt es) (?:das buch )?(.+?)`],
+    ['anyone have $1', String.raw`${HI.de}(?:ich )?(?:suche|such|suchen) (?:nach )?(?:dem buch |das buch )?(.+?)`],
+    ['anyone have $1', String.raw`${HI.de}(?:ich (?:mochte|will|wurde)|kann ich|darf ich|konnte ich|kann ich mir|ich wurde mir) (?:bitte |gerne? )?(?:mir )?(?:das buch )?(.+?),? (?:lesen|(?:aus)?leihen)`],
+    ['anyone have $1', String.raw`${HI.de}(.+?) suchen`],
   ],
   pt: [
     ['hi', String.raw`(?:oi|ola|bom dia|boa tarde|boa noite|e ai)(?:[\s,]+dewey)?`],
@@ -296,11 +345,11 @@ const RULES = Object.entries(WORDS).flatMap(([lang, rows]) => rows.map(([meaning
 // Written the same in English, so they only count in a chat already in that language.
 const ENGLISH = /^(?:invite|remove|stop|menu)\b/;
 
-const unquote = (s) => s.trim().replace(/^["“'‘«《「\s]+|["”'’»》」\s]+$/g, '').trim();
+const unquote = (s) => s.trim().replace(/^["“„'‘‚«《「\s]+|["”“'’‘»》」\s]+$/g, '').trim();
 
-// "by" where these languages say it plainly. A bare "de" may belong to the title, so
+// "by" where these languages say it plainly. A bare "de" or "von" may belong to the title, so
 // find.js only tries that one when the whole title isn't found.
-const BY = /^(.+?)[»”"》]?\s*(?:\s(?:escrito por|por|écrit par|par|para el autor|تأليف|للكاتب|للكاتبة|लेखक)\s|作者[:：是]?\s*|[,，]\s*作者\s*)(.+)$/u;
+const BY = /^(.+?)[»”“"》]?\s*(?:\s(?:escrito por|por|écrit par|par|para el autor|geschrieben von|تأليف|للكاتب|للكاتبة|लेखक)\s|作者[:：是]?\s*|[,，]\s*作者\s*|,\s*von\s)(.+)$/u;
 
 // { text: the English for it, lang: the language it was in }, or null when it isn't one of
 // these. `current` is the language of the conversation, for words two languages share.
@@ -319,6 +368,6 @@ export function toEnglish(text, current = null) {
   let out = rule.meaning.replace(/\$(\d)/g, (_, n) => groups[n - 1]);
   if (/^anyone/.test(out)) out = out.replace(BY, (_, title, author) => `${unquote(title)} by ${author}`);
   // "1 y 3" -> "1, 3"
-  if (/^(?:yes|no) |(?: yes| no)$/.test(out)) out = out.replace(/(\d)\s*(?:、|，|y|et|e|و|और|和)\s*(?=\d)/g, '$1, ');
+  if (/^(?:yes|no) |(?: yes| no)$/.test(out)) out = out.replace(/(\d)\s*(?:、|，|y|et|und|e|و|और|和)\s*(?=\d)/g, '$1, ');
   return { text: out, lang: rule.lang };
 }

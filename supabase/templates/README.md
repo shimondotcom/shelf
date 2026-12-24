@@ -17,5 +17,5 @@ Each email is in the login's `language`, and in English when it has none. Both s
 writes here (Supabase allows 255 characters):
 
 ```
-Shelf · {{$l:=print .Data.language}}{{if eq $l "he"}}קוד כניסה{{else if eq $l "ar"}}رمز الدخول{{else if eq $l "es" "pt"}}Código{{else if eq $l "fr"}}Votre code{{else if eq $l "hi"}}आपका कोड{{else if eq $l "zh"}}验证码{{else}}Sign-in code{{end}}: {{.Token}}
+Shelf · {{$l:=print .Data.language}}{{if eq $l "he"}}קוד כניסה{{else if eq $l "ar"}}رمز الدخول{{else if eq $l "es" "pt"}}Código{{else if eq $l "fr" "de"}}Code{{else if eq $l "hi"}}आपका कोड{{else if eq $l "zh"}}验证码{{else}}Sign-in code{{end}}: {{.Token}}
 ```
