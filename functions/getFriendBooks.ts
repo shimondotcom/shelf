@@ -1,5 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
-import { normEmail, groupSharedBooks } from "./shared/groups.ts";
+import { normEmail, groupSharedBooks, publicEmail, publicName } from "./shared/groups.ts";
 
 // Everything the signed-in member can borrow: books on friends' shelves plus
 // books their lending groups share. Each book says where it comes from, so a
@@ -66,9 +66,14 @@ Deno.serve(async (req) => {
         seen.add(b.id);
         books.push({
           ...b,
+          owner_email: publicEmail(b.owner_email),
+          created_by: publicEmail(b.created_by),
+          borrower_email: publicEmail(b.borrower_email),
+          owner_name: publicName(b.owner_name, ''),
           source: 'group',
+          group_id: membership.group_id,
           group_name: membership.group_name,
-          ownerName: b.owner_name || 'A group member',
+          ownerName: publicName(b.owner_name, 'A group member'),
         });
       });
     }

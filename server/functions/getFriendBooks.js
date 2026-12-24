@@ -1,6 +1,6 @@
 // Generated from functions/getFriendBooks.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { normEmail, groupSharedBooks } from "../shared/groups.js";
+import { normEmail, groupSharedBooks, publicEmail, publicName } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -46,9 +46,14 @@ var stdin_default = (async (req) => {
         seen.add(b.id);
         books.push({
           ...b,
+          owner_email: publicEmail(b.owner_email),
+          created_by: publicEmail(b.created_by),
+          borrower_email: publicEmail(b.borrower_email),
+          owner_name: publicName(b.owner_name, ""),
           source: "group",
+          group_id: membership.group_id,
           group_name: membership.group_name,
-          ownerName: b.owner_name || "A group member"
+          ownerName: publicName(b.owner_name, "A group member")
         });
       });
     }

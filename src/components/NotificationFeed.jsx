@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownLeft, ArrowUpRight, CheckCircle, Check, Inbox, ShieldCheck, XCircle, Star } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CheckCircle, Check, Inbox, ShieldCheck, XCircle, Star, UserPlus } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import RateBorrowerModal from "@/components/RateBorrowerModal";
@@ -13,6 +13,8 @@ const typeConfig = {
   book_returned_lender: { icon: CheckCircle, bg: "bg-green-100", color: "text-green-600" },
   borrow_requested: { icon: Inbox, bg: "bg-purple-100", color: "text-purple-600" },
   borrow_rejected: { icon: XCircle, bg: "bg-red-100", color: "text-red-600" },
+  friend_joined: { icon: UserPlus, bg: "bg-green-100", color: "text-green-600" },
+  group_joined: { icon: UserPlus, bg: "bg-green-100", color: "text-green-600" },
 };
 const depositConfig = { icon: ShieldCheck, bg: "bg-purple-100", color: "text-purple-600" };
 

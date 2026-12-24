@@ -1,6 +1,6 @@
 // Generated from functions/getGroupDetail.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { activeMembership, normEmail, groupSharedBooks } from "../shared/groups.js";
+import { activeMembership, normEmail, groupSharedBooks, publicEmail, publicName } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -30,8 +30,8 @@ var stdin_default = (async (req) => {
       cover_image: b.cover_image,
       status: b.status,
       due_date: b.due_date,
-      owner_email: b.owner_email,
-      owner_name: b.owner_name,
+      owner_email: publicEmail(b.owner_email, email),
+      owner_name: publicName(b.owner_name, ""),
       library_id: b.library_id,
       isbn: b.isbn,
       description: b.description,
@@ -48,8 +48,8 @@ var stdin_default = (async (req) => {
       myRole: isAdmin ? "admin" : "member",
       members: members.map((m) => ({
         id: m.id,
-        user_email: m.user_email,
-        user_name: m.user_name,
+        user_email: publicEmail(m.user_email, email),
+        user_name: publicName(m.user_name, ""),
         role: m.role,
         joined_at: m.joined_at,
         isMe: m.user_email === email

@@ -202,6 +202,25 @@ test('Dewey asks for the deposit, or which request when there are several', asyn
   assert.equal(await handleDeposit(lender, 'deposit', { ...deps, depositState: async () => null }, {}), null);
 });
 
+test('a number after moving on no longer answers the deposit question', async () => {
+  const { handleMessage } = await import('../server/agent/conversation.js');
+  const asked = [];
+  let state = {};
+  const deps = {
+    loadState: async () => state, saveState: async (_u, s) => { state = s; },
+    depositState: async () => ({ requests: [{ id: 'a', name: 'Sam', title: 'Emma' }, { id: 'b', name: 'Lee', title: 'Dune' }], cards: [], out: [], currency: 'usd' }),
+    askDeposit: async (_u, id) => asked.push(id), shelfUrl: () => 'x', signInLink: async () => 'x',
+  };
+  const say = async (text) => (await handleMessage({ user: lender, text }, deps)).replies[0];
+  assert.match(await say('deposit'), /Which request/);
+  await say('hello');
+  await say('2');
+  assert.deepEqual(asked, []);
+  await say('פיקדון');
+  assert.match(await say('2'), /ביקשתי מ-Lee/);
+  assert.deepEqual(asked, ['b']);
+});
+
 test('deposit buttons only work for the person they were sent to', async () => {
   assert.deepEqual(lendButton('lend:deposit:req1'), { action: 'deposit', requestId: 'req1' });
   assert.deepEqual(depositButton('deposit:card:d1'), { step: 'card', depositId: 'd1' });
