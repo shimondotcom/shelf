@@ -1,0 +1,143 @@
+import { useState } from "react";
+import { Camera, ExternalLink, MapPin, MoreHorizontal, Plus, Settings } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import BookFilterBar, { applyBookFilters, getGenres } from "@/components/BookFilterBar";
+import EmptyNote from "@/components/EmptyNote";
+import MyBookCard from "@/components/MyBookCard";
+import { t, tn } from "@/i18n";
+
+// The dashboard's "My shelf". Most people have one location, so its actions sit beside the
+// page title; with more, each location gets its own heading.
+export default function MyShelf({ libraries, libraryBooks, username, onAddBook, onScanShelf, onSetup, onLend, onBookUpdated, onBookDeleted }) {
+  const [query, setQuery] = useState("");
+  const [genre, setGenre] = useState("all");
+  const [sort, setSort] = useState("recent");
+
+  if (libraries.length === 0) {
+    return (
+      <div className="text-center px-4 py-10 border border-dashed border-border rounded-2xl">
+        <div className="text-5xl mb-4">🏡</div>
+        <h2 className="font-fraunces text-2xl mb-2">{t("Set up your library")}</h2>
+        <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
+          {t("Add your books and share them with friends. It only takes a minute.")}
+        </p>
+        <Button className="gap-2" onClick={() => onSetup(null)}>
+          <Plus className="w-4 h-4" /> {t("Create My Library")}
+        </Button>
+      </div>
+    );
+  }
+
+  const single = libraries.length === 1;
+  const allBooks = libraries.flatMap((lib) => libraryBooks[lib.id] || []);
+
+  const counts = (books) => {
+    const lent = books.filter((b) => b.status === "checked_out").length;
+    return (
+      <p className="text-sm text-muted-foreground">
+        {tn(books.length, "{count} book", "{count} books")}
+        {lent > 0 && <> · {t("{count} lent out", { count: lent })}</>}
+      </p>
+    );
+  };
+
+  const actions = (lib) => (
+    <div className="flex items-center gap-2 shrink-0">
+      <Button variant="outline" size="sm" className="gap-1.5" onClick={() => onScanShelf(lib.id)} aria-label={t("Scan Shelf")}>
+        <Camera className="w-4 h-4" /> <span className="hidden sm:inline">{t("Scan Shelf")}</span>
+      </Button>
+      <Button size="sm" className="gap-1.5" onClick={() => onAddBook(lib.id)}>
+        <Plus className="w-4 h-4" /> {t("Add Book")}
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground" aria-label={t("Options for {title}", { title: lib.name })}>
+            <MoreHorizontal className="w-4 h-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuItem onClick={() => onSetup(lib)}>
+            <Settings className="w-4 h-4 me-2" /> {t("Shelf settings")}
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <a href={single || !lib.slug ? `/shelf/${username}` : `/shelf/${username}/${lib.slug}`} target="_blank" rel="noopener noreferrer">
+              <ExternalLink className="w-4 h-4 me-2" /> {t("Public View")}
+            </a>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => onSetup(null)}>
+            <MapPin className="w-4 h-4 me-2" /> {t("Add another location")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <div className="min-w-0">
+          <h2 className="font-fraunces text-2xl font-medium">{t("My shelf")}</h2>
+          {counts(allBooks)}
+        </div>
+        {single && actions(libraries[0])}
+      </div>
+
+      {allBooks.length > 0 && (
+        <BookFilterBar
+          query={query}
+          onQueryChange={setQuery}
+          genre={genre}
+          onGenreChange={setGenre}
+          sort={sort}
+          onSortChange={setSort}
+          genres={getGenres(allBooks)}
+        />
+      )}
+
+      <div className="mt-5 space-y-10">
+        {libraries.map((lib) => {
+          const books = libraryBooks[lib.id] || [];
+          const visible = applyBookFilters(books, { query, genre, sort });
+          return (
+            <section key={lib.id}>
+              {!single && (
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <div className="min-w-0">
+                    <h3 className="font-fraunces text-lg font-medium truncate"><bdi>{lib.name}</bdi></h3>
+                    {counts(books)}
+                  </div>
+                  {actions(lib)}
+                </div>
+              )}
+              {books.length === 0 ? (
+                <EmptyNote icon={Camera}>{t("No books yet at this location")}</EmptyNote>
+              ) : visible.length === 0 ? (
+                <EmptyNote>{t("No books match your filters at this location.")}</EmptyNote>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-4 gap-y-6 md:gap-x-5">
+                  {visible.map((book) => (
+                    <MyBookCard
+                      key={book.id}
+                      book={book}
+                      onLend={() => onLend(book)}
+                      onUpdated={onBookUpdated}
+                      onDeleted={(id) => onBookDeleted(id, lib.id)}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

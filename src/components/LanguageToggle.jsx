@@ -1,4 +1,3 @@
-import { Languages } from "lucide-react";
 import { lang } from "@/i18n";
 import { useAuth } from "@/lib/AuthContext";
 import { cn } from "@/lib/utils";
@@ -19,7 +18,7 @@ export default function LanguageToggle({ className }) {
         className,
       )}
     >
-      <Languages className="w-4 h-4" aria-hidden="true" />
+      <span aria-hidden="true">🌐</span>
       {next === "he" ? "עברית" : "English"}
     </button>
   );

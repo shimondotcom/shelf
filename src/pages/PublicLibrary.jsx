@@ -118,7 +118,6 @@ export default function PublicLibrary() {
               <BookCard
                 key={book.id}
                 book={book}
-                isOwner={false}
                 onCheckout={() => setCheckoutBook(book)}
                 onJoinWaitlist={() => setWaitlistBook(book)}
               />

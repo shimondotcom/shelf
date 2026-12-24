@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Inbox, Loader2, Check, X, Mail, Phone, MessageCircle, BookCheck, ShieldCheck } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
+import EmptyNote from "@/components/EmptyNote";
 import { Input } from "@/components/ui/input";
 import DeclineRequestDialog from "@/components/DeclineRequestDialog";
 import { locale, rich, t } from "@/i18n";
@@ -101,11 +102,9 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
 
   if (requests.length === 0) {
     return (
-      <div className="text-center py-14 border border-dashed border-border rounded-2xl">
-        <Inbox className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-        <h3 className="font-fraunces text-lg font-medium mb-1">{t("No pending requests")}</h3>
-        <p className="text-muted-foreground text-sm">{t("When a friend requests to borrow a book, it'll appear here for you to approve.")}</p>
-      </div>
+      <EmptyNote icon={Inbox} title={t("No pending requests")}>
+        {t("When a friend requests to borrow a book, it'll appear here for you to approve.")}
+      </EmptyNote>
     );
   }
 

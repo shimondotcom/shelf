@@ -28,7 +28,7 @@ export default function GroupShell({ children, backTo = "/dashboard", backLabel 
           </Link>
         </div>
       </nav>
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 lg:px-8 py-8">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 lg:px-8 py-8 md:pt-6">
         {hasSidebar && backTo !== "/dashboard" && (
           <Link
             to={backTo}

@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownLeft, ArrowUpRight, Star } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, History, Star } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
+import EmptyNote from "@/components/EmptyNote";
 import StarRating from "@/components/StarRating";
 import RateBorrowerModal from "@/components/RateBorrowerModal";
 import { parseDueDate } from "@/lib/loanDates";
@@ -54,7 +55,7 @@ export default function PastLoans({ refreshKey = 0 }) {
   }
 
   if (loans.length === 0) {
-    return <p className="text-sm text-muted-foreground">{t("Books you lend or borrow show up here once they're returned.")}</p>;
+    return <EmptyNote icon={History}>{t("Books you lend or borrow show up here once they're returned.")}</EmptyNote>;
   }
 
   const lentCount = loans.filter((l) => l.role === "lender").length;

@@ -57,7 +57,7 @@ export default function Groups() {
       ) : (
         <div className="space-y-8">
           {error && (
-            <div className="text-center py-16 border border-dashed border-border rounded-2xl">
+            <div className="text-center px-4 py-10 border border-dashed border-border rounded-2xl">
               <h2 className="font-fraunces text-xl font-medium mb-1">{t("Could not load your groups.")}</h2>
               <p className="text-muted-foreground text-sm mb-6">{error}</p>
               <Button variant="outline" onClick={load}>{t("Try again")}</Button>
@@ -105,7 +105,7 @@ export default function Groups() {
           )}
 
           {error ? null : groups.length === 0 ? (
-            <div className="text-center py-16 border border-dashed border-border rounded-2xl">
+            <div className="text-center px-4 py-10 border border-dashed border-border rounded-2xl">
               <div className="text-5xl mb-4">🤝</div>
               <h2 className="font-fraunces text-xl font-medium mb-1">{t("No groups yet")}</h2>
               <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">

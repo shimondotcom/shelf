@@ -122,7 +122,6 @@ export default function ShelfPage() {
               <BookCard
                 key={book.id}
                 book={book}
-                isOwner={false}
                 onCheckout={() => setCheckoutBook(book)}
                 onJoinWaitlist={() => setWaitlistBook(book)}
                 onClick={() => setDetailBook({ ...book, ownerName: library.owner_name })}
