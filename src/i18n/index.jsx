@@ -104,6 +104,13 @@ export async function loadLanguage() {
   document.documentElement.lang = lang;
   document.documentElement.dir = dir;
   if (lang === "en") return;
+  // Stop the browser from translating the page back into its own language. English pages
+  // stay translatable, for people whose language we don't have.
+  document.documentElement.translate = false;
+  const meta = document.createElement("meta");
+  meta.name = "google";
+  meta.content = "notranslate";
+  document.head.append(meta);
   const dictionary = await dictionaries[`./${lang}.js`]();
   // Keep prefixes like ב-Shelf on one line (U+2060 stops a break after the hyphen).
   messages = Object.fromEntries(

@@ -197,7 +197,7 @@ test('the whole flow works in Hebrew', async () => {
   assert.equal(states.dana.lang, 'he');
   // An English link doesn't switch someone who already writes in Hebrew.
   assert.match((await say('dana', 'Join SAMSAM22'))[0], /מחוברים עכשיו/);
-  assert.match((await say('dana', 'ספרים'))[0], /7 ספרים שאפשר לשאול/);
+  assert.match((await say('dana', 'ספרים'))[0], /7 ספרים שאפשר לקחת/);
   assert.match((await say('dana', 'עוד'))[0], /^6\. /);
   assert.match((await say('dana', 'ביטול'))[0], /כבר לא מחוברים/);
   assert.match((await say('dana', 'לצאת מהקבוצה קוראים ביחד'))[0], /יצאתם/);

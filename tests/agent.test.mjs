@@ -374,7 +374,7 @@ test('Dewey answers in the language of the message', async () => {
   assert.match(hi.replies[0].text, /^היי, אני דיואי 🤓/);
   assert.deepEqual(hi.replies[0].buttons.map((b) => b.title), ['למצוא ספר', 'להשאיל ספרים']);
   const f = await handleMessage({ user, text: 'למישהו יש את פירנזי?' }, deps);
-  assert.equal(f.replies[0], '📚 למאיה יש את פירנזי. לבקש בשבילכם לשאול אותו?');
+  assert.equal(f.replies[0], '📚 למאיה יש את פירנזי. לבקש אותו בשבילכם?');
   const y = await handleMessage({ user, text: 'כן' }, deps);
   assert.match(y.replies[0], /^✓ ביקשתי ממאיה את פירנזי/);
   const en = await handleMessage({ user, text: 'anyone have Piranesi?' }, deps);
