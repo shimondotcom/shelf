@@ -1,0 +1,32 @@
+// Generated from functions/sendDeweyFirstBooks.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
+import { say } from "../agent/lang.js";
+import { hasInbox, sendAlert } from "../shared/whatsapp.js";
+const HOUR = 60 * 60 * 1e3;
+var stdin_default = (async (req) => {
+  try {
+    const api = createClientFromRequest(req);
+    const { WhatsappContact, Book } = api.asServiceRole.entities;
+    const now = Date.now();
+    const contacts = await WhatsappContact.filter({
+      last_inbound_at: { $gte: new Date(now - 23.5 * HOUR).toISOString() },
+      created_date: { $gte: new Date(now - 23.5 * HOUR).toISOString(), $lte: new Date(now - 2 * HOUR).toISOString() }
+    });
+    let sent = 0;
+    for (const c of contacts) {
+      if (c.stopped_at || hasInbox(c.user_email)) continue;
+      if ((await Book.filter({ owner_email: c.user_email }, null, 1)).length) continue;
+      const ok = await sendAlert(api, c.user_email, "first_books", [], {
+        key: `first_books:${c.address}`,
+        text: (lang) => say(lang, "Your shelf is still empty \u{1F4DA} Lay a few books face down so the barcodes show, and send me a photo. I'll do the rest. This is the only time I'll remind you.")
+      });
+      if (ok) sent++;
+    }
+    return Response.json({ sent, checked: contacts.length });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+});
+export {
+  stdin_default as default
+};

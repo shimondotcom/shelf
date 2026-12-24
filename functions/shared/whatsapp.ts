@@ -62,7 +62,9 @@ export async function sendTemplate(contact, kind, values) {
 
 // values: an array, or (lang) => array when they include a date.
 // key: names this alert, so a second run or a second caller doesn't repeat it.
-export async function sendAlert(api, email, kind, values, { key }) {
+// text: (lang) => string sends plain words instead of a template. Only for people who
+// wrote in the last 24 hours; WhatsApp drops it otherwise.
+export async function sendAlert(api, email, kind, values, { key, text = null }) {
   if (!twilioConfigured()) return false;
   const { WhatsappAlert } = api.asServiceRole.entities;
   let claimed = false;
@@ -76,7 +78,9 @@ export async function sendAlert(api, email, kind, values, { key }) {
       throw e;
     }
     claimed = true;
-    const msg = await sendTemplate(contact, kind, typeof values === "function" ? values(contact.lang) : values);
+    const msg = text
+      ? await sendMessage({ to: contact.address, from: contact.sender, body: text(contact.lang) })
+      : await sendTemplate(contact, kind, typeof values === "function" ? values(contact.lang) : values);
     await WhatsappAlert.update(key, { message_sid: msg.sid }).catch(() => {});
     return true;
   } catch (e) {

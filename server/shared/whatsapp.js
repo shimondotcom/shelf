@@ -40,7 +40,7 @@ async function sendTemplate(contact, kind, values) {
   }));
   return sendMessage({ to: contact.address, from: contact.sender, contentSid: sid, contentVariables: vars });
 }
-async function sendAlert(api, email, kind, values, { key }) {
+async function sendAlert(api, email, kind, values, { key, text = null }) {
   if (!twilioConfigured()) return false;
   const { WhatsappAlert } = api.asServiceRole.entities;
   let claimed = false;
@@ -54,7 +54,7 @@ async function sendAlert(api, email, kind, values, { key }) {
       throw e;
     }
     claimed = true;
-    const msg = await sendTemplate(contact, kind, typeof values === "function" ? values(contact.lang) : values);
+    const msg = text ? await sendMessage({ to: contact.address, from: contact.sender, body: text(contact.lang) }) : await sendTemplate(contact, kind, typeof values === "function" ? values(contact.lang) : values);
     await WhatsappAlert.update(key, { message_sid: msg.sid }).catch(() => {
     });
     return true;

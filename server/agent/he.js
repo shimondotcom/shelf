@@ -78,4 +78,5 @@ export const HE = {
   'That request was already answered, or the book is lent out.': 'כבר ענו לבקשה הזאת, או שהספר מושאל.',
   'I can\'t find that request anymore.': 'הבקשה הזאת כבר לא קיימת.',
   'Sorry, that didn\'t work. Try again in a minute.': 'סליחה, זה לא עבד. נסו שוב בעוד דקה.',
+  'Your shelf is still empty 📚 Lay a few books face down so the barcodes show, and send me a photo. I\'ll do the rest. This is the only time I\'ll remind you.': 'המדף שלכם עדיין ריק 📚 הניחו כמה ספרים עם הגב כלפי מעלה, כך שרואים את הברקודים, ושלחו לי תמונה. אני אדאג לשאר. זו התזכורת היחידה שאשלח על זה.',
 };

@@ -83,6 +83,20 @@ test('an alert goes out once, as a template, in the person\'s language', async (
   assert.equal(calls.filter((c) => c.url.includes('/Messages.json')).length, 1);
 });
 
+test('the empty-shelf follow-up is plain text, sent once', async () => {
+  calls = [];
+  const { HE } = await import('../server/agent/he.js');
+  const { readFileSync } = await import('node:fs');
+  const line = readFileSync('functions/sendDeweyFirstBooks.ts', 'utf8').match(/say\(lang, '((?:\\'|[^'])+)'\)/)[1].replace(/\\'/g, "'");
+  assert.ok(HE[line]);
+  const api = apiFor(memory({ User: [person], WhatsappContact: [contactRow] }));
+  const opts = { key: 'first_books:x', text: () => 'Your shelf is still empty' };
+  assert.equal(await sendAlert(api, person.email, 'first_books', [], opts), true);
+  assert.equal(await sendAlert(api, person.email, 'first_books', [], opts), false);
+  assert.equal(calls.length, 1);
+  assert.equal(new URLSearchParams(calls[0].body).get('Body'), 'Your shelf is still empty');
+});
+
 test('no alert without a matching, active WhatsApp number', async () => {
   const cases = [
     { User: [person] },
