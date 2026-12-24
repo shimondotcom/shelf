@@ -66,6 +66,10 @@ const INTENTS = {
   remove: 'they want a book taken off their own shelf (sold, lost, given away, added by mistake)',
   hide: 'they want to keep a book of theirs on their shelf but not lend it, or keep it private',
   show: 'they want a book they had kept to themselves to be available to borrow again',
+  reading: 'they say which book they are reading now, or what page or how far they have got in it (also how many pages it has)',
+  finished: 'they say they finished reading a book',
+  stop_reading: 'they gave up on a book they were reading, or want Dewey to stop keeping track of it',
+  my_reading: 'they ask what they are reading, what page they are on, how far they are or how much is left',
   about_shelf: 'they ask how Shelf or Dewey works: getting started, adding books, groups, cost, privacy, deposits, reminders, alerts, what he can do',
   thanks: 'they only say thanks, or something friendly that needs no action',
   other: 'anything else',
@@ -78,15 +82,17 @@ const CLASSIFY_SCHEMA = {
     intent: { type: 'string', enum: Object.keys(INTENTS) },
     topic: { type: 'string', enum: [...TOPICS, ''] },
     title: text, author: text, group_name: text, person: text, until: text,
-    days: { type: 'number' },
+    days: { type: 'number' }, page: { type: 'number' }, pages: { type: 'number' }, percent: { type: 'number' },
   },
-  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'until', 'days'],
+  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'until', 'days', 'page', 'pages', 'percent'],
 };
 
-export async function classifyMessage(message, { llm = invokeLLM, today = new Date() } = {}) {
+export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '' } = {}) {
   const prompt = `A message sent to Dewey, a librarian bot that helps friends lend each other books:
 """${message}"""
-
+${asked && `
+It answers Dewey, who had just asked: "${asked}" A title on its own is then the book they are reading; if they are not reading anything, the intent is "other".
+`}
 It was sent on ${today.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })}, ${today.toISOString().slice(0, 10)}.
 
 intent, the one that fits best:
@@ -98,11 +104,14 @@ topic, for "question" only, else "":
 - "borrowed": which or how many books they are borrowing from others now, or when they must return them
 - "loans": books "on loan", when it isn't clear whether they mean lent out or borrowed
 - "shelf_total": how many books, or how many people sharing books, there are on Shelf altogether
-Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action.
+Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action. Already reading a book is "reading"; wanting to read one is "find_book". Giving a book back is "gave_back" or "got_back", even if they also finished it.
 title and author: the book they mean, as they named it (fix obvious typos; give the real title if they describe a well-known book unambiguously), else "". Words like "it", "the book" or "my book" aren't a title.
 person: the name of the other person, as they wrote it, else "". "She" or "my friend" isn't a name.
 group_name: the name they gave the new group, else "".
 until: the date a loan should last until, as YYYY-MM-DD, if they named a day or date, else "".
-days: how much longer or how long in days, if they gave a length of time instead ("another week" is 7), else 0.`;
+days: how much longer or how long in days, if they gave a length of time instead ("another week" is 7), else 0.
+page: the page they are on in the book they are reading, else 0.
+pages: how many pages that book has, if they said so, else 0.
+percent: how far they are in it, if they said it as a share ("halfway" is 50), else 0.`;
   return llm({ prompt, response_json_schema: CLASSIFY_SCHEMA });
 }

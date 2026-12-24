@@ -22,9 +22,11 @@ export default function BorrowedBooksList({ onReturned }) {
   const [extensionBook, setExtensionBook] = useState(null);
   const [requestedIds, setRequestedIds] = useState([]);
   const [awaitingIds, setAwaitingIds] = useState([]);
+  const [readingIds, setReadingIds] = useState([]);
 
   useEffect(() => {
     load();
+    api.functions.invoke("getMyReading", {}).then(({ data }) => setReadingIds(data.reading.map((r) => r.book_id))).catch(() => {});
   }, []);
 
   const handleReturn = async (book) => {
@@ -49,6 +51,16 @@ export default function BorrowedBooksList({ onReturned }) {
       alert(e?.response?.data?.error || t("Couldn't mark this book as returned. Please try again."));
     } finally {
       setReturningId(null);
+    }
+  };
+
+  // Shows under "Reading now" on their shelf, and Dewey knows it too.
+  const markReading = async (book) => {
+    try {
+      await api.functions.invoke("updateReading", { action: "update", book_id: book.id });
+      setReadingIds((prev) => [...prev, book.id]);
+    } catch (e) {
+      alert(e?.response?.data?.error || t("Something went wrong. Please try again."));
     }
   };
 
@@ -112,6 +124,7 @@ export default function BorrowedBooksList({ onReturned }) {
             <div className="min-w-0 basis-full sm:basis-auto sm:me-2 md:me-0">
               <p className="text-sm font-medium truncate">{book.owner_name || t("Unknown")}</p>
               {book.library_name && <p className="text-xs text-muted-foreground truncate">{book.library_name}</p>}
+              {readingIds.includes(book.id) && <p className="text-xs font-medium text-primary">{t("Reading now")}</p>}
               {awaitingIds.includes(book.id) && <p className="text-xs text-purple-700">{t("Waiting for the owner to confirm the return")}</p>}
             </div>
 
@@ -149,6 +162,11 @@ export default function BorrowedBooksList({ onReturned }) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
+                {!readingIds.includes(book.id) && (
+                  <DropdownMenuItem onClick={() => markReading(book)}>
+                    <BookOpen className="w-4 h-4 me-2" /> {t("I'm reading this")}
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem
                   onClick={() => handleReturn(book)}
                   disabled={returningId === book.id || awaitingIds.includes(book.id)}

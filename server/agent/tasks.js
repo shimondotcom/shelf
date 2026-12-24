@@ -31,8 +31,8 @@ const PAGE = 9;
 const LOAN_DAYS = 30; // as on the website (CheckoutModal, ExtensionRequestModal)
 const MORE_DAYS = 14;
 
-const YES = /^(?:y|yes|yep|yeah|yup|sure|ok|okay|please|correct|right|do it|go ahead|send it|yes,? (?:please|do it|go ahead|thanks|send it)|👍|כן|כן,? (?:בבקשה|תודה)|בטח|אוקיי|אוקי|סבבה|יאללה|נכון|בבקשה)[\s.!👍🙏]*$/i;
-const NO = /^(?:n|no|nope|nah|none|cancel|stop|undo|never ?mind|forget it|don'?t|no,? (?:thanks|thank you|don'?t|cancel)|לא|לא,? תודה|ביטול|בטל|עזוב|עזבו|לא משנה)[\s.!]*$/i;
+export const YES = /^(?:y|yes|yep|yeah|yup|sure|ok|okay|please|correct|right|do it|go ahead|send it|yes,? (?:please|do it|go ahead|thanks|send it)|👍|כן|כן,? (?:בבקשה|תודה)|בטח|אוקיי|אוקי|סבבה|יאללה|נכון|בבקשה)[\s.!👍🙏]*$/i;
+export const NO = /^(?:n|no|nope|nah|none|cancel|stop|undo|never ?mind|forget it|don'?t|no,? (?:thanks|thank you|don'?t|cancel)|לא|לא,? תודה|ביטול|בטל|עזוב|עזבו|לא משנה)[\s.!]*$/i;
 const EMAIL = /[^\s@<>,;]+@[^\s@<>,;]+\.[a-z]{2,}/i;
 
 const short = (t) => String(t).split(':')[0].trim();

@@ -1,0 +1,205 @@
+// What people are reading and their page: the rules (functions/shared/reading.ts) and what
+// Dewey says (server/agent/reading.js).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+process.env.SUPABASE_URL ||= 'https://example.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
+process.env.SUPABASE_ANON_KEY ||= 'test';
+const { listReading, saveReading, streakOf, dayOf } = await import('../server/shared/reading.js');
+const { handleMessage } = await import('../server/agent/conversation.js');
+const { readReading } = await import('../server/agent/reading.js');
+const { toEnglish } = await import('../server/agent/words.js');
+const { REPLIES } = await import('../server/agent/lang.js');
+
+const ME = { id: 'u', email: 'Me@example.com', phone_number: '+972541234567' };
+const at = (day, time = '12:00') => new Date(`2026-12-${day}T${time}:00Z`);
+
+function fakeDb(books = []) {
+  const tables = { Book: books.map((b) => ({ owner_email: 'me@example.com', status: 'available', ...b })), Reading: [] };
+  const fits = (r, q) => Object.entries(q).every(([k, v]) => (v?.$in ? v.$in.includes(r[k]) : r[k] === v));
+  const table = (name) => ({
+    filter: async (q) => tables[name].filter((r) => fits(r, q)).map((r) => ({ ...r })),
+    create: async (d) => { const r = { id: `r${tables[name].length + 1}`, ...d }; tables[name].push(r); return { ...r }; },
+    update: async (id, d) => ({ ...Object.assign(tables[name].find((r) => r.id === id), d) }),
+  });
+  return { Book: table('Book'), Reading: table('Reading'), tables };
+}
+const SHELF = () => [
+  { id: 'b1', title: 'Sapiens: A Brief History', author: 'Harari', pages: 464 },
+  { id: 'b2', title: 'Diary', status: 'personal', only_me: true, pages: 100 },
+  { id: 'b3', title: 'Ulysses', owner_email: 'noa@example.com', borrower_email: 'me@example.com', status: 'checked_out', pages: 700 },
+  { id: 'b4', title: 'Secret', owner_email: 'noa@example.com', status: 'available', pages: 300 },
+];
+const status = (db, id) => db.tables.Book.find((b) => b.id === id).status;
+
+test('reading your own book holds it, and finishing frees it', async () => {
+  const db = fakeDb(SHELF());
+  const r = await saveReading(db, ME, { action: 'update', book_id: 'b1', page: 116 }, at(20));
+  assert.deepEqual([r.item.percent, r.marked, r.started], [25, true, true]);
+  assert.equal(status(db, 'b1'), 'personal');
+  const next = await saveReading(db, ME, { action: 'update', book_id: 'b1', page: 150 }, at(21));
+  assert.deepEqual([next.gained, next.streak, next.marked, next.started], [34, 2, false, false]);
+  const done = await saveReading(db, ME, { action: 'finish', id: next.item.id }, at(22));
+  assert.deepEqual([done.freed, done.item.page, done.streak, done.finished_this_year], [true, 464, 3, 1]);
+  assert.equal(status(db, 'b1'), 'available');
+  assert.deepEqual((await listReading(db, ME, at(22))).reading, []);
+});
+
+test('the website and Dewey agree on what is being read', async () => {
+  const db = fakeDb(SHELF());
+  // Marked on the website, with no page yet; a book kept private isn't being read.
+  db.tables.Book[0].status = 'personal';
+  assert.deepEqual((await listReading(db, ME)).reading.map((b) => [b.book_id, b.page]), [['b1', null]]);
+  await saveReading(db, ME, { action: 'update', book_id: 'b1', page: 10 });
+  // "Done reading" on the website finishes it here, and lending it out stops it.
+  db.tables.Book[0].status = 'available';
+  assert.deepEqual((await listReading(db, ME)).reading, []);
+  assert.equal(db.tables.Reading[0].status, 'finished');
+  await saveReading(db, ME, { action: 'update', book_id: 'b1', page: 10 });
+  db.tables.Book[0].status = 'checked_out';
+  assert.deepEqual((await listReading(db, ME)).reading, []);
+  assert.equal(db.tables.Reading[1].status, 'stopped');
+});
+
+test('private and other people\'s books keep their status', async () => {
+  const db = fakeDb(SHELF());
+  await saveReading(db, ME, { action: 'update', book_id: 'b2', page: 5 });
+  assert.equal((await saveReading(db, ME, { action: 'finish', book_id: 'b2' })).freed, false);
+  assert.equal(status(db, 'b2'), 'personal');
+  assert.equal((await saveReading(db, ME, { action: 'update', book_id: 'b3', page: 70 })).item.percent, 10);
+  assert.equal(status(db, 'b3'), 'checked_out');
+  // Not theirs and not on loan to them: nothing about it is given away.
+  assert.equal((await saveReading(db, ME, { action: 'update', book_id: 'b4', page: 1 })).status, 400);
+  assert.equal((await saveReading(db, { ...ME, email: 'x@example.com' }, { action: 'stop', id: 'r1' })).status, 404);
+});
+
+test('page counts: another edition, halfway, and nonsense', async () => {
+  const db = fakeDb(SHELF());
+  assert.equal((await saveReading(db, ME, { action: 'update', book_id: 'b1', percent: 50 })).item.page, 232);
+  const past = await saveReading(db, ME, { action: 'update', book_id: 'b1', page: 480 });
+  assert.deepEqual([past.outgrown, past.item.pages, past.item.page], [464, null, 480]);
+  assert.equal((await saveReading(db, ME, { action: 'update', book_id: 'b1', page: -3 })).item.page, 480);
+  assert.equal((await saveReading(db, ME, { action: 'nope' })).status, 400);
+});
+
+test('days in a row, on the reader\'s own calendar', () => {
+  const rows = [{ log: [{ day: '2026-12-20' }, { day: '2026-12-22' }] }, { log: [{ day: '2026-12-21' }] }];
+  assert.equal(streakOf(rows, '2026-12-22'), 3);
+  assert.equal(streakOf(rows, '2026-12-23'), 3);
+  assert.equal(streakOf(rows, '2026-12-24'), 0);
+  assert.equal(dayOf(ME, at(24, '23:30')), '2026-12-25');
+  assert.equal(dayOf({ phone_number: '+12125550123' }, at(25, '02:00')), '2026-12-24');
+});
+
+function chat(books = SHELF(), lang = 'en') {
+  const db = fakeDb(books);
+  let state = { lang };
+  let next = {};
+  let now = at(20);
+  const deps = {
+    loadState: async () => structuredClone(state),
+    saveState: async (_u, s) => { state = JSON.parse(JSON.stringify(s)); },
+    shelfUrl: () => 'https://shelf.is/s',
+    classify: async () => ({ intent: 'other', topic: '', title: '', author: '', page: 0, pages: 0, percent: 0, ...next }),
+    findBooks: async () => ({ mine: [], elsewhere: 0 }),
+    myBooks: async () => db.tables.Book.filter((b) => b.owner_email === 'me@example.com'),
+    borrowedBooks: async () => db.tables.Book.filter((b) => b.borrower_email === 'me@example.com'),
+    reading: (u) => listReading(db, u, now),
+    saveReading: async (u, ask) => { const r = await saveReading(db, u, ask, now); if (r.error) throw new Error(r.error); return r; },
+    findEdition: async (_u, { title }) => (title === 'Dune' ? { title: 'Dune', author: 'Frank Herbert', pages: 600 } : null),
+  };
+  let seen = [];
+  deps.identify = async () => ({ books: seen, unreadable_count: 0 });
+  deps.lookupIsbn = async (isbns) => isbns.map(() => ({ found: false }));
+  deps.lookup = async (qs) => qs.map((q) => (q.title === 'Dune' ? { found: true, title: 'Dune', author: 'Frank Herbert', pages: 600, isbn13: '9780441013593' } : { found: false }));
+  deps.addBooks = async (_u, added) => { added.forEach((b) => db.tables.Book.push({ id: 'new', status: 'available', owner_email: 'me@example.com', ...b })); return { added, failed: [] }; };
+  deps.existingBooks = deps.myBooks;
+  const photo = (books) => { seen = books.map((title) => ({ title, author: '', confidence: 'high' })); return { images: [{ data: 'x' }] }; };
+  const say = async (text, meaning = {}, more = {}) => { next = meaning; const { replies } = await handleMessage({ user: ME, text, ...more }, deps); assert.equal(replies.length, 1); return replies[0]; };
+  return { say, photo, db, start: () => { state.reading = { ask: 'start' }; }, state: () => state, on: (d) => { now = at(d); } };
+}
+
+test('a book from your shelf, day by day', async () => {
+  const c = chat();
+  assert.equal(await c.say("I'm on page 116 of Sapiens", { intent: 'reading', title: 'Sapiens', page: 116 }),
+    "📖 Sapiens: page 116 of 464 (25%)\nIt's marked as reading on your shelf, so nobody asks for it.");
+  c.on(21);
+  assert.equal(await c.say('135'), '📖 Sapiens: page 135 of 464 (29%)\n19 pages since last time.\n🔥 2 days in a row.');
+  assert.equal(await c.say('what page am I on?', { intent: 'my_reading' }), '📖 Sapiens: page 135 of 464 (29%)\n329 pages to go.\n🔥 2 days in a row.');
+  assert.match(await c.say('page 464'), /\nDid you finish it\?$/);
+  assert.equal(await c.say('yes'), '🎉 You finished Sapiens!\nPeople can borrow it from your shelf again.');
+});
+
+test('books that are not on your shelf', async () => {
+  const c = chat();
+  assert.equal(await c.say('what am I reading?', { intent: 'my_reading' }), "You haven't told me what you're reading yet. What's the title?");
+  assert.equal(await c.say('Dune'), "📖 You're reading Dune. What page are you on?");
+  assert.equal(await c.say('150'), '📖 Dune: page 150 of 600 (25%)');
+  assert.equal(await c.say("I'm on page 20 of Odd Little Book", { intent: 'reading', title: 'Odd Little Book', page: 20 }), '📖 Odd Little Book: page 20\nHow many pages does it have?');
+  assert.equal(await c.say('200'), '📖 Odd Little Book: page 20 of 200 (10%)');
+  assert.equal(await c.say('what am I reading?', { intent: 'my_reading' }), "📖 You're reading:\n• Dune: page 150 of 600 (25%)\n• Odd Little Book: page 20 of 200 (10%)");
+  assert.equal(await c.say('page 30'), 'Which one?\n1. Dune\n2. Odd Little Book\nReply with a number.');
+  assert.match(await c.say('2'), /^📖 Odd Little Book: page 30 of 200/);
+  assert.equal(await c.say('I gave up on Dune', { intent: 'stop_reading', title: 'Dune' }), 'OK, I stopped keeping track of Dune.');
+});
+
+test('numbers and "finished" mean something else when nobody is reading', async () => {
+  const c = chat();
+  assert.match(await c.say('finished'), /^Hi, I'm Dewey/);
+  assert.match(await c.say('135'), /^Hi, I'm Dewey/);
+  assert.equal(readReading('135', null), null);
+  assert.deepEqual(readReading("I'm on page 12", null), { kind: 'reading', page: 12 });
+  assert.equal(readReading('page 12 of Dune', null), null);
+});
+
+test('starting with a photo of the book', async () => {
+  const c = chat([]);
+  assert.match((await c.say('Hi')).text, /What book are you reading\? Send me a photo/);
+  assert.equal(await c.say('', {}, c.photo(['Dune'])), "📖 You're reading Dune. What page are you on?");
+  assert.equal(await c.say('150'), '📖 Dune: page 150 of 600 (25%)\nIs it your own copy? I can put it on your shelf.');
+  assert.equal(await c.say('yes'), "✓ Added Dune.\nIt's marked as reading on your shelf, so nobody asks for it.");
+  assert.deepEqual([c.db.tables.Reading[0].book_id, status(c.db, 'new')], ['new', 'personal']);
+  assert.match(await c.say('160'), /page 160 of 600/);
+});
+
+test('the photo with its page, a wrong guess, and shelf photos', async () => {
+  const c = chat([]);
+  assert.match(await c.say('page 60', {}, c.photo(['Dune'])), /^📖 Dune: page 60 of 600 \(10%\)\nIs it your own copy/);
+  assert.equal(await c.say('no'), "OK, I'll leave it as it is.");
+  c.start();
+  assert.match(await c.say('', {}, c.photo(['Odd Book'])), /^📖 You're reading Odd Book/);
+  assert.equal(await c.say('no'), 'Which book? Tell me its title.');
+  assert.match(await c.say('', {}, c.photo([])), /^Which book/);
+  assert.equal(c.db.tables.Reading[1].status, 'stopped');
+  // Without the question or a caption, a photo is still for the shelf.
+  await c.say('nothing');
+  assert.match(await c.say('', {}, c.photo(['Dune'])), /^✓ Added 1 book: Dune/);
+});
+
+test('answering the opening question in words', async () => {
+  const c = chat([]);
+  c.start();
+  assert.match(await c.say('Dune'), /^📖 You're reading Dune/);
+  c.start();
+  assert.match(await c.say('Dune, page 60', { intent: 'reading', title: 'Dune', page: 60 }), /^📖 Dune: page 60/);
+  c.start();
+  assert.equal(await c.say('nothing'), "OK, I'll leave it as it is.");
+});
+
+const SAID = {
+  he: ['עמוד 150', 'סיימתי'], ar: ['صفحة 150', 'أنهيته'], es: ['Voy por la página 150', 'Lo terminé'], fr: ['page 150', "Je l'ai fini"],
+  de: ['Seite 150', 'fertig'], hi: ['पेज 150', 'पूरी पढ़ ली'], pt: ['página 150', 'terminei'], zh: ['第 150 页', '读完了'],
+};
+for (const [lang, [page, finished]] of Object.entries(SAID)) {
+  test(`reading in ${lang}`, async () => {
+    const english = (s) => toEnglish(s, lang)?.text ?? s;
+    assert.deepEqual(readReading(english(page), null), { kind: 'reading', page: 150 });
+    assert.deepEqual(readReading(english(finished), null), { kind: 'finished' });
+    const c = chat([{ id: 'b1', title: 'Dune', status: 'personal', pages: 600 }], lang);
+    const R = REPLIES[lang];
+    assert.equal(await c.say(page), `📖 ${R['{title}: page {page} of {pages} ({percent}%)'].replace('{title}', 'Dune').replace('{page}', 150).replace('{pages}', 600).replace('{percent}', 25)}`);
+    assert.ok((await c.say(finished)).startsWith(R['🎉 You finished {title}!'].replace('{title}', 'Dune')));
+  });
+}
+test('"page 150" in an English chat stays English', () => assert.equal(toEnglish('page 150', 'en'), null));
