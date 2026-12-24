@@ -27,7 +27,8 @@ export default function AgentSim() {
   const [recording, setRecording] = useState(false);
   const endRef = useRef(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages, busy]);
+  // In braces: scrollIntoView returns a promise in newer Chrome, which React would take for a cleanup.
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, busy]);
   // Each preview URL is its own site, so a shelf.is sign-in doesn't carry over.
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
