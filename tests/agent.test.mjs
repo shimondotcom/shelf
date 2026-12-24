@@ -173,7 +173,10 @@ test('new WhatsApp user gets a welcome; "link" sends a sign-in link', async () =
   deps.signInLink = async () => 'https://shelf.is/auth/link?token_hash=abc';
   const user = { id: 'u', full_name: 'Dana Levi' };
   const hi = await handleMessage({ user, text: 'hi', isNew: true }, deps);
-  assert.match(hi.replies[0], /^Hi Dana, I.m Dewey/);
+  assert.match(hi.replies[0].text, /^Hi, I.m Dewey 🤓, Shelf.s librarian\. Shelf lets friends/);
+  assert.deepEqual(hi.replies[0].buttons.map((b) => b.title), ['Find a book', 'Lend my books']);
+  assert.equal(hi.replies[0].template.kind, 'welcome');
+  assert.match(hi.replies[0].fallback, /Reply "find"/);
   const link = await handleMessage({ user, text: 'Link' }, deps);
   assert.match(link.replies[0], /auth\/link\?token_hash=abc/);
 });
@@ -368,7 +371,8 @@ test('Dewey answers in the language of the message', async () => {
   deps.requestBorrow = async () => {};
   const user = { id: 'u1', email: 'd@example.com', full_name: 'Dana Levi' };
   const hi = await handleMessage({ user, text: 'היי דיואי' }, deps);
-  assert.match(hi.replies[0], /^היי Dana, אני דיואי 🤓/);
+  assert.match(hi.replies[0].text, /^היי, אני דיואי 🤓/);
+  assert.deepEqual(hi.replies[0].buttons.map((b) => b.title), ['למצוא ספר', 'להשאיל ספרים']);
   const f = await handleMessage({ user, text: 'למישהו יש את פירנזי?' }, deps);
   assert.equal(f.replies[0], '📚 למאיה יש את פירנזי. לבקש בשבילכם לשאול אותו?');
   const y = await handleMessage({ user, text: 'כן' }, deps);
@@ -376,7 +380,7 @@ test('Dewey answers in the language of the message', async () => {
   const en = await handleMessage({ user, text: 'anyone have Piranesi?' }, deps);
   assert.match(en.replies[0], /has Piranesi\. Want me to ask/);
   const hello = await handleMessage({ user: { ...user, locale: 'he' }, text: 'Hi Dewey' }, deps);
-  assert.match(hello.replies[0], /^Hi Dana, I'm Dewey/);
+  assert.match(hello.replies[0].text, /^Hi, I'm Dewey/);
 });
 
 test('Hebrew replies to the unsure list', () => {
@@ -385,4 +389,22 @@ test('Hebrew replies to the unsure list', () => {
   assert.deepEqual(p('2 לא'), [{ kind: 'reject', n: 2 }]);
   assert.deepEqual(p('1 זה פרקי אבות'), [{ kind: 'correct', n: 1, text: 'פרקי אבות' }]);
   assert.deepEqual(p('לא 1 ו-3'), [{ kind: 'reject', n: 1 }, { kind: 'reject', n: 3 }]);
+});
+
+test('the welcome buttons: find a book, lend my books, and then the other', async () => {
+  const { deps } = fakeDeps({ books: [{ title: 'Piranesi', author: 'Susanna Clarke', visible_text: 'PIRANESI', confidence: 'high' }], unreadable_count: 0 });
+  deps.findBooks = async () => ({ mine: [{ book_id: 'b1', title: 'Dune', owner: 'Sam', source: 'friend', status: 'available' }], elsewhere: 0 });
+  deps.requestBorrow = async () => {};
+  const user = { id: 'u1', email: 'd@example.com' };
+  const find = await handleMessage({ user, text: 'Find a book', payload: 'dewey:find' }, deps);
+  assert.match(find.replies[0], /Tell me a title or an author/);
+  await handleMessage({ user, text: 'Dune' }, deps); // a bare title isn't a question; help
+  await handleMessage({ user, text: 'anyone have Dune?' }, deps);
+  const yes = await handleMessage({ user, text: 'yes' }, deps);
+  assert.match(yes.replies[0], /Asked Sam for Dune/);
+  assert.match(yes.replies[1], /Text "lend"/);
+  const lend = await handleMessage({ user, text: 'lend' }, deps);
+  assert.match(lend.replies[0], /face down/);
+  const typedHe = await handleMessage({ user, text: 'להשאיל ספרים' }, deps);
+  assert.match(typedHe.replies[0], /הפוכים/);
 });

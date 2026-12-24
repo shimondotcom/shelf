@@ -75,6 +75,15 @@ export const TEMPLATES = {
     en: "✓ I told {{1}} it's a yes. Once you've given them \"{{2}}\", tap below and I'll mark it as lent.",
     he: "✓ הודעתי ל-{{1}} שאישרתם. אחרי שהספר \"{{2}}\" יימסר, לחצו כאן ואסמן אותו כמושאל.",
   },
+  // Dewey's first message: what Shelf is, and two choices (server/agent/conversation.js).
+  welcome: {
+    version: 1,
+    sessionOnly: true,
+    samples: [],
+    buttons: [["dewey:find", { en: "Find a book", he: "למצוא ספר" }], ["dewey:lend", { en: "Lend my books", he: "להשאיל ספרים" }]],
+    en: "Hi, I'm Dewey 🤓, Shelf's librarian. Shelf lets friends and groups borrow each other's books. Tell me what you want to read and I'll see who has it, or lend your own and I'll keep track of who has them. What would you like to do?",
+    he: "היי, אני דיואי 🤓, הספרן של Shelf. ב-Shelf חברים וקבוצות שואלים ספרים זה מזה. ספרו לי מה בא לכם לקרוא ואבדוק למי יש, או השאילו ספרים משלכם ואעקוב אחרי מי מחזיק בהם. מה תרצו לעשות?",
+  },
 };
 
 export const LANGS = ["en", "he"];

@@ -27,6 +27,7 @@ const QUESTION = [
   /^(?:hi|hey|hello)?[\s,!]*(?:dewey[\s,!]*)?(?:can|could|may)\s+i\s+borrow\s+(.+)$/i,
   /^(?:hi|hey|hello)?[\s,!]*(?:dewey[\s,!]*)?(?:i\s+want|i'?d\s+like|i\s+would\s+like)\s+to\s+(?:borrow|read)\s+(.+)$/i,
   /^(?:find|search(?:\s+for)?)\s+(.+)$/i,
+  /^(?:למצוא|לחפש|חפש|תמצא|תחפש)\s+(?:את\s+)?(?!ספר$)(.+)$/,
 ];
 
 // "anyone have Piranesi by Susanna Clarke?" -> { title: 'Piranesi', author: 'Susanna Clarke' }
@@ -114,7 +115,7 @@ export async function handleOffer(user, answer, deps, state) {
       return { state: next, replies: [say(lang, "✓ I'll tell you when {title} is back.", { title: o.title.split(':')[0] })] };
     }
     await deps.requestBorrow(user, o);
-    return { state: next, replies: [say(lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: o.owner, title: o.title.split(':')[0] })] };
+    return { asked: true, state: next, replies: [say(lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: o.owner, title: o.title.split(':')[0] })] };
   } catch (e) {
     console.error('agent offer', e.message);
     return { state: next, replies: [say(lang, "Sorry, I couldn't send that: {error}", { error: e.message })] };
