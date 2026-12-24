@@ -40,6 +40,7 @@ function overlap(a, b) {
 }
 
 export { validIsbn };
+import { say, sayN, chooseLang } from './lang.js';
 
 const MAX_LISTED = 12;
 
@@ -99,13 +100,11 @@ const key = (b) => {
   const isbn = toIsbn13(b.isbn13) || toIsbn13(b.isbn10) || toIsbn13(b.isbn) || '';
   return isbn ? isbn : `${norm(b.title)}|${lastName(b.author)}`;
 };
-const byline = (b) => (b.author ? `${b.title} by ${b.author}` : b.title);
-const list = (books) => {
+const list = (books, lang) => {
   const shown = books.slice(0, MAX_LISTED).map((b) => b.title);
   const more = books.length - shown.length;
-  return shown.join(', ') + (more > 0 ? ` and ${more} more` : '');
+  return more > 0 ? say(lang, '{titles} and {count} more', { titles: shown.join(', '), count: more }) : shown.join(', ');
 };
-const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 // "Sefer Chofetz Chaim Student Size Slipcased Set The Laws of..." -> something readable.
 const short = (t) => {
@@ -114,11 +113,15 @@ const short = (t) => {
 };
 
 // Where a book is in the photo, in words: "top left", "in the middle".
-export function position(box) {
+export function position(box, lang = 'en') {
   if (!Array.isArray(box) || box.length !== 4) return '';
   const x = (box[0] + box[2]) / 2, y = (box[1] + box[3]) / 2;
   const col = x < 0.36 ? 'left' : x > 0.64 ? 'right' : '';
   const row = y < 0.36 ? 'top' : y > 0.64 ? 'bottom' : '';
+  if (lang === 'he') {
+    const w = { top: 'למעלה', bottom: 'למטה', left: 'משמאל', right: 'מימין' };
+    return [w[row], w[col]].filter(Boolean).join(' ') || 'באמצע';
+  }
   if (row && col) return `at ${row} ${col}`;
   if (row) return `at the ${row}`;
   if (col) return `on the ${col}`;
@@ -126,39 +129,40 @@ export function position(box) {
 }
 
 // "the blue hardcover at top left", so they know which physical book we mean.
-export function describeBook(guess, alone = false) {
+export function describeBook(guess, alone = false, lang = 'en') {
   const looks = decode(guess?.looks).replace(/^(an?|the)\s+/i, '');
-  const where = alone ? '' : position(guess?.box);
+  const where = alone ? '' : position(guess?.box, lang);
   if (!looks && !where) return '';
-  return `the ${looks || 'book'}${where ? ` ${where}` : ''}`;
+  const vars = { looks: looks || say(lang, 'book'), where };
+  return where ? say(lang, 'the {looks} {where}', vars) : say(lang, 'the {looks}', vars);
 }
 
-const named = (b) => `${short(b.title)}${b.author ? ` by ${b.author}` : ''}`;
+const named = (b, lang) => `${short(b.title)}${b.author ? ` ${say(lang, 'by')} ${b.author}` : ''}`;
 
 // The question about books we aren't sure of. Each one is described by how it looks
 // and where it is, with a cut-out of it when we have one. Returns messages: strings,
 // or { text, image } for a message with a picture.
-function describePending(pending) {
-  const what = (p) => named(p.match || { title: p.guess.title || p.guess.visible_text, author: p.guess.author });
+function describePending(pending, lang) {
+  const what = (p) => named(p.match || { title: p.guess.title || p.guess.visible_text, author: p.guess.author }, lang);
   if (pending.length === 1) {
     const p = pending[0];
-    const which = p.where ? `${p.where[0].toUpperCase()}${p.where.slice(1)} looks like ${what(p)}. Is that right?` : `Is this ${what(p)}?`;
-    const text = `${which}\nReply yes to add it, no to skip it, or tell me the right title.`;
+    const which = p.where ? say(lang, '{where} looks like {what}. Is that right?', { where: `${p.where[0].toUpperCase()}${p.where.slice(1)}`, what: what(p) }) : say(lang, 'Is this {what}?', { what: what(p) });
+    const text = `${which}\n${say(lang, 'Reply yes to add it, no to skip it, or tell me the right title.')}`;
     return [p.thumb ? { text, image: p.thumb } : text];
   }
   const items = pending.map((p, i) => {
     const text = `${i + 1}. ${p.where ? `${p.where[0].toUpperCase()}${p.where.slice(1)}: ` : ''}${what(p)}?`;
     return p.thumb ? { text, image: p.thumb } : text;
   });
-  const intro = `I'm not sure about ${pending.length} books:`;
-  const outro = 'Reply yes to add them all, or tell me which are wrong (like "2 no" or "1 is Pirkei Avot").';
+  const intro = say(lang, "I'm not sure about {count} books:", { count: pending.length });
+  const outro = say(lang, 'Reply yes to add them all, or tell me which are wrong (like "2 no" or "1 is Pirkei Avot").');
   if (items.every((m) => typeof m === 'string')) return [[intro, ...items, outro].join('\n')];
   return [intro, ...items, outro];
 }
 
 // Text parts, then the pending question: one message when it's all text.
-function compose(parts, pending) {
-  const q = pending.length ? describePending(pending) : [];
+function compose(parts, pending, lang) {
+  const q = pending.length ? describePending(pending, lang) : [];
   const text = parts.filter(Boolean).join('\n\n');
   if (q.length && typeof q[0] === 'string') return [[text, q[0]].filter(Boolean).join('\n\n'), ...q.slice(1)];
   return [text, ...q].filter(Boolean);
@@ -180,6 +184,7 @@ async function lookupAll(guesses, user, deps) {
 }
 
 export async function handlePhoto(user, images, deps, state) {
+  const lang = user.lang;
   const found = [];
   let unreadable = 0;
   const prepared = [];
@@ -192,7 +197,7 @@ export async function handlePhoto(user, images, deps, state) {
   if (found.length === 0) {
     return {
       state,
-      replies: ["I couldn't read any books in that photo. Try a bit closer, in good light. Photos of the backs, where the ISBN barcodes are, work best."],
+      replies: [say(lang, "I couldn't read any books in that photo. Try a bit closer, in good light. Photos of the backs, where the ISBN barcodes are, work best.")],
     };
   }
 
@@ -256,8 +261,8 @@ export async function handlePhoto(user, images, deps, state) {
     marked = await deps.markPhoto(prepared[idx], marks, user).catch((e) => { console.error('agent markPhoto', e.message); return null; });
   }
   for (const [i, u] of unsure.entries()) {
-    const look = describeBook(u.guess, alone);
-    u.where = marked && u.guess.box ? `${unsure.length === 1 ? 'book' : 'number'} ${i + 1} in the photo${look ? ` (${look})` : ''}` : look;
+    const look = describeBook(u.guess, alone, lang);
+    u.where = marked && u.guess.box ? `${say(lang, unsure.length === 1 ? 'book {n} in the photo' : 'number {n} in the photo', { n: i + 1 })}${look ? ` (${look})` : ''}` : look;
     if (!marked && deps.cropCover && u.guess.box && prepared[u.guess.imageIndex]) {
       u.thumb = await deps.cropCover(prepared[u.guess.imageIndex], u.guess.box, user).catch(() => null) || undefined;
     }
@@ -268,20 +273,22 @@ export async function handlePhoto(user, images, deps, state) {
   const addedFull = added.filter((b) => !b.needs_isbn);
   const addedBare = added.filter((b) => b.needs_isbn);
   const lines = [];
-  if (addedFull.length) lines.push(`✓ Added ${plural(addedFull.length, 'book')}: ${addedFull.map((b) => short(b.title)).join(', ')}.`);
-  if (addedBare.length) lines.push(`✓ Added ${addedBare.map((b) => short(b.title)).join(', ')} from the photo (no catalogue details yet; a photo of the back fills them in).`);
-  if (filled.length) lines.push(`✓ Filled in details for ${filled.map((b) => short(b.title)).join(', ')}.`);
-  if (dupes.length) lines.push(`Skipped ${dupes.length} already on your shelf.`);
+  const titles = (books) => books.map((b) => short(b.title)).join(', ');
+  if (addedFull.length) lines.push(sayN(lang, addedFull.length, '✓ Added {count} book: {titles}.', '✓ Added {count} books: {titles}.', { titles: titles(addedFull) }));
+  if (addedBare.length) lines.push(say(lang, '✓ Added {titles} from the photo (no catalogue details yet; a photo of the back fills them in).', { titles: titles(addedBare) }));
+  if (filled.length) lines.push(say(lang, '✓ Filled in details for {titles}.', { titles: titles(filled) }));
+  if (dupes.length) lines.push(say(lang, 'Skipped {count} already on your shelf.', { count: dupes.length }));
   const total = unknown.length + unreadable;
   if (total) {
     const starred = marked ? unknown.filter((g) => g.box).length : 0;
-    const seenAs = unknown.map((g) => describeBook(g, alone)).filter(Boolean);
-    let which = seenAs.length === total && total <= 2 ? seenAs.join(' and ') : plural(total, 'book');
-    if (starred) which = starred === total ? `the ${starred === 1 ? 'book' : 'books'} marked * in the photo` : `${plural(total, 'book')} (the ones marked * in the photo, and ${total - starred} I couldn't read at all)`;
-    lines.push(`Couldn't identify ${which}. A closer photo of the back${total === 1 ? '' : 's'}, sent in HD, would help.`);
+    const seenAs = unknown.map((g) => describeBook(g, alone, lang)).filter(Boolean);
+    const nBooks = sayN(lang, total, '{count} book', '{count} books');
+    let which = seenAs.length === total && total <= 2 ? seenAs.join(lang === 'he' ? ' ו' : ' and ') : nBooks;
+    if (starred) which = starred === total ? say(lang, starred === 1 ? 'the book marked * in the photo' : 'the books marked * in the photo') : say(lang, "{books} (the ones marked * in the photo, and {count} I couldn't read at all)", { books: nBooks, count: total - starred });
+    lines.push(say(lang, total === 1 ? "Couldn't identify {which}. A closer photo of the back, sent in HD, would help." : "Couldn't identify {which}. A closer photo of the backs, sent in HD, would help.", { which }));
   }
-  const shelf = !pending.length && (added.length || filled.length) ? `Your shelf: ${deps.shelfUrl(user)}` : '';
-  const replies = compose([lines.join('\n'), shelf], pending);
+  const shelf = !pending.length && (added.length || filled.length) ? say(lang, 'Your shelf: {url}', { url: deps.shelfUrl(user) }) : '';
+  const replies = compose([lines.join('\n'), shelf], pending, lang);
   if (marked) replies[0] = { text: replies[0], image: marked };
   return { state: { ...state, pending, recent_dupes: dupes }, replies };
 }
@@ -311,12 +318,13 @@ async function readReply(text, pending, dupes, deps) {
 }
 
 export async function handleConfirmation(user, text, deps, state) {
+  const lang = user.lang;
   const pending = state.pending || [];
   const dupes = state.recent_dupes || [];
   const actions = await readReply(text, pending, dupes, deps);
   if (!actions) {
-    if (!pending.length) return { state, replies: ["Sorry, I didn't follow. Send me a photo of your books, or tell me which of the skipped ones is a second copy."] };
-    return { state, replies: compose(["Sorry, I didn't follow."], pending) };
+    if (!pending.length) return { state, replies: [say(lang, "Sorry, I didn't follow. Send me a photo of your books, or tell me which of the skipped ones is a second copy.")] };
+    return { state, replies: compose([say(lang, "Sorry, I didn't follow.")], pending, lang) };
   }
 
   const decided = new Map(); // index -> { add: book } | { skip: true }
@@ -354,33 +362,38 @@ export async function handleConfirmation(user, text, deps, state) {
   const leftover = [...stillPending, ...failed.map((b) => ({ guess: { title: b.title, author: b.author }, match: b }))];
 
   const parts = [];
-  if (added.length) parts.push(`✓ Added ${added.map((b) => short(b.title)).join(', ')}.`);
-  if (skipped && !added.length) parts.push(`Skipped ${skipped === 1 ? 'that one' : 'those'}.`);
-  if (failed.length) parts.push(`I couldn't save ${list(failed)}. I'll keep ${failed.length === 1 ? 'it' : 'them'} on the list.`);
-  if (!leftover.length) parts.push(`All done. Your shelf: ${deps.shelfUrl(user)}`);
+  if (added.length) parts.push(say(lang, '✓ Added {titles}.', { titles: added.map((b) => short(b.title)).join(', ') }));
+  if (skipped && !added.length) parts.push(say(lang, skipped === 1 ? 'Skipped that one.' : 'Skipped those.'));
+  if (failed.length) parts.push(say(lang, failed.length === 1 ? "I couldn't save {titles}. I'll keep it on the list." : "I couldn't save {titles}. I'll keep them on the list.", { titles: list(failed, lang) }));
+  if (!leftover.length) parts.push(say(lang, 'All done. Your shelf: {url}', { url: deps.shelfUrl(user) }));
 
-  return { state: { ...state, pending: leftover, recent_dupes: dupes.filter((d) => !copies.includes(d)) }, replies: compose(parts, leftover) };
+  return { state: { ...state, pending: leftover, recent_dupes: dupes.filter((d) => !copies.includes(d)) }, replies: compose(parts, leftover, lang) };
 }
 
 const WANTS_LINK = /^(link|web|website|site|login|log in|sign in|my shelf|shelf|open shelf)[.!?]*$/i;
 
-const welcome = (user) => [
-  `Hi${user.full_name ? ` ${user.full_name.split(' ')[0]}` : ''}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.`,
-  "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf.",
+// "Hi Dewey" / "היי דיואי": a greeting, which gets the welcome rather than help.
+const GREETING = /^(hi|hey|hello|hiya|shalom|היי|הי|שלום|אהלן|הלו)(\s+(dewey|there|דיואי))?[\s!.?🤓👋]*$/i;
+
+const welcome = (user, lang) => [
+  say(lang, "Hi{name}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.", { name: user.full_name ? ` ${user.full_name.split(' ')[0]}` : '' }),
+  say(lang, "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf."),
 ].join('\n\n');
 
-const HELP = [
-  "Hi, I'm Dewey 🤓 from Shelf. Send me a photo of your books and I'll add them to your shelf, or ask me who has a book (\"anyone have Piranesi?\").",
-  'Best photo: about 6 books face down, barcodes showing, sent in HD.',
+const help = (lang) => [
+  say(lang, 'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").'),
+  say(lang, 'Best photo: about 6 books face down, barcodes showing, sent in HD.'),
 ].join('\n');
 
 async function scanLimitReply(user, limit, deps) {
   const link = deps.signInLink ? await deps.signInLink(user, '/plan').catch(() => null) : null;
-  return `You've used your ${limit} free photo scans this month 📚 Shelf Plus ($4 a month) has no limit${link ? `: ${link}` : '.'}`;
+  return link
+    ? say(user.lang, "You've used your {limit} free photo scans this month 📚 Shelf Plus ($4 a month) has no limit: {url}", { limit, url: link })
+    : say(user.lang, "You've used your {limit} free photo scans this month 📚 Shelf Plus ($4 a month) has no limit.", { limit });
 }
 
-export async function handleMessage({ user, text, images = [], audio = null, isNew = false }, deps) {
-  const state = (await deps.loadState(user)) || {};
+export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false }, deps) {
+  const state = (await deps.loadState(who)) || {};
   // Older versions kept already-owned books on the pending list; they're skipped now.
   if (state.pending) state.pending = state.pending.filter((p) => !p.duplicate);
   let said = String(text || '').trim();
@@ -389,6 +402,10 @@ export async function handleMessage({ user, text, images = [], audio = null, isN
     heard = String(await deps.transcribe(audio) || '').trim();
     said = [said, heard].filter(Boolean).join(' ');
   }
+  // Answer in the language they wrote in (see lang.js).
+  const lang = chooseLang(said, state, who);
+  state.lang = lang;
+  const user = { ...who, lang };
 
   // A book they're looking for: "anyone have Piranesi?", or a voice note saying so.
   const offerAnswer = !images.length && state.offer ? readOffer(said, state.offer) : null;
@@ -399,7 +416,7 @@ export async function handleMessage({ user, text, images = [], audio = null, isN
   }
 
   let out;
-  if (isNew && !images.length && !wanted) out = { state, replies: [welcome(user)] };
+  if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state, replies: [welcome(user, lang)] };
   else if (images.length) {
     const quota = deps.usePhotoScans ? await deps.usePhotoScans(user, images.length) : { ok: true };
     out = quota.ok
@@ -409,13 +426,13 @@ export async function handleMessage({ user, text, images = [], audio = null, isN
   else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);
   else if (wanted) out = await handleFind(user, wanted, deps, state);
   else if (WANTS_LINK.test(said) && deps.signInLink) {
-    out = { state, replies: [`Here's your shelf on the web (the link signs you in, so don't share it): ${await deps.signInLink(user)}`] };
+    out = { state, replies: [say(lang, "Here's your shelf on the web (the link signs you in, so don't share it): {url}", { url: await deps.signInLink(user) })] };
   } else if (said && (state.pending?.length || state.recent_dupes?.length)) out = await handleConfirmation(user, said, deps, state);
-  else if (audio && !heard) out = { state, replies: ["Sorry, I couldn't make out that voice note. Try again, or type it."] };
-  else out = { state, replies: [HELP] };
+  else if (audio && !heard) out = { state, replies: [say(lang, "Sorry, I couldn't make out that voice note. Try again, or type it.")] };
+  else out = { state, replies: [help(lang)] };
   await deps.saveState(user, { ...out.state, updated_at: new Date().toISOString() });
   if (!heard) return { replies: out.replies };
   const [first, ...more] = out.replies;
-  const prefix = `(Heard: "${heard}")`;
+  const prefix = say(lang, '(Heard: "{heard}")', { heard });
   return { replies: [typeof first === 'string' ? `${prefix}\n\n${first}` : prefix, ...(typeof first === 'string' ? [] : [first]), ...more] };
 }
