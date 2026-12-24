@@ -3,9 +3,11 @@ import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
+import { depositNote } from "../shared/deposits.js";
 import { alertDate, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
+const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 async function sendEmail({ to, subject, html }) {
   html = appendUnsubscribeLink(html, to);
   const res = await fetch("https://api.resend.com/emails", {
@@ -47,7 +49,8 @@ var stdin_default = (async (req) => {
         { key: `due_soon:${book.id}:${book.due_date}` }
       );
       if (!hasInbox(book.borrower_email)) continue;
-      const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = emailKit(await emailLang(api, book.borrower_email, lib?.owner_email));
+      const kit = emailKit(await emailLang(api, book.borrower_email, lib?.owner_email));
+      const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = kit;
       const lenderName = lib?.owner_name || t("your friend");
       const dueDateFormatted = formatDate(book.due_date, {
         weekday: "long",
@@ -67,7 +70,9 @@ var stdin_default = (async (req) => {
             author: book.author,
             cover: book.cover_image,
             metaHtml: [t("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }), t("Borrowed from {lenderName}", { lenderName: esc(lenderName) })]
-          }) + paragraph(t("If you need more time, reach out to {lenderName} to arrange an extension.", { lenderName: esc(lenderName) })) + signoff(t("Happy reading!"))
+          }) + await depositNote(api, book, "borrower", kit) + paragraph(t("If you need more time, you can request an extension right from Shelf. {lenderName} gets a prompt to approve it.", { lenderName: esc(lenderName) })),
+          cta: { label: t("Request an extension"), url: `${appUrl}/dashboard?tab=lending` },
+          afterCtaHtml: signoff(t("Happy reading!"))
         })
       });
       sent++;

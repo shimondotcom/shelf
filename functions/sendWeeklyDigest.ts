@@ -2,6 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
 import { paragraph, sectionTitle, coverGrid, esc, escUrl } from "./shared/emailLayout.ts";
 import { emailKit, userLang } from "./shared/emailLanguage.ts";
+import { hasInbox } from "./shared/whatsappAlerts.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -174,9 +175,9 @@ Deno.serve(async (req) => {
     for (const email of recipientEmails) {
       const events = byRecipient[email] || [];
 
-      // Skip recipients who have unsubscribed from marketing emails, but
+      // Skip recipients with no inbox or who unsubscribed from marketing emails, but
       // still mark their queued events processed so the queue drains.
-      if (await shouldSkipEmail(api, email, "marketing")) {
+      if (!hasInbox(email) || await shouldSkipEmail(api, email, "marketing")) {
         for (const id of events.map(e => e.id)) {
           await api.asServiceRole.entities.NotificationQueue.update(id, {
             status: 'processed',

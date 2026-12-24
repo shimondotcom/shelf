@@ -96,7 +96,7 @@ const FRIENDS_ONBOARDING_HTML = renderEmail({
     paragraph("Shelf really comes to life when you can browse, borrow, and lend books within your own circle. Having just a few friends connected makes it much easier to find your next great read or share your own collection."),
   cta: { label: "Add your friends", url: "{{app_url}}/friends" },
   afterCtaHtml:
-    paragraph("It only takes a moment to send an invite. Why not add 3 of your book-loving friends today?", { margin: "16px 0 0" }) +
+    paragraph("The quickest way is WhatsApp: get your invite message on the Friends page and send it to 3 friends who love books. They tap the link and press send, and you're connected.", { margin: "16px 0 0" }) +
     signoff("Happy reading,"),
   footerNote: "You're receiving this because you recently joined Shelf.",
 });

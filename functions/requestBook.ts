@@ -1,6 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { activeMembership } from "./shared/groups.ts";
-import { paragraph, strong } from "./shared/emailLayout.ts";
+import { callout, paragraph, strong } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 import { areFriends, depositsEnabled } from "./shared/deposits.ts";
@@ -8,9 +8,9 @@ import { areFriends, depositsEnabled } from "./shared/deposits.ts";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 
-async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, bookAuthor = '', bookCover = '', appUrl, phone, phoneType }) {
+async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, bookAuthor = '', bookCover = '', appUrl, phone, phoneType, canAskDeposit = false }) {
   const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(lang);
-  const dashboardUrl = `${appUrl || 'https://shelf.is'}/dashboard?tab=requests`;
+  const dashboardUrl = `${appUrl || 'https://shelf.is'}/dashboard?tab=lending`;
   const phoneLine = phone
     ? paragraph(phoneType === 'whatsapp'
         ? t("You can reach them at {phone} (WhatsApp).", { phone: strong(phone) })
@@ -25,7 +25,8 @@ async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, 
       paragraph(t("{borrowerName} would like to borrow this book from your shelf.", { borrowerName: strong(borrowerName) })) +
       bookCard({ title: bookTitle, author: bookAuthor, cover: bookCover }) +
       phoneLine +
-      paragraph(t("Approve or decline the request from your dashboard.")),
+      (canAskDeposit ? callout(t("You aren't friends with {borrowerName} on Shelf, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.", { borrowerName: strong(borrowerName) })) : '') +
+      paragraph(t("Approve or decline the request on your Lending page.")),
     cta: { label: t("Review request"), url: dashboardUrl },
   });
   const res = await fetch("https://api.resend.com/emails", {
@@ -39,7 +40,7 @@ async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, 
 
 async function sendBorrowerConfirmationEmail({ lang, to, borrowerName, ownerName, bookTitle, bookAuthor = '', bookCover = '', appUrl }) {
   const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(lang);
-  const dashboardUrl = `${appUrl || 'https://shelf.is'}/dashboard?tab=borrowed-books`;
+  const dashboardUrl = `${appUrl || 'https://shelf.is'}/dashboard?tab=browse`;
   const html = renderEmail({
     preheader: t("We've let {ownerName} know. You'll hear back once they respond.", { ownerName: ownerName || t('the owner') }),
     eyebrow: t("Request sent"),
@@ -48,8 +49,8 @@ async function sendBorrowerConfirmationEmail({ lang, to, borrowerName, ownerName
       greeting(borrowerName) +
       paragraph(t("Your request to borrow this book from {ownerName} has been sent.", { ownerName: strong(ownerName || t('the owner')) })) +
       bookCard({ title: bookTitle, author: bookAuthor, cover: bookCover }) +
-      paragraph(t("You'll be notified once they approve or decline it. You can track your requests from your dashboard.")),
-    cta: { label: t("View my requests"), url: dashboardUrl },
+      paragraph(t("We'll let you know when they approve or decline it.")),
+    cta: { label: t("Browse more books"), url: dashboardUrl },
   });
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -133,7 +134,7 @@ Deno.serve(async (req) => {
         recipient_email: ownerEmail,
         type: 'borrow_requested',
         title: 'New borrow request',
-        message: `${borrowerName} requested to borrow "${book.title}". Approve or decline it from your dashboard.`,
+        message: `${borrowerName} requested to borrow "${book.title}". Approve or decline it on your Lending page.`,
         book_id,
         book_title: book.title,
         read: false,
@@ -155,6 +156,7 @@ Deno.serve(async (req) => {
         appUrl: Deno.env.get("APP_URL"),
         phone: user.phone_number,
         phoneType: user.phone_type,
+        canAskDeposit: stranger,
       }).catch((e) => console.error('Failed to send borrow request email', e?.message));
     }
 

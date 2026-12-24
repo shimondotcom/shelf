@@ -15,7 +15,7 @@
 // Off unless DEPOSITS_ENABLED=true and Stripe is set up.
 import { billingEnabled } from './plans.ts';
 import { stripe as stripeApi } from './stripe.ts';
-import { paragraph, esc } from './emailLayout.ts';
+import { callout, esc, link, paragraph } from './emailLayout.ts';
 import { emailKit, emailLang, userLang } from './emailLanguage.ts';
 import { alertDate, hasInbox, sendAlert } from './whatsappAlerts.ts';
 
@@ -172,19 +172,41 @@ export async function notifyDeposit(api: any, kind: string, d: any) {
 
     const key = Deno.env.get('RESEND_API_KEY');
     if (!key || !hasInbox(to)) return;
-    const { t, subjectLine, formatDate, renderEmail } = emailKit(await emailLang(api, to));
+    const { t, subjectLine, formatDate, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, to));
+    const book = await api.asServiceRole.entities.Book.get(d.book_id).catch(() => null);
+    const name = SENT_TO[kind] === 'borrower' ? d.borrower_name : d.lender_name;
     const m = MESSAGES[kind](t, Object.fromEntries(Object.entries({ ...vars, due: chargeOn ? formatDate(chargeOn) : '' }).map(([k, x]) => [k, esc(x)])));
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify({
         from: 'Shelf <hello@shelf.is>', to: [to], subject: subjectLine(m.title),
-        html: renderEmail({ preheader: m.title, eyebrow: t('Deposit'), heading: m.title, bodyHtml: paragraph(m.text), cta: { label: m.cta, url: depositUrl(d.id) } }),
+        html: renderEmail({ preheader: m.title, eyebrow: t('Deposit'), heading: m.title, bodyHtml: greeting(name) + paragraph(m.text) + bookCard({ title: d.book_title, author: book?.author, cover: book?.cover_image }), cta: { label: m.cta, url: depositUrl(d.id) } }),
       }),
     });
     if (!res.ok) console.error('deposit email failed', kind, await res.text());
   } catch (e) {
     console.error('notifyDeposit', kind, e?.message);
+  }
+}
+
+// The line about the deposit in an ordinary loan email (confirmation, reminders), as HTML.
+// Empty when the loan has no deposit. Once the lender reports the book as not returned, the
+// emails above take over. Never throws, so a reminder still goes out without it.
+export async function depositNote(api: any, book: any, role: 'borrower' | 'lender', { t, formatDate }: any): Promise<string> {
+  try {
+    if (!depositsEnabled() || !book?.id) return '';
+    const d = await openDepositForBook(api.asServiceRole.entities, book);
+    if (d?.status !== 'active') return '';
+    const amount = esc(money(d.amount, d.currency));
+    const from = claimableFrom(d, book);
+    const text = role === 'borrower'
+      ? t("This loan has a {amount} deposit. Your card is charged only if the book never comes back, and we'd write to you {days} days before.", { amount, days: CONTEST_DAYS })
+      : t("This loan has a {amount} deposit. Mark the book as returned when it's back, and the deposit is released. If it never comes back, you can report that from {date}.", { amount, date: esc(formatDate(from, { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })) });
+    return callout(`${text} ${link(t('See the deposit'), depositUrl(d.id))}`);
+  } catch (e) {
+    console.error('depositNote', e?.message);
+    return '';
   }
 }
 

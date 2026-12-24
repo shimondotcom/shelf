@@ -1,6 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, userLang } from "./shared/emailLanguage.ts";
+import { hasInbox } from "./shared/whatsappAlerts.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -76,7 +77,7 @@ Deno.serve(async (req) => {
     let emailsSent = 0;
     for (const book of stale) {
       const ownerEmail = book.owner_email;
-      if (!ownerEmail) continue;
+      if (!hasInbox(ownerEmail)) continue;
       const kit = emailKit(langByEmail[ownerEmail.toLowerCase()]);
       const { t, subjectLine } = kit;
       try {
