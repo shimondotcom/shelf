@@ -26,6 +26,7 @@ Stack: React + Vite on **Vercel**, **Supabase** (Postgres, auth, storage), **Res
   - Emails go out in the recipient's language (`users.locale`, set at sign-up and in the profile): build them with `emailKit(await emailLang(api, to))` from `functions/shared/emailLanguage.ts` and add the Hebrew to `emailHebrew.ts`.
   - The sign-in code emails come from `scripts/auth-emails.mjs` and must be pasted into the Supabase dashboard (`supabase/templates/README.md`).
 - **Billing (Shelf Plus):** Stripe, on only when `STRIPE_SECRET_KEY` is set (off = unlimited, for self-hosters). Limits and prices in `functions/shared/plans.ts`; Stripe calls in `functions/shared/stripe.ts` (no SDK); webhook `api/billing/webhook.js` writes `subscriptions`; AI photo scans are counted in `usage_events`. Gate new paid features with `planFor`.
+- **WhatsApp numbers:** `whatsapp_links` (server-only) says which account a number belongs to; `users.phone_number` is just typed contact info, never trust it as identity. Web accounts connect at `/connect-whatsapp` (shown after sign-in) by sending Dewey a one-time code, handled in `server/agent/link.js`. The SQL function `link_whatsapp` joins a WhatsApp-only account into a web one by rewriting every `*_email` column, so new tables that name people by email are covered, but add any "only one per person" rule there.
 - **AI:** `server/llm.js` (Claude Sonnet via Vercel AI Gateway), used by `extractBooksFromShelf`.
 
 ## Secrets
