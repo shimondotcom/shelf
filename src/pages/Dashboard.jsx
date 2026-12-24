@@ -20,7 +20,7 @@ import EmptyNote from "../components/EmptyNote";
 import NotificationsPopover from "../components/NotificationsPopover";
 import ShelfTour from "../components/ShelfTour";
 import PullToRefresh from "../components/PullToRefresh";
-import { WhatsAppBanner } from "@/components/WhatsAppCard";
+import WhatsAppBanner from "@/components/WhatsAppBanner";
 import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
 import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
