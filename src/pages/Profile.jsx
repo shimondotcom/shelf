@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link, useNavigate } from "react-router-dom";
-import { LogOut, Trash2, Save, User, Copy, Check } from "lucide-react";
+import { LogOut, Trash2, Save, Copy, Check } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/lib/AuthContext";
 import BorrowerScore from "@/components/BorrowerScore";
-import PastLoans from "@/components/PastLoans";
+import ProfilePhoto from "@/components/ProfilePhoto";
 import PlanCard from "@/components/billing/PlanCard";
 import { WhatsAppCard } from "@/components/WhatsAppCard";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -112,19 +112,13 @@ export default function Profile() {
 
       <div className="max-w-lg lg:max-w-5xl mx-auto px-4 lg:px-8 py-12 md:pt-6 lg:pb-8">
         <div className="flex items-center gap-4 mb-8">
-          <div className="w-14 h-14 rounded-full bg-accent flex items-center justify-center">
-            {user.avatar_url
-              ? <img src={user.avatar_url} alt={t("avatar")} className="w-14 h-14 rounded-full object-cover" />
-              : <User className="w-6 h-6 text-primary" />
-            }
-          </div>
-          <div>
+          <ProfilePhoto>
             <h1 className="font-fraunces text-2xl font-medium">{user.full_name || t("Your Profile")}</h1>
-            <p className="text-sm text-muted-foreground">{user.email}</p>
+            <p className="text-sm text-muted-foreground truncate">{user.email}</p>
             <BorrowerScore email={user.email} />
-          </div>
+          </ProfilePhoto>
           {/* Phones have this in the header */}
-          <Button variant="outline" size="sm" className="hidden md:inline-flex ms-auto gap-1.5" onClick={signOut}>
+          <Button variant="outline" size="sm" className="hidden md:inline-flex ms-auto shrink-0 gap-1.5" onClick={signOut}>
             <LogOut className="w-4 h-4" /> {t("Sign out")}
           </Button>
         </div>
@@ -261,12 +255,6 @@ export default function Profile() {
         </div>
 
         <PlanCard />
-
-        {/* Lending history */}
-        <div className="mt-8">
-          <h2 className="font-fraunces text-lg font-medium mb-3">{t("Past loans")}</h2>
-          <PastLoans stacked />
-        </div>
 
         {/* Danger zone */}
         <div className="mt-8 bg-card border border-destructive/30 rounded-2xl p-6">
