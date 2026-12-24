@@ -306,7 +306,6 @@ export const messages = {
   // Reviews
   "Review": "ביקורת",
   "For the book": "על הספר",
-  "A lender": "מי שהשאיל/ה לכם ספר",
   "You received a {rating}-star review on Shelf": "קיבלתם ביקורת ב-Shelf: {rating} מתוך 5 כוכבים",
   "You got a review on Shelf": "קיבלתם ביקורת ב-Shelf",
   "{reviewer} just left you a {rating}-star review for &ldquo;{bookTitle}&rdquo; on Shelf.": "קיבלתם ב-Shelf ביקורת מ{reviewer} על &ldquo;{bookTitle}&rdquo;: {rating} מתוך 5 כוכבים.",

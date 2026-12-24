@@ -12,7 +12,7 @@ const FIRST = 10;
 const COLUMNS = "md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_9.5rem_15rem]";
 
 // Books this person lent or borrowed that have come back, with the borrower's rating of
-// the book and the lender's rating of the borrower. Change refreshKey to load again.
+// the book and what the two people thought of each other. Change refreshKey to load again.
 export default function PastLoans({ refreshKey = 0 }) {
   const [loans, setLoans] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -35,9 +35,11 @@ export default function PastLoans({ refreshKey = 0 }) {
     patch(loan.id, { book_rating: rating });
   };
 
-  const rateBorrower = async (loan, rating) => {
-    await api.functions.invoke("submitReview", { lending_history_id: loan.id, rating });
-    patch(loan.id, { borrower_rating: rating });
+  // Each side of a loan rates the other.
+  const ratePerson = async (loan, rating) => {
+    const about = loan.role === "lender" ? "borrower" : "lender";
+    await api.functions.invoke("submitReview", { lending_history_id: loan.id, about, rating });
+    patch(loan.id, { [`${about}_rating`]: rating });
   };
 
   if (!loans) {
@@ -86,7 +88,7 @@ export default function PastLoans({ refreshKey = 0 }) {
           <div>{t("Ratings")}</div>
         </div>
         {visible.map((loan) => (
-          <LoanRow key={loan.id} loan={loan} onRateBook={rateBook} onRateBorrower={rateBorrower} />
+          <LoanRow key={loan.id} loan={loan} onRateBook={rateBook} onRatePerson={ratePerson} />
         ))}
       </div>
 
@@ -99,7 +101,7 @@ export default function PastLoans({ refreshKey = 0 }) {
   );
 }
 
-function LoanRow({ loan, onRateBook, onRateBorrower }) {
+function LoanRow({ loan, onRateBook, onRatePerson }) {
   const lent = loan.role === "lender";
   const cell = "ps-[52px] md:ps-0";
   const Arrow = lent ? ArrowUpRight : ArrowDownLeft;
@@ -141,8 +143,9 @@ function LoanRow({ loan, onRateBook, onRateBorrower }) {
             {loan.borrower_rating ? (
               <Rating label={t("The borrower")} value={loan.borrower_rating} />
             ) : (
-              <RatingInput label={t("Rate Borrower")} onSave={(n) => onRateBorrower(loan, n)} />
+              <RatingInput label={t("Rate Borrower")} onSave={(n) => onRatePerson(loan, n)} />
             )}
+            {loan.lender_rating && <Rating label={t("You as a lender")} value={loan.lender_rating} />}
           </>
         ) : (
           <>
@@ -150,6 +153,11 @@ function LoanRow({ loan, onRateBook, onRateBorrower }) {
               <Rating label={t("Your rating of the book")} value={loan.book_rating} />
             ) : (
               <RatingInput label={t("How was the book?")} onSave={(n) => onRateBook(loan, n)} />
+            )}
+            {loan.lender_rating ? (
+              <Rating label={t("The lender")} value={loan.lender_rating} />
+            ) : (
+              <RatingInput label={t("Rate the lender")} onSave={(n) => onRatePerson(loan, n)} />
             )}
             {loan.borrower_rating && <Rating label={t("You as a borrower")} value={loan.borrower_rating} />}
           </>
@@ -166,8 +174,8 @@ const Rating = ({ label, value }) => (
   </div>
 );
 
-// Pick the stars, then submit. A submitted rating can't be changed here, and the borrower
-// is told about theirs, so a stray tap shouldn't be enough to send one.
+// Pick the stars, then submit. A submitted rating can't be changed here, and the other
+// person is told about theirs, so a stray tap shouldn't be enough to send one.
 function RatingInput({ label, onSave }) {
   const [rating, setRating] = useState(0);
   const [saving, setSaving] = useState(false);

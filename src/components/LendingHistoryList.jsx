@@ -23,7 +23,7 @@ export default function LendingHistoryList({ bookId }) {
     setHistory(h.sort((a, b) => new Date(b.checked_out_date) - new Date(a.checked_out_date)));
     const map = {};
     for (const r of reviews) {
-      if (r.lending_history_id) map[r.lending_history_id] = r;
+      if (r.lending_history_id && r.about !== "lender") map[r.lending_history_id] = r;
     }
     setReviewsByHistory(map);
     setCurrentUser(me);

@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/lib/AuthContext";
-import BorrowerScore from "@/components/BorrowerScore";
 import ProfilePhoto from "@/components/ProfilePhoto";
+import ProfileRatings from "@/components/ProfileRatings";
 import PlanCard from "@/components/billing/PlanCard";
 import { WhatsAppCard } from "@/components/WhatsAppCard";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -115,7 +115,7 @@ export default function Profile() {
           <ProfilePhoto>
             <h1 className="font-fraunces text-2xl font-medium">{user.full_name || t("Your Profile")}</h1>
             <p className="text-sm text-muted-foreground truncate">{user.email}</p>
-            <BorrowerScore email={user.email} />
+            <ProfileRatings />
           </ProfilePhoto>
           {/* Phones have this in the header */}
           <Button variant="outline" size="sm" className="hidden md:inline-flex ms-auto shrink-0 gap-1.5" onClick={signOut}>
