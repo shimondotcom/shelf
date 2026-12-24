@@ -22,7 +22,13 @@ export function chooseLang(text, state = {}, user = {}) {
   return detectLang(text) || state.lang || (String(user.locale || '').startsWith('he') ? 'he' : 'en');
 }
 
-const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] === undefined ? m : String(vars[k])));
+// A Hebrew prefix letter takes a hyphen only before Latin letters or digits: "למאיה",
+// but "ל-Sam" and "ל-3" (same rule as src/i18n). Write the Hebrew without the hyphen.
+const fill = (s, vars) => s.replace(/([א-ת]?)\{(\w+)\}/g, (m, prefix, k) => {
+  if (vars[k] === undefined) return m;
+  const v = String(vars[k]);
+  return prefix + (prefix && /^[A-Za-z0-9]/.test(v) ? '-' : '') + v;
+});
 
 export function say(lang, en, vars = {}) {
   const s = lang === 'he' && HE[en] !== undefined ? HE[en] : en;
