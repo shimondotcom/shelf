@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link } from "react-router-dom";
-import { UserPlus, Users, ArrowLeft, Loader2, Link2, Copy, Check, ExternalLink, AlertCircle } from "lucide-react";
+import { UserPlus, Users, ArrowLeft, Loader2, Copy, Check, ExternalLink, AlertCircle } from "lucide-react";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -134,64 +134,65 @@ export default function Friends() {
           </p>
         </div>
 
-        {/* Share link */}
-        <div className="bg-card border border-border rounded-2xl p-5">
-          <p className="text-sm font-medium mb-1 flex items-center gap-1.5">
-            <Link2 className="w-4 h-4 text-primary" /> {t("Share your shelf")}
-          </p>
-          <p className="text-xs text-muted-foreground mb-3">
-            {t("Anyone with this link can view your public shelf and request to borrow books.")}
-          </p>
-          {user?.username ? (
-            <>
+        {/* Ways to invite: WhatsApp first, the shelf link and email beside it */}
+        <div className="md:col-span-2 bg-card border border-border rounded-2xl grid grid-cols-1 md:grid-cols-2">
+          <div className="p-5">
+            <WhatsAppInvite />
+          </div>
+
+          <div className="border-t md:border-t-0 md:border-s border-border divide-y divide-border">
+            <div className="p-5">
+              <p className="text-sm font-medium mb-1">{t("Add a friend by email")}</p>
+              <p className="text-xs text-muted-foreground mb-3">
+                {t("They'll receive an email with a preview of your books and a link to browse your shelf.")}
+              </p>
               <div className="flex gap-2">
-                <Input value={shelfUrl} readOnly className="flex-1 text-muted-foreground" />
-                <Button onClick={handleCopyLink} variant="outline" className="gap-1.5 shrink-0">
-                  {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
-                  {copied ? t("Copied") : t("Copy")}
+                <Input
+                  type="email"
+                  placeholder="friend@example.com"
+                  value={inviteEmail}
+                  onChange={(e) => { setInviteEmail(e.target.value); setSentMsg(""); }}
+                  onKeyDown={(e) => e.key === "Enter" && sendRequest()}
+                  className="flex-1"
+                />
+                <Button onClick={sendRequest} variant="outline" disabled={sending || !inviteEmail.trim()} className="gap-1.5 shrink-0">
+                  {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
+                  {t("Add")}
                 </Button>
               </div>
-              <a href={shelfUrl} target="_blank" rel="noopener noreferrer">
-                <Button variant="ghost" size="sm" className="mt-2 gap-1.5 text-primary hover:text-primary">
-                  <ExternalLink className="w-3.5 h-3.5" /> {t("View public profile")}
-                </Button>
-              </a>
-            </>
-          ) : (
-            <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg p-3">
-              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-              <p className="text-xs text-amber-700">
-                {rich("Set a username on your <0>profile</0> to get a shareable link to your public shelf.", {}, [<Link to="/profile" className="font-medium underline" />])}
-              </p>
+              {sentMsg && <p className="text-xs mt-2 text-muted-foreground">{sentMsg}</p>}
             </div>
-          )}
-        </div>
 
-        <div className="bg-card border border-border rounded-2xl p-5 md:row-span-2 md:self-stretch">
-          <WhatsAppInvite />
-        </div>
-
-        {/* Add friend */}
-        <div className="bg-card border border-border rounded-2xl p-5">
-          <p className="text-sm font-medium mb-3">{t("Add a friend by email")}</p>
-          <div className="flex gap-2">
-            <Input
-              type="email"
-              placeholder="friend@example.com"
-              value={inviteEmail}
-              onChange={(e) => { setInviteEmail(e.target.value); setSentMsg(""); }}
-              onKeyDown={(e) => e.key === "Enter" && sendRequest()}
-              className="flex-1"
-            />
-            <Button onClick={sendRequest} disabled={sending || !inviteEmail.trim()} className="gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90">
-              {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-              {t("Add")}
-            </Button>
+            <div className="p-5">
+              <div className="flex items-baseline justify-between gap-3 mb-1">
+                <p className="text-sm font-medium">{t("Share your shelf")}</p>
+                {user?.username && (
+                  <a href={shelfUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline inline-flex items-center gap-1 shrink-0">
+                    {t("View public profile")} <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground mb-3">
+                {t("Anyone with this link can view your public shelf and request to borrow books.")}
+              </p>
+              {user?.username ? (
+                <div className="flex gap-2">
+                  <Input value={shelfUrl} readOnly dir="ltr" className="flex-1 text-muted-foreground" />
+                  <Button onClick={handleCopyLink} variant="outline" className="gap-1.5 shrink-0">
+                    {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                    {copied ? t("Copied") : t("Copy")}
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg p-3">
+                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <p className="text-xs text-amber-700">
+                    {rich("Set a username on your <0>profile</0> to get a shareable link to your public shelf.", {}, [<Link to="/profile" className="font-medium underline" />])}
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
-          {sentMsg && <p className="text-xs mt-2 text-muted-foreground">{sentMsg}</p>}
-          <p className="text-xs text-muted-foreground mt-3">
-            {t("They'll receive an email with a preview of your books and a link to browse your shelf.")}
-          </p>
         </div>
 
         <div className="md:col-span-2 empty:hidden">

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, Loader2, MessageCircle, RefreshCw } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,7 @@ import { t } from "@/i18n";
 
 // The same invite Dewey hands out in the chat: a message with a link that opens WhatsApp.
 // Pressing send there creates the person's account and connects them, with no approval
-// step. With groupId it's the group's link, otherwise your own.
+// step. With groupId it's the group's link, otherwise your own, which shows right away.
 export default function WhatsAppInvite({ groupId }) {
   const confirm = useConfirm();
   const [message, setMessage] = useState("");
@@ -27,6 +27,10 @@ export default function WhatsAppInvite({ groupId }) {
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (!groupId) load();
+  }, [groupId]);
 
   const copy = async () => {
     try {
@@ -50,7 +54,7 @@ export default function WhatsAppInvite({ groupId }) {
   return (
     <div>
       <p className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
-        <MessageCircle className="w-4 h-4 text-muted-foreground" /> {t("Invite on WhatsApp")}
+        <MessageCircle className={`w-4 h-4 ${groupId ? "text-muted-foreground" : "text-primary"}`} /> {t("Invite on WhatsApp")}
       </p>
       <p className="text-xs text-muted-foreground mb-3">
         {groupId
@@ -72,12 +76,14 @@ export default function WhatsAppInvite({ groupId }) {
               {copied ? t("Copied") : t("Copy")}
             </Button>
             {!groupId && (
-              <Button type="button" variant="ghost" onClick={reset} disabled={busy} className="gap-1.5 text-muted-foreground">
+              <Button type="button" variant="ghost" onClick={reset} disabled={busy} className="gap-1.5 px-2 text-xs text-muted-foreground">
                 <RefreshCw className="w-3.5 h-3.5" /> {t("Create new link")}
               </Button>
             )}
           </div>
         </>
+      ) : !groupId && !error ? (
+        <div className="h-36 rounded-xl bg-muted animate-pulse" />
       ) : (
         <Button type="button" variant="outline" onClick={() => load()} disabled={busy} className="gap-1.5">
           {busy && <Loader2 className="w-4 h-4 animate-spin" />}
