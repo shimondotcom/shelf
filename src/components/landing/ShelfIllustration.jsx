@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Check, Bell } from "lucide-react";
-import { rich, t } from "@/i18n";
+import { lang, rich, t } from "@/i18n";
 
 // Hero illustration: a real-looking shelf of spines, one book "out on loan",
 // plus two floating cards that show what Shelf does (requests + reminders).
@@ -15,6 +15,11 @@ const SPINES = [
   { t: t("The Odyssey"), h: 94, w: 30, c: "bg-[#7A4B2A]", tc: "text-[#F3EBDD]" },
   { t: t("Frankenstein"), h: 88, w: 24, c: "bg-ink", tc: "text-marigold" },
 ];
+
+// Sideways, as on a real spine. Chinese stands upright instead, one character per line.
+const TITLE = lang === "zh"
+  ? { className: "leading-[1.15] break-all", style: { width: "1em" } }
+  : { className: "whitespace-nowrap", style: { writingMode: "vertical-rl", transform: "rotate(180deg)" } };
 
 function Spine({ s, i }) {
   if (s.gap) {
@@ -37,8 +42,8 @@ function Spine({ s, i }) {
     >
       <span className="absolute top-2 inset-x-1 h-px bg-current opacity-20" />
       <span
-        className={`font-fraunces text-[11px] font-semibold tracking-wide ${s.tc} whitespace-nowrap`}
-        style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+        className={`font-fraunces text-[11px] font-semibold ${lang === "zh" ? "" : "tracking-wide"} ${s.tc} ${TITLE.className}`}
+        style={TITLE.style}
       >
         {s.t}
       </span>

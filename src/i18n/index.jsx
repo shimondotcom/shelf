@@ -94,6 +94,8 @@ export const dir = isRtl ? "rtl" : "ltr";
 export const locale = settings.locale;
 const plurals = new Intl.PluralRules(lang);
 
+// One file per language; only the one in use is downloaded.
+const dictionaries = import.meta.glob("./*.js");
 let messages = {};
 let serverPatterns = [];
 let dateLocale;
@@ -102,7 +104,7 @@ export async function loadLanguage() {
   document.documentElement.lang = lang;
   document.documentElement.dir = dir;
   if (lang === "en") return;
-  const dictionary = await import(`./${lang}.js`);
+  const dictionary = await dictionaries[`./${lang}.js`]();
   // Keep prefixes like ב-Shelf on one line (U+2060 stops a break after the hyphen).
   messages = Object.fromEntries(
     Object.entries(dictionary.messages).map(([en, text]) => [
