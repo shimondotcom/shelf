@@ -346,9 +346,9 @@ test('a voice note asking for a book is understood', async () => {
   assert.match(r.replies[0], /Ari \(Book Club\) has Thinking, Fast and Slow, but it's lent out right now\. Want me to tell you when it's back\?/);
 });
 
-test('every Dewey message has Hebrew', async () => {
+test('every Dewey message is in every language', async () => {
   const { readFileSync, readdirSync } = await import('node:fs');
-  const { HE } = await import('../server/agent/he.js');
+  const { REPLIES } = await import('../server/agent/lang.js');
   const files = [...readdirSync('server/agent').filter((f) => f.endsWith('.js') && f !== 'lang.js').map((f) => `server/agent/${f}`), 'api/agent/twilio.js'];
   const missing = [];
   const str = String.raw`(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")`;
@@ -358,7 +358,7 @@ test('every Dewey message has Hebrew', async () => {
     for (const m of src.matchAll(call)) {
       for (const s of m.slice(2).filter((x) => x !== undefined)) {
         const key = s.replace(/\\(['"\\])/g, '$1');
-        if (HE[key] === undefined) missing.push(`${f}: ${key}`);
+        for (const lang in REPLIES) if (REPLIES[lang][key] === undefined) missing.push(`${lang} ${f}: ${key}`);
       }
     }
   }

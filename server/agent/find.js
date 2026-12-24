@@ -52,7 +52,15 @@ const who = (o) => (o.source === 'group' && o.group_name ? `${o.owner} (${o.grou
 
 export async function handleFind(user, query, deps, state) {
   const lang = user.lang;
-  const { mine = [], elsewhere = 0 } = await deps.findBooks(user, query);
+  let { mine = [], elsewhere = 0 } = await deps.findBooks(user, query);
+  // "Rayuela de Julio Cortázar": the "de" may be part of the title, so look for the whole
+  // thing first and split it only when nobody has that.
+  const split = !mine.length && !elsewhere && !query.author && ['es', 'fr', 'pt'].includes(lang) && query.title.match(/^(.+)\s(?:de |d['’])(\p{Lu}.+)$/u);
+  if (split) {
+    const shorter = { title: split[1].trim(), author: split[2].trim() };
+    const r = await deps.findBooks(user, shorter);
+    if (r.mine?.length || r.elsewhere) [query, mine, elsewhere] = [shorter, r.mine || [], r.elsewhere || 0];
+  }
   const name = mine[0]?.title?.split(':')[0] || query.title;
   const free = mine.filter((o) => o.status === 'available');
   const out = mine.filter((o) => o.status !== 'available');
