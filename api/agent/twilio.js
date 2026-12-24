@@ -40,7 +40,7 @@ export async function POST(request) {
   // WhatsApp senders get an account on first message; SMS numbers must already be on a profile.
   const { user, isNew } = await resolveSender({ from: inbound.from, profileName: params.ProfileName });
   if (!user) {
-    return twiml(`Hi, I'm Shelf! I don't know this number yet. Add it to your profile at ${APP_URL}/profile, then text me a photo of your books.`);
+    return twiml(`Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Add it to your profile at ${APP_URL}/profile, then text me a photo of your books.`);
   }
 
   waitUntil(respond(inbound, user, isNew));
