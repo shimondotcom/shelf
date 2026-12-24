@@ -293,7 +293,6 @@ const messages = {
   // Reviews
   "Review": "\u05D1\u05D9\u05E7\u05D5\u05E8\u05EA",
   "For the book": "\u05E2\u05DC \u05D4\u05E1\u05E4\u05E8",
-  "A lender": "\u05DE\u05D9 \u05E9\u05D4\u05E9\u05D0\u05D9\u05DC/\u05D4 \u05DC\u05DB\u05DD \u05E1\u05E4\u05E8",
   "You received a {rating}-star review on Shelf": "\u05E7\u05D9\u05D1\u05DC\u05EA\u05DD \u05D1\u05D9\u05E7\u05D5\u05E8\u05EA \u05D1-Shelf: {rating} \u05DE\u05EA\u05D5\u05DA 5 \u05DB\u05D5\u05DB\u05D1\u05D9\u05DD",
   "You got a review on Shelf": "\u05E7\u05D9\u05D1\u05DC\u05EA\u05DD \u05D1\u05D9\u05E7\u05D5\u05E8\u05EA \u05D1-Shelf",
   "{reviewer} just left you a {rating}-star review for &ldquo;{bookTitle}&rdquo; on Shelf.": "\u05E7\u05D9\u05D1\u05DC\u05EA\u05DD \u05D1-Shelf \u05D1\u05D9\u05E7\u05D5\u05E8\u05EA \u05DE{reviewer} \u05E2\u05DC &ldquo;{bookTitle}&rdquo;: {rating} \u05DE\u05EA\u05D5\u05DA 5 \u05DB\u05D5\u05DB\u05D1\u05D9\u05DD.",

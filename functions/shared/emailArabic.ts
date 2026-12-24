@@ -290,7 +290,6 @@ export const messages = {
   // Reviews
   "Review": "تقييم",
   "For the book": "عن كتاب",
-  "A lender": "أحد المُعيرين",
   "You received a {rating}-star review on Shelf": "وصلك تقييم {rating} من 5 على Shelf",
   "You got a review on Shelf": "وصلك تقييم على Shelf",
   "{reviewer} just left you a {rating}-star review for &ldquo;{bookTitle}&rdquo; on Shelf.": "ترك لك {reviewer} تقييم {rating} من 5 عن &ldquo;{bookTitle}&rdquo; على Shelf.",

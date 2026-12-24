@@ -290,7 +290,6 @@ export const messages = {
   // Reviews
   "Review": "评价",
   "For the book": "所借图书",
-  "A lender": "一位出借人",
   "You received a {rating}-star review on Shelf": "你在 Shelf 上收到一条 {rating} 星评价",
   "You got a review on Shelf": "你在 Shelf 上收到一条评价",
   "{reviewer} just left you a {rating}-star review for &ldquo;{bookTitle}&rdquo; on Shelf.": "{reviewer} 在 Shelf 上就《{bookTitle}》给了你 {rating} 星评价。",
