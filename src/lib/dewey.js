@@ -4,6 +4,14 @@
 export const DEWEY_PHONE = "+1 620 647 8408";
 export const DEWEY_URL = "https://wa.me/16206478408?text=Hi%20Dewey";
 
+// Opens the chat with a greeting typed in, in the visitor's language: Dewey answers in
+// the language people write to him in. DeweyQr.jsx holds the same links as QR codes.
+const GREETINGS = {
+  he: "היי דיואי", ar: "مرحبا ديوي", es: "Hola Dewey", fr: "Bonjour Dewey", de: "Hallo Dewey", hi: "नमस्ते ड्यूई", pt: "Oi Dewey", zh: "你好 Dewey",
+};
+export const deweyChatUrl = (lang) =>
+  GREETINGS[lang] ? `${DEWEY_URL.split("?")[0]}?text=${encodeURIComponent(GREETINGS[lang])}` : DEWEY_URL;
+
 // What the page of books (/s/:id) types into the chat. Dewey reads these
 // (server/agent/words.js, find.js), so change them together.
 const ASK = {

@@ -2,19 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { MessageCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { disconnectWhatsApp, getWhatsAppLink, maskPhone, setAlertChannel, skipWhatsAppStep, wantsWhatsAppStep } from "@/lib/whatsappLink";
+import { connectUrl, disconnectWhatsApp, maskPhone, setAlertChannel, setWhatsAppLink, skipWhatsAppStep, useWhatsAppLink, wantsWhatsAppStep } from "@/lib/whatsappLink";
 import { rich, t } from "@/i18n";
-
-const connectUrl = (next) => `/connect-whatsapp?again=1&next=${encodeURIComponent(next)}`;
-
-function useWhatsAppLink(enabled) {
-  const [link, setLink] = useState(null);
-  useEffect(() => {
-    if (!enabled) return;
-    getWhatsAppLink().then(setLink).catch((e) => console.error("Could not load the WhatsApp connection", e));
-  }, [enabled]);
-  return [link, setLink];
-}
 
 // Where borrow requests and due dates arrive. Emails link here (/profile#alerts).
 function AlertChannel({ channel, onChange }) {
@@ -69,7 +58,7 @@ function AlertChannel({ channel, onChange }) {
 
 // Profile: connect or disconnect, and choose where alerts arrive.
 export function WhatsAppCard({ onDisconnected }) {
-  const [link, setLink] = useWhatsAppLink(true);
+  const link = useWhatsAppLink();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   if (!link?.available) return null;
@@ -81,7 +70,7 @@ export function WhatsAppCard({ onDisconnected }) {
     try {
       await disconnectWhatsApp();
       onDisconnected?.(link.phone);
-      setLink({ ...link, status: "none", phone: null });
+      setWhatsAppLink({ ...link, status: "none", phone: null });
     } catch (e) {
       setError(e.message);
     } finally {
@@ -103,7 +92,7 @@ export function WhatsAppCard({ onDisconnected }) {
           : <Button asChild className="gap-2"><Link to={connectUrl("/profile")}><MessageCircle className="w-4 h-4" /> {t("Connect WhatsApp")}</Link></Button>}
       </div>
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
-      {linked && <AlertChannel channel={link.channel} onChange={(channel) => setLink({ ...link, channel })} />}
+      {linked && <AlertChannel channel={link.channel} onChange={(channel) => setWhatsAppLink({ ...link, channel })} />}
     </div>
   );
 }
@@ -112,7 +101,7 @@ export function WhatsAppCard({ onDisconnected }) {
 export function WhatsAppBanner({ user }) {
   const [hidden, setHidden] = useState(false);
   const wanted = wantsWhatsAppStep(user) && !hidden;
-  const [link] = useWhatsAppLink(wanted);
+  const link = useWhatsAppLink();
   if (!wanted || !link?.available || link.status === "linked") return null;
 
   const dismiss = () => {

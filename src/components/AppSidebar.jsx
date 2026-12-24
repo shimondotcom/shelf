@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { ShieldCheck } from "lucide-react";
 import { LogoMark } from "@/components/brand/Logo";
+import { SidebarDewey } from "@/components/TextDeweyLink";
 import { useAuth } from "@/lib/AuthContext";
 import { useNavBadges } from "@/lib/navBadges";
 import { NAV_ITEMS, dashboardTab } from "@/lib/navigation";
@@ -66,6 +67,8 @@ export default function AppSidebar() {
           </div>
         )}
       </nav>
+
+      <SidebarDewey />
 
       <div className="shrink-0 border-t border-border p-2">
         <Link
