@@ -77,7 +77,7 @@ export default function BookFilterBar({ query, onQueryChange, genre, onGenreChan
         onValueChange={onGenreChange}
         placeholder={t("Genre")}
         label={t("Filter by genre")}
-        triggerClassName="sm:w-44"
+        triggerClassName="sm:w-36 xl:w-44"
         options={[{ value: "all", label: t("All genres") }, ...genres.map((g) => ({ value: g, label: g }))]}
       />
       {/* On mobile, sort shares a row with the optional extra control (e.g. the friend filter). */}
@@ -88,11 +88,11 @@ export default function BookFilterBar({ query, onQueryChange, genre, onGenreChan
             onValueChange={onSortChange}
             placeholder={t("Sort by")}
             label={t("Sort by")}
-            triggerClassName="w-full sm:w-44"
+            triggerClassName="w-full sm:w-36 xl:w-44"
             options={SORT_OPTIONS}
           />
         </div>
-        {extraControl && <div className="flex-1 sm:hidden">{extraControl}</div>}
+        {extraControl && <div className="flex-1 sm:flex-none">{extraControl}</div>}
       </div>
     </div>
   );

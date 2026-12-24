@@ -83,6 +83,8 @@ export default function Profile() {
     setTimeout(() => setSaved(false), 2000);
   };
 
+  const signOut = () => api.auth.logout(window.location.origin);
+
   const handleDelete = async () => {
     await api.auth.deleteMe?.();
     logout(true);
@@ -90,7 +92,7 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-background">
-      <nav className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
+      <nav className="md:hidden border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
             <LogoMark className="w-7 h-7" />
@@ -101,14 +103,14 @@ export default function Profile() {
             variant="ghost"
             size="sm"
             className="gap-1.5 text-muted-foreground"
-            onClick={() => api.auth.logout(window.location.origin)}
+            onClick={signOut}
           >
             <LogOut className="w-4 h-4" /> {t("Sign out")}
           </Button>
         </div>
       </nav>
 
-      <div className="max-w-lg mx-auto px-4 py-12">
+      <div className="max-w-lg lg:max-w-5xl mx-auto px-4 lg:px-8 py-12 lg:py-8">
         <div className="flex items-center gap-4 mb-8">
           <div className="w-14 h-14 rounded-full bg-accent flex items-center justify-center">
             {user.avatar_url
@@ -121,7 +123,13 @@ export default function Profile() {
             <p className="text-sm text-muted-foreground">{user.email}</p>
             <BorrowerScore email={user.email} />
           </div>
+          {/* Phones have this in the header */}
+          <Button variant="outline" size="sm" className="hidden md:inline-flex ms-auto gap-1.5" onClick={signOut}>
+            <LogOut className="w-4 h-4" /> {t("Sign out")}
+          </Button>
         </div>
+
+        <div className="lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start">
 
         <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
           <div>
@@ -196,6 +204,7 @@ export default function Profile() {
           </Button>
         </div>
 
+        <div className="lg:[&>*:first-child]:mt-0">
         <WhatsAppCard onDisconnected={(phone) => { if (phoneNumber === phone) { setPhoneNumber(""); setPhoneType("regular"); } }} />
 
         {/* Language of the site and of emails */}
@@ -286,6 +295,8 @@ export default function Profile() {
               </div>
             </div>
           )}
+        </div>
+        </div>
         </div>
       </div>
     </div>
