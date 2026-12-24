@@ -342,4 +342,5 @@ export const messages = {
   "Someone from WhatsApp": "一位 WhatsApp 用户",
   "You also get this on WhatsApp.": "你在 WhatsApp 上也会收到这条消息。",
   "Choose where you get it": "选择在哪里接收",
+  "Get this on WhatsApp": "在 WhatsApp 上接收",
 };
