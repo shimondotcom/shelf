@@ -381,6 +381,7 @@ export const messages = {
   "Reading your books… this takes about half a minute.": "आपकी किताबें पढ़ी जा रही हैं… लगभग आधा मिनट लगेगा।",
   "We couldn't read any books in that photo. Try again closer, in good light, with the barcodes on the backs showing.": "इस फ़ोटो में कोई किताब नहीं पढ़ी जा सकी। अच्छी रोशनी में, पास से, पीछे के बारकोड दिखाते हुए दोबारा लें।",
   "Snap a photo of your books": "अपनी किताबों की फ़ोटो लें",
+  "Example: six books lying face down with their barcodes showing": "उदाहरण: छह किताबें उलटी रखी हुई, बारकोड दिखते हुए",
   "Lay your books face down so the barcodes on the backs show, and take a clear photo. We'll read the barcodes and identify each book.": "किताबें उलटी रखें ताकि पीछे के बारकोड दिखें, और साफ़ फ़ोटो लें। हम बारकोड पढ़कर हर किताब पहचानेंगे।",
   "For best results, photograph <0>about 6 books</0> at a time.": "अच्छे नतीजों के लिए एक बार में <0>लगभग 6 किताबों</0> की फ़ोटो लें।",
   "Something went wrong scanning your shelf. Please try again.": "शेल्फ़ स्कैन करने में गड़बड़ हुई। दोबारा कोशिश करें।",

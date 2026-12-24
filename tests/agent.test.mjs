@@ -404,7 +404,8 @@ test('the welcome buttons: find a book, lend my books, and then the other', asyn
   assert.match(yes.replies[0], /Asked Sam for Dune/);
   assert.match(yes.replies[1], /Text "lend"/);
   const lend = await handleMessage({ user, text: 'lend' }, deps);
-  assert.match(lend.replies[0], /face down/);
+  assert.match(lend.replies[0].text, /face down/);
+  assert.match(lend.replies[0].image, /\/dewey\/photo-example\.jpg$/);
   const typedHe = await handleMessage({ user, text: 'להשאיל ספרים' }, deps);
-  assert.match(typedHe.replies[0], /הפוכים/);
+  assert.match(typedHe.replies[0].text, /הפוכים/);
 });
