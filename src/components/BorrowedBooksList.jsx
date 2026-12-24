@@ -13,7 +13,7 @@ import ExtensionRequestModal from "./ExtensionRequestModal.jsx";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { formatDate, t } from "@/i18n";
 
-export default function BorrowedBooksList() {
+export default function BorrowedBooksList({ onReturned }) {
   const confirm = useConfirm();
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -43,6 +43,7 @@ export default function BorrowedBooksList() {
         return;
       }
       setBooks((prev) => prev.filter((b) => b.id !== book.id));
+      onReturned?.();
     } catch (e) {
       alert(e?.response?.data?.error || t("Couldn't mark this book as returned. Please try again."));
     } finally {
