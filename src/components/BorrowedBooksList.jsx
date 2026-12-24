@@ -83,7 +83,7 @@ export default function BorrowedBooksList({ onReturned }) {
   return (
     <div className="rounded-xl overflow-hidden">
       {/* Table Header */}
-      <div className="hidden md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_7.25rem_9.5rem_2rem] gap-4 px-4 py-3 bg-muted/50 rounded-t-xl text-xs font-medium text-muted-foreground border-b border-border">
+      <div className="hidden md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_8.25rem_9.5rem_2rem] gap-4 px-4 py-3 bg-muted/50 rounded-t-xl text-xs font-medium text-muted-foreground border-b border-border">
         <div>{t("Book")}</div>
         <div>{t("From")}</div>
         <div>{t("Due Date")}</div>
@@ -93,7 +93,7 @@ export default function BorrowedBooksList({ onReturned }) {
 
       {/* Table Rows */}
       {books.map((book) => (
-        <div key={book.id} className="grid grid-cols-[minmax(0,1fr)_2rem] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_7.25rem_9.5rem_2rem] gap-x-3 gap-y-2 md:gap-4 px-4 py-4 bg-card border-b border-border last:border-0 hover:bg-accent/30 transition-colors items-center">
+        <div key={book.id} className="grid grid-cols-[minmax(0,1fr)_2rem] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_8.25rem_9.5rem_2rem] gap-x-3 gap-y-2 md:gap-4 px-4 py-4 bg-card border-b border-border last:border-0 hover:bg-accent/30 transition-colors items-center">
           {/* Book */}
           <div className="col-start-1 row-start-1 md:col-start-auto md:row-start-auto flex items-center gap-3">
             {book.cover_image ? (
@@ -119,7 +119,7 @@ export default function BorrowedBooksList({ onReturned }) {
             <div className="whitespace-nowrap">
               {book.due_date ? (
                 <div className="flex items-center gap-1.5 text-sm">
-                  <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
+                  <Calendar className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
                   <span>{formatDate(parseDueDate(book.due_date), "MMM d, yyyy")}</span>
                 </div>
               ) : (

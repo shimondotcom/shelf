@@ -265,7 +265,7 @@ export default function Profile() {
         {/* Lending history */}
         <div className="mt-8">
           <h2 className="font-fraunces text-lg font-medium mb-3">{t("Past loans")}</h2>
-          <PastLoans />
+          <PastLoans stacked />
         </div>
 
         {/* Danger zone */}

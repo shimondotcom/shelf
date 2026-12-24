@@ -14,7 +14,8 @@ const COLUMNS = "md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_9.5rem_15rem]";
 
 // Books this person lent or borrowed that have come back, with the borrower's rating of
 // the book and the lender's rating of the borrower. Change refreshKey to load again.
-export default function PastLoans({ refreshKey = 0 }) {
+// `stacked` keeps the phone layout on wide screens, for narrow columns.
+export default function PastLoans({ stacked = false, refreshKey = 0 }) {
   const [loans, setLoans] = useState(null);
   const [failed, setFailed] = useState(false);
   const [show, setShow] = useState("all");
@@ -85,14 +86,14 @@ export default function PastLoans({ refreshKey = 0 }) {
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
       <div className="rounded-xl overflow-hidden">
-        <div className={`hidden md:grid ${COLUMNS} gap-4 px-4 py-3 bg-muted/50 text-xs font-medium text-muted-foreground border-b border-border`}>
+        <div className={`hidden ${stacked ? "" : "md:grid"} ${COLUMNS} gap-4 px-4 py-3 bg-muted/50 text-xs font-medium text-muted-foreground border-b border-border`}>
           <div>{t("Book")}</div>
           <div>{t("Lent or borrowed")}</div>
           <div>{t("Returned")}</div>
           <div>{t("Ratings")}</div>
         </div>
         {visible.map((loan) => (
-          <LoanRow key={loan.id} loan={loan} onRateBook={rateBook} onRateBorrower={setRatingLoan} />
+          <LoanRow key={loan.id} loan={loan} stacked={stacked} onRateBook={rateBook} onRateBorrower={setRatingLoan} />
         ))}
       </div>
 
@@ -115,14 +116,15 @@ export default function PastLoans({ refreshKey = 0 }) {
   );
 }
 
-function LoanRow({ loan, onRateBook, onRateBorrower }) {
+function LoanRow({ loan, stacked, onRateBook, onRateBorrower }) {
   const lent = loan.role === "lender";
+  const cell = stacked ? "ps-[52px]" : "ps-[52px] md:ps-0";
   const Arrow = lent ? ArrowUpRight : ArrowDownLeft;
   const name = loan.person_name || t("Unknown");
   const title = <bdi>{loan.book_title || t("Untitled book")}</bdi>;
 
   return (
-    <div className={`grid ${COLUMNS} gap-x-4 gap-y-2 px-4 py-3 bg-card border-b border-border last:border-0 items-center`}>
+    <div className={`grid ${stacked ? "" : COLUMNS} gap-x-4 gap-y-2 px-4 py-3 bg-card border-b border-border last:border-0 items-center`}>
       <div className="flex items-center gap-3 min-w-0">
         {loan.cover_image ? (
           <img src={loan.cover_image} alt="" loading="lazy" className="w-10 h-14 rounded object-cover shrink-0" />
@@ -137,19 +139,19 @@ function LoanRow({ loan, onRateBook, onRateBorrower }) {
         </div>
       </div>
 
-      <div className="ps-[52px] md:ps-0 flex items-center gap-1.5 text-sm min-w-0">
+      <div className={`${cell} flex items-center gap-1.5 text-sm min-w-0`}>
         <Arrow className="w-3.5 h-3.5 text-muted-foreground shrink-0 rtl:-scale-x-100" />
         <span className="truncate">{lent ? t("Lent to {name}", { name }) : t("Borrowed from {name}", { name })}</span>
       </div>
 
-      <div className="ps-[52px] md:ps-0 text-sm flex flex-wrap items-baseline gap-x-2 md:block">
+      <div className={`${cell} text-sm flex flex-wrap items-baseline gap-x-2 ${stacked ? "" : "md:block"}`}>
         {loan.returned_date && <span className="block">{formatDate(parseDueDate(loan.returned_date), "MMM d, yyyy")}</span>}
         <span className={`text-xs font-medium ${loan.days_late ? "text-red-500" : "text-green-600"}`}>
           {loan.days_late ? t("{daysOverdue}d late", { daysOverdue: loan.days_late }) : t("On time")}
         </span>
       </div>
 
-      <div className="ps-[52px] md:ps-0 space-y-1 text-xs text-muted-foreground">
+      <div className={`${cell} space-y-1 text-xs text-muted-foreground`}>
         {lent ? (
           <>
             {loan.book_rating && <Rating label={t("The book")} value={loan.book_rating} />}

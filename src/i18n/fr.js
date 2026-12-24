@@ -116,7 +116,7 @@ export const messages = {
   "wants to borrow <0>\"{bookTitle}\"</0>": "souhaite emprunter <0>« {bookTitle} »</0>",
   "✓ Approved — mark as lent when you hand it over": "✓ Approuvé : marquez-le comme prêté quand vous le remettez",
   "Requested until {dueDate}": "Demandé jusqu'au {dueDate}",
-  "Approve Request": "Approuver la demande",
+  "Approve Request": "Approuver",
   "Mark as Lent": "Marquer comme prêté",
   "Regarding your request for \"{bookTitle}\"": "À propos de votre demande pour « {bookTitle} »",
   "Message": "Message",

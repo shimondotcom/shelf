@@ -268,7 +268,7 @@ export const messages = {
   "Out: {checkedOutDate}": "أُعير في: {checkedOutDate}",
   "Returned: {returnedDate}": "أُعيد في: {returnedDate}",
   "Currently out": "مُعار حاليًا",
-  "{daysOverdue}d late": "متأخر {daysOverdue} يوم",
+  "{daysOverdue}d late": "أيام التأخير: {daysOverdue}",
   "On time": "في الموعد",
   "Leave Review": "كتابة تقييم",
   "Confirm that \"{title}\" has been returned by {borrowerName}.": "أكّد أن {borrowerName} أعاد \"{title}\".",
