@@ -87,7 +87,7 @@ export default function ReadingCheckinModal({ book, onUpdated, onClose }) {
           )}
         </div>
 
-        <div className="flex flex-col gap-2 p-5 border-t border-border safe-bottom">
+        <div className="flex flex-col gap-2 p-5 border-t border-border">
           <Button
             onClick={handleMakeAvailable}
             disabled={!!saving}

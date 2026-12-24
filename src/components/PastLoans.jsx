@@ -1,11 +1,10 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownLeft, ArrowUpRight, History, Star } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, History, Loader2 } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import EmptyNote from "@/components/EmptyNote";
 import StarRating from "@/components/StarRating";
-import RateBorrowerModal from "@/components/RateBorrowerModal";
 import { parseDueDate } from "@/lib/loanDates";
 import { formatDate, t } from "@/i18n";
 
@@ -20,8 +19,6 @@ export default function PastLoans({ stacked = false, refreshKey = 0 }) {
   const [failed, setFailed] = useState(false);
   const [show, setShow] = useState("all");
   const [expanded, setExpanded] = useState(false);
-  const [ratingLoan, setRatingLoan] = useState(null);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
     let current = true;
@@ -35,14 +32,13 @@ export default function PastLoans({ stacked = false, refreshKey = 0 }) {
     setLoans((prev) => prev.map((l) => (l.id === id ? { ...l, ...changes } : l)));
 
   const rateBook = async (loan, rating) => {
-    setError(null);
+    await api.functions.invoke("rateBook", { loan_id: loan.id, rating });
     patch(loan.id, { book_rating: rating });
-    try {
-      await api.functions.invoke("rateBook", { loan_id: loan.id, rating });
-    } catch (e) {
-      patch(loan.id, { book_rating: loan.book_rating });
-      setError(e?.message || t("Something went wrong. Please try again."));
-    }
+  };
+
+  const rateBorrower = async (loan, rating) => {
+    await api.functions.invoke("submitReview", { lending_history_id: loan.id, rating });
+    patch(loan.id, { borrower_rating: rating });
   };
 
   if (!loans) {
@@ -83,8 +79,6 @@ export default function PastLoans({ stacked = false, refreshKey = 0 }) {
         </div>
       )}
 
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-
       <div className="rounded-xl overflow-hidden">
         <div className={`hidden ${stacked ? "" : "md:grid"} ${COLUMNS} gap-4 px-4 py-3 bg-muted/50 text-xs font-medium text-muted-foreground border-b border-border`}>
           <div>{t("Book")}</div>
@@ -93,7 +87,7 @@ export default function PastLoans({ stacked = false, refreshKey = 0 }) {
           <div>{t("Ratings")}</div>
         </div>
         {visible.map((loan) => (
-          <LoanRow key={loan.id} loan={loan} stacked={stacked} onRateBook={rateBook} onRateBorrower={setRatingLoan} />
+          <LoanRow key={loan.id} loan={loan} stacked={stacked} onRateBook={rateBook} onRateBorrower={rateBorrower} />
         ))}
       </div>
 
@@ -101,16 +95,6 @@ export default function PastLoans({ stacked = false, refreshKey = 0 }) {
         <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setExpanded(true)}>
           {t("Show all {count}", { count: matching.length })}
         </Button>
-      )}
-
-      {ratingLoan && (
-        <RateBorrowerModal
-          borrowerName={ratingLoan.person_name}
-          bookTitle={ratingLoan.book_title}
-          lendingHistoryId={ratingLoan.id}
-          onSaved={(review) => { patch(ratingLoan.id, { borrower_rating: review.rating }); setRatingLoan(null); }}
-          onClose={() => setRatingLoan(null)}
-        />
       )}
     </div>
   );
@@ -158,19 +142,16 @@ function LoanRow({ loan, stacked, onRateBook, onRateBorrower }) {
             {loan.borrower_rating ? (
               <Rating label={t("The borrower")} value={loan.borrower_rating} />
             ) : (
-              <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => onRateBorrower(loan)}>
-                <Star className="w-3.5 h-3.5" /> {t("Rate Borrower")}
-              </Button>
+              <RatingInput label={t("Rate Borrower")} onSave={(n) => onRateBorrower(loan, n)} />
             )}
           </>
         ) : (
           <>
-            <div>
-              <span>{loan.book_rating ? t("Your rating of the book") : t("How was the book?")}</span>
-              <div className="-ms-3 -my-2">
-                <StarRating value={loan.book_rating || 0} onChange={(n) => onRateBook(loan, n)} size="w-5 h-5" />
-              </div>
-            </div>
+            {loan.book_rating ? (
+              <Rating label={t("Your rating of the book")} value={loan.book_rating} />
+            ) : (
+              <RatingInput label={t("How was the book?")} onSave={(n) => onRateBook(loan, n)} />
+            )}
             {loan.borrower_rating && <Rating label={t("You as a borrower")} value={loan.borrower_rating} />}
           </>
         )}
@@ -185,3 +166,37 @@ const Rating = ({ label, value }) => (
     <StarRating value={Math.round(value)} readOnly size="w-3.5 h-3.5" />
   </div>
 );
+
+// Pick the stars, then submit. A submitted rating can't be changed here, and the borrower
+// is told about theirs, so a stray tap shouldn't be enough to send one.
+function RatingInput({ label, onSave }) {
+  const [rating, setRating] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+
+  const save = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      await onSave(rating);
+    } catch (e) {
+      setError(e?.message || t("Something went wrong. Please try again."));
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div role="group" aria-label={label}>
+      <span>{label}</span>
+      <div className="-ms-3 -my-2">
+        <StarRating value={rating} onChange={saving ? undefined : setRating} size="w-5 h-5" />
+      </div>
+      {rating > 0 && (
+        <Button size="sm" className="mt-1 h-8 text-xs" onClick={save} disabled={saving}>
+          {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t("Submit Rating")}
+        </Button>
+      )}
+      {error && <p role="alert" className="mt-1 text-destructive">{error}</p>}
+    </div>
+  );
+}

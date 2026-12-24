@@ -259,7 +259,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
           )}
         </div>
 
-        <div className="flex gap-2 p-5 border-t border-border safe-bottom shrink-0">
+        <div className="flex gap-2 p-5 border-t border-border shrink-0">
           {requestSent ? (
             <Button
               onClick={onClose}
