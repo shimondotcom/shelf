@@ -31,6 +31,11 @@ async function sendEmail({ to, subject, html }) {
   return res.json();
 }
 
+// Late books: a gentle note to the borrower on day 2 (sendOverdueReminders), then one email
+// to each side on day 5 and every 3 days after. Day 14, when a deposit can first be
+// claimed (CLAIM_AFTER_DAYS), is one of them.
+export const lateEmailDue = (daysOverdue) => daysOverdue > 2 && (daysOverdue - 2) % 3 === 0;
+
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -56,7 +61,8 @@ Deno.serve(async (req) => {
     for (const book of checkedOut) {
       const lib = libraryMap[book.library_id];
       const lenderEmail = lib?.owner_email;
-      if (book.due_date !== soonStr && book.due_date >= todayStr) continue;
+      const daysOverdue = Math.floor((today.getTime() - new Date(book.due_date).getTime()) / (1000 * 60 * 60 * 24));
+      if (book.due_date !== soonStr && !lateEmailDue(daysOverdue)) continue;
 
       const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
       const kit = emailKit(await emailLang(api, book.borrower_email, lenderEmail));
@@ -120,7 +126,6 @@ Deno.serve(async (req) => {
 
       } else if (book.due_date < todayStr) {
         // Overdue reminder
-        const daysOverdue = Math.floor((today - new Date(book.due_date)) / (1000 * 60 * 60 * 24));
         await sendEmail({
           to: book.borrower_email,
           subject: subjectLine(tn(daysOverdue, "\"{title}\" is {count} day overdue", "\"{title}\" is {count} days overdue", { title: book.title })),
