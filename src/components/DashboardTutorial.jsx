@@ -40,7 +40,7 @@ const WelcomeIllustration = () => (
 const LibrariesIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
-      {[t("Shared With Me"), t("What I'm Sharing"), t("Lending")].map((tab, i) => (
+      {[t("Browse"), t("My shelf"), t("Lending")].map((tab, i) => (
         <div key={tab} className={`text-[9px] px-2 py-1 rounded font-medium whitespace-nowrap ${i === 1 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{tab}</div>
       ))}
     </div>
@@ -130,7 +130,7 @@ const ScanShelfIllustration = () => (
 const BrowseIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
-      {[t("Shared With Me"), t("What I'm Sharing"), t("Lending")].map((tab, i) => (
+      {[t("Browse"), t("My shelf"), t("Lending")].map((tab, i) => (
         <div key={tab} className={`text-[9px] px-2 py-1 rounded font-medium whitespace-nowrap ${i === 0 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{tab}</div>
       ))}
     </div>
@@ -154,7 +154,7 @@ const BrowseIllustration = () => (
 const GroupsIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
-      {[t("Shared With Me"), t("What I'm Sharing"), t("Groups")].map((tab, i) => (
+      {[t("Browse"), t("My shelf"), t("Groups")].map((tab, i) => (
         <div key={tab} className={`text-[9px] px-2 py-1 rounded font-medium whitespace-nowrap ${i === 2 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>{tab}</div>
       ))}
     </div>
@@ -189,7 +189,7 @@ const GroupsIllustration = () => (
 const RequestsIllustration = () => (
   <div className="w-full rounded-xl bg-secondary border border-border overflow-hidden mb-4">
     <div className="px-3 py-2 border-b border-border flex gap-1.5 overflow-hidden">
-      {[t("Shared With Me"), t("What I'm Sharing"), t("Lending")].map((tab, i) => (
+      {[t("Browse"), t("My shelf"), t("Lending")].map((tab, i) => (
         <div key={tab} className={`text-[9px] px-2 py-1 rounded font-medium whitespace-nowrap flex items-center gap-1 ${i === 2 ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground"}`}>
           {tab}
           {i === 2 && <span className="text-[7px] bg-primary/10 text-primary px-1 rounded-full">2</span>}
@@ -286,7 +286,7 @@ const TUTORIAL_STEPS = [
   {
     id: "browse",
     title: t("Browse Shared Books"),
-    description: t("Switch to 'Shared With Me' to see books from your friends' shelves and your lending groups."),
+    description: t("Open 'Browse' to see books from your friends' shelves and your lending groups."),
     icon: Users,
     illustration: BrowseIllustration,
     highlight: { selector: "[data-tutorial='browse-tab']", position: "below" },
@@ -294,7 +294,7 @@ const TUTORIAL_STEPS = [
   {
     id: "groups",
     title: t("Share Within a Group"),
-    description: t("Beyond friends, you can lend within a private group — a book club, your family, your building. Everything on your shelf is shared with the group automatically, so members can request it without being your friend. Find them under 'Groups' (in the top bar on a computer, or the bottom bar on your phone)."),
+    description: t("Beyond friends, you can lend within a private group — a book club, your family, your building. Everything on your shelf is shared with the group automatically, so members can request it without being your friend. Find them under 'Groups' (in the side menu on a computer, or the bottom bar on your phone)."),
     icon: UsersRound,
     illustration: GroupsIllustration,
     highlight: null,
@@ -302,7 +302,7 @@ const TUTORIAL_STEPS = [
   {
     id: "requests",
     title: t("Approve Borrow Requests"),
-    description: t("When a friend asks to borrow one of your books, it shows up under 'Lending' — the same tab where you track books you've lent out and books you've borrowed. Approve to lend it out, or decline."),
+    description: t("When a friend asks to borrow one of your books, it shows up under 'Lending' — the same place where you track books you've lent out and books you've borrowed. Approve to lend it out, or decline."),
     icon: Inbox,
     illustration: RequestsIllustration,
     highlight: null,

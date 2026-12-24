@@ -86,7 +86,7 @@ export default function GroupPage() {
         </p>
       )}
 
-      <div className="space-y-10">
+      <div className={isAdmin ? "grid grid-cols-1 xl:grid-cols-2 gap-10 items-start" : ""}>
         {/* Members */}
         <section>
           <h2 className="font-fraunces text-xl font-medium mb-1">{t("Members")}</h2>
@@ -98,7 +98,7 @@ export default function GroupPage() {
 
         {/* Admin area */}
         {isAdmin && (
-          <>
+          <div className="space-y-10">
             <section>
               <h2 className="font-fraunces text-xl font-medium mb-1">{t("Waiting to join")}</h2>
               <p className="text-muted-foreground text-sm mb-4">{t("People who used the join link or were invited.")}</p>
@@ -110,7 +110,7 @@ export default function GroupPage() {
               <p className="text-muted-foreground text-sm mb-4">{t("Send an email invite, or share the group link.")}</p>
               <GroupInvitePanel group={group} invitations={invitations} onChanged={load} />
             </section>
-          </>
+          </div>
         )}
       </div>
     </GroupShell>
