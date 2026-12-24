@@ -93,7 +93,7 @@ test('the two sides of a loan see both reviews, each in its place', async () => 
   }
 });
 
-test('a profile counts each loan once, borrowing and lending apart', async () => {
+test('a profile has one score from borrowing and lending, counting each loan once', async () => {
   const review = (more) => ({ reviewer_email: 'dana@example.com', reviewee_email: 'Sam@Example.com', book_id: 'b1', rating: 5, returned_on_time: true, ...more });
   const w = { Review: table([
     review({ rating: 1 }), // an old copy, saved without its loan
@@ -104,8 +104,9 @@ test('a profile counts each loan once, borrowing and lending apart', async () =>
     review({ reviewee_email: 'notsam@example.com', lending_history_id: 'l4' }),
   ]) };
   assert.deepEqual(await ratingsOf(w, 'sam@example.com'), {
-    borrower: { count: 3, average: 4, always_on_time: false },
-    lender: { count: 1, average: 2, always_on_time: true },
+    count: 4, average: 3.5, always_on_time: false,
   });
-  assert.equal((await ratingsOf(w, 'new@example.com')).borrower.average, null);
+  assert.equal((await ratingsOf(w, 'new@example.com')).average, null);
+  const lenderOnly = { Review: table([review({ lending_history_id: 'l3', about: 'lender' })]) };
+  assert.equal((await ratingsOf(lenderOnly, 'sam@example.com')).always_on_time, false, 'only borrowers can be on time');
 });
