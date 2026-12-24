@@ -8,7 +8,7 @@ process.env.TWILIO_ACCOUNT_SID = 'AC1';
 process.env.TWILIO_AUTH_TOKEN = 'token';
 
 const { TEMPLATES, LANGS, templateContent, templateName } = await import('../server/shared/whatsappTemplates.js');
-const { sendAlert, syncTemplates, cleanVar, hasInbox } = await import('../server/shared/whatsapp.js');
+const { sendAlert, syncTemplates, cleanVar, hasInbox } = await import('../server/shared/whatsappAlerts.js');
 const { alertCommand, lendButton, noteInbound, firstNotice, handleAlertReply } = await import('../server/agent/alerts.js');
 
 // A small in-memory stand-in for the entity API.
@@ -67,11 +67,12 @@ test('templates follow WhatsApp\'s rules', () => {
 });
 
 const person = { id: 'u1', email: 'dana@example.com', phone_number: '054-123-4567' };
+const link = { id: 'l1', phone: '+972541234567', user_id: 'u1' };
 const contactRow = { id: 'c1', address: 'whatsapp:+972541234567', sender: 'whatsapp:+16206478408', user_email: person.email, last_inbound_at: '2026-12-01' };
 
 test('an alert goes out once, as a template, in the person\'s language', async () => {
   contents = everyTemplate; calls = [];
-  const e = memory({ User: [{ ...person, locale: 'he' }], WhatsappContact: [contactRow] });
+  const e = memory({ WhatsappLink: [link], User: [{ ...person, locale: 'he' }], WhatsappContact: [contactRow] });
   const args = [apiFor(e), 'Dana@Example.com', 'borrow_request', ['Sam\nLee', 'Piranesi', 'req1'], { key: 'borrow_request:req1' }];
   assert.equal(await sendAlert(...args), true);
   const sent = new URLSearchParams(calls.find((c) => c.url.includes('/Messages.json')).body);
@@ -89,7 +90,7 @@ test('the empty-shelf follow-up is plain text, sent once', async () => {
   const { readFileSync } = await import('node:fs');
   const line = readFileSync('functions/sendDeweyFirstBooks.ts', 'utf8').match(/say\(lang, '((?:\\'|[^'])+)'\)/)[1].replace(/\\'/g, "'");
   assert.ok(HE[line]);
-  const api = apiFor(memory({ User: [person], WhatsappContact: [contactRow] }));
+  const api = apiFor(memory({ WhatsappLink: [link], User: [person], WhatsappContact: [contactRow] }));
   const opts = { key: 'first_books:x', text: () => 'Your shelf is still empty' };
   assert.equal(await sendAlert(api, person.email, 'first_books', [], opts), true);
   assert.equal(await sendAlert(api, person.email, 'first_books', [], opts), false);
@@ -101,19 +102,19 @@ test('no alert without a matching, active WhatsApp number', async () => {
   const cases = [
     { User: [person] },
     { User: [person], WhatsappContact: [{ ...contactRow, stopped_at: '2026-12-02' }] },
-    { User: [{ ...person, phone_number: '+15551234567' }], WhatsappContact: [contactRow] },
-    { User: [{ ...person, phone_number: null }], WhatsappContact: [contactRow] },
+    { User: [person], WhatsappContact: [contactRow], WhatsappLink: [] }, // only typed on the profile
+    { User: [person], WhatsappContact: [contactRow], WhatsappLink: [{ ...link, phone: '+15551234567' }] },
     { User: [{ ...person, disabled: true }], WhatsappContact: [contactRow] },
   ];
   calls = [];
   for (const seed of cases) {
-    assert.equal(await sendAlert(apiFor(memory(seed)), person.email, 'due_today', ['A', 'B'], { key: 'k' }), false);
+    assert.equal(await sendAlert(apiFor(memory({ WhatsappLink: [link], ...seed })), person.email, 'due_today', ['A', 'B'], { key: 'k' }), false);
   }
   assert.equal(calls.length, 0);
 });
 
 test('a failed send does not throw and can be retried', async () => {
-  const e = memory({ User: [person], WhatsappContact: [contactRow] });
+  const e = memory({ WhatsappLink: [link], User: [person], WhatsappContact: [contactRow] });
   failSend = true;
   assert.equal(await sendAlert(apiFor(e), person.email, 'due_today', ['A', 'B'], { key: 'k' }), false);
   failSend = false;

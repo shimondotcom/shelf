@@ -3,7 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { activeMembership } from "../shared/groups.js";
 import { paragraph, strong } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
-import { hasInbox, sendAlert } from "../shared/whatsapp.js";
+import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, bookAuthor = "", bookCover = "", appUrl, phone, phoneType }) {

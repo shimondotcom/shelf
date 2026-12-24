@@ -3,7 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
-import { hasInbox, sendAlert } from "../shared/whatsapp.js";
+import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);

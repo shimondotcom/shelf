@@ -1,8 +1,8 @@
-// The receiving side of Dewey's WhatsApp alerts (sent from functions/shared/whatsapp.ts):
+// The receiving side of Dewey's WhatsApp alerts (sent from functions/shared/whatsappAlerts.ts):
 // remembers who wrote and when, STOP / START, and the buttons on a borrow request.
 import { createEntities } from '../../lib/entities.js';
 import { admin, invokeFunction } from '../client.js';
-import { sendTemplate } from '../shared/whatsapp.js';
+import { sendTemplate } from '../shared/whatsappAlerts.js';
 import { say, detectLang } from './lang.js';
 import { userLang } from '../shared/emailLanguage.js';
 

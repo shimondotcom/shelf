@@ -1,6 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { say } from '../server/agent/lang.js';
-import { hasInbox, sendAlert } from "./shared/whatsapp.ts";
+import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 
 const HOUR = 60 * 60 * 1000;
 

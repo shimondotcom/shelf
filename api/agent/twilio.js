@@ -5,7 +5,8 @@
 import { waitUntil } from '@vercel/functions';
 import { handleMessage } from '../../server/agent/conversation.js';
 import { shelfDeps } from '../../server/agent/deps.js';
-import { resolveSender, isWhatsApp } from '../../server/agent/identity.js';
+import { e164, isWhatsApp, linkedUser, resolveSender } from '../../server/agent/identity.js';
+import { askAboutClaim, handleLinking, linkStore } from '../../server/agent/link.js';
 import { noteInbound, firstNotice, handleAlertReply } from '../../server/agent/alerts.js';
 import { say, chooseLang, detectLang } from '../../server/agent/lang.js';
 import { validSignature, parseInbound, downloadMedia, sendMessage, twiml } from '../../server/agent/channels/twilio.js';
@@ -42,6 +43,21 @@ async function respond(inbound, user, isNew) {
   }
 }
 
+// Someone who connects may never write again, so remember them for alerts here too, and
+// say so, unless Dewey is waiting for a yes or no.
+async function noticeAfterLinking(inbound) {
+  try {
+    const user = await linkedUser(inbound.from);
+    if (!user || user.disabled) return null;
+    // The code is in Latin letters, so it says nothing about their language.
+    const contact = await noteInbound(user, { ...inbound, text: inbound.text.replace(/SHELF-\w+/gi, '') });
+    return (await linkStore.heldCode(e164(inbound.from))) ? null : await firstNotice(contact);
+  } catch (e) {
+    console.error('agent contact', e.message);
+    return null;
+  }
+}
+
 export async function POST(request) {
   if (!process.env.TWILIO_AUTH_TOKEN || !process.env.TWILIO_ACCOUNT_SID) {
     return Response.json({ error: 'Twilio is not configured' }, { status: 503 });
@@ -53,10 +69,16 @@ export async function POST(request) {
   }
 
   const inbound = parseInbound(params);
-  // WhatsApp senders get an account on first message; SMS numbers must already be on a profile.
-  const { user, isNew } = await resolveSender({ from: inbound.from, profileName: params.ProfileName });
+  // Connecting this number to a web account comes before the conversation.
+  const linking = isWhatsApp(inbound.from) ? await handleLinking(inbound) : {};
+  if (linking.reply) return twiml([linking.reply, await noticeAfterLinking(inbound)].filter(Boolean).join('\n\n'));
+
+  // WhatsApp senders get an account on first message; SMS numbers must already be known.
+  const { user, isNew, claim, disabled } = await resolveSender({ from: inbound.from, profileName: params.ProfileName, ownShelf: linking.ownShelf });
+  if (disabled) return twiml('');
+  if (claim) return twiml(await askAboutClaim(inbound, claim));
   if (!user) {
-    return twiml(say(detectLang(inbound.text), "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Add it to your profile at {url}, then text me a photo of your books.", { url: `${APP_URL}/profile` }));
+    return twiml(say(detectLang(inbound.text), "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Message me on WhatsApp to get started, or visit {url}.", { url: APP_URL }));
   }
 
   waitUntil(respond(inbound, user, isNew));

@@ -1,7 +1,7 @@
 // Generated from functions/sendDeweyFirstBooks.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { say } from "../agent/lang.js";
-import { hasInbox, sendAlert } from "../shared/whatsapp.js";
+import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 const HOUR = 60 * 60 * 1e3;
 var stdin_default = (async (req) => {
   try {
