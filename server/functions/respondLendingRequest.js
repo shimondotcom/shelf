@@ -4,6 +4,7 @@ import { paragraph, strong, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 import { askForDeposit, depositForRequest, depositsEnabled, notifyDeposit } from "../shared/deposits.js";
+import { personName, publicEmail } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -31,7 +32,7 @@ var stdin_default = (async (req) => {
     if ((ownerEmail || "").toLowerCase() !== (user.email || "").toLowerCase() && user.role !== "admin") {
       return Response.json({ error: "Only the book owner can respond to this request." }, { status: 403 });
     }
-    const borrowerName = lr.requester_name || lr.requester_email;
+    const borrowerName = personName(lr.requester_name, lr.requester_email);
     let dueDate = lr.due_date || null;
     const dueText = () => dueDate ? ` Due ${new Date(dueDate).toLocaleDateString()}.` : "";
     if (action === "reject") {
@@ -151,7 +152,7 @@ var stdin_default = (async (req) => {
       status: "checked_out",
       owner_email: ownerEmail || book.owner_email,
       owner_name: ownerName || book.owner_name,
-      borrower_name: borrowerName,
+      borrower_name: lr.requester_name || publicEmail(lr.requester_email),
       borrower_email: lr.requester_email,
       due_date: dueDate,
       checked_out_date: todayStr,
@@ -165,7 +166,7 @@ var stdin_default = (async (req) => {
         book_id: lr.book_id,
         book_title: book.title,
         library_id: book.library_id,
-        borrower_name: borrowerName,
+        borrower_name: lr.requester_name || publicEmail(lr.requester_email),
         borrower_email: lr.requester_email,
         checked_out_date: todayStr,
         due_date: dueDate,
@@ -198,7 +199,7 @@ var stdin_default = (async (req) => {
     await api.asServiceRole.functions.invoke("sendLoanConfirmations", {
       book_title: book.title,
       book_id: lr.book_id,
-      borrower_name: borrowerName,
+      borrower_name: lr.requester_name || publicEmail(lr.requester_email),
       borrower_email: lr.requester_email,
       lender_name: ownerName || "your friend",
       lender_email: ownerEmail,

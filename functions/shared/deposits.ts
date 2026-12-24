@@ -18,6 +18,7 @@ import { stripe as stripeApi } from './stripe.ts';
 import { callout, esc, link, paragraph } from './emailLayout.ts';
 import { emailKit, emailLang, userLang } from './emailLanguage.ts';
 import { alertDate, hasInbox, sendAlert } from './whatsappAlerts.ts';
+import { personName } from "./groups.ts";
 
 export const CLAIM_AFTER_DAYS = 14; // days past the due date before a lender can claim
 export const CONTEST_DAYS = 7; // days the borrower has to answer before the charge
@@ -219,7 +220,7 @@ async function tellAdmin(subject: string, d: any) {
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
     body: JSON.stringify({
       from: 'Shelf <hello@shelf.is>', to: [ADMIN_EMAIL], subject: `${subject}: ${d.book_title}`,
-      html: paragraph(`${esc(d.lender_name || d.lender_email)} lent "${esc(d.book_title)}" to ${esc(d.borrower_name || d.borrower_email)} with a ${money(d.amount, d.currency)} deposit.`)
+      html: paragraph(`${esc(personName(d.lender_name, d.lender_email))} lent "${esc(d.book_title)}" to ${esc(personName(d.borrower_name, d.borrower_email))} with a ${money(d.amount, d.currency)} deposit.`)
         + paragraph(`Lender: ${esc(d.lender_email)}. Borrower: ${esc(d.borrower_email)}.`)
         + paragraph(`<a href="${depositUrl(d.id)}">Open the deposit</a>`),
     }),

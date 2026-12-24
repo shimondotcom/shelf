@@ -1,11 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
-import {
-  activeMembership,
-  adminMembership,
-  newToken,
-  normEmail,
-  sendGroupInviteEmail,
-} from "./shared/groups.ts";
+import { activeMembership, adminMembership, newToken, normEmail, personName, publicEmail, sendGroupInviteEmail } from "./shared/groups.ts";
 
 // An admin invites someone by email. The invite grants nothing on its own:
 // the recipient must accept it before they can see the group.
@@ -49,7 +43,7 @@ Deno.serve(async (req) => {
         invited_email: target,
         invited_name: (name || '').trim(),
         invited_by_email: email,
-        invited_by_name: user.full_name || email,
+        invited_by_name: user.full_name || publicEmail(email),
         token: newToken(),
         status: 'pending',
       });
@@ -58,7 +52,7 @@ Deno.serve(async (req) => {
     await sendGroupInviteEmail(api, {
       to: target,
       groupName: group.name,
-      inviterName: user.full_name || email,
+      inviterName: personName(user.full_name, email),
       inviterEmail: email,
       token: invitation.token,
     }).catch((e) => console.error('Group invite email failed', e?.message));

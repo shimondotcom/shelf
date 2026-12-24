@@ -4,6 +4,7 @@ import { paragraph, stars, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { borrowerOfLoan } from "./shared/history.ts";
 import { hasInbox } from "./shared/whatsappAlerts.ts";
+import { personName } from "./shared/groups.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -178,7 +179,7 @@ export default async function(req) {
         recipient_email: reviewer_email,
         type: 'review_submitted',
         title: 'Review submitted',
-        message: `Your ${rating}-star review of ${reviewee_name || reviewee_email} for "${book_title || 'a book'}" was recorded.`,
+        message: `Your ${rating}-star review of ${personName(reviewee_name, reviewee_email)} for "${book_title || 'a book'}" was recorded.`,
         book_id: book_id || null,
         book_title: book_title || '',
         reviewer_email,
@@ -248,9 +249,9 @@ export default async function(req) {
               recipientName: reviewer_name,
               subtitle: t("Your review was saved"),
               introHtml: book_title
-                ? t("Your {rating}-star review of {revieweeName} for &ldquo;{bookTitle}&rdquo; has been saved on Shelf.", { rating: esc(rating), revieweeName: esc(reviewee_name || reviewee_email), bookTitle: esc(book_title) })
-                : t("Your {rating}-star review of {revieweeName} has been saved on Shelf.", { rating: esc(rating), revieweeName: esc(reviewee_name || reviewee_email) }),
-              preheader: t("Your {rating}-star review of {revieweeName} was saved. Thanks for keeping Shelf friendly.", { rating, revieweeName: reviewee_name || reviewee_email }),
+                ? t("Your {rating}-star review of {revieweeName} for &ldquo;{bookTitle}&rdquo; has been saved on Shelf.", { rating: esc(rating), revieweeName: esc(personName(reviewee_name, reviewee_email, t)), bookTitle: esc(book_title) })
+                : t("Your {rating}-star review of {revieweeName} has been saved on Shelf.", { rating: esc(rating), revieweeName: esc(personName(reviewee_name, reviewee_email, t)) }),
+              preheader: t("Your {rating}-star review of {revieweeName} was saved. Thanks for keeping Shelf friendly.", { rating, revieweeName: personName(reviewee_name, reviewee_email, t) }),
               bookTitle: book_title || '',
               rating,
               comment: '',

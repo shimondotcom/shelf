@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { personName } from "./shared/groups.ts";
 
 // Creates in-app notifications for borrow/lend or return events for both parties.
 // event: 'lent' (owner checked a book out to someone) or 'returned'
@@ -15,7 +16,7 @@ Deno.serve(async (req) => {
     }
 
     const dueText = due_date ? ` Due ${new Date(due_date).toLocaleDateString()}.` : '';
-    const borrowerLabel = borrower_name || borrower_email || 'someone';
+    const borrowerLabel = personName(borrower_name, borrower_email) || 'someone';
     const ownerLabel = owner_name || 'a friend';
     const notifications = [];
 

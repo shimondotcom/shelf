@@ -3,6 +3,7 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Loader2, BookOpen, CheckCircle2 } from "lucide-react";
 import { locale, rich, t } from "@/i18n";
+import { personName, shownEmail } from "@/lib/personName";
 
 const STEPS = ["welcome", "details", "confirm"];
 
@@ -18,7 +19,7 @@ export default function BookActivation({ book, library, user, onActivated }) {
     // Check out the book to this user
     await api.entities.Book.update(book.id, {
       status: "checked_out",
-      borrower_name: user.full_name || user.email,
+      borrower_name: user.full_name || shownEmail(user.email),
       borrower_email: user.email,
       checked_out_date: today,
       due_date: dueDate,
@@ -29,7 +30,7 @@ export default function BookActivation({ book, library, user, onActivated }) {
       book_id: book.id,
       book_title: book.title,
       library_id: book.library_id,
-      borrower_name: user.full_name || user.email,
+      borrower_name: user.full_name || shownEmail(user.email),
       borrower_email: user.email,
       checked_out_date: today,
       due_date: dueDate,
@@ -143,7 +144,7 @@ export default function BookActivation({ book, library, user, onActivated }) {
               <div className="text-3xl mb-2">📖</div>
               <h1 className="font-fraunces text-2xl font-medium mb-1">{t("Add to your shelf?")}</h1>
               <p className="text-muted-foreground text-sm">
-                {rich("Borrowing as <0>{fullName}</0>", { fullName: user.full_name || user.email }, [<strong />])}
+                {rich("Borrowing as <0>{fullName}</0>", { fullName: personName(user.full_name, user.email, t("You")) }, [<strong />])}
               </p>
             </div>
 

@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { personName, publicEmail } from "./shared/groups.ts";
 
 // Return every friends-of-friends candidate — the UI cycles through them as
 // the user dismisses ("No") individual cards, so we don't cap here.
@@ -52,7 +53,7 @@ Deno.serve(async (req) => {
     const nameByEmail = new Map();
     for (const u of allUsers) {
       const e = (u.email || '').toLowerCase();
-      if (e) nameByEmail.set(e, u.full_name || (u.email ? u.email.split('@')[0] : 'someone'));
+      if (e) nameByEmail.set(e, personName(u.full_name, u.email).split('@')[0]);
     }
 
     const candidates = [];
@@ -85,7 +86,7 @@ Deno.serve(async (req) => {
     );
     for (const { user } of top) {
       if (user.username) continue;
-      let base = slugify(user.full_name) || slugify((user.email || '').split('@')[0]) || 'reader';
+      let base = slugify(user.full_name) || slugify((publicEmail(user.email) || '').split('@')[0]) || 'reader';
       let candidate = base;
       while (taken.has(candidate)) {
         candidate = base + Math.random().toString(36).substring(2, 5);
@@ -102,7 +103,7 @@ Deno.serve(async (req) => {
     const suggested = top.map(({ user, mutuals, mutualCount }) => ({
       id: user.id,
       username: user.username || null,
-      full_name: user.full_name || (user.email ? user.email.split('@')[0] : 'Shelf member'),
+      full_name: personName(user.full_name, user.email).split('@')[0],
       mutual_name: mutuals[0] ? (nameByEmail.get(mutuals[0]) || 'a friend') : null,
       mutual_count: mutualCount,
       is_friend_of_friend: mutualCount > 0,

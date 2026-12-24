@@ -5,6 +5,7 @@ import { BookOpen, Library, ArrowUpRight, Clock } from "lucide-react";
 import { api } from "@/api/client";
 import LanguageToggle from "@/components/LanguageToggle";
 import { locale, t } from "@/i18n";
+import { personName } from "@/lib/personName";
 
 export default function Analytics() {
   const [stats, setStats] = useState(null);
@@ -95,10 +96,10 @@ export default function Analytics() {
                         <p className="text-sm font-medium truncate">{h.book_title || t("Unknown Book")}</p>
                         <p className="text-xs text-muted-foreground">
                           {h.status === "out"
-                            ? t("Borrowed by {borrowerName}", { borrowerName: h.borrower_name || h.borrower_email || t("someone") })
+                            ? t("Borrowed by {borrowerName}", { borrowerName: personName(h.borrower_name, h.borrower_email) || t("someone") })
                             : h.status === "returned_late"
-                            ? t("Returned {daysOverdue}d late by {borrowerName}", { daysOverdue: h.days_overdue, borrowerName: h.borrower_name || h.borrower_email || t("someone") })
-                            : t("Returned on time by {borrowerName}", { borrowerName: h.borrower_name || h.borrower_email || t("someone") })}
+                            ? t("Returned {daysOverdue}d late by {borrowerName}", { daysOverdue: h.days_overdue, borrowerName: personName(h.borrower_name, h.borrower_email) || t("someone") })
+                            : t("Returned on time by {borrowerName}", { borrowerName: personName(h.borrower_name, h.borrower_email) || t("someone") })}
                         </p>
                       </div>
                       <span className="text-xs text-muted-foreground shrink-0 hidden sm:block">

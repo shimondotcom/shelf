@@ -4,6 +4,7 @@ import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
+import { personName } from "./shared/groups.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -43,7 +44,7 @@ Deno.serve(async (req) => {
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
-    const borrowerName = book.borrower_name || book.borrower_email || 'A borrower';
+    const borrowerName = personName(book.borrower_name, book.borrower_email) || 'A borrower';
 
     const updated = await api.asServiceRole.entities.Book.update(book_id, {
       status: 'available',

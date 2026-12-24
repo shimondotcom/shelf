@@ -1,5 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
-import { activeMembership } from "./shared/groups.ts";
+import { activeMembership, personName, publicEmail } from "./shared/groups.ts";
 import { callout, paragraph, strong } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    const borrowerName = borrower_name || user.full_name || borrower_email;
+    const borrowerName = personName(borrower_name || user.full_name, borrower_email);
     const todayStr = new Date().toISOString().split('T')[0];
 
     // Avoid duplicate pending requests from the same borrower for the same book.
@@ -117,7 +117,7 @@ Deno.serve(async (req) => {
       book_title: book.title,
       library_id: book.library_id,
       requester_email: borrower_email,
-      requester_name: borrowerName,
+      requester_name: borrower_name || user.full_name || publicEmail(borrower_email),
       requester_phone: user.phone_number || null,
       requester_phone_type: user.phone_type || null,
       owner_email: ownerEmail,

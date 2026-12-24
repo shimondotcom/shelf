@@ -1,6 +1,6 @@
 // Generated from functions/createLendingGroup.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { newToken, normEmail } from "../shared/groups.js";
+import { newToken, normEmail, publicEmail } from "../shared/groups.js";
 import { canStartGroup, planUrl } from "../shared/plans.js";
 var stdin_default = (async (req) => {
   try {
@@ -25,7 +25,7 @@ var stdin_default = (async (req) => {
       name: cleanName,
       description: (description || "").trim(),
       owner_email: email,
-      owner_name: user.full_name || email,
+      owner_name: user.full_name || publicEmail(email),
       join_token: newToken(),
       join_link_active: true,
       join_token_created_at: (/* @__PURE__ */ new Date()).toISOString()
@@ -34,7 +34,7 @@ var stdin_default = (async (req) => {
       group_id: group.id,
       group_name: group.name,
       user_email: email,
-      user_name: user.full_name || email,
+      user_name: user.full_name || publicEmail(email),
       role: "admin",
       status: "active",
       join_method: "created",

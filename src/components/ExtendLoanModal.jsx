@@ -3,6 +3,7 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { addDays, format } from "date-fns";
 import { formatDate, rich, t } from "@/i18n";
+import { personName } from "@/lib/personName";
 
 // Lender extends the borrower's due date directly. The borrower gets an
 // in-app notification and email via the extendLoan backend function.
@@ -41,7 +42,7 @@ export default function ExtendLoanModal({ book, onClose, onUpdated }) {
       <div className="bg-card border border-border rounded-2xl w-full max-w-md shadow-xl p-6">
         <h3 className="font-medium text-lg mb-1">{t("Extend Lending Period")}</h3>
         <p className="text-sm text-muted-foreground mb-4">
-          {t("Give {borrowerName} more time with \"{title}\". They'll be notified.", { borrowerName: book.borrower_name || t("the borrower"), title: book.title })}
+          {t("Give {borrowerName} more time with \"{title}\". They'll be notified.", { borrowerName: personName(book.borrower_name) || t("the borrower"), title: book.title })}
         </p>
 
         <div className="space-y-4">

@@ -21,6 +21,11 @@ export const publicName = (name, fallback) => {
   return !n || n.includes("@") ? fallback : n;
 };
 
+// What to call someone who may not have given a name: their name, else their email address,
+// but never the placeholder address of a WhatsApp-only account. t translates it in emails.
+export const personName = (name, email, t = (s) => s) =>
+  publicEmail(name) || publicEmail(email) || (normEmail(name) || normEmail(email) ? t("Someone from WhatsApp") : "");
+
 export function newToken() {
   return crypto.randomUUID().replace(/-/g, "");
 }

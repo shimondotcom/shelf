@@ -3,6 +3,7 @@ import { Check, X } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
+import { personName, shownEmail } from "@/lib/personName";
 
 // People waiting to be let in through the group's shareable link.
 export default function GroupJoinRequests({ requests, onChanged }) {
@@ -34,8 +35,8 @@ export default function GroupJoinRequests({ requests, onChanged }) {
           <li key={r.id} className="px-4 py-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-sm font-medium truncate">{r.requester_name || r.requester_email}</p>
-                <p className="text-xs text-muted-foreground truncate">{r.requester_email}</p>
+                <p className="text-sm font-medium truncate">{personName(r.requester_name, r.requester_email)}</p>
+                <p className="text-xs text-muted-foreground truncate">{shownEmail(r.requester_email)}</p>
                 {r.message && <p className="text-xs text-muted-foreground mt-1">{r.message}</p>}
               </div>
               <div className="flex items-center gap-2 shrink-0">
