@@ -159,6 +159,11 @@ test('the first message is remembered, with one notice about alerts', async () =
   const again = await noteInbound(person, { ...inbound, text: 'anyone have Piranesi?' }, { entities });
   assert.equal(again.lang, 'en'); // follows the conversation, like Dewey's other replies
   assert.equal(await firstNotice(again, { entities }), null);
+  // Someone told about alerts before chats were kept hears only that, once.
+  entities.WhatsappAlert.rows.splice(entities.WhatsappAlert.rows.findIndex((r) => r.id.startsWith('keeps:')), 1);
+  const later = await firstNotice(again, { entities });
+  assert.match(later, /^I keep our chats for 90 days.*\/privacy$/);
+  assert.equal(await firstNotice(again, { entities }), null);
   assert.equal(entities.WhatsappContact.rows.length, 1);
 });
 
