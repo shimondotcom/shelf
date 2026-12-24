@@ -3,11 +3,11 @@ import { createClientFromRequest } from "../client.js";
 import { activeMembership, personName, publicEmail } from "../shared/groups.js";
 import { callout, paragraph, strong } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
-import { alsoEmail, channelNote, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
+import { alsoEmail, channelNote, connectButton, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 import { areFriends, depositsEnabled } from "../shared/deposits.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
-async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, bookAuthor = "", bookCover = "", appUrl, phone, phoneType, canAskDeposit = false, alerted = false }) {
+async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, bookAuthor = "", bookCover = "", appUrl, phone, phoneType, canAskDeposit = false, alerted = false, whatsApp = null }) {
   const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(lang);
   const dashboardUrl = `${appUrl || "https://shelf.is"}/dashboard?tab=lending`;
   const phoneLine = phone ? paragraph(phoneType === "whatsapp" ? t("You can reach them at {phone} (WhatsApp).", { phone: strong(phone) }) : t("You can reach them at {phone}.", { phone: strong(phone) })) : "";
@@ -17,6 +17,7 @@ async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, 
     heading: t("{borrowerName} would like to borrow a book", { borrowerName }),
     bodyHtml: greeting(ownerName) + paragraph(t("{borrowerName} would like to borrow this book from your shelf.", { borrowerName: strong(borrowerName) })) + bookCard({ title: bookTitle, author: bookAuthor, cover: bookCover }) + phoneLine + (canAskDeposit ? callout(t("You aren't friends with {borrowerName} on Shelf, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.", { borrowerName: strong(borrowerName) })) : "") + paragraph(t("Approve or decline the request on your Lending page.")),
     cta: { label: t("Review request"), url: dashboardUrl },
+    secondaryCta: whatsApp,
     footerNote: channelNote(t, alerted)
   });
   const res = await fetch("https://api.resend.com/emails", {
@@ -109,8 +110,9 @@ var stdin_default = (async (req) => {
       });
       const stranger = depositsEnabled() && !await areFriends(api.asServiceRole.entities, ownerEmail, borrower_email);
       const alerted = await sendAlert(api, ownerEmail, stranger ? "borrow_request_deposit" : "borrow_request", [borrowerName, book.title, request.id], { key: `borrow_request:${request.id}` });
+      const ownerLang = await emailLang(api, ownerEmail);
       if (await alsoEmail(api, ownerEmail, alerted)) await sendRequestEmail({
-        lang: await emailLang(api, ownerEmail),
+        lang: ownerLang,
         to: ownerEmail,
         ownerName,
         borrowerName,
@@ -121,7 +123,8 @@ var stdin_default = (async (req) => {
         phone: user.phone_number,
         phoneType: user.phone_type,
         canAskDeposit: stranger,
-        alerted
+        alerted,
+        whatsApp: await connectButton(api, ownerEmail, emailKit(ownerLang).t, "/dashboard?tab=lending")
       }).catch((e) => console.error("Failed to send borrow request email", e?.message));
     }
     if (hasInbox(borrower_email)) {

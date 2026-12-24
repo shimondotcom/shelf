@@ -8,7 +8,7 @@ process.env.TWILIO_ACCOUNT_SID = 'AC1';
 process.env.TWILIO_AUTH_TOKEN = 'token';
 
 const { TEMPLATES, LANGS, templateContent, templateName } = await import('../server/shared/whatsappTemplates.js');
-const { sendAlert, syncTemplates, cleanVar, hasInbox, alsoEmail } = await import('../server/shared/whatsappAlerts.js');
+const { sendAlert, syncTemplates, cleanVar, hasInbox, alsoEmail, connectButton } = await import('../server/shared/whatsappAlerts.js');
 const { alertCommand, lendButton, noteInbound, firstNotice, handleAlertReply } = await import('../server/agent/alerts.js');
 
 // A small in-memory stand-in for the entity API.
@@ -207,6 +207,17 @@ test('email, WhatsApp or both', async () => {
   const answer = await handleAlertReply({ user: phoneOnly, contact: { ...row, lang: 'en' }, text: 'email only' }, { entities });
   assert.match(answer[0], /don't have an email/);
   assert.equal(await alsoEmail(api, phoneOnly.email, false), false);
+});
+
+test('the WhatsApp button in an email is only for people who have not connected', async () => {
+  const t = (s) => s;
+  const button = (seed, email = person.email) => connectButton(apiFor(memory(seed)), email, t, '/dashboard?tab=lending');
+  const b = await button({ User: [person] }); // has a typed number, which doesn't count
+  assert.match(b.url, /\/connect-whatsapp\?again=1&open=1&next=%2Fdashboard%3Ftab%3Dlending$/);
+  assert.doesNotMatch(b.url, /SHELF-/);
+  assert.equal(await button({ User: [person], WhatsappLink: [link] }), null);
+  assert.equal(await button({ User: [person] }, 'nobody@example.com'), null);
+  assert.equal(await button({ User: [{ id: 'u9', email: 'wa-1@phone.shelf.is' }] }, 'wa-1@phone.shelf.is'), null);
 });
 
 test('a template Meta has not approved only goes to people who wrote in the last day', async () => {

@@ -1,5 +1,5 @@
 import { sendMessage, twilioContent, twilioConfigured } from "../agent/channels/twilio.js";
-import { isPhoneOnly } from "./whatsapp.js";
+import { deweyEnabled, isPhoneOnly } from "./whatsapp.js";
 import { userLang } from "./emailLanguage.js";
 import { isRtl, translator } from "./emailText.js";
 import { link } from "./emailLayout.js";
@@ -14,6 +14,17 @@ async function findUser(api, email) {
 async function alsoEmail(api, email, alerted) {
   if (!hasInbox(email)) return false;
   return !alerted || alertChannel(await findUser(api, email)) !== "whatsapp";
+}
+async function connectButton(api, email, t, next) {
+  try {
+    if (!deweyEnabled() || !hasInbox(email)) return null;
+    const user = await findUser(api, email);
+    if (!user || (await api.asServiceRole.entities.WhatsappLink.filter({ user_id: user.id }, null, 1)).length) return null;
+    return { label: t("Get this on WhatsApp"), url: `${Deno.env.get("APP_URL") || "https://shelf.is"}/connect-whatsapp?again=1&open=1&next=${encodeURIComponent(next)}` };
+  } catch (e) {
+    console.error("connectButton", e?.message);
+    return null;
+  }
 }
 const channelNote = (t, alerted) => alerted ? `${t("You also get this on WhatsApp.")} ${link(t("Choose where you get it"), `${Deno.env.get("APP_URL") || "https://shelf.is"}/profile#alerts`)}` : "";
 function cleanVar(value, lang = "en") {
@@ -124,6 +135,7 @@ export {
   alsoEmail,
   channelNote,
   cleanVar,
+  connectButton,
   hasInbox,
   sendAlert,
   sendTemplate,

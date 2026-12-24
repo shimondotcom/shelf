@@ -327,7 +327,8 @@ const messages = {
   'Nothing is charged now. By saving this card you agree that Shelf may charge it {amount} if "{title}" is not returned.': 'Nada \xE9 cobrado agora. Ao salvar este cart\xE3o, voc\xEA aceita que o Shelf possa cobrar {amount} nele se "{title}" n\xE3o for devolvido.',
   "Someone from WhatsApp": "Algu\xE9m do WhatsApp",
   "You also get this on WhatsApp.": "Voc\xEA tamb\xE9m recebe isto no WhatsApp.",
-  "Choose where you get it": "Escolha onde receber"
+  "Choose where you get it": "Escolha onde receber",
+  "Get this on WhatsApp": "Receber isto no WhatsApp"
 };
 export {
   messages

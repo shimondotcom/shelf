@@ -358,4 +358,5 @@ export const messages = {
   "Someone from WhatsApp": "מישהו מ-WhatsApp",
   "You also get this on WhatsApp.": "ההודעה הזו נשלחה אליכם גם בוואטסאפ.",
   "Choose where you get it": "לבחור איפה לקבל אותה",
+  "Get this on WhatsApp": "לקבל את זה בוואטסאפ",
 };

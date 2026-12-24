@@ -6,7 +6,7 @@
 // only. An email for the same event goes out when alsoEmail() says so. An alert
 // never throws: a WhatsApp problem must not break a loan or the email that goes with it.
 import { sendMessage, twilioContent, twilioConfigured } from "../../server/agent/channels/twilio.js";
-import { isPhoneOnly } from "./whatsapp.ts";
+import { deweyEnabled, isPhoneOnly } from "./whatsapp.ts";
 import { userLang } from "./emailLanguage.ts";
 import { isRtl, translator } from "./emailText.ts";
 import { link } from "./emailLayout.ts";
@@ -30,6 +30,22 @@ async function findUser(api, email) {
 export async function alsoEmail(api, email, alerted) {
   if (!hasInbox(email)) return false;
   return !alerted || alertChannel(await findUser(api, email)) !== "whatsapp";
+}
+
+// A "Get this on WhatsApp" button for the email of someone whose account has no WhatsApp yet.
+// A number they only typed in the profile isn't messaged: they connect it themselves. The
+// button opens the page that makes a short-lived code, because a code in a forwarded email
+// would let someone else connect their phone. `next` is where they go afterwards.
+export async function connectButton(api, email, t, next) {
+  try {
+    if (!deweyEnabled() || !hasInbox(email)) return null;
+    const user = await findUser(api, email);
+    if (!user || (await api.asServiceRole.entities.WhatsappLink.filter({ user_id: user.id }, null, 1)).length) return null;
+    return { label: t("Get this on WhatsApp"), url: `${Deno.env.get("APP_URL") || "https://shelf.is"}/connect-whatsapp?again=1&open=1&next=${encodeURIComponent(next)}` };
+  } catch (e) {
+    console.error("connectButton", e?.message);
+    return null;
+  }
 }
 
 // The line at the bottom of an email whose alert went out on WhatsApp as well.

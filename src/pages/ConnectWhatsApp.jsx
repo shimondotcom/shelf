@@ -58,7 +58,8 @@ export default function ConnectWhatsApp() {
   useEffect(() => {
     if (isLoadingAuth || started.current) return;
     if (!isAuthenticated) {
-      api.auth.redirectToLogin(next);
+      // Come back to this step, also for someone who skipped it before.
+      api.auth.redirectToLogin(asked ? window.location.pathname + window.location.search : next);
       return;
     }
     started.current = true;
@@ -96,6 +97,16 @@ export default function ConnectWhatsApp() {
       document.removeEventListener("visibilitychange", check);
     };
   }, [view, code, newCode]);
+
+  // From the button in an email, on a phone: go straight to the chat. Only once, so coming
+  // back to this page doesn't open it again.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (view !== "send" || !code || !url.searchParams.has("open")) return;
+    url.searchParams.delete("open");
+    window.history.replaceState(window.history.state, "", url);
+    if (window.matchMedia("(max-width: 767px)").matches) window.location.href = whatsAppUrl(code.code);
+  }, [view, code]);
 
   const skip = async () => {
     setSkipping(true);
