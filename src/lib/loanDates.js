@@ -1,4 +1,4 @@
-import { differenceInCalendarDays } from "date-fns";
+import { differenceInCalendarDays, format } from "date-fns";
 import { t } from "@/i18n";
 
 // Due dates are stored as date-only strings ("2026-07-28"). Parse them as
@@ -9,6 +9,9 @@ export function parseDueDate(dueDate) {
   const [y, m, d] = String(dueDate).split("T")[0].split("-").map(Number);
   return new Date(y, m - 1, d);
 }
+
+// A date as a date-only string, in the person's own timezone (toISOString would give the UTC day).
+export const toDateOnly = (date) => format(date, "yyyy-MM-dd");
 
 // Whole calendar days between today and the due date (negative = overdue).
 export function daysUntilDue(dueDate) {

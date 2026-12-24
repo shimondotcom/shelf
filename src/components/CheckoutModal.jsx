@@ -1,20 +1,19 @@
 import { useState, useEffect } from "react";
+import { addMonths } from "date-fns";
 import { X, Loader2 } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import DateField from "@/components/DateField";
 import FriendPicker from "@/components/FriendPicker";
 import { useBookAction } from "@/hooks/useBookAction";
 import { locale, rich, t } from "@/i18n";
 import { isPlaceholderEmail, personName, shownEmail } from "@/lib/personName";
+import { toDateOnly } from "@/lib/loanDates";
 
 export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClose }) {
-  const defaultDueDate = () => {
-    const d = new Date();
-    d.setMonth(d.getMonth() + 1);
-    return d.toISOString().split("T")[0];
-  };
+  const defaultDueDate = () => toDateOnly(addMonths(new Date(), 1));
   const [borrowerName, setBorrowerName] = useState("");
   const [borrowerEmail, setBorrowerEmail] = useState("");
   const [dueDate, setDueDate] = useState(book.due_date || defaultDueDate());
@@ -242,13 +241,8 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
                 )}
               </div>
               <div>
-                <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Expected Return Date")}</Label>
-                <Input
-                  type="date"
-                  value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                  min={new Date().toISOString().split("T")[0]}
-                />
+                <Label htmlFor="due-date" className="text-xs text-muted-foreground mb-1.5 block">{t("Expected Return Date")}</Label>
+                <DateField id="due-date" value={dueDate} onChange={setDueDate} min={toDateOnly(new Date())} optional />
               </div>
             </>
           )}
