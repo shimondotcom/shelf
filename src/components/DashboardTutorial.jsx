@@ -262,7 +262,7 @@ const TUTORIAL_STEPS = [
   {
     id: "scan-vs-add",
     title: t("Two Ways to Add Books"),
-    description: t("Use 'Scan Shelf' to snap one photo of your bookshelf and import many books at once — we read the spines for you. Use 'Add Book' to add a single book precisely, by scanning its barcode, searching ISBN, or entering it manually."),
+    description: t("Use 'Scan Shelf' to snap one photo of your books, face down with the barcodes showing, and import many at once. Use 'Add Book' to add a single book precisely, by scanning its barcode, searching ISBN, or entering it manually."),
     icon: Camera,
     illustration: ScanShelfIllustration,
     highlight: { selector: "[data-tutorial='add-book-btn']", position: "below" },
