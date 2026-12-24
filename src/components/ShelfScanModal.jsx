@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { X, Camera, Loader2, Check, AlertCircle, ScanLine, Pencil, Trash2 } from "lucide-react";
-import { api } from "@/api/client";
+import { api, supabase } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import BarcodeScanner from "./BarcodeScanner.jsx";
@@ -32,31 +32,46 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
     setTooMany(null);
     setStep("processing");
     try {
-      setProgressText(t("Uploading your shelf photo…"));
-      const { file_url } = await api.integrations.Core.UploadFile({ file });
+      // The same reader as Dewey on WhatsApp: barcodes on the backs first, then titles.
+      // Full resolution (barcodes need every pixel), so it goes to storage first; the
+      // server reads it, then deletes it.
+      setProgressText(t("Uploading your photo…"));
+      const { data: auth } = await supabase.auth.getSession();
+      if (!auth.session) throw new Error("Not signed in");
+      const ext = (file.name?.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const path = `uploads/${auth.session.user.id}/${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("covers").upload(path, file, { contentType: file.type || undefined });
+      if (upErr) throw upErr;
 
-      setProgressText(t("Reading the spines…"));
-      const extractRes = await api.functions.invoke("extractBooksFromShelf", { image_url: file_url });
-      const detected = extractRes?.data?.books || [];
-      const totalSpines = extractRes?.data?.total_spines_detected || detected.length;
-
-      if (totalSpines > MAX_BOOKS) {
-        setTooMany(totalSpines);
+      setProgressText(t("Reading your books… this takes about half a minute."));
+      const res = await fetch("/api/agent/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${auth.session.access_token}` },
+        body: JSON.stringify({ image_path: path }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 402 && body.upgrade) {
+        setError(t("You've used your {limit} free photo scans this month. Shelf Plus has no limit.", { limit: body.limit }));
+        setUpgrade(true);
         setStep("capture");
         return;
       }
-      if (detected.length === 0) {
-        setError(t("We couldn't read any book titles in that photo. Try again with a clearer, closer shot of the spines."));
+      if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      const results = body.results || [];
+
+      if ((body.total || 0) > MAX_BOOKS) {
+        setTooMany(body.total);
         setStep("capture");
         return;
       }
-
-      setProgressText(tn(detected.length, "Verifying {count} book against ISBNdb…", "Verifying {count} books against ISBNdb…"));
-      const lookupRes = await api.functions.invoke("bulkLookupBooks", { queries: detected });
-      const results = lookupRes?.data?.results || [];
+      if (results.length === 0) {
+        setError(t("We couldn't read any books in that photo. Try again closer, in good light, with the barcodes on the backs showing."));
+        setStep("capture");
+        return;
+      }
 
       const mapped = results.map((r, idx) => {
-        const guess = r.query || detected[idx] || {};
+        const guess = r.query || {};
         if (r.found) {
           return {
             id: `item-${idx}-${Date.now()}`,
@@ -85,7 +100,7 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
           description: "",
           cover_image: "",
           published_year: "",
-          isbn: "",
+          isbn: guess.isbn || "",
           matches: [],
           excluded: false,
         };
@@ -95,9 +110,8 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
       setStep("review");
     } catch (err) {
       console.error("Shelf scan failed:", err);
-      const overLimit = err?.data?.upgrade;
-      setError(overLimit ? err.data.error : t("Something went wrong scanning your shelf. Please try again."));
-      setUpgrade(!!overLimit);
+      setError(t("Something went wrong scanning your shelf. Please try again."));
+      setUpgrade(false);
       setStep("capture");
     }
   };
@@ -217,12 +231,12 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
           {step === "capture" && (
             <div className="p-6 flex flex-col items-center text-center">
               <div className="text-5xl mb-4">📸</div>
-              <h3 className="font-fraunces text-xl mb-2">{t("Snap a photo of your shelf")}</h3>
+              <h3 className="font-fraunces text-xl mb-2">{t("Snap a photo of your books")}</h3>
               <p className="text-sm text-muted-foreground mb-1 max-w-sm">
-                {t("Take a clear photo of the book spines and we'll identify them for you automatically.")}
+                {t("Lay your books face down so the barcodes on the backs show, and take a clear photo. We'll read the barcodes and identify each book.")}
               </p>
               <p className="text-sm text-muted-foreground mb-6 max-w-sm">
-                {rich("For best results, capture <0>up to {MAX_BOOKS} books</0> at a time.", { MAX_BOOKS }, [<strong />])}
+                {rich("For best results, photograph <0>about 6 books</0> at a time.", {}, [<strong />])}
               </p>
 
               {tooMany && (
