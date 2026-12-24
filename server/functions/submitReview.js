@@ -21,13 +21,13 @@ async function sendEmail({ to, subject, html }) {
   if (!res.ok) throw new Error(`Resend error: ${await res.text()}`);
   return res.json();
 }
-function buildReviewEmail({ kit, recipientName, subtitle, introHtml, bookTitle, rating, comment, ctaUrl, ctaLabel, preheader }) {
+function buildReviewEmail({ kit, recipientName, subtitle, introHtml, bookTitle, rating, comment, ctaUrl, ctaLabel, preheader, noteHtml = "" }) {
   const { t, renderEmail, greeting, bookCard, quote } = kit;
   return renderEmail({
     preheader,
     eyebrow: t("Review"),
     heading: subtitle,
-    bodyHtml: greeting(recipientName) + paragraph(introHtml) + stars(rating) + (bookTitle ? bookCard({ title: bookTitle, label: t("For the book") }) : "") + (comment ? quote(comment) : ""),
+    bodyHtml: greeting(recipientName) + paragraph(introHtml) + stars(rating) + (bookTitle ? bookCard({ title: bookTitle, label: t("For the book") }) : "") + (comment ? quote(comment) : "") + noteHtml,
     cta: { label: ctaLabel, url: ctaUrl }
   });
 }
@@ -154,7 +154,7 @@ async function stdin_default(req) {
         console.error("Failed to mark notification rated:", e.message);
       }
     }
-    const profileUrl = `${appUrl}/profile`;
+    const pastLoansUrl = `${appUrl}/dashboard?tab=lending`;
     try {
       if (hasInbox(reviewee_email) && !await shouldSkipEmail(api, reviewee_email, "transactional")) {
         const kit = emailKit(await emailLang(api, reviewee_email, reviewer_email));
@@ -172,8 +172,9 @@ async function stdin_default(req) {
             bookTitle: book_title || "",
             rating,
             comment: comment || "",
-            ctaUrl: profileUrl,
-            ctaLabel: t("See your reviews")
+            ctaUrl: pastLoansUrl,
+            ctaLabel: t("See your past loans"),
+            noteHtml: paragraph(t("Rated the book yet? You'll find it on your Lending page, under Past loans."))
           })
         });
       }
@@ -197,8 +198,8 @@ async function stdin_default(req) {
               bookTitle: book_title || "",
               rating,
               comment: "",
-              ctaUrl: `${appUrl}/dashboard`,
-              ctaLabel: t("Go to your Shelf")
+              ctaUrl: pastLoansUrl,
+              ctaLabel: t("See your past loans")
             })
           });
         }

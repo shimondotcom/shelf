@@ -84,7 +84,7 @@ var stdin_default = (async (req) => {
           })
         }).catch((e) => console.error("Extension email failed", e?.message));
       }
-      if (RESEND_API_KEY && ownerEmail) {
+      if (RESEND_API_KEY && hasInbox(ownerEmail)) {
         const kit = emailKit(await emailLang(api, ownerEmail));
         const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, quote } = kit;
         const newDate = formatDate(new_due_date, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
