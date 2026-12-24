@@ -1,11 +1,13 @@
 import { createClientFromRequest } from '../server/client.js';
 import { paragraph, link, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
+import { hasInbox } from "./shared/whatsappAlerts.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 
 async function sendEmail({ to, subject, html }) {
+  if (!hasInbox(to)) return null; // joined over WhatsApp, no email
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {

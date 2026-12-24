@@ -3,6 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
+import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -21,6 +22,11 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "Only the book owner can notify the waitlist" }, { status: 403 });
     }
     const title = book.title || entry.book_title || "A book";
+    await sendAlert(api, entry.email, "book_back", [title, `${appUrl}/book/${book.id}`], { key: `book_back:${entry.id}` });
+    if (!hasInbox(entry.email)) {
+      await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
+      return Response.json({ success: true });
+    }
     const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, entry.email, me.email));
     const html = appendUnsubscribeLink(renderEmail({
       preheader: t('"{title}" is available to borrow. Request it before someone else does.', { title }),

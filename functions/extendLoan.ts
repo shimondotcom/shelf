@@ -1,6 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { paragraph, strong, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
+import { hasInbox } from "./shared/whatsappAlerts.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -76,7 +77,7 @@ Deno.serve(async (req) => {
       });
 
       // Email the borrower too.
-      if (RESEND_API_KEY) {
+      if (RESEND_API_KEY && hasInbox(book.borrower_email)) {
         const kit = emailKit(await emailLang(api, book.borrower_email, ownerEmail));
         const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, quote, signoff } = kit;
         const newDate = formatDate(new_due_date, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });

@@ -1,4 +1,4 @@
-// GET /api/cron/:job — runs one of the 8 scheduled jobs (Vercel Cron).
+// GET /api/cron/:job — runs one of the scheduled jobs (Vercel Cron).
 import { handlers } from '../../server/registry.js';
 import { setRegistry, invokeFunction } from '../../server/client.js';
 import { CRON_JOBS } from '../../server/access.js';
