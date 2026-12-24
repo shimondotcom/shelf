@@ -40,6 +40,11 @@ function friendBlock(label, shelfUrl, books, t) {
       ${coverGrid(gridItems(preview))}
     </div>`;
 }
+function stillOnShelf(e, liveIds, liveTitles) {
+  if (e.event_type !== "new_book_added") return true;
+  const p = e.payload || {};
+  return p.book_id ? liveIds.has(p.book_id) : liveTitles.has(`${(p.sender_email || "").toLowerCase()}|${p.title}`);
+}
 function newBooksSection(events, t) {
   const newBookEvents = events.filter((e) => e.event_type === "new_book_added");
   if (newBookEvents.length === 0) return "";
@@ -69,7 +74,7 @@ function buildEmail({ recipientName, events, readingByFriend, kit }) {
   const { t, renderEmail, greeting } = kit;
   const newSection = newBooksSection(events, t);
   const readSection = readingSection(readingByFriend || {}, t);
-  if (!newSection && !readSection) return null;
+  if (!newSection) return null;
   return renderEmail({
     appUrl,
     preheader: t("New books and current reads from your friends this week."),
@@ -87,8 +92,31 @@ var stdin_default = (async (req) => {
       status: "pending",
       category: "digestible"
     });
+    const bookIds = [...new Set(pending.map((e) => e.payload?.book_id).filter(Boolean))];
+    const liveIds = /* @__PURE__ */ new Set();
+    for (let i = 0; i < bookIds.length; i += 100) {
+      const chunk = bookIds.slice(i, i + 100);
+      for (const b of await api.asServiceRole.entities.Book.filter({ id: { $in: chunk } }, null, 5e3)) {
+        if (b.status === "available") liveIds.add(b.id);
+      }
+    }
+    const senders = [...new Set(pending.filter((e) => !e.payload?.book_id).map((e) => e.payload?.sender_email).filter(Boolean))];
+    const liveTitles = /* @__PURE__ */ new Set();
+    for (const owner of senders) {
+      for (const b of await api.asServiceRole.entities.Book.filter({ owner_email: owner, status: "available" }, null, 5e3)) {
+        liveTitles.add(`${owner.toLowerCase()}|${b.title}`);
+      }
+    }
+    const stillThere = (e) => stillOnShelf(e, liveIds, liveTitles);
+    const stale = pending.filter((e) => !stillThere(e));
+    for (const e of stale) {
+      await api.asServiceRole.entities.NotificationQueue.update(e.id, {
+        status: "processed",
+        processed_at: (/* @__PURE__ */ new Date()).toISOString()
+      });
+    }
     const byRecipient = {};
-    for (const item of pending) {
+    for (const item of pending.filter(stillThere)) {
       if (!item.recipient_email) continue;
       const key = item.recipient_email.toLowerCase();
       if (!byRecipient[key]) byRecipient[key] = [];
@@ -129,10 +157,7 @@ var stdin_default = (async (req) => {
       }
       readingByOwner[owner].books.push({ title: b.title, author: b.author, cover_image: b.cover_image, shelf_url: shelfUrl });
     }
-    const recipientEmails = /* @__PURE__ */ new Set([
-      ...Object.keys(byRecipient),
-      ...Object.keys(friendsOf)
-    ]);
+    const recipientEmails = new Set(Object.keys(byRecipient));
     let emailsSent = 0;
     let eventsProcessed = 0;
     for (const email of recipientEmails) {
@@ -180,11 +205,12 @@ var stdin_default = (async (req) => {
         }
       }
     }
-    return Response.json({ success: true, emailsSent, eventsProcessed });
+    return Response.json({ success: true, emailsSent, eventsProcessed, staleDropped: stale.length });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
 });
 export {
-  stdin_default as default
+  stdin_default as default,
+  stillOnShelf
 };

@@ -186,13 +186,15 @@ export const shelfDeps = {
   },
   transcribe: (audio) => transcribeAudio(audio),
 
-  async addBooks(user, books) {
+  // notifyFriends: false adds the books without queuing "new on your friends' shelves"
+  // notes for the weekly digest (the /agent-sim test page uses it).
+  async addBooks(user, books, { notifyFriends = true } = {}) {
     const lib = await ensureLibrary(user);
     const added = [];
     const failed = [];
     for (const b of books) {
       try {
-        const { data } = await invokeFunction('createBook', { bookData: toBookData(lib.id, b), allowDuplicate: true }, { actorEmail: user.email });
+        const { data } = await invokeFunction('createBook', { bookData: toBookData(lib.id, b), allowDuplicate: true, notifyFriends }, { actorEmail: user.email });
         if (data?.book) added.push(b); else failed.push(b);
       } catch (e) {
         console.error('agent addBooks', b.title, e.message);

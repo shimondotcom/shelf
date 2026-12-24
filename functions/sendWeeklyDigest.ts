@@ -46,6 +46,15 @@ function friendBlock(label, shelfUrl, books, t) {
     </div>`;
 }
 
+// Is the book behind a queued event still on its owner's shelf and on offer?
+// liveIds: ids of available books; liveTitles: "owner_email|title" of available books,
+// for events queued before book_id was stored.
+export function stillOnShelf(e, liveIds, liveTitles) {
+  if (e.event_type !== 'new_book_added') return true;
+  const p = e.payload || {};
+  return p.book_id ? liveIds.has(p.book_id) : liveTitles.has(`${(p.sender_email || '').toLowerCase()}|${p.title}`);
+}
+
 // Groups this recipient's "new_book_added" events by the friend who added them.
 function newBooksSection(events, t) {
   const newBookEvents = events.filter(e => e.event_type === 'new_book_added');
@@ -82,8 +91,9 @@ function buildEmail({ recipientName, events, readingByFriend, kit }) {
   const { t, renderEmail, greeting } = kit;
   const newSection = newBooksSection(events, t);
   const readSection = readingSection(readingByFriend || {}, t);
-  // Skip only if there's genuinely nothing to show this week.
-  if (!newSection && !readSection) return null;
+  // Only send when a friend added a book this week. "Currently reading" rides along
+  // but isn't news on its own, so it never triggers a digest by itself.
+  if (!newSection) return null;
 
   return renderEmail({
     appUrl,
@@ -110,9 +120,36 @@ Deno.serve(async (req) => {
       category: 'digestible',
     });
 
+    // Drop "new book" events whose book is gone or no longer on offer (deleted, lent
+    // out, moved to personal) since it was queued. Older events have no book_id, so
+    // match those by owner and title.
+    const bookIds = [...new Set(pending.map(e => e.payload?.book_id).filter(Boolean))];
+    const liveIds = new Set();
+    for (let i = 0; i < bookIds.length; i += 100) {
+      const chunk = bookIds.slice(i, i + 100);
+      for (const b of await api.asServiceRole.entities.Book.filter({ id: { $in: chunk } }, null, 5000)) {
+        if (b.status === 'available') liveIds.add(b.id);
+      }
+    }
+    const senders = [...new Set(pending.filter(e => !e.payload?.book_id).map(e => e.payload?.sender_email).filter(Boolean))];
+    const liveTitles = new Set();
+    for (const owner of senders) {
+      for (const b of await api.asServiceRole.entities.Book.filter({ owner_email: owner, status: 'available' }, null, 5000)) {
+        liveTitles.add(`${owner.toLowerCase()}|${b.title}`);
+      }
+    }
+    const stillThere = (e) => stillOnShelf(e, liveIds, liveTitles);
+    const stale = pending.filter(e => !stillThere(e));
+    for (const e of stale) {
+      await api.asServiceRole.entities.NotificationQueue.update(e.id, {
+        status: 'processed',
+        processed_at: new Date().toISOString(),
+      });
+    }
+
     // Group queued events by recipient.
     const byRecipient = {};
-    for (const item of pending) {
+    for (const item of pending.filter(stillThere)) {
       if (!item.recipient_email) continue;
       const key = item.recipient_email.toLowerCase();
       if (!byRecipient[key]) byRecipient[key] = [];
@@ -163,12 +200,8 @@ Deno.serve(async (req) => {
       readingByOwner[owner].books.push({ title: b.title, author: b.author, cover_image: b.cover_image, shelf_url: shelfUrl });
     }
 
-    // Recipients = anyone with queued events OR at least one friend, so the
-    // digest goes out weekly even when no new books were added.
-    const recipientEmails = new Set([
-      ...Object.keys(byRecipient),
-      ...Object.keys(friendsOf),
-    ]);
+    // Recipients = people with queued "new book" events. No new books, no digest.
+    const recipientEmails = new Set(Object.keys(byRecipient));
 
     let emailsSent = 0;
     let eventsProcessed = 0;
@@ -228,7 +261,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return Response.json({ success: true, emailsSent, eventsProcessed });
+    return Response.json({ success: true, emailsSent, eventsProcessed, staleDropped: stale.length });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

@@ -10,6 +10,10 @@ import { admin } from '../../server/client.js';
 
 export const maxDuration = 120;
 
+// Testing Dewey here still adds real books to the tester's shelf, but doesn't announce
+// them to their friends in the weekly digest.
+const simDeps = { ...shelfDeps, addBooks: (user, books) => shelfDeps.addBooks(user, books, { notifyFriends: false }) };
+
 // The conversation, kept so a refresh doesn't lose it (text and our pictures; their
 // photo itself is deleted after reading, so it shows as "📷 Photo").
 const LOG_MAX = 60;
@@ -46,7 +50,7 @@ export async function POST(request) {
       await admin.storage.from('covers').remove([image_path]).catch(() => {});
     }
     await appendLog(user, [{ from: 'me', text: [images.length ? '📷 Photo' : '', audio?.data ? '🎤 Voice note' : '', text].filter(Boolean).join('\n') }]);
-    const { replies } = await handleMessage({ user, text, images, audio: audio?.data ? audio : null, payload: typeof payload === 'string' ? payload.slice(0, 40) : '' }, shelfDeps);
+    const { replies } = await handleMessage({ user, text, images, audio: audio?.data ? audio : null, payload: typeof payload === 'string' ? payload.slice(0, 40) : '' }, simDeps);
     await appendLog(user, replies.map((r) => (typeof r === 'string' ? { from: 'agent', text: r } : { from: 'agent', text: r.text, image: r.image, buttons: r.buttons })));
     return Response.json({ replies });
   } catch (e) {

@@ -7,7 +7,7 @@ Deno.serve(async (req) => {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json();
-    const { bookData, allowDuplicate } = body;
+    const { bookData, allowDuplicate, notifyFriends = true } = body;
 
     if (!bookData || !bookData.library_id || !bookData.title) {
       return Response.json({ error: 'Missing required fields: library_id and title' }, { status: 400 });
@@ -49,7 +49,8 @@ Deno.serve(async (req) => {
 
     // Queue a digestible "new book" notification for each of the owner's friends.
     // These are batched into the weekly digest rather than emailed immediately.
-    if (created.status === 'available') {
+    // notifyFriends: false (the Dewey simulator) adds the book without telling anyone.
+    if (created.status === 'available' && notifyFriends !== false) {
       try {
         const ownerEmail = (lib.owner_email || user.email || '').toLowerCase();
         const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -66,6 +67,7 @@ Deno.serve(async (req) => {
             sender_name: lib.owner_name || user.full_name || shelfUsername,
             sender_email: lib.owner_email || user.email,
             shelf_url: shelfUrl,
+            book_id: created.id,
             title: created.title,
             author: created.author || '',
             cover_image: created.cover_image || '',
