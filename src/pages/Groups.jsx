@@ -16,13 +16,16 @@ export default function Groups() {
   const [showCreate, setShowCreate] = useState(false);
 
   const load = async () => {
+    setLoading(true);
     try {
       const res = await api.functions.invoke("getMyGroups", {});
       setData(res.data || { groups: [], invitations: [], requests: [] });
       setError(null);
+      setLoading(false);
     } catch (e) {
+      // Keep the spinner while the login page opens.
+      if (await api.auth.redirectIfSignedOut(e)) return;
       setError(e?.response?.data?.error || e?.message || t("Could not load your groups."));
-    } finally {
       setLoading(false);
     }
   };
@@ -53,7 +56,13 @@ export default function Groups() {
         </div>
       ) : (
         <div className="space-y-8">
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && (
+            <div className="text-center py-16 border border-dashed border-border rounded-2xl">
+              <h2 className="font-fraunces text-xl font-medium mb-1">{t("Could not load your groups.")}</h2>
+              <p className="text-muted-foreground text-sm mb-6">{error}</p>
+              <Button variant="outline" onClick={load}>{t("Try again")}</Button>
+            </div>
+          )}
 
           {invitations.length > 0 && (
             <section className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-2">
@@ -95,7 +104,7 @@ export default function Groups() {
             </section>
           )}
 
-          {groups.length === 0 ? (
+          {error ? null : groups.length === 0 ? (
             <div className="text-center py-16 border border-dashed border-border rounded-2xl">
               <div className="text-5xl mb-4">🤝</div>
               <h2 className="font-fraunces text-xl font-medium mb-1">{t("No groups yet")}</h2>

@@ -42,13 +42,24 @@ async function loadMe() {
 
 const me = () => (meCache ||= loadMe().catch((e) => { meCache = null; throw e; }));
 
+const callFunction = (name, payload, s) => fetch(`/api/fn/${name}`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', ...(s ? { Authorization: `Bearer ${s.access_token}` } : {}) },
+  body: JSON.stringify(payload || {}),
+});
+
 async function invoke(name, payload) {
   const s = await session();
-  const res = await fetch(`/api/fn/${name}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(s ? { Authorization: `Bearer ${s.access_token}` } : {}) },
-    body: JSON.stringify(payload || {}),
-  });
+  let res = await callFunction(name, payload, s);
+  if (res.status === 401 && s) {
+    // The session can be ended elsewhere while this browser still holds a token that looks
+    // valid. Refreshing gets a working token, or tells us the session is gone.
+    const { data, error } = await supabase.auth.refreshSession();
+    if (data.session) res = await callFunction(name, payload, data.session);
+    // supabase-js keeps a dead session until its token expires, so clear it here. Other
+    // statuses are temporary (offline, rate limited) and shouldn't sign anyone out.
+    else if ([400, 401, 403].includes(error?.status)) await supabase.auth.signOut({ scope: 'local' });
+  }
   const text = await res.text();
   let data; try { data = text ? JSON.parse(text) : null; } catch { data = text; }
   if (!res.ok) {
@@ -69,9 +80,16 @@ export const api = {
   auth: {
     me,
     async isAuthenticated() { return !!(await session()); },
+    // For pages that need an account: sends signed-out visitors to the login page and says so.
+    async redirectIfSignedOut(error) {
+      if (error?.status !== 401 || await session()) return false;
+      window.location.replace(loginUrl());
+      return true;
+    },
     redirectToLogin(next) { window.location.href = loginUrl(next); },
     async logout(redirectTo) {
-      await supabase.auth.signOut();
+      // Only this browser; the default would sign the person out on all their devices.
+      await supabase.auth.signOut({ scope: 'local' });
       meCache = null;
       if (redirectTo) window.location.href = redirectTo;
     },
