@@ -3,11 +3,12 @@ import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscrib
 import { paragraph, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { depositNote } from "./shared/deposits.ts";
-import { alertDate, sendAlert } from "./shared/whatsappAlerts.ts";
+import { alertDate, alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 
-// The "Send Reminder" button on a lent book: the owner nudges the borrower by email.
+// The "Send Reminder" button on a lent book: the owner nudges the borrower by email, WhatsApp
+// or both, whichever the borrower chose.
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -29,11 +30,14 @@ Deno.serve(async (req) => {
 
     // The same reminder on WhatsApp, at most once a day.
     const today = new Date().toISOString().split('T')[0];
+    let alerted: boolean | string = false;
     if (book.due_date) {
-      await sendAlert(api, book.borrower_email, book.due_date < today ? 'overdue' : 'due_soon',
+      alerted = await sendAlert(api, book.borrower_email, book.due_date < today ? 'overdue' : 'due_soon',
         (lang) => [book.title, book.owner_name || user.full_name || 'a friend', alertDate(book.due_date, lang)],
         { key: `reminder:${book.id}:${today}` });
     }
+
+    if (!(await alsoEmail(api, book.borrower_email, alerted))) return Response.json({ success: true });
 
     const kit = emailKit(await emailLang(api, book.borrower_email, user.email));
     const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = kit;
@@ -61,6 +65,7 @@ Deno.serve(async (req) => {
           await depositNote(api, book, 'borrower', kit),
         cta: { label: t("View my borrowed books"), url: `${appUrl}/dashboard?tab=lending` },
         afterCtaHtml: signoff(t("Thanks!")),
+        footerNote: channelNote(t, alerted),
       }), book.borrower_email),
     });
     return Response.json({ success: true });

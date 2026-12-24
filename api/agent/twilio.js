@@ -42,7 +42,7 @@ async function respond(inbound, user, isNew) {
       const msg = typeof r === 'string' ? { body: r } : { body: r.fallback || r.text, mediaUrl: r.image };
       await sendMessage({ to: inbound.from, from: inbound.to, ...msg });
     }
-    const notice = contact && await firstNotice(contact);
+    const notice = contact && await firstNotice(contact, user);
     if (notice) await sendMessage({ to: inbound.from, from: inbound.to, body: notice });
   } catch (e) {
     console.error('agent twilio', e);
@@ -60,7 +60,7 @@ async function noticeAfterLinking(inbound) {
     if (!user || user.disabled) return null;
     // The code is in Latin letters, so it says nothing about their language.
     const contact = await noteInbound(user, { ...inbound, text: inbound.text.replace(/SHELF-\w+/gi, '') });
-    return (await linkStore.heldCode(e164(inbound.from))) ? null : await firstNotice(contact);
+    return (await linkStore.heldCode(e164(inbound.from))) ? null : await firstNotice(contact, user);
   } catch (e) {
     console.error('agent contact', e.message);
     return null;

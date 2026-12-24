@@ -2,7 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
-import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
+import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -43,9 +43,9 @@ Deno.serve(async (req) => {
     if (!waitlist.length) return Response.json({ notified: 0 });
 
     await Promise.all(waitlist.map(async (entry) => {
-      if (book_id) await sendAlert(api, entry.email, 'book_back', [book_title, `${appUrl}/book/${book_id}`], { key: `book_back:${entry.id}` });
+      const alerted = !!book_id && await sendAlert(api, entry.email, 'book_back', [book_title, `${appUrl}/book/${book_id}`], { key: `book_back:${entry.id}` });
       const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, entry.email, body.data?.owner_email));
-      if (hasInbox(entry.email)) await sendEmail({
+      if (await alsoEmail(api, entry.email, alerted)) await sendEmail({
         to: entry.email,
         subject: subjectLine(t("\"{bookTitle}\" is now available on Shelf!", { bookTitle: book_title })),
         html: renderEmail({
@@ -58,6 +58,7 @@ Deno.serve(async (req) => {
             bookCard({ title: book_title }) +
             paragraph(t("Head to Shelf to request it before someone else does!")),
           cta: { label: t("Open Shelf"), url: book_id ? `${appUrl}/book/${book_id}` : appUrl },
+          footerNote: channelNote(t, alerted),
         }),
       });
       await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });

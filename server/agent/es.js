@@ -179,4 +179,12 @@ export const ES = {
   "Save your card here (the link signs you in, so don't share it):": 'Guarda tu tarjeta aquí (el enlace inicia tu sesión, así que no lo compartas):',
   'Nothing is charged unless the book never comes back.': 'Solo se cobra si el libro nunca vuelve.',
   'No deposits are waiting for you right now. When someone who isn\'t your friend asks for one of your books, reply "deposit" and I\'ll ask them to save a card first.': 'Ahora no tienes depósitos pendientes. Cuando alguien que no está entre tus amigos te pida un libro, responde "depósito" y le pediré que primero guarde una tarjeta.',
+
+  // Email, WhatsApp or both (alerts.js)
+  "You get these by email too. To get them in one place, text \"WhatsApp only\" or \"email only\".": "También los recibes por correo. Para recibirlos en un solo lugar, escribe \"solo WhatsApp\" o \"solo correo\".",
+  "Borrow requests and due dates will still come by email.": "Las solicitudes y las fechas de devolución te seguirán llegando por correo.",
+  "I don't have an email address for you, so I can only message you here. Text STOP to turn alerts off.": "No tengo tu correo, así que solo puedo escribirte por aquí. Escribe STOP para desactivar los avisos.",
+  "OK, borrow requests and due dates will come only by email. You can still text me any time. To get them here too, text \"WhatsApp and email\".": "De acuerdo, las solicitudes y las fechas de devolución te llegarán solo por correo. Puedes escribirme cuando quieras. Para recibirlas también aquí, escribe \"WhatsApp y correo\".",
+  "OK, borrow requests and due dates will come only here. Some messages, like requests for more time and deposits, still come by email. To go back to both, text \"WhatsApp and email\".": "De acuerdo, las solicitudes y las fechas de devolución te llegarán solo aquí. Algunos mensajes, como las peticiones de más tiempo y los depósitos, seguirán llegando por correo. Para volver a los dos, escribe \"WhatsApp y correo\".",
+  "OK, borrow requests and due dates will come both here and by email.": "De acuerdo, las solicitudes y las fechas de devolución te llegarán aquí y por correo.",
 };

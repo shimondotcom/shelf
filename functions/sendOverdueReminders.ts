@@ -3,7 +3,7 @@ import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { depositNote } from "./shared/deposits.ts";
-import { alertDate, hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
+import { alertDate, alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -50,9 +50,9 @@ Deno.serve(async (req) => {
 
     for (const book of overdue) {
       const lib = libraryMap[book.library_id];
-      await sendAlert(api, book.borrower_email, 'overdue', (lang) => [book.title, lib?.owner_name || 'a friend', alertDate(book.due_date, lang)],
+      const alerted = await sendAlert(api, book.borrower_email, 'overdue', (lang) => [book.title, lib?.owner_name || 'a friend', alertDate(book.due_date, lang)],
         { key: `overdue:${book.id}:${book.due_date}` });
-      if (!hasInbox(book.borrower_email)) continue;
+      if (!(await alsoEmail(api, book.borrower_email, alerted))) continue;
       const kit = emailKit(await emailLang(api, book.borrower_email, lib?.owner_email));
       const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = kit;
       const lenderName = lib?.owner_name || t("your friend");
@@ -80,6 +80,7 @@ Deno.serve(async (req) => {
             await depositNote(api, book, 'borrower', kit),
           cta: { label: t("Request an extension"), url: `${appUrl}/dashboard?tab=lending` },
           afterCtaHtml: signoff(t("Happy reading!")),
+          footerNote: channelNote(t, alerted),
         }),
       });
       sent++;

@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { MessageCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { disconnectWhatsApp, getWhatsAppLink, maskPhone, skipWhatsAppStep, wantsWhatsAppStep } from "@/lib/whatsappLink";
+import { disconnectWhatsApp, getWhatsAppLink, maskPhone, setAlertChannel, skipWhatsAppStep, wantsWhatsAppStep } from "@/lib/whatsappLink";
 import { rich, t } from "@/i18n";
 
 const connectUrl = (next) => `/connect-whatsapp?again=1&next=${encodeURIComponent(next)}`;
@@ -16,7 +16,58 @@ function useWhatsAppLink(enabled) {
   return [link, setLink];
 }
 
-// Profile: connect or disconnect.
+// Where borrow requests and due dates arrive. Emails link here (/profile#alerts).
+function AlertChannel({ channel, onChange }) {
+  const [saving, setSaving] = useState(null);
+  const [error, setError] = useState("");
+  const box = useRef(null);
+  useEffect(() => {
+    if (window.location.hash === "#alerts") box.current?.scrollIntoView({ block: "center" });
+  }, []);
+
+  const choose = async (next) => {
+    if (next === channel) return;
+    setSaving(next);
+    setError("");
+    try {
+      onChange((await setAlertChannel(next)).channel);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  return (
+    <div ref={box} id="alerts" className="mt-5 pt-5 border-t border-border">
+      <h3 id="alerts-heading" className="text-sm font-medium">{t("Where to get borrow requests and due dates")}</h3>
+      <div role="radiogroup" aria-labelledby="alerts-heading" className="grid sm:grid-cols-3 gap-2 mt-3">
+        {[["both", t("WhatsApp and email")], ["whatsapp", t("WhatsApp only")], ["email", t("Email only")]].map(([value, label]) => {
+          const selected = (saving || channel) === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              disabled={!!saving}
+              onClick={() => choose(value)}
+              className={`min-h-11 px-2 py-2 text-sm rounded-lg border transition-colors ${
+                selected ? "bg-primary text-primary-foreground border-primary" : "bg-background border-border hover:bg-accent"
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+      <p className="text-xs text-muted-foreground mt-3">{t("Some messages, like requests for more time and deposits, always come by email.")}</p>
+      {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+    </div>
+  );
+}
+
+// Profile: connect or disconnect, and choose where alerts arrive.
 export function WhatsAppCard({ onDisconnected }) {
   const [link, setLink] = useWhatsAppLink(true);
   const [busy, setBusy] = useState(false);
@@ -52,6 +103,7 @@ export function WhatsAppCard({ onDisconnected }) {
           : <Button asChild className="gap-2"><Link to={connectUrl("/profile")}><MessageCircle className="w-4 h-4" /> {t("Connect WhatsApp")}</Link></Button>}
       </div>
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+      {linked && <AlertChannel channel={link.channel} onChange={(channel) => setLink({ ...link, channel })} />}
     </div>
   );
 }

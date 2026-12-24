@@ -1,7 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { paragraph, strong, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
-import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
+import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 import { askForDeposit, depositForRequest, depositsEnabled, notifyDeposit } from "./shared/deposits.ts";
 import { personName, publicEmail } from "./shared/groups.ts";
 
@@ -72,12 +72,12 @@ Deno.serve(async (req) => {
       });
 
       const who = ownerName || 'The owner';
-      await sendAlert(api, lr.requester_email, rejectNote ? 'request_declined_note' : 'request_declined',
+      const alerted = await sendAlert(api, lr.requester_email, rejectNote ? 'request_declined_note' : 'request_declined',
         [who, book.title, ...(rejectNote ? [rejectNote] : [])], { key: `request_declined:${request_id}` });
 
       // Best-effort email so the borrower sees the reason even off-app.
       const rejectResendKey = Deno.env.get('RESEND_API_KEY');
-      if (rejectResendKey && hasInbox(lr.requester_email)) {
+      if (rejectResendKey && await alsoEmail(api, lr.requester_email, alerted)) {
         const { t, subjectLine, renderEmail, greeting, bookCard, quote } = emailKit(await emailLang(api, lr.requester_email, ownerEmail));
         const cancelled = lr.status === 'approved';
         await fetch('https://api.resend.com/emails', {
@@ -97,6 +97,7 @@ Deno.serve(async (req) => {
                 bookCard({ title: book.title, author: book.author, cover: book.cover_image }) +
                 (rejectNote ? quote(rejectNote, ownerName || undefined) : '') +
                 paragraph(t("There are plenty more books on your friends' shelves."), { muted: true, small: true }),
+              footerNote: channelNote(t, alerted),
             }),
           }),
         }).catch((e) => console.error('Rejection email failed', e?.message));
@@ -135,11 +136,11 @@ Deno.serve(async (req) => {
         read: false,
       });
 
-      await sendAlert(api, lr.requester_email, 'request_approved', [ownerName || 'The owner', book.title], { key: `request_approved:${request_id}` });
+      const alerted = await sendAlert(api, lr.requester_email, 'request_approved', [ownerName || 'The owner', book.title], { key: `request_approved:${request_id}` });
 
       // Best-effort approval email to the borrower.
       const resendKey = Deno.env.get('RESEND_API_KEY');
-      if (resendKey && hasInbox(lr.requester_email)) {
+      if (resendKey && await alsoEmail(api, lr.requester_email, alerted)) {
         const { t, subjectLine, formatDate, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, lr.requester_email, ownerEmail));
         await fetch('https://api.resend.com/emails', {
           method: 'POST',
@@ -162,6 +163,7 @@ Deno.serve(async (req) => {
                   metaHtml: [dueDate ? t("Due {dueDate}", { dueDate: esc(formatDate(dueDate)) }) : ''],
                 }) +
                 paragraph(t("Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.")),
+              footerNote: channelNote(t, alerted),
             }),
           }),
         }).catch((e) => console.error('Approval email failed', e?.message));

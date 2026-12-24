@@ -3,7 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
-import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
+import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -22,8 +22,8 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "Only the book owner can notify the waitlist" }, { status: 403 });
     }
     const title = book.title || entry.book_title || "A book";
-    await sendAlert(api, entry.email, "book_back", [title, `${appUrl}/book/${book.id}`], { key: `book_back:${entry.id}` });
-    if (!hasInbox(entry.email)) {
+    const alerted = await sendAlert(api, entry.email, "book_back", [title, `${appUrl}/book/${book.id}`], { key: `book_back:${entry.id}` });
+    if (!await alsoEmail(api, entry.email, alerted)) {
       await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
       return Response.json({ success: true });
     }
@@ -33,7 +33,8 @@ var stdin_default = (async (req) => {
       eyebrow: t("Waitlist"),
       heading: t("Good news: it\u2019s available"),
       bodyHtml: greeting(entry.name) + paragraph(t("A book you were waiting for is now available to borrow.")) + bookCard({ title, author: book.author, cover: book.cover_image }) + paragraph(t("Head to Shelf to request it before someone else does!")),
-      cta: { label: t("Open Shelf"), url: `${appUrl}/book/${book.id}` }
+      cta: { label: t("Open Shelf"), url: `${appUrl}/book/${book.id}` },
+      footerNote: channelNote(t, alerted)
     }), entry.email);
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",

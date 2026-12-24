@@ -2,7 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
-import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
+import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 
 // Lets a book's owner tell ONE person on the waitlist that the book is free
 // (the "Notify" button in WaitlistList). The bulk version, notifyWaitlist, is
@@ -30,8 +30,8 @@ Deno.serve(async (req) => {
     }
 
     const title = book.title || entry.book_title || 'A book';
-    await sendAlert(api, entry.email, 'book_back', [title, `${appUrl}/book/${book.id}`], { key: `book_back:${entry.id}` });
-    if (!hasInbox(entry.email)) {
+    const alerted = await sendAlert(api, entry.email, 'book_back', [title, `${appUrl}/book/${book.id}`], { key: `book_back:${entry.id}` });
+    if (!(await alsoEmail(api, entry.email, alerted))) {
       await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
       return Response.json({ success: true });
     }
@@ -46,6 +46,7 @@ Deno.serve(async (req) => {
         bookCard({ title, author: book.author, cover: book.cover_image }) +
         paragraph(t("Head to Shelf to request it before someone else does!")),
       cta: { label: t("Open Shelf"), url: `${appUrl}/book/${book.id}` },
+      footerNote: channelNote(t, alerted),
     }), entry.email);
 
     const res = await fetch("https://api.resend.com/emails", {
