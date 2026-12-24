@@ -24,10 +24,12 @@
 //   loadState(user) / saveState(user, state)
 //   shelfUrl(user)                  -> link to their shelf on the web
 //   signInLink(user, next?)         -> optional; one-tap sign-in link, sent when they text "link"
+//   depositState, askDeposit        -> optional; deposits for lending to strangers (see deposit.js)
 //   usePhotoScans(user, count)      -> optional; { ok, limit } plan check before reading photos (Shelf Plus)
 
 import { parseConfirmation } from './parse.js';
 import { askedFor, handleFind, readOffer, handleOffer } from './find.js';
+import { handleDeposit } from './deposit.js';
 import { readJoinCode } from '../shared/invites.js';
 import { readCommand, handleCommand, inviteNudge } from './invite.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
@@ -451,21 +453,25 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   state.lang = lang;
   const user = { ...who, lang };
 
+  // About a deposit: "deposit 100", "card", "she never returned it".
+  const deposit = !images.length && said && deps.depositState ? await handleDeposit(user, said, deps, state) : null;
+  if (!deposit) state.deposit_pick = null; // a later "2" answers something newer
+
   // Joining by invite link, browsing, inviting and groups (invite.js).
-  let command = !images.length && deps.joinByCode ? readCommand(said, state) : null;
+  let command = !images.length && !deposit && deps.joinByCode ? readCommand(said, state) : null;
 
   // A book they're looking for: "anyone have Piranesi?", or a voice note saying so.
-  const offerAnswer = !images.length && !command && state.offer ? readOffer(said, state.offer) : null;
-  let wanted = !images.length && !command && !offerAnswer && deps.findBooks ? askedFor(said) : null;
+  const offerAnswer = !images.length && !deposit && !command && state.offer ? readOffer(said, state.offer) : null;
+  let wanted = !images.length && !deposit && !command && !offerAnswer && deps.findBooks ? askedFor(said) : null;
   // The answer to "Tell me a title or an author": a bare "Dune" is the title.
   const awaiting = state.awaiting_title;
   state.awaiting_title = false;
-  if (!wanted && awaiting && !images.length && !command && !offerAnswer && said && deps.findBooks
+  if (!wanted && awaiting && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks
     && !/^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה)[.!? ]*$/i.test(said) && !GREETING.test(said) && !WANTS_LINK.test(said)) {
     const by = said.replace(/[?.!]+$/, '').match(/^(.+?)\s+(?:by|מאת|של)\s+(.+)$/i);
     wanted = by ? { title: by[1].trim(), author: by[2].trim() } : { title: said.replace(/[?.!]+$/, '').trim(), author: '' };
   }
-  if (!wanted && !images.length && !command && !offerAnswer && said && deps.findBooks && deps.classify && !state.pending?.length && !WANTS_LINK.test(said) && said.split(/\s+/).length >= 3) {
+  if (!wanted && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks && deps.classify && !state.pending?.length && !WANTS_LINK.test(said) && said.split(/\s+/).length >= 3) {
     const c = await deps.classify(said).catch(() => null);
     if (c?.intent === 'find_book' && c.title) wanted = { title: c.title, author: c.author || '' };
     else if (deps.joinByCode && c?.intent === 'browse') command = { type: 'books' };
@@ -478,7 +484,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (choice) wanted = null;
 
   let out;
-  if (choice === 'dewey:find') out = await findIntro(user, deps, { ...state, offer: null, picked_find: true });
+  if (deposit) out = deposit;
+  else if (choice === 'dewey:find') out = await findIntro(user, deps, { ...state, offer: null, picked_find: true });
   else if (choice === 'dewey:lend') out = { state: { ...state, offer: null, picked_lend: true }, replies: [lendTip(lang)] };
   else if (command) out = await handleCommand(user, command, deps, state, { isNew });
   else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state, replies: [welcome(lang)] };

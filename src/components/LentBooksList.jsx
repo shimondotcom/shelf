@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Clock, Mail, CheckCircle, Bell, MoreVertical, Calendar, CalendarPlus, Users, BookOpen } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Clock, Mail, CheckCircle, Bell, MoreVertical, Calendar, CalendarPlus, Users, BookOpen, ShieldCheck } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { parseDueDate, getDueStatusColor, getDueStatusText } from "@/lib/loanDates";
@@ -67,6 +68,16 @@ export default function LentBooksList({ books, onUpdated }) {
         console.error("Failed to load guest loans:", err);
       }
     })();
+  }, [books]);
+
+  // Deposits on these loans, by book.
+  const [deposits, setDeposits] = useState({});
+  useEffect(() => {
+    if (!books.length) return;
+    api.functions.invoke("getMyDeposits", {}).then((res) => {
+      const open = res.data.deposits.filter((d) => d.role === "lender" && ["active", "claimed", "disputed", "charging", "charge_failed"].includes(d.status));
+      setDeposits(Object.fromEntries(open.map((d) => [d.book_id, d])));
+    }).catch((err) => console.error("Failed to load deposits:", err));
   }, [books]);
 
   // Mark a lent book as returned — mirrors CheckoutModal's return flow so the
@@ -202,6 +213,11 @@ export default function LentBooksList({ books, onUpdated }) {
                 <p className="text-sm font-medium truncate">{book.borrower_name || t("Unknown")}</p>
                 <p className="text-xs text-muted-foreground truncate">{book.borrower_email}</p>
                 <GuestLoanStatus loan={guestLoans[book.id]} />
+                {deposits[book.id] && (
+                  <Link to={`/deposit/${deposits[book.id].id}`} className="inline-flex items-center gap-1 text-xs text-purple-700 hover:underline">
+                    <ShieldCheck className="w-3 h-3" /> {t("Deposit: {amount}", { amount: deposits[book.id].amount_text })}
+                  </Link>
+                )}
               </div>
 
               {/* Due Date */}

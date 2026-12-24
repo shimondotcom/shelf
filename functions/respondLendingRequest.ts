@@ -2,10 +2,12 @@ import { createClientFromRequest } from '../server/client.js';
 import { paragraph, strong, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
+import { askForDeposit, depositForRequest, depositsEnabled, notifyDeposit } from "./shared/deposits.ts";
 
 // Owner responds to a borrow request. Two-step lending flow:
 //   'approve'  — pending -> approved. Informs the borrower it's approved, but the
-//                book stays on the shelf (NOT checked out yet).
+//                book stays on the shelf (NOT checked out yet). With deposit_amount,
+//                the borrower is asked to save a card first (see shared/deposits.ts).
 //   'handover' — approved -> lent. The owner physically hands the book over: marks
 //                it checked_out, creates LendingHistory, notifications, emails,
 //                and auto-connects the two as friends.
@@ -16,7 +18,7 @@ Deno.serve(async (req) => {
     const user = await api.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { request_id, action, note } = await req.json();
+    const { request_id, action, note, deposit_amount } = await req.json();
     if (!request_id || !['approve', 'reject', 'handover'].includes(action)) {
       return Response.json({ error: 'Missing or invalid request_id / action.' }, { status: 400 });
     }
@@ -44,8 +46,8 @@ Deno.serve(async (req) => {
     }
 
     const borrowerName = lr.requester_name || lr.requester_email;
-    const dueDate = lr.due_date || null;
-    const dueText = dueDate ? ` Due ${new Date(dueDate).toLocaleDateString()}.` : '';
+    let dueDate = lr.due_date || null;
+    const dueText = () => dueDate ? ` Due ${new Date(dueDate).toLocaleDateString()}.` : '';
 
     // --- REJECT (allowed while pending or approved-but-not-handed-over) ---
     if (action === 'reject') {
@@ -54,6 +56,10 @@ Deno.serve(async (req) => {
       }
       const rejectNote = (note || '').trim();
       await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'rejected' });
+      if (depositsEnabled()) {
+        const deposit = await depositForRequest(api.asServiceRole.entities, request_id);
+        if (deposit) await api.asServiceRole.entities.Deposit.update(deposit.id, { status: 'cancelled' });
+      }
       await api.asServiceRole.entities.Notification.create({
         recipient_email: lr.requester_email,
         type: 'borrow_rejected',
@@ -105,6 +111,15 @@ Deno.serve(async (req) => {
       }
       if (book.status === 'checked_out') {
         return Response.json({ error: 'This book is already checked out.' }, { status: 409 });
+      }
+
+      // Asked for a deposit: the borrower hears about the approval and the card together.
+      if (deposit_amount) {
+        const asked = await askForDeposit(api, { request: lr, book, lender: user, lenderEmail: ownerEmail, lenderName: ownerName, amount: deposit_amount });
+        if (asked.error) return Response.json({ error: asked.error }, { status: asked.status });
+        await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved' });
+        await notifyDeposit(api, 'card_needed', asked.deposit);
+        return Response.json({ status: 'approved', deposit_id: asked.deposit.id });
       }
 
       await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved' });
@@ -162,6 +177,14 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'This book is already checked out.' }, { status: 409 });
     }
 
+    const found = depositsEnabled() ? await depositForRequest(api.asServiceRole.entities, request_id) : null;
+    const deposit = found && found.status !== 'cancelled' ? found : null;
+    if (deposit && deposit.status !== 'saved') {
+      return Response.json({ error: `${borrowerName} hasn't saved a card for the deposit yet.` }, { status: 409 });
+    }
+    // A loan with a deposit always has a due date, so there is a day it counts as late.
+    if (deposit) dueDate = dueDate || deposit.due_date;
+
     const todayStr = new Date().toISOString().split('T')[0];
 
     const updated = await api.asServiceRole.entities.Book.update(lr.book_id, {
@@ -176,6 +199,7 @@ Deno.serve(async (req) => {
     });
 
     await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'lent' });
+    if (deposit) await api.asServiceRole.entities.Deposit.update(deposit.id, { status: 'active' });
 
     const activeHistory = await api.asServiceRole.entities.LendingHistory.filter({ book_id: lr.book_id, status: 'out' });
     if (activeHistory.length === 0) {
@@ -196,7 +220,7 @@ Deno.serve(async (req) => {
         recipient_email: lr.requester_email,
         type: 'book_borrowed',
         title: 'You borrowed a book',
-        message: `You picked up "${book.title}" from ${ownerName || 'the owner'}.${dueText}`,
+        message: `You picked up "${book.title}" from ${ownerName || 'the owner'}.${dueText()}`,
         book_id: lr.book_id,
         book_title: book.title,
         read: false,
@@ -207,7 +231,7 @@ Deno.serve(async (req) => {
         recipient_email: ownerEmail,
         type: 'book_lent',
         title: 'Your book was lent out',
-        message: `You lent "${book.title}" to ${borrowerName}.${dueText}`,
+        message: `You lent "${book.title}" to ${borrowerName}.${dueText()}`,
         book_id: lr.book_id,
         book_title: book.title,
         read: false,
@@ -226,8 +250,9 @@ Deno.serve(async (req) => {
       due_date: dueDate,
     }).catch((e) => console.error('sendLoanConfirmations failed', e?.message));
 
-    // Auto-connect lender & borrower (idempotent).
-    if (ownerEmail && lr.requester_email) {
+    // Auto-connect lender & borrower (idempotent). Not after a deposit: friends lend
+    // without one, and one loan doesn't make a stranger a friend.
+    if (!deposit && ownerEmail && lr.requester_email) {
       const lenderLower = ownerEmail.toLowerCase();
       const borrowerLower = lr.requester_email.toLowerCase();
       if (lenderLower !== borrowerLower) {

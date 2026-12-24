@@ -21,7 +21,7 @@ export default function Terms() {
       <main className="max-w-3xl mx-auto px-4 py-10 space-y-8">
         <header className="space-y-1">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">{t("Terms of Service")}</h1>
-          <p className="text-sm text-muted-foreground">{t("Last updated December 21, 2026")}</p>
+          <p className="text-sm text-muted-foreground">{t("Last updated December 24, 2026")}</p>
         </header>
 
         <Section title={t("Who we are")}>
@@ -29,7 +29,7 @@ export default function Terms() {
         </Section>
 
         <Section title={t("Using Shelf")}>
-          <p>{t("Shelf helps friends lend and borrow physical books. Loans are between you and the people you lend to or borrow from. We keep track of them, but we are not part of the loan and are not responsible for lost, late or damaged books.")}</p>
+          <p>{t("Shelf helps friends lend and borrow physical books. Loans are between you and the people you lend to or borrow from. We keep track of them, but we are not part of the loan and are not responsible for lost, late or damaged books, except as described under Deposits.")}</p>
           <p>{t("Please don't use Shelf to break the law, harass people, send spam, or upload things you don't have the right to share. We may suspend accounts that do.")}</p>
         </Section>
 
@@ -40,6 +40,11 @@ export default function Terms() {
         <Section title={t("Free plan and Shelf Plus")}>
           <p>{rich("Shelf is free to use, with the limits shown on the <0>pricing page</0>. Shelf Plus is an optional paid subscription, billed monthly or yearly in advance through Stripe, and renews automatically until you cancel.", {}, [<Link className="text-primary hover:underline" to="/plan" />])}</p>
           <p>{t("You can cancel any time from your plan page; Plus stays on until the end of the period you already paid for. Payments are not refunded for partial periods, except where the law requires it. If we change the price, we will tell you before it applies to your next renewal.")}</p>
+        </Section>
+
+        <Section title={t("Deposits")}>
+          <p>{t("When you borrow from someone who isn't your friend on Shelf, they can ask for a deposit. You save a card with Stripe and nothing is charged at that point. The amount is shown before you save the card, and it is the most we can charge for that loan.")}</p>
+          <p>{t("If the lender reports, at least 14 days after the due date, that the book never came back, we tell you and give you 7 days to return it or answer. If you say you returned it, a person at Shelf decides. Otherwise we charge the deposit and use it to order the lender a replacement copy. Lenders receive a copy, not money, and if we can't find one at that price we will agree on something else with them.")}</p>
         </Section>
 
         <Section title={t("Changes and availability")}>

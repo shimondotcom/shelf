@@ -10,6 +10,7 @@ import { titlesAgree, isOnShelf } from './conversation.js';
 import { transcribeAudio } from '../llm.js';
 import { usePhotoScans } from '../shared/plans.js';
 import { inviteDeps } from './inviteDeps.js';
+import { areFriends, currencyFor, depositsEnabled, money } from '../shared/deposits.js';
 
 setRegistry(handlers);
 const db = createEntities(admin);
@@ -154,6 +155,27 @@ export const shelfDeps = {
     }, { actorEmail: user.email });
     if (data?.error) throw new Error(data.error);
     return data;
+  },
+
+  async depositState(user) {
+    if (!depositsEnabled()) return null;
+    const me = user.email.toLowerCase();
+    const [asked, cards, out] = await Promise.all([
+      db.LendingRequest.filter({ owner_email: { $in: [me, user.email] }, status: 'pending' }, '-created_date', 20),
+      db.Deposit.filter({ borrower_email: me, status: 'requested' }, '-created_date', 10),
+      db.Deposit.filter({ lender_email: me, status: 'active' }, '-created_date', 10),
+    ]);
+    const friends = await Promise.all(asked.map((r) => areFriends(db, me, r.requester_email)));
+    return {
+      currency: currencyFor(user),
+      requests: asked.filter((_, i) => !friends[i]).map((r) => ({ id: r.id, name: r.requester_name || 'the borrower', title: r.book_title })),
+      cards: cards.map((d) => ({ id: d.id, title: d.book_title, amount: money(d.amount, d.currency) })),
+      out: out.map((d) => ({ id: d.id, title: d.book_title, name: d.borrower_name || 'the borrower' })),
+    };
+  },
+
+  async askDeposit(user, requestId, amount) {
+    await invokeFunction('respondLendingRequest', { request_id: requestId, action: 'approve', deposit_amount: amount }, { actorEmail: user.email });
   },
 
   async watchBook(user, o) {
