@@ -7,7 +7,7 @@ import { t } from "@/i18n";
 
 // Landing target for the "Create your account" button in friend-invite emails.
 // It immediately sends the visitor into the login/signup flow, then lands
-// them on the Dashboard (where the tutorial auto-runs for first-time users and
+// them on the Dashboard (where the tour (ShelfTour) auto-runs for first-time users and
 // the inviting friend + their lent books already appear via the accepted connection).
 export default function Welcome() {
   const { isAuthenticated, isLoadingAuth } = useAuth();
