@@ -25,12 +25,14 @@
 //   shelfUrl(user)                  -> link to their shelf on the web
 //   signInLink(user, next?)         -> optional; one-tap sign-in link, sent when they text "link"
 //   depositState, askDeposit        -> optional; deposits for lending to strangers (see deposit.js)
+//   myBooks, borrowedBooks, shelfTotals -> optional; questions about their own books and Shelf (see about.js)
 //   usePhotoScans(user, count)      -> optional; { ok, limit } daily fair-use check before reading photos
 //   record(user, { kind, text, … }) -> optional; keeps the message and the answer (learn.js)
 
 import { parseConfirmation } from './parse.js';
 import { askedFor, handleFind, readOffer, handleOffer } from './find.js';
 import { handleDeposit } from './deposit.js';
+import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { readCommand, handleCommand, inviteNudge } from './invite.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
@@ -339,7 +341,7 @@ export async function handleConfirmation(user, text, deps, state) {
   const dupes = state.recent_dupes || [];
   const actions = await readReply(text, pending, dupes, deps);
   if (!actions) {
-    if (!pending.length) return { state, kind: 'unclear', replies: [say(lang, "Sorry, I didn't follow. Send me a photo of your books, or tell me which of the skipped ones is a second copy.")] };
+    if (!pending.length) return { state, kind: 'unclear', replies: [say(lang, "Sorry, I didn't follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.")] };
     return { state, kind: 'unclear', replies: compose([say(lang, "Sorry, I didn't follow.")], pending, lang) };
   }
 
@@ -469,10 +471,12 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const written = said;
   const known = readJoinCode(said) ? null : toEnglish(said, currentLang(state, who));
   if (known) said = known.text;
+  // "How many books do I have?", "who has my Dune?" (about.js)
+  const asksAbout = !!deps.myBooks && !!deps.classify && !images.length && !menuChoice(said, payload) && !readJoinCode(said) && maybeAbout(written);
   // After joining, a title is only a hint: "how does this work?" isn't one.
   const question = state.awaiting_title === 'maybe' && NOT_A_TITLE.test(said);
   // The title we asked for says nothing about their language: "Dune", "El Aleph".
-  const titleOnly = state.awaiting_title && !known && !question && !askedFor(said) && !GREETING.test(said) && !menuChoice(said) && !readCommand(said);
+  const titleOnly = state.awaiting_title && !known && !question && !asksAbout && !askedFor(said) && !GREETING.test(said) && !menuChoice(said) && !readCommand(said);
   const lang = known?.lang || (titleOnly ? currentLang(state, who) : chooseLang(said, state, who));
   state.lang = lang;
   const user = { ...who, lang };
@@ -483,7 +487,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
 
   // Asked what to call a new group, they turned to something else: a tap on "Find a book"
   // or "who has Dune?" isn't the group's name.
-  if (state.naming_group && (menuChoice(said, payload) || askedFor(said) || GREETING.test(said) || WANTS_LINK.test(said))) state.naming_group = false;
+  if (state.naming_group && (menuChoice(said, payload) || askedFor(said) || GREETING.test(said) || WANTS_LINK.test(said)
+    || (asksAbout && /[?？؟]\s*$/.test(written)))) state.naming_group = false;
 
   // Joining by invite link, browsing, inviting and groups (invite.js).
   let command = !images.length && !deposit && deps.joinByCode ? readCommand(said, state) : null;
@@ -499,9 +504,16 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     const by = said.replace(/[?.!]+$/, '').match(/^(.+?)\s+(?:by|מאת|של)\s+(.+)$/i);
     wanted = by ? { title: by[1].trim(), author: by[2].trim() } : { title: said.replace(/[?.!]+$/, '').trim(), author: '' };
   }
-  if (!wanted && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks && deps.classify && !state.pending?.length && !WANTS_LINK.test(said) && !known && (said.split(/\s+/).length >= 3 || /\p{Script=Han}{4}/u.test(said))) {
-    const c = await deps.classify(said).catch(() => null);
-    if (c?.intent === 'find_book' && c.title) wanted = { title: c.title, author: c.author || '' };
+  let about = null;
+  const checkAbout = asksAbout && !deposit && !offerAnswer && (!command || command.type === 'books');
+  if (checkAbout || (!wanted && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks && deps.classify && !state.pending?.length && !WANTS_LINK.test(said) && !known && (said.split(/\s+/).length >= 3 || /\p{Script=Han}{4}/u.test(said)))) {
+    const c = await deps.classify(checkAbout ? written : said).catch((e) => { console.error('agent classify', e.message); return null; });
+    if (deps.myBooks && c?.intent === 'question' && TOPICS.includes(c.topic)) {
+      about = { topic: c.topic, title: c.title || '' };
+      wanted = null;
+      command = null;
+    } else if (wanted || command) { /* what it already looked like */ }
+    else if (c?.intent === 'find_book' && c.title) wanted = { title: c.title, author: c.author || '' };
     else if (deps.joinByCode && c?.intent === 'browse') command = { type: 'books' };
     else if (deps.joinByCode && c?.intent === 'invite') command = { type: 'invite' };
     else if (deps.joinByCode && c?.intent === 'start_group') command = { type: 'start_group', name: String(c.group_name || '').trim().slice(0, 60) };
@@ -515,6 +527,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (deposit) out = deposit;
   else if (choice === 'dewey:find') out = await findIntro(user, deps, { ...state, offer: null, picked_find: true });
   else if (choice === 'dewey:lend') out = { state: { ...state, offer: null, picked_lend: true }, replies: [lendTip(lang)] };
+  else if (about) out = await handleAbout(user, about, deps, state);
   else if (command) out = await handleCommand(user, command, deps, state, { isNew });
   else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state, kind: 'hello', replies: [welcome(lang)] };
   else if (images.length) {
