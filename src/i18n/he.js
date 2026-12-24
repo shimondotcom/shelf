@@ -908,7 +908,7 @@ export const messages = {
   "100% open source": "100% קוד פתוח",
   "Your friends' books, <0>one tap away.</0>": "הספרים של החברים שלכם, <0>במרחק נגיעה.</0>",
   "Lend and borrow the paper books you already own, with your friends. To start, text Dewey, our librarian, a photo of the backs of your books. There's no app to download.": "משאילים ושואלים מחברים את ספרי הנייר שכבר יש לכם. כדי להתחיל, שולחים לדיואי, הספרן שלנו, תמונה של הכריכות האחוריות של הספרים. לא צריך להוריד אפליקציה.",
-  "Use the website": "להמשיך באתר",
+  "Sign up on the web": "הרשמה באתר",
   "Free to start": "חינם להתחלה",
   "Private": "פרטי",
   "Private to your friends": "פרטי לחברים שלכם",

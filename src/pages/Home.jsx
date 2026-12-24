@@ -330,7 +330,7 @@ export default function Home() {
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
               <TextDeweyButton className="shadow-lg shadow-primary/20" />
               <Button size="lg" variant="outline" className="h-12 rounded-full px-7 text-base bg-card" onClick={signIn}>
-                {t("Use the website")}
+                {t("Sign up on the web")}
               </Button>
             </div>
             <ul className="mt-7 flex flex-wrap gap-x-4 sm:gap-x-5 gap-y-2 text-sm text-muted-foreground">
@@ -593,7 +593,7 @@ export default function Home() {
             <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
               <TextDeweyButton variant="secondary" />
               <Button size="lg" variant="ghost" className="h-12 rounded-full px-7 text-base gap-2 hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={signIn}>
-                {t("Use the website")} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+                {t("Sign up on the web")} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </Button>
             </div>
           </div>
