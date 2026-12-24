@@ -9,6 +9,7 @@ import SiteFooter from "@/components/SiteFooter";
 import LanguageToggle from "@/components/LanguageToggle";
 import Logo from "@/components/brand/Logo";
 import ShelfIllustration from "@/components/landing/ShelfIllustration";
+import TextDewey, { TextDeweyButton } from "@/components/landing/TextDewey";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import { api } from "@/api/client";
@@ -38,7 +39,7 @@ const STEPS = [
   {
     icon: Plus,
     title: t("Put your books on Shelf"),
-    body: t("Scan a barcode, search by title, or snap one photo of your bookcase and we'll pick out every book on it."),
+    body: t("Text Dewey a photo of the backs of your books on WhatsApp and he adds them. On the website you can also scan a barcode or search by title."),
   },
   {
     icon: Users,
@@ -66,7 +67,7 @@ const LOAN_STORY = [
 ];
 
 const FEATURES = [
-  { icon: Camera, title: t("Scan your whole shelf"), body: t("Photograph a bookcase and Shelf finds the titles. You don't have to type anything.") },
+  { icon: Camera, title: t("Add books from a photo"), body: t("Lay a few books face down and photograph the backs. Dewey reads the barcodes, so you don't have to type anything.") },
   { icon: ScanLine, title: t("Barcode scanner"), body: t("Point your phone at the ISBN and the book is added with its cover and author.") },
   { icon: Lock, title: t("Private by default"), body: t("Only friends you've connected with see your books. Share a public shelf link only if you want to.") },
   { icon: BellRing, title: t("Friendly reminders"), body: t("Borrowers get a note before the due date, on the day, and if it runs late. You don't have to ask.") },
@@ -109,13 +110,14 @@ const PLANS = [
 ];
 
 const FAQ = [
+  { q: t("Do I need to download an app?"), a: t("No. Text Dewey on WhatsApp and your number becomes your account. To see your shelf and any borrow requests on the website, text him “link” and he sends you a one-tap sign-in link. You can also skip WhatsApp and use shelf.is in your browser.") },
   { q: t("How much does Shelf cost?"), a: t("Lending and borrowing are free. The free plan includes 30 photo scans a month with Dewey and one lending group you run. Shelf Plus ($4 a month or $36 a year) removes those limits on shelf.is and pays for hosting it. These plans are only for the hosted site: if you run your own copy of the open source code, it is free and unlimited. We don't sell your data.") },
   { q: t("Who can see my books?"), a: t("Only people you're connected with, and members of lending groups you join. You can also share a link to one of your shelves if you want to.") },
   { q: t("What if a book doesn't come back?"), a: t("Every loan has a due date. Shelf emails the borrower before it's due, on the day, and afterwards if it's late, so you never have to send the awkward message. You can always see who has what.") },
   { q: t("Can I lend to someone who isn't on Shelf?"), a: t("Yes. Enter their email when you lend the book. They get a short note to confirm, and the same reminders, without needing an account.") },
   { q: t("Is Shelf open source?"), a: t("Yes. All of Shelf's code is public on GitHub (github.com/shimondotcom/shelf) under the AGPL license. You can read it, suggest changes, or run your own copy.") },
   { q: t("Is this for e-books?"), a: t("No. Shelf is for the paper books on your shelves.") },
-  { q: t("How do I add a lot of books quickly?"), a: t("Take a photo of a bookcase and Shelf picks out the titles for you. You can also scan barcodes one after another, or search by title.") },
+  { q: t("How do I add a lot of books quickly?"), a: t("Lay about six books face down, take one photo of the backs so the barcodes show, and send it to Dewey on WhatsApp. On the website you can also scan barcodes one after another, or search by title.") },
 ];
 
 function SectionHeading({ eyebrow, title, sub, center = true }) {
@@ -323,18 +325,16 @@ export default function Home() {
               {rich("Your friends' books, <0>one tap away.</0>", {}, [<span className="text-primary" />])}
             </h1>
             <p className="mt-6 text-lg md:text-xl text-muted-foreground leading-relaxed max-w-xl">
-              {t("Shelf lets you lend and borrow the paper books you already own, with your friends. Add your books in seconds and see what everyone has. Shelf keeps track of who has what and gets your books back.")}
+              {t("Lend and borrow the paper books you already own, with your friends. To start, text Dewey, our librarian, a photo of the backs of your books. There's no app to download.")}
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
-              <Button size="lg" className="h-12 rounded-full px-7 text-base gap-2 shadow-lg shadow-primary/20" onClick={signIn}>
-                {t("Start your shelf")} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-              </Button>
-              <Button size="lg" variant="outline" className="h-12 rounded-full px-7 text-base bg-card" asChild>
-                <a href="#how">{t("See how it works")}</a>
+              <TextDeweyButton className="shadow-lg shadow-primary/20" />
+              <Button size="lg" variant="outline" className="h-12 rounded-full px-7 text-base bg-card" onClick={signIn}>
+                {t("Sign up on the web")}
               </Button>
             </div>
             <ul className="mt-7 flex flex-wrap gap-x-4 sm:gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              {[[t("Free"), t("Free to start")], [t("Private"), t("Private to your friends")], [t("Open source"), t("Open source")]].map(([short, long]) => (
+              {[[t("No app"), t("No app to download")], [t("Free"), t("Free to start")], [t("Private"), t("Private to your friends")]].map(([short, long]) => (
                 <li key={long} className="flex items-center gap-1.5 whitespace-nowrap">
                   <Check className="w-4 h-4 text-primary" />
                   <span className="sm:hidden">{short}</span>
@@ -349,6 +349,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <TextDewey />
 
       {/* ───────────── Stats strip ───────────── */}
       {stats && stats.totalBooks > 0 && (
@@ -588,9 +590,12 @@ export default function Home() {
               {t("Your next favourite book is probably on a friend's shelf.")}
             </h2>
             <p className="mt-4 text-lg opacity-80 max-w-xl mx-auto">{t("Set up your shelf in five minutes and invite the people whose taste you trust.")}</p>
-            <Button size="lg" variant="secondary" className="mt-8 h-12 rounded-full px-8 text-base gap-2" onClick={signIn}>
-              {t("Start your shelf")} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-            </Button>
+            <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
+              <TextDeweyButton variant="secondary" />
+              <Button size="lg" variant="ghost" className="h-12 rounded-full px-7 text-base gap-2 hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={signIn}>
+                {t("Sign up on the web")} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+              </Button>
+            </div>
           </div>
         </motion.div>
       </section>
