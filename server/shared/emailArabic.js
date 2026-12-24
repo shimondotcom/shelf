@@ -278,7 +278,6 @@ const messages = {
   // Reviews
   "Review": "\u062A\u0642\u064A\u064A\u0645",
   "For the book": "\u0639\u0646 \u0643\u062A\u0627\u0628",
-  "A lender": "\u0623\u062D\u062F \u0627\u0644\u0645\u064F\u0639\u064A\u0631\u064A\u0646",
   "You received a {rating}-star review on Shelf": "\u0648\u0635\u0644\u0643 \u062A\u0642\u064A\u064A\u0645 {rating} \u0645\u0646 5 \u0639\u0644\u0649 Shelf",
   "You got a review on Shelf": "\u0648\u0635\u0644\u0643 \u062A\u0642\u064A\u064A\u0645 \u0639\u0644\u0649 Shelf",
   "{reviewer} just left you a {rating}-star review for &ldquo;{bookTitle}&rdquo; on Shelf.": "\u062A\u0631\u0643 \u0644\u0643 {reviewer} \u062A\u0642\u064A\u064A\u0645 {rating} \u0645\u0646 5 \u0639\u0646 &ldquo;{bookTitle}&rdquo; \u0639\u0644\u0649 Shelf.",

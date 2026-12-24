@@ -6,7 +6,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
 
 await import('../server/client.js');
-const { pastLoans, rateBook, borrowerOfLoan } = await import('../server/shared/history.js');
+const { pastLoans, rateBook, loanForReview, ratingsOf } = await import('../server/shared/history.js');
 
 const matches = (row, q) => Object.entries(q).every(([k, v]) =>
   '$in' in v ? v.$in.includes(row[k]) : (row[k] || '').toLowerCase().includes(v.$regex));
@@ -64,10 +64,48 @@ test('only the borrower rates the book, and only once it is back', async () => {
   assert.equal((await pastLoans(w, 'dana@example.com')).find((l) => l.id === 'borrowed').book_rating, 2);
 });
 
-test('a lender can only name the borrower of their own returned loan', async () => {
+test('a review needs a returned loan the reviewer was part of', async () => {
   const w = world();
-  assert.equal((await borrowerOfLoan(w, 'sam@example.com', 'lent')).borrower_email, 'dana@example.com');
-  assert.equal(await borrowerOfLoan(w, 'sam@example.com', 'others'), null);
-  assert.equal(await borrowerOfLoan(w, 'dana@example.com', 'still-out'), null);
-  assert.equal(await borrowerOfLoan(w, 'sam@example.com', 'missing'), null);
+  const find = (email, q) => loanForReview(w, email, { about: 'borrower', ...q });
+  assert.equal((await find('sam@example.com', { loanId: 'lent' })).reviewee.email, 'dana@example.com');
+  assert.equal((await find('sam@example.com', { about: 'lender', loanId: 'borrowed' })).reviewee.email, 'dana@example.com');
+  assert.equal(await find('sam@example.com', { about: 'lender', loanId: 'lent' }), null, 'lent it, so cannot review the lender');
+  assert.equal(await find('sam@example.com', { loanId: 'others' }), null);
+  assert.equal(await find('dana@example.com', { loanId: 'still-out' }), null);
+  assert.equal(await find('sam@example.com', { loanId: 'own' }), null, 'nobody rates themselves');
+  assert.equal(await find('sam@example.com', { loanId: 'missing' }), null);
+  assert.equal(await find('sam@example.com', { bookId: 'book-lent', borrowerEmail: 'stranger@example.com' }), null);
+});
+
+test('without a loan id it is the latest return, whatever capitals the email has', async () => {
+  const w = world();
+  w.LendingHistory.rows.push(loan('again', 'sam', 'Dana@Example.com', { book_id: 'book-lent', returned_date: '2026-12-20' }));
+  const found = await loanForReview(w, 'sam@example.com', { about: 'borrower', bookId: 'book-lent', borrowerEmail: 'dana@example.com' });
+  assert.equal(found.loan.id, 'again');
+});
+
+test('the two sides of a loan see both reviews, each in its place', async () => {
+  const w = world();
+  w.Review.rows.push({ id: 'r2', lending_history_id: 'lent', about: 'lender', rating: 3 });
+  for (const who of ['sam@example.com', 'dana@example.com']) {
+    const l = (await pastLoans(w, who)).find((x) => x.id === 'lent');
+    assert.deepEqual([l.borrower_rating, l.lender_rating], [5, 3]);
+  }
+});
+
+test('a profile counts each loan once, borrowing and lending apart', async () => {
+  const review = (more) => ({ reviewer_email: 'dana@example.com', reviewee_email: 'Sam@Example.com', book_id: 'b1', rating: 5, returned_on_time: true, ...more });
+  const w = { Review: table([
+    review({ rating: 1 }), // an old copy, saved without its loan
+    review({ lending_history_id: 'l1' }),
+    review({ lending_history_id: 'l2', rating: 4, returned_on_time: false }),
+    review({ book_id: 'b2', rating: 3 }), // no copy with a loan, so it counts
+    review({ lending_history_id: 'l3', about: 'lender', rating: 2 }),
+    review({ reviewee_email: 'notsam@example.com', lending_history_id: 'l4' }),
+  ]) };
+  assert.deepEqual(await ratingsOf(w, 'sam@example.com'), {
+    borrower: { count: 3, average: 4, always_on_time: false },
+    lender: { count: 1, average: 2, always_on_time: true },
+  });
+  assert.equal((await ratingsOf(w, 'new@example.com')).borrower.average, null);
 });

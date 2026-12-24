@@ -278,7 +278,6 @@ const messages = {
   // Reviews
   "Review": "Avalia\xE7\xE3o",
   "For the book": "Pelo livro",
-  "A lender": "Quem emprestou o livro",
   "You received a {rating}-star review on Shelf": "Voc\xEA recebeu uma avalia\xE7\xE3o de {rating}/5 no Shelf",
   "You got a review on Shelf": "Voc\xEA recebeu uma avalia\xE7\xE3o no Shelf",
   "{reviewer} just left you a {rating}-star review for &ldquo;{bookTitle}&rdquo; on Shelf.": "{reviewer} deixou uma avalia\xE7\xE3o de {rating}/5 para voc\xEA por &ldquo;{bookTitle}&rdquo; no Shelf.",

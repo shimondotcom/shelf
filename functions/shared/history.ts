@@ -1,6 +1,7 @@
 // Past loans, as the borrower and the lender each see them, with the ratings left on them.
-// Two ratings hang off a loan: `book_rating` on the LendingHistory row is what the borrower
-// thought of the book, and a Review is what the lender thought of the borrower.
+// Three ratings hang off a loan: `book_rating` on the LendingHistory row is what the borrower
+// thought of the book, and up to two Reviews are what the lender and the borrower thought of
+// each other. A Review is about the borrower unless its `about` says "lender".
 import { normEmail, publicEmail, publicName } from "./groups.ts";
 
 const returned = (loan) => (loan.status || "").startsWith("returned");
@@ -18,6 +19,8 @@ async function byIds(entity, field, ids) {
   for (let i = 0; i < ids.length; i += 100) batches.push(ids.slice(i, i + 100));
   return (await Promise.all(batches.map((batch) => entity.filter({ [field]: { $in: batch } })))).flat();
 }
+
+export const reviewAbout = (review) => (review.about === "lender" ? "lender" : "borrower");
 
 const indexBy = (rows, field) => Object.fromEntries(rows.map((r) => [r[field], r]));
 
@@ -44,7 +47,9 @@ export async function pastLoans(entities, viewerEmail) {
   ]);
   const bookById = indexBy(books, "id");
   const libraryById = indexBy(libraries, "id");
-  const reviewByLoan = indexBy(reviews, "lending_history_id");
+  const reviewsAbout = (role) => indexBy(reviews.filter((r) => reviewAbout(r) === role), "lending_history_id");
+  const ofBorrower = reviewsAbout("borrower");
+  const ofLender = reviewsAbout("lender");
 
   return loans
     .map((h) => {
@@ -63,7 +68,8 @@ export async function pastLoans(entities, viewerEmail) {
         returned_date: h.returned_date || null,
         days_late: h.status === "returned_late" ? h.days_overdue || 1 : 0,
         book_rating: h.book_rating || null,
-        borrower_rating: reviewByLoan[h.id]?.rating || null,
+        borrower_rating: ofBorrower[h.id]?.rating || null,
+        lender_rating: ofLender[h.id]?.rating || null,
       };
     })
     .sort((a, b) => (b.returned_date || "").localeCompare(a.returned_date || ""));
@@ -80,11 +86,45 @@ export async function rateBook(entities, viewerEmail, loanId, rating) {
   return { book_rating: rating };
 }
 
-// Who a lender is rating, looked up from one of their own past loans. The website doesn't
-// get the address of a WhatsApp-only borrower, so it can only name the loan.
-export async function borrowerOfLoan(entities, lenderEmail, loanId) {
-  const loan = await entities.LendingHistory.get(loanId).catch(() => null);
+// The returned loan a review is about, with both sides' details, or null unless `reviewerEmail`
+// was the other side of it. A review always hangs off a real loan, so nobody can rate a
+// stranger or count twice. The "book returned" notification knows the book and the borrower
+// but not the loan, so without an id it's the latest one that fits.
+export async function loanForReview(entities, reviewerEmail, { about, loanId, bookId, borrowerEmail }) {
+  const me = normEmail(reviewerEmail);
+  let loan = null;
+  if (loanId) {
+    loan = await entities.LendingHistory.get(loanId).catch(() => null);
+  } else if (bookId && borrowerEmail) {
+    const day = (h) => h.returned_date || h.checked_out_date || "";
+    [loan] = (await byIds(entities.LendingHistory, "book_id", [bookId]))
+      .filter((h) => returned(h) && normEmail(h.borrower_email) === normEmail(borrowerEmail))
+      .sort((a, b) => day(b).localeCompare(day(a)));
+  }
   const library = loan?.library_id ? await entities.Library.get(loan.library_id).catch(() => null) : null;
-  if (!library || normEmail(library.owner_email) !== normEmail(lenderEmail) || !returned(loan)) return null;
-  return loan;
+  if (!library || !returned(loan)) return null;
+  const borrower = { email: loan.borrower_email, name: loan.borrower_name || "" };
+  const lender = { email: library.owner_email, name: library.owner_name || "" };
+  if (normEmail(borrower.email) === normEmail(lender.email)) return null;
+  const [reviewer, reviewee] = about === "lender" ? [borrower, lender] : [lender, borrower];
+  return me && normEmail(reviewer.email) === me ? { loan, reviewer, reviewee } : null;
+}
+
+// Someone's ratings as a borrower and as a lender, for their profile.
+export async function ratingsOf(entities, email) {
+  const me = normEmail(email);
+  const reviews = me ? await byEmail(entities.Review, "reviewee_email", me) : [];
+  // Early reviews could be saved without their loan and then again with it. Count those once.
+  const key = (r) => `${normEmail(r.reviewer_email)} ${r.book_id}`;
+  const withLoan = new Set(reviews.filter((r) => r.lending_history_id).map(key));
+  const counted = reviews.filter((r) => r.lending_history_id || !withLoan.has(key(r)));
+  const summary = (role) => {
+    const own = counted.filter((r) => reviewAbout(r) === role && r.rating);
+    return {
+      count: own.length,
+      average: own.length ? own.reduce((sum, r) => sum + r.rating, 0) / own.length : null,
+      always_on_time: own.length > 0 && own.every((r) => r.returned_on_time),
+    };
+  };
+  return { borrower: summary("borrower"), lender: summary("lender") };
 }

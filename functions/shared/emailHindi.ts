@@ -290,7 +290,6 @@ export const messages = {
   // Reviews
   "Review": "समीक्षा",
   "For the book": "किताब के लिए",
-  "A lender": "उधार देने वाले",
   "You received a {rating}-star review on Shelf": "Shelf पर आपको {rating} स्टार की समीक्षा मिली",
   "You got a review on Shelf": "Shelf पर आपको एक समीक्षा मिली",
   "{reviewer} just left you a {rating}-star review for &ldquo;{bookTitle}&rdquo; on Shelf.": "{reviewer} ने Shelf पर &ldquo;{bookTitle}&rdquo; के लिए आपको {rating} स्टार की समीक्षा दी।",
