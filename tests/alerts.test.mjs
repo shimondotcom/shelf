@@ -140,7 +140,7 @@ test('the first message is remembered, with one notice about alerts', async () =
   assert.equal(c.lang, 'he');
   assert.match(await firstNotice(c, { entities }), /עצור/);
   const again = await noteInbound(person, { ...inbound, text: 'Piranesi' }, { entities });
-  assert.equal(again.lang, 'he');
+  assert.equal(again.lang, 'en'); // follows the conversation, like Dewey's other replies
   assert.equal(await firstNotice(again, { entities }), null);
   assert.equal(entities.WhatsappContact.rows.length, 1);
 });
