@@ -154,15 +154,6 @@ function Nav() {
             <a href="/plan">{t("Pricing")}</a>
           </Button>
           <LanguageToggle />
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t("Shelf on GitHub")}
-            className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-          >
-            <Github className="w-5 h-5" />
-          </a>
           <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={signIn}>{t("Sign in")}</Button>
           <Button size="sm" className="rounded-full px-4" onClick={signIn}>
             {t("Start your shelf")}
@@ -303,24 +294,11 @@ export default function Home() {
         <div className="absolute inset-0 paper-grain opacity-70 pointer-events-none" />
         <div className="relative max-w-6xl mx-auto safe-x pt-10 md:pt-20 pb-24 md:pb-28 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.05fr_1fr] gap-14 lg:gap-10 items-center">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground whitespace-nowrap">
-                <BookOpen className="w-3.5 h-3.5 text-primary" />
-                <span className="sm:hidden">{t("A library for friends")}</span>
-                <span className="hidden sm:inline">{t("A lending library for you and your friends")}</span>
-              </span>
-              <a
-                href={REPO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-ink text-[#F3EBDD] px-3 py-1 text-xs font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
-              >
-                <Github className="w-3.5 h-3.5" />
-                <span className="sm:hidden">{t("Open source")}</span>
-                <span className="hidden sm:inline">{t("100% open source")}</span>
-                <ArrowRight className="w-3 h-3 rtl:rotate-180" />
-              </a>
-            </div>
+            <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground whitespace-nowrap">
+              <BookOpen className="w-3.5 h-3.5 text-primary" />
+              <span className="sm:hidden">{t("A library for friends")}</span>
+              <span className="hidden sm:inline">{t("A lending library for you and your friends")}</span>
+            </span>
             <h1 className="mt-5 font-fraunces text-[40px] leading-[1.08] sm:text-6xl md:text-[64px] font-semibold tracking-[-0.02em] text-balance">
               {rich("Your friends' books, <0>one tap away.</0>", {}, [<span className="text-primary" />])}
             </h1>

@@ -19,7 +19,7 @@ export default function SiteFooter({ width = "max-w-6xl" }) {
           <a href="/plan" className="hover:text-foreground">{t("Pricing")}</a>
           <a href="/privacy" className="hover:text-foreground">{t("Privacy")}</a>
           <a href="/terms" className="hover:text-foreground">{t("Terms")}</a>
-          <a href="https://github.com/shimondotcom/shelf" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">{t("Open source")}</a>
+          <a href="https://github.com/shimondotcom/shelf" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">{t("Open source on GitHub")}</a>
           <a href="mailto:hello@shelf.is" className="hover:text-foreground">{t("Contact")}</a>
           <LanguageToggle className="h-auto px-0 hover:bg-transparent" />
         </nav>
