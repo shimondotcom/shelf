@@ -7,7 +7,7 @@ process.env.SUPABASE_URL ||= 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
 await import('../server/client.js'); // the Deno.env shim the ported code reads
-const { newCode, readJoinCode, groupInvite } = await import('../server/shared/invites.js');
+const { newCode, readJoinCode, groupInvite, friendMessage, groupMessage } = await import('../server/shared/invites.js');
 const { publicEmail } = await import('../server/shared/groups.js');
 const { inviteDeps } = await import('../server/agent/inviteDeps.js');
 const { readCommand } = await import('../server/agent/invite.js');
@@ -252,4 +252,12 @@ test('turning to something else instead of naming the group starts no group', as
   await say('ari', 'start a group');
   await say('ari', 'Page Turners');
   assert.equal(db.LendingGroup.rows.at(-1).name, 'Page Turners');
+});
+
+test('messages people share carry no emoji, which WhatsApp on a computer garbles', () => {
+  for (const lang of ['en', 'he']) {
+    for (const text of [friendMessage('AB12CD34', lang), groupMessage('AB12CD34', 'Page Turners', lang)]) {
+      assert.doesNotMatch(text, /[\u{10000}-\u{10FFFF}]/u);
+    }
+  }
 });
