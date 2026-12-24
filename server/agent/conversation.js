@@ -123,6 +123,7 @@ const PLACES = {
   ar: { top: 'في الأعلى', bottom: 'في الأسفل', left: 'على اليسار', right: 'على اليمين', middle: 'في الوسط' },
   es: { top: 'arriba', bottom: 'abajo', left: 'a la izquierda', right: 'a la derecha', middle: 'en el centro' },
   fr: { top: 'en haut', bottom: 'en bas', left: 'à gauche', right: 'à droite', middle: 'au milieu' },
+  de: { top: 'oben', bottom: 'unten', left: 'links', right: 'rechts', middle: 'in der Mitte' },
   hi: { top: 'ऊपर', bottom: 'नीचे', left: 'बाईं ओर', right: 'दाईं ओर', middle: 'बीच में' },
   pt: { top: 'em cima', bottom: 'embaixo', left: 'à esquerda', right: 'à direita', middle: 'no meio' },
   zh: { top: '上方', bottom: '下方', left: '左侧', right: '右侧', middle: '中间', join: '' },

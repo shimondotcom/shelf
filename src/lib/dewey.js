@@ -12,6 +12,7 @@ const ASK = {
   ar: ["هل يمكنني استعارة {title}؟", " تأليف "],
   es: ["¿Puedo pedir prestado {title}?", " por "],
   fr: ["Puis-je emprunter {title} ?", " par "],
+  de: ["Kann ich {title} ausleihen?", ", von "],
   hi: ["मुझे {title} चाहिए", " लेखक "],
   pt: ["Posso pegar emprestado {title}?", " por "],
   zh: ["我想借{title}", "，作者"],
@@ -22,5 +23,5 @@ export function askToBorrow({ title, author }, lang) {
   return ask.replace("{title}", () => book);
 }
 
-const LIST_BOOKS = { he: "ספרים", ar: "كتب", es: "libros", fr: "livres", hi: "किताबें", pt: "livros", zh: "书" };
+const LIST_BOOKS = { he: "ספרים", ar: "كتب", es: "libros", fr: "livres", de: "Bücher", hi: "किताबें", pt: "livros", zh: "书" };
 export const listBooks = (lang) => LIST_BOOKS[lang] || "books";

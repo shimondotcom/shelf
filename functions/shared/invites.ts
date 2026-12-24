@@ -35,16 +35,16 @@ export function newCode() {
 
 // The first word of the message in links sent before December 25, 2026: "Join <code>".
 export const JOIN_WORDS = {
-  en: "Join", he: "הצטרפות", ar: "انضمام", es: "Unirme", fr: "Rejoindre", hi: "जुड़ें", pt: "Entrar", zh: "加入",
+  en: "Join", he: "הצטרפות", ar: "انضمام", es: "Unirme", fr: "Rejoindre", de: "Beitreten", hi: "जुड़ें", pt: "Entrar", zh: "加入",
 };
-const JOIN = new RegExp(`^(?:(?:hi|hey|hello|hola|bonjour|oi|היי|הי|שלום|مرحبا|नमस्ते|你好)?[\\s,!]*(?:dewey|דיואי|ديوي|ड्यूई)?[\\s,!]*)?(?:${Object.values(JOIN_WORDS).join("|")})[\\s:]+([a-z0-9]{8})(?![a-z0-9])`.normalize("NFC"), "i");
+const JOIN = new RegExp(`^(?:(?:hi|hey|hello|hola|bonjour|hallo|oi|היי|הי|שלום|مرحبا|नमस्ते|你好)?[\\s,!]*(?:dewey|דיואי|ديوي|ड्यूई)?[\\s,!]*)?(?:${Object.values(JOIN_WORDS).join("|")})[\\s:]+([a-z0-9]{8})(?![a-z0-9])`.normalize("NFC"), "i");
 
 // The code in a message from an invite link. People also edit the text around the code,
 // or send only the code.
 export function readJoinCode(text) {
   const t = String(text || "").normalize("NFC").trim();
   const m = t.match(JOIN)
-    || t.match(/(?:\bcode|קוד(?: ההזמנה)?(?: שלי)?)(?:\s+(?:is|הוא))?[\s:"“״*]+([a-z0-9]{8})(?![a-z0-9])/i)
+    || t.match(/(?:\bcode|einladungscode|קוד(?: ההזמנה)?(?: שלי)?)(?:\s+(?:is|הוא))?[\s:"“״*]+([a-z0-9]{8})(?![a-z0-9])/i)
     || t.match(/(?<![A-Za-z0-9-])(?=[A-Z0-9]*[A-Z])([A-HJKMNP-Z2-9]{8})(?![A-Za-z0-9-])/);
   return m && /\d/.test(m[1]) ? m[1].toUpperCase() : null;
 }
@@ -85,6 +85,12 @@ const INVITED = {
     group: "Je voudrais rejoindre {group} sur Shelf",
     plain: "J'ai reçu une invitation pour Shelf",
     text: "Bonjour Dewey ! {why}. Mon code d'invitation : {code}",
+  },
+  de: {
+    friend: "{name} hat mich zu Shelf eingeladen",
+    group: "Ich möchte bei {group} auf Shelf mitmachen",
+    plain: "Ich habe eine Einladung zu Shelf bekommen",
+    text: "Hallo Dewey! {why}. Mein Einladungscode: {code}",
   },
   hi: {
     friend: "{name} ने मुझे Shelf पर बुलाया है",
@@ -152,6 +158,7 @@ const FRIEND = {
   ar: "لنتبادل استعارة الكتب على Shelf. اضغط هنا وأرسل الرسالة، وسيرى كل منا كتب الآخر. بلا تطبيق:",
   es: "Prestémonos libros en Shelf. Toca aquí y pulsa enviar, y veremos los libros del otro. Sin instalar nada:",
   fr: "Prêtons-nous nos livres sur Shelf. Touchez ce lien et appuyez sur envoyer, et chacun verra les livres de l'autre. Sans application :",
+  de: "Lass uns auf Shelf gegenseitig Bücher ausleihen. Tipp hier und sende die Nachricht, dann sehen wir die Bücher voneinander. Ganz ohne App:",
   hi: "चलिए Shelf पर एक-दूसरे की किताबें पढ़ें। यहाँ टैप करके संदेश भेजें, फिर हम एक-दूसरे की किताबें देख सकेंगे। किसी ऐप की ज़रूरत नहीं:",
   pt: "Vamos emprestar livros um ao outro no Shelf. Toque aqui e envie a mensagem, e veremos os livros um do outro. Sem precisar de app:",
   zh: "我们在 Shelf 上互相借书吧。点这里，再点发送，就能看到彼此的书。不需要下载应用：",
@@ -162,6 +169,7 @@ const GROUP = {
   ar: "لنُعِر بعضنا كتبًا! اضغط هنا وأرسل الرسالة للانضمام إلى \"{name}\" على Shelf. بلا تطبيق. يرى الأعضاء أسماء بعضهم وكتبهم:",
   es: "¡Prestémonos libros! Toca aquí y pulsa enviar para unirte a \"{name}\" en Shelf. Sin instalar nada. Los miembros ven los nombres y libros de todos:",
   fr: "Prêtons-nous des livres ! Touchez ce lien et appuyez sur envoyer pour rejoindre « {name} » sur Shelf. Sans application. Les membres voient les noms et les livres de chacun :",
+  de: "Lasst uns gegenseitig Bücher verleihen! Tipp hier und sende die Nachricht, um bei „{name}“ auf Shelf mitzumachen. Ganz ohne App. Mitglieder sehen die Namen und Bücher der anderen:",
   hi: "चलिए एक-दूसरे को किताबें उधार दें! Shelf पर \"{name}\" में जुड़ने के लिए यहाँ टैप करके संदेश भेजें। किसी ऐप की ज़रूरत नहीं। सदस्य एक-दूसरे के नाम और किताबें देख सकते हैं:",
   pt: "Vamos emprestar livros uns aos outros! Toque aqui e envie a mensagem para entrar em \"{name}\" no Shelf. Sem precisar de app. Os membros veem os nomes e os livros de todos:",
   zh: "我们来互相借书吧！点这里，再点发送，就能加入 Shelf 上的“{name}”。不需要下载应用。成员可以看到彼此的名字和书：",

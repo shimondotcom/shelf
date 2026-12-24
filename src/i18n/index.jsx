@@ -26,6 +26,7 @@ export const LANGUAGES = [
   { code: "ar", name: "العربية" },
   { code: "es", name: "Español" },
   { code: "fr", name: "Français" },
+  { code: "de", name: "Deutsch" },
   { code: "hi", name: "हिन्दी" },
   { code: "pt", name: "Português" },
   { code: "zh", name: "中文" },
@@ -55,6 +56,10 @@ const SETTINGS = {
   fr: {
     locale: "fr-FR",
     dates: { "MMM d": "d MMM", "MMM d, yyyy": "d MMM yyyy", "MMMM d, yyyy": "d MMMM yyyy" },
+  },
+  de: {
+    locale: "de-DE",
+    dates: { "MMM d": "d. MMM", "MMM d, yyyy": "d. MMM yyyy", "MMMM d, yyyy": "d. MMMM yyyy" },
   },
   hi: {
     locale: "hi-IN",
