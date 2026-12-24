@@ -2,7 +2,7 @@
 // POST: the StatusCallback Twilio calls as a sent message moves on (queued, sent,
 //       delivered, read, failed). Failures are logged with Twilio's error code.
 // GET ?sid=SM...: admins look up one message's status and error from Twilio.
-import { createClientFromRequest } from '../../server/base44.js';
+import { createClientFromRequest } from '../../server/client.js';
 import { validSignature, statusUrl, fetchMessage } from '../../server/agent/channels/twilio.js';
 
 const configured = () => process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_ACCOUNT_SID;
