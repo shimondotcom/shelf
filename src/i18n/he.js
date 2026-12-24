@@ -792,6 +792,7 @@ export const messages = {
   "Invite people": "הזמנת אנשים",
   "Send an email invite, or share the group link.": "שלחו הזמנה באימייל, או שתפו את הקישור לקבוצה.",
   "Could not load your groups.": "לא הצלחנו לטעון את הקבוצות שלכם.",
+  "Try again": "נסו שוב",
   "Private communities you lend within. Books shared with a group are visible to its members, and admins decide who gets in.": "קהילות פרטיות שמשאילים בתוכן. ספרים שמשותפים עם קבוצה גלויים לחבריה, והמנהלים מחליטים מי נכנס.",
   "Create a group": "יצירת קבוצה",
   "Invitations for you": "הזמנות בשבילכם",

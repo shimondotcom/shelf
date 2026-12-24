@@ -19,9 +19,11 @@ export default function GroupPage() {
       const res = await api.functions.invoke("getGroupDetail", { group_id: groupId });
       setDetail(res.data);
       setError(null);
+      setLoading(false);
     } catch (e) {
+      // Keep the spinner while the login page opens.
+      if (await api.auth.redirectIfSignedOut(e)) return;
       setError(e?.response?.data?.error || e?.message || t("Could not open this group."));
-    } finally {
       setLoading(false);
     }
   };
