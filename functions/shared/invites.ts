@@ -1,8 +1,9 @@
 // Invite links that open WhatsApp: the friend links and group links behind both Dewey
 // (server/agent/inviteDeps.js) and the website (functions/getInviteLink.ts).
 //
-// A link is https://wa.me/<Dewey>?text=Join%20<code>. Pressing send gives the sender an
-// account (WhatsApp proves the number is theirs) and then:
+// A link is https://shelf.is/join/<code>. It opens WhatsApp with a message to Dewey typed in
+// (joinText). Pressing send gives the sender an account (WhatsApp proves the number is
+// theirs) and then:
 //   - a friend link connects them with the person whose link it is
 //   - a group link puts them in the group, and only there: members don't become friends
 //
@@ -10,6 +11,7 @@
 //
 // `entities` is a service-role entity client.
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.ts";
+import { userLang } from "./emailLanguage.ts";
 import { sendAlert } from "./whatsappAlerts.ts";
 
 const DEWEY_NUMBER = () => (Deno.env.get("DEWEY_WHATSAPP_NUMBER") || "16206478408").replace(/\D/g, "");
@@ -31,20 +33,117 @@ export function newCode() {
   }
 }
 
-// The first word of the message an invite link sends. Dewey answers in its language.
+// The first word of the message in links sent before December 25, 2026: "Join <code>".
 export const JOIN_WORDS = {
   en: "Join", he: "הצטרפות", ar: "انضمام", es: "Unirme", fr: "Rejoindre", hi: "जुड़ें", pt: "Entrar", zh: "加入",
 };
 const JOIN = new RegExp(`^(?:(?:hi|hey|hello|hola|bonjour|oi|היי|הי|שלום|مرحبا|नमस्ते|你好)?[\\s,!]*(?:dewey|דיואי|ديوي|ड्यूई)?[\\s,!]*)?(?:${Object.values(JOIN_WORDS).join("|")})[\\s:]+([a-z0-9]{8})(?![a-z0-9])`.normalize("NFC"), "i");
 
+// The code in a message from an invite link. People also edit the text around the code,
+// or send only the code.
 export function readJoinCode(text) {
-  const m = String(text || "").normalize("NFC").trim().match(JOIN);
+  const t = String(text || "").normalize("NFC").trim();
+  const m = t.match(JOIN)
+    || t.match(/(?:\bcode|קוד(?: ההזמנה)?(?: שלי)?)(?:\s+(?:is|הוא))?[\s:"“״*]+([a-z0-9]{8})(?![a-z0-9])/i)
+    || t.match(/(?<![A-Za-z0-9-])(?=[A-Z0-9]*[A-Z])([A-HJKMNP-Z2-9]{8})(?![A-Za-z0-9-])/);
   return m && /\d/.test(m[1]) ? m[1].toUpperCase() : null;
 }
 
-// The text is what the new person sends, so its language is the one Dewey answers in.
-export const joinLink = (code, locale = "en") =>
-  `https://wa.me/${DEWEY_NUMBER()}?text=${encodeURIComponent(`${JOIN_WORDS[locale] || JOIN_WORDS.en} ${code}`)}`;
+// wa.me garbles emoji, and a group's name can have one.
+const plain = (s) => String(s || "").replace(/[\u{10000}-\u{10FFFF}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
+const firstName = (user) => plain(publicName(user.full_name, "")).split(" ")[0];
+
+// What the new person sends Dewey, so it has to make sense to them. {why} is who or what
+// invited them. The code comes last: that part says which language the link is in.
+const INVITED = {
+  en: {
+    friend: "{name} invited me to Shelf",
+    group: "I'd like to join {group} on Shelf",
+    plain: "I was invited to Shelf",
+    text: "Hi Dewey! {why}. My invite code is {code}",
+  },
+  he: {
+    friend: "קיבלתי הזמנה ל-Shelf מ{name}",
+    group: "אשמח להצטרף ל\"{group}\" ב-Shelf",
+    plain: "קיבלתי הזמנה ל-Shelf",
+    text: "היי דיואי! {why}. קוד ההזמנה שלי: {code}",
+  },
+  ar: {
+    friend: "دعاني {name} إلى Shelf",
+    group: "أود الانضمام إلى {group} على Shelf",
+    plain: "تلقيت دعوة إلى Shelf",
+    text: "مرحبا ديوي! {why}. رمز دعوتي: {code}",
+  },
+  es: {
+    friend: "{name} me invitó a Shelf",
+    group: "Quiero unirme a {group} en Shelf",
+    plain: "Me invitaron a Shelf",
+    text: "¡Hola, Dewey! {why}. Mi código de invitación es {code}",
+  },
+  fr: {
+    friend: "{name} m'a invité sur Shelf",
+    group: "Je voudrais rejoindre {group} sur Shelf",
+    plain: "J'ai reçu une invitation pour Shelf",
+    text: "Bonjour Dewey ! {why}. Mon code d'invitation : {code}",
+  },
+  hi: {
+    friend: "{name} ने मुझे Shelf पर बुलाया है",
+    group: "मैं Shelf पर {group} से जुड़ना चाहता/चाहती हूँ",
+    plain: "मुझे Shelf पर बुलाया गया है",
+    text: "नमस्ते ड्यूई! {why}। मेरा आमंत्रण कोड: {code}",
+  },
+  pt: {
+    friend: "{name} me convidou para o Shelf",
+    group: "Quero entrar em {group} no Shelf",
+    plain: "Recebi um convite para o Shelf",
+    text: "Oi Dewey! {why}. Meu código de convite é {code}",
+  },
+  zh: {
+    friend: "{name} 邀请我加入 Shelf",
+    group: "我想加入 Shelf 上的 {group}",
+    plain: "我收到了 Shelf 的邀请",
+    text: "你好 Dewey！{why}。我的邀请码：{code}",
+  },
+};
+
+// from: the first name of whoever invited them. group: the group's name.
+export function joinText(code, locale = "en", { from = "", group = "" } = {}) {
+  const c = INVITED[locale] || INVITED.en;
+  let [name, club] = [plain(from), plain(group)];
+  if (locale === "he" && name && !/^[א-ת]/.test(name)) name = `-${name}`;
+  const why = club ? c.group.replace("{group}", () => club) : name ? c.friend.replace("{name}", () => name) : c.plain;
+  return c.text.replace("{why}", () => why).replace("{code}", code);
+}
+
+// The language of a text an invite link typed in, whatever the names in it are written in.
+// English counts as unknown (null): it doesn't mean the new person wants English.
+// undefined: they wrote it themselves.
+export function inviteLang(text) {
+  const t = String(text || "").normalize("NFC").toLowerCase();
+  for (const lang of Object.keys(INVITED)) {
+    const ending = INVITED[lang].text.split("{why}")[1].replace("{code}", "").replace(/^[.。।\s]+/, "").trim();
+    const old = new RegExp(`(?:^|[\\s,!])${JOIN_WORDS[lang]}[\\s:]+[a-z0-9]{8}(?![a-z0-9])`.normalize("NFC"), "i");
+    if (t.includes(ending.normalize("NFC").toLowerCase()) || old.test(t)) return lang === "en" ? null : lang;
+  }
+  return undefined;
+}
+
+// Short enough to forward. api/join/[code].js opens WhatsApp from it with joinText typed in.
+export const joinLink = (code) => `${Deno.env.get("APP_URL") || "https://shelf.is"}/join/${code}`;
+
+// Behind that link: who invited them, and the chat with Dewey it opens. A code that isn't
+// in use still opens the chat, where Dewey explains.
+export async function joinPage(entities, rawCode) {
+  const code = String(rawCode || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{8}$/.test(code)) return null;
+  const { inviter, group } = await findCode(entities, code);
+  const [host] = inviter ? [inviter] : group ? await entities.User.filter({ email: group.owner_email }, null, 1) : [];
+  const locale = host?.agent_state?.lang || userLang(host);
+  const from = inviter && !inviter.disabled ? firstName(inviter) : "";
+  const club = group?.join_link_active ? plain(group.name) : "";
+  const text = encodeURIComponent(joinText(code, locale, { from, group: club }));
+  return { locale, from, group: club, chatUrl: `https://wa.me/${DEWEY_NUMBER()}?text=${text}` };
+}
 
 // Forwarded to friends, so it's in the sender's own language (the chat's, or users.locale).
 const FRIEND = {
@@ -68,10 +167,10 @@ const GROUP = {
   zh: "我们来互相借书吧！点这里，再点发送，就能加入 Shelf 上的“{name}”。不需要下载应用。成员可以看到彼此的名字和书：",
 };
 
-export const friendMessage = (code, locale = "en") => `📚 ${FRIEND[locale] || FRIEND.en}\n${joinLink(code, locale)}`;
+export const friendMessage = (code, locale = "en") => `📚 ${FRIEND[locale] || FRIEND.en}\n${joinLink(code)}`;
 
 export const groupMessage = (code, name, locale = "en") =>
-  `📚 ${(GROUP[locale] || GROUP.en).replace("{name}", () => name)}\n${joinLink(code, locale)}`;
+  `📚 ${(GROUP[locale] || GROUP.en).replace("{name}", () => name)}\n${joinLink(code)}`;
 
 export async function friendInvite(entities, user, { reset = false } = {}) {
   const fresh = await entities.User.get(user.id);
@@ -81,7 +180,7 @@ export async function friendInvite(entities, user, { reset = false } = {}) {
     await entities.User.update(user.id, { dewey_code: code });
   }
   const locale = user.lang || user.locale;
-  return { url: joinLink(code, locale), message: friendMessage(code, locale) };
+  return { url: joinLink(code), message: friendMessage(code, locale) };
 }
 
 // The caller has already checked that the person is an admin of this group.
@@ -91,7 +190,7 @@ export async function groupInvite(entities, group, locale = "en") {
     code = newCode();
     await entities.LendingGroup.update(group.id, { dewey_code: code });
   }
-  return { url: joinLink(code, locale), message: groupMessage(code, group.name, locale) };
+  return { url: joinLink(code), message: groupMessage(code, group.name, locale) };
 }
 
 // People can edit their own row, so a code found twice was copied: trust neither.
@@ -121,7 +220,7 @@ export async function connectionsOf(entities, email) {
 }
 
 // -> { kind: 'invalid' | 'self' | 'removed' }
-//  | { kind: 'friend', already, name, email, undo }
+//  | { kind: 'friend', already, id, name, email, undo }
 //  | { kind: 'group', already, id, name, members, undo }
 export async function joinByCode(entities, user, code) {
   const { inviter, group } = await findCode(entities, code);
@@ -129,7 +228,7 @@ export async function joinByCode(entities, user, code) {
   if (inviter && !inviter.disabled) {
     if (sameEmail(inviter.email, user.email)) return { kind: "self" };
     const name = publicName(inviter.full_name || inviter.username, "your friend");
-    const result = { kind: "friend", name, email: inviter.email };
+    const result = { kind: "friend", id: inviter.id, name, email: inviter.email };
     const existing = (await connectionsOf(entities, user.email)).find((c) => sameEmail(c.email, inviter.email));
     if (existing?.status === "accepted") return { ...result, already: true };
     const connection = existing
@@ -194,14 +293,14 @@ export async function leaveGroup(entities, membership) {
 // Books this person could borrow now, newest first but taking turns between owners, so
 // one big shelf doesn't hide everyone else's.
 // scope: { friend: email } | { group: { id, name } } | {} for all their friends and groups
-// -> { total, books: [{ book_id, title, author, owner, source, group_name, group_id, status }], alone }
+// -> { total, books: [{ book_id, title, author, cover, owner, source, group_name, group_id, status }], alone }
 export async function availableBooks(entities, user, scope = {}) {
   const found = new Map();
   const add = (books, extra) => {
     for (const b of books) {
       if (b.status !== "available" || found.has(b.id) || sameEmail(b.owner_email, user.email)) continue;
       found.set(b.id, {
-        book_id: b.id, title: b.title, author: b.author || "", status: b.status,
+        book_id: b.id, title: b.title, author: b.author || "", cover: b.cover_image || "", status: b.status,
         owner: publicName(b.owner_name, "A member"), owner_key: normEmail(b.owner_email), at: b.created_date || "", ...extra,
       });
     }

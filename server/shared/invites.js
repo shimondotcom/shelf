@@ -1,4 +1,5 @@
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.js";
+import { userLang } from "./emailLanguage.js";
 import { sendAlert } from "./whatsappAlerts.js";
 const DEWEY_NUMBER = () => (Deno.env.get("DEWEY_WHATSAPP_NUMBER") || "16206478408").replace(/\D/g, "");
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -24,10 +25,90 @@ const JOIN_WORDS = {
 };
 const JOIN = new RegExp(`^(?:(?:hi|hey|hello|hola|bonjour|oi|\u05D4\u05D9\u05D9|\u05D4\u05D9|\u05E9\u05DC\u05D5\u05DD|\u0645\u0631\u062D\u0628\u0627|\u0928\u092E\u0938\u094D\u0924\u0947|\u4F60\u597D)?[\\s,!]*(?:dewey|\u05D3\u05D9\u05D5\u05D0\u05D9|\u062F\u064A\u0648\u064A|\u0921\u094D\u092F\u0942\u0908)?[\\s,!]*)?(?:${Object.values(JOIN_WORDS).join("|")})[\\s:]+([a-z0-9]{8})(?![a-z0-9])`.normalize("NFC"), "i");
 function readJoinCode(text) {
-  const m = String(text || "").normalize("NFC").trim().match(JOIN);
+  const t = String(text || "").normalize("NFC").trim();
+  const m = t.match(JOIN) || t.match(/(?:\bcode|קוד(?: ההזמנה)?(?: שלי)?)(?:\s+(?:is|הוא))?[\s:"“״*]+([a-z0-9]{8})(?![a-z0-9])/i) || t.match(/(?<![A-Za-z0-9-])(?=[A-Z0-9]*[A-Z])([A-HJKMNP-Z2-9]{8})(?![A-Za-z0-9-])/);
   return m && /\d/.test(m[1]) ? m[1].toUpperCase() : null;
 }
-const joinLink = (code, locale = "en") => `https://wa.me/${DEWEY_NUMBER()}?text=${encodeURIComponent(`${JOIN_WORDS[locale] || JOIN_WORDS.en} ${code}`)}`;
+const plain = (s) => String(s || "").replace(/[\u{10000}-\u{10FFFF}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
+const firstName = (user) => plain(publicName(user.full_name, "")).split(" ")[0];
+const INVITED = {
+  en: {
+    friend: "{name} invited me to Shelf",
+    group: "I'd like to join {group} on Shelf",
+    plain: "I was invited to Shelf",
+    text: "Hi Dewey! {why}. My invite code is {code}"
+  },
+  he: {
+    friend: "\u05E7\u05D9\u05D1\u05DC\u05EA\u05D9 \u05D4\u05D6\u05DE\u05E0\u05D4 \u05DC-Shelf \u05DE{name}",
+    group: '\u05D0\u05E9\u05DE\u05D7 \u05DC\u05D4\u05E6\u05D8\u05E8\u05E3 \u05DC"{group}" \u05D1-Shelf',
+    plain: "\u05E7\u05D9\u05D1\u05DC\u05EA\u05D9 \u05D4\u05D6\u05DE\u05E0\u05D4 \u05DC-Shelf",
+    text: "\u05D4\u05D9\u05D9 \u05D3\u05D9\u05D5\u05D0\u05D9! {why}. \u05E7\u05D5\u05D3 \u05D4\u05D4\u05D6\u05DE\u05E0\u05D4 \u05E9\u05DC\u05D9: {code}"
+  },
+  ar: {
+    friend: "\u062F\u0639\u0627\u0646\u064A {name} \u0625\u0644\u0649 Shelf",
+    group: "\u0623\u0648\u062F \u0627\u0644\u0627\u0646\u0636\u0645\u0627\u0645 \u0625\u0644\u0649 {group} \u0639\u0644\u0649 Shelf",
+    plain: "\u062A\u0644\u0642\u064A\u062A \u062F\u0639\u0648\u0629 \u0625\u0644\u0649 Shelf",
+    text: "\u0645\u0631\u062D\u0628\u0627 \u062F\u064A\u0648\u064A! {why}. \u0631\u0645\u0632 \u062F\u0639\u0648\u062A\u064A: {code}"
+  },
+  es: {
+    friend: "{name} me invit\xF3 a Shelf",
+    group: "Quiero unirme a {group} en Shelf",
+    plain: "Me invitaron a Shelf",
+    text: "\xA1Hola, Dewey! {why}. Mi c\xF3digo de invitaci\xF3n es {code}"
+  },
+  fr: {
+    friend: "{name} m'a invit\xE9 sur Shelf",
+    group: "Je voudrais rejoindre {group} sur Shelf",
+    plain: "J'ai re\xE7u une invitation pour Shelf",
+    text: "Bonjour Dewey ! {why}. Mon code d'invitation : {code}"
+  },
+  hi: {
+    friend: "{name} \u0928\u0947 \u092E\u0941\u091D\u0947 Shelf \u092A\u0930 \u092C\u0941\u0932\u093E\u092F\u093E \u0939\u0948",
+    group: "\u092E\u0948\u0902 Shelf \u092A\u0930 {group} \u0938\u0947 \u091C\u0941\u0921\u093C\u0928\u093E \u091A\u093E\u0939\u0924\u093E/\u091A\u093E\u0939\u0924\u0940 \u0939\u0942\u0901",
+    plain: "\u092E\u0941\u091D\u0947 Shelf \u092A\u0930 \u092C\u0941\u0932\u093E\u092F\u093E \u0917\u092F\u093E \u0939\u0948",
+    text: "\u0928\u092E\u0938\u094D\u0924\u0947 \u0921\u094D\u092F\u0942\u0908! {why}\u0964 \u092E\u0947\u0930\u093E \u0906\u092E\u0902\u0924\u094D\u0930\u0923 \u0915\u094B\u0921: {code}"
+  },
+  pt: {
+    friend: "{name} me convidou para o Shelf",
+    group: "Quero entrar em {group} no Shelf",
+    plain: "Recebi um convite para o Shelf",
+    text: "Oi Dewey! {why}. Meu c\xF3digo de convite \xE9 {code}"
+  },
+  zh: {
+    friend: "{name} \u9080\u8BF7\u6211\u52A0\u5165 Shelf",
+    group: "\u6211\u60F3\u52A0\u5165 Shelf \u4E0A\u7684 {group}",
+    plain: "\u6211\u6536\u5230\u4E86 Shelf \u7684\u9080\u8BF7",
+    text: "\u4F60\u597D Dewey\uFF01{why}\u3002\u6211\u7684\u9080\u8BF7\u7801\uFF1A{code}"
+  }
+};
+function joinText(code, locale = "en", { from = "", group = "" } = {}) {
+  const c = INVITED[locale] || INVITED.en;
+  let [name, club] = [plain(from), plain(group)];
+  if (locale === "he" && name && !/^[א-ת]/.test(name)) name = `-${name}`;
+  const why = club ? c.group.replace("{group}", () => club) : name ? c.friend.replace("{name}", () => name) : c.plain;
+  return c.text.replace("{why}", () => why).replace("{code}", code);
+}
+function inviteLang(text) {
+  const t = String(text || "").normalize("NFC").toLowerCase();
+  for (const lang of Object.keys(INVITED)) {
+    const ending = INVITED[lang].text.split("{why}")[1].replace("{code}", "").replace(/^[.。।\s]+/, "").trim();
+    const old = new RegExp(`(?:^|[\\s,!])${JOIN_WORDS[lang]}[\\s:]+[a-z0-9]{8}(?![a-z0-9])`.normalize("NFC"), "i");
+    if (t.includes(ending.normalize("NFC").toLowerCase()) || old.test(t)) return lang === "en" ? null : lang;
+  }
+  return void 0;
+}
+const joinLink = (code) => `${Deno.env.get("APP_URL") || "https://shelf.is"}/join/${code}`;
+async function joinPage(entities, rawCode) {
+  const code = String(rawCode || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{8}$/.test(code)) return null;
+  const { inviter, group } = await findCode(entities, code);
+  const [host] = inviter ? [inviter] : group ? await entities.User.filter({ email: group.owner_email }, null, 1) : [];
+  const locale = host?.agent_state?.lang || userLang(host);
+  const from = inviter && !inviter.disabled ? firstName(inviter) : "";
+  const club = group?.join_link_active ? plain(group.name) : "";
+  const text = encodeURIComponent(joinText(code, locale, { from, group: club }));
+  return { locale, from, group: club, chatUrl: `https://wa.me/${DEWEY_NUMBER()}?text=${text}` };
+}
 const FRIEND = {
   en: "Let's borrow each other's books on Shelf. Tap this and press send, and we'll see each other's books. No app needed:",
   he: "\u05D1\u05D5\u05D0\u05D5 \u05E0\u05E9\u05D0\u05D9\u05DC \u05E1\u05E4\u05E8\u05D9\u05DD \u05D0\u05D7\u05D3 \u05DC\u05E9\u05E0\u05D9 \u05D1-Shelf. \u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05DB\u05D0\u05DF \u05D5\u05E9\u05D5\u05DC\u05D7\u05D9\u05DD \u05D0\u05EA \u05D4\u05D4\u05D5\u05D3\u05E2\u05D4, \u05D5\u05E0\u05D5\u05DB\u05DC \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05D7\u05D3 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8\u05D9\u05DD \u05E9\u05DC \u05D4\u05E9\u05E0\u05D9. \u05D1\u05DC\u05D9 \u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4:",
@@ -49,9 +130,9 @@ const GROUP = {
   zh: "\u6211\u4EEC\u6765\u4E92\u76F8\u501F\u4E66\u5427\uFF01\u70B9\u8FD9\u91CC\uFF0C\u518D\u70B9\u53D1\u9001\uFF0C\u5C31\u80FD\u52A0\u5165 Shelf \u4E0A\u7684\u201C{name}\u201D\u3002\u4E0D\u9700\u8981\u4E0B\u8F7D\u5E94\u7528\u3002\u6210\u5458\u53EF\u4EE5\u770B\u5230\u5F7C\u6B64\u7684\u540D\u5B57\u548C\u4E66\uFF1A"
 };
 const friendMessage = (code, locale = "en") => `\u{1F4DA} ${FRIEND[locale] || FRIEND.en}
-${joinLink(code, locale)}`;
+${joinLink(code)}`;
 const groupMessage = (code, name, locale = "en") => `\u{1F4DA} ${(GROUP[locale] || GROUP.en).replace("{name}", () => name)}
-${joinLink(code, locale)}`;
+${joinLink(code)}`;
 async function friendInvite(entities, user, { reset = false } = {}) {
   const fresh = await entities.User.get(user.id);
   let code = fresh.dewey_code;
@@ -60,7 +141,7 @@ async function friendInvite(entities, user, { reset = false } = {}) {
     await entities.User.update(user.id, { dewey_code: code });
   }
   const locale = user.lang || user.locale;
-  return { url: joinLink(code, locale), message: friendMessage(code, locale) };
+  return { url: joinLink(code), message: friendMessage(code, locale) };
 }
 async function groupInvite(entities, group, locale = "en") {
   let code = group.dewey_code;
@@ -68,7 +149,7 @@ async function groupInvite(entities, group, locale = "en") {
     code = newCode();
     await entities.LendingGroup.update(group.id, { dewey_code: code });
   }
-  return { url: joinLink(code, locale), message: groupMessage(code, group.name, locale) };
+  return { url: joinLink(code), message: groupMessage(code, group.name, locale) };
 }
 async function findCode(entities, code) {
   const [users, groups] = await Promise.all([
@@ -96,7 +177,7 @@ async function joinByCode(entities, user, code) {
   if (inviter && !inviter.disabled) {
     if (sameEmail(inviter.email, user.email)) return { kind: "self" };
     const name = publicName(inviter.full_name || inviter.username, "your friend");
-    const result = { kind: "friend", name, email: inviter.email };
+    const result = { kind: "friend", id: inviter.id, name, email: inviter.email };
     const existing = (await connectionsOf(entities, user.email)).find((c) => sameEmail(c.email, inviter.email));
     if (existing?.status === "accepted") return { ...result, already: true };
     const connection = existing ? await entities.Connection.update(existing.id, { status: "accepted" }) : await entities.Connection.create({
@@ -161,6 +242,7 @@ async function availableBooks(entities, user, scope = {}) {
         book_id: b.id,
         title: b.title,
         author: b.author || "",
+        cover: b.cover_image || "",
         status: b.status,
         owner: publicName(b.owner_name, "A member"),
         owner_key: normEmail(b.owner_email),
@@ -202,8 +284,11 @@ export {
   friendMessage,
   groupInvite,
   groupMessage,
+  inviteLang,
   joinByCode,
   joinLink,
+  joinPage,
+  joinText,
   leaveGroup,
   newCode,
   readJoinCode

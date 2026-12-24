@@ -46,6 +46,7 @@ function overlap(a, b) {
 export { validIsbn };
 import { say, sayN, joinTwo, chooseLang, currentLang } from './lang.js';
 import { toEnglish } from './words.js';
+import { readJoinCode } from '../shared/invites.js';
 
 const MAX_LISTED = 12;
 
@@ -449,6 +450,8 @@ function scanLimitReply(user, limit) {
   return say(user.lang, "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.", { limit });
 }
 
+const NOT_A_TITLE = /[?？؟]|^(?:how|what|why|where|when|who|is|are|do|does|can|i|i'm|איך|מה|למה|איפה|מתי|מי|אני|האם|cómo|por qué|comment|pourquoi|كيف|لماذا|क्या|कैसे)(?=\s|$)|怎么|为什么/i;
+
 export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '' }, deps) {
   const state = (await deps.loadState(who)) || {};
   // Older versions kept already-owned books on the pending list; they're skipped now.
@@ -461,12 +464,14 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   }
   // Answer in the language they wrote in (see lang.js).
   // Commands and questions in the newer languages become the English for them; `written`
-  // keeps their own words.
+  // keeps their own words. An invite link's text is read as it is.
   const written = said;
-  const known = toEnglish(said, currentLang(state, who));
+  const known = readJoinCode(said) ? null : toEnglish(said, currentLang(state, who));
   if (known) said = known.text;
+  // After joining, a title is only a hint: "how does this work?" isn't one.
+  const question = state.awaiting_title === 'maybe' && NOT_A_TITLE.test(said);
   // The title we asked for says nothing about their language: "Dune", "El Aleph".
-  const titleOnly = state.awaiting_title && !known && !askedFor(said) && !GREETING.test(said) && !menuChoice(said) && !readCommand(said);
+  const titleOnly = state.awaiting_title && !known && !question && !askedFor(said) && !GREETING.test(said) && !menuChoice(said) && !readCommand(said);
   const lang = known?.lang || (titleOnly ? currentLang(state, who) : chooseLang(said, state, who));
   state.lang = lang;
   const user = { ...who, lang };
@@ -488,8 +493,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // The answer to "Tell me a title or an author": a bare "Dune" is the title.
   const awaiting = state.awaiting_title;
   state.awaiting_title = false;
-  if (!wanted && awaiting && !known && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks
-    && !/^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה)[.!? ]*$/i.test(said) && !GREETING.test(said) && !WANTS_LINK.test(said)) {
+  if (!wanted && awaiting && !known && !question && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks
+    && !/^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה|yes|yeah|cool|great|wow|nice|כן|מעולה|איזה יופי)[.!? ]*$/i.test(said) && !GREETING.test(said) && !WANTS_LINK.test(said)) {
     const by = said.replace(/[?.!]+$/, '').match(/^(.+?)\s+(?:by|מאת|של)\s+(.+)$/i);
     wanted = by ? { title: by[1].trim(), author: by[2].trim() } : { title: said.replace(/[?.!]+$/, '').trim(), author: '' };
   }

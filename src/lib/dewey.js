@@ -3,3 +3,24 @@
 // Running your own copy? Put your own number here and regenerate DeweyQr.jsx.
 export const DEWEY_PHONE = "+1 620 647 8408";
 export const DEWEY_URL = "https://wa.me/16206478408?text=Hi%20Dewey";
+
+// What the page of books (/s/:id) types into the chat. Dewey reads these
+// (server/agent/words.js, find.js), so change them together.
+const ASK = {
+  en: ["Can I borrow {title}?", " by "],
+  he: ["אפשר לשאול את {title}?", " מאת "],
+  ar: ["هل يمكنني استعارة {title}؟", " تأليف "],
+  es: ["¿Puedo pedir prestado {title}?", " por "],
+  fr: ["Puis-je emprunter {title} ?", " par "],
+  hi: ["मुझे {title} चाहिए", " लेखक "],
+  pt: ["Posso pegar emprestado {title}?", " por "],
+  zh: ["我想借{title}", "，作者"],
+};
+export function askToBorrow({ title, author }, lang) {
+  const [ask, by] = ASK[lang] || ASK.en;
+  const book = title.split(":")[0].trim() + (author ? by + author : "");
+  return ask.replace("{title}", () => book);
+}
+
+const LIST_BOOKS = { he: "ספרים", ar: "كتب", es: "libros", fr: "livres", hi: "किताबें", pt: "livros", zh: "书" };
+export const listBooks = (lang) => LIST_BOOKS[lang] || "books";

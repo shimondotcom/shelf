@@ -22,6 +22,7 @@ const Analytics = lazy(() => import('./pages/Analytics'));
 const Profile = lazy(() => import('./pages/Profile'));
 const AgentSim = lazy(() => import('./pages/AgentSim'));
 const AuthLink = lazy(() => import('./pages/AuthLink'));
+const Borrow = lazy(() => import('./pages/Borrow'));
 const ConnectWhatsApp = lazy(() => import('./pages/ConnectWhatsApp'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Admin = lazy(() => import('./pages/Admin'));
@@ -103,6 +104,7 @@ const AnimatedRoutes = () => {
         <Route path="/welcome" element={wrap(<Welcome />)} />
         <Route path="/profile" element={wrap(<Profile />)} />
         <Route path="/agent-sim" element={wrap(<AgentSim />)} />
+        <Route path="/s/:id" element={wrap(<Borrow />)} />
         <Route path="/auth/link" element={wrap(<AuthLink />)} />
         <Route path="/connect-whatsapp" element={wrap(<ConnectWhatsApp />)} />
         <Route path="/extension/:extensionId/:action" element={wrap(<ExtensionResponse />)} />

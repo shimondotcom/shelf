@@ -1,19 +1,21 @@
 // Getting started with other people, all inside the chat: joining through a friend's or a
 // group's link, seeing what can be borrowed, and inviting others.
 //
-//   Join K7QP2MX4               what an invite link sends (see functions/shared/invites.ts)
+//   … my invite code is K7QP2MX4   what an invite link sends (joinText in functions/shared/invites.ts)
 //   books / more                what friends and groups have to lend, five at a time
 //   invite                      a message to forward to friends
 //   start a group for <name>    a lending group, and a message to drop in the group chat
 //   invite to <group>           that group's message again
 //   friends / remove <name> / leave <group> / undo
 //
-// Each works in Hebrew too: הצטרפות <code>, ספרים / עוד, להזמין, לפתוח קבוצה בשם <name>,
+// Each works in Hebrew too: קוד ההזמנה שלי: <code>, ספרים / עוד, להזמין, לפתוח קבוצה בשם <name>,
 // להזמין לקבוצה <name>, חברים / להסיר <name> / לצאת מ<name> / ביטול.
 //
 // deps (inviteDeps.js): joinByCode, availableBooks, friendInvite, groupInvite, startGroup,
-//   undoJoin, removeFriend, leaveGroup, people, and signInLink for the plan page.
+//   undoJoin, removeFriend, leaveGroup, people, bookPageLink (all the covers on a web page),
+//   and signInLink for the plan page.
 import { readJoinCode } from '../shared/invites.js';
+import { PHOTO_EXAMPLE } from './conversation.js';
 import { say, sayN } from './lang.js';
 
 const PAGE = 5;
@@ -63,7 +65,8 @@ async function browse(user, scope, deps, state, { shown = [] } = {}) {
   const { total, books, alone } = await deps.availableBooks(user, scope);
   const seen = new Set(shown.map((b) => b.book_id));
   const page = books.filter((b) => !seen.has(b.book_id)).slice(0, PAGE);
-  const options = [...shown, ...page];
+  // Covers are for the web page; the offer is saved with the conversation.
+  const options = [...shown, ...page.map(({ cover, ...b }) => b)];
   const left = books.filter((b) => !seen.has(b.book_id)).length - page.length;
   if (!page.length) return { total, alone, state: { ...state, browse: null }, lines: [] };
   const lines = page.map((b, i) => {
@@ -73,6 +76,8 @@ async function browse(user, scope, deps, state, { shown = [] } = {}) {
   lines.push(left > 0
     ? say(lang, 'Reply with a number and I\'ll ask to borrow it, or "more" for {count} more.', { count: left })
     : say(lang, "Reply with a number and I'll ask to borrow it."));
+  const url = left > 0 && !shown.length ? await pageLink(user, scope, deps) : null;
+  if (url) lines.push('', say(lang, 'Or see all {count} with their covers: {url}', { count: total, url }));
   return { total, alone, lines, state: { ...state, browse: { scope }, offer: { kind: 'borrow', options, browse: true } } };
 }
 
@@ -88,16 +93,17 @@ async function join(user, code, isNew, deps, state) {
   if (r.kind === 'removed') return { state, replies: [parts(hello, say(lang, "You can't join {name} with this link. Ask one of its admins to add you.", { name }))] };
   if (r.kind === 'invalid') return { state, replies: [parts(hello, say(lang, "That invite link doesn't work anymore. Ask for a new one."), isNew ? photoTip(lang) : '')] };
 
-  const scope = r.kind === 'friend' ? { friend: r.email } : { group: { id: r.id, name: r.name } };
-  const seen = await browse(user, scope, deps, { ...state, naming_group: false, last_join: r.undo || state.last_join });
-  let intro, count;
+  // Reached a link instead of a list: a title they text next is searched for (awaiting_title).
+  const scope = r.kind === 'friend' ? { friend: r.email, friend_id: r.id, name } : { group: { id: r.id, name: r.name } };
+  const next = { ...state, naming_group: false, offer: null, browse: null, last_join: r.undo || state.last_join };
+  const { total } = await deps.availableBooks(user, scope);
+  const url = total ? await pageLink(user, scope, deps) : null;
+  let intro, books;
+  let after = next;
   if (r.kind === 'friend') {
     intro = r.already
       ? say(lang, 'You and {name} are already connected.', { name })
-      : say(lang, 'You and {name} are connected, so you can see each other\'s books. Reply "undo" if that\'s a mistake.', { name });
-    count = seen.total
-      ? sayN(lang, seen.total, '📚 {name} has {count} book you can borrow:', '📚 {name} has {count} books you can borrow:', { name })
-      : say(lang, '{name} has no books to lend yet.', { name });
+      : say(lang, 'You and {name} are now connected, so you can see each other\'s books. Reply "undo" if that\'s a mistake.', { name });
   } else {
     intro = r.already
       ? say(lang, "You're already in {name}.", { name })
@@ -105,12 +111,32 @@ async function join(user, code, isNew, deps, state) {
         sayN(lang, r.members, "You're in {name}, with {count} member.", "You're in {name}, with {count} members.", { name }),
         say(lang, 'They can see your name and your books. Your number is only shown to someone you ask to borrow from. Reply "undo" if that\'s a mistake.'),
       ].join(' ');
-    count = seen.total ? canBorrow(lang, seen.total) : say(lang, 'Nobody has added books yet, so you can be the first.');
   }
-  const replies = [parts(hello, intro, [count, ...seen.lines].join('\n'))];
-  if (!r.already) replies.push(photoTip(lang));
-  return { state: seen.state, replies };
+  if (url) {
+    after = { ...next, awaiting_title: 'maybe' };
+    books = [
+      r.kind === 'friend'
+        ? sayN(lang, total, "📚 Here's the book you can borrow from {name}: {url}", '📚 Here are all {count} books you can borrow from {name}: {url}', { name, url })
+        : sayN(lang, total, "📚 Here's the book you can borrow: {url}", '📚 Here are all {count} books you can borrow: {url}', { url }),
+      say(lang, "Tap a book there, or just text me a title, and I'll ask for it for you. The link is only for you."),
+    ].join('\n\n');
+  } else if (total) {
+    const seen = await browse(user, scope, deps, next);
+    after = seen.state;
+    books = [canBorrow(lang, total), ...seen.lines].join('\n');
+  } else {
+    books = r.kind === 'friend'
+      ? say(lang, '{name} hasn\'t added any books yet. Text me "books" any time to check again.', { name })
+      : say(lang, 'Nobody has added books yet, so you can be the first.');
+  }
+  const replies = [parts(hello, intro, books)];
+  if (!r.already) replies.push({ text: photoTip(lang), image: PHOTO_EXAMPLE });
+  return { state: after, replies };
 }
+
+// A private page with every book and its cover, or null: then the list in the chat will do.
+const pageLink = async (user, scope, deps) =>
+  (deps.bookPageLink ? deps.bookPageLink(user, scope).catch((e) => { console.error('agent bookPageLink', e.message); return null; }) : null);
 
 const canBorrow = (lang, n) => sayN(lang, n, '📚 {count} book you can borrow:', '📚 {count} books you can borrow:');
 const groupHint = (lang) => say(lang, 'For a whole group chat, text me "start a group for" and its name.');

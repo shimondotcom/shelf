@@ -8,7 +8,7 @@
 // stays "Shelf". tests/agent.test.mjs fails when a say('…') key is missing somewhere.
 // A word a message tells people to write must be understood too: see words.js.
 import { userLang } from '../shared/emailLanguage.js';
-import { JOIN_WORDS, readJoinCode } from '../shared/invites.js';
+import { inviteLang, readJoinCode } from '../shared/invites.js';
 import { AR } from './ar.js';
 import { ES } from './es.js';
 import { FR } from './fr.js';
@@ -40,11 +40,11 @@ const VOCABULARY = Object.fromEntries(Object.entries(EVERYDAY).map(([lang, words
 // `current` settles a tie, such as a word Spanish and Portuguese share.
 export function detectLang(text, current = null) {
   const t = String(text || '').replace(/’/g, "'");
+  // An invite link's text was written by the link, in the language of whoever shared it.
+  const link = readJoinCode(t) ? inviteLang(t) : undefined;
+  if (link !== undefined) return link;
   const script = SCRIPTS.find(([, re]) => re.test(t));
   if (script) return script[0];
-  // An invite link's text was written by the link. Its first word is in the language of
-  // whoever shared it, except "Join", which every older link has.
-  if (readJoinCode(t)) return Object.keys(JOIN_WORDS).find((l) => l !== 'en' && t.toLowerCase().includes(JOIN_WORDS[l].toLowerCase())) || null;
   const words = t.toLowerCase().normalize('NFC').match(/[\p{L}]+(?:['-]\p{L}+)*/gu) || [];
   const scores = Object.entries(VOCABULARY).map(([lang, known]) => [lang, words.filter((w) => known.has(w)).length]);
   const best = Math.max(...scores.map(([, n]) => n));

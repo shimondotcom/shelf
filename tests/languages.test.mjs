@@ -9,12 +9,14 @@ import { parseConfirmation } from '../server/agent/parse.js';
 import { readCommand } from '../server/agent/invite.js';
 import { readDeposit } from '../server/agent/deposit.js';
 import { toEnglish } from '../server/agent/words.js';
-import { groupMessage, joinLink, JOIN_WORDS, readJoinCode } from '../server/shared/invites.js';
+import { groupMessage, inviteLang, joinPage, joinText, JOIN_WORDS, readJoinCode } from '../server/shared/invites.js';
+import { askToBorrow, listBooks } from '../src/lib/dewey.js';
 import { TEMPLATES, templateContent } from '../server/shared/whatsappTemplates.js';
 
 process.env.SUPABASE_URL ||= 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
+const { render } = await import('../api/join/[code].js');
 const { alertCommand } = await import('../server/agent/alerts.js');
 
 const LANGS = ['ar', 'es', 'fr', 'hi', 'pt', 'zh'];
@@ -117,11 +119,21 @@ for (const lang of LANGS) {
   });
 
   test(`${lang}: the invite link joins, and answers in its language`, () => {
-    const text = decodeURIComponent(joinLink('AB12CD34', lang).split('text=')[1]);
-    assert.equal(text, `${JOIN_WORDS[lang]} AB12CD34`);
-    assert.equal(readJoinCode(text), 'AB12CD34');
-    assert.equal(chooseLang(text), lang);
-    assert.ok(groupMessage('AB12CD34', s.club, lang).includes(s.club));
+    // Names in any script, and the short text of links sent before.
+    const texts = [{}, { from: 'Sam' }, { from: 'דנה' }, { from: '小明' }, { group: s.club }, { group: 'Hola Books' }].map((who) => joinText('AB23CD45', lang, who));
+    for (const text of [...texts, `${JOIN_WORDS[lang]} AB23CD45`]) {
+      assert.equal(readJoinCode(text), 'AB23CD45', text);
+      assert.equal(chooseLang(text), lang, text);
+      assert.equal(chooseLang(text, { lang: 'he' }), lang, text);
+    }
+    assert.match(texts[1], /Sam/);
+    assert.ok(groupMessage('AB23CD45', s.club, lang).includes(s.club));
+  });
+
+  test(`${lang}: what the page of books types into the chat`, () => {
+    assert.equal(english(askToBorrow({ title: `${s.title}: 2`, author: '' }, lang)), `anyone have ${s.title}`);
+    assert.equal(english(askToBorrow({ title: 'Dune', author: 'Frank Herbert' }, lang)), 'anyone have Dune by Frank Herbert');
+    assert.deepEqual(readCommand(english(listBooks(lang))), { type: 'books' });
   });
 
   test(`${lang}: every word he says to write is understood`, () => {
@@ -145,6 +157,24 @@ for (const lang of LANGS) {
     }
   });
 }
+
+test('an English invite link does not make the chat English', () => {
+  for (const who of [{}, { from: 'דנה' }, { group: 'Lectores de Lima' }]) assert.equal(inviteLang(joinText('AB23CD45', 'en', who)), null);
+  assert.equal(chooseLang(joinText('AB23CD45', 'en', { from: 'דנה' }), {}, { locale: 'fr' }), 'fr');
+  assert.equal(inviteLang('Hey, Sam sent me. AB23CD45'), undefined);
+});
+
+test('the invite page speaks the language of whoever shared the link', async () => {
+  const user = { id: 'u', email: 's@x.com', full_name: 'Sam Lee', dewey_code: 'SAMSAM22' };
+  const db = { User: { filter: async () => [user] }, LendingGroup: { filter: async () => [] } };
+  const page = async () => joinPage(db, 'SAMSAM22');
+  user.locale = 'pt';
+  assert.equal((await page()).locale, 'pt');
+  user.agent_state = { lang: 'ar' };
+  const ar = await page();
+  assert.equal(decodeURIComponent(ar.chatUrl.split('text=')[1]), joinText('SAMSAM22', 'ar', { from: 'Sam' }));
+  assert.match(render(ar), /lang="ar" dir="rtl"/);
+});
 
 test('which language a message is in', () => {
   for (const [text, lang] of [
