@@ -3,6 +3,7 @@ import { stripe as stripeApi } from "./stripe.js";
 import { callout, esc, link, paragraph } from "./emailLayout.js";
 import { emailKit, emailLang, userLang } from "./emailLanguage.js";
 import { alertDate, hasInbox, sendAlert } from "./whatsappAlerts.js";
+import { personName } from "./groups.js";
 const CLAIM_AFTER_DAYS = 14;
 const CONTEST_DAYS = 7;
 const DEFAULT_LOAN_DAYS = 30;
@@ -183,7 +184,7 @@ async function tellAdmin(subject, d) {
       from: "Shelf <hello@shelf.is>",
       to: [ADMIN_EMAIL],
       subject: `${subject}: ${d.book_title}`,
-      html: paragraph(`${esc(d.lender_name || d.lender_email)} lent "${esc(d.book_title)}" to ${esc(d.borrower_name || d.borrower_email)} with a ${money(d.amount, d.currency)} deposit.`) + paragraph(`Lender: ${esc(d.lender_email)}. Borrower: ${esc(d.borrower_email)}.`) + paragraph(`<a href="${depositUrl(d.id)}">Open the deposit</a>`)
+      html: paragraph(`${esc(personName(d.lender_name, d.lender_email))} lent "${esc(d.book_title)}" to ${esc(personName(d.borrower_name, d.borrower_email))} with a ${money(d.amount, d.currency)} deposit.`) + paragraph(`Lender: ${esc(d.lender_email)}. Borrower: ${esc(d.borrower_email)}.`) + paragraph(`<a href="${depositUrl(d.id)}">Open the deposit</a>`)
     })
   }).catch((e) => console.error("deposit admin email", e?.message));
 }

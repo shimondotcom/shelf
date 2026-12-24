@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { personName } from "./shared/groups.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -46,7 +47,7 @@ Deno.serve(async (req) => {
     });
 
     // Notify both parties
-    const borrowerName = borrower_name || user.full_name || borrower_email;
+    const borrowerName = personName(borrower_name || user.full_name, borrower_email);
     const dueText = due_date ? ` Due ${new Date(due_date).toLocaleDateString()}.` : '';
     const notifications = [
       {

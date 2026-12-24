@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { rich, t } from "@/i18n";
+import { personName } from "@/lib/personName";
 
 // Asks the owner for an optional note explaining why they're declining a borrow request.
 export default function DeclineRequestDialog({ request, onConfirm, onCancel, busy }) {
@@ -23,7 +24,7 @@ export default function DeclineRequestDialog({ request, onConfirm, onCancel, bus
         <DialogHeader>
           <DialogTitle>{isCancel ? t("Cancel this loan?") : t("Decline this request?")}</DialogTitle>
           <DialogDescription>
-            {rich("{requesterName} will be notified about <0>\"{bookTitle}\"</0>. You can add a short note to let them know why (optional).", { requesterName: request?.requester_name || request?.requester_email, bookTitle: request?.book_title }, [<span className="font-medium text-foreground" />])}
+            {rich("{requesterName} will be notified about <0>\"{bookTitle}\"</0>. You can add a short note to let them know why (optional).", { requesterName: personName(request?.requester_name, request?.requester_email), bookTitle: request?.book_title }, [<span className="font-medium text-foreground" />])}
           </DialogDescription>
         </DialogHeader>
         <Textarea

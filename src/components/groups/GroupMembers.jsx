@@ -4,6 +4,7 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { t } from "@/i18n";
+import { personName } from "@/lib/personName";
 
 // Members list with the admin controls. A group always keeps one admin.
 export default function GroupMembers({ members, isAdmin, onChanged }) {
@@ -15,7 +16,7 @@ export default function GroupMembers({ members, isAdmin, onChanged }) {
     if (action === "remove") {
       const ok = await confirm({
         title: t("Remove member?"),
-        description: t("{userName} will lose access to this group and its books.", { userName: membership.user_name || membership.user_email || t("A member") }),
+        description: t("{userName} will lose access to this group and its books.", { userName: personName(membership.user_name, membership.user_email) || t("A member") }),
         confirmText: t("Remove"),
       });
       if (!ok) return;
@@ -43,7 +44,7 @@ export default function GroupMembers({ members, isAdmin, onChanged }) {
           >
             <div className="min-w-0">
               <p className="text-sm font-medium break-words">
-                {m.user_name || m.user_email || t("A member")}
+                {personName(m.user_name, m.user_email) || t("A member")}
                 {m.isMe && <span className="text-muted-foreground font-normal"> {t("(you)")}</span>}
               </p>
               <p className="text-xs text-muted-foreground break-all">{m.user_email}</p>

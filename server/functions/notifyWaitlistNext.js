@@ -2,6 +2,7 @@
 import { createClientFromRequest } from "../client.js";
 import { paragraph, strong } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
+import { personName } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -37,7 +38,7 @@ var stdin_default = (async (req) => {
     const htmlBody = renderEmail({
       preheader: t(`You're next in line for "{title}" at {libraryName}. First come, first served.`, { title: book.title, libraryName: library.name }),
       eyebrow: t("You\u2019re next in line"),
-      heading: t("Great news, {nextPersonName}!", { nextPersonName: nextPerson.name || nextPerson.email.split("@")[0] }),
+      heading: t("Great news, {nextPersonName}!", { nextPersonName: personName(nextPerson.name, nextPerson.email, t).split("@")[0] }),
       bodyHtml: paragraph(t("A book you've been waiting for is now available to borrow. You're next in line at {libraryName}.", { libraryName: strong(library.name) })) + bookCard({ title: book.title, author: book.author, cover: book.cover_image, url: bookUrl }),
       cta: { label: t("Borrow this book"), url: bookUrl },
       afterCtaHtml: paragraph(t("This book is available on a first-come, first-served basis. Reserve it soon to make sure you get it!"), { muted: true, small: true, margin: "16px 0 0" }),
@@ -59,7 +60,7 @@ var stdin_default = (async (req) => {
     await api.entities.Waitlist.update(nextPerson.id, { notified: true });
     return Response.json({
       success: true,
-      message: `Notified ${nextPerson.name || nextPerson.email}`,
+      message: `Notified ${personName(nextPerson.name, nextPerson.email)}`,
       notified_email: nextPerson.email
     });
   } catch (error) {

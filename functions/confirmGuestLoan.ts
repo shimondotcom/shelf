@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { personName } from "./shared/groups.ts";
 
 // Public action for the receipt-confirmation page — the recipient has no Shelf
 // account, so the long random token from their email is the credential.
@@ -30,7 +31,7 @@ Deno.serve(async (req) => {
         recipient_email: loan.owner_email,
         type: 'loan_receipt_confirmed',
         title: 'Receipt confirmed',
-        message: `${loan.guest_name || loan.guest_email} confirmed they received "${loan.book_title}".`,
+        message: `${personName(loan.guest_name, loan.guest_email)} confirmed they received "${loan.book_title}".`,
         book_id: loan.book_id,
         book_title: loan.book_title,
         read: false,

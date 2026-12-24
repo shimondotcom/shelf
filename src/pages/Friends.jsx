@@ -11,6 +11,7 @@ import SuggestedUsers from "@/components/SuggestedUsers";
 import WhatsAppInvite from "@/components/WhatsAppInvite";
 import LanguageToggle from "@/components/LanguageToggle";
 import { rich, t } from "@/i18n";
+import { personName, shownEmail } from "@/lib/personName";
 
 export default function Friends() {
   const { user, isLoadingAuth } = useAuth();
@@ -101,8 +102,8 @@ export default function Friends() {
 
   const friendName = (c) =>
     c.requester_email.toLowerCase() === user.email.toLowerCase()
-      ? c.recipient_name || c.recipient_email
-      : c.requester_name || c.requester_email;
+      ? personName(c.recipient_name, c.recipient_email, t("Friend from WhatsApp"))
+      : personName(c.requester_name, c.requester_email, t("Friend from WhatsApp"));
 
   const friendEmail = (c) =>
     c.requester_email.toLowerCase() === user.email.toLowerCase() ? c.recipient_email : c.requester_email;
@@ -250,8 +251,7 @@ function Row({ name, email, badge, actions }) {
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium truncate">{name}</p>
-        {/* WhatsApp-only accounts have a placeholder address that means nothing to people */}
-        {!email?.toLowerCase().endsWith("@phone.shelf.is") && <p className="text-xs text-muted-foreground truncate">{email}</p>}
+        {shownEmail(email) && <p className="text-xs text-muted-foreground truncate">{email}</p>}
       </div>
       {badge}
       {actions}

@@ -8,6 +8,7 @@ const publicName = (name, fallback) => {
   const n = String(name || "").trim();
   return !n || n.includes("@") ? fallback : n;
 };
+const personName = (name, email, t = (s) => s) => publicEmail(name) || publicEmail(email) || (normEmail(name) || normEmail(email) ? t("Someone from WhatsApp") : "");
 function newToken() {
   return crypto.randomUUID().replace(/-/g, "");
 }
@@ -110,6 +111,7 @@ export {
   inviteUrl,
   newToken,
   normEmail,
+  personName,
   publicEmail,
   publicName,
   sendGroupInviteEmail,
