@@ -1,3 +1,5 @@
+import { toEnglish } from './words.js';
+
 // Turns a texted reply into actions on the pending "not sure about these" list.
 //
 // Understands, case-insensitively, separated by commas, semicolons or new lines:
@@ -11,7 +13,7 @@
 //   { kind: 'accept', n } | { kind: 'reject', n } | { kind: 'correct', n, text }
 //   { kind: 'accept_rest' } | { kind: 'reject_rest' }
 
-// Hebrew too: כן / הכל / תוסיף ; לא / דלג ; "2 לא", "כן 1", "1 זה פרקי אבות".
+// Hebrew too, and the other languages through toEnglish (words.js): כן / הכל / תוסיף ; לא / דלג ; "2 לא", "כן 1", "1 זה פרקי אבות".
 const YES = /^(y|ya|yes|yep|yeah|yup|ok|okay|sure|all|add|add all|add them|add them all|yes all|all of them|correct|looks good|lgtm|👍|כן|כן הכל|הכל|כולם|נכון|בטח|אוקיי|אוקי|סבבה|תוסיף|תוסיף הכל|תוסיף את כולם|הוסף|הוסף הכל)[.!]*$/;
 const NO = /^(n|no|nope|none|skip|skip all|skip them|no thanks|drop all|none of them|neither|לא|לא תודה|אף אחד|דלג|דלג על כולם|לא נכון)[.!]*$/;
 const NUMS = String.raw`((?:\d+\s*(?:,|and|&)?\s*)+)`;
@@ -30,7 +32,9 @@ export function parseConfirmation(text, pendingCount) {
   const raw = String(text || '').trim();
   const valid = (n) => n >= 1 && n <= pendingCount;
   const actions = [];
-  const originals = raw.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
+  const originals = raw.split(/[,;\n،؛，；、]+/).map((s) => s.trim()).filter(Boolean)
+    .flatMap((s) => (toEnglish(s)?.text ?? s).split(','))
+    .map((s) => s.trim());
   const segments = originals.map((s) => s.toLowerCase());
   let understood = segments.length > 0;
   let lastKind = 'accept'; // "skip 1, 3": a bare number continues the previous command

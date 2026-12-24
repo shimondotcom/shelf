@@ -15,6 +15,7 @@ import { admin } from '../client.js';
 import { readJoinCode } from '../shared/invites.js';
 import { LINK_TTL_MS, newLinkCode, readLinkCode } from '../shared/whatsapp.js';
 import { chooseLang, say } from './lang.js';
+import { toEnglish } from './words.js';
 import { e164, isPhoneOnlyEmail, linkedUser } from './identity.js';
 
 const db = createEntities(admin);
@@ -23,7 +24,7 @@ const APP_URL = process.env.APP_URL || 'https://shelf.is';
 const YES = new Set(['yes', 'y', 'yes please', 'yep', 'yeah', 'ok', 'okay', 'sure', 'כן']);
 const NO = new Set(['no', 'n', 'nope', 'no thanks', 'לא']);
 const DISCONNECT = new Set(['disconnect', 'unlink', 'ניתוק', 'לנתק']);
-const plain = (text) => String(text || '').toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim();
+const plain = (text) => String(toEnglish(text)?.text || text || '').toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim();
 
 // "sam@example.com" -> "s•••@example.com": enough to recognise your own address.
 export function maskEmail(email) {

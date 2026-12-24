@@ -8,12 +8,12 @@ import { cn } from "@/lib/utils";
 
 // The first message is already typed in, in the visitor's language: Dewey answers in
 // the language people write to him in. DeweyQr.jsx holds the same links as QR codes.
-const CHAT_URLS = {
-  en: DEWEY_URL,
-  he: `${DEWEY_URL.split("?")[0]}?text=${encodeURIComponent("היי דיואי")}`,
+const GREETINGS = {
+  he: "היי דיואי", ar: "مرحبا ديوي", es: "Hola Dewey", fr: "Bonjour Dewey", hi: "नमस्ते ड्यूई", pt: "Oi Dewey", zh: "你好 Dewey",
 };
+const CHAT_URL = GREETINGS[lang] ? `${DEWEY_URL.split("?")[0]}?text=${encodeURIComponent(GREETINGS[lang])}` : DEWEY_URL;
 
-// Dewey's side is worded like his real replies (server/agent/), in both languages.
+// Dewey's side is worded like his real replies (server/agent/), in every language.
 const CHAT = [
   { me: true, photo: true },
   { text: t("✓ Added 4 books: Emma, Walden, Dubliners, Middlemarch.") },
@@ -46,7 +46,7 @@ function BackCoversPhoto() {
 export function TextDeweyButton({ className, ...props }) {
   return (
     <Button size="lg" className={cn("h-12 rounded-full px-7 text-base gap-2", className)} asChild {...props}>
-      <a href={CHAT_URLS[lang] || CHAT_URLS.en} target="_blank" rel="noopener noreferrer">
+      <a href={CHAT_URL} target="_blank" rel="noopener noreferrer">
         <MessageCircle className="w-4 h-4" /> {t("Text Dewey on WhatsApp")}
       </a>
     </Button>
