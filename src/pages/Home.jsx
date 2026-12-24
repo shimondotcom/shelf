@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ArrowRight, Camera, Users, BellRing, ListOrdered, Mail,
@@ -12,16 +12,9 @@ import ShelfIllustration from "@/components/landing/ShelfIllustration";
 import TextDewey, { TextDeweyButton } from "@/components/landing/TextDewey";
 import { Button } from "@/components/ui/button";
 import { api } from "@/api/client";
-import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
-import { dateFnsOptions, dir, locale, rich, t } from "@/i18n";
-
-// Stored timestamps have no timezone suffix; they're UTC, so append "Z".
-const parseUTC = (s) => {
-  if (!s) return new Date();
-  const hasZone = /[zZ]|[+-]\d{2}:?\d{2}$/.test(s);
-  return new Date(hasZone ? s : s + "Z");
-};
+import { useAuth } from "@/lib/AuthContext";
+import { dir, locale, rich, t } from "@/i18n";
 
 const REPO_URL = "https://github.com/shimondotcom/shelf";
 
@@ -136,6 +129,8 @@ function SectionHeading({ eyebrow, title, sub, center = true }) {
 function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // Signed-in people only get here through a link to a section, such as /#faq.
+  const { isAuthenticated } = useAuth();
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
@@ -155,10 +150,18 @@ function Nav() {
             <a href="/plan">{t("Pricing")}</a>
           </Button>
           <LanguageToggle />
-          <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={signIn}>{t("Sign in")}</Button>
-          <Button size="sm" className="rounded-full px-4" onClick={signIn}>
-            {t("Start your shelf")}
-          </Button>
+          {isAuthenticated ? (
+            <Button asChild size="sm" className="rounded-full px-4">
+              <Link to="/dashboard?tab=my-library">{t("My shelf")}</Link>
+            </Button>
+          ) : (
+            <>
+              <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={signIn}>{t("Sign in")}</Button>
+              <Button size="sm" className="rounded-full px-4" onClick={signIn}>
+                {t("Start your shelf")}
+              </Button>
+            </>
+          )}
           <button
             className="sm:hidden -me-2 p-2 text-foreground min-touch flex items-center justify-center"
             aria-label={open ? t("Close menu") : t("Open menu")}
@@ -172,7 +175,9 @@ function Nav() {
       {open && (
         <div className="sm:hidden border-t border-border bg-background safe-x pb-4">
           <a href="/plan" className="block py-3 text-base font-medium border-b border-border/60">{t("Pricing")}</a>
-          <button onClick={signIn} className="block w-full text-start py-3 text-base font-medium">{t("Sign in")}</button>
+          {!isAuthenticated && (
+            <button onClick={signIn} className="block w-full text-start py-3 text-base font-medium">{t("Sign in")}</button>
+          )}
         </div>
       )}
     </header>
@@ -182,26 +187,24 @@ function Nav() {
 function RecentBooks({ books, loading }) {
   if (!loading && books.length === 0) return null;
   const items = books.length ? books : Array.from({ length: 8 }).map((_, i) => ({ id: `s${i}`, skeleton: true }));
-  // Duplicate for a seamless marquee.
-  const loop = [...items, ...items];
+  // The row slides by half its length and starts over, so each half has to be wider than the screen.
+  const half = Array.from({ length: Math.ceil(24 / items.length) }).flatMap(() => items);
+  const loop = [...half, ...half];
   return (
-    <section className="py-16 md:py-20 overflow-hidden">
-      <div className="max-w-6xl mx-auto safe-x flex items-end justify-between gap-4 mb-8">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary mb-2">{t("Live on Shelf")}</p>
-          <h2 className="font-fraunces text-2xl md:text-3xl font-semibold">{t("Just added to friends' shelves")}</h2>
-        </div>
-        <span className="hidden sm:inline-flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="w-2 h-2 rounded-full bg-primary animate-pulse" /> {t("updated live")}
-        </span>
+    <section className="pt-16 md:pt-20 overflow-hidden">
+      <div className="max-w-6xl mx-auto safe-x mb-8">
+        <h2 className="font-fraunces text-2xl md:text-3xl font-semibold">{t("On friends' shelves right now")}</h2>
       </div>
       {/* The marquee scrolls left in both languages. */}
       <div className="relative" dir="ltr">
         <div className="pointer-events-none absolute inset-y-0 start-0 w-10 md:w-24 bg-gradient-to-r from-background to-transparent z-10" />
         <div className="pointer-events-none absolute inset-y-0 end-0 w-10 md:w-24 bg-gradient-to-l from-background to-transparent z-10" />
-        <div className="flex gap-4 md:gap-6 w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none">
+        <div
+          className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none"
+          style={{ animationDuration: `${half.length * 6}s` }}
+        >
           {loop.map((book, i) => (
-            <div key={`${book.id}-${i}`} className="w-28 md:w-36 shrink-0">
+            <div key={`${book.id}-${i}`} className="w-28 md:w-36 me-4 md:me-6 shrink-0">
               <div className="relative aspect-[2/3] rounded-md overflow-hidden bg-muted shadow-md shadow-ink/10 ring-1 ring-black/5">
                 {book.skeleton ? (
                   <div className="w-full h-full animate-pulse" />
@@ -219,9 +222,6 @@ function RecentBooks({ books, loading }) {
               {!book.skeleton && (
                 <div className="mt-2" dir={dir}>
                   <p className="text-xs font-medium leading-tight line-clamp-2"><bdi>{book.title}</bdi></p>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">
-                    {formatDistanceToNow(parseUTC(book.created_date), { addSuffix: true, ...dateFnsOptions() })}
-                  </p>
                 </div>
               )}
             </div>
@@ -249,6 +249,22 @@ function FaqItem({ q, a }) {
       </div>
     </div>
   );
+}
+
+// Opens the page at the section in the address (/#faq). The browser can't do it: the section isn't
+// there yet when it looks. `ready` changes as parts above it load, which would push it down again.
+function useScrollToSection(ready) {
+  const scrolledAway = useRef(false);
+  useEffect(() => {
+    const stop = () => { scrolledAway.current = true; };
+    const events = ["wheel", "touchmove", "keydown", "pointerdown"];
+    events.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    return () => events.forEach((e) => window.removeEventListener(e, stop));
+  }, []);
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id && !scrolledAway.current) document.getElementById(id)?.scrollIntoView();
+  }, [ready]);
 }
 
 export default function Home() {
@@ -280,6 +296,8 @@ export default function Home() {
       if (res.data?.totalBooks != null) setStats(res.data);
     }).catch(console.error);
   }, []);
+
+  useScrollToSection(`${!!stats} ${loadingBooks} ${recentBooks.length}`);
 
   const features = stats?.deposits ? [...FEATURES.slice(0, -1), DEPOSIT_FEATURE] : FEATURES;
   // Right after "What if a book doesn't come back?".

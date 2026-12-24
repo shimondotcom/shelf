@@ -87,8 +87,9 @@ const AnimatedRoutes = () => {
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
-        {/* Signed-in people go straight to their books, without the landing page showing first. */}
-        <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : wrap(<Home />)} />
+        {/* Signed-in people go straight to their books, without the landing page showing first.
+            A link to one of its sections (/#faq, /#open-source) still opens it. */}
+        <Route path="/" element={isAuthenticated && !/^#[a-z-]+$/.test(location.hash) ? <Navigate to="/dashboard" replace /> : wrap(<Home />)} />
         <Route path="/login" element={wrap(<Login />)} />
         <Route path="/privacy" element={wrap(<Privacy />)} />
         <Route path="/terms" element={wrap(<Terms />)} />
