@@ -31,23 +31,47 @@ export function newCode() {
   }
 }
 
+// The first word of the message an invite link sends. Dewey answers in its language.
+export const JOIN_WORDS = {
+  en: "Join", he: "הצטרפות", ar: "انضمام", es: "Unirme", fr: "Rejoindre", hi: "जुड़ें", pt: "Entrar", zh: "加入",
+};
+const JOIN = new RegExp(`^(?:(?:hi|hey|hello|hola|bonjour|oi|היי|הי|שלום|مرحبا|नमस्ते|你好)?[\\s,!]*(?:dewey|דיואי|ديوي|ड्यूई)?[\\s,!]*)?(?:${Object.values(JOIN_WORDS).join("|")})[\\s:]+([a-z0-9]{8})(?![a-z0-9])`.normalize("NFC"), "i");
+
 export function readJoinCode(text) {
-  const m = String(text || "").trim().match(/^(?:(?:hi|hey|hello|היי|הי|שלום)?[\s,!]*(?:dewey|דיואי)?[\s,!]*)?(?:join|הצטרפות)[\s:]+([a-z0-9]{8})(?![a-z0-9])/i);
+  const m = String(text || "").normalize("NFC").trim().match(JOIN);
   return m && /\d/.test(m[1]) ? m[1].toUpperCase() : null;
 }
 
 // The text is what the new person sends, so its language is the one Dewey answers in.
 export const joinLink = (code, locale = "en") =>
-  `https://wa.me/${DEWEY_NUMBER()}?text=${encodeURIComponent(`${locale === "he" ? "הצטרפות" : "Join"} ${code}`)}`;
+  `https://wa.me/${DEWEY_NUMBER()}?text=${encodeURIComponent(`${JOIN_WORDS[locale] || JOIN_WORDS.en} ${code}`)}`;
 
 // Forwarded to friends, so it's in the sender's own language (the chat's, or users.locale).
-export const friendMessage = (code, locale = "en") => (locale === "he"
-  ? `📚 בואו נשאיל ספרים אחד לשני ב-Shelf. לוחצים כאן ושולחים את ההודעה, ונוכל לראות אחד את הספרים של השני. בלי אפליקציה:\n${joinLink(code, "he")}`
-  : `📚 Let's borrow each other's books on Shelf. Tap this and press send, and we'll see each other's books. No app needed:\n${joinLink(code)}`);
+const FRIEND = {
+  en: "Let's borrow each other's books on Shelf. Tap this and press send, and we'll see each other's books. No app needed:",
+  he: "בואו נשאיל ספרים אחד לשני ב-Shelf. לוחצים כאן ושולחים את ההודעה, ונוכל לראות אחד את הספרים של השני. בלי אפליקציה:",
+  ar: "لنتبادل استعارة الكتب على Shelf. اضغط هنا وأرسل الرسالة، وسيرى كل منا كتب الآخر. بلا تطبيق:",
+  es: "Prestémonos libros en Shelf. Toca aquí y pulsa enviar, y veremos los libros del otro. Sin instalar nada:",
+  fr: "Prêtons-nous nos livres sur Shelf. Touchez ce lien et appuyez sur envoyer, et chacun verra les livres de l'autre. Sans application :",
+  hi: "चलिए Shelf पर एक-दूसरे की किताबें पढ़ें। यहाँ टैप करके संदेश भेजें, फिर हम एक-दूसरे की किताबें देख सकेंगे। किसी ऐप की ज़रूरत नहीं:",
+  pt: "Vamos emprestar livros um ao outro no Shelf. Toque aqui e envie a mensagem, e veremos os livros um do outro. Sem precisar de app:",
+  zh: "我们在 Shelf 上互相借书吧。点这里，再点发送，就能看到彼此的书。不需要下载应用：",
+};
+const GROUP = {
+  en: "Let's lend each other books! Tap this and press send to join \"{name}\" on Shelf. No app needed. Members see each other's names and books:",
+  he: "בואו נשאיל ספרים אחד לשני! לוחצים כאן ושולחים את ההודעה כדי להצטרף ל\"{name}\" ב-Shelf. בלי אפליקציה. חברי הקבוצה רואים את השמות והספרים של כולם:",
+  ar: "لنُعِر بعضنا كتبًا! اضغط هنا وأرسل الرسالة للانضمام إلى \"{name}\" على Shelf. بلا تطبيق. يرى الأعضاء أسماء بعضهم وكتبهم:",
+  es: "¡Prestémonos libros! Toca aquí y pulsa enviar para unirte a \"{name}\" en Shelf. Sin instalar nada. Los miembros ven los nombres y libros de todos:",
+  fr: "Prêtons-nous des livres ! Touchez ce lien et appuyez sur envoyer pour rejoindre « {name} » sur Shelf. Sans application. Les membres voient les noms et les livres de chacun :",
+  hi: "चलिए एक-दूसरे को किताबें उधार दें! Shelf पर \"{name}\" में जुड़ने के लिए यहाँ टैप करके संदेश भेजें। किसी ऐप की ज़रूरत नहीं। सदस्य एक-दूसरे के नाम और किताबें देख सकते हैं:",
+  pt: "Vamos emprestar livros uns aos outros! Toque aqui e envie a mensagem para entrar em \"{name}\" no Shelf. Sem precisar de app. Os membros veem os nomes e os livros de todos:",
+  zh: "我们来互相借书吧！点这里，再点发送，就能加入 Shelf 上的“{name}”。不需要下载应用。成员可以看到彼此的名字和书：",
+};
 
-export const groupMessage = (code, name, locale = "en") => (locale === "he"
-  ? `📚 בואו נשאיל ספרים אחד לשני! לוחצים כאן ושולחים את ההודעה כדי להצטרף ל"${name}" ב-Shelf. בלי אפליקציה. חברי הקבוצה רואים את השמות והספרים של כולם:\n${joinLink(code, "he")}`
-  : `📚 Let's lend each other books! Tap this and press send to join "${name}" on Shelf. No app needed. Members see each other's names and books:\n${joinLink(code)}`);
+export const friendMessage = (code, locale = "en") => `📚 ${FRIEND[locale] || FRIEND.en}\n${joinLink(code, locale)}`;
+
+export const groupMessage = (code, name, locale = "en") =>
+  `📚 ${(GROUP[locale] || GROUP.en).replace("{name}", () => name)}\n${joinLink(code, locale)}`;
 
 export async function friendInvite(entities, user, { reset = false } = {}) {
   const fresh = await entities.User.get(user.id);
