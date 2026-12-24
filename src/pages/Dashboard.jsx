@@ -20,6 +20,7 @@ import BorrowedBooksList from "../components/BorrowedBooksList";
 import NotificationFeed from "../components/NotificationFeed";
 import DashboardTutorial from "../components/DashboardTutorial";
 import PullToRefresh from "../components/PullToRefresh";
+import { WhatsAppBanner } from "@/components/WhatsAppCard";
 import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
 import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
@@ -396,6 +397,8 @@ export default function Dashboard() {
           </h1>
           <p className="text-muted-foreground text-sm">{t("Manage your libraries and browse books shared by your friends and groups.")}</p>
         </div>
+
+        <WhatsAppBanner user={currentUser} />
 
         {/* "Still reading?" check-in prompt for books sitting in reading status too long */}
         <ReadingCheckinBanner books={Object.values(libraryBooks).flat()} onUpdated={handleBookUpdated} />

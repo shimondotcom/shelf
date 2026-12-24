@@ -116,5 +116,22 @@ export const HE = {
   // api/agent/twilio.js
   'Sorry, something went wrong on my end. Try that again in a minute.': 'סליחה, משהו השתבש אצלי. נסו שוב בעוד דקה.',
   'Got it 🤓 reading your books…': 'קיבלתי 🤓 קורא את הספרים…',
-  "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Add it to your profile at {url}, then text me a photo of your books.": 'היי, אני דיואי 🤓 מ-Shelf! אני עוד לא מכיר את המספר הזה. הוסיפו אותו לפרופיל שלכם ב-{url}, ואז שלחו לי תמונה של הספרים.',
+  "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Message me on WhatsApp to get started, or visit {url}.": 'היי, אני דיואי 🤓 מ-Shelf! אני עוד לא מכיר את המספר הזה. כתבו לי ב-WhatsApp כדי להתחיל, או היכנסו ל-{url}.',
+  // link.js
+  '✓ Done. Your books from WhatsApp are now on your {email} shelf.': '✓ סיימנו. הספרים שלכם מ-WhatsApp נמצאים עכשיו במדף של {email}.',
+  '✓ Connected to {email}. Books you send me go on that shelf.': '✓ המספר חובר לחשבון {email}. ספרים שתשלחו לי יופיעו במדף הזה.',
+  'Send me a photo of the backs of about 6 books, barcodes showing, to add them. (Not your account? Reply "disconnect".)': 'כדי להוסיף ספרים, שלחו לי תמונה של הגב של כ-6 ספרים, עם הברקודים גלויים. (זה לא החשבון שלכם? ענו "ניתוק".)',
+  "Both accounts have Shelf Plus. Cancel one at {url} first, so you don't pay twice, then connect again.": 'לשני החשבונות יש Shelf Plus. כדי לא לשלם פעמיים, בטלו קודם אחד מהם ב-{url}, ואז חברו שוב.',
+  "Sorry, I couldn't connect the accounts. Nothing changed. Try again in a minute.": 'סליחה, לא הצלחתי לחבר את החשבונות. שום דבר לא השתנה. נסו שוב בעוד דקה.',
+  'That code has expired. Get a new one at {url}': 'תוקף הקוד פג. אפשר לקבל קוד חדש ב-{url}',
+  "This number can't be connected.": 'אי אפשר לחבר את המספר הזה.',
+  "You're already connected to {email} 🤓": 'אתם כבר מחוברים לחשבון {email} 🤓',
+  "You already have a shelf here on WhatsApp. Move everything on it to the web account {email}? This can't be undone.": 'כבר יש לכם מדף כאן ב-WhatsApp. להעביר את כל מה שיש בו לחשבון {email} באתר? אי אפשר לבטל את זה.',
+  'This number is connected to {current}. Switch it to {email}?': 'המספר הזה מחובר לחשבון {current}. להעביר אותו לחשבון {email}?',
+  "Reply yes only if that's your account, or no to leave things as they are.": 'ענו "כן" רק אם זה החשבון שלכם, או "לא" כדי להשאיר הכול כמו שהוא.',
+  'OK, nothing changed.': 'בסדר, שום דבר לא השתנה.',
+  'Disconnected from {email}. Text me again to start a separate shelf, or connect another account at {url}': 'המספר נותק מהחשבון {email}. כתבו לי שוב כדי לפתוח מדף נפרד, או חברו חשבון אחר ב-{url}',
+  "Hi, I'm Dewey 🤓 from Shelf. This number is on the web account {email}. Is that you?": 'היי, אני דיואי 🤓 מ-Shelf. המספר הזה רשום בחשבון {email} באתר. זה אתם?',
+  'Reply yes to use that shelf here, or no to start a new one. Then send that again.': 'ענו "כן" כדי להשתמש במדף הזה גם כאן, או "לא" כדי לפתוח מדף חדש. אחר כך שלחו את זה שוב.',
+  'Reply yes to use that shelf here, or no to start a new one.': 'ענו "כן" כדי להשתמש במדף הזה גם כאן, או "לא" כדי לפתוח מדף חדש.',
 };
