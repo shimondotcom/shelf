@@ -5,7 +5,6 @@ import { useAuth } from "@/lib/AuthContext";
 import { Users, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CheckoutModal from "./CheckoutModal";
-import SuggestedUsers from "./SuggestedUsers";
 import BookDetailModal from "./BookDetailModal";
 import BookFilterBar, { applyBookFilters, getGenres } from "./BookFilterBar";
 import PullToRefresh from "./PullToRefresh";
@@ -101,8 +100,6 @@ export default function FriendsFeed() {
 
   return (
     <>
-      <SuggestedUsers onAdded={load} />
-
       {noSources ? (
         <div className="text-center py-16 border border-dashed border-border rounded-2xl">
           <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />

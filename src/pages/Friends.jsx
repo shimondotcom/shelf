@@ -195,7 +195,7 @@ export default function Friends() {
         </div>
 
         <div className="md:col-span-2 empty:hidden">
-          <SuggestedUsers showAll onAdded={load} />
+          <SuggestedUsers onAdded={load} />
         </div>
 
         {loading ? (
