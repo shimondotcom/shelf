@@ -1,6 +1,6 @@
 // POST /api/agent/scan — the website's "Scan Shelf", using Dewey's photo reader: ISBN
-// barcodes on the backs of books first, then titles. Signed-in users; counts against
-// their photo scans (Shelf Plus) like Dewey does. Nothing is added here: the page
+// barcodes on the backs of books first, then titles. Signed-in users; counts toward
+// the daily fair-use cap on photo scans, like Dewey does. Nothing is added here: the page
 // shows what was found for review, then adds what they keep.
 // Body: { image_path } — a photo the page uploaded to covers/uploads/<auth user id>/.
 // Returns { results: [bulkLookupBooks-shaped result per book], total, unreadable_count }.
@@ -21,7 +21,7 @@ export async function POST(request) {
   }
 
   const quota = await shelfDeps.usePhotoScans(user, 1);
-  if (!quota.ok) return Response.json({ error: 'scan limit', upgrade: true, limit: quota.limit }, { status: 402 });
+  if (!quota.ok) return Response.json({ error: 'scan limit', limit: quota.limit }, { status: 429 });
 
   try {
     // Read the photo, then delete it: it's someone's living room, not a cover.

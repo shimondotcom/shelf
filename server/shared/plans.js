@@ -1,4 +1,5 @@
-const FREE_LIMITS = { photo_scans: 30, groups: 1 };
+const FREE_LIMITS = { groups: 1 };
+const DAILY_SCAN_CAP = 100;
 const PRICES = {
   month: { amount: 400, lookup_key: "shelf_plus_monthly", label: "$4 a month" },
   year: { amount: 3600, lookup_key: "shelf_plus_yearly", label: "$36 a year" }
@@ -17,14 +18,12 @@ async function getSubscription(entities, email) {
 function isPlus(sub) {
   return !!sub && LIVE_STATUSES.has(sub.status);
 }
-function monthStart(now = /* @__PURE__ */ new Date()) {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
-}
-async function photoScansThisMonth(entities, email) {
+async function photoScansToday(entities, email) {
+  const since = new Date(Date.now() - 24 * 3600 * 1e3).toISOString();
   const rows = await entities.UsageEvent.filter(
-    { user_email: lower(email), kind: "photo_scan", created_date: { $gte: monthStart() } },
+    { user_email: lower(email), kind: "photo_scan", created_date: { $gte: since } },
     null,
-    1e3
+    DAILY_SCAN_CAP + 50
   );
   return rows.length;
 }
@@ -35,13 +34,9 @@ async function planFor(entities, email) {
   return { billing: true, plan: "free", limits: FREE_LIMITS, subscription: sub };
 }
 async function usePhotoScans(entities, email, count = 1) {
-  const plan = await planFor(entities, email);
-  if (!plan.limits) {
-    if (plan.billing) await recordScans(entities, email, count);
-    return { ok: true, used: null, limit: null };
-  }
-  const used = await photoScansThisMonth(entities, email);
-  const limit = plan.limits.photo_scans;
+  if (!billingEnabled()) return { ok: true, used: null, limit: null };
+  const used = await photoScansToday(entities, email);
+  const limit = DAILY_SCAN_CAP;
   if (used + count > limit) return { ok: false, used, limit };
   await recordScans(entities, email, count);
   return { ok: true, used: used + count, limit };
@@ -51,7 +46,7 @@ async function recordScans(entities, email, count) {
   await entities.UsageEvent.bulkCreate(rows);
 }
 function scanLimitMessage(limit) {
-  return `You've used your ${limit} free photo scans this month. Shelf Plus ($4 a month) has no limit: ${planUrl()}`;
+  return `That's ${limit} photos in a day, which is Shelf's daily limit. Send more tomorrow.`;
 }
 async function canStartGroup(entities, email) {
   const plan = await planFor(entities, email);
@@ -60,13 +55,14 @@ async function canStartGroup(entities, email) {
   return { ok: owned.length < plan.limits.groups, limit: plan.limits.groups };
 }
 export {
+  DAILY_SCAN_CAP,
   FREE_LIMITS,
   PRICES,
   billingEnabled,
   canStartGroup,
   getSubscription,
   isPlus,
-  photoScansThisMonth,
+  photoScansToday,
   planFor,
   planUrl,
   scanLimitMessage,

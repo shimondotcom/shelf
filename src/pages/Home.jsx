@@ -89,7 +89,7 @@ const PLANS = [
       t("Due dates, reminders and waitlists"),
       t("Lend to people without an account"),
       t("Join as many lending groups as you like"),
-      t("30 photo scans a month with Dewey 🤓"),
+      t("Unlimited photo scans with Dewey 🤓"),
       t("Start 1 lending group of your own"),
     ],
     cta: t("Start your shelf"),
@@ -100,7 +100,6 @@ const PLANS = [
     note: t("a month, or $36 a year"),
     items: [
       t("Everything in Free"),
-      t("Unlimited photo scans with Dewey"),
       t("Start as many lending groups as you like"),
       t("Keeps Shelf running for everyone"),
     ],
@@ -111,7 +110,7 @@ const PLANS = [
 
 const FAQ = [
   { q: t("Do I need to download an app?"), a: t("No. Text Dewey on WhatsApp and your number becomes your account. To see your shelf and any borrow requests on the website, text him “link” and he sends you a one-tap sign-in link. You can also skip WhatsApp and use shelf.is in your browser.") },
-  { q: t("How much does Shelf cost?"), a: t("Lending and borrowing are free. The free plan includes 30 photo scans a month with Dewey and one lending group you run. Shelf Plus ($4 a month or $36 a year) removes those limits on shelf.is and pays for hosting it. These plans are only for the hosted site: if you run your own copy of the open source code, it is free and unlimited. We don't sell your data.") },
+  { q: t("How much does Shelf cost?"), a: t("Lending, borrowing and photo scans with Dewey are free. The free plan includes one lending group you run. Shelf Plus ($4 a month or $36 a year) lets you run as many groups as you like on shelf.is and pays for hosting it. These plans are only for the hosted site: if you run your own copy of the open source code, it is free and unlimited. We don't sell your data.") },
   { q: t("Who can see my books?"), a: t("Only people you're connected with, and members of lending groups you join. You can also share a link to one of your shelves if you want to.") },
   { q: t("What if a book doesn't come back?"), a: t("Every loan has a due date. Shelf emails the borrower before it's due, on the day, and afterwards if it's late, so you never have to send the awkward message. You can always see who has what.") },
   { q: t("Can I lend to someone who isn't on Shelf?"), a: t("Yes. Enter their email when you lend the book. They get a short note to confirm, and the same reminders, without needing an account.") },
@@ -154,15 +153,6 @@ function Nav() {
             <a href="/plan">{t("Pricing")}</a>
           </Button>
           <LanguageToggle />
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t("Shelf on GitHub")}
-            className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-          >
-            <Github className="w-5 h-5" />
-          </a>
           <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={signIn}>{t("Sign in")}</Button>
           <Button size="sm" className="rounded-full px-4" onClick={signIn}>
             {t("Start your shelf")}
@@ -303,24 +293,11 @@ export default function Home() {
         <div className="absolute inset-0 paper-grain opacity-70 pointer-events-none" />
         <div className="relative max-w-6xl mx-auto safe-x pt-10 md:pt-20 pb-24 md:pb-28 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.05fr_1fr] gap-14 lg:gap-10 items-center">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground whitespace-nowrap">
-                <BookOpen className="w-3.5 h-3.5 text-primary" />
-                <span className="sm:hidden">{t("A library for friends")}</span>
-                <span className="hidden sm:inline">{t("A lending library for you and your friends")}</span>
-              </span>
-              <a
-                href={REPO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-ink text-[#F3EBDD] px-3 py-1 text-xs font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
-              >
-                <Github className="w-3.5 h-3.5" />
-                <span className="sm:hidden">{t("Open source")}</span>
-                <span className="hidden sm:inline">{t("100% open source")}</span>
-                <ArrowRight className="w-3 h-3 rtl:rotate-180" />
-              </a>
-            </div>
+            <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground whitespace-nowrap">
+              <BookOpen className="w-3.5 h-3.5 text-primary" />
+              <span className="sm:hidden">{t("A library for friends")}</span>
+              <span className="hidden sm:inline">{t("A lending library for you and your friends")}</span>
+            </span>
             <h1 className="mt-5 font-fraunces text-[40px] leading-[1.08] sm:text-6xl md:text-[64px] font-semibold tracking-[-0.02em] text-balance">
               {rich("Your friends' books, <0>one tap away.</0>", {}, [<span className="text-primary" />])}
             </h1>
@@ -474,7 +451,7 @@ export default function Home() {
         <SectionHeading
           eyebrow={t("Pricing")}
           title={t("What does it cost?")}
-          sub={t("Plans for Shelf hosted at shelf.is. Lending and borrowing are free; Plus is for heavy photo scanning and running lots of groups. Running your own copy is free.")}
+          sub={t("Plans for Shelf hosted at shelf.is. Lending, borrowing and photo scans are free; Plus is for people who run lending groups. Running your own copy is free.")}
         />
         <motion.div {...fadeUp} className="max-w-4xl mx-auto grid md:grid-cols-2 gap-5">
           {PLANS.map((p) => (

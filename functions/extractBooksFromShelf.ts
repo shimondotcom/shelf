@@ -1,5 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
-import { usePhotoScans, planUrl } from "./shared/plans.ts";
+import { usePhotoScans, scanLimitMessage } from "./shared/plans.ts";
 
 // Reads a photo of a bookshelf (spines facing out) and returns a list of
 // { title, author } guesses using an AI vision model. It does NOT verify the
@@ -15,10 +15,7 @@ Deno.serve(async (req) => {
 
     const quota = await usePhotoScans(api.asServiceRole.entities, user.email, 1);
     if (!quota.ok) {
-      return Response.json({
-        error: `You've used your ${quota.limit} free photo scans this month. Shelf Plus has no limit.`,
-        upgrade: true, upgrade_url: planUrl(),
-      }, { status: 402 });
+      return Response.json({ error: scanLimitMessage(quota.limit), limit: quota.limit }, { status: 429 });
     }
 
     const result = await api.integrations.Core.InvokeLLM({

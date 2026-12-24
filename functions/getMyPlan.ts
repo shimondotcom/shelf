@@ -1,7 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
-import { planFor, photoScansThisMonth, FREE_LIMITS, PRICES } from "./shared/plans.ts";
+import { planFor, FREE_LIMITS, PRICES } from "./shared/plans.ts";
 
-// The caller's plan, this month's photo scans and the prices, for the /plan page.
+// The caller's plan, the groups they run and the prices, for the /plan page.
 // Works signed out too (prices only), so the page can be public.
 Deno.serve(async (req) => {
   try {
@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
       plan: plan.plan,
       free_limits: FREE_LIMITS,
       prices,
-      usage: plan.billing ? { photo_scans: await photoScansThisMonth(db, user.email), groups } : null,
+      usage: plan.billing ? { groups } : null,
       subscription: sub ? {
         status: sub.status,
         interval: sub.price_interval,
