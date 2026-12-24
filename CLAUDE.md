@@ -25,7 +25,10 @@ Stack: React + Vite on **Vercel**, **Supabase** (Postgres, auth, storage), **Res
 - **Email:** Resend, from `hello@shelf.is`. Templates are inline HTML in the functions, plus the `email_templates` table. Sign-in codes are sent by Supabase Auth through Resend SMTP.
   - Emails go out in the recipient's language (`users.locale`, set at sign-up and in the profile): build them with `emailKit(await emailLang(api, to))` from `functions/shared/emailLanguage.ts` and add the Hebrew to `emailHebrew.ts`.
   - The sign-in code emails come from `scripts/auth-emails.mjs` and must be pasted into the Supabase dashboard (`supabase/templates/README.md`).
+- **WhatsApp alerts:** Dewey messages people about borrow requests, answers and due dates with `sendAlert` (`functions/shared/whatsapp.ts`), next to the email for the same event. Only numbers in `whatsapp_contacts` (they wrote to Dewey, and haven't texted STOP) get them.
+  - Wording is in `whatsappTemplates.ts` (English and Hebrew). Meta approves each version: to change or add one, raise its `version`, deploy, then `POST /api/agent/templates` as an admin (`GET` shows approval status).
 - **Billing (Shelf Plus):** Stripe, on only when `STRIPE_SECRET_KEY` is set (off = unlimited, for self-hosters). Limits and prices in `functions/shared/plans.ts`; Stripe calls in `functions/shared/stripe.ts` (no SDK); webhook `api/billing/webhook.js` writes `subscriptions`; AI photo scans are counted in `usage_events`. Gate new paid features with `planFor`.
+- **Deposits:** for loans between people who aren't friends, on only when `DEPOSITS_ENABLED=true` and Stripe is set up. All rules and statuses are in `functions/shared/deposits.ts`. The borrower saves a card (Stripe Checkout in setup mode); the daily `deposits` job charges it only after the lender reports the book as not returned and the borrower doesn't answer for 7 days. `deposits` has no RLS policies: read it through `getMyDeposits`, change it through `depositAction`.
 - **AI:** `server/llm.js` (Claude Sonnet via Vercel AI Gateway), used by `extractBooksFromShelf`.
 
 ## Secrets

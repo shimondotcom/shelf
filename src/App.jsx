@@ -38,6 +38,7 @@ const Login = lazy(() => import('./pages/Login'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Plan = lazy(() => import('./pages/Plan'));
+const Deposit = lazy(() => import('./pages/Deposit'));
 
 const PageLoader = () => (
   <div className="fixed inset-0 flex items-center justify-center">
@@ -107,6 +108,7 @@ const AnimatedRoutes = () => {
         <Route path="/make-available/:bookId" element={wrap(<MakeAvailable />)} />
         <Route path="/unsubscribe/:token" element={wrap(<Unsubscribe />)} />
         <Route path="/guest-loan/:token" element={wrap(<GuestLoanResponse />)} />
+        <Route path="/deposit/:depositId" element={wrap(<Deposit />)} />
         <Route path="/groups" element={wrap(<Groups />)} />
         <Route path="/groups/:groupId" element={wrap(<GroupPage />)} />
         <Route path="/group-invite/:token" element={wrap(<GroupInvite />)} />

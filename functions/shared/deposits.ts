@@ -6,7 +6,8 @@
 //   active     the book was handed over
 //   claimed    the lender says it never came back; the borrower has CONTEST_DAYS to answer
 //   disputed   the borrower says it was returned; an admin decides, nothing is automatic
-//   charging -> charged | charge_failed
+//   charging -> charged | charge_failed. The money pays for a replacement copy, which Shelf's
+//              owner orders for the lender (tellAdmin), so lenders never need a payout account.
 //   released   the book came back; the card can't be charged any more
 //   cancelled  the request was cancelled, or the lender dropped the deposit
 //
@@ -16,6 +17,7 @@ import { billingEnabled } from './plans.ts';
 import { stripe as stripeApi } from './stripe.ts';
 import { paragraph, esc } from './emailLayout.ts';
 import { emailKit, emailLang, userLang } from './emailLanguage.ts';
+import { alertDate, hasInbox, sendAlert } from './whatsapp.ts';
 
 export const CLAIM_AFTER_DAYS = 14; // days past the due date before a lender can claim
 export const CONTEST_DAYS = 7; // days the borrower has to answer before the charge
@@ -117,12 +119,12 @@ const MESSAGES = {
   }),
   charged_borrower: (t: any, v: any) => ({
     title: t('Your deposit was charged'),
-    text: t('"{title}" wasn\'t returned, so your card was charged {amount}. If that\'s a mistake, write to hello@shelf.is.', v),
+    text: t('"{title}" wasn\'t returned, so your card was charged {amount} for a new copy. If that\'s a mistake, write to hello@shelf.is.', v),
     cta: t('See the deposit'),
   }),
   charged_lender: (t: any, v: any) => ({
     title: t('The deposit was charged'),
-    text: t('{borrower} was charged {amount} for "{title}". We\'ll be in touch about replacing your book.', v),
+    text: t('{borrower} was charged {amount} for "{title}". We\'ll order you a new copy and write to you to arrange delivery.', v),
     cta: t('See the deposit'),
   }),
   charge_failed: (t: any, v: any) => ({
@@ -137,7 +139,17 @@ const SENT_TO = {
   charged_borrower: 'borrower', charged_lender: 'lender', charge_failed: 'lender',
 };
 
-// Website notification plus email. Never throws: a message that fails to send must not
+// The same messages from Dewey (whatsappTemplates.ts). A tapped button carries the last value.
+const ALERTS = {
+  card_needed: (d: any, v: any) => [v.lender, d.book_title, v.amount, d.id],
+  card_saved: (d: any, v: any) => [v.borrower, d.book_title, d.lending_request_id],
+  return_reported: (d: any, v: any) => [v.borrower, d.book_title, d.id],
+  claimed: (d: any, v: any, lang: string) => [v.lender, d.book_title, v.amount, alertDate(v.due, lang), d.id],
+  charged_borrower: (d: any, v: any) => [d.book_title, v.amount],
+  charged_lender: (d: any) => [d.book_title],
+};
+
+// Website notification, WhatsApp alert and email. Never throws: a message that fails to send must not
 // undo what already happened.
 export async function notifyDeposit(api: any, kind: string, d: any) {
   try {
@@ -147,14 +159,19 @@ export async function notifyDeposit(api: any, kind: string, d: any) {
       lender: d.lender_name || 'The owner', borrower: d.borrower_name || 'The borrower',
       title: d.book_title, amount: money(d.amount, d.currency), due: chargeOn,
     };
-    const en = MESSAGES[kind](emailKit('en').t, vars);
+    const inEnglish = emailKit('en');
+    const en = MESSAGES[kind](inEnglish.t, { ...vars, due: chargeOn ? inEnglish.formatDate(chargeOn) : '' });
     await api.asServiceRole.entities.Notification.create({
       recipient_email: to, type: `deposit_${kind}`, title: en.title, message: en.text,
       book_id: d.book_id, book_title: d.book_title, deposit_id: d.id, read: false,
     });
 
+    if (ALERTS[kind]) {
+      await sendAlert(api, to, `deposit_${kind}`, (lang: string) => ALERTS[kind](d, vars, lang), { key: `deposit_${kind}:${d.id}` });
+    }
+
     const key = Deno.env.get('RESEND_API_KEY');
-    if (!key || lower(to).endsWith('@phone.shelf.is')) return;
+    if (!key || !hasInbox(to)) return;
     const { t, subjectLine, formatDate, renderEmail } = emailKit(await emailLang(api, to));
     const m = MESSAGES[kind](t, Object.fromEntries(Object.entries({ ...vars, due: chargeOn ? formatDate(chargeOn) : '' }).map(([k, x]) => [k, esc(x)])));
     const res = await fetch('https://api.resend.com/emails', {
@@ -181,6 +198,7 @@ async function tellAdmin(subject: string, d: any) {
     body: JSON.stringify({
       from: 'Shelf <hello@shelf.is>', to: [ADMIN_EMAIL], subject: `${subject}: ${d.book_title}`,
       html: paragraph(`${esc(d.lender_name || d.lender_email)} lent "${esc(d.book_title)}" to ${esc(d.borrower_name || d.borrower_email)} with a ${money(d.amount, d.currency)} deposit.`)
+        + paragraph(`Lender: ${esc(d.lender_email)}. Borrower: ${esc(d.borrower_email)}.`)
         + paragraph(`<a href="${depositUrl(d.id)}">Open the deposit</a>`),
     }),
   }).catch((e) => console.error('deposit admin email', e?.message));
@@ -211,11 +229,10 @@ export async function askForDeposit(api: any, { request, book, lender, lenderEma
 // The Stripe page where the borrower saves a card.
 export async function startCard(api: any, d: any, stripe = stripeApi) {
   const entities = api.asServiceRole.entities;
-  const realEmail = !lower(d.borrower_email).endsWith('@phone.shelf.is');
   let customer = d.stripe_customer_id;
   if (!customer) {
     const c = await stripe('POST', 'customers', {
-      email: realEmail ? d.borrower_email : undefined, name: d.borrower_name || undefined,
+      email: hasInbox(d.borrower_email) ? d.borrower_email : undefined, name: d.borrower_name || undefined,
       metadata: { user_email: d.borrower_email },
     });
     customer = c.id;

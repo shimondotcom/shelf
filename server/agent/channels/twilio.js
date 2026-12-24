@@ -6,6 +6,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 const SID = () => process.env.TWILIO_ACCOUNT_SID;
 const TOKEN = () => process.env.TWILIO_AUTH_TOKEN;
+export const twilioConfigured = () => !!(SID() && TOKEN());
 const basic = () => 'Basic ' + Buffer.from(`${SID()}:${TOKEN()}`).toString('base64');
 
 // https://www.twilio.com/docs/usage/security#validating-requests
@@ -28,7 +29,8 @@ export function parseInbound(params) {
     if (type.startsWith('image/')) media.push({ url: params[`MediaUrl${i}`], mediaType: type });
     if (type.startsWith('audio/')) audio.push({ url: params[`MediaUrl${i}`], mediaType: type });
   }
-  return { from: params.From, to: params.To, text: params.Body || '', media, audio };
+  // payload: the id of the button they tapped on one of our templates, if any
+  return { from: params.From, to: params.To, text: params.Body || '', media, audio, payload: params.ButtonPayload || '' };
 }
 
 // Twilio media URLs need the account credentials, so download them ourselves
@@ -43,8 +45,13 @@ export async function downloadMedia({ url, mediaType }) {
 export const statusUrl = () => process.env.TWILIO_STATUS_URL
   || (process.env.TWILIO_WEBHOOK_URL ? process.env.TWILIO_WEBHOOK_URL.replace(/\/twilio$/, '/twilio-status') : '');
 
-export async function sendMessage({ to, from, body, mediaUrl }) {
-  const form = new URLSearchParams({ To: to, From: from, Body: (body || '').slice(0, 1600) });
+// Either a body, or a template: contentSid with its contentVariables.
+export async function sendMessage({ to, from, body, mediaUrl, contentSid, contentVariables }) {
+  const form = new URLSearchParams({ To: to, From: from });
+  if (contentSid) {
+    form.set('ContentSid', contentSid);
+    form.set('ContentVariables', JSON.stringify(contentVariables || {}));
+  } else form.set('Body', (body || '').slice(0, 1600));
   if (mediaUrl) form.set('MediaUrl', mediaUrl);
   if (statusUrl()) form.set('StatusCallback', statusUrl());
   const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${SID()}/Messages.json`, {
@@ -56,6 +63,17 @@ export async function sendMessage({ to, from, body, mediaUrl }) {
   const msg = await res.json();
   console.log('agent twilio sent', JSON.stringify({ sid: msg.sid, status: msg.status, error_code: msg.error_code }));
   return msg;
+}
+
+// Twilio's Content API, where message templates live.
+export async function twilioContent(method, path, body) {
+  const res = await fetch(`https://content.twilio.com/v1${path}`, {
+    method,
+    headers: { Authorization: basic(), ...(body && { 'Content-Type': 'application/json' }) },
+    ...(body && { body: JSON.stringify(body) }),
+  });
+  if (!res.ok) throw new Error(`twilio content failed: ${res.status} ${await res.text()}`);
+  return res.json();
 }
 
 // One sent message, as Twilio has it now (status, error_code, error_message).

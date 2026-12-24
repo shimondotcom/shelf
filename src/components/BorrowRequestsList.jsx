@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
-import { Inbox, Loader2, Check, X, Mail, Phone, MessageCircle, BookCheck } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Inbox, Loader2, Check, X, Mail, Phone, MessageCircle, BookCheck, ShieldCheck } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import DeclineRequestDialog from "@/components/DeclineRequestDialog";
 import { locale, rich, t } from "@/i18n";
 
@@ -13,6 +15,10 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
   const [loading, setLoading] = useState(pendingCount > 0);
   const [actingId, setActingId] = useState(null);
   const [decliningRequest, setDecliningRequest] = useState(null);
+  // Deposits, for requests from people who aren't friends. null while loading or when off.
+  const [deposits, setDeposits] = useState(null);
+  const [askingId, setAskingId] = useState(null);
+  const [amount, setAmount] = useState("");
 
   useEffect(() => {
     if (ownerEmail) {
@@ -22,6 +28,24 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
     }
   }, [ownerEmail]);
 
+  const loadDeposits = async () => {
+    try {
+      const [res, connections] = await Promise.all([
+        api.functions.invoke("getMyDeposits", {}),
+        api.entities.Connection.filter({ status: "accepted" }),
+      ]);
+      if (!res.data.enabled) return;
+      const friends = new Set(connections.flatMap((c) => [c.requester_email, c.recipient_email]).map((e) => (e || "").toLowerCase()));
+      setDeposits({
+        terms: res.data.terms,
+        friends,
+        byRequest: Object.fromEntries(res.data.deposits.filter((d) => d.role === "lender").map((d) => [d.lending_request_id, d])),
+      });
+    } catch (e) {
+      console.error("Failed to load deposits", e);
+    }
+  };
+
   const load = async () => {
     try {
       const items = await api.entities.LendingRequest.filter(
@@ -30,6 +54,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
         100
       );
       setRequests(items);
+      if (items.length) loadDeposits();
       onChange?.(items.length);
     } catch (e) {
       console.error("Failed to load borrow requests", e);
@@ -38,16 +63,19 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
     }
   };
 
-  const respond = async (request, action, note) => {
+  const respond = async (request, action, { note, deposit } = {}) => {
     setActingId(request.id);
     try {
       const res = await api.functions.invoke("respondLendingRequest", {
         request_id: request.id,
         action,
         note: note || undefined,
+        deposit_amount: deposit || undefined,
       });
       if (res?.data?.error) throw new Error(res.data.error);
       if (action === "approve") {
+        if (deposit) await loadDeposits();
+        setAskingId(null);
         // Approved requests stay in the list, awaiting handover.
         setRequests(requests.map((r) => (r.id === request.id ? { ...r, status: "approved" } : r)));
       } else {
@@ -83,7 +111,12 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
 
   return (
     <div className="space-y-3">
-      {requests.map((r) => (
+      {requests.map((r) => {
+        const found = deposits?.byRequest[r.id];
+        const deposit = found?.status === "cancelled" ? null : found;
+        const waitingForCard = deposit?.status === "requested";
+        const canAsk = r.status === "pending" && deposits && !deposits.friends.has((r.requester_email || "").toLowerCase());
+        return (
         <div key={r.id} className="flex items-start gap-3 p-4 border border-border rounded-xl bg-card">
           <div className="w-9 h-9 rounded-full bg-purple-100 flex items-center justify-center shrink-0">
             <Inbox className="w-4 h-4 text-purple-600" />
@@ -101,7 +134,15 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
             <p className="text-sm text-muted-foreground">
               {rich("wants to borrow <0>\"{bookTitle}\"</0>", { bookTitle: r.book_title }, [<span className="font-medium text-foreground" />])}
             </p>
-            {r.status === "approved" && (
+            {r.status === "approved" && deposit && (
+              <Link to={`/deposit/${deposit.id}`} className="inline-flex items-center gap-1 mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
+                <ShieldCheck className="w-3 h-3" />
+                {waitingForCard
+                  ? t("{amount} deposit: waiting for a card", { amount: deposit.amount_text })
+                  : t("{amount} deposit ready: you can hand it over", { amount: deposit.amount_text })}
+              </Link>
+            )}
+            {r.status === "approved" && !deposit && (
               <span className="inline-block mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
                 {t("✓ Approved — mark as lent when you hand it over")}
               </span>
@@ -127,11 +168,22 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                 <Button
                   size="sm"
                   onClick={() => respond(r, "handover")}
-                  disabled={actingId === r.id}
+                  disabled={actingId === r.id || waitingForCard}
                   className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 sm:flex-none min-w-[130px]"
                 >
                   {actingId === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <BookCheck className="w-3.5 h-3.5" />}
                   {t("Mark as Lent")}
+                </Button>
+              )}
+              {canAsk && askingId !== r.id && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => { setAskingId(r.id); setAmount(String(deposits.terms.suggested)); }}
+                  disabled={actingId === r.id}
+                  className="gap-1 flex-1 sm:flex-none"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" /> {t("Ask for a deposit")}
                 </Button>
               )}
               {r.requester_email && (
@@ -164,14 +216,36 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                 <X className="w-3.5 h-3.5" /> {r.status === "approved" ? t("Cancel") : t("Decline")}
               </Button>
             </div>
+            {canAsk && askingId === r.id && (
+              <form
+                className="mt-3 rounded-xl border border-border p-3 space-y-2"
+                onSubmit={(e) => { e.preventDefault(); respond(r, "approve", { deposit: Number(amount) }); }}
+              >
+                <p className="text-xs text-muted-foreground">
+                  {t("You aren't friends with {name} yet. They save a card before you hand the book over, and it's charged only if the book never comes back.", { name: r.requester_name || r.requester_email })}
+                </p>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm">{deposits.terms.symbol}</span>
+                  <Input
+                    type="number" required min={deposits.terms.min} max={deposits.terms.max} step="1"
+                    value={amount} onChange={(e) => setAmount(e.target.value)}
+                    aria-label={t("Deposit amount")} className="h-9 w-24"
+                  />
+                  <Button size="sm" type="submit" disabled={actingId === r.id}>
+                    {actingId === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t("Approve with a deposit")}
+                  </Button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
-      ))}
+        );
+      })}
       <DeclineRequestDialog
         request={decliningRequest}
         busy={!!decliningRequest && actingId === decliningRequest.id}
         onCancel={() => setDecliningRequest(null)}
-        onConfirm={(note) => respond(decliningRequest, "reject", note)}
+        onConfirm={(note) => respond(decliningRequest, "reject", { note })}
       />
     </div>
   );

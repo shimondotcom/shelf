@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownLeft, ArrowUpRight, CheckCircle, Check, Inbox, XCircle, Star } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CheckCircle, Check, Inbox, ShieldCheck, XCircle, Star } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import RateBorrowerModal from "@/components/RateBorrowerModal";
@@ -14,6 +14,7 @@ const typeConfig = {
   borrow_requested: { icon: Inbox, bg: "bg-purple-100", color: "text-purple-600" },
   borrow_rejected: { icon: XCircle, bg: "bg-red-100", color: "text-red-600" },
 };
+const depositConfig = { icon: ShieldCheck, bg: "bg-purple-100", color: "text-purple-600" };
 
 export default function NotificationFeed({ userEmail, onUnreadChange }) {
   const [notifications, setNotifications] = useState([]);
@@ -83,7 +84,7 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
         </div>
       )}
       {notifications.map((item) => {
-        const config = typeConfig[item.type] || typeConfig.book_borrowed;
+        const config = typeConfig[item.type] || (item.deposit_id && depositConfig) || typeConfig.book_borrowed;
         const Icon = config.icon;
         return (
           <div
@@ -102,7 +103,11 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
                 {new Date(item.created_date).toLocaleDateString(locale)}
               </p>
             </div>
-            {item.type === "borrow_requested" ? (
+            {item.deposit_id ? (
+              <Link to={`/deposit/${item.deposit_id}`}>
+                <Button variant="ghost" size="sm">{t("View")}</Button>
+              </Link>
+            ) : item.type === "borrow_requested" ? (
               <Link to="/dashboard?tab=requests">
                 <Button variant="ghost" size="sm">{t("Review")}</Button>
               </Link>

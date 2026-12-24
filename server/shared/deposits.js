@@ -2,6 +2,7 @@ import { billingEnabled } from "./plans.js";
 import { stripe as stripeApi } from "./stripe.js";
 import { paragraph, esc } from "./emailLayout.js";
 import { emailKit, emailLang, userLang } from "./emailLanguage.js";
+import { alertDate, hasInbox, sendAlert } from "./whatsapp.js";
 const CLAIM_AFTER_DAYS = 14;
 const CONTEST_DAYS = 7;
 const DEFAULT_LOAN_DAYS = 30;
@@ -80,12 +81,12 @@ const MESSAGES = {
   }),
   charged_borrower: (t, v) => ({
     title: t("Your deposit was charged"),
-    text: t(`"{title}" wasn't returned, so your card was charged {amount}. If that's a mistake, write to hello@shelf.is.`, v),
+    text: t(`"{title}" wasn't returned, so your card was charged {amount} for a new copy. If that's a mistake, write to hello@shelf.is.`, v),
     cta: t("See the deposit")
   }),
   charged_lender: (t, v) => ({
     title: t("The deposit was charged"),
-    text: t(`{borrower} was charged {amount} for "{title}". We'll be in touch about replacing your book.`, v),
+    text: t(`{borrower} was charged {amount} for "{title}". We'll order you a new copy and write to you to arrange delivery.`, v),
     cta: t("See the deposit")
   }),
   charge_failed: (t, v) => ({
@@ -103,6 +104,14 @@ const SENT_TO = {
   charged_lender: "lender",
   charge_failed: "lender"
 };
+const ALERTS = {
+  card_needed: (d, v) => [v.lender, d.book_title, v.amount, d.id],
+  card_saved: (d, v) => [v.borrower, d.book_title, d.lending_request_id],
+  return_reported: (d, v) => [v.borrower, d.book_title, d.id],
+  claimed: (d, v, lang) => [v.lender, d.book_title, v.amount, alertDate(v.due, lang), d.id],
+  charged_borrower: (d, v) => [d.book_title, v.amount],
+  charged_lender: (d) => [d.book_title]
+};
 async function notifyDeposit(api, kind, d) {
   try {
     const to = SENT_TO[kind] === "borrower" ? d.borrower_email : d.lender_email;
@@ -114,7 +123,8 @@ async function notifyDeposit(api, kind, d) {
       amount: money(d.amount, d.currency),
       due: chargeOn
     };
-    const en = MESSAGES[kind](emailKit("en").t, vars);
+    const inEnglish = emailKit("en");
+    const en = MESSAGES[kind](inEnglish.t, { ...vars, due: chargeOn ? inEnglish.formatDate(chargeOn) : "" });
     await api.asServiceRole.entities.Notification.create({
       recipient_email: to,
       type: `deposit_${kind}`,
@@ -125,8 +135,11 @@ async function notifyDeposit(api, kind, d) {
       deposit_id: d.id,
       read: false
     });
+    if (ALERTS[kind]) {
+      await sendAlert(api, to, `deposit_${kind}`, (lang) => ALERTS[kind](d, vars, lang), { key: `deposit_${kind}:${d.id}` });
+    }
     const key = Deno.env.get("RESEND_API_KEY");
-    if (!key || lower(to).endsWith("@phone.shelf.is")) return;
+    if (!key || !hasInbox(to)) return;
     const { t, subjectLine, formatDate, renderEmail } = emailKit(await emailLang(api, to));
     const m = MESSAGES[kind](t, Object.fromEntries(Object.entries({ ...vars, due: chargeOn ? formatDate(chargeOn) : "" }).map(([k, x]) => [k, esc(x)])));
     const res = await fetch("https://api.resend.com/emails", {
@@ -154,7 +167,7 @@ async function tellAdmin(subject, d) {
       from: "Shelf <hello@shelf.is>",
       to: [ADMIN_EMAIL],
       subject: `${subject}: ${d.book_title}`,
-      html: paragraph(`${esc(d.lender_name || d.lender_email)} lent "${esc(d.book_title)}" to ${esc(d.borrower_name || d.borrower_email)} with a ${money(d.amount, d.currency)} deposit.`) + paragraph(`<a href="${depositUrl(d.id)}">Open the deposit</a>`)
+      html: paragraph(`${esc(d.lender_name || d.lender_email)} lent "${esc(d.book_title)}" to ${esc(d.borrower_name || d.borrower_email)} with a ${money(d.amount, d.currency)} deposit.`) + paragraph(`Lender: ${esc(d.lender_email)}. Borrower: ${esc(d.borrower_email)}.`) + paragraph(`<a href="${depositUrl(d.id)}">Open the deposit</a>`)
     })
   }).catch((e) => console.error("deposit admin email", e?.message));
 }
@@ -184,11 +197,10 @@ async function askForDeposit(api, { request, book, lender, lenderEmail, lenderNa
 }
 async function startCard(api, d, stripe = stripeApi) {
   const entities = api.asServiceRole.entities;
-  const realEmail = !lower(d.borrower_email).endsWith("@phone.shelf.is");
   let customer = d.stripe_customer_id;
   if (!customer) {
     const c = await stripe("POST", "customers", {
-      email: realEmail ? d.borrower_email : void 0,
+      email: hasInbox(d.borrower_email) ? d.borrower_email : void 0,
       name: d.borrower_name || void 0,
       metadata: { user_email: d.borrower_email }
     });

@@ -3,6 +3,7 @@ import { depositsEnabled, openDepositForBook, releaseForBook, reportReturned } f
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
+import { hasInbox, sendAlert } from "./shared/whatsapp.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -114,6 +115,12 @@ Deno.serve(async (req) => {
       if (RESEND_API_KEY && waitlist.length) {
         await Promise.all(waitlist.map(async (entry) => {
           try {
+            await sendAlert(api, entry.email, 'book_back', [book.title, bookUrl], { key: `book_back:${entry.id}` });
+            if (!hasInbox(entry.email)) {
+              await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
+              waitlistNotified++;
+              return;
+            }
             const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, entry.email, book.owner_email));
             const waitlistHtml = appendUnsubscribeLink(
               renderEmail({

@@ -24,10 +24,12 @@
 //   loadState(user) / saveState(user, state)
 //   shelfUrl(user)                  -> link to their shelf on the web
 //   signInLink(user, next?)         -> optional; one-tap sign-in link, sent when they text "link"
+//   depositState, askDeposit        -> optional; deposits for lending to strangers (see deposit.js)
 //   usePhotoScans(user, count)      -> optional; { ok, limit } plan check before reading photos (Shelf Plus)
 
 import { parseConfirmation } from './parse.js';
 import { askedFor, handleFind, readOffer, handleOffer } from './find.js';
+import { handleDeposit } from './deposit.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
 // Shared share of two [l, t, r, b] boxes, relative to the smaller one.
@@ -390,16 +392,20 @@ export async function handleMessage({ user, text, images = [], audio = null, isN
     said = [said, heard].filter(Boolean).join(' ');
   }
 
+  // About a deposit: "deposit 100", "card", "she never returned it".
+  const deposit = !images.length && said && deps.depositState ? await handleDeposit(user, said, deps, state) : null;
+
   // A book they're looking for: "anyone have Piranesi?", or a voice note saying so.
-  const offerAnswer = !images.length && state.offer ? readOffer(said, state.offer) : null;
-  let wanted = !images.length && !offerAnswer && deps.findBooks ? askedFor(said) : null;
-  if (!wanted && !images.length && !offerAnswer && said && deps.findBooks && deps.classify && !state.pending?.length && !WANTS_LINK.test(said) && said.split(/\s+/).length >= 3) {
+  const offerAnswer = !images.length && !deposit && state.offer ? readOffer(said, state.offer) : null;
+  let wanted = !images.length && !deposit && !offerAnswer && deps.findBooks ? askedFor(said) : null;
+  if (!wanted && !deposit && !images.length && !offerAnswer && said && deps.findBooks && deps.classify && !state.pending?.length && !WANTS_LINK.test(said) && said.split(/\s+/).length >= 3) {
     const c = await deps.classify(said).catch(() => null);
     if (c?.intent === 'find_book' && c.title) wanted = { title: c.title, author: c.author || '' };
   }
 
   let out;
-  if (isNew && !images.length && !wanted) out = { state, replies: [welcome(user)] };
+  if (deposit) out = deposit;
+  else if (isNew && !images.length && !wanted) out = { state, replies: [welcome(user)] };
   else if (images.length) {
     const quota = deps.usePhotoScans ? await deps.usePhotoScans(user, images.length) : { ok: true };
     out = quota.ok

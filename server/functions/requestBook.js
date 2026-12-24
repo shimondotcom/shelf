@@ -3,6 +3,8 @@ import { createClientFromRequest } from "../client.js";
 import { activeMembership } from "../shared/groups.js";
 import { paragraph, strong } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
+import { hasInbox, sendAlert } from "../shared/whatsapp.js";
+import { areFriends, depositsEnabled } from "../shared/deposits.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, bookAuthor = "", bookCover = "", appUrl, phone, phoneType }) {
@@ -104,7 +106,9 @@ var stdin_default = (async (req) => {
         book_title: book.title,
         read: false
       });
-      await sendRequestEmail({
+      const stranger = depositsEnabled() && !await areFriends(api.asServiceRole.entities, ownerEmail, borrower_email);
+      await sendAlert(api, ownerEmail, stranger ? "borrow_request_deposit" : "borrow_request", [borrowerName, book.title, request.id], { key: `borrow_request:${request.id}` });
+      if (hasInbox(ownerEmail)) await sendRequestEmail({
         lang: await emailLang(api, ownerEmail),
         to: ownerEmail,
         ownerName,
@@ -117,7 +121,7 @@ var stdin_default = (async (req) => {
         phoneType: user.phone_type
       }).catch((e) => console.error("Failed to send borrow request email", e?.message));
     }
-    if (borrower_email) {
+    if (hasInbox(borrower_email)) {
       await sendBorrowerConfirmationEmail({
         lang: await emailLang(api, borrower_email, user.email),
         to: borrower_email,

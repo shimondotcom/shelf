@@ -2,6 +2,7 @@
 import { createClientFromRequest } from "../client.js";
 import { paragraph, strong, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
+import { hasInbox, sendAlert } from "../shared/whatsapp.js";
 import { askForDeposit, depositForRequest, depositsEnabled, notifyDeposit } from "../shared/deposits.js";
 var stdin_default = (async (req) => {
   try {
@@ -52,8 +53,16 @@ var stdin_default = (async (req) => {
         book_title: book.title,
         read: false
       });
+      const who = ownerName || "The owner";
+      await sendAlert(
+        api,
+        lr.requester_email,
+        rejectNote ? "request_declined_note" : "request_declined",
+        [who, book.title, ...rejectNote ? [rejectNote] : []],
+        { key: `request_declined:${request_id}` }
+      );
       const rejectResendKey = Deno.env.get("RESEND_API_KEY");
-      if (rejectResendKey && lr.requester_email) {
+      if (rejectResendKey && hasInbox(lr.requester_email)) {
         const { t, subjectLine, renderEmail, greeting, bookCard, quote } = emailKit(await emailLang(api, lr.requester_email, ownerEmail));
         const cancelled = lr.status === "approved";
         await fetch("https://api.resend.com/emails", {
@@ -98,8 +107,9 @@ var stdin_default = (async (req) => {
         book_title: book.title,
         read: false
       });
+      await sendAlert(api, lr.requester_email, "request_approved", [ownerName || "The owner", book.title], { key: `request_approved:${request_id}` });
       const resendKey = Deno.env.get("RESEND_API_KEY");
-      if (resendKey && lr.requester_email) {
+      if (resendKey && hasInbox(lr.requester_email)) {
         const { t, subjectLine, formatDate, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, lr.requester_email, ownerEmail));
         await fetch("https://api.resend.com/emails", {
           method: "POST",
