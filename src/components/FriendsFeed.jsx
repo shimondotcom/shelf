@@ -8,7 +8,6 @@ import CheckoutModal from "./CheckoutModal";
 import BookDetailModal from "./BookDetailModal";
 import BookFilterBar, { applyBookFilters, getGenres } from "./BookFilterBar";
 import PullToRefresh from "./PullToRefresh";
-import ResponsiveSelect from "./ResponsiveSelect";
 import { t, tn } from "@/i18n";
 
 const statusDot = { available: "bg-green-400", checked_out: "bg-amber-400" };
@@ -84,19 +83,7 @@ export default function FriendsFeed() {
   const scoped = friend === "all" ? books : books.filter((b) => b.ownerName === friend);
   const filtered = applyBookFilters(scoped, { query, genre, sort });
 
-  const friendFilter = friendNames.length > 1 ? (
-    <ResponsiveSelect
-      value={friend}
-      onValueChange={setFriend}
-      placeholder={t("Lender")}
-      label={t("Filter by lender")}
-      triggerClassName="w-full sm:w-36 xl:w-44"
-      options={[
-        { value: "all", label: t("Everyone") },
-        ...friendNames.map((name) => ({ value: name, label: name })),
-      ]}
-    />
-  ) : null;
+  const filtering = query.trim() || genre !== "all" || friend !== "all";
 
   return (
     <>
@@ -132,16 +119,16 @@ export default function FriendsFeed() {
         sort={sort}
         onSortChange={setSort}
         genres={getGenres(books)}
-        extraControl={friendFilter}
+        lender={friendNames.length > 1 ? { value: friend, onChange: setFriend, names: friendNames } : null}
       />
-      <p className="text-xs text-muted-foreground mb-4">
+      {filtering && <p className="text-xs text-muted-foreground mb-4">
         {t(groupCount > 0 ? "{shown} of {books} from {friends} and {groups}" : "{shown} of {books} from {friends}", {
           shown: filtered.length,
           books: tn(books.length, "{count} book", "{count} books"),
           friends: tn(friendCount, "{count} friend", "{count} friends"),
           groups: tn(groupCount, "{count} group", "{count} groups"),
         })}
-      </p>
+      </p>}
       {filtered.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground text-sm">{t("No books match your filters.")}</div>
       ) : (
