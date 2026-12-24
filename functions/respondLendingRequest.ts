@@ -1,7 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { paragraph, strong, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
-import { hasInbox, sendAlert } from "./shared/whatsapp.ts";
+import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 import { askForDeposit, depositForRequest, depositsEnabled, notifyDeposit } from "./shared/deposits.ts";
 
 // Owner responds to a borrow request. Two-step lending flow:

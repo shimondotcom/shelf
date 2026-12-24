@@ -1,106 +1,18 @@
-import { sendMessage, twilioContent, twilioConfigured } from "../agent/channels/twilio.js";
-import { userLang } from "./emailLanguage.js";
-import { translator } from "./emailText.js";
-import { TEMPLATES, LANGS, templateName, templateContent } from "./whatsappTemplates.js";
-const hasInbox = (email) => !!email && !String(email).toLowerCase().endsWith("@phone.shelf.is");
-const lastDigits = (phone) => String(phone || "").replace(/\D/g, "").slice(-9);
-function cleanVar(value, lang = "en") {
-  const text = String(value ?? "").replace(/\s+/g, " ").trim();
-  const short = text.length > 200 ? `${text.slice(0, 199)}\u2026` : text || "-";
-  return lang === "he" && !/^https?:/.test(short) ? `\u2068${short}\u2069` : short;
+import { randomInt } from "node:crypto";
+const LINK_TTL_MS = 30 * 60 * 1e3;
+const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const LENGTH = 8;
+const newLinkCode = () => "SHELF-" + Array.from({ length: LENGTH }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
+function readLinkCode(text) {
+  const m = String(text || "").toUpperCase().match(/(?:^|[^A-Z0-9])SHELF-([A-Z0-9]{8})(?![A-Z0-9])/);
+  return m ? `SHELF-${m[1]}` : null;
 }
-const alertDate = (date, lang) => translator(lang).formatDate(date, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
-let sids = null;
-let sidsAt = 0;
-async function contentSid(name) {
-  if (!sids || !sids[name] && Date.now() - sidsAt > 10 * 60 * 1e3) {
-    const { contents = [] } = await twilioContent("GET", "/Content?PageSize=500");
-    sids = Object.fromEntries(contents.map((c) => [c.friendly_name, c.sid]));
-    sidsAt = Date.now();
-  }
-  return sids[name] || null;
-}
-async function alertContact(api, email) {
-  const address = String(email || "").trim().toLowerCase();
-  if (!address) return null;
-  const { User, WhatsappContact } = api.asServiceRole.entities;
-  const [user] = await User.filter({ email: address }, null, 1);
-  if (!user || user.disabled) return null;
-  const contacts = await WhatsappContact.filter({ user_email: address }, "-last_inbound_at", 10);
-  const contact = contacts.find((c) => lastDigits(c.address) === lastDigits(user.phone_number));
-  if (!contact || contact.stopped_at) return null;
-  return { ...contact, lang: user.locale ? userLang(user) : contact.lang || "en" };
-}
-async function sendTemplate(contact, kind, values) {
-  const sid = await contentSid(templateName(kind, contact.lang));
-  if (!sid) throw new Error(`template ${templateName(kind, contact.lang)} isn't set up in Twilio`);
-  const vars = Object.fromEntries(values.map((v, i) => {
-    const inButton = TEMPLATES[kind].buttons && i === values.length - 1;
-    return [String(i + 1), inButton ? String(v) : cleanVar(v, contact.lang)];
-  }));
-  return sendMessage({ to: contact.address, from: contact.sender, contentSid: sid, contentVariables: vars });
-}
-async function sendAlert(api, email, kind, values, { key }) {
-  if (!twilioConfigured()) return false;
-  const { WhatsappAlert } = api.asServiceRole.entities;
-  let claimed = false;
-  try {
-    const contact = await alertContact(api, email);
-    if (!contact) return false;
-    try {
-      await WhatsappAlert.create({ id: key, user_email: contact.user_email, kind });
-    } catch (e) {
-      if (/duplicate key/i.test(e.message)) return false;
-      throw e;
-    }
-    claimed = true;
-    const msg = await sendTemplate(contact, kind, typeof values === "function" ? values(contact.lang) : values);
-    await WhatsappAlert.update(key, { message_sid: msg.sid }).catch(() => {
-    });
-    return true;
-  } catch (e) {
-    console.error("WhatsApp alert failed", kind, e?.message);
-    if (claimed) await WhatsappAlert.delete(key).catch(() => {
-    });
-    return false;
-  }
-}
-async function syncTemplates({ submit = false } = {}) {
-  const { contents = [] } = await twilioContent("GET", "/ContentAndApprovals?PageSize=500");
-  const existing = Object.fromEntries(contents.map((c) => [c.friendly_name, c]));
-  const out = [];
-  for (const kind of Object.keys(TEMPLATES)) {
-    for (const lang of LANGS) {
-      const name = templateName(kind, lang);
-      const approval = existing[name]?.approval_requests;
-      const row = { name, sid: existing[name]?.sid || null, status: approval?.status || (existing[name] ? "unsubmitted" : "missing"), rejection_reason: approval?.rejection_reason || "", category: approval?.category || "" };
-      try {
-        if (submit && !row.sid) {
-          row.sid = (await twilioContent("POST", "/Content", templateContent(kind, lang))).sid;
-          row.status = "unsubmitted";
-        }
-        if (TEMPLATES[kind].sessionOnly) {
-          if (row.sid) row.status = "no approval needed";
-        } else if (submit && row.sid && row.status === "unsubmitted") {
-          const r = await twilioContent("POST", `/Content/${row.sid}/ApprovalRequests/whatsapp`, { name, category: "UTILITY" });
-          row.status = r.status || "received";
-          row.category = r.category || "UTILITY";
-        }
-      } catch (e) {
-        row.error = e.message;
-      }
-      out.push(row);
-    }
-  }
-  if (submit) sids = null;
-  return out;
-}
+const isPhoneOnly = (email) => String(email || "").toLowerCase().endsWith("@phone.shelf.is");
+const deweyEnabled = () => !!(Deno.env.get("TWILIO_ACCOUNT_SID") && Deno.env.get("TWILIO_AUTH_TOKEN"));
 export {
-  alertContact,
-  alertDate,
-  cleanVar,
-  hasInbox,
-  sendAlert,
-  sendTemplate,
-  syncTemplates
+  LINK_TTL_MS,
+  deweyEnabled,
+  isPhoneOnly,
+  newLinkCode,
+  readLinkCode
 };

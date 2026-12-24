@@ -1,121 +1,19 @@
-// Dewey's WhatsApp alerts, sent next to the emails for the same event.
-//
-//   await sendAlert(api, email, "due_soon", [title, lender, date], { key: `due_soon:${book.id}:${book.due_date}` });
-//
-// Only people who have written to Dewey get alerts, until they text STOP. An alert
-// never throws: a WhatsApp problem must not break a loan or the email that goes with it.
-import { sendMessage, twilioContent, twilioConfigured } from "../../server/agent/channels/twilio.js";
-import { userLang } from "./emailLanguage.ts";
-import { translator } from "./emailText.ts";
-import { TEMPLATES, LANGS, templateName, templateContent } from "./whatsappTemplates.ts";
+// One-time codes that connect a web account to a WhatsApp number (server/agent/link.js).
+import { randomInt } from 'node:crypto';
 
-// People who joined over WhatsApp have a placeholder address that gets no mail.
-export const hasInbox = (email) => !!email && !String(email).toLowerCase().endsWith("@phone.shelf.is");
+export const LINK_TTL_MS = 30 * 60 * 1000;
+const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
+const LENGTH = 8;
 
-const lastDigits = (phone) => String(phone || "").replace(/\D/g, "").slice(-9);
+export const newLinkCode = () => 'SHELF-' + Array.from({ length: LENGTH }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
 
-// WhatsApp rejects variables that are empty or contain line breaks or runs of spaces.
-export function cleanVar(value, lang = "en") {
-  const text = String(value ?? "").replace(/\s+/g, " ").trim();
-  const short = text.length > 200 ? `${text.slice(0, 199)}…` : text || "-";
-  // Keep an English title from scrambling the Hebrew sentence around it.
-  return lang === "he" && !/^https?:/.test(short) ? `\u2068${short}\u2069` : short;
+// The code can sit anywhere in the message, so the text around it can be in any language.
+export function readLinkCode(text: string): string | null {
+  const m = String(text || '').toUpperCase().match(/(?:^|[^A-Z0-9])SHELF-([A-Z0-9]{8})(?![A-Z0-9])/);
+  return m ? `SHELF-${m[1]}` : null;
 }
 
-export const alertDate = (date, lang) => translator(lang).formatDate(date, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+export const isPhoneOnly = (email: string) => String(email || '').toLowerCase().endsWith('@phone.shelf.is');
 
-// Template name -> Twilio content SID, as Twilio has them.
-let sids = null;
-let sidsAt = 0;
-async function contentSid(name) {
-  if (!sids || (!sids[name] && Date.now() - sidsAt > 10 * 60 * 1000)) {
-    const { contents = [] } = await twilioContent("GET", "/Content?PageSize=500");
-    sids = Object.fromEntries(contents.map((c) => [c.friendly_name, c.sid]));
-    sidsAt = Date.now();
-  }
-  return sids[name] || null;
-}
-
-// The number to alert this person on, or null: they wrote to Dewey from it, it's
-// still the number on their profile, and they haven't turned alerts off.
-export async function alertContact(api, email) {
-  const address = String(email || "").trim().toLowerCase();
-  if (!address) return null;
-  const { User, WhatsappContact } = api.asServiceRole.entities;
-  const [user] = await User.filter({ email: address }, null, 1);
-  if (!user || user.disabled) return null;
-  const contacts = await WhatsappContact.filter({ user_email: address }, "-last_inbound_at", 10);
-  const contact = contacts.find((c) => lastDigits(c.address) === lastDigits(user.phone_number));
-  if (!contact || contact.stopped_at) return null;
-  return { ...contact, lang: user.locale ? userLang(user) : contact.lang || "en" };
-}
-
-export async function sendTemplate(contact, kind, values) {
-  const sid = await contentSid(templateName(kind, contact.lang));
-  if (!sid) throw new Error(`template ${templateName(kind, contact.lang)} isn't set up in Twilio`);
-  const vars = Object.fromEntries(values.map((v, i) => {
-    const inButton = TEMPLATES[kind].buttons && i === values.length - 1; // ids stay exactly as they are
-    return [String(i + 1), inButton ? String(v) : cleanVar(v, contact.lang)];
-  }));
-  return sendMessage({ to: contact.address, from: contact.sender, contentSid: sid, contentVariables: vars });
-}
-
-// values: an array, or (lang) => array when they include a date.
-// key: names this alert, so a second run or a second caller doesn't repeat it.
-export async function sendAlert(api, email, kind, values, { key }) {
-  if (!twilioConfigured()) return false;
-  const { WhatsappAlert } = api.asServiceRole.entities;
-  let claimed = false;
-  try {
-    const contact = await alertContact(api, email);
-    if (!contact) return false;
-    try {
-      await WhatsappAlert.create({ id: key, user_email: contact.user_email, kind });
-    } catch (e) {
-      if (/duplicate key/i.test(e.message)) return false;
-      throw e;
-    }
-    claimed = true;
-    const msg = await sendTemplate(contact, kind, typeof values === "function" ? values(contact.lang) : values);
-    await WhatsappAlert.update(key, { message_sid: msg.sid }).catch(() => {});
-    return true;
-  } catch (e) {
-    console.error("WhatsApp alert failed", kind, e?.message);
-    // Not sent, so let a later run try again.
-    if (claimed) await WhatsappAlert.delete(key).catch(() => {});
-    return false;
-  }
-}
-
-// Creates the templates Twilio doesn't have yet and submits them to Meta. Safe to
-// repeat. With submit = false it only reports where each one stands.
-export async function syncTemplates({ submit = false } = {}) {
-  const { contents = [] } = await twilioContent("GET", "/ContentAndApprovals?PageSize=500");
-  const existing = Object.fromEntries(contents.map((c) => [c.friendly_name, c]));
-  const out = [];
-  for (const kind of Object.keys(TEMPLATES)) {
-    for (const lang of LANGS) {
-      const name = templateName(kind, lang);
-      const approval = existing[name]?.approval_requests;
-      const row = { name, sid: existing[name]?.sid || null, status: approval?.status || (existing[name] ? "unsubmitted" : "missing"), rejection_reason: approval?.rejection_reason || "", category: approval?.category || "" };
-      try {
-        if (submit && !row.sid) {
-          row.sid = (await twilioContent("POST", "/Content", templateContent(kind, lang))).sid;
-          row.status = "unsubmitted";
-        }
-        if (TEMPLATES[kind].sessionOnly) {
-          if (row.sid) row.status = "no approval needed";
-        } else if (submit && row.sid && row.status === "unsubmitted") {
-          const r = await twilioContent("POST", `/Content/${row.sid}/ApprovalRequests/whatsapp`, { name, category: "UTILITY" });
-          row.status = r.status || "received";
-          row.category = r.category || "UTILITY";
-        }
-      } catch (e) {
-        row.error = e.message;
-      }
-      out.push(row);
-    }
-  }
-  if (submit) sids = null;
-  return out;
-}
+// Off on servers without Twilio: the website then hides everything about connecting.
+export const deweyEnabled = () => !!(Deno.env.get('TWILIO_ACCOUNT_SID') && Deno.env.get('TWILIO_AUTH_TOKEN'));

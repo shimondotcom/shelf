@@ -3,7 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { activeMembership } from "../shared/groups.js";
 import { paragraph, strong } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
-import { hasInbox, sendAlert } from "../shared/whatsapp.js";
+import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 import { areFriends, depositsEnabled } from "../shared/deposits.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";

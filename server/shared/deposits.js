@@ -2,7 +2,7 @@ import { billingEnabled } from "./plans.js";
 import { stripe as stripeApi } from "./stripe.js";
 import { paragraph, esc } from "./emailLayout.js";
 import { emailKit, emailLang, userLang } from "./emailLanguage.js";
-import { alertDate, hasInbox, sendAlert } from "./whatsapp.js";
+import { alertDate, hasInbox, sendAlert } from "./whatsappAlerts.js";
 const CLAIM_AFTER_DAYS = 14;
 const CONTEST_DAYS = 7;
 const DEFAULT_LOAN_DAYS = 30;

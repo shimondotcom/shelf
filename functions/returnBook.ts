@@ -3,7 +3,7 @@ import { depositsEnabled, openDepositForBook, releaseForBook, reportReturned } f
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
-import { hasInbox, sendAlert } from "./shared/whatsapp.ts";
+import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 
 Deno.serve(async (req) => {
   try {

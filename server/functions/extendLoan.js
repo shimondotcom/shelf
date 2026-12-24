@@ -2,7 +2,7 @@
 import { createClientFromRequest } from "../client.js";
 import { paragraph, strong, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
-import { hasInbox } from "../shared/whatsapp.js";
+import { hasInbox } from "../shared/whatsappAlerts.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 var stdin_default = (async (req) => {

@@ -2,7 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
 import { paragraph, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
-import { alertDate, sendAlert } from "./shared/whatsapp.ts";
+import { alertDate, sendAlert } from "./shared/whatsappAlerts.ts";
 
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 

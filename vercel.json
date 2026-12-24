@@ -41,6 +41,14 @@
       "schedule": "0 7 * * *"
     },
     {
+      "path": "/api/cron/dewey-first-books",
+      "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/cron/dewey-first-books",
+      "schedule": "0 19 * * *"
+    },
+    {
       "path": "/api/cron/deposits",
       "schedule": "0 8 * * *"
     }

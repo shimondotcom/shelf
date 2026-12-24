@@ -3,7 +3,7 @@
 // POST: create the missing ones in Twilio and submit them to Meta. Safe to repeat.
 import { createClientFromRequest } from '../../server/client.js';
 import { twilioConfigured } from '../../server/agent/channels/twilio.js';
-import { syncTemplates } from '../../server/shared/whatsapp.js';
+import { syncTemplates } from '../../server/shared/whatsappAlerts.js';
 
 export const maxDuration = 120;
 

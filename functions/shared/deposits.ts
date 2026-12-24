@@ -17,7 +17,7 @@ import { billingEnabled } from './plans.ts';
 import { stripe as stripeApi } from './stripe.ts';
 import { paragraph, esc } from './emailLayout.ts';
 import { emailKit, emailLang, userLang } from './emailLanguage.ts';
-import { alertDate, hasInbox, sendAlert } from './whatsapp.ts';
+import { alertDate, hasInbox, sendAlert } from './whatsappAlerts.ts';
 
 export const CLAIM_AFTER_DAYS = 14; // days past the due date before a lender can claim
 export const CONTEST_DAYS = 7; // days the borrower has to answer before the charge

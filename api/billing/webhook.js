@@ -33,7 +33,10 @@ function periodEnd(sub) {
 
 async function saveSubscription(sub, emailHint) {
   const customer = typeof sub.customer === 'string' ? sub.customer : sub.customer?.id;
-  let email = (sub.metadata?.user_email || emailHint || '').toLowerCase();
+  // A subscription we know stays with its owner, whose email may have changed since
+  // checkout (a WhatsApp-only account joined into a web account).
+  const [known] = await db.Subscription.filter({ stripe_subscription_id: sub.id }, '-updated_date', 1);
+  let email = (known?.user_email || sub.metadata?.user_email || emailHint || '').toLowerCase();
   if (!email && customer) {
     const [row] = await db.Subscription.filter({ stripe_customer_id: customer }, '-updated_date', 1);
     email = row?.user_email || '';

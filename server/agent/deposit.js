@@ -13,6 +13,7 @@
 //   signInLink(user, next)
 
 import { CURRENCIES, money } from '../shared/deposits.js';
+import { say } from './lang.js';
 
 const DEPOSIT = /^(?:yes[\s,]*)?(?:with\s+)?(?:a\s+)?(?:ask\s+for\s+(?:a\s+)?)?(?:deposit|פיקדון|פקדון)(?:\s+(?:of\s+)?[$₪]?\s*(\d+(?:\.\d+)?)\s*[$₪]?)?[.!]*$/i;
 const CARD = /^(?:save\s+(?:a\s+|my\s+)?)?(?:card|כרטיס)[.!]*$/i;
@@ -35,9 +36,9 @@ async function ask(user, request, amount, deps, state, currency) {
   try {
     await deps.askDeposit(user, request.id, sum);
   } catch (e) {
-    return { state: next, replies: [`Sorry, I couldn't do that: ${e.message}`] };
+    return { state: next, replies: [say(user.lang, "Sorry, I couldn't do that: {error}", { error: e.message })] };
   }
-  return { state: next, replies: [`✓ I asked ${request.name} to save a card for a ${money(Math.round(sum * 100), currency)} deposit on ${request.title}. I'll tell you when it's ready, so hold on to the book until then.`] };
+  return { state: next, replies: [say(user.lang, "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.", { name: request.name, title: request.title, amount: money(Math.round(sum * 100), currency) })] };
 }
 
 // Returns null when the message isn't about a deposit, so the usual conversation goes on.
@@ -60,17 +61,17 @@ export async function handleDeposit(user, text, deps, state) {
     const shown = now.requests.slice(0, 9);
     return {
       state: { ...state, offer: null, deposit_pick: { ids: shown.map((r) => r.id), amount: said.amount } },
-      replies: [`Which request?\n${numbered(shown, (r) => `${r.name}, ${r.title}`)}\nReply with a number.`],
+      replies: [[say(user.lang, 'Which request?'), numbered(shown, (r) => `${r.name}, ${r.title}`), say(user.lang, 'Reply with a number.')].join('\n')],
     };
   }
   if (said.kind === 'not_back') {
     if (!now.out.length) return null;
     const links = await Promise.all(now.out.slice(0, 3).map(async (d) => `${d.title} (${d.name}): ${await deps.signInLink(user, `/deposit/${d.id}`)}`));
-    return { state: next, replies: [`Sorry to hear that. You can report it here (the link signs you in, so don't share it):\n${links.join('\n')}`] };
+    return { state: next, replies: [[say(user.lang, "Sorry to hear that. You can report it here (the link signs you in, so don't share it):"), ...links].join('\n')] };
   }
   if (now.cards.length) {
     const links = await Promise.all(now.cards.slice(0, 3).map(async (d) => `${d.title}, ${d.amount}: ${await deps.signInLink(user, `/deposit/${d.id}`)}`));
-    return { state: next, replies: [`Save your card here (the link signs you in, so don't share it):\n${links.join('\n')}\nNothing is charged unless the book never comes back.`] };
+    return { state: next, replies: [[say(user.lang, "Save your card here (the link signs you in, so don't share it):"), ...links, say(user.lang, 'Nothing is charged unless the book never comes back.')].join('\n')] };
   }
-  return { state: next, replies: ['No deposits are waiting for you right now. When someone who isn\'t your friend asks for one of your books, reply "deposit" and I\'ll ask them to save a card first.'] };
+  return { state: next, replies: [say(user.lang, 'No deposits are waiting for you right now. When someone who isn\'t your friend asks for one of your books, reply "deposit" and I\'ll ask them to save a card first.')] };
 }
