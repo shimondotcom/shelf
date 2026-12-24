@@ -29,6 +29,7 @@ async function sendEmail({ to, subject, html }) {
   }
   return res.json();
 }
+const lateEmailDue = (daysOverdue) => daysOverdue > 2 && (daysOverdue - 2) % 3 === 0;
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -47,7 +48,8 @@ var stdin_default = (async (req) => {
     for (const book of checkedOut) {
       const lib = libraryMap[book.library_id];
       const lenderEmail = lib?.owner_email;
-      if (book.due_date !== soonStr && book.due_date >= todayStr) continue;
+      const daysOverdue = Math.floor((today.getTime() - new Date(book.due_date).getTime()) / (1e3 * 60 * 60 * 24));
+      if (book.due_date !== soonStr && !lateEmailDue(daysOverdue)) continue;
       const dateOptions = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
       const kit = emailKit(await emailLang(api, book.borrower_email, lenderEmail));
       const { t, tn, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = kit;
@@ -96,7 +98,6 @@ var stdin_default = (async (req) => {
           sent++;
         }
       } else if (book.due_date < todayStr) {
-        const daysOverdue = Math.floor((today - new Date(book.due_date)) / (1e3 * 60 * 60 * 24));
         await sendEmail({
           to: book.borrower_email,
           subject: subjectLine(tn(daysOverdue, '"{title}" is {count} day overdue', '"{title}" is {count} days overdue', { title: book.title })),
@@ -149,5 +150,6 @@ var stdin_default = (async (req) => {
   }
 });
 export {
-  stdin_default as default
+  stdin_default as default,
+  lateEmailDue
 };
