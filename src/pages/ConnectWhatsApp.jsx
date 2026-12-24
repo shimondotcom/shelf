@@ -172,7 +172,8 @@ export default function ConnectWhatsApp() {
           <Loader2 className="w-4 h-4 animate-spin" /> {t("Waiting for your message…")}
         </p>
         <p className="text-xs text-muted-foreground text-center">
-          {t("Dewey will also message you there about borrow requests and due dates. Text STOP any time to turn that off.")}
+          {t("Dewey will also message you there about borrow requests and due dates. Text STOP any time to turn that off.")}{" "}
+          {t("You can switch to WhatsApp only or email only in your profile.")}
         </p>
         <p className="text-xs text-muted-foreground text-center">
           {rich("Or text <0>{code}</0> to <1>{phone}</1>. Book owners see your number when you ask to borrow.", { code: code.code, phone: DEWEY_PHONE }, [

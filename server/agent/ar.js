@@ -178,4 +178,12 @@ export const AR = {
   "Save your card here (the link signs you in, so don't share it):": 'احفظ بطاقتك هنا (الرابط يسجّل دخولك، فلا تشاركه):',
   'Nothing is charged unless the book never comes back.': 'لن يُخصم شيء إلا إذا لم يعد الكتاب أبدًا.',
   'No deposits are waiting for you right now. When someone who isn\'t your friend asks for one of your books, reply "deposit" and I\'ll ask them to save a card first.': 'لا توجد مبالغ تأمين بانتظارك الآن. عندما يطلب كتابك شخص ليس من أصدقائك، أجب "تأمين" وسأطلب منه حفظ بطاقة أولًا.',
+
+  // Email, WhatsApp or both (alerts.js)
+  "You get these by email too. To get them in one place, text \"WhatsApp only\" or \"email only\".": "تصلك هذه الرسائل بالبريد الإلكتروني أيضًا. لتصلك في مكان واحد، اكتب \"واتساب فقط\" أو \"البريد فقط\".",
+  "Borrow requests and due dates will still come by email.": "ستظل طلبات الاستعارة ومواعيد الإرجاع تصلك بالبريد الإلكتروني.",
+  "I don't have an email address for you, so I can only message you here. Text STOP to turn alerts off.": "ليس لدي عنوان بريد إلكتروني لك، لذا يمكنني مراسلتك هنا فقط. اكتب \"توقف\" لإيقاف التنبيهات.",
+  "OK, borrow requests and due dates will come only by email. You can still text me any time. To get them here too, text \"WhatsApp and email\".": "حسنًا، ستصلك طلبات الاستعارة ومواعيد الإرجاع بالبريد الإلكتروني فقط. يمكنك أن تكتب لي في أي وقت. لتصلك هنا أيضًا، اكتب \"واتساب والبريد\".",
+  "OK, borrow requests and due dates will come only here. Some messages, like requests for more time and deposits, still come by email. To go back to both, text \"WhatsApp and email\".": "حسنًا، ستصلك طلبات الاستعارة ومواعيد الإرجاع هنا فقط. بعض الرسائل، مثل طلبات تمديد المدة ومبالغ التأمين، ستظل تصلك بالبريد الإلكتروني. للعودة إلى الاثنين، اكتب \"واتساب والبريد\".",
+  "OK, borrow requests and due dates will come both here and by email.": "حسنًا، ستصلك طلبات الاستعارة ومواعيد الإرجاع هنا وبالبريد الإلكتروني.",
 };

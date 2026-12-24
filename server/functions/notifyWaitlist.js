@@ -3,7 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
-import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
+import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -37,9 +37,9 @@ var stdin_default = (async (req) => {
     const waitlist = await api.asServiceRole.entities.Waitlist.filter({ book_id, notified: false });
     if (!waitlist.length) return Response.json({ notified: 0 });
     await Promise.all(waitlist.map(async (entry) => {
-      if (book_id) await sendAlert(api, entry.email, "book_back", [book_title, `${appUrl}/book/${book_id}`], { key: `book_back:${entry.id}` });
+      const alerted = !!book_id && await sendAlert(api, entry.email, "book_back", [book_title, `${appUrl}/book/${book_id}`], { key: `book_back:${entry.id}` });
       const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, entry.email, body.data?.owner_email));
-      if (hasInbox(entry.email)) await sendEmail({
+      if (await alsoEmail(api, entry.email, alerted)) await sendEmail({
         to: entry.email,
         subject: subjectLine(t('"{bookTitle}" is now available on Shelf!', { bookTitle: book_title })),
         html: renderEmail({
@@ -47,7 +47,8 @@ var stdin_default = (async (req) => {
           eyebrow: t("Waitlist"),
           heading: t("Good news: it\u2019s available"),
           bodyHtml: greeting(entry.name) + paragraph(t("A book you were waiting for is now available to borrow.")) + bookCard({ title: book_title }) + paragraph(t("Head to Shelf to request it before someone else does!")),
-          cta: { label: t("Open Shelf"), url: book_id ? `${appUrl}/book/${book_id}` : appUrl }
+          cta: { label: t("Open Shelf"), url: book_id ? `${appUrl}/book/${book_id}` : appUrl },
+          footerNote: channelNote(t, alerted)
         })
       });
       await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });

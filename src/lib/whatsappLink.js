@@ -23,3 +23,4 @@ export const skipWhatsAppStep = () => api.auth.updateMe({ whatsapp_step_skipped_
 export const getWhatsAppLink = async () => (await api.functions.invoke("getWhatsAppLink", {})).data;
 export const startWhatsAppLink = async () => (await api.functions.invoke("startWhatsAppLink", {})).data;
 export const disconnectWhatsApp = async () => (await api.functions.invoke("disconnectWhatsApp", {})).data;
+export const setAlertChannel = async (channel) => (await api.functions.invoke("setAlertChannel", { channel })).data;

@@ -2,7 +2,7 @@
 // remembers who wrote and when, STOP / START, and the buttons on a borrow request.
 import { createEntities } from '../../lib/entities.js';
 import { admin, invokeFunction } from '../client.js';
-import { sendTemplate } from '../shared/whatsappAlerts.js';
+import { alertChannel, hasInbox, sendTemplate } from '../shared/whatsappAlerts.js';
 import { say, currentLang, detectLang } from './lang.js';
 import { toEnglish } from './words.js';
 import { userLang } from '../shared/emailLanguage.js';
@@ -11,10 +11,19 @@ import { signInLink } from './identity.js';
 
 const STOP = /^(stop|stop all|stop alerts|unsubscribe|עצור|עצרו|הסר|הסירו|די)[.!]*$/i;
 const START = /^(start|start alerts|unstop|התחל|התחילו)[.!]*$/i;
+// Where to get alerts. A bare "both" could answer another question, so it isn't here.
+const WHATSAPP = '(?:whats ?app|ווא?טסאפ)';
+const EMAIL = '(?:e-?mails?|א?ימייל|מייל)';
+const only = (channel) => new RegExp(`^(?:only (?:on |by )?${channel}|${channel} only|רק ב?${channel}|${channel} בלבד)[.!]*$`, 'i');
+const CHANNEL = {
+  whatsapp: only(WHATSAPP),
+  email: only(EMAIL),
+  both: new RegExp(`^(?:${WHATSAPP} (?:and |ו)${EMAIL}|${EMAIL} (?:and |ו)${WHATSAPP}|both whats ?app and email)[.!]*$`, 'i'),
+};
 
 export const alertCommand = (text) => {
   const t = String(toEnglish(text)?.text || text || '').trim();
-  return STOP.test(t) ? 'stop' : START.test(t) ? 'start' : null;
+  return STOP.test(t) ? 'stop' : START.test(t) ? 'start' : Object.keys(CHANNEL).find((c) => CHANNEL[c].test(t)) || null;
 };
 
 // "lend:approve:<request id>" -> { action, requestId }
@@ -69,8 +78,8 @@ export async function noteInbound(user, inbound, { entities = db } = {}) {
 
 // Once per number: say that Dewey will write first, and how to stop it. Several photos
 // arrive as several messages at once, so the first to add the row is the one that says it.
-export async function firstNotice(contact, { entities = db } = {}) {
-  if (contact.stopped_at) return null;
+export async function firstNotice(contact, user, { entities = db } = {}) {
+  if (contact.stopped_at || alertChannel(user) === 'email') return null;
   const id = `notice:${contact.address}`;
   if ((await entities.WhatsappAlert.filter({ id }, null, 1)).length) return null;
   try {
@@ -79,19 +88,46 @@ export async function firstNotice(contact, { entities = db } = {}) {
     if (!/duplicate key/i.test(e.message)) console.error('agent notice', e.message);
     return null;
   }
-  return say(contact.lang, 'I\'ll also message you here when someone asks for one of your books, answers your request, or a book is due back. Text STOP any time to turn that off.');
+  return [
+    say(contact.lang, 'I\'ll also message you here when someone asks for one of your books, answers your request, or a book is due back. Text STOP any time to turn that off.'),
+    alertChannel(user) === 'both' && choice(contact.lang),
+  ].filter(Boolean).join(' ');
 }
 
-// Handles STOP, START and taps on alert buttons. Returns the texts to send back, or
+const choice = (lang) => say(lang, 'You get these by email too. To get them in one place, text "WhatsApp only" or "email only".');
+
+// STOP, START, and where to send alerts. Email keeps going when WhatsApp is turned off.
+async function changeAlerts({ user, contact }, command, entities) {
+  const { lang } = contact;
+  const stopWhatsApp = (stopped_at) => entities.WhatsappContact.update(contact.id, { stopped_at });
+  const setChannel = (alert_channel) => entities.User.update(user.id, { alert_channel });
+  const byEmail = hasInbox(user.email);
+  if (command === 'stop') {
+    await stopWhatsApp(new Date().toISOString());
+    return [say(lang, 'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.'),
+      byEmail && say(lang, 'Borrow requests and due dates will still come by email.')];
+  }
+  if (command === 'start') {
+    await stopWhatsApp(null);
+    const channel = alertChannel(user) === 'whatsapp' ? 'whatsapp' : 'both';
+    if (user.alert_channel === 'email') await setChannel(channel);
+    return [say(lang, 'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.'),
+      channel === 'both' && choice(lang)];
+  }
+  if (!byEmail) return [say(lang, 'I don\'t have an email address for you, so I can only message you here. Text STOP to turn alerts off.')];
+  await setChannel(command);
+  if (command === 'email') return [say(lang, 'OK, borrow requests and due dates will come only by email. You can still text me any time. To get them here too, text "WhatsApp and email".')];
+  await stopWhatsApp(null);
+  return [command === 'whatsapp'
+    ? say(lang, 'OK, borrow requests and due dates will come only here. Some messages, like requests for more time and deposits, still come by email. To go back to both, text "WhatsApp and email".')
+    : say(lang, 'OK, borrow requests and due dates will come both here and by email.')];
+}
+
+// Handles STOP, START, the choice of channel and taps on alert buttons. Returns the texts to send back, or
 // null when the message is for the usual conversation.
 export async function handleAlertReply({ user, contact, text, payload }, { entities = db, invoke = invokeFunction, send = sendTemplate, link = signInLink } = {}) {
   const command = alertCommand(text);
-  if (command) {
-    await entities.WhatsappContact.update(contact.id, { stopped_at: command === 'stop' ? new Date().toISOString() : null });
-    return [command === 'stop'
-      ? say(contact.lang, 'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.')
-      : say(contact.lang, 'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.')];
-  }
+  if (command) return [(await changeAlerts({ user, contact }, command, entities)).filter(Boolean).join(' ')];
 
   const onDeposit = depositButton(payload);
   if (onDeposit) return handleDepositButton({ user, contact }, onDeposit, { entities, invoke, link });

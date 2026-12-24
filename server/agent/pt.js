@@ -178,4 +178,12 @@ export const PT = {
   "Save your card here (the link signs you in, so don't share it):": 'Salve seu cartão aqui (o link entra na sua conta, então não compartilhe):',
   'Nothing is charged unless the book never comes back.': 'Nada é cobrado, a menos que o livro nunca volte.',
   'No deposits are waiting for you right now. When someone who isn\'t your friend asks for one of your books, reply "deposit" and I\'ll ask them to save a card first.': 'Nenhuma caução esperando por você agora. Quando alguém que não é seu amigo pedir um dos seus livros, responda "caução" e eu peço para a pessoa salvar um cartão primeiro.',
+
+  // Email, WhatsApp or both (alerts.js)
+  "You get these by email too. To get them in one place, text \"WhatsApp only\" or \"email only\".": "Você também recebe isso por e-mail. Para receber em um só lugar, escreva \"só WhatsApp\" ou \"só e-mail\".",
+  "Borrow requests and due dates will still come by email.": "Os pedidos e as datas de devolução vão continuar chegando por e-mail.",
+  "I don't have an email address for you, so I can only message you here. Text STOP to turn alerts off.": "Não tenho o seu e-mail, então só posso escrever por aqui. Escreva STOP para desativar os avisos.",
+  "OK, borrow requests and due dates will come only by email. You can still text me any time. To get them here too, text \"WhatsApp and email\".": "Tudo bem, os pedidos e as datas de devolução vão chegar só por e-mail. Você pode me escrever quando quiser. Para receber aqui também, escreva \"WhatsApp e e-mail\".",
+  "OK, borrow requests and due dates will come only here. Some messages, like requests for more time and deposits, still come by email. To go back to both, text \"WhatsApp and email\".": "Tudo bem, os pedidos e as datas de devolução vão chegar só por aqui. Algumas mensagens, como pedidos de mais prazo e cauções, continuam chegando por e-mail. Para voltar aos dois, escreva \"WhatsApp e e-mail\".",
+  "OK, borrow requests and due dates will come both here and by email.": "Tudo bem, os pedidos e as datas de devolução vão chegar aqui e por e-mail.",
 };

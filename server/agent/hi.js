@@ -178,4 +178,12 @@ export const HI = {
   "Save your card here (the link signs you in, so don't share it):": 'अपना कार्ड यहाँ सेव करें (इस लिंक से आपका खाता खुलता है, इसे किसी को न दें):',
   'Nothing is charged unless the book never comes back.': 'पैसे तभी कटेंगे जब किताब कभी न लौटे।',
   'No deposits are waiting for you right now. When someone who isn\'t your friend asks for one of your books, reply "deposit" and I\'ll ask them to save a card first.': 'अभी कोई जमानत आपका इंतज़ार नहीं कर रही। जब कोई ऐसा व्यक्ति किताब माँगे जो आपका दोस्त नहीं है, तो "जमानत" लिखें और मैं उनसे पहले कार्ड सेव करने को कहूँगा।',
+
+  // Email, WhatsApp or both (alerts.js)
+  "You get these by email too. To get them in one place, text \"WhatsApp only\" or \"email only\".": "ये आपको ईमेल पर भी मिलते हैं। एक ही जगह पाने के लिए \"सिर्फ़ WhatsApp\" या \"सिर्फ़ ईमेल\" लिखें।",
+  "Borrow requests and due dates will still come by email.": "किताब के अनुरोध और लौटाने की तारीखें ईमेल पर आती रहेंगी।",
+  "I don't have an email address for you, so I can only message you here. Text STOP to turn alerts off.": "मेरे पास आपका ईमेल पता नहीं है, इसलिए मैं आपको सिर्फ़ यहीं लिख सकता हूँ। सूचनाएँ बंद करने के लिए STOP लिखें।",
+  "OK, borrow requests and due dates will come only by email. You can still text me any time. To get them here too, text \"WhatsApp and email\".": "ठीक है, किताब के अनुरोध और लौटाने की तारीखें सिर्फ़ ईमेल पर आएँगी। आप जब चाहें मुझे लिख सकते हैं। यहाँ भी पाने के लिए \"WhatsApp और ईमेल\" लिखें।",
+  "OK, borrow requests and due dates will come only here. Some messages, like requests for more time and deposits, still come by email. To go back to both, text \"WhatsApp and email\".": "ठीक है, किताब के अनुरोध और लौटाने की तारीखें सिर्फ़ यहाँ आएँगी। कुछ संदेश, जैसे ज़्यादा समय के अनुरोध और जमानत, ईमेल पर ही आते रहेंगे। दोनों पर वापस पाने के लिए \"WhatsApp और ईमेल\" लिखें।",
+  "OK, borrow requests and due dates will come both here and by email.": "ठीक है, किताब के अनुरोध और लौटाने की तारीखें यहाँ और ईमेल, दोनों पर आएँगी।",
 };

@@ -2,13 +2,13 @@ import { createClientFromRequest } from '../server/client.js';
 import { activeMembership, personName, publicEmail } from "./shared/groups.ts";
 import { callout, paragraph, strong } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
-import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
+import { alsoEmail, channelNote, hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 import { areFriends, depositsEnabled } from "./shared/deposits.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 
-async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, bookAuthor = '', bookCover = '', appUrl, phone, phoneType, canAskDeposit = false }) {
+async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, bookAuthor = '', bookCover = '', appUrl, phone, phoneType, canAskDeposit = false, alerted = false }) {
   const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(lang);
   const dashboardUrl = `${appUrl || 'https://shelf.is'}/dashboard?tab=lending`;
   const phoneLine = phone
@@ -28,6 +28,7 @@ async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, 
       (canAskDeposit ? callout(t("You aren't friends with {borrowerName} on Shelf, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.", { borrowerName: strong(borrowerName) })) : '') +
       paragraph(t("Approve or decline the request on your Lending page.")),
     cta: { label: t("Review request"), url: dashboardUrl },
+    footerNote: channelNote(t, alerted),
   });
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -142,10 +143,10 @@ Deno.serve(async (req) => {
 
       // Someone who isn't a friend: the owner can also ask for a deposit.
       const stranger = depositsEnabled() && !(await areFriends(api.asServiceRole.entities, ownerEmail, borrower_email));
-      await sendAlert(api, ownerEmail, stranger ? 'borrow_request_deposit' : 'borrow_request', [borrowerName, book.title, request.id], { key: `borrow_request:${request.id}` });
+      const alerted = await sendAlert(api, ownerEmail, stranger ? 'borrow_request_deposit' : 'borrow_request', [borrowerName, book.title, request.id], { key: `borrow_request:${request.id}` });
 
       // Also email the owner so they don't have to be in the app to see it.
-      if (hasInbox(ownerEmail)) await sendRequestEmail({
+      if (await alsoEmail(api, ownerEmail, alerted)) await sendRequestEmail({
         lang: await emailLang(api, ownerEmail),
         to: ownerEmail,
         ownerName,
@@ -157,6 +158,7 @@ Deno.serve(async (req) => {
         phone: user.phone_number,
         phoneType: user.phone_type,
         canAskDeposit: stranger,
+        alerted,
       }).catch((e) => console.error('Failed to send borrow request email', e?.message));
     }
 

@@ -2,46 +2,59 @@ import { sendMessage, twilioContent, twilioConfigured } from "../agent/channels/
 import { isPhoneOnly } from "./whatsapp.js";
 import { userLang } from "./emailLanguage.js";
 import { isRtl, translator } from "./emailText.js";
+import { link } from "./emailLayout.js";
 import { TEMPLATES, LANGS, templateName, templateContent } from "./whatsappTemplates.js";
 const hasInbox = (email) => !!email && !isPhoneOnly(email);
+const CHANNELS = ["both", "whatsapp", "email"];
+const alertChannel = (user) => !hasInbox(user?.email) ? "whatsapp" : CHANNELS.includes(user.alert_channel) ? user.alert_channel : "both";
+async function findUser(api, email) {
+  const address = String(email || "").trim().toLowerCase();
+  return address ? (await api.asServiceRole.entities.User.filter({ email: address }, null, 1))[0] || null : null;
+}
+async function alsoEmail(api, email, alerted) {
+  if (!hasInbox(email)) return false;
+  return !alerted || alertChannel(await findUser(api, email)) !== "whatsapp";
+}
+const channelNote = (t, alerted) => alerted ? `${t("You also get this on WhatsApp.")} ${link(t("Choose where you get it"), `${Deno.env.get("APP_URL") || "https://shelf.is"}/profile#alerts`)}` : "";
 function cleanVar(value, lang = "en") {
   const text = String(value ?? "").replace(/\s+/g, " ").trim();
   const short = text.length > 200 ? `${text.slice(0, 199)}\u2026` : text || "-";
   return isRtl(lang) && !/^https?:/.test(short) ? `\u2068${short}\u2069` : short;
 }
 const alertDate = (date, lang) => translator(lang).formatDate(date, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
-let sids = null;
-let sidsAt = 0;
-async function contentSid(name) {
-  if (!sids || !sids[name] && Date.now() - sidsAt > 10 * 60 * 1e3) {
-    const { contents = [] } = await twilioContent("GET", "/Content?PageSize=500");
-    sids = Object.fromEntries(contents.map((c) => [c.friendly_name, c.sid]));
-    sidsAt = Date.now();
+let known = null;
+let knownAt = 0;
+async function findTemplate(name) {
+  if (!known || !known[name]?.approved && Date.now() - knownAt > 10 * 60 * 1e3) {
+    const { contents = [] } = await twilioContent("GET", "/ContentAndApprovals?PageSize=500");
+    known = Object.fromEntries(contents.map((c) => [c.friendly_name, { sid: c.sid, approved: c.approval_requests?.status === "approved" }]));
+    knownAt = Date.now();
   }
-  return sids[name] || null;
+  return known[name] || null;
 }
+const inSession = (contact) => !contact.last_inbound_at || Date.now() - new Date(contact.last_inbound_at).getTime() < 24 * 60 * 60 * 1e3;
 async function alertContact(api, email) {
-  const address = String(email || "").trim().toLowerCase();
-  if (!address) return null;
-  const { User, WhatsappLink, WhatsappContact } = api.asServiceRole.entities;
-  const [user] = await User.filter({ email: address }, null, 1);
-  if (!user || user.disabled) return null;
-  const [link] = await WhatsappLink.filter({ user_id: user.id }, null, 1);
-  if (!link) return null;
-  const [contact] = await WhatsappContact.filter({ address: `whatsapp:${link.phone}` }, null, 1);
+  const { WhatsappLink, WhatsappContact } = api.asServiceRole.entities;
+  const user = await findUser(api, email);
+  if (!user || user.disabled || alertChannel(user) === "email") return null;
+  const [link2] = await WhatsappLink.filter({ user_id: user.id }, null, 1);
+  if (!link2) return null;
+  const [contact] = await WhatsappContact.filter({ address: `whatsapp:${link2.phone}` }, null, 1);
   if (!contact || contact.stopped_at) return null;
-  return { ...contact, lang: user.locale ? userLang(user) : contact.lang || "en" };
+  return { ...contact, channel: alertChannel(user), lang: user.locale ? userLang(user) : contact.lang || "en" };
 }
 const templateLang = (kind, lang) => TEMPLATES[kind][lang] ? lang : "en";
 async function sendTemplate(contact, kind, values) {
   const lang = templateLang(kind, contact.lang);
   const list = typeof values === "function" ? values(lang) : values;
-  let sid = await contentSid(templateName(kind, lang));
+  const found = await findTemplate(templateName(kind, lang));
+  let sid = found?.sid;
   if (!sid && TEMPLATES[kind].sessionOnly) {
     sid = (await twilioContent("POST", "/Content", templateContent(kind, lang))).sid;
-    if (sids && sid) sids[templateName(kind, lang)] = sid;
+    if (known && sid) known[templateName(kind, lang)] = { sid, approved: false };
   }
   if (!sid) throw new Error(`template ${templateName(kind, lang)} isn't set up in Twilio`);
+  if (!found?.approved && !inSession(contact)) throw new Error(`template ${templateName(kind, lang)} isn't approved yet`);
   const vars = Object.fromEntries(list.map((v, i) => {
     const inButton = TEMPLATES[kind].buttons?.some(([id]) => id.includes(`{{${i + 1}}}`));
     return [String(i + 1), inButton ? String(v) : cleanVar(v, lang)];
@@ -58,7 +71,7 @@ async function sendAlert(api, email, kind, values, { key, text = null }) {
     try {
       await WhatsappAlert.create({ id: key, user_email: contact.user_email, kind });
     } catch (e) {
-      if (/duplicate key/i.test(e.message)) return false;
+      if (/duplicate key/i.test(e.message)) return "already";
       throw e;
     }
     claimed = true;
@@ -100,12 +113,16 @@ async function syncTemplates({ submit = false } = {}) {
       out.push(row);
     }
   }
-  if (submit) sids = null;
+  if (submit) known = null;
   return out;
 }
 export {
+  CHANNELS,
+  alertChannel,
   alertContact,
   alertDate,
+  alsoEmail,
+  channelNote,
   cleanVar,
   hasInbox,
   sendAlert,
