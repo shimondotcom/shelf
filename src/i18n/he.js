@@ -386,6 +386,7 @@ export const messages = {
   "Reading your books… this takes about half a minute.": "קוראים את הספרים… זה לוקח בערך חצי דקה.",
   "We couldn't read any books in that photo. Try again closer, in good light, with the barcodes on the backs showing.": "לא הצלחנו לקרוא אף ספר בתמונה. נסו שוב מקרוב, באור טוב, כשהברקודים שעל הגב גלויים.",
   "Snap a photo of your books": "צלמו את הספרים שלכם",
+  "Example: six books lying face down with their barcodes showing": "דוגמה: שישה ספרים מונחים הפוכים, והברקודים שלהם גלויים",
   "Lay your books face down so the barcodes on the backs show, and take a clear photo. We'll read the barcodes and identify each book.": "הניחו את הספרים הפוכים כך שהברקודים שעל הגב גלויים, וצלמו תמונה ברורה. נקרא את הברקודים ונזהה כל ספר.",
   "For best results, photograph <0>about 6 books</0> at a time.": "לתוצאות הכי טובות, צלמו <0>כ-6 ספרים</0> בכל פעם.",
   "Something went wrong scanning your shelf. Please try again.": "משהו השתבש בסריקת המדף. נסו שוב.",

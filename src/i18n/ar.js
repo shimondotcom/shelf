@@ -381,6 +381,7 @@ export const messages = {
   "Reading your books… this takes about half a minute.": "جارٍ قراءة كتبك… يستغرق ذلك نحو نصف دقيقة.",
   "We couldn't read any books in that photo. Try again closer, in good light, with the barcodes on the backs showing.": "لم نتمكن من قراءة أي كتاب في هذه الصورة. حاول من مسافة أقرب وفي إضاءة جيدة مع ظهور الباركود.",
   "Snap a photo of your books": "التقط صورة لكتبك",
+  "Example: six books lying face down with their barcodes showing": "مثال: ستة كتب موضوعة على وجهها والباركود ظاهر",
   "Lay your books face down so the barcodes on the backs show, and take a clear photo. We'll read the barcodes and identify each book.": "ضع كتبك مقلوبة ليظهر الباركود على ظهورها والتقط صورة واضحة. سنقرأ الباركود ونتعرّف على كل كتاب.",
   "For best results, photograph <0>about 6 books</0> at a time.": "لأفضل نتيجة، صوّر <0>نحو 6 كتب</0> في كل مرة.",
   "Something went wrong scanning your shelf. Please try again.": "حدث خطأ أثناء مسح رفّك. حاول مرة أخرى.",

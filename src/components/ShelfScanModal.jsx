@@ -226,7 +226,11 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
         <div className="flex-1 overflow-y-auto">
           {step === "capture" && (
             <div className="p-6 flex flex-col items-center text-center">
-              <div className="text-5xl mb-4">📸</div>
+              <img
+                src="/dewey/photo-example.jpg"
+                alt={t("Example: six books lying face down with their barcodes showing")}
+                className="w-full max-w-xs rounded-xl shadow-sm mb-4"
+              />
               <h3 className="font-fraunces text-xl mb-2">{t("Snap a photo of your books")}</h3>
               <p className="text-sm text-muted-foreground mb-1 max-w-sm">
                 {t("Lay your books face down so the barcodes on the backs show, and take a clear photo. We'll read the barcodes and identify each book.")}

@@ -202,7 +202,7 @@ export async function handlePhoto(user, images, deps, state) {
   if (found.length === 0) {
     return {
       state,
-      replies: [say(lang, "I couldn't read any books in that photo. Try a bit closer, in good light. Photos of the backs, where the ISBN barcodes are, work best.")],
+      replies: [{ text: say(lang, "I couldn't read any books in that photo. Try a bit closer, in good light. Photos of the backs, where the ISBN barcodes are, work best."), image: PHOTO_EXAMPLE }],
     };
   }
 
@@ -401,7 +401,11 @@ const welcome = (lang) => {
   };
 };
 
-const lendTip = (lang) => say(lang, "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.");
+// A made-up example of the photo we want (public/dewey/photo-example.jpg): books face
+// down, barcodes showing, no words, so it works in every language.
+export const PHOTO_EXAMPLE = `${process.env.APP_URL || 'https://shelf.is'}/dewey/photo-example.jpg`;
+const lendTip = (lang) => ({ text: lendText(lang), image: PHOTO_EXAMPLE });
+const lendText = (lang) => say(lang, "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.");
 
 // "Find a book": ask what they want, with a few books they could borrow right now.
 async function findIntro(user, deps, state) {
