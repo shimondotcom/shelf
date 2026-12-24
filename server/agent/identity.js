@@ -4,11 +4,14 @@
 // WhatsApp sender is already verified and gets an account on first message.
 // Shelf links people by email everywhere, so a phone-only account gets a
 // placeholder address on a domain that never receives mail (see server/email.js).
-// The person can add a real email later; until then the agent texts them a
-// one-tap sign-in link whenever they need the website.
+// The agent texts them a one-tap sign-in link whenever they need the website, and
+// they can join this account into a web one (see link.js).
+//
+// whatsapp_links says which account a number belongs to. users.phone_number is only
+// a contact detail someone typed, so it's never enough to act as that account.
 import { createEntities } from '../../lib/entities.js';
 import { admin } from '../client.js';
-import { findUserByPhone } from './deps.js';
+import { findUserByTypedPhone } from './deps.js';
 
 export const PHONE_EMAIL_DOMAIN = 'phone.shelf.is';
 const APP_URL = process.env.APP_URL || 'https://shelf.is';
@@ -26,16 +29,32 @@ export function phoneEmail(address) {
   return `${e164(address).slice(1)}@${PHONE_EMAIL_DOMAIN}`;
 }
 
-// -> { user, isNew } or { user: null } when the sender can't be trusted to sign up.
-export async function resolveSender({ from, profileName }) {
-  const existing = await findUserByPhone(from);
-  if (existing) return { user: existing, isNew: false };
+// The account this number is proven to belong to, or null.
+export async function linkedUser(from) {
+  const [link] = await db.WhatsappLink.filter({ phone: e164(from) }, null, 1);
+  if (link) return db.User.get(link.user_id);
+  const [own] = await db.User.filter({ email: phoneEmail(from) }, null, 1);
+  return own || null;
+}
+
+// -> { user, isNew }
+//    { user: null, claim }  someone typed this number on their web profile: ask first
+//    { user: null }         can't be trusted to sign up (SMS), or a disabled account
+// ownShelf: they said the web account isn't theirs, so give the number its own.
+export async function resolveSender({ from, profileName, ownShelf = false }) {
+  const existing = await linkedUser(from);
+  if (existing) return existing.disabled ? { user: null, disabled: true } : { user: existing, isNew: false };
   if (!isWhatsApp(from)) return { user: null };
 
-  const email = phoneEmail(from);
-  const [again] = await db.User.filter({ email }, null, 1); // a phone-only account whose number was edited
-  if (again) return { user: again, isNew: false };
+  if (!ownShelf) {
+    const claim = await findUserByTypedPhone(from);
+    if (claim && !isPhoneOnlyEmail(claim.email)) {
+      const [elsewhere] = await db.WhatsappLink.filter({ user_id: claim.id }, null, 1);
+      if (!elsewhere) return { user: null, claim };
+    }
+  }
 
+  const email = phoneEmail(from);
   const user = await db.User.create({
     email,
     full_name: (profileName || '').trim() || null,
@@ -44,6 +63,7 @@ export async function resolveSender({ from, profileName }) {
     created_by: email,
     signup_source: 'whatsapp_agent',
   });
+  await db.WhatsappLink.create({ phone: e164(from), user_id: user.id });
   return { user, isNew: true };
 }
 

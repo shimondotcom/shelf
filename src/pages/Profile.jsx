@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/AuthContext";
 import BorrowerScore from "@/components/BorrowerScore";
 import ProfileLendingHistory from "@/components/ProfileLendingHistory";
 import PlanCard from "@/components/billing/PlanCard";
+import { WhatsAppCard } from "@/components/WhatsAppCard";
 import LanguageToggle from "@/components/LanguageToggle";
 import { lang, t } from "@/i18n";
 
@@ -194,6 +195,8 @@ export default function Profile() {
             {saving ? t("Saving…") : saved ? t("Saved!") : t("Save Changes")}
           </Button>
         </div>
+
+        <WhatsAppCard onDisconnected={(phone) => { if (phoneNumber === phone) { setPhoneNumber(""); setPhoneType("regular"); } }} />
 
         {/* Language of the site and of emails */}
         <div className="mt-8 bg-card border border-border rounded-2xl p-6">

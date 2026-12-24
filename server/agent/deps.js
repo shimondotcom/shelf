@@ -22,17 +22,16 @@ export function phoneKey(raw) {
   return digits.length >= 9 ? digits.slice(-9) : digits;
 }
 
-// Prototype: users type their number freely on the Profile page, so match on
-// normalized digits. Fine for today's user count; promote to an indexed,
-// E.164-normalized column before launch.
-export async function findUserByPhone(raw) {
+// The one web account whose profile has this number typed on it, if any. Typing a
+// number proves nothing, so callers must ask before using it (see identity.js).
+export async function findUserByTypedPhone(raw) {
   const key = phoneKey(raw);
   if (key.length < 7) return null;
   const { data, error } = await admin.from('users').select('*').not('phone_number', 'is', null).limit(5000);
   if (error) throw error;
-  const row = data.find((u) => phoneKey(u.phone_number) === key && !u.disabled);
-  if (!row) return null;
-  const { extra, ...rest } = row;
+  const rows = data.filter((u) => phoneKey(u.phone_number) === key && !u.disabled);
+  if (rows.length !== 1) return null;
+  const { extra, ...rest } = rows[0];
   return { ...(extra || {}), ...rest };
 }
 
