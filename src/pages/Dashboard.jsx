@@ -322,14 +322,6 @@ export default function Dashboard() {
 
       <PullToRefresh onRefresh={handleRefresh}>
       <div className="max-w-[1400px] mx-auto px-4 lg:px-8 py-6">
-        {/* Welcome: only when browsing on a phone, so elsewhere the page starts near the top */}
-        {activeTab === "browse" && <div className="md:hidden mb-8">
-          <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">
-            {t("Welcome back, {fullName} 👋", { fullName: currentUser?.full_name?.split(" ")[0] || t("there") })}
-          </h1>
-          <p className="text-muted-foreground text-sm">{t("Manage your libraries and browse books shared by your friends and groups.")}</p>
-        </div>}
-
         <WhatsAppBanner user={currentUser} />
 
         {/* "Still reading?" check-in prompt for books sitting in reading status too long */}
@@ -389,10 +381,7 @@ export default function Dashboard() {
         {/* Browse tab */}
         {activeTab === "browse" && (
           <div>
-            <h2 className="font-fraunces text-xl md:text-2xl font-medium mb-1">{t("Books shared with me")}</h2>
-            <p className="text-muted-foreground text-sm mb-5">
-              {t("From your friends' shelves and your lending groups.")}
-            </p>
+            <h2 className="font-fraunces text-xl md:text-2xl font-medium mb-2 md:mb-4">{t("Books shared with me")}</h2>
             <FriendsFeed />
           </div>
         )}

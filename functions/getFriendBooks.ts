@@ -38,9 +38,10 @@ Deno.serve(async (req) => {
 
     if (friendLibs.length > 0) {
       const libIds = friendLibs.map(l => l.id);
-      const allBooks = await api.asServiceRole.entities.Book.list('-created_date', 500);
-      allBooks
-        .filter(b => libIds.includes(b.library_id) && b.status !== 'personal')
+      // No limit: Browse searches this list, so a missing book can't be found.
+      const friendBooks = await api.asServiceRole.entities.Book.filter({ library_id: { $in: libIds } });
+      friendBooks
+        .filter(b => b.status !== 'personal')
         .forEach((b) => {
           seen.add(b.id);
           books.push({

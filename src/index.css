@@ -122,6 +122,11 @@ html:is([lang="ar"], [lang="hi"]) :is(h1, h2) {
   text-align: right;
 }
 
+/* iPhones push the tab bar up above the keyboard, over the page, so hide it while typing. */
+body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea):focus) .phone-tab-bar {
+  display: none;
+}
+
 /* On touch/mobile widths, give form controls a comfortable 44px tap height. */
 @media (max-width: 767px) {
   input:not([type="checkbox"]):not([type="radio"]),

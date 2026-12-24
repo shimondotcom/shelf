@@ -17,7 +17,7 @@ export default function MobileTabBar() {
       {/* spacer so page content isn't hidden behind the bar */}
       <div className="md:hidden h-[calc(64px+env(safe-area-inset-bottom))]" aria-hidden="true" />
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-card/95 backdrop-blur-md safe-bottom"
+        className="phone-tab-bar md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-card/95 backdrop-blur-md safe-bottom"
         aria-label={t("Main")}
       >
         <ul className="grid grid-cols-5">
