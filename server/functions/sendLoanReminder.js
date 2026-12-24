@@ -3,6 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
 import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
+import { alertDate, sendAlert } from "../shared/whatsappAlerts.js";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 var stdin_default = (async (req) => {
   try {
@@ -20,6 +21,16 @@ var stdin_default = (async (req) => {
     }
     if (await shouldSkipEmail(api, book.borrower_email, "transactional")) {
       return Response.json({ skipped: "unsubscribed" });
+    }
+    const today = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
+    if (book.due_date) {
+      await sendAlert(
+        api,
+        book.borrower_email,
+        book.due_date < today ? "overdue" : "due_soon",
+        (lang) => [book.title, book.owner_name || user.full_name || "a friend", alertDate(book.due_date, lang)],
+        { key: `reminder:${book.id}:${today}` }
+      );
     }
     const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = emailKit(await emailLang(api, book.borrower_email, user.email));
     const ownerName = book.owner_name || user.full_name || t("your friend");

@@ -134,4 +134,19 @@ export const HE = {
   "Hi, I'm Dewey 🤓 from Shelf. This number is on the web account {email}. Is that you?": 'היי, אני דיואי 🤓 מ-Shelf. המספר הזה רשום בחשבון {email} באתר. זה אתם?',
   'Reply yes to use that shelf here, or no to start a new one. Then send that again.': 'ענו "כן" כדי להשתמש במדף הזה גם כאן, או "לא" כדי לפתוח מדף חדש. אחר כך שלחו את זה שוב.',
   'Reply yes to use that shelf here, or no to start a new one.': 'ענו "כן" כדי להשתמש במדף הזה גם כאן, או "לא" כדי לפתוח מדף חדש.',
+
+  "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Add it to your profile at {url}, then text me a photo of your books.": 'היי, אני דיואי 🤓 מ-Shelf! אני עוד לא מכיר את המספר הזה. הוסיפו אותו לפרופיל שלכם ב-{url}, ואז שלחו לי תמונה של הספרים.',
+
+  // Alerts (alerts.js)
+  'I\'ll also message you here when someone asks for one of your books, answers your request, or a book is due back. Text STOP any time to turn that off.': 'אכתוב לכם כאן גם כשמבקשים מכם ספר, כשעונים לבקשה שלכם או כשצריך להחזיר ספר. כדי להפסיק, כתבו "עצור" בכל שלב.',
+  'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'בסדר, לא אכתוב יותר ביוזמתי. תמיד אפשר לכתוב לי. כדי לחזור לקבל עדכונים כתבו "התחל".',
+  'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'העדכונים חזרו לפעול. אכתוב לכם על בקשות השאלה ועל מועדי החזרה. כדי להפסיק, כתבו "עצור".',
+  '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ הודעתי ל-{name} שאישרתם. אחרי שתמסרו את הספר, סמנו אותו כמושאל בלוח הבקרה ב-Shelf.',
+  'OK, I let {name} know you can\'t lend "{title}" right now.': 'בסדר, הודעתי ל-{name} שאי אפשר להשאיל את "{title}" כרגע.',
+  'You can reach {name} at {phone}.': 'אפשר ליצור קשר עם {name} במספר {phone}.',
+  '✓ "{title}" is marked as lent to {name}.': '✓ "{title}" מסומן כמושאל ל-{name}.',
+  'That request was already answered, or the book is lent out.': 'כבר ענו לבקשה הזאת, או שהספר מושאל.',
+  'I can\'t find that request anymore.': 'הבקשה הזאת כבר לא קיימת.',
+  'Sorry, that didn\'t work. Try again in a minute.': 'סליחה, זה לא עבד. נסו שוב בעוד דקה.',
+  'Your shelf is still empty 📚 Lay a few books face down so the barcodes show, and send me a photo. I\'ll do the rest. This is the only time I\'ll remind you.': 'המדף שלכם עדיין ריק 📚 הניחו כמה ספרים עם הגב כלפי מעלה, כך שרואים את הברקודים, ושלחו לי תמונה. אני אדאג לשאר. זו התזכורת היחידה שאשלח על זה.',
 };

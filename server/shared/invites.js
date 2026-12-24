@@ -1,4 +1,5 @@
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.js";
+import { sendAlert } from "./whatsappAlerts.js";
 const DEWEY_NUMBER = () => (Deno.env.get("DEWEY_WHATSAPP_NUMBER") || "16206478408").replace(/\D/g, "");
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ";
 const DIGITS = "23456789";
@@ -83,6 +84,13 @@ async function joinByCode(entities, user, code) {
       message: `${publicName(user.full_name, "Someone")} used your invite link. You can now see each other's books.`,
       read: false
     }).catch((e) => console.error("friend_joined notification", e.message));
+    await sendAlert(
+      { asServiceRole: { entities } },
+      inviter.email,
+      "invite_joined",
+      [publicName(user.full_name, "Someone")],
+      { key: `invite_joined:${inviter.id}:${user.id}` }
+    );
     return { ...result, already: false, undo: { kind: "friend", id: connection.id, name } };
   }
   if (group && group.join_link_active) {

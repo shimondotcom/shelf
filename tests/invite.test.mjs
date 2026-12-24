@@ -206,3 +206,37 @@ test('the whole flow works in Hebrew', async () => {
   assert.deepEqual(readCommand('ביטול', { naming_group: true, last_join: {} }), { type: 'cancel_group' });
   assert.equal(readCommand('למישהו יש את הנסיך הקטן?'), null);
 });
+
+test('a friend joining alerts the inviter on WhatsApp once; a group join does not', async () => {
+  const { db, say } = world();
+  const alerts = new Map();
+  db.WhatsappLink = table([{ id: 'l', user_id: 'sam', phone: '+15550001111' }]);
+  db.WhatsappContact = table([{ id: 'c', address: 'whatsapp:+15550001111', sender: 'whatsapp:+15559990000', lang: 'en' }]);
+  db.WhatsappAlert = {
+    create: async (d) => { if (alerts.has(d.id)) throw new Error('duplicate key'); alerts.set(d.id, d); },
+    update: async () => {}, delete: async (id) => { alerts.delete(id); },
+  };
+  const sent = [];
+  const saved = { fetch: globalThis.fetch, sid: process.env.TWILIO_ACCOUNT_SID, token: process.env.TWILIO_AUTH_TOKEN };
+  Object.assign(process.env, { TWILIO_ACCOUNT_SID: 'AC1', TWILIO_AUTH_TOKEN: 't' });
+  const { templateName } = await import('../server/shared/whatsappTemplates.js');
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url).includes('/Content')) return Response.json({ contents: [{ friendly_name: templateName('invite_joined', 'en'), sid: 'HX1' }] });
+    sent.push(Object.fromEntries(new URLSearchParams(String(init.body))));
+    return Response.json({ sid: 'SM1', status: 'queued' });
+  };
+  try {
+    await say('dana', 'Join GRPGRP33');
+    assert.equal(sent.length, 0);
+    await say('dana', 'Join SAMSAM22');
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].To, 'whatsapp:+15550001111');
+    assert.deepEqual(JSON.parse(sent[0].ContentVariables), { 1: 'Dana Levi' });
+    await say('dana', 'undo');
+    await say('dana', 'Join SAMSAM22');
+    assert.equal(sent.length, 1);
+  } finally {
+    globalThis.fetch = saved.fetch;
+    for (const [k, v] of [['TWILIO_ACCOUNT_SID', saved.sid], ['TWILIO_AUTH_TOKEN', saved.token]]) if (v === undefined) delete process.env[k]; else process.env[k] = v;
+  }
+});

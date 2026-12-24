@@ -1,0 +1,35 @@
+import { createClientFromRequest } from '../server/client.js';
+import { say } from '../server/agent/lang.js';
+import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
+
+const HOUR = 60 * 60 * 1000;
+
+// One follow-up from Dewey to people who joined over WhatsApp but haven't added a book.
+// It goes out within 24 hours of their last message, while Dewey may still write
+// freely: Meta would treat a "come back" template as marketing. Runs twice a day
+// (vercel.json), timed so everyone who joins gets one run in that window.
+Deno.serve(async (req) => {
+  try {
+    const api = createClientFromRequest(req);
+    const { WhatsappContact, Book } = api.asServiceRole.entities;
+    const now = Date.now();
+    const contacts = await WhatsappContact.filter({
+      last_inbound_at: { $gte: new Date(now - 23.5 * HOUR).toISOString() },
+      created_date: { $gte: new Date(now - 23.5 * HOUR).toISOString(), $lte: new Date(now - 2 * HOUR).toISOString() },
+    });
+
+    let sent = 0;
+    for (const c of contacts) {
+      if (c.stopped_at || hasInbox(c.user_email)) continue;
+      if ((await Book.filter({ owner_email: c.user_email }, null, 1)).length) continue;
+      const ok = await sendAlert(api, c.user_email, 'first_books', [], {
+        key: `first_books:${c.address}`,
+        text: (lang) => say(lang, 'Your shelf is still empty 📚 Lay a few books face down so the barcodes show, and send me a photo. I\'ll do the rest. This is the only time I\'ll remind you.'),
+      });
+      if (ok) sent++;
+    }
+    return Response.json({ sent, checked: contacts.length });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+});

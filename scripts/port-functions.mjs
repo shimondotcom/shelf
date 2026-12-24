@@ -11,7 +11,7 @@ const out = join(root, 'server');
 
 function convert(code) {
   code = code
-    .replace(/(['"])(?:\.\.\/)+server\/client\.js\1/g, `'../client.js'`)
+    .replace(/(['"])(?:\.\.\/)+server\/([\w/-]+)\.js\1/g, `'../$2.js'`)
     .replace(/(['"])\.\/shared\/([\w-]+)\.ts\1/g, `'../shared/$2.js'`)
     .replace(/(['"])\.\/([\w-]+)\.ts\1/g, `'./$2.js'`)
     .replace(/\bDeno\.serve\(/g, 'export default (');

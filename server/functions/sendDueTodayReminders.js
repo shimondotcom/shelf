@@ -3,6 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
+import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 async function sendEmail({ to, subject, html }) {
@@ -38,9 +39,16 @@ var stdin_default = (async (req) => {
       const lib = libraryMap[book.library_id];
       const lenderEmail = book.owner_email || lib?.owner_email;
       const borrowerName = book.borrower_name || book.borrower_email;
+      await sendAlert(
+        api,
+        book.borrower_email,
+        "due_today",
+        [book.title, book.owner_name || lib?.owner_name || "a friend"],
+        { key: `due_today:${book.id}:${book.due_date}` }
+      );
       const { t, subjectLine, renderEmail, greeting, bookCard, signoff } = emailKit(await emailLang(api, book.borrower_email, lenderEmail));
       const lenderName = book.owner_name || lib?.owner_name || t("your friend");
-      await sendEmail({
+      if (hasInbox(book.borrower_email)) await sendEmail({
         to: book.borrower_email,
         subject: subjectLine(t('"{title}" is due back today', { title: book.title })),
         html: renderEmail({
@@ -58,7 +66,7 @@ var stdin_default = (async (req) => {
         })
       }).catch((e) => console.error(`Borrower due-today email failed for book ${book.id}`, e?.message));
       sent++;
-      if (lenderEmail) {
+      if (hasInbox(lenderEmail)) {
         const { t: t2, subjectLine: subjectLine2, renderEmail: renderEmail2, greeting: greeting2, bookCard: bookCard2 } = emailKit(await emailLang(api, lenderEmail));
         const lenderName2 = book.owner_name || lib?.owner_name || t2("your friend");
         await sendEmail({
