@@ -28,6 +28,8 @@
 
 import { parseConfirmation } from './parse.js';
 import { askedFor, handleFind, readOffer, handleOffer } from './find.js';
+import { readJoinCode } from '../shared/invites.js';
+import { readCommand, handleCommand, inviteNudge } from './invite.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
 // Shared share of two [l, t, r, b] boxes, relative to the smaller one.
@@ -40,7 +42,7 @@ function overlap(a, b) {
 }
 
 export { validIsbn };
-import { say, sayN, chooseLang } from './lang.js';
+import { say, sayN, chooseLang, HEBREW } from './lang.js';
 
 const MAX_LISTED = 12;
 
@@ -290,7 +292,7 @@ export async function handlePhoto(user, images, deps, state) {
   const shelf = !pending.length && (added.length || filled.length) ? say(lang, 'Your shelf: {url}', { url: deps.shelfUrl(user) }) : '';
   const replies = compose([lines.join('\n'), shelf], pending, lang);
   if (marked) replies[0] = { text: replies[0], image: marked };
-  return { state: { ...state, pending, recent_dupes: dupes }, replies };
+  return { state: { ...state, pending, recent_dupes: dupes }, replies, added: added.length };
 }
 
 // Free-form replies ("the second one is X", a voice note) go through the LLM when
@@ -367,7 +369,7 @@ export async function handleConfirmation(user, text, deps, state) {
   if (failed.length) parts.push(say(lang, failed.length === 1 ? "I couldn't save {titles}. I'll keep it on the list." : "I couldn't save {titles}. I'll keep them on the list.", { titles: list(failed, lang) }));
   if (!leftover.length) parts.push(say(lang, 'All done. Your shelf: {url}', { url: deps.shelfUrl(user) }));
 
-  return { state: { ...state, pending: leftover, recent_dupes: dupes.filter((d) => !copies.includes(d)) }, replies: compose(parts, leftover, lang) };
+  return { state: { ...state, pending: leftover, recent_dupes: dupes.filter((d) => !copies.includes(d)) }, replies: compose(parts, leftover, lang), added: added.length };
 }
 
 const WANTS_LINK = /^(link|web|website|site|login|log in|sign in|my shelf|shelf|open shelf)[.!?]*$/i;
@@ -382,6 +384,7 @@ const welcome = (user, lang) => [
 
 const help = (lang) => [
   say(lang, 'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").'),
+  say(lang, 'Text "books" to see what you can borrow, "invite" to add friends, or "start a group for" and a name for a whole group chat.'),
   say(lang, 'Best photo: about 6 books face down, barcodes showing, sent in HD.'),
 ].join('\n');
 
@@ -403,24 +406,32 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     said = [said, heard].filter(Boolean).join(' ');
   }
   // Answer in the language they wrote in (see lang.js).
-  const lang = chooseLang(said, state, who);
+  // An invite link's text was written by the link, not by them: "Join" doesn't mean English.
+  const lang = chooseLang(readJoinCode(said) && !HEBREW.test(said) ? '' : said, state, who);
   state.lang = lang;
   const user = { ...who, lang };
 
+  // Joining by invite link, browsing, inviting and groups (invite.js).
+  let command = !images.length && deps.joinByCode ? readCommand(said, state) : null;
+
   // A book they're looking for: "anyone have Piranesi?", or a voice note saying so.
-  const offerAnswer = !images.length && state.offer ? readOffer(said, state.offer) : null;
-  let wanted = !images.length && !offerAnswer && deps.findBooks ? askedFor(said) : null;
-  if (!wanted && !images.length && !offerAnswer && said && deps.findBooks && deps.classify && !state.pending?.length && !WANTS_LINK.test(said) && said.split(/\s+/).length >= 3) {
+  const offerAnswer = !images.length && !command && state.offer ? readOffer(said, state.offer) : null;
+  let wanted = !images.length && !command && !offerAnswer && deps.findBooks ? askedFor(said) : null;
+  if (!wanted && !images.length && !command && !offerAnswer && said && deps.findBooks && deps.classify && !state.pending?.length && !WANTS_LINK.test(said) && said.split(/\s+/).length >= 3) {
     const c = await deps.classify(said).catch(() => null);
     if (c?.intent === 'find_book' && c.title) wanted = { title: c.title, author: c.author || '' };
+    else if (deps.joinByCode && c?.intent === 'browse') command = { type: 'books' };
+    else if (deps.joinByCode && c?.intent === 'invite') command = { type: 'invite' };
+    else if (deps.joinByCode && c?.intent === 'start_group') command = { type: 'start_group', name: String(c.group_name || '').trim().slice(0, 60) };
   }
 
   let out;
-  if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state, replies: [welcome(user, lang)] };
+  if (command) out = await handleCommand(user, command, deps, state, { isNew });
+  else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state, replies: [welcome(user, lang)] };
   else if (images.length) {
     const quota = deps.usePhotoScans ? await deps.usePhotoScans(user, images.length) : { ok: true };
     out = quota.ok
-      ? await handlePhoto(user, images, deps, { ...state, offer: null })
+      ? await handlePhoto(user, images, deps, { ...state, offer: null, browse: null, naming_group: false })
       : { state, replies: [await scanLimitReply(user, quota.limit, deps)] };
   }
   else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);
@@ -430,6 +441,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   } else if (said && (state.pending?.length || state.recent_dupes?.length)) out = await handleConfirmation(user, said, deps, state);
   else if (audio && !heard) out = { state, replies: [say(lang, "Sorry, I couldn't make out that voice note. Try again, or type it.")] };
   else out = { state, replies: [help(lang)] };
+  if (out.added && !out.state.pending?.length) {
+    const nudge = await inviteNudge(user, deps, out.state).catch((e) => { console.error('agent inviteNudge', e.message); return null; });
+    if (nudge) out = { state: nudge.state, replies: [...out.replies, ...nudge.replies] };
+  }
   await deps.saveState(user, { ...out.state, updated_at: new Date().toISOString() });
   if (!heard) return { replies: out.replies };
   const [first, ...more] = out.replies;

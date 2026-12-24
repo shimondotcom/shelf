@@ -12,6 +12,7 @@
 import { randomUUID } from 'node:crypto';
 import { createEntities } from '../../lib/entities.js';
 import { admin } from '../client.js';
+import { readJoinCode } from '../shared/invites.js';
 import { LINK_TTL_MS, newLinkCode, readLinkCode } from '../shared/whatsapp.js';
 import { chooseLang, say } from './lang.js';
 import { e164, isPhoneOnlyEmail, linkedUser } from './identity.js';
@@ -147,7 +148,8 @@ export async function askAboutClaim({ from, text = '', media = [], audio = [] },
   const lang = chooseLang(text, {}, claim);
   return [
     say(lang, "Hi, I'm Dewey 🤓 from Shelf. This number is on the web account {email}. Is that you?", { email: maskEmail(claim.email) }),
-    media.length || audio.length
+    // Their message isn't kept while we ask, and an invite link's "Join …" matters.
+    media.length || audio.length || readJoinCode(text)
       ? say(lang, 'Reply yes to use that shelf here, or no to start a new one. Then send that again.')
       : say(lang, 'Reply yes to use that shelf here, or no to start a new one.'),
   ].join('\n\n');

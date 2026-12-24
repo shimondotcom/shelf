@@ -9,6 +9,18 @@ const APP_URL = () => (Deno.env.get("APP_URL") || "https://shelf.is").replace(/\
 
 export const normEmail = (email) => (email || "").trim().toLowerCase();
 
+// WhatsApp-only accounts have a placeholder address made of their phone number. Other
+// members never get to see it; people still see their own.
+const PHONE_DOMAIN = "@phone.shelf.is";
+export const publicEmail = (email, viewer = null) =>
+  normEmail(email).endsWith(PHONE_DOMAIN) && normEmail(email) !== normEmail(viewer) ? "" : email;
+
+// A name fit to show others. Some records fall back to the email address as the name.
+export const publicName = (name, fallback) => {
+  const n = String(name || "").trim();
+  return !n || n.includes("@") ? fallback : n;
+};
+
 export function newToken() {
   return crypto.randomUUID().replace(/-/g, "");
 }

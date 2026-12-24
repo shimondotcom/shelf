@@ -25,6 +25,7 @@ Deno.serve(async (req) => {
       patch.join_token = newToken();
       patch.join_token_created_at = new Date().toISOString();
       patch.join_link_active = true;
+      patch.dewey_code = null; // the WhatsApp link stops working too; a new one is made when next asked for
     }
 
     if (Object.keys(patch).length === 0) {
