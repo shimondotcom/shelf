@@ -110,7 +110,8 @@ export async function loanForReview(entities, reviewerEmail, { about, loanId, bo
   return me && normEmail(reviewer.email) === me ? { loan, reviewer, reviewee } : null;
 }
 
-// Someone's ratings as a borrower and as a lender, for their profile.
+// Someone's one score for their profile: the average of every review they got, whether they
+// were borrowing or lending. Being on time is about books they borrowed.
 export async function ratingsOf(entities, email) {
   const me = normEmail(email);
   const reviews = me ? await byEmail(entities.Review, "reviewee_email", me) : [];
@@ -118,13 +119,11 @@ export async function ratingsOf(entities, email) {
   const key = (r) => `${normEmail(r.reviewer_email)} ${r.book_id}`;
   const withLoan = new Set(reviews.filter((r) => r.lending_history_id).map(key));
   const counted = reviews.filter((r) => r.lending_history_id || !withLoan.has(key(r)));
-  const summary = (role) => {
-    const own = counted.filter((r) => reviewAbout(r) === role && r.rating);
-    return {
-      count: own.length,
-      average: own.length ? own.reduce((sum, r) => sum + r.rating, 0) / own.length : null,
-      always_on_time: own.length > 0 && own.every((r) => r.returned_on_time),
-    };
+  const rated = counted.filter((r) => r.rating);
+  const borrowing = rated.filter((r) => reviewAbout(r) === "borrower");
+  return {
+    count: rated.length,
+    average: rated.length ? rated.reduce((sum, r) => sum + r.rating, 0) / rated.length : null,
+    always_on_time: borrowing.length > 0 && borrowing.every((r) => r.returned_on_time),
   };
-  return { borrower: summary("borrower"), lender: summary("lender") };
 }

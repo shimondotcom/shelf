@@ -1,7 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { ratingsOf } from "./shared/history.ts";
 
-// The signed-in person's ratings as a borrower and as a lender.
+// The signed-in person's score, from lending and borrowing together.
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
