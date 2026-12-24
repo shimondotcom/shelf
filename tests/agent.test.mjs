@@ -398,8 +398,8 @@ test('the welcome buttons: find a book, lend my books, and then the other', asyn
   const user = { id: 'u1', email: 'd@example.com' };
   const find = await handleMessage({ user, text: 'Find a book', payload: 'dewey:find' }, deps);
   assert.match(find.replies[0], /Tell me a title or an author/);
-  await handleMessage({ user, text: 'Dune' }, deps); // a bare title isn't a question; help
-  await handleMessage({ user, text: 'anyone have Dune?' }, deps);
+  const bare = await handleMessage({ user, text: 'Dune' }, deps); // the answer to "tell me a title"
+  assert.match(bare.replies[0], /Sam has Dune/);
   const yes = await handleMessage({ user, text: 'yes' }, deps);
   assert.match(yes.replies[0], /Asked Sam for Dune/);
   assert.match(yes.replies[1], /Text "lend"/);

@@ -407,6 +407,7 @@ const lendTip = (lang) => say(lang, "Lay about 6 books face down so the backs sh
 async function findIntro(user, deps, state) {
   const { lang } = user;
   const ask = say(lang, 'Tell me a title or an author, and I\'ll see who has it.');
+  state = { ...state, awaiting_title: true };
   if (!deps.joinByCode) return { state, replies: [ask] };
   const r = await handleCommand(user, { type: 'books' }, deps, state);
   const { alone } = deps.availableBooks ? await deps.availableBooks(user, {}).catch(() => ({})) : {};
@@ -464,6 +465,14 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // A book they're looking for: "anyone have Piranesi?", or a voice note saying so.
   const offerAnswer = !images.length && !deposit && !command && state.offer ? readOffer(said, state.offer) : null;
   let wanted = !images.length && !deposit && !command && !offerAnswer && deps.findBooks ? askedFor(said) : null;
+  // The answer to "Tell me a title or an author": a bare "Dune" is the title.
+  const awaiting = state.awaiting_title;
+  state.awaiting_title = false;
+  if (!wanted && awaiting && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks
+    && !/^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה)[.!? ]*$/i.test(said) && !GREETING.test(said) && !WANTS_LINK.test(said)) {
+    const by = said.replace(/[?.!]+$/, '').match(/^(.+?)\s+(?:by|מאת|של)\s+(.+)$/i);
+    wanted = by ? { title: by[1].trim(), author: by[2].trim() } : { title: said.replace(/[?.!]+$/, '').trim(), author: '' };
+  }
   if (!wanted && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks && deps.classify && !state.pending?.length && !WANTS_LINK.test(said) && said.split(/\s+/).length >= 3) {
     const c = await deps.classify(said).catch(() => null);
     if (c?.intent === 'find_book' && c.title) wanted = { title: c.title, author: c.author || '' };
