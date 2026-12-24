@@ -49,6 +49,10 @@
       "schedule": "0 19 * * *"
     },
     {
+      "path": "/api/cron/dewey-report",
+      "schedule": "0 7 * * 1"
+    },
+    {
       "path": "/api/cron/deposits",
       "schedule": "0 8 * * *"
     }

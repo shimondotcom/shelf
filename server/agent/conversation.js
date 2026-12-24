@@ -26,6 +26,7 @@
 //   signInLink(user, next?)         -> optional; one-tap sign-in link, sent when they text "link"
 //   depositState, askDeposit        -> optional; deposits for lending to strangers (see deposit.js)
 //   usePhotoScans(user, count)      -> optional; { ok, limit } plan check before reading photos (Shelf Plus)
+//   record(user, { kind, text })    -> optional; notes what the message led to (learn.js)
 
 import { parseConfirmation } from './parse.js';
 import { askedFor, handleFind, readOffer, handleOffer } from './find.js';
@@ -327,8 +328,8 @@ export async function handleConfirmation(user, text, deps, state) {
   const dupes = state.recent_dupes || [];
   const actions = await readReply(text, pending, dupes, deps);
   if (!actions) {
-    if (!pending.length) return { state, replies: [say(lang, "Sorry, I didn't follow. Send me a photo of your books, or tell me which of the skipped ones is a second copy.")] };
-    return { state, replies: compose([say(lang, "Sorry, I didn't follow.")], pending, lang) };
+    if (!pending.length) return { state, kind: 'unclear', replies: [say(lang, "Sorry, I didn't follow. Send me a photo of your books, or tell me which of the skipped ones is a second copy.")] };
+    return { state, kind: 'unclear', replies: compose([say(lang, "Sorry, I didn't follow.")], pending, lang) };
   }
 
   const decided = new Map(); // index -> { add: book } | { skip: true }
@@ -377,6 +378,7 @@ export async function handleConfirmation(user, text, deps, state) {
 const WANTS_LINK = /^(link|web|website|site|login|log in|sign in|my shelf|shelf|open shelf)[.!?]*$/i;
 
 // "Hi Dewey" / "היי דיואי": a greeting, which gets the welcome rather than help.
+const HELP = /^(?:help|menu|\?+|what can you do|עזרה|תפריט|מה אתה יודע לעשות)[?.! ]*$/i;
 const GREETING = /^(hi|hey|hello|hiya|shalom|היי|הי|שלום|אהלן|הלו)(\s+(dewey|there|דיואי))?[\s!.?🤓👋]*$/i;
 
 // The first message: what Shelf is, then a choice of finding a book or lending yours.
@@ -479,7 +481,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (choice === 'dewey:find') out = await findIntro(user, deps, { ...state, offer: null, picked_find: true });
   else if (choice === 'dewey:lend') out = { state: { ...state, offer: null, picked_lend: true }, replies: [lendTip(lang)] };
   else if (command) out = await handleCommand(user, command, deps, state, { isNew });
-  else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state, replies: [welcome(lang)] };
+  else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state, kind: 'hello', replies: [welcome(lang)] };
   else if (images.length) {
     const quota = deps.usePhotoScans ? await deps.usePhotoScans(user, images.length) : { ok: true };
     out = quota.ok
@@ -489,10 +491,15 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);
   else if (wanted) out = await handleFind(user, wanted, deps, state);
   else if (WANTS_LINK.test(said) && deps.signInLink) {
-    out = { state, replies: [say(lang, "Here's your shelf on the web (the link signs you in, so don't share it): {url}", { url: await deps.signInLink(user) })] };
+    out = { state, kind: 'link', replies: [say(lang, "Here's your shelf on the web (the link signs you in, so don't share it): {url}", { url: await deps.signInLink(user) })] };
   } else if (said && (state.pending?.length || state.recent_dupes?.length)) out = await handleConfirmation(user, said, deps, state);
-  else if (audio && !heard) out = { state, replies: [say(lang, "Sorry, I couldn't make out that voice note. Try again, or type it.")] };
-  else out = { state, replies: [help(lang)] };
+  else if (audio && !heard) out = { state, kind: 'unheard', replies: [say(lang, "Sorry, I couldn't make out that voice note. Try again, or type it.")] };
+  else out = { state, kind: !said || HELP.test(said) ? 'help' : 'unclear', replies: [help(lang)] };
+  // What this message led to, for getting better (learn.js). handleFind, handleOffer
+  // and handleConfirmation say so themselves.
+  const kind = out.kind || (deposit ? 'deposit' : choice ? choice.replace('dewey:', '') : command ? command.type : images.length ? 'photo'
+    : state.pending?.length || state.recent_dupes?.length ? 'confirm' : 'chat');
+  const added = !!out.added;
   if (out.added && !out.state.pending?.length) {
     const nudge = await inviteNudge(user, deps, out.state).catch((e) => { console.error('agent inviteNudge', e.message); return null; });
     if (nudge) out = { state: nudge.state, replies: [...out.replies, ...nudge.replies] };
@@ -501,6 +508,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // They came to find a book and asked someone for one: now offer lending, once.
   if (out.asked && !out.state.picked_lend && !out.state.offered_lend) out = { state: { ...out.state, offered_lend: true }, replies: [...out.replies, offerLend(lang)] };
   await deps.saveState(user, { ...out.state, updated_at: new Date().toISOString() });
+  if (deps.record) {
+    await deps.record(user, { kind, text: kind === 'find_none' ? wanted?.title : said });
+    if (added) await deps.record(user, { kind: 'added_books' });
+  }
   if (!heard) return { replies: out.replies };
   const [first, ...more] = out.replies;
   const prefix = say(lang, '(Heard: "{heard}")', { heard });

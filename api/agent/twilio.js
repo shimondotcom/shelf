@@ -45,6 +45,7 @@ async function respond(inbound, user, isNew) {
     if (notice) await sendMessage({ to: inbound.from, from: inbound.to, body: notice });
   } catch (e) {
     console.error('agent twilio', e);
+    await shelfDeps.record(user, { kind: 'error' });
     const lang = chooseLang(inbound.text, {}, user);
     await sendMessage({ to: inbound.from, from: inbound.to, body: say(lang, 'Sorry, something went wrong on my end. Try that again in a minute.') }).catch(() => {});
   }

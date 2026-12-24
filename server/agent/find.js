@@ -60,6 +60,7 @@ export async function handleFind(user, query, deps, state) {
   if (free.length === 1) {
     const o = free[0];
     return {
+      kind: 'find_free',
       state: { ...state, offer: { kind: 'borrow', options: [o] } },
       replies: [say(lang, '📚 {who} has {name}. Want me to ask to borrow it?', { who: who(o), name })],
     };
@@ -67,6 +68,7 @@ export async function handleFind(user, query, deps, state) {
   if (free.length > 1) {
     const shown = free.slice(0, 5);
     return {
+      kind: 'find_free',
       state: { ...state, offer: { kind: 'borrow', options: shown } },
       replies: [[sayN(lang, free.length, '📚 {count} person you know has {name}:', '📚 {count} people you know have {name}:', { name }),
         ...shown.map((o, i) => `${i + 1}. ${who(o)}`),
@@ -76,6 +78,7 @@ export async function handleFind(user, query, deps, state) {
   if (out.length) {
     const o = out[0];
     return {
+      kind: 'find_lent',
       state: { ...state, offer: deps.watchBook ? { kind: 'watch', options: [o] } : null },
       replies: [[say(lang, "{who} has {name}, but it's lent out right now.", { who: who(o), name }), deps.watchBook ? say(lang, "Want me to tell you when it's back?") : ''].filter(Boolean).join(' ')],
     };
@@ -83,7 +86,7 @@ export async function handleFind(user, query, deps, state) {
   const lines = [say(lang, 'None of your friends or groups has {name} yet.', { name })];
   if (elsewhere) lines.push(sayN(lang, elsewhere, "{count} other person on Shelf has it. I can't ask them for you yet, but it's coming.", "{count} other people on Shelf have it. I can't ask them for you yet, but it's coming."));
   else lines.push(say(lang, 'Nobody else on Shelf has it either.'));
-  return { state: { ...state, offer: null }, replies: [lines.join(' ')] };
+  return { kind: 'find_none', state: { ...state, offer: null }, replies: [lines.join(' ')] };
 }
 
 // A reply to "Want me to ask to borrow it?": yes, no, or a number.
@@ -107,17 +110,17 @@ export async function handleOffer(user, answer, deps, state) {
   const offer = state.offer;
   // A list of available books stays on offer, so they can ask for several.
   const next = { ...state, offer: offer.browse && offer.options.length > 1 && !answer.no ? offer : null };
-  if (answer.no) return { state: next, replies: [say(lang, "OK, I won't ask.")] };
+  if (answer.no) return { kind: 'offer_no', state: next, replies: [say(lang, "OK, I won't ask.")] };
   const o = answer.pick;
   try {
     if (offer.kind === 'watch') {
       await deps.watchBook(user, o);
-      return { state: next, replies: [say(lang, "✓ I'll tell you when {title} is back.", { title: o.title.split(':')[0] })] };
+      return { kind: 'watch', state: next, replies: [say(lang, "✓ I'll tell you when {title} is back.", { title: o.title.split(':')[0] })] };
     }
     await deps.requestBorrow(user, o);
-    return { asked: true, state: next, replies: [say(lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: o.owner, title: o.title.split(':')[0] })] };
+    return { asked: true, kind: 'borrow_request', state: next, replies: [say(lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: o.owner, title: o.title.split(':')[0] })] };
   } catch (e) {
     console.error('agent offer', e.message);
-    return { state: next, replies: [say(lang, "Sorry, I couldn't send that: {error}", { error: e.message })] };
+    return { kind: 'error', state: next, replies: [say(lang, "Sorry, I couldn't send that: {error}", { error: e.message })] };
   }
 }
