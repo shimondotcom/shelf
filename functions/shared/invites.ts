@@ -142,7 +142,7 @@ export async function joinPage(entities, rawCode) {
   const from = inviter && !inviter.disabled ? firstName(inviter) : "";
   const club = group?.join_link_active ? plain(group.name) : "";
   const text = encodeURIComponent(joinText(code, locale, { from, group: club }));
-  return { locale, from, group: club, chatUrl: `https://wa.me/${DEWEY_NUMBER()}?text=${text}` };
+  return { locale, from, group: club, photo: (club && group.photo_url) || null, chatUrl: `https://wa.me/${DEWEY_NUMBER()}?text=${text}` };
 }
 
 // Forwarded to friends, so it's in the sender's own language (the chat's, or users.locale).

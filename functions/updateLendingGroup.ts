@@ -1,7 +1,9 @@
-import { createClientFromRequest } from '../server/client.js';
+import { admin as service, createClientFromRequest } from '../server/client.js';
 import { adminMembership, newToken, normEmail } from "./shared/groups.ts";
+import { deleteGroupPhoto, takeGroupPhoto } from "./shared/groupPhoto.ts";
 
-// Admin-only group settings: rename, re-describe, and manage the join link.
+// Admin-only group settings: rename, re-describe, set the photo (photo_url: a file the admin
+// uploaded, or null to remove it), and manage the join link.
 // Regenerating the link invalidates the previous one immediately.
 Deno.serve(async (req) => {
   try {
@@ -9,7 +11,7 @@ Deno.serve(async (req) => {
     const user = await api.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { group_id, name, description, join_link_active, regenerate_link } = await req.json();
+    const { group_id, name, description, photo_url, join_link_active, regenerate_link } = await req.json();
     if (!group_id) return Response.json({ error: 'Missing group_id' }, { status: 400 });
 
     const admin = await adminMembership(api, group_id, normEmail(user.email));
@@ -28,11 +30,19 @@ Deno.serve(async (req) => {
       patch.dewey_code = null; // the WhatsApp link stops working too; a new one is made when next asked for
     }
 
+    const photos = service.storage.from('covers');
+    const before = photo_url === undefined ? null : await api.asServiceRole.entities.LendingGroup.get(group_id);
+    if (before) {
+      patch.photo_url = photo_url ? await takeGroupPhoto(photos, user, before, photo_url) : null;
+      if (photo_url && !patch.photo_url) return Response.json({ error: 'Invalid photo' }, { status: 400 });
+    }
+
     if (Object.keys(patch).length === 0) {
       return Response.json({ error: 'Nothing to update.' }, { status: 400 });
     }
 
     const group = await api.asServiceRole.entities.LendingGroup.update(group_id, patch);
+    if (before) await deleteGroupPhoto(photos, before);
 
     // Keep the denormalized group name readable everywhere it is shown.
     if (patch.name) {

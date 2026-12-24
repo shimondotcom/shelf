@@ -1,16 +1,24 @@
 import { useState } from "react";
-import { ShieldCheck, Shield, UserMinus } from "lucide-react";
+import { MoreHorizontal, ShieldCheck, Shield, UserMinus } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { t } from "@/i18n";
-import { personName } from "@/lib/personName";
+import { personName, shownEmail } from "@/lib/personName";
 
-// Members list with the admin controls. A group always keeps one admin.
+// Members list. Admins get a menu on each row, except the last admin: a group always keeps one.
 export default function GroupMembers({ members, isAdmin, onChanged }) {
   const confirm = useConfirm();
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState(null);
+
+  const admins = members.filter((m) => m.role === "admin").length;
 
   const act = async (membership, action) => {
     if (action === "remove") {
@@ -38,62 +46,42 @@ export default function GroupMembers({ members, isAdmin, onChanged }) {
       {error && <p className="text-sm text-destructive">{error}</p>}
       <ul className="divide-y divide-border border border-border rounded-xl bg-card overflow-hidden">
         {members.map((m) => (
-          <li
-            key={m.id}
-            className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
-          >
-            <div className="min-w-0">
+          <li key={m.id} className="flex items-center gap-3 px-4 py-3">
+            <div className="min-w-0 flex-1">
               <p className="text-sm font-medium break-words">
                 {personName(m.user_name, m.user_email) || t("A member")}
                 {m.isMe && <span className="text-muted-foreground font-normal"> {t("(you)")}</span>}
               </p>
-              <p className="text-xs text-muted-foreground break-all">{m.user_email}</p>
+              <p className="text-xs text-muted-foreground break-all">{shownEmail(m.user_email)}</p>
             </div>
-
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
-              {m.role === "admin" ? (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-full bg-primary/10 text-primary">
-                  <ShieldCheck className="w-3 h-3" /> {t("Admin")}
-                </span>
-              ) : (
-                <span className="text-[11px] text-muted-foreground">{t("Member")}</span>
-              )}
-
-              {isAdmin && (
-                <>
-                  {m.role === "admin" ? (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-7 px-2 text-xs"
-                      disabled={busyId === m.id}
-                      onClick={() => act(m, "demote")}
-                    >
-                      {t("Make member")}
-                    </Button>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-7 px-2 text-xs gap-1"
-                      disabled={busyId === m.id}
-                      onClick={() => act(m, "promote")}
-                    >
-                      <Shield className="w-3 h-3" /> {t("Make admin")}
-                    </Button>
-                  )}
+            {m.role === "admin" && (
+              <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-full bg-primary/10 text-primary">
+                <ShieldCheck className="w-3 h-3" /> {t("Admin")}
+              </span>
+            )}
+            {isAdmin && (m.role !== "admin" || admins > 1) && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
                   <Button
-                    size="sm"
+                    size="icon"
                     variant="ghost"
-                    className="h-7 px-2 text-xs text-destructive hover:text-destructive gap-1"
+                    className="shrink-0 h-8 w-8 -me-2 text-muted-foreground"
                     disabled={busyId === m.id}
-                    onClick={() => act(m, "remove")}
+                    aria-label={t("Options for {title}", { title: personName(m.user_name, m.user_email) || t("A member") })}
                   >
-                    <UserMinus className="w-3 h-3" /> {t("Remove")}
+                    <MoreHorizontal className="w-4 h-4" />
                   </Button>
-                </>
-              )}
-            </div>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-44">
+                  <DropdownMenuItem onClick={() => act(m, m.role === "admin" ? "demote" : "promote")}>
+                    <Shield className="w-4 h-4 me-2" /> {m.role === "admin" ? t("Make member") : t("Make admin")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => act(m, "remove")} className="text-destructive focus:text-destructive">
+                    <UserMinus className="w-4 h-4 me-2" /> {t("Remove")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </li>
         ))}
       </ul>

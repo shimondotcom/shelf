@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
     if (action === 'resolve') {
       return Response.json({
         kind: invitation ? 'invite' : 'link',
-        group: { id: group.id, name: group.name, description: group.description || '' },
+        group: { id: group.id, name: group.name, description: group.description || '', photo_url: group.photo_url || null },
         invitation: invitation
           ? { id: invitation.id, status: invitation.status, invited_name: invitation.invited_name || '' }
           : null,

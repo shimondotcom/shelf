@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, Check, Link2, RefreshCw, Loader2, Mail } from "lucide-react";
+import { ChevronDown, Copy, Check, Link2, RefreshCw, Loader2, Mail } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,8 +7,9 @@ import { useConfirm } from "@/components/ConfirmDialogProvider";
 import WhatsAppInvite from "@/components/WhatsAppInvite";
 import { t } from "@/i18n";
 
-// Admin controls: invite by email, share the join link, regenerate or turn it off.
-export default function GroupInvitePanel({ group, invitations, onChanged }) {
+// What the Invite button opens. WhatsApp first, then email. The web link, where an admin
+// approves each person, is folded away together with turning the links off.
+export default function GroupInvitePanel({ group, onChanged }) {
   const confirm = useConfirm();
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
@@ -77,34 +78,33 @@ export default function GroupInvitePanel({ group, invitations, onChanged }) {
 
       {/* Invite by email */}
       <div>
-        <h3 className="text-sm font-medium mb-1.5 inline-flex items-center gap-1.5">
-          <Mail className="w-4 h-4 text-muted-foreground" /> {t("Invite someone")}
-        </h3>
-        <p className="text-xs text-muted-foreground mb-2">
-          {t("Only admins can invite people.")}
+        <p className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
+          <Mail className="w-4 h-4 text-primary" /> {t("Invite someone by email")}
         </p>
-        <form onSubmit={sendInvite} className="flex flex-col sm:flex-row gap-2">
+        <form onSubmit={sendInvite} className="flex gap-2">
           <Input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="name@example.com"
-            className="sm:max-w-xs"
+            aria-label={t("Email")}
+            className="min-w-0"
           />
-          <Button type="submit" disabled={sending || !email.trim()} className="gap-1.5">
+          <Button type="submit" disabled={sending || !email.trim()} className="gap-1.5 shrink-0">
             {sending && <Loader2 className="w-4 h-4 animate-spin" />}
             {t("Send invite")}
           </Button>
         </form>
-        {notice && <p className="text-xs text-green-700 mt-2">{notice}</p>}
+        {notice && <p className="text-xs text-green-700 dark:text-green-400 mt-2">{notice}</p>}
       </div>
 
       {/* Shareable link */}
-      <div>
-        <h3 className="text-sm font-medium mb-1.5 inline-flex items-center gap-1.5">
+      <details open={!group.join_link_active || undefined} className="group border-t border-border pt-4">
+        <summary className="flex items-center gap-1.5 text-sm font-medium cursor-pointer list-none [&::-webkit-details-marker]:hidden">
           <Link2 className="w-4 h-4 text-muted-foreground" /> {t("Shareable join link")}
-        </h3>
-        <p className="text-xs text-muted-foreground mb-2">
+          <ChevronDown className="w-4 h-4 ms-auto text-muted-foreground transition-transform group-open:rotate-180" />
+        </summary>
+        <p className="text-xs text-muted-foreground mt-2 mb-2">
           {t("Anyone with this link can ask to join, and you approve each request. Turning it off or replacing it does the same to the WhatsApp link.")}
         </p>
 
@@ -141,22 +141,7 @@ export default function GroupInvitePanel({ group, invitations, onChanged }) {
             </Button>
           </div>
         )}
-      </div>
-
-      {/* Pending invitations */}
-      {invitations.length > 0 && (
-        <div>
-          <h3 className="text-sm font-medium mb-1.5">{t("Invited, not joined yet")}</h3>
-          <ul className="text-sm text-muted-foreground space-y-1">
-            {invitations.map((i) => (
-              <li key={i.id} className="truncate">
-                {i.invited_name ? `${i.invited_name} — ` : ""}
-                {i.invited_email}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      </details>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
     </div>

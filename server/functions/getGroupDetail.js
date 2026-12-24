@@ -35,13 +35,16 @@ var stdin_default = (async (req) => {
       library_id: b.library_id,
       isbn: b.isbn,
       description: b.description,
-      subjects: b.subjects
+      subjects: b.subjects,
+      published_year: b.published_year,
+      created_date: b.created_date
     }));
     return Response.json({
       group: {
         id: group.id,
         name: group.name,
         description: group.description || "",
+        photo_url: group.photo_url || null,
         join_link_active: !!group.join_link_active,
         join_token: isAdmin ? group.join_token : null
       },

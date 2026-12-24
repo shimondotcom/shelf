@@ -1,8 +1,7 @@
-import { useRef, useState } from "react";
 import { Camera, Loader2, User } from "lucide-react";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
-import { squarePhoto } from "@/lib/squarePhoto";
+import { usePhotoPicker } from "@/hooks/usePhotoPicker";
 import { t } from "@/i18n";
 
 const LINK = "text-xs font-medium hover:underline disabled:opacity-60";
@@ -11,43 +10,14 @@ const LINK = "text-xs font-medium hover:underline disabled:opacity-60";
 // `children` go next to it, above the buttons.
 export default function ProfilePhoto({ children }) {
   const { user, updateUser } = useAuth();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-  const inputRef = useRef(null);
-
-  const save = async (file) => {
-    setBusy(true);
-    setError(null);
-    try {
-      updateUser({ avatar_url: await api.auth.savePhoto(file) });
-    } catch (e) {
-      console.error("Could not save the profile photo:", e);
-      setError(t("Couldn't save your photo. Please try again."));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleFile = async (e) => {
-    const picked = e.target.files?.[0];
-    e.target.value = ""; // so the same file can be picked again
-    if (!picked) return;
-    let photo;
-    try {
-      photo = await squarePhoto(picked);
-    } catch {
-      setError(t("We couldn't open that picture. Try a JPG or PNG."));
-      return;
-    }
-    await save(photo);
-  };
-
-  const pick = () => inputRef.current?.click();
+  const { busy, error, pick, remove, input } = usePhotoPicker(async (file) => {
+    updateUser({ avatar_url: await api.auth.savePhoto(file) });
+  });
   const label = user.avatar_url ? t("Change photo") : t("Add a photo");
 
   return (
     <>
-      <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+      {input}
       {/* The text button below does the same, so keyboards and screen readers skip this one */}
       <button
         type="button"
@@ -69,7 +39,7 @@ export default function ProfilePhoto({ children }) {
         <div className="flex flex-wrap gap-x-4 mt-1.5">
           <button type="button" className={`${LINK} text-primary`} onClick={pick} disabled={busy}>{busy ? t("Saving…") : label}</button>
           {user.avatar_url && !busy && (
-            <button type="button" className={`${LINK} text-muted-foreground`} onClick={() => save(null)}>{t("Remove photo")}</button>
+            <button type="button" className={`${LINK} text-muted-foreground`} onClick={remove}>{t("Remove photo")}</button>
           )}
         </div>
         {error && <p role="alert" className="mt-1 text-xs text-destructive">{error}</p>}

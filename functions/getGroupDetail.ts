@@ -47,6 +47,8 @@ Deno.serve(async (req) => {
         isbn: b.isbn,
         description: b.description,
         subjects: b.subjects,
+        published_year: b.published_year,
+        created_date: b.created_date,
       }));
 
     return Response.json({
@@ -54,6 +56,7 @@ Deno.serve(async (req) => {
         id: group.id,
         name: group.name,
         description: group.description || '',
+        photo_url: group.photo_url || null,
         join_link_active: !!group.join_link_active,
         join_token: isAdmin ? group.join_token : null,
       },
