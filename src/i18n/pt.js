@@ -381,6 +381,7 @@ export const messages = {
   "Reading your books… this takes about half a minute.": "Lendo seus livros… leva cerca de meio minuto.",
   "We couldn't read any books in that photo. Try again closer, in good light, with the barcodes on the backs showing.": "Não conseguimos ler nenhum livro nessa foto. Tente mais de perto, com boa luz e os códigos de barras à vista.",
   "Snap a photo of your books": "Fotografe seus livros",
+  "Example: six books lying face down with their barcodes showing": "Exemplo: seis livros virados para baixo com o código de barras à mostra",
   "Lay your books face down so the barcodes on the backs show, and take a clear photo. We'll read the barcodes and identify each book.": "Coloque os livros virados para baixo, com os códigos de barras à vista, e tire uma foto nítida. Leremos os códigos para identificar cada livro.",
   "For best results, photograph <0>about 6 books</0> at a time.": "Para melhores resultados, fotografe <0>cerca de 6 livros</0> por vez.",
   "Something went wrong scanning your shelf. Please try again.": "Algo deu errado ao escanear sua estante. Tente de novo.",
