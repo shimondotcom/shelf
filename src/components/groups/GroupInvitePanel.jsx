@@ -4,6 +4,7 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import WhatsAppInvite from "@/components/WhatsAppInvite";
 import { t } from "@/i18n";
 
 // Admin controls: invite by email, share the join link, regenerate or turn it off.
@@ -71,13 +72,16 @@ export default function GroupInvitePanel({ group, invitations, onChanged }) {
 
   return (
     <div className="space-y-6">
+      {/* Keyed by the join link, so replacing or turning that off clears the shown message */}
+      {group.join_link_active && <WhatsAppInvite key={group.join_token} groupId={group.id} />}
+
       {/* Invite by email */}
       <div>
         <h3 className="text-sm font-medium mb-1.5 inline-flex items-center gap-1.5">
           <Mail className="w-4 h-4 text-muted-foreground" /> {t("Invite someone")}
         </h3>
         <p className="text-xs text-muted-foreground mb-2">
-          {t("Only admins can invite, and everyone who joins needs an admin to approve them.")}
+          {t("Only admins can invite people.")}
         </p>
         <form onSubmit={sendInvite} className="flex flex-col sm:flex-row gap-2">
           <Input
@@ -101,7 +105,7 @@ export default function GroupInvitePanel({ group, invitations, onChanged }) {
           <Link2 className="w-4 h-4 text-muted-foreground" /> {t("Shareable join link")}
         </h3>
         <p className="text-xs text-muted-foreground mb-2">
-          {t("Anyone with this link can ask to join. You still approve each request.")}
+          {t("Anyone with this link can ask to join, and you approve each request. Turning it off or replacing it does the same to the WhatsApp link.")}
         </p>
 
         {group.join_link_active ? (

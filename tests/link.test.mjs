@@ -82,6 +82,7 @@ test('a code waiting for one number is no use to another', async () => {
 test('a number typed on a profile needs its owner to agree', async () => {
   const yes = fakeStore();
   assert.match(await askAboutClaim({ from }, bob, yes), /b•••@example\.com.*Is that you/);
+  assert.match(await askAboutClaim({ from, text: 'Join K7QP2MX4' }, bob, yes), /Then send that again/); // an invite link
   await send(yes, 'כן');
   assert.equal(yes.current, bob);
 

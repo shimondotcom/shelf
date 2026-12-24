@@ -20,6 +20,7 @@ var stdin_default = (async (req) => {
       patch.join_token = newToken();
       patch.join_token_created_at = (/* @__PURE__ */ new Date()).toISOString();
       patch.join_link_active = true;
+      patch.dewey_code = null;
     }
     if (Object.keys(patch).length === 0) {
       return Response.json({ error: "Nothing to update." }, { status: 400 });

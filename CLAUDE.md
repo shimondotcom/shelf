@@ -16,6 +16,7 @@ Stack: React + Vite on **Vercel**, **Supabase** (Postgres, auth, storage), **Res
   - New functions are reachable at `POST /api/fn/<name>`. Functions that send bulk email or run on a schedule must be added to `INTERNAL_ONLY` in `server/access.js`.
 - **Scheduled jobs:** schedules in `vercel.json` → `api/cron/[job].js` → mapping in `server/access.js` (`CRON_JOBS`). They only run in production when `CRONS_ENABLED=true`.
 - **Waitlist trigger:** Postgres trigger `books_status_hook` → `POST /api/hooks/entity` (secret in `migration.settings`) → `server/extra/entityHook.js`.
+- **Dewey (WhatsApp agent):** `server/agent/`. Invite links, joining and "what can I borrow" live in `functions/shared/invites.ts`, shared by the chat (`server/agent/invite.js`) and the website (`getInviteLink`). A group's WhatsApp link joins at once; its web link still asks an admin. Never show other members a `@phone.shelf.is` address (`publicEmail`).
 - **Database:** Supabase project `shelf` (ref `uaxgvfogsennfnrrtvmr`, eu-central-1). Schema and RLS in `supabase/migrations/`.
   - Browser traffic uses the custom domain `https://auth.shelf.is` (`VITE_SUPABASE_URL`); server functions use the `supabase.co` URL (`SUPABASE_URL`). Both work. The auth `storageKey` is pinned in `src/api/client.js` so changing the URL doesn't sign users out.
   - Every table has `id text`, `created_date`, `updated_date`, `created_by`, plus an `extra jsonb` column for fields not yet promoted to real columns.
