@@ -4,7 +4,6 @@ import { paragraph, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { depositNote } from "./shared/deposits.ts";
 import { hasInbox } from "./shared/whatsappAlerts.ts";
-import { personName } from "./shared/groups.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -104,9 +103,9 @@ Deno.serve(async (req) => {
           const dueDateFormatted = formatDate(book.due_date, dateOptions);
           await sendEmail({
             to: lenderEmail,
-            subject: subjectLine(t("\"{title}\" is due back from {borrowerName} in 3 days", { title: book.title, borrowerName: personName(book.borrower_name, book.borrower_email, t) })),
+            subject: subjectLine(t("\"{title}\" is due back from {borrowerName} in 3 days", { title: book.title, borrowerName: book.borrower_name || book.borrower_email })),
             html: renderEmail({
-              preheader: t("{borrowerName} is due to return \"{title}\" on {dueDate}.", { borrowerName: personName(book.borrower_name, book.borrower_email, t), title: book.title, dueDate: dueDateFormatted }),
+              preheader: t("{borrowerName} is due to return \"{title}\" on {dueDate}.", { borrowerName: book.borrower_name || book.borrower_email, title: book.title, dueDate: dueDateFormatted }),
               eyebrow: t("Due in 3 days"),
               heading: t("Your book is coming home soon"),
               bodyHtml:
@@ -116,7 +115,7 @@ Deno.serve(async (req) => {
                   title: book.title,
                   author: book.author,
                   cover: book.cover_image,
-                  metaHtml: [t("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(personName(book.borrower_name, book.borrower_email, t)) }), t("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) })],
+                  metaHtml: [t("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(book.borrower_name || book.borrower_email) }), t("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) })],
                 }) +
                 await depositNote(api, book, 'lender', kit),
               cta: { label: t("View my lent books"), url: `${appUrl}/dashboard?tab=lending` },
@@ -157,7 +156,7 @@ Deno.serve(async (req) => {
           const dueDateFormatted = formatDate(book.due_date, dateOptions);
           await sendEmail({
             to: lenderEmail,
-            subject: subjectLine(tn(daysOverdue, "\"{title}\" is {count} day overdue — borrowed by {borrowerName}", "\"{title}\" is {count} days overdue — borrowed by {borrowerName}", { title: book.title, borrowerName: personName(book.borrower_name, book.borrower_email, t) })),
+            subject: subjectLine(tn(daysOverdue, "\"{title}\" is {count} day overdue — borrowed by {borrowerName}", "\"{title}\" is {count} days overdue — borrowed by {borrowerName}", { title: book.title, borrowerName: book.borrower_name || book.borrower_email })),
             html: renderEmail({
               preheader: tn(daysOverdue, "\"{title}\" is {count} day overdue.", "\"{title}\" is {count} days overdue.", { title: book.title }),
               eyebrow: t("Overdue"),
@@ -169,7 +168,7 @@ Deno.serve(async (req) => {
                   author: book.author,
                   cover: book.cover_image,
                   metaHtml: [
-                    t("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(personName(book.borrower_name, book.borrower_email, t)) }),
+                    t("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(book.borrower_name || book.borrower_email) }),
                     tn(daysOverdue, "<strong>{count} day overdue</strong> (was due {dueDate})", "<strong>{count} days overdue</strong> (was due {dueDate})", { dueDate: esc(dueDateFormatted) }),
                   ],
                 }) +

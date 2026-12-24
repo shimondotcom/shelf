@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { useToast } from "@/components/ui/use-toast";
 import { locale, t } from "@/i18n";
-import { personName } from "@/lib/personName";
 
 export default function WaitlistList({ bookId, bookTitle, libraryId, onNotify }) {
   const confirm = useConfirm();
@@ -31,7 +30,7 @@ export default function WaitlistList({ bookId, bookTitle, libraryId, onNotify })
       if (res?.data?.error) throw new Error(res.data.error);
       setWaitlist(prev => prev.map(w => w.id === person.id ? { ...w, notified: true } : w));
       onNotify?.(person);
-      toast({ title: t("Email sent"), description: t("{name} knows \"{bookTitle}\" is available.", { name: personName(person.name, person.email), bookTitle }) });
+      toast({ title: t("Email sent"), description: t("{name} knows \"{bookTitle}\" is available.", { name: person.name || person.email, bookTitle }) });
     } catch (error) {
       console.error("Failed to send notification:", error);
       toast({ title: t("Couldn't send the email"), description: error?.response?.data?.error || error.message, variant: "destructive" });
@@ -74,7 +73,7 @@ export default function WaitlistList({ bookId, bookTitle, libraryId, onNotify })
                 {index + 1}
               </div>
               <div>
-                <p className="text-sm font-medium">{personName(person.name, person.email)}</p>
+                <p className="text-sm font-medium">{person.name || person.email}</p>
                 <p className="text-xs text-muted-foreground">
                   {t("Joined {createdDate}", { createdDate: new Date(person.created_date).toLocaleDateString(locale) })}
                   {person.notified && <> • {t("Notified")}</>}

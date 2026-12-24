@@ -1,5 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
-import { newToken, normEmail, publicEmail } from "./shared/groups.ts";
+import { newToken, normEmail } from "./shared/groups.ts";
 import { canStartGroup, planUrl } from "./shared/plans.ts";
 
 // Any Shelf member can start a group. They become its first admin.
@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
       name: cleanName,
       description: (description || '').trim(),
       owner_email: email,
-      owner_name: user.full_name || publicEmail(email),
+      owner_name: user.full_name || email,
       join_token: newToken(),
       join_link_active: true,
       join_token_created_at: new Date().toISOString(),
@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
       group_id: group.id,
       group_name: group.name,
       user_email: email,
-      user_name: user.full_name || publicEmail(email),
+      user_name: user.full_name || email,
       role: 'admin',
       status: 'active',
       join_method: 'created',

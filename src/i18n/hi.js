@@ -463,8 +463,6 @@ export const messages = {
   "Share on WhatsApp": "WhatsApp पर साझा करें",
   "Could not get the invite. Try again.": "न्योता नहीं मिल सका। दोबारा कोशिश करें।",
   "Get the invite message": "न्योते का संदेश पाएँ",
-  "Someone from WhatsApp": "WhatsApp से कोई",
-  "Friend from WhatsApp": "WhatsApp से दोस्त",
   "A member": "एक सदस्य",
   "Shared by you": "आपने साझा की",
   "{count} member": "{count} सदस्य",

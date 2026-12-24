@@ -1,6 +1,5 @@
 // Generated from functions/notifyLoanEvent.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { personName } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -11,7 +10,7 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "Missing required fields: event and book_id" }, { status: 400 });
     }
     const dueText = due_date ? ` Due ${new Date(due_date).toLocaleDateString()}.` : "";
-    const borrowerLabel = personName(borrower_name, borrower_email) || "someone";
+    const borrowerLabel = borrower_name || borrower_email || "someone";
     const ownerLabel = owner_name || "a friend";
     const notifications = [];
     if (event === "lent") {

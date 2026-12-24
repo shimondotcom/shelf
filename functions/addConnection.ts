@@ -1,5 +1,4 @@
 import { createClientFromRequest } from '../server/client.js';
-import { personName } from "./shared/groups.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -64,7 +63,7 @@ Deno.serve(async (req) => {
 
       await api.functions.invoke("sendShelfInviteEmail", {
         to: recipient_email.trim(),
-        sender_name: personName(user.full_name, user.email),
+        sender_name: user.full_name || user.email,
         library_name: library ? library.name : "their shelf",
         book_previews: bookPreviews,
         total_books: totalBooks,

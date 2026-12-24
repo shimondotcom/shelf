@@ -1,6 +1,6 @@
 // Generated from functions/requestBook.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { activeMembership, personName, publicEmail } from "../shared/groups.js";
+import { activeMembership } from "../shared/groups.js";
 import { callout, paragraph, strong } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
@@ -71,7 +71,7 @@ var stdin_default = (async (req) => {
         ownerName = ownerName || lib.owner_name;
       }
     }
-    const borrowerName = personName(borrower_name || user.full_name, borrower_email);
+    const borrowerName = borrower_name || user.full_name || borrower_email;
     const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
     const existing = await api.asServiceRole.entities.LendingRequest.filter({
       book_id,
@@ -86,7 +86,7 @@ var stdin_default = (async (req) => {
       book_title: book.title,
       library_id: book.library_id,
       requester_email: borrower_email,
-      requester_name: borrower_name || user.full_name || publicEmail(borrower_email),
+      requester_name: borrowerName,
       requester_phone: user.phone_number || null,
       requester_phone_type: user.phone_type || null,
       owner_email: ownerEmail,

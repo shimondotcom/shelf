@@ -325,8 +325,7 @@ const messages = {
   "Confirm the return": "Confirmer le retour",
   "Answer now": "R\xE9pondre maintenant",
   "Deposit": "Caution",
-  'Nothing is charged now. By saving this card you agree that Shelf may charge it {amount} if "{title}" is not returned.': "Rien n'est d\xE9bit\xE9 maintenant. En enregistrant cette carte, vous acceptez que Shelf puisse la d\xE9biter de {amount} si \xAB\xA0{title}\xA0\xBB n'est pas rendu.",
-  "Someone from WhatsApp": "Quelqu'un de WhatsApp"
+  'Nothing is charged now. By saving this card you agree that Shelf may charge it {amount} if "{title}" is not returned.': "Rien n'est d\xE9bit\xE9 maintenant. En enregistrant cette carte, vous acceptez que Shelf puisse la d\xE9biter de {amount} si \xAB\xA0{title}\xA0\xBB n'est pas rendu."
 };
 export {
   messages

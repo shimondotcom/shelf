@@ -498,8 +498,6 @@ export const messages = {
   "Share on WhatsApp": "שיתוף בוואטסאפ",
   "Could not get the invite. Try again.": "לא הצלחנו לקבל את ההזמנה. נסו שוב.",
   "Get the invite message": "קבלת הודעת ההזמנה",
-  "Someone from WhatsApp": "מישהו מ-WhatsApp",
-  "Friend from WhatsApp": "חבר/ה מ-WhatsApp",
   "A member": "חבר/ת קבוצה",
   "Shared by you": "שותף על ידכם",
   "{count} member": "חבר/ה אחד/ת",

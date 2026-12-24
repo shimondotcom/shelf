@@ -4,7 +4,6 @@ import { paragraph, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { depositNote } from "./shared/deposits.ts";
 import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
-import { personName } from "./shared/groups.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -49,6 +48,7 @@ Deno.serve(async (req) => {
     for (const book of dueToday) {
       const lib = libraryMap[book.library_id];
       const lenderEmail = book.owner_email || lib?.owner_email;
+      const borrowerName = book.borrower_name || book.borrower_email;
       await sendAlert(api, book.borrower_email, 'due_today', [book.title, book.owner_name || lib?.owner_name || 'a friend'],
         { key: `due_today:${book.id}:${book.due_date}` });
 
@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
           to: lenderEmail,
           subject: subjectLine(t("Your book \"{title}\" is due back today", { title: book.title })),
           html: renderEmail({
-            preheader: t("{borrowerName} is due to return \"{title}\" today.", { borrowerName: personName(book.borrower_name, book.borrower_email, t), title: book.title }),
+            preheader: t("{borrowerName} is due to return \"{title}\" today.", { borrowerName, title: book.title }),
             eyebrow: t("Due today"),
             heading: t("Your book is due back today"),
             bodyHtml:
@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
                 title: book.title,
                 author: book.author,
                 cover: book.cover_image,
-                metaHtml: [t("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(personName(book.borrower_name, book.borrower_email, t)) }), t("Due back <strong>today</strong>")],
+                metaHtml: [t("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(borrowerName) }), t("Due back <strong>today</strong>")],
               }) +
               await depositNote(api, book, 'lender', kit) +
               paragraph(t("They may reach out if they need more time. You can also check in with them, or give them longer on your Lending page.")),

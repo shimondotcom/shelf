@@ -1,6 +1,6 @@
 // Generated from functions/joinLendingGroup.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { activeMembership, normEmail, publicEmail, upsertActiveMember } from "../shared/groups.js";
+import { activeMembership, normEmail, upsertActiveMember } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -72,7 +72,7 @@ var stdin_default = (async (req) => {
         group_id: group.id,
         group_name: group.name,
         requester_email: email,
-        requester_name: user.full_name || publicEmail(email),
+        requester_name: user.full_name || email,
         message: (message || "").trim(),
         status: "pending"
       });

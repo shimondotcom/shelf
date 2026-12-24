@@ -10,7 +10,6 @@ await import('../server/client.js'); // the Deno.env shim the ported code reads
 const { newCode, readJoinCode, groupInvite, friendMessage, groupMessage, joinText, joinPage } = await import('../server/shared/invites.js');
 const { openBookPage } = await import('../server/shared/bookPage.js');
 const { render } = await import('../api/join/[code].js');
-const { translator } = await import('../server/shared/emailText.js');
 const { publicEmail } = await import('../server/shared/groups.js');
 const { inviteDeps } = await import('../server/agent/inviteDeps.js');
 const { readCommand } = await import('../server/agent/invite.js');
@@ -330,15 +329,4 @@ test('messages people share start with the book emoji', () => {
       assert.ok(text.startsWith('📚 '), text);
     }
   }
-});
-
-test('someone without a name is never shown by their placeholder address', async () => {
-  const { personName } = await import('../server/shared/groups.js');
-  const wa = 'wa-3f9c@phone.shelf.is';
-  assert.equal(personName('Dana', wa), 'Dana');
-  assert.equal(personName('', wa), 'Someone from WhatsApp');
-  assert.equal(personName(wa, wa), 'Someone from WhatsApp'); // saved as the name in older records
-  assert.equal(personName(null, 'dana@x.com'), 'dana@x.com');
-  assert.equal(personName('', ''), '');
-  assert.equal(personName('', wa, translator('he').t), 'מישהו מ-WhatsApp');
 });

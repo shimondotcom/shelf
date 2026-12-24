@@ -5,7 +5,6 @@ import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { depositNote } from "../shared/deposits.js";
 import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
-import { personName } from "../shared/groups.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 async function sendEmail({ to, subject, html }) {
@@ -40,6 +39,7 @@ var stdin_default = (async (req) => {
     for (const book of dueToday) {
       const lib = libraryMap[book.library_id];
       const lenderEmail = book.owner_email || lib?.owner_email;
+      const borrowerName = book.borrower_name || book.borrower_email;
       await sendAlert(
         api,
         book.borrower_email,
@@ -76,14 +76,14 @@ var stdin_default = (async (req) => {
           to: lenderEmail,
           subject: subjectLine2(t2('Your book "{title}" is due back today', { title: book.title })),
           html: renderEmail2({
-            preheader: t2('{borrowerName} is due to return "{title}" today.', { borrowerName: personName(book.borrower_name, book.borrower_email, t2), title: book.title }),
+            preheader: t2('{borrowerName} is due to return "{title}" today.', { borrowerName, title: book.title }),
             eyebrow: t2("Due today"),
             heading: t2("Your book is due back today"),
             bodyHtml: greeting2(lenderName2) + bookCard2({
               title: book.title,
               author: book.author,
               cover: book.cover_image,
-              metaHtml: [t2("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(personName(book.borrower_name, book.borrower_email, t2)) }), t2("Due back <strong>today</strong>")]
+              metaHtml: [t2("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(borrowerName) }), t2("Due back <strong>today</strong>")]
             }) + await depositNote(api, book, "lender", kit2) + paragraph(t2("They may reach out if they need more time. You can also check in with them, or give them longer on your Lending page.")),
             cta: { label: t2("View my lent books"), url: `${appUrl}/dashboard?tab=lending` }
           })

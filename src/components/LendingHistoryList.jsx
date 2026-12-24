@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import StarRating from "@/components/StarRating";
 import RateBorrowerModal from "@/components/RateBorrowerModal";
 import { locale, t } from "@/i18n";
-import { personName } from "@/lib/personName";
 
 export default function LendingHistoryList({ bookId }) {
   const [history, setHistory] = useState([]);
@@ -56,7 +55,7 @@ export default function LendingHistoryList({ bookId }) {
             <div key={h.id} className="flex items-start gap-3 text-sm border-b border-border pb-3 last:border-0">
               <User className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
               <div className="flex-1">
-                <span className="font-medium">{personName(h.borrower_name, h.borrower_email) || t("Unknown")}</span>
+                <span className="font-medium">{h.borrower_name || h.borrower_email || t("Unknown")}</span>
                 <div className="text-xs text-muted-foreground mt-0.5 flex gap-2 flex-wrap">
                   {h.checked_out_date && <span>{t("Out: {checkedOutDate}", { checkedOutDate: new Date(h.checked_out_date).toLocaleDateString(locale) })}</span>}
                   {h.returned_date && <span>{t("Returned: {returnedDate}", { returnedDate: new Date(h.returned_date).toLocaleDateString(locale) })}</span>}

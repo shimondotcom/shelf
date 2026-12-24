@@ -16,9 +16,6 @@ import {
   DrawerClose,
 } from "@/components/ui/drawer";
 import { t } from "@/i18n";
-import { personName, shownEmail } from "@/lib/personName";
-
-const friendName = (friend) => personName(friend.name, friend.email, t("Friend from WhatsApp"));
 
 /**
  * Friend selector. Standard dropdown on desktop, vaul bottom drawer on mobile.
@@ -28,14 +25,14 @@ const friendName = (friend) => personName(friend.name, friend.email, t("Friend f
 export default function FriendPicker({ friends, selectedEmail, onSelect, loading }) {
   const isMobile = useIsMobile();
   const current = friends.find((f) => f.email === selectedEmail);
-  const triggerLabel = current ? friendName(current) : t("Choose a friend...");
+  const triggerLabel = current ? (current.name || current.email) : t("Choose a friend...");
 
   const FriendRow = ({ friend }) => (
     <>
       <User className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
       <div className="flex flex-col min-w-0 flex-1">
-        <span className="text-sm font-medium truncate">{friendName(friend).split("@")[0]}</span>
-        {shownEmail(friend.email) && <span className="text-xs text-muted-foreground truncate">{friend.email}</span>}
+        <span className="text-sm font-medium truncate">{friend.name || friend.email.split("@")[0]}</span>
+        <span className="text-xs text-muted-foreground truncate">{friend.email}</span>
       </div>
     </>
   );

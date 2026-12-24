@@ -1,5 +1,4 @@
 import { createClientFromRequest } from '../server/client.js';
-import { personName, publicEmail } from "./shared/groups.ts";
 
 // Owner-lend flow (mirrors borrowBook, but initiated by the book owner).
 // Does everything server-side so the confirmation email ALWAYS fires:
@@ -61,7 +60,7 @@ Deno.serve(async (req) => {
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
-    const borrowerName = personName(borrower_name, borrower_email);
+    const borrowerName = borrower_name || borrower_email;
 
     // Backfill owner_email/owner_name onto the book if it was missing — this is what
     // previously broke notifications and the return flow.
@@ -69,7 +68,7 @@ Deno.serve(async (req) => {
       status: 'checked_out',
       owner_email: ownerEmail || book.owner_email,
       owner_name: ownerName || book.owner_name,
-      borrower_name: borrower_name || publicEmail(borrower_email),
+      borrower_name: borrowerName,
       borrower_email: borrower_email,
       due_date: due_date || null,
       checked_out_date: todayStr,
@@ -83,7 +82,7 @@ Deno.serve(async (req) => {
         book_id,
         book_title: book.title,
         library_id: book.library_id,
-        borrower_name: borrower_name || publicEmail(borrower_email),
+        borrower_name: borrowerName,
         borrower_email: borrower_email,
         checked_out_date: todayStr,
         due_date: due_date || null,
@@ -156,7 +155,7 @@ Deno.serve(async (req) => {
     await api.functions.invoke('sendLoanConfirmations', {
       book_title: book.title,
       book_id: book.id,
-      borrower_name: borrower_name || publicEmail(borrower_email),
+      borrower_name: borrowerName,
       borrower_email: borrowerTrimmed,
       lender_name: ownerName || 'your friend',
       lender_email: ownerEmail,

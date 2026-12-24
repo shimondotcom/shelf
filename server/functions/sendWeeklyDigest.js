@@ -4,7 +4,6 @@ import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscri
 import { paragraph, sectionTitle, coverGrid, esc, escUrl } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
 import { hasInbox } from "../shared/whatsappAlerts.js";
-import { personName } from "../shared/groups.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -46,7 +45,7 @@ function newBooksSection(events, t) {
   const bySender = {};
   for (const e of newBookEvents) {
     const p = e.payload || {};
-    const key = personName(p.sender_name, p.sender_email, t) || t("A friend");
+    const key = p.sender_name || p.sender_email || t("A friend");
     if (!bySender[key]) bySender[key] = { shelf_url: p.shelf_url, books: [] };
     bySender[key].books.push(p);
   }

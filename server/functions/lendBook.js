@@ -1,6 +1,5 @@
 // Generated from functions/lendBook.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { personName, publicEmail } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -42,12 +41,12 @@ var stdin_default = (async (req) => {
       isGuestLoan = false;
     }
     const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
-    const borrowerName = personName(borrower_name, borrower_email);
+    const borrowerName = borrower_name || borrower_email;
     const updated = await api.asServiceRole.entities.Book.update(book_id, {
       status: "checked_out",
       owner_email: ownerEmail || book.owner_email,
       owner_name: ownerName || book.owner_name,
-      borrower_name: borrower_name || publicEmail(borrower_email),
+      borrower_name: borrowerName,
       borrower_email,
       due_date: due_date || null,
       checked_out_date: todayStr,
@@ -59,7 +58,7 @@ var stdin_default = (async (req) => {
         book_id,
         book_title: book.title,
         library_id: book.library_id,
-        borrower_name: borrower_name || publicEmail(borrower_email),
+        borrower_name: borrowerName,
         borrower_email,
         checked_out_date: todayStr,
         due_date: due_date || null,
@@ -123,7 +122,7 @@ var stdin_default = (async (req) => {
     await api.functions.invoke("sendLoanConfirmations", {
       book_title: book.title,
       book_id: book.id,
-      borrower_name: borrower_name || publicEmail(borrower_email),
+      borrower_name: borrowerName,
       borrower_email: borrowerTrimmed,
       lender_name: ownerName || "your friend",
       lender_email: ownerEmail,

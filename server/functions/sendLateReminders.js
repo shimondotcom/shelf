@@ -5,7 +5,6 @@ import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { depositNote } from "../shared/deposits.js";
 import { hasInbox } from "../shared/whatsappAlerts.js";
-import { personName } from "../shared/groups.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 async function sendEmail({ to, subject, html }) {
@@ -82,16 +81,16 @@ var stdin_default = (async (req) => {
           const dueDateFormatted2 = formatDate2(book.due_date, dateOptions);
           await sendEmail({
             to: lenderEmail,
-            subject: subjectLine2(t2('"{title}" is due back from {borrowerName} in 3 days', { title: book.title, borrowerName: personName(book.borrower_name, book.borrower_email, t2) })),
+            subject: subjectLine2(t2('"{title}" is due back from {borrowerName} in 3 days', { title: book.title, borrowerName: book.borrower_name || book.borrower_email })),
             html: renderEmail2({
-              preheader: t2('{borrowerName} is due to return "{title}" on {dueDate}.', { borrowerName: personName(book.borrower_name, book.borrower_email, t2), title: book.title, dueDate: dueDateFormatted2 }),
+              preheader: t2('{borrowerName} is due to return "{title}" on {dueDate}.', { borrowerName: book.borrower_name || book.borrower_email, title: book.title, dueDate: dueDateFormatted2 }),
               eyebrow: t2("Due in 3 days"),
               heading: t2("Your book is coming home soon"),
               bodyHtml: greeting2(lenderName2) + paragraph(t2("Just to let you know, this book is due back in 3 days.")) + bookCard2({
                 title: book.title,
                 author: book.author,
                 cover: book.cover_image,
-                metaHtml: [t2("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(personName(book.borrower_name, book.borrower_email, t2)) }), t2("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted2) })]
+                metaHtml: [t2("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(book.borrower_name || book.borrower_email) }), t2("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted2) })]
               }) + await depositNote(api, book, "lender", kit2),
               cta: { label: t2("View my lent books"), url: `${appUrl}/dashboard?tab=lending` }
             })
@@ -124,7 +123,7 @@ var stdin_default = (async (req) => {
           const dueDateFormatted2 = formatDate2(book.due_date, dateOptions);
           await sendEmail({
             to: lenderEmail,
-            subject: subjectLine2(tn2(daysOverdue, '"{title}" is {count} day overdue \u2014 borrowed by {borrowerName}', '"{title}" is {count} days overdue \u2014 borrowed by {borrowerName}', { title: book.title, borrowerName: personName(book.borrower_name, book.borrower_email, t2) })),
+            subject: subjectLine2(tn2(daysOverdue, '"{title}" is {count} day overdue \u2014 borrowed by {borrowerName}', '"{title}" is {count} days overdue \u2014 borrowed by {borrowerName}', { title: book.title, borrowerName: book.borrower_name || book.borrower_email })),
             html: renderEmail2({
               preheader: tn2(daysOverdue, '"{title}" is {count} day overdue.', '"{title}" is {count} days overdue.', { title: book.title }),
               eyebrow: t2("Overdue"),
@@ -134,7 +133,7 @@ var stdin_default = (async (req) => {
                 author: book.author,
                 cover: book.cover_image,
                 metaHtml: [
-                  t2("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(personName(book.borrower_name, book.borrower_email, t2)) }),
+                  t2("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(book.borrower_name || book.borrower_email) }),
                   tn2(daysOverdue, "<strong>{count} day overdue</strong> (was due {dueDate})", "<strong>{count} days overdue</strong> (was due {dueDate})", { dueDate: esc(dueDateFormatted2) })
                 ]
               }) + await depositNote(api, book, "lender", kit2),

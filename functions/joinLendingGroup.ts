@@ -1,5 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
-import { activeMembership, normEmail, publicEmail, upsertActiveMember } from "./shared/groups.ts";
+import { activeMembership, normEmail, upsertActiveMember } from "./shared/groups.ts";
 
 // Entry point for anyone arriving from a group link or an invitation email.
 //   resolve        — describe what the token offers (never grants access)
@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
         group_id: group.id,
         group_name: group.name,
         requester_email: email,
-        requester_name: user.full_name || publicEmail(email),
+        requester_name: user.full_name || email,
         message: (message || '').trim(),
         status: 'pending',
       });

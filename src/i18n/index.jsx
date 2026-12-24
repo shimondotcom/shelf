@@ -196,7 +196,7 @@ export function tServer(text) {
   if (typeof messages[text] === "string") return messages[text];
   for (const { regex, names, translated } of serverPatterns) {
     const m = text.match(regex);
-    if (m) return fill(translated, Object.fromEntries(names.map((n, i) => [n, n === "due" ? localDate(m[i + 1]) : m[i + 1] === "Someone from WhatsApp" ? t(m[i + 1]) : m[i + 1]])));
+    if (m) return fill(translated, Object.fromEntries(names.map((n, i) => [n, n === "due" ? localDate(m[i + 1]) : m[i + 1]])));
   }
   return text;
 }

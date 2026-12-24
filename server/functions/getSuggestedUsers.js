@@ -1,6 +1,5 @@
 // Generated from functions/getSuggestedUsers.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { personName, publicEmail } from "../shared/groups.js";
 const MAX_RESULTS = 50;
 const slugify = (str) => String(str || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14);
 var stdin_default = (async (req) => {
@@ -40,7 +39,7 @@ var stdin_default = (async (req) => {
     const nameByEmail = /* @__PURE__ */ new Map();
     for (const u of allUsers) {
       const e = (u.email || "").toLowerCase();
-      if (e) nameByEmail.set(e, personName(u.full_name, u.email).split("@")[0]);
+      if (e) nameByEmail.set(e, u.full_name || (u.email ? u.email.split("@")[0] : "someone"));
     }
     const candidates = [];
     for (const u of allUsers) {
@@ -63,7 +62,7 @@ var stdin_default = (async (req) => {
     );
     for (const { user } of top) {
       if (user.username) continue;
-      let base = slugify(user.full_name) || slugify((publicEmail(user.email) || "").split("@")[0]) || "reader";
+      let base = slugify(user.full_name) || slugify((user.email || "").split("@")[0]) || "reader";
       let candidate = base;
       while (taken.has(candidate)) {
         candidate = base + Math.random().toString(36).substring(2, 5);
@@ -78,7 +77,7 @@ var stdin_default = (async (req) => {
     const suggested = top.map(({ user, mutuals, mutualCount }) => ({
       id: user.id,
       username: user.username || null,
-      full_name: personName(user.full_name, user.email).split("@")[0],
+      full_name: user.full_name || (user.email ? user.email.split("@")[0] : "Shelf member"),
       mutual_name: mutuals[0] ? nameByEmail.get(mutuals[0]) || "a friend" : null,
       mutual_count: mutualCount,
       is_friend_of_friend: mutualCount > 0

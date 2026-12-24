@@ -1,6 +1,5 @@
 // Generated from functions/borrowBook.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { personName } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -38,7 +37,7 @@ var stdin_default = (async (req) => {
       due_date: due_date || null,
       status: "out"
     });
-    const borrowerName = personName(borrower_name || user.full_name, borrower_email);
+    const borrowerName = borrower_name || user.full_name || borrower_email;
     const dueText = due_date ? ` Due ${new Date(due_date).toLocaleDateString()}.` : "";
     const notifications = [
       {

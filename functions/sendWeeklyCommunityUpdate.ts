@@ -3,7 +3,6 @@ import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscrib
 import { paragraph, sectionTitle, coverGrid, esc, escUrl } from "./shared/emailLayout.ts";
 import { emailKit, userLang } from "./shared/emailLanguage.ts";
 import { hasInbox } from "./shared/whatsappAlerts.ts";
-import { personName } from "./shared/groups.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -42,7 +41,7 @@ function sectionHtml({ heading, books, libraries, t }) {
     html += `
       <div style="margin:0 0 20px;">
         <div style="font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;color:#1F1A14;margin:0 0 2px;">
-          <a href="${escUrl(shelfUrl)}" style="color:#1F1A14;text-decoration:none;">${t("{sender}'s shelf", { sender: esc(personName(lib.owner_name, lib.owner_email, t).split('@')[0]) })}</a>
+          <a href="${escUrl(shelfUrl)}" style="color:#1F1A14;text-decoration:none;">${t("{sender}'s shelf", { sender: esc(lib.owner_name || lib.owner_email.split('@')[0]) })}</a>
         </div>
         ${coverGrid(preview.map((book) => ({ title: book.title, author: book.author, cover: book.cover_image, url: shelfUrl })))}
       </div>`;

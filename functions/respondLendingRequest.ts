@@ -3,7 +3,6 @@ import { paragraph, strong, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 import { askForDeposit, depositForRequest, depositsEnabled, notifyDeposit } from "./shared/deposits.ts";
-import { personName, publicEmail } from "./shared/groups.ts";
 
 // Owner responds to a borrow request. Two-step lending flow:
 //   'approve'  — pending -> approved. Informs the borrower it's approved, but the
@@ -46,7 +45,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Only the book owner can respond to this request.' }, { status: 403 });
     }
 
-    const borrowerName = personName(lr.requester_name, lr.requester_email);
+    const borrowerName = lr.requester_name || lr.requester_email;
     let dueDate = lr.due_date || null;
     const dueText = () => dueDate ? ` Due ${new Date(dueDate).toLocaleDateString()}.` : '';
 
@@ -192,7 +191,7 @@ Deno.serve(async (req) => {
       status: 'checked_out',
       owner_email: ownerEmail || book.owner_email,
       owner_name: ownerName || book.owner_name,
-      borrower_name: lr.requester_name || publicEmail(lr.requester_email),
+      borrower_name: borrowerName,
       borrower_email: lr.requester_email,
       due_date: dueDate,
       checked_out_date: todayStr,
@@ -208,7 +207,7 @@ Deno.serve(async (req) => {
         book_id: lr.book_id,
         book_title: book.title,
         library_id: book.library_id,
-        borrower_name: lr.requester_name || publicEmail(lr.requester_email),
+        borrower_name: borrowerName,
         borrower_email: lr.requester_email,
         checked_out_date: todayStr,
         due_date: dueDate,
@@ -243,7 +242,7 @@ Deno.serve(async (req) => {
     await api.asServiceRole.functions.invoke('sendLoanConfirmations', {
       book_title: book.title,
       book_id: lr.book_id,
-      borrower_name: lr.requester_name || publicEmail(lr.requester_email),
+      borrower_name: borrowerName,
       borrower_email: lr.requester_email,
       lender_name: ownerName || 'your friend',
       lender_email: ownerEmail,

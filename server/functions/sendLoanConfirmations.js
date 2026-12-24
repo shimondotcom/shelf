@@ -5,7 +5,6 @@ import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { hasInbox } from "../shared/whatsappAlerts.js";
 import { depositNote } from "../shared/deposits.js";
-import { personName } from "../shared/groups.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const lendingUrl = `${Deno.env.get("APP_URL") || "https://shelf.is"}/dashboard?tab=lending`;
@@ -77,15 +76,15 @@ var stdin_default = (async (req) => {
       const dueDateFormatted = dueDateIn(formatDate);
       await sendEmail({
         to: lenderEmail,
-        subject: subjectLine(t('"{bookTitle}" has been lent to {borrowerName}', { bookTitle: book_title, borrowerName: personName(borrower_name, borrower_email, t) })),
+        subject: subjectLine(t('"{bookTitle}" has been lent to {borrowerName}', { bookTitle: book_title, borrowerName: borrower_name || borrower_email })),
         html: renderEmail({
-          preheader: t('You lent "{bookTitle}" to {borrowerName}.', { bookTitle: book_title, borrowerName: personName(borrower_name, borrower_email, t) }) + (dueDateFormatted ? ` ${t("Due back {dueDate}.", { dueDate: dueDateFormatted })}` : ""),
+          preheader: t('You lent "{bookTitle}" to {borrowerName}.', { bookTitle: book_title, borrowerName: borrower_name || borrower_email }) + (dueDateFormatted ? ` ${t("Due back {dueDate}.", { dueDate: dueDateFormatted })}` : ""),
           eyebrow: t("Book lent"),
           heading: t("Your book is out in the world"),
-          bodyHtml: greeting(lenderName) + paragraph(hasInbox(borrower_email) ? t("You've lent this book to {borrowerName} ({borrowerEmail}).", { borrowerName: esc(personName(borrower_name, borrower_email, t)), borrowerEmail: esc(borrower_email) }) : t("You've lent this book to {borrowerName}.", { borrowerName: esc(borrower_name || t("a friend")) })) + bookCard({
+          bodyHtml: greeting(lenderName) + paragraph(hasInbox(borrower_email) ? t("You've lent this book to {borrowerName} ({borrowerEmail}).", { borrowerName: esc(borrower_name || borrower_email), borrowerEmail: esc(borrower_email) }) : t("You've lent this book to {borrowerName}.", { borrowerName: esc(borrower_name || t("a friend")) })) + bookCard({
             title: book_title,
             metaHtml: [
-              t("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(personName(borrower_name, borrower_email, t)) }),
+              t("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(borrower_name || borrower_email) }),
               dueDateFormatted ? t("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }) : ""
             ]
           }) + await depositNote(api, loan, "lender", kit) + (dueDateFormatted ? paragraph(t("We'll send you both a reminder as the due date approaches.")) : ""),

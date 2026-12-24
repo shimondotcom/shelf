@@ -7,7 +7,6 @@ import EmptyNote from "@/components/EmptyNote";
 import { Input } from "@/components/ui/input";
 import DeclineRequestDialog from "@/components/DeclineRequestDialog";
 import { locale, rich, t } from "@/i18n";
-import { personName, shownEmail } from "@/lib/personName";
 
 // Owner view of pending borrow requests — approve (checks the book out) or decline.
 export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount = 0 }) {
@@ -122,8 +121,8 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
             <Inbox className="w-4 h-4 text-purple-600" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium leading-snug">{personName(r.requester_name, r.requester_email)}</p>
-            {shownEmail(r.requester_email) && (
+            <p className="text-sm font-medium leading-snug">{r.requester_name || r.requester_email}</p>
+            {r.requester_email && (
               <p className="text-xs text-muted-foreground truncate">{r.requester_email}</p>
             )}
             {r.requester_phone && (
@@ -186,7 +185,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                   <ShieldCheck className="w-3.5 h-3.5" /> {t("Ask for a deposit")}
                 </Button>
               )}
-              {shownEmail(r.requester_email) && (
+              {r.requester_email && (
                 <Button size="sm" variant="outline" className="gap-1 flex-1 sm:flex-none" asChild>
                   <a href={`mailto:${r.requester_email}?subject=${encodeURIComponent(t("Regarding your request for \"{bookTitle}\"", { bookTitle: r.book_title }))}`}>
                     <Mail className="w-3.5 h-3.5" /> {t("Message")}
@@ -222,7 +221,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                 onSubmit={(e) => { e.preventDefault(); respond(r, "approve", { deposit: Number(amount) }); }}
               >
                 <p className="text-xs text-muted-foreground">
-                  {t("You aren't friends with {name} yet. They save a card before you hand the book over, and it's charged only if the book never comes back.", { name: personName(r.requester_name, r.requester_email) })}
+                  {t("You aren't friends with {name} yet. They save a card before you hand the book over, and it's charged only if the book never comes back.", { name: r.requester_name || r.requester_email })}
                 </p>
                 <div className="flex items-center gap-2">
                   <span className="text-sm">{deposits.terms.symbol}</span>

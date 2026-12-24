@@ -7,7 +7,6 @@ import { Label } from "@/components/ui/label";
 import FriendPicker from "@/components/FriendPicker";
 import { useBookAction } from "@/hooks/useBookAction";
 import { locale, rich, t } from "@/i18n";
-import { isPlaceholderEmail, personName, shownEmail } from "@/lib/personName";
 
 export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClose }) {
   const defaultDueDate = () => {
@@ -76,7 +75,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
   };
 
   const selectFriend = (friend) => {
-    setBorrowerName(shownEmail(friend.name));
+    setBorrowerName(friend.name || "");
     setBorrowerEmail(friend.email || "");
   };
 
@@ -197,7 +196,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
             </div>
           ) : isCheckedOut ? (
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">
-              {rich("Currently with: <0>{borrowerName}</0>", { borrowerName: personName(book.borrower_name, book.borrower_email) }, [<strong />])}
+              {rich("Currently with: <0>{borrowerName}</0>", { borrowerName: book.borrower_name || book.borrower_email }, [<strong />])}
               {book.due_date && <div>{t("Due: {dueDate}", { dueDate: new Date(book.due_date).toLocaleDateString(locale) })}</div>}
             </div>
           ) : (
@@ -231,9 +230,9 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
                 </Label>
                 <Input
                   type="email"
-                  value={shownEmail(borrowerEmail)}
+                  value={borrowerEmail}
                   onChange={(e) => setBorrowerEmail(e.target.value)}
-                  placeholder={isPlaceholderEmail(borrowerEmail) ? "WhatsApp" : "email@example.com"}
+                  placeholder="email@example.com"
                 />
                 {isOwner && (
                   <p className="text-xs text-muted-foreground mt-1.5">

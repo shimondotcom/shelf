@@ -5,7 +5,6 @@ import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
-import { personName } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -36,7 +35,7 @@ var stdin_default = (async (req) => {
       await releaseForBook(api.asServiceRole.entities, book_id);
     }
     const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
-    const borrowerName = personName(book.borrower_name, book.borrower_email) || "A borrower";
+    const borrowerName = book.borrower_name || book.borrower_email || "A borrower";
     const updated = await api.asServiceRole.entities.Book.update(book_id, {
       status: "available",
       borrower_name: null,

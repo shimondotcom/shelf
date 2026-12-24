@@ -9,7 +9,6 @@ import CheckoutModal from "../components/CheckoutModal";
 import JoinWaitlistModal from "../components/JoinWaitlistModal";
 import LanguageToggle from "@/components/LanguageToggle";
 import { rich, t } from "@/i18n";
-import { personName } from "@/lib/personName";
 
 export default function PublicLibrary() {
   const { libraryId } = useParams();
@@ -89,7 +88,7 @@ export default function PublicLibrary() {
         {/* Library header */}
         <div className="mb-6 md:mb-8">
           <h1 className="font-fraunces text-3xl md:text-4xl font-light mb-1">{library.name}</h1>
-          <p className="text-muted-foreground text-sm">{t("Curated by {ownerName}", { ownerName: personName(library.owner_name, library.owner_email) })}</p>
+          <p className="text-muted-foreground text-sm">{t("Curated by {ownerName}", { ownerName: library.owner_name || library.owner_email })}</p>
           {library.address && (
             <div className="flex items-center gap-1 text-muted-foreground text-sm mt-1">
               <MapPin className="w-3.5 h-3.5" />

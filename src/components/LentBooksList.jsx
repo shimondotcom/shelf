@@ -14,7 +14,6 @@ import { useConfirm } from "@/components/ConfirmDialogProvider";
 import ExtendLoanModal from "@/components/ExtendLoanModal";
 import GuestLoanStatus from "@/components/GuestLoanStatus";
 import { formatDate, t } from "@/i18n";
-import { isPlaceholderEmail, personName, shownEmail } from "@/lib/personName";
 
 export default function LentBooksList({ books, onUpdated }) {
   const confirm = useConfirm();
@@ -86,7 +85,7 @@ export default function LentBooksList({ books, onUpdated }) {
   const handleMarkReturned = async (book) => {
     const ok = await confirm({
       title: t("Mark as returned?"),
-      description: t("Confirm that \"{title}\" has been returned by {borrowerName}.", { title: book.title, borrowerName: personName(book.borrower_name) || t("the borrower") }),
+      description: t("Confirm that \"{title}\" has been returned by {borrowerName}.", { title: book.title, borrowerName: book.borrower_name || t("the borrower") }),
       confirmText: t("Mark Returned"),
       destructive: false,
     });
@@ -211,8 +210,8 @@ export default function LentBooksList({ books, onUpdated }) {
             {/* Borrower */}
             <div className="col-span-2 row-start-2 ps-[52px] flex flex-wrap items-center gap-x-4 gap-y-1.5 md:contents">
               <div className="min-w-0 basis-full sm:basis-auto sm:me-2 md:me-0">
-                <p className="text-sm font-medium truncate">{personName(book.borrower_name, book.borrower_email) || t("Unknown")}</p>
-                <p className="text-xs text-muted-foreground truncate">{shownEmail(book.borrower_email)}</p>
+                <p className="text-sm font-medium truncate">{book.borrower_name || t("Unknown")}</p>
+                <p className="text-xs text-muted-foreground truncate">{book.borrower_email}</p>
                 <GuestLoanStatus loan={guestLoans[book.id]} />
                 {deposits[book.id] && (
                   <Link to={`/deposit/${deposits[book.id].id}`} className="inline-flex items-center gap-1 text-xs text-purple-700 hover:underline">
@@ -263,7 +262,7 @@ export default function LentBooksList({ books, onUpdated }) {
                     <CheckCircle className="w-4 h-4 me-2" />
                     {returningId === book.id ? t("Returning...") : t("Mark Returned")}
                   </DropdownMenuItem>
-                  {!isPlaceholderEmail(book.borrower_email) && <DropdownMenuItem
+                  <DropdownMenuItem
                     onClick={() => {
                       window.location.href = `mailto:${book.borrower_email}?subject=${encodeURIComponent(t('About "{title}"', { title: book.title }))}&body=${encodeURIComponent(
                         t("Hi {name},\n\nI hope you're enjoying the book!\n\nBest regards", { name: book.borrower_name || t("there") }),
@@ -272,7 +271,7 @@ export default function LentBooksList({ books, onUpdated }) {
                   >
                     <Mail className="w-4 h-4 me-2" />
                     {t("Message Borrower")}
-                  </DropdownMenuItem>}
+                  </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => handleSendReminder(book)}
                     disabled={remindingId === book.id || !book.borrower_email}
