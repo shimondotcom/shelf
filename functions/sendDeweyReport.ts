@@ -6,7 +6,6 @@ import { hasInbox } from "./shared/whatsappAlerts.ts";
 
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const DAY = 24 * 60 * 60 * 1000;
-const KEEP_DAYS = 90;
 const MOST = 25;
 
 // The same words from several people count once, with how often: [["piranesi", 3], …].
@@ -40,14 +39,12 @@ export function summarize(events) {
 }
 
 // Mondays: what people asked Dewey last week, what he didn't understand and which books
-// nobody had, to the admins. Nobody is named. Also deletes what's older than 90 days.
+// nobody had, to the admins. Nobody is named.
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
     const { DeweyEvent, User } = api.asServiceRole.entities;
     const now = Date.now();
-    await DeweyEvent.deleteMany({ created_date: { $lt: new Date(now - KEEP_DAYS * DAY).toISOString() } });
-
     const events = await DeweyEvent.filter({ created_date: { $gte: new Date(now - 7 * DAY).toISOString() } });
     if (!events.length) return Response.json({ sent: 0, messages: 0 });
     const s = summarize(events);

@@ -6,7 +6,6 @@ import { emailKit, userLang } from "../shared/emailLanguage.js";
 import { hasInbox } from "../shared/whatsappAlerts.js";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const DAY = 24 * 60 * 60 * 1e3;
-const KEEP_DAYS = 90;
 const MOST = 25;
 function tally(rows) {
   const seen = /* @__PURE__ */ new Map();
@@ -40,7 +39,6 @@ var stdin_default = (async (req) => {
     const api = createClientFromRequest(req);
     const { DeweyEvent, User } = api.asServiceRole.entities;
     const now = Date.now();
-    await DeweyEvent.deleteMany({ created_date: { $lt: new Date(now - KEEP_DAYS * DAY).toISOString() } });
     const events = await DeweyEvent.filter({ created_date: { $gte: new Date(now - 7 * DAY).toISOString() } });
     if (!events.length) return Response.json({ sent: 0, messages: 0 });
     const s = summarize(events);
