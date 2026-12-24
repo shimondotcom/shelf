@@ -161,4 +161,18 @@ export const HE = {
   'I can\'t find that request anymore.': 'הבקשה הזאת כבר לא קיימת.',
   'Sorry, that didn\'t work. Try again in a minute.': 'סליחה, זה לא עבד. נסו שוב בעוד דקה.',
   'Your shelf is still empty 📚 Lay a few books face down so the barcodes show, and send me a photo. I\'ll do the rest. This is the only time I\'ll remind you.': 'המדף שלכם עדיין ריק 📚 הניחו כמה ספרים עם הגב כלפי מעלה, כך שרואים את הברקודים, ושלחו לי תמונה. אני אדאג לשאר. זו התזכורת היחידה שאשלח על זה.',
+
+  // Deposits (deposit.js, alerts.js)
+  "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.": '✓ ביקשתי מ-{name} לשמור כרטיס לפיקדון של {amount} על {title}. אעדכן אתכם כשזה מוכן, ועד אז אל תמסרו את הספר.',
+  "Save your card here (the link signs you in, so don't share it): {link}": 'שמרו את הכרטיס כאן (הקישור מחבר לחשבון שלכם, אז אל תשתפו אותו): {link}',
+  '✓ "{title}" is back on your shelf and the deposit is released.': '✓ "{title}" חזר למדף שלכם והפיקדון שוחרר.',
+  "OK, I've passed that on. Your card won't be charged unless a person has looked into it.": 'בסדר, העברתי את זה הלאה. הכרטיס שלכם לא יחויב לפני שאדם יבדוק.',
+  "That's already been taken care of.": 'זה כבר טופל.',
+  "Sorry, I couldn't do that: {error}": 'סליחה, לא הצלחתי לעשות את זה: {error}',
+  'Which request?': 'איזו בקשה?',
+  'Reply with a number.': 'ענו עם מספר.',
+  "Sorry to hear that. You can report it here (the link signs you in, so don't share it):": 'מצטער לשמוע. אפשר לדווח כאן (הקישור מחבר לחשבון שלכם, אז אל תשתפו אותו):',
+  "Save your card here (the link signs you in, so don't share it):": 'שמרו את הכרטיס כאן (הקישור מחבר לחשבון שלכם, אז אל תשתפו אותו):',
+  'Nothing is charged unless the book never comes back.': 'לא יהיה חיוב, אלא אם הספר לא יחזור.',
+  'No deposits are waiting for you right now. When someone who isn\'t your friend asks for one of your books, reply "deposit" and I\'ll ask them to save a card first.': 'אין כרגע פיקדונות שמחכים לכם. כשמישהו שאינו חבר שלכם יבקש ספר, ענו "פיקדון" ואבקש לשמור קודם כרטיס.',
 };

@@ -20,6 +20,7 @@ export default function BorrowedBooksList() {
   const [returningId, setReturningId] = useState(null);
   const [extensionBook, setExtensionBook] = useState(null);
   const [requestedIds, setRequestedIds] = useState([]);
+  const [awaitingIds, setAwaitingIds] = useState([]);
 
   useEffect(() => {
     load();
@@ -35,7 +36,12 @@ export default function BorrowedBooksList() {
     if (!ok) return;
     setReturningId(book.id);
     try {
-      await api.functions.invoke("returnBook", { book_id: book.id });
+      const res = await api.functions.invoke("returnBook", { book_id: book.id });
+      // With a deposit, the owner confirms the return before the loan closes.
+      if (res?.data?.awaiting_owner) {
+        setAwaitingIds((prev) => [...prev, book.id]);
+        return;
+      }
       setBooks((prev) => prev.filter((b) => b.id !== book.id));
     } catch (e) {
       alert(e?.response?.data?.error || t("Couldn't mark this book as returned. Please try again."));
@@ -108,6 +114,7 @@ export default function BorrowedBooksList() {
             <div className="min-w-0 basis-full sm:basis-auto sm:me-2 md:me-0">
               <p className="text-sm font-medium truncate">{book.owner_name || t("Unknown")}</p>
               {book.library_name && <p className="text-xs text-muted-foreground truncate">{book.library_name}</p>}
+              {awaitingIds.includes(book.id) && <p className="text-xs text-purple-700">{t("Waiting for the owner to confirm the return")}</p>}
             </div>
 
             {/* Due Date */}
@@ -146,7 +153,7 @@ export default function BorrowedBooksList() {
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuItem
                   onClick={() => handleReturn(book)}
-                  disabled={returningId === book.id}
+                  disabled={returningId === book.id || awaitingIds.includes(book.id)}
                 >
                   <Check className="w-4 h-4 me-2" />
                   {returningId === book.id ? t("Returning...") : t("Mark as Returned")}

@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { depositsEnabled, openDepositForBook, releaseForBook, reportReturned } from "./shared/deposits.ts";
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
@@ -27,6 +28,18 @@ Deno.serve(async (req) => {
     }
     if (book.status !== 'checked_out') {
       return Response.json({ error: 'This book is not currently checked out.' }, { status: 409 });
+    }
+
+    // With a deposit at stake the borrower's word isn't enough: the owner confirms, and
+    // the loan stays open until then.
+    if (depositsEnabled()) {
+      const isOwner = (book.owner_email || '').toLowerCase() === (user.email || '').toLowerCase();
+      const deposit = await openDepositForBook(api.asServiceRole.entities, book);
+      if (deposit && !isOwner && user.role !== 'admin') {
+        if (['active', 'claimed'].includes(deposit.status)) await reportReturned(api, deposit);
+        return Response.json({ book, awaiting_owner: true });
+      }
+      await releaseForBook(api.asServiceRole.entities, book_id);
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
