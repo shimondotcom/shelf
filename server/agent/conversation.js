@@ -459,6 +459,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const deposit = !images.length && said && deps.depositState ? await handleDeposit(user, said, deps, state) : null;
   if (!deposit) state.deposit_pick = null; // a later "2" answers something newer
 
+  // Asked what to call a new group, they turned to something else: a tap on "Find a book"
+  // or "who has Dune?" isn't the group's name.
+  if (state.naming_group && (menuChoice(said, payload) || askedFor(said) || GREETING.test(said) || WANTS_LINK.test(said))) state.naming_group = false;
+
   // Joining by invite link, browsing, inviting and groups (invite.js).
   let command = !images.length && !deposit && deps.joinByCode ? readCommand(said, state) : null;
 

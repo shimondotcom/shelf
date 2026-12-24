@@ -240,3 +240,16 @@ test('a friend joining alerts the inviter on WhatsApp once; a group join does no
     for (const [k, v] of [['TWILIO_ACCOUNT_SID', saved.sid], ['TWILIO_AUTH_TOKEN', saved.token]]) if (v === undefined) delete process.env[k]; else process.env[k] = v;
   }
 });
+
+test('turning to something else instead of naming the group starts no group', async () => {
+  const { db, deps, say } = world();
+  deps.findBooks = async () => ({ mine: [], elsewhere: 0 });
+  for (const [text, extra] of [['Find a book', { payload: 'dewey:find' }], ['lend', {}], ['who has Dune?', {}], ['hi', {}]]) {
+    await say('ari', 'start a group');
+    await say('ari', text, extra);
+    assert.equal(db.LendingGroup.rows.length, 1, text);
+  }
+  await say('ari', 'start a group');
+  await say('ari', 'Page Turners');
+  assert.equal(db.LendingGroup.rows.at(-1).name, 'Page Turners');
+});
