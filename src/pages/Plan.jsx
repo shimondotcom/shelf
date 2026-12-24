@@ -81,7 +81,7 @@ export default function Plan() {
     );
   }
 
-  const limits = info?.free_limits || { photo_scans: 30, groups: 1 };
+  const limits = info?.free_limits || { groups: 1 };
   const prices = info?.prices || { month: 400, year: 3600 };
   const isPlus = info?.plan === "plus";
   const sub = info?.subscription;
@@ -91,7 +91,7 @@ export default function Plan() {
       <div className="mb-8 max-w-2xl">
         <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">Shelf Plus</h1>
         <p className="text-muted-foreground text-sm">
-          {rich("Shelf Plus is the paid plan for Shelf hosted at shelf.is. Lending and borrowing are free; Dewey reading your photos costs real money per photo, so heavy use and running several groups is part of Plus, which pays for hosting. Shelf is <0>open source</0>, so if you run your own copy it's free and unlimited.", {}, [<a className="underline" href="https://github.com/shimondotcom/shelf" target="_blank" rel="noopener noreferrer" />])}
+          {rich("Shelf Plus is the paid plan for Shelf hosted at shelf.is. Lending, borrowing and photo scans with Dewey are free for everyone. Plus is for people who run lending groups, like a synagogue, school or building library, and it pays for hosting. Shelf is <0>open source</0>, so if you run your own copy it's free and unlimited.", {}, [<a className="underline" href="https://github.com/shimondotcom/shelf" target="_blank" rel="noopener noreferrer" />])}
         </p>
       </div>
 
@@ -131,12 +131,12 @@ export default function Plan() {
           <ul className="space-y-2">
             <Feature>{t("Your shelf, friends, lending, borrowing and waitlists")}</Feature>
             <Feature>{t("Join as many lending groups as you like")}</Feature>
-            <Feature>{t("{photoScans} photo scans a month, with Dewey on WhatsApp or the shelf scan here", { photoScans: limits.photo_scans })}</Feature>
+            <Feature>{t("Unlimited photo scans, with Dewey on WhatsApp or the shelf scan here")}</Feature>
             <Feature>{tn(limits.groups, "Start {count} lending group of your own", "Start {count} lending groups of your own")}</Feature>
           </ul>
           {info?.signed_in && !isPlus && info.usage && (
             <p className="text-xs text-muted-foreground">
-              {t("This month: {photoScans} of {limit} photo scans. Groups you run: {groups} of {groupLimit}.", { photoScans: info.usage.photo_scans, limit: limits.photo_scans, groups: info.usage.groups, groupLimit: limits.groups })}
+              {t("Groups you run: {groups} of {groupLimit}.", { groups: info.usage.groups, groupLimit: limits.groups })}
             </p>
           )}
         </section>
@@ -164,7 +164,6 @@ export default function Plan() {
           </div>
           <ul className="space-y-2">
             <Feature>{t("Everything in Free")}</Feature>
-            <Feature>{t("Unlimited photo scans with Dewey")}</Feature>
             <Feature>{t("Start as many lending groups as you like")}</Feature>
             <Feature>{t("Keeps Shelf running for everyone")}</Feature>
           </ul>

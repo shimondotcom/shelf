@@ -1,6 +1,6 @@
 // Generated from functions/getMyPlan.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { planFor, photoScansThisMonth, FREE_LIMITS, PRICES } from "../shared/plans.js";
+import { planFor, FREE_LIMITS, PRICES } from "../shared/plans.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -19,7 +19,7 @@ var stdin_default = (async (req) => {
       plan: plan.plan,
       free_limits: FREE_LIMITS,
       prices,
-      usage: plan.billing ? { photo_scans: await photoScansThisMonth(db, user.email), groups } : null,
+      usage: plan.billing ? { groups } : null,
       subscription: sub ? {
         status: sub.status,
         interval: sub.price_interval,

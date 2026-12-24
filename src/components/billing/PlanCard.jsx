@@ -5,7 +5,7 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 
-// Profile card: current plan and this month's photo scans. Hidden when billing is off.
+// Profile card: current plan and the groups they run. Hidden when billing is off.
 export default function PlanCard() {
   const [info, setInfo] = useState(null);
   useEffect(() => {
@@ -21,8 +21,8 @@ export default function PlanCard() {
         </h2>
         <p className="text-sm text-muted-foreground">
           {plus
-            ? t("Unlimited photo scans and groups. Thanks for keeping Shelf running.")
-            : t("{photoScans} of {limit} photo scans used this month.", { photoScans: info.usage?.photo_scans ?? 0, limit: info.free_limits.photo_scans })}
+            ? t("Run as many lending groups as you like. Thanks for keeping Shelf running.")
+            : t("Groups you run: {groups} of {groupLimit}.", { groups: info.usage?.groups ?? 0, groupLimit: info.free_limits.groups })}
         </p>
       </div>
       <Button asChild variant={plus ? "outline" : "default"} className="shrink-0">

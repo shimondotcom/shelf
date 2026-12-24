@@ -18,7 +18,7 @@ function fakeEntities({ subscription = null, scans = 0, groups = 0 } = {}) {
     Subscription: { filter: async () => (subscription ? [subscription] : []) },
     UsageEvent: {
       filter: async (q) => {
-        assert.ok(q.created_date.$gte, 'counts only this month');
+        assert.ok(Date.now() - new Date(q.created_date.$gte) <= 24 * 3600 * 1000 + 1000, 'counts only the last day');
         return events.filter((e) => e.kind === q.kind);
       },
       bulkCreate: async (rows) => { events.push(...rows); return rows; },
@@ -43,12 +43,16 @@ test('without Stripe keys everything is unlimited and nothing is recorded', () =
   assert.equal(db.events.length, 500);
 }));
 
-test('free plan: 30 photo scans a month', () => withStripe(true, async () => {
-  const db = fakeEntities({ scans: 28 });
-  assert.deepEqual(await plans.usePhotoScans(db, 'A@B.c', 2), { ok: true, used: 30, limit: 30 });
+test('photo scans are free on every plan, with a daily fair-use cap', () => withStripe(true, async () => {
+  const cap = plans.DAILY_SCAN_CAP;
+  const db = fakeEntities({ scans: cap - 2 });
+  assert.equal((await plans.planFor(db, 'a@b.c')).plan, 'free');
+  assert.deepEqual(await plans.usePhotoScans(db, 'A@B.c', 2), { ok: true, used: cap, limit: cap });
   assert.equal(db.events.at(-1).user_email, 'a@b.c');
-  assert.deepEqual(await plans.usePhotoScans(db, 'a@b.c', 1), { ok: false, used: 30, limit: 30 });
-  assert.equal(db.events.length, 30, 'a refused scan is not recorded');
+  assert.deepEqual(await plans.usePhotoScans(db, 'a@b.c', 1), { ok: false, used: cap, limit: cap });
+  assert.equal(db.events.length, cap, 'a refused scan is not recorded');
+  assert.equal((await plans.usePhotoScans(fakeEntities({ subscription: { status: 'active' }, scans: cap }), 'a@b.c', 1)).ok, false, 'Plus has the same cap');
+  assert.equal((await plans.usePhotoScans(fakeEntities({ scans: 31 }), 'a@b.c', 1)).ok, true, 'no monthly limit any more');
 }));
 
 test('free plan: one group you run', () => withStripe(true, async () => {
@@ -56,11 +60,10 @@ test('free plan: one group you run', () => withStripe(true, async () => {
   assert.equal((await plans.canStartGroup(fakeEntities({ groups: 1 }), 'a@b.c')).ok, false);
 }));
 
-test('Plus (and past_due grace) lifts the limits; canceled does not', () => withStripe(true, async () => {
+test('Plus (and past_due grace) lifts the group limit; canceled does not', () => withStripe(true, async () => {
   for (const status of ['active', 'trialing', 'past_due']) {
     const db = fakeEntities({ subscription: { status }, scans: 100, groups: 5 });
     assert.equal((await plans.planFor(db, 'a@b.c')).plan, 'plus');
-    assert.equal((await plans.usePhotoScans(db, 'a@b.c', 4)).ok, true);
     assert.equal((await plans.canStartGroup(db, 'a@b.c')).ok, true);
   }
   for (const status of ['canceled', 'unpaid', 'incomplete']) {
@@ -82,7 +85,7 @@ test('Stripe webhook signatures', () => {
   assert.ok(!verifySignature(payload, '', secret, now));
 });
 
-test('Dewey stops reading photos past the free limit and sends an upgrade link', async () => {
+test('Dewey stops reading photos past the daily cap, without an upsell', async () => {
   let identified = 0;
   let state = {};
   const deps = {
@@ -93,12 +96,12 @@ test('Dewey stops reading photos past the free limit and sends an upgrade link',
     saveState: async (_u, s) => { state = s; },
     shelfUrl: () => 'https://shelf.is/dashboard',
     signInLink: async (_u, next) => `https://shelf.is/auth/link?token_hash=x&next=${encodeURIComponent(next)}`,
-    usePhotoScans: async () => ({ ok: false, limit: 30 }),
+    usePhotoScans: async () => ({ ok: false, limit: 100 }),
   };
   const { replies } = await handleMessage({ user: { email: 'a@b.c' }, images: [{ data: 'x' }] }, deps);
   assert.equal(identified, 0);
-  assert.match(replies[0], /30 free photo scans/);
-  assert.match(replies[0], /next=%2Fplan/);
+  assert.match(replies[0], /100 photos today/);
+  assert.doesNotMatch(replies[0], /Plus|plan/);
 
   deps.usePhotoScans = async () => ({ ok: true });
   await handleMessage({ user: { email: 'a@b.c' }, images: [{ data: 'x' }] }, deps);

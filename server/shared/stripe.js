@@ -34,7 +34,7 @@ async function plusPriceId(interval) {
   try {
     await stripe("GET", `products/${PRODUCT_ID}`);
   } catch {
-    await stripe("POST", "products", { id: PRODUCT_ID, name: "Shelf Plus", description: "Unlimited Dewey photo scans and lending groups." });
+    await stripe("POST", "products", { id: PRODUCT_ID, name: "Shelf Plus", description: "Start as many lending groups as you like on shelf.is." });
   }
   const price = await stripe("POST", "prices", {
     product: PRODUCT_ID,
