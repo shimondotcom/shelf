@@ -2,6 +2,12 @@ import { paragraph, strong, esc } from "./emailLayout.js";
 import { emailKit, emailLang } from "./emailLanguage.js";
 const APP_URL = () => (Deno.env.get("APP_URL") || "https://shelf.is").replace(/\/+$/, "");
 const normEmail = (email) => (email || "").trim().toLowerCase();
+const PHONE_DOMAIN = "@phone.shelf.is";
+const publicEmail = (email, viewer = null) => normEmail(email).endsWith(PHONE_DOMAIN) && normEmail(email) !== normEmail(viewer) ? "" : email;
+const publicName = (name, fallback) => {
+  const n = String(name || "").trim();
+  return !n || n.includes("@") ? fallback : n;
+};
 function newToken() {
   return crypto.randomUUID().replace(/-/g, "");
 }
@@ -104,6 +110,8 @@ export {
   inviteUrl,
   newToken,
   normEmail,
+  publicEmail,
+  publicName,
   sendGroupInviteEmail,
   upsertActiveMember
 };

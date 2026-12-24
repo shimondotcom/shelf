@@ -349,7 +349,7 @@ test('every Dewey message has Hebrew', async () => {
   const files = [...readdirSync('server/agent').filter((f) => f.endsWith('.js') && f !== 'lang.js').map((f) => `server/agent/${f}`), 'api/agent/twilio.js'];
   const missing = [];
   const str = String.raw`(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")`;
-  const call = new RegExp(String.raw`\bsay(N)?\(\s*[^,()]+,\s*(?:[^,()?]+\?\s*${str}\s*:\s*${str}|(?:[^,()]+,\s*)?${str}(?:\s*,\s*${str})?)`, 'g');
+  const call = new RegExp(String.raw`\bsay(N)?\(\s*[^,()]+,\s*(?:[^,()?'"]+\?\s*${str}\s*:\s*${str}|(?:[^,()'"]+,\s*)?${str}(?:\s*,\s*${str})?)`, 'g');
   for (const f of files) {
     const src = readFileSync(f, 'utf8');
     for (const m of src.matchAll(call)) {

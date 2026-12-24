@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import WhatsAppInvite from "@/components/WhatsAppInvite";
 import LanguageToggle from "@/components/LanguageToggle";
 import { rich, t } from "@/i18n";
 
@@ -165,6 +166,10 @@ export default function Friends() {
           )}
         </div>
 
+        <div className="bg-card border border-border rounded-2xl p-5">
+          <WhatsAppInvite />
+        </div>
+
         {/* Add friend */}
         <div className="bg-card border border-border rounded-2xl p-5">
           <p className="text-sm font-medium mb-3">{t("Add a friend by email")}</p>
@@ -235,11 +240,12 @@ function Row({ name, email, badge, actions }) {
   return (
     <div className="flex items-center gap-3 px-4 py-3">
       <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-sm font-medium text-primary shrink-0">
-        {(name || email).charAt(0).toUpperCase()}
+        {(name || email || "?").charAt(0).toUpperCase()}
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium truncate">{name}</p>
-        <p className="text-xs text-muted-foreground truncate">{email}</p>
+        {/* WhatsApp-only accounts have a placeholder address that means nothing to people */}
+        {!email?.toLowerCase().endsWith("@phone.shelf.is") && <p className="text-xs text-muted-foreground truncate">{email}</p>}
       </div>
       {badge}
       {actions}
