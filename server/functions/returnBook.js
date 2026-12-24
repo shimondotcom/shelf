@@ -1,5 +1,6 @@
 // Generated from functions/returnBook.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
+import { depositsEnabled, openDepositForBook, releaseForBook, reportReturned } from "../shared/deposits.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
@@ -22,6 +23,15 @@ var stdin_default = (async (req) => {
     }
     if (book.status !== "checked_out") {
       return Response.json({ error: "This book is not currently checked out." }, { status: 409 });
+    }
+    if (depositsEnabled()) {
+      const isOwner = (book.owner_email || "").toLowerCase() === (user.email || "").toLowerCase();
+      const deposit = await openDepositForBook(api.asServiceRole.entities, book);
+      if (deposit && !isOwner && user.role !== "admin") {
+        if (["active", "claimed"].includes(deposit.status)) await reportReturned(api, deposit);
+        return Response.json({ book, awaiting_owner: true });
+      }
+      await releaseForBook(api.asServiceRole.entities, book_id);
     }
     const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
     const borrowerName = book.borrower_name || book.borrower_email || "A borrower";

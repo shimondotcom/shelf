@@ -4,7 +4,7 @@ export const INTERNAL_ONLY = new Set([
   'checkPersonalBookStatus', 'notifyWaitlist', 'sendDueSoonReminders', 'sendDueTodayReminders',
   'sendFewFriendsNudge', 'sendFriendsReminder', 'sendGuestLoanInvite', 'sendLateReminders',
   'sendLoanConfirmations', 'sendNewBooksNotification', 'sendOverdueReminders', 'sendTemplatedEmail',
-  'sendWeeklyDigest',
+  'sendWeeklyDigest', 'chargeDeposits',
   '_entityHook',
 ]);
 
@@ -18,4 +18,5 @@ export const CRON_JOBS = {
   'add-friends-nudge': 'sendFewFriendsNudge',
   'overdue': 'sendOverdueReminders',
   'weekly-digest': 'sendWeeklyDigest',
+  'deposits': 'chargeDeposits',
 };

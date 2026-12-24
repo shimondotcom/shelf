@@ -1,11 +1,12 @@
 // POST /api/billing/webhook — Stripe webhook for Shelf Plus.
 // In Stripe: Developers > Webhooks > Add endpoint, URL https://shelf.is/api/billing/webhook,
-// events checkout.session.completed and customer.subscription.created/updated/deleted.
+// events checkout.session.completed (also used for deposit cards) and customer.subscription.created/updated/deleted.
 // Its signing secret goes in STRIPE_WEBHOOK_SECRET. Off (503) without it.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { admin } from '../../server/client.js';
 import { createEntities } from '../../lib/entities.js';
 import { stripe } from '../../server/shared/stripe.js';
+import { finishCard } from '../../server/shared/deposits.js';
 
 const db = createEntities(admin);
 const TOLERANCE_S = 300;
@@ -76,6 +77,8 @@ export async function POST(request) {
       // Re-read from Stripe so events arriving out of order still save the latest state.
       const sub = await stripe('GET', `subscriptions/${obj.subscription}`);
       await saveSubscription(sub, obj.metadata?.user_email || obj.customer_details?.email);
+    } else if (event.type === 'checkout.session.completed' && obj.mode === 'setup' && obj.metadata?.deposit_id) {
+      await finishCard({ asServiceRole: { entities: db } }, obj.id);
     } else if (event.type?.startsWith('customer.subscription.')) {
       const sub = event.type === 'customer.subscription.deleted' ? obj : await stripe('GET', `subscriptions/${obj.id}`);
       await saveSubscription(sub);

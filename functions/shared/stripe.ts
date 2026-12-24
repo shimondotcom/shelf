@@ -12,18 +12,20 @@ function encode(obj: any, prefix = '', out: string[] = []) {
   return out;
 }
 
-export async function stripe(method: string, path: string, params?: any) {
+export async function stripe(method: string, path: string, params?: any, opts: { idempotencyKey?: string } = {}) {
   const key = Deno.env.get('STRIPE_SECRET_KEY');
   if (!key) throw new Error('Billing is not set up on this server.');
   const body = params ? encode(params).join('&') : '';
   const url = `https://api.stripe.com/v1/${path}${method === 'GET' && body ? `?${body}` : ''}`;
   const res = await fetch(url, {
     method,
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded',
+      ...(opts.idempotencyKey ? { 'Idempotency-Key': opts.idempotencyKey } : {}) },
     body: method === 'GET' ? undefined : body,
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data?.error?.message || `Stripe error ${res.status}`);
+  // `stripe` marks an answer from Stripe, as opposed to a request that never got one.
+  if (!res.ok) throw Object.assign(new Error(data?.error?.message || `Stripe error ${res.status}`), { stripe: data?.error || {}, status: res.status });
   return data;
 }
 

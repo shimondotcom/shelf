@@ -2,12 +2,13 @@
 import { createClientFromRequest } from "../client.js";
 import { paragraph, strong, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
+import { askForDeposit, depositForRequest, depositsEnabled, notifyDeposit } from "../shared/deposits.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    const { request_id, action, note } = await req.json();
+    const { request_id, action, note, deposit_amount } = await req.json();
     if (!request_id || !["approve", "reject", "handover"].includes(action)) {
       return Response.json({ error: "Missing or invalid request_id / action." }, { status: 400 });
     }
@@ -30,14 +31,18 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "Only the book owner can respond to this request." }, { status: 403 });
     }
     const borrowerName = lr.requester_name || lr.requester_email;
-    const dueDate = lr.due_date || null;
-    const dueText = dueDate ? ` Due ${new Date(dueDate).toLocaleDateString()}.` : "";
+    let dueDate = lr.due_date || null;
+    const dueText = () => dueDate ? ` Due ${new Date(dueDate).toLocaleDateString()}.` : "";
     if (action === "reject") {
       if (!["pending", "approved"].includes(lr.status)) {
         return Response.json({ error: "This request has already been handled." }, { status: 409 });
       }
       const rejectNote = (note || "").trim();
       await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "rejected" });
+      if (depositsEnabled()) {
+        const deposit2 = await depositForRequest(api.asServiceRole.entities, request_id);
+        if (deposit2) await api.asServiceRole.entities.Deposit.update(deposit2.id, { status: "cancelled" });
+      }
       await api.asServiceRole.entities.Notification.create({
         recipient_email: lr.requester_email,
         type: "borrow_rejected",
@@ -75,6 +80,13 @@ var stdin_default = (async (req) => {
       }
       if (book.status === "checked_out") {
         return Response.json({ error: "This book is already checked out." }, { status: 409 });
+      }
+      if (deposit_amount) {
+        const asked = await askForDeposit(api, { request: lr, book, lender: user, lenderEmail: ownerEmail, lenderName: ownerName, amount: deposit_amount });
+        if (asked.error) return Response.json({ error: asked.error }, { status: asked.status });
+        await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "approved" });
+        await notifyDeposit(api, "card_needed", asked.deposit);
+        return Response.json({ status: "approved", deposit_id: asked.deposit.id });
       }
       await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "approved" });
       await api.asServiceRole.entities.Notification.create({
@@ -118,6 +130,12 @@ var stdin_default = (async (req) => {
     if (book.status === "checked_out") {
       return Response.json({ error: "This book is already checked out." }, { status: 409 });
     }
+    const found = depositsEnabled() ? await depositForRequest(api.asServiceRole.entities, request_id) : null;
+    const deposit = found && found.status !== "cancelled" ? found : null;
+    if (deposit && deposit.status !== "saved") {
+      return Response.json({ error: `${borrowerName} hasn't saved a card for the deposit yet.` }, { status: 409 });
+    }
+    if (deposit) dueDate = dueDate || deposit.due_date;
     const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
     const updated = await api.asServiceRole.entities.Book.update(lr.book_id, {
       status: "checked_out",
@@ -130,6 +148,7 @@ var stdin_default = (async (req) => {
       status_updated_at: (/* @__PURE__ */ new Date()).toISOString()
     });
     await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "lent" });
+    if (deposit) await api.asServiceRole.entities.Deposit.update(deposit.id, { status: "active" });
     const activeHistory = await api.asServiceRole.entities.LendingHistory.filter({ book_id: lr.book_id, status: "out" });
     if (activeHistory.length === 0) {
       await api.asServiceRole.entities.LendingHistory.create({
@@ -148,7 +167,7 @@ var stdin_default = (async (req) => {
         recipient_email: lr.requester_email,
         type: "book_borrowed",
         title: "You borrowed a book",
-        message: `You picked up "${book.title}" from ${ownerName || "the owner"}.${dueText}`,
+        message: `You picked up "${book.title}" from ${ownerName || "the owner"}.${dueText()}`,
         book_id: lr.book_id,
         book_title: book.title,
         read: false
@@ -159,7 +178,7 @@ var stdin_default = (async (req) => {
         recipient_email: ownerEmail,
         type: "book_lent",
         title: "Your book was lent out",
-        message: `You lent "${book.title}" to ${borrowerName}.${dueText}`,
+        message: `You lent "${book.title}" to ${borrowerName}.${dueText()}`,
         book_id: lr.book_id,
         book_title: book.title,
         read: false
@@ -176,7 +195,7 @@ var stdin_default = (async (req) => {
       library_id: book.library_id,
       due_date: dueDate
     }).catch((e) => console.error("sendLoanConfirmations failed", e?.message));
-    if (ownerEmail && lr.requester_email) {
+    if (!deposit && ownerEmail && lr.requester_email) {
       const lenderLower = ownerEmail.toLowerCase();
       const borrowerLower = lr.requester_email.toLowerCase();
       if (lenderLower !== borrowerLower) {
