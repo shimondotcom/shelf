@@ -2,7 +2,7 @@ import { Suspense, lazy } from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
@@ -82,11 +82,13 @@ const AuthenticatedApp = () => {
 const wrap = (el) => <PageTransition>{el}</PageTransition>;
 
 const AnimatedRoutes = () => {
+  const { isAuthenticated } = useAuth();
   const location = useLocation();
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
-        <Route path="/" element={wrap(<Home />)} />
+        {/* Signed-in people go straight to their books, without the landing page showing first. */}
+        <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : wrap(<Home />)} />
         <Route path="/login" element={wrap(<Login />)} />
         <Route path="/privacy" element={wrap(<Privacy />)} />
         <Route path="/terms" element={wrap(<Terms />)} />

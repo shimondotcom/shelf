@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
+import { useOnReturn } from "@/hooks/useOnReturn";
 import { Users, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CheckoutModal from "./CheckoutModal";
@@ -36,10 +37,10 @@ export default function FriendsFeed() {
   useEffect(() => {
     if (!user) return;
     load();
-  }, [user]);
+  }, [user?.email]);
 
+  // The spinner is only for the first load; later ones update the books in place.
   const load = async () => {
-    setLoading(true);
     try {
       const res = await api.functions.invoke('getFriendBooks', {});
       const { libraries: friendLibs = [], books: friendBooks = [], friendCount: fc = 0, groupCount: gc = 0 } = res.data || {};
@@ -60,6 +61,8 @@ export default function FriendsFeed() {
       setLoading(false);
     }
   };
+
+  useOnReturn(() => { if (user) load(); });
 
   const handleBorrowed = (updated) => {
     setBooks((prev) => prev.map((b) => b.id === updated.id ? { ...b, ...updated } : b));

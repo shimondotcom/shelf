@@ -4,6 +4,7 @@ import AppSidebar from "@/components/AppSidebar";
 import AppTopBar from "@/components/AppTopBar";
 import MobileTabBar from "@/components/MobileTabBar";
 import { useAuth } from "@/lib/AuthContext";
+import { useOnReturn } from "@/hooks/useOnReturn";
 import { loadNavBadges } from "@/lib/navBadges";
 import { useShowsSidebar } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,8 @@ export default function AppShell({ children }) {
   useEffect(() => {
     if (showsSidebar && user?.email) loadNavBadges(user.email);
   }, [showsSidebar, user?.email, pathname]);
+
+  useOnReturn(() => { if (showsSidebar && user?.email) loadNavBadges(user.email); });
 
   return (
     <>
