@@ -2,6 +2,8 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
 import { paragraph, sectionTitle, subheading, coverGrid, divider, link, esc, escUrl } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
+import { friendInvite } from "./shared/invites.ts";
+import { deweyEnabled } from "./shared/whatsapp.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -50,6 +52,11 @@ Deno.serve(async (req) => {
     const appUrlBase = Deno.env.get("APP_URL") || "https://shelf.is";
     const ctaUrl = invite_url || `${appUrlBase}/welcome?invite=1`;
 
+    // The sender's own WhatsApp invite: whoever uses it gets an account and is connected.
+    const whatsApp = me && deweyEnabled()
+      ? await friendInvite(api.asServiceRole.entities, me).catch((e) => { console.error("WhatsApp invite link", e.message); return null; })
+      : null;
+
     // Book cover grid (up to 6 books, 3 per row)
     let bookPreviewHtml = '';
     if (book_previews.length > 0) {
@@ -90,15 +97,16 @@ Deno.serve(async (req) => {
       cta: { label: t("Borrow from {senderName}'s shelf", { senderName: sender_name }), url: ctaUrl },
       ctaAlign: 'center',
       afterCtaHtml:
+        (whatsApp ? paragraph(`${t("Rather use WhatsApp?")} ${link(t("Join by text"), whatsApp.url)}. ${t("Tap, press send, and you're connected. No app or password needed.")}`, { small: true, align: 'center', margin: '4px 0 0' }) : '') +
         divider() +
         subheading(t("Create your own shelf too")) +
         list([
-          t("<strong>Share your books.</strong> Let friends borrow books you've already read."),
+          t("<strong>Add books with a photo.</strong> Lay a few face down and take one picture of the barcodes on the backs."),
           t("<strong>Discover new reads.</strong> Browse books from people you trust."),
-          t("<strong>Build your community.</strong> Connect with friends who love reading."),
-          t("<strong>Keep it private.</strong> Only people you connect with see your books."),
+          t("<strong>Start a group.</strong> Share books with your neighbors, book club or community."),
+          t("<strong>You decide.</strong> Nobody borrows a book until you approve it."),
         ]) +
-        paragraph(link(t("Create your account & upload your books in 2 minutes →"), ctaUrl), { margin: '0' }),
+        paragraph(link(t("Create your account and add your first books →"), ctaUrl), { margin: '0' }),
       footerNote: `${t("You received this invitation because {senderName} added you as a friend on Shelf.", { senderName: esc(sender_name) })}<br><a href="${escUrl(ctaUrl)}" style="color:#6B6257;text-decoration:underline;">${t("Create account")}</a> &nbsp;·&nbsp; <a href="${escUrl(appHome)}" style="color:#6B6257;text-decoration:underline;">${t("Learn more")}</a>`,
     });
 

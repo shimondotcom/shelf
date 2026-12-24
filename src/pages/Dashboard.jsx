@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BookOpen, User, ShieldCheck, Bell, MapPin, Home, Building, Plane, School, Share2 } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ import BorrowedBooksList from "../components/BorrowedBooksList";
 import PastLoans from "../components/PastLoans";
 import EmptyNote from "../components/EmptyNote";
 import NotificationsPopover from "../components/NotificationsPopover";
-import DashboardTutorial from "../components/DashboardTutorial";
+import ShelfTour from "../components/ShelfTour";
 import PullToRefresh from "../components/PullToRefresh";
 import { WhatsAppBanner } from "@/components/WhatsAppCard";
 import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
@@ -51,7 +51,9 @@ const getCategoryFromName = (name) => {
 export default function Dashboard() {
   const { user: currentUser, isAuthenticated, isLoadingAuth } = useAuth();
   const confirm = useConfirm();
-  const activeTab = dashboardTab(useLocation().search);
+  const navigate = useNavigate();
+  const { search } = useLocation();
+  const activeTab = dashboardTab(search);
   const badges = useNavBadges();
 
   const [libraries, setLibraries] = useState([]);
@@ -69,7 +71,7 @@ export default function Dashboard() {
     .filter((entry) => entry.books.length > 0);
   // Goes up when a book comes back, so the history below picks it up.
   const [returnCount, setReturnCount] = useState(0);
-  const [showTutorial, setShowTutorial] = useState(false);
+  const [showTour, setShowTour] = useState(false);
   const [showInvitePrompt, setShowInvitePrompt] = useState(false);
   const [inviteBookCount, setInviteBookCount] = useState(0);
 
@@ -83,10 +85,9 @@ export default function Dashboard() {
       autoAcceptPendingConnections();
       loadLibraries();
       maybeShowInvitePrompt();
-      // Show tutorial for first-time users
-      const hasSeenTutorial = localStorage.getItem("shelf_tutorial_seen");
-      if (!hasSeenTutorial) {
-        setShowTutorial(true);
+      // First visit on this device, or opened again with ?tour=1
+      if (!localStorage.getItem("shelf_tutorial_seen") || new URLSearchParams(search).has("tour")) {
+        setShowTour(true);
       }
     }
   }, [currentUser?.email, isLoadingAuth, isAuthenticated]);
@@ -226,14 +227,37 @@ export default function Dashboard() {
     loadLibraries();
   };
 
-  const handleTutorialComplete = () => {
+  const closeTour = (tab = activeTab) => {
     localStorage.setItem("shelf_tutorial_seen", "true");
-    setShowTutorial(false);
+    setShowTour(false);
+    navigate(`/dashboard?tab=${tab}`, { replace: true });
   };
 
-  const handleTutorialDismiss = () => {
-    localStorage.setItem("shelf_tutorial_seen", "true");
-    setShowTutorial(false);
+  // The tour's last button goes straight to the photo step. New people have no shelf yet,
+  // so make the same one the setup form suggests; its settings can be changed later.
+  const addFirstBooks = async () => {
+    let lib = libraries[0];
+    try {
+      if (!lib) {
+        lib = await api.entities.Library.create({
+          name: t("Home"),
+          category: "home",
+          slug: "home",
+          visibility: "friends_only",
+          is_public: false,
+          owner_email: currentUser.email,
+          owner_name: currentUser.full_name,
+          owner_username: currentUser.username || null,
+        });
+        setLibraries([lib]);
+        setLibraryBooks({ [lib.id]: [] });
+      }
+      handleScanShelf(lib.id);
+    } catch (e) {
+      console.error("Could not create the first shelf", e);
+      setShowSetup(true);
+    }
+    closeTour("my-library");
   };
 
   const handleRefresh = async () => {
@@ -436,15 +460,16 @@ export default function Dashboard() {
         />
       )}
 
-      {showInvitePrompt && (
+      {showInvitePrompt && !showTour && (
         <InviteFriendsPrompt bookCount={inviteBookCount} onClose={handleCloseInvitePrompt} />
       )}
 
-      {showTutorial && (
-        <DashboardTutorial 
-          onComplete={handleTutorialComplete}
-          onDismiss={handleTutorialDismiss}
-          hasLibraries={libraries.length > 0}
+      {showTour && (
+        <ShelfTour
+          hasBooks={Object.values(libraryBooks).some((books) => books.length > 0)}
+          onAddBooks={addFirstBooks}
+          onBrowse={() => closeTour("browse")}
+          onClose={() => closeTour()}
         />
       )}
     </div>

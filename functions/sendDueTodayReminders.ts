@@ -2,6 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
+import { depositNote } from "./shared/deposits.ts";
 import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -52,7 +53,8 @@ Deno.serve(async (req) => {
         { key: `due_today:${book.id}:${book.due_date}` });
 
       // Borrower: it's due today — return it or ask for more time.
-      const { t, subjectLine, renderEmail, greeting, bookCard, signoff } = emailKit(await emailLang(api, book.borrower_email, lenderEmail));
+      const kit = emailKit(await emailLang(api, book.borrower_email, lenderEmail));
+      const { t, subjectLine, renderEmail, greeting, bookCard, signoff } = kit;
       const lenderName = book.owner_name || lib?.owner_name || t("your friend");
       if (hasInbox(book.borrower_email)) await sendEmail({
         to: book.borrower_email,
@@ -69,8 +71,9 @@ Deno.serve(async (req) => {
               cover: book.cover_image,
               metaHtml: [t("Due back to {lenderName} <strong>today</strong>", { lenderName: esc(lenderName) })],
             }) +
-            paragraph(t("If you need more time, you can request an extension from your dashboard, or reach out to {lenderName} directly.", { lenderName: esc(lenderName) })),
-          cta: { label: t("Manage my borrowed books"), url: `${appUrl}/dashboard?tab=borrowed-books` },
+            await depositNote(api, book, 'borrower', kit) +
+            paragraph(t("If you need more time, you can request an extension on your Lending page, or reach out to {lenderName} directly.", { lenderName: esc(lenderName) })),
+          cta: { label: t("Manage my borrowed books"), url: `${appUrl}/dashboard?tab=lending` },
           afterCtaHtml: signoff(t("Happy reading!")),
         }),
       }).catch((e) => console.error(`Borrower due-today email failed for book ${book.id}`, e?.message));
@@ -78,7 +81,8 @@ Deno.serve(async (req) => {
 
       // Lender: your book is due back today.
       if (hasInbox(lenderEmail)) {
-        const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, lenderEmail));
+        const kit = emailKit(await emailLang(api, lenderEmail));
+        const { t, subjectLine, renderEmail, greeting, bookCard } = kit;
         const lenderName = book.owner_name || lib?.owner_name || t("your friend");
         await sendEmail({
           to: lenderEmail,
@@ -95,7 +99,8 @@ Deno.serve(async (req) => {
                 cover: book.cover_image,
                 metaHtml: [t("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(borrowerName) }), t("Due back <strong>today</strong>")],
               }) +
-              paragraph(t("They may reach out if they need more time. You can also check in with them or manage the loan from your dashboard.")),
+              await depositNote(api, book, 'lender', kit) +
+              paragraph(t("They may reach out if they need more time. You can also check in with them, or give them longer on your Lending page.")),
             cta: { label: t("View my lent books"), url: `${appUrl}/dashboard?tab=lending` },
           }),
         }).catch((e) => console.error(`Lender due-today email failed for book ${book.id}`, e?.message));

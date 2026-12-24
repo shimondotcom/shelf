@@ -52,7 +52,7 @@ export function appendUnsubscribeLink(html, email, label = "Unsubscribe") {
   if (!email) return html;
   const token = encodeEmailToken(email);
   const unsubscribeUrl = `${APP_URL()}/unsubscribe/${token}`;
-  const settingsUrl = `${APP_URL()}/dashboard`;
+  const settingsUrl = `${APP_URL()}/profile`;
   if (html && html.includes(FOOTER_MARKER)) {
     return html.replace(FOOTER_MARKER, footerLinksHtml({ unsubscribeUrl, settingsUrl, label, lang: /<html lang="he"/.test(html) ? "he" : "en" }));
   }

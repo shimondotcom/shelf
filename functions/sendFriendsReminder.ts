@@ -2,6 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
 import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, userLang } from "./shared/emailLanguage.ts";
+import { hasInbox } from "./shared/whatsappAlerts.ts";
 
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const MIN_FRIENDS = 3;
@@ -24,7 +25,7 @@ async function sendTranslated(api, user, recipientName) {
         paragraph(t("Shelf really comes to life when you can browse, borrow, and lend books within your own circle. Having just a few friends connected makes it much easier to find your next great read or share your own collection.")),
       cta: { label: t("Add your friends"), url: `${appUrl}/friends` },
       afterCtaHtml:
-        paragraph(t("It only takes a moment to send an invite. Why not add 3 of your book-loving friends today?"), { margin: '16px 0 0' }) +
+        paragraph(t("The quickest way is WhatsApp: get your invite message on the Friends page and send it to 3 friends who love books. They tap the link and press send, and you're connected."), { margin: '16px 0 0' }) +
         signoff(t("Happy reading!")),
       footerNote: t("You're receiving this because you recently joined Shelf."),
     }), user.email),
@@ -54,7 +55,7 @@ Deno.serve(async (req) => {
     let skipped = 0;
 
     for (const user of allUsers) {
-      if (!user.email || !user.created_date) { skipped++; continue; }
+      if (!hasInbox(user.email) || !user.created_date) { skipped++; continue; }
 
       // Already reminded — never send twice.
       if (user.friends_reminder_sent_at) { skipped++; continue; }

@@ -3,9 +3,11 @@ import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { hasInbox } from "./shared/whatsappAlerts.ts";
+import { depositNote } from "./shared/deposits.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
+const lendingUrl = `${Deno.env.get("APP_URL") || "https://shelf.is"}/dashboard?tab=lending`;
 
 async function sendEmail({ to, subject, html }) {
   if (!hasInbox(to)) return null; // joined over WhatsApp, no email
@@ -39,6 +41,9 @@ Deno.serve(async (req) => {
       ? formatDate(due_date, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
       : null;
 
+    // What a deposit is looked up by: the book, and who has it.
+    const loan = { id: book_id, borrower_email, due_date };
+
     // Look up lender from library
     let lenderEmail = null;
     let ownerName = null;
@@ -54,7 +59,8 @@ Deno.serve(async (req) => {
     // sendGuestLoanInvite instead (it carries the confirm-receipt link), so skip
     // them here to avoid emailing them twice.
     if (!guest) {
-      const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = emailKit(await emailLang(api, borrower_email, lenderEmail));
+      const kit = emailKit(await emailLang(api, borrower_email, lenderEmail));
+      const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = kit;
       const lenderName = ownerName || t("your friend");
       const dueDateFormatted = dueDateIn(formatDate);
       await sendEmail({
@@ -75,15 +81,18 @@ Deno.serve(async (req) => {
                 dueDateFormatted ? t("Please return by <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }) : '',
               ],
             }) +
-            paragraph(t("If you need more time, you can request an extension from your dashboard, or just reach out to {lenderName} to arrange one.", { lenderName: esc(lenderName) })) +
-            signoff(t("Happy reading!")),
+            await depositNote(api, loan, 'borrower', kit) +
+            paragraph(t("If you need more time, you can request an extension on your Lending page, or just reach out to {lenderName} to arrange one.", { lenderName: esc(lenderName) })),
+          cta: { label: t("View my borrowed books"), url: lendingUrl },
+          afterCtaHtml: signoff(t("Happy reading!")),
         }),
       });
     }
 
     // Email to lender
     if (lenderEmail) {
-      const { t, subjectLine, formatDate, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, lenderEmail));
+      const kit = emailKit(await emailLang(api, lenderEmail));
+      const { t, subjectLine, formatDate, renderEmail, greeting, bookCard } = kit;
       const lenderName = ownerName || t("your friend");
       const dueDateFormatted = dueDateIn(formatDate);
       await sendEmail({
@@ -96,7 +105,9 @@ Deno.serve(async (req) => {
           heading: t("Your book is out in the world"),
           bodyHtml:
             greeting(lenderName) +
-            paragraph(t("You've lent this book to {borrowerName} ({borrowerEmail}).", { borrowerName: esc(borrower_name || borrower_email), borrowerEmail: esc(borrower_email) })) +
+            paragraph(hasInbox(borrower_email)
+              ? t("You've lent this book to {borrowerName} ({borrowerEmail}).", { borrowerName: esc(borrower_name || borrower_email), borrowerEmail: esc(borrower_email) })
+              : t("You've lent this book to {borrowerName}.", { borrowerName: esc(borrower_name || t("a friend")) })) +
             bookCard({
               title: book_title,
               metaHtml: [
@@ -104,7 +115,9 @@ Deno.serve(async (req) => {
                 dueDateFormatted ? t("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }) : '',
               ],
             }) +
-            paragraph(t("We'll send you both a reminder as the due date approaches.")),
+            await depositNote(api, loan, 'lender', kit) +
+            (dueDateFormatted ? paragraph(t("We'll send you both a reminder as the due date approaches.")) : ''),
+          cta: { label: t("View my lent books"), url: lendingUrl },
         }),
       });
     }

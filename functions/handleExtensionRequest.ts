@@ -161,7 +161,7 @@ Deno.serve(async (req) => {
                 metaHtml: [t("New due date: <strong>{newDate}</strong>", { newDate: esc(newDateFmt) })],
               }) +
               paragraph(t("Please return the book by this date. Enjoy reading!")),
-            cta: { label: t("View my borrowed books"), url: `${appUrl}/dashboard?tab=borrowed-books` },
+            cta: { label: t("View my borrowed books"), url: `${appUrl}/dashboard?tab=lending` },
           }),
         });
 

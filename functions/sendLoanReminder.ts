@@ -2,6 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
 import { paragraph, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
+import { depositNote } from "./shared/deposits.ts";
 import { alertDate, sendAlert } from "./shared/whatsappAlerts.ts";
 
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -34,7 +35,8 @@ Deno.serve(async (req) => {
         { key: `reminder:${book.id}:${today}` });
     }
 
-    const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = emailKit(await emailLang(api, book.borrower_email, user.email));
+    const kit = emailKit(await emailLang(api, book.borrower_email, user.email));
+    const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = kit;
     const ownerName = book.owner_name || user.full_name || t("your friend");
     const dueDate = book.due_date ? formatDate(book.due_date, { month: 'long', day: 'numeric', year: 'numeric' }) : null;
 
@@ -55,8 +57,9 @@ Deno.serve(async (req) => {
             author: book.author,
             cover: book.cover_image,
             metaHtml: [dueDate ? t("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDate) }) : ''],
-          }),
-        cta: { label: t("View my borrowed books"), url: `${appUrl}/dashboard?tab=borrowed-books` },
+          }) +
+          await depositNote(api, book, 'borrower', kit),
+        cta: { label: t("View my borrowed books"), url: `${appUrl}/dashboard?tab=lending` },
         afterCtaHtml: signoff(t("Thanks!")),
       }), book.borrower_email),
     });
