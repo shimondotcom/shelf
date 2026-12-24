@@ -39,16 +39,33 @@ export async function downloadMedia({ url, mediaType }) {
   return { data: new Uint8Array(await res.arrayBuffer()), mediaType: res.headers.get('content-type') || mediaType };
 }
 
+// Where Twilio reports each sent message's fate (delivered, failed + error code).
+export const statusUrl = () => process.env.TWILIO_STATUS_URL
+  || (process.env.TWILIO_WEBHOOK_URL ? process.env.TWILIO_WEBHOOK_URL.replace(/\/twilio$/, '/twilio-status') : '');
+
 export async function sendMessage({ to, from, body, mediaUrl }) {
   const form = new URLSearchParams({ To: to, From: from, Body: (body || '').slice(0, 1600) });
   if (mediaUrl) form.set('MediaUrl', mediaUrl);
+  if (statusUrl()) form.set('StatusCallback', statusUrl());
   const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${SID()}/Messages.json`, {
     method: 'POST',
     headers: { Authorization: basic(), 'Content-Type': 'application/x-www-form-urlencoded' },
     body: form,
   });
   if (!res.ok) throw new Error(`twilio send failed: ${res.status} ${await res.text()}`);
-  return res.json();
+  const msg = await res.json();
+  console.log('agent twilio sent', JSON.stringify({ sid: msg.sid, status: msg.status, error_code: msg.error_code }));
+  return msg;
+}
+
+// One sent message, as Twilio has it now (status, error_code, error_message).
+export async function fetchMessage(sid) {
+  const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${SID()}/Messages/${encodeURIComponent(sid)}.json`, {
+    headers: { Authorization: basic() },
+  });
+  if (!res.ok) throw new Error(`twilio fetch failed: ${res.status}`);
+  const m = await res.json();
+  return { sid: m.sid, status: m.status, error_code: m.error_code, error_message: m.error_message, from: m.from, date_created: m.date_created };
 }
 
 const escapeXml = (s) => s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
