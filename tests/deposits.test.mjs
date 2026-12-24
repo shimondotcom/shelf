@@ -52,6 +52,8 @@ function fakeStripe({ decline = false, offline = false } = {}) {
   const intents = [];
   const keys = new Map();
   const fn = async (method, path, params, opts = {}) => {
+    // Stripe refuses this since API version 2026-09-30.
+    if (method === 'POST' && params?.payment_method_types) throw Object.assign(new Error('payment_method_types is no longer supported'), { stripe: {} });
     if (method === 'GET' && path === 'payment_intents') return { data: intents };
     if (method === 'POST' && path === 'payment_intents') {
       if (keys.has(opts.idempotencyKey)) return keys.get(opts.idempotencyKey);
@@ -90,6 +92,18 @@ test('shekels for Israeli numbers and Hebrew, dollars otherwise', () => {
   assert.equal(dep.currencyFor({ phone_number: '+972 54-123-4567' }), 'ils');
   assert.equal(dep.currencyFor({ locale: 'he' }), 'ils');
   assert.equal(dep.currencyFor({ phone_number: '+1 555 123 4567' }), 'usd');
+});
+
+test('the Stripe page saves a card, only a card, and charges nothing', async () => {
+  const e = memory({ Deposit: [{ ...active, status: 'requested', stripe_customer_id: null, stripe_payment_method_id: null }] });
+  const sent = {};
+  const stripe = async (method, path, params) => { sent[path] = params; return { id: 'cus_1', url: 'https://checkout.stripe.com/x' }; };
+  assert.equal(await dep.startCard(apiFor(e), e.Deposit.rows[0], stripe), 'https://checkout.stripe.com/x');
+  const s = sent['checkout/sessions'];
+  assert.equal(s.mode, 'setup');
+  assert.equal(s.customer, 'cus_1');
+  assert.deepEqual(s.allowed_payment_method_types, { 0: 'card' });
+  assert.equal('payment_method_types' in s, false); // removed by Stripe in 2026-09-30
 });
 
 test('a finished Stripe page saves the card once; an unfinished one does nothing', async () => {

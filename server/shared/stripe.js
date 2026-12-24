@@ -1,4 +1,5 @@
 import { PRICES } from "./plans.js";
+const API_VERSION = "2026-09-30.endive";
 function encode(obj, prefix = "", out = []) {
   for (const [k, v] of Object.entries(obj || {})) {
     if (v === void 0 || v === null) continue;
@@ -18,6 +19,7 @@ async function stripe(method, path, params, opts = {}) {
     headers: {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/x-www-form-urlencoded",
+      "Stripe-Version": API_VERSION,
       ...opts.idempotencyKey ? { "Idempotency-Key": opts.idempotencyKey } : {}
     },
     body: method === "GET" ? void 0 : body

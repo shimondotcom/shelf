@@ -69,15 +69,16 @@ export const TEMPLATES = {
   },
   // Deposits (functions/shared/deposits.ts): only between people who aren't friends.
   borrow_request_deposit: {
-    version: 1,
+    version: 2,
     samples: ["Noa Levi", "Piranesi", "request"],
     buttons: [
       ["lend:approve:{{3}}", { en: "Approve", he: "לאשר" }],
       ["lend:deposit:{{3}}", { en: "Ask for a deposit", he: "לבקש פיקדון" }],
       ["lend:reject:{{3}}", { en: "Decline", he: "לדחות" }],
     ],
-    en: "Hi, it's Dewey from Shelf. {{1}} asked to borrow your book \"{{2}}\". You aren't friends on Shelf yet, so you can ask for a deposit: they save a card, and it's charged only if the book never comes back. Would you like to lend it?",
-    he: "היי, כאן דיואי מ-Shelf. התקבלה בקשה מ-{{1}} לשאול ממך את הספר \"{{2}}\". אתם עדיין לא חברים ב-Shelf, אז אפשר לבקש פיקדון: שומרים כרטיס, והוא מחויב רק אם הספר לא חוזר. לאשר את ההשאלה?",
+    // Kept as plain as borrow_request: Meta filed version 1, which explained deposits, as marketing.
+    en: "Hi, it's Dewey from Shelf. {{1}} asked to borrow your book \"{{2}}\". You aren't friends on Shelf. Would you like to approve, ask for a deposit, or decline?",
+    he: "היי, כאן דיואי מ-Shelf. התקבלה בקשה מ-{{1}} לשאול מכם את הספר \"{{2}}\". אתם לא חברים ב-Shelf. לאשר, לבקש פיקדון או לדחות?",
   },
   deposit_card_needed: {
     version: 1,

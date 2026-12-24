@@ -57,15 +57,16 @@ const TEMPLATES = {
   },
   // Deposits (functions/shared/deposits.ts): only between people who aren't friends.
   borrow_request_deposit: {
-    version: 1,
+    version: 2,
     samples: ["Noa Levi", "Piranesi", "request"],
     buttons: [
       ["lend:approve:{{3}}", { en: "Approve", he: "\u05DC\u05D0\u05E9\u05E8" }],
       ["lend:deposit:{{3}}", { en: "Ask for a deposit", he: "\u05DC\u05D1\u05E7\u05E9 \u05E4\u05D9\u05E7\u05D3\u05D5\u05DF" }],
       ["lend:reject:{{3}}", { en: "Decline", he: "\u05DC\u05D3\u05D7\u05D5\u05EA" }]
     ],
-    en: `Hi, it's Dewey from Shelf. {{1}} asked to borrow your book "{{2}}". You aren't friends on Shelf yet, so you can ask for a deposit: they save a card, and it's charged only if the book never comes back. Would you like to lend it?`,
-    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05EA\u05E7\u05D1\u05DC\u05D4 \u05D1\u05E7\u05E9\u05D4 \u05DE-{{1}} \u05DC\u05E9\u05D0\u05D5\u05DC \u05DE\u05DE\u05DA \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8 "{{2}}". \u05D0\u05EA\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05D7\u05D1\u05E8\u05D9\u05DD \u05D1-Shelf, \u05D0\u05D6 \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05E7\u05E9 \u05E4\u05D9\u05E7\u05D3\u05D5\u05DF: \u05E9\u05D5\u05DE\u05E8\u05D9\u05DD \u05DB\u05E8\u05D8\u05D9\u05E1, \u05D5\u05D4\u05D5\u05D0 \u05DE\u05D7\u05D5\u05D9\u05D1 \u05E8\u05E7 \u05D0\u05DD \u05D4\u05E1\u05E4\u05E8 \u05DC\u05D0 \u05D7\u05D5\u05D6\u05E8. \u05DC\u05D0\u05E9\u05E8 \u05D0\u05EA \u05D4\u05D4\u05E9\u05D0\u05DC\u05D4?'
+    // Kept as plain as borrow_request: Meta filed version 1, which explained deposits, as marketing.
+    en: `Hi, it's Dewey from Shelf. {{1}} asked to borrow your book "{{2}}". You aren't friends on Shelf. Would you like to approve, ask for a deposit, or decline?`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05EA\u05E7\u05D1\u05DC\u05D4 \u05D1\u05E7\u05E9\u05D4 \u05DE-{{1}} \u05DC\u05E9\u05D0\u05D5\u05DC \u05DE\u05DB\u05DD \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8 "{{2}}". \u05D0\u05EA\u05DD \u05DC\u05D0 \u05D7\u05D1\u05E8\u05D9\u05DD \u05D1-Shelf. \u05DC\u05D0\u05E9\u05E8, \u05DC\u05D1\u05E7\u05E9 \u05E4\u05D9\u05E7\u05D3\u05D5\u05DF \u05D0\u05D5 \u05DC\u05D3\u05D7\u05D5\u05EA?'
   },
   deposit_card_needed: {
     version: 1,

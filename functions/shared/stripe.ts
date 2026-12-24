@@ -2,6 +2,9 @@
 // runtime. Uses STRIPE_SECRET_KEY: an sk_test_ key while testing, sk_live_ to charge.
 import { PRICES } from './plans.ts';
 
+// Pinned, so a change of the Stripe account's default version can't break payments.
+const API_VERSION = '2026-09-30.endive';
+
 function encode(obj: any, prefix = '', out: string[] = []) {
   for (const [k, v] of Object.entries(obj || {})) {
     if (v === undefined || v === null) continue;
@@ -19,7 +22,7 @@ export async function stripe(method: string, path: string, params?: any, opts: {
   const url = `https://api.stripe.com/v1/${path}${method === 'GET' && body ? `?${body}` : ''}`;
   const res = await fetch(url, {
     method,
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded', 'Stripe-Version': API_VERSION,
       ...(opts.idempotencyKey ? { 'Idempotency-Key': opts.idempotencyKey } : {}) },
     body: method === 'GET' ? undefined : body,
   });
