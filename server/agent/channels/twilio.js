@@ -30,7 +30,7 @@ export function parseInbound(params) {
     if (type.startsWith('audio/')) audio.push({ url: params[`MediaUrl${i}`], mediaType: type });
   }
   // payload: the id of the button they tapped on one of our templates, if any
-  return { from: params.From, to: params.To, text: params.Body || '', media, audio, payload: params.ButtonPayload || '' };
+  return { sid: params.MessageSid || '', from: params.From, to: params.To, text: params.Body || '', media, audio, payload: params.ButtonPayload || '' };
 }
 
 // Twilio media URLs need the account credentials, so download them ourselves
@@ -63,6 +63,17 @@ export async function sendMessage({ to, from, body, mediaUrl, contentSid, conten
   const msg = await res.json();
   console.log('agent twilio sent', JSON.stringify({ sid: msg.sid, status: msg.status, error_code: msg.error_code }));
   return msg;
+}
+
+// Shows "typing…" in WhatsApp for up to 25 seconds, or until the answer arrives.
+// https://www.twilio.com/docs/whatsapp/api/typing-indicators-resource (beta, so it may fail)
+export async function sendTyping(messageId) {
+  const res = await fetch('https://messaging.twilio.com/v3/Indicators/Typing.json', {
+    method: 'POST',
+    headers: { Authorization: basic(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ channel: 'WHATSAPP', messageId }),
+  });
+  if (!res.ok) throw new Error(`twilio typing failed: ${res.status} ${await res.text()}`);
 }
 
 // Twilio's Content API, where message templates live.

@@ -93,7 +93,12 @@ export function taskDeps(db) {
         case 'hide':
         case 'show':
           await own(user, book.id);
-          return db.Book.update(book.id, { status: kind === 'hide' ? 'personal' : 'available', status_updated_at: new Date().toISOString() });
+          return db.Book.update(book.id, {
+            status: kind === 'hide' ? 'personal' : 'available',
+            // The website's "currently reading" is also status personal; only_me tells them apart.
+            only_me: kind === 'hide',
+            status_updated_at: new Date().toISOString(),
+          });
       }
       throw new Error(`unknown task ${kind}`);
     },
