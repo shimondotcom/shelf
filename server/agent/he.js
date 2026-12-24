@@ -37,6 +37,18 @@ export const HE = {
   "I couldn't save {titles}. I'll keep them on the list.": 'לא הצלחתי לשמור את {titles}. אשאיר אותם ברשימה.',
   '{titles} and {count} more': '{titles} ועוד {count}',
   'All done. Your shelf: {url}': 'סיימנו. המדף שלכם: {url}',
+  // conversation.js: welcome and its two choices
+  "Hi, I'm Dewey 🤓, Shelf's librarian. Shelf lets friends and groups borrow each other's books. Tell me what you want to read and I'll see who has it, or lend your own and I'll keep track of who has them. What would you like to do?": 'היי, אני דיואי 🤓, הספרן של Shelf. ב-Shelf חברים וקבוצות שואלים ספרים זה מזה. ספרו לי מה בא לכם לקרוא ואבדוק למי יש, או השאילו ספרים משלכם ואעקוב אחרי מי מחזיק בהם. מה תרצו לעשות?',
+  'Find a book': 'למצוא ספר',
+  'Lend my books': 'להשאיל ספרים',
+  'Reply "find" to look for a book, or "lend" to share yours.': 'ענו "למצוא ספר" כדי לחפש ספר, או "להשאיל ספרים" כדי לשתף את שלכם.',
+  "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": 'הניחו כ-6 ספרים הפוכים, כך שרואים את הברקודים שעל הגב, ושלחו לי תמונה (ב-HD). אוסיף אותם למדף שלכם, וחברים וקבוצות יוכלו לבקש לשאול אותם. בכל פעם אתם מחליטים אם לאשר.',
+  "Tell me a title or an author, and I'll see who has it.": 'כתבו לי שם של ספר או של סופר, ואבדוק למי יש אותו.',
+  "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": 'אתם עוד לא מחוברים לאף אחד, אז אגיד לכם לכמה אנשים ב-Shelf יש אותו.',
+  'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': 'כדי לשאול מחברים, כתבו "להזמין" והעבירו להם את ההודעה שלי. הספרים שלהם יופיעו כאן כשהם מצטרפים.',
+  'Or pick one of these:': 'או בחרו אחד מאלה:',
+  'Have books of your own to lend? Text "lend" whenever you like.': 'יש לכם ספרים להשאיל? כתבו "להשאיל ספרים" מתי שתרצו.',
+  'Looking for something to read? Text "find" and a title, or "books" to see what you can borrow.': 'מחפשים משהו לקרוא? כתבו "למצוא" ושם של ספר, או "ספרים" כדי לראות מה אפשר לשאול.',
   // conversation.js: hello, help, limits
   "Hi{name}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.": 'היי{name}, אני דיואי 🤓, הספרן של Shelf. המספר שלכם הוא החשבון, בלי אפליקציה ובלי סיסמה.',
   "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf.": 'הניחו כ-6 ספרים הפוכים, כך שרואים את הברקודים שעל הגב, ושלחו לי תמונה (ב-HD). אוסיף אותם למדף שלכם.',

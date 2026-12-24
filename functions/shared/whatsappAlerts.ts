@@ -52,10 +52,15 @@ export async function alertContact(api, email) {
 }
 
 export async function sendTemplate(contact, kind, values) {
-  const sid = await contentSid(templateName(kind, contact.lang));
+  let sid = await contentSid(templateName(kind, contact.lang));
+  // Session-only templates need no approval from Meta, so make them the first time.
+  if (!sid && TEMPLATES[kind].sessionOnly) {
+    sid = (await twilioContent("POST", "/Content", templateContent(kind, contact.lang))).sid;
+    if (sids && sid) sids[templateName(kind, contact.lang)] = sid;
+  }
   if (!sid) throw new Error(`template ${templateName(kind, contact.lang)} isn't set up in Twilio`);
   const vars = Object.fromEntries(values.map((v, i) => {
-    const inButton = TEMPLATES[kind].buttons && i === values.length - 1; // ids stay exactly as they are
+    const inButton = TEMPLATES[kind].buttons?.some(([id]) => id.includes(`{{${i + 1}}}`)); // ids stay exactly as they are
     return [String(i + 1), inButton ? String(v) : cleanVar(v, contact.lang)];
   }));
   return sendMessage({ to: contact.address, from: contact.sender, contentSid: sid, contentVariables: vars });

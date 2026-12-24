@@ -30,7 +30,7 @@ export async function POST(request) {
   const user = await createClientFromRequest(request).auth.me();
   if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const { text = '', image, image_path, audio, reset } = await request.json();
+  const { text = '', image, image_path, audio, reset, payload = '' } = await request.json();
   try {
     if (reset) {
       await shelfDeps.saveState(user, {}); // and the conversation log
@@ -46,8 +46,8 @@ export async function POST(request) {
       await admin.storage.from('covers').remove([image_path]).catch(() => {});
     }
     await appendLog(user, [{ from: 'me', text: [images.length ? '📷 Photo' : '', audio?.data ? '🎤 Voice note' : '', text].filter(Boolean).join('\n') }]);
-    const { replies } = await handleMessage({ user, text, images, audio: audio?.data ? audio : null }, shelfDeps);
-    await appendLog(user, replies.map((r) => (typeof r === 'string' ? { from: 'agent', text: r } : { from: 'agent', text: r.text, image: r.image })));
+    const { replies } = await handleMessage({ user, text, images, audio: audio?.data ? audio : null, payload: typeof payload === 'string' ? payload.slice(0, 40) : '' }, shelfDeps);
+    await appendLog(user, replies.map((r) => (typeof r === 'string' ? { from: 'agent', text: r } : { from: 'agent', text: r.text, image: r.image, buttons: r.buttons })));
     return Response.json({ replies });
   } catch (e) {
     console.error('agent sim', e);

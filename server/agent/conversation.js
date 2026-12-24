@@ -377,10 +377,49 @@ const WANTS_LINK = /^(link|web|website|site|login|log in|sign in|my shelf|shelf|
 // "Hi Dewey" / "היי דיואי": a greeting, which gets the welcome rather than help.
 const GREETING = /^(hi|hey|hello|hiya|shalom|היי|הי|שלום|אהלן|הלו)(\s+(dewey|there|דיואי))?[\s!.?🤓👋]*$/i;
 
-const welcome = (user, lang) => [
-  say(lang, "Hi{name}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.", { name: user.full_name ? ` ${user.full_name.split(' ')[0]}` : '' }),
-  say(lang, "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf."),
-].join('\n\n');
+// The first message: what Shelf is, then a choice of finding a book or lending yours.
+// On WhatsApp the choice is two buttons (the "welcome" template); typing works too.
+export const MENU = [
+  { id: 'dewey:find', en: 'Find a book', re: /^(?:find(?: a)?(?: book)?|find a book to (?:borrow|read)|borrow(?: a book)?|search|look for a book|למצוא|למצוא ספר|לחפש|לחפש ספר|חיפוש|לשאול ספר|מצא ספר)[.!? ]*$/i },
+  { id: 'dewey:lend', en: 'Lend my books', re: /^(?:lend(?: my books)?|lend books|share(?: my books)?|add(?: my)? books|להשאיל(?: ספרים| את הספרים שלי)?|להוסיף ספרים|לשתף ספרים)[.!? ]*$/i },
+];
+const menuChoice = (said, payload) => (MENU.find((m) => m.id === payload) || MENU.find((m) => m.re.test(said)))?.id || null;
+
+const welcome = (lang) => {
+  // Same words as the "welcome" template (functions/shared/whatsappTemplates.ts).
+  const text = say(lang, "Hi, I'm Dewey 🤓, Shelf's librarian. Shelf lets friends and groups borrow each other's books. Tell me what you want to read and I'll see who has it, or lend your own and I'll keep track of who has them. What would you like to do?");
+  return {
+    text,
+    buttons: MENU.map((m) => ({ id: m.id, title: say(lang, m.en) })),
+    template: { kind: 'welcome', values: [], lang },
+    // Where buttons can't be shown.
+    fallback: `${text}\n\n${say(lang, 'Reply "find" to look for a book, or "lend" to share yours.')}`,
+  };
+};
+
+const lendTip = (lang) => say(lang, "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.");
+
+// "Find a book": ask what they want, with a few books they could borrow right now.
+async function findIntro(user, deps, state) {
+  const { lang } = user;
+  const ask = say(lang, 'Tell me a title or an author, and I\'ll see who has it.');
+  if (!deps.joinByCode) return { state, replies: [ask] };
+  const r = await handleCommand(user, { type: 'books' }, deps, state);
+  const { alone } = deps.availableBooks ? await deps.availableBooks(user, {}).catch(() => ({})) : {};
+  if (alone) {
+    // Nobody to borrow from yet: a search still says how many people on Shelf have it.
+    return { state: r.state, replies: [
+      `${ask} ${say(lang, "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.")}`,
+      say(lang, 'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.'),
+    ] };
+  }
+  const list = r.replies[0] || '';
+  return { state: r.state, replies: [list.startsWith('📚') ? `${ask}\n\n${say(lang, 'Or pick one of these:')}\n${list}` : `${ask}\n\n${list}`, ...r.replies.slice(1)] };
+}
+
+// After one path, offer the other, once each.
+const offerLend = (lang) => say(lang, 'Have books of your own to lend? Text "lend" whenever you like.');
+const offerFind = (lang) => say(lang, 'Looking for something to read? Text "find" and a title, or "books" to see what you can borrow.');
 
 const help = (lang) => [
   say(lang, 'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").'),
@@ -395,7 +434,7 @@ async function scanLimitReply(user, limit, deps) {
     : say(user.lang, "You've used your {limit} free photo scans this month 📚 Shelf Plus ($4 a month) has no limit.", { limit });
 }
 
-export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false }, deps) {
+export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '' }, deps) {
   const state = (await deps.loadState(who)) || {};
   // Older versions kept already-owned books on the pending list; they're skipped now.
   if (state.pending) state.pending = state.pending.filter((p) => !p.duplicate);
@@ -425,9 +464,15 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.joinByCode && c?.intent === 'start_group') command = { type: 'start_group', name: String(c.group_name || '').trim().slice(0, 60) };
   }
 
+  // A tap on the welcome buttons, or the same words typed.
+  const choice = !images.length && !command ? menuChoice(said, payload) : null;
+  if (choice) wanted = null;
+
   let out;
-  if (command) out = await handleCommand(user, command, deps, state, { isNew });
-  else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state, replies: [welcome(user, lang)] };
+  if (choice === 'dewey:find') out = await findIntro(user, deps, { ...state, offer: null, picked_find: true });
+  else if (choice === 'dewey:lend') out = { state: { ...state, offer: null, picked_lend: true }, replies: [lendTip(lang)] };
+  else if (command) out = await handleCommand(user, command, deps, state, { isNew });
+  else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state, replies: [welcome(lang)] };
   else if (images.length) {
     const quota = deps.usePhotoScans ? await deps.usePhotoScans(user, images.length) : { ok: true };
     out = quota.ok
@@ -444,7 +489,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (out.added && !out.state.pending?.length) {
     const nudge = await inviteNudge(user, deps, out.state).catch((e) => { console.error('agent inviteNudge', e.message); return null; });
     if (nudge) out = { state: nudge.state, replies: [...out.replies, ...nudge.replies] };
+    else if (out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: [...out.replies, offerFind(lang)] };
   }
+  // They came to find a book and asked someone for one: now offer lending, once.
+  if (out.asked && !out.state.picked_lend && !out.state.offered_lend) out = { state: { ...out.state, offered_lend: true }, replies: [...out.replies, offerLend(lang)] };
   await deps.saveState(user, { ...out.state, updated_at: new Date().toISOString() });
   if (!heard) return { replies: out.replies };
   const [first, ...more] = out.replies;
