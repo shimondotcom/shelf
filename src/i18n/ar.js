@@ -891,6 +891,7 @@ export const messages = {
   "Your Profile": "ملفك الشخصي",
   "Display Name": "الاسم المعروض",
   "Your shelf link": "رابط رفّك",
+  "Someone already has that shelf link. Try another one.": "هذا الرابط مستخدَم بالفعل. جرّب رابطًا آخر.",
   "It's on WhatsApp": "الرقم على WhatsApp",
   "Connected to <0>{phone}</0>. Book owners see this number when you ask to borrow.": "مرتبط بالرقم <0>{phone}</0>. يرى أصحاب الكتب هذا الرقم عندما تطلب الاستعارة.",
   "Borrow requests and due dates": "طلبات الاستعارة ومواعيد الإرجاع",
