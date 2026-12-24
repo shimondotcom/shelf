@@ -8,7 +8,7 @@ process.env.TWILIO_ACCOUNT_SID = 'AC1';
 process.env.TWILIO_AUTH_TOKEN = 'token';
 
 const { TEMPLATES, LANGS, templateContent, templateName } = await import('../server/shared/whatsappTemplates.js');
-const { sendAlert, syncTemplates, cleanVar, hasInbox } = await import('../server/shared/whatsappAlerts.js');
+const { sendAlert, syncTemplates, cleanVar, hasInbox, alsoEmail } = await import('../server/shared/whatsappAlerts.js');
 const { alertCommand, lendButton, noteInbound, firstNotice, handleAlertReply } = await import('../server/agent/alerts.js');
 
 // A small in-memory stand-in for the entity API.
@@ -47,7 +47,7 @@ globalThis.fetch = async (url, init = {}) => {
   if (String(url).includes('/Messages.json')) return failSend ? json({ message: 'nope' }, 400) : json({ sid: 'SM1', status: 'queued' }, 201);
   throw new Error(`unexpected ${url}`);
 };
-const everyTemplate = Object.keys(TEMPLATES).flatMap((k) => LANGS.map((l) => ({ friendly_name: templateName(k, l), sid: `HX_${k}_${l}` })));
+const everyTemplate = Object.keys(TEMPLATES).flatMap((k) => LANGS.map((l) => ({ friendly_name: templateName(k, l), sid: `HX_${k}_${l}`, approval_requests: { status: 'approved' } })));
 
 test('templates follow WhatsApp\'s rules', () => {
   for (const kind of Object.keys(TEMPLATES)) {
@@ -80,7 +80,7 @@ test('an alert goes out once, as a template, in the person\'s language', async (
   assert.equal(sent.get('ContentSid'), 'HX_borrow_request_he');
   assert.equal(sent.get('Body'), null);
   assert.deepEqual(JSON.parse(sent.get('ContentVariables')), { 1: '\u2068Sam Lee\u2069', 2: '\u2068Piranesi\u2069', 3: 'req1' });
-  assert.equal(await sendAlert(...args), false);
+  assert.equal(await sendAlert(...args), 'already');
   assert.equal(calls.filter((c) => c.url.includes('/Messages.json')).length, 1);
 });
 
@@ -93,7 +93,7 @@ test('the empty-shelf follow-up is plain text, sent once', async () => {
   const api = apiFor(memory({ WhatsappLink: [link], User: [person], WhatsappContact: [contactRow] }));
   const opts = { key: 'first_books:x', text: () => 'Your shelf is still empty' };
   assert.equal(await sendAlert(api, person.email, 'first_books', [], opts), true);
-  assert.equal(await sendAlert(api, person.email, 'first_books', [], opts), false);
+  assert.equal(await sendAlert(api, person.email, 'first_books', [], opts), 'already');
   assert.equal(calls.length, 1);
   assert.equal(new URLSearchParams(calls[0].body).get('Body'), 'Your shelf is still empty');
 });
@@ -153,18 +153,69 @@ test('the first message is remembered, with one notice about alerts', async () =
   const inbound = { from: contactRow.address, to: contactRow.sender, text: 'שלום' };
   const c = await noteInbound(person, inbound, { entities });
   assert.equal(c.lang, 'he');
-  assert.match(await firstNotice(c, { entities }), /עצור/);
+  assert.match(await firstNotice(c, person, { entities }), /עצור/);
   const title = await noteInbound(person, { ...inbound, text: 'Piranesi' }, { entities });
   assert.equal(title.lang, 'he'); // a title says nothing about their language
   const again = await noteInbound(person, { ...inbound, text: 'anyone have Piranesi?' }, { entities });
   assert.equal(again.lang, 'en'); // follows the conversation, like Dewey's other replies
-  assert.equal(await firstNotice(again, { entities }), null);
+  assert.equal(await firstNotice(again, person, { entities }), null);
   // Someone told about alerts before chats were kept hears only that, once.
   entities.WhatsappAlert.rows.splice(entities.WhatsappAlert.rows.findIndex((r) => r.id.startsWith('keeps:')), 1);
-  const later = await firstNotice(again, { entities });
+  const later = await firstNotice(again, person, { entities });
   assert.match(later, /^I keep our chats for 90 days.*\/privacy$/);
-  assert.equal(await firstNotice(again, { entities }), null);
+  assert.equal(await firstNotice(again, person, { entities }), null);
   assert.equal(entities.WhatsappContact.rows.length, 1);
+});
+
+test('email, WhatsApp or both', async () => {
+  for (const t of ['WhatsApp only', 'only whatsapp.', 'רק וואטסאפ', 'רק בוואטסאפ']) assert.equal(alertCommand(t), 'whatsapp', t);
+  for (const t of ['Email only', 'only by email', 'רק מייל', 'רק במייל', 'רק אימייל']) assert.equal(alertCommand(t), 'email', t);
+  for (const t of ['WhatsApp and email', 'email and WhatsApp', 'וואטסאפ ומייל']) assert.equal(alertCommand(t), 'both', t);
+  for (const t of ['both', 'email', 'whatsapp', 'anyone have Email Only?']) assert.equal(alertCommand(t), null, t);
+
+  contents = everyTemplate;
+  const entities = memory({ WhatsappLink: [link], User: [{ ...person }], WhatsappContact: [{ ...contactRow }] });
+  const api = apiFor(entities);
+  const user = entities.User.rows[0];
+  const row = entities.WhatsappContact.rows[0];
+  const say = (text) => handleAlertReply({ user, contact: { ...row, lang: 'en' }, text }, { entities });
+  let n = 0;
+  // [did the alert go out, does the email go out too]
+  const send = async () => {
+    const alerted = await sendAlert(api, person.email, 'due_today', ['A', 'B'], { key: `ch${++n}` });
+    return [alerted, await alsoEmail(api, person.email, alerted)];
+  };
+  assert.deepEqual(await send(), [true, true]);
+  assert.match((await say('WhatsApp only'))[0], /only here/);
+  assert.deepEqual(await send(), [true, false]);
+  assert.equal(await alsoEmail(api, person.email, 'already'), false);
+  failSend = true;
+  assert.deepEqual(await send(), [false, true]); // nobody misses a message
+  failSend = false;
+  assert.match((await say('stop'))[0], /still come by email/);
+  assert.deepEqual(await send(), [false, true]);
+  await say('start');
+  assert.deepEqual(await send(), [true, false]);
+  await say('email only');
+  assert.deepEqual(await send(), [false, true]);
+  assert.doesNotMatch(await firstNotice({ ...row, lang: 'en' }, user, { entities }), /message you here/);
+  assert.match((await say('start'))[0], /by email too/);
+  assert.deepEqual(await send(), [true, true]);
+
+  // Joined over WhatsApp: there is no email to choose.
+  const phoneOnly = { id: 'u9', email: 'wa-1@phone.shelf.is' };
+  const answer = await handleAlertReply({ user: phoneOnly, contact: { ...row, lang: 'en' }, text: 'email only' }, { entities });
+  assert.match(answer[0], /don't have an email/);
+  assert.equal(await alsoEmail(api, phoneOnly.email, false), false);
+});
+
+test('a template Meta has not approved only goes to people who wrote in the last day', async () => {
+  const { sendTemplate } = await import('../server/shared/whatsappAlerts.js');
+  contents = [{ friendly_name: templateName('due_today', 'en'), sid: 'HX1', approval_requests: { status: 'pending' } }];
+  await syncTemplates({ submit: true }); // forgets what Twilio had before
+  const to = (last_inbound_at) => sendTemplate({ ...contactRow, lang: 'en', last_inbound_at }, 'due_today', ['A', 'B']);
+  await assert.rejects(to('2026-12-01'), /approved/);
+  assert.ok((await to(new Date().toISOString())).sid);
 });
 
 test('tapping a button answers the borrow request', async () => {

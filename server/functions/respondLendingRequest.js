@@ -2,7 +2,7 @@
 import { createClientFromRequest } from "../client.js";
 import { paragraph, strong, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
-import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
+import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 import { askForDeposit, depositForRequest, depositsEnabled, notifyDeposit } from "../shared/deposits.js";
 import { personName, publicEmail } from "../shared/groups.js";
 var stdin_default = (async (req) => {
@@ -55,7 +55,7 @@ var stdin_default = (async (req) => {
         read: false
       });
       const who = ownerName || "The owner";
-      await sendAlert(
+      const alerted = await sendAlert(
         api,
         lr.requester_email,
         rejectNote ? "request_declined_note" : "request_declined",
@@ -63,7 +63,7 @@ var stdin_default = (async (req) => {
         { key: `request_declined:${request_id}` }
       );
       const rejectResendKey = Deno.env.get("RESEND_API_KEY");
-      if (rejectResendKey && hasInbox(lr.requester_email)) {
+      if (rejectResendKey && await alsoEmail(api, lr.requester_email, alerted)) {
         const { t, subjectLine, renderEmail, greeting, bookCard, quote } = emailKit(await emailLang(api, lr.requester_email, ownerEmail));
         const cancelled = lr.status === "approved";
         await fetch("https://api.resend.com/emails", {
@@ -77,7 +77,8 @@ var stdin_default = (async (req) => {
               preheader: t(cancelled ? '{ownerName} cancelled your request to borrow "{title}".' : '{ownerName} declined your request to borrow "{title}".', { ownerName: ownerName || t("The owner"), title: book.title }),
               eyebrow: cancelled ? t("Request cancelled") : t("Request declined"),
               heading: cancelled ? t("Your borrow request was cancelled") : t("Your borrow request was declined"),
-              bodyHtml: greeting(borrowerName) + paragraph(t(cancelled ? "{ownerName} cancelled your request to borrow this book." : "{ownerName} declined your request to borrow this book.", { ownerName: strong(ownerName || t("The owner")) })) + bookCard({ title: book.title, author: book.author, cover: book.cover_image }) + (rejectNote ? quote(rejectNote, ownerName || void 0) : "") + paragraph(t("There are plenty more books on your friends' shelves."), { muted: true, small: true })
+              bodyHtml: greeting(borrowerName) + paragraph(t(cancelled ? "{ownerName} cancelled your request to borrow this book." : "{ownerName} declined your request to borrow this book.", { ownerName: strong(ownerName || t("The owner")) })) + bookCard({ title: book.title, author: book.author, cover: book.cover_image }) + (rejectNote ? quote(rejectNote, ownerName || void 0) : "") + paragraph(t("There are plenty more books on your friends' shelves."), { muted: true, small: true }),
+              footerNote: channelNote(t, alerted)
             })
           })
         }).catch((e) => console.error("Rejection email failed", e?.message));
@@ -108,9 +109,9 @@ var stdin_default = (async (req) => {
         book_title: book.title,
         read: false
       });
-      await sendAlert(api, lr.requester_email, "request_approved", [ownerName || "The owner", book.title], { key: `request_approved:${request_id}` });
+      const alerted = await sendAlert(api, lr.requester_email, "request_approved", [ownerName || "The owner", book.title], { key: `request_approved:${request_id}` });
       const resendKey = Deno.env.get("RESEND_API_KEY");
-      if (resendKey && hasInbox(lr.requester_email)) {
+      if (resendKey && await alsoEmail(api, lr.requester_email, alerted)) {
         const { t, subjectLine, formatDate, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, lr.requester_email, ownerEmail));
         await fetch("https://api.resend.com/emails", {
           method: "POST",
@@ -128,7 +129,8 @@ var stdin_default = (async (req) => {
                 author: book.author,
                 cover: book.cover_image,
                 metaHtml: [dueDate ? t("Due {dueDate}", { dueDate: esc(formatDate(dueDate)) }) : ""]
-              }) + paragraph(t("Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins."))
+              }) + paragraph(t("Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.")),
+              footerNote: channelNote(t, alerted)
             })
           })
         }).catch((e) => console.error("Approval email failed", e?.message));

@@ -179,4 +179,12 @@ export const ZH = {
   "Save your card here (the link signs you in, so don't share it):": '在这里绑定你的银行卡（这个链接会直接登录你的账号，请不要分享）：',
   'Nothing is charged unless the book never comes back.': '除非书一直没有还回来，否则不会扣款。',
   'No deposits are waiting for you right now. When someone who isn\'t your friend asks for one of your books, reply "deposit" and I\'ll ask them to save a card first.': '现在没有等你处理的押金。当不是你朋友的人向你借书时，回复“押金”，我会请对方先绑定银行卡。',
+
+  // Email, WhatsApp or both (alerts.js)
+  "You get these by email too. To get them in one place, text \"WhatsApp only\" or \"email only\".": "这些也会发到你的邮箱。只想在一处接收，就发“只要 WhatsApp”或“只要邮件”。",
+  "Borrow requests and due dates will still come by email.": "借书申请和归还日期仍会通过邮件通知你。",
+  "I don't have an email address for you, so I can only message you here. Text STOP to turn alerts off.": "我没有你的邮箱地址，所以只能在这里联系你。发 STOP 可以关闭提醒。",
+  "OK, borrow requests and due dates will come only by email. You can still text me any time. To get them here too, text \"WhatsApp and email\".": "好的，借书申请和归还日期只会通过邮件通知你。你随时可以给我发消息。想在这里也收到，就发“WhatsApp 和邮件”。",
+  "OK, borrow requests and due dates will come only here. Some messages, like requests for more time and deposits, still come by email. To go back to both, text \"WhatsApp and email\".": "好的，借书申请和归还日期只会在这里通知你。有些消息，比如延期申请和押金，仍会通过邮件发送。想恢复两边都收，就发“WhatsApp 和邮件”。",
+  "OK, borrow requests and due dates will come both here and by email.": "好的，借书申请和归还日期会在这里和邮件里都通知你。",
 };

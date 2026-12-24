@@ -3,7 +3,7 @@ import { depositsEnabled, openDepositForBook, releaseForBook, reportReturned } f
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
-import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
+import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 import { personName } from "./shared/groups.ts";
 
 Deno.serve(async (req) => {
@@ -116,8 +116,8 @@ Deno.serve(async (req) => {
       if (RESEND_API_KEY && waitlist.length) {
         await Promise.all(waitlist.map(async (entry) => {
           try {
-            await sendAlert(api, entry.email, 'book_back', [book.title, bookUrl], { key: `book_back:${entry.id}` });
-            if (!hasInbox(entry.email)) {
+            const alerted = await sendAlert(api, entry.email, 'book_back', [book.title, bookUrl], { key: `book_back:${entry.id}` });
+            if (!(await alsoEmail(api, entry.email, alerted))) {
               await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
               waitlistNotified++;
               return;
@@ -134,6 +134,7 @@ Deno.serve(async (req) => {
                   bookCard({ title: book.title, author: book.author, cover: book.cover_image, url: bookUrl }) +
                   paragraph(t("Head to Shelf to request it before someone else does!")),
                 cta: { label: t("Request this book"), url: bookUrl },
+                footerNote: channelNote(t, alerted),
               }),
               entry.email
             );

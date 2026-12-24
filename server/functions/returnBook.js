@@ -4,7 +4,7 @@ import { depositsEnabled, openDepositForBook, releaseForBook, reportReturned } f
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
-import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
+import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 import { personName } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
@@ -97,8 +97,8 @@ var stdin_default = (async (req) => {
       if (RESEND_API_KEY && waitlist.length) {
         await Promise.all(waitlist.map(async (entry) => {
           try {
-            await sendAlert(api, entry.email, "book_back", [book.title, bookUrl], { key: `book_back:${entry.id}` });
-            if (!hasInbox(entry.email)) {
+            const alerted = await sendAlert(api, entry.email, "book_back", [book.title, bookUrl], { key: `book_back:${entry.id}` });
+            if (!await alsoEmail(api, entry.email, alerted)) {
               await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
               waitlistNotified++;
               return;
@@ -110,7 +110,8 @@ var stdin_default = (async (req) => {
                 eyebrow: t("Waitlist"),
                 heading: t("Back on the shelf"),
                 bodyHtml: greeting(entry.name) + paragraph(t("Good news: a book you were waiting for has just been returned and is available to borrow again.")) + bookCard({ title: book.title, author: book.author, cover: book.cover_image, url: bookUrl }) + paragraph(t("Head to Shelf to request it before someone else does!")),
-                cta: { label: t("Request this book"), url: bookUrl }
+                cta: { label: t("Request this book"), url: bookUrl },
+                footerNote: channelNote(t, alerted)
               }),
               entry.email
             );

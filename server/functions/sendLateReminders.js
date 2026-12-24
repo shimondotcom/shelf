@@ -4,7 +4,7 @@ import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { depositNote } from "../shared/deposits.js";
-import { hasInbox } from "../shared/whatsappAlerts.js";
+import { alertContact, alertDate, alsoEmail, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 import { personName } from "../shared/groups.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -56,8 +56,10 @@ var stdin_default = (async (req) => {
       const { t, tn, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = kit;
       const lenderName = lib?.owner_name || t("your friend");
       const dueDateFormatted = formatDate(book.due_date, dateOptions);
+      const contact = hasInbox(book.borrower_email) ? await alertContact(api, book.borrower_email).catch(() => null) : null;
+      const onWhatsApp = contact?.channel === "whatsapp";
       if (book.due_date === soonStr) {
-        await sendEmail({
+        if (!onWhatsApp) await sendEmail({
           to: book.borrower_email,
           subject: subjectLine(t('Reminder: "{title}" is due back in 3 days', { title: book.title })),
           html: renderEmail({
@@ -99,7 +101,14 @@ var stdin_default = (async (req) => {
           sent++;
         }
       } else if (book.due_date < todayStr) {
-        await sendEmail({
+        const alerted = onWhatsApp && await sendAlert(
+          api,
+          book.borrower_email,
+          "overdue",
+          (lang) => [book.title, lib?.owner_name || "a friend", alertDate(book.due_date, lang)],
+          { key: `overdue:${book.id}:${todayStr}` }
+        );
+        if (await alsoEmail(api, book.borrower_email, alerted)) await sendEmail({
           to: book.borrower_email,
           subject: subjectLine(tn(daysOverdue, '"{title}" is {count} day overdue', '"{title}" is {count} days overdue', { title: book.title })),
           html: renderEmail({

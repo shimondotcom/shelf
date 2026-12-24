@@ -356,4 +356,6 @@ export const messages = {
   "Deposit": "פיקדון",
   "Nothing is charged now. By saving this card you agree that Shelf may charge it {amount} if \"{title}\" is not returned.": "אין חיוב עכשיו. בשמירת הכרטיס אתם מסכימים ש-Shelf רשאי לחייב אותו ב-{amount} אם \"{title}\" לא יוחזר.",
   "Someone from WhatsApp": "מישהו מ-WhatsApp",
+  "You also get this on WhatsApp.": "ההודעה הזו נשלחה אליכם גם בוואטסאפ.",
+  "Choose where you get it": "לבחור איפה לקבל אותה",
 };

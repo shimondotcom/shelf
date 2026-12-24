@@ -325,7 +325,9 @@ const messages = {
   "Answer now": "\u73B0\u5728\u56DE\u590D",
   "Deposit": "\u62BC\u91D1",
   'Nothing is charged now. By saving this card you agree that Shelf may charge it {amount} if "{title}" is not returned.': "\u73B0\u5728\u4E0D\u4F1A\u6263\u6B3E\u3002\u7ED1\u5B9A\u8FD9\u5F20\u94F6\u884C\u5361\u5373\u8868\u793A\u4F60\u540C\u610F\uFF1A\u5982\u679C\u300A{title}\u300B\u6CA1\u6709\u5F52\u8FD8\uFF0CShelf \u53EF\u4EE5\u4ECE\u4E2D\u6263\u6B3E {amount}\u3002",
-  "Someone from WhatsApp": "\u4E00\u4F4D WhatsApp \u7528\u6237"
+  "Someone from WhatsApp": "\u4E00\u4F4D WhatsApp \u7528\u6237",
+  "You also get this on WhatsApp.": "\u4F60\u5728 WhatsApp \u4E0A\u4E5F\u4F1A\u6536\u5230\u8FD9\u6761\u6D88\u606F\u3002",
+  "Choose where you get it": "\u9009\u62E9\u5728\u54EA\u91CC\u63A5\u6536"
 };
 export {
   messages
