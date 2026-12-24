@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/api/client";
+import { afterSignIn } from "@/lib/whatsappLink";
 import { lang, rich, t, tServer } from "@/i18n";
 
 // Sign in: email a 6-digit code, or continue with Google.
@@ -25,7 +26,7 @@ export default function Login() {
   const [step, setStep] = useState("email");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const next = safeNext();
+  const next = afterSignIn(safeNext());
 
   const sendCode = async (e) => {
     e?.preventDefault();

@@ -1,6 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { paragraph, strong, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
+import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 
 // Owner responds to a borrow request. Two-step lending flow:
 //   'approve'  — pending -> approved. Informs the borrower it's approved, but the
@@ -63,9 +64,13 @@ Deno.serve(async (req) => {
         read: false,
       });
 
+      const who = ownerName || 'The owner';
+      await sendAlert(api, lr.requester_email, rejectNote ? 'request_declined_note' : 'request_declined',
+        [who, book.title, ...(rejectNote ? [rejectNote] : [])], { key: `request_declined:${request_id}` });
+
       // Best-effort email so the borrower sees the reason even off-app.
       const rejectResendKey = Deno.env.get('RESEND_API_KEY');
-      if (rejectResendKey && lr.requester_email) {
+      if (rejectResendKey && hasInbox(lr.requester_email)) {
         const { t, subjectLine, renderEmail, greeting, bookCard, quote } = emailKit(await emailLang(api, lr.requester_email, ownerEmail));
         const cancelled = lr.status === 'approved';
         await fetch('https://api.resend.com/emails', {
@@ -114,9 +119,11 @@ Deno.serve(async (req) => {
         read: false,
       });
 
+      await sendAlert(api, lr.requester_email, 'request_approved', [ownerName || 'The owner', book.title], { key: `request_approved:${request_id}` });
+
       // Best-effort approval email to the borrower.
       const resendKey = Deno.env.get('RESEND_API_KEY');
-      if (resendKey && lr.requester_email) {
+      if (resendKey && hasInbox(lr.requester_email)) {
         const { t, subjectLine, formatDate, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, lr.requester_email, ownerEmail));
         await fetch('https://api.resend.com/emails', {
           method: 'POST',

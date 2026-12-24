@@ -2,6 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
+import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -47,11 +48,13 @@ Deno.serve(async (req) => {
       const lib = libraryMap[book.library_id];
       const lenderEmail = book.owner_email || lib?.owner_email;
       const borrowerName = book.borrower_name || book.borrower_email;
+      await sendAlert(api, book.borrower_email, 'due_today', [book.title, book.owner_name || lib?.owner_name || 'a friend'],
+        { key: `due_today:${book.id}:${book.due_date}` });
 
       // Borrower: it's due today — return it or ask for more time.
       const { t, subjectLine, renderEmail, greeting, bookCard, signoff } = emailKit(await emailLang(api, book.borrower_email, lenderEmail));
       const lenderName = book.owner_name || lib?.owner_name || t("your friend");
-      await sendEmail({
+      if (hasInbox(book.borrower_email)) await sendEmail({
         to: book.borrower_email,
         subject: subjectLine(t("\"{title}\" is due back today", { title: book.title })),
         html: renderEmail({
@@ -74,7 +77,7 @@ Deno.serve(async (req) => {
       sent++;
 
       // Lender: your book is due back today.
-      if (lenderEmail) {
+      if (hasInbox(lenderEmail)) {
         const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, lenderEmail));
         const lenderName = book.owner_name || lib?.owner_name || t("your friend");
         await sendEmail({

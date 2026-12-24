@@ -1,5 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
-import { activeMembership, normEmail, groupSharedBooks } from "./shared/groups.ts";
+import { activeMembership, normEmail, groupSharedBooks, publicEmail, publicName } from "./shared/groups.ts";
 
 // Everything on a group's page. Private: only approved members get it back.
 Deno.serve(async (req) => {
@@ -41,8 +41,8 @@ Deno.serve(async (req) => {
         cover_image: b.cover_image,
         status: b.status,
         due_date: b.due_date,
-        owner_email: b.owner_email,
-        owner_name: b.owner_name,
+        owner_email: publicEmail(b.owner_email, email),
+        owner_name: publicName(b.owner_name, ""),
         library_id: b.library_id,
         isbn: b.isbn,
         description: b.description,
@@ -60,8 +60,8 @@ Deno.serve(async (req) => {
       myRole: isAdmin ? 'admin' : 'member',
       members: members.map((m) => ({
         id: m.id,
-        user_email: m.user_email,
-        user_name: m.user_name,
+        user_email: publicEmail(m.user_email, email),
+        user_name: publicName(m.user_name, ""),
         role: m.role,
         joined_at: m.joined_at,
         isMe: m.user_email === email,

@@ -2,6 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
+import { alertDate, hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -47,6 +48,9 @@ Deno.serve(async (req) => {
 
     for (const book of overdue) {
       const lib = libraryMap[book.library_id];
+      await sendAlert(api, book.borrower_email, 'overdue', (lang) => [book.title, lib?.owner_name || 'a friend', alertDate(book.due_date, lang)],
+        { key: `overdue:${book.id}:${book.due_date}` });
+      if (!hasInbox(book.borrower_email)) continue;
       const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = emailKit(await emailLang(api, book.borrower_email, lib?.owner_email));
       const lenderName = lib?.owner_name || t("your friend");
       const dueDateFormatted = formatDate(book.due_date, {

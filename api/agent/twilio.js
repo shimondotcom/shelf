@@ -5,7 +5,9 @@
 import { waitUntil } from '@vercel/functions';
 import { handleMessage } from '../../server/agent/conversation.js';
 import { shelfDeps } from '../../server/agent/deps.js';
-import { resolveSender } from '../../server/agent/identity.js';
+import { e164, isWhatsApp, linkedUser, resolveSender } from '../../server/agent/identity.js';
+import { askAboutClaim, handleLinking, linkStore } from '../../server/agent/link.js';
+import { noteInbound, firstNotice, handleAlertReply } from '../../server/agent/alerts.js';
 import { say, chooseLang, detectLang } from '../../server/agent/lang.js';
 import { validSignature, parseInbound, downloadMedia, sendMessage, twiml } from '../../server/agent/channels/twilio.js';
 
@@ -14,6 +16,17 @@ const APP_URL = process.env.APP_URL || 'https://shelf.is';
 
 async function respond(inbound, user, isNew) {
   try {
+    // Who may get alerts. If this fails (say, before its migration has run), still answer.
+    const contact = isWhatsApp(inbound.from)
+      ? await noteInbound(user, inbound).catch((e) => { console.error('agent contact', e.message); return null; })
+      : null;
+    if (contact) {
+      const answers = await handleAlertReply({ user, contact, text: inbound.text, payload: inbound.payload });
+      if (answers) {
+        for (const body of answers) await sendMessage({ to: inbound.from, from: inbound.to, body });
+        return;
+      }
+    }
     const images = await Promise.all(inbound.media.slice(0, 4).map(downloadMedia));
     const audio = inbound.audio[0] ? await downloadMedia(inbound.audio[0]) : null;
     const { replies } = await handleMessage({ user, text: inbound.text, images, audio, isNew }, shelfDeps);
@@ -21,10 +34,27 @@ async function respond(inbound, user, isNew) {
       const msg = typeof r === 'string' ? { body: r } : { body: r.text, mediaUrl: r.image };
       await sendMessage({ to: inbound.from, from: inbound.to, ...msg });
     }
+    const notice = contact && await firstNotice(contact);
+    if (notice) await sendMessage({ to: inbound.from, from: inbound.to, body: notice });
   } catch (e) {
     console.error('agent twilio', e);
     const lang = chooseLang(inbound.text, {}, user);
     await sendMessage({ to: inbound.from, from: inbound.to, body: say(lang, 'Sorry, something went wrong on my end. Try that again in a minute.') }).catch(() => {});
+  }
+}
+
+// Someone who connects may never write again, so remember them for alerts here too, and
+// say so, unless Dewey is waiting for a yes or no.
+async function noticeAfterLinking(inbound) {
+  try {
+    const user = await linkedUser(inbound.from);
+    if (!user || user.disabled) return null;
+    // The code is in Latin letters, so it says nothing about their language.
+    const contact = await noteInbound(user, { ...inbound, text: inbound.text.replace(/SHELF-\w+/gi, '') });
+    return (await linkStore.heldCode(e164(inbound.from))) ? null : await firstNotice(contact);
+  } catch (e) {
+    console.error('agent contact', e.message);
+    return null;
   }
 }
 
@@ -39,10 +69,16 @@ export async function POST(request) {
   }
 
   const inbound = parseInbound(params);
-  // WhatsApp senders get an account on first message; SMS numbers must already be on a profile.
-  const { user, isNew } = await resolveSender({ from: inbound.from, profileName: params.ProfileName });
+  // Connecting this number to a web account comes before the conversation.
+  const linking = isWhatsApp(inbound.from) ? await handleLinking(inbound) : {};
+  if (linking.reply) return twiml([linking.reply, await noticeAfterLinking(inbound)].filter(Boolean).join('\n\n'));
+
+  // WhatsApp senders get an account on first message; SMS numbers must already be known.
+  const { user, isNew, claim, disabled } = await resolveSender({ from: inbound.from, profileName: params.ProfileName, ownShelf: linking.ownShelf });
+  if (disabled) return twiml('');
+  if (claim) return twiml(await askAboutClaim(inbound, claim));
   if (!user) {
-    return twiml(say(detectLang(inbound.text), "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Add it to your profile at {url}, then text me a photo of your books.", { url: `${APP_URL}/profile` }));
+    return twiml(say(detectLang(inbound.text), "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Message me on WhatsApp to get started, or visit {url}.", { url: APP_URL }));
   }
 
   waitUntil(respond(inbound, user, isNew));
