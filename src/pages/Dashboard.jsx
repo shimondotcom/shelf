@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link, useLocation } from "react-router-dom";
-import { Plus, Settings, BookOpen, User, Users, ShieldCheck, Bell, MapPin, Home, Building, Plane, School, Share2, Camera } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Plus, Settings, BookOpen, User, ShieldCheck, Bell, MapPin, Home, Building, Plane, School, Share2, Camera } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -17,14 +16,15 @@ import BookFilterBar, { applyBookFilters, getGenres } from "../components/BookFi
 import LentBooksList from "../components/LentBooksList";
 import BorrowRequestsList from "../components/BorrowRequestsList";
 import BorrowedBooksList from "../components/BorrowedBooksList";
-import NotificationFeed from "../components/NotificationFeed";
+import NotificationsPopover from "../components/NotificationsPopover";
 import DashboardTutorial from "../components/DashboardTutorial";
 import PullToRefresh from "../components/PullToRefresh";
 import { WhatsAppBanner } from "@/components/WhatsAppCard";
 import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
 import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
-import { setNavBadge } from "@/lib/navBadges";
+import { loadNavBadges, setNavBadge, useNavBadges } from "@/lib/navBadges";
+import { dashboardTab } from "@/lib/navigation";
 import LanguageToggle from "@/components/LanguageToggle";
 import { t } from "@/i18n";
 
@@ -47,16 +47,11 @@ const getCategoryFromName = (name) => {
   return "other";
 };
 
-// Requests, lent books and borrowed books all live in one "Lending" tab.
-// Old ?tab= links keep working by mapping onto the merged tab.
-const TAB_KEYS = ["browse", "my-library", "lending"];
-const LEGACY_TABS = { requests: "lending", "lent-books": "lending", "borrowed-books": "lending" };
-const normalizeTab = (tab) => LEGACY_TABS[tab] || (TAB_KEYS.includes(tab) ? tab : "browse");
-
 export default function Dashboard() {
   const { user: currentUser, isAuthenticated, isLoadingAuth } = useAuth();
   const confirm = useConfirm();
-  const location = useLocation();
+  const activeTab = dashboardTab(useLocation().search);
+  const badges = useNavBadges();
 
   const [libraries, setLibraries] = useState([]);
   const [libraryBooks, setLibraryBooks] = useState({});
@@ -67,33 +62,10 @@ export default function Dashboard() {
   const [editLibrary, setEditLibrary] = useState(null);
   const [checkoutBook, setCheckoutBook] = useState(null);
   const [addBookLibraryId, setAddBookLibraryId] = useState(null);
-  const [activeTab, setActiveTab] = useState(() =>
-    normalizeTab(new URLSearchParams(window.location.search).get("tab"))
-  );
-
-  // Keep the active tab in sync with the ?tab= query param, so links like
-  // "?tab=requests" from the notifications panel switch tabs even when the
-  // user is already on the dashboard (route doesn't remount).
-  useEffect(() => {
-    const tab = new URLSearchParams(location.search).get("tab");
-    if (tab) setActiveTab(normalizeTab(tab));
-  }, [location.search, location.key]);
-  const [totalBorrowedBooks, setTotalBorrowedBooks] = useState(0);
-  // Derived from libraryBooks so the badge stays in sync after any book
-  // mutation (mark returned, checkout, delete) — no separate state to keep
-  // in lockstep.
-  const totalLentBooks = Object.values(libraryBooks)
-    .flat()
-    .filter((b) => b.status === "checked_out").length;
   // Lent books grouped by location, locations with nothing out dropped.
   const lentByLibrary = libraries
     .map((lib) => ({ lib, books: (libraryBooks[lib.id] || []).filter((b) => b.status === "checked_out") }))
     .filter((entry) => entry.books.length > 0);
-  const [unreadNotifications, setUnreadNotifications] = useState(0);
-  const [pendingRequests, setPendingRequests] = useState(0);
-  // Show waiting borrow requests on the phone tab bar ("Lending").
-  useEffect(() => { setNavBadge("lending", pendingRequests); }, [pendingRequests]);
-  const [friendCount, setFriendCount] = useState(null);
   const [showTutorial, setShowTutorial] = useState(false);
   const [showInvitePrompt, setShowInvitePrompt] = useState(false);
   const [inviteBookCount, setInviteBookCount] = useState(0);
@@ -110,11 +82,7 @@ export default function Dashboard() {
     if (currentUser?.email) {
       autoAcceptPendingConnections();
       loadLibraries();
-      loadBorrowedCount();
-      loadUnreadCount();
-      loadPendingRequestsCount();
       maybeShowInvitePrompt();
-      loadFriendCount();
       // Show tutorial for first-time users
       const hasSeenTutorial = localStorage.getItem("shelf_tutorial_seen");
       if (!hasSeenTutorial) {
@@ -154,44 +122,6 @@ export default function Dashboard() {
   const handleCloseInvitePrompt = () => {
     localStorage.setItem("shelf_invite_prompt_shown", String(Date.now()));
     setShowInvitePrompt(false);
-  };
-
-  const loadUnreadCount = async () => {
-    try {
-      const items = await api.entities.Notification.filter({ recipient_email: currentUser.email, read: false }, "-created_date", 50);
-      setUnreadNotifications(items.length);
-    } catch (e) {
-      console.error("Failed to load unread notifications", e);
-    }
-  };
-
-  const loadPendingRequestsCount = async () => {
-    try {
-      const items = await api.entities.LendingRequest.filter({ owner_email: currentUser.email, status: "pending" }, "-created_date", 100);
-      setPendingRequests(items.length);
-    } catch (e) {
-      console.error("Failed to load pending requests", e);
-    }
-  };
-
-  const loadFriendCount = async () => {
-    try {
-      // Service-role fetch so case-mismatched connection emails aren't hidden
-      // by RLS — matches how the Friends page loads connections.
-      const res = await api.functions.invoke("getMyConnections", {});
-      setFriendCount((res?.data?.connections || []).length);
-    } catch (e) {
-      console.error("Failed to load friend count", e);
-    }
-  };
-
-  const loadBorrowedCount = async () => {
-    try {
-      const res = await api.functions.invoke("getBorrowedBooks", {});
-      setTotalBorrowedBooks((res?.data?.books || []).length);
-    } catch (e) {
-      console.error("Failed to load borrowed count", e);
-    }
   };
 
   const autoAcceptPendingConnections = async () => {
@@ -307,7 +237,7 @@ export default function Dashboard() {
   };
 
   const handleRefresh = async () => {
-    await Promise.all([loadLibraries(), loadBorrowedCount()]);
+    await Promise.all([loadLibraries(), loadNavBadges(currentUser.email)]);
   };
 
   if (loading) {
@@ -321,7 +251,7 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-background">
       {/* Nav */}
-      <nav className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
+      <nav className="md:hidden border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
             <LogoMark className="w-7 h-7" />
@@ -329,17 +259,11 @@ export default function Dashboard() {
           </Link>
           <LanguageToggle className="ms-auto" />
           <div className="flex items-center gap-2">
-            <Link to="/groups" className="hidden md:block">
-              <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
-                <Users className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{t("Groups")}</span>
-              </Button>
-            </Link>
             <Link to="/friends">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground relative">
                 <Share2 className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">{t("Share")}</span>
-                {friendCount === 0 && (
+                {badges.friends === 0 && (
                   <span className="absolute top-0.5 end-0.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-card" />
                 )}
               </Button>
@@ -352,32 +276,16 @@ export default function Dashboard() {
                 </Button>
               </Link>
             )}
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="gap-1.5 text-muted-foreground relative"
-                  data-tutorial="notifications-tab"
-                >
-                  <Bell className="w-4 h-4" />
-                  {unreadNotifications > 0 && (
-                    <span className="absolute -top-1 -end-1 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-medium rounded-full flex items-center justify-center">
-                      {unreadNotifications}
-                    </span>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent align="end" className="w-80 sm:w-96 max-h-[70vh] overflow-y-auto p-0">
-                <div className="p-4 border-b border-border">
-                  <h3 className="font-fraunces text-base font-medium">{t("Notifications")}</h3>
-                  <p className="text-xs text-muted-foreground">{t("Your borrowing and lending activity.")}</p>
-                </div>
-                <div className="p-3">
-                  <NotificationFeed userEmail={currentUser.email} onUnreadChange={setUnreadNotifications} />
-                </div>
-              </PopoverContent>
-            </Popover>
+            <NotificationsPopover align="end">
+              <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground relative" aria-label={t("Notifications")}>
+                <Bell className="w-4 h-4" />
+                {badges.unread > 0 && (
+                  <span className="absolute -top-1 -end-1 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-medium rounded-full flex items-center justify-center">
+                    {badges.unread}
+                  </span>
+                )}
+              </Button>
+            </NotificationsPopover>
             <Link to="/profile">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
                 <User className="w-3.5 h-3.5" />
@@ -389,9 +297,9 @@ export default function Dashboard() {
       </nav>
 
       <PullToRefresh onRefresh={handleRefresh}>
-      <div className="max-w-5xl mx-auto px-4 py-6 md:py-8">
-        {/* Welcome */}
-        <div className="mb-8">
+      <div className="max-w-[1400px] mx-auto px-4 lg:px-8 py-6 md:py-8">
+        {/* Welcome: phones only, so on a computer the books start near the top */}
+        <div className="md:hidden mb-8">
           <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">
             {t("Welcome back, {fullName} 👋", { fullName: currentUser?.full_name?.split(" ")[0] || t("there") })}
           </h1>
@@ -403,38 +311,10 @@ export default function Dashboard() {
         {/* "Still reading?" check-in prompt for books sitting in reading status too long */}
         <ReadingCheckinBanner books={Object.values(libraryBooks).flat()} onUpdated={handleBookUpdated} />
 
-        {/* Tabs — 2x2 grid on mobile (no horizontal scroll), inline underlined row on larger screens */}
+        {/* Phones: which section this is. The menus switch between them. */}
         <p className="md:hidden mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
           {{ browse: t("Shared with me"), "my-library": t("What I'm sharing"), lending: t("Lending") }[activeTab]}
         </p>
-        <div className="hidden md:flex md:gap-1 md:border-b md:border-border mb-6">
-          {[
-            { key: "browse", label: t("Shared With Me"), "data-tutorial": "browse-tab" },
-            { key: "my-library", label: t("What I'm Sharing") },
-            {
-              key: "lending",
-              label: t("Lending"),
-              count: pendingRequests + totalLentBooks + totalBorrowedBooks,
-            },
-          ].map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`flex items-center justify-center gap-1.5 text-sm font-medium transition-colors rounded-lg border px-3 py-2.5 sm:rounded-none sm:border-0 sm:border-b-2 sm:-mb-px sm:px-4 sm:py-2 sm:justify-start ${
-                activeTab === tab.key
-                  ? "border-primary text-primary bg-primary/5 sm:bg-transparent"
-                  : "border-border text-muted-foreground hover:text-foreground sm:border-transparent"
-              }`}
-              {...(tab["data-tutorial"] ? { "data-tutorial": tab["data-tutorial"] } : {})}
-            >
-              {tab.label}
-              {tab.count !== undefined && tab.count > 0 && (
-                <span className="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded-full">{tab.count}</span>
-              )}
-            </button>
-          ))}
-        </div>
-
         {/* Lending tab — requests, books lent out, and books borrowed, in one place */}
         {activeTab === "lending" && (
           <div className="space-y-8">
@@ -445,8 +325,8 @@ export default function Dashboard() {
               </div>
               <BorrowRequestsList
                 ownerEmail={currentUser.email}
-                pendingCount={pendingRequests}
-                onChange={(count) => { setPendingRequests(count); loadLibraries({ silent: true }); }}
+                pendingCount={badges.lending}
+                onChange={(count) => { setNavBadge("lending", count); loadLibraries({ silent: true }); }}
               />
             </section>
 
@@ -490,7 +370,7 @@ export default function Dashboard() {
         {/* Browse tab */}
         {activeTab === "browse" && (
           <div>
-            <h2 className="font-fraunces text-xl font-medium mb-1">{t("Books shared with me")}</h2>
+            <h2 className="font-fraunces text-xl md:text-2xl font-medium mb-1">{t("Books shared with me")}</h2>
             <p className="text-muted-foreground text-sm mb-5">
               {t("From your friends' shelves and your lending groups.")}
             </p>
@@ -500,7 +380,8 @@ export default function Dashboard() {
 
         {/* My Libraries tab */}
         {activeTab === "my-library" && (
-          <div data-tutorial="my-library">
+          <div>
+            <h2 className="hidden md:block font-fraunces text-2xl font-medium mb-4">{t("My shelf")}</h2>
             {libraries.length === 0 ? (
               <div className="text-center py-20 border border-dashed border-border rounded-2xl">
                 <div className="text-5xl mb-4">🏡</div>
@@ -552,7 +433,7 @@ export default function Dashboard() {
                             size="sm" 
                             onClick={() => { setEditLibrary(lib); setShowSetup(true); }} 
                             className="gap-1.5 w-full sm:w-auto"
-                            data-tutorial="edit-lib-btn"
+                           
                           >
                             <Settings className="w-3.5 h-3.5" /> {t("Edit")}
                           </Button>
@@ -573,7 +454,6 @@ export default function Dashboard() {
                             onClick={() => handleAddBook(lib.id)} 
                             size="sm" 
                             className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1.5 w-full sm:w-auto"
-                            data-tutorial="add-book-btn"
                           >
                             <Plus className="w-3.5 h-3.5" /> {t("Add Book")}
                           </Button>
@@ -581,16 +461,16 @@ export default function Dashboard() {
                       </div>
 
                       {/* Stats */}
-                      <div className="grid grid-cols-3 gap-3">
-                        <div className="bg-card border border-border rounded-lg p-3 text-center">
+                      <div className="grid grid-cols-3 gap-3 md:flex md:gap-5">
+                        <div className="bg-card border border-border rounded-lg p-3 text-center md:flex md:items-baseline md:gap-1.5 md:bg-transparent md:border-0 md:p-0">
                           <div className="font-fraunces text-lg font-medium text-primary">{books.length}</div>
                           <div className="text-xs text-muted-foreground">{t("Total")}</div>
                         </div>
-                        <div className="bg-card border border-border rounded-lg p-3 text-center">
+                        <div className="bg-card border border-border rounded-lg p-3 text-center md:flex md:items-baseline md:gap-1.5 md:bg-transparent md:border-0 md:p-0">
                           <div className="font-fraunces text-lg font-medium text-green-600">{availableCount}</div>
                           <div className="text-xs text-muted-foreground">{t("Available")}</div>
                         </div>
-                        <div className="bg-card border border-border rounded-lg p-3 text-center">
+                        <div className="bg-card border border-border rounded-lg p-3 text-center md:flex md:items-baseline md:gap-1.5 md:bg-transparent md:border-0 md:p-0">
                           <div className="font-fraunces text-lg font-medium text-amber-600">{lentCount}</div>
                           <div className="text-xs text-muted-foreground">{t("Out")}</div>
                         </div>
@@ -615,7 +495,7 @@ export default function Dashboard() {
                           {t("No books match your filters at this location.")}
                         </div>
                       ) : (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 md:gap-4">
                           {visibleBooks.map((book) => (
                             <BookCard
                               key={book.id}
@@ -651,7 +531,7 @@ export default function Dashboard() {
       </div>
       </PullToRefresh>
 
-      <SiteFooter width="max-w-5xl" />
+      <SiteFooter width="max-w-[1400px]" />
 
       {showSetup && (
         <LibrarySetupModal

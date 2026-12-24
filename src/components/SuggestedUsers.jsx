@@ -3,13 +3,16 @@ import { Link } from "react-router-dom";
 import { X } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { rich, t } from "@/i18n";
 
 const DISMISS_KEY = "shelf_suggested_dismissed";
 const NO_IDS_KEY = "shelf_suggested_no_ids";
 const ACCEPTED_KEY = "shelf_suggested_accepted";
-// How many cards to show at once in the grid.
-const PAGE_SIZE = 8;
+// How many cards the strip above the books holds. Phones scroll it sideways; wider
+// screens show only as many as fit on one line.
+const STRIP_SIZE = 8;
+const STRIP_LAYOUT = "flex overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 [&>*]:shrink-0 [&>*]:w-72 md:[&>*]:w-auto md:max-xl:[&>*:nth-child(n+3)]:hidden xl:max-2xl:[&>*:nth-child(n+4)]:hidden 2xl:[&>*:nth-child(n+5)]:hidden";
 
 // Warm, Shelf-palette avatar colors keyed off the name so the same person
 // always gets the same color.
@@ -49,13 +52,13 @@ const saveNoIds = (set) => {
 };
 
 /**
- * "Suggested for you" grid of Shelf members to connect with — friends-of-
- * friends only. Renders nothing while loading or if there are no suggestions.
+ * "Suggested for you": Shelf members to connect with — friends-of-friends only.
+ * A one-line strip above the books, or everyone when `showAll` (Friends page). Renders nothing while loading or if there are no suggestions.
  * The user can turn down an individual card ("No") — it won't reappear — and
- * once they accept one, the section hides. `onAdded` fires after a successful
+ * once they accept one, the strip hides. `onAdded` fires after a successful
  * add so parents can refresh.
  */
-export default function SuggestedUsers({ onAdded }) {
+export default function SuggestedUsers({ onAdded, showAll = false }) {
   const [suggestions, setSuggestions] = useState(null); // null = loading
   const [adding, setAdding] = useState(null);
   const [added, setAdded] = useState(new Set());
@@ -115,19 +118,19 @@ export default function SuggestedUsers({ onAdded }) {
   };
 
   if (!suggestions) return null;
-  // Once the user has accepted a suggested friend, hide the section entirely.
-  if (accepted) return null;
+  // Once the user has accepted a suggested friend, hide the strip entirely.
+  if (accepted && !showAll) return null;
 
   const visible = suggestions
     .filter((u) => !added.has(u.id) && !noIds.has(u.id))
-    .slice(0, PAGE_SIZE);
+    .slice(0, showAll ? undefined : STRIP_SIZE);
   if (visible.length === 0) return null;
 
-  if (dismissed) {
+  if (dismissed && !showAll) {
     return (
       <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-card/60 px-4 py-3">
         <p className="text-sm text-muted-foreground">
-          {rich("Suggested friends are always available in the <0>Share</0> section, alongside your friends list.", {}, [<Link to="/friends" className="font-semibold text-primary hover:underline" />])}
+          {rich("Suggested friends are always available in the <0>Friends</0> section, alongside your friends list.", {}, [<Link to="/friends" className="font-semibold text-primary hover:underline" />])}
         </p>
         <button
           type="button"
@@ -141,72 +144,66 @@ export default function SuggestedUsers({ onAdded }) {
   }
 
   return (
-    <div className="mb-6">
+    <div className={showAll ? "" : "mb-6"}>
       <div className="flex items-center justify-between mb-3">
         <h2 className="font-fraunces text-base font-semibold">{t("Suggested for you")}</h2>
-        <div className="flex items-center gap-3">
-          <Link to="/friends" className="text-sm font-semibold text-primary hover:underline">
-            {t("See all")}
-          </Link>
-          <button
-            type="button"
-            onClick={dismiss}
-            aria-label={t("Dismiss suggested friends")}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+        {!showAll && (
+          <div className="flex items-center gap-3">
+            <Link to="/friends" className="text-sm font-semibold text-primary hover:underline">
+              {t("See all")}
+            </Link>
+            <button
+              type="button"
+              onClick={dismiss}
+              aria-label={t("Dismiss suggested friends")}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+      <div className={cn("gap-3", showAll ? "grid grid-cols-1 md:grid-cols-2" : STRIP_LAYOUT)}>
         {visible.map((user) => {
           const mutualText = user.mutual_count > 1
             ? t("Friends with {mutualName} +{mutualCount}", { mutualName: user.mutual_name, mutualCount: user.mutual_count - 1 })
             : t("Friends with {mutualName}", { mutualName: user.mutual_name });
+          const person = (
+            <>
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-medium shrink-0 ${colorFor(user.full_name)}`}>
+                {initials(user.full_name)}
+              </div>
+              <div className="min-w-0">
+                <p className={cn("font-medium text-sm truncate", user.username && "text-primary group-hover:underline")}><bdi>{user.full_name}</bdi></p>
+                <p className="text-xs text-muted-foreground truncate" title={mutualText}>{mutualText}</p>
+              </div>
+            </>
+          );
           return (
-            <div
-              key={user.id}
-              className="group relative flex flex-col items-center text-center bg-card border border-border rounded-2xl p-4"
-            >
+            <div key={user.id} className="flex items-center gap-2 bg-card border border-border rounded-2xl p-3">
+              {user.username ? (
+                <Link
+                  to={`/shelf/${user.username}`}
+                  title={t("View {fullName}'s shelf", { fullName: user.full_name })}
+                  className="group flex items-center gap-3 flex-1 min-w-0"
+                >
+                  {person}
+                </Link>
+              ) : (
+                <div className="flex items-center gap-3 flex-1 min-w-0">{person}</div>
+              )}
+              <Button size="sm" onClick={() => handleAdd(user)} disabled={adding === user.id} className="h-8 text-xs shrink-0">
+                {adding === user.id ? "…" : t("Add")}
+              </Button>
               <button
                 type="button"
                 onClick={() => handleNo(user)}
                 aria-label={t("No, not {fullName}", { fullName: user.full_name })}
                 title={t("No, remove this suggestion")}
-                className="absolute top-2 end-2 text-muted-foreground/70 hover:text-foreground"
+                className="shrink-0 p-1 text-muted-foreground/70 hover:text-foreground"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
-              {user.username ? (
-                <Link
-                  to={`/shelf/${user.username}`}
-                  title={t("View {fullName}'s shelf", { fullName: user.full_name })}
-                  className="flex flex-col items-center w-full"
-                >
-                  <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-medium ring-2 ring-transparent transition group-hover:ring-primary/30 ${colorFor(user.full_name)}`}>
-                    {initials(user.full_name)}
-                  </div>
-                  <span className="font-medium text-sm mt-2 w-full truncate pe-4 text-primary hover:underline">
-                    {user.full_name}
-                  </span>
-                </Link>
-              ) : (
-                <>
-                  <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-medium ${colorFor(user.full_name)}`}>
-                    {initials(user.full_name)}
-                  </div>
-                  <p className="font-medium text-sm mt-2 w-full truncate pe-4">{user.full_name}</p>
-                </>
-              )}
-              <p className="text-xs text-muted-foreground mt-0.5 w-full truncate h-4">{mutualText}</p>
-              <Button
-                size="sm"
-                onClick={() => handleAdd(user)}
-                disabled={adding === user.id}
-                className="mt-3 w-full bg-primary text-primary-foreground hover:bg-primary/90 h-8 text-xs"
-              >
-                {adding === user.id ? "…" : t("Add")}
-              </Button>
             </div>
           );
         })}

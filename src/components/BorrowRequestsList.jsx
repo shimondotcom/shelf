@@ -82,7 +82,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
   }
 
   return (
-    <div className="space-y-3">
+    <div className="grid gap-3 xl:grid-cols-2">
       {requests.map((r) => (
         <div key={r.id} className="flex items-start gap-3 p-4 border border-border rounded-xl bg-card">
           <div className="w-9 h-9 rounded-full bg-purple-100 flex items-center justify-center shrink-0">

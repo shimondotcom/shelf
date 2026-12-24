@@ -119,7 +119,7 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-background">
-      <nav className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
+      <nav className="md:hidden border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
             <LogoMark className="w-7 h-7" />
@@ -139,7 +139,12 @@ export default function Admin() {
       </nav>
 
       <div className="max-w-6xl mx-auto px-4 py-6 md:py-8">
-        <h1 className="font-fraunces text-2xl md:text-3xl font-semibold mb-6">{t("Admin")}</h1>
+        <div className="flex items-center justify-between gap-4 mb-6">
+          <h1 className="font-fraunces text-2xl md:text-3xl font-semibold">{t("Admin")}</h1>
+          <Button variant="outline" size="sm" onClick={load} className="hidden md:inline-flex gap-1.5">
+            <RefreshCw className="w-3.5 h-3.5" /> {t("Refresh")}
+          </Button>
+        </div>
 
         {/* Stats grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
