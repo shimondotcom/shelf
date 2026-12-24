@@ -750,6 +750,8 @@ export const messages = {
   "Waiting to join": "ממתינים להצטרף",
   "People who used the join link or were invited.": "אנשים שהשתמשו בקישור ההצטרפות או הוזמנו.",
   "Invite people": "הזמנת אנשים",
+  "Invite someone by email": "הזמנה באימייל",
+  "Members' books show up here on their own. <0>Choose if yours do</0>": "הספרים של חברי הקבוצה מופיעים כאן לבד. <0>לבחור אם גם שלכם</0>",
   "Send an email invite, or share the group link.": "שלחו הזמנה באימייל, או שתפו את הקישור לקבוצה.",
   "Could not load your groups.": "לא הצלחנו לטעון את הקבוצות שלכם.",
   "Private communities you lend within. Books shared with a group are visible to its members, and admins decide who gets in.": "קהילות פרטיות שמשאילים בתוכן. ספרים שמשותפים עם קבוצה גלויים לחבריה, והמנהלים מחליטים מי נכנס.",

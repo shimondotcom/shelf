@@ -85,7 +85,7 @@ const COPY = {
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export function render({ locale, from, group, chatUrl }) {
+export function render({ locale, from, group, photo, chatUrl }) {
   const c = COPY[locale] || COPY.en;
   const title = esc(group ? c.group(group) : from ? c.friend(from) : c.plain);
   return `<!doctype html>
@@ -97,7 +97,7 @@ export function render({ locale, from, group, chatUrl }) {
 <title>${title}</title>
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${esc(c.about)}">
-<meta property="og:image" content="${LOGO}">
+<meta property="og:image" content="${esc(photo || LOGO)}">
 <style>
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:#f7f4ee;color:#1f2a24;text-align:center}
 main{max-width:20rem;padding:2rem}

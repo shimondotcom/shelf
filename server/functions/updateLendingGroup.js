@@ -1,12 +1,13 @@
 // Generated from functions/updateLendingGroup.ts by scripts/port-functions.mjs. Do not edit by hand.
-import { createClientFromRequest } from "../client.js";
+import { admin as service, createClientFromRequest } from "../client.js";
 import { adminMembership, newToken, normEmail } from "../shared/groups.js";
+import { deleteGroupPhoto, takeGroupPhoto } from "../shared/groupPhoto.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    const { group_id, name, description, join_link_active, regenerate_link } = await req.json();
+    const { group_id, name, description, photo_url, join_link_active, regenerate_link } = await req.json();
     if (!group_id) return Response.json({ error: "Missing group_id" }, { status: 400 });
     const admin = await adminMembership(api, group_id, normEmail(user.email));
     if (!admin) {
@@ -22,10 +23,17 @@ var stdin_default = (async (req) => {
       patch.join_link_active = true;
       patch.dewey_code = null;
     }
+    const photos = service.storage.from("covers");
+    const before = photo_url === void 0 ? null : await api.asServiceRole.entities.LendingGroup.get(group_id);
+    if (before) {
+      patch.photo_url = photo_url ? await takeGroupPhoto(photos, user, before, photo_url) : null;
+      if (photo_url && !patch.photo_url) return Response.json({ error: "Invalid photo" }, { status: 400 });
+    }
     if (Object.keys(patch).length === 0) {
       return Response.json({ error: "Nothing to update." }, { status: 400 });
     }
     const group = await api.asServiceRole.entities.LendingGroup.update(group_id, patch);
+    if (before) await deleteGroupPhoto(photos, before);
     if (patch.name) {
       await api.asServiceRole.entities.GroupMembership.updateMany(
         { group_id, status: "active" },

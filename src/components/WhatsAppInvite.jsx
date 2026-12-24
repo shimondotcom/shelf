@@ -10,7 +10,7 @@ const shareUrl = (text) => `https://api.whatsapp.com/send?text=${encodeURICompon
 
 // The same invite Dewey hands out in the chat: a message with a link that opens WhatsApp.
 // Pressing send there creates the person's account and connects them, with no approval
-// step. With groupId it's the group's link, otherwise your own, which shows right away.
+// step. With groupId it's the group's link, otherwise your own.
 export default function WhatsAppInvite({ groupId }) {
   const confirm = useConfirm();
   const [message, setMessage] = useState("");
@@ -32,7 +32,7 @@ export default function WhatsAppInvite({ groupId }) {
   };
 
   useEffect(() => {
-    if (!groupId) load();
+    load();
   }, [groupId]);
 
   const copy = async () => {
@@ -57,7 +57,7 @@ export default function WhatsAppInvite({ groupId }) {
   return (
     <div>
       <p className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
-        <MessageCircle className={`w-4 h-4 ${groupId ? "text-muted-foreground" : "text-primary"}`} /> {t("Invite on WhatsApp")}
+        <MessageCircle className="w-4 h-4 text-primary" /> {t("Invite on WhatsApp")}
       </p>
       <p className="text-xs text-muted-foreground mb-3">
         {groupId
@@ -85,7 +85,7 @@ export default function WhatsAppInvite({ groupId }) {
             )}
           </div>
         </>
-      ) : !groupId && !error ? (
+      ) : !error ? (
         <div className="h-36 rounded-xl bg-muted animate-pulse" />
       ) : (
         <Button type="button" variant="outline" onClick={() => load()} disabled={busy} className="gap-1.5">

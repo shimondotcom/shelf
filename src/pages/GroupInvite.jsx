@@ -5,6 +5,7 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import GroupShell from "@/components/groups/GroupShell";
+import GroupPhoto from "@/components/groups/GroupPhoto";
 import { t } from "@/i18n";
 
 // Landing page for a group join link or an invitation email. Nothing here grants
@@ -128,7 +129,10 @@ export default function GroupInvite() {
         <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2 inline-flex items-center gap-1.5">
           <Users className="w-3.5 h-3.5" /> {t("Private lending group")}
         </p>
-        <h1 className="font-fraunces text-2xl font-medium mb-2">{group.name}</h1>
+        <div className="flex items-center gap-3 mb-2">
+          {group.photo_url && <GroupPhoto url={group.photo_url} className="w-14 h-14 rounded-xl" />}
+          <h1 className="font-fraunces text-2xl font-medium min-w-0 break-words">{group.name}</h1>
+        </div>
         {group.description && <p className="text-sm text-muted-foreground mb-5">{group.description}</p>}
 
         {declined ? (

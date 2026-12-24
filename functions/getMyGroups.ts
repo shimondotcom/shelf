@@ -33,6 +33,7 @@ Deno.serve(async (req) => {
         id: group.id,
         name: group.name,
         description: group.description || '',
+        photo_url: group.photo_url || null,
         role: membership.role,
         memberCount: members.length,
         bookCount: books.length,

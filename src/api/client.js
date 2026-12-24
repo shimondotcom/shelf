@@ -122,6 +122,14 @@ export const api = {
     },
   },
 
+  groups: {
+    // Uploads and saves a group's photo, or removes it when file is null. Admins only.
+    async savePhoto(group_id, file) {
+      const photo_url = file ? (await api.integrations.Core.UploadFile({ file })).file_url : null;
+      await invoke('updateLendingGroup', { group_id, photo_url });
+    },
+  },
+
   functions: { invoke },
 
   integrations: {

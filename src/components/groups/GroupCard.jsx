@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Users, BookOpen, ShieldCheck, Clock } from "lucide-react";
+import GroupPhoto from "@/components/groups/GroupPhoto";
 import { t, tn } from "@/i18n";
 
 export default function GroupCard({ group }) {
@@ -8,8 +9,9 @@ export default function GroupCard({ group }) {
       to={`/groups/${group.id}`}
       className="block bg-card border border-border rounded-2xl p-5 hover:shadow-md transition-shadow"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex items-start gap-3">
+        <GroupPhoto url={group.photo_url} className="w-12 h-12 rounded-xl" />
+        <div className="min-w-0 flex-1">
           <h3 className="font-fraunces text-lg font-medium truncate">{group.name}</h3>
           {group.description && (
             <p className="text-sm text-muted-foreground line-clamp-2 mt-1">{group.description}</p>

@@ -10,10 +10,6 @@ export default function GroupJoinRequests({ requests, onChanged }) {
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState(null);
 
-  if (requests.length === 0) {
-    return <p className="text-sm text-muted-foreground">{t("No one is waiting to join right now.")}</p>;
-  }
-
   const respond = async (request, action) => {
     setBusyId(request.id);
     setError(null);
@@ -33,7 +29,7 @@ export default function GroupJoinRequests({ requests, onChanged }) {
       <ul className="divide-y divide-border border border-border rounded-xl bg-card overflow-hidden">
         {requests.map((r) => (
           <li key={r.id} className="px-4 py-3">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-sm font-medium truncate">{personName(r.requester_name, r.requester_email)}</p>
                 <p className="text-xs text-muted-foreground truncate">{shownEmail(r.requester_email)}</p>
