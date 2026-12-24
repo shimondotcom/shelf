@@ -9,6 +9,7 @@ import { e164, isWhatsApp, linkedUser, resolveSender } from '../../server/agent/
 import { askAboutClaim, handleLinking, linkStore } from '../../server/agent/link.js';
 import { noteInbound, firstNotice, handleAlertReply } from '../../server/agent/alerts.js';
 import { say, chooseLang, detectLang } from '../../server/agent/lang.js';
+import { sendTemplate } from '../../server/shared/whatsappAlerts.js';
 import { validSignature, parseInbound, downloadMedia, sendMessage, twiml } from '../../server/agent/channels/twilio.js';
 
 export const maxDuration = 120;
@@ -29,9 +30,15 @@ async function respond(inbound, user, isNew) {
     }
     const images = await Promise.all(inbound.media.slice(0, 4).map(downloadMedia));
     const audio = inbound.audio[0] ? await downloadMedia(inbound.audio[0]) : null;
-    const { replies } = await handleMessage({ user, text: inbound.text, images, audio, isNew }, shelfDeps);
+    const { replies } = await handleMessage({ user, text: inbound.text, images, audio, isNew, payload: inbound.payload }, shelfDeps);
     for (const r of replies) {
-      const msg = typeof r === 'string' ? { body: r } : { body: r.text, mediaUrl: r.image };
+      // A message with buttons goes as its template; if that fails, as words.
+      if (r.template && isWhatsApp(inbound.from)) {
+        const sent = await sendTemplate({ address: inbound.from, sender: inbound.to, lang: r.template.lang }, r.template.kind, r.template.values)
+          .then(() => true, (e) => { console.error('agent template', r.template.kind, e.message); return false; });
+        if (sent) continue;
+      }
+      const msg = typeof r === 'string' ? { body: r } : { body: r.fallback || r.text, mediaUrl: r.image };
       await sendMessage({ to: inbound.from, from: inbound.to, ...msg });
     }
     const notice = contact && await firstNotice(contact);

@@ -33,10 +33,14 @@ async function alertContact(api, email) {
   return { ...contact, lang: user.locale ? userLang(user) : contact.lang || "en" };
 }
 async function sendTemplate(contact, kind, values) {
-  const sid = await contentSid(templateName(kind, contact.lang));
+  let sid = await contentSid(templateName(kind, contact.lang));
+  if (!sid && TEMPLATES[kind].sessionOnly) {
+    sid = (await twilioContent("POST", "/Content", templateContent(kind, contact.lang))).sid;
+    if (sids && sid) sids[templateName(kind, contact.lang)] = sid;
+  }
   if (!sid) throw new Error(`template ${templateName(kind, contact.lang)} isn't set up in Twilio`);
   const vars = Object.fromEntries(values.map((v, i) => {
-    const inButton = TEMPLATES[kind].buttons && i === values.length - 1;
+    const inButton = TEMPLATES[kind].buttons?.some(([id]) => id.includes(`{{${i + 1}}}`));
     return [String(i + 1), inButton ? String(v) : cleanVar(v, contact.lang)];
   }));
   return sendMessage({ to: contact.address, from: contact.sender, contentSid: sid, contentVariables: vars });

@@ -80,7 +80,7 @@ export default function AgentSim() {
       clearTimeout(timer);
       if (res.status === 401) setSignedIn(false);
       const replies = res.ok && body.replies ? body.replies : [t("Error: {error}", { error: body.error || (res.status === 504 ? t("it took too long, try again") : res.status) })];
-      setMessages((m) => [...m, ...replies.map((r) => (typeof r === "string" ? { from: "agent", text: r } : { from: "agent", text: r.text, image: r.image }))]);
+      setMessages((m) => [...m, ...replies.map((r) => (typeof r === "string" ? { from: "agent", text: r } : { from: "agent", text: r.text, image: r.image, buttons: r.buttons }))]);
     } catch (e) {
       const msg = e.name === "AbortError" ? t("No reply after 2.5 minutes. Try again.") : e.message;
       setMessages((m) => [...m, { from: "agent", text: t("Error: {msg}", { msg }) }]);
@@ -176,6 +176,21 @@ export default function AgentSim() {
                   <img src={m.image} alt={t("Photo")} className="rounded-lg mb-1 max-h-64" onError={(e) => { e.currentTarget.replaceWith(document.createTextNode(t("📷 Photo"))); }} />
                 )}
                 {m.text}
+                {m.buttons?.length > 0 && (
+                  <div className="mt-2 -mx-1 flex flex-col gap-1">
+                    {m.buttons.map((b) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        disabled={busy}
+                        onClick={() => send({ text: b.title, payload: b.id }, { from: "me", text: b.title })}
+                        className="rounded-xl bg-background text-primary font-medium py-1.5 px-3 text-sm disabled:opacity-50"
+                      >
+                        {b.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           ))}

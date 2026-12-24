@@ -114,6 +114,15 @@ const TEMPLATES = {
     buttons: [["lend:handover:{{3}}", { en: "I handed it over", he: "\u05DE\u05E1\u05E8\u05EA\u05D9 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8" }]],
     en: `\u2713 I told {{1}} it's a yes. Once you've given them "{{2}}", tap below and I'll mark it as lent.`,
     he: '\u2713 \u05D4\u05D5\u05D3\u05E2\u05EA\u05D9 \u05DC-{{1}} \u05E9\u05D0\u05D9\u05E9\u05E8\u05EA\u05DD. \u05D0\u05D7\u05E8\u05D9 \u05E9\u05D4\u05E1\u05E4\u05E8 "{{2}}" \u05D9\u05D9\u05DE\u05E1\u05E8, \u05DC\u05D7\u05E6\u05D5 \u05DB\u05D0\u05DF \u05D5\u05D0\u05E1\u05DE\u05DF \u05D0\u05D5\u05EA\u05D5 \u05DB\u05DE\u05D5\u05E9\u05D0\u05DC.'
+  },
+  // Dewey's first message: what Shelf is, and two choices (server/agent/conversation.js).
+  welcome: {
+    version: 1,
+    sessionOnly: true,
+    samples: [],
+    buttons: [["dewey:find", { en: "Find a book", he: "\u05DC\u05DE\u05E6\u05D5\u05D0 \u05E1\u05E4\u05E8" }], ["dewey:lend", { en: "Lend my books", he: "\u05DC\u05D4\u05E9\u05D0\u05D9\u05DC \u05E1\u05E4\u05E8\u05D9\u05DD" }]],
+    en: "Hi, I'm Dewey \u{1F913}, Shelf's librarian. Shelf lets friends and groups borrow each other's books. Tell me what you want to read and I'll see who has it, or lend your own and I'll keep track of who has them. What would you like to do?",
+    he: "\u05D4\u05D9\u05D9, \u05D0\u05E0\u05D9 \u05D3\u05D9\u05D5\u05D0\u05D9 \u{1F913}, \u05D4\u05E1\u05E4\u05E8\u05DF \u05E9\u05DC Shelf. \u05D1-Shelf \u05D7\u05D1\u05E8\u05D9\u05DD \u05D5\u05E7\u05D1\u05D5\u05E6\u05D5\u05EA \u05E9\u05D5\u05D0\u05DC\u05D9\u05DD \u05E1\u05E4\u05E8\u05D9\u05DD \u05D6\u05D4 \u05DE\u05D6\u05D4. \u05E1\u05E4\u05E8\u05D5 \u05DC\u05D9 \u05DE\u05D4 \u05D1\u05D0 \u05DC\u05DB\u05DD \u05DC\u05E7\u05E8\u05D5\u05D0 \u05D5\u05D0\u05D1\u05D3\u05D5\u05E7 \u05DC\u05DE\u05D9 \u05D9\u05E9, \u05D0\u05D5 \u05D4\u05E9\u05D0\u05D9\u05DC\u05D5 \u05E1\u05E4\u05E8\u05D9\u05DD \u05DE\u05E9\u05DC\u05DB\u05DD \u05D5\u05D0\u05E2\u05E7\u05D5\u05D1 \u05D0\u05D7\u05E8\u05D9 \u05DE\u05D9 \u05DE\u05D7\u05D6\u05D9\u05E7 \u05D1\u05D4\u05DD. \u05DE\u05D4 \u05EA\u05E8\u05E6\u05D5 \u05DC\u05E2\u05E9\u05D5\u05EA?"
   }
 };
 const LANGS = ["en", "he"];
