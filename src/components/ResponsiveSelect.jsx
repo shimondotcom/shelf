@@ -41,7 +41,7 @@ export default function ResponsiveSelect({
   if (!isMobile) {
     return (
       <Select value={value} onValueChange={onValueChange}>
-        <SelectTrigger className={triggerClassName}>
+        <SelectTrigger aria-label={label} className={triggerClassName}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
@@ -58,6 +58,7 @@ export default function ResponsiveSelect({
       <DrawerTrigger asChild>
         <Button
           variant="outline"
+          aria-label={label && selected ? `${label}: ${selected.label}` : label}
           className={`justify-between font-normal min-touch ${triggerClassName}`}
         >
           <span className={selected ? "" : "text-muted-foreground"}>
