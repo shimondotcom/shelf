@@ -26,7 +26,6 @@ export const DE = {
   "{books} (the ones marked * in the photo, and {count} I couldn't read at all)": "{books} (die mit * markierten auf dem Foto und {count}, die ich gar nicht lesen konnte)",
   "Couldn't identify {which}. A closer photo of the back, sent in HD, would help.": "Nicht erkannt: {which}. Ein näheres Foto der Rückseite, in HD geschickt, würde helfen.",
   "Couldn't identify {which}. A closer photo of the backs, sent in HD, would help.": "Nicht erkannt: {which}. Ein näheres Foto der Rückseiten, in HD geschickt, würde helfen.",
-  'Your shelf: {url}': "Dein Regal: {url}",
   // conversation.js: replies to the question
   'Sorry, I didn\'t follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.': 'Das habe ich leider nicht verstanden. Du kannst mich fragen, wer ein Buch hat, wie viele Bücher du hast oder wer deine hat, oder mir ein Foto deiner Bücher schicken, damit ich sie hinzufüge.',
   "Sorry, I didn't follow.": "Das habe ich leider nicht verstanden.",
@@ -36,7 +35,7 @@ export const DE = {
   "I couldn't save {titles}. I'll keep it on the list.": "Ich konnte {titles} nicht speichern. Ich lasse es auf der Liste.",
   "I couldn't save {titles}. I'll keep them on the list.": "Ich konnte {titles} nicht speichern. Ich lasse sie auf der Liste.",
   '{titles} and {count} more': "{titles} und {count} weitere",
-  'All done. Your shelf: {url}': "Alles erledigt. Dein Regal: {url}",
+  '{title} is already on your shelf.': "{title} steht schon in deinem Regal.",
   // conversation.js: welcome and its two choices
   "Hi, I'm Dewey 🤓, Shelf's librarian. Shelf lets friends and groups borrow each other's books. Tell me what you want to read and I'll see who has it, or lend your own and I'll keep track of who has them. What would you like to do?": "Hallo, ich bin Dewey 🤓, der Bibliothekar von Shelf. Auf Shelf leihen sich Freunde und Gruppen gegenseitig Bücher. Sag mir, was du lesen möchtest, und ich schaue, wer es hat. Oder verleih deine eigenen, und ich merke mir, wer sie gerade hat. Was möchtest du tun?",
   'Find a book': "Buch suchen",
@@ -102,7 +101,7 @@ export const DE = {
   'Your old link no longer works.': "Dein alter Link funktioniert nicht mehr.",
   'Forward this next message to your friends. When someone presses send, you two are connected.': "Leite die nächste Nachricht an deine Freunde weiter. Sobald jemand auf Senden tippt, seid ihr verbunden.",
   'That\'s all of them.': "Das waren alle.",
-  'You\'re not connected to anyone yet. Forward this next message to your friends, and you\'ll see their books as they join.': "Du bist noch mit niemandem verbunden. Leite die nächste Nachricht an deine Freunde weiter, und du siehst ihre Bücher, sobald sie dabei sind.",
+  'You\'re not connected to anyone yet. Text "invite" to bring in friends.': "Du bist noch mit niemandem verbunden. Schreib „einladen“, um Freunde dazuzuholen.",
   'Nobody you know has a book free to lend right now. Text "invite" to bring in more friends.': "Von deinen Kontakten hat gerade niemand ein Buch zu verleihen. Schreib „einladen“, um mehr Freunde dazuzuholen.",
   'The join link for {name} is turned off. You can turn it back on from the group\'s page on shelf.is.': "Der Beitrittslink für {name} ist ausgeschaltet. Du kannst ihn auf der Seite der Gruppe auf shelf.is wieder einschalten.",
   'Only an admin of {name} can invite people to it.': "Nur Admins von {name} können Leute dazu einladen.",
@@ -125,7 +124,7 @@ export const DE = {
   '✓ You and {name} are no longer connected.': "✓ Du und {name} seid nicht mehr verbunden.",
   '✓ You\'ve left {name}.': "✓ Du hast {name} verlassen.",
   'You\'re the only admin of {name}. Make someone else an admin on shelf.is first.': "Nur du bist Admin von {name}. Mach zuerst auf shelf.is jemand anderen zum Admin.",
-  'Want to see what your friends have? Forward this next message to them.': "Möchtest du sehen, was deine Freunde haben? Leite ihnen die nächste Nachricht weiter.",
+  'Want friends to see your books? Text "invite".': "Sollen Freunde deine Bücher sehen? Schreib „einladen“.",
   'A member': "Ein Mitglied",
   'your friend': "dein Kontakt",
   // api/agent/twilio.js
@@ -153,8 +152,8 @@ export const DE = {
   "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Add it to your profile at {url}, then text me a photo of your books.": "Hallo, ich bin Dewey 🤓 von Shelf! Diese Nummer kenne ich noch nicht. Trag sie auf {url} in dein Profil ein und schick mir dann ein Foto deiner Bücher.",
 
   // Alerts (alerts.js)
-  'I\'ll also message you here when someone asks for one of your books, answers your request, or a book is due back. Text STOP any time to turn that off.': "Ich schreibe dir hier auch, wenn jemand nach einem deiner Bücher fragt, auf deine Anfrage antwortet oder ein Buch zurückgegeben werden muss. Schreib jederzeit STOP, um das auszuschalten.",
-  "I keep our chats, with no time limit, so the Shelf team can make me better. They're deleted if you delete your account or ask us to. More about that: {url}": "Ich speichere unsere Chats ohne zeitliche Begrenzung, damit das Shelf-Team mich verbessern kann. Sie werden gelöscht, wenn du dein Konto löschst oder uns darum bittest. Mehr dazu: {url}",
+  "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "Ich schreibe dir hier, wenn es um Leihanfragen und Rückgabetermine geht. Schreib STOP, um das auszuschalten.",
+  "I keep our chats, with no time limit, so the Shelf team can improve me. They're deleted if you ask us or delete your account. More: {page}": "Ich speichere unsere Chats ohne zeitliche Begrenzung, damit das Shelf-Team mich verbessern kann. Sie werden gelöscht, wenn du uns darum bittest oder dein Konto löschst. Mehr dazu: {page}",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': "Okay, ich schreibe dir nicht mehr von mir aus. Du kannst mir weiterhin jederzeit schreiben. Mit START schaltest du die Hinweise wieder ein.",
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': "Die Hinweise sind wieder an. Ich schreibe dir bei Leihanfragen und Rückgabeterminen. Mit STOP schaltest du sie aus.",
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': "✓ Ich habe {name} zugesagt. Wenn du das Buch übergeben hast, markiere es in deiner Übersicht auf Shelf als verliehen.",

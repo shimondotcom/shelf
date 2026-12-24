@@ -26,7 +26,6 @@ export const HI = {
   "{books} (the ones marked * in the photo, and {count} I couldn't read at all)": '{books} (फ़ोटो में * वाली, और {count} जो बिल्कुल नहीं पढ़ पाया)',
   "Couldn't identify {which}. A closer photo of the back, sent in HD, would help.": 'पहचान नहीं पाया: {which}। पिछले कवर की पास से ली गई HD फ़ोटो से मदद मिलेगी।',
   "Couldn't identify {which}. A closer photo of the backs, sent in HD, would help.": 'पहचान नहीं पाया: {which}। पिछले कवरों की पास से ली गई HD फ़ोटो से मदद मिलेगी।',
-  'Your shelf: {url}': 'आपकी शेल्फ़: {url}',
   // conversation.js: replies to the question
   'Sorry, I didn\'t follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.': 'माफ़ कीजिए, मैं समझा नहीं। आप मुझसे पूछ सकते हैं कि कोई किताब किसके पास है, आपके पास कितनी किताबें हैं या आपकी किताबें किसके पास हैं, या किताबें जोड़ने के लिए उनकी फ़ोटो भेजें।',
   "Sorry, I didn't follow.": 'माफ़ कीजिए, मैं समझा नहीं।',
@@ -36,7 +35,7 @@ export const HI = {
   "I couldn't save {titles}. I'll keep it on the list.": '{titles} को सेव नहीं कर पाया। इसे सूची में रखूँगा।',
   "I couldn't save {titles}. I'll keep them on the list.": '{titles} को सेव नहीं कर पाया। इन्हें सूची में रखूँगा।',
   '{titles} and {count} more': '{titles} और {count} और',
-  'All done. Your shelf: {url}': 'हो गया। आपकी शेल्फ़: {url}',
+  '{title} is already on your shelf.': "{title} पहले से आपकी शेल्फ़ पर है।",
   // conversation.js: welcome and its two choices
   "Hi, I'm Dewey 🤓, Shelf's librarian. Shelf lets friends and groups borrow each other's books. Tell me what you want to read and I'll see who has it, or lend your own and I'll keep track of who has them. What would you like to do?": 'नमस्ते, मैं ड्यूई 🤓 हूँ, Shelf का लाइब्रेरियन। Shelf पर दोस्त और समूह एक-दूसरे की किताबें उधार लेते हैं। बताइए क्या पढ़ना है, मैं देखूँगा किसके पास है। या अपनी किताबें उधार दें, मैं याद रखूँगा कि किसके पास हैं। आप क्या करना चाहेंगे?',
   'Find a book': 'किताब खोजें',
@@ -102,7 +101,7 @@ export const HI = {
   'Your old link no longer works.': 'आपका पुराना लिंक अब काम नहीं करता।',
   'Forward this next message to your friends. When someone presses send, you two are connected.': 'अगला संदेश अपने दोस्तों को भेजें। जब कोई भेजें दबाएगा, आप दोनों जुड़ जाएँगे।',
   'That\'s all of them.': 'बस इतनी ही हैं।',
-  'You\'re not connected to anyone yet. Forward this next message to your friends, and you\'ll see their books as they join.': 'आप अभी किसी से जुड़े नहीं हैं। अगला संदेश अपने दोस्तों को भेजें, और उनके जुड़ते ही उनकी किताबें दिखेंगी।',
+  'You\'re not connected to anyone yet. Text "invite" to bring in friends.': "आप अभी किसी से जुड़े नहीं हैं। दोस्तों को लाने के लिए \"बुलाएँ\" लिखें।",
   'Nobody you know has a book free to lend right now. Text "invite" to bring in more friends.': 'आपके परिचितों में किसी के पास अभी देने के लिए खाली किताब नहीं है। और दोस्तों को लाने के लिए "बुलाएँ" लिखें।',
   'The join link for {name} is turned off. You can turn it back on from the group\'s page on shelf.is.': '{name} में जुड़ने का लिंक बंद है। आप इसे shelf.is पर समूह के पेज से फिर चालू कर सकते हैं।',
   'Only an admin of {name} can invite people to it.': '{name} में सिर्फ़ उसके एडमिन लोगों को बुला सकते हैं।',
@@ -125,7 +124,7 @@ export const HI = {
   '✓ You and {name} are no longer connected.': '✓ आप और {name} अब जुड़े नहीं हैं।',
   '✓ You\'ve left {name}.': '✓ आपने {name} छोड़ दिया।',
   'You\'re the only admin of {name}. Make someone else an admin on shelf.is first.': '{name} के अकेले एडमिन आप हैं। पहले shelf.is पर किसी और को एडमिन बनाएँ।',
-  'Want to see what your friends have? Forward this next message to them.': 'देखना चाहते हैं कि दोस्तों के पास क्या है? अगला संदेश उन्हें भेजें।',
+  'Want friends to see your books? Text "invite".': "चाहते हैं कि दोस्त आपकी किताबें देखें? \"बुलाएँ\" लिखें।",
   'A member': 'एक सदस्य',
   'your friend': 'आपके दोस्त',
   // api/agent/twilio.js
@@ -153,8 +152,8 @@ export const HI = {
   "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Add it to your profile at {url}, then text me a photo of your books.": 'नमस्ते, मैं Shelf से ड्यूई 🤓 हूँ! मैं यह नंबर अभी नहीं जानता। इसे {url} पर अपनी प्रोफ़ाइल में जोड़ें, फिर अपनी किताबों की फ़ोटो भेजें।',
 
   // Alerts (alerts.js)
-  'I\'ll also message you here when someone asks for one of your books, answers your request, or a book is due back. Text STOP any time to turn that off.': 'जब कोई आपकी किताब माँगेगा, आपके अनुरोध का जवाब देगा या किताब लौटाने का समय होगा, तब भी मैं यहाँ लिखूँगा। इसे बंद करने के लिए कभी भी STOP लिखें।',
-  "I keep our chats, with no time limit, so the Shelf team can make me better. They're deleted if you delete your account or ask us to. More about that: {url}": "मैं हमारी बातचीत बिना किसी समय-सीमा के रखता हूँ, ताकि Shelf की टीम मुझे बेहतर बना सके। अगर आप अपना खाता मिटाते हैं या हमसे कहते हैं, तो इसे मिटा दिया जाता है। इसके बारे में और जानें: {url}",
+  "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "उधार के अनुरोधों और लौटाने की तारीख़ों के बारे में मैं आपको यहाँ लिखूँगा। इसे बंद करने के लिए STOP लिखें।",
+  "I keep our chats, with no time limit, so the Shelf team can improve me. They're deleted if you ask us or delete your account. More: {page}": "मैं हमारी बातचीत बिना किसी समय-सीमा के रखता हूँ, ताकि Shelf की टीम मुझे बेहतर बना सके। अगर आप हमसे कहते हैं या अपना खाता मिटाते हैं, तो इसे मिटा दिया जाता है। और जानें: {page}",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'ठीक है, अब मैं पहले संदेश नहीं भेजूँगा। आप जब चाहें मुझे लिख सकते हैं। सूचनाएँ फिर चालू करने के लिए START लिखें।',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'सूचनाएँ फिर चालू हैं। किताब के अनुरोधों और लौटाने की तारीखों पर लिखूँगा। बंद करने के लिए STOP लिखें।',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ मैंने {name} को हाँ कह दी। किताब देने के बाद Shelf के डैशबोर्ड पर "उधार दी का निशान लगाएँ" दबाएँ।',

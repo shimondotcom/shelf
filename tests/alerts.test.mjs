@@ -9,7 +9,7 @@ process.env.TWILIO_AUTH_TOKEN = 'token';
 
 const { TEMPLATES, LANGS, templateContent, templateName } = await import('../server/shared/whatsappTemplates.js');
 const { sendAlert, syncTemplates, cleanVar, hasInbox, alsoEmail, connectButton } = await import('../server/shared/whatsappAlerts.js');
-const { alertCommand, lendButton, noteInbound, firstNotice, handleAlertReply } = await import('../server/agent/alerts.js');
+const { alertCommand, lendButton, noteInbound, firstNotice, fullNotice, withNotice, handleAlertReply } = await import('../server/agent/alerts.js');
 
 // A small in-memory stand-in for the entity API.
 function memory(seed = {}) {
@@ -58,7 +58,8 @@ test('templates follow WhatsApp\'s rules', () => {
       assert.match(c.friendly_name, /^[a-z0-9_]+$/, label);
       assert.ok(type.body.length <= 1024, label);
       assert.doesNotMatch(type.body, /^\s*\{\{|\}\}\s*$/, `${label}: starts or ends with a variable`);
-      assert.doesNotMatch(type.body, /\}\}\s*\{\{|\n/, label);
+      assert.doesNotMatch(type.body, /\}\}\s*\{\{/, label);
+      if (!TEMPLATES[kind].sessionOnly) assert.doesNotMatch(type.body, /\n/, label);
       const used = [...new Set(JSON.stringify(type).match(/\{\{\d+\}\}/g))].map((v) => Number(v.slice(2, -2))).sort();
       assert.deepEqual(used, TEMPLATES[kind].samples.map((_, i) => i + 1), `${label}: variables match samples`);
       for (const b of type.actions || []) assert.ok(b.title.length <= 20, label);
@@ -162,9 +163,27 @@ test('the first message is remembered, with one notice about alerts', async () =
   // Someone told about alerts before chats were kept hears only that, once.
   entities.WhatsappAlert.rows.splice(entities.WhatsappAlert.rows.findIndex((r) => r.id.startsWith('keeps-always:')), 1);
   const later = await firstNotice(again, person, { entities });
-  assert.match(later, /^I keep our chats, with no time limit.*\/privacy$/);
+  assert.match(later, /^I keep our chats, with no time limit.* shelf\.is\/privacy$/);
   assert.equal(await firstNotice(again, person, { entities }), null);
   assert.equal(entities.WhatsappContact.rows.length, 1);
+});
+
+test('the notice goes inside a reply, not as one more message', () => {
+  assert.deepEqual(withNotice(['✓ Added Dune.'], null), ['✓ Added Dune.']);
+  assert.deepEqual(withNotice(['✓ Added Dune.'], 'N'), ['✓ Added Dune.\n\nN']);
+  assert.deepEqual(withNotice([{ text: 'Like this', image: 'i' }], 'N'), [{ text: 'Like this\n\nN', image: 'i' }]);
+  const invite = 'Join me: https://shelf.is/join/ABCDEFGH'; // forwarded to friends, so it stays as it is
+  assert.deepEqual(withNotice(['Forward this next message.', invite], 'N'), ['Forward this next message.\n\nN', invite]);
+  assert.deepEqual(withNotice(['x'.repeat(1550)], 'N').length, 2);
+  for (const lang of ['en', 'he', 'ar', 'es', 'fr', 'de', 'hi', 'pt', 'zh']) {
+    const hello = { text: TEMPLATES.welcome[lang], fallback: 'F', buttons: [], template: { kind: 'welcome', values: [], lang } };
+    const [r, ...more] = withNotice([hello], fullNotice(lang));
+    assert.equal(more.length, 0);
+    assert.equal(r.template.kind, 'welcome_notice');
+    assert.equal(r.text, templateContent('welcome_notice', lang).types['twilio/quick-reply'].body);
+    assert.ok(r.text.length <= 1024, lang);
+    assert.equal(withNotice([hello], 'another notice').length, 2);
+  }
 });
 
 test('email, WhatsApp or both', async () => {
@@ -198,7 +217,7 @@ test('email, WhatsApp or both', async () => {
   assert.deepEqual(await send(), [true, false]);
   await say('email only');
   assert.deepEqual(await send(), [false, true]);
-  assert.doesNotMatch(await firstNotice({ ...row, lang: 'en' }, user, { entities }), /message you here/);
+  assert.doesNotMatch(await firstNotice({ ...row, lang: 'en' }, user, { entities }), /message you here about/);
   assert.match((await say('start'))[0], /by email too/);
   assert.deepEqual(await send(), [true, true]);
 

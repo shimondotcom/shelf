@@ -49,5 +49,5 @@ test("the old photo's file is deleted, but never a file outside the group's fold
 test("the WhatsApp invite link's preview shows the group's photo", () => {
   const page = { locale: 'en', from: '', group: 'Book club', chatUrl: 'https://wa.me/1' };
   assert.match(render({ ...page, photo: `${BASE}groups/g1/a.jpg` }), /og:image" content="[^"]*groups\/g1\/a\.jpg"/);
-  assert.match(render({ ...page, photo: null }), /og:image" content="[^"]*logo\.png"/);
+  assert.match(render({ ...page, photo: null }), /og:image" content="[^"]*\/preview\.png"/);
 });

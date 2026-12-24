@@ -15,7 +15,7 @@
 //   undoJoin, removeFriend, leaveGroup, people, bookPageLink (all the covers on a web page),
 //   and signInLink for the plan page.
 import { readJoinCode } from '../shared/invites.js';
-import { PHOTO_EXAMPLE } from './conversation.js';
+import { offerLend } from './conversation.js';
 import { say, sayN } from './lang.js';
 
 const PAGE = 5;
@@ -129,9 +129,9 @@ async function join(user, code, isNew, deps, state) {
       ? say(lang, '{name} hasn\'t added any books yet. Text me "books" any time to check again.', { name })
       : say(lang, 'Nobody has added books yet, so you can be the first.');
   }
-  const replies = [parts(hello, intro, books)];
-  if (!r.already) replies.push({ text: photoTip(lang), image: PHOTO_EXAMPLE });
-  return { state: after, replies };
+  // How to lend, for people with no books here yet. "lend" brings the photo of how to do it.
+  const lend = !r.already && !after.offered_lend && !(deps.existingBooks && (await deps.existingBooks(user)).length);
+  return { state: lend ? { ...after, offered_lend: true } : after, replies: [parts(hello, intro, books, lend && offerLend(lang))] };
 }
 
 // A private page with every book and its cover, or null: then the list in the chat will do.
@@ -139,6 +139,7 @@ const pageLink = async (user, scope, deps) =>
   (deps.bookPageLink ? deps.bookPageLink(user, scope).catch((e) => { console.error('agent bookPageLink', e.message); return null; }) : null);
 
 const canBorrow = (lang, n) => sayN(lang, n, '📚 {count} book you can borrow:', '📚 {count} books you can borrow:');
+const nobodyYet = (lang) => say(lang, 'You\'re not connected to anyone yet. Text "invite" to bring in friends.');
 const groupHint = (lang) => say(lang, 'For a whole group chat, text me "start a group for" and its name.');
 const groupReady = (lang, name) => say(lang, 'Forward this next message to the group chat. Anyone who taps it joins {name} right away, and can see what everyone has to lend.', { name });
 
@@ -173,10 +174,7 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
       const r = await browse(user, scope, deps, state, { shown });
       if (r.lines.length) return only([more ? '' : canBorrow(lang, r.total), ...r.lines].filter(Boolean).join('\n'), r.state);
       if (more) return only(say(lang, "That's all of them."), { ...r.state, offer: state.offer });
-      if (r.alone) {
-        const { message } = await deps.friendInvite(user);
-        return forward(state, say(lang, "You're not connected to anyone yet. Forward this next message to your friends, and you'll see their books as they join."), message);
-      }
+      if (r.alone) return only(nobodyYet(lang));
       return only(say(lang, 'Nobody you know has a book free to lend right now. Text "invite" to bring in more friends.'));
     }
 
@@ -219,7 +217,7 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
 
     case 'people': {
       const { friends, groups } = await deps.people(user);
-      if (!friends.length && !groups.length) return inviteFriends(user, deps, state);
+      if (!friends.length && !groups.length) return only(nobodyYet(lang));
       return only([
         friends.length ? say(lang, 'Friends: {names}.', { names: friends.map((n) => say(lang, n)).join(', ') }) : say(lang, 'No friends yet.'),
         groups.length ? say(lang, 'Groups: {names}.', { names: groups.join(', ') }) : '',
@@ -245,12 +243,10 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
   return null;
 }
 
-// Once, after their first books are in: the moment to bring in friends.
+// Once, after their first books are in, for people who don't know anyone here yet: how to
+// bring in friends. The message to forward comes when they ask for it.
 export async function inviteNudge(user, deps, state) {
-  if (state.invite_nudged || !deps.friendInvite) return null;
-  const { message } = await deps.friendInvite(user);
-  return {
-    state: { ...state, invite_nudged: true },
-    replies: [`${say(user.lang, 'Want to see what your friends have? Forward this next message to them.')}\n\n${groupHint(user.lang)}`, message],
-  };
+  if (state.invite_nudged || !deps.friendInvite || !deps.people) return null;
+  const { friends, groups } = await deps.people(user);
+  return friends.length || groups.length ? null : say(user.lang, 'Want friends to see your books? Text "invite".');
 }
