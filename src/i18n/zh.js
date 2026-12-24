@@ -381,6 +381,7 @@ export const messages = {
   "Reading your books… this takes about half a minute.": "正在识别你的书…大约需要半分钟。",
   "We couldn't read any books in that photo. Try again closer, in good light, with the barcodes on the backs showing.": "这张照片里没能识别出任何书。请靠近一些，在光线好的地方重拍，并露出封底的条形码。",
   "Snap a photo of your books": "给你的书拍张照",
+  "Example: six books lying face down with their barcodes showing": "示例：六本书背面朝上，条形码清晰可见",
   "Lay your books face down so the barcodes on the backs show, and take a clear photo. We'll read the barcodes and identify each book.": "把书封底朝上放好，露出条形码，拍一张清晰的照片。我们会读取条形码并识别每本书。",
   "For best results, photograph <0>about 6 books</0> at a time.": "为了效果更好，每次请拍<0>大约 6 本书</0>。",
   "Something went wrong scanning your shelf. Please try again.": "扫描书架时出了点问题。请重试。",
