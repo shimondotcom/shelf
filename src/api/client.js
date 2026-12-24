@@ -139,11 +139,10 @@ export const api = {
         if (!s) throw new EntityError('Not authenticated', 401);
         const ext = (file.name?.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
         const path = `uploads/${s.user.id}/${crypto.randomUUID()}.${ext}`;
-        const { error } = await supabase.storage.from('covers').upload(path, file, { contentType: file.type || undefined });
+        const { error } = await supabase.storage.from('covers').upload(path, file, { contentType: file.type || 'image/jpeg' });
         if (error) throw new EntityError(error.message, 400);
         return { file_url: supabase.storage.from('covers').getPublicUrl(path).data.publicUrl };
       },
-      async SendEmail(args) { return (await invoke('_sendEmail', args)).data; },
     },
   },
 

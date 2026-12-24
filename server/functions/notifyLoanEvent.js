@@ -6,10 +6,20 @@ var stdin_default = (async (req) => {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    const { event, book_id, book_title, borrower_name, borrower_email, owner_email, owner_name, due_date } = await req.json();
+    const { event, book_id, borrower_email: borrower } = await req.json();
     if (!event || !book_id) {
       return Response.json({ error: "Missing required fields: event and book_id" }, { status: 400 });
     }
+    const norm = (email) => (email || "").trim().toLowerCase();
+    const book = await api.asServiceRole.entities.Book.get(book_id).catch(() => null);
+    if (!book || norm(book.owner_email) !== norm(user.email)) {
+      return Response.json({ error: "Only the book owner can do this." }, { status: 403 });
+    }
+    const loan = (await api.asServiceRole.entities.LendingHistory.filter({ book_id })).find((h) => norm(h.borrower_email) === norm(borrower));
+    if (!loan) return Response.json({ error: "Loan not found" }, { status: 404 });
+    const { borrower_name, borrower_email, due_date } = loan;
+    const { title: book_title, owner_email } = book;
+    const owner_name = user.full_name;
     const dueText = due_date ? ` Due ${new Date(due_date).toLocaleDateString()}.` : "";
     const borrowerLabel = personName(borrower_name, borrower_email) || "someone";
     const ownerLabel = owner_name || "a friend";

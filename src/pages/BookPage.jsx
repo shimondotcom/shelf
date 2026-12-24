@@ -3,6 +3,7 @@ import { LogoMark } from "@/components/brand/Logo";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Calendar, User, QrCode, Bell, BookOpen, BookMarked, Users } from "lucide-react";
 import { api } from "@/api/client";
+import { findBook } from "@/lib/findBook";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import CheckoutModal from "../components/CheckoutModal";
@@ -34,13 +35,12 @@ export default function BookPage() {
   }, [bookId]);
 
   const loadBook = async () => {
-    const books = await api.entities.Book.filter({ id: bookId });
-    if (books[0]) {
-      setBook(books[0]);
-      const libs = await api.entities.Library.filter({ id: books[0].library_id });
-      if (libs[0]) setLibrary(libs[0]);
+    const found = await findBook(bookId);
+    if (found.book) {
+      setBook(found.book);
+      setLibrary(found.library);
       // Load waitlist count
-      const waitlist = await api.entities.Waitlist.filter({ book_id: books[0].id });
+      const waitlist = await api.entities.Waitlist.filter({ book_id: found.book.id });
       setWaitlistCount(waitlist.length);
     }
     setLoading(false);

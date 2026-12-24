@@ -51,9 +51,10 @@ var stdin_default = (async (req) => {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    const { book_id, borrower_name, borrower_email, due_date, notes, group_id } = await req.json();
-    if (!book_id || !borrower_email) {
-      return Response.json({ error: "Missing required fields: book_id and borrower_email" }, { status: 400 });
+    const { book_id, borrower_name, due_date, notes, group_id } = await req.json();
+    const borrower_email = user.email;
+    if (!book_id) {
+      return Response.json({ error: "Missing required fields: book_id" }, { status: 400 });
     }
     if (group_id && !await activeMembership(api, group_id, user.email)) {
       return Response.json({ error: "You are not a member of this group." }, { status: 403 });

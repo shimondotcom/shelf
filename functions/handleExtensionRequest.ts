@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createClientFromRequest } from '../server/client.js';
 import { paragraph, link, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
@@ -6,6 +7,10 @@ import { normEmail, personName } from "./shared/groups.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
+
+// The borrower can read their own request, so the row only holds a hash of the lender's token.
+const hashToken = (token) => createHash("sha256").update(String(token)).digest("hex");
+const same = (a, b) => (a || "").toLowerCase() === (b || "").toLowerCase();
 
 async function sendEmail({ to, subject, html }) {
   if (!hasInbox(to)) return null; // joined over WhatsApp, no email
@@ -86,7 +91,7 @@ Deno.serve(async (req) => {
         reason: reason || '',
         status: 'pending',
         requested_date: new Date().toISOString().split('T')[0],
-        approval_token: approvalToken,
+        approval_token: hashToken(approvalToken),
       });
 
       await sendAlert(api, ownerEmail, 'extension_request', (lang) => [fullName, book_title, alertDate(requested_due_date, lang), extensionRequest.id], { key: `extension_request:${extensionRequest.id}` });
@@ -141,11 +146,11 @@ Deno.serve(async (req) => {
 
       // Authorize: a valid one-click token (from the email) OR the logged-in
       // library owner. The token path lets lenders approve without signing in.
-      const oneClick = !!(token && extensionRequest.approval_token && extensionRequest.approval_token === token);
+      const oneClick = !!(token && extensionRequest.approval_token && extensionRequest.approval_token === hashToken(token));
       if (!oneClick) {
         const user = await api.auth.me();
         if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-        if (extensionRequest.owner_email !== user.email && user.role !== 'admin') {
+        if (!same(extensionRequest.owner_email, user.email) && user.role !== 'admin') {
           return Response.json({ error: 'Unauthorized' }, { status: 403 });
         }
       }

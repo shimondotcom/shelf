@@ -1,5 +1,7 @@
 // Generated from functions/getPublicShelf.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
+import { publicName } from "../shared/groups.js";
+import { publicBook, publicLibrary } from "../shared/publicShelf.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -22,15 +24,16 @@ var stdin_default = (async (req) => {
     } else {
       library = libraries[0] || null;
     }
+    const shownOwner = { full_name: publicName(owner.full_name, owner.username), username: owner.username };
     if (!library) {
-      return Response.json({ owner: { full_name: owner.full_name, email: owner.email, username: owner.username }, library: null, books: [] });
+      return Response.json({ owner: shownOwner, library: null, books: [] });
     }
     const books = await api.asServiceRole.entities.Book.filter({ library_id: library.id });
     const visible = books.filter((b) => b.status !== "personal");
     return Response.json({
-      owner: { full_name: owner.full_name, email: owner.email, username: owner.username },
-      library,
-      books: visible
+      owner: shownOwner,
+      library: publicLibrary(library),
+      books: visible.map(publicBook)
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

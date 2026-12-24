@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api } from "@/api/client";
+import { findBook } from "@/lib/findBook";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import BookActivation from "../components/BookActivation";
@@ -21,15 +22,10 @@ export default function ScanQR() {
   }, [qrId, isLoadingAuth]);
 
   const loadBook = async () => {
-    // Try qr_code_id first, fallback to id
-    let books = await api.entities.Book.filter({ qr_code_id: qrId });
-    if (!books[0]) {
-      books = await api.entities.Book.filter({ id: qrId });
-    }
-    if (books[0]) {
-      setBook(books[0]);
-      const libs = await api.entities.Library.filter({ id: books[0].library_id });
-      if (libs[0]) setLibrary(libs[0]);
+    const found = await findBook(qrId);
+    if (found.book) {
+      setBook(found.book);
+      setLibrary(found.library);
     } else if (user?.email) {
       // QR not yet assigned — check if this user has a library (owner registration flow)
       const ownerLibs = await api.entities.Library.filter({ owner_email: user.email });

@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { normEmail, groupSharedBooks, publicEmail, publicName } from "./shared/groups.ts";
+import { publicLibrary } from "./shared/publicShelf.ts";
 
 // Everything the signed-in member can borrow: books on friends' shelves plus
 // books their lending groups share. Each book says where it comes from, so a
@@ -44,8 +45,10 @@ Deno.serve(async (req) => {
         .filter(b => b.status !== 'personal')
         .forEach((b) => {
           seen.add(b.id);
+          const { borrower_email: _be, borrower_name: _bn, created_by: _cb, ...book } = b;
           books.push({
-            ...b,
+            ...book,
+            owner_email: publicEmail(b.owner_email),
             source: 'friend',
             ownerName: ownerByLibrary[b.library_id] || b.owner_name || 'A friend',
           });
@@ -65,11 +68,10 @@ Deno.serve(async (req) => {
         if (seen.has(b.id)) return;
         if (normEmail(b.owner_email) === userEmail) return;
         seen.add(b.id);
+        const { borrower_email: _be, borrower_name: _bn, created_by: _cb, ...book } = b;
         books.push({
-          ...b,
+          ...book,
           owner_email: publicEmail(b.owner_email),
-          created_by: publicEmail(b.created_by),
-          borrower_email: publicEmail(b.borrower_email),
           owner_name: publicName(b.owner_name, ''),
           source: 'group',
           group_id: membership.group_id,
@@ -80,7 +82,7 @@ Deno.serve(async (req) => {
     }
 
     return Response.json({
-      libraries: friendLibs,
+      libraries: friendLibs.map(publicLibrary),
       books,
       friendCount: myConnections.length,
       groupCount: memberships.length,

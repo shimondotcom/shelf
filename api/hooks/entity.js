@@ -5,7 +5,7 @@ import { setRegistry, invokeFunction } from '../../server/client.js';
 setRegistry(handlers);
 
 export async function POST(request) {
-  if (request.headers.get('x-hook-secret') !== process.env.DB_HOOK_SECRET) {
+  if (!process.env.DB_HOOK_SECRET || request.headers.get('x-hook-secret') !== process.env.DB_HOOK_SECRET) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
   }
   const { data } = await invokeFunction('_entityHook', await request.json(), { service: true });

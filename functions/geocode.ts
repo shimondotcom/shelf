@@ -1,5 +1,11 @@
+import { createClientFromRequest } from '../server/client.js';
+
 Deno.serve(async (req) => {
   try {
+    // Google charges for these.
+    const user = await createClientFromRequest(req).auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
     const { address } = await req.json();
     if (!address) return Response.json({ error: 'Address is required' }, { status: 400 });
 

@@ -34,9 +34,8 @@ export default function PublicLibrary() {
   }, [libraryId]);
 
   const loadLibrary = async () => {
-    const libs = await api.entities.Library.list();
-    // Find by ID
-    const lib = libs.find(l => l.id === libraryId);
+    const { data } = await api.functions.invoke("getBook", { library_id: libraryId }).catch(() => ({}));
+    const lib = data?.library;
     if (lib) {
       // Redirect to new shelf URL format
       navigate(`/shelf/${lib.owner_username}/${lib.slug}`, { replace: true });

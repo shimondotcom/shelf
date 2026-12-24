@@ -38,7 +38,7 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
       if (!auth.session) throw new Error("Not signed in");
       const ext = (file.name?.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
       const path = `uploads/${auth.session.user.id}/${crypto.randomUUID()}.${ext}`;
-      const { error: upErr } = await supabase.storage.from("covers").upload(path, file, { contentType: file.type || undefined });
+      const { error: upErr } = await supabase.storage.from("covers").upload(path, file, { contentType: file.type || "image/jpeg" });
       if (upErr) throw upErr;
 
       setProgressText(t("Reading your books… this takes about half a minute."));

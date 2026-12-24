@@ -1,4 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
+import { publicName } from "./shared/groups.ts";
+import { publicBook, publicLibrary } from "./shared/publicShelf.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -38,8 +40,9 @@ Deno.serve(async (req) => {
       library = libraries[0] || null;
     }
 
+    const shownOwner = { full_name: publicName(owner.full_name, owner.username), username: owner.username };
     if (!library) {
-      return Response.json({ owner: { full_name: owner.full_name, email: owner.email, username: owner.username }, library: null, books: [] });
+      return Response.json({ owner: shownOwner, library: null, books: [] });
     }
 
     const books = await api.asServiceRole.entities.Book.filter({ library_id: library.id });
@@ -47,9 +50,9 @@ Deno.serve(async (req) => {
     const visible = books.filter((b) => b.status !== 'personal');
 
     return Response.json({
-      owner: { full_name: owner.full_name, email: owner.email, username: owner.username },
-      library,
-      books: visible,
+      owner: shownOwner,
+      library: publicLibrary(library),
+      books: visible.map(publicBook),
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

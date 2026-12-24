@@ -1,6 +1,9 @@
 // Generated from functions/geocode.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
 var stdin_default = (async (req) => {
   try {
+    const user = await createClientFromRequest(req).auth.me();
+    if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { address } = await req.json();
     if (!address) return Response.json({ error: "Address is required" }, { status: 400 });
     const apiKey = Deno.env.get("GOOGLE_MAPS_API_KEY");

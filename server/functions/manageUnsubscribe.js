@@ -1,16 +1,14 @@
 // Generated from functions/manageUnsubscribe.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
+import { decodeEmailToken } from "../shared/emailUnsubscribe.js";
 async function stdin_default(req) {
   try {
     const api = createClientFromRequest(req);
     const body = await req.json();
-    const { token, marketing_unsubscribed, all_unsubscribed, remove_connections } = body;
+    const { token } = body;
     if (!token) return Response.json({ error: "Missing token" }, { status: 400 });
-    let email = "";
-    try {
-      email = atob(decodeURIComponent(token)).toLowerCase().trim();
-    } catch {
-    }
+    const { email, signed } = decodeEmailToken(token);
+    const { marketing_unsubscribed, all_unsubscribed, remove_connections } = signed ? body : { marketing_unsubscribed: true };
     if (!email || !email.includes("@")) {
       return Response.json({ error: "Invalid unsubscribe token" }, { status: 400 });
     }
