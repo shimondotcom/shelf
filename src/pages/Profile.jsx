@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/lib/AuthContext";
 import BorrowerScore from "@/components/BorrowerScore";
-import ProfileLendingHistory from "@/components/ProfileLendingHistory";
+import PastLoans from "@/components/PastLoans";
 import PlanCard from "@/components/billing/PlanCard";
 import { WhatsAppCard } from "@/components/WhatsAppCard";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -264,7 +264,8 @@ export default function Profile() {
 
         {/* Lending history */}
         <div className="mt-8">
-          <ProfileLendingHistory email={user.email} />
+          <h2 className="font-fraunces text-lg font-medium mb-3">{t("Past loans")}</h2>
+          <PastLoans />
         </div>
 
         {/* Danger zone */}

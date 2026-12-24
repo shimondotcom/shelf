@@ -2,6 +2,8 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
 import { paragraph, stars, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
+import { borrowerOfLoan } from "./shared/history.ts";
+import { hasInbox } from "./shared/whatsappAlerts.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -51,11 +53,8 @@ export default async function(req) {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json();
+    let { reviewee_email, reviewee_name, book_id, book_title } = body;
     const {
-      reviewee_email,
-      reviewee_name,
-      book_id,
-      book_title,
       lending_history_id,
       rating,
       condition_score,
@@ -65,6 +64,14 @@ export default async function(req) {
       notification_id,
     } = body;
 
+    if (!reviewee_email && lending_history_id) {
+      const loan = await borrowerOfLoan(api.asServiceRole.entities, user.email, lending_history_id);
+      if (!loan) return Response.json({ error: 'Loan not found' }, { status: 404 });
+      reviewee_email = loan.borrower_email;
+      reviewee_name = loan.borrower_name;
+      book_id = loan.book_id;
+      book_title = loan.book_title;
+    }
     if (!reviewee_email) return Response.json({ error: 'Missing reviewee_email' }, { status: 400 });
     if (!rating || rating < 1 || rating > 5) return Response.json({ error: 'Rating must be 1-5' }, { status: 400 });
 
@@ -198,7 +205,7 @@ export default async function(req) {
     // it is still sent to users who opted out of marketing digests.
     const profileUrl = `${appUrl}/profile`;
     try {
-      if (!(await shouldSkipEmail(api, reviewee_email, "transactional"))) {
+      if (hasInbox(reviewee_email) && !(await shouldSkipEmail(api, reviewee_email, "transactional"))) {
         const kit = emailKit(await emailLang(api, reviewee_email, reviewer_email));
         const { t, subjectLine } = kit;
         const reviewer = reviewer_name || t("A lender");
@@ -228,7 +235,7 @@ export default async function(req) {
     }
     if (reviewer_email && reviewer_email !== reviewee_email) {
       try {
-        if (!(await shouldSkipEmail(api, reviewer_email, "transactional"))) {
+        if (hasInbox(reviewer_email) && !(await shouldSkipEmail(api, reviewer_email, "transactional"))) {
           const kit = emailKit(await emailLang(api, reviewer_email));
           const { t, subjectLine } = kit;
           await sendEmail({

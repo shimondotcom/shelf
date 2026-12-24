@@ -15,6 +15,7 @@ import FriendsFeed from "../components/FriendsFeed";
 import LentBooksList from "../components/LentBooksList";
 import BorrowRequestsList from "../components/BorrowRequestsList";
 import BorrowedBooksList from "../components/BorrowedBooksList";
+import PastLoans from "../components/PastLoans";
 import EmptyNote from "../components/EmptyNote";
 import NotificationsPopover from "../components/NotificationsPopover";
 import DashboardTutorial from "../components/DashboardTutorial";
@@ -66,6 +67,8 @@ export default function Dashboard() {
   const lentByLibrary = libraries
     .map((lib) => ({ lib, books: (libraryBooks[lib.id] || []).filter((b) => b.status === "checked_out") }))
     .filter((entry) => entry.books.length > 0);
+  // Goes up when a book comes back, so the history below picks it up.
+  const [returnCount, setReturnCount] = useState(0);
   const [showTutorial, setShowTutorial] = useState(false);
   const [showInvitePrompt, setShowInvitePrompt] = useState(false);
   const [inviteBookCount, setInviteBookCount] = useState(0);
@@ -336,7 +339,10 @@ export default function Dashboard() {
                             <h3 className="font-medium">{lib.name}</h3>
                           </div>
                         )}
-                        <LentBooksList books={books} onUpdated={handleBookUpdated} />
+                        <LentBooksList
+                          books={books}
+                          onUpdated={(book) => { handleBookUpdated(book); setReturnCount((n) => n + 1); }}
+                        />
                       </div>
                     );
                   })}
@@ -346,7 +352,12 @@ export default function Dashboard() {
 
             <section className="space-y-3 border-t border-border pt-6">
               <h2 className="font-fraunces text-xl font-medium">{t("Books you've borrowed")}</h2>
-              <BorrowedBooksList />
+              <BorrowedBooksList onReturned={() => setReturnCount((n) => n + 1)} />
+            </section>
+
+            <section className="space-y-3 border-t border-border pt-6">
+              <h2 className="font-fraunces text-xl font-medium">{t("Past loans")}</h2>
+              <PastLoans refreshKey={returnCount} />
             </section>
           </div>
         )}
