@@ -1,27 +1,34 @@
 // Shared helpers for email unsubscribe / preference handling.
 // Used by every Resend-SendEmail backend function so a single footer link and
 // a single opt-out check cover the whole email program.
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { FOOTER_MARKER, footerLinksHtml, legacyFooterHtml } from "./emailLayout.ts";
 
 const APP_URL = () => Deno.env.get("APP_URL") || "https://shelf.is";
 
-// Encode / decode an email as a tamper-light token (base64 of the email). This
-// is NOT a security boundary — email unsubscribe links are inherently tied to
-// the recipient's inbox — it keeps the URL readable and avoids leaking the
-// raw email into web logs.
+// The link in an email's footer: the address in base64, then a signature, so only someone
+// who got the email can change that address's settings.
+const sign = (email) => createHmac("sha256", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "")
+  .update(`unsubscribe:${email}`).digest("base64url");
+
 export function encodeEmailToken(email) {
   try {
-    return encodeURIComponent(btoa(email || ""));
+    const address = (email || "").toLowerCase().trim();
+    return encodeURIComponent(`${btoa(address)}.${sign(address)}`);
   } catch {
     return "";
   }
 }
 
+// -> { email, signed }. Emails sent before December 25, 2026 have no signature.
 export function decodeEmailToken(token) {
   try {
-    return atob(decodeURIComponent(token || ""));
+    const [address, signature = ""] = decodeURIComponent(token || "").split(".");
+    const email = atob(address).toLowerCase().trim();
+    const [a, b] = [Buffer.from(signature), Buffer.from(sign(email))];
+    return { email, signed: a.length === b.length && timingSafeEqual(a, b) };
   } catch {
-    return "";
+    return { email: "", signed: false };
   }
 }
 

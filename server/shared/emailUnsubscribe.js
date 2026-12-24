@@ -1,17 +1,23 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { FOOTER_MARKER, footerLinksHtml, legacyFooterHtml } from "./emailLayout.js";
 const APP_URL = () => Deno.env.get("APP_URL") || "https://shelf.is";
+const sign = (email) => createHmac("sha256", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "").update(`unsubscribe:${email}`).digest("base64url");
 function encodeEmailToken(email) {
   try {
-    return encodeURIComponent(btoa(email || ""));
+    const address = (email || "").toLowerCase().trim();
+    return encodeURIComponent(`${btoa(address)}.${sign(address)}`);
   } catch {
     return "";
   }
 }
 function decodeEmailToken(token) {
   try {
-    return atob(decodeURIComponent(token || ""));
+    const [address, signature = ""] = decodeURIComponent(token || "").split(".");
+    const email = atob(address).toLowerCase().trim();
+    const [a, b] = [Buffer.from(signature), Buffer.from(sign(email))];
+    return { email, signed: a.length === b.length && timingSafeEqual(a, b) };
   } catch {
-    return "";
+    return { email: "", signed: false };
   }
 }
 async function shouldSkipEmail(api, email, category = "marketing") {

@@ -1,0 +1,145 @@
+// What strangers must not be able to do through /api/fn.
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+
+process.env.SUPABASE_URL ||= 'https://example.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
+process.env.SUPABASE_ANON_KEY ||= 'test';
+process.env.RESEND_API_KEY ||= 'test';
+
+// A stand-in for Supabase that understands `column=eq.value`; the bearer token names the caller.
+let tables, emails, writes;
+beforeEach(() => {
+  emails = [];
+  writes = [];
+  const user = (name) => ({ id: name, email: `${name}@example.com`, full_name: name, username: name, role: 'user', extra: {} });
+  tables = {
+    users: [user('owner'), user('borrower'), user('stranger')],
+    libraries: [{ id: 'lib', name: 'Home', slug: 'home', owner_email: 'owner@example.com', owner_name: 'Owner', owner_username: 'owner', address: '12 Main St, Brooklyn, NY, USA', lat: 40.1, lng: -73.9, extra: {} }],
+    books: [
+      { id: 'out', title: 'Out', status: 'checked_out', library_id: 'lib', owner_email: 'owner@example.com', borrower_email: 'borrower@example.com', borrower_name: 'Bo Rower', due_date: '2026-12-30', extra: {} },
+      { id: 'in', title: 'In', status: 'available', library_id: 'lib', owner_email: 'owner@example.com', extra: {} },
+      { id: 'mine', title: 'Private', status: 'personal', library_id: 'lib', owner_email: 'owner@example.com', extra: {} },
+    ],
+    lending_history: [{ id: 'loan', book_id: 'out', borrower_email: 'borrower@example.com', borrower_name: 'Bo Rower', extra: {} }],
+    group_invitations: [{ id: 'inv', group_id: 'g', token: 'secret', status: 'pending', extra: {} }],
+    lending_groups: [{ id: 'g', name: 'Private group', join_token: 'j', extra: {} }],
+  };
+});
+const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+globalThis.fetch = async (input, init = {}) => {
+  const url = new URL(String(input.url || input));
+  const method = init.method || 'GET';
+  if (url.hostname === 'api.resend.com') { emails.push(JSON.parse(init.body)); return reply({ id: 'x' }); }
+  if (url.pathname.startsWith('/auth/v1/user')) {
+    const token = new Headers(init.headers).get('authorization').replace('Bearer ', '');
+    return reply({ id: token, email: `${token}@example.com` });
+  }
+  const table = url.pathname.split('/').pop();
+  const one = new Headers(init.headers).get('accept')?.includes('object');
+  let rows = tables[table] || [];
+  if (method === 'POST') {
+    rows = [JSON.parse(init.body)].flat().map((r, i) => ({ id: `new${i}`, ...r }));
+    writes.push({ table, method, rows });
+  } else {
+    for (const [k, v] of url.searchParams) if (v.startsWith('eq.')) rows = rows.filter((r) => String(r[k]) === v.slice(3));
+    if (method === 'PATCH') { writes.push({ table, method, rows: [JSON.parse(init.body)] }); rows = rows.map((r) => ({ ...r, ...JSON.parse(init.body) })); }
+  }
+  return one ? (rows[0] ? reply(rows[0]) : reply({ code: 'PGRST116', message: 'none' }, 406)) : reply(rows);
+};
+
+const { POST } = await import('../api/fn/[name].js');
+const { encodeEmailToken } = await import('../server/shared/emailUnsubscribe.js');
+const { area } = await import('../server/shared/publicShelf.js');
+const call = async (name, token, body = {}) => {
+  const res = await POST(new Request(`https://shelf.test/api/fn/${name}`, {
+    method: 'POST', headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) }, body: JSON.stringify(body),
+  }));
+  return { status: res.status, data: await res.json() };
+};
+const written = (table) => writes.filter((w) => w.table === table).flatMap((w) => w.rows);
+
+test('emails with a caller-supplied body or link cannot be sent from a browser', async () => {
+  for (const name of ['sendShelfInviteEmail', '_sendEmail', 'borrowBook', 'constructor']) {
+    assert.equal((await call(name, 'stranger', { to: 'x@example.com', sender_name: 'Bank', subject: 'Hi' })).status, 404, name);
+  }
+  assert.equal(emails.length, 0);
+});
+
+test('a shelf page shows no email, street, coordinates or borrower', async () => {
+  const { status, data } = await call('getPublicShelf', null, { username: 'owner' });
+  assert.equal(status, 200);
+  assert.deepEqual(data.books.map((b) => b.id), ['out', 'in']);
+  assert.equal(data.library.address, 'NY, USA');
+  assert.doesNotMatch(JSON.stringify(data), /@example|Main St|40\.1|Rower/);
+});
+
+test('the street never shows, however short the address', () => {
+  assert.equal(area('12 Main St'), '');
+  assert.equal(area('12 Main St, Brooklyn'), 'Brooklyn');
+  assert.equal(area(null), '');
+});
+
+test('a book page needs sign-in, and hides private books and details', async () => {
+  assert.equal((await call('getBook', null, { book_id: 'out' })).status, 401);
+  const { data } = await call('getBook', 'stranger', { book_id: 'out' });
+  assert.equal(data.book.title, 'Out');
+  assert.doesNotMatch(JSON.stringify(data), /@example|Main St|Rower/);
+  assert.equal((await call('getBook', 'stranger', { book_id: 'mine' })).data.book, null);
+});
+
+test('query operators in a request are refused', async () => {
+  assert.equal((await call('joinLendingGroup', 'stranger', { action: 'accept_invite', token: { $ne: null } })).status, 400);
+  assert.equal((await call('joinLendingGroup', 'stranger', { list: [{ a: { $in: [] } }] })).status, 400);
+  assert.equal(writes.length, 0);
+});
+
+test('people ask to borrow only as themselves', async () => {
+  await call('requestBook', 'stranger', { book_id: 'in', borrower_email: 'borrower@example.com' });
+  assert.equal(written('lending_requests')[0].requester_email, 'stranger@example.com');
+});
+
+test('only the borrower asks for more time, and the lender\'s token is not readable', async () => {
+  const ask = { action: 'request', book_id: 'out', library_id: 'other', requested_due_date: '2027-01-10' };
+  assert.equal((await call('handleExtensionRequest', 'stranger', ask)).status, 403);
+  assert.equal(writes.length, 0);
+  assert.equal((await call('handleExtensionRequest', 'borrower', ask)).status, 200);
+  const [row] = written('extension_requests');
+  assert.equal(row.library_id, 'lib');
+  assert.equal(row.owner_email, 'owner@example.com');
+  const token = emails[0].html.match(/approve\?t=([\w-]+)/)[1];
+  assert.notEqual(row.approval_token, token);
+
+  tables.extension_requests = [{ ...row, id: 'ext', extra: {} }];
+  const answer = (t) => call('handleExtensionRequest', null, { action: 'reject', extensionRequestId: 'ext', token: t });
+  assert.equal((await answer(row.approval_token)).status, 401);
+  assert.equal((await answer(token)).data.status, 'rejected');
+});
+
+test('loan notifications come from the owner, about a real loan', async () => {
+  const body = { event: 'returned', book_id: 'out', book_title: 'Click here', borrower_email: 'borrower@example.com', owner_name: 'Bank' };
+  assert.equal((await call('notifyLoanEvent', 'stranger', body)).status, 403);
+  assert.equal((await call('notifyLoanEvent', 'owner', { ...body, borrower_email: 'stranger@example.com' })).status, 404);
+  assert.equal(writes.length, 0);
+  assert.equal((await call('notifyLoanEvent', 'owner', body)).data.created, 2);
+  assert.doesNotMatch(JSON.stringify(written('notifications')), /Click here|Bank/);
+});
+
+test('map lookups need sign-in', async () => {
+  assert.equal((await call('geocode', null, { address: 'x' })).status, 401);
+  assert.equal((await call('placesAutocomplete', null, { input: 'x' })).status, 401);
+});
+
+test('an unsigned unsubscribe link only turns marketing emails off', async () => {
+  tables.connections = [{ id: 'c', recipient_email: 'borrower@example.com', status: 'accepted', extra: {} }];
+  const body = { marketing_unsubscribed: false, all_unsubscribed: true, remove_connections: true };
+  await call('manageUnsubscribe', null, { ...body, token: btoa('borrower@example.com') });
+  assert.equal(written('connections').length, 0);
+  const [pref] = written('email_preferences');
+  assert.equal(pref.marketing_unsubscribed, true);
+  assert.equal(pref.all_unsubscribed, false);
+
+  writes = [];
+  await call('manageUnsubscribe', null, { ...body, token: decodeURIComponent(encodeEmailToken('Borrower@example.com')) });
+  assert.equal(written('email_preferences')[0].all_unsubscribed, true);
+});

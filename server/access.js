@@ -5,6 +5,7 @@ export const INTERNAL_ONLY = new Set([
   'sendFewFriendsNudge', 'sendFriendsReminder', 'sendGuestLoanInvite', 'sendLateReminders',
   'sendLoanConfirmations', 'sendNewBooksNotification', 'sendOverdueReminders', 'sendTemplatedEmail',
   'sendWeeklyDigest', 'sendDeweyFirstBooks', 'sendDeweyReport', 'chargeDeposits',
+  'sendShelfInviteEmail', 'notifyWaitlistNext', 'extractBooksFromShelf',
   '_entityHook',
 ]);
 

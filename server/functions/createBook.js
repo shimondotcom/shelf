@@ -31,8 +31,10 @@ var stdin_default = (async (req) => {
         );
       }
     }
+    const { id: _id, borrower_email: _be, borrower_name: _bn, due_date: _dd, checked_out_date: _cd, ...details } = bookData;
     const created = await api.asServiceRole.entities.Book.create({
-      ...bookData,
+      ...details,
+      status: bookData.status === "personal" ? "personal" : "available",
       owner_email: lib.owner_email || user.email,
       created_by: user.email,
       created_by_id: user.id

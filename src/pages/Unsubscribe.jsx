@@ -11,7 +11,7 @@ import { rich, t, tn } from "@/i18n";
 // logged-out visitor can see which inbox they're managing before confirming.
 function decodeToken(token) {
   try {
-    const decoded = atob(decodeURIComponent(token));
+    const decoded = atob(decodeURIComponent(token).split(".")[0]);
     return decoded.includes("@") ? decoded : "";
   } catch {
     return "";

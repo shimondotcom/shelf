@@ -40,8 +40,11 @@ Deno.serve(async (req) => {
     }
 
     // Create the book with service role so the create + read-back never trips client RLS.
+    // The loan fields are set only by lending the book.
+    const { id: _id, borrower_email: _be, borrower_name: _bn, due_date: _dd, checked_out_date: _cd, ...details } = bookData;
     const created = await api.asServiceRole.entities.Book.create({
-      ...bookData,
+      ...details,
+      status: bookData.status === 'personal' ? 'personal' : 'available',
       owner_email: lib.owner_email || user.email,
       created_by: user.email,
       created_by_id: user.id,

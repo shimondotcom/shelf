@@ -102,7 +102,7 @@ export default function AgentSim() {
       const { data } = await supabase.auth.getSession();
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
       const path = `uploads/${data.session.user.id}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage.from("covers").upload(path, file, { contentType: file.type || undefined });
+      const { error } = await supabase.storage.from("covers").upload(path, file, { contentType: file.type || "image/jpeg" });
       if (error) throw error;
       await send({ text, image_path: path }, null);
     } catch (err) {

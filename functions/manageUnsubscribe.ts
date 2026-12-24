@@ -1,11 +1,12 @@
 import { createClientFromRequest } from '../server/client.js';
+import { decodeEmailToken } from "./shared/emailUnsubscribe.ts";
 
 // Public unsubscribe handler — invoked from the /unsubscribe/:token page.
-// Anyone holding the (base64-encoded) email token can toggle the preferences,
-// which mirrors how list-unsubscribe URLs work in standard email clients.
+// The token in the link is signed (shared/emailUnsubscribe.ts). Older links aren't, so anyone
+// could make one: those can only turn marketing emails off.
 //
 // Body:
-//   { token: "<base64 email>", marketing_unsubscribed?: bool, all_unsubscribed?: bool, remove_connections?: bool }
+//   { token, marketing_unsubscribed?: bool, all_unsubscribed?: bool, remove_connections?: bool }
 //
 // Side effects when remove_connections is true:
 //   - Decline every Connection where this email is the recipient (people who
@@ -16,12 +17,12 @@ export default async function(req) {
   try {
     const api = createClientFromRequest(req);
     const body = await req.json();
-    const { token, marketing_unsubscribed, all_unsubscribed, remove_connections } = body;
+    const { token } = body;
 
     if (!token) return Response.json({ error: 'Missing token' }, { status: 400 });
 
-    let email = '';
-    try { email = atob(decodeURIComponent(token)).toLowerCase().trim(); } catch {}
+    const { email, signed } = decodeEmailToken(token);
+    const { marketing_unsubscribed, all_unsubscribed, remove_connections } = signed ? body : { marketing_unsubscribed: true };
     if (!email || !email.includes('@')) {
       return Response.json({ error: 'Invalid unsubscribe token' }, { status: 400 });
     }

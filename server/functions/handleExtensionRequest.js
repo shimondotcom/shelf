@@ -1,4 +1,5 @@
 // Generated from functions/handleExtensionRequest.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createHash } from "node:crypto";
 import { createClientFromRequest } from "../client.js";
 import { paragraph, link, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
@@ -6,6 +7,8 @@ import { alertDate, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 import { normEmail, personName } from "../shared/groups.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
+const hashToken = (token) => createHash("sha256").update(String(token)).digest("hex");
+const same = (a, b) => (a || "").toLowerCase() === (b || "").toLowerCase();
 async function sendEmail({ to, subject, html }) {
   if (!hasInbox(to)) return null;
   const res = await fetch("https://api.resend.com/emails", {
@@ -69,7 +72,7 @@ var stdin_default = (async (req) => {
         reason: reason || "",
         status: "pending",
         requested_date: (/* @__PURE__ */ new Date()).toISOString().split("T")[0],
-        approval_token: approvalToken
+        approval_token: hashToken(approvalToken)
       });
       await sendAlert(api, ownerEmail, "extension_request", (lang) => [fullName, book_title, alertDate(requested_due_date, lang), extensionRequest.id], { key: `extension_request:${extensionRequest.id}` });
       const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -111,11 +114,11 @@ var stdin_default = (async (req) => {
       if (!extensionRequest) {
         return Response.json({ error: "This extension request could not be found. It may have already been removed." }, { status: 404 });
       }
-      const oneClick = !!(token && extensionRequest.approval_token && extensionRequest.approval_token === token);
+      const oneClick = !!(token && extensionRequest.approval_token && extensionRequest.approval_token === hashToken(token));
       if (!oneClick) {
         const user = await api.auth.me();
         if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-        if (extensionRequest.owner_email !== user.email && user.role !== "admin") {
+        if (!same(extensionRequest.owner_email, user.email) && user.role !== "admin") {
           return Response.json({ error: "Unauthorized" }, { status: 403 });
         }
       }

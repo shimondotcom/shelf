@@ -7,7 +7,7 @@ setRegistry(handlers);
 export const maxDuration = 300;
 
 export async function GET(request) {
-  if (request.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!process.env.CRON_SECRET || request.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
   }
   const job = new URL(request.url).pathname.split('/').pop();

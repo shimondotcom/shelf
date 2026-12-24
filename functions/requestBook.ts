@@ -72,10 +72,11 @@ Deno.serve(async (req) => {
     const user = await api.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { book_id, borrower_name, borrower_email, due_date, notes, group_id } = await req.json();
+    const { book_id, borrower_name, due_date, notes, group_id } = await req.json();
+    const borrower_email = user.email; // people only ever ask for themselves
 
-    if (!book_id || !borrower_email) {
-      return Response.json({ error: 'Missing required fields: book_id and borrower_email' }, { status: 400 });
+    if (!book_id) {
+      return Response.json({ error: 'Missing required fields: book_id' }, { status: 400 });
     }
 
     // Requests that come from a group page must come from a member of that group.
