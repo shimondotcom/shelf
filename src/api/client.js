@@ -100,6 +100,13 @@ export const api = {
       meCache = Promise.resolve(updated);
       return updated;
     },
+    // Uploads and saves a profile photo, or removes it when file is null. Returns its URL.
+    async savePhoto(file) {
+      const file_url = file ? (await api.integrations.Core.UploadFile({ file })).file_url : null;
+      const { avatar_url } = (await invoke('setProfilePhoto', { file_url })).data;
+      meCache = null;
+      return avatar_url;
+    },
     // The language for the site and for every email we send this person. It's also kept on
     // the login, because Supabase Auth sends the sign-in codes and only sees that.
     async saveLanguage(language) {

@@ -69,6 +69,9 @@ export const AuthProvider = ({ children }) => {
     setLanguage(next);
   };
 
+  // After a change to the account, so every part of the page shows it.
+  const updateUser = (changes) => setUser((u) => (u ? { ...u, ...changes } : u));
+
   const navigateToLogin = () => api.auth.redirectToLogin(window.location.href);
 
   return (
@@ -81,6 +84,7 @@ export const AuthProvider = ({ children }) => {
       appPublicSettings: null,
       logout,
       chooseLanguage,
+      updateUser,
       navigateToLogin,
       checkAppState: checkUserAuth,
     }}>
