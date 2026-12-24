@@ -9,6 +9,7 @@
 //
 // whatsapp_links says which account a number belongs to. users.phone_number is only
 // a contact detail someone typed, so it's never enough to act as that account.
+import { randomUUID } from 'node:crypto';
 import { createEntities } from '../../lib/entities.js';
 import { admin } from '../client.js';
 import { findUserByTypedPhone } from './deps.js';
@@ -25,15 +26,15 @@ export function e164(address) {
   return digits ? `+${digits}` : '';
 }
 
-export function phoneEmail(address) {
-  return `${e164(address).slice(1)}@${PHONE_EMAIL_DOMAIN}`;
-}
+// Random, never the number: signed-in members can read owner_email on available books.
+export const newPhoneEmail = () => `wa-${randomUUID().replace(/-/g, '').slice(0, 16)}@${PHONE_EMAIL_DOMAIN}`;
 
 // The account this number is proven to belong to, or null.
 export async function linkedUser(from) {
   const [link] = await db.WhatsappLink.filter({ phone: e164(from) }, null, 1);
   if (link) return db.User.get(link.user_id);
-  const [own] = await db.User.filter({ email: phoneEmail(from) }, null, 1);
+  // Accounts from before whatsapp_links had the number in their placeholder address.
+  const [own] = await db.User.filter({ email: `${e164(from).slice(1)}@${PHONE_EMAIL_DOMAIN}` }, null, 1);
   return own || null;
 }
 
@@ -54,7 +55,7 @@ export async function resolveSender({ from, profileName, ownShelf = false }) {
     }
   }
 
-  const email = phoneEmail(from);
+  const email = newPhoneEmail();
   const user = await db.User.create({
     email,
     full_name: (profileName || '').trim() || null,
@@ -63,7 +64,15 @@ export async function resolveSender({ from, profileName, ownShelf = false }) {
     created_by: email,
     signup_source: 'whatsapp_agent',
   });
-  await db.WhatsappLink.create({ phone: e164(from), user_id: user.id });
+  try {
+    await db.WhatsappLink.create({ phone: e164(from), user_id: user.id });
+  } catch (e) {
+    // Two first messages at once: the other one already made the account.
+    await db.User.delete(user.id);
+    const first = await linkedUser(from);
+    if (!first) throw e;
+    return { user: first, isNew: false };
+  }
   return { user, isNew: true };
 }
 

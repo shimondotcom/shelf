@@ -12,7 +12,7 @@ const PHONE = '+972541234567';
 const from = `whatsapp:${PHONE}`;
 const ann = { id: 'ann', email: 'ann@example.com' };
 const bob = { id: 'bob', email: 'bob@example.com' };
-const phoneOnly = { id: 'phone', email: '972541234567@phone.shelf.is' };
+const phoneOnly = { id: 'phone', email: 'wa-0123456789abcdef@phone.shelf.is' };
 const CODE = 'SHELF-ABCD2345';
 
 function fakeStore({ current = null, ttl = 60_000 } = {}) {

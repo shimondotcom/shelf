@@ -55,7 +55,7 @@ begin
   select * into src from public.users where id = p_from for update;
   select * into dst from public.users where id = p_to for update;
   if src.id is null or dst.id is null or src.id = dst.id then raise exception 'merge: account not found'; end if;
-  if src.email !~ '^[0-9]+@phone\.shelf\.is$' or dst.email ~ '@phone\.shelf\.is$' then
+  if src.email !~ '@phone\.shelf\.is$' or dst.email ~ '@phone\.shelf\.is$' then
     raise exception 'merge: only a WhatsApp-only account can be merged into a web account';
   end if;
 
@@ -135,7 +135,7 @@ begin
     order by (l.phone = p_phone) desc nulls last limit 1;
 
   if owner.id is not null and owner.id <> target.id then
-    if owner.email ~ '^[0-9]+@phone\.shelf\.is$' then
+    if owner.email ~ '@phone\.shelf\.is$' then
       perform merge_phone_account(owner.id, target.id);
       merged := true;
     else

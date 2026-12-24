@@ -38,7 +38,7 @@ export async function findUserByTypedPhone(raw) {
 async function ensureLibrary(user) {
   const libs = await db.Library.filter({ owner_email: user.email }, 'created_date', 1);
   if (libs[0]) return libs[0];
-  const name = user.full_name || user.username || user.email.split('@')[0];
+  const name = user.full_name || user.username || (/@phone\.shelf\.is$/i.test(user.email) ? 'Reader' : user.email.split('@')[0]);
   return db.Library.create({
     name: `${name}'s shelf`,
     slug: user.username || name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 30),
