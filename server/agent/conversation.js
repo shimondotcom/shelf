@@ -25,7 +25,7 @@
 //   shelfUrl(user)                  -> link to their shelf on the web
 //   signInLink(user, next?)         -> optional; one-tap sign-in link, sent when they text "link"
 //   depositState, askDeposit        -> optional; deposits for lending to strangers (see deposit.js)
-//   usePhotoScans(user, count)      -> optional; { ok, limit } plan check before reading photos (Shelf Plus)
+//   usePhotoScans(user, count)      -> optional; { ok, limit } daily fair-use check before reading photos
 //   record(user, { kind, text })    -> optional; notes what the message led to (learn.js)
 
 import { parseConfirmation } from './parse.js';
@@ -432,11 +432,8 @@ const help = (lang) => [
   say(lang, 'Best photo: about 6 books face down, barcodes showing, sent in HD.'),
 ].join('\n');
 
-async function scanLimitReply(user, limit, deps) {
-  const link = deps.signInLink ? await deps.signInLink(user, '/plan').catch(() => null) : null;
-  return link
-    ? say(user.lang, "You've used your {limit} free photo scans this month 📚 Shelf Plus ($4 a month) has no limit: {url}", { limit, url: link })
-    : say(user.lang, "You've used your {limit} free photo scans this month 📚 Shelf Plus ($4 a month) has no limit.", { limit });
+function scanLimitReply(user, limit) {
+  return say(user.lang, "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.", { limit });
 }
 
 export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '' }, deps) {
@@ -499,7 +496,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     const quota = deps.usePhotoScans ? await deps.usePhotoScans(user, images.length) : { ok: true };
     out = quota.ok
       ? await handlePhoto(user, images, deps, { ...state, offer: null, browse: null, naming_group: false })
-      : { state, replies: [await scanLimitReply(user, quota.limit, deps)] };
+      : { state, replies: [scanLimitReply(user, quota.limit)] };
   }
   else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);
   else if (wanted) out = await handleFind(user, wanted, deps, state);
