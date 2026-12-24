@@ -40,15 +40,14 @@ export function readJoinCode(text) {
 export const joinLink = (code, locale = "en") =>
   `https://wa.me/${DEWEY_NUMBER()}?text=${encodeURIComponent(`${locale === "he" ? "הצטרפות" : "Join"} ${code}`)}`;
 
-// No emoji: WhatsApp on a computer turns the ones in a share link into "�".
 // Forwarded to friends, so it's in the sender's own language (the chat's, or users.locale).
 export const friendMessage = (code, locale = "en") => (locale === "he"
-  ? `בואו נשאיל ספרים אחד לשני ב-Shelf. לוחצים כאן ושולחים את ההודעה, ונוכל לראות אחד את הספרים של השני. בלי אפליקציה:\n${joinLink(code, "he")}`
-  : `Let's borrow each other's books on Shelf. Tap this and press send, and we'll see each other's books. No app needed:\n${joinLink(code)}`);
+  ? `📚 בואו נשאיל ספרים אחד לשני ב-Shelf. לוחצים כאן ושולחים את ההודעה, ונוכל לראות אחד את הספרים של השני. בלי אפליקציה:\n${joinLink(code, "he")}`
+  : `📚 Let's borrow each other's books on Shelf. Tap this and press send, and we'll see each other's books. No app needed:\n${joinLink(code)}`);
 
 export const groupMessage = (code, name, locale = "en") => (locale === "he"
-  ? `בואו נשאיל ספרים אחד לשני! לוחצים כאן ושולחים את ההודעה כדי להצטרף ל"${name}" ב-Shelf. בלי אפליקציה. חברי הקבוצה רואים את השמות והספרים של כולם:\n${joinLink(code, "he")}`
-  : `Let's lend each other books! Tap this and press send to join "${name}" on Shelf. No app needed. Members see each other's names and books:\n${joinLink(code)}`);
+  ? `📚 בואו נשאיל ספרים אחד לשני! לוחצים כאן ושולחים את ההודעה כדי להצטרף ל"${name}" ב-Shelf. בלי אפליקציה. חברי הקבוצה רואים את השמות והספרים של כולם:\n${joinLink(code, "he")}`
+  : `📚 Let's lend each other books! Tap this and press send to join "${name}" on Shelf. No app needed. Members see each other's names and books:\n${joinLink(code)}`);
 
 export async function friendInvite(entities, user, { reset = false } = {}) {
   const fresh = await entities.User.get(user.id);

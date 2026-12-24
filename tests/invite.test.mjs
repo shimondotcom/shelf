@@ -254,10 +254,10 @@ test('turning to something else instead of naming the group starts no group', as
   assert.equal(db.LendingGroup.rows.at(-1).name, 'Page Turners');
 });
 
-test('messages people share carry no emoji, which WhatsApp on a computer garbles', () => {
+test('messages people share start with the book emoji', () => {
   for (const lang of ['en', 'he']) {
     for (const text of [friendMessage('AB12CD34', lang), groupMessage('AB12CD34', 'Page Turners', lang)]) {
-      assert.doesNotMatch(text, /[\u{10000}-\u{10FFFF}]/u);
+      assert.ok(text.startsWith('📚 '), text);
     }
   }
 });
