@@ -64,7 +64,7 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
 
   if (notifications.length === 0) {
     return (
-      <div className="text-center py-16 border border-dashed border-border rounded-2xl">
+      <div className="text-center px-4 py-10 border border-dashed border-border rounded-2xl">
         <div className="text-4xl mb-3">🔔</div>
         <h3 className="font-fraunces text-lg mb-1">{t("No notifications yet")}</h3>
         <p className="text-muted-foreground text-sm max-w-sm mx-auto">

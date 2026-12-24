@@ -124,7 +124,7 @@ export default function Friends() {
         </div>
       </nav>
 
-      <div className="max-w-5xl mx-auto px-4 lg:px-8 py-8 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+      <div className="max-w-5xl mx-auto px-4 lg:px-8 py-8 md:pt-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
         <div className="md:col-span-2">
           <h1 className="font-fraunces text-3xl font-medium mb-1 flex items-center gap-2">
             <Users className="w-6 h-6 text-primary" /> {t("Friends")}

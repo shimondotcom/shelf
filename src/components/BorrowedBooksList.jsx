@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { api } from "@/api/client";
-import { Calendar, Clock, Check, CalendarClock, MoreVertical } from "lucide-react";
+import { BookOpen, Calendar, Clock, Check, CalendarClock, MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import EmptyNote from "@/components/EmptyNote";
 import { parseDueDate, getDueStatusColor, getDueStatusText } from "@/lib/loanDates";
 import {
   DropdownMenu,
@@ -72,13 +73,9 @@ export default function BorrowedBooksList() {
 
   if (books.length === 0) {
     return (
-      <div className="text-center py-16 border border-dashed border-border rounded-2xl">
-        <div className="text-4xl mb-3">📚</div>
-        <h3 className="font-fraunces text-lg mb-1">{t("No borrowed books")}</h3>
-        <p className="text-muted-foreground text-sm max-w-sm mx-auto">
-          {t("Books you borrow from friends' shelves will appear here.")}
-        </p>
-      </div>
+      <EmptyNote icon={BookOpen} title={t("No borrowed books")}>
+        {t("Books you borrow from friends' shelves will appear here.")}
+      </EmptyNote>
     );
   }
 

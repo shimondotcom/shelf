@@ -16,6 +16,7 @@ import BookFilterBar, { applyBookFilters, getGenres } from "../components/BookFi
 import LentBooksList from "../components/LentBooksList";
 import BorrowRequestsList from "../components/BorrowRequestsList";
 import BorrowedBooksList from "../components/BorrowedBooksList";
+import EmptyNote from "../components/EmptyNote";
 import NotificationsPopover from "../components/NotificationsPopover";
 import DashboardTutorial from "../components/DashboardTutorial";
 import PullToRefresh from "../components/PullToRefresh";
@@ -297,7 +298,7 @@ export default function Dashboard() {
       </nav>
 
       <PullToRefresh onRefresh={handleRefresh}>
-      <div className="max-w-[1400px] mx-auto px-4 lg:px-8 py-6 md:py-8">
+      <div className="max-w-[1400px] mx-auto px-4 lg:px-8 py-6">
         {/* Welcome: phones only, so on a computer the books start near the top */}
         <div className="md:hidden mb-8">
           <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">
@@ -317,12 +318,9 @@ export default function Dashboard() {
         </p>
         {/* Lending tab — requests, books lent out, and books borrowed, in one place */}
         {activeTab === "lending" && (
-          <div className="space-y-8">
-            <section className="space-y-4">
-              <div>
-                <h2 className="font-fraunces text-xl font-medium mb-1">{t("Borrow requests")}</h2>
-                <p className="text-muted-foreground text-sm">{t("Friends asking to borrow your books. Approve to lend, or decline.")}</p>
-              </div>
+          <div className="space-y-6">
+            <section className="space-y-3">
+              <h2 className="font-fraunces text-xl font-medium">{t("Borrow requests")}</h2>
               <BorrowRequestsList
                 ownerEmail={currentUser.email}
                 pendingCount={badges.lending}
@@ -330,25 +328,22 @@ export default function Dashboard() {
               />
             </section>
 
-            <section className="space-y-4 border-t border-border pt-8">
-              <div>
-                <h2 className="font-fraunces text-xl font-medium mb-1">{t("Books you've lent")}</h2>
-                <p className="text-muted-foreground text-sm">{t("Track and manage books currently with borrowers across all locations.")}</p>
-              </div>
+            <section className="space-y-3 border-t border-border pt-6">
+              <h2 className="font-fraunces text-xl font-medium">{t("Books you've lent")}</h2>
               {lentByLibrary.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center border border-dashed border-border rounded-xl px-4 py-8">
-                  {t("None of your books are out on loan right now.")}
-                </p>
+                <EmptyNote icon={BookOpen}>{t("None of your books are out on loan right now.")}</EmptyNote>
               ) : (
                 <div className="space-y-6">
                   {lentByLibrary.map(({ lib, books }) => {
                     const Icon = categoryIcons[getCategoryFromName(lib.name)] || MapPin;
                     return (
                       <div key={lib.id} className="space-y-3">
-                        <div className="flex items-center gap-2">
-                          <Icon className="w-4 h-4 text-muted-foreground" />
-                          <h3 className="font-medium">{lib.name}</h3>
-                        </div>
+                        {libraries.length > 1 && (
+                          <div className="flex items-center gap-2">
+                            <Icon className="w-4 h-4 text-muted-foreground" />
+                            <h3 className="font-medium">{lib.name}</h3>
+                          </div>
+                        )}
                         <LentBooksList books={books} onUpdated={handleBookUpdated} />
                       </div>
                     );
@@ -357,11 +352,8 @@ export default function Dashboard() {
               )}
             </section>
 
-            <section className="space-y-4 border-t border-border pt-8">
-              <div>
-                <h2 className="font-fraunces text-xl font-medium mb-1">{t("Books you've borrowed")}</h2>
-                <p className="text-muted-foreground text-sm">{t("Books currently on loan to you from friends' shelves.")}</p>
-              </div>
+            <section className="space-y-3 border-t border-border pt-6">
+              <h2 className="font-fraunces text-xl font-medium">{t("Books you've borrowed")}</h2>
               <BorrowedBooksList />
             </section>
           </div>
@@ -383,7 +375,7 @@ export default function Dashboard() {
           <div>
             <h2 className="hidden md:block font-fraunces text-2xl font-medium mb-4">{t("My shelf")}</h2>
             {libraries.length === 0 ? (
-              <div className="text-center py-20 border border-dashed border-border rounded-2xl">
+              <div className="text-center px-4 py-10 border border-dashed border-border rounded-2xl">
                 <div className="text-5xl mb-4">🏡</div>
                 <h2 className="font-fraunces text-2xl mb-2">{t("Set up your library")}</h2>
                 <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
