@@ -47,6 +47,10 @@
     {
       "path": "/api/cron/dewey-first-books",
       "schedule": "0 19 * * *"
+    },
+    {
+      "path": "/api/cron/dewey-report",
+      "schedule": "0 7 * * 1"
     }
   ],
   "rewrites": [

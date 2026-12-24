@@ -10,6 +10,7 @@ import { titlesAgree, isOnShelf } from './conversation.js';
 import { transcribeAudio } from '../llm.js';
 import { usePhotoScans } from '../shared/plans.js';
 import { inviteDeps } from './inviteDeps.js';
+import { learnRow } from './learn.js';
 
 setRegistry(handlers);
 const db = createEntities(admin);
@@ -192,6 +193,9 @@ export const shelfDeps = {
   async saveState(user, state) {
     await db.User.update(user.id, { agent_state: state });
   },
+
+  // Never lets a note about the conversation get in the way of it.
+  record: (user, event) => db.DeweyEvent.create(learnRow(user, event)).catch((e) => console.error('agent record', e.message)),
 
   signInLink: async (user, next) => (await import('./identity.js')).signInLink(user, next),
   usePhotoScans: (user, count) => usePhotoScans(db, user.email, count),

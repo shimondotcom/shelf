@@ -21,7 +21,7 @@ export default function Privacy() {
       <main className="max-w-3xl mx-auto px-4 py-10 space-y-8">
         <header className="space-y-1">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">{t("Privacy Policy")}</h1>
-          <p className="text-sm text-muted-foreground">{t("Last updated December 21, 2026")}</p>
+          <p className="text-sm text-muted-foreground">{t("Last updated December 24, 2026")}</p>
         </header>
 
         <Section title={t("What Shelf is")}>
@@ -31,11 +31,12 @@ export default function Privacy() {
         <Section title={t("What we collect")}>
           <p>{rich("<0>Account details:</0> your email address and name. If you sign in with Google, we receive your name, email address and profile picture from Google. We do not receive your Google password.", {}, [<strong />])}</p>
           <p>{rich("<0>Things you add:</0> your books (including photos you upload or take of your shelf), your shelves and their location or address if you add one, your friends and groups, loans, waitlists, reviews, and an optional phone number and bio.", {}, [<strong />])}</p>
+          <p>{rich("<0>Messages to Dewey:</0> if you text Dewey, we note what each message was about (such as a book search or a photo). When he doesn't understand a message, or nobody has the book you asked for, we also keep those words, without phone numbers, email addresses or links, so we can improve him. We delete these notes after 90 days.", {}, [<strong />])}</p>
           <p>{rich("<0>Email preferences:</0> which emails you have unsubscribed from.", {}, [<strong />])}</p>
         </Section>
 
         <Section title={t("How we use it")}>
-          <p>{t("Only to run Shelf: showing your books to the people you choose, tracking loans, and sending loan reminders, friend invitations and digests. You can unsubscribe from non-essential emails using the link in any email.")}</p>
+          <p>{t("Only to run and improve Shelf: showing your books to the people you choose, tracking loans, and sending loan reminders, friend invitations and digests. You can unsubscribe from non-essential emails using the link in any email.")}</p>
           <p>{t("We do not sell your data and we do not show ads.")}</p>
         </Section>
 

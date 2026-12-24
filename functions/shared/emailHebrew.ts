@@ -17,6 +17,22 @@ export const messages = {
   "The owner": "בעלי הספר",
   "the owner": "בעלי הספר",
 
+  // Dewey's weekly report (admins)
+  "What people asked Dewey this week": "מה אנשים שאלו את דיואי השבוע",
+  "What people asked Dewey this week, and where he got stuck.": "מה אנשים שאלו את דיואי השבוע, ואיפה הוא נתקע.",
+  "Dewey's week": "השבוע של דיואי",
+  "What people asked Dewey": "מה אנשים שאלו את דיואי",
+  "People": "אנשים",
+  "Messages": "הודעות",
+  "Books looked for": "ספרים שחיפשו",
+  "Of those, found": "מתוכם נמצאו",
+  "Borrow requests sent": "בקשות השאלה שנשלחו",
+  "People who added books": "אנשים שהוסיפו ספרים",
+  "Errors": "תקלות",
+  "Messages he didn't understand": "הודעות שהוא לא הבין",
+  "Books nobody had": "ספרים שלא היו לאף אחד",
+  "None this week.": "לא היו השבוע.",
+
   // Reading check-in
   "Finished \"{title}\"? Freeing it up lets your friends borrow it.": "סיימתם את \"{title}\"? אם תפנו אותו, החברים שלכם יוכלו לשאול אותו.",
   "Quick check-in": "בדיקה קצרה",
