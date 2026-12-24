@@ -91,7 +91,7 @@ export default function FriendsFeed() {
       onValueChange={setFriend}
       placeholder={t("Lender")}
       label={t("Filter by lender")}
-      triggerClassName="w-full sm:w-44"
+      triggerClassName="w-full sm:w-36 xl:w-44"
       options={[
         { value: "all", label: t("Everyone") },
         ...friendNames.map((name) => ({ value: name, label: name })),
@@ -137,12 +137,6 @@ export default function FriendsFeed() {
         genres={getGenres(books)}
         extraControl={friendFilter}
       />
-      {/* Desktop: friend filter gets its own full-width-ish control below the bar. On mobile it's inline with sort. */}
-      {friendFilter && (
-        <div className="hidden sm:block mb-4 -mt-1 sm:max-w-xs">
-          {friendFilter}
-        </div>
-      )}
       <p className="text-xs text-muted-foreground mb-4">
         {t(groupCount > 0 ? "{shown} of {books} from {friends} and {groups}" : "{shown} of {books} from {friends}", {
           shown: filtered.length,
@@ -154,7 +148,7 @@ export default function FriendsFeed() {
       {filtered.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground text-sm">{t("No books match your filters.")}</div>
       ) : (
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4 md:gap-x-5 md:gap-y-6">
         {filtered.map((book) => (
           <div key={book.id} className="flex flex-col">
             <button

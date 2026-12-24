@@ -11,7 +11,7 @@ import PageTransition from '@/components/PageTransition';
 import { ConfirmDialogProvider } from '@/components/ConfirmDialogProvider';
 import Home from './pages/Home';
 import LanguageToggle from "@/components/LanguageToggle";
-import MobileTabBar from '@/components/MobileTabBar';
+import AppShell from '@/components/AppShell';
 
 // Lazy-load the rest so first-time visitors only download the landing page bundle.
 const PublicLibrary = lazy(() => import('./pages/PublicLibrary'));
@@ -70,10 +70,11 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <div className="safe-top">
-      <Suspense fallback={<PageLoader />}>
-        <AnimatedRoutes />
-      </Suspense>
-      <MobileTabBar />
+      <AppShell>
+        <Suspense fallback={<PageLoader />}>
+          <AnimatedRoutes />
+        </Suspense>
+      </AppShell>
     </div>
   );
 };

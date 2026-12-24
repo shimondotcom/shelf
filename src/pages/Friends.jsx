@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import SuggestedUsers from "@/components/SuggestedUsers";
 import WhatsAppInvite from "@/components/WhatsAppInvite";
 import LanguageToggle from "@/components/LanguageToggle";
 import { rich, t } from "@/i18n";
@@ -108,7 +109,7 @@ export default function Friends() {
 
   return (
     <div className="min-h-screen bg-background">
-      <nav className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
+      <nav className="md:hidden border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
             <LogoMark className="w-7 h-7" />
@@ -123,10 +124,10 @@ export default function Friends() {
         </div>
       </nav>
 
-      <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
-        <div>
+      <div className="max-w-5xl mx-auto px-4 lg:px-8 py-8 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+        <div className="md:col-span-2">
           <h1 className="font-fraunces text-3xl font-medium mb-1 flex items-center gap-2">
-            <Users className="w-6 h-6 text-primary" /> {t("Share")}
+            <Users className="w-6 h-6 text-primary" /> {t("Friends")}
           </h1>
           <p className="text-muted-foreground text-sm">
             {t("Share your shelf publicly or connect with friends to lend books to each other.")}
@@ -166,7 +167,7 @@ export default function Friends() {
           )}
         </div>
 
-        <div className="bg-card border border-border rounded-2xl p-5">
+        <div className="bg-card border border-border rounded-2xl p-5 md:row-span-2 md:self-stretch">
           <WhatsAppInvite />
         </div>
 
@@ -193,8 +194,12 @@ export default function Friends() {
           </p>
         </div>
 
+        <div className="md:col-span-2 empty:hidden">
+          <SuggestedUsers showAll onAdded={load} />
+        </div>
+
         {loading ? (
-          <div className="flex justify-center py-10">
+          <div className="md:col-span-2 flex justify-center py-10">
             <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
           </div>
         ) : (
@@ -202,7 +207,7 @@ export default function Friends() {
             {/* Friends */}
             <Section title={t("Your Friends ({count})", { count: friends.length })}>
               {friends.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-4 text-center">{t("No friends yet. Send an invite above!")}</p>
+                <p className="text-sm text-muted-foreground py-4 text-center md:col-span-2">{t("No friends yet. Send an invite above!")}</p>
               ) : friends.map((c) => (
                 <Row key={c.id}
                   name={friendName(c)}
@@ -227,9 +232,9 @@ export default function Friends() {
 
 function Section({ title, children }) {
   return (
-    <div>
+    <div className="md:col-span-2">
       <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">{title}</h2>
-      <div className="bg-card border border-border rounded-2xl divide-y divide-border overflow-hidden">
+      <div className="bg-card border border-border rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 [&>*]:border-b [&>*]:border-border [&>*]:-mb-px">
         {children}
       </div>
     </div>

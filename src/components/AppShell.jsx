@@ -1,0 +1,28 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import AppSidebar from "@/components/AppSidebar";
+import MobileTabBar from "@/components/MobileTabBar";
+import { useAuth } from "@/lib/AuthContext";
+import { loadNavBadges } from "@/lib/navBadges";
+import { useShowsSidebar } from "@/lib/navigation";
+import { cn } from "@/lib/utils";
+
+// Navigation around the signed-in pages: a side menu from tablet width up, a tab
+// bar on phones. Public pages render as they are.
+export default function AppShell({ children }) {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  const showsSidebar = useShowsSidebar();
+
+  useEffect(() => {
+    if (showsSidebar && user?.email) loadNavBadges(user.email);
+  }, [showsSidebar, user?.email, pathname]);
+
+  return (
+    <>
+      {showsSidebar && <AppSidebar />}
+      <div className={cn(showsSidebar && "md:ps-16 lg:ps-60")}>{children}</div>
+      <MobileTabBar />
+    </>
+  );
+}

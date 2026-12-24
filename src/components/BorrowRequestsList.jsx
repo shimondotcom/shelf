@@ -110,7 +110,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
   }
 
   return (
-    <div className="space-y-3">
+    <div className="grid gap-3 xl:grid-cols-2">
       {requests.map((r) => {
         const found = deposits?.byRequest[r.id];
         const deposit = found?.status === "cancelled" ? null : found;

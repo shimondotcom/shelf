@@ -73,7 +73,9 @@ export default function PullToRefresh({ onRefresh, children }) {
         )}
       </div>
       <div
-        style={{ transform: `translateY(${refreshing ? 0 : pull * 0.3}px)` }}
+        // Only while pulling: a transform, even of 0, would trap the full-screen
+        // dialogs opened inside this wrapper.
+        style={pull > 0 && !refreshing ? { transform: `translateY(${pull * 0.3}px)` } : undefined}
         className="transition-transform"
       >
         {children}
