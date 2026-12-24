@@ -13,7 +13,7 @@ import PastLoans from "@/components/PastLoans";
 import PlanCard from "@/components/billing/PlanCard";
 import { WhatsAppCard } from "@/components/WhatsAppCard";
 import LanguageToggle from "@/components/LanguageToggle";
-import { lang, t } from "@/i18n";
+import { lang, LANGUAGES, t } from "@/i18n";
 
 export default function Profile() {
   const { user, logout, chooseLanguage } = useAuth();
@@ -211,25 +211,25 @@ export default function Profile() {
         <div className="mt-8 bg-card border border-border rounded-2xl p-6">
           <h2 id="language-heading" className="font-fraunces text-lg font-medium mb-1">{t("Language")}</h2>
           <p className="text-sm text-muted-foreground">{t("Used on the website and in every email we send you.")}</p>
-          <div role="radiogroup" aria-labelledby="language-heading" className="flex gap-2 mt-4">
-            {[{ value: "en", label: "English" }, { value: "he", label: "עברית" }].map((opt) => {
-              const selected = (switchingTo || user.locale || lang) === opt.value;
+          <div role="radiogroup" aria-labelledby="language-heading" className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
+            {LANGUAGES.map(({ code, name: label }) => {
+              const selected = (switchingTo || user.locale || lang) === code;
               return (
                 <button
-                  key={opt.value}
+                  key={code}
                   type="button"
                   role="radio"
                   aria-checked={selected}
-                  lang={opt.value}
+                  lang={code}
                   disabled={!!switchingTo}
-                  onClick={() => handleLanguage(opt.value)}
-                  className={`flex-1 h-11 text-sm rounded-lg border transition-colors ${
+                  onClick={() => handleLanguage(code)}
+                  className={`h-11 text-sm rounded-lg border transition-colors ${
                     selected
                       ? "bg-primary text-primary-foreground border-primary"
                       : "bg-background border-border hover:bg-accent"
                   }`}
                 >
-                  {opt.label}
+                  {label}
                 </button>
               );
             })}
@@ -265,7 +265,7 @@ export default function Profile() {
         {/* Lending history */}
         <div className="mt-8">
           <h2 className="font-fraunces text-lg font-medium mb-3">{t("Past loans")}</h2>
-          <PastLoans />
+          <PastLoans stacked />
         </div>
 
         {/* Danger zone */}

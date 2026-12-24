@@ -5,9 +5,9 @@ module.exports = {
   theme: {
   	extend: {
   		fontFamily: {
-  			playfair: ['"Source Serif 4"', '"Frank Ruhl Libre"', 'Georgia', 'serif'],
-  			fraunces: ['"Source Serif 4"', '"Frank Ruhl Libre"', 'Georgia', 'serif'],
-  			inter: ['Inter', 'Heebo', 'system-ui', 'sans-serif'],
+  			playfair: ['"Source Serif 4"', '"Frank Ruhl Libre"', '"Noto Naskh Arabic"', '"Noto Serif Devanagari"', '"Songti SC"', '"Noto Serif SC"', 'Georgia', 'serif'],
+  			fraunces: ['"Source Serif 4"', '"Frank Ruhl Libre"', '"Noto Naskh Arabic"', '"Noto Serif Devanagari"', '"Songti SC"', '"Noto Serif SC"', 'Georgia', 'serif'],
+  			inter: ['Inter', 'Heebo', '"Noto Sans Arabic"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
   			'dm-serif': ['var(--font-dm-serif)'],
   		},
 

@@ -46,7 +46,7 @@ function BackCoversPhoto() {
 export function TextDeweyButton({ className, ...props }) {
   return (
     <Button size="lg" className={cn("h-12 rounded-full px-7 text-base gap-2", className)} asChild {...props}>
-      <a href={CHAT_URLS[lang]} target="_blank" rel="noopener noreferrer">
+      <a href={CHAT_URLS[lang] || CHAT_URLS.en} target="_blank" rel="noopener noreferrer">
         <MessageCircle className="w-4 h-4" /> {t("Text Dewey on WhatsApp")}
       </a>
     </Button>

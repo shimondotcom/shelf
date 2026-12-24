@@ -21,7 +21,7 @@ export default function SiteFooter({ width = "max-w-6xl" }) {
           <a href="/terms" className="hover:text-foreground">{t("Terms")}</a>
           <a href="https://github.com/shimondotcom/shelf" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">{t("Open source on GitHub")}</a>
           <a href="mailto:hello@shelf.is" className="hover:text-foreground">{t("Contact")}</a>
-          <LanguageToggle className="h-auto px-0 hover:bg-transparent" />
+          <LanguageToggle className="h-auto w-auto hover:bg-transparent" />
         </nav>
       </div>
       <div className={`${width} mx-auto safe-x pb-8 text-center md:text-start`}>
