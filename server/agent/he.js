@@ -179,4 +179,12 @@ export const HE = {
   "Save your card here (the link signs you in, so don't share it):": 'שמרו את הכרטיס כאן (הקישור מחבר לחשבון שלכם, אז אל תשתפו אותו):',
   'Nothing is charged unless the book never comes back.': 'לא יהיה חיוב, אלא אם הספר לא יחזור.',
   'No deposits are waiting for you right now. When someone who isn\'t your friend asks for one of your books, reply "deposit" and I\'ll ask them to save a card first.': 'אין כרגע פיקדונות שמחכים לכם. כשמישהו שאינו חבר שלכם יבקש ספר, ענו "פיקדון" ואבקש לשמור קודם כרטיס.',
+
+  // Email, WhatsApp or both (alerts.js)
+  "You get these by email too. To get them in one place, text \"WhatsApp only\" or \"email only\".": "אתם מקבלים את זה גם במייל. כדי לקבל רק במקום אחד, כתבו \"רק וואטסאפ\" או \"רק מייל\".",
+  "Borrow requests and due dates will still come by email.": "בקשות השאלה ומועדי החזרה ימשיכו להגיע במייל.",
+  "I don't have an email address for you, so I can only message you here. Text STOP to turn alerts off.": "אין לי כתובת מייל שלכם, אז אפשר לעדכן אתכם רק כאן. כדי להפסיק את העדכונים, כתבו \"עצור\".",
+  "OK, borrow requests and due dates will come only by email. You can still text me any time. To get them here too, text \"WhatsApp and email\".": "בסדר, בקשות השאלה ומועדי החזרה יגיעו רק במייל. תמיד אפשר לכתוב לי. כדי לקבל אותם גם כאן, כתבו \"וואטסאפ ומייל\".",
+  "OK, borrow requests and due dates will come only here. Some messages, like requests for more time and deposits, still come by email. To go back to both, text \"WhatsApp and email\".": "בסדר, בקשות השאלה ומועדי החזרה יגיעו רק לכאן. חלק מההודעות, כמו בקשות להארכה ופיקדונות, עדיין יגיעו במייל. כדי לחזור לשניהם, כתבו \"וואטסאפ ומייל\".",
+  "OK, borrow requests and due dates will come both here and by email.": "בסדר, בקשות השאלה ומועדי החזרה יגיעו גם לכאן וגם במייל.",
 };

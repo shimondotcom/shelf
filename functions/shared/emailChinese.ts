@@ -341,4 +341,6 @@ export const messages = {
   "Deposit": "押金",
   "Nothing is charged now. By saving this card you agree that Shelf may charge it {amount} if \"{title}\" is not returned.": "现在不会扣款。绑定这张银行卡即表示你同意：如果《{title}》没有归还，Shelf 可以从中扣款 {amount}。",
   "Someone from WhatsApp": "一位 WhatsApp 用户",
+  "You also get this on WhatsApp.": "你在 WhatsApp 上也会收到这条消息。",
+  "Choose where you get it": "选择在哪里接收",
 };

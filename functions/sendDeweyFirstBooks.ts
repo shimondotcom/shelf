@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
         key: `first_books:${c.address}`,
         text: (lang) => say(lang, 'Your shelf is still empty 📚 Lay a few books face down so the barcodes show, and send me a photo. I\'ll do the rest. This is the only time I\'ll remind you.'),
       });
-      if (ok) sent++;
+      if (ok === true) sent++;
     }
     return Response.json({ sent, checked: contacts.length });
   } catch (error) {

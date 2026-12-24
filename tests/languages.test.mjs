@@ -103,6 +103,11 @@ for (const lang of LANGS) {
     assert.equal(alertCommand(s.stop), 'stop');
     assert.equal(alertCommand(s.start), 'start');
     assert.equal(alertCommand('STOP'), 'stop');
+    for (const [en, channel] of [['OK, borrow requests and due dates will come only here.', 'both'], ['You get these by email too.', 'whatsapp']]) {
+      const [, first, second] = R[Object.keys(R).find((k) => k.startsWith(en))].match(/["“«]\s?([^"”»]+?)\s?["”»](?:[^"“«]*["“«]\s?([^"”»]+?)\s?["”»])?/);
+      assert.equal(alertCommand(first), channel, first);
+      if (second) assert.equal(alertCommand(second), 'email', second);
+    }
     assert.equal(english(s.disconnect), 'disconnect');
     assert.deepEqual(readDeposit(english(s.deposit)), { kind: 'ask', amount: 50 });
     assert.deepEqual(readDeposit(english(s.card)), { kind: 'card' });

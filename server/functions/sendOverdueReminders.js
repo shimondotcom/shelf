@@ -4,7 +4,7 @@ import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { depositNote } from "../shared/deposits.js";
-import { alertDate, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
+import { alertDate, alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -41,14 +41,14 @@ var stdin_default = (async (req) => {
     let sent = 0;
     for (const book of overdue) {
       const lib = libraryMap[book.library_id];
-      await sendAlert(
+      const alerted = await sendAlert(
         api,
         book.borrower_email,
         "overdue",
         (lang) => [book.title, lib?.owner_name || "a friend", alertDate(book.due_date, lang)],
         { key: `overdue:${book.id}:${book.due_date}` }
       );
-      if (!hasInbox(book.borrower_email)) continue;
+      if (!await alsoEmail(api, book.borrower_email, alerted)) continue;
       const kit = emailKit(await emailLang(api, book.borrower_email, lib?.owner_email));
       const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = kit;
       const lenderName = lib?.owner_name || t("your friend");
@@ -72,7 +72,8 @@ var stdin_default = (async (req) => {
             metaHtml: [t("Was due <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }), t("Borrowed from {lenderName}", { lenderName: esc(lenderName) })]
           }) + paragraph(t("Whenever you get a chance, please return it to {lenderName} or reach out to arrange a little more time. No rush, we just wanted to remind you.", { lenderName: esc(lenderName) })) + await depositNote(api, book, "borrower", kit),
           cta: { label: t("Request an extension"), url: `${appUrl}/dashboard?tab=lending` },
-          afterCtaHtml: signoff(t("Happy reading!"))
+          afterCtaHtml: signoff(t("Happy reading!")),
+          footerNote: channelNote(t, alerted)
         })
       });
       sent++;

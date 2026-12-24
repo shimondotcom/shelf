@@ -4,7 +4,7 @@ import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscri
 import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { depositNote } from "../shared/deposits.js";
-import { alertDate, sendAlert } from "../shared/whatsappAlerts.js";
+import { alertDate, alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 var stdin_default = (async (req) => {
   try {
@@ -24,8 +24,9 @@ var stdin_default = (async (req) => {
       return Response.json({ skipped: "unsubscribed" });
     }
     const today = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
+    let alerted = false;
     if (book.due_date) {
-      await sendAlert(
+      alerted = await sendAlert(
         api,
         book.borrower_email,
         book.due_date < today ? "overdue" : "due_soon",
@@ -33,6 +34,7 @@ var stdin_default = (async (req) => {
         { key: `reminder:${book.id}:${today}` }
       );
     }
+    if (!await alsoEmail(api, book.borrower_email, alerted)) return Response.json({ success: true });
     const kit = emailKit(await emailLang(api, book.borrower_email, user.email));
     const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = kit;
     const ownerName = book.owner_name || user.full_name || t("your friend");
@@ -53,7 +55,8 @@ var stdin_default = (async (req) => {
           metaHtml: [dueDate ? t("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDate) }) : ""]
         }) + await depositNote(api, book, "borrower", kit),
         cta: { label: t("View my borrowed books"), url: `${appUrl}/dashboard?tab=lending` },
-        afterCtaHtml: signoff(t("Thanks!"))
+        afterCtaHtml: signoff(t("Thanks!")),
+        footerNote: channelNote(t, alerted)
       }), book.borrower_email)
     });
     return Response.json({ success: true });

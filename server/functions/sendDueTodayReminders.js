@@ -4,7 +4,7 @@ import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { depositNote } from "../shared/deposits.js";
-import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
+import { alsoEmail, channelNote, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 import { personName } from "../shared/groups.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -40,7 +40,7 @@ var stdin_default = (async (req) => {
     for (const book of dueToday) {
       const lib = libraryMap[book.library_id];
       const lenderEmail = book.owner_email || lib?.owner_email;
-      await sendAlert(
+      const alerted = await sendAlert(
         api,
         book.borrower_email,
         "due_today",
@@ -50,7 +50,7 @@ var stdin_default = (async (req) => {
       const kit = emailKit(await emailLang(api, book.borrower_email, lenderEmail));
       const { t, subjectLine, renderEmail, greeting, bookCard, signoff } = kit;
       const lenderName = book.owner_name || lib?.owner_name || t("your friend");
-      if (hasInbox(book.borrower_email)) await sendEmail({
+      if (await alsoEmail(api, book.borrower_email, alerted)) await sendEmail({
         to: book.borrower_email,
         subject: subjectLine(t('"{title}" is due back today', { title: book.title })),
         html: renderEmail({
@@ -64,7 +64,8 @@ var stdin_default = (async (req) => {
             metaHtml: [t("Due back to {lenderName} <strong>today</strong>", { lenderName: esc(lenderName) })]
           }) + await depositNote(api, book, "borrower", kit) + paragraph(t("If you need more time, you can request an extension on your Lending page, or reach out to {lenderName} directly.", { lenderName: esc(lenderName) })),
           cta: { label: t("Manage my borrowed books"), url: `${appUrl}/dashboard?tab=lending` },
-          afterCtaHtml: signoff(t("Happy reading!"))
+          afterCtaHtml: signoff(t("Happy reading!")),
+          footerNote: channelNote(t, alerted)
         })
       }).catch((e) => console.error(`Borrower due-today email failed for book ${book.id}`, e?.message));
       sent++;

@@ -179,4 +179,12 @@ export const FR = {
   "Save your card here (the link signs you in, so don't share it):": 'Enregistrez votre carte ici (le lien vous connecte, ne le partagez donc pas) :',
   'Nothing is charged unless the book never comes back.': 'Rien n\'est débité, sauf si le livre ne revient jamais.',
   'No deposits are waiting for you right now. When someone who isn\'t your friend asks for one of your books, reply "deposit" and I\'ll ask them to save a card first.': 'Aucune caution ne vous attend pour le moment. Quand quelqu\'un qui ne fait pas partie de vos amis vous demande un livre, répondez « caution » et je lui demanderai d\'abord d\'enregistrer une carte.',
+
+  // Email, WhatsApp or both (alerts.js)
+  "You get these by email too. To get them in one place, text \"WhatsApp only\" or \"email only\".": "Vous les recevez aussi par e-mail. Pour tout avoir au même endroit, écrivez « WhatsApp seulement » ou « e-mail seulement ».",
+  "Borrow requests and due dates will still come by email.": "Les demandes d'emprunt et les dates de retour continueront d'arriver par e-mail.",
+  "I don't have an email address for you, so I can only message you here. Text STOP to turn alerts off.": "Je n'ai pas votre adresse e-mail, je ne peux donc vous écrire qu'ici. Écrivez STOP pour désactiver les alertes.",
+  "OK, borrow requests and due dates will come only by email. You can still text me any time. To get them here too, text \"WhatsApp and email\".": "D'accord, les demandes d'emprunt et les dates de retour arriveront seulement par e-mail. Vous pouvez toujours m'écrire. Pour les recevoir ici aussi, écrivez « WhatsApp et e-mail ».",
+  "OK, borrow requests and due dates will come only here. Some messages, like requests for more time and deposits, still come by email. To go back to both, text \"WhatsApp and email\".": "D'accord, les demandes d'emprunt et les dates de retour arriveront seulement ici. Certains messages, comme les demandes de prolongation et les cautions, arriveront toujours par e-mail. Pour revenir aux deux, écrivez « WhatsApp et e-mail ».",
+  "OK, borrow requests and due dates will come both here and by email.": "D'accord, les demandes d'emprunt et les dates de retour arriveront ici et par e-mail.",
 };

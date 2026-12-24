@@ -2,16 +2,39 @@
 //
 //   await sendAlert(api, email, "due_soon", [title, lender, date], { key: `due_soon:${book.id}:${book.due_date}` });
 //
-// Only people who have written to Dewey get alerts, until they text STOP. An alert
+// Only people who have written to Dewey get alerts, until they text STOP or ask for email
+// only. An email for the same event goes out when alsoEmail() says so. An alert
 // never throws: a WhatsApp problem must not break a loan or the email that goes with it.
 import { sendMessage, twilioContent, twilioConfigured } from "../../server/agent/channels/twilio.js";
 import { isPhoneOnly } from "./whatsapp.ts";
 import { userLang } from "./emailLanguage.ts";
 import { isRtl, translator } from "./emailText.ts";
+import { link } from "./emailLayout.ts";
 import { TEMPLATES, LANGS, templateName, templateContent } from "./whatsappTemplates.ts";
 
 // People who joined over WhatsApp have a placeholder address that gets no mail.
 export const hasInbox = (email) => !!email && !isPhoneOnly(email);
+
+// Where someone wants borrow requests and due dates (users.alert_channel, set in the
+// profile or by telling Dewey). Everyone starts with both.
+export const CHANNELS = ["both", "whatsapp", "email"];
+export const alertChannel = (user) => (!hasInbox(user?.email) ? "whatsapp" : CHANNELS.includes(user.alert_channel) ? user.alert_channel : "both");
+
+async function findUser(api, email) {
+  const address = String(email || "").trim().toLowerCase();
+  return address ? (await api.asServiceRole.entities.User.filter({ email: address }, null, 1))[0] || null : null;
+}
+
+// Whether to email someone about something too. `alerted` is what sendAlert returned: people
+// who want WhatsApp only still get the email when the alert didn't go out.
+export async function alsoEmail(api, email, alerted) {
+  if (!hasInbox(email)) return false;
+  return !alerted || alertChannel(await findUser(api, email)) !== "whatsapp";
+}
+
+// The line at the bottom of an email whose alert went out on WhatsApp as well.
+export const channelNote = (t, alerted) =>
+  alerted ? `${t("You also get this on WhatsApp.")} ${link(t("Choose where you get it"), `${Deno.env.get("APP_URL") || "https://shelf.is"}/profile#alerts`)}` : "";
 
 // WhatsApp rejects variables that are empty or contain line breaks or runs of spaces.
 export function cleanVar(value, lang = "en") {
@@ -23,32 +46,34 @@ export function cleanVar(value, lang = "en") {
 
 export const alertDate = (date, lang) => translator(lang).formatDate(date, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 
-// Template name -> Twilio content SID, as Twilio has them.
-let sids = null;
-let sidsAt = 0;
-async function contentSid(name) {
-  if (!sids || (!sids[name] && Date.now() - sidsAt > 10 * 60 * 1000)) {
-    const { contents = [] } = await twilioContent("GET", "/Content?PageSize=500");
-    sids = Object.fromEntries(contents.map((c) => [c.friendly_name, c.sid]));
-    sidsAt = Date.now();
+// Template name -> { sid, approved }, as Twilio has them.
+let known = null;
+let knownAt = 0;
+async function findTemplate(name) {
+  if (!known || (!known[name]?.approved && Date.now() - knownAt > 10 * 60 * 1000)) {
+    const { contents = [] } = await twilioContent("GET", "/ContentAndApprovals?PageSize=500");
+    known = Object.fromEntries(contents.map((c) => [c.friendly_name, { sid: c.sid, approved: c.approval_requests?.status === "approved" }]));
+    knownAt = Date.now();
   }
-  return sids[name] || null;
+  return known[name] || null;
 }
+
+// WhatsApp delivers anything for 24 hours after someone's last message, and after that only
+// approved templates. Twilio accepts the rest and drops it later, so check before sending.
+const inSession = (contact) => !contact.last_inbound_at || Date.now() - new Date(contact.last_inbound_at).getTime() < 24 * 60 * 60 * 1000;
 
 // The number to alert this person on, or null. It has to be connected to their account
 // (whatsapp_links, proven by a message from that phone; the number on their profile can
-// be anyone's), and they haven't turned alerts off.
+// be anyone's), and they haven't turned alerts off or asked for email only.
 export async function alertContact(api, email) {
-  const address = String(email || "").trim().toLowerCase();
-  if (!address) return null;
-  const { User, WhatsappLink, WhatsappContact } = api.asServiceRole.entities;
-  const [user] = await User.filter({ email: address }, null, 1);
-  if (!user || user.disabled) return null;
+  const { WhatsappLink, WhatsappContact } = api.asServiceRole.entities;
+  const user = await findUser(api, email);
+  if (!user || user.disabled || alertChannel(user) === "email") return null;
   const [link] = await WhatsappLink.filter({ user_id: user.id }, null, 1);
   if (!link) return null;
   const [contact] = await WhatsappContact.filter({ address: `whatsapp:${link.phone}` }, null, 1);
   if (!contact || contact.stopped_at) return null;
-  return { ...contact, lang: user.locale ? userLang(user) : contact.lang || "en" };
+  return { ...contact, channel: alertChannel(user), lang: user.locale ? userLang(user) : contact.lang || "en" };
 }
 
 // Meta approves templates one language at a time, so people whose language has none yet
@@ -59,13 +84,15 @@ const templateLang = (kind, lang) => (TEMPLATES[kind][lang] ? lang : "en");
 export async function sendTemplate(contact, kind, values) {
   const lang = templateLang(kind, contact.lang);
   const list = typeof values === "function" ? values(lang) : values;
-  let sid = await contentSid(templateName(kind, lang));
+  const found = await findTemplate(templateName(kind, lang));
+  let sid = found?.sid;
   // Session-only templates need no approval from Meta, so make them the first time.
   if (!sid && TEMPLATES[kind].sessionOnly) {
     sid = (await twilioContent("POST", "/Content", templateContent(kind, lang))).sid;
-    if (sids && sid) sids[templateName(kind, lang)] = sid;
+    if (known && sid) known[templateName(kind, lang)] = { sid, approved: false };
   }
   if (!sid) throw new Error(`template ${templateName(kind, lang)} isn't set up in Twilio`);
+  if (!found?.approved && !inSession(contact)) throw new Error(`template ${templateName(kind, lang)} isn't approved yet`);
   const vars = Object.fromEntries(list.map((v, i) => {
     const inButton = TEMPLATES[kind].buttons?.some(([id]) => id.includes(`{{${i + 1}}}`)); // ids stay exactly as they are
     return [String(i + 1), inButton ? String(v) : cleanVar(v, lang)];
@@ -77,6 +104,7 @@ export async function sendTemplate(contact, kind, values) {
 // key: names this alert, so a second run or a second caller doesn't repeat it.
 // text: (lang) => string sends plain words instead of a template. Only for people who
 // wrote in the last 24 hours; WhatsApp drops it otherwise.
+// Returns true when sent, "already" when an earlier run sent it, and false when it wasn't.
 export async function sendAlert(api, email, kind, values, { key, text = null }) {
   if (!twilioConfigured()) return false;
   const { WhatsappAlert } = api.asServiceRole.entities;
@@ -87,7 +115,7 @@ export async function sendAlert(api, email, kind, values, { key, text = null }) 
     try {
       await WhatsappAlert.create({ id: key, user_email: contact.user_email, kind });
     } catch (e) {
-      if (/duplicate key/i.test(e.message)) return false;
+      if (/duplicate key/i.test(e.message)) return "already";
       throw e;
     }
     claimed = true;
@@ -133,6 +161,6 @@ export async function syncTemplates({ submit = false } = {}) {
       out.push(row);
     }
   }
-  if (submit) sids = null;
+  if (submit) known = null;
   return out;
 }
