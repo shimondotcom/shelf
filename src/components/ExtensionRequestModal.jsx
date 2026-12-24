@@ -1,18 +1,17 @@
 import { useState } from "react";
+import { addDays } from "date-fns";
 import { X, Loader2, CalendarClock, CheckCircle2 } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import DateField from "@/components/DateField";
 import { Label } from "@/components/ui/label";
 import { locale, rich, t } from "@/i18n";
+import { parseDueDate, toDateOnly } from "@/lib/loanDates";
 
 export default function ExtensionRequestModal({ book, onClose, onRequested }) {
   // Default the requested date to 14 days past the current due date.
-  const defaultDate = (() => {
-    const base = book.due_date ? new Date(book.due_date) : new Date();
-    base.setDate(base.getDate() + 14);
-    return base.toISOString().split("T")[0];
-  })();
+  const currentDue = book.due_date ? parseDueDate(book.due_date) : null;
+  const defaultDate = toDateOnly(addDays(currentDue || new Date(), 14));
 
   const [requestedDate, setRequestedDate] = useState(defaultDate);
   const [reason, setReason] = useState("");
@@ -20,9 +19,7 @@ export default function ExtensionRequestModal({ book, onClose, onRequested }) {
   const [error, setError] = useState(null);
   const [sent, setSent] = useState(false);
 
-  const minDate = book.due_date
-    ? new Date(new Date(book.due_date).getTime() + 86400000).toISOString().split("T")[0]
-    : new Date().toISOString().split("T")[0];
+  const minDate = toDateOnly(currentDue ? addDays(currentDue, 1) : new Date());
 
   const handleSubmit = async () => {
     if (!requestedDate) return;
@@ -86,13 +83,8 @@ export default function ExtensionRequestModal({ book, onClose, onRequested }) {
           )}
 
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("New due date")}</Label>
-            <Input
-              type="date"
-              value={requestedDate}
-              min={minDate}
-              onChange={(e) => setRequestedDate(e.target.value)}
-            />
+            <Label htmlFor="new-due-date" className="text-xs text-muted-foreground mb-1.5 block">{t("New due date")}</Label>
+            <DateField id="new-due-date" value={requestedDate} onChange={setRequestedDate} min={minDate} />
           </div>
 
           <div>
