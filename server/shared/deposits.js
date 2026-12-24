@@ -213,6 +213,8 @@ async function startCard(api, d, stripe = stripeApi) {
     customer,
     currency: d.currency,
     allowed_payment_method_types: { 0: "card" },
+    // Link would also offer bank accounts, which can't be relied on for a later charge.
+    wallet_options: { link: { display: "never" } },
     metadata: { deposit_id: d.id },
     setup_intent_data: { metadata: { deposit_id: d.id } },
     custom_text: { submit: { message: t('Nothing is charged now. By saving this card you agree that Shelf may charge it {amount} if "{title}" is not returned.', { amount: money(d.amount, d.currency), title: String(d.book_title || "").slice(0, 200) }) } },
