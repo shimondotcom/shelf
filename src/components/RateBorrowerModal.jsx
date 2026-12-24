@@ -77,7 +77,7 @@ export default function RateBorrowerModal({
           )}
         </div>
 
-        <div className="flex gap-2 p-5 border-t border-border safe-bottom">
+        <div className="flex gap-2 p-5 border-t border-border">
           <Button variant="outline" onClick={onClose} className="flex-1 min-touch">{t("Not now")}</Button>
           <Button
             onClick={handleSubmit}
