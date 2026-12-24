@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  ArrowRight, ScanLine, Camera, Users, BellRing, QrCode, ListOrdered, Mail, Library,
+  ArrowRight, Camera, Users, BellRing, ListOrdered, Mail,
   Lock, Check, BookOpen, Handshake, Undo2, Plus, ChevronDown, Menu, X, Github, Code, Server, Eye, ShieldCheck,
 } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
@@ -43,7 +43,7 @@ const STEPS = [
   {
     icon: Users,
     title: t("Invite your people"),
-    body: t("Friends, family, your book club, the office. Your shelf is private and only people you connect with can see it."),
+    body: t("Friends, family, your book club, the office. Your shelf is private: only your friends and groups you join can see it."),
   },
   {
     icon: Handshake,
@@ -65,16 +65,14 @@ const LOAN_STORY = [
   { when: t("4 wks"), who: "Shelf", text: t("told Jo, next on the waitlist, that it's free"), book: null, tag: t("Waitlist"), tone: "bg-clay/15 text-clay" },
 ];
 
+// Six cards fill both the two and three column grids.
 const FEATURES = [
   { icon: Camera, title: t("Add books from a photo"), body: t("Lay a few books face down and photograph the backs. Dewey reads the barcodes, so you don't have to type anything.") },
-  { icon: ScanLine, title: t("Barcode scanner"), body: t("Point your phone at the ISBN and the book is added with its cover and author.") },
-  { icon: Lock, title: t("Private by default"), body: t("Only friends you've connected with see your books. Share a public shelf link only if you want to.") },
+  { icon: Lock, title: t("Private by default"), body: t("Only your friends and members of groups you join see your books. Share a public link only if you want to.") },
   { icon: BellRing, title: t("Friendly reminders"), body: t("Borrowers get a note before the due date, on the day, and if it runs late. You don't have to ask.") },
-  { icon: ListOrdered, title: t("Waitlists"), body: t("Someone already has it? Join the queue and you'll get an email when it's back.") },
+  { icon: ListOrdered, title: t("Waitlists"), body: t("Someone already has it? Join the queue and Shelf tells you when it's back.") },
   { icon: Users, title: t("Lending groups"), body: t("Book clubs, offices, buildings and classrooms can pool their books into one shared library.") },
   { icon: Mail, title: t("Lend to anyone"), body: t("Your friend isn't on Shelf? Lend to their email. They confirm with one tap, no account needed.") },
-  { icon: QrCode, title: t("QR stickers"), body: t("Print stickers for the inside cover. Anyone who finds the book can scan it and see whose it is.") },
-  { icon: Library, title: t("More than one shelf"), body: t("Keep separate shelves for home, the office, the holiday house or a little free library.") },
 ];
 
 // Shown only where deposits are switched on (DEPOSITS_ENABLED). The feature takes the last
@@ -89,7 +87,7 @@ const PLANS = [
     price: "$0",
     note: t("for you and the friends you invite"),
     items: [
-      t("Unlimited books, shelves and friends"),
+      t("Unlimited books and friends"),
       t("Due dates, reminders and waitlists"),
       t("Lend to people without an account"),
       t("Join as many lending groups as you like"),
@@ -116,7 +114,7 @@ const FAQ = [
   { q: t("Do I need to download an app?"), a: t("No. Text Dewey on WhatsApp and your number becomes your account. To see your shelf and any borrow requests on the website, text him “link” and he sends you a one-tap sign-in link. You can also skip WhatsApp and use shelf.is in your browser.") },
   { q: t("How much does Shelf cost?"), a: t("Lending, borrowing and photo scans with Dewey are free. The free plan includes one lending group you run. Shelf Plus ($4 a month or $36 a year) lets you run as many groups as you like on shelf.is and pays for hosting it. These plans are only for the hosted site: if you run your own copy of the open source code, it is free and unlimited. We don't sell your data.") },
   { q: t("Who can see my books?"), a: t("Only people you're connected with, and members of lending groups you join. You can also share a link to one of your shelves if you want to.") },
-  { q: t("What if a book doesn't come back?"), a: t("Every loan has a due date. Shelf emails the borrower before it's due, on the day, and afterwards if it's late, so you never have to send the awkward message. You can always see who has what.") },
+  { q: t("What if a book doesn't come back?"), a: t("Every loan has a due date. Shelf reminds the borrower before it's due, on the day, and afterwards if it's late, so you never have to send the awkward message. You can always see who has what.") },
   { q: t("Can I lend to someone who isn't on Shelf?"), a: t("Yes. Enter their email when you lend the book. They get a short note to confirm, and the same reminders, without needing an account.") },
   { q: t("Is Shelf open source?"), a: t("Yes. All of Shelf's code is public on GitHub (github.com/shimondotcom/shelf) under the AGPL license. You can read it, suggest changes, or run your own copy.") },
   { q: t("Is this for e-books?"), a: t("No. Shelf is for the paper books on your shelves.") },
