@@ -1,23 +1,39 @@
-// What Dewey keeps to get better: one row per message with what it led to
-// ("find_none", "unclear", "photo"…). The words themselves are kept in only two cases,
-// the ones worth fixing: messages he didn't understand, and titles nobody had. Phone
-// numbers, emails and links are taken out first. Rows are deleted after 90 days by the
-// weekly report (functions/sendDeweyReport.ts), or when the person deletes their account.
-export const KEEPS_TEXT = new Set(['unclear', 'find_none']);
+// Dewey's conversations, kept to make him better: one row per message, with what the
+// person wrote, what he answered, and what it led to ("find_none", "unclear", "photo"…).
+// Phone numbers, emails, links and one-time or invite codes are taken out first, and
+// photos and recordings aren't kept (a voice note is kept as text). Rows are deleted
+// after 90 days by the weekly report (functions/sendDeweyReport.ts), or when the person
+// deletes their account. The Privacy page and Dewey's first notice (alerts.js) say all
+// this, so change them together.
+import { readJoinCode } from '../shared/invites.js';
+
+const MOST = 2000;
 
 export function scrub(text) {
-  return String(text || '')
-    .replace(/https?:\/\/\S+/gi, '[link]')
+  const t = String(text || '');
+  const code = readJoinCode(t);
+  return (code ? t.replace(new RegExp(code, 'gi'), '[code]') : t)
+    .replace(/\bSHELF-\w+/gi, '[code]')
+    .replace(/(?:https?:\/\/|\bwww\.|\bwa\.me\/|\bshelf\.is\/)\S+/gi, '[link]')
     .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[email]')
     .replace(/\+?\d(?:[\s().-]*\d){6,}/g, '[number]')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 300);
+    .slice(0, MOST);
 }
 
-export const learnRow = (user, { kind, text }) => ({
-  user_email: String(user.email).toLowerCase(),
-  kind,
-  lang: user.lang || null,
-  ...(KEEPS_TEXT.has(kind) && text ? { said: scrub(text) } : {}),
-});
+const words = (r) => (typeof r === 'string' ? r : [r?.image && '[picture]', r?.text || r?.fallback].filter(Boolean).join(' '));
+
+export function learnRow(user, { kind, text, wanted, photos = 0, voice = false, replies = [] }) {
+  const said = [photos && `[${photos === 1 ? 'photo' : `${photos} photos`}]`, voice && '[voice note]', scrub(text)].filter(Boolean).join(' ');
+  // Scrubbed one by one: a code is only recognised in a message of its own.
+  const reply = replies.map(words).map(scrub).filter(Boolean).join('\n').slice(0, 2 * MOST);
+  return {
+    user_email: String(user.email).toLowerCase(),
+    kind,
+    lang: user.lang || null,
+    ...(said && { said }),
+    ...(wanted && { wanted: scrub(wanted) }),
+    ...(reply && { reply }),
+  };
+}

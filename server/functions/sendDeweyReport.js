@@ -10,7 +10,8 @@ const KEEP_DAYS = 90;
 const MOST = 25;
 function tally(rows) {
   const seen = /* @__PURE__ */ new Map();
-  for (const { said } of rows) {
+  for (const { said: words, wanted } of rows) {
+    const said = wanted || words;
     if (!said) continue;
     const key = said.toLowerCase().replace(/[?.!\s]+$/, "");
     const entry = seen.get(key) || [said, 0];

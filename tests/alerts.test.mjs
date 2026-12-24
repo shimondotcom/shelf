@@ -159,6 +159,11 @@ test('the first message is remembered, with one notice about alerts', async () =
   const again = await noteInbound(person, { ...inbound, text: 'anyone have Piranesi?' }, { entities });
   assert.equal(again.lang, 'en'); // follows the conversation, like Dewey's other replies
   assert.equal(await firstNotice(again, person, { entities }), null);
+  // Someone told about alerts before chats were kept hears only that, once.
+  entities.WhatsappAlert.rows.splice(entities.WhatsappAlert.rows.findIndex((r) => r.id.startsWith('keeps:')), 1);
+  const later = await firstNotice(again, person, { entities });
+  assert.match(later, /^I keep our chats for 90 days.*\/privacy$/);
+  assert.equal(await firstNotice(again, person, { entities }), null);
   assert.equal(entities.WhatsappContact.rows.length, 1);
 });
 
@@ -193,7 +198,7 @@ test('email, WhatsApp or both', async () => {
   assert.deepEqual(await send(), [true, false]);
   await say('email only');
   assert.deepEqual(await send(), [false, true]);
-  assert.equal(await firstNotice({ ...row, lang: 'en' }, user, { entities }), null);
+  assert.doesNotMatch(await firstNotice({ ...row, lang: 'en' }, user, { entities }), /message you here/);
   assert.match((await say('start'))[0], /by email too/);
   assert.deepEqual(await send(), [true, true]);
 

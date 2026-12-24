@@ -39,6 +39,7 @@ export function depositButton(payload) {
 }
 
 const db = createEntities(admin);
+const APP_URL = process.env.APP_URL || 'https://shelf.is';
 
 // Buttons on the deposit messages. The functions they call check who is asking.
 async function handleDepositButton({ user, contact }, { step, depositId }, { entities, invoke, link }) {
@@ -76,22 +77,28 @@ export async function noteInbound(user, inbound, { entities = db } = {}) {
   return { ...contact, lang: contact.lang || userLang(user) };
 }
 
-// Once per number: say that Dewey will write first, and how to stop it. Several photos
-// arrive as several messages at once, so the first to add the row is the one that says it.
-export async function firstNotice(contact, user, { entities = db } = {}) {
-  if (contact.stopped_at || alertChannel(user) === 'email') return null;
-  const id = `notice:${contact.address}`;
-  if ((await entities.WhatsappAlert.filter({ id }, null, 1)).length) return null;
+// Things to say once per number: that Dewey keeps the conversation, and that he will
+// write first and how to stop it. Several photos arrive as several messages at once, so
+// the first to add the row is the one that says it.
+async function sayOnce(id, contact, entities) {
+  if ((await entities.WhatsappAlert.filter({ id }, null, 1)).length) return false;
   try {
     await entities.WhatsappAlert.create({ id, user_email: contact.user_email, kind: 'notice' });
+    return true;
   } catch (e) {
     if (!/duplicate key/i.test(e.message)) console.error('agent notice', e.message);
-    return null;
+    return false;
   }
+}
+
+export async function firstNotice(contact, user, { entities = db } = {}) {
+  const channel = alertChannel(user);
+  const alerts = !contact.stopped_at && channel !== 'email' && await sayOnce(`notice:${contact.address}`, contact, entities);
+  const keeps = await sayOnce(`keeps:${contact.address}`, contact, entities);
   return [
-    say(contact.lang, 'I\'ll also message you here when someone asks for one of your books, answers your request, or a book is due back. Text STOP any time to turn that off.'),
-    alertChannel(user) === 'both' && choice(contact.lang),
-  ].filter(Boolean).join(' ');
+    alerts && [say(contact.lang, 'I\'ll also message you here when someone asks for one of your books, answers your request, or a book is due back. Text STOP any time to turn that off.'), channel === 'both' && choice(contact.lang)].filter(Boolean).join(' '),
+    keeps && say(contact.lang, 'I keep our chats for 90 days, so the Shelf team can make me better. More about that: {url}', { url: `${APP_URL}/privacy` }),
+  ].filter(Boolean).join('\n\n') || null;
 }
 
 const choice = (lang) => say(lang, 'You get these by email too. To get them in one place, text "WhatsApp only" or "email only".');
