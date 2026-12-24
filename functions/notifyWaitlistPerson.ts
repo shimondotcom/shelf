@@ -2,6 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
+import { hasInbox, sendAlert } from "./shared/whatsapp.ts";
 
 // Lets a book's owner tell ONE person on the waitlist that the book is free
 // (the "Notify" button in WaitlistList). The bulk version, notifyWaitlist, is
@@ -29,6 +30,11 @@ Deno.serve(async (req) => {
     }
 
     const title = book.title || entry.book_title || 'A book';
+    await sendAlert(api, entry.email, 'book_back', [title, `${appUrl}/book/${book.id}`], { key: `book_back:${entry.id}` });
+    if (!hasInbox(entry.email)) {
+      await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
+      return Response.json({ success: true });
+    }
     const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, entry.email, me.email));
     const html = appendUnsubscribeLink(renderEmail({
       preheader: t("\"{title}\" is available to borrow. Request it before someone else does.", { title }),

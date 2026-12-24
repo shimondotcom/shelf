@@ -2,6 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
 import { paragraph, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
+import { alertDate, sendAlert } from "./shared/whatsapp.ts";
 
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 
@@ -23,6 +24,14 @@ Deno.serve(async (req) => {
     }
     if (await shouldSkipEmail(api, book.borrower_email, 'transactional')) {
       return Response.json({ skipped: 'unsubscribed' });
+    }
+
+    // The same reminder on WhatsApp, at most once a day.
+    const today = new Date().toISOString().split('T')[0];
+    if (book.due_date) {
+      await sendAlert(api, book.borrower_email, book.due_date < today ? 'overdue' : 'due_soon',
+        (lang) => [book.title, book.owner_name || user.full_name || 'a friend', alertDate(book.due_date, lang)],
+        { key: `reminder:${book.id}:${today}` });
     }
 
     const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = emailKit(await emailLang(api, book.borrower_email, user.email));

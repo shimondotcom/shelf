@@ -1,0 +1,175 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+process.env.SUPABASE_URL ||= 'https://example.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
+process.env.SUPABASE_ANON_KEY ||= 'test';
+process.env.TWILIO_ACCOUNT_SID = 'AC1';
+process.env.TWILIO_AUTH_TOKEN = 'token';
+
+const { TEMPLATES, LANGS, templateContent, templateName } = await import('../server/shared/whatsappTemplates.js');
+const { sendAlert, syncTemplates, cleanVar, hasInbox } = await import('../server/shared/whatsapp.js');
+const { alertCommand, lendButton, noteInbound, firstNotice, handleAlertReply } = await import('../server/agent/alerts.js');
+
+// A small in-memory stand-in for the entity API.
+function memory(seed = {}) {
+  const tables = {};
+  let n = 0;
+  return new Proxy({}, {
+    get: (_, name) => {
+      const rows = (tables[name] ||= [...(seed[name] || [])]);
+      return {
+        rows,
+        filter: async (q) => rows.filter((r) => Object.entries(q).every(([k, v]) => r[k] === v)),
+        get: async (id) => { const r = rows.find((x) => x.id === id); if (!r) throw new Error('not found'); return r; },
+        create: async (d) => {
+          if (d.id && rows.some((r) => r.id === d.id)) throw new Error('duplicate key value violates unique constraint');
+          const r = { id: `r${++n}`, ...d }; rows.push(r); return r;
+        },
+        update: async (id, d) => Object.assign(rows.find((r) => r.id === id), d),
+        delete: async (id) => { rows.splice(rows.findIndex((r) => r.id === id), 1); },
+      };
+    },
+  });
+}
+const apiFor = (entities) => ({ asServiceRole: { entities } });
+
+let calls = [];
+let contents = [];
+let failSend = false;
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
+globalThis.fetch = async (url, init = {}) => {
+  calls.push({ url: String(url), method: init.method || 'GET', body: init.body });
+  if (String(url).includes('/ApprovalRequests/')) return json({ status: 'received', category: 'UTILITY' });
+  if (String(url).includes('/ContentAndApprovals')) return json({ contents });
+  if (String(url).includes('/v1/Content?')) return json({ contents });
+  if (String(url).endsWith('/v1/Content')) return json({ sid: 'HXnew' }, 201);
+  if (String(url).includes('/Messages.json')) return failSend ? json({ message: 'nope' }, 400) : json({ sid: 'SM1', status: 'queued' }, 201);
+  throw new Error(`unexpected ${url}`);
+};
+const everyTemplate = Object.keys(TEMPLATES).flatMap((k) => LANGS.map((l) => ({ friendly_name: templateName(k, l), sid: `HX_${k}_${l}` })));
+
+test('templates follow WhatsApp\'s rules', () => {
+  for (const kind of Object.keys(TEMPLATES)) {
+    for (const lang of LANGS) {
+      const c = templateContent(kind, lang);
+      const type = Object.values(c.types)[0];
+      const label = `${kind} ${lang}`;
+      assert.match(c.friendly_name, /^[a-z0-9_]+$/, label);
+      assert.ok(type.body.length <= 1024, label);
+      assert.doesNotMatch(type.body, /^\s*\{\{|\}\}\s*$/, `${label}: starts or ends with a variable`);
+      assert.doesNotMatch(type.body, /\}\}\s*\{\{|\n/, label);
+      const used = [...new Set(JSON.stringify(type).match(/\{\{\d+\}\}/g))].map((v) => Number(v.slice(2, -2))).sort();
+      assert.deepEqual(used, TEMPLATES[kind].samples.map((_, i) => i + 1), `${label}: variables match samples`);
+      for (const b of type.actions || []) assert.ok(b.title.length <= 20, label);
+    }
+  }
+});
+
+const person = { id: 'u1', email: 'dana@example.com', phone_number: '054-123-4567' };
+const contactRow = { id: 'c1', address: 'whatsapp:+972541234567', sender: 'whatsapp:+16206478408', user_email: person.email, last_inbound_at: '2026-12-01' };
+
+test('an alert goes out once, as a template, in the person\'s language', async () => {
+  contents = everyTemplate; calls = [];
+  const e = memory({ User: [{ ...person, locale: 'he' }], WhatsappContact: [contactRow] });
+  const args = [apiFor(e), 'Dana@Example.com', 'borrow_request', ['Sam\nLee', 'Piranesi', 'req1'], { key: 'borrow_request:req1' }];
+  assert.equal(await sendAlert(...args), true);
+  const sent = new URLSearchParams(calls.find((c) => c.url.includes('/Messages.json')).body);
+  assert.equal(sent.get('To'), contactRow.address);
+  assert.equal(sent.get('ContentSid'), 'HX_borrow_request_he');
+  assert.equal(sent.get('Body'), null);
+  assert.deepEqual(JSON.parse(sent.get('ContentVariables')), { 1: '\u2068Sam Lee\u2069', 2: '\u2068Piranesi\u2069', 3: 'req1' });
+  assert.equal(await sendAlert(...args), false);
+  assert.equal(calls.filter((c) => c.url.includes('/Messages.json')).length, 1);
+});
+
+test('no alert without a matching, active WhatsApp number', async () => {
+  const cases = [
+    { User: [person] },
+    { User: [person], WhatsappContact: [{ ...contactRow, stopped_at: '2026-12-02' }] },
+    { User: [{ ...person, phone_number: '+15551234567' }], WhatsappContact: [contactRow] },
+    { User: [{ ...person, phone_number: null }], WhatsappContact: [contactRow] },
+    { User: [{ ...person, disabled: true }], WhatsappContact: [contactRow] },
+  ];
+  calls = [];
+  for (const seed of cases) {
+    assert.equal(await sendAlert(apiFor(memory(seed)), person.email, 'due_today', ['A', 'B'], { key: 'k' }), false);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test('a failed send does not throw and can be retried', async () => {
+  const e = memory({ User: [person], WhatsappContact: [contactRow] });
+  failSend = true;
+  assert.equal(await sendAlert(apiFor(e), person.email, 'due_today', ['A', 'B'], { key: 'k' }), false);
+  failSend = false;
+  assert.equal(await sendAlert(apiFor(e), person.email, 'due_today', ['A', 'B'], { key: 'k' }), true);
+});
+
+test('submitting templates creates and submits only what is missing', async () => {
+  contents = everyTemplate.slice(1).map((c) => ({ ...c, approval_requests: { status: 'approved' } }));
+  calls = [];
+  const rows = await syncTemplates({ submit: true });
+  assert.equal(rows.length, everyTemplate.length);
+  assert.equal(calls.filter((c) => c.method === 'POST').length, 2); // create + submit
+  assert.equal(rows[0].status, 'received');
+  assert.equal(rows.find((r) => r.name.includes('handover')).status, 'no approval needed');
+  calls = []; contents = [];
+  assert.ok((await syncTemplates()).every((r) => r.status === 'missing'));
+  assert.ok(calls.every((c) => c.method === 'GET'));
+});
+
+test('STOP and START, in both languages', async () => {
+  assert.equal(alertCommand('Stop.'), 'stop');
+  assert.equal(alertCommand('עצור'), 'stop');
+  assert.equal(alertCommand('START'), 'start');
+  assert.equal(alertCommand('stop by the library'), null);
+  const entities = memory({ WhatsappContact: [{ ...contactRow }] });
+  const row = entities.WhatsappContact.rows[0];
+  const contact = { ...row, lang: 'en' };
+  await handleAlertReply({ user: person, contact, text: 'stop' }, { entities });
+  assert.ok(row.stopped_at);
+  await handleAlertReply({ user: person, contact, text: 'start' }, { entities });
+  assert.equal(row.stopped_at, null);
+});
+
+test('the first message is remembered, with one notice about alerts', async () => {
+  const entities = memory();
+  const inbound = { from: contactRow.address, to: contactRow.sender, text: 'שלום' };
+  const c = await noteInbound(person, inbound, { entities });
+  assert.equal(c.lang, 'he');
+  assert.match(await firstNotice(c, { entities }), /עצור/);
+  const again = await noteInbound(person, { ...inbound, text: 'Piranesi' }, { entities });
+  assert.equal(again.lang, 'he');
+  assert.equal(await firstNotice(again, { entities }), null);
+  assert.equal(entities.WhatsappContact.rows.length, 1);
+});
+
+test('tapping a button answers the borrow request', async () => {
+  assert.deepEqual(lendButton('lend:approve:abc123'), { action: 'approve', requestId: 'abc123' });
+  assert.equal(lendButton('other'), null);
+  const entities = memory({ LendingRequest: [{ id: 'req1', requester_name: 'Sam', requester_phone: '+1555', book_title: 'Piranesi' }] });
+  const contact = { ...contactRow, lang: 'en' };
+  const asked = [];
+  const sent = [];
+  const deps = { entities, invoke: async (...a) => asked.push(a), send: async (...a) => sent.push(a) };
+  const tap = (payload, d = deps) => handleAlertReply({ user: person, contact, text: 'Approve', payload }, d);
+
+  assert.match((await tap('lend:approve:req1'))[0], /Sam at \+1555/);
+  assert.deepEqual(asked[0], ['respondLendingRequest', { request_id: 'req1', action: 'approve' }, { actorEmail: person.email }]);
+  assert.equal(sent[0][1], 'handover');
+  assert.match((await tap('lend:reject:req1'))[0], /can't lend/);
+  assert.match((await tap('lend:handover:req1'))[0], /marked as lent/);
+  assert.match((await tap('lend:approve:nope'))[0], /can't find/);
+  const conflict = { ...deps, invoke: async () => { throw Object.assign(new Error('x'), { status: 409 }); } };
+  assert.match((await tap('lend:approve:req1', conflict))[0], /already answered/);
+  assert.match((await tap('lend:approve:req1', { ...deps, send: async () => { throw new Error('x'); } }))[0], /told Sam/);
+  assert.equal(await handleAlertReply({ user: person, contact, text: 'hello' }, deps), null);
+});
+
+test('helpers', () => {
+  assert.equal(hasInbox('97254@phone.shelf.is'), false);
+  assert.equal(hasInbox('a@b.com'), true);
+  assert.equal(cleanVar(''), '-');
+  assert.equal(cleanVar('x'.repeat(500)).length, 200);
+});

@@ -2,6 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { activeMembership } from "./shared/groups.ts";
 import { paragraph, strong } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
+import { hasInbox, sendAlert } from "./shared/whatsapp.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -137,8 +138,10 @@ Deno.serve(async (req) => {
         read: false,
       });
 
+      await sendAlert(api, ownerEmail, 'borrow_request', [borrowerName, book.title, request.id], { key: `borrow_request:${request.id}` });
+
       // Also email the owner so they don't have to be in the app to see it.
-      await sendRequestEmail({
+      if (hasInbox(ownerEmail)) await sendRequestEmail({
         lang: await emailLang(api, ownerEmail),
         to: ownerEmail,
         ownerName,
@@ -153,7 +156,7 @@ Deno.serve(async (req) => {
     }
 
     // Confirmation email to the borrower so they know the request went through.
-    if (borrower_email) {
+    if (hasInbox(borrower_email)) {
       await sendBorrowerConfirmationEmail({
         lang: await emailLang(api, borrower_email, user.email),
         to: borrower_email,

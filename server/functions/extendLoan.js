@@ -2,6 +2,7 @@
 import { createClientFromRequest } from "../client.js";
 import { paragraph, strong, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
+import { hasInbox } from "../shared/whatsapp.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 var stdin_default = (async (req) => {
@@ -62,7 +63,7 @@ var stdin_default = (async (req) => {
         book_title: book.title,
         read: false
       });
-      if (RESEND_API_KEY) {
+      if (RESEND_API_KEY && hasInbox(book.borrower_email)) {
         const kit = emailKit(await emailLang(api, book.borrower_email, ownerEmail));
         const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, quote, signoff } = kit;
         const newDate = formatDate(new_due_date, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
