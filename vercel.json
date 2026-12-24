@@ -59,6 +59,10 @@
   ],
   "rewrites": [
     {
+      "source": "/join/:code",
+      "destination": "/api/join/:code"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

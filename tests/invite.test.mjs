@@ -7,7 +7,9 @@ process.env.SUPABASE_URL ||= 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
 await import('../server/client.js'); // the Deno.env shim the ported code reads
-const { newCode, readJoinCode, groupInvite, friendMessage, groupMessage } = await import('../server/shared/invites.js');
+const { newCode, readJoinCode, groupInvite, friendMessage, groupMessage, joinText, joinPage } = await import('../server/shared/invites.js');
+const { openBookPage } = await import('../server/shared/bookPage.js');
+const { render } = await import('../api/join/[code].js');
 const { publicEmail } = await import('../server/shared/groups.js');
 const { inviteDeps } = await import('../server/agent/inviteDeps.js');
 const { readCommand } = await import('../server/agent/invite.js');
@@ -72,6 +74,16 @@ test('codes: unambiguous, and ordinary sentences are not codes', () => {
     assert.equal(readJoinCode(`Join ${code}`), code);
   }
   assert.equal(readJoinCode('hi dewey, join k7qp2mx4'), 'K7QP2MX4');
+  for (const locale of ['en', 'he']) {
+    for (const who of [{}, { from: 'Sam' }, { from: 'שמעון' }, { group: 'Tuesday Club 📚' }]) {
+      const text = joinText('K7QP2MX4', locale, who);
+      assert.equal(readJoinCode(text), 'K7QP2MX4', text);
+      assert.doesNotMatch(text, /[\u{10000}-\u{10FFFF}]/u);
+    }
+  }
+  assert.equal(joinText('K7QP2MX4', 'en', { from: 'Sam' }), 'Hi Dewey! Sam invited me to Shelf. My invite code is K7QP2MX4');
+  for (const t of ['K7QP2MX4', "Hey it's Dana, Sam sent me. K7QP2MX4 thanks!", 'code: k7qp2mx4', 'הקוד שלי הוא K7QP2MX4']) assert.equal(readJoinCode(t), 'K7QP2MX4', t);
+  for (const t of ['Connect my Shelf account: SHELF-K7QP2MX4', '9780306406157', 'my code is broken', 'who has CATCH-22']) assert.equal(readJoinCode(t), null, t);
   assert.equal(readJoinCode('join everyone'), null);
   assert.equal(readJoinCode('join together please'), null);
 });
@@ -88,27 +100,84 @@ test('commands', () => {
   for (const t of ['yes', 'skip 2', 'remove 2', '2 The Overstory', 'more', 'undo', 'who has Dune', 'link', 'open shelf']) assert.equal(c(t, {}), null, t);
 });
 
-test('a friend link connects a new person, shows books at once, and takes several requests', async () => {
-  const { db, say, asked } = world();
-  const r = await say('dana', 'Join SAMSAM22', { isNew: true });
+test('a friend link connects a new person and links to every book', async () => {
+  const { db, say, deps } = world();
+  deps.findBooks = async (_u, { title }) => ({ mine: [{ book_id: 's5', title, owner: 'Sam', source: 'friend', status: 'available' }], elsewhere: 0 });
+  const r = await say('dana', joinText('SAMSAM22', 'en', { from: 'Sam' }), { isNew: true });
   assert.match(r[0], /^Hi Dana, I'm Dewey/);
-  assert.match(r[0], /You and Sam are connected/);
-  assert.match(r[0], /Sam has 6 books you can borrow:\n1\. Sam 6\n/);
-  assert.match(r[0], /"more" for 1 more/);
-  assert.doesNotMatch(r[0], /Lent|Private|https?:/);
-  assert.match(r[1], /send me a photo/);
+  assert.match(r[0], /You and Sam are now connected/);
+  assert.match(r[0], /all 6 books you can borrow from Sam: https:\/\/shelf\.is\/s\/\w{12}\n/);
+  assert.doesNotMatch(r[0], /1\. |more/);
+  assert.match(r[1].text || r[1], /send me a photo/);
   assert.equal(db.Connection.rows.length, 1);
   assert.equal(db.Notification.rows[0].recipient_email, 'sam@x.com');
+  assert.match((await say('dana', 'Sam 5'))[0], /Sam has Sam 5\. Want me to ask/); // a bare title
 
+  assert.match((await say('dana', 'join samsam22'))[0], /already connected/); // links sent earlier
+  assert.doesNotMatch((await say('dana', 'how does this work?'))[0], /Want me to ask/);
+  assert.equal(db.Connection.rows.length, 1);
+  assert.match((await say('dana', 'undo'))[0], /no longer connected/);
+  assert.equal(db.Connection.rows.length, 0);
+});
+
+test('a friend with no books yet: no link', async () => {
+  const { db, say } = world();
+  db.Book.rows.length = 0;
+  const r = await say('dana', 'Join SAMSAM22', { isNew: true });
+  assert.match(r[0], /Sam hasn't added any books yet/);
+  assert.doesNotMatch(r[0], /https?:/);
+});
+
+test('"books" lists a few in the chat, takes several requests, and links to the rest', async () => {
+  const { say, asked } = world();
+  await say('dana', 'Join SAMSAM22');
+  const [list] = await say('dana', 'books');
+  assert.match(list, /6 books you can borrow:\n1\. Sam 6 /);
+  assert.match(list, /"more" for 1 more[^]*see all 6 with their covers: https:/);
   assert.match((await say('dana', 'more'))[0], /^6\. Sam 1/);
   assert.match((await say('dana', '6'))[0], /Asked sam for Sam 1/);
   assert.match((await say('dana', '2'))[0], /Asked sam for Sam 5/);
   assert.deepEqual(asked, ['s1', 's5']);
+});
 
-  assert.match((await say('dana', 'join samsam22'))[0], /already connected/);
-  assert.equal(db.Connection.rows.length, 1);
-  assert.match((await say('dana', 'undo'))[0], /no longer connected/);
-  assert.equal(db.Connection.rows.length, 0);
+test('the page of books opens on one device, only while they are connected, and for a week', async () => {
+  const { db, say } = world();
+  const link = async (text) => (await say('dana', text))[0].match(/\/s\/(\w{12})/)[1];
+  const mine = 'a'.repeat(36), other = 'b'.repeat(36);
+  const id = await link('Join SAMSAM22');
+  const page = await openBookPage(db, { id, device: mine });
+  assert.equal(page.status, 'ok');
+  assert.equal(page.name, 'Sam');
+  assert.equal(page.books.length, 6);
+  assert.deepEqual(Object.keys(page.books[0]), ['title', 'author', 'owner', 'cover']);
+  assert.doesNotMatch(JSON.stringify(page), /@|Lent|Private/);
+
+  assert.deepEqual(await openBookPage(db, { id, device: other }), { status: 'other_device' });
+  assert.equal((await openBookPage(db, { id, device: mine })).status, 'ok');
+  assert.equal((await openBookPage(db, { id: `${id.slice(0, 6)}aaaaaa`, device: other })).status, 'expired');
+  assert.equal((await openBookPage(db, { id, device: mine }, Date.now() + 8 * 24 * 3600 * 1000)).status, 'expired');
+
+  const group = await link('Join GRPGRP33');
+  assert.equal((await openBookPage(db, { id: group, device: mine })).name, 'Tuesday Club');
+  assert.equal((await openBookPage(db, { id, device: mine })).status, 'ok'); // the first link still works
+
+  await say('dana', 'remove sam');
+  assert.deepEqual(await openBookPage(db, { id, device: mine }), { status: 'gone' });
+  await say('dana', 'leave tuesday club');
+  assert.deepEqual(await openBookPage(db, { id: group, device: mine }), { status: 'gone' });
+});
+
+test('the invite page opens WhatsApp with a message that explains itself', async () => {
+  const { db } = world();
+  const typed = async (code) => decodeURIComponent((await joinPage(db, code)).chatUrl.split('text=')[1]);
+  assert.match(await typed('samsam22'), /^Hi Dewey! Sam invited me to Shelf\. My invite code is SAMSAM22$/);
+  assert.match(await typed('GRPGRP33'), /join Tuesday Club on Shelf\. My invite code is GRPGRP33$/);
+  assert.match(await typed('ZZZZZZ99'), /^Hi Dewey! I was invited to Shelf/);
+  assert.equal(await joinPage(db, '<script>'), null);
+  db.User.rows[0].locale = 'he';
+  assert.match(await typed('SAMSAM22'), /^היי דיואי! קיבלתי הזמנה ל-Shelf מ-Sam\. קוד ההזמנה שלי: SAMSAM22$/);
+  db.LendingGroup.rows[0].name = '"><img src=x>';
+  assert.doesNotMatch(render(await joinPage(db, 'GRPGRP33')), /<img/);
 });
 
 test('the person whose link it was can remove whoever used it', async () => {
@@ -122,7 +191,8 @@ test('a group link joins only the group, without making friends or showing phone
   const { db, say } = world();
   const r = await say('dana', 'Join GRPGRP33', { isNew: true });
   assert.match(r[0], /You're in Tuesday Club, with 3 members/);
-  assert.match(r[0], /1\. Sam 6 \(sam\)\n2\. Ari 1 \(ari\)/); // owners take turns
+  assert.match(r[0], /all 7 books you can borrow: https:/);
+  assert.match((await say('dana', 'books'))[0], /1\. Sam 6 \(sam, Tuesday Club\)\n2\. Ari 1 \(ari, Tuesday Club\)/); // owners take turns
   assert.equal(db.Connection.rows.length, 0);
   assert.equal(publicEmail('972541234567@phone.shelf.is', 'sam@x.com'), '');
   assert.equal(publicEmail('972541234567@phone.shelf.is', '972541234567@phone.shelf.is'), '972541234567@phone.shelf.is');
@@ -152,7 +222,7 @@ test('starting a group gives a message to forward, and its link works', async ()
   assert.match((await say('ari', 'start a group'))[0], /What should the group be called/);
   const r = await say('ari', 'Sunday Readers');
   assert.match(r[0], /Sunday Readers is ready/);
-  const code = r[1].match(/wa\.me\/\d+\?text=Join%20(\w{8})$/)[1];
+  const code = r[1].match(/shelf\.is\/join\/(\w{8})$/)[1];
   await say('dana', `Join ${code}`);
   assert.ok(db.GroupMembership.rows.some((m) => m.group_name === 'Sunday Readers' && m.user_name === 'Dana Levi'));
 });
@@ -160,14 +230,14 @@ test('starting a group gives a message to forward, and its link works', async ()
 test('only admins hand out the group link, and the only admin cannot leave', async () => {
   const { say } = world();
   assert.match((await say('ari', 'invite to Tuesday Club'))[0], /Only an admin/);
-  assert.match((await say('sam', 'invite to Tuesday Club'))[1], /Join%20GRPGRP33/);
+  assert.match((await say('sam', 'invite to Tuesday Club'))[1], /join\/GRPGRP33/);
   assert.match((await say('sam', 'leave Tuesday Club'))[0], /only admin/);
 });
 
 test('a new link replaces the old one', async () => {
   const { say } = world();
-  assert.match((await say('sam', 'invite'))[1], /Join%20SAMSAM22/);
-  assert.match((await say('sam', 'invite'))[1], /Join%20SAMSAM22/);
+  assert.match((await say('sam', 'invite'))[1], /join\/SAMSAM22/);
+  assert.match((await say('sam', 'invite'))[1], /join\/SAMSAM22/);
   assert.doesNotMatch((await say('sam', 'new link'))[1], /SAMSAM22/);
   assert.match((await say('dana', 'Join SAMSAM22'))[0], /doesn't work anymore/);
 });
@@ -179,7 +249,7 @@ test('after the first books are in, Dewey offers the invite once', async () => {
   deps.addBooks = async (_u, books) => ({ added: books, failed: [] });
   const first = await say('dana', '', { images: [{ url: 'x' }], isNew: true });
   assert.equal(first.length, 3);
-  assert.match(first[2], /wa\.me/);
+  assert.match(first[2], /shelf\.is\/join\//);
   assert.equal((await say('dana', '', { images: [{ url: 'x' }] })).length, 1);
 });
 
@@ -188,12 +258,11 @@ test('the whole flow works in Hebrew', async () => {
   const he = /[\u0590-\u05FF]/;
   const started = await say('ari', 'לפתוח קבוצה בשם קוראים ביחד');
   assert.match(started[0], /הקבוצה קוראים ביחד מוכנה/);
-  const text = decodeURIComponent(started[1].match(/text=(\S+)$/)[1]);
-  assert.match(text, /^הצטרפות [A-Z0-9]{8}$/);
+  const text = joinText(started[1].match(/join\/(\w{8})$/)[1], 'he', { group: 'קוראים ביחד' });
   const joined = await say('dana', text, { isNew: true });
   assert.match(joined[0], /^היי Dana, אני דיואי/);
-  assert.match(joined[0], /1\. Ari 1 \(ari\)/);
-  assert.match(joined[1], he);
+  assert.match(joined[0], /זה הספר שאפשר לקחת: https/);
+  assert.match(joined[1].text || joined[1], he);
   assert.equal(states.dana.lang, 'he');
   // An English link doesn't switch someone who already writes in Hebrew.
   assert.match((await say('dana', 'Join SAMSAM22'))[0], /מחוברים עכשיו/);

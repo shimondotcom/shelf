@@ -13,15 +13,38 @@ function newCode() {
   }
 }
 function readJoinCode(text) {
-  const m = String(text || "").trim().match(/^(?:(?:hi|hey|hello|היי|הי|שלום)?[\s,!]*(?:dewey|דיואי)?[\s,!]*)?(?:join|הצטרפות)[\s:]+([a-z0-9]{8})(?![a-z0-9])/i);
+  const t = String(text || "").trim();
+  const m = t.match(/^(?:(?:hi|hey|hello|היי|הי|שלום)?[\s,!]*(?:dewey|דיואי)?[\s,!]*)?(?:join|הצטרפות)[\s:]+([a-z0-9]{8})(?![a-z0-9])/i) || t.match(/(?:\bcode|קוד(?: ההזמנה)?(?: שלי)?)(?:\s+(?:is|הוא))?[\s:"“״*]+([a-z0-9]{8})(?![a-z0-9])/i) || t.match(/(?<![A-Za-z0-9-])(?=[A-Z0-9]*[A-Z])([A-HJKMNP-Z2-9]{8})(?![A-Za-z0-9-])/);
   return m && /\d/.test(m[1]) ? m[1].toUpperCase() : null;
 }
-const joinLink = (code, locale = "en") => `https://wa.me/${DEWEY_NUMBER()}?text=${encodeURIComponent(`${locale === "he" ? "\u05D4\u05E6\u05D8\u05E8\u05E4\u05D5\u05EA" : "Join"} ${code}`)}`;
+const plain = (s) => String(s || "").replace(/[\u{10000}-\u{10FFFF}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
+const firstName = (user) => plain(publicName(user.full_name, "")).split(" ")[0];
+function joinText(code, locale = "en", { from = "", group = "" } = {}) {
+  const [name, club] = [plain(from), plain(group)];
+  if (locale === "he") {
+    const why2 = club ? `\u05D0\u05E9\u05DE\u05D7 \u05DC\u05D4\u05E6\u05D8\u05E8\u05E3 \u05DC"${club}" \u05D1-Shelf` : `\u05E7\u05D9\u05D1\u05DC\u05EA\u05D9 \u05D4\u05D6\u05DE\u05E0\u05D4 \u05DC-Shelf${name ? ` \u05DE${/^[א-ת]/.test(name) ? "" : "-"}${name}` : ""}`;
+    return `\u05D4\u05D9\u05D9 \u05D3\u05D9\u05D5\u05D0\u05D9! ${why2}. \u05E7\u05D5\u05D3 \u05D4\u05D4\u05D6\u05DE\u05E0\u05D4 \u05E9\u05DC\u05D9: ${code}`;
+  }
+  const why = club ? `I'd like to join ${club} on Shelf` : name ? `${name} invited me to Shelf` : "I was invited to Shelf";
+  return `Hi Dewey! ${why}. My invite code is ${code}`;
+}
+const joinLink = (code) => `${Deno.env.get("APP_URL") || "https://shelf.is"}/join/${code}`;
+async function joinPage(entities, rawCode) {
+  const code = String(rawCode || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{8}$/.test(code)) return null;
+  const { inviter, group } = await findCode(entities, code);
+  const [host] = inviter ? [inviter] : group ? await entities.User.filter({ email: group.owner_email }, null, 1) : [];
+  const locale = host?.agent_state?.lang === "he" || !host?.agent_state?.lang && host?.locale === "he" ? "he" : "en";
+  const from = inviter && !inviter.disabled ? firstName(inviter) : "";
+  const club = group?.join_link_active ? plain(group.name) : "";
+  const text = encodeURIComponent(joinText(code, locale, { from, group: club }));
+  return { locale, from, group: club, chatUrl: `https://wa.me/${DEWEY_NUMBER()}?text=${text}` };
+}
 const friendMessage = (code, locale = "en") => locale === "he" ? `\u{1F4DA} \u05D1\u05D5\u05D0\u05D5 \u05E0\u05E9\u05D0\u05D9\u05DC \u05E1\u05E4\u05E8\u05D9\u05DD \u05D0\u05D7\u05D3 \u05DC\u05E9\u05E0\u05D9 \u05D1-Shelf. \u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05DB\u05D0\u05DF \u05D5\u05E9\u05D5\u05DC\u05D7\u05D9\u05DD \u05D0\u05EA \u05D4\u05D4\u05D5\u05D3\u05E2\u05D4, \u05D5\u05E0\u05D5\u05DB\u05DC \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05D7\u05D3 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8\u05D9\u05DD \u05E9\u05DC \u05D4\u05E9\u05E0\u05D9. \u05D1\u05DC\u05D9 \u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4:
-${joinLink(code, "he")}` : `\u{1F4DA} Let's borrow each other's books on Shelf. Tap this and press send, and we'll see each other's books. No app needed:
+${joinLink(code)}` : `\u{1F4DA} Let's borrow each other's books on Shelf. Tap this and press send, and we'll see each other's books. No app needed:
 ${joinLink(code)}`;
 const groupMessage = (code, name, locale = "en") => locale === "he" ? `\u{1F4DA} \u05D1\u05D5\u05D0\u05D5 \u05E0\u05E9\u05D0\u05D9\u05DC \u05E1\u05E4\u05E8\u05D9\u05DD \u05D0\u05D7\u05D3 \u05DC\u05E9\u05E0\u05D9! \u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05DB\u05D0\u05DF \u05D5\u05E9\u05D5\u05DC\u05D7\u05D9\u05DD \u05D0\u05EA \u05D4\u05D4\u05D5\u05D3\u05E2\u05D4 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05E6\u05D8\u05E8\u05E3 \u05DC"${name}" \u05D1-Shelf. \u05D1\u05DC\u05D9 \u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4. \u05D7\u05D1\u05E8\u05D9 \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 \u05E8\u05D5\u05D0\u05D9\u05DD \u05D0\u05EA \u05D4\u05E9\u05DE\u05D5\u05EA \u05D5\u05D4\u05E1\u05E4\u05E8\u05D9\u05DD \u05E9\u05DC \u05DB\u05D5\u05DC\u05DD:
-${joinLink(code, "he")}` : `\u{1F4DA} Let's lend each other books! Tap this and press send to join "${name}" on Shelf. No app needed. Members see each other's names and books:
+${joinLink(code)}` : `\u{1F4DA} Let's lend each other books! Tap this and press send to join "${name}" on Shelf. No app needed. Members see each other's names and books:
 ${joinLink(code)}`;
 async function friendInvite(entities, user, { reset = false } = {}) {
   const fresh = await entities.User.get(user.id);
@@ -31,7 +54,7 @@ async function friendInvite(entities, user, { reset = false } = {}) {
     await entities.User.update(user.id, { dewey_code: code });
   }
   const locale = user.lang || user.locale;
-  return { url: joinLink(code, locale), message: friendMessage(code, locale) };
+  return { url: joinLink(code), message: friendMessage(code, locale) };
 }
 async function groupInvite(entities, group, locale = "en") {
   let code = group.dewey_code;
@@ -39,7 +62,7 @@ async function groupInvite(entities, group, locale = "en") {
     code = newCode();
     await entities.LendingGroup.update(group.id, { dewey_code: code });
   }
-  return { url: joinLink(code, locale), message: groupMessage(code, group.name, locale) };
+  return { url: joinLink(code), message: groupMessage(code, group.name, locale) };
 }
 async function findCode(entities, code) {
   const [users, groups] = await Promise.all([
@@ -67,7 +90,7 @@ async function joinByCode(entities, user, code) {
   if (inviter && !inviter.disabled) {
     if (sameEmail(inviter.email, user.email)) return { kind: "self" };
     const name = publicName(inviter.full_name || inviter.username, "your friend");
-    const result = { kind: "friend", name, email: inviter.email };
+    const result = { kind: "friend", id: inviter.id, name, email: inviter.email };
     const existing = (await connectionsOf(entities, user.email)).find((c) => sameEmail(c.email, inviter.email));
     if (existing?.status === "accepted") return { ...result, already: true };
     const connection = existing ? await entities.Connection.update(existing.id, { status: "accepted" }) : await entities.Connection.create({
@@ -132,6 +155,7 @@ async function availableBooks(entities, user, scope = {}) {
         book_id: b.id,
         title: b.title,
         author: b.author || "",
+        cover: b.cover_image || "",
         status: b.status,
         owner: publicName(b.owner_name, "A member"),
         owner_key: normEmail(b.owner_email),
@@ -174,6 +198,8 @@ export {
   groupMessage,
   joinByCode,
   joinLink,
+  joinPage,
+  joinText,
   leaveGroup,
   newCode,
   readJoinCode

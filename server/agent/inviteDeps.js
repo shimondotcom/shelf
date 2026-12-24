@@ -2,6 +2,7 @@
 import { invokeFunction } from '../client.js';
 import { normEmail } from '../shared/groups.js';
 import * as invites from '../shared/invites.js';
+import { bookPageLink } from '../shared/bookPage.js';
 
 const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 
@@ -23,6 +24,7 @@ export function inviteDeps(db) {
     joinByCode: (user, code) => invites.joinByCode(db, user, code),
     friendInvite: (user, options) => invites.friendInvite(db, user, options),
     availableBooks: (user, scope) => invites.availableBooks(db, user, scope),
+    bookPageLink: (user, scope) => bookPageLink(db, user, scope),
 
     async groupInvite(user, name) {
       const all = await memberships(user);

@@ -447,8 +447,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     said = [said, heard].filter(Boolean).join(' ');
   }
   // Answer in the language they wrote in (see lang.js).
-  // An invite link's text was written by the link, not by them: "Join" doesn't mean English.
-  const lang = chooseLang(readJoinCode(said) && !HEBREW.test(said) ? '' : said, state, who);
+  // An invite link's text was written by the link, not by them: English there doesn't mean
+  // they want English, and it can hold a Hebrew name.
+  const fromLink = readJoinCode(said) && (!HEBREW.test(said) || /\binvite code\b/i.test(said));
+  const lang = chooseLang(fromLink ? '' : said, state, who);
   state.lang = lang;
   const user = { ...who, lang };
 
@@ -469,8 +471,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // The answer to "Tell me a title or an author": a bare "Dune" is the title.
   const awaiting = state.awaiting_title;
   state.awaiting_title = false;
-  if (!wanted && awaiting && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks
-    && !/^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה)[.!? ]*$/i.test(said) && !GREETING.test(said) && !WANTS_LINK.test(said)) {
+  // After joining it's only a hint: "how does this work?" isn't a title.
+  const question = awaiting === 'maybe' && /\?|^(?:how|what|why|where|when|who|is|are|do|does|can|i|i'm|איך|מה|למה|איפה|מתי|מי|אני|האם)(?=\s|$)/i.test(said);
+  if (!wanted && awaiting && !question && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks
+    && !/^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה|yes|yeah|cool|great|wow|nice|כן|מעולה|איזה יופי)[.!? ]*$/i.test(said) && !GREETING.test(said) && !WANTS_LINK.test(said)) {
     const by = said.replace(/[?.!]+$/, '').match(/^(.+?)\s+(?:by|מאת|של)\s+(.+)$/i);
     wanted = by ? { title: by[1].trim(), author: by[2].trim() } : { title: said.replace(/[?.!]+$/, '').trim(), author: '' };
   }
