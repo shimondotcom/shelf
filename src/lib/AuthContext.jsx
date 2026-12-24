@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback, useRef } from 'react';
 import { api, supabase } from '@/api/client';
 import { hasChosenLanguage, isLanguage, lang, setLanguage } from '@/i18n';
 
@@ -23,21 +23,33 @@ export const AuthProvider = ({ children }) => {
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState(null);
 
+  const loadedAs = useRef(null); // auth id of the person in `user`
+  const latestCheck = useRef(0);
+
   const checkUserAuth = useCallback(async () => {
+    // A newer check replaces this one, so the page is drawn once, with the latest answer.
+    const check = ++latestCheck.current;
+    const replaced = () => check !== latestCheck.current;
+    loadedAs.current = null;
     setIsLoadingAuth(true);
     setAuthError(null);
     try {
-      if (!(await api.auth.isAuthenticated())) {
+      const signedIn = await api.auth.isAuthenticated();
+      if (replaced()) return;
+      if (!signedIn) {
         setUser(null);
         setIsAuthenticated(false);
         return;
       }
       const currentUser = await api.auth.me();
+      if (replaced()) return;
+      loadedAs.current = currentUser.auth_user_id;
       setUser(currentUser);
       setIsAuthenticated(true);
       // The login page is about to move on; the page it opens does this instead.
       if (window.location.pathname !== '/login') syncLanguage(currentUser);
     } catch (error) {
+      if (replaced()) return;
       console.error('User auth check failed:', error);
       setUser(null);
       setIsAuthenticated(false);
@@ -45,19 +57,23 @@ export const AuthProvider = ({ children }) => {
         setAuthError({ type: 'auth_required', message: error.message });
       }
     } finally {
-      setIsLoadingAuth(false);
+      if (!replaced()) setIsLoadingAuth(false);
     }
   }, []);
 
   useEffect(() => {
     checkUserAuth();
-    const { data } = supabase.auth.onAuthStateChange((event) => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      // Supabase also sends SIGNED_IN each time the tab is shown again. Checking the same
+      // person again would take the whole page down and load it from scratch.
+      if (event === 'SIGNED_IN' && loadedAs.current && loadedAs.current === session?.user?.id) return;
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') checkUserAuth();
     });
     return () => data.subscription.unsubscribe();
   }, [checkUserAuth]);
 
   const logout = (shouldRedirect = true) => {
+    loadedAs.current = null;
     setUser(null);
     setIsAuthenticated(false);
     api.auth.logout(shouldRedirect ? '/' : undefined);

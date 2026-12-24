@@ -25,6 +25,7 @@ import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
 import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { loadNavBadges, setNavBadge, useNavBadges } from "@/lib/navBadges";
+import { useOnReturn } from "@/hooks/useOnReturn";
 import { dashboardTab } from "@/lib/navigation";
 import LanguageToggle from "@/components/LanguageToggle";
 import { t } from "@/i18n";
@@ -260,8 +261,10 @@ export default function Dashboard() {
     closeTour("my-library");
   };
 
+  useOnReturn(() => { if (currentUser?.email) loadLibraries({ silent: true }); });
+
   const handleRefresh = async () => {
-    await Promise.all([loadLibraries(), loadNavBadges(currentUser.email)]);
+    await Promise.all([loadLibraries({ silent: true }), loadNavBadges(currentUser.email)]);
   };
 
   if (loading) {

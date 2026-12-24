@@ -11,7 +11,6 @@ import Logo from "@/components/brand/Logo";
 import ShelfIllustration from "@/components/landing/ShelfIllustration";
 import TextDewey, { TextDeweyButton } from "@/components/landing/TextDewey";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/lib/AuthContext";
 import { api } from "@/api/client";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -256,7 +255,6 @@ function FaqItem({ q, a }) {
 
 export default function Home() {
   const navigate = useNavigate();
-  const { isAuthenticated, isLoadingAuth } = useAuth();
   const CACHE_KEY = "shelf_recent_books";
 
   const getCached = () => {
@@ -284,10 +282,6 @@ export default function Home() {
       if (res.data?.totalBooks != null) setStats(res.data);
     }).catch(console.error);
   }, []);
-
-  useEffect(() => {
-    if (!isLoadingAuth && isAuthenticated) navigate("/dashboard", { replace: true });
-  }, [isAuthenticated, isLoadingAuth, navigate]);
 
   const features = stats?.deposits ? [...FEATURES.slice(0, -1), DEPOSIT_FEATURE] : FEATURES;
   // Right after "What if a book doesn't come back?".
