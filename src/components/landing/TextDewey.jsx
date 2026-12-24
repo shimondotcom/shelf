@@ -6,6 +6,13 @@ import { lang, t } from "@/i18n";
 import { DEWEY_PHONE, DEWEY_URL } from "@/lib/dewey";
 import { cn } from "@/lib/utils";
 
+// The first message is already typed in, in the visitor's language: Dewey answers in
+// the language people write to him in. DeweyQr.jsx holds the same links as QR codes.
+const CHAT_URLS = {
+  en: DEWEY_URL,
+  he: `${DEWEY_URL.split("?")[0]}?text=${encodeURIComponent("היי דיואי")}`,
+};
+
 // Dewey's side is worded like his real replies (server/agent/conversation.js, find.js).
 // He only writes in English for now, so the example chat isn't translated.
 const CHAT = [
@@ -40,7 +47,7 @@ function BackCoversPhoto() {
 export function TextDeweyButton({ className, ...props }) {
   return (
     <Button size="lg" className={cn("h-12 rounded-full px-7 text-base gap-2", className)} asChild {...props}>
-      <a href={DEWEY_URL} target="_blank" rel="noopener noreferrer">
+      <a href={CHAT_URLS[lang]} target="_blank" rel="noopener noreferrer">
         <MessageCircle className="w-4 h-4" /> {t("Text Dewey on WhatsApp")}
       </a>
     </Button>
