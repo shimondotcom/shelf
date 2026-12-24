@@ -891,6 +891,7 @@ export const messages = {
   "Your Profile": "आपकी प्रोफ़ाइल",
   "Display Name": "दिखने वाला नाम",
   "Your shelf link": "आपकी शेल्फ़ का लिंक",
+  "Someone already has that shelf link. Try another one.": "यह लिंक किसी और के पास है। कोई दूसरा आज़माएँ।",
   "It's on WhatsApp": "यह WhatsApp पर है",
   "Connected to <0>{phone}</0>. Book owners see this number when you ask to borrow.": "<0>{phone}</0> से जुड़ा है। किताब माँगने पर मालिक को यह नंबर दिखता है।",
   "Borrow requests and due dates": "किताब के अनुरोध और लौटाने की तारीखें",

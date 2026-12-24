@@ -991,6 +991,7 @@ export const messages = {
   "Your Profile": "הפרופיל שלכם",
   "Display Name": "שם תצוגה",
   "Your shelf link": "הקישור למדף שלכם",
+  "Someone already has that shelf link. Try another one.": "הקישור הזה כבר תפוס. נסו קישור אחר.",
   "It's on WhatsApp": "המספר ב-WhatsApp",
   "Connected to <0>{phone}</0>. Book owners see this number when you ask to borrow.": "מחובר למספר <0>{phone}</0>. בעלי ספרים רואים את המספר הזה כשאתם מבקשים לשאול.",
   "Borrow requests and due dates": "בקשות השאלה ומועדי החזרה",

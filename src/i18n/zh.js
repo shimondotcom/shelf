@@ -891,6 +891,7 @@ export const messages = {
   "Your Profile": "你的个人资料",
   "Display Name": "显示名称",
   "Your shelf link": "你的书架链接",
+  "Someone already has that shelf link. Try another one.": "这个链接已被使用，请换一个。",
   "It's on WhatsApp": "这是 WhatsApp 号码",
   "Connected to <0>{phone}</0>. Book owners see this number when you ask to borrow.": "已连接到 <0>{phone}</0>。你申请借书时，主人会看到这个号码。",
   "Borrow requests and due dates": "借阅申请和归还日期",

@@ -891,6 +891,7 @@ export const messages = {
   "Your Profile": "Votre profil",
   "Display Name": "Nom affiché",
   "Your shelf link": "Le lien de votre étagère",
+  "Someone already has that shelf link. Try another one.": "Ce lien est déjà pris. Essayez-en un autre.",
   "It's on WhatsApp": "Il est sur WhatsApp",
   "Connected to <0>{phone}</0>. Book owners see this number when you ask to borrow.": "Relié au <0>{phone}</0>. Les propriétaires voient ce numéro quand vous demandez un livre.",
   "Borrow requests and due dates": "Demandes d'emprunt et dates de retour",

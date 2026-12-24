@@ -41,6 +41,7 @@ export default function ProfileDetails() {
   const set = (key, value) => {
     setEdits((e) => ({ ...e, [key]: value }));
     setStatus("idle");
+    setError("");
   };
 
   // A connected WhatsApp number already is the contact number, and has its own row in the
@@ -66,7 +67,10 @@ export default function ProfileDetails() {
       setTimeout(() => setStatus((s) => (s === "saved" ? "idle" : s)), 2000);
     } catch (err) {
       console.error("Could not save the profile", err);
-      setError(t("Something went wrong. Please try again."));
+      // 23505: the database already has that username
+      setError(err.data?.code === "23505"
+        ? t("Someone already has that shelf link. Try another one.")
+        : t("Something went wrong. Please try again."));
       setStatus("idle");
     }
   };
