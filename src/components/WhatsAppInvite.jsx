@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { t } from "@/i18n";
 
+// WhatsApp on a computer garbles emoji in a share link, and a group's name can have one.
+const withoutEmoji = (text) => text.replace(/ ?[\u{10000}-\u{10FFFF}]\u{FE0F}?/gu, "");
+
 // The same invite Dewey hands out in the chat: a message with a link that opens WhatsApp.
 // Pressing send there creates the person's account and connects them, with no approval
 // step. With groupId it's the group's link, otherwise your own, which shows right away.
@@ -66,7 +69,7 @@ export default function WhatsAppInvite({ groupId }) {
         <>
           <p dir="auto" className="text-sm whitespace-pre-wrap break-words bg-accent/40 border border-border rounded-xl p-3 mb-3">{message}</p>
           <div className="flex flex-wrap gap-2">
-            <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer">
+            <a href={`https://wa.me/?text=${encodeURIComponent(withoutEmoji(message))}`} target="_blank" rel="noopener noreferrer">
               <Button type="button" className="gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90">
                 <MessageCircle className="w-4 h-4" /> {t("Share on WhatsApp")}
               </Button>
