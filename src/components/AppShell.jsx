@@ -3,10 +3,12 @@ import { useLocation } from "react-router-dom";
 import AppSidebar from "@/components/AppSidebar";
 import AppTopBar from "@/components/AppTopBar";
 import MobileTabBar from "@/components/MobileTabBar";
+import { FloatingDewey } from "@/components/TextDeweyLink";
 import { useAuth } from "@/lib/AuthContext";
 import { useOnReturn } from "@/hooks/useOnReturn";
 import { loadNavBadges } from "@/lib/navBadges";
 import { useShowsSidebar } from "@/lib/navigation";
+import { loadWhatsAppLink } from "@/lib/whatsappLink";
 import { cn } from "@/lib/utils";
 
 // Navigation around the signed-in pages: a side menu and slim top bar from
@@ -20,7 +22,15 @@ export default function AppShell({ children }) {
     if (showsSidebar && user?.email) loadNavBadges(user.email);
   }, [showsSidebar, user?.email, pathname]);
 
-  useOnReturn(() => { if (showsSidebar && user?.email) loadNavBadges(user.email); });
+  useEffect(() => {
+    if (showsSidebar && user?.email) loadWhatsAppLink();
+  }, [showsSidebar, user?.email]);
+
+  useOnReturn(() => {
+    if (!showsSidebar || !user?.email) return;
+    loadNavBadges(user.email);
+    loadWhatsAppLink();
+  });
 
   return (
     <>
@@ -29,6 +39,7 @@ export default function AppShell({ children }) {
         {showsSidebar && <AppTopBar />}
         {children}
       </div>
+      <FloatingDewey />
       <MobileTabBar />
     </>
   );
