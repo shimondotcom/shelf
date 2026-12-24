@@ -211,7 +211,8 @@ async function startCard(api, d, stripe = stripeApi) {
   const session = await stripe("POST", "checkout/sessions", {
     mode: "setup",
     customer,
-    payment_method_types: { 0: "card" },
+    currency: d.currency,
+    allowed_payment_method_types: { 0: "card" },
     metadata: { deposit_id: d.id },
     setup_intent_data: { metadata: { deposit_id: d.id } },
     custom_text: { submit: { message: t('Nothing is charged now. By saving this card you agree that Shelf may charge it {amount} if "{title}" is not returned.', { amount: money(d.amount, d.currency), title: String(d.book_title || "").slice(0, 200) }) } },
@@ -296,7 +297,7 @@ async function charge(api, d, stripe = stripeApi) {
         currency: d.currency,
         customer: d.stripe_customer_id,
         payment_method: d.stripe_payment_method_id,
-        payment_method_types: { 0: "card" },
+        allowed_payment_method_types: { 0: "card" },
         off_session: "true",
         confirm: "true",
         description: `Deposit for a book that wasn't returned: ${d.book_title}`.slice(0, 500),
