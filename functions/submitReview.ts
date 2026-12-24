@@ -26,7 +26,7 @@ async function sendEmail({ to, subject, html }) {
 // Branded review email built on the shared Shelf layout. Includes a CTA button
 // so the recipient can jump straight to where the review is visible.
 // `introHtml` is trusted HTML (callers escape dynamic values).
-function buildReviewEmail({ kit, recipientName, subtitle, introHtml, bookTitle, rating, comment, ctaUrl, ctaLabel, preheader }) {
+function buildReviewEmail({ kit, recipientName, subtitle, introHtml, bookTitle, rating, comment, ctaUrl, ctaLabel, preheader, noteHtml = '' }) {
   const { t, renderEmail, greeting, bookCard, quote } = kit;
   return renderEmail({
     preheader,
@@ -37,7 +37,8 @@ function buildReviewEmail({ kit, recipientName, subtitle, introHtml, bookTitle, 
       paragraph(introHtml) +
       stars(rating) +
       (bookTitle ? bookCard({ title: bookTitle, label: t("For the book") }) : '') +
-      (comment ? quote(comment) : ''),
+      (comment ? quote(comment) : '') +
+      noteHtml,
     cta: { label: ctaLabel, url: ctaUrl },
   });
 }
@@ -199,11 +200,11 @@ export default async function(req) {
 
     // Best-effort email to both parties, sent via Resend with the branded
     // HTML template used across Shelf's transactional emails. Each message
-    // includes a button linking to the recipient's profile, where their
-    // borrower reviews are visible. A review is a direct consequence of a
+    // includes a button to Past loans on the Lending page, where ratings are
+    // visible. A review is a direct consequence of a
     // loan the recipient participated in, so we treat it as transactional —
     // it is still sent to users who opted out of marketing digests.
-    const profileUrl = `${appUrl}/profile`;
+    const pastLoansUrl = `${appUrl}/dashboard?tab=lending`;
     try {
       if (hasInbox(reviewee_email) && !(await shouldSkipEmail(api, reviewee_email, "transactional"))) {
         const kit = emailKit(await emailLang(api, reviewee_email, reviewer_email));
@@ -225,8 +226,9 @@ export default async function(req) {
             bookTitle: book_title || '',
             rating,
             comment: comment || '',
-            ctaUrl: profileUrl,
-            ctaLabel: t("See your reviews"),
+            ctaUrl: pastLoansUrl,
+            ctaLabel: t("See your past loans"),
+            noteHtml: paragraph(t("Rated the book yet? You'll find it on your Lending page, under Past loans.")),
           }),
         });
       }
@@ -252,8 +254,8 @@ export default async function(req) {
               bookTitle: book_title || '',
               rating,
               comment: '',
-              ctaUrl: `${appUrl}/dashboard`,
-              ctaLabel: t("Go to your Shelf"),
+              ctaUrl: pastLoansUrl,
+              ctaLabel: t("See your past loans"),
             }),
           });
         }

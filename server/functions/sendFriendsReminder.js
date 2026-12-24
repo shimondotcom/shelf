@@ -3,6 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
 import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
+import { hasInbox } from "../shared/whatsappAlerts.js";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const MIN_FRIENDS = 3;
 async function sendTranslated(api, user, recipientName) {
@@ -17,7 +18,7 @@ async function sendTranslated(api, user, recipientName) {
       heading: t("Shelf is better with friends"),
       bodyHtml: greeting(recipientName) + paragraph(t("We've noticed you've been exploring your Shelf library, but it looks like you haven't connected with many friends yet.")) + paragraph(t("Shelf really comes to life when you can browse, borrow, and lend books within your own circle. Having just a few friends connected makes it much easier to find your next great read or share your own collection.")),
       cta: { label: t("Add your friends"), url: `${appUrl}/friends` },
-      afterCtaHtml: paragraph(t("It only takes a moment to send an invite. Why not add 3 of your book-loving friends today?"), { margin: "16px 0 0" }) + signoff(t("Happy reading!")),
+      afterCtaHtml: paragraph(t("The quickest way is WhatsApp: get your invite message on the Friends page and send it to 3 friends who love books. They tap the link and press send, and you're connected."), { margin: "16px 0 0" }) + signoff(t("Happy reading!")),
       footerNote: t("You're receiving this because you recently joined Shelf.")
     }), user.email)
   });
@@ -38,7 +39,7 @@ var stdin_default = (async (req) => {
     let emailsSent = 0;
     let skipped = 0;
     for (const user of allUsers) {
-      if (!user.email || !user.created_date) {
+      if (!hasInbox(user.email) || !user.created_date) {
         skipped++;
         continue;
       }

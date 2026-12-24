@@ -241,3 +241,20 @@ test('deposit buttons only work for the person they were sent to', async () => {
   await tap(sam, 'deposit:returned:d1');
   assert.equal(invoked[2][1].action, 'returned');
 });
+
+test('loan emails mention a deposit only while it is active', async () => {
+  const { emailKit } = await import('../server/shared/emailLanguage.js');
+  const note = (d, role, lang = 'en') => dep.depositNote(apiFor(memory({ Deposit: [d] })), book, role, emailKit(lang));
+  const borrower = await note(active, 'borrower');
+  assert.match(borrower, /₪70 deposit/);
+  assert.match(borrower, /7 days before/);
+  assert.match(borrower, /\/deposit\/d1/);
+  assert.match(await note(active, 'lender'), /from December 15, 2026/);
+  assert.match(await note(active, 'lender', 'he'), /פיקדון/);
+  assert.equal(await note({ ...active, status: 'claimed' }, 'borrower'), '');
+  assert.equal(await note({ ...active, borrower_email: 'someone@else.com' }, 'borrower'), '');
+  assert.equal(await dep.depositNote({}, book, 'borrower', emailKit('en')), '');
+  process.env.DEPOSITS_ENABLED = '';
+  assert.equal(await note(active, 'borrower'), '');
+  process.env.DEPOSITS_ENABLED = 'true';
+});

@@ -3,6 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
+import { depositNote } from "../shared/deposits.js";
 import { hasInbox } from "../shared/whatsappAlerts.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -48,7 +49,8 @@ var stdin_default = (async (req) => {
       const lenderEmail = lib?.owner_email;
       if (book.due_date !== soonStr && book.due_date >= todayStr) continue;
       const dateOptions = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
-      const { t, tn, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = emailKit(await emailLang(api, book.borrower_email, lenderEmail));
+      const kit = emailKit(await emailLang(api, book.borrower_email, lenderEmail));
+      const { t, tn, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = kit;
       const lenderName = lib?.owner_name || t("your friend");
       const dueDateFormatted = formatDate(book.due_date, dateOptions);
       if (book.due_date === soonStr) {
@@ -64,14 +66,15 @@ var stdin_default = (async (req) => {
               author: book.author,
               cover: book.cover_image,
               metaHtml: [t("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }), t("Borrowed from {lenderName}", { lenderName: esc(lenderName) })]
-            }) + paragraph(t("If you need more time, you can request an extension right from Shelf. {lenderName} gets a prompt to approve it.", { lenderName: esc(lenderName) })),
-            cta: { label: t("Request an extension"), url: `${appUrl}/dashboard?tab=borrowed-books` },
+            }) + await depositNote(api, book, "borrower", kit) + paragraph(t("If you need more time, you can request an extension right from Shelf. {lenderName} gets a prompt to approve it.", { lenderName: esc(lenderName) })),
+            cta: { label: t("Request an extension"), url: `${appUrl}/dashboard?tab=lending` },
             afterCtaHtml: signoff(t("Happy reading!"))
           })
         });
         sent++;
         if (lenderEmail) {
-          const { t: t2, tn: tn2, subjectLine: subjectLine2, formatDate: formatDate2, renderEmail: renderEmail2, greeting: greeting2, bookCard: bookCard2 } = emailKit(await emailLang(api, lenderEmail));
+          const kit2 = emailKit(await emailLang(api, lenderEmail));
+          const { t: t2, tn: tn2, subjectLine: subjectLine2, formatDate: formatDate2, renderEmail: renderEmail2, greeting: greeting2, bookCard: bookCard2 } = kit2;
           const lenderName2 = lib?.owner_name || t2("your friend");
           const dueDateFormatted2 = formatDate2(book.due_date, dateOptions);
           await sendEmail({
@@ -86,7 +89,8 @@ var stdin_default = (async (req) => {
                 author: book.author,
                 cover: book.cover_image,
                 metaHtml: [t2("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(book.borrower_name || book.borrower_email) }), t2("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted2) })]
-              })
+              }) + await depositNote(api, book, "lender", kit2),
+              cta: { label: t2("View my lent books"), url: `${appUrl}/dashboard?tab=lending` }
             })
           });
           sent++;
@@ -105,12 +109,15 @@ var stdin_default = (async (req) => {
               author: book.author,
               cover: book.cover_image,
               metaHtml: [t("Was due <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }), tn(daysOverdue, "That's {count} day ago", "That's {count} days ago")]
-            }) + paragraph(t("Please return it when you get a chance, or reach out to {lenderName} to arrange an extension.", { lenderName: esc(lenderName) })) + signoff(t("Thanks!"))
+            }) + paragraph(t("Please return it when you get a chance, or reach out to {lenderName} to arrange an extension.", { lenderName: esc(lenderName) })) + await depositNote(api, book, "borrower", kit),
+            cta: { label: t("Manage my borrowed books"), url: `${appUrl}/dashboard?tab=lending` },
+            afterCtaHtml: signoff(t("Thanks!"))
           })
         });
         sent++;
         if (lenderEmail) {
-          const { t: t2, tn: tn2, subjectLine: subjectLine2, formatDate: formatDate2, renderEmail: renderEmail2, greeting: greeting2, bookCard: bookCard2 } = emailKit(await emailLang(api, lenderEmail));
+          const kit2 = emailKit(await emailLang(api, lenderEmail));
+          const { t: t2, tn: tn2, subjectLine: subjectLine2, formatDate: formatDate2, renderEmail: renderEmail2, greeting: greeting2, bookCard: bookCard2 } = kit2;
           const lenderName2 = lib?.owner_name || t2("your friend");
           const dueDateFormatted2 = formatDate2(book.due_date, dateOptions);
           await sendEmail({
@@ -128,7 +135,8 @@ var stdin_default = (async (req) => {
                   t2("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(book.borrower_name || book.borrower_email) }),
                   tn2(daysOverdue, "<strong>{count} day overdue</strong> (was due {dueDate})", "<strong>{count} days overdue</strong> (was due {dueDate})", { dueDate: esc(dueDateFormatted2) })
                 ]
-              })
+              }) + await depositNote(api, book, "lender", kit2),
+              cta: { label: t2("View my lent books"), url: `${appUrl}/dashboard?tab=lending` }
             })
           });
           sent++;

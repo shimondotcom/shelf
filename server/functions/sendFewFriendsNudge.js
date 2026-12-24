@@ -3,6 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
 import { paragraph, callout, esc } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
+import { hasInbox } from "../shared/whatsappAlerts.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -33,8 +34,8 @@ function buildEmail({ recipientName, friendCount, kit }) {
     bodyHtml: greeting(recipientName) + paragraph(esc(intro)) + callout(
       `<div style="font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;margin:0 0 8px;">${t("Adding a friend takes seconds:")}</div>` + list([
         t("Open your <strong>Friends</strong> page."),
-        t("Type in your friend's email address."),
-        t("That's it: they're connected, and you can see each other's books.")
+        t("Under <strong>Invite on WhatsApp</strong>, get your invite message and send it to a friend. An email address works too."),
+        t("They tap the link and press send, and you can see each other's books. No app or password needed.")
       ], true).replace("margin:0 0 20px", "margin:0"),
       "green"
     ) + paragraph(tn(
@@ -61,7 +62,7 @@ var stdin_default = (async (req) => {
     let emailsSent = 0;
     let skipped = 0;
     for (const user of allUsers) {
-      if (!user.email) {
+      if (!hasInbox(user.email)) {
         skipped++;
         continue;
       }

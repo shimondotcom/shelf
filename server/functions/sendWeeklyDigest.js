@@ -3,6 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
 import { paragraph, sectionTitle, coverGrid, esc, escUrl } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
+import { hasInbox } from "../shared/whatsappAlerts.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -135,7 +136,7 @@ var stdin_default = (async (req) => {
     let eventsProcessed = 0;
     for (const email of recipientEmails) {
       const events = byRecipient[email] || [];
-      if (await shouldSkipEmail(api, email, "marketing")) {
+      if (!hasInbox(email) || await shouldSkipEmail(api, email, "marketing")) {
         for (const id of events.map((e) => e.id)) {
           await api.asServiceRole.entities.NotificationQueue.update(id, {
             status: "processed",

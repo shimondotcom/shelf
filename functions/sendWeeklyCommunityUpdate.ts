@@ -2,6 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
 import { paragraph, sectionTitle, coverGrid, esc, escUrl } from "./shared/emailLayout.ts";
 import { emailKit, userLang } from "./shared/emailLanguage.ts";
+import { hasInbox } from "./shared/whatsappAlerts.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -96,7 +97,7 @@ Deno.serve(async (req) => {
     let skipped = 0;
 
     for (const user of allUsers) {
-      if (!user.email) continue;
+      if (!hasInbox(user.email)) continue;
 
       // Find this user's friends
       const friendEmails = acceptedConnections

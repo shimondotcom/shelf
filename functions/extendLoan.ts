@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
       }
 
       // Confirm the extension back to the lender (owner).
-      if (RESEND_API_KEY && ownerEmail) {
+      if (RESEND_API_KEY && hasInbox(ownerEmail)) {
         const kit = emailKit(await emailLang(api, ownerEmail));
         const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, quote } = kit;
         const newDate = formatDate(new_due_date, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });

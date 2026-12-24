@@ -126,7 +126,7 @@ var stdin_default = (async (req) => {
               title: extensionRequest.book_title,
               metaHtml: [t("New due date: <strong>{newDate}</strong>", { newDate: esc(newDateFmt) })]
             }) + paragraph(t("Please return the book by this date. Enjoy reading!")),
-            cta: { label: t("View my borrowed books"), url: `${appUrl}/dashboard?tab=borrowed-books` }
+            cta: { label: t("View my borrowed books"), url: `${appUrl}/dashboard?tab=lending` }
           })
         });
         return Response.json({ success: true, status: "approved" });
