@@ -1,0 +1,175 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+process.env.SUPABASE_URL ||= 'https://example.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
+process.env.SUPABASE_ANON_KEY ||= 'test';
+const { handleMessage } = await import('../server/agent/conversation.js');
+const { readTask, sameName } = await import('../server/agent/tasks.js');
+const { explain, facts } = await import('../server/agent/explain.js');
+const { extendButton, handleAlertReply } = await import('../server/agent/alerts.js');
+
+const MINE = [
+  { id: 'b1', title: 'Dune', author: 'Frank Herbert', status: 'checked_out', who: 'Dana Levi', due: '2027-01-10' },
+  { id: 'b2', title: 'Emma', author: 'Jane Austen', status: 'checked_out', who: 'Sam', due: '' },
+  { id: 'b3', title: 'Sapiens: A Brief History of Humankind', author: 'Yuval Noah Harari', status: 'available', who: 'A member', due: '' },
+  { id: 'b4', title: 'Homo Deus', author: 'Yuval Noah Harari', status: 'available', who: 'A member', due: '' },
+  { id: 'b5', title: 'Diary', author: '', status: 'personal', who: 'A member', due: '' },
+];
+const BORROWED = [{ id: 'x1', title: 'Ulysses', author: '', status: 'checked_out', who: 'Noa', due: '2027-01-05' }];
+const none = { intent: 'other', topic: '', title: '', author: '', group_name: '', person: '', until: '', days: 0 };
+
+function chat({ mine = MINE, borrowed = BORROWED, requests = [], result = {}, fails = null, state = {} } = {}) {
+  let next = none;
+  const done = [];
+  const deps = {
+    today: () => '2027-01-01',
+    loadState: async () => structuredClone(state),
+    saveState: async (_u, s) => { state = JSON.parse(JSON.stringify(s)); },
+    shelfUrl: () => 'https://shelf.is/s',
+    joinByCode: async () => ({}),
+    people: async () => ({ friends: ['Dana Levi'], groups: [] }),
+    removeFriend: async (_u, name) => { done.push(['unfriend', name]); return ['Dana Levi']; },
+    findBooks: async (_u, q) => { done.push(['find', q.title]); return { mine: [], elsewhere: 0 }; },
+    classify: async () => ({ ...none, ...next }),
+    explain: async () => 'Lending is free.',
+    interpret: async () => null,
+    myBooks: async () => mine,
+    borrowedBooks: async () => borrowed,
+    shelfTotals: async () => ({ books: 1, people: 1 }),
+    openRequests: async () => requests,
+    contacts: async () => [{ id: 'c1', name: 'Dana Levi' }, { id: 'c2', name: 'Ari' }],
+    doTask: async (_u, kind, d) => { if (fails) throw Object.assign(new Error('x'), { status: fails }); done.push([kind, d.book.id, d.to?.id || d.to?.email || '', d.date || '']); return result; },
+  };
+  const say = async (text, meaning = none) => { next = meaning; return (await handleMessage({ user: { id: 'u', email: 'me@example.com' }, text }, deps)).replies[0]; };
+  return { say, done, state: () => state };
+}
+
+test('lending a book by text, after a yes', async () => {
+  const c = chat();
+  assert.equal(await c.say('I gave Dana Sapiens for two weeks', { intent: 'lend', title: 'Sapiens', person: 'Dana', days: 14 }),
+    "Mark Sapiens as lent to Dana Levi, due back January 15? I'll let them know.\nReply yes or no.");
+  assert.deepEqual(c.done, []);
+  assert.equal(await c.say('until Feb 1 is better', { intent: 'other', until: '2027-02-01' }), "Mark Sapiens as lent to Dana Levi, due back February 1? I'll let them know.\nReply yes or no.");
+  assert.match(await c.say('yes'), /^✓ Sapiens is marked as lent to Dana Levi, due back February 1\.$/);
+  assert.deepEqual(c.done, [['lend', 'b3', 'c1', '2027-02-01']]);
+});
+
+test('lending asks for the book and the person when they are missing', async () => {
+  const c = chat();
+  assert.equal(await c.say('I lent out a book', { intent: 'lend' }), 'Which book? Tell me its title.');
+  assert.match(await c.say('Homo Deus'), /^Who did you lend Homo Deus to\?\n1\. Dana Levi\n2\. Ari\nReply with a number/);
+  assert.match(await c.say('Tal tal@example.com'), /^Mark Homo Deus as lent to Tal, due back January 31\?/);
+  await c.say('yes');
+  assert.deepEqual(c.done, [['lend', 'b4', 'tal@example.com', '2027-01-31']]);
+});
+
+test('a borrow request says which book was handed over', async () => {
+  const c = chat({ requests: [{ id: 'r1', book_id: 'b4', title: 'Homo Deus', name: 'Ari', status: 'approved', due: '2027-03-01' }] });
+  assert.match(await c.say('gave Ari the book', { intent: 'lend', person: 'Ari' }), /Homo Deus as lent to Ari, due back March 1/);
+});
+
+test('returned: one, several, and the other way round', async () => {
+  const c = chat();
+  assert.equal(await c.say('she returned it', { intent: 'got_back' }), 'Which one?\n1. Dune (Dana Levi)\n2. Emma (Sam)\nReply with a number.');
+  assert.match(await c.say('1'), /Mark Dune as back from Dana Levi\?/);
+  await c.say('yes');
+  assert.match(await c.say('Sam brought it back', { intent: 'got_back', person: 'Sam' }), /Mark Emma as back from Sam\?/);
+  assert.equal(await c.say('no'), "OK, I'll leave it as it is.");
+  assert.match(await c.say('Ulysses is back', { intent: 'got_back', title: 'Ulysses' }), /Mark Ulysses as returned to Noa\?/);
+  await c.say('yes');
+  assert.deepEqual(c.done, [['got_back', 'b1', '', ''], ['gave_back', 'x1', '', '']]);
+});
+
+test('more time, from either side', async () => {
+  const c = chat();
+  assert.match(await c.say('can I keep it another week?', { intent: 'ask_time', days: 7 }), /^Ask Noa if you can keep Ulysses until January 12\?/);
+  assert.match(await c.say('yes'), /I asked Noa/);
+  assert.match(await c.say('Dana can keep Dune till March 3', { intent: 'give_time', person: 'Dana', title: 'Dune', until: '2027-03-03' }), /^Give Dana Levi until March 3 to return Dune\?/);
+  await c.say('ok');
+  assert.deepEqual(c.done, [['ask_time', 'x1', '', '2027-01-12'], ['give_time', 'b1', '', '2027-03-03']]);
+});
+
+test('reminders say so when they could not be sent', async () => {
+  for (const [sent, reply] of [[true, /I sent Dana Levi a reminder/], ['already', /already got a reminder today/], [false, /can't reach Dana Levi/]]) {
+    const c = chat({ result: { sent } });
+    assert.match(await c.say("remind Dana it's due", { intent: 'remind', person: 'Dana' }), /^Send Dana Levi a reminder about Dune\?/);
+    assert.match(await c.say('yes'), reply);
+  }
+});
+
+test('managing the shelf', async () => {
+  const c = chat();
+  assert.match(await c.say('Remove Sapiens'), /^Remove Sapiens from your shelf\? This can't be undone\./);
+  await c.say('yes');
+  assert.match(await c.say("don't lend Homo Deus", { intent: 'hide', title: 'Homo Deus' }), /^Keep Homo Deus to yourself\?/);
+  await c.say('yes');
+  assert.match(await c.say('people can borrow Diary now', { intent: 'show', title: 'Diary' }), /^Let people borrow Diary again\?/);
+  await c.say('yes');
+  assert.match(await c.say('delete Dune please', { intent: 'remove', title: 'Dune' }), /lent out right now/);
+  assert.equal(await c.say('which books do I have by Harari?', { intent: 'question', topic: 'my_books', author: 'Harari' }), 'You have 2 books by Harari:\n• Sapiens\n• Homo Deus');
+  assert.deepEqual(c.done, [['remove', 'b3', '', ''], ['hide', 'b4', '', ''], ['show', 'b5', '', '']]);
+  await c.say('remove Dana Levi');
+  assert.deepEqual(c.done.at(-1), ['unfriend', 'Dana Levi']);
+});
+
+test('a later yes, or a longer sentence starting with yes, changes nothing', async () => {
+  const c = chat();
+  await c.say('Remove Sapiens');
+  await c.say('who has Piranesi');
+  await c.say('yes');
+  await c.say('Remove Sapiens');
+  await c.say('ok how many books do I have', { intent: 'question', topic: 'my_books' });
+  await c.say('yes');
+  assert.deepEqual(c.done, [['find', 'Piranesi']]);
+});
+
+test('a book that changed in the meantime', async () => {
+  const c = chat({ fails: 409 });
+  await c.say('Remove Sapiens');
+  assert.equal(await c.say('yes'), 'That has already changed, so I left it alone.');
+});
+
+test('works while photo guesses wait for an answer', async () => {
+  const pending = [{ guess: { title: 'Momo' }, match: { title: 'Momo' } }];
+  const c = chat({ state: { pending } });
+  assert.match(await c.say('Dana returned Dune', { intent: 'got_back', person: 'Dana', title: 'Dune' }), /Mark Dune as back/);
+  await c.say('yes');
+  assert.deepEqual(c.done, [['got_back', 'b1', '', '']]);
+  assert.equal(c.state().pending.length, 1);
+});
+
+test('questions about Shelf, and thanks', async () => {
+  const c = chat();
+  assert.equal(await c.say('is this free?', { intent: 'about_shelf' }), 'Lending is free.');
+  assert.equal(await c.say('thanks so much', { intent: 'thanks' }), 'Any time 🤓');
+});
+
+test('explanations come only from the facts, and not a guess', async () => {
+  let prompt;
+  const llm = (r) => async (q) => { prompt = q.prompt; return r; };
+  assert.equal(await explain('is it free?', 'he', { llm: llm({ known: true, reply: ' כן ' }) }), 'כן');
+  assert.match(prompt, /Hebrew/);
+  assert.equal(await explain('who won the cup?', 'en', { llm: llm({ known: false, reply: 'Spain' }) }), null);
+  const was = process.env.DEPOSITS_ENABLED;
+  delete process.env.DEPOSITS_ENABLED;
+  assert.match(facts(), /Deposits.*Shelf has none right now/);
+  if (was !== undefined) process.env.DEPOSITS_ENABLED = was;
+});
+
+test('names and short answers', () => {
+  assert.ok(sameName('dana', 'Dana Levi') && sameName('Dana L', 'Dana Levi'));
+  assert.ok(!sameName('Dan', 'Dana Levi') && !sameName('Dana Cohen', 'Dana Levi'));
+  assert.equal(readTask('yes but first who has Dune', { step: 'confirm' }), null);
+  assert.deepEqual(readTask('כן', { step: 'confirm' }), { yes: true });
+});
+
+test('answering a request for more time with a button', async () => {
+  assert.deepEqual(extendButton('extend:approve:e1'), { action: 'approve', requestId: 'e1' });
+  const calls = [];
+  const entities = { ExtensionRequest: { get: async () => ({ id: 'e1', borrower_name: 'Dana', book_title: 'Dune' }) } };
+  const reply = await handleAlertReply({ user: { email: 'me@example.com' }, contact: { lang: 'en' }, text: 'Approve', payload: 'extend:approve:e1' },
+    { entities, invoke: async (...a) => { calls.push(a); return { data: { status: 'approved' } }; } });
+  assert.deepEqual(reply, ['✓ Dana can keep Dune longer. I let them know.']);
+  assert.deepEqual(calls, [['handleExtensionRequest', { action: 'approve', extensionRequestId: 'e1' }, { actorEmail: 'me@example.com' }]]);
+});

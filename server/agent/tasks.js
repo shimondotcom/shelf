@@ -1,0 +1,246 @@
+// Things people ask Dewey to do with their books and loans, in their own words:
+//
+//   "I gave Dana the book"            lend         mark it as lent (from her request, or directly)
+//   "she returned it"                 got_back     my book is back
+//   "I gave Dune back to Sam"         gave_back    a book I borrowed is back
+//   "Dana can keep it till March 3"   give_time    a later due date for my borrower
+//   "can I keep it another week?"     ask_time     ask the owner for a later due date
+//   "remind Dana it's due"            remind       nudge my borrower
+//   "tell Dana yes" / "no"            approve / decline   answer a borrow request
+//   "remove Sapiens"                  remove       take a book off my shelf
+//   "don't lend this one"             hide         keep it to myself; show: lend it again
+//
+// The model (interpret.js) works out what they want, and any title, name and date. This
+// file finds the book, asks which one when it isn't clear, and always asks for a yes
+// before changing anything or messaging anyone. What's being asked is kept in
+// state.task, and any other message drops it, so a later "yes" can't set it off.
+//
+// deps (taskDeps.js):
+//   myBooks(user), borrowedBooks(user)   as in about.js, with id, borrower / owner
+//   openRequests(user)  -> [{ id, book_id, title, name, status, due }] pending or approved, for my books
+//   contacts(user)      -> [{ name, email }] friends and members of my groups
+//   doTask(user, kind, { book, to, date }) -> { ok } or { sent: false } etc.; throws when it can't
+
+import { emailKit } from '../shared/emailLanguage.js';
+import { titlesAgree } from './conversation.js';
+import { say } from './lang.js';
+
+export const TASKS = ['lend', 'got_back', 'gave_back', 'give_time', 'ask_time', 'remind', 'approve', 'decline', 'remove', 'hide', 'show'];
+
+const PAGE = 9;
+const LOAN_DAYS = 30; // as on the website (CheckoutModal, ExtensionRequestModal)
+const MORE_DAYS = 14;
+
+const YES = /^(?:y|yes|yep|yeah|yup|sure|ok|okay|please|correct|right|do it|go ahead|send it|yes,? (?:please|do it|go ahead|thanks|send it)|👍|כן|כן,? (?:בבקשה|תודה)|בטח|אוקיי|אוקי|סבבה|יאללה|נכון|בבקשה)[\s.!👍🙏]*$/i;
+const NO = /^(?:n|no|nope|nah|none|cancel|stop|undo|never ?mind|forget it|don'?t|no,? (?:thanks|thank you|don'?t|cancel)|לא|לא,? תודה|ביטול|בטל|עזוב|עזבו|לא משנה)[\s.!]*$/i;
+const EMAIL = /[^\s@<>,;]+@[^\s@<>,;]+\.[a-z]{2,}/i;
+
+const short = (t) => String(t).split(':')[0].trim();
+const low = (s) => String(s || '').trim().toLowerCase();
+
+// "Dana" is "Dana Levi", and "dana l" is too; "Dan" isn't.
+export function sameName(said, name) {
+  const [a, b] = [low(said), low(name)];
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const [x, y] = [a.split(/\s+/), b.split(/\s+/)];
+  return x[0] === y[0] && (x.length === 1 || y.length === 1 || y[1].startsWith(x[1]) || x[1].startsWith(y[1]));
+}
+
+const sameTitle = (a, b) => low(a) === low(b) || low(short(a)) === low(short(b));
+export const byTitle = (title, books) => {
+  const exact = books.filter((b) => sameTitle(title, b.title));
+  return exact.length ? exact : books.filter((b) => titlesAgree(title, b.title));
+};
+
+const day = (ms) => new Date(ms).toISOString().slice(0, 10);
+const addDays = (date, n) => day(new Date(`${date}T00:00:00Z`).getTime() + n * 86400000);
+
+// The date they said, or one worked out from "another week", never in the past.
+function dateFor(kind, { until, days }, book, today) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(until || '') && !Number.isNaN(Date.parse(until)) && until > today && until < addDays(today, 730)) return until;
+  const n = days > 0 && days <= 730 ? Math.round(days) : 0;
+  if (kind === 'lend') return n ? addDays(today, n) : book.due > today ? book.due : addDays(today, LOAN_DAYS);
+  const from = book.due > today ? String(book.due).slice(0, 10) : today;
+  return addDays(from, n || MORE_DAYS);
+}
+
+const DATED = new Set(['lend', 'give_time', 'ask_time']);
+const SWAP = { got_back: 'gave_back', gave_back: 'got_back', give_time: 'ask_time', ask_time: 'give_time' };
+
+async function pool(kind, user, deps) {
+  if (kind === 'gave_back' || kind === 'ask_time') return deps.borrowedBooks(user);
+  if (kind === 'approve' || kind === 'decline') return (await deps.openRequests(user)).filter((r) => r.status === 'pending').map(asRequest);
+  const mine = await deps.myBooks(user);
+  if (['got_back', 'give_time', 'remind'].includes(kind)) return mine.filter((b) => b.status === 'checked_out');
+  if (kind === 'hide') return mine.filter((b) => b.status !== 'personal');
+  if (kind === 'show') return mine.filter((b) => b.status === 'personal');
+  return mine;
+}
+const asRequest = (r) => ({ id: r.book_id, request_id: r.id, title: r.title, who: r.name, due: r.due || '', requested: r.status });
+
+// What they said narrows the list; a name it can't place is left for them to see and correct.
+function narrow(books, { title, person }) {
+  const titled = title ? byTitle(title, books) : books;
+  const named = person ? titled.filter((b) => sameName(person, b.who)) : [];
+  return named.length ? named : titled;
+}
+
+const out = (state, task, ...replies) => ({ kind: 'task', state: { ...state, offer: null, browse: null, naming_group: false, task }, replies });
+const lines = (...l) => l.filter(Boolean).join('\n');
+const numbered = (rows) => rows.map((r, i) => `${i + 1}. ${r}`).join('\n');
+
+function nothing(kind, title, lang) {
+  if (kind === 'approve' || kind === 'decline') return say(lang, 'No borrow requests are waiting for your answer right now.');
+  if (kind === 'gave_back' || kind === 'ask_time') return title ? say(lang, "I don't see {title} among the books you're borrowing.", { title }) : say(lang, "You're not borrowing any books right now.");
+  if (['got_back', 'give_time', 'remind'].includes(kind)) return title ? say(lang, "I don't see {title} among the books you've lent out.", { title }) : say(lang, 'None of your books are lent out right now.');
+  return title ? say(lang, "I don't see {title} on your shelf.", { title }) : say(lang, 'Which book? Tell me its title.');
+}
+
+export async function startTask(user, asked, deps, state) {
+  const { lang } = user;
+  let { kind } = asked;
+  const today = deps.today?.() || day(Date.now());
+  let books = narrow(await pool(kind, user, deps), asked);
+
+  // "I returned it" and "it's back" are easy to mix up, so look on the other side too.
+  if (!books.length && SWAP[kind]) {
+    const other = narrow(await pool(SWAP[kind], user, deps), asked);
+    if (other.length) { kind = SWAP[kind]; books = other; }
+  }
+
+  if (kind === 'lend') {
+    const requests = (await deps.openRequests(user)).map(asRequest).filter((r) =>
+      (!asked.person || sameName(asked.person, r.who)) && (!asked.title || byTitle(asked.title, [r]).length));
+    if (requests.length && (asked.person || asked.title || requests.length === 1)) books = requests;
+    else if (!asked.title) return out(state, { step: 'title', asked: { ...asked, kind } }, say(lang, 'Which book? Tell me its title.'));
+    else {
+      const lent = books.find((b) => b.status === 'checked_out');
+      books = books.filter((b) => b.status !== 'checked_out');
+      if (!books.length && lent) return out(state, null, say(lang, '{title} is already marked as lent to {name}.', { title: short(lent.title), name: say(lang, lent.who) }));
+    }
+  }
+
+  if (!books.length) {
+    const ask = !asked.title && ['remove', 'hide', 'show'].includes(kind);
+    return out(state, ask ? { step: 'title', asked: { ...asked, kind } } : null, nothing(kind, asked.title, lang));
+  }
+  // Two copies of one book on their own shelf: either will do.
+  const alike = ['lend', 'remove', 'hide', 'show'].includes(kind) && !books.some((b) => b.request_id) && books.every((b) => sameTitle(b.title, books[0].title));
+  if (alike) books = [books.find((b) => b.status !== 'checked_out') || books[0]];
+  if (books.length > PAGE) return out(state, { step: 'title', asked: { ...asked, kind } }, say(lang, 'Which book? Tell me its title.'));
+  if (books.length > 1) {
+    const rows = books.map((b) => (b.who && (b.request_id || b.status !== 'available') ? `${short(b.title)} (${say(lang, b.who)})` : short(b.title)));
+    return out(state, { step: 'pick', asked: { ...asked, kind }, books }, lines(say(lang, 'Which one?'), numbered(rows), say(lang, 'Reply with a number.')));
+  }
+  return withBook(user, { ...asked, kind }, books[0], deps, state, today);
+}
+
+async function withBook(user, asked, book, deps, state, today = deps.today?.() || day(Date.now())) {
+  const { lang } = user;
+  if ((asked.kind === 'remove' || asked.kind === 'hide') && book.status === 'checked_out') {
+    return out(state, null, say(lang, "{title} is lent out right now. Tell me when it's back, and then I can do that.", { title: short(book.title) }));
+  }
+  if (asked.kind !== 'lend' || book.request_id) return confirm(user, asked, book, null, state, today);
+
+  const people = await deps.contacts(user);
+  const named = asked.person ? people.filter((p) => sameName(asked.person, p.name)) : [];
+  if (named.length === 1) return confirm(user, asked, book, named[0], state, today);
+  const options = (named.length ? named : people).slice(0, PAGE);
+  return out(state, { step: 'person', asked, book, people: options }, lines(
+    say(lang, 'Who did you lend {title} to?', { title: short(book.title) }),
+    options.length ? numbered(options.map((p) => p.name)) : '',
+    options.length ? say(lang, "Reply with a number, or with their email address if they aren't on the list.") : say(lang, 'Reply with their email address.'),
+  ));
+}
+
+function confirm(user, asked, book, to, state, today) {
+  const { lang } = user;
+  const { kind } = asked;
+  const iso = DATED.has(kind) ? dateFor(kind, asked, book, today) : '';
+  const vars = {
+    title: short(book.title),
+    name: say(lang, (to ? to.name || to.email : book.who) || 'A member'),
+    date: iso && emailKit(lang).formatDate(iso, { day: 'numeric', month: 'long', timeZone: 'UTC' }),
+  };
+  const question = {
+    lend: () => say(lang, "Mark {title} as lent to {name}, due back {date}? I'll let them know.", vars),
+    got_back: () => say(lang, 'Mark {title} as back from {name}?', vars),
+    gave_back: () => say(lang, 'Mark {title} as returned to {name}?', vars),
+    give_time: () => say(lang, "Give {name} until {date} to return {title}? I'll let them know.", vars),
+    ask_time: () => say(lang, 'Ask {name} if you can keep {title} until {date}?', vars),
+    remind: () => say(lang, 'Send {name} a reminder about {title}?', vars),
+    approve: () => say(lang, 'Tell {name} yes, they can borrow {title}?', vars),
+    decline: () => say(lang, "Tell {name} you can't lend {title} right now?", vars),
+    remove: () => say(lang, "Remove {title} from your shelf? This can't be undone.", vars),
+    hide: () => say(lang, "Keep {title} to yourself? It stays on your shelf, but nobody can see it or ask for it.", vars),
+    show: () => say(lang, 'Let people borrow {title} again?', vars),
+  }[kind]();
+  return out(state, { step: 'confirm', asked, book, to, date: iso, vars }, `${question}\n${say(lang, 'Reply yes or no.')}`);
+}
+
+// A reply to what state.task asked, or null when it's about something else.
+export function readTask(text, task) {
+  const t = String(text || '').trim();
+  if (!task || !t) return null;
+  if (NO.test(t)) return { no: true };
+  if (task.step === 'confirm') return YES.test(t) ? { yes: true } : null;
+  const n = Number(t.match(/^#?(\d+)[.!]*$/)?.[1]);
+  const listed = task.step === 'pick' ? task.books : task.step === 'person' ? task.people : [];
+  if (n) return listed[n - 1] ? { item: listed[n - 1] } : null;
+  if (task.step === 'person') {
+    const email = t.match(EMAIL)?.[0];
+    if (email) return { item: { name: t.replace(email, '').replace(/[<>(),;:]/g, ' ').replace(/\s+/g, ' ').trim() || task.asked.person || '', email: email.toLowerCase() } };
+    const hits = listed.filter((p) => sameName(t, p.name));
+    return hits.length === 1 ? { item: hits[0] } : null;
+  }
+  if (task.step === 'pick') {
+    const titled = byTitle(t, listed);
+    const hits = titled.length ? titled : listed.filter((b) => sameName(t, b.who));
+    return hits.length === 1 ? { item: hits[0] } : null;
+  }
+  return t.length <= 120 && !/[?？؟]/.test(t) ? { title: t.replace(/[.!]+$/, '') } : null;
+}
+
+export async function answerTask(user, answer, deps, before) {
+  const { lang } = user;
+  const { task } = before;
+  const state = { ...before, task: null };
+  if (answer.no) return out(state, null, say(lang, "OK, I'll leave it as it is."));
+  if (answer.title) return startTask(user, { ...task.asked, title: answer.title }, deps, state);
+  if (task.step === 'pick') return withBook(user, task.asked, answer.item, deps, state);
+  if (task.step === 'person') return confirm(user, task.asked, task.book, answer.item, state, deps.today?.() || day(Date.now()));
+
+  const { asked: { kind }, book, to, date, vars } = task;
+  let r;
+  try {
+    r = await deps.doTask(user, kind, { book, to, date }) || {};
+  } catch (e) {
+    console.error('agent task', kind, e.message);
+    // 403, 404 and 409: the loan or request changed since we asked.
+    return out(state, null, [403, 404, 409].includes(e.status) ? say(lang, 'That has already changed, so I left it alone.') : say(lang, "Sorry, that didn't work. Try again in a minute."));
+  }
+  const done = {
+    lend: () => say(lang, '✓ {title} is marked as lent to {name}, due back {date}.', vars),
+    got_back: () => say(lang, '✓ {title} is back on your shelf.', vars),
+    gave_back: () => (r.awaiting ? say(lang, '✓ I told {name}. The loan closes once they confirm they have it.', vars) : say(lang, '✓ {title} is marked as returned to {name}.', vars)),
+    give_time: () => say(lang, '✓ {name} has until {date} now.', vars),
+    ask_time: () => say(lang, "✓ I asked {name}. The due date changes only if they say yes, and I'll let you know.", vars),
+    remind: () => (r.sent === 'already' ? say(lang, '{name} already got a reminder today.', vars)
+      : r.sent === false ? say(lang, "I can't reach {name} right now, so it's best to ask them yourself.", vars)
+        : say(lang, '✓ I sent {name} a reminder.', vars)),
+    approve: () => lines(say(lang, "✓ I told {name} it's a yes. Once you've handed over the book, tell me and I'll mark it as lent.", vars), r.phone && say(lang, 'You can reach {name} at {phone}.', { ...vars, phone: r.phone })),
+    decline: () => say(lang, 'OK, I let {name} know you can\'t lend "{title}" right now.', vars),
+    remove: () => say(lang, '✓ {title} is off your shelf.', vars),
+    hide: () => say(lang, '✓ {title} is only for you now. To lend it again, text me that people can borrow it.', vars),
+    show: () => say(lang, '✓ People can borrow {title} again.', vars),
+  }[kind]();
+  return out(state, null, done);
+}
+
+// "Until March 3 instead", said to a question with a date in it.
+export function redate(user, asked, deps, state) {
+  const { task } = state;
+  return confirm(user, { ...task.asked, until: asked.until, days: asked.days }, task.book, task.to, { ...state, task: null }, deps.today?.() || day(Date.now()));
+}
+export const canRedate = (task, c) => task?.step === 'confirm' && DATED.has(task.asked.kind) && !!(c?.until || c?.days > 0);

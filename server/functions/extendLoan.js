@@ -2,7 +2,7 @@
 import { createClientFromRequest } from "../client.js";
 import { paragraph, strong, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
-import { hasInbox } from "../shared/whatsappAlerts.js";
+import { alertDate, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 import { personName } from "../shared/groups.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -54,6 +54,11 @@ var stdin_default = (async (req) => {
       const oldDate = oldDueDate ? esc(formatDate(oldDueDate, { month: "long", day: "numeric" })) : "";
       return t("New due date: <strong>{newDate}</strong>", { newDate }) + (oldDate ? ` <span style="color:#6B6257;">${t("(was {oldDate})", { oldDate })}</span>` : "");
     };
+    const asked = await api.asServiceRole.entities.ExtensionRequest.filter({ book_id, status: "pending" });
+    for (const r of asked) await api.asServiceRole.entities.ExtensionRequest.update(r.id, { status: "approved" });
+    if (book.borrower_email) {
+      await sendAlert(api, book.borrower_email, "extension_approved", (lang) => [ownerName || "The owner", book.title, alertDate(new_due_date, lang)], { key: `extended:${book_id}:${new_due_date}` });
+    }
     if (book.borrower_email) {
       await api.asServiceRole.entities.Notification.create({
         recipient_email: book.borrower_email,

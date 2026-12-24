@@ -1,0 +1,54 @@
+// "How does Shelf work?", "who can see my books?", "is it free?": answered by the model,
+// but only from the facts below. Keep them true when Shelf changes. Nothing about the
+// person asking, or anyone's books, is sent.
+import { invokeLLM } from '../llm.js';
+import { depositsEnabled } from '../shared/deposits.js';
+import { DAILY_SCAN_CAP, billingEnabled } from '../shared/plans.js';
+
+const LANGUAGE = {
+  en: 'English', he: 'Hebrew (speak to them in the plural, אתם; Dewey is דיואי and speaks as a man)', ar: 'Arabic', de: 'German (du)', es: 'Spanish (tú)',
+  fr: 'French (vous)', hi: 'Hindi (आप)', pt: 'Brazilian Portuguese (você)', zh: 'Simplified Chinese',
+};
+
+export const facts = () => `
+- Shelf (shelf.is) helps friends and groups lend each other paper books. It isn't for e-books, and nobody pays to borrow.
+- Getting started: text Dewey on WhatsApp, and the number becomes the account. No app and no password. shelf.is works in a browser too; texting "link" gets a sign-in link.
+- Adding books: lay about 6 books face down so the barcodes show, and send Dewey a photo. On the website people can also scan barcodes or search by title.
+- Who sees your books: people you're connected with as friends, and members of lending groups you're in. You can also share a link to a shelf. You can keep any book to yourself, and then nobody else sees it.
+- Friends and groups: text "invite" for a message to forward to friends, or "start a group for" and a name for a whole group chat. People in a group see each other's books without being friends.
+- Phone numbers: other people don't see your number, except someone you ask to borrow a book from.
+- Borrowing: tell Dewey the title. He says who has it and asks the owner for you. The owner says yes or no each time. You arrange the handover between yourselves, and Shelf doesn't deliver books.
+- Loans: when the book changes hands, the owner tells Dewey ("I gave Dana the book"). Every loan has a due date. Shelf reminds the borrower before it's due, on the day, and when it's late. Either side can say it's been returned. A borrower can ask for more time, and the owner decides.
+- Lending to someone who isn't on Shelf works with their email address. They get the same reminders and don't need an account.
+- If a book is lent out, Dewey can tell you when it's back.
+- Alerts come by WhatsApp, email or both: text "WhatsApp only", "email only" or "WhatsApp and email". STOP turns WhatsApp alerts off.
+- After a loan, the lender and borrower can rate each other on the website, and the borrower can rate the book.
+- ${billingEnabled() ? 'Price: lending, borrowing and photo scans are free, with one lending group you run included. Shelf Plus ($4 a month or $36 a year) lets you run as many groups as you like. Joining groups is always free.' : 'Price: everything is free.'} Up to ${DAILY_SCAN_CAP} photos a day.
+- ${depositsEnabled() ? 'Deposits: when someone who isn\'t your friend asks for a book, you can ask for a deposit. They save a card, and it is charged only if the book never comes back. Friends never pay a deposit.' : 'Deposits, payments for lost books and any guarantee: Shelf has none right now. If a book is late, Shelf reminds the borrower, and the owner always sees who has it.'}
+- Privacy: Shelf doesn't sell data. Conversations with Dewey are kept to improve him, and are deleted with the account or on request. Details: shelf.is/privacy.
+- Shelf is open source: github.com/shimondotcom/shelf. Languages: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese and Chinese.
+- To reach a person: hello@shelf.is.`.trim();
+
+const SCHEMA = {
+  type: 'object',
+  properties: { known: { type: 'boolean' }, reply: { type: 'string' } },
+  required: ['known', 'reply'],
+};
+
+// The answer, or null when the facts don't cover the question.
+export async function explain(text, lang, { llm = invokeLLM } = {}) {
+  const r = await llm({
+    prompt: `You are Dewey, the friendly librarian of Shelf, answering a question about Shelf on WhatsApp.
+
+These facts are all you know about Shelf:
+${facts()}
+
+The message:
+"""${text}"""
+
+known: true only if the facts answer it. Never guess, promise anything, or add a feature, price or rule that isn't in the facts.
+reply: the answer in ${LANGUAGE[lang] || LANGUAGE.en}, in one to three short plain sentences, without a greeting, headings, lists or markdown. Answer only what was asked. Use "" if not known.`,
+    response_json_schema: SCHEMA,
+  });
+  return r?.known && r.reply?.trim() ? r.reply.trim().slice(0, 900) : null;
+}

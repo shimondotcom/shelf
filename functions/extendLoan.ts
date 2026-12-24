@@ -1,7 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { paragraph, strong, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
-import { hasInbox } from "./shared/whatsappAlerts.ts";
+import { alertDate, hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 import { personName } from "./shared/groups.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -64,6 +64,14 @@ Deno.serve(async (req) => {
       return t("New due date: <strong>{newDate}</strong>", { newDate }) +
         (oldDate ? ` <span style="color:#6B6257;">${t("(was {oldDate})", { oldDate })}</span>` : '');
     };
+
+    // A request for more time on this loan is answered by this.
+    const asked = await api.asServiceRole.entities.ExtensionRequest.filter({ book_id, status: 'pending' });
+    for (const r of asked) await api.asServiceRole.entities.ExtensionRequest.update(r.id, { status: 'approved' });
+
+    if (book.borrower_email) {
+      await sendAlert(api, book.borrower_email, 'extension_approved', (lang) => [ownerName || 'The owner', book.title, alertDate(new_due_date, lang)], { key: `extended:${book_id}:${new_due_date}` });
+    }
 
     // In-app notification for the borrower.
     if (book.borrower_email) {

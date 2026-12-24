@@ -32,6 +32,27 @@ export function lendButton(payload) {
   return m ? { action: m[1], requestId: m[2] } : null;
 }
 
+// "extend:approve:<request id>" -> { action, requestId }
+export function extendButton(payload) {
+  const m = String(payload || '').match(/^extend:(approve|reject):([\w-]+)$/);
+  return m ? { action: m[1], requestId: m[2] } : null;
+}
+
+// Someone asked to keep a book longer. handleExtensionRequest checks who is answering.
+async function handleExtendButton({ user, contact }, { action, requestId }, { entities, invoke }) {
+  const request = await entities.ExtensionRequest.get(requestId).catch(() => null);
+  if (!request) return [say(contact.lang, 'I can\'t find that request anymore.')];
+  try {
+    const { data } = await invoke('handleExtensionRequest', { action, extensionRequestId: requestId }, { actorEmail: user.email });
+    if (data?.alreadyHandled) return [say(contact.lang, 'That\'s already been taken care of.')];
+  } catch (e) {
+    console.error('agent extend button', action, e.message);
+    return [e.status === 403 || e.status === 404 ? say(contact.lang, 'I can\'t find that request anymore.') : say(contact.lang, 'Sorry, that didn\'t work. Try again in a minute.')];
+  }
+  const vars = { name: request.borrower_name || 'them', title: request.book_title };
+  return [action === 'approve' ? say(contact.lang, '✓ {name} can keep {title} longer. I let them know.', vars) : say(contact.lang, 'OK, I let {name} know the due date for {title} stays the same.', vars)];
+}
+
 // "deposit:card:<deposit id>" -> { step, depositId }
 export function depositButton(payload) {
   const m = String(payload || '').match(/^deposit:(card|back|returned):([\w-]+)$/);
@@ -139,6 +160,9 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
 
   const onDeposit = depositButton(payload);
   if (onDeposit) return handleDepositButton({ user, contact }, onDeposit, { entities, invoke, link });
+
+  const onExtend = extendButton(payload);
+  if (onExtend) return handleExtendButton({ user, contact }, onExtend, { entities, invoke });
 
   const button = lendButton(payload);
   if (!button) return null;

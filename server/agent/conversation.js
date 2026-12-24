@@ -26,6 +26,8 @@
 //   signInLink(user, next?)         -> optional; one-tap sign-in link, sent when they text "link"
 //   depositState, askDeposit        -> optional; deposits for lending to strangers (see deposit.js)
 //   myBooks, borrowedBooks, shelfTotals -> optional; questions about their own books and Shelf (see about.js)
+//   openRequests, contacts, doTask -> optional; loans and changes to their shelf (see tasks.js)
+//   explain(text, lang)             -> optional; how Shelf works (explain.js), or null
 //   usePhotoScans(user, count)      -> optional; { ok, limit } daily fair-use check before reading photos
 //   record(user, { kind, text, … }) -> optional; keeps the message and the answer (learn.js)
 
@@ -33,6 +35,7 @@ import { parseConfirmation } from './parse.js';
 import { askedFor, handleFind, readOffer, handleOffer } from './find.js';
 import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
+import { TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
 import { readCommand, handleCommand, inviteNudge } from './invite.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
@@ -443,11 +446,12 @@ async function findIntro(user, deps, state) {
 const offerLend = (lang) => say(lang, 'Have books of your own to lend? Text "lend" whenever you like.');
 const offerFind = (lang) => say(lang, 'Looking for something to read? Text "find" and a title, or "books" to see what you can borrow.');
 
-const help = (lang) => [
+const help = (lang, tasks) => [
   say(lang, 'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").'),
   say(lang, 'Text "books" to see what you can borrow, "invite" to add friends, or "start a group for" and a name for a whole group chat.'),
+  tasks && say(lang, 'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".'),
   say(lang, 'Best photo: about 6 books face down, barcodes showing, sent in HD.'),
-].join('\n');
+].filter(Boolean).join('\n');
 
 function scanLimitReply(user, limit) {
   return say(user.lang, "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.", { limit });
@@ -476,13 +480,19 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // After joining, a title is only a hint: "how does this work?" isn't one.
   const question = state.awaiting_title === 'maybe' && NOT_A_TITLE.test(said);
   // The title we asked for says nothing about their language: "Dune", "El Aleph".
+  // What Dewey asked last ("Mark Dune as lent to Dana?"). Anything but an answer drops it.
+  const task = state.task;
+  state.task = null;
+  const command0 = readCommand(said, state);
+  const looksElse = command0 || askedFor(said) || menuChoice(said, payload) || GREETING.test(said) || HELP.test(said) || WANTS_LINK.test(said) || asksAbout;
+  const onTask = task && !images.length && !(looksElse && ['title', 'person'].includes(task.step)) ? readTask(said, task) : null;
   const titleOnly = state.awaiting_title && !known && !question && !asksAbout && !askedFor(said) && !GREETING.test(said) && !menuChoice(said) && !readCommand(said);
-  const lang = known?.lang || (titleOnly ? currentLang(state, who) : chooseLang(said, state, who));
+  const lang = known?.lang || (onTask ? currentLang(state, who) : null) || (titleOnly ? currentLang(state, who) : chooseLang(said, state, who));
   state.lang = lang;
   const user = { ...who, lang };
 
   // About a deposit: "deposit 100", "card", "she never returned it".
-  const deposit = !images.length && said && deps.depositState ? await handleDeposit(user, said, deps, state) : null;
+  const deposit = !images.length && !onTask && said && deps.depositState ? await handleDeposit(user, said, deps, state) : null;
   if (!deposit) state.deposit_pick = null; // a later "2" answers something newer
 
   // Asked what to call a new group, they turned to something else: a tap on "Find a book"
@@ -491,43 +501,69 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     || (asksAbout && /[?？؟]\s*$/.test(written)))) state.naming_group = false;
 
   // Joining by invite link, browsing, inviting and groups (invite.js).
-  let command = !images.length && !deposit && deps.joinByCode ? readCommand(said, state) : null;
+  let command = !images.length && !deposit && !onTask && deps.joinByCode ? readCommand(said, state) : null;
+  let doing = null; // () => what they asked for in their own words
+  // "Remove Sapiens" is a book, unless a friend has that name.
+  if (command?.type === 'remove' && deps.doTask) {
+    const [mine, { friends = [] } = {}] = await Promise.all([deps.myBooks(user), deps.people?.(user)]);
+    const { name } = command;
+    if (byTitle(name, mine).length && !friends.some((f) => sameName(name, f) || f.toLowerCase().includes(name.toLowerCase()))) {
+      command = null;
+      doing = () => startTask(user, { kind: 'remove', title: name }, deps, state);
+    }
+  }
 
   // A book they're looking for: "anyone have Piranesi?", or a voice note saying so.
-  const offerAnswer = !images.length && !deposit && !command && state.offer ? readOffer(said, state.offer) : null;
-  let wanted = !images.length && !deposit && !command && !offerAnswer && deps.findBooks ? askedFor(said) : null;
+  const free = !images.length && !deposit && !onTask && !doing;
+  const offerAnswer = free && !command && state.offer ? readOffer(said, state.offer) : null;
+  let wanted = free && !command && !offerAnswer && deps.findBooks ? askedFor(said) : null;
   // The answer to "Tell me a title or an author": a bare "Dune" is the title.
   const awaiting = state.awaiting_title;
   state.awaiting_title = false;
-  if (!wanted && awaiting && !known && !question && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks
+  if (!wanted && awaiting && !known && !question && !asksAbout && free && !command && !offerAnswer && said && deps.findBooks
     && !/^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה|yes|yeah|cool|great|wow|nice|כן|מעולה|איזה יופי)[.!? ]*$/i.test(said) && !GREETING.test(said) && !WANTS_LINK.test(said)) {
     const by = said.replace(/[?.!]+$/, '').match(/^(.+?)\s+(?:by|מאת|של)\s+(.+)$/i);
     wanted = by ? { title: by[1].trim(), author: by[2].trim() } : { title: said.replace(/[?.!]+$/, '').trim(), author: '' };
   }
-  let about = null;
-  const checkAbout = asksAbout && !deposit && !offerAnswer && (!command || command.type === 'books');
-  if (checkAbout || (!wanted && !deposit && !images.length && !command && !offerAnswer && said && deps.findBooks && deps.classify && !state.pending?.length && !WANTS_LINK.test(said) && !known && (said.split(/\s+/).length >= 3 || /\p{Script=Han}{4}/u.test(said)))) {
-    const c = await deps.classify(checkAbout ? written : said).catch((e) => { console.error('agent classify', e.message); return null; });
-    if (deps.myBooks && c?.intent === 'question' && TOPICS.includes(c.topic)) {
-      about = { topic: c.topic, title: c.title || '' };
-      wanted = null;
-      command = null;
-    } else if (wanted || command) { /* what it already looked like */ }
-    else if (c?.intent === 'find_book' && c.title) wanted = { title: c.title, author: c.author || '' };
-    else if (deps.joinByCode && c?.intent === 'browse') command = { type: 'books' };
-    else if (deps.joinByCode && c?.intent === 'invite') command = { type: 'invite' };
-    else if (deps.joinByCode && c?.intent === 'start_group') command = { type: 'start_group', name: String(c.group_name || '').trim().slice(0, 60) };
-  }
+  // Everything else, in their own words: a question, a loan, a change to their shelf.
+  // Returns true when it's something Dewey can do.
+  let understood = false;
+  const understand = async (words) => {
+    understood = true;
+    const c = await deps.classify(words).catch((e) => { console.error('agent classify', e.message); return null; });
+    const found = { about: null, wanted: null, command: null, doing: null };
+    if (task && deps.doTask && canRedate(task, c)) found.doing = () => redate(user, c, deps, { ...state, task });
+    else if (deps.myBooks && c?.intent === 'question' && TOPICS.includes(c.topic)) found.doing = () => handleAbout(user, c, deps, state);
+    else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0 }, deps, state);
+    else if (deps.explain && c?.intent === 'about_shelf') {
+      const reply = await deps.explain(words, lang).catch((e) => { console.error('agent explain', e.message); return null; });
+      if (reply) found.doing = () => ({ kind: 'explain', state, replies: [reply] });
+    } else if (c?.intent === 'thanks') found.doing = () => ({ kind: 'thanks', state, replies: [say(lang, 'Any time 🤓')] });
+    else if (deps.findBooks && !wanted && c?.intent === 'find_book' && c.title) found.wanted = { title: c.title, author: c.author || '' };
+    else if (deps.joinByCode && c?.intent === 'browse') found.command = { type: 'books' };
+    else if (deps.joinByCode && c?.intent === 'invite') found.command = { type: 'invite' };
+    else if (deps.joinByCode && c?.intent === 'start_group') found.command = { type: 'start_group', name: String(c.group_name || '').trim().slice(0, 60) };
+    if (!found.doing && !found.wanted && !found.command) return false;
+    ({ doing, wanted, command } = found);
+    return true;
+  };
+  const checkAbout = asksAbout && free && !offerAnswer && (!command || command.type === 'books');
+  const severalWords = said.split(/\s+/).length >= 2 || /\p{Script=Han}{4}/u.test(said);
+  const unread = free && !wanted && !command && !offerAnswer && said && deps.classify && !state.pending?.length
+    && !WANTS_LINK.test(said) && !GREETING.test(said) && !HELP.test(said) && !menuChoice(said, payload) && (!known || /^never returned it$/.test(said)) && severalWords;
+  // If the model fails or can't tell, the message means what it already looked like.
+  if (checkAbout || unread) await understand(checkAbout ? written : said === 'never returned it' ? written : said);
 
   // A tap on the welcome buttons, or the same words typed.
-  const choice = !images.length && !command ? menuChoice(said, payload) : null;
+  const choice = !images.length && !command && !onTask && !doing ? menuChoice(said, payload) : null;
   if (choice) wanted = null;
 
   let out;
   if (deposit) out = deposit;
   else if (choice === 'dewey:find') out = await findIntro(user, deps, { ...state, offer: null, picked_find: true });
   else if (choice === 'dewey:lend') out = { state: { ...state, offer: null, picked_lend: true }, replies: [lendTip(lang)] };
-  else if (about) out = await handleAbout(user, about, deps, state);
+  else if (onTask) out = await answerTask(user, onTask, deps, { ...state, task });
+  else if (doing) out = await doing();
   else if (command) out = await handleCommand(user, command, deps, state, { isNew });
   else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state, kind: 'hello', replies: [welcome(lang)] };
   else if (images.length) {
@@ -542,7 +578,11 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     out = { state, kind: 'link', replies: [say(lang, "Here's your shelf on the web (the link signs you in, so don't share it): {url}", { url: await deps.signInLink(user) })] };
   } else if (said && (state.pending?.length || state.recent_dupes?.length)) out = await handleConfirmation(user, written, deps, state);
   else if (audio && !heard) out = { state, kind: 'unheard', replies: [say(lang, "Sorry, I couldn't make out that voice note. Try again, or type it.")] };
-  else out = { state, kind: !said || HELP.test(said) ? 'help' : 'unclear', replies: [help(lang)] };
+  else out = { state, kind: !said || HELP.test(said) ? 'help' : 'unclear', replies: [help(lang, !!deps.doTask)] };
+  // Not an answer about the photo after all.
+  if (out.kind === 'unclear' && !understood && !known && deps.classify && severalWords && await understand(written)) {
+    out = doing ? await doing() : command ? await handleCommand(user, command, deps, state, { isNew }) : await handleFind(user, wanted, deps, state);
+  }
   // What this message led to, for getting better (learn.js). handleFind, handleOffer
   // and handleConfirmation say so themselves.
   const kind = out.kind || (deposit ? 'deposit' : choice ? choice.replace('dewey:', '') : command ? command.type : images.length ? 'photo'
