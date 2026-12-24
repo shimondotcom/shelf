@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 // The first message is already typed in, in the visitor's language: Dewey answers in
 // the language people write to him in. DeweyQr.jsx holds the same links as QR codes.
 const GREETINGS = {
-  he: "היי דיואי", ar: "مرحبا ديوي", es: "Hola Dewey", fr: "Bonjour Dewey", hi: "नमस्ते ड्यूई", pt: "Oi Dewey", zh: "你好 Dewey",
+  he: "היי דיואי", ar: "مرحبا ديوي", es: "Hola Dewey", fr: "Bonjour Dewey", de: "Hallo Dewey", hi: "नमस्ते ड्यूई", pt: "Oi Dewey", zh: "你好 Dewey",
 };
 const CHAT_URL = GREETINGS[lang] ? `${DEWEY_URL.split("?")[0]}?text=${encodeURIComponent(GREETINGS[lang])}` : DEWEY_URL;
 

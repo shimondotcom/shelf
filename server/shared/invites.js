@@ -19,14 +19,15 @@ const JOIN_WORDS = {
   ar: "\u0627\u0646\u0636\u0645\u0627\u0645",
   es: "Unirme",
   fr: "Rejoindre",
+  de: "Beitreten",
   hi: "\u091C\u0941\u0921\u093C\u0947\u0902",
   pt: "Entrar",
   zh: "\u52A0\u5165"
 };
-const JOIN = new RegExp(`^(?:(?:hi|hey|hello|hola|bonjour|oi|\u05D4\u05D9\u05D9|\u05D4\u05D9|\u05E9\u05DC\u05D5\u05DD|\u0645\u0631\u062D\u0628\u0627|\u0928\u092E\u0938\u094D\u0924\u0947|\u4F60\u597D)?[\\s,!]*(?:dewey|\u05D3\u05D9\u05D5\u05D0\u05D9|\u062F\u064A\u0648\u064A|\u0921\u094D\u092F\u0942\u0908)?[\\s,!]*)?(?:${Object.values(JOIN_WORDS).join("|")})[\\s:]+([a-z0-9]{8})(?![a-z0-9])`.normalize("NFC"), "i");
+const JOIN = new RegExp(`^(?:(?:hi|hey|hello|hola|bonjour|hallo|oi|\u05D4\u05D9\u05D9|\u05D4\u05D9|\u05E9\u05DC\u05D5\u05DD|\u0645\u0631\u062D\u0628\u0627|\u0928\u092E\u0938\u094D\u0924\u0947|\u4F60\u597D)?[\\s,!]*(?:dewey|\u05D3\u05D9\u05D5\u05D0\u05D9|\u062F\u064A\u0648\u064A|\u0921\u094D\u092F\u0942\u0908)?[\\s,!]*)?(?:${Object.values(JOIN_WORDS).join("|")})[\\s:]+([a-z0-9]{8})(?![a-z0-9])`.normalize("NFC"), "i");
 function readJoinCode(text) {
   const t = String(text || "").normalize("NFC").trim();
-  const m = t.match(JOIN) || t.match(/(?:\bcode|קוד(?: ההזמנה)?(?: שלי)?)(?:\s+(?:is|הוא))?[\s:"“״*]+([a-z0-9]{8})(?![a-z0-9])/i) || t.match(/(?<![A-Za-z0-9-])(?=[A-Z0-9]*[A-Z])([A-HJKMNP-Z2-9]{8})(?![A-Za-z0-9-])/);
+  const m = t.match(JOIN) || t.match(/(?:\bcode|einladungscode|קוד(?: ההזמנה)?(?: שלי)?)(?:\s+(?:is|הוא))?[\s:"“״*]+([a-z0-9]{8})(?![a-z0-9])/i) || t.match(/(?<![A-Za-z0-9-])(?=[A-Z0-9]*[A-Z])([A-HJKMNP-Z2-9]{8})(?![A-Za-z0-9-])/);
   return m && /\d/.test(m[1]) ? m[1].toUpperCase() : null;
 }
 const plain = (s) => String(s || "").replace(/[\u{10000}-\u{10FFFF}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
@@ -61,6 +62,12 @@ const INVITED = {
     group: "Je voudrais rejoindre {group} sur Shelf",
     plain: "J'ai re\xE7u une invitation pour Shelf",
     text: "Bonjour Dewey ! {why}. Mon code d'invitation : {code}"
+  },
+  de: {
+    friend: "{name} hat mich zu Shelf eingeladen",
+    group: "Ich m\xF6chte bei {group} auf Shelf mitmachen",
+    plain: "Ich habe eine Einladung zu Shelf bekommen",
+    text: "Hallo Dewey! {why}. Mein Einladungscode: {code}"
   },
   hi: {
     friend: "{name} \u0928\u0947 \u092E\u0941\u091D\u0947 Shelf \u092A\u0930 \u092C\u0941\u0932\u093E\u092F\u093E \u0939\u0948",
@@ -115,6 +122,7 @@ const FRIEND = {
   ar: "\u0644\u0646\u062A\u0628\u0627\u062F\u0644 \u0627\u0633\u062A\u0639\u0627\u0631\u0629 \u0627\u0644\u0643\u062A\u0628 \u0639\u0644\u0649 Shelf. \u0627\u0636\u063A\u0637 \u0647\u0646\u0627 \u0648\u0623\u0631\u0633\u0644 \u0627\u0644\u0631\u0633\u0627\u0644\u0629\u060C \u0648\u0633\u064A\u0631\u0649 \u0643\u0644 \u0645\u0646\u0627 \u0643\u062A\u0628 \u0627\u0644\u0622\u062E\u0631. \u0628\u0644\u0627 \u062A\u0637\u0628\u064A\u0642:",
   es: "Prest\xE9monos libros en Shelf. Toca aqu\xED y pulsa enviar, y veremos los libros del otro. Sin instalar nada:",
   fr: "Pr\xEAtons-nous nos livres sur Shelf. Touchez ce lien et appuyez sur envoyer, et chacun verra les livres de l'autre. Sans application :",
+  de: "Lass uns auf Shelf gegenseitig B\xFCcher ausleihen. Tipp hier und sende die Nachricht, dann sehen wir die B\xFCcher voneinander. Ganz ohne App:",
   hi: "\u091A\u0932\u093F\u090F Shelf \u092A\u0930 \u090F\u0915-\u0926\u0942\u0938\u0930\u0947 \u0915\u0940 \u0915\u093F\u0924\u093E\u092C\u0947\u0902 \u092A\u0922\u093C\u0947\u0902\u0964 \u092F\u0939\u093E\u0901 \u091F\u0948\u092A \u0915\u0930\u0915\u0947 \u0938\u0902\u0926\u0947\u0936 \u092D\u0947\u091C\u0947\u0902, \u092B\u093F\u0930 \u0939\u092E \u090F\u0915-\u0926\u0942\u0938\u0930\u0947 \u0915\u0940 \u0915\u093F\u0924\u093E\u092C\u0947\u0902 \u0926\u0947\u0916 \u0938\u0915\u0947\u0902\u0917\u0947\u0964 \u0915\u093F\u0938\u0940 \u0910\u092A \u0915\u0940 \u091C\u093C\u0930\u0942\u0930\u0924 \u0928\u0939\u0940\u0902:",
   pt: "Vamos emprestar livros um ao outro no Shelf. Toque aqui e envie a mensagem, e veremos os livros um do outro. Sem precisar de app:",
   zh: "\u6211\u4EEC\u5728 Shelf \u4E0A\u4E92\u76F8\u501F\u4E66\u5427\u3002\u70B9\u8FD9\u91CC\uFF0C\u518D\u70B9\u53D1\u9001\uFF0C\u5C31\u80FD\u770B\u5230\u5F7C\u6B64\u7684\u4E66\u3002\u4E0D\u9700\u8981\u4E0B\u8F7D\u5E94\u7528\uFF1A"
@@ -125,6 +133,7 @@ const GROUP = {
   ar: '\u0644\u0646\u064F\u0639\u0650\u0631 \u0628\u0639\u0636\u0646\u0627 \u0643\u062A\u0628\u064B\u0627! \u0627\u0636\u063A\u0637 \u0647\u0646\u0627 \u0648\u0623\u0631\u0633\u0644 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0644\u0644\u0627\u0646\u0636\u0645\u0627\u0645 \u0625\u0644\u0649 "{name}" \u0639\u0644\u0649 Shelf. \u0628\u0644\u0627 \u062A\u0637\u0628\u064A\u0642. \u064A\u0631\u0649 \u0627\u0644\u0623\u0639\u0636\u0627\u0621 \u0623\u0633\u0645\u0627\u0621 \u0628\u0639\u0636\u0647\u0645 \u0648\u0643\u062A\u0628\u0647\u0645:',
   es: '\xA1Prest\xE9monos libros! Toca aqu\xED y pulsa enviar para unirte a "{name}" en Shelf. Sin instalar nada. Los miembros ven los nombres y libros de todos:',
   fr: "Pr\xEAtons-nous des livres ! Touchez ce lien et appuyez sur envoyer pour rejoindre \xAB {name} \xBB sur Shelf. Sans application. Les membres voient les noms et les livres de chacun :",
+  de: "Lasst uns gegenseitig B\xFCcher verleihen! Tipp hier und sende die Nachricht, um bei \u201E{name}\u201C auf Shelf mitzumachen. Ganz ohne App. Mitglieder sehen die Namen und B\xFCcher der anderen:",
   hi: '\u091A\u0932\u093F\u090F \u090F\u0915-\u0926\u0942\u0938\u0930\u0947 \u0915\u094B \u0915\u093F\u0924\u093E\u092C\u0947\u0902 \u0909\u0927\u093E\u0930 \u0926\u0947\u0902! Shelf \u092A\u0930 "{name}" \u092E\u0947\u0902 \u091C\u0941\u0921\u093C\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u092F\u0939\u093E\u0901 \u091F\u0948\u092A \u0915\u0930\u0915\u0947 \u0938\u0902\u0926\u0947\u0936 \u092D\u0947\u091C\u0947\u0902\u0964 \u0915\u093F\u0938\u0940 \u0910\u092A \u0915\u0940 \u091C\u093C\u0930\u0942\u0930\u0924 \u0928\u0939\u0940\u0902\u0964 \u0938\u0926\u0938\u094D\u092F \u090F\u0915-\u0926\u0942\u0938\u0930\u0947 \u0915\u0947 \u0928\u093E\u092E \u0914\u0930 \u0915\u093F\u0924\u093E\u092C\u0947\u0902 \u0926\u0947\u0916 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902:',
   pt: 'Vamos emprestar livros uns aos outros! Toque aqui e envie a mensagem para entrar em "{name}" no Shelf. Sem precisar de app. Os membros veem os nomes e os livros de todos:',
   zh: "\u6211\u4EEC\u6765\u4E92\u76F8\u501F\u4E66\u5427\uFF01\u70B9\u8FD9\u91CC\uFF0C\u518D\u70B9\u53D1\u9001\uFF0C\u5C31\u80FD\u52A0\u5165 Shelf \u4E0A\u7684\u201C{name}\u201D\u3002\u4E0D\u9700\u8981\u4E0B\u8F7D\u5E94\u7528\u3002\u6210\u5458\u53EF\u4EE5\u770B\u5230\u5F7C\u6B64\u7684\u540D\u5B57\u548C\u4E66\uFF1A"
