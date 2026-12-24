@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ArrowRight, ScanLine, Camera, Users, BellRing, QrCode, ListOrdered, Mail, Library,
-  Lock, Check, BookOpen, Handshake, Undo2, Plus, ChevronDown, Menu, X, Github, Code, Server, Eye,
+  Lock, Check, BookOpen, Handshake, Undo2, Plus, ChevronDown, Menu, X, Github, Code, Server, Eye, ShieldCheck,
 } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -77,6 +77,11 @@ const FEATURES = [
   { icon: QrCode, title: t("QR stickers"), body: t("Print stickers for the inside cover. Anyone who finds the book can scan it and see whose it is.") },
   { icon: Library, title: t("More than one shelf"), body: t("Keep separate shelves for home, the office, the holiday house or a little free library.") },
 ];
+
+// Shown only where deposits are switched on (DEPOSITS_ENABLED). The feature takes the last
+// card's place, so the grid stays full.
+const DEPOSIT_FEATURE = { icon: ShieldCheck, title: t("Lend beyond your friends"), body: t("Only know someone from a group? Ask for a deposit. Nothing is charged unless the book never comes back, and then you get a replacement copy.") };
+const DEPOSIT_FAQ = { q: t("Can I lend to people I don't know?"), a: t("Yes, to people in your lending groups. You can ask for a deposit when you approve the loan. They save a card, and nothing is charged unless the book never comes back. If that happens, we use the deposit to get you a replacement copy. Friends never pay a deposit.") };
 
 // Keep in step with functions/shared/plans.ts (FREE_LIMITS, PRICES).
 const PLANS = [
@@ -284,6 +289,10 @@ export default function Home() {
     if (!isLoadingAuth && isAuthenticated) navigate("/dashboard", { replace: true });
   }, [isAuthenticated, isLoadingAuth, navigate]);
 
+  const features = stats?.deposits ? [...FEATURES.slice(0, -1), DEPOSIT_FEATURE] : FEATURES;
+  // Right after "What if a book doesn't come back?".
+  const faq = stats?.deposits ? [...FAQ.slice(0, 4), DEPOSIT_FAQ, ...FAQ.slice(4)] : FAQ;
+
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       <Nav />
@@ -433,7 +442,7 @@ export default function Home() {
             <p className="mt-4 text-[#F3EBDD]/70 text-lg">{t("The tools a good little library would have, sized for your circle of friends.")}</p>
           </motion.div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px rounded-3xl overflow-hidden bg-white/10 border border-white/10">
-            {FEATURES.map((f) => (
+            {features.map((f) => (
               <div key={f.title} className="bg-ink p-6 md:p-8 hover:bg-white/[0.03] transition-colors sm:last:odd:col-span-2 lg:last:odd:col-span-1">
                 <f.icon className="w-6 h-6 text-marigold mb-4" />
                 <h3 className="font-fraunces text-xl font-semibold mb-2">{f.title}</h3>
@@ -549,7 +558,7 @@ export default function Home() {
       <section id="faq" className="scroll-mt-20 max-w-3xl mx-auto safe-x py-20 md:py-28">
         <SectionHeading eyebrow={t("Questions")} title={t("Good questions, short answers")} />
         <div className="border-t border-border">
-          {FAQ.map((f) => <FaqItem key={f.q} {...f} />)}
+          {faq.map((f) => <FaqItem key={f.q} {...f} />)}
         </div>
       </section>
 
