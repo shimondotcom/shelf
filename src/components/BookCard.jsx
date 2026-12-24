@@ -1,39 +1,9 @@
-import { useState } from "react";
-import { Trash2, Bell } from "lucide-react";
-import { api } from "@/api/client";
+import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { t } from "@/i18n";
 
-export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted, onUpdated, onClick, onJoinWaitlist }) {
-  const confirm = useConfirm();
-  const [deleting, setDeleting] = useState(false);
-  const [toggling, setToggling] = useState(false);
-
-  const handleToggleReading = async (e) => {
-    e.stopPropagation();
-    setToggling(true);
-    const newStatus = book.status === "personal" ? "available" : "personal";
-    const updated = await api.entities.Book.update(book.id, {
-      status: newStatus,
-      status_updated_at: new Date().toISOString(),
-    });
-    onUpdated?.(updated);
-    setToggling(false);
-  };
-
-  const handleDelete = async () => {
-    const ok = await confirm({
-      title: t("Delete book?"),
-      description: t("\"{title}\" will be permanently removed from your library.", { title: book.title }),
-      confirmText: t("Delete"),
-    });
-    if (!ok) return;
-    setDeleting(true);
-    await api.entities.Book.delete(book.id);
-    onDeleted?.(book.id);
-  };
-
+// A book on someone else's shelf. Your own books use MyBookCard.
+export default function BookCard({ book, onCheckout, onClick, onJoinWaitlist }) {
   const statusConfig = {
     available: { dot: "bg-green-400", label: t("Available"), pill: "bg-green-50 text-green-700 border-green-200" },
     checked_out: { dot: "bg-amber-400", label: t("Out on Loan"), pill: "bg-amber-50 text-amber-700 border-amber-200" },
@@ -70,7 +40,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
         </span>
 
         {/* Borrow button for non-owners */}
-        {!isOwner && book.status === "available" && (
+        {book.status === "available" && (
           <div className="mt-auto pt-2">
             <Button
               size="sm"
@@ -83,7 +53,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
         )}
 
         {/* Waitlist button for non-owners when the book is out on loan */}
-        {!isOwner && book.status === "checked_out" && onJoinWaitlist && (
+        {book.status === "checked_out" && onJoinWaitlist && (
           <div className="mt-auto pt-2">
             <Button
               size="sm"
@@ -95,60 +65,7 @@ export default function BookCard({ book, isOwner, onCheckout, onLend, onDeleted,
             </Button>
           </div>
         )}
-
-        {/* Owner action buttons */}
-        {isOwner && book.status !== "checked_out" && (
-          <div className="mt-auto pt-2 flex flex-col gap-1">
-            {book.status === "available" && (
-              <Button
-                size="sm"
-                variant="outline"
-                className="w-full h-7 text-[10px] px-2"
-                onClick={(e) => { e.stopPropagation(); onLend?.(); }}
-              >
-                {t("Lend Book")}
-              </Button>
-            )}
-            <Button
-              size="sm"
-              variant={book.status === "personal" ? "default" : "outline"}
-              className={`w-full h-7 text-[10px] px-2 ${book.status === "personal" ? "bg-slate-600 hover:bg-slate-700 text-white" : ""}`}
-              onClick={(e) => { e.stopPropagation(); handleToggleReading(e); }}
-              disabled={toggling}
-            >
-              {book.status === "personal" ? t("✓ Currently Reading") : t("Mark as Reading")}
-            </Button>
-          </div>
-        )}
-        {isOwner && book.status === "checked_out" && (
-          <div className="mt-auto pt-2">
-            <Button
-              size="sm"
-              variant="outline"
-              className="w-full h-7 text-[10px] px-2"
-              onClick={(e) => { e.stopPropagation(); onLend?.(); }}
-            >
-              {t("Return / Manage")}
-            </Button>
-          </div>
-        )}
       </div>
-
-      {/* Hover actions (delete) */}
-      {isOwner && (
-        <div className="absolute top-2 start-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          <Button
-            size="icon"
-            variant="secondary"
-            className="w-7 h-7 bg-white/90 hover:bg-white shadow-sm text-red-500 hover:text-red-600"
-            onClick={(e) => { e.stopPropagation(); handleDelete(); }}
-            disabled={deleting}
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </Button>
-        </div>
-      )}
-
     </div>
   );
 }

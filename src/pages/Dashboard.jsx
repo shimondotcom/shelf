@@ -1,18 +1,17 @@
 import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link, useLocation } from "react-router-dom";
-import { Plus, Settings, BookOpen, User, ShieldCheck, Bell, MapPin, Home, Building, Plane, School, Share2, Camera } from "lucide-react";
+import { BookOpen, User, ShieldCheck, Bell, MapPin, Home, Building, Plane, School, Share2 } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import SiteFooter from "../components/SiteFooter";
-import BookCard from "../components/BookCard";
+import MyShelf from "../components/MyShelf";
 import AddBookModal from "../components/AddBookModal";
 import ShelfScanModal from "../components/ShelfScanModal";
 import LibrarySetupModal from "../components/LibrarySetupModal";
 import CheckoutModal from "../components/CheckoutModal";
 import FriendsFeed from "../components/FriendsFeed";
-import BookFilterBar, { applyBookFilters, getGenres } from "../components/BookFilterBar";
 import LentBooksList from "../components/LentBooksList";
 import BorrowRequestsList from "../components/BorrowRequestsList";
 import BorrowedBooksList from "../components/BorrowedBooksList";
@@ -70,9 +69,6 @@ export default function Dashboard() {
   const [showTutorial, setShowTutorial] = useState(false);
   const [showInvitePrompt, setShowInvitePrompt] = useState(false);
   const [inviteBookCount, setInviteBookCount] = useState(0);
-  const [libQuery, setLibQuery] = useState("");
-  const [libGenre, setLibGenre] = useState("all");
-  const [libSort, setLibSort] = useState("recent");
 
   useEffect(() => {
     if (isLoadingAuth) return;
@@ -299,23 +295,19 @@ export default function Dashboard() {
 
       <PullToRefresh onRefresh={handleRefresh}>
       <div className="max-w-[1400px] mx-auto px-4 lg:px-8 py-6">
-        {/* Welcome: phones only, so on a computer the books start near the top */}
-        <div className="md:hidden mb-8">
+        {/* Welcome: only when browsing on a phone, so elsewhere the page starts near the top */}
+        {activeTab === "browse" && <div className="md:hidden mb-8">
           <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">
             {t("Welcome back, {fullName} 👋", { fullName: currentUser?.full_name?.split(" ")[0] || t("there") })}
           </h1>
           <p className="text-muted-foreground text-sm">{t("Manage your libraries and browse books shared by your friends and groups.")}</p>
-        </div>
+        </div>}
 
         <WhatsAppBanner user={currentUser} />
 
         {/* "Still reading?" check-in prompt for books sitting in reading status too long */}
         <ReadingCheckinBanner books={Object.values(libraryBooks).flat()} onUpdated={handleBookUpdated} />
 
-        {/* Phones: which section this is. The menus switch between them. */}
-        <p className="md:hidden mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-          {{ browse: t("Shared with me"), "my-library": t("What I'm sharing"), lending: t("Lending") }[activeTab]}
-        </p>
         {/* Lending tab — requests, books lent out, and books borrowed, in one place */}
         {activeTab === "lending" && (
           <div className="space-y-6">
@@ -370,155 +362,18 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* My Libraries tab */}
         {activeTab === "my-library" && (
-          <div>
-            <h2 className="hidden md:block font-fraunces text-2xl font-medium mb-4">{t("My shelf")}</h2>
-            {libraries.length === 0 ? (
-              <div className="text-center px-4 py-10 border border-dashed border-border rounded-2xl">
-                <div className="text-5xl mb-4">🏡</div>
-                <h2 className="font-fraunces text-2xl mb-2">{t("Set up your library")}</h2>
-                <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
-                  {t("Add your books and share them with friends. It only takes a minute.")}
-                </p>
-                <Button className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2" onClick={() => setShowSetup(true)}>
-                  <Plus className="w-4 h-4" /> {t("Create My Library")}
-                </Button>
-              </div>
-            ) : (
-              <div className="space-y-8">
-                <BookFilterBar
-                  query={libQuery}
-                  onQueryChange={setLibQuery}
-                  genre={libGenre}
-                  onGenreChange={setLibGenre}
-                  sort={libSort}
-                  onSortChange={setLibSort}
-                  genres={getGenres(Object.values(libraryBooks).flat())}
-                />
-                {libraries.map((lib) => {
-                  const books = libraryBooks[lib.id] || [];
-                  const visibleBooks = applyBookFilters(books, { query: libQuery, genre: libGenre, sort: libSort });
-                  const Icon = categoryIcons[getCategoryFromName(lib.name)] || MapPin;
-                  const lentCount = books.filter(b => b.status === "checked_out").length;
-                  const availableCount = books.filter(b => b.status === "available").length;
-
-                  return (
-                    <div key={lib.id} className="space-y-4">
-                      {/* Location Header */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-border bg-card min-w-0">
-                            <Icon className="w-4 h-4 text-muted-foreground shrink-0" />
-                            <span className="font-medium text-sm truncate">{lib.name}</span>
-                          </div>
-                          {lib.address && (
-                            <span className="text-muted-foreground text-sm hidden sm:inline-block truncate">
-                              {lib.address}
-                            </span>
-                          )}
-                        </div>
-                        {/* On mobile: 2-col grid so all four actions align evenly. On desktop: inline row. */}
-                        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:w-auto">
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            onClick={() => { setEditLibrary(lib); setShowSetup(true); }} 
-                            className="gap-1.5 w-full sm:w-auto"
-                           
-                          >
-                            <Settings className="w-3.5 h-3.5" /> {t("Edit")}
-                          </Button>
-                          <Link to={libraries.length === 1 || !lib.slug ? `/shelf/${currentUser?.username}` : `/shelf/${currentUser?.username}/${lib.slug}`} target="_blank" className="w-full sm:w-auto">
-                            <Button variant="outline" size="sm" className="gap-1.5 w-full sm:w-auto">
-                              <BookOpen className="w-3.5 h-3.5" /> {t("Public View")}
-                            </Button>
-                          </Link>
-                          <Button
-                            onClick={() => handleScanShelf(lib.id)}
-                            size="sm"
-                            variant="outline"
-                            className="gap-1.5 w-full sm:w-auto"
-                          >
-                            <Camera className="w-3.5 h-3.5" /> {t("Scan Shelf")}
-                          </Button>
-                          <Button 
-                            onClick={() => handleAddBook(lib.id)} 
-                            size="sm" 
-                            className="bg-primary text-primary-foreground hover:bg-primary/90 gap-1.5 w-full sm:w-auto"
-                          >
-                            <Plus className="w-3.5 h-3.5" /> {t("Add Book")}
-                          </Button>
-                        </div>
-                      </div>
-
-                      {/* Stats */}
-                      <div className="grid grid-cols-3 gap-3 md:flex md:gap-5">
-                        <div className="bg-card border border-border rounded-lg p-3 text-center md:flex md:items-baseline md:gap-1.5 md:bg-transparent md:border-0 md:p-0">
-                          <div className="font-fraunces text-lg font-medium text-primary">{books.length}</div>
-                          <div className="text-xs text-muted-foreground">{t("Total")}</div>
-                        </div>
-                        <div className="bg-card border border-border rounded-lg p-3 text-center md:flex md:items-baseline md:gap-1.5 md:bg-transparent md:border-0 md:p-0">
-                          <div className="font-fraunces text-lg font-medium text-green-600">{availableCount}</div>
-                          <div className="text-xs text-muted-foreground">{t("Available")}</div>
-                        </div>
-                        <div className="bg-card border border-border rounded-lg p-3 text-center md:flex md:items-baseline md:gap-1.5 md:bg-transparent md:border-0 md:p-0">
-                          <div className="font-fraunces text-lg font-medium text-amber-600">{lentCount}</div>
-                          <div className="text-xs text-muted-foreground">{t("Out")}</div>
-                        </div>
-                      </div>
-
-                      {/* Books Grid */}
-                      {books.length === 0 ? (
-                        <div className="text-center py-10 border border-dashed border-border rounded-xl">
-                          <div className="text-3xl mb-2">📖</div>
-                          <p className="text-muted-foreground mb-3">{t("No books yet at this location")}</p>
-                          <div className="flex justify-center gap-2">
-                            <Button onClick={() => handleScanShelf(lib.id)} variant="outline" className="gap-2">
-                              <Camera className="w-4 h-4" /> {t("Scan Shelf")}
-                            </Button>
-                            <Button onClick={() => handleAddBook(lib.id)} variant="outline" className="gap-2">
-                              <Plus className="w-4 h-4" /> {t("Add Book")}
-                            </Button>
-                          </div>
-                        </div>
-                      ) : visibleBooks.length === 0 ? (
-                        <div className="text-center py-8 text-muted-foreground text-sm border border-dashed border-border rounded-xl">
-                          {t("No books match your filters at this location.")}
-                        </div>
-                      ) : (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3 md:gap-4">
-                          {visibleBooks.map((book) => (
-                            <BookCard
-                              key={book.id}
-                              book={book}
-                              isOwner={true}
-                              onCheckout={() => setCheckoutBook(book)}
-                              onLend={() => setCheckoutBook(book)}
-                              onDeleted={() => handleBookDeleted(book.id, lib.id)}
-                              onUpdated={handleBookUpdated}
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-
-                {/* Most people have a single shelf — adding another location is a secondary action, tucked at the bottom. */}
-                <div className="pt-4 flex justify-center border-t border-border">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="gap-2 text-muted-foreground"
-                    onClick={() => { setEditLibrary(null); setShowSetup(true); }}
-                  >
-                    <Plus className="w-4 h-4" /> {t("Add another location")}
-                  </Button>
-                </div>
-              </div>
-            )}
-          </div>
+          <MyShelf
+            libraries={libraries}
+            libraryBooks={libraryBooks}
+            username={currentUser?.username}
+            onAddBook={handleAddBook}
+            onScanShelf={handleScanShelf}
+            onSetup={(lib) => { setEditLibrary(lib); setShowSetup(true); }}
+            onLend={setCheckoutBook}
+            onBookUpdated={handleBookUpdated}
+            onBookDeleted={handleBookDeleted}
+          />
         )}
       </div>
       </PullToRefresh>

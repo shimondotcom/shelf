@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import ResponsiveSelect from "@/components/ResponsiveSelect";
+import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 
 export const SORT_OPTIONS = [
@@ -72,17 +73,19 @@ export default function BookFilterBar({ query, onQueryChange, genre, onGenreChan
           className="ps-9"
         />
       </div>
-      <ResponsiveSelect
-        value={genre}
-        onValueChange={onGenreChange}
-        placeholder={t("Genre")}
-        label={t("Filter by genre")}
-        triggerClassName="sm:w-36 xl:w-44"
-        options={[{ value: "all", label: t("All genres") }, ...genres.map((g) => ({ value: g, label: g }))]}
-      />
-      {/* On mobile, sort shares a row with the optional extra control (e.g. the friend filter). */}
-      <div className="flex gap-2 sm:contents">
-        <div className="flex-1 sm:flex-none">
+      {/* On phones the selects share rows, with genre on its own when there are three. */}
+      <div className="grid grid-cols-2 gap-2 sm:contents">
+        <div className={cn("min-w-0", extraControl && "col-span-2")}>
+          <ResponsiveSelect
+            value={genre}
+            onValueChange={onGenreChange}
+            placeholder={t("Genre")}
+            label={t("Filter by genre")}
+            triggerClassName="w-full sm:w-36 xl:w-44"
+            options={[{ value: "all", label: t("All genres") }, ...genres.map((g) => ({ value: g, label: g }))]}
+          />
+        </div>
+        <div className="min-w-0">
           <ResponsiveSelect
             value={sort}
             onValueChange={onSortChange}
@@ -92,7 +95,7 @@ export default function BookFilterBar({ query, onQueryChange, genre, onGenreChan
             options={SORT_OPTIONS}
           />
         </div>
-        {extraControl && <div className="flex-1 sm:flex-none">{extraControl}</div>}
+        {extraControl && <div className="min-w-0">{extraControl}</div>}
       </div>
     </div>
   );
