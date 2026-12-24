@@ -31,19 +31,21 @@ export function newCode() {
 }
 
 export function readJoinCode(text) {
-  const m = String(text || "").trim().match(/^(?:(?:hi|hey|hello)?[\s,!]*(?:dewey)?[\s,!]*)?join[\s:]+([a-z0-9]{8})(?![a-z0-9])/i);
+  const m = String(text || "").trim().match(/^(?:(?:hi|hey|hello|היי|הי|שלום)?[\s,!]*(?:dewey|דיואי)?[\s,!]*)?(?:join|הצטרפות)[\s:]+([a-z0-9]{8})(?![a-z0-9])/i);
   return m && /\d/.test(m[1]) ? m[1].toUpperCase() : null;
 }
 
-export const joinLink = (code) => `https://wa.me/${DEWEY_NUMBER()}?text=${encodeURIComponent(`Join ${code}`)}`;
+// The text is what the new person sends, so its language is the one Dewey answers in.
+export const joinLink = (code, locale = "en") =>
+  `https://wa.me/${DEWEY_NUMBER()}?text=${encodeURIComponent(`${locale === "he" ? "הצטרפות" : "Join"} ${code}`)}`;
 
-// Forwarded to friends, so it's in the sender's own language (users.locale).
+// Forwarded to friends, so it's in the sender's own language (the chat's, or users.locale).
 export const friendMessage = (code, locale = "en") => (locale === "he"
-  ? `📚 בואו נשאיל ספרים אחד לשני ב-Shelf. לוחצים כאן ושולחים את ההודעה, ונוכל לראות אחד את הספרים של השני. בלי אפליקציה:\n${joinLink(code)}`
+  ? `📚 בואו נשאיל ספרים אחד לשני ב-Shelf. לוחצים כאן ושולחים את ההודעה, ונוכל לראות אחד את הספרים של השני. בלי אפליקציה:\n${joinLink(code, "he")}`
   : `📚 Let's borrow each other's books on Shelf. Tap this and press send, and we'll see each other's books. No app needed:\n${joinLink(code)}`);
 
 export const groupMessage = (code, name, locale = "en") => (locale === "he"
-  ? `📚 בואו נשאיל ספרים אחד לשני! לוחצים כאן ושולחים את ההודעה כדי להצטרף ל"${name}" ב-Shelf. בלי אפליקציה. חברי הקבוצה רואים את השמות והספרים של כולם:\n${joinLink(code)}`
+  ? `📚 בואו נשאיל ספרים אחד לשני! לוחצים כאן ושולחים את ההודעה כדי להצטרף ל"${name}" ב-Shelf. בלי אפליקציה. חברי הקבוצה רואים את השמות והספרים של כולם:\n${joinLink(code, "he")}`
   : `📚 Let's lend each other books! Tap this and press send to join "${name}" on Shelf. No app needed. Members see each other's names and books:\n${joinLink(code)}`);
 
 export async function friendInvite(entities, user, { reset = false } = {}) {
@@ -53,7 +55,8 @@ export async function friendInvite(entities, user, { reset = false } = {}) {
     code = newCode();
     await entities.User.update(user.id, { dewey_code: code });
   }
-  return { url: joinLink(code), message: friendMessage(code, user.locale) };
+  const locale = user.lang || user.locale;
+  return { url: joinLink(code, locale), message: friendMessage(code, locale) };
 }
 
 // The caller has already checked that the person is an admin of this group.
@@ -63,7 +66,7 @@ export async function groupInvite(entities, group, locale = "en") {
     code = newCode();
     await entities.LendingGroup.update(group.id, { dewey_code: code });
   }
-  return { url: joinLink(code), message: groupMessage(code, group.name, locale) };
+  return { url: joinLink(code, locale), message: groupMessage(code, group.name, locale) };
 }
 
 // People can edit their own row, so a code found twice was copied: trust neither.

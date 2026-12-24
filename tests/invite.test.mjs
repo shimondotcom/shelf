@@ -53,7 +53,8 @@ function world() {
     ...inviteDeps(db),
     startGroup: async (user, name) => {
       const group = await db.LendingGroup.create({ name, owner_email: user.email, join_link_active: true });
-      return { name, ...(await groupInvite(db, group)) };
+      await db.GroupMembership.create({ group_id: group.id, group_name: name, user_email: user.email, role: 'admin', status: 'active' });
+      return { name, ...(await groupInvite(db, group, user.lang)) };
     },
     requestBorrow: async (_u, o) => { asked.push(o.book_id); },
     loadState: async (u) => states[u.id], saveState: async (u, s) => { states[u.id] = s; },
@@ -164,10 +165,9 @@ test('only admins hand out the group link, and the only admin cannot leave', asy
 });
 
 test('a new link replaces the old one', async () => {
-  const { db, say } = world();
+  const { say } = world();
   assert.match((await say('sam', 'invite'))[1], /Join%20SAMSAM22/);
-  db.User.rows[0].locale = 'he';
-  assert.match((await say('sam', 'invite'))[1], /בלי אפליקציה:\nhttps:.*Join%20SAMSAM22/);
+  assert.match((await say('sam', 'invite'))[1], /Join%20SAMSAM22/);
   assert.doesNotMatch((await say('sam', 'new link'))[1], /SAMSAM22/);
   assert.match((await say('dana', 'Join SAMSAM22'))[0], /doesn't work anymore/);
 });
@@ -181,4 +181,28 @@ test('after the first books are in, Dewey offers the invite once', async () => {
   assert.equal(first.length, 3);
   assert.match(first[2], /wa\.me/);
   assert.equal((await say('dana', '', { images: [{ url: 'x' }] })).length, 1);
+});
+
+test('the whole flow works in Hebrew', async () => {
+  const { say, states } = world();
+  const he = /[\u0590-\u05FF]/;
+  const started = await say('ari', 'לפתוח קבוצה בשם קוראים ביחד');
+  assert.match(started[0], /הקבוצה קוראים ביחד מוכנה/);
+  const text = decodeURIComponent(started[1].match(/text=(\S+)$/)[1]);
+  assert.match(text, /^הצטרפות [A-Z0-9]{8}$/);
+  const joined = await say('dana', text, { isNew: true });
+  assert.match(joined[0], /^היי Dana, אני דיואי/);
+  assert.match(joined[0], /1\. Ari 1 \(ari\)/);
+  assert.match(joined[1], he);
+  assert.equal(states.dana.lang, 'he');
+  // An English link doesn't switch someone who already writes in Hebrew.
+  assert.match((await say('dana', 'Join SAMSAM22'))[0], /מחוברים עכשיו/);
+  assert.match((await say('dana', 'ספרים'))[0], /7 ספרים שאפשר לשאול/);
+  assert.match((await say('dana', 'עוד'))[0], /^6\. /);
+  assert.match((await say('dana', 'ביטול'))[0], /כבר לא מחוברים/);
+  assert.match((await say('dana', 'לצאת מהקבוצה קוראים ביחד'))[0], /יצאתם/);
+  assert.deepEqual(readCommand('להזמין לקבוצה קוראים ביחד'), { type: 'invite_group', name: 'קוראים ביחד' });
+  assert.deepEqual(readCommand('להזמין חברים'), { type: 'invite' });
+  assert.deepEqual(readCommand('ביטול', { naming_group: true, last_join: {} }), { type: 'cancel_group' });
+  assert.equal(readCommand('למישהו יש את הנסיך הקטן?'), null);
 });

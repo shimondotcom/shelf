@@ -31,7 +31,7 @@ export function inviteDeps(db) {
       if (hits.length === 1) {
         const group = await db.LendingGroup.get(hits[0].group_id);
         if (!group.join_link_active) return { off: true, name: group.name };
-        return { name: group.name, ...(await invites.groupInvite(db, group, user.locale)) };
+        return { name: group.name, ...(await invites.groupInvite(db, group, user.lang || user.locale)) };
       }
       if (hits.length) return { choose: hits.map((m) => m.name) };
       return name && pick(all, name).length ? { notAdmin: true, name: pick(all, name)[0].name } : { none: true };
@@ -40,7 +40,7 @@ export function inviteDeps(db) {
     async startGroup(user, name) {
       try {
         const { data } = await invokeFunction('createLendingGroup', { name }, { actorEmail: user.email });
-        return { name: data.group.name, ...(await invites.groupInvite(db, data.group, user.locale)) };
+        return { name: data.group.name, ...(await invites.groupInvite(db, data.group, user.lang || user.locale)) };
       } catch (e) {
         if (e.data?.upgrade) return { limit: true };
         throw e;
@@ -71,7 +71,7 @@ export function inviteDeps(db) {
 
     async people(user) {
       const [f, g] = await Promise.all([friends(user), memberships(user)]);
-      return { friends: f.map((c) => (c.name && !c.name.includes('@') ? c.name : 'Someone without a name')), groups: g.map((m) => m.name) };
+      return { friends: f.map((c) => (c.name && !c.name.includes('@') ? c.name : 'A member')), groups: g.map((m) => m.name) };
     },
   };
 }

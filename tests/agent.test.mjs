@@ -150,7 +150,7 @@ test('unclear reply re-asks without losing the list', async () => {
 
 test('no photo and nothing pending gets the help text', async () => {
   const { deps } = fakeDeps({ books: [], unreadable_count: 0 });
-  const r = await handleMessage({ user: { id: 'u' }, text: 'hi' }, deps);
+  const r = await handleMessage({ user: { id: 'u' }, text: 'what can you do' }, deps);
   assert.match(r.replies[0], /photo of your books/);
 });
 
@@ -341,4 +341,48 @@ test('a voice note asking for a book is understood', async () => {
   deps.watchBook = async () => {};
   const r = await handleMessage({ user: { id: 'u1', email: 'd@example.com' }, audio: { data: 'x' } }, deps);
   assert.match(r.replies[0], /Ari \(Book Club\) has Thinking, Fast and Slow, but it's lent out right now\. Want me to tell you when it's back\?/);
+});
+
+test('every Dewey message has Hebrew', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const { HE } = await import('../server/agent/he.js');
+  const files = [...readdirSync('server/agent').filter((f) => f.endsWith('.js') && f !== 'lang.js').map((f) => `server/agent/${f}`), 'api/agent/twilio.js'];
+  const missing = [];
+  const str = String.raw`(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")`;
+  const call = new RegExp(String.raw`\bsay(N)?\(\s*[^,()]+,\s*(?:[^,()?'"]+\?\s*${str}\s*:\s*${str}|(?:[^,()'"]+,\s*)?${str}(?:\s*,\s*${str})?)`, 'g');
+  for (const f of files) {
+    const src = readFileSync(f, 'utf8');
+    for (const m of src.matchAll(call)) {
+      for (const s of m.slice(2).filter((x) => x !== undefined)) {
+        const key = s.replace(/\\(['"\\])/g, '$1');
+        if (HE[key] === undefined) missing.push(`${f}: ${key}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('Dewey answers in the language of the message', async () => {
+  const { deps } = fakeDeps({ books: [], unreadable_count: 0 });
+  deps.findBooks = async (_u, q) => ({ mine: /פירנזי|Piranesi/.test(q.title) ? [{ book_id: 'b1', title: q.title, owner: 'מאיה', source: 'friend', status: 'available' }] : [], elsewhere: 0 });
+  deps.requestBorrow = async () => {};
+  const user = { id: 'u1', email: 'd@example.com', full_name: 'Dana Levi' };
+  const hi = await handleMessage({ user, text: 'היי דיואי' }, deps);
+  assert.match(hi.replies[0], /^היי Dana, אני דיואי 🤓/);
+  const f = await handleMessage({ user, text: 'למישהו יש את פירנזי?' }, deps);
+  assert.equal(f.replies[0], '📚 ל-מאיה יש את פירנזי. לבקש בשבילכם לשאול אותו?');
+  const y = await handleMessage({ user, text: 'כן' }, deps);
+  assert.match(y.replies[0], /^✓ ביקשתי מ-מאיה את פירנזי/);
+  const en = await handleMessage({ user, text: 'anyone have Piranesi?' }, deps);
+  assert.match(en.replies[0], /has Piranesi\. Want me to ask/);
+  const hello = await handleMessage({ user: { ...user, locale: 'he' }, text: 'Hi Dewey' }, deps);
+  assert.match(hello.replies[0], /^Hi Dana, I'm Dewey/);
+});
+
+test('Hebrew replies to the unsure list', () => {
+  const p = (t) => parseConfirmation(t, 3).actions;
+  assert.deepEqual(p('כן'), [{ kind: 'accept_rest' }]);
+  assert.deepEqual(p('2 לא'), [{ kind: 'reject', n: 2 }]);
+  assert.deepEqual(p('1 זה פרקי אבות'), [{ kind: 'correct', n: 1, text: 'פרקי אבות' }]);
+  assert.deepEqual(p('לא 1 ו-3'), [{ kind: 'reject', n: 1 }, { kind: 'reject', n: 3 }]);
 });

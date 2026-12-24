@@ -12,7 +12,14 @@
 //   requestBorrow(user, option)         -> optional; asks the owner (requestBook)
 //   watchBook(user, option)             -> optional; tells them when a lent-out copy is back (joinWaitlist)
 
+import { say, sayN } from './lang.js';
+
 const QUESTION = [
+  // Hebrew: "למישהו יש את X?", "מי יש לו X", "יש למישהו X", "אני מחפש/ת X", "מחפשת את X"
+  /^(?:היי|הי|שלום)?[\s,!]*(?:דיואי[\s,!]*)?(?:ל?מישהו|למי|מי)\s+(?:יש(?:\s+לו|\s+לה)?)\s+(?:את\s+)?(.+)$/,
+  /^(?:היי|הי|שלום)?[\s,!]*(?:דיואי[\s,!]*)?יש\s+(?:למישהו|לאנשהו|למישהי)\s+(?:את\s+)?(.+)$/,
+  /^(?:היי|הי|שלום)?[\s,!]*(?:דיואי[\s,!]*)?(?:אני\s+)?(?:מחפש|מחפשת|מחפשים)\s+(?:את\s+)?(.+)$/,
+  /^(?:היי|הי|שלום)?[\s,!]*(?:דיואי[\s,!]*)?(?:אפשר|אוכל)\s+לשאול\s+(?:את\s+)?(.+)$/,
   /^(?:hi|hey|hello)?[\s,!]*(?:dewey[\s,!]*)?(?:does|do)\s+(?:any(?:one|body)|some(?:one|body)|any of my friends|my friends)\s+(?:have|has|own)\s+(.+)$/i,
   /^(?:hi|hey|hello)?[\s,!]*(?:dewey[\s,!]*)?(?:who|any(?:one|body)|some(?:one|body))\s+(?:has|have|got|owns)\s+(.+)$/i,
   /^(?:hi|hey|hello)?[\s,!]*(?:dewey[\s,!]*)?(?:i'?m|i am)\s+looking\s+for\s+(.+)$/i,
@@ -32,7 +39,7 @@ export function askedFor(text) {
       .replace(/^(?:a\s+copy\s+of|the\s+book|a\s+book\s+called|the\s+novel)\s+/i, '')
       .replace(/^["“'‘]|["”'’]$/g, '').trim();
     let author = '';
-    const by = q.match(/^(.+?)\s+by\s+(.+)$/i);
+    const by = q.match(/^(.+?)\s+(?:by|מאת|של)\s+(.+)$/i);
     if (by) [q, author] = [by[1].trim(), by[2].trim()];
     q = q.replace(/^["“'‘]|["”'’]$/g, '').trim();
     if (q.length >= 2) return { title: q, author };
@@ -41,9 +48,9 @@ export function askedFor(text) {
 }
 
 const who = (o) => (o.source === 'group' && o.group_name ? `${o.owner} (${o.group_name})` : o.owner);
-const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export async function handleFind(user, query, deps, state) {
+  const lang = user.lang;
   const { mine = [], elsewhere = 0 } = await deps.findBooks(user, query);
   const name = mine[0]?.title?.split(':')[0] || query.title;
   const free = mine.filter((o) => o.status === 'available');
@@ -53,38 +60,38 @@ export async function handleFind(user, query, deps, state) {
     const o = free[0];
     return {
       state: { ...state, offer: { kind: 'borrow', options: [o] } },
-      replies: [`📚 ${who(o)} has ${name}. Want me to ask to borrow it?`],
+      replies: [say(lang, '📚 {who} has {name}. Want me to ask to borrow it?', { who: who(o), name })],
     };
   }
   if (free.length > 1) {
     const shown = free.slice(0, 5);
     return {
       state: { ...state, offer: { kind: 'borrow', options: shown } },
-      replies: [[`📚 ${plural(free.length, 'person', 'people')} you know ${free.length === 1 ? 'has' : 'have'} ${name}:`,
+      replies: [[sayN(lang, free.length, '📚 {count} person you know has {name}:', '📚 {count} people you know have {name}:', { name }),
         ...shown.map((o, i) => `${i + 1}. ${who(o)}`),
-        'Reply with a number and I\'ll ask to borrow it.'].join('\n')],
+        say(lang, "Reply with a number and I'll ask to borrow it.")].join('\n')],
     };
   }
   if (out.length) {
     const o = out[0];
     return {
       state: { ...state, offer: deps.watchBook ? { kind: 'watch', options: [o] } : null },
-      replies: [`${who(o)} has ${name}, but it's lent out right now.${deps.watchBook ? ' Want me to tell you when it\'s back?' : ''}`],
+      replies: [[say(lang, "{who} has {name}, but it's lent out right now.", { who: who(o), name }), deps.watchBook ? say(lang, "Want me to tell you when it's back?") : ''].filter(Boolean).join(' ')],
     };
   }
-  const lines = [`None of your friends or groups has ${name} yet.`];
-  if (elsewhere) lines.push(`${plural(elsewhere, 'other person', 'other people')} on Shelf ${elsewhere === 1 ? 'has' : 'have'} it. I can't ask them for you yet, but it's coming.`);
-  else lines.push('Nobody else on Shelf has it either.');
+  const lines = [say(lang, 'None of your friends or groups has {name} yet.', { name })];
+  if (elsewhere) lines.push(sayN(lang, elsewhere, "{count} other person on Shelf has it. I can't ask them for you yet, but it's coming.", "{count} other people on Shelf have it. I can't ask them for you yet, but it's coming."));
+  else lines.push(say(lang, 'Nobody else on Shelf has it either.'));
   return { state: { ...state, offer: null }, replies: [lines.join(' ')] };
 }
 
 // A reply to "Want me to ask to borrow it?": yes, no, or a number.
-const YES = /^(?:y|yes|yeah|yep|yup|sure|ok|okay|please|yes please|do it|go ahead|ask|ask them|ask (?:him|her)|👍)(?:\b|$)/i;
-const NO = /^(?:n|no|nope|nah|no thanks|don'?t|never ?mind|skip)(?:\b|$)/i;
+const YES = /^(?:(?:y|yes|yeah|yep|yup|sure|ok|okay|please|yes please|do it|go ahead|ask|ask them|ask (?:him|her))(?:\b|$)|👍|(?:כן|בטח|אוקיי|אוקי|יאללה|סבבה|בבקשה|תבקש|כן בבקשה)(?=$|[\s,.!]))/i;
+const NO = /^(?:(?:n|no|nope|nah|no thanks|don'?t|never ?mind|skip)(?:\b|$)|(?:לא|לא תודה|עזוב|אל תבקש|דלג)(?=$|[\s,.!]))/i;
 export function readOffer(text, offer) {
   const t = String(text || '').trim().replace(/[.!]+$/, '');
   if (!offer?.options?.length || !t) return null;
-  const num = t.match(/^#?(\d+)$/) || t.match(/^(?:yes|ok|ask|number)\s*#?(\d+)$/i);
+  const num = t.match(/^#?(\d+)$/) || t.match(/^(?:yes|ok|ask|number|כן|מספר)\s*#?(\d+)$/i);
   if (num) {
     const n = Number(num[1]);
     return n >= 1 && n <= offer.options.length ? { pick: offer.options[n - 1] } : null;
@@ -95,20 +102,21 @@ export function readOffer(text, offer) {
 }
 
 export async function handleOffer(user, answer, deps, state) {
+  const lang = user.lang;
   const offer = state.offer;
   // A list of available books stays on offer, so they can ask for several.
   const next = { ...state, offer: offer.browse && offer.options.length > 1 && !answer.no ? offer : null };
-  if (answer.no) return { state: next, replies: ['OK, I won\'t ask.'] };
+  if (answer.no) return { state: next, replies: [say(lang, "OK, I won't ask.")] };
   const o = answer.pick;
   try {
     if (offer.kind === 'watch') {
       await deps.watchBook(user, o);
-      return { state: next, replies: [`✓ I'll tell you when ${o.title.split(':')[0]} is back.`] };
+      return { state: next, replies: [say(lang, "✓ I'll tell you when {title} is back.", { title: o.title.split(':')[0] })] };
     }
     await deps.requestBorrow(user, o);
-    return { state: next, replies: [`✓ Asked ${o.owner} for ${o.title.split(':')[0]}. They'll say yes or no, and you'll hear back.`] };
+    return { state: next, replies: [say(lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: o.owner, title: o.title.split(':')[0] })] };
   } catch (e) {
     console.error('agent offer', e.message);
-    return { state: next, replies: [`Sorry, I couldn't send that: ${e.message}`] };
+    return { state: next, replies: [say(lang, "Sorry, I couldn't send that: {error}", { error: e.message })] };
   }
 }
