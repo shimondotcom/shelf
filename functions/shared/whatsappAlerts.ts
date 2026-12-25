@@ -81,10 +81,11 @@ const inSession = (contact) => !contact.last_inbound_at || Date.now() - new Date
 // The number to alert this person on, or null. It has to be connected to their account
 // (whatsapp_links, proven by a message from that phone; the number on their profile can
 // be anyone's), and they haven't turned alerts off or asked for email only.
-export async function alertContact(api, email) {
+// `asked`: something they set up with Dewey here, so the choice of channel doesn't matter.
+export async function alertContact(api, email, { asked = false } = {}) {
   const { WhatsappLink, WhatsappContact } = api.asServiceRole.entities;
   const user = await findUser(api, email);
-  if (!user || user.disabled || alertChannel(user) === "email") return null;
+  if (!user || user.disabled || (!asked && alertChannel(user) === "email")) return null;
   const [link] = await WhatsappLink.filter({ user_id: user.id }, null, 1);
   if (!link) return null;
   const [contact] = await WhatsappContact.filter({ address: `whatsapp:${link.phone}` }, null, 1);
@@ -120,13 +121,14 @@ export async function sendTemplate(contact, kind, values) {
 // key: names this alert, so a second run or a second caller doesn't repeat it.
 // text: (lang) => string sends plain words instead of a template. Only for people who
 // wrote in the last 24 hours; WhatsApp drops it otherwise.
+// recentText: the same, used instead of the template only while it can be delivered.
 // Returns true when sent, "already" when an earlier run sent it, and false when it wasn't.
-export async function sendAlert(api, email, kind, values, { key, text = null }) {
+export async function sendAlert(api, email, kind, values, { key, text = null, recentText = null, asked = false }) {
   if (!twilioConfigured()) return false;
   const { WhatsappAlert } = api.asServiceRole.entities;
   let claimed = false;
   try {
-    const contact = await alertContact(api, email);
+    const contact = await alertContact(api, email, { asked });
     if (!contact) return false;
     try {
       await WhatsappAlert.create({ id: key, user_email: contact.user_email, kind });
@@ -135,8 +137,9 @@ export async function sendAlert(api, email, kind, values, { key, text = null }) 
       throw e;
     }
     claimed = true;
-    const msg = text
-      ? await sendMessage({ to: contact.address, from: contact.sender, body: text(contact.lang) })
+    const words = text || (contact.last_inbound_at && inSession(contact) ? recentText : null);
+    const msg = words
+      ? await sendMessage({ to: contact.address, from: contact.sender, body: words(contact.lang) })
       : await sendTemplate(contact, kind, values);
     await WhatsappAlert.update(key, { message_sid: msg.sid }).catch(() => {});
     return true;

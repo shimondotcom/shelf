@@ -75,6 +75,9 @@ const INTENTS = {
   finished: 'they say they finished reading a book',
   stop_reading: 'they gave up on a book they were reading, or want Dewey to stop keeping track of it',
   my_reading: 'they ask what they are reading, what page they are on, how far they are or how much is left',
+  read_now: 'they are about to read for a few minutes, have a moment to read, or ask for a reading challenge',
+  nudge: 'they want Dewey to remind them to read, or to change when he does',
+  stop_nudge: 'they no longer want the reminders to read',
   about_shelf: 'they ask how Shelf or Dewey works: getting started, adding books, groups, cost, privacy, deposits, reminders, alerts, what he can do',
   language: 'they want Dewey to write in another language, or ask why he writes in the one he does (see language)',
   thanks: 'they only say thanks, or something friendly that needs no action',
@@ -87,11 +90,11 @@ const CLASSIFY_SCHEMA = {
   properties: {
     intent: { type: 'string', enum: Object.keys(INTENTS) },
     topic: { type: 'string', enum: [...TOPICS, ''] },
-    title: text, author: text, group_name: text, person: text, until: text,
+    title: text, author: text, group_name: text, person: text, until: text, time: text,
     days: { type: 'number' }, page: { type: 'number' }, pages: { type: 'number' }, percent: { type: 'number' },
     written_in: { type: 'string', enum: [...LANGS, ''] }, language: { type: 'string', enum: [...LANGS, ''] },
   },
-  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'until', 'days', 'page', 'pages', 'percent', 'written_in', 'language'],
+  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'until', 'time', 'days', 'page', 'pages', 'percent', 'written_in', 'language'],
 };
 
 export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '' } = {}) {
@@ -116,6 +119,7 @@ title and author: the book they mean, as they named it (fix obvious typos; give 
 person: the name of the other person, as they wrote it, else "". "She" or "my friend" isn't a name.
 group_name: the name they gave the new group, else "".
 until: the date a loan should last until, as YYYY-MM-DD, if they named a day or date, else "".
+time: the time of day they want to be reminded to read, as HH:MM on a 24-hour clock (a plain "8" is 20:00), else "".
 days: how much longer or how long in days, if they gave a length of time instead ("another week" is 7), else 0.
 page: the page they are on in the book they are reading, else 0.
 pages: how many pages that book has, if they said so, else 0.

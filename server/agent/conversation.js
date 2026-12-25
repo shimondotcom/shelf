@@ -654,7 +654,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (wanted) out = await handleFind(user, wanted, deps, state);
   else if (WANTS_LINK.test(said) && deps.signInLink) {
     out = { state, kind: 'link', replies: [say(lang, "Here's your shelf on the web (the link signs you in, so don't share it): {url}", { url: await deps.signInLink(user) })] };
-  } else if (emoji) out = { state, kind: 'thanks', replies: [emoji] };
+  } else if (emoji) out = { state: { ...state, reading: lastRead?.challenge ? lastRead : null }, kind: 'thanks', replies: [emoji] };
   else if (said && (state.pending?.length || state.recent_dupes?.length)) out = await handleConfirmation(user, written, deps, state);
   else if (audio && !heard) out = { state, kind: 'unheard', replies: [say(lang, "Sorry, I couldn't make out that voice note. Try again, or type it.")] };
   else if (!said || HELP.test(said)) out = { state, kind: 'help', replies: [help(lang, !!deps.doTask)] };

@@ -9,15 +9,17 @@
 // deps (readingDeps.js):
 //   reading(user)           -> { reading: [{ id, book_id, title, author, page, pages, percent }], streak }
 //   saveReading(user, ask)  -> what functions/shared/reading.ts saveReading returns
+//   nudge(user), setNudge(user, { at, zone } or null) -> the daily reminder (shared/nudges.ts)
 //   findEdition(user, { title, author }) -> { title, author, pages, cover_image } or null
 //   myBooks(user), borrowedBooks(user)   as in about.js
 //   addBooks(user, books), existingBooks(user)   as in conversation.js, for a book sent as a photo
 
 import { titlesAgree } from './conversation.js';
+import { readTime, sureZone, timeText, toStep, zoneAt } from '../shared/nudges.js';
 import { say, sayN } from './lang.js';
 import { NO, YES, byTitle } from './tasks.js';
 
-export const READING = ['reading', 'finished', 'stop_reading', 'my_reading'];
+export const READING = ['reading', 'finished', 'stop_reading', 'my_reading', 'read_now', 'nudge', 'stop_nudge'];
 const ACTION = { reading: 'update', finished: 'finish', stop_reading: 'stop' };
 
 const PAGE = /^(?:(?:ok|okay|hi|hey)[\s,]+)?(?:(?:i'?m|i am|im|אני)\s+)?(?:now\s+)?(?:(?:up\s+to|on|at|got\s+to|reached)\s+)?(?:page|pg?\.?|ב?עמוד|ב?עמ['׳]?)\s*(\d{1,5})(?:\s+(?:now|today|עכשיו|היום))?[\s.!]*$/i;
@@ -27,6 +29,10 @@ const FINISHED = /^(?:(?:i\s+|i['’]?m\s+|i['’]ve\s+)?(?:just\s+)?(?:finished
 // page as its caption or in the next message.
 export const OPENER = "What book are you reading? Send me a photo of it and tell me what page you're on.";
 const NOTHING = /^(?:nothing|none|nope|skip|כלום|שום דבר)[\s.!]*$/i;
+const READ_NOW = /^(?:(?:let'?s\s+)?read(?:ing)?(?:\s+(?:for\s+)?(?:5|five)\s+min(?:ute)?s?)?|(?:5|five)\s+min(?:ute)?s?|(?:reading\s+)?challenge|(?:לקרוא\s+)?(?:5|חמש)\s+דקות|אתגר(?:\s+קריאה)?)[\s.!]*$/i;
+const STOP_NUDGE = /^(?:stop|cancel|no more|turn off)\s+(?:the\s+|my\s+)?(?:daily\s+|reading\s+)*reminders?[\s.!]*$|^(?:להפסיק|הפסיקו|תפסיק|בלי|לבטל)\s+(?:את\s+)?ה?תזכורות[\s.!]*$/i;
+// "Done", after the 5 minutes: not the whole book.
+const DONE = /^(?:(?:i\s+|i['’]?m\s+|i['’]ve\s+)?(?:just\s+)?(?:done|finished|read)(?:\s+(?:it|reading))?|did it|סיימתי|קראתי|עשיתי)[\s.!🎉]*$/i;
 const MOST = 9;
 const HOUR = 3600000;
 
@@ -39,7 +45,20 @@ export function readReading(text, last, other = false, now = Date.now()) {
   const t = String(text || '').trim();
   const page = Number(t.match(PAGE)?.[1]);
   if (page) return { kind: 'reading', page };
+  if (STOP_NUDGE.test(t)) return { kind: 'stop_nudge' };
+  if (last?.challenge && DONE.test(t)) return { kind: 'done' };
+  if (last?.challenge && YES.test(t)) return { kind: 'ok' };
   if (FINISHED.test(t)) return { kind: 'finished' };
+  if (READ_NOW.test(t) && !['title', 'start'].includes(last?.ask)) return { kind: 'read_now' };
+  if (last?.ask === 'nudge') {
+    const at = readTime(t);
+    if (at != null) return { kind: 'nudge', at };
+    if (YES.test(t)) return { kind: 'nudge' };
+  }
+  if (last?.ask === 'clock') {
+    const clock = readTime(t, null);
+    if (clock != null) return { kind: 'nudge', at: last.time, clock };
+  }
   if (!last || last.ask === 'photo') return null;
   const n = Number(t.match(NUMBER)?.[1]);
   if (last.ask === 'pick') {
@@ -87,20 +106,46 @@ export async function handleReading(user, asked, deps, before, last = null) {
   const { lang } = user;
   const state = { ...before, offer: null, browse: null, reading: null };
   const out = (reading, ...reply) => ({ kind: 'reading', state: { ...state, reading: reading && { ...reading, at: Date.now() } }, replies: [lines(...reply)] });
-  if (asked.no) return out(null, say(lang, "OK, I'll leave it as it is."));
+  const now = say(lang, 'Now read for 5 minutes and tell me what page you get to.');
+  const readOn = (b) => ({ id: b.id, book_id: b.book_id, ask: 'page', challenge: true });
+  if (asked.no) return last?.ask === 'own' && last.fresh ? out(readOn(last), now) : out(null, say(lang, "OK, I'll leave it as it is."));
   const { kind, title = '', author = '' } = asked;
   // We read the photo wrong: forget that book.
   if (last?.ask === 'page' && last.edition && kind === 'reading' && (asked.wrong || (title && !byTitle(title, [last.edition]).length))) {
     await deps.saveReading(user, { action: 'stop', id: last.id });
     if (asked.wrong) return out({ ask: 'title', asked: { kind } }, say(lang, 'Which book? Tell me its title.'));
   }
+  if (kind === 'stop_nudge') {
+    await deps.setNudge(user, null);
+    return out(null, say(lang, 'OK, no more daily reminders to read.'));
+  }
+  if (kind === 'ok') return out(last, '👍');
+  if (kind === 'done') return out({ ...last, ask: 'finish', challenge: false }, say(lang, 'Nice! What page did you get to? Or did you finish the whole book?'));
   const { reading, streak } = await deps.reading(user);
+  if (kind === 'nudge') {
+    const at = asked.at ?? (asked.time ? readTime(asked.time.replace(/^(\d):/, '0$1:')) : null);
+    if (at == null) return out({ ask: 'nudge' }, say(lang, 'What time should I remind you to read? For example, 8 pm.'));
+    const zone = asked.clock != null ? zoneAt(asked.clock, user) : sureZone({ ...user, reading_nudge: await deps.nudge(user) });
+    if (!zone) return out({ ask: 'clock', time: at }, say(lang, 'What time is it where you are now?'));
+    const nudge = { at: toStep(at), zone };
+    if (await deps.setNudge(user, nudge) === 'stopped') return out(null, say(lang, "You turned off messages from me, so I can't remind you. Text START to turn them back on, then ask me again."));
+    return out(reading.length ? null : { ask: 'start' }, say(lang, '✓ Every day at {time} I\'ll remind you to read for 5 minutes. To stop, text "stop reminders".', { time: timeText(nudge.at, lang) }),
+      !reading.length && say(lang, OPENER));
+  }
+  if (kind === 'read_now') {
+    const named = title ? byTitle(title, reading) : [];
+    if (title && !named.length) return handleReading(user, { ...asked, kind: 'reading' }, deps, before, last);
+    const b = named[0] || reading.find((x) => last?.id && x.id === last.id) || reading[0];
+    if (!b) return out({ ask: 'start' }, say(lang, OPENER));
+    return out(readOn(b), say(lang, '⏱️ Read {title} for 5 minutes, then tell me what page you get to.', { title: short(b.title) }));
+  }
   if (kind === 'own') {
     const { added } = await deps.addBooks(user, [last.edition]);
     const mine = added.length ? byTitle(last.edition.title, await deps.existingBooks(user))[0] : null;
     if (!mine) return out(null, say(lang, "Sorry, that didn't work. Try again in a minute."));
     await deps.saveReading(user, { action: 'update', id: last.id, book_id: mine.id });
-    return out({ id: last.id, book_id: mine.id }, say(lang, '✓ Added {titles}.', { titles: short(mine.title) }), say(lang, "It's marked as reading on your shelf, so nobody asks for it."));
+    const here = { id: last.id, book_id: mine.id };
+    return out(last.fresh ? readOn(here) : here, say(lang, '✓ Added {titles}.', { titles: short(mine.title) }), say(lang, "It's marked as reading on your shelf, so nobody asks for it."), last.fresh && now);
   }
   const none = () => out({ ask: 'title', asked: { kind: 'reading' } }, say(lang, "You haven't told me what you're reading yet. What's the title?"));
 
@@ -165,7 +210,9 @@ export async function handleReading(user, asked, deps, before, last = null) {
   const marked = r.marked && say(lang, "It's marked as reading on your shelf, so nobody asks for it.");
   // From a photo of a book that isn't on Shelf: it may belong on their shelf.
   const edition = !item.book_id && (asked.edition || (last?.id === item.id && last.edition)) || undefined;
-  const here = { id: item.id, book_id: item.book_id, ...(edition && { edition }) };
+  // Just started: once Dewey knows their page, he sends them off to read.
+  const fresh = r.started || (last?.id === item.id && !!last.fresh);
+  const here = { id: item.id, book_id: item.book_id, ...(edition && { edition }), ...(fresh && { fresh }) };
   if (!item.page) return out({ ...here, ask: 'page' }, say(lang, "📖 You're reading {title}. What page are you on?", name), marked);
 
   const total = !item.pages && (r.outgrown
@@ -173,13 +220,19 @@ export async function handleReading(user, asked, deps, before, last = null) {
     : r.started && say(lang, 'How many pages does it have?'));
   const atEnd = item.pages && item.page >= item.pages;
   if (r.gained > 0) state.cheers = (state.cheers || 0) + 1;
-  return out({ ...here, ...(total ? { ask: 'total', page: item.page } : atEnd ? { ask: 'finish' } : edition ? { ask: 'own' } : {}) },
+  const free = !total && !atEnd && !edition;
+  // They read on: offer the daily reminder, once.
+  const offer = free && !fresh && r.gained > 0 && !!deps.nudge && !before.nudge_offered && !(await deps.nudge(user));
+  if (offer) state.nudge_offered = true;
+  return out(free && fresh ? readOn(here) : { ...here, ...(total ? { ask: 'total', page: item.page } : atEnd ? { ask: 'finish' } : edition ? { ask: 'own' } : offer ? { ask: 'nudge' } : {}) },
     r.gained > 0 && cheer(state.cheers - 1, r.gained, lang),
     `📖 ${place(item, lang)}`,
     r.first_today && inARow(r.streak, lang),
     marked, total,
     atEnd && say(lang, 'Did you finish it?'),
-    edition && !total && !atEnd && say(lang, 'Is it your own copy? I can put it on your shelf.'));
+    edition && !total && !atEnd && say(lang, 'Is it your own copy? I can put it on your shelf.'),
+    free && fresh && now,
+    offer && say(lang, 'Want me to remind you to read 5 minutes every day? Tell me a time, like 8 pm.'));
 }
 
 // Is this photo the book they're reading? { page } when it is: they were asked for it, or

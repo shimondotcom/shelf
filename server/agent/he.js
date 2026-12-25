@@ -293,4 +293,16 @@ export const HE = {
   "Love it!": "איזה יופי!",
   "{count} more page": "עוד עמוד אחד",
   "{count} more pages": "עוד {count} עמודים",
+  // the 5-minute challenge and the daily reminder (reading.js)
+  "Now read for 5 minutes and tell me what page you get to.": "עכשיו קראו 5 דקות וכתבו לי לאיזה עמוד הגעתם.",
+  "⏱️ Read {title} for 5 minutes, then tell me what page you get to.": "⏱️ קראו את {title} במשך 5 דקות, ואז כתבו לי לאיזה עמוד הגעתם.",
+  "Nice! What page did you get to? Or did you finish the whole book?": "יפה! לאיזה עמוד הגעתם? או שסיימתם את כל הספר?",
+  "Want me to remind you to read 5 minutes every day? Tell me a time, like 8 pm.": "רוצים שאזכיר לכם לקרוא 5 דקות בכל יום? כתבו לי שעה, למשל 20:00.",
+  "What time should I remind you to read? For example, 8 pm.": "באיזו שעה להזכיר לכם לקרוא? למשל 20:00.",
+  "What time is it where you are now?": "מה השעה עכשיו אצלכם?",
+  "✓ Every day at {time} I'll remind you to read for 5 minutes. To stop, text \"stop reminders\".": "✓ בכל יום בשעה {time} אזכיר לכם לקרוא 5 דקות. כדי להפסיק, כתבו \"להפסיק תזכורות\".",
+  "You turned off messages from me, so I can't remind you. Text START to turn them back on, then ask me again.": "ביטלתם את ההודעות ממני, אז אני לא יכול להזכיר לכם. כתבו START כדי להפעיל אותן שוב, ואז בקשו ממני שוב.",
+  "OK, no more daily reminders to read.": "בסדר, לא אשלח יותר תזכורות יומיות לקריאה.",
+  "📖 Time to read {title} for 5 minutes. Then tell me what page you get to.": "📖 הגיע הזמן לקרוא את {title} במשך 5 דקות. אחר כך כתבו לי לאיזה עמוד הגעתם.",
+  "You're on page {page}.": "אתם בעמוד {page}.",
 };

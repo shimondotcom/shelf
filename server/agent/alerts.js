@@ -240,6 +240,11 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
   const onExtend = extendButton(payload);
   if (onExtend) return handleExtendButton({ user, contact }, onExtend, { entities, invoke });
 
+  if (payload === 'reading:stop') {
+    await entities.User.update(user.id, { reading_nudge: null });
+    return [say(contact.lang, "OK, no more daily reminders to read.")];
+  }
+
   const wish = String(payload || '').match(/^wish:ask:([\w-]+)$/);
   if (wish) return handleWishButton({ user, contact }, wish[1], { entities, invoke });
 
