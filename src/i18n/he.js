@@ -1190,6 +1190,8 @@ export const messages = {
 // Order matters: put a longer sentence before a shorter one that starts the same way.
 // {due} is a date and is reformatted.
 export const serverMessages = {
+  "You're now a group admin": "מעכשיו הקבוצה בניהולכם",
+  "The admin of \"{group}\" left Shelf. You've been a member the longest, so you're the admin now.": "מי שניהל/ה את \"{group}\" עזב/ה את Shelf. אתם החברים הוותיקים ביותר בקבוצה, אז מעכשיו היא בניהולכם.",
   "We couldn't cancel your Shelf Plus plan, so nothing was deleted. Try again, or cancel it on your plan page first.": "לא הצלחנו לבטל את תוכנית Shelf Plus שלכם, ולכן שום דבר לא נמחק. נסו שוב, או בטלו אותה קודם בעמוד התוכנית.",
   "New friend on Shelf": "חבר/ה חדש/ה ב-Shelf",
   "{name} used your invite link. You can now see each other's books.": "{name} השתמש/ה בקישור ההזמנה שלך. עכשיו אפשר לראות אחד את הספרים של השני.",

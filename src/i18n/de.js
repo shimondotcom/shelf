@@ -1086,6 +1086,8 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "You're now a group admin": "Du bist jetzt Gruppen-Admin",
+  "The admin of \"{group}\" left Shelf. You've been a member the longest, so you're the admin now.": "Der Admin von „{group}“ hat Shelf verlassen. Du bist am längsten dabei, deshalb bist du jetzt Admin.",
   "We couldn't cancel your Shelf Plus plan, so nothing was deleted. Try again, or cancel it on your plan page first.": "Wir konnten deinen Shelf-Plus-Tarif nicht kündigen, deshalb wurde nichts gelöscht. Versuch es noch mal oder kündige ihn zuerst auf deiner Tarifseite.",
   "New friend on Shelf": "Neuer Kontakt auf Shelf",
   "{name} used your invite link. You can now see each other's books.": "{name} hat deinen Einladungslink benutzt. Ihr könnt jetzt gegenseitig eure Bücher sehen.",

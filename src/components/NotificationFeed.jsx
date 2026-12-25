@@ -15,6 +15,7 @@ const typeConfig = {
   borrow_rejected: { icon: XCircle, bg: "bg-red-100", color: "text-red-600" },
   friend_request: { icon: UserPlus, bg: "bg-purple-100", color: "text-purple-600" },
   friend_joined: { icon: UserPlus, bg: "bg-green-100", color: "text-green-600" },
+  group_admin: { icon: ShieldCheck, bg: "bg-green-100", color: "text-green-600" },
   group_joined: { icon: UserPlus, bg: "bg-green-100", color: "text-green-600" },
 };
 const depositConfig = { icon: ShieldCheck, bg: "bg-purple-100", color: "text-purple-600" };
