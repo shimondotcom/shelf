@@ -1,5 +1,6 @@
 // What someone is reading, and which page they're on. Dewey (server/agent/reading.js) and
-// the website (ReadingNow.jsx) both go through here. Only the reader sees any of it.
+// the website (ReadingNow.jsx) both go through here. Only the reader sees any of it, except
+// what they share on a group's reading board (readingBoard.ts).
 //
 // It follows the shelf's own "currently reading" (books.status = 'personal'):
 //   - starting a book from your own shelf marks it that way, so nobody asks for it
