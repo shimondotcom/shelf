@@ -181,7 +181,8 @@ Deno.serve(async (req) => {
     }
 
     // Gather currently-reading ("personal") books, grouped by owner.
-    const personalBooks = await api.asServiceRole.entities.Book.filter({ status: 'personal' });
+    const personalBooks = (await api.asServiceRole.entities.Book.filter({ status: 'personal' }))
+      .filter((b) => !b.only_me); // books their owner keeps to themselves
     const libraries = await api.asServiceRole.entities.Library.list();
     const libById = {};
     for (const l of libraries) libById[l.id] = l;

@@ -26,7 +26,6 @@ export const AR = {
   "{books} (the ones marked * in the photo, and {count} I couldn't read at all)": '{books} (المعلَّمة بـ * في الصورة، و{count} لم أتمكن من قراءتها إطلاقًا)',
   "Couldn't identify {which}. A closer photo of the back, sent in HD, would help.": 'لم أتعرف على {which}. ستساعدني صورة أقرب لظهر الكتاب، بجودة HD.',
   "Couldn't identify {which}. A closer photo of the backs, sent in HD, would help.": 'لم أتعرف على {which}. ستساعدني صورة أقرب لظهور الكتب، بجودة HD.',
-  'Your shelf: {url}': 'رفك: {url}',
   // conversation.js: replies to the question
   'Sorry, I didn\'t follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.': 'عذرًا، لم أفهم. يمكنك أن تسألني لدى من يوجد كتاب ما، أو كم كتابًا لديك، أو من لديه كتبك، أو أرسل لي صورة لكتبك لأضيفها.',
   "Sorry, I didn't follow.": 'عذرًا، لم أفهم.',
@@ -36,7 +35,7 @@ export const AR = {
   "I couldn't save {titles}. I'll keep it on the list.": 'لم أتمكن من حفظ {titles}. سأبقيه في القائمة.',
   "I couldn't save {titles}. I'll keep them on the list.": 'لم أتمكن من حفظ {titles}. سأبقيها في القائمة.',
   '{titles} and {count} more': '{titles} و{count} غيرها',
-  'All done. Your shelf: {url}': 'انتهينا. رفك: {url}',
+  '{title} is already on your shelf.': "{title} موجود على رفك بالفعل.",
   // conversation.js: welcome and its two choices
   "Hi, I'm Dewey 🤓, Shelf's librarian. Shelf lets friends and groups borrow each other's books. Tell me what you want to read and I'll see who has it, or lend your own and I'll keep track of who has them. What would you like to do?": 'مرحبًا، أنا ديوي 🤓، أمين مكتبة Shelf. في Shelf يستعير الأصدقاء والمجموعات الكتب بعضهم من بعض. أخبرني ماذا تريد أن تقرأ وسأرى لدى من هو، أو أعِر كتبك وسأتابع مع من هي. ماذا تحب أن تفعل؟',
   'Find a book': 'البحث عن كتاب',
@@ -102,7 +101,7 @@ export const AR = {
   'Your old link no longer works.': 'رابطك القديم لم يعد يعمل.',
   'Forward this next message to your friends. When someone presses send, you two are connected.': 'أعد توجيه الرسالة التالية إلى أصدقائك. عندما يضغط أحدهم إرسال، تصبحان متصلين.',
   'That\'s all of them.': 'هذه كلها.',
-  'You\'re not connected to anyone yet. Forward this next message to your friends, and you\'ll see their books as they join.': 'لست متصلًا بأحد بعد. أعد توجيه الرسالة التالية إلى أصدقائك، وسترى كتبهم عند انضمامهم.',
+  'You\'re not connected to anyone yet. Text "invite" to bring in friends.': "لست متصلًا بأحد بعد. اكتب \"دعوة\" لإضافة أصدقائك.",
   'Nobody you know has a book free to lend right now. Text "invite" to bring in more friends.': 'لا أحد ممن تعرفهم لديه كتاب متاح الآن. اكتب "دعوة" لإضافة المزيد من الأصدقاء.',
   'The join link for {name} is turned off. You can turn it back on from the group\'s page on shelf.is.': 'رابط الانضمام إلى {name} متوقف. يمكنك تشغيله من جديد من صفحة المجموعة على shelf.is.',
   'Only an admin of {name} can invite people to it.': 'مشرفو {name} فقط يمكنهم دعوة أشخاص إليها.',
@@ -125,7 +124,7 @@ export const AR = {
   '✓ You and {name} are no longer connected.': '✓ لم تعد أنت و{name} متصلين.',
   '✓ You\'ve left {name}.': '✓ غادرت {name}.',
   'You\'re the only admin of {name}. Make someone else an admin on shelf.is first.': 'أنت المشرف الوحيد على {name}. عيّن مشرفًا آخر على shelf.is أولًا.',
-  'Want to see what your friends have? Forward this next message to them.': 'هل تريد أن ترى ما لدى أصدقائك؟ أعد توجيه الرسالة التالية إليهم.',
+  'Want friends to see your books? Text "invite".': "هل تريد أن يرى أصدقاؤك كتبك؟ اكتب \"دعوة\".",
   'A member': 'عضو',
   'your friend': 'صديقك',
   // api/agent/twilio.js
@@ -153,8 +152,8 @@ export const AR = {
   "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Add it to your profile at {url}, then text me a photo of your books.": 'مرحبًا، أنا ديوي 🤓 من Shelf! لا أعرف هذا الرقم بعد. أضفه إلى ملفك الشخصي على {url}، ثم أرسل لي صورة لكتبك.',
 
   // Alerts (alerts.js)
-  'I\'ll also message you here when someone asks for one of your books, answers your request, or a book is due back. Text STOP any time to turn that off.': 'سأراسلك هنا أيضًا عندما يطلب أحد كتابًا من كتبك، أو يرد على طلبك، أو يحين موعد إرجاع كتاب. اكتب "توقف" في أي وقت لإيقاف ذلك.',
-  "I keep our chats, with no time limit, so the Shelf team can make me better. They're deleted if you delete your account or ask us to. More about that: {url}": "أحتفظ بمحادثاتنا دون حد زمني كي يتمكن فريق Shelf من تحسيني. تُحذف إذا حذفت حسابك أو طلبت منا ذلك. المزيد عن ذلك: {url}",
+  "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "سأراسلك هنا بشأن طلبات الاستعارة ومواعيد الإرجاع. اكتب \"توقف\" لإيقاف ذلك.",
+  "I keep our chats, with no time limit, so the Shelf team can improve me. They're deleted if you ask us or delete your account. More: {page}": "أحتفظ بمحادثاتنا دون حد زمني كي يتمكن فريق Shelf من تحسيني. تُحذف إذا طلبت منا ذلك أو حذفت حسابك. المزيد: {page}",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'حسنًا، لن أبدأ بمراسلتك بعد الآن. يمكنك أن تكتب لي في أي وقت. اكتب "ابدأ" لتشغيل التنبيهات من جديد.',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'عادت التنبيهات. سأراسلك بشأن طلبات الاستعارة ومواعيد الإرجاع. اكتب "توقف" لإيقافها.',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ أخبرت {name} أنك وافقت. بعد تسليم الكتاب، ضع عليه علامة "مُعار" في لوحة التحكم على Shelf.',
@@ -250,4 +249,6 @@ export const AR = {
   '✓ {title} is off your shelf.': '✓ لم يعد {title} على رفك.',
   '✓ {title} is only for you now. To lend it again, text me that people can borrow it.': '✓ أصبح {title} لك وحدك الآن. لإعارته من جديد، اكتب لي أنه متاح للاستعارة.',
   '✓ People can borrow {title} again.': '✓ يمكن استعارة {title} من جديد.',
+  '✓ You and {name} are friends now, and can see each other\'s books.': '✓ أصبحت أنت و{name} صديقين، ويمكن لكل منكما رؤية كتب الآخر.',
+  'OK, {name} won\'t see your books.': 'حسنًا، لن يرى {name} كتبك.',
 };

@@ -80,6 +80,14 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. You asked me to tell you when \"{{1}}\" is available to borrow again, and now it is. You can request it at {{2}} on Shelf.",
     he: "היי, כאן דיואי מ-Shelf. ביקשתם שאודיע לכם כשאפשר יהיה שוב לשאול את \"{{1}}\", ועכשיו אפשר. אפשר לבקש את הספר בכתובת {{2}} באתר.",
   },
+  // Someone asked to be friends (functions/shared/friends.ts).
+  friend_request: {
+    version: 1,
+    samples: ["Noa Levi", "request"],
+    buttons: [["friend:accept:{{2}}", { en: "Accept", he: "לאשר" }], ["friend:decline:{{2}}", { en: "Decline", he: "לדחות" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} wants to be your friend on Shelf. If you accept, you'll see each other's books. Would you like to accept?",
+    he: "היי, כאן דיואי מ-Shelf. התקבלה בקשת חברות מ-{{1}}. אם תאשרו, תוכלו לראות זה את הספרים של זה. לאשר?",
+  },
   // A friend or group invite was used (server/agent/invite.js).
   invite_joined: {
     version: 1,
@@ -173,6 +181,26 @@ export const TEMPLATES = {
   },
 };
 
+// The welcome with what people are told once (fullNotice in server/agent/alerts.js), so a
+// first hello gets one message. Raise NOTICE_VERSION when the notice changes.
+const NOTICE_VERSION = 1;
+const NOTICE = {
+  en: "I'll message you here about borrow requests and due dates. Text STOP to turn that off.\n\nI keep our chats, with no time limit, so the Shelf team can improve me. They're deleted if you ask us or delete your account. More: {page}",
+  he: "אכתוב לכם כאן כשמבקשים מכם ספר וכשצריך להחזיר. כדי להפסיק, כתבו \"עצור\".\n\nאני שומר את השיחות שלנו ללא הגבלת זמן, כדי שצוות Shelf יוכל לשפר אותי. הן יימחקו אם תבקשו מאיתנו או תמחקו את החשבון. עוד על זה: {page}",
+  ar: "سأراسلك هنا بشأن طلبات الاستعارة ومواعيد الإرجاع. اكتب \"توقف\" لإيقاف ذلك.\n\nأحتفظ بمحادثاتنا دون حد زمني كي يتمكن فريق Shelf من تحسيني. تُحذف إذا طلبت منا ذلك أو حذفت حسابك. المزيد: {page}",
+  es: "Te escribiré por aquí sobre solicitudes de préstamo y fechas de devolución. Escribe STOP para desactivarlo.\n\nGuardo nuestras conversaciones sin límite de tiempo para que el equipo de Shelf pueda mejorarme. Se borran si nos lo pides o eliminas tu cuenta. Más información: {page}",
+  fr: "Je vous écrirai ici pour les demandes d'emprunt et les dates de retour. Écrivez STOP pour désactiver ces messages.\n\nJe garde nos conversations sans limite de durée pour que l'équipe de Shelf puisse m'améliorer. Elles sont supprimées si vous nous le demandez ou supprimez votre compte. En savoir plus : {page}",
+  de: "Ich schreibe dir hier, wenn es um Leihanfragen und Rückgabetermine geht. Schreib STOP, um das auszuschalten.\n\nIch speichere unsere Chats ohne zeitliche Begrenzung, damit das Shelf-Team mich verbessern kann. Sie werden gelöscht, wenn du uns darum bittest oder dein Konto löschst. Mehr dazu: {page}",
+  hi: "उधार के अनुरोधों और लौटाने की तारीख़ों के बारे में मैं आपको यहाँ लिखूँगा। इसे बंद करने के लिए STOP लिखें।\n\nमैं हमारी बातचीत बिना किसी समय-सीमा के रखता हूँ, ताकि Shelf की टीम मुझे बेहतर बना सके। अगर आप हमसे कहते हैं या अपना खाता मिटाते हैं, तो इसे मिटा दिया जाता है। और जानें: {page}",
+  pt: "Vou escrever aqui sobre pedidos de empréstimo e datas de devolução. Escreva STOP para desativar.\n\nGuardo nossas conversas sem limite de tempo para que a equipe do Shelf possa me melhorar. Elas são apagadas se você nos pedir ou excluir sua conta. Saiba mais: {page}",
+  zh: "有人向你借书或书该还时，我会在这里告诉你。发 STOP 就能关闭。\n\n我会无限期保存我们的聊天，以便 Shelf 团队改进我。如果你向我们提出要求或删除账号，这些聊天会被删除。了解更多：{page}",
+};
+TEMPLATES.welcome_notice = {
+  ...TEMPLATES.welcome,
+  version: `${TEMPLATES.welcome.version}_${NOTICE_VERSION}`,
+  ...Object.fromEntries(Object.entries(NOTICE).map(([lang, text]) => [lang, `${TEMPLATES.welcome[lang]}\n\n${text}`])),
+};
+
 // The languages every template is written in, submitted to Meta one by one. The two
 // session-only templates need no approval, so they're in all of Shelf's languages.
 export const LANGS = ["en", "he"];
@@ -182,7 +210,8 @@ export const templateName = (kind, lang) => `shelf_${kind}_${lang}_v${TEMPLATES[
 // The Twilio Content API body for one template.
 export function templateContent(kind, lang) {
   const d = TEMPLATES[kind];
-  const body = d[lang];
+  const page = (Deno.env.get("APP_URL") || "https://shelf.is").replace(/^https?:\/\//, "") + "/privacy";
+  const body = d[lang].replace("{page}", page);
   return {
     friendly_name: templateName(kind, lang),
     language: META_LANG[lang] || lang,

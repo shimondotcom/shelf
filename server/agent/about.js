@@ -96,6 +96,5 @@ export async function handleAbout(user, { topic, title = '', author = '' }, deps
     sayN(lang, mine.length, '📚 You have {count} book on your shelf.', '📚 You have {count} books on your shelf.'),
     say(lang, 'Free to lend: {free}. Lent out: {out}.', { free: mine.length - out.length - personal, out: out.length }),
     personal ? say(lang, 'Not for lending: {count}.', { count: personal }) : '',
-    say(lang, 'Your shelf: {url}', { url: deps.shelfUrl(user) }),
   );
 }

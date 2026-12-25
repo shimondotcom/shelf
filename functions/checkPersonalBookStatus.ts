@@ -52,7 +52,8 @@ Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
 
-    const personalBooks = await api.asServiceRole.entities.Book.filter({ status: 'personal' });
+    const personalBooks = (await api.asServiceRole.entities.Book.filter({ status: 'personal' }))
+      .filter((b) => !b.only_me); // kept to themselves, not being read
 
     const cutoff = Date.now() - STALE_DAYS * 24 * 60 * 60 * 1000;
     const stale = personalBooks.filter((b) => {

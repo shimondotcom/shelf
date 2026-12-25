@@ -24,6 +24,7 @@ Deno.serve(async (req) => {
 
     await api.asServiceRole.entities.Book.update(bookId, {
       status: 'available',
+      only_me: false,
       status_updated_at: new Date().toISOString(),
     });
 

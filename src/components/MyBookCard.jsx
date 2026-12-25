@@ -25,6 +25,7 @@ export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
     try {
       onUpdated(await api.entities.Book.update(book.id, {
         status: reading ? "available" : "personal",
+        only_me: false,
         status_updated_at: new Date().toISOString(),
       }));
     } finally {

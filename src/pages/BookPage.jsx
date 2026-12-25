@@ -57,7 +57,7 @@ export default function BookPage() {
 
   const togglePersonal = async () => {
     const newStatus = book.status === "personal" ? "available" : "personal";
-    await api.entities.Book.update(book.id, { status: newStatus });
+    await api.entities.Book.update(book.id, { status: newStatus, only_me: false });
     setBook(prev => ({ ...prev, status: newStatus }));
   };
 

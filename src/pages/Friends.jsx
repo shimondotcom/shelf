@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import FriendRequests from "@/components/FriendRequests";
 import SuggestedUsers from "@/components/SuggestedUsers";
 import WhatsAppInvite from "@/components/WhatsAppInvite";
 import { HeaderDewey } from "@/components/TextDeweyLink";
@@ -72,7 +73,10 @@ export default function Friends() {
       }
 
       setInviteEmail("");
-      setSentMsg(t("Friend added!"));
+      setSentMsg({
+        accepted: t("Friend added!"),
+        waiting: t("You've already asked them. You'll be connected when they accept."),
+      }[res?.data?.status] || t("Request sent. You'll be connected when they accept."));
       load();
       // The invite email is now sent server-side by addConnection so it delivers
       // reliably regardless of the browser session.
@@ -98,7 +102,13 @@ export default function Friends() {
 
   if (isLoadingAuth || !user) return null;
 
+  const cancel = async (conn) => {
+    await api.functions.invoke("removeConnection", { connectionId: conn.id });
+    load();
+  };
+
   const friends = connections.filter((c) => c.status === "accepted");
+  const asked = connections.filter((c) => c.status === "pending" && c.requester_email.toLowerCase() === user.email.toLowerCase());
 
   const friendName = (c) =>
     c.requester_email.toLowerCase() === user.email.toLowerCase()
@@ -135,6 +145,8 @@ export default function Friends() {
           </p>
         </div>
 
+        <FriendRequests className="md:col-span-2" onAnswered={load} />
+
         {/* Ways to invite: WhatsApp first, the shelf link and email beside it */}
         <div className="md:col-span-2 bg-card border border-border rounded-2xl grid grid-cols-1 md:grid-cols-2">
           <div className="p-5">
@@ -145,7 +157,7 @@ export default function Friends() {
             <div className="p-5">
               <p className="text-sm font-medium mb-1">{t("Add a friend by email")}</p>
               <p className="text-xs text-muted-foreground mb-3">
-                {t("They'll receive an email with a preview of your books and a link to browse your shelf.")}
+                {t("They'll get an email. Once they accept, you'll see each other's books.")}
               </p>
               <div className="flex gap-2">
                 <Input
@@ -224,7 +236,21 @@ export default function Friends() {
               ))}
             </Section>
 
-
+            {asked.length > 0 && (
+              <Section title={t("Waiting for an answer")}>
+                {asked.map((c) => (
+                  <Row key={c.id}
+                    name={friendName(c)}
+                    email={c.recipient_name ? friendEmail(c) : ""}
+                    actions={
+                      <Button size="sm" variant="ghost" onClick={() => cancel(c)} className="h-8 text-muted-foreground hover:text-destructive">
+                        {t("Cancel")}
+                      </Button>
+                    }
+                  />
+                ))}
+              </Section>
+            )}
           </>
         )}
       </div>

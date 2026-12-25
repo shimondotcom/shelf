@@ -35,7 +35,7 @@ const about = (topic, title = '') => ({ intent: 'question', topic, title });
 test('counts their books, even right after a photo with skipped books', async () => {
   const c = chat(about('my_books'), { state: { recent_dupes: [{ title: 'Emma' }] } });
   assert.equal(await c.say('how many books do i, dana, list to lend on your site?'),
-    '📚 You have 3 books on your shelf.\nFree to lend: 1. Lent out: 1.\nNot for lending: 1.\nYour shelf: https://shelf.is/shelf/dana');
+    '📚 You have 3 books on your shelf.\nFree to lend: 1. Lent out: 1.\nNot for lending: 1.');
 });
 
 test('answers while other books wait for a yes, and keeps them waiting', async () => {

@@ -1,6 +1,7 @@
 // Generated from functions/lendBook.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { personName, publicEmail } from "../shared/groups.js";
+import { requestFriend } from "../shared/friends.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -131,26 +132,8 @@ var stdin_default = (async (req) => {
       due_date: due_date || null,
       guest: isGuestLoan
     }).catch((e) => console.error("sendLoanConfirmations failed", e?.message));
-    if (ownerEmail && borrower_email) {
-      const lenderLower = ownerEmail.toLowerCase();
-      const borrowerLower2 = borrower_email.toLowerCase();
-      if (lenderLower !== borrowerLower2) {
-        const allConnections = await api.asServiceRole.entities.Connection.list("-created_date", 1e3);
-        const alreadyConnected = allConnections.find((c) => {
-          const r = (c.requester_email || "").toLowerCase();
-          const p = (c.recipient_email || "").toLowerCase();
-          return r === lenderLower && p === borrowerLower2 || r === borrowerLower2 && p === lenderLower;
-        });
-        if (!alreadyConnected) {
-          await api.asServiceRole.entities.Connection.create({
-            requester_email: ownerEmail,
-            requester_name: ownerName || "",
-            recipient_email: borrower_email,
-            recipient_name: borrowerName,
-            status: "accepted"
-          });
-        }
-      }
+    if (ownerEmail && ownerEmail.toLowerCase() !== borrowerLower) {
+      await requestFriend(api, { email: ownerEmail, full_name: ownerName || "" }, { email: borrowerTrimmed, full_name: borrower_name || "" }, { asked_by_email: true }).catch((e) => console.error("friend request failed", e?.message));
     }
     return Response.json({ book: updated, is_guest_loan: isGuestLoan });
   } catch (error) {

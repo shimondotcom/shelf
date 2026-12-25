@@ -74,7 +74,7 @@ test('photo: adds sure books, asks about the rest, then applies the reply', asyn
 
   const second = await handleMessage({ user, text: 'yes' }, deps);
   assert.match(second.replies[0], /✓ Added A Man Called Ove\./);
-  assert.match(second.replies[0], /All done/);
+  assert.doesNotMatch(second.replies[0], /http/); // WhatsApp makes a card of any link
   assert.deepEqual(shelf.map((b) => b.title), ['Piranesi', 'Sapiens: A Brief History of Humankind', 'A Man Called Ove']);
 });
 
@@ -100,7 +100,7 @@ test('an ISBN read from the back is looked up exactly and added without asking',
   deps.lookupIsbn = async (isbns) => isbns.map(() => ({ found: true, title: 'The Power of Kabbalah', author: 'Yehuda Berg', isbn13: '9781571896995' }));
   deps.lookup = async () => { throw new Error('should not search by title'); };
   const r = await handleMessage({ user: { id: 'u', email: 'd@x' }, images: [{ url: 'x' }] }, deps);
-  assert.match(r.replies[0], /✓ Added 1 book: The Power of Kabbalah/);
+  assert.match(r.replies[0], /✓ Added The Power of Kabbalah/);
   assert.equal(shelf[0].isbn13, '9781571896995');
 });
 
@@ -114,7 +114,7 @@ test('the same book twice in a photo is added once; catalogue text is tidied', a
   });
   deps.lookup = async (qs) => qs.map(() => ({ found: true, title: 'The Laws of Lashon Hara &amp; Rechilus', author: 'Not Stated' }));
   const r = await handleMessage({ user: { id: 'u', email: 'd@x' }, images: [{ url: 'x' }] }, deps);
-  assert.match(r.replies[0], /✓ Added 1 book: The Laws of Lashon Hara & Rechilus\./);
+  assert.match(r.replies[0], /✓ Added The Laws of Lashon Hara & Rechilus\./);
   assert.equal(shelf.length, 1);
   assert.equal(shelf[0].author, '');
 });
@@ -193,7 +193,7 @@ test('books already on the shelf are summarized, not re-added, and can be added 
   deps.existingBooks = async () => [{ title: 'Piranesi: A Novel', author: 'Clarke', isbn: '' }];
   const user = { id: 'u1', email: 'd@example.com' };
   const r = await handleMessage({ user, images: [{ url: 'x' }] }, deps);
-  assert.match(r.replies[0], /✓ Added 1 book: The Overstory/);
+  assert.match(r.replies[0], /✓ Added The Overstory/);
   assert.match(r.replies[0], /Skipped 1 already on your shelf/);
   assert.match(r.replies[0], /Is this A Man Called Ove by Fredrik Backman\?/);
   await handleMessage({ user, text: 'yes' }, deps);
@@ -203,6 +203,24 @@ test('books already on the shelf are summarized, not re-added, and can be added 
   const c = await handleMessage({ user, text: 'actually piranesi is a second copy' }, deps);
   assert.match(c.replies[0], /✓ Added Piranesi\./);
   assert.deepEqual(shelf.map((b) => b.title), ['The Overstory', 'A Man Called Ove', 'Piranesi']);
+});
+
+test('one book is one short message, with no link and no tip for people who know their way', async () => {
+  const { deps } = fakeDeps({ books: [{ title: 'Piranesi', author: 'Susanna Clarke', visible_text: 'PIRANESI', confidence: 'high' }], unreadable_count: 0 });
+  let books = Array.from({ length: 20 }, (_, i) => ({ id: `b${i}`, title: `Book ${i}` }));
+  let friends = [];
+  deps.existingBooks = async () => books;
+  deps.friendInvite = async () => ({ message: 'https://shelf.is/join/ABCDEFGH' });
+  deps.people = async () => ({ friends, groups: [] });
+  const send = async (id) => (await handleMessage({ user: { id }, images: [{ url: 'x' }] }, deps)).replies;
+  assert.deepEqual(await send('u1'), ['✓ Added Piranesi. You have 21 books on your shelf.']);
+  [books, friends] = [[], ['Sam']];
+  assert.deepEqual(await send('u2'), ['✓ Added Piranesi. You have 1 book on your shelf.']);
+  friends = [];
+  assert.deepEqual(await send('u3'), ['✓ Added Piranesi. You have 1 book on your shelf.\n\nWant friends to see your books? Text "invite".']);
+  assert.deepEqual(await send('u3'), ['✓ Added Piranesi. You have 1 book on your shelf.']);
+  books = [{ id: 'b', title: 'Piranesi', author: 'Susanna Clarke' }];
+  assert.deepEqual(await send('u3'), ['Piranesi is already on your shelf.']);
 });
 
 test('a new photo starts a fresh list instead of piling onto old guesses', async () => {
@@ -402,7 +420,8 @@ test('the welcome buttons: find a book, lend my books, and then the other', asyn
   assert.match(bare.replies[0], /Sam has Dune/);
   const yes = await handleMessage({ user, text: 'yes' }, deps);
   assert.match(yes.replies[0], /Asked Sam for Dune/);
-  assert.match(yes.replies[1], /Text "lend"/);
+  assert.equal(yes.replies.length, 1);
+  assert.match(yes.replies[0], /Text "lend"/);
   const lend = await handleMessage({ user, text: 'lend' }, deps);
   assert.match(lend.replies[0].text, /face down/);
   assert.match(lend.replies[0].image, /\/dewey\/photo-example\.jpg$/);

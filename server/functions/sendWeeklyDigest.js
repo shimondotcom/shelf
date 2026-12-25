@@ -142,7 +142,7 @@ var stdin_default = (async (req) => {
       addFriend(c.requester_email, c.recipient_email);
       addFriend(c.recipient_email, c.requester_email);
     }
-    const personalBooks = await api.asServiceRole.entities.Book.filter({ status: "personal" });
+    const personalBooks = (await api.asServiceRole.entities.Book.filter({ status: "personal" })).filter((b) => !b.only_me);
     const libraries = await api.asServiceRole.entities.Library.list();
     const libById = {};
     for (const l of libraries) libById[l.id] = l;

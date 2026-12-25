@@ -8,6 +8,7 @@ import { toEnglish } from './words.js';
 import { userLang } from '../shared/emailLanguage.js';
 import { CURRENCIES, currencyFor, money } from '../shared/deposits.js';
 import { signInLink } from './identity.js';
+import { publicName } from '../shared/groups.js';
 
 const STOP = /^(stop|stop all|stop alerts|unsubscribe|עצור|עצרו|הסר|הסירו|די)[.!]*$/i;
 const START = /^(start|start alerts|unstop|התחל|התחילו)[.!]*$/i;
@@ -51,6 +52,27 @@ async function handleExtendButton({ user, contact }, { action, requestId }, { en
   }
   const vars = { name: request.borrower_name || 'them', title: request.book_title };
   return [action === 'approve' ? say(contact.lang, '✓ {name} can keep {title} longer. I let them know.', vars) : say(contact.lang, 'OK, I let {name} know the due date for {title} stays the same.', vars)];
+}
+
+// "friend:accept:<connection id>" -> { action, connectionId }
+export function friendButton(payload) {
+  const m = String(payload || '').match(/^friend:(accept|decline):([\w-]+)$/);
+  return m ? { action: m[1], connectionId: m[2] } : null;
+}
+
+// Someone asked to be friends. respondFriendRequest checks who is answering.
+async function handleFriendButton({ user, contact }, { action, connectionId }, { entities, invoke }) {
+  const request = await entities.Connection.get(connectionId).catch(() => null);
+  if (!request) return [say(contact.lang, 'I can\'t find that request anymore.')];
+  try {
+    const { data } = await invoke('respondFriendRequest', { connection_id: connectionId, action }, { actorEmail: user.email });
+    if (data?.alreadyHandled) return [say(contact.lang, 'That\'s already been taken care of.')];
+  } catch (e) {
+    console.error('agent friend button', action, e.message);
+    return [e.status === 404 ? say(contact.lang, 'I can\'t find that request anymore.') : say(contact.lang, 'Sorry, that didn\'t work. Try again in a minute.')];
+  }
+  const vars = { name: publicName(request.requester_name, 'them') };
+  return [action === 'accept' ? say(contact.lang, '✓ You and {name} are friends now, and can see each other\'s books.', vars) : say(contact.lang, 'OK, {name} won\'t see your books.', vars)];
 }
 
 // "deposit:card:<deposit id>" -> { step, depositId }
@@ -112,15 +134,41 @@ async function sayOnce(id, contact, entities) {
   }
 }
 
+// The notice in full, as people hear it with their first message.
+const PAGE = `${APP_URL.replace(/^https?:\/\//, '')}/privacy`; // no https://, so WhatsApp doesn't add a card
+const alertsText = (lang) => say(lang, "I'll message you here about borrow requests and due dates. Text STOP to turn that off.");
+const keepsText = (lang) => say(lang, "I keep our chats, with no time limit, so the Shelf team can improve me. They're deleted if you ask us or delete your account. More: {page}", { page: PAGE });
+export const fullNotice = (lang) => `${alertsText(lang)}\n\n${keepsText(lang)}`;
+
 export async function firstNotice(contact, user, { entities = db } = {}) {
   const channel = alertChannel(user);
   const alerts = !contact.stopped_at && channel !== 'email' && await sayOnce(`notice:${contact.address}`, contact, entities);
   // A new id when what we keep changes, so people already told hear the new version.
   const keeps = await sayOnce(`keeps-always:${contact.address}`, contact, entities);
   return [
-    alerts && [say(contact.lang, 'I\'ll also message you here when someone asks for one of your books, answers your request, or a book is due back. Text STOP any time to turn that off.'), channel === 'both' && choice(contact.lang)].filter(Boolean).join(' '),
-    keeps && say(contact.lang, "I keep our chats, with no time limit, so the Shelf team can make me better. They're deleted if you delete your account or ask us to. More about that: {url}", { url: `${APP_URL}/privacy` }),
+    alerts && [alertsText(contact.lang), channel === 'both' && choice(contact.lang)].filter(Boolean).join(' '),
+    keeps && keepsText(contact.lang),
   ].filter(Boolean).join('\n\n') || null;
+}
+
+// Puts the notice in one of the replies, so it isn't one more message. WhatsApp allows
+// 1,024 characters with a picture or buttons.
+export function withNotice(replies, notice) {
+  if (!notice) return replies;
+  // A message to forward (an invite link) goes out as it is; the one before it explains it.
+  const plain = (r) => typeof r === 'string' && !r.includes('/join/');
+  const at = replies.length - 1 - [...replies].reverse().findIndex((r) => plain(r) || (r.text && !r.template));
+  const reply = replies[at];
+  const put = (r) => replies.map((old, i) => (i === at ? r : old));
+  const last = replies.at(-1);
+  // The welcome is a template, which can't be added to, so there's one with the notice in it.
+  if (last?.template?.kind === 'welcome' && notice === fullNotice(last.template.lang)) {
+    const add = (s) => `${s}\n\n${notice}`;
+    return [...replies.slice(0, -1), { ...last, text: add(last.text), fallback: add(last.fallback), template: { ...last.template, kind: 'welcome_notice' } }];
+  }
+  if (typeof reply === 'string' && reply.length + notice.length < 1500) return put(`${reply}\n\n${notice}`);
+  if (reply?.text && reply.text.length + notice.length < 1000) return put({ ...reply, text: `${reply.text}\n\n${notice}` });
+  return [...replies, notice];
 }
 
 const choice = (lang) => say(lang, 'You get these by email too. To get them in one place, text "WhatsApp only" or "email only".');
@@ -160,6 +208,9 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
 
   const onDeposit = depositButton(payload);
   if (onDeposit) return handleDepositButton({ user, contact }, onDeposit, { entities, invoke, link });
+
+  const onFriend = friendButton(payload);
+  if (onFriend) return handleFriendButton({ user, contact }, onFriend, { entities, invoke });
 
   const onExtend = extendButton(payload);
   if (onExtend) return handleExtendButton({ user, contact }, onExtend, { entities, invoke });
