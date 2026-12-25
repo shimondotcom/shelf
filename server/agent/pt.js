@@ -282,4 +282,7 @@ export const PT = {
   "{title} isn't free anymore. I'll keep looking.": "{title} não está mais livre. Vou continuar procurando.",
   "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "Não encontrei nada que combine entre os livros que você pode pegar. Escreva \"livros\" para ver todos.",
   "📚 From people you know:": "📚 De pessoas que você conhece:",
+  "Sure! I'll write in English. I always answer in the language you write in.": "Claro! Vou escrever em português. Sempre respondo no idioma em que você escreve.",
+  "Sorry about that! I'll write in English. I always answer in the language you write in.": "Desculpe! Vou escrever em português. Sempre respondo no idioma em que você escreve.",
+  "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "Respondo no idioma em que você escreve: inglês, hebraico, árabe, espanhol, francês, alemão, hindi, português ou chinês. Qual você prefere?",
 };

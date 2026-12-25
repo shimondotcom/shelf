@@ -282,4 +282,7 @@ export const AR = {
   "{title} isn't free anymore. I'll keep looking.": "{title} لم يعد متاحًا. سأواصل البحث.",
   "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "لم أجد كتابًا مناسبًا بين الكتب التي يمكنك استعارتها. اكتب \"الكتب\" لرؤيتها كلها.",
   "📚 From people you know:": "📚 من أشخاص تعرفهم:",
+  "Sure! I'll write in English. I always answer in the language you write in.": "بالتأكيد! سأكتب لك بالعربية. أجيب دائمًا باللغة التي تكتب بها.",
+  "Sorry about that! I'll write in English. I always answer in the language you write in.": "عذرًا على ذلك! سأكتب لك بالعربية. أجيب دائمًا باللغة التي تكتب بها.",
+  "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "أجيب باللغة التي تكتب بها: الإنجليزية أو العبرية أو العربية أو الإسبانية أو الفرنسية أو الألمانية أو الهندية أو البرتغالية أو الصينية. أيها تفضّل؟",
 };

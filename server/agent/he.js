@@ -282,4 +282,7 @@ export const HE = {
   "{title} isn't free anymore. I'll keep looking.": "{title} כבר לא פנוי. אמשיך לחפש.",
   "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "לא מצאתי התאמה טובה בין הספרים שאפשר לקחת. כתבו \"ספרים\" כדי לראות את כולם.",
   "📚 From people you know:": "📚 מאנשים שאתם מכירים:",
+  "Sure! I'll write in English. I always answer in the language you write in.": "בטח! אכתוב לכם בעברית. אני תמיד עונה בשפה שבה כותבים לי.",
+  "Sorry about that! I'll write in English. I always answer in the language you write in.": "סליחה על הבלבול! אכתוב לכם בעברית. אני תמיד עונה בשפה שבה כותבים לי.",
+  "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "אני עונה בשפה שבה כותבים לי: אנגלית, עברית, ערבית, ספרדית, צרפתית, גרמנית, הינדי, פורטוגזית או סינית. מה תעדיפו?",
 };

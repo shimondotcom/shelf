@@ -282,4 +282,7 @@ export const HI = {
   "{title} isn't free anymore. I'll keep looking.": "{title} अब खाली नहीं है। मैं ढूँढता रहूँगा।",
   "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "जो किताबें आप ले सकते हैं, उनमें कोई सही मेल नहीं मिला। सभी देखने के लिए \"किताबें\" लिखें।",
   "📚 From people you know:": "📚 आपके परिचितों से:",
+  "Sure! I'll write in English. I always answer in the language you write in.": "ज़रूर! मैं हिंदी में लिखूँगा। आप जिस भाषा में लिखते हैं, मैं उसी में जवाब देता हूँ।",
+  "Sorry about that! I'll write in English. I always answer in the language you write in.": "माफ़ कीजिए! मैं हिंदी में लिखूँगा। आप जिस भाषा में लिखते हैं, मैं उसी में जवाब देता हूँ।",
+  "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "आप जिस भाषा में लिखते हैं, मैं उसी में जवाब देता हूँ: अंग्रेज़ी, हिब्रू, अरबी, स्पेनिश, फ़्रेंच, जर्मन, हिंदी, पुर्तगाली या चीनी। आपको कौन सी चाहिए?",
 };
