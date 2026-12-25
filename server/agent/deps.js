@@ -15,6 +15,7 @@ import { taskDeps } from './taskDeps.js';
 import { readingDeps } from './readingDeps.js';
 import { explain } from './explain.js';
 import { readIdea } from './ideas.js';
+import { setWeeklyList } from './newBooks.js';
 import { converse } from './chat.js';
 import { pickBooks } from './recommend.js';
 import { inCatalogue, searchBeyond } from './beyond.js';
@@ -155,6 +156,8 @@ export const shelfDeps = {
   classify: (text, asked, talk, quote) => classifyMessage(text, { asked, talk, quote }),
   converse: (text, about) => converse(text, about),
   explain: (text, lang) => explain(text, lang),
+  // "No more weekly list of new books" (newBooks.js).
+  setWeeklyList: (user, kind) => setWeeklyList(user, kind, db),
   readIdea: (text, lang, known) => readIdea(text, lang, known),
   // What people have asked for before, so the same idea is counted as one (ideas.js).
   async ideas() {

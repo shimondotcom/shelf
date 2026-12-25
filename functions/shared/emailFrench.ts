@@ -286,6 +286,11 @@ export const messages = {
   "Weekly digest": "Récap de la semaine",
   "Here's what's happening on your friends' shelves this week, all in one place.": "Tout ce qui se passe cette semaine sur les étagères de vos amis, au même endroit.",
   "You're receiving this weekly digest because you have friends on Shelf.": "Vous recevez ce récap hebdomadaire parce que vous avez des amis sur Shelf.",
+  "New in your groups": "Nouveau dans vos groupes",
+  "New books from your friends and groups this week.": "Les nouveaux livres de vos amis et de vos groupes cette semaine.",
+  "Here's what's new from your friends and groups this week, all in one place.": "Toutes les nouveautés de vos amis et de vos groupes cette semaine, au même endroit.",
+  "See what you can borrow": "Voir ce que vous pouvez emprunter",
+  "You're receiving this weekly digest because you have friends or groups on Shelf.": "Vous recevez ce récap hebdomadaire parce que vous avez des amis ou des groupes sur Shelf.",
   "📚 Your weekly Shelf digest": "📚 Votre récap Shelf de la semaine",
 
   // Reviews

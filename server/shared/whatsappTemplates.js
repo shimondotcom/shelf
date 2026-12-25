@@ -100,6 +100,22 @@ const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf with the weekly reading summary you asked for. Pages read in the last 7 days: {{1}}. Days with reading: {{2}}. Books: {{3}}. To add to it, text me the page you're on.",
     he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf \u05E2\u05DD \u05E1\u05D9\u05DB\u05D5\u05DD \u05D4\u05E7\u05E8\u05D9\u05D0\u05D4 \u05D4\u05E9\u05D1\u05D5\u05E2\u05D9 \u05E9\u05D1\u05D9\u05E7\u05E9\u05EA\u05DD. \u05E2\u05DE\u05D5\u05D3\u05D9\u05DD \u05E9\u05E7\u05E8\u05D0\u05EA\u05DD \u05D1-7 \u05D4\u05D9\u05DE\u05D9\u05DD \u05D4\u05D0\u05D7\u05E8\u05D5\u05E0\u05D9\u05DD: {{1}}. \u05D9\u05DE\u05D9\u05DD \u05E2\u05DD \u05E7\u05E8\u05D9\u05D0\u05D4: {{2}}. \u05E1\u05E4\u05E8\u05D9\u05DD: {{3}}. \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3, \u05DB\u05EA\u05D1\u05D5 \u05DC\u05D9 \u05D1\u05D0\u05D9\u05D6\u05D4 \u05E2\u05DE\u05D5\u05D3 \u05D0\u05EA\u05DD."
   },
+  // New books from friends and groups, once a week (sendWeeklyDigest), and the same together
+  // with the reading summary for those who get that (sendReadingWeek).
+  new_books: {
+    version: 1,
+    samples: ['"Piranesi" (Noa Levi), "Dune" (Sam Cohen) and 4 more'],
+    buttons: [["books:stop", { en: "Stop weekly list", he: "\u05DC\u05D4\u05E4\u05E1\u05D9\u05E7 \u05E8\u05E9\u05D9\u05DE\u05D4 \u05E9\u05D1\u05D5\u05E2\u05D9\u05EA" }]],
+    en: `Hi, it's Dewey from Shelf with your weekly list of new books you can borrow from friends and groups: {{1}}. To see them, text me "books".`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf \u05E2\u05DD \u05D4\u05E8\u05E9\u05D9\u05DE\u05D4 \u05D4\u05E9\u05D1\u05D5\u05E2\u05D9\u05EA \u05E9\u05DC \u05E1\u05E4\u05E8\u05D9\u05DD \u05D7\u05D3\u05E9\u05D9\u05DD \u05E9\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05D0\u05D5\u05DC \u05DE\u05D7\u05D1\u05E8\u05D9\u05DD \u05D5\u05DE\u05E7\u05D1\u05D5\u05E6\u05D5\u05EA: {{1}}. \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05D5\u05EA\u05DD, \u05DB\u05EA\u05D1\u05D5 \u05DC\u05D9 "\u05E1\u05E4\u05E8\u05D9\u05DD".'
+  },
+  reading_week_books: {
+    version: 1,
+    samples: ["43", "3", "2", '"Piranesi" (Noa Levi), "Dune" (Sam Cohen) and 4 more'],
+    buttons: [["week:stop", { en: "Stop weekly summary", he: "\u05DC\u05D4\u05E4\u05E1\u05D9\u05E7 \u05E1\u05D9\u05DB\u05D5\u05DD \u05E9\u05D1\u05D5\u05E2\u05D9" }], ["books:stop", { en: "Stop weekly list", he: "\u05DC\u05D4\u05E4\u05E1\u05D9\u05E7 \u05E8\u05E9\u05D9\u05DE\u05D4 \u05E9\u05D1\u05D5\u05E2\u05D9\u05EA" }]],
+    en: `Hi, it's Dewey from Shelf with the weekly reading summary you asked for. Pages read in the last 7 days: {{1}}. Days with reading: {{2}}. Books: {{3}}. New books you can borrow from friends and groups: {{4}}. To see them, text me "books".`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf \u05E2\u05DD \u05E1\u05D9\u05DB\u05D5\u05DD \u05D4\u05E7\u05E8\u05D9\u05D0\u05D4 \u05D4\u05E9\u05D1\u05D5\u05E2\u05D9 \u05E9\u05D1\u05D9\u05E7\u05E9\u05EA\u05DD. \u05E2\u05DE\u05D5\u05D3\u05D9\u05DD \u05E9\u05E7\u05E8\u05D0\u05EA\u05DD \u05D1-7 \u05D4\u05D9\u05DE\u05D9\u05DD \u05D4\u05D0\u05D7\u05E8\u05D5\u05E0\u05D9\u05DD: {{1}}. \u05D9\u05DE\u05D9\u05DD \u05E2\u05DD \u05E7\u05E8\u05D9\u05D0\u05D4: {{2}}. \u05E1\u05E4\u05E8\u05D9\u05DD: {{3}}. \u05E1\u05E4\u05E8\u05D9\u05DD \u05D7\u05D3\u05E9\u05D9\u05DD \u05E9\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05D0\u05D5\u05DC \u05DE\u05D7\u05D1\u05E8\u05D9\u05DD \u05D5\u05DE\u05E7\u05D1\u05D5\u05E6\u05D5\u05EA: {{4}}. \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05D5\u05EA\u05DD, \u05DB\u05EA\u05D1\u05D5 \u05DC\u05D9 "\u05E1\u05E4\u05E8\u05D9\u05DD".'
+  },
   // A friend or group invite was used (server/agent/invite.js).
   invite_joined: {
     version: 1,

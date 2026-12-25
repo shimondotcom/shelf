@@ -275,6 +275,11 @@ const messages = {
   "Weekly digest": "\u6BCF\u5468\u7CBE\u9009",
   "Here's what's happening on your friends' shelves this week, all in one place.": "\u672C\u5468\u670B\u53CB\u4EEC\u4E66\u67B6\u4E0A\u7684\u52A8\u6001\uFF0C\u90FD\u5728\u8FD9\u91CC\u3002",
   "You're receiving this weekly digest because you have friends on Shelf.": "\u4F60\u6536\u5230\u8FD9\u4EFD\u6BCF\u5468\u7CBE\u9009\uFF0C\u662F\u56E0\u4E3A\u4F60\u5728 Shelf \u4E0A\u6709\u670B\u53CB\u3002",
+  "New in your groups": "\u5C0F\u7EC4\u4E0A\u65B0",
+  "New books from your friends and groups this week.": "\u672C\u5468\u670B\u53CB\u548C\u5C0F\u7EC4\u7684\u65B0\u4E66\u3002",
+  "Here's what's new from your friends and groups this week, all in one place.": "\u672C\u5468\u670B\u53CB\u548C\u5C0F\u7EC4\u7684\u65B0\u4E66\uFF0C\u90FD\u5728\u8FD9\u91CC\u3002",
+  "See what you can borrow": "\u770B\u770B\u53EF\u4EE5\u501F\u4EC0\u4E48",
+  "You're receiving this weekly digest because you have friends or groups on Shelf.": "\u4F60\u6536\u5230\u8FD9\u4EFD\u6BCF\u5468\u7CBE\u9009\uFF0C\u662F\u56E0\u4E3A\u4F60\u5728 Shelf \u4E0A\u6709\u670B\u53CB\u6216\u5C0F\u7EC4\u3002",
   "\u{1F4DA} Your weekly Shelf digest": "\u{1F4DA} \u4F60\u7684 Shelf \u6BCF\u5468\u7CBE\u9009",
   // Reviews
   "Review": "\u8BC4\u4EF7",

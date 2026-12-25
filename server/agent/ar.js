@@ -375,6 +375,14 @@ export const AR = {
   // Small talk (chat.js)
   "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "هذه أسئلة كثيرة ليوم واحد! اسألني المزيد غدًا. ما زلت أستطيع مساعدتك في كتبك.",
 
+  // New books from friends and groups, once a week (newBooks.js)
+  "📚 New books you can borrow this week, from your friends and groups:": "📚 كتب جديدة يمكنك استعارتها هذا الأسبوع من أصدقائك ومجموعاتك:",
+  "…and {count} more": "…و{count} غيرها",
+  "and {count} more": "و{count} غيرها",
+  "To see them, text \"books\". Don't want this weekly list? Text \"stop weekly list\".": "لرؤيتها، اكتب \"الكتب\". لا تريد هذه القائمة الأسبوعية؟ اكتب \"إيقاف القائمة الأسبوعية\".",
+  "OK, no more weekly list of new books. To get it again, text \"start weekly list\".": "حسنًا، لن أرسل قائمة الكتب الجديدة الأسبوعية. لتصلك من جديد، اكتب \"تشغيل القائمة الأسبوعية\".",
+  "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ مرة في الأسبوع سأخبرك بالجديد لدى أصدقائك ومجموعاتك. وإن لم يكن هناك جديد فلن أزعجك.",
+
   // Who has books nearby (near.js)
   "What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.": "في أي حي أو مدينة أنت؟ اكتبها لي أو شارك موقعك هنا. أحتفظ بالمنطقة فقط، ولا أحتفظ بأي عنوان أبدًا.",
   "{count} other friend hasn't told me where their books are.": "صديق واحد آخر لم يخبرني أين كتبه.",

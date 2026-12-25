@@ -375,6 +375,14 @@ export const DE = {
   // Small talk (chat.js)
   "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "Das sind viele Fragen für einen Tag! Frag mich morgen weiter. Bei deinen Büchern helfe ich dir weiterhin.",
 
+  // New books from friends and groups, once a week (newBooks.js)
+  "📚 New books you can borrow this week, from your friends and groups:": "📚 Neue Bücher, die du diese Woche von Freunden und aus deinen Gruppen ausleihen kannst:",
+  "…and {count} more": "…und {count} weitere",
+  "and {count} more": "und {count} weitere",
+  "To see them, text \"books\". Don't want this weekly list? Text \"stop weekly list\".": "Um sie zu sehen, schreib „Bücher“. Du möchtest diese Wochenliste nicht? Schreib „Wochenliste beenden“.",
+  "OK, no more weekly list of new books. To get it again, text \"start weekly list\".": "OK, keine Wochenliste mit neuen Büchern mehr. Um sie wieder zu bekommen, schreib „Wochenliste starten“.",
+  "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ Einmal pro Woche sage ich dir, was es bei deinen Freunden und Gruppen Neues gibt. Wenn es nichts gibt, lasse ich dich in Ruhe.",
+
   // Who has books nearby (near.js)
   "What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.": "In welchem Stadtteil oder Ort bist du? Schreib es mir oder teile hier deinen Standort. Ich behalte nur die Gegend, nie eine Adresse.",
   "{count} other friend hasn't told me where their books are.": "{count} weitere befreundete Person hat mir nicht gesagt, wo ihre Bücher sind.",
