@@ -639,7 +639,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   let understood = false;
   const understand = async (words) => {
     understood = true;
-    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : '', talkSoFar(state)).catch((e) => { console.error('agent classify', e.message); return null; });
+    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : '', talkSoFar(state, deps.now?.().getTime())).catch((e) => { console.error('agent classify', e.message); return null; });
     // Words detectLang doesn't know: the model says which language they're in.
     if (!known && !names && LANGS.includes(c?.written_in) && !detectLang(words)) lang = state.lang = user.lang = c.written_in;
     const found = { about: null, wanted: null, command: null, doing: null };
@@ -670,6 +670,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     } else if (deps.addWish && WISHES.includes(c?.intent)) found.doing = () => handleWish(user, c, deps, state);
     else if (deps.pickBooks && c?.intent === 'recommend') found.doing = () => handleRecommend(user, words, deps, state);
     else if (deps.findBooks && !wanted && c?.intent === 'find_book' && c.title) found.wanted = { title: c.title, author: c.author || '' };
+    else if (c?.intent === 'find_book' && !wanted && !c.title) await chat(); // "who has that?": he asks which
     else if (deps.joinByCode && c?.intent === 'browse') found.command = { type: 'books' };
     else if (deps.joinByCode && c?.intent === 'invite') found.command = { type: 'invite' };
     else if (deps.joinByCode && c?.intent === 'start_group') found.command = { type: 'start_group', name: String(c.group_name || '').trim().slice(0, 60) };
