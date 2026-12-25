@@ -4,6 +4,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { createEntities, EntityError } from '../lib/entities.js';
 import { sendEmail as resendSend } from './email.js';
+import { isWaiting } from '../src/lib/inviteOnly.js';
+import { WAITLIST_CAN } from './access.js';
 
 // The ported functions read config with Deno.env.get(...)
 if (!globalThis.Deno) globalThis.Deno = { env: { get: (k) => process.env[k] } };
@@ -15,7 +17,8 @@ const ANON_KEY = process.env.SUPABASE_ANON_KEY;
 const noSession = { auth: { persistSession: false, autoRefreshToken: false } };
 export const admin = createClient(SUPABASE_URL, SERVICE_KEY, noSession);
 
-// Per-request context: { token?, actorEmail?, service? }
+// Per-request context: { token?, name?, actorEmail?, service? }. name: the function called.
+// `waitlisted` is set when someone on the waitlist was turned away.
 const contexts = new WeakMap();
 let registry = null;
 export function setRegistry(r) { registry = r; }
@@ -43,6 +46,10 @@ function buildClient(ctx) {
         if (error || !data?.user?.email) return null;
         const profile = await loadProfileByEmail(data.user.email);
         if (profile?.disabled) return null;
+        if (isWaiting(profile, process.env.INVITE_ONLY_SINCE) && !WAITLIST_CAN.has(ctx.name)) {
+          ctx.waitlisted = true;
+          return null;
+        }
         return profile;
       })();
     }

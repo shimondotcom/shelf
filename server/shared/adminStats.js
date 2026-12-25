@@ -3,6 +3,7 @@ import { dayIn } from "./nudges.js";
 import { isPlus } from "./plans.js";
 import { daysBefore } from "./reading.js";
 import { summarize } from "./deweyReport.js";
+import { inviteOnly, leftOf, waiting as onWaitlist } from "./inviteOnly.js";
 const PERIODS = [7, 28, 84];
 const DAY = 24 * 60 * 60 * 1e3;
 const WAITING_DAYS = 3;
@@ -11,9 +12,11 @@ const time = (d) => d ? new Date(d).getTime() : 0;
 const newestFirst = (a, b) => time(b.at) - time(a.at);
 const count = (rows, key) => rows.reduce((n, r) => key(r) ? n.set(key(r), (n.get(key(r)) || 0) + 1) : n, /* @__PURE__ */ new Map());
 function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new Date() } = {}) {
-  const { users, books, libraries, history, connections, requests, groups, memberships, joinRequests, events, reading, links, subscriptions } = tables;
+  const everyone = tables.users;
+  const users = everyone.filter((u) => !onWaitlist(u));
+  const { books, libraries, history, connections, requests, groups, memberships, joinRequests, events, reading, links, subscriptions } = tables;
   const today = dayIn(zone, now);
-  const userOf = new Map(users.map((u) => [normEmail(u.email), u]));
+  const userOf = new Map(everyone.map((u) => [normEmail(u.email), u]));
   const nameOf = (email, name = "") => personName(userOf.get(normEmail(email))?.full_name || name, email);
   const ownerOfLibrary = new Map(libraries.map((l) => [l.id, normEmail(l.owner_email)]));
   const bookOf = new Map(books.map((b) => [b.id, b]));
@@ -60,7 +63,7 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
     ...reading.map((r) => [normEmail(r.user_email), r.read_at || r.created_date]),
     ...groups.map((g) => [normEmail(g.owner_email), g.created_date]),
     ...memberships.map((m) => [normEmail(m.user_email), m.joined_at || m.created_date])
-  ].filter(([email]) => userOf.has(email));
+  ].filter(([email]) => userOf.has(email) && !onWaitlist(userOf.get(email)));
   const lastDid = /* @__PURE__ */ new Map();
   const activeNow = /* @__PURE__ */ new Set();
   const activeBefore = /* @__PURE__ */ new Set();
@@ -79,6 +82,11 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
   const groupCount = count(members, (m) => normEmail(m.user_email));
   const onWhatsApp = new Set(links.map((l) => l.user_id));
   const plus = new Map(subscriptions.filter(isPlus).map((s) => [normEmail(s.user_email), !!s.stripe_subscription_id]));
+  const invitesUsed = count(everyone, (u) => u.let_in_by);
+  const inviterOf = (code) => {
+    const u = code && everyone.find((x) => x.dewey_code === code);
+    return u ? personName(u.full_name, u.email) : groups.find((g) => code && g.dewey_code === code)?.name || "";
+  };
   const people = users.map((u) => {
     const email = normEmail(u.email);
     return {
@@ -92,7 +100,8 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
       groups: groupCount.get(email) || 0,
       loans: loanCount.get(email) || 0,
       whatsapp: onWhatsApp.has(u.id),
-      plus: plus.has(email)
+      plus: plus.has(email),
+      invites: leftOf(u, invitesUsed.get(u.id) || 0)
     };
   });
   const loanView = (l) => ({
@@ -154,6 +163,7 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
       requests: waiting.filter((r) => r.days >= WAITING_DAYS).length,
       overdue: out.filter((l) => l.overdue).length,
       joins: joins.length,
+      waitlist: everyone.length - users.length,
       feedback: events.filter((e) => e.kind === "complaint" && inPeriod(e.created_date)).length,
       errors: dewey.failed
     },
@@ -174,6 +184,15 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
     },
     latest,
     people,
+    // null while Shelf is open to everyone. Longest waiting first.
+    waitlist: !inviteOnly() ? null : everyone.filter(onWaitlist).sort((a, b) => time(a.created_date) - time(b.created_date)).map((u) => ({
+      id: u.id,
+      name: personName(u.full_name, u.email),
+      email: publicEmail(u.email),
+      joined: u.created_date,
+      whatsapp: onWhatsApp.has(u.id),
+      invited_by: inviterOf(u.invited_code)
+    })),
     lending: {
       waiting,
       out,

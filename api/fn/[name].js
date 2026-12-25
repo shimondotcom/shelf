@@ -20,7 +20,11 @@ export async function POST(request) {
   const body = await request.clone().json().catch(() => null);
   if (hasOperator(body)) return Response.json({ error: 'Invalid request' }, { status: 400 });
   try {
-    return await runHandler(handler, request, contextFromRequest(request));
+    const ctx = { ...contextFromRequest(request), name };
+    const res = await runHandler(handler, request, ctx);
+    // Not signed out, just not in yet. A 401 would make the browser try to sign in again.
+    if (res.status === 401 && ctx.waitlisted) return Response.json({ error: "You're on the waitlist." }, { status: 403 });
+    return res;
   } catch (e) {
     console.error(name, e);
     return Response.json({ error: e.message || 'Server error' }, { status: e.status || 500 });

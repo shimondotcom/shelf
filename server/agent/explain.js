@@ -5,6 +5,8 @@ import { invokeLLM } from '../llm.js';
 import { newBooksOn } from '../shared/newBooks.js';
 import { depositsEnabled } from '../shared/deposits.js';
 import { DAILY_SCAN_CAP, billingEnabled } from '../shared/plans.js';
+import { inviteOnly } from '../shared/inviteOnly.js';
+import { INVITES } from '../../src/lib/inviteOnly.js';
 
 export const LANGUAGE = {
   en: 'English', he: 'Hebrew (speak to them in the plural, אתם; Dewey is דיואי and speaks as a man)', ar: 'Arabic', de: 'German (du)', es: 'Spanish (tú)',
@@ -17,7 +19,8 @@ export const facts = () => `
 - Adding books: lay about 6 books face down so the barcodes show, and send Dewey a photo. On the website people can also scan barcodes or search by title.
 - Who sees your books: people you're connected with as friends, and members of lending groups you're in. You can also share a link to a shelf. You can keep any book to yourself, and then nobody else sees it.
 - Friends and groups: text "invite" for a message to forward to friends, or "start a group for" and a name for a whole group chat. People in a group see each other's books without being friends. Your invite link connects you at once with whoever uses it. Adding someone on the website sends a friend request, and nothing is shared until they accept.
-- Phone numbers: other people don't see your number, except someone you ask to borrow a book from.
+${inviteOnly() ? `- Invites: Shelf is invite-only for now. Everyone gets ${INVITES} invites, and their personal invite link works for that many new people. They can run out, and are refilled now and then, with no fixed date. Connecting with someone already on Shelf doesn't use one, and neither do people who join through a group's link. Text "invite" to see how many are left. Anyone without an invite joins the waitlist, and Dewey texts them when there's room.
+` : ''}- Phone numbers: other people don't see your number, except someone you ask to borrow a book from.
 - Borrowing: tell Dewey the title. He says who has it and asks the owner for you. The owner says yes or no each time. You arrange the handover between yourselves, and Shelf doesn't deliver books.
 - Past loans: ask Dewey how many books you've lent or borrowed, this year or ever, and he names them and who had them.
 - Loans: when the book changes hands, the owner tells Dewey ("I gave Dana the book"). Every loan has a due date. Shelf reminds the borrower before it's due, on the day, and when it's late. Either side can say it's been returned. A borrower can ask for more time, and the owner decides.

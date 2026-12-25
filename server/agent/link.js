@@ -13,6 +13,7 @@ import { randomUUID } from 'node:crypto';
 import { createEntities } from '../../lib/entities.js';
 import { admin } from '../client.js';
 import { readJoinCode } from '../shared/invites.js';
+import { carryOver, inviteOnly, waiting } from '../shared/inviteOnly.js';
 import { LINK_TTL_MS, newLinkCode, readLinkCode } from '../shared/whatsapp.js';
 import { chooseLang, say } from './lang.js';
 import { readSignIn } from './signin.js';
@@ -48,8 +49,10 @@ export const linkStore = {
   },
   dropCode: (id) => db.WhatsappLinkCode.delete(id),
   async link(phone, userId) {
+    const before = inviteOnly() ? await linkedUser(phone) : null;
     const { data, error } = await admin.rpc('link_whatsapp', { p_phone: phone, p_user_id: userId });
     if (error) throw new Error(error.message);
+    if (before && data.merged) await carryOver(db, before, userId).catch((e) => console.error('agent link: invites', e.message));
     // The joined account's own login, if it ever opened the website.
     if (data.old_auth_user_id) {
       const { error: e } = await admin.auth.admin.deleteUser(data.old_auth_user_id);
@@ -79,7 +82,9 @@ async function connect(phone, target, lang, store) {
       merged
         ? say(lang, '✓ Done. Your books from WhatsApp are now on your {email} shelf.', vars)
         : say(lang, '✓ Connected to {email}. Books you send me go on that shelf.', vars),
-      say(lang, 'Send me a photo of the backs of about 6 books, barcodes showing, to add them. (Not your account? Reply "disconnect".)'),
+      waiting(target) && waiting(await store.getUser(target.id))
+        ? say(lang, "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.")
+        : say(lang, 'Send me a photo of the backs of about 6 books, barcodes showing, to add them. (Not your account? Reply "disconnect".)'),
     ].join('\n\n');
   } catch (e) {
     if (/two_subscriptions/.test(e.message)) {

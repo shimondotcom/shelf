@@ -8,6 +8,7 @@ import { dayIn } from "./nudges.ts";
 import { isPlus } from "./plans.ts";
 import { daysBefore } from "./reading.ts";
 import { summarize } from "./deweyReport.ts";
+import { inviteOnly, leftOf, waiting as onWaitlist } from "./inviteOnly.ts";
 
 export const PERIODS = [7, 28, 84];
 const DAY = 24 * 60 * 60 * 1000;
@@ -19,10 +20,13 @@ const newestFirst = (a, b) => time(b.at) - time(a.at);
 const count = (rows, key) => rows.reduce((n, r) => (key(r) ? n.set(key(r), (n.get(key(r)) || 0) + 1) : n), new Map());
 
 export function adminStats(tables, { days = 7, zone = "UTC", now = new Date() } = {}) {
-  const { users, books, libraries, history, connections, requests, groups, memberships, joinRequests, events, reading, links, subscriptions } = tables;
+  // People on the waitlist are listed apart, and counted nowhere else.
+  const everyone = tables.users;
+  const users = everyone.filter((u) => !onWaitlist(u));
+  const { books, libraries, history, connections, requests, groups, memberships, joinRequests, events, reading, links, subscriptions } = tables;
   const today = dayIn(zone, now);
 
-  const userOf = new Map(users.map((u) => [normEmail(u.email), u]));
+  const userOf = new Map(everyone.map((u) => [normEmail(u.email), u]));
   const nameOf = (email, name = "") => personName(userOf.get(normEmail(email))?.full_name || name, email);
   const ownerOfLibrary = new Map(libraries.map((l) => [l.id, normEmail(l.owner_email)]));
   const bookOf = new Map(books.map((b) => [b.id, b]));
@@ -64,7 +68,7 @@ export function adminStats(tables, { days = 7, zone = "UTC", now = new Date() } 
     ...reading.map((r) => [normEmail(r.user_email), r.read_at || r.created_date]),
     ...groups.map((g) => [normEmail(g.owner_email), g.created_date]),
     ...memberships.map((m) => [normEmail(m.user_email), m.joined_at || m.created_date]),
-  ].filter(([email]) => userOf.has(email));
+  ].filter(([email]) => userOf.has(email) && !onWaitlist(userOf.get(email)));
   const lastDid = new Map();
   const activeNow = new Set();
   const activeBefore = new Set();
@@ -85,6 +89,11 @@ export function adminStats(tables, { days = 7, zone = "UTC", now = new Date() } 
   const onWhatsApp = new Set(links.map((l) => l.user_id));
   const plus = new Map(subscriptions.filter(isPlus).map((s) => [normEmail(s.user_email), !!s.stripe_subscription_id]));
 
+  const invitesUsed = count(everyone, (u) => u.let_in_by);
+  const inviterOf = (code) => {
+    const u = code && everyone.find((x) => x.dewey_code === code);
+    return u ? personName(u.full_name, u.email) : groups.find((g) => code && g.dewey_code === code)?.name || "";
+  };
   const people = users.map((u) => {
     const email = normEmail(u.email);
     return {
@@ -93,6 +102,7 @@ export function adminStats(tables, { days = 7, zone = "UTC", now = new Date() } 
       books: bookCount.get(email) || 0, friends: friendCount.get(email) || 0,
       groups: groupCount.get(email) || 0, loans: loanCount.get(email) || 0,
       whatsapp: onWhatsApp.has(u.id), plus: plus.has(email),
+      invites: leftOf(u, invitesUsed.get(u.id) || 0),
     };
   });
 
@@ -150,6 +160,7 @@ export function adminStats(tables, { days = 7, zone = "UTC", now = new Date() } 
       requests: waiting.filter((r) => r.days >= WAITING_DAYS).length,
       overdue: out.filter((l) => l.overdue).length,
       joins: joins.length,
+      waitlist: everyone.length - users.length,
       feedback: events.filter((e) => e.kind === "complaint" && inPeriod(e.created_date)).length,
       errors: dewey.failed,
     },
@@ -165,6 +176,11 @@ export function adminStats(tables, { days = 7, zone = "UTC", now = new Date() } 
     },
     latest,
     people,
+    // null while Shelf is open to everyone. Longest waiting first.
+    waitlist: !inviteOnly() ? null : everyone.filter(onWaitlist).sort((a, b) => time(a.created_date) - time(b.created_date)).map((u) => ({
+      id: u.id, name: personName(u.full_name, u.email), email: publicEmail(u.email), joined: u.created_date,
+      whatsapp: onWhatsApp.has(u.id), invited_by: inviterOf(u.invited_code),
+    })),
     lending: {
       waiting, out,
       returned: loans.filter((l) => !l.out).map(loanView).sort((a, b) => time(b.returned || b.at) - time(a.returned || a.at)).slice(0, 50),

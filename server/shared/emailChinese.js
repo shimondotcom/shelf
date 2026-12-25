@@ -337,7 +337,11 @@ const messages = {
   "Get this on WhatsApp": "\u5728 WhatsApp \u4E0A\u63A5\u6536",
   "{senderName} wants to be your friend on Shelf": "{senderName} \u60F3\u5728 Shelf \u4E0A\u52A0\u4F60\u4E3A\u597D\u53CB",
   "If you accept, you'll see each other's books.": "\u63A5\u53D7\u540E\uFF0C\u4F60\u4EEC\u53EF\u4EE5\u770B\u5230\u5F7C\u6B64\u7684\u4E66\u3002",
-  "Friend request": "\u597D\u53CB\u8BF7\u6C42"
+  "Friend request": "\u597D\u53CB\u8BF7\u6C42",
+  "There's room for you on Shelf": "Shelf \u6709\u4F60\u7684\u4F4D\u7F6E\u4E86",
+  "You're in": "\u6B22\u8FCE\u52A0\u5165",
+  "You're off the waitlist, and your shelf is ready.": "\u4F60\u5DF2\u79BB\u5F00\u7B49\u5019\u540D\u5355\uFF0C\u4F60\u7684\u4E66\u67B6\u51C6\u5907\u597D\u4E86\u3002",
+  "Open my shelf": "\u6253\u5F00\u6211\u7684\u4E66\u67B6"
 };
 export {
   messages

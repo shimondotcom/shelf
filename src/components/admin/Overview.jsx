@@ -25,6 +25,7 @@ function Attention({ attention: a, openTab }) {
     a.requests > 0 && [tn(a.requests, "{count} borrow request has waited 3 days or more", "{count} borrow requests have waited 3 days or more"), "lending"],
     a.overdue > 0 && [tn(a.overdue, "{count} book is overdue", "{count} books are overdue"), "lending"],
     a.joins > 0 && [tn(a.joins, "{count} person is waiting to join a group", "{count} people are waiting to join a group"), "lending"],
+    a.waitlist > 0 && [tn(a.waitlist, "{count} person is on the waitlist", "{count} people are on the waitlist"), "people"],
     a.feedback > 0 && [tn(a.feedback, "Someone told Dewey he got it wrong", "Dewey was told {count} times that he got it wrong"), "dewey"],
     a.errors > 0 && [tn(a.errors, "Dewey ran into {count} error", "Dewey ran into {count} errors"), "dewey"],
   ].filter(Boolean);

@@ -147,7 +147,7 @@ function AdminPage() {
             {!stats ? !error && <Spinner /> : (
               <>
                 {tab.id === "overview" && <Overview stats={stats} openTab={openTab} />}
-                {tab.id === "people" && <People people={stats.people} />}
+                {tab.id === "people" && <People people={stats.people} waitlist={stats.waitlist} reload={load} />}
                 {tab.id === "lending" && <Lending lending={stats.lending} />}
                 {tab.id === "dewey" && <Dewey dewey={stats.dewey} />}
               </>

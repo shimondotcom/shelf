@@ -1,6 +1,7 @@
 import { appendUnsubscribeLink, shouldSkipEmail } from "./emailUnsubscribe.js";
 import { paragraph, strong, esc } from "./emailLayout.js";
 import { emailKit, emailLang } from "./emailLanguage.js";
+import { letInByGroup } from "./inviteOnly.js";
 const APP_URL = () => (Deno.env.get("APP_URL") || "https://shelf.is").replace(/\/+$/, "");
 const normEmail = (email) => (email || "").trim().toLowerCase();
 const PHONE_DOMAIN = "@phone.shelf.is";
@@ -50,6 +51,7 @@ async function upsertActiveMember(api, { group, email, name, role = "member", jo
     board: null,
     claps: null
   };
+  await letInByGroup(api.asServiceRole.entities, normalized);
   const existing = await api.asServiceRole.entities.GroupMembership.filter({
     group_id: group.id,
     user_email: normalized

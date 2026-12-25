@@ -1049,6 +1049,19 @@ export const messages = {
   "Near me": "我附近",
   "Near you": "你附近",
   "If you tell us your neighborhood or town, your friends see it. People you only share a group with see just whether you're near them. We don't keep an address: if you type one or share your location with Dewey, we look up the area with Google and keep only that. Twilio, which carries the messages, keeps what you sent. You can change or remove the area at any time.": "如果你告诉我们你所在的街区或城市，你的朋友能看到。只和你同在一个群组的人只能看到你是否在他们附近。我们不保存地址：如果你输入地址或向 Dewey 分享位置，我们会通过 Google 查找所在区域，并且只保存该区域。传送消息的 Twilio 会保留你发送的内容。你可以随时更改或移除该区域。",
+  "You have {count} invite left.": "你还剩 {count} 个邀请名额。",
+  "You have {count} invites left.": "你还剩 {count} 个邀请名额。",
+  "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist.": "你的邀请名额暂时用完了。已经在 Shelf 上的朋友仍然可以和你建立联系，新人会进入等候名单。",
+  "That invite link doesn't work anymore. Ask for a new one.": "这个邀请链接已经失效了。请要一个新的。",
+  "You can't join {name} with this link. Ask one of its admins to add you.": "你不能通过这个链接加入 {name}。请让其中一位管理员添加你。",
+  "Shelf is invite-only for now": "Shelf 目前仅限受邀加入",
+  "You're on the waitlist, and we'll tell you when there's room. If a friend sent you an invite, paste it here to come in right away.": "你在等候名单上，有名额时我们会通知你。如果朋友给你发过邀请，粘贴到这里就能马上加入。",
+  "Invite link or code": "邀请链接或邀请码",
+  "Use my invite": "使用邀请",
+  "{name}'s invites have run out for now, so you're still on the waitlist.": "{name} 的邀请名额暂时用完了，所以你还在等候名单上。",
+  "Already use Shelf on WhatsApp? Connect it": "已经在 WhatsApp 上使用 Shelf？连接账号",
+  "How do I join?": "我怎么加入？",
+  "Shelf is invite-only for now. A friend's invite link, or the link of a lending group, lets you in right away. Without one, text Dewey or sign up here, and you're on the waitlist.": "Shelf 目前仅限受邀加入。用朋友的邀请链接或借书群组的链接可以马上加入。没有链接的话，给 Dewey 发消息或在这里注册，就会进入等候名单。",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1188,4 +1201,6 @@ export const serverMessages = {
   "This friend request is no longer there.": "这个好友请求已不存在。",
   "We couldn't find that place. Try the neighborhood and the town.": "我们找不到这个地方。试试写上街区和城市。",
   "That's a lot of changes for one day. Try again tomorrow.": "今天改动太多次了。请明天再试。",
+  "You're on the waitlist.": "你在等候名单上。",
+  "Shelf is open to everyone right now.": "Shelf 目前对所有人开放。",
 };

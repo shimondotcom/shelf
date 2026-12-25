@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Search } from "lucide-react";
+import { api } from "@/api/client";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { INVITES } from "@/lib/inviteOnly";
 import { t } from "@/i18n";
+import Invites from "./Invites";
 import { ago, day, Nothing, Table } from "./parts";
 
 const COLUMNS = [
@@ -31,7 +35,24 @@ const cells = {
   joined: (p) => <span className="whitespace-nowrap">{day(p.joined)}</span>,
 };
 
-export default function People({ people }) {
+function InvitesLeft({ person: p, reload }) {
+  const [busy, setBusy] = useState(false);
+  const refill = async () => {
+    setBusy(true);
+    await api.functions.invoke("manageInvites", { action: "refill", user_id: p.id }).then(reload)
+      .catch((e) => console.error("Could not refill invites", e));
+    setBusy(false);
+  };
+  if (p.invites === null) return "∞";
+  return (
+    <span className="inline-flex items-center gap-2 whitespace-nowrap">
+      {p.invites}
+      {p.invites < INVITES && <Button size="sm" variant="ghost" className="h-6 px-2 text-xs text-muted-foreground" disabled={busy} onClick={refill}>{t("Refill")}</Button>}
+    </span>
+  );
+}
+
+export default function People({ people, waitlist, reload }) {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState({ key: "active", down: true });
 
@@ -49,7 +70,8 @@ export default function People({ people }) {
       return sort.down ? -order : order;
     });
 
-  const columns = COLUMNS.map(({ key, label }) => {
+  // waitlist is null while Shelf is open to everyone. Admins have no limit on invites.
+  const columns = [...COLUMNS, ...(waitlist ? [{ key: "invites", label: t("Invites left") }] : [])].map(({ key, label }) => {
     const on = sort.key === key;
     const Arrow = sort.down ? ArrowDown : ArrowUp;
     return {
@@ -60,12 +82,13 @@ export default function People({ people }) {
           {label}{on && <Arrow className="w-3 h-3" />}
         </button>
       ),
-      cell: cells[key] || ((p) => <span className={p[key] ? "" : "text-muted-foreground"}>{p[key]}</span>),
+      cell: key === "invites" ? (p) => <InvitesLeft person={p} reload={reload} /> : cells[key] || ((p) => <span className={p[key] ? "" : "text-muted-foreground"}>{p[key]}</span>),
     };
   });
 
   return (
     <div className="space-y-4">
+      {waitlist && <Invites waitlist={waitlist} reload={reload} />}
       <div className="relative max-w-sm">
         <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Search by name or email")} aria-label={t("Search by name or email")} className="ps-9" />

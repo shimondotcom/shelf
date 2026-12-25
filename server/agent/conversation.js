@@ -31,6 +31,7 @@
 //   openRequests, contacts, doTask -> optional; loans and changes to their shelf (see tasks.js)
 //   reading, saveReading, findEdition -> optional; what page they're on in a book (see reading.js)
 //   nearby, setArea, myArea         -> optional; who has books near them (see near.js)
+//   stillWaiting(user)              -> optional; true for someone on the waitlist (inviteOnly.ts)
 //   explain(text, lang)             -> optional; how Shelf works (explain.js), or null
 //   usePhotoScans(user, count)      -> optional; { ok, limit } daily fair-use check before reading photos
 //   record(user, { kind, text, … }) -> optional; keeps the message and the answer (learn.js)
@@ -41,7 +42,7 @@ import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
-import { readCommand, handleCommand, inviteNudge } from './invite.js';
+import { readCommand, handleCommand, inviteNudge, waitlistReply } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
 import { AREA, NEAR_ME, forgetArea, handleArea, handleNearby, readArea } from './near.js';
 import { handleRecommend } from './recommend.js';
@@ -573,6 +574,15 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     await deps.saveState(who, { ...state, updated_at: new Date().toISOString() });
     if (deps.record) await deps.record({ ...who, lang: state.lang }, { kind: 'language', text: said, voice: !!audio, replies });
     return { replies };
+  }
+  // Not let in yet, while Shelf is invite-only. Only an invite link gets any further, and what
+  // they wrote isn't kept.
+  if (deps.stillWaiting && (images.length || !readJoinCode(said)) && await deps.stillWaiting(who)) {
+    const user = { ...who, lang: toEnglish(said, spoke)?.lang || chooseLang(said, state, who) };
+    const replies = [(state.waitlisted && reaction(said)) || waitlistReply(user, state)];
+    await deps.saveState(who, { ...state, lang: user.lang, waitlisted: true, updated_at: new Date().toISOString() });
+    if (deps.record) await deps.record(user, { kind: 'waitlist' });
+    return { replies, waitlisted: true };
   }
   const known = readJoinCode(said) ? null : toEnglish(said, spoke);
   if (known) said = known.text;

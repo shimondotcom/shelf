@@ -337,7 +337,11 @@ const messages = {
   "Get this on WhatsApp": "Recibir esto por WhatsApp",
   "{senderName} wants to be your friend on Shelf": "{senderName} quiere ser tu amigo en Shelf",
   "If you accept, you'll see each other's books.": "Si aceptas, podr\xE1n ver los libros del otro.",
-  "Friend request": "Solicitud de amistad"
+  "Friend request": "Solicitud de amistad",
+  "There's room for you on Shelf": "Ya hay sitio para ti en Shelf",
+  "You're in": "Ya est\xE1s dentro",
+  "You're off the waitlist, and your shelf is ready.": "Has salido de la lista de espera y tu estante est\xE1 listo.",
+  "Open my shelf": "Abrir mi estante"
 };
 export {
   messages

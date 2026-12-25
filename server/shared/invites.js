@@ -1,5 +1,6 @@
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.js";
 import { userLang } from "./emailLanguage.js";
+import { invitesLeft, letInByFriend, letInByGroup } from "./inviteOnly.js";
 import { sendAlert } from "./whatsappAlerts.js";
 const DEWEY_NUMBER = () => (Deno.env.get("DEWEY_WHATSAPP_NUMBER") || "16206478408").replace(/\D/g, "");
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -150,7 +151,7 @@ async function friendInvite(entities, user, { reset = false } = {}) {
     await entities.User.update(user.id, { dewey_code: code });
   }
   const locale = user.lang || user.locale;
-  return { url: joinLink(code), message: friendMessage(code, locale) };
+  return { url: joinLink(code), message: friendMessage(code, locale), left: await invitesLeft(entities, user) };
 }
 async function groupInvite(entities, group, locale = "en") {
   let code = group.dewey_code;
@@ -187,6 +188,10 @@ async function joinByCode(entities, user, code) {
     if (sameEmail(inviter.email, user.email)) return { kind: "self" };
     const name = publicName(inviter.full_name || inviter.username, "your friend");
     const result = { kind: "friend", id: inviter.id, name, email: inviter.email };
+    if (!await letInByFriend(entities, user, inviter)) {
+      await entities.User.update(user.id, { invited_code: code });
+      return { kind: "no_invites", name };
+    }
     const existing = (await connectionsOf(entities, user.email)).find((c) => sameEmail(c.email, inviter.email));
     if (existing?.status === "accepted") return { ...result, already: true };
     const connection = existing ? await entities.Connection.update(existing.id, { status: "accepted" }) : await entities.Connection.create({
@@ -216,6 +221,7 @@ async function joinByCode(entities, user, code) {
     const rows = await entities.GroupMembership.filter({ group_id: group.id });
     const mine = rows.find((m) => sameEmail(m.user_email, user.email));
     if (mine?.status === "removed") return { kind: "removed", name: group.name };
+    await letInByGroup(entities, user.email);
     const active = rows.filter((m) => m.status === "active").length;
     const result = { kind: "group", id: group.id, name: group.name };
     if (mine?.status === "active") return { ...result, already: true, members: active };

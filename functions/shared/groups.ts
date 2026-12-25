@@ -5,6 +5,7 @@
 import { appendUnsubscribeLink, shouldSkipEmail } from "./emailUnsubscribe.ts";
 import { paragraph, strong, esc } from "./emailLayout.ts";
 import { emailKit, emailLang } from "./emailLanguage.ts";
+import { letInByGroup } from "./inviteOnly.ts";
 
 const APP_URL = () => (Deno.env.get("APP_URL") || "https://shelf.is").replace(/\/+$/, "");
 
@@ -75,6 +76,7 @@ export async function upsertActiveMember(api, { group, email, name, role = "memb
     board: null,
     claps: null,
   };
+  await letInByGroup(api.asServiceRole.entities, normalized);
   const existing = await api.asServiceRole.entities.GroupMembership.filter({
     group_id: group.id,
     user_email: normalized,

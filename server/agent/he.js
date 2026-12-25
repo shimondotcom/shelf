@@ -416,4 +416,11 @@ export const HE = {
   "✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you're near them.": "✓ רשמתי, הספרים שלכם ב{area}. חברים יכולים לראות את זה, ומי שאיתכם בקבוצות רואה רק אם אתם קרובים אליו.",
   "✓ I've forgotten where your books are.": "✓ שכחתי איפה הספרים שלכם.",
   "near you": "קרוב אליכם",
+  "Shelf is invite-only for now, so you're on the waitlist. I'll text you here when there's room. If a friend is on Shelf, their invite link lets you in right away.": "כרגע נכנסים ל-Shelf רק בהזמנה, אז אתם ברשימת ההמתנה. אכתוב לכם כאן כשיתפנה מקום. אם יש לכם חברים ב-Shelf, קישור ההזמנה שלהם מכניס אתכם מיד.",
+  "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.": "אתם עדיין ברשימת ההמתנה. אכתוב לכם כאן כשיתפנה מקום, וקישור הזמנה מחברים מכניס אתכם מיד.",
+  "{name}'s invites have run out for now, so you're on the waitlist. I'll text you here when there's room.": "ההזמנות של {name} נגמרו לעת עתה, אז אתם ברשימת ההמתנה. אכתוב לכם כאן כשיתפנה מקום.",
+  "You have {count} invite left.": "נשארה לכם הזמנה אחת.",
+  "You have {count} invites left.": "נשארו לכם {count} הזמנות.",
+  "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist.": "ההזמנות שלכם נגמרו לעת עתה. חברים שכבר נמצאים ב-Shelf עדיין יכולים להתחבר אליכם, וחדשים נכנסים לרשימת ההמתנה.",
+  "Good news: there's room for you on Shelf now, so you're off the waitlist 📚 What book are you reading? Text me the title or a photo.": "חדשות טובות: התפנה לכם מקום ב-Shelf ויצאתם מרשימת ההמתנה 📚 איזה ספר אתם קוראים? כתבו לי את השם או שלחו תמונה.",
 };
