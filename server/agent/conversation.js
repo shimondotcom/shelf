@@ -46,6 +46,7 @@ import { handleRecommend } from './recommend.js';
 import { reaction, thanksReaction } from './react.js';
 import { warm } from './cheer.js';
 import { askExpected, complains, noteExpected } from './feedback.js';
+import { handleIdea } from './ideas.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
 // Shared share of two [l, t, r, b] boxes, relative to the smaller one.
@@ -650,8 +651,12 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.reading && READING.includes(c?.intent)) found.doing = () => handleReading(user, { ...c, kind: c.intent }, deps, state, lastRead);
     else if (deps.explain && c?.intent === 'about_shelf') {
       const reply = await deps.explain(words, lang).catch((e) => { console.error('agent explain', e.message); return null; });
+      // Not in what he knows: it may be something they'd like him to do.
+      const idea = !reply && deps.readIdea ? await handleIdea(user, words, deps, { ...state, reading: lastRead }, false) : null;
       if (reply) found.doing = () => ({ kind: 'explain', state, replies: [reply] });
+      else if (idea) found.doing = () => idea;
     } else if (c?.intent === 'complaint' && !expecting) found.doing = () => askExpected(user, { ...state, reading: lastRead });
+    else if (deps.readIdea && c?.intent === 'suggestion') found.doing = () => handleIdea(user, words, deps, { ...state, reading: lastRead });
     else if (['complaint', 'suggestion'].includes(c?.intent)) found.doing = () => noteExpected(user, state);
     else if (c?.intent === 'thanks') found.doing = () => ({ kind: 'thanks', state, replies: [thanksReaction(words)] });
     else if (c?.intent === 'language') {
@@ -735,7 +740,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   }
   await deps.saveState(user, { ...out.state, updated_at: new Date().toISOString() });
   if (deps.record) {
-    await deps.record(user, { kind, text: written, wanted: kind === 'find_none' ? wanted?.title : '', photos: images.length, voice: !!audio, replies: out.replies });
+    await deps.record(user, { kind, text: out.words ?? written, wanted: out.idea || (kind === 'find_none' ? wanted?.title : ''), photos: images.length, voice: !!audio, replies: out.replies });
     if (added) await deps.record(user, { kind: 'added_books' });
   }
   if (!heard) return { replies: out.replies };

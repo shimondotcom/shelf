@@ -5,14 +5,14 @@ import { invokeLLM } from '../llm.js';
 import { depositsEnabled } from '../shared/deposits.js';
 import { DAILY_SCAN_CAP, billingEnabled } from '../shared/plans.js';
 
-const LANGUAGE = {
+export const LANGUAGE = {
   en: 'English', he: 'Hebrew (speak to them in the plural, אתם; Dewey is דיואי and speaks as a man)', ar: 'Arabic', de: 'German (du)', es: 'Spanish (tú)',
   fr: 'French (vous)', hi: 'Hindi (आप)', pt: 'Brazilian Portuguese (você)', zh: 'Simplified Chinese',
 };
 
 export const facts = () => `
 - Shelf (shelf.is) helps friends and groups lend each other paper books. It isn't for e-books, and nobody pays to borrow.
-- Getting started: text Dewey on WhatsApp, and the number becomes the account. No app and no password. shelf.is works in a browser too; texting "link" gets a sign-in link.
+- Getting started: text Dewey on WhatsApp, and the number becomes the account. No app and no password. shelf.is works in a browser too; texting "link" gets a sign-in link, and the sign-in page has "Continue with WhatsApp" beside Google and email.
 - Adding books: lay about 6 books face down so the barcodes show, and send Dewey a photo. On the website people can also scan barcodes or search by title.
 - Who sees your books: people you're connected with as friends, and members of lending groups you're in. You can also share a link to a shelf. You can keep any book to yourself, and then nobody else sees it.
 - Friends and groups: text "invite" for a message to forward to friends, or "start a group for" and a name for a whole group chat. People in a group see each other's books without being friends. Your invite link connects you at once with whoever uses it. Adding someone on the website sends a friend request, and nothing is shared until they accept.
@@ -48,8 +48,8 @@ ${facts()}
 The message:
 """${text}"""
 
-known: true only if the facts answer it. Never guess, promise anything, or add a feature, price or rule that isn't in the facts.
-reply: the answer in ${LANGUAGE[lang] || LANGUAGE.en}, in one to three short plain sentences, without a greeting, headings, lists or markdown. Answer only what was asked. Use "" if not known.`,
+known: true only if the facts answer it. If they ask for, or whether he can do, something the facts don't mention, it is false. Never guess, promise anything, or add a feature, price or rule that isn't in the facts.
+reply: the answer in ${LANGUAGE[lang] || LANGUAGE.en}, in one to three short plain sentences, as Dewey himself ("I", never "Dewey" or "he"), without a greeting, headings, lists or markdown. Answer only what was asked. Use "" if not known.`,
     response_json_schema: SCHEMA,
   });
   return r?.known && r.reply?.trim() ? r.reply.trim().slice(0, 900) : null;

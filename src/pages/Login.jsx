@@ -1,14 +1,16 @@
 import React, { useState } from "react";
-import { Loader2, MailCheck } from "lucide-react";
+import { Loader2, MailCheck, MessageCircle } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
+import { signsInByLink, WhatsAppCodeStep, WhatsAppLinkStep } from "@/components/WhatsAppSignIn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/api/client";
-import { afterSignIn } from "@/lib/whatsappLink";
+import { afterSignIn, connectUrl } from "@/lib/whatsappLink";
+import { rememberNext, signInUrl } from "@/lib/whatsappSignIn";
 import { lang, rich, t, tServer } from "@/i18n";
 
-// Sign in: email a 6-digit code, or continue with Google.
+// Sign in: with WhatsApp (WhatsAppSignIn.jsx), with Google, or with a 6-digit code by email.
 // Existing users land on their existing data because accounts are matched by email.
 function safeNext() {
   const next = new URLSearchParams(window.location.search).get("next") || "/dashboard";
@@ -23,10 +25,14 @@ function safeNext() {
 export default function Login() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [step, setStep] = useState("email");
+  const [step, setStep] = useState("email"); // email | code | wa_link | wa_code
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const next = afterSignIn(safeNext());
+  const wanted = safeNext();
+  const next = afterSignIn(wanted);
+  // On their way to connect WhatsApp to a Google or email account, so signing in with
+  // WhatsApp would only open the other one.
+  const connecting = wanted.startsWith("/connect-whatsapp");
 
   const sendCode = async (e) => {
     e?.preventDefault();
@@ -61,16 +67,40 @@ export default function Login() {
     if (error) setError(tServer(error.message));
   };
 
+  const whatsApp = (e) => {
+    if (signsInByLink()) {
+      rememberNext(wanted);
+      setStep("wa_link"); // the link itself opens WhatsApp
+    } else {
+      e.preventDefault();
+      setStep("wa_code");
+    }
+  };
+
+  const back = () => setStep("email");
+  if (step === "wa_link") return <WhatsAppLinkStep onCode={() => setStep("wa_code")} onBack={back} />;
+  if (step === "wa_code") {
+    return <WhatsAppCodeStep next={wanted} onBack={back}
+      onHaveAccount={() => window.location.assign(`/login?next=${encodeURIComponent(connectUrl(wanted))}`)} />;
+  }
+
   return (
     <AuthLayout
       icon={step === "email" ? null : MailCheck}
       title={step === "email" ? t("Welcome to Shelf") : t("Check your email")}
       subtitle={step === "email"
-        ? t("Sign in or create your account. No password needed.")
+        ? (connecting ? t("Sign in with the Google account or email you use on Shelf. Then we'll connect your WhatsApp.") : t("Sign in or create your account. No password needed."))
         : <>{rich("We sent a sign-in code to <0>{email}</0>. Enter it below.", { email }, [<span className="font-medium text-foreground" />])}</>}
     >
       {step === "email" ? (
         <div className="space-y-5">
+          {!connecting && (
+            <Button className="w-full h-12 rounded-xl text-[15px] gap-3" asChild>
+              <a href={signInUrl()} target="_blank" rel="noopener noreferrer" onClick={whatsApp}>
+                <MessageCircle className="w-5 h-5" aria-hidden="true" /> {t("Continue with WhatsApp")}
+              </a>
+            </Button>
+          )}
           <Button type="button" variant="outline" className="w-full h-12 rounded-xl bg-card text-[15px] gap-3" onClick={google}>
             <GoogleIcon /> {t("Continue with Google")}
           </Button>
@@ -84,13 +114,13 @@ export default function Login() {
                 onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
                 className="h-12 rounded-xl bg-card text-base" />
             </div>
-            <Button type="submit" className="w-full h-12 rounded-xl text-[15px]" disabled={busy || !email}>
+            <Button type="submit" variant={connecting ? "default" : "outline"} className={`w-full h-12 rounded-xl text-[15px] ${connecting ? "" : "bg-card"}`} disabled={busy || !email}>
               {busy && <Loader2 className="w-4 h-4 me-2 animate-spin" />}{t("Email me a code")}
             </Button>
           </form>
-          <p className="text-sm text-muted-foreground">
-            {t("New here? Use the same button. We'll set up your shelf when you sign in for the first time.")}
-          </p>
+          {!connecting && <p className="text-sm text-muted-foreground">
+            {t("New here? Pick any of these. We'll set up your shelf when you sign in for the first time.")}
+          </p>}
         </div>
       ) : (
         <form onSubmit={verify} className="space-y-4">

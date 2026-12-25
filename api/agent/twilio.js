@@ -7,6 +7,7 @@ import { handleMessage } from '../../server/agent/conversation.js';
 import { shelfDeps } from '../../server/agent/deps.js';
 import { e164, isWhatsApp, linkedUser, resolveSender } from '../../server/agent/identity.js';
 import { askAboutClaim, handleLinking, linkStore } from '../../server/agent/link.js';
+import { answerSignIn, readSignIn } from '../../server/agent/signin.js';
 import { noteInbound, firstNotice, withNotice, handleAlertReply } from '../../server/agent/alerts.js';
 import { say, chooseLang, detectLang } from '../../server/agent/lang.js';
 import { sendTemplate } from '../../server/shared/whatsappAlerts.js';
@@ -68,14 +69,14 @@ async function respond(inbound, user, isNew) {
   }
 }
 
-// Someone who connects may never write again, so remember them for alerts here too, and
+// Someone who connects or signs in may never write again, so remember them for alerts here too, and
 // say so, unless Dewey is waiting for a yes or no.
 async function noticeAfterLinking(inbound) {
   try {
     const user = await linkedUser(inbound.from);
     if (!user || user.disabled) return null;
     // The code is in Latin letters, so it says nothing about their language.
-    const contact = await noteInbound(user, { ...inbound, text: inbound.text.replace(/SHELF-\w+/gi, '') });
+    const contact = await noteInbound(user, { ...inbound, text: inbound.text.replace(/(?:SHELF|LOGIN)-\w+/gi, '') });
     return (await linkStore.heldCode(e164(inbound.from))) ? null : await firstNotice(contact, user);
   } catch (e) {
     console.error('agent contact', e.message);
@@ -105,6 +106,10 @@ export async function POST(request) {
   if (!user) {
     return twiml(say(detectLang(inbound.text), "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Message me on WhatsApp to get started, or visit {url}.", { url: APP_URL }));
   }
+
+  // "Sign in to Shelf", from the website's sign-in page.
+  const signIn = isWhatsApp(inbound.from) ? readSignIn(inbound.text) : null;
+  if (signIn) return twiml([await answerSignIn({ user, isNew, signIn }), await noticeAfterLinking(inbound)].filter(Boolean).join('\n\n'));
 
   waitUntil(respond(inbound, user, isNew));
   return twiml('');

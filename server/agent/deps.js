@@ -14,6 +14,7 @@ import { inviteDeps } from './inviteDeps.js';
 import { taskDeps } from './taskDeps.js';
 import { readingDeps } from './readingDeps.js';
 import { explain } from './explain.js';
+import { readIdea } from './ideas.js';
 import { pickBooks } from './recommend.js';
 import { byTitle } from './tasks.js';
 import { learnRow } from './learn.js';
@@ -150,6 +151,12 @@ export const shelfDeps = {
   interpret: (text, pending, dupes) => interpretReply(text, pending, dupes),
   classify: (text, asked) => classifyMessage(text, { asked }),
   explain: (text, lang) => explain(text, lang),
+  readIdea: (text, lang, known) => readIdea(text, lang, known),
+  // What people have asked for before, so the same idea is counted as one (ideas.js).
+  async ideas() {
+    const rows = await db.DeweyEvent.filter({ kind: 'suggestion' }, '-created_date', 300);
+    return [...new Set(rows.map((r) => r.wanted).filter(Boolean))].slice(0, 60);
+  },
   pickBooks: (text, books, lang) => pickBooks(text, books, lang),
 
   // Books they asked Dewey to look out for (wishes.js).

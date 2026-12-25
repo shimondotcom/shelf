@@ -31,6 +31,7 @@ export const messages = {
   "Errors": "תקלות",
   "Messages he didn't understand": "הודעות שהוא לא הבין",
   "What people told him to do better": "מה אנשים ביקשו שישפר",
+  "Ideas, and things he can't do yet": "רעיונות, ודברים שהוא עוד לא יודע לעשות",
   "Books nobody had": "ספרים שלא היו לאף אחד",
   "None this week.": "לא היו השבוע.",
 

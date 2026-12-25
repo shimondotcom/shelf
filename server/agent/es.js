@@ -138,6 +138,10 @@ export const ES = {
   'Send me a photo of the backs of about 6 books, barcodes showing, to add them. (Not your account? Reply "disconnect".)': 'Para agregar libros, envíame una foto de las contraportadas de unos 6, con los códigos de barras a la vista. (¿No es tu cuenta? Responde "desconectar".)',
   "Both accounts have Shelf Plus. Cancel one at {url} first, so you don't pay twice, then connect again.": 'Las dos cuentas tienen Shelf Plus. Para no pagar doble, cancela primero una en {url} y vuelve a conectar.',
   "Sorry, I couldn't connect the accounts. Nothing changed. Try again in a minute.": 'Perdón, no pude conectar las cuentas. No cambió nada. Inténtalo de nuevo en un minuto.',
+  "Your Shelf code is {code}. Type it on the screen where you're signing in. It works for 10 minutes.": "Tu código de Shelf es {code}. Escríbelo en la pantalla donde estás iniciando sesión. Sirve por 10 minutos.",
+  "Whoever types this code gets into your account, so never give it to anyone, even someone who says they're from Shelf. Not signing in to shelf.is right now? Ignore this message.": "Quien escriba este código entra en tu cuenta, así que nunca se lo des a nadie, aunque diga que es de Shelf. ¿No estás iniciando sesión en shelf.is ahora? Ignora este mensaje.",
+  "Hi, I'm Dewey 🤓, Shelf's librarian. This number is new here, so I made it a new shelf.": "Hola, soy Dewey 🤓, el bibliotecario de Shelf. Este número es nuevo aquí, así que le creé un estante nuevo.",
+  "Already use Shelf with Google or email? Sign in that way instead at {url}, and your number joins that shelf.": "¿Ya usas Shelf con Google o correo? Inicia sesión de esa forma en {url} y tu número se unirá a ese estante.",
   'That code has expired. Get a new one at {url}': 'Ese código venció. Consigue uno nuevo en {url}',
   "This number can't be connected.": 'Este número no se puede conectar.',
   "You're already connected to {email} 🤓": 'Ya tienes conexión con {email} 🤓',
@@ -340,4 +344,8 @@ export const ES = {
   "Send me the ISBN (the number by the barcode on the back), typed or as a photo, and I'll look it up.": "Envíame el ISBN (el número junto al código de barras de la contraportada), escrito o en una foto, y lo busco.",
   "The ISBN {isbn} is {title}.": "El ISBN {isbn} es de {title}.",
   "The ISBN {isbn} is saved with {title}. The book catalogues don't have it, so there are no more details to add.": "El ISBN {isbn} está guardado con {title}. No está en los catálogos de libros, así que no hay más datos que añadir.",
+
+  // Things he can't do, and ideas (ideas.js)
+  "I can't do that yet, but I'm passing your idea on.": "Eso todavía no puedo hacerlo, pero voy a pasar tu idea.",
+  "Thanks for the idea! I'm passing it on.": "¡Gracias por la idea! La voy a pasar.",
 };

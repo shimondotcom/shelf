@@ -8,6 +8,9 @@ const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const DAY = 24 * 60 * 60 * 1000;
 const MOST = 25;
 
+// Ideas, with how many different people had each one.
+const byPeople = (rows) => tally([...new Map(rows.map((e) => [`${e.user_email} ${(e.wanted || e.said || "").toLowerCase()}`, e])).values()]);
+
 // The same words from several people count once, with how often: [["piranesi", 3], …].
 export function tally(rows) {
   const seen = new Map();
@@ -34,6 +37,7 @@ export function summarize(events) {
     lenders: people("added_books"),
     failed: of("error").length,
     feedback: tally(of("complaint", "expected")),
+    ideas: byPeople(of("suggestion")),
     unclear: tally(of("unclear")),
     missing: tally(of("find_none")),
   };
@@ -72,6 +76,8 @@ Deno.serve(async (req) => {
           ]) +
           sectionTitle(t("What people told him to do better")) +
           (s.feedback.length ? lines(s.feedback) : paragraph(t("None this week."))) +
+          sectionTitle(t("Ideas, and things he can't do yet")) +
+          (s.ideas.length ? lines(s.ideas) : paragraph(t("None this week."))) +
           sectionTitle(t("Messages he didn't understand")) +
           (s.unclear.length ? lines(s.unclear) : paragraph(t("None this week."))) +
           sectionTitle(t("Books nobody had")) +

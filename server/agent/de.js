@@ -138,6 +138,10 @@ export const DE = {
   'Send me a photo of the backs of about 6 books, barcodes showing, to add them. (Not your account? Reply "disconnect".)': "Um Bücher hinzuzufügen, schick mir ein Foto der Rückseiten von etwa 6 Büchern, Barcodes sichtbar. (Nicht dein Konto? Antworte „trennen“.)",
   "Both accounts have Shelf Plus. Cancel one at {url} first, so you don't pay twice, then connect again.": "Beide Konten haben Shelf Plus. Kündige zuerst eins auf {url}, damit du nicht doppelt zahlst, und verbinde sie dann noch mal.",
   "Sorry, I couldn't connect the accounts. Nothing changed. Try again in a minute.": "Ich konnte die Konten leider nicht verbinden. Es hat sich nichts geändert. Versuch es in einer Minute noch mal.",
+  "Your Shelf code is {code}. Type it on the screen where you're signing in. It works for 10 minutes.": "Dein Shelf-Code ist {code}. Gib ihn dort ein, wo du dich gerade anmeldest. Er gilt 10 Minuten.",
+  "Whoever types this code gets into your account, so never give it to anyone, even someone who says they're from Shelf. Not signing in to shelf.is right now? Ignore this message.": "Wer diesen Code eingibt, kommt in dein Konto. Gib ihn also niemandem, auch nicht, wenn jemand sagt, er sei von Shelf. Du meldest dich gerade nicht bei shelf.is an? Dann ignoriere diese Nachricht.",
+  "Hi, I'm Dewey 🤓, Shelf's librarian. This number is new here, so I made it a new shelf.": "Hallo, ich bin Dewey 🤓, der Bibliothekar von Shelf. Diese Nummer ist neu hier, deshalb habe ich ihr ein neues Regal angelegt.",
+  "Already use Shelf with Google or email? Sign in that way instead at {url}, and your number joins that shelf.": "Nutzt du Shelf schon mit Google oder E-Mail? Melde dich stattdessen so an: {url} und deine Nummer kommt zu jenem Regal.",
   'That code has expired. Get a new one at {url}': "Dieser Code ist abgelaufen. Einen neuen bekommst du auf {url}",
   "This number can't be connected.": "Diese Nummer kann nicht verbunden werden.",
   "You're already connected to {email} 🤓": "Du bist schon mit {email} verbunden 🤓",
@@ -340,4 +344,8 @@ export const DE = {
   "Send me the ISBN (the number by the barcode on the back), typed or as a photo, and I'll look it up.": "Schick mir die ISBN (die Nummer beim Barcode auf der Rückseite), getippt oder als Foto, dann schlage ich sie nach.",
   "The ISBN {isbn} is {title}.": "Die ISBN {isbn} gehört zu {title}.",
   "The ISBN {isbn} is saved with {title}. The book catalogues don't have it, so there are no more details to add.": "Die ISBN {isbn} ist bei {title} gespeichert. Sie steht nicht in den Buchkatalogen, deshalb gibt es keine weiteren Angaben.",
+
+  // Things he can't do, and ideas (ideas.js)
+  "I can't do that yet, but I'm passing your idea on.": "Das kann ich noch nicht, aber ich gebe deine Idee weiter.",
+  "Thanks for the idea! I'm passing it on.": "Danke für die Idee! Ich gebe sie weiter.",
 };
