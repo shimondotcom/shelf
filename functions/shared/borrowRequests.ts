@@ -9,7 +9,9 @@ export const FIRST_AFTER_DAYS = 3;
 export const AGAIN_AFTER_DAYS = 7;
 export const MOST_REMINDERS = 2;
 
-const daysSince = (date, now) => (now.getTime() - new Date(date).getTime()) / DAY;
+// Whole days by the calendar (UTC): the job never runs at exactly the same second.
+const dayNumber = (date) => Math.floor(new Date(date).getTime() / DAY);
+const daysSince = (date, now) => dayNumber(now) - dayNumber(date);
 const old = (r, now) => daysSince(r.created_date, now) >= FIRST_AFTER_DAYS;
 const due = (r, now) => old(r, now) && (r.reminders || 0) < MOST_REMINDERS && (!r.reminded_at || daysSince(r.reminded_at, now) >= AGAIN_AFTER_DAYS);
 

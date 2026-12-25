@@ -3,7 +3,8 @@ const DAY = 24 * 60 * 60 * 1e3;
 const FIRST_AFTER_DAYS = 3;
 const AGAIN_AFTER_DAYS = 7;
 const MOST_REMINDERS = 2;
-const daysSince = (date, now) => (now.getTime() - new Date(date).getTime()) / DAY;
+const dayNumber = (date) => Math.floor(new Date(date).getTime() / DAY);
+const daysSince = (date, now) => dayNumber(now) - dayNumber(date);
 const old = (r, now) => daysSince(r.created_date, now) >= FIRST_AFTER_DAYS;
 const due = (r, now) => old(r, now) && (r.reminders || 0) < MOST_REMINDERS && (!r.reminded_at || daysSince(r.reminded_at, now) >= AGAIN_AFTER_DAYS);
 function remindersDue(pending, bookOf, now = /* @__PURE__ */ new Date()) {

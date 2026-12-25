@@ -57,6 +57,11 @@ test('once more a week later, then never again', () => {
   assert.deepEqual(who([ask('a', 40, { reminders: 2, reminded_at: ago(30) })]), []);
 });
 
+test('a run a few seconds earlier in the day still counts as a week later', () => {
+  const reminded_at = new Date(now.getTime() - 7 * 86400000 + 20000).toISOString();
+  assert.deepEqual(who([ask('a', 10, { reminders: 1, reminded_at })]), [['lender@example.com', ['a']]]);
+});
+
 test('requests made on different days don\'t mean a reminder every day', () => {
   assert.deepEqual(who([ask('a', 4, { reminders: 1, reminded_at: ago(1) }), ask('b', 3)]), []);
 });
