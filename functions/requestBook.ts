@@ -1,6 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { activeMembership, personName, publicEmail } from "./shared/groups.ts";
-import { callout, paragraph, strong } from "./shared/emailLayout.ts";
+import { callout, esc, paragraph, strong } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { alsoEmail, channelNote, connectButton, hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 import { areFriends, depositsEnabled } from "./shared/deposits.ts";
@@ -8,8 +8,8 @@ import { areFriends, depositsEnabled } from "./shared/deposits.ts";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 
-async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, bookAuthor = '', bookCover = '', appUrl, phone, phoneType, canAskDeposit = false, alerted = false, whatsApp = null }) {
-  const { t, subjectLine, renderEmail, greeting, bookCard } = emailKit(lang);
+async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, bookAuthor = '', bookCover = '', appUrl, phone, phoneType, canAskDeposit = false, alerted = false, whatsApp = null, until = null, notes = '' }) {
+  const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, quote } = emailKit(lang);
   const dashboardUrl = `${appUrl || 'https://shelf.is'}/dashboard?tab=lending`;
   const phoneLine = phone
     ? paragraph(phoneType === 'whatsapp'
@@ -23,7 +23,11 @@ async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, 
     bodyHtml:
       greeting(ownerName) +
       paragraph(t("{borrowerName} would like to borrow this book from your shelf.", { borrowerName: strong(borrowerName) })) +
-      bookCard({ title: bookTitle, author: bookAuthor, cover: bookCover }) +
+      bookCard({
+        title: bookTitle, author: bookAuthor, cover: bookCover,
+        metaHtml: [until ? t("Requested until: <strong>{date}</strong>", { date: esc(formatDate(until, { month: 'long', day: 'numeric', year: 'numeric' })) }) : ''],
+      }) +
+      (notes ? quote(notes, borrowerName) : '') +
       phoneLine +
       (canAskDeposit ? callout(t("You aren't friends with {borrowerName} on Shelf, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.", { borrowerName: strong(borrowerName) })) : '') +
       paragraph(t("Approve or decline the request on your Lending page.")),
@@ -161,6 +165,8 @@ Deno.serve(async (req) => {
         phone: user.phone_number,
         phoneType: user.phone_type,
         canAskDeposit: stranger,
+        until: due_date,
+        notes,
         alerted,
         whatsApp: await connectButton(api, ownerEmail, emailKit(ownerLang).t, '/dashboard?tab=lending'),
       }).catch((e) => console.error('Failed to send borrow request email', e?.message));

@@ -50,7 +50,7 @@ async function tell(api, user, wish, book) {
       preheader: t('{name} has "{title}" to lend.', vars),
       heading: t("Good news: it\u2019s available"),
       bodyHtml: greeting(user.full_name) + paragraph(t("You asked Dewey to look out for this book, and someone you know has it to lend.")) + bookCard({ title: book.title, author: book.author, cover: book.cover }),
-      cta: { label: t("Open Shelf"), url: `${appUrl}/book/${book.book_id}` },
+      cta: { label: t("Request this book"), url: `${appUrl}/book/${book.book_id}` },
       footerNote: channelNote(t, alerted)
     }), user.email);
     const res = await fetch("https://api.resend.com/emails", {

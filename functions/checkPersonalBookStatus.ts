@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
 import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, userLang } from "./shared/emailLanguage.ts";
 import { hasInbox } from "./shared/whatsappAlerts.ts";
@@ -11,6 +12,7 @@ const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const STALE_DAYS = 30;
 
 async function sendEmail({ to, subject, html }) {
+  html = appendUnsubscribeLink(html, to);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -78,7 +80,7 @@ Deno.serve(async (req) => {
     let emailsSent = 0;
     for (const book of stale) {
       const ownerEmail = book.owner_email;
-      if (!hasInbox(ownerEmail)) continue;
+      if (!hasInbox(ownerEmail) || await shouldSkipEmail(api, ownerEmail, "marketing")) continue;
       const kit = emailKit(langByEmail[ownerEmail.toLowerCase()]);
       const { t, subjectLine } = kit;
       try {

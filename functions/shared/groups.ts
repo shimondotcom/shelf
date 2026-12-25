@@ -2,6 +2,7 @@
 // Group membership, join requests and invitations are all written server-side
 // with the service-role client, so every authorization decision lives here and
 // in the functions that import it.
+import { appendUnsubscribeLink, shouldSkipEmail } from "./emailUnsubscribe.ts";
 import { paragraph, strong, esc } from "./emailLayout.ts";
 import { emailKit, emailLang } from "./emailLanguage.ts";
 
@@ -124,6 +125,8 @@ export async function sendGroupInviteEmail(api, { to, groupName, inviterName, in
   const apiKey = Deno.env.get("RESEND_API_KEY");
   if (!apiKey || !to) return { sent: false };
 
+  if (await shouldSkipEmail(api, to, "marketing")) return { sent: false };
+
   const { t, subjectLine, renderEmail } = emailKit(await emailLang(api, to, inviterEmail));
   const link = inviteUrl(token);
   const html = renderEmail({
@@ -145,7 +148,7 @@ export async function sendGroupInviteEmail(api, { to, groupName, inviterName, in
       from: "Shelf <hello@shelf.is>",
       to,
       subject: subjectLine(t("You're invited to join {groupName} on Shelf", { groupName })),
-      html,
+      html: appendUnsubscribeLink(html, to),
     }),
   });
   if (!res.ok) {

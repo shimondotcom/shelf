@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
-import { paragraph, strong } from "./shared/emailLayout.ts";
+import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
+import { firstName, paragraph, strong } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { personName } from "./shared/groups.ts";
 
@@ -45,13 +46,13 @@ Deno.serve(async (req) => {
 
     // Send email notification directly via Resend
     const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
-    const bookUrl = `${Deno.env.get('APP_URL')}/book/${book.id}`;
+    const bookUrl = `${Deno.env.get('APP_URL') || 'https://shelf.is'}/book/${book.id}`;
     const { t, subjectLine, renderEmail, bookCard } = emailKit(await emailLang(api, nextPerson.email, user.email));
     const subject = subjectLine(t("\"{title}\" is available, and you're next in line", { title: book.title }));
     const htmlBody = renderEmail({
       preheader: t("You're next in line for \"{title}\" at {libraryName}. First come, first served.", { title: book.title, libraryName: library.name }),
       eyebrow: t("You’re next in line"),
-      heading: t("Great news, {nextPersonName}!", { nextPersonName: personName(nextPerson.name, nextPerson.email, t).split('@')[0] }),
+      heading: t("Great news, {nextPersonName}!", { nextPersonName: firstName(nextPerson.name) || t("there") }),
       bodyHtml:
         paragraph(t("A book you've been waiting for is now available to borrow. You're next in line at {libraryName}.", { libraryName: strong(library.name) })) +
         bookCard({ title: book.title, author: book.author, cover: book.cover_image, url: bookUrl }),
@@ -70,7 +71,7 @@ Deno.serve(async (req) => {
         from: "Shelf <hello@shelf.is>",
         to: nextPerson.email,
         subject,
-        html: htmlBody,
+        html: appendUnsubscribeLink(htmlBody, nextPerson.email),
       }),
     });
 

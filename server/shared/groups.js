@@ -1,3 +1,4 @@
+import { appendUnsubscribeLink, shouldSkipEmail } from "./emailUnsubscribe.js";
 import { paragraph, strong, esc } from "./emailLayout.js";
 import { emailKit, emailLang } from "./emailLanguage.js";
 const APP_URL = () => (Deno.env.get("APP_URL") || "https://shelf.is").replace(/\/+$/, "");
@@ -81,6 +82,7 @@ const inviteUrl = (token) => `${APP_URL()}/group-invite/${token}`;
 async function sendGroupInviteEmail(api, { to, groupName, inviterName, inviterEmail, token }) {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   if (!apiKey || !to) return { sent: false };
+  if (await shouldSkipEmail(api, to, "marketing")) return { sent: false };
   const { t, subjectLine, renderEmail } = emailKit(await emailLang(api, to, inviterEmail));
   const link = inviteUrl(token);
   const html = renderEmail({
@@ -99,7 +101,7 @@ async function sendGroupInviteEmail(api, { to, groupName, inviterName, inviterEm
       from: "Shelf <hello@shelf.is>",
       to,
       subject: subjectLine(t("You're invited to join {groupName} on Shelf", { groupName })),
-      html
+      html: appendUnsubscribeLink(html, to)
     })
   });
   if (!res.ok) {

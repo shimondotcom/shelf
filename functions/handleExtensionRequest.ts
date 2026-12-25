@@ -125,7 +125,6 @@ Deno.serve(async (req) => {
             paragraph(t("One click, no sign-in needed."), { muted: true, small: true, margin: '0' }),
           cta: { label: t("✓ Approve extension"), url: approveUrl },
           afterCtaHtml: paragraph(`${t("Not this time?")} ${link(t("Decline this request"), rejectUrl)}`, { small: true, muted: true, margin: '4px 0 0' }),
-          footerNote: t("This request will expire in 7 days if not responded to."),
         }),
       });
 
@@ -177,7 +176,8 @@ Deno.serve(async (req) => {
         await tellBorrower(api, 'extension_approved', extensionRequest, extensionRequest.requested_due_date);
 
         const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
-        const { t, subjectLine, formatDate, renderEmail, bookCard } = emailKit(await emailLang(api, extensionRequest.borrower_email));
+        const { t, subjectLine, formatDate, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, extensionRequest.borrower_email));
+        const [book] = await api.asServiceRole.entities.Book.filter({ id: extensionRequest.book_id });
         const newDateFmt = formatDate(extensionRequest.requested_due_date, { month: 'long', day: 'numeric', year: 'numeric' });
 
         await api.asServiceRole.integrations.Core.SendEmail({
@@ -189,9 +189,12 @@ Deno.serve(async (req) => {
             eyebrow: t("Extension approved"),
             heading: t("You’ve got more time"),
             bodyHtml:
+              greeting(extensionRequest.borrower_name) +
               paragraph(t("Good news! Your extension request has been approved.")) +
               bookCard({
                 title: extensionRequest.book_title,
+                author: book?.author,
+                cover: book?.cover_image,
                 metaHtml: [t("New due date: <strong>{newDate}</strong>", { newDate: esc(newDateFmt) })],
               }) +
               paragraph(t("Please return the book by this date. Enjoy reading!")),
@@ -204,7 +207,8 @@ Deno.serve(async (req) => {
         await api.asServiceRole.entities.ExtensionRequest.update(extensionRequestId, { status: 'rejected' });
         await tellBorrower(api, 'extension_declined', extensionRequest, extensionRequest.original_due_date);
 
-        const { t, subjectLine, formatDate, renderEmail, bookCard } = emailKit(await emailLang(api, extensionRequest.borrower_email));
+        const { t, subjectLine, formatDate, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, extensionRequest.borrower_email));
+        const [book] = await api.asServiceRole.entities.Book.filter({ id: extensionRequest.book_id });
         await sendEmail({
           to: extensionRequest.borrower_email,
           subject: subjectLine(t("Extension request for \"{bookTitle}\"", { bookTitle: extensionRequest.book_title })),
@@ -213,9 +217,12 @@ Deno.serve(async (req) => {
             eyebrow: t("Extension request"),
             heading: t("Extension request update"),
             bodyHtml:
+              greeting(extensionRequest.borrower_name) +
               paragraph(t("Your extension request for this book has been declined.")) +
               bookCard({
                 title: extensionRequest.book_title,
+                author: book?.author,
+                cover: book?.cover_image,
                 metaHtml: [extensionRequest.original_due_date ? t("Original due date: <strong>{date}</strong>", { date: esc(formatDate(extensionRequest.original_due_date, { month: 'long', day: 'numeric', year: 'numeric' })) }) : ''],
               }) +
               paragraph(t("Please return the book by the original due date. Thank you!")),

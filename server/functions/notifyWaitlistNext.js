@@ -1,6 +1,7 @@
 // Generated from functions/notifyWaitlistNext.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { paragraph, strong } from "../shared/emailLayout.js";
+import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
+import { firstName, paragraph, strong } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { personName } from "../shared/groups.js";
 var stdin_default = (async (req) => {
@@ -32,13 +33,13 @@ var stdin_default = (async (req) => {
       });
     }
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-    const bookUrl = `${Deno.env.get("APP_URL")}/book/${book.id}`;
+    const bookUrl = `${Deno.env.get("APP_URL") || "https://shelf.is"}/book/${book.id}`;
     const { t, subjectLine, renderEmail, bookCard } = emailKit(await emailLang(api, nextPerson.email, user.email));
     const subject = subjectLine(t(`"{title}" is available, and you're next in line`, { title: book.title }));
     const htmlBody = renderEmail({
       preheader: t(`You're next in line for "{title}" at {libraryName}. First come, first served.`, { title: book.title, libraryName: library.name }),
       eyebrow: t("You\u2019re next in line"),
-      heading: t("Great news, {nextPersonName}!", { nextPersonName: personName(nextPerson.name, nextPerson.email, t).split("@")[0] }),
+      heading: t("Great news, {nextPersonName}!", { nextPersonName: firstName(nextPerson.name) || t("there") }),
       bodyHtml: paragraph(t("A book you've been waiting for is now available to borrow. You're next in line at {libraryName}.", { libraryName: strong(library.name) })) + bookCard({ title: book.title, author: book.author, cover: book.cover_image, url: bookUrl }),
       cta: { label: t("Borrow this book"), url: bookUrl },
       afterCtaHtml: paragraph(t("This book is available on a first-come, first-served basis. Reserve it soon to make sure you get it!"), { muted: true, small: true, margin: "16px 0 0" }),
@@ -54,7 +55,7 @@ var stdin_default = (async (req) => {
         from: "Shelf <hello@shelf.is>",
         to: nextPerson.email,
         subject,
-        html: htmlBody
+        html: appendUnsubscribeLink(htmlBody, nextPerson.email)
       })
     });
     await api.entities.Waitlist.update(nextPerson.id, { notified: true });

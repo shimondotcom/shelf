@@ -12,11 +12,11 @@ const EMAIL_LANGS = Object.keys(DATES);
 const isRtl = (lang) => lang === "he" || lang === "ar";
 const isolate = (value) => `\u2068${value}\u2069`;
 function fillRtl(text, vars) {
-  return text.replace(/([א-ת]?)\{(\w+)\}/g, (all, prefix, name) => {
+  return text.replace(/([א-ת]?)((?:<\w+>)*)\{(\w+)\}/g, (all, prefix, tags, name) => {
     if (!(name in vars)) return all;
     const value = String(vars[name] ?? "");
     const visible = value.replace(/<[^>]*>/g, "");
-    return prefix + (prefix && /^[A-Za-z0-9]/.test(visible) ? "-" : "") + (visible ? isolate(value) : value);
+    return prefix + (prefix && /^[A-Za-z0-9]/.test(visible) ? "-" : "") + tags + (visible ? isolate(value) : value);
   });
 }
 const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (all, name) => name in vars ? String(vars[name] ?? "") : all);

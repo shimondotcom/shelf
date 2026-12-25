@@ -38,9 +38,15 @@ function paragraph(html, opts = {}) {
   return `<p style="margin:${opts.margin || "0 0 16px"};font-family:${FONT_SANS};font-size:${size};line-height:1.6;color:${color};${align}">${html}</p>`;
 }
 const p = paragraph;
+function firstName(name) {
+  const full = String(name || "").trim();
+  if (full.includes("@")) return "";
+  const first = full.split(/\s+/)[0];
+  return first.endsWith(".") ? full : first;
+}
 function greeting(name, lang = "en") {
   const { t } = translator(lang);
-  return paragraph(t("Hi {name},", { name: esc(name || t("there")) }));
+  return paragraph(t("Hi {name},", { name: esc(firstName(name) || t("there")) }));
 }
 function strong(text) {
   return `<strong style="color:${C.ink};font-weight:700;">${esc(text)}</strong>`;
@@ -112,7 +118,8 @@ function bookCard(book, lang = "en") {
 }
 function details(rows) {
   const tr = rows.filter((r) => r && r[1]).map(([label, valueHtml]) => `<tr>
-    <td valign="top" style="padding:6px 12px 6px 0;font-family:${FONT_SANS};font-size:13px;line-height:1.5;color:${C.muted};white-space:nowrap;vertical-align:top;">${esc(label)}</td>
+    <td valign="top" style="padding:6px 0;font-family:${FONT_SANS};font-size:13px;line-height:1.5;color:${C.muted};white-space:nowrap;vertical-align:top;">${esc(label)}</td>
+    <td width="12" style="width:12px;">&nbsp;</td>
     <td valign="top" style="padding:6px 0;font-family:${FONT_SANS};font-size:15px;line-height:1.5;color:${C.ink};font-weight:600;vertical-align:top;">${valueHtml}</td>
   </tr>`).join("");
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;">${tr}</table>`;
@@ -128,7 +135,7 @@ function quote(text, attribution, lang = "en") {
   const { start } = sides(lang);
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px;">
   <tr><td style="border-${start}:3px solid ${C.brass};padding:${start === "left" ? "4px 0 4px 16px" : "4px 16px 4px 0"};font-family:${FONT_SERIF};font-size:17px;line-height:1.55;font-style:italic;color:${C.ink};">
-    &ldquo;${asIs(esc(text))}&rdquo;${attribution ? `<div style="margin-top:6px;font-family:${FONT_SANS};font-size:13px;font-style:normal;color:${C.muted};">\u2014 ${esc(attribution)}</div>` : ""}
+    ${asIs(`&ldquo;${esc(text)}&rdquo;`)}${attribution ? `<div style="margin-top:6px;font-family:${FONT_SANS};font-size:13px;font-style:normal;color:${C.muted};">\u2014 ${esc(attribution)}</div>` : ""}
   </td></tr>
 </table>`;
 }
@@ -146,7 +153,7 @@ function list(items, ordered = false, lang = "en") {
 }
 function stars(rating) {
   const n = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
-  return `<div style="margin:4px 0 20px;font-size:28px;line-height:1;letter-spacing:4px;color:${C.brass};">${"\u2605".repeat(n)}<span style="color:${C.border};">${"\u2605".repeat(5 - n)}</span></div>`;
+  return `<div style="margin:4px 0 20px;font-size:28px;line-height:1;letter-spacing:4px;color:${C.brass};">${"\u2605".repeat(n)}${"\u2606".repeat(5 - n)}</div>`;
 }
 function divider() {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;"><tr><td style="border-top:1px solid ${C.border};font-size:0;line-height:0;height:1px;">&nbsp;</td></tr></table>`;
@@ -225,7 +232,7 @@ ${pre}
           <td bgcolor="${C.card}" style="background:${C.card};border:1px solid ${C.border};border-radius:16px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td class="sh-pad"${dir} style="padding:40px 40px 36px;font-family:${FONT_SANS};font-size:16px;line-height:1.6;color:${C.ink};text-align:${start};">
+                <td class="sh-pad"${dir} style="padding:40px 40px 36px;font-family:${FONT_SANS};font-size:16px;line-height:1.6;color:${C.ink};text-align:${start};word-break:break-word;overflow-wrap:anywhere;">
                   ${eyebrow}${h1}
                   ${opts.bodyHtml || ""}
                   ${buttons(opts.cta, opts.secondaryCta, opts.ctaAlign)}
@@ -277,6 +284,7 @@ export {
   divider,
   esc,
   escUrl,
+  firstName,
   footerLinksHtml,
   greeting,
   legacyFooterHtml,
