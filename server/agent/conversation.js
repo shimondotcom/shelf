@@ -30,6 +30,7 @@
 //   myBooks, borrowedBooks, shelfTotals -> optional; questions about their own books and Shelf (see about.js)
 //   openRequests, contacts, doTask -> optional; loans and changes to their shelf (see tasks.js)
 //   reading, saveReading, findEdition -> optional; what page they're on in a book (see reading.js)
+//   nearby, setArea, myArea         -> optional; who has books near them (see near.js)
 //   explain(text, lang)             -> optional; how Shelf works (explain.js), or null
 //   usePhotoScans(user, count)      -> optional; { ok, limit } daily fair-use check before reading photos
 //   record(user, { kind, text, … }) -> optional; keeps the message and the answer (learn.js)
@@ -42,6 +43,7 @@ import { TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sam
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
 import { readCommand, handleCommand, inviteNudge } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
+import { AREA, NEAR_ME, forgetArea, handleArea, handleNearby, readArea } from './near.js';
 import { handleRecommend } from './recommend.js';
 import { reaction, thanksReaction } from './react.js';
 import { warm } from './cheer.js';
@@ -536,7 +538,7 @@ const VAGUE = /^(?:(?:something|anything|some|a (?:good|great|nice|new|fun|funny
 const NOT_AN_ANSWER = /^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה|yes|yeah|cool|great|wow|nice|כן|מעולה|איזה יופי)[.!? ]*$/i;
 const NOT_A_TITLE = /[?？؟]|^(?:how|what|why|where|when|who|is|are|do|does|can|i|i'm|איך|מה|למה|איפה|מתי|מי|אני|האם|cómo|por qué|comment|pourquoi|كيف|لماذا|क्या|कैसे)(?=\s|$)|怎么|为什么/i;
 
-export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '', quote = null }, deps) {
+export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '', quote = null, location = null }, deps) {
   const state = (await deps.loadState(who)) || {};
   // Older versions kept already-owned books on the pending list; they're skipped now.
   if (state.pending) state.pending = state.pending.filter((p) => !p.duplicate);
@@ -580,23 +582,28 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // "Page 135", or an answer to what Dewey asked about the book they're reading (reading.js).
   const lastRead = state.reading;
   state.reading = null;
+  // The neighborhood or town he asked for, or a location shared in WhatsApp (near.js).
+  const areaAsk = state.area_ask;
+  state.area_ask = null;
+  const areaSaid = !deps.setArea || images.length || onTask ? null
+    : location || (looksElse || complaint || (known && !/^no\b/i.test(said)) ? null : readArea(said, areaAsk));
   // An ISBN, typed or asked about, or the title of one no catalogue has (isbnTalk.js).
   const isbnAsk = state.isbn_ask;
   state.isbn_ask = null;
-  const isbnSaid = !images.length && deps.lookupIsbn && !onTask && !complaint && !state.naming_group && !askedFor(said) && !(state.pending?.length > 1) ? readIsbn(written) : null;
-  let onReading = deps.reading && !images.length && !isbnSaid && !onTask && !complaint && !state.naming_group ? readReading(said, lastRead, !!looksElse) : null;
+  const isbnSaid = !images.length && !areaSaid && deps.lookupIsbn && !onTask && !complaint && !state.naming_group && !askedFor(said) && !(state.pending?.length > 1) ? readIsbn(written) : null;
+  let onReading = deps.reading && !images.length && !areaSaid && !isbnSaid && !onTask && !complaint && !state.naming_group ? readReading(said, lastRead, !!looksElse) : null;
   // "Finished", from someone who isn't reading anything, is about something else, such as their photos.
   if (onReading?.kind === 'finished' && !lastRead && !(await deps.reading(who)).reading.length) onReading = null;
   const titleOnly = state.awaiting_title && !complaint && !known && !question && !asksAbout && !askedFor(said) && !GREETING.test(said) && !menuChoice(said) && !readCommand(said);
-  const isbnTitle = isbnAsk && !images.length && said && !isbnSaid && !onTask && !onReading && !looksElse && !known && !NOT_A_TITLE.test(said) && !NOT_AN_ANSWER.test(said) && !reaction(written);
+  const isbnTitle = isbnAsk && !areaSaid && !images.length && said && !isbnSaid && !onTask && !onReading && !looksElse && !known && !NOT_A_TITLE.test(said) && !NOT_AN_ANSWER.test(said) && !reaction(written);
   // A title or a name says nothing about their language, but "yes please" does.
-  const names = onTask?.title || onTask?.item || onReading?.title || onReading?.item || titleOnly || isbnTitle;
+  const names = onTask?.title || onTask?.item || onReading?.title || onReading?.item || titleOnly || isbnTitle || areaSaid?.place;
   let lang = speak?.lang || known?.lang || (names ? spoke : chooseLang(said, state, who));
   state.lang = lang;
   const user = { ...who, lang };
 
   // About a deposit: "deposit 100", "card", "she never returned it".
-  const deposit = !images.length && !onTask && !onReading && !isbnSaid && !isbnTitle && said && deps.depositState ? await handleDeposit(user, said, deps, state) : null;
+  const deposit = !images.length && !onTask && !onReading && !isbnSaid && !isbnTitle && !areaSaid && said && deps.depositState ? await handleDeposit(user, said, deps, state) : null;
   if (!deposit) state.deposit_pick = null; // a later "2" answers something newer
 
   // Asked what to call a new group, they turned to something else: a tap on "Find a book"
@@ -607,7 +614,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // Joining by invite link, browsing, inviting and groups (invite.js).
   let command = !images.length && !deposit && !onTask && !onReading && deps.joinByCode ? readCommand(said, state) : null;
   let doing = null; // () => what they asked for in their own words
-  if (isbnSaid) doing = () => handleIsbn(user, isbnSaid, deps, state, lastRead);
+  if (areaSaid) doing = () => handleArea(user, areaSaid, deps, state, areaAsk);
+  else if (isbnSaid) doing = () => handleIsbn(user, isbnSaid, deps, state, lastRead);
   else if (isbnTitle) doing = () => nameIsbn(user, written, isbnAsk, deps, state);
   if (doing) command = null;
   // "Remove Sapiens" is a book, unless a friend has that name.
@@ -634,7 +642,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   }
   // "I want to read something funny" looks like a title, but asks for a suggestion. So does
   // "what day is it?" when he has just asked for a title.
-  const looked = wanted && ((deps.pickBooks && VAGUE.test(wanted.title)) || (deps.converse && deps.classify && awaiting && NOT_A_TITLE.test(said))) ? wanted : null;
+  const looked = wanted && ((deps.pickBooks && VAGUE.test(wanted.title)) || (deps.nearby && deps.classify && NEAR_ME.test(wanted.title)) || (deps.converse && deps.classify && awaiting && NOT_A_TITLE.test(said))) ? wanted : null;
   if (looked) wanted = null;
   // Everything else, in their own words: a question, a loan, a change to their shelf.
   // Returns true when it's something Dewey can do.
@@ -657,7 +665,11 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.myBooks && c?.intent === 'question' && TOPICS.includes(c.topic)) found.doing = () => handleAbout(user, c, deps, state);
     else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0 }, deps, state);
     else if (deps.reading && READING.includes(c?.intent)) found.doing = () => handleReading(user, { ...c, kind: c.intent }, deps, state, lastRead);
-    else if (deps.explain && c?.intent === 'about_shelf') {
+    else if (deps.nearby && AREA.includes(c?.intent)) {
+      if (c.intent === 'nearby') found.doing = () => handleNearby(user, deps, state);
+      else if (c.intent === 'forget_area') found.doing = () => forgetArea(user, deps, state);
+      else found.doing = () => handleArea(user, { place: String(c.place || '').trim().slice(0, 200) }, deps, state, areaAsk);
+    } else if (deps.explain && c?.intent === 'about_shelf') {
       const reply = await deps.explain(words, lang).catch((e) => { console.error('agent explain', e.message); return null; });
       // Not in what he knows: it may be something they'd like him to do.
       const idea = !reply && deps.readIdea ? await handleIdea(user, words, deps, { ...state, reading: lastRead }, false) : null;

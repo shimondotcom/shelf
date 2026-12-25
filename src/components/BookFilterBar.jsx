@@ -99,7 +99,7 @@ function SearchBox({ query, onQueryChange }) {
   return (
     <form
       role="search"
-      className="relative flex-1 min-w-0"
+      className="relative flex-1 min-w-0 md:min-w-48"
       onSubmit={(e) => { e.preventDefault(); input.current?.blur(); }}
     >
       <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -176,8 +176,9 @@ function FilterDrawer({ filters }) {
   );
 }
 
-// `lender` ({ value, onChange, names }) adds a filter by owner, for lists of other people's books.
-export default function BookFilterBar({ query, onQueryChange, genre, onGenreChange, sort, onSortChange, genres, lender }) {
+// `lender` ({ value, onChange, names }) adds a filter by owner, and `near` ({ value, onChange }) one
+// for what's nearby, for lists of other people's books.
+export default function BookFilterBar({ query, onQueryChange, genre, onGenreChange, sort, onSortChange, genres, lender, near }) {
   const isMobile = useIsMobile();
   const top = useRef(null);
 
@@ -199,6 +200,14 @@ export default function BookFilterBar({ query, onQueryChange, genre, onGenreChan
       onChange: lender.onChange,
       options: [{ value: "all", label: t("Everyone") }, ...lender.names.map((n) => ({ value: n, label: n }))],
     },
+    near && {
+      name: t("Distance"),
+      label: t("Filter by distance"),
+      narrows: true,
+      value: near.value,
+      onChange: near.onChange,
+      options: [{ value: "all", label: t("Anywhere") }, { value: "near", label: t("Near me") }],
+    },
   ].filter(Boolean);
 
   const search = (value) => {
@@ -211,7 +220,7 @@ export default function BookFilterBar({ query, onQueryChange, genre, onGenreChan
     <>
       <div ref={top} className="scroll-mt-14" />
       {/* Sits right under the phone header (h-14). */}
-      <div className="sticky top-14 z-30 -mx-4 px-4 py-2 mb-2 bg-background flex gap-2 md:static md:mx-0 md:p-0 md:mb-4">
+      <div className="sticky top-14 z-30 -mx-4 px-4 py-2 mb-2 bg-background flex gap-2 md:flex-wrap md:static md:mx-0 md:p-0 md:mb-4">
         <SearchBox query={query} onQueryChange={search} />
         {isMobile ? <FilterDrawer filters={filters} /> : filters.map((f) => (
           <ResponsiveSelect
