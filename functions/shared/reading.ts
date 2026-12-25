@@ -1,0 +1,160 @@
+// What someone is reading, and which page they're on. Dewey (server/agent/reading.js) and
+// the website (ReadingNow.jsx) both go through here. Only the reader sees any of it.
+//
+// It follows the shelf's own "currently reading" (books.status = 'personal'):
+//   - starting a book from your own shelf marks it that way, so nobody asks for it
+//   - a book marked on the website is one you're reading, even before you say a page
+//   - finishing or stopping frees the copy again, if reading is what held it
+//   - freeing or lending the copy anywhere else ends the reading here
+// A book kept private for another reason (only_me) isn't one you're reading.
+import { normEmail } from "./groups.ts";
+
+export const ACTIONS = ["update", "finish", "stop"];
+const MAX_PAGE = 20000;
+const LOG_DAYS = 400;
+
+// The person's own calendar day, for the days in a row. Nobody tells us their time zone,
+// so it's guessed from their number, or from Hebrew.
+const ZONES = [["972", "Asia/Jerusalem"], ["1", "America/New_York"], ["44", "Europe/London"], ["33", "Europe/Paris"], ["49", "Europe/Berlin"], ["34", "Europe/Madrid"], ["55", "America/Sao_Paulo"], ["52", "America/Mexico_City"], ["91", "Asia/Kolkata"], ["86", "Asia/Shanghai"], ["971", "Asia/Dubai"]];
+export function dayOf(user, now = new Date()) {
+  const phone = String(user?.phone_number || "");
+  const digits = phone.startsWith("+") ? phone.replace(/\D/g, "") : "";
+  const timeZone = ZONES.find(([code]) => digits.startsWith(code))?.[1] || (user?.locale === "he" ? "Asia/Jerusalem" : "UTC");
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+const dayBefore = (day) => new Date(Date.parse(`${day}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
+
+// Days in a row with some reading, up to today. Not having read yet today doesn't end it.
+export function streakOf(rows, today) {
+  const days = new Set(rows.flatMap((r) => (r.log || []).map((l) => l.day)));
+  let day = days.has(today) ? today : dayBefore(today);
+  let n = 0;
+  while (days.has(day)) { n++; day = dayBefore(day); }
+  return n;
+}
+
+const whole = (n, max = MAX_PAGE) => (Number.isFinite(Number(n)) && Number(n) >= 1 && Number(n) <= max ? Math.round(Number(n)) : null);
+const text = (s, max) => String(s || "").replace(/\s+/g, " ").trim().slice(0, max);
+
+const view = (r) => ({
+  id: r.id || "",
+  book_id: r.book_id || "",
+  title: r.title,
+  author: r.author || "",
+  cover_image: r.cover_image || "",
+  page: r.page || null,
+  pages: r.pages || null,
+  percent: r.page && r.pages ? Math.min(100, Math.round((r.page / r.pages) * 100)) : null,
+});
+
+const fromBook = (b) => ({ book_id: b.id, title: b.title, author: b.author || "", cover_image: b.cover_image || "", pages: whole(b.pages) });
+const isReading = (b) => b.status === "personal" && !b.only_me;
+
+async function load(db, user, now) {
+  const me = normEmail(user.email);
+  const rows = await db.Reading.filter({ user_email: me }, "-read_at", 2000);
+  const mine = await db.Book.filter({ owner_email: { $in: [...new Set([me, user.email])] }, status: "personal" }, null, 500);
+  const held = rows.filter((r) => r.status === "reading" && r.held && !mine.some((b) => b.id === r.book_id));
+  const books = held.length ? await db.Book.filter({ id: { $in: held.map((r) => r.book_id) } }, null, held.length) : [];
+  for (const r of held) {
+    const book = books.find((b) => b.id === r.book_id);
+    // Freed on the website ("Done reading"), or lent out. A deleted book can still be read.
+    const patch = !book ? { held: false }
+      : book.status === "available" ? { status: "finished", held: false, finished_at: now.toISOString() } : { status: "stopped", held: false };
+    Object.assign(r, await db.Reading.update(r.id, patch));
+  }
+  const active = rows.filter((r) => r.status === "reading");
+  const marked = mine.filter((b) => isReading(b) && !active.some((r) => r.book_id === b.id)).map(fromBook);
+  return { rows, active: [...active, ...marked] };
+}
+
+export async function listReading(db, user, now = new Date()) {
+  const { rows, active } = await load(db, user, now);
+  return { reading: active.map(view), streak: streakOf(rows, dayOf(user, now)) };
+}
+
+// Changes one book: { action, id?, book_id?, title?, author?, cover_image?, page?, pages?, percent? }.
+// `id` or `book_id` picks one they're already reading; otherwise it starts a new one.
+export async function saveReading(db, user, ask, now = new Date()) {
+  const { action } = ask;
+  if (!ACTIONS.includes(action)) return { status: 400, error: "Something went wrong. Please try again." };
+  const me = normEmail(user.email);
+  const today = dayOf(user, now);
+  const at = now.toISOString();
+  const { rows, active } = await load(db, user, now);
+
+  let row = active.find((r) => (ask.id ? r.id === ask.id : ask.book_id && r.book_id === ask.book_id));
+  if (ask.id && !row) return { status: 404, error: "Something went wrong. Please try again." };
+
+  // Their own copy, or one they have on loan. Anyone else's is just a title.
+  const bookId = row?.book_id || ask.book_id;
+  const found = bookId ? (await db.Book.filter({ id: bookId }, null, 1))[0] : null;
+  const own = !!found && normEmail(found.owner_email) === me;
+  const book = own || (found && normEmail(found.borrower_email) === me) ? found : null;
+  const started = !row;
+  if (!row) {
+    const title = text(book?.title || ask.title, 300);
+    if (!title || action === "stop") return { status: 400, error: "Something went wrong. Please try again." };
+    row = { ...(book ? fromBook(book) : { title, author: text(ask.author, 200), cover_image: /^https:\/\//.test(ask.cover_image || "") ? ask.cover_image : "", pages: whole(ask.pages) }) };
+  }
+
+  const patch = { read_at: at };
+  // A book they were reading that is now on their shelf.
+  if (row.id && !row.book_id && book) Object.assign(patch, { book_id: book.id });
+  const before = row.page || 0;
+  let pages = whole(ask.pages) || row.pages || null;
+  let page = whole(ask.page);
+  const percent = Number(ask.percent);
+  if (!page && percent > 0 && percent <= 100 && pages) page = Math.max(1, Math.round((percent / 100) * pages));
+  if (action === "finish") page = pages || page;
+  // Editions differ: a page past the end means ours is a shorter one.
+  const outgrown = page && pages && page > pages ? pages : null;
+  if (outgrown) pages = null;
+  patch.pages = pages;
+  if (page) patch.page = page;
+
+  // One entry a day, only for reading on.
+  const log = [...(row.log || [])];
+  const last = log.at(-1);
+  const wentOn = page > before;
+  if (page && last?.day === today) log[log.length - 1] = { day: today, page };
+  else if (wentOn || (action === "finish" && !page)) log.push({ day: today, page: page || before || null });
+  patch.log = log.slice(-LOG_DAYS);
+
+  let marked = false;
+  let freed = false;
+  const shelf = (status) => db.Book.update(book.id, { status, status_updated_at: at });
+  if (action === "update") {
+    if (own && book.status === "available") {
+      await shelf("personal");
+      marked = true;
+    } else if (own && isReading(book)) {
+      // They're still on it, so the monthly "still reading?" can wait.
+      await db.Book.update(book.id, { status_updated_at: at, personal_last_checkin: at });
+    }
+    patch.held = own && (marked || isReading(book));
+  } else {
+    if (own && isReading(book) && (row.held || !row.id)) {
+      await shelf("available");
+      freed = true;
+    }
+    Object.assign(patch, { status: action === "finish" ? "finished" : "stopped", held: false, ...(action === "finish" && { finished_at: at }) });
+  }
+
+  const saved = row.id
+    ? await db.Reading.update(row.id, patch)
+    : await db.Reading.create({ user_email: me, book_id: row.book_id || null, title: row.title, author: row.author || null, cover_image: row.cover_image || null, status: "reading", ...patch });
+  const all = [saved, ...rows.filter((r) => r.id !== saved.id)];
+  return {
+    item: view(saved),
+    started,
+    gained: before && wentOn ? page - before : 0,
+    outgrown,
+    marked,
+    freed,
+    streak: streakOf(all, today),
+    first_today: wentOn && last?.day !== today,
+    finished_this_year: all.filter((r) => r.status === "finished" && dayOf(user, new Date(r.finished_at)).slice(0, 4) === today.slice(0, 4)).length,
+  };
+}

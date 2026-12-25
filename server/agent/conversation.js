@@ -27,6 +27,7 @@
 //   depositState, askDeposit        -> optional; deposits for lending to strangers (see deposit.js)
 //   myBooks, borrowedBooks, shelfTotals -> optional; questions about their own books and Shelf (see about.js)
 //   openRequests, contacts, doTask -> optional; loans and changes to their shelf (see tasks.js)
+//   reading, saveReading, findEdition -> optional; what page they're on in a book (see reading.js)
 //   explain(text, lang)             -> optional; how Shelf works (explain.js), or null
 //   usePhotoScans(user, count)      -> optional; { ok, limit } daily fair-use check before reading photos
 //   record(user, { kind, text, … }) -> optional; keeps the message and the answer (learn.js)
@@ -36,6 +37,7 @@ import { askedFor, handleFind, readOffer, handleOffer } from './find.js';
 import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
+import { READING, OPENER, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
 import { readCommand, handleCommand, inviteNudge } from './invite.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
@@ -407,13 +409,25 @@ export async function handleConfirmation(user, text, deps, state) {
   return { state: { ...state, pending: leftover, recent_dupes: dupes.filter((d) => !copies.includes(d)) }, replies: compose(parts, leftover, lang), added: added.length, owned };
 }
 
+// One photo of the book they're reading (reading.js), or books for their shelf.
+async function handleImages(user, images, said, deps, state, lastRead) {
+  const asked = deps.reading && images.length === 1 ? await readingPhoto(said, lastRead, deps) : null;
+  if (!asked) return handlePhoto(user, images, deps, state);
+  const seen = await deps.identify(images[0]);
+  if (seen.books.length > 1) return handlePhoto(user, images, { ...deps, identify: async () => seen }, state);
+  const [guess] = seen.books;
+  const [match] = guess ? await lookupAll([guess], user, deps) : [];
+  return handleReadingPhoto(user, asked, guess, match, deps, state, lastRead);
+}
+
 const WANTS_LINK = /^(link|web|website|site|login|log in|sign in|my shelf|shelf|open shelf)[.!?]*$/i;
 
 // "Hi Dewey" / "היי דיואי": a greeting, which gets the welcome rather than help.
 const HELP = /^(?:help|menu|\?+|what can you do|עזרה|תפריט|מה אתה יודע לעשות)[?.! ]*$/i;
 const GREETING = /^(hi|hey|hello|hiya|shalom|היי|הי|שלום|אהלן|הלו)(\s+(dewey|there|דיואי))?[\s!.?🤓👋]*$/i;
 
-// The first message: what Shelf is, then a choice of finding a book or lending yours.
+// The first message: who he is, and the question that gets someone started (OPENER in
+// reading.js), beside finding a book or lending yours.
 // On WhatsApp the choice is two buttons (the "welcome" template); typing works too.
 export const MENU = [
   { id: 'dewey:find', en: 'Find a book', re: /^(?:find(?: a)?(?: book)?|find a book to (?:borrow|read)|borrow(?: a book)?|search|look for a book|למצוא|למצוא ספר|לחפש|לחפש ספר|חיפוש|לשאול ספר|מצא ספר)[.!? ]*$/i },
@@ -423,7 +437,7 @@ const menuChoice = (said, payload) => (MENU.find((m) => m.id === payload) || MEN
 
 const welcome = (lang) => {
   // Same words as the "welcome" template (functions/shared/whatsappTemplates.ts).
-  const text = say(lang, "Hi, I'm Dewey 🤓, Shelf's librarian. Shelf lets friends and groups borrow each other's books. Tell me what you want to read and I'll see who has it, or lend your own and I'll keep track of who has them. What would you like to do?");
+  const text = say(lang, "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.");
   return {
     text,
     buttons: MENU.map((m) => ({ id: m.id, title: say(lang, m.en) })),
@@ -462,7 +476,7 @@ async function findIntro(user, deps, state) {
 const FEW_BOOKS = 12;
 
 // After one path, offer the other, once each.
-export const offerLend = (lang) => say(lang, 'Have books of your own to lend? Text "lend" whenever you like.');
+const offerLend = (lang) => say(lang, 'Have books of your own to lend? Text "lend" whenever you like.');
 const offerFind = (lang) => say(lang, 'Looking for something to read? Text "find" and a title, or "books" to see what you can borrow.');
 
 const help = (lang, tasks) => [
@@ -505,13 +519,19 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const command0 = readCommand(said, state);
   const looksElse = command0 || askedFor(said) || menuChoice(said, payload) || GREETING.test(said) || HELP.test(said) || WANTS_LINK.test(said) || asksAbout;
   const onTask = task && !images.length && !(looksElse && ['title', 'person'].includes(task.step)) ? readTask(said, task) : null;
+  // "Page 135", or an answer to what Dewey asked about the book they're reading (reading.js).
+  const lastRead = state.reading;
+  state.reading = null;
+  let onReading = deps.reading && !images.length && !onTask && !state.naming_group ? readReading(said, lastRead, !!looksElse) : null;
+  // "Finished", from someone who isn't reading anything, is about something else, such as their photos.
+  if (onReading?.kind === 'finished' && !lastRead && !(await deps.reading(who)).reading.length) onReading = null;
   const titleOnly = state.awaiting_title && !known && !question && !asksAbout && !askedFor(said) && !GREETING.test(said) && !menuChoice(said) && !readCommand(said);
-  const lang = known?.lang || (onTask ? currentLang(state, who) : null) || (titleOnly ? currentLang(state, who) : chooseLang(said, state, who));
+  const lang = known?.lang || (onTask || onReading?.title || onReading?.item ? currentLang(state, who) : null) || (titleOnly ? currentLang(state, who) : chooseLang(said, state, who));
   state.lang = lang;
   const user = { ...who, lang };
 
   // About a deposit: "deposit 100", "card", "she never returned it".
-  const deposit = !images.length && !onTask && said && deps.depositState ? await handleDeposit(user, said, deps, state) : null;
+  const deposit = !images.length && !onTask && !onReading && said && deps.depositState ? await handleDeposit(user, said, deps, state) : null;
   if (!deposit) state.deposit_pick = null; // a later "2" answers something newer
 
   // Asked what to call a new group, they turned to something else: a tap on "Find a book"
@@ -520,7 +540,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     || (asksAbout && /[?？؟]\s*$/.test(written)))) state.naming_group = false;
 
   // Joining by invite link, browsing, inviting and groups (invite.js).
-  let command = !images.length && !deposit && !onTask && deps.joinByCode ? readCommand(said, state) : null;
+  let command = !images.length && !deposit && !onTask && !onReading && deps.joinByCode ? readCommand(said, state) : null;
   let doing = null; // () => what they asked for in their own words
   // "Remove Sapiens" is a book, unless a friend has that name.
   if (command?.type === 'remove' && deps.doTask) {
@@ -533,7 +553,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   }
 
   // A book they're looking for: "anyone have Piranesi?", or a voice note saying so.
-  const free = !images.length && !deposit && !onTask && !doing;
+  const free = !images.length && !deposit && !onTask && !onReading && !doing;
   const offerAnswer = free && !command && state.offer ? readOffer(said, state.offer) : null;
   let wanted = free && !command && !offerAnswer && deps.findBooks ? askedFor(said) : null;
   // The answer to "Tell me a title or an author": a bare "Dune" is the title.
@@ -549,11 +569,12 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   let understood = false;
   const understand = async (words) => {
     understood = true;
-    const c = await deps.classify(words).catch((e) => { console.error('agent classify', e.message); return null; });
+    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : '').catch((e) => { console.error('agent classify', e.message); return null; });
     const found = { about: null, wanted: null, command: null, doing: null };
     if (task && deps.doTask && canRedate(task, c)) found.doing = () => redate(user, c, deps, { ...state, task });
     else if (deps.myBooks && c?.intent === 'question' && TOPICS.includes(c.topic)) found.doing = () => handleAbout(user, c, deps, state);
     else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0 }, deps, state);
+    else if (deps.reading && READING.includes(c?.intent)) found.doing = () => handleReading(user, { ...c, kind: c.intent }, deps, state, lastRead);
     else if (deps.explain && c?.intent === 'about_shelf') {
       const reply = await deps.explain(words, lang).catch((e) => { console.error('agent explain', e.message); return null; });
       if (reply) found.doing = () => ({ kind: 'explain', state, replies: [reply] });
@@ -574,7 +595,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (checkAbout || unread) await understand(checkAbout ? written : said === 'never returned it' ? written : said);
 
   // A tap on the welcome buttons, or the same words typed.
-  const choice = !images.length && !command && !onTask && !doing ? menuChoice(said, payload) : null;
+  const choice = !images.length && !command && !onTask && !onReading && !doing ? menuChoice(said, payload) : null;
   if (choice) wanted = null;
 
   let out;
@@ -582,13 +603,15 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (choice === 'dewey:find') out = await findIntro(user, deps, { ...state, offer: null, picked_find: true });
   else if (choice === 'dewey:lend') out = { state: { ...state, offer: null, picked_lend: true }, replies: [lendTip(lang)] };
   else if (onTask) out = await answerTask(user, onTask, deps, { ...state, task });
+  else if (onReading) out = await handleReading(user, onReading, deps, state, lastRead);
   else if (doing) out = await doing();
   else if (command) out = await handleCommand(user, command, deps, state, { isNew });
-  else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state, kind: 'hello', replies: [welcome(lang)] };
+  else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state: { ...state, reading: { ask: 'start' } }, kind: 'hello', replies: [welcome(lang)] };
   else if (images.length) {
     const quota = deps.usePhotoScans ? await deps.usePhotoScans(user, images.length) : { ok: true };
+    const next = { ...state, offer: null, browse: null, naming_group: false };
     out = quota.ok
-      ? await handlePhoto(user, images, deps, { ...state, offer: null, browse: null, naming_group: false })
+      ? await handleImages(user, images, said, deps, next, lastRead)
       : { state, replies: [scanLimitReply(user, quota.limit)] };
   }
   else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);

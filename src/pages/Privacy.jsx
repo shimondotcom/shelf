@@ -30,7 +30,7 @@ export default function Privacy() {
 
         <Section title={t("What we collect")}>
           <p>{rich("<0>Account details:</0> your email address and name. If you sign in with Google, we receive your name, email address and profile picture from Google. We do not receive your Google password.", {}, [<strong />])}</p>
-          <p>{rich("<0>Things you add:</0> your books (including photos you upload or take of your shelf), your shelves and their location or address if you add one, your friends and groups, loans, waitlists, reviews, and an optional profile photo, phone number and bio.", {}, [<strong />])}</p>
+          <p>{rich("<0>Things you add:</0> your books (including photos you upload or take of your shelf), your shelves and their location or address if you add one, your friends and groups, loans, waitlists, reviews, the books you're reading and your page in them, and an optional profile photo, phone number and bio.", {}, [<strong />])}</p>
           <p>{rich("<0>Messages to Dewey:</0> if you text Dewey, we keep the conversation: what you write or say, what he answers (which can include names and book titles), and what it was about. We take out phone numbers, email addresses, links and codes first, and we don't keep your photos or recordings with it. We read these conversations, with the help of Anthropic's Claude, to fix mistakes and improve Shelf. We keep them with no time limit, and delete them when you delete your account or ask us to.", {}, [<strong />])}</p>
           <p>{rich("<0>Email preferences:</0> which emails you have unsubscribed from.", {}, [<strong />])}</p>
         </Section>

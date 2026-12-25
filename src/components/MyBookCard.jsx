@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookMarked, BookOpenCheck, HandHelping, MoreHorizontal, Trash2, Undo2 } from "lucide-react";
+import { BookMarked, BookOpen, BookOpenCheck, HandHelping, MoreHorizontal, Trash2, Undo2 } from "lucide-react";
 import { api } from "@/api/client";
 import {
   DropdownMenu,
@@ -57,11 +57,16 @@ export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
         type="button"
         onClick={onLend}
         aria-label={`${lent ? t("Return / Manage") : t("Lend Book")}: ${book.title}`}
-        className="block w-full aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="relative block w-full aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {book.cover_image
           ? <img src={book.cover_image} alt="" className="w-full h-full object-cover" />
           : <span className="w-full h-full flex items-center justify-center text-3xl">📖</span>}
+        {reading && !book.only_me && (
+          <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-primary px-2 py-1.5 text-xs font-medium text-primary-foreground">
+            <BookOpen className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{t("Reading now")}</span>
+          </span>
+        )}
       </button>
 
       <div className="mt-2 flex items-start gap-1">
@@ -73,7 +78,6 @@ export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
               {borrower ? t("With {name}", { name: borrower }) : t("Out on Loan")}
             </p>
           )}
-          {reading && <p className="mt-1 text-xs font-medium text-primary truncate">{t("Currently Reading")}</p>}
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger

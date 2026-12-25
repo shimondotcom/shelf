@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import SiteFooter from "../components/SiteFooter";
 import MyShelf from "../components/MyShelf";
+import ReadingNow from "../components/ReadingNow";
 import AddBookModal from "../components/AddBookModal";
 import ShelfScanModal from "../components/ShelfScanModal";
 import LibrarySetupModal from "../components/LibrarySetupModal";
@@ -377,6 +378,9 @@ export default function Dashboard() {
           </div>
         )}
 
+        {activeTab === "my-library" && libraries.length > 0 && (
+          <ReadingNow books={Object.values(libraryBooks).flat()} onShelfChanged={() => loadLibraries({ silent: true })} />
+        )}
         {activeTab === "my-library" && (
           <MyShelf
             libraries={libraries}

@@ -173,7 +173,7 @@ test('new WhatsApp user gets a welcome; "link" sends a sign-in link', async () =
   deps.signInLink = async () => 'https://shelf.is/auth/link?token_hash=abc';
   const user = { id: 'u', full_name: 'Dana Levi' };
   const hi = await handleMessage({ user, text: 'hi', isNew: true }, deps);
-  assert.match(hi.replies[0].text, /^Hi, I.m Dewey 🤓, Shelf.s librarian\. Shelf lets friends/);
+  assert.match(hi.replies[0].text, /^Hi, I.m Dewey 🤓, Shelf.s librarian\. .*What book are you reading\?/);
   assert.deepEqual(hi.replies[0].buttons.map((b) => b.title), ['Find a book', 'Lend my books']);
   assert.equal(hi.replies[0].template.kind, 'welcome');
   assert.match(hi.replies[0].fallback, /Reply "find"/);
