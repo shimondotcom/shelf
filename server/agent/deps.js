@@ -155,7 +155,7 @@ export const shelfDeps = {
   },
 
   interpret: (text, pending, dupes) => interpretReply(text, pending, dupes),
-  classify: (text, asked, talk, quote) => classifyMessage(text, { asked, talk, quote }),
+  classify: (text, asked, talk, quote, checkin) => classifyMessage(text, { asked, talk, quote, checkin }),
   converse: (text, about) => converse(text, about),
   explain: (text, lang) => explain(text, lang),
   // "No more weekly list of new books" (newBooks.js).

@@ -1,5 +1,6 @@
 // The receiving side of Dewey's WhatsApp alerts (sent from functions/shared/whatsappAlerts.ts):
 // remembers who wrote and when, STOP / START, and the buttons on a borrow request.
+import { nextTime, stoppedAsking } from './reading.js';
 import { createEntities } from '../../lib/entities.js';
 import { admin, invokeFunction } from '../client.js';
 import { alertChannel, hasInbox, sendTemplate } from '../shared/whatsappAlerts.js';
@@ -266,7 +267,12 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
 
   if (payload === 'reading:stop') {
     await entities.User.update(user.id, { reading_nudge: null });
-    return [say(contact.lang, "OK, no more reminders to read.")];
+    return [stoppedAsking(contact.lang)];
+  }
+  if (payload === 'reading:later') {
+    const { reading_nudge: nudge } = await entities.User.get(user.id);
+    if (nudge?.missed) await entities.User.update(user.id, { reading_nudge: { ...nudge, missed: 0 } }); // they answered
+    return [nextTime(contact.lang)];
   }
 
   if (payload === 'week:stop') {

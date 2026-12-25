@@ -150,7 +150,8 @@ export async function sendTemplate(contact, kind, values) {
 // key: names this alert, so a second run or a second caller doesn't repeat it.
 // text: (lang) => string sends plain words instead of a template. Only for people who
 // wrote in the last 24 hours; WhatsApp drops it otherwise.
-// recentText: the same, used instead of the template only while it can be delivered.
+// recentText: the same, used instead of the template only while it can be delivered. It may
+// return nothing for a language, and then the template goes out.
 // Returns true when sent, "already" when an earlier run sent it, and false when it wasn't.
 export async function sendAlert(api, email, kind, values, { key, text = null, recentText = null, asked = false }) {
   if (!twilioConfigured()) return false;
@@ -167,8 +168,9 @@ export async function sendAlert(api, email, kind, values, { key, text = null, re
     }
     claimed = true;
     const words = text || (contact.last_inbound_at && inSession(contact) ? recentText : null);
-    const msg = words
-      ? await sendMessage({ to: contact.address, from: contact.sender, body: words(contact.lang) })
+    const body = words?.(contact.lang);
+    const msg = body
+      ? await sendMessage({ to: contact.address, from: contact.sender, body })
       : await sendTemplate(contact, kind, values);
     await WhatsappAlert.update(key, { message_sid: msg.sid }).catch(() => {});
     return true;

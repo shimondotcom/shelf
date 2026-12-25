@@ -108,7 +108,8 @@ async function sendAlert(api, email, kind, values, { key, text = null, recentTex
     }
     claimed = true;
     const words = text || (contact.last_inbound_at && inSession(contact) ? recentText : null);
-    const msg = words ? await sendMessage({ to: contact.address, from: contact.sender, body: words(contact.lang) }) : await sendTemplate(contact, kind, values);
+    const body = words?.(contact.lang);
+    const msg = body ? await sendMessage({ to: contact.address, from: contact.sender, body }) : await sendTemplate(contact, kind, values);
     await WhatsappAlert.update(key, { message_sid: msg.sid }).catch(() => {
     });
     return true;

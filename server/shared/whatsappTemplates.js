@@ -115,6 +115,21 @@ const TEMPLATES = {
     en: `Hi, it's Dewey from Shelf with the reading reminder you asked for. Read "{{1}}" for 5 minutes, then tell me what page you get to.`,
     he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf \u05E2\u05DD \u05EA\u05D6\u05DB\u05D5\u05E8\u05EA \u05D4\u05E7\u05E8\u05D9\u05D0\u05D4 \u05E9\u05D1\u05D9\u05E7\u05E9\u05EA\u05DD. \u05E7\u05E8\u05D0\u05D5 \u05D0\u05EA "{{1}}" \u05D1\u05DE\u05E9\u05DA 5 \u05D3\u05E7\u05D5\u05EA, \u05D5\u05D0\u05D6 \u05DB\u05EA\u05D1\u05D5 \u05DC\u05D9 \u05DC\u05D0\u05D9\u05D6\u05D4 \u05E2\u05DE\u05D5\u05D3 \u05D4\u05D2\u05E2\u05EA\u05DD.'
   },
+  // The daily check-in someone said yes to (sendReadingNudges), with a book and without.
+  reading_checkin: {
+    version: 1,
+    samples: ["Piranesi"],
+    buttons: [["reading:later", { en: "Not today", he: "\u05DC\u05D0 \u05D4\u05D9\u05D5\u05DD" }], ["reading:stop", { en: "Stop asking me", he: "\u05DC\u05D4\u05E4\u05E1\u05D9\u05E7 \u05DC\u05E9\u05D0\u05D5\u05DC" }]],
+    en: `Hi, it's Dewey from Shelf. This is the daily check-in you asked for. Did you read "{{1}}" for 5 minutes today? Tell me what page you're on.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D6\u05D5 \u05D4\u05E9\u05D0\u05DC\u05D4 \u05D4\u05D9\u05D5\u05DE\u05D9\u05EA \u05E9\u05D1\u05D9\u05E7\u05E9\u05EA\u05DD. \u05E7\u05E8\u05D0\u05EA\u05DD \u05D4\u05D9\u05D5\u05DD 5 \u05D3\u05E7\u05D5\u05EA \u05D0\u05EA "{{1}}"? \u05DB\u05EA\u05D1\u05D5 \u05DC\u05D9 \u05D1\u05D0\u05D9\u05D6\u05D4 \u05E2\u05DE\u05D5\u05D3 \u05D0\u05EA\u05DD.'
+  },
+  reading_checkin_new: {
+    version: 1,
+    samples: [],
+    buttons: [["reading:later", { en: "Not today", he: "\u05DC\u05D0 \u05D4\u05D9\u05D5\u05DD" }], ["reading:stop", { en: "Stop asking me", he: "\u05DC\u05D4\u05E4\u05E1\u05D9\u05E7 \u05DC\u05E9\u05D0\u05D5\u05DC" }]],
+    en: "Hi, it's Dewey from Shelf. This is the daily check-in you asked for. Did you read for 5 minutes today? Tell me the name of the book and what page you're on.",
+    he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D6\u05D5 \u05D4\u05E9\u05D0\u05DC\u05D4 \u05D4\u05D9\u05D5\u05DE\u05D9\u05EA \u05E9\u05D1\u05D9\u05E7\u05E9\u05EA\u05DD. \u05E7\u05E8\u05D0\u05EA\u05DD \u05D4\u05D9\u05D5\u05DD 5 \u05D3\u05E7\u05D5\u05EA? \u05DB\u05EA\u05D1\u05D5 \u05DC\u05D9 \u05D0\u05EA \u05E9\u05DD \u05D4\u05E1\u05E4\u05E8 \u05D5\u05D1\u05D0\u05D9\u05D6\u05D4 \u05E2\u05DE\u05D5\u05D3 \u05D0\u05EA\u05DD."
+  },
   // The weekly summary someone said yes to (sendReadingWeek).
   reading_week: {
     version: 1,

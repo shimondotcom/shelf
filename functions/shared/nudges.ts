@@ -1,5 +1,6 @@
-// "Read for 5 minutes": the reminder people ask Dewey for. It must never be annoying: it comes
-// only after a few days without reading (daily only for those who say so). Kept on the person
+// Dewey asking about someone's reading, only for people who said yes. It must never be annoying.
+// `daily`: a check-in ("did you read today?") on days they haven't told him their page.
+// Otherwise "read for 5 minutes", only after a few days without reading. Kept on the person
 // as users.extra.reading_nudge = { at, zone, daily, last, missed }: minutes after midnight,
 // their time zone, the day of the last reminder (or of setting it), and how many in a row went
 // unanswered.

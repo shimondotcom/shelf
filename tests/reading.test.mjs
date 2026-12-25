@@ -270,6 +270,48 @@ test('cheers people on, in different words, only when they read further', async 
   assert.match(await he.say('עמוד 12'), /^כל הכבוד! עוד 2 עמודים 🎉\n/);
 });
 
+const STOPPED = 'OK, I won\'t ask about your reading any more. If you change your mind, text "check in with me".';
+const OFFER = 'Would you like me to check in with you every day and ask how your reading went? Just say yes or no.';
+
+test('a daily check-in: offered once, and easy to turn on and off', async () => {
+  const c = chat(SHELF(), 'en', { ...ME, nudges: true });
+  await c.say('page 100');
+  const first = await c.say('Sapiens');
+  assert.ok(first.endsWith(OFFER) && !/5 minutes/.test(first), first);
+  assert.match(await c.say('yes please'), /^✓ I'll check in every day at 8:00 PM, /);
+  assert.deepEqual(c.nudge(), { at: 1200, zone: 'Asia/Jerusalem', daily: true });
+  // A bare number is a page, not a time.
+  assert.match(await c.say('120'), /page 120 of 464/);
+  assert.equal(c.nudge().at, 1200);
+
+  const asked = () => { c.start('page'); Object.assign(c.state().reading, { id: c.db.tables.Reading[0].id, challenge: true, checkin: true }); };
+  asked();
+  assert.match(await c.say('yes!'), /^Nice! What page did you get to/);
+  asked();
+  assert.match(await c.say("No, I didn't get to it"), /^No problem! There's always tomorrow/);
+  asked();
+  assert.match(await c.say('nope, was a crazy day', { intent: 'no_reading' }), /^No problem! There's always tomorrow/);
+  assert.equal(c.nudge().daily, true);
+  for (const no of ['No', 'no, thank you', 'No thanks!', 'לא תודה']) {
+    asked();
+    await c.say(no);
+    assert.equal(c.nudge(), null, no);
+    assert.match(await c.say('check in with me'), /^✓ I'll check in every day/);
+  }
+  assert.equal(await c.say('stop checking in'), STOPPED);
+  // Never offered twice.
+  assert.doesNotMatch(await c.say('page 130'), /check in/);
+});
+
+test('no to the check-in is fine, and he still sends them off to read', async () => {
+  const c = chat(SHELF(), 'en', { ...ME, nudges: true });
+  await c.say('page 100');
+  await c.say('Sapiens');
+  assert.equal(await c.say('no thanks'), 'No problem! Now read for 5 minutes and tell me what page you get to.');
+  assert.equal(c.nudge(), null);
+  assert.match(await c.say('110'), /page 110/);
+});
+
 test('reading for 5 minutes, then a reminder now and then', async () => {
   const c = chat(SHELF(), 'en', { ...ME, nudges: true });
   await c.say('page 100', {});
@@ -278,20 +320,21 @@ test('reading for 5 minutes, then a reminder now and then', async () => {
   assert.equal(await c.say('ok'), '👍');
   // "Done" is the 5 minutes, not the book.
   assert.match(await c.say('done'), /^Nice! What page did you get to\?/);
-  assert.equal(await c.say('104'), "Nice job! 4 more pages 🎉\n📖 Sapiens: page 104 of 464 (22%)\nWant a nudge when you haven't read for a few days? Tell me a time, like 8 pm.");
-  assert.equal(await c.say('8:30 pm'), '✓ If a few days go by without reading, I\'ll nudge you at 8:30 PM. To stop, text "stop reminders".');
-  assert.deepEqual(c.nudge(), { at: 20 * 60 + 30, zone: 'Asia/Jerusalem', last: dayOf(ME) });
-  // Asked once only.
-  assert.doesNotMatch(await c.say('page 110'), /remind/);
-  assert.equal(await c.say('stop reminders'), 'OK, no more reminders to read.');
-  assert.equal(c.nudge(), null);
+  assert.match(await c.say('104'), /^Nice job! 4 more pages 🎉\n📖 Sapiens: page 104 of 464 \(22%\)/);
   assert.match(await c.say('remind me to read', { intent: 'nudge', time: '' }), /^What time should I/);
+  assert.match(await c.say('8:30 pm'), /^✓ If a few days go by without reading, I'll nudge you at 8:30 PM\./);
+  assert.deepEqual(c.nudge(), { at: 20 * 60 + 30, zone: 'Asia/Jerusalem', last: dayOf(ME) });
+  assert.equal(await c.say('stop reminders'), STOPPED);
+  assert.equal(c.nudge(), null);
+  await c.say('remind me to read', { intent: 'nudge', time: '' });
   assert.match(await c.say('7'), /at 7:00 PM/);
-  // Every day only when they say so, also in two steps.
-  assert.match(await c.say('remind me every day at 8 in the morning', { intent: 'nudge', time: '08:00', daily: true }), /^✓ Every day at 8:00 AM/);
+  await c.say('stop reminders');
+  // Every day only when they say so.
+  assert.match(await c.say('remind me every day at 8 in the morning', { intent: 'nudge', time: '08:00', daily: true }), /^✓ I'll check in every day at 8:00 AM/);
   assert.deepEqual(c.nudge(), { at: 480, zone: 'Asia/Jerusalem', daily: true });
-  await c.say('remind me to read daily', { intent: 'nudge', time: '', daily: true });
-  assert.match(await c.say('9 pm'), /^✓ Every day at 9:00 PM/);
+  // Changing the time keeps it daily.
+  assert.match(await c.say('9 pm'), /^✓ I'll check in every day at 9:00 PM/);
+  assert.match(await c.say('make it 7', { intent: 'nudge', time: '19:00' }), /^✓ I'll check in every day at 7:00 PM/);
 });
 
 test('"done" twice is the whole book, and the page still counts after thanks', async () => {
@@ -340,10 +383,22 @@ test('when a reminder is due', () => {
 });
 
 const STOPS = { he: 'להפסיק תזכורות', ar: 'أوقف التذكيرات', es: 'parar recordatorios', fr: 'arrêter les rappels', de: 'Erinnerungen stoppen', hi: 'रिमाइंडर बंद करें', pt: 'parar lembretes', zh: '停止阅读提醒' };
+const NO_THANKS = { he: ['לא, תודה', 'תשאל אותי כל יום'], ar: ['لا شكرا', 'اسألني كل يوم'], es: ['no, gracias', 'pregúntame cada día'], fr: ['non merci', 'demande-moi chaque jour'], de: ['nein danke', 'frag mich jeden Tag'], hi: ['नहीं, धन्यवाद', 'मुझसे हर दिन पूछो'], pt: ['não, obrigado', 'me pergunte todos os dias'], zh: ['不用了，谢谢', '每天问我'] };
+for (const [lang, [no, again]] of Object.entries(NO_THANKS)) {
+  test(`turning the check-in on and off in ${lang}`, async () => {
+    const c = chat(SHELF(), lang, { ...ME, nudges: true });
+    await c.say(again);
+    assert.equal(c.nudge()?.daily, true);
+    c.start('page');
+    c.state().reading.checkin = true;
+    assert.equal(await c.say(no), REPLIES[lang][STOPPED]);
+    assert.equal(c.nudge(), null);
+  });
+}
 for (const [lang, words] of Object.entries(STOPS)) {
   test(`stopping the reminder in ${lang}`, async () => {
     const c = chat(SHELF(), lang, { ...ME, nudges: true });
-    assert.equal(await c.say(words), REPLIES[lang]['OK, no more reminders to read.']);
+    assert.equal(await c.say(words), REPLIES[lang][STOPPED]);
     assert.equal(alertCommand(words), null);
   });
 }
