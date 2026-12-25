@@ -2,6 +2,7 @@
 // agent sends to people whose account is just their phone number.
 import { useEffect, useState } from "react";
 import { supabase } from "@/api/client";
+import { takeNext } from "@/lib/whatsappSignIn";
 import { t } from "@/i18n";
 
 function safeNext(raw) {
@@ -19,7 +20,10 @@ export default function AuthLink() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tokenHash = params.get("token_hash");
-    const next = safeNext(params.get("next"));
+    const asked = params.get("next");
+    // From the sign-in page: on to where they were going.
+    const saved = takeNext();
+    const next = safeNext((!asked || asked === "/dashboard") && saved ? saved : asked);
     if (!tokenHash) {
       setError(t("This link is missing its code."));
       return;
