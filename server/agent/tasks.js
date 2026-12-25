@@ -24,6 +24,7 @@
 import { emailKit } from '../shared/emailLanguage.js';
 import { titlesAgree } from './conversation.js';
 import { say } from './lang.js';
+import { warm } from './cheer.js';
 
 export const TASKS = ['lend', 'got_back', 'gave_back', 'give_time', 'ask_time', 'remind', 'approve', 'decline', 'remove', 'hide', 'show'];
 
@@ -221,15 +222,15 @@ export async function answerTask(user, answer, deps, before) {
     return out(state, null, [403, 404, 409].includes(e.status) ? say(lang, 'That has already changed, so I left it alone.') : say(lang, "Sorry, that didn't work. Try again in a minute."));
   }
   const done = {
-    lend: () => say(lang, '✓ {title} is marked as lent to {name}, due back {date}.', vars),
-    got_back: () => say(lang, '✓ {title} is back on your shelf.', vars),
-    gave_back: () => (r.awaiting ? say(lang, '✓ I told {name}. The loan closes once they confirm they have it.', vars) : say(lang, '✓ {title} is marked as returned to {name}.', vars)),
-    give_time: () => say(lang, '✓ {name} has until {date} now.', vars),
+    lend: () => warm(lang, say(lang, '✓ {title} is marked as lent to {name}, due back {date}.', vars), 'lend'),
+    got_back: () => warm(lang, say(lang, '✓ {title} is back on your shelf.', vars), 'got_back'),
+    gave_back: () => warm(lang, r.awaiting ? say(lang, '✓ I told {name}. The loan closes once they confirm they have it.', vars) : say(lang, '✓ {title} is marked as returned to {name}.', vars), 'gave_back'),
+    give_time: () => warm(lang, say(lang, '✓ {name} has until {date} now.', vars), 'kind'),
     ask_time: () => say(lang, "✓ I asked {name}. The due date changes only if they say yes, and I'll let you know.", vars),
     remind: () => (r.sent === 'already' ? say(lang, '{name} already got a reminder today.', vars)
       : r.sent === false ? say(lang, "I can't reach {name} right now, so it's best to ask them yourself.", vars)
         : say(lang, '✓ I sent {name} a reminder.', vars)),
-    approve: () => lines(say(lang, "✓ I told {name} it's a yes. Once you've handed over the book, tell me and I'll mark it as lent.", vars), r.phone && say(lang, 'You can reach {name} at {phone}.', { ...vars, phone: r.phone })),
+    approve: () => lines(warm(lang, say(lang, "✓ I told {name} it's a yes. Once you've handed over the book, tell me and I'll mark it as lent.", vars), 'approve'), r.phone && say(lang, 'You can reach {name} at {phone}.', { ...vars, phone: r.phone })),
     decline: () => say(lang, 'OK, I let {name} know you can\'t lend "{title}" right now.', vars),
     remove: () => say(lang, '✓ {title} is off your shelf.', vars),
     hide: () => say(lang, '✓ {title} is only for you now. To lend it again, text me that people can borrow it.', vars),

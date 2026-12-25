@@ -72,8 +72,6 @@ module.exports = {
   			}
   		},
   		keyframes: {
-  			float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
-  			marquee: { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(-50%)' } },
   			'accordion-down': {
   				from: {
   					height: '0'
@@ -92,8 +90,6 @@ module.exports = {
   			}
   		},
   		animation: {
-  			'float-slow': 'float 7s ease-in-out infinite',
-  			'marquee': 'marquee 40s linear infinite',
   			'accordion-down': 'accordion-down 0.2s ease-out',
   			'accordion-up': 'accordion-up 0.2s ease-out'
   		}

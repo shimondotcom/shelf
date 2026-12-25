@@ -288,7 +288,12 @@ export const ES = {
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "¡Perdona! Te escribo en español. Siempre respondo en el idioma en que me escribes.",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "Respondo en el idioma en que me escribes: inglés, hebreo, árabe, español, francés, alemán, hindi, portugués o chino. ¿Cuál prefieres?",
 
-  // Cheering on someone who read further (reading.js)
+  // Warm words (cheer.js)
+  "That's great, keep reading 🐛📚": "¡Genial, sigue leyendo! 🐛📚",
+  "Enjoy the next pages 🐛📖": "Disfruta de las próximas páginas 🐛📖",
+  "Happy reading 🐛📚": "¡Feliz lectura! 🐛📚",
+  "Sleep well, see you tomorrow 🌙": "Que descanses, hasta mañana 🌙",
+  "Good night, see you tomorrow 🌙📚": "Buenas noches, hasta mañana 🌙📚",
   "Nice job!": "¡Muy bien!",
   "Way to go!": "¡Así se hace!",
   "Look at you go!": "¡Vaya ritmo!",
@@ -314,4 +319,18 @@ export const ES = {
   // When someone says he got it wrong (feedback.js)
   "Sorry about that. What did you expect me to do?": "Perdona. ¿Qué esperabas que hiciera?",
   "Thanks for telling me. I've noted it, so I can do better.": "Gracias por decírmelo. Lo he anotado para mejorar.",
+
+  // Good news (cheer.js)
+  "Great pick!": "¡Gran elección!",
+  "Lovely one!": "¡Qué bonito!",
+  "Good taste!": "¡Buen gusto!",
+  "Your shelf is looking great!": "¡Tu estante se ve genial!",
+  "What a collection!": "¡Qué colección!",
+  "Happy lending!": "¡Feliz préstamo!",
+  "Welcome home, book!": "¡Bienvenido a casa, libro!",
+  "You're a great borrower!": "¡Da gusto prestarte libros!",
+  "That's kind of you!": "¡Qué amable!",
+  "You just made someone's day!": "¡Le has alegrado el día a alguien!",
+  "Fingers crossed!": "¡Crucemos los dedos!",
+  "Hooray!": "¡Qué bien!",
 };

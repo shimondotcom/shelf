@@ -1,6 +1,19 @@
 import LanguageToggle from "@/components/LanguageToggle";
 import Logo from "@/components/brand/Logo";
+import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
+
+export function FooterLink(props) {
+  return <a className="hover:text-foreground" {...props} />;
+}
+
+export function Copyright({ className }) {
+  return (
+    <p className={cn("text-xs text-muted-foreground", className)}>
+      {t("© {year} Ageless Industries, LLC", { year: new Date().getFullYear() })}
+    </p>
+  );
+}
 
 // `width` should match the page's content container so the footer lines up with it.
 export default function SiteFooter({ width = "max-w-6xl" }) {
@@ -14,20 +27,18 @@ export default function SiteFooter({ width = "max-w-6xl" }) {
           </p>
         </div>
         <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-          <a href="/#how" className="hover:text-foreground">{t("How it works")}</a>
-          <a href="/#faq" className="hover:text-foreground">{t("FAQ")}</a>
-          <a href="/plan" className="hover:text-foreground">{t("Pricing")}</a>
-          <a href="/privacy" className="hover:text-foreground">{t("Privacy")}</a>
-          <a href="/terms" className="hover:text-foreground">{t("Terms")}</a>
-          <a href="https://github.com/shimondotcom/shelf" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">{t("Open source on GitHub")}</a>
-          <a href="mailto:hello@shelf.is" className="hover:text-foreground">{t("Contact")}</a>
+          <FooterLink href="/how">{t("How it works")}</FooterLink>
+          <FooterLink href="/how#faq">{t("FAQ")}</FooterLink>
+          <FooterLink href="/plan">{t("Pricing")}</FooterLink>
+          <FooterLink href="/privacy">{t("Privacy")}</FooterLink>
+          <FooterLink href="/terms">{t("Terms")}</FooterLink>
+          <FooterLink href="https://github.com/shimondotcom/shelf" target="_blank" rel="noopener noreferrer">{t("Open source on GitHub")}</FooterLink>
+          <FooterLink href="mailto:hello@shelf.is">{t("Contact")}</FooterLink>
           <LanguageToggle className="h-auto w-auto hover:bg-transparent" />
         </nav>
       </div>
       <div className={`${width} mx-auto safe-x pb-8 text-center md:text-start`}>
-        <p className="text-xs text-muted-foreground">
-          {t("© {year} Ageless Industries, LLC", { year: new Date().getFullYear() })}
-        </p>
+        <Copyright />
       </div>
     </footer>
   );

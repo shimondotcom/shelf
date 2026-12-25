@@ -37,6 +37,7 @@ const GroupPage = lazy(() => import('./pages/GroupPage'));
 const GroupInvite = lazy(() => import('./pages/GroupInvite'));
 const Login = lazy(() => import('./pages/Login'));
 const Privacy = lazy(() => import('./pages/Privacy'));
+const HowItWorks = lazy(() => import('./pages/HowItWorks'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Plan = lazy(() => import('./pages/Plan'));
 const Deposit = lazy(() => import('./pages/Deposit'));
@@ -81,15 +82,24 @@ const AuthenticatedApp = () => {
 
 const wrap = (el) => <PageTransition>{el}</PageTransition>;
 
+// These used to be sections of the homepage. Old links to them still work.
+const MOVED_SECTIONS = {
+  "#how": "/how", "#dewey": "/how#dewey", "#features": "/how", "#faq": "/how#faq", "#open-source": "/how#faq", "#pricing": "/plan",
+};
+
 const AnimatedRoutes = () => {
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
-        {/* Signed-in people go straight to their books, without the landing page showing first.
-            A link to one of its sections (/#faq, /#open-source) still opens it. */}
-        <Route path="/" element={isAuthenticated && !/^#[a-z-]+$/.test(location.hash) ? <Navigate to="/dashboard" replace /> : wrap(<Home />)} />
+        {/* Signed-in people go straight to their books, without the landing page showing first. */}
+        <Route path="/" element={
+          MOVED_SECTIONS[location.hash] ? <Navigate to={MOVED_SECTIONS[location.hash]} replace />
+            : isAuthenticated ? <Navigate to="/dashboard" replace />
+              : wrap(<Home />)
+        } />
+        <Route path="/how" element={wrap(<HowItWorks />)} />
         <Route path="/login" element={wrap(<Login />)} />
         <Route path="/privacy" element={wrap(<Privacy />)} />
         <Route path="/terms" element={wrap(<Terms />)} />

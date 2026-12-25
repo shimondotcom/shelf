@@ -2,7 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { depositsEnabled } from './shared/deposits.ts';
 
 // Cache the computed stats in memory so we don't recount the whole collection on
-// every homepage visit. Recompute at most once per hour.
+// every visit to /how. Recompute at most once per hour.
 let cached = null;
 let cachedAt = 0;
 const TTL_MS = 60 * 60 * 1000; // 1 hour

@@ -288,7 +288,12 @@ export const AR = {
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "عذرًا على ذلك! سأكتب لك بالعربية. أجيب دائمًا باللغة التي تكتب بها.",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "أجيب باللغة التي تكتب بها: الإنجليزية أو العبرية أو العربية أو الإسبانية أو الفرنسية أو الألمانية أو الهندية أو البرتغالية أو الصينية. أيها تفضّل؟",
 
-  // Cheering on someone who read further (reading.js)
+  // Warm words (cheer.js)
+  "That's great, keep reading 🐛📚": "هذا رائع، واصل القراءة 🐛📚",
+  "Enjoy the next pages 🐛📖": "استمتع بالصفحات القادمة 🐛📖",
+  "Happy reading 🐛📚": "قراءة ممتعة 🐛📚",
+  "Sleep well, see you tomorrow 🌙": "نومًا هنيئًا، أراك غدًا 🌙",
+  "Good night, see you tomorrow 🌙📚": "تصبح على خير، أراك غدًا 🌙📚",
   "Nice job!": "أحسنت!",
   "Way to go!": "رائع!",
   "Look at you go!": "يا له من تقدّم!",
@@ -314,4 +319,18 @@ export const AR = {
   // When someone says he got it wrong (feedback.js)
   "Sorry about that. What did you expect me to do?": "عذرًا على ذلك. ماذا كنت تتوقع مني؟",
   "Thanks for telling me. I've noted it, so I can do better.": "شكرًا لإخباري. دوّنت ذلك كي أتحسّن.",
+
+  // Good news (cheer.js)
+  "Great pick!": "اختيار رائع!",
+  "Lovely one!": "كتاب جميل!",
+  "Good taste!": "ذوق رفيع!",
+  "Your shelf is looking great!": "رفّك يبدو رائعًا!",
+  "What a collection!": "يا لها من مجموعة!",
+  "Happy lending!": "إعارة سعيدة!",
+  "Welcome home, book!": "أهلًا بعودة الكتاب!",
+  "You're a great borrower!": "أمانة رائعة في الاستعارة!",
+  "That's kind of you!": "هذا لطف كبير!",
+  "You just made someone's day!": "لقد أسعدت أحدهم اليوم!",
+  "Fingers crossed!": "نأمل خيرًا!",
+  "Hooray!": "يا للفرحة!",
 };
