@@ -107,12 +107,12 @@ const CLASSIFY_SCHEMA = {
   properties: {
     intent: { type: 'string', enum: Object.keys(INTENTS) },
     topic: { type: 'string', enum: [...TOPICS, ''] },
-    title: text, author: text, group_name: text, person: text, place: text, until: text, time: text, daily: { type: 'boolean' },
+    title: text, author: text, group_name: text, person: text, place: text, since: text, to: text, until: text, time: text, daily: { type: 'boolean' },
     days: { type: 'number' }, page: { type: 'number' }, pages: { type: 'number' }, percent: { type: 'number' },
     add_to_shelf: { type: 'boolean' }, only_friends: { type: 'boolean' }, request: text,
     written_in: { type: 'string', enum: [...LANGS, ''] }, language: { type: 'string', enum: [...LANGS, ''] },
   },
-  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'place', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'only_friends', 'request', 'written_in', 'language'],
+  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'place', 'since', 'to', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'only_friends', 'request', 'written_in', 'language'],
 };
 
 export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [], quote = null } = {}) {
@@ -137,11 +137,14 @@ topic, for "question" only, else "":
 - "lent_out": which or how many of their books other people have now, who has them, when they are due back
 - "borrowed": which or how many books they are borrowing from others now, or when they must return them
 - "loans": books "on loan", when it isn't clear whether they mean lent out or borrowed
+- "lent_before": how many or which books they have lent out over time, also ones that came back ("how many books did I lend this year?", "who have I lent to before?")
+- "borrowed_before": the same for books they borrowed from others
 - "shelf_total": how many books, or how many people sharing books, there are on Shelf altogether
-Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action. What to read in general is "recommend", which picks from books friends can lend; which books were published, sold or awarded lately is "chat". Already reading a book is "reading"; wanting to read one is "find_book". An action fits only if doing exactly that gives them what they ask for: "my_reading" only tells the book, the page, what is left and the days in a row, and "question" only covers its topics. If they want more than that, such as totals for a month or a year, a chart, an export, a schedule or another kind of thing, it is "suggestion", also when put as "can you...". Giving a book back is "gave_back" or "got_back", even if they also finished it.
+Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action. What to read in general is "recommend", which picks from books friends can lend; which books were published, sold or awarded lately is "chat". Already reading a book is "reading"; wanting to read one is "find_book". An action fits only if doing exactly that gives them what they ask for: "my_reading" only tells the book, the page, what is left and the days in a row, and "question" only covers its topics. If they want more than that, such as how much they read in a month or a year, a chart, an export, a schedule or another kind of thing, it is "suggestion", also when put as "can you...". Giving a book back is "gave_back" or "got_back", even if they also finished it.
 title and author: the book they mean, as they named it (fix obvious typos; give the real title if they describe a well-known book unambiguously), else "". Words like "it", "the book" or "my book" aren't a title.
 person: the name of the other person, as they wrote it, else "". "She" or "my friend" isn't a name.
 place: for "set_area" only, the neighborhood, town or address they gave, as they wrote it, else "".
+since and to: for "lent_before" and "borrowed_before" only, the first and last day of the time they mean, as YYYY-MM-DD ("this year" starts on January 1 and ends today); "" where they set no limit, and for everything else.
 group_name: the name they gave the new group, else "".
 until: the date a loan should last until, as YYYY-MM-DD, if they named a day or date, else "".
 time: the time of day they want to be reminded to read, as HH:MM on a 24-hour clock (a plain "8" is 20:00), else "".

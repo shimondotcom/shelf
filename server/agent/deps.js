@@ -20,6 +20,7 @@ import { converse } from './chat.js';
 import { pickBooks } from './recommend.js';
 import { inCatalogue, searchBeyond } from './beyond.js';
 import { byTitle } from './tasks.js';
+import { loanHistory } from '../shared/history.js';
 import { learnRow, scrub } from './learn.js';
 import { REMEMBERED } from './memory.js';
 import { ownPlace, saveArea } from '../shared/area.js';
@@ -167,6 +168,8 @@ export const shelfDeps = {
   },
   pickBooks: (text, books, lang, known) => pickBooks(text, books, lang, known),
   beyond: async (user, text, talk, memory) => inCatalogue(await searchBeyond(text, { lang: user.lang, talk, memory }), (queries) => shelfDeps.lookup(queries, user)),
+
+  loanHistory: (user) => loanHistory(db, user.email),
 
   // Books they asked Dewey to look out for (wishes.js).
   wishes: (user) => db.BookWish.filter({ user_email: user.email.toLowerCase(), found_at: null }, '-created_date', 200),

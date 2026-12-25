@@ -351,6 +351,12 @@ export const HE = {
   "Reply with a number, and I'll ask to borrow it or tell you when someone you know has it.": "השיבו עם מספר, ואבקש להשאיל אותו או אעדכן כשיהיה למישהו שאתם מכירים.",
   "Sorry about those. Let me try again.": "סליחה על אלה. אנסה שוב.",
   "Sorry, those missed the mark. What do you like? A subject, a mood, or a book you loved will do.": "סליחה, לא קלעתי. מה אתם אוהבים? נושא, מצב רוח או ספר שאהבתם יספיקו.",
+  "since {date}": "מאז {date}",
+  "📚 You've lent out {count} book{when}:": "📚 השאלתם ספר אחד{when}:",
+  "📚 You've lent out {count} books{when}:": "📚 השאלתם {count} ספרים{when}:",
+  "📚 You've borrowed {count} book{when}:": "📚 שאלתם ספר אחד{when}:",
+  "📚 You've borrowed {count} books{when}:": "📚 שאלתם {count} ספרים{when}:",
+  "I don't have any loans on record for that time.": "לא רשומות אצלי השאלות בתקופה הזאת.",
   "Sorry about that. What did you expect me to do?": "סליחה על זה. למה ציפיתם ממני?",
   "Thanks for telling me. I've noted it, so I can do better.": "תודה שאמרתם לי. רשמתי את זה כדי להשתפר.",
 

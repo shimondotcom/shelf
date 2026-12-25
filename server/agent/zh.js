@@ -351,6 +351,12 @@ export const ZH = {
   "Reply with a number, and I'll ask to borrow it or tell you when someone you know has it.": "回复编号，我会帮你借，或者在你认识的人有这本书时告诉你。",
   "Sorry about those. Let me try again.": "抱歉，刚才那些不合适。我再试试。",
   "Sorry, those missed the mark. What do you like? A subject, a mood, or a book you loved will do.": "抱歉，没推荐对。你喜欢什么？说个主题、心情或你喜爱的一本书就行。",
+  "since {date}": "自{date}起",
+  "📚 You've lent out {count} book{when}:": "📚 你借出过 {count} 本书{when}：",
+  "📚 You've lent out {count} books{when}:": "📚 你借出过 {count} 本书{when}：",
+  "📚 You've borrowed {count} book{when}:": "📚 你借入过 {count} 本书{when}：",
+  "📚 You've borrowed {count} books{when}:": "📚 你借入过 {count} 本书{when}：",
+  "I don't have any loans on record for that time.": "那段时间没有借阅记录。",
   "Sorry about that. What did you expect me to do?": "抱歉。你希望我怎么做？",
   "Thanks for telling me. I've noted it, so I can do better.": "谢谢你告诉我。我记下来了，好做得更好。",
 

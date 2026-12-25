@@ -351,6 +351,12 @@ export const AR = {
   "Reply with a number, and I'll ask to borrow it or tell you when someone you know has it.": "أرسل رقمًا، وسأطلب استعارته أو أخبرك عندما يكون لدى شخص تعرفه.",
   "Sorry about those. Let me try again.": "عذرًا على تلك الاقتراحات. سأحاول مرة أخرى.",
   "Sorry, those missed the mark. What do you like? A subject, a mood, or a book you loved will do.": "عذرًا، لم أصب. ماذا تحب؟ يكفي موضوع أو مزاج أو كتاب أحببته.",
+  "since {date}": "منذ {date}",
+  "📚 You've lent out {count} book{when}:": "📚 أعرت كتابًا واحدًا{when}:",
+  "📚 You've lent out {count} books{when}:": "📚 عدد الكتب التي أعرتها{when}: {count}",
+  "📚 You've borrowed {count} book{when}:": "📚 استعرت كتابًا واحدًا{when}:",
+  "📚 You've borrowed {count} books{when}:": "📚 عدد الكتب التي استعرتها{when}: {count}",
+  "I don't have any loans on record for that time.": "لا توجد لدي إعارات مسجلة في تلك الفترة.",
   "Sorry about that. What did you expect me to do?": "عذرًا على ذلك. ماذا كنت تتوقع مني؟",
   "Thanks for telling me. I've noted it, so I can do better.": "شكرًا لإخباري. دوّنت ذلك كي أتحسّن.",
 

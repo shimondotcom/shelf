@@ -24,9 +24,8 @@ export const reviewAbout = (review) => (review.about === "lender" ? "lender" : "
 
 const indexBy = (rows, field) => Object.fromEntries(rows.map((r) => [r[field], r]));
 
-export async function pastLoans(entities, viewerEmail) {
-  const me = normEmail(viewerEmail);
-  if (!me) return [];
+// Every loan someone was part of, past and present, each with their `role` in it.
+async function loansOf(entities, me) {
   const [borrowed, myLibraries] = await Promise.all([
     byEmail(entities.LendingHistory, "borrower_email", me),
     byEmail(entities.Library, "owner_email", me),
@@ -34,11 +33,34 @@ export async function pastLoans(entities, viewerEmail) {
   const mine = new Set(myLibraries.map((l) => l.id));
   const lent = (await byIds(entities.LendingHistory, "library_id", [...mine]))
     .filter((h) => normEmail(h.borrower_email) !== me);
-  const loans = [
+  return [
     // Checking out your own book isn't borrowing.
     ...borrowed.filter((h) => !mine.has(h.library_id)).map((h) => ({ ...h, role: "borrower" })),
     ...lent.map((h) => ({ ...h, role: "lender" })),
-  ].filter(returned);
+  ];
+}
+
+// The same loans for counting ("how many books did I lend this year?"): what, with whom, since when.
+export async function loanHistory(entities, viewerEmail) {
+  const me = normEmail(viewerEmail);
+  if (!me) return [];
+  const loans = await loansOf(entities, me);
+  const libraryById = indexBy(await byIds(entities.Library, "id", unique(loans.filter((h) => h.role === "borrower").map((h) => h.library_id))), "id");
+  return loans
+    .map((h) => ({
+      book_id: h.book_id || h.id,
+      title: h.book_title || "",
+      role: h.role,
+      who: h.role === "lender" ? publicName(h.borrower_name, publicEmail(h.borrower_email) || "") : publicName(libraryById[h.library_id]?.owner_name, ""),
+      date: String(h.checked_out_date || h.created_date || "").slice(0, 10),
+    }))
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export async function pastLoans(entities, viewerEmail) {
+  const me = normEmail(viewerEmail);
+  if (!me) return [];
+  const loans = (await loansOf(entities, me)).filter(returned);
 
   const [books, libraries, reviews] = await Promise.all([
     byIds(entities.Book, "id", unique(loans.map((h) => h.book_id))),
