@@ -1094,7 +1094,7 @@ export const messages = {
   "Set your page": "באיזה עמוד אתם?",
   "I finished it": "סיימתי אותו",
   "{count} days in a row": "{count} ימים ברצף",
-  "Add a book you're reading": "הוספת ספר שאתם קוראים",
+  "Add a book": "הוספת ספר",
   "What are you reading?": "מה אתם קוראים?",
   "Only you see your page. You can also text it to Dewey, like \"page 150\".": "רק אתם רואים את העמוד שלכם. אפשר גם לכתוב אותו לדיואי, למשל \"עמוד 150\".",
   "I'm reading this": "אני קורא/ת את זה",

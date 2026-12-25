@@ -992,7 +992,7 @@ export const messages = {
   "Set your page": "Seite angeben",
   "I finished it": "Fertig gelesen",
   "{count} days in a row": "{count} Tage in Folge",
-  "Add a book you're reading": "Buch hinzufügen, das du liest",
+  "Add a book": "Buch hinzufügen",
   "What are you reading?": "Was liest du gerade?",
   "Only you see your page. You can also text it to Dewey, like \"page 150\".": "Nur du siehst deine Seite. Du kannst sie auch Dewey schreiben, zum Beispiel „Seite 150“.",
   "I'm reading this": "Das lese ich gerade",
