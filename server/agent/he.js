@@ -280,6 +280,7 @@ export const HE = {
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "איך אפשר לעזור? אפשר לשאול ספר, לשתף ספר, או לספר לי מה אתם קוראים.",
   "How's {title} going?": 'איך הולך עם {title}?',
   'You were on page {page}.': 'הייתם בעמוד {page}.',
+  "Got books to share? Send me a photo of them.": "יש לכם ספרים לשתף? שלחו לי תמונה שלהם.",
   "No problem!": "אין בעיה!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ אתם ו-{name} חברים עכשיו, ואפשר לראות זה את הספרים של זה.',
   'OK, {name} won\'t see your books.': 'בסדר, הספרים שלכם לא יוצגו ל-{name}.',

@@ -280,6 +280,7 @@ export const ZH = {
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "有什么可以帮你？可以借一本书、分享一本书，或者告诉我你在读什么。",
   "How's {title} going?": '《{title}》读得怎么样？',
   'You were on page {page}.': '你上次读到第 {page} 页。',
+  "Got books to share? Send me a photo of them.": "有书想分享吗？拍张照片发给我。",
   "No problem!": "没问题！",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ 你和 {name} 现在是好友了，可以看到彼此的书。',
   'OK, {name} won\'t see your books.': '好的，{name} 不会看到你的书。',
