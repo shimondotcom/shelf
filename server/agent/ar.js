@@ -155,7 +155,9 @@ export const AR = {
 
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "سأراسلك هنا بشأن طلبات الاستعارة ومواعيد الإرجاع. اكتب \"توقف\" لإيقاف ذلك.",
-  "I keep our chats so the Shelf team can improve me. More: {page}": "أحتفظ بمحادثاتنا كي يتمكن فريق Shelf من تحسيني. المزيد: {page}",
+  "I remember our chats, to help you and so the Shelf team can improve me. Ask me to forget them any time. More: {page}": "أتذكر محادثاتنا لأساعدك ولكي يتمكن فريق Shelf من تحسيني. يمكنك أن تطلب مني نسيانها في أي وقت. المزيد: {page}",
+  "Want me to forget all our chats? I can't undo that. Your books, loans and reading pages stay.": "هل تريد أن أنسى كل محادثاتنا؟ لا يمكنني التراجع عن ذلك. ستبقى كتبك وإعاراتك وصفحات قراءتك.",
+  "✓ Done, I've forgotten all our chats.": "✓ تم، نسيت كل محادثاتنا.",
   "Shelf is for people 18 and over.": "Shelf مخصص لمن هم في سن 18 عامًا فأكثر.",
   "Shelf is for people 18 and over, so I can't help you myself. Ask your parent to write to me, and we'll find you a good book together 📚": "Shelf مخصص لمن هم في سن 18 عامًا فأكثر، لذلك لا أستطيع مساعدتك بنفسي. اطلب من أحد والديك أن يكتب لي، وسنجد لك معًا كتابًا جميلًا 📚",
   "Sorry, I misunderstood. How can I help?": "عذرًا، أسأت الفهم. كيف يمكنني المساعدة؟",

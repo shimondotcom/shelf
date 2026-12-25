@@ -51,6 +51,7 @@ import { askExpected, complains, noteExpected } from './feedback.js';
 import { handleIdea } from './ideas.js';
 import { WEEKLY_LIST } from './newBooks.js';
 import { handleChat } from './chat.js';
+import { answerForget, askForget, readForget } from './memory.js';
 import { noteTurn, readQuote, talkSoFar } from './talk.js';
 import { forAdults, saysAdult, saysUnderage, sorryAdult } from './age.js';
 import { isAdult, notHere } from './persona.js';
@@ -588,6 +589,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const complaint = !images.length && !state.pending?.length && complains(said);
   const expecting = state.feedback; // he asked what they expected
   state.feedback = false;
+  const forget = state.forget && !images.length ? readForget(said) : null; // he asked whether to forget their chats
+  state.forget = false;
   const looksElse = command0 || askedFor(said) || menuChoice(said, payload) || GREETING.test(said) || HELP.test(said) || WANTS_LINK.test(said) || asksAbout || complaint;
   const onTask = task && !images.length && !(looksElse && ['title', 'person'].includes(task.step)) ? readTask(said, task) : null;
   // "Page 135", or an answer to what Dewey asked about the book they're reading (reading.js).
@@ -628,6 +631,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (areaSaid) doing = () => handleArea(user, areaSaid, deps, state, areaAsk);
   else if (isbnSaid) doing = () => handleIsbn(user, isbnSaid, deps, state, lastRead);
   else if (isbnTitle) doing = () => nameIsbn(user, written, isbnAsk, deps, state);
+  if (forget) doing = () => answerForget(user, forget, deps, state);
   if (doing) command = null;
   // "Remove Sapiens" is a book, unless a friend has that name.
   if (command?.type === 'remove' && deps.doTask) {
@@ -700,6 +704,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     } else if (c?.intent === 'complaint' && !expecting) found.doing = () => askExpected(user, { ...state, reading: lastRead });
     else if (deps.readIdea && c?.intent === 'suggestion') found.doing = () => handleIdea(user, words, deps, { ...state, reading: lastRead });
     else if (['complaint', 'suggestion'].includes(c?.intent)) found.doing = () => noteExpected(user, state);
+    else if (deps.forgetChats && c?.intent === 'forget_chats') found.doing = () => askForget(lang, state);
     else if (c?.intent === 'adult') found.doing = () => ({ kind: 'adult', state, replies: [notHere(lang)] });
     else if (c?.intent === 'thanks') found.doing = () => ({ kind: 'thanks', state, replies: [thanksReaction(words)] });
     else if (c?.intent === 'language') {
@@ -795,7 +800,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   }
   out.state = noteTurn(out.state, out.words ?? written, kind, deps.now?.().getTime());
   await deps.saveState(user, { ...out.state, updated_at: new Date().toISOString() });
-  if (deps.record) {
+  if (deps.record && kind !== 'forgot') {
     await deps.record(user, { kind, text: out.words ?? written, wanted: out.idea || (kind === 'find_none' ? wanted?.title : ''), photos: images.length, voice: !!audio, replies: out.replies });
     if (added) await deps.record(user, { kind: 'added_books' });
   }

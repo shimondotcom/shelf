@@ -155,7 +155,9 @@ export const HI = {
 
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "उधार के अनुरोधों और लौटाने की तारीख़ों के बारे में मैं आपको यहाँ लिखूँगा। इसे बंद करने के लिए STOP लिखें।",
-  "I keep our chats so the Shelf team can improve me. More: {page}": "मैं हमारी बातचीत रखता हूँ, ताकि Shelf की टीम मुझे बेहतर बना सके। और जानें: {page}",
+  "I remember our chats, to help you and so the Shelf team can improve me. Ask me to forget them any time. More: {page}": "मैं हमारी बातचीत याद रखता हूँ, ताकि आपकी मदद कर सकूँ और Shelf की टीम मुझे बेहतर बना सके। आप कभी भी मुझसे इसे भूलने को कह सकते हैं। और जानें: {page}",
+  "Want me to forget all our chats? I can't undo that. Your books, loans and reading pages stay.": "क्या मैं हमारी सारी बातचीत भूल जाऊँ? इसे वापस नहीं लाया जा सकता। आपकी किताबें, उधार और पढ़ने के पेज बने रहेंगे।",
+  "✓ Done, I've forgotten all our chats.": "✓ हो गया, मैं हमारी सारी बातचीत भूल गया।",
   "Shelf is for people 18 and over.": "Shelf 18 साल और उससे ज़्यादा उम्र के लोगों के लिए है।",
   "Shelf is for people 18 and over, so I can't help you myself. Ask your parent to write to me, and we'll find you a good book together 📚": "Shelf 18 साल और उससे ज़्यादा उम्र के लोगों के लिए है, इसलिए मैं खुद आपकी मदद नहीं कर सकता। अपने माता-पिता से कहें कि मुझे लिखें, फिर हम मिलकर आपके लिए एक अच्छी किताब ढूँढेंगे 📚",
   "Sorry, I misunderstood. How can I help?": "माफ़ कीजिए, मैंने गलत समझा। मैं कैसे मदद करूँ?",

@@ -164,14 +164,14 @@ async function sayOnce(id, contact, entities) {
 // Two short sentences under someone's first reply. The Privacy page has the rest.
 const PAGE = `${APP_URL.replace(/^https?:\/\//, '')}/privacy`; // no https://, so WhatsApp doesn't add a card
 const alertsText = (lang) => say(lang, "I'll message you here about borrow requests and due dates. Text STOP to turn that off.");
-const keepsText = (lang) => say(lang, "I keep our chats so the Shelf team can improve me. More: {page}", { page: PAGE });
+const keepsText = (lang) => say(lang, "I remember our chats, to help you and so the Shelf team can improve me. Ask me to forget them any time. More: {page}", { page: PAGE });
 const adultsText = (lang) => say(lang, 'Shelf is for people 18 and over.');
 
 export async function firstNotice(contact, user, { entities = db } = {}) {
   const channel = alertChannel(user);
   const alerts = !contact.stopped_at && channel !== 'email' && await sayOnce(`notice:${contact.address}`, contact, entities);
   // A new id when what we keep changes, so people already told hear the new version.
-  const keeps = await sayOnce(`keeps-always:${contact.address}`, contact, entities);
+  const keeps = await sayOnce(`keeps-memory:${contact.address}`, contact, entities);
   return [
     alerts && [alertsText(contact.lang), channel === 'both' && choice(contact.lang)].filter(Boolean).join(' '),
     keeps && `${keepsText(contact.lang)} ${adultsText(contact.lang)}`,
