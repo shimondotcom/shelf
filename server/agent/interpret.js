@@ -3,6 +3,7 @@
 // Steinsaltz, the Pirkei Avot is a second copy" -> structured actions.
 import { invokeLLM } from '../llm.js';
 import { TOPICS } from './about.js';
+import { LANGS } from './language.js';
 
 const SCHEMA = {
   type: 'object',
@@ -78,6 +79,7 @@ const INTENTS = {
   nudge: 'they want Dewey to remind them to read, or to change when he does',
   stop_nudge: 'they no longer want the reminders to read',
   about_shelf: 'they ask how Shelf or Dewey works: getting started, adding books, groups, cost, privacy, deposits, reminders, alerts, what he can do',
+  language: 'they want Dewey to write in another language, or ask why he writes in the one he does (see language)',
   thanks: 'they only say thanks, or something friendly that needs no action',
   other: 'anything else',
 };
@@ -90,8 +92,9 @@ const CLASSIFY_SCHEMA = {
     topic: { type: 'string', enum: [...TOPICS, ''] },
     title: text, author: text, group_name: text, person: text, until: text, time: text,
     days: { type: 'number' }, page: { type: 'number' }, pages: { type: 'number' }, percent: { type: 'number' },
+    written_in: { type: 'string', enum: [...LANGS, ''] }, language: { type: 'string', enum: [...LANGS, ''] },
   },
-  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'until', 'time', 'days', 'page', 'pages', 'percent'],
+  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'until', 'time', 'days', 'page', 'pages', 'percent', 'written_in', 'language'],
 };
 
 export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '' } = {}) {
@@ -120,6 +123,8 @@ time: the time of day they want to be reminded to read, as HH:MM on a 24-hour cl
 days: how much longer or how long in days, if they gave a length of time instead ("another week" is 7), else 0.
 page: the page they are on in the book they are reading, else 0.
 pages: how many pages that book has, if they said so, else 0.
-percent: how far they are in it, if they said it as a share ("halfway" is 50), else 0.`;
+percent: how far they are in it, if they said it as a share ("halfway" is 50), else 0.
+written_in: the language of the sentence they wrote, whatever language a title or name in it is in. "" if the message is only a title or a name, or in a language not listed.
+language: for "language" only, the one they want Dewey to write in; if they object to his language without saying which they want, the one their own message is written in. "" if it isn't listed, and for every other intent.`;
   return llm({ prompt, response_json_schema: CLASSIFY_SCHEMA });
 }

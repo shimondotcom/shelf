@@ -16,10 +16,11 @@ function world(tables) {
     get: (_, name) => ({
       filter: async (q) => (tables[name] ||= []).filter((r) => matches(r, q)),
       deleteMany: async (q) => { tables[name] = (tables[name] || []).filter((r) => !matches(r, q)); },
+      create: async (d) => { (tables[name] ||= []).push(d); },
       update: async (id, d) => Object.assign(tables[name].find((r) => r.id === id), d),
     }),
   });
-  return { db, ids: (name) => (tables[name] || []).map((r) => r.id) };
+  return { db, tables, ids: (name) => (tables[name] || []).map((r) => r.id) };
 }
 
 test('deleting an account takes the shelves and leaves what belongs to others', async () => {
@@ -85,4 +86,28 @@ test('deleting stops when Stripe cannot cancel, unless the plan already ended', 
   assert.ok((await run(plus(), failing(() => { throw new Error('offline'); }))).error);
   assert.equal((await run(plus(), failing(() => ({ status: 'canceled' })))).status, 'canceled');
   assert.equal((await run(plus(), failing(() => { throw Object.assign(new Error('gone'), { stripe: { code: 'resource_missing' } }); }))).status, 'canceled');
+});
+
+test('a group whose only admin leaves goes to the longest-standing member', async () => {
+  const member = (id, group_id, user, role, joined_at, status = 'active') => ({ id, group_id, user_email: `${user}@x.com`, role, joined_at, status });
+  const w = world({
+    LendingGroup: [
+      { id: 'g1', name: 'Club', owner_email: 'dana@x.com', owner_name: 'Dana', join_link_active: true },
+      { id: 'g2', name: 'Two admins', owner_email: 'sam@x.com', join_link_active: true },
+      { id: 'g3', name: 'Alone', owner_email: 'dana@x.com', join_link_active: true },
+    ],
+    GroupMembership: [
+      member('d1', 'g1', 'dana', 'admin', '2026-01-01'), member('new', 'g1', 'new', 'member', '2026-05-01'),
+      member('old', 'g1', 'old', 'member', '2026-02-01'), member('gone', 'g1', 'gone', 'member', '2026-01-02', 'left'),
+      member('d2', 'g2', 'dana', 'admin', '2026-01-01'), member('sam', 'g2', 'sam', 'admin', '2026-03-01'), member('kim', 'g2', 'kim', 'member', '2026-02-01'),
+      member('d3', 'g3', 'dana', 'admin', '2026-01-01'),
+    ],
+    GroupInvitation: [{ id: 'i1', group_id: 'g3', status: 'pending' }, { id: 'i2', group_id: 'g1', status: 'pending' }],
+  });
+  await deleteAccountData(w.db, 'dana@x.com');
+  const { GroupMembership, LendingGroup, GroupInvitation, Notification } = w.tables;
+  assert.deepEqual(GroupMembership.map((m) => `${m.id} ${m.role}`), ['new member', 'old admin', 'gone member', 'sam admin', 'kim member']);
+  assert.deepEqual(LendingGroup.map((g) => [g.id, g.owner_email, g.join_link_active]), [['g1', null, true], ['g2', 'sam@x.com', true], ['g3', null, false]]);
+  assert.deepEqual(GroupInvitation.map((i) => i.status), ['cancelled', 'pending']);
+  assert.deepEqual(Notification.map((n) => [n.recipient_email, n.type]), [['old@x.com', 'group_admin']]);
 });

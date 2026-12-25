@@ -280,6 +280,9 @@ export const FR = {
   "{title} isn't free anymore. I'll keep looking.": "{title} n'est plus disponible. Je continue à chercher.",
   "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "Je n'ai rien trouvé qui convienne parmi les livres que vous pouvez emprunter. Écrivez « livres » pour tous les voir.",
   "📚 From people you know:": "📚 Chez des gens que vous connaissez :",
+  "Sure! I'll write in English. I always answer in the language you write in.": "Bien sûr ! Je vous écris en français. Je réponds toujours dans la langue où vous m'écrivez.",
+  "Sorry about that! I'll write in English. I always answer in the language you write in.": "Désolé ! Je vous écris en français. Je réponds toujours dans la langue où vous m'écrivez.",
+  "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "Je réponds dans la langue où vous m'écrivez : anglais, hébreu, arabe, espagnol, français, allemand, hindi, portugais ou chinois. Laquelle préférez-vous ?",
 
   // Cheering on someone who read further (reading.js)
   "Nice job!": "Bravo !",

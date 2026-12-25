@@ -54,8 +54,9 @@ function overlap(a, b) {
 }
 
 export { validIsbn };
-import { say, sayN, joinTwo, chooseLang, currentLang } from './lang.js';
+import { say, sayN, joinTwo, chooseLang, currentLang, detectLang } from './lang.js';
 import { toEnglish } from './words.js';
+import { LANGS, languageReply, readLanguage } from './language.js';
 import { readJoinCode } from '../shared/invites.js';
 
 const MAX_LISTED = 12;
@@ -517,7 +518,17 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // Commands and questions in the newer languages become the English for them; `written`
   // keeps their own words. An invite link's text is read as it is.
   const written = said;
-  const known = readJoinCode(said) ? null : toEnglish(said, currentLang(state, who));
+  const spoke = currentLang(state, who); // the language so far
+  // "English please", "why are you writing Hebrew?" (language.js). Whatever he asked before still stands.
+  const speak = images.length ? null : readLanguage(said, state, who);
+  if (speak && !isNew) {
+    state.lang = speak.lang || spoke;
+    const replies = [languageReply(speak, spoke)];
+    await deps.saveState(who, { ...state, updated_at: new Date().toISOString() });
+    if (deps.record) await deps.record({ ...who, lang: state.lang }, { kind: 'language', text: said, voice: !!audio, replies });
+    return { replies };
+  }
+  const known = readJoinCode(said) ? null : toEnglish(said, spoke);
   if (known) said = known.text;
   // "How many books do I have?", "who has my Dune?" (about.js)
   const asksAbout = !!deps.myBooks && !!deps.classify && !images.length && !menuChoice(said, payload) && !readJoinCode(said) && maybeAbout(written);
@@ -537,7 +548,9 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // "Finished", from someone who isn't reading anything, is about something else, such as their photos.
   if (onReading?.kind === 'finished' && !lastRead && !(await deps.reading(who)).reading.length) onReading = null;
   const titleOnly = state.awaiting_title && !known && !question && !asksAbout && !askedFor(said) && !GREETING.test(said) && !menuChoice(said) && !readCommand(said);
-  const lang = known?.lang || (onTask || onReading?.title || onReading?.item ? currentLang(state, who) : null) || (titleOnly ? currentLang(state, who) : chooseLang(said, state, who));
+  // A title or a name says nothing about their language, but "yes please" does.
+  const names = onTask?.title || onTask?.item || onReading?.title || onReading?.item || titleOnly;
+  let lang = speak?.lang || known?.lang || (names ? spoke : chooseLang(said, state, who));
   state.lang = lang;
   const user = { ...who, lang };
 
@@ -581,6 +594,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const understand = async (words) => {
     understood = true;
     const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : '').catch((e) => { console.error('agent classify', e.message); return null; });
+    // Words detectLang doesn't know: the model says which language they're in.
+    if (!known && !names && LANGS.includes(c?.written_in) && !detectLang(words)) lang = state.lang = user.lang = c.written_in;
     const found = { about: null, wanted: null, command: null, doing: null };
     if (task && deps.doTask && canRedate(task, c)) found.doing = () => redate(user, c, deps, { ...state, task });
     else if (deps.myBooks && c?.intent === 'question' && TOPICS.includes(c.topic)) found.doing = () => handleAbout(user, c, deps, state);
@@ -590,7 +605,11 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       const reply = await deps.explain(words, lang).catch((e) => { console.error('agent explain', e.message); return null; });
       if (reply) found.doing = () => ({ kind: 'explain', state, replies: [reply] });
     } else if (c?.intent === 'thanks') found.doing = () => ({ kind: 'thanks', state, replies: [thanksReaction(words)] });
-    else if (deps.addWish && WISHES.includes(c?.intent)) found.doing = () => handleWish(user, c, deps, state);
+    else if (c?.intent === 'language') {
+      const to = LANGS.includes(c.language) ? c.language : null;
+      if (to) lang = state.lang = user.lang = to;
+      found.doing = () => ({ kind: 'language', state, replies: [languageReply({ lang: to, sorry: !!to && to !== spoke && to === (detectLang(words) || c.written_in) }, lang)] });
+    } else if (deps.addWish && WISHES.includes(c?.intent)) found.doing = () => handleWish(user, c, deps, state);
     else if (deps.pickBooks && c?.intent === 'recommend') found.doing = () => handleRecommend(user, words, deps, state);
     else if (deps.findBooks && !wanted && c?.intent === 'find_book' && c.title) found.wanted = { title: c.title, author: c.author || '' };
     else if (deps.joinByCode && c?.intent === 'browse') found.command = { type: 'books' };
