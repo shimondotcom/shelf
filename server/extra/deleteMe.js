@@ -2,7 +2,7 @@
 // If a step fails the login still works, so the person can simply try again.
 import { createClientFromRequest, admin } from '../client.js';
 import { deletePhotoFile } from '../shared/profilePhoto.js';
-import { deleteAccountData, endSubscription } from './accountData.js';
+import { deleteAccountData, deleteDeweyPictures, endSubscription } from './accountData.js';
 
 export default async (req) => {
   const api = createClientFromRequest(req);
@@ -16,6 +16,7 @@ export default async (req) => {
     return Response.json({ error: "We couldn't cancel your Shelf Plus plan, so nothing was deleted. Try again, or cancel it on your plan page first." }, { status: 502 });
   }
   await deleteAccountData(entities, me.email);
+  await deleteDeweyPictures(admin.storage.from('covers'), me);
   await deletePhotoFile(admin.storage.from('covers'), me);
   if (me.auth_user_id) {
     const { error } = await admin.auth.admin.deleteUser(me.auth_user_id);

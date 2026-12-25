@@ -36,6 +36,7 @@ export const ZH = {
   "I couldn't save {titles}. I'll keep them on the list.": '没能保存 {titles}，我先留在列表里。',
   '{titles} and {count} more': '{titles}，还有 {count} 本',
   '{title} is already on your shelf.': "{title} 已经在你的书架上了。",
+  '{title} is already on your shelf, and now it has a cover too.': "{title} 已经在你的书架上了，现在也有封面了。",
   // conversation.js: welcome and its two choices
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "你好，我是 Dewey 🤓，Shelf 的图书管理员。我会记住你每本书读到第几页，也帮朋友和群组互相借书。你在读什么书？拍张照片发给我，再告诉我读到第几页。",
   'Find a book': '找一本书',
@@ -333,4 +334,14 @@ export const ZH = {
   "You just made someone's day!": "你让某个人开心了一整天！",
   "Fingers crossed!": "希望能成！",
   "Hooray!": "太好了！",
+
+  // Books by their ISBN (isbnTalk.js)
+  "I read the ISBN {isbn}, but the book catalogues don't have it. What's the title?": "我读到了 ISBN {isbn}，但图书目录里没有它。书名是什么？",
+  "I read an ISBN the book catalogues don't have ({isbns}). Send me a photo of its front cover.": "我读到了一个图书目录里没有的 ISBN（{isbns}）。请发一张封面照片给我。",
+  "I read {count} ISBNs the book catalogues don't have ({isbns}). Send me photos of their front covers.": "我读到了 {count} 个图书目录里没有的 ISBN（{isbns}）。请把它们的封面照片发给我。",
+  "✓ Got it, that's the ISBN of {title}.": "✓ 明白了，这是《{title}》的 ISBN。",
+  "That ISBN doesn't add up, so one of its digits may be wrong. Check it, or send me a photo of the barcode.": "这个 ISBN 不对，可能有一位数字错了。请检查一下，或者发一张条形码的照片给我。",
+  "Send me the ISBN (the number by the barcode on the back), typed or as a photo, and I'll look it up.": "把 ISBN（封底条形码旁的号码）打字或拍照发给我，我来查。",
+  "The ISBN {isbn} is {title}.": "ISBN {isbn} 是《{title}》。",
+  "The ISBN {isbn} is saved with {title}. The book catalogues don't have it, so there are no more details to add.": "ISBN {isbn} 已经和《{title}》存在一起了。图书目录里没有它，所以没有更多信息可以补充。",
 };

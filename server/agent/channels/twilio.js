@@ -97,6 +97,23 @@ export async function fetchMessage(sid) {
   return { sid: m.sid, status: m.status, error_code: m.error_code, error_message: m.error_message, from: m.from, date_created: m.date_created };
 }
 
+// The newest photos this number sent on WhatsApp, as media URLs for downloadMedia.
+export async function photosFrom(phone, most) {
+  const get = async (path) => {
+    const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${SID()}/${path}`, { headers: { Authorization: basic() } });
+    if (!res.ok) throw new Error(`twilio fetch failed: ${res.status}`);
+    return res.json();
+  };
+  const { messages } = await get(`Messages.json?${new URLSearchParams({ From: `whatsapp:${phone}`, PageSize: 100 })}`);
+  const urls = [];
+  for (const m of messages.filter((x) => Number(x.num_media) > 0)) {
+    const { media_list } = await get(`Messages/${m.sid}/Media.json`);
+    urls.push(...media_list.filter((f) => f.content_type.startsWith('image/')).map((f) => `https://api.twilio.com${f.uri.replace(/\.json$/, '')}`));
+    if (urls.length >= most) break;
+  }
+  return urls.slice(0, most);
+}
+
 const escapeXml = (s) => s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 
 export function twiml(message) {

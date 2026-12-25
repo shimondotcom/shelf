@@ -94,9 +94,10 @@ const CLASSIFY_SCHEMA = {
     topic: { type: 'string', enum: [...TOPICS, ''] },
     title: text, author: text, group_name: text, person: text, until: text, time: text, daily: { type: 'boolean' },
     days: { type: 'number' }, page: { type: 'number' }, pages: { type: 'number' }, percent: { type: 'number' },
+    add_to_shelf: { type: 'boolean' },
     written_in: { type: 'string', enum: [...LANGS, ''] }, language: { type: 'string', enum: [...LANGS, ''] },
   },
-  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'written_in', 'language'],
+  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'written_in', 'language'],
 };
 
 export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '' } = {}) {
@@ -127,6 +128,7 @@ days: how much longer or how long in days, if they gave a length of time instead
 page: the page they are on in the book they are reading, else 0.
 pages: how many pages that book has, if they said so, else 0.
 percent: how far they are in it, if they said it as a share ("halfway" is 50), else 0.
+add_to_shelf: true only if they also ask to add that book to their own shelf or library.
 written_in: the language of the sentence they wrote, whatever language a title or name in it is in. "" if the message is only a title or a name, or in a language not listed.
 language: for "language" only, the one they want Dewey to write in; if they object to his language without saying which they want, the one their own message is written in. "" if it isn't listed, and for every other intent.`;
   return llm({ prompt, response_json_schema: CLASSIFY_SCHEMA });

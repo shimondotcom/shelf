@@ -1,9 +1,12 @@
+import { Link } from "react-router-dom";
 import DeweyShelf from "@/components/landing/DeweyShelf";
 import LandingHeader from "@/components/landing/LandingHeader";
 import { TextDeweyButton } from "@/components/landing/TextDewey";
 import { Copyright, FooterLink } from "@/components/SiteFooter";
 import { signIn } from "@/lib/signIn";
 import { rich, t } from "@/i18n";
+
+const SECOND_LINK = "min-touch inline-flex items-center px-2 text-foreground underline underline-offset-4 decoration-foreground/30 hover:decoration-foreground";
 
 // One screen: what Shelf is and one thing to do. Anything that needs explaining goes on /how.
 export default function Home() {
@@ -20,17 +23,14 @@ export default function Home() {
           {t("Lend and borrow with friends by texting Dewey, our librarian. No app to download.")}
         </p>
         <TextDeweyButton className="mt-7 h-14 max-w-full px-6 min-[380px]:px-8 text-base min-[380px]:text-lg" />
-        <button
-          onClick={signIn}
-          className="mt-2 min-touch px-3 text-muted-foreground underline underline-offset-4 decoration-border hover:text-foreground"
-        >
-          {t("Sign up on the web")}
-        </button>
+        <div className="mt-3 flex flex-wrap justify-center gap-x-3">
+          <Link to="/how" className={SECOND_LINK}>{t("How it works")}</Link>
+          <button onClick={signIn} className={SECOND_LINK}>{t("Sign up on the web")}</button>
+        </div>
       </main>
 
       <footer className="safe-x safe-bottom shrink-0 text-center text-sm text-muted-foreground">
         <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-          <FooterLink href="/how">{t("How it works")}</FooterLink>
           <FooterLink href="/plan">{t("Pricing")}</FooterLink>
           <FooterLink href="/privacy">{t("Privacy")}</FooterLink>
           <FooterLink href="/terms">{t("Terms")}</FooterLink>

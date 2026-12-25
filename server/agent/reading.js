@@ -16,7 +16,9 @@
 //   addBooks(user, books), existingBooks(user)   as in conversation.js, for a book sent as a photo
 
 import { cheer, seeOff } from './cheer.js';
-import { titlesAgree } from './conversation.js';
+import { findOnShelf, titlesAgree } from './conversation.js';
+import { untitled, whichBook } from './isbnTalk.js';
+import { validIsbn } from './isbn.js';
 import { newNudge, readTime, saysDaily, sureZone, timeText, zoneAt } from '../shared/nudges.js';
 import { say, sayN } from './lang.js';
 import { NO, YES, byTitle } from './tasks.js';
@@ -189,7 +191,7 @@ export async function handleReading(user, asked, deps, before, last = null) {
   }
 
   const r = await deps.saveReading(user, {
-    action: ACTION[kind], id: book.id || '', book_id: book.book_id || '', title: book.title, author: book.author, cover_image: book.cover_image,
+    action: ACTION[kind], id: book.id || '', book_id: book.book_id || '', title: book.title, author: book.author, cover_image: book.cover_image || asked.edition?.cover_image,
     page: ask.page || undefined, pages: ask.pages || (book.id || book.book_id ? undefined : book.pages) || undefined, percent: ask.percent || undefined,
   });
   const { item } = r;
@@ -230,26 +232,42 @@ export async function handleReading(user, asked, deps, before, last = null) {
     offer && say(lang, 'Want a nudge when you haven\'t read for a few days? Tell me a time, like 8 pm.'));
 }
 
+// "Add it to my library", in the caption of a photo of the book they're reading.
+const TO_SHELF = /\badd\b.*\b(?:library|shelf|books|collection)\b|(?:תוסיף|הוסף|להוסיף).*(?:ספרייה|ספריה|מדף|ספרים)/is;
+
 // Is this photo the book they're reading? { page } when it is: they were asked for it, or
 // the caption says so.
 export async function readingPhoto(caption, last, deps) {
   if (['start', 'photo', 'title'].includes(last?.ask) && [undefined, 'reading'].includes(last.asked?.kind)) {
     const n = Number(caption.match(NUMBER)?.[1]);
-    return { page: readReading(caption, null)?.page || n || last.asked?.page || 0 };
+    return { page: readReading(caption, null)?.page || n || last.asked?.page || 0, shelf: TO_SHELF.test(caption) };
   }
   const said = readReading(caption, null);
   if (said?.page) return { page: said.page };
   if (!deps.classify || !/\s/.test(caption)) return null;
   const c = await deps.classify(caption).catch((e) => { console.error('agent classify', e.message); return null; });
-  return c?.intent === 'reading' ? { page: c.page || 0, pages: c.pages || 0, percent: c.percent || 0 } : null;
+  return c?.intent === 'reading' ? { page: c.page || 0, pages: c.pages || 0, percent: c.percent || 0, shelf: !!c.add_to_shelf || TO_SHELF.test(caption) } : null;
 }
 
-// `match` finds the one book in the photo in the catalogue, or null.
-export async function handleReadingPhoto(user, asked, guess, match, deps, state, last) {
+// `match` finds the one book in the photo in the catalogue, or null. `image` is the photo,
+// for a cover when there's none (covers.js).
+export async function handleReadingPhoto(user, { shelf, ...asked }, guess, match, deps, state, last, image = null) {
   const found = match && (match.via === 'isbn' || titlesAgree(guess.title, match.title)) ? match : null;
-  const edition = found || (guess?.title ? { title: guess.title, author: guess.author, needs_isbn: true } : null);
+  const edition = found || (!untitled(guess) ? { title: guess.title, author: guess.author, ...(validIsbn(guess.isbn) ? { isbn13: guess.isbn } : { needs_isbn: true }) } : null);
   if (!edition) {
-    return { kind: 'reading', state: { ...state, reading: { ask: 'title', asked: { kind: 'reading', ...asked }, at: Date.now() } }, replies: [say(user.lang, 'Which book? Tell me its title.')] };
+    return { kind: 'reading', state: { ...state, reading: { ask: 'title', asked: { kind: 'reading', ...asked }, at: Date.now() } }, replies: [validIsbn(guess?.isbn) ? whichBook(user, guess.isbn, {}).replies[0] : say(user.lang, 'Which book? Tell me its title.')] };
   }
-  return handleReading(user, { kind: 'reading', ...asked, title: edition.title, author: edition.author, edition }, deps, state, last);
+  const mine = deps.existingBooks ? findOnShelf(edition, await deps.existingBooks(user)) : null;
+  if (!edition.cover_image && deps.coverFor) {
+    const [now] = byTitle(edition.title, (await deps.reading(user)).reading);
+    if (!mine?.cover_image && !now?.cover_image) edition.cover_image = await deps.coverFor(user, edition, image) || undefined;
+  }
+  const reading = { kind: 'reading', ...asked, title: edition.title, author: edition.author, edition };
+  if (!shelf || mine) return handleReading(user, reading, deps, state, last);
+  // Onto their shelf first, so the page goes with their own copy.
+  const { added } = await deps.addBooks(user, [edition]);
+  const out = await handleReading(user, reading, deps, state, last);
+  if (!added.length) return out;
+  const [first, ...more] = out.replies;
+  return { ...out, replies: [lines(say(user.lang, '✓ Added {titles}.', { titles: short(edition.title) }), first), ...more] };
 }

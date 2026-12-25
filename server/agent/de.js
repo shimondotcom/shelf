@@ -36,6 +36,7 @@ export const DE = {
   "I couldn't save {titles}. I'll keep them on the list.": "Ich konnte {titles} nicht speichern. Ich lasse sie auf der Liste.",
   '{titles} and {count} more': "{titles} und {count} weitere",
   '{title} is already on your shelf.': "{title} steht schon in deinem Regal.",
+  '{title} is already on your shelf, and now it has a cover too.': "{title} steht schon in deinem Regal und hat jetzt auch ein Cover.",
   // conversation.js: welcome and its two choices
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "Hallo, ich bin Dewey 🤓, der Bibliothekar von Shelf. Ich merke mir deine Seite in jedem Buch und helfe Freunden und Gruppen, sich gegenseitig Bücher zu leihen. Welches Buch liest du gerade? Schick mir ein Foto davon und sag mir, auf welcher Seite du bist.",
   'Find a book': "Buch suchen",
@@ -333,4 +334,14 @@ export const DE = {
   "You just made someone's day!": "Du hast gerade jemandem den Tag versüßt!",
   "Fingers crossed!": "Daumen gedrückt!",
   "Hooray!": "Hurra!",
+
+  // Books by their ISBN (isbnTalk.js)
+  "I read the ISBN {isbn}, but the book catalogues don't have it. What's the title?": "Ich habe die ISBN {isbn} gelesen, aber sie steht nicht in den Buchkatalogen. Wie heißt das Buch?",
+  "I read an ISBN the book catalogues don't have ({isbns}). Send me a photo of its front cover.": "Ich habe eine ISBN gelesen, die nicht in den Buchkatalogen steht ({isbns}). Schick mir ein Foto der Vorderseite.",
+  "I read {count} ISBNs the book catalogues don't have ({isbns}). Send me photos of their front covers.": "Ich habe {count} ISBNs gelesen, die nicht in den Buchkatalogen stehen ({isbns}). Schick mir Fotos der Vorderseiten.",
+  "✓ Got it, that's the ISBN of {title}.": "✓ Alles klar, das ist die ISBN von {title}.",
+  "That ISBN doesn't add up, so one of its digits may be wrong. Check it, or send me a photo of the barcode.": "Diese ISBN stimmt nicht, vielleicht ist eine Ziffer falsch. Prüf sie noch mal oder schick mir ein Foto vom Barcode.",
+  "Send me the ISBN (the number by the barcode on the back), typed or as a photo, and I'll look it up.": "Schick mir die ISBN (die Nummer beim Barcode auf der Rückseite), getippt oder als Foto, dann schlage ich sie nach.",
+  "The ISBN {isbn} is {title}.": "Die ISBN {isbn} gehört zu {title}.",
+  "The ISBN {isbn} is saved with {title}. The book catalogues don't have it, so there are no more details to add.": "Die ISBN {isbn} ist bei {title} gespeichert. Sie steht nicht in den Buchkatalogen, deshalb gibt es keine weiteren Angaben.",
 };

@@ -148,36 +148,28 @@ export default function ReadingNow({ books, onShelfChanged }) {
         {books.filter((b) => b.status !== "checked_out").map((b) => <option key={b.id} value={b.title} />)}
       </datalist>
       <Button type="submit" disabled={saving || !title.trim()}>{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Add")}</Button>
+      {adding && <Button type="button" variant="ghost" onClick={() => setAdding(false)}>{t("Cancel")}</Button>}
     </form>
   );
 
   if (!reading) return null;
-  // The books and the "add" tile share the grid; the tile fills what's left of its row.
-  const tiles = reading.length + 1;
-  const wide = tiles > 2;
-  const span = `${tiles % 2 ? "md:col-span-2" : ""} ${wide ? ["2xl:col-span-1", "2xl:col-span-3", "2xl:col-span-2"][tiles % 3] : ""}`;
   return (
     <section className="mb-10">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
         <h2 className="font-fraunces text-2xl font-medium flex items-center gap-2"><BookOpen className="w-5 h-5 text-primary" /> {t("Reading now")}</h2>
+        {reading.length > 0 && !adding && (
+          <Button variant="outline" size="sm" className="h-8 gap-1" onClick={() => setAdding(true)}><Plus className="w-4 h-4" /> {t("Add a book")}</Button>
+        )}
         {streak > 1 && <span className="text-sm text-muted-foreground whitespace-nowrap">🔥 {t("{count} days in a row", { count: streak })}</span>}
       </div>
-      {reading.length > 0 ? (
-        <ul className={`grid gap-3 md:grid-cols-2 ${wide ? "2xl:grid-cols-3" : ""}`}>
+      {(adding || !reading.length) && <div className="mb-3">{form}</div>}
+      {reading.length > 0 && (
+        <ul className={`grid items-start gap-3 md:grid-cols-2 ${reading.length > 2 ? "2xl:grid-cols-3" : ""}`}>
           {reading.map((item) => (
             <ReadingCard key={item.id || item.book_id} item={item} onAct={(it, change) => save({ id: it.id, book_id: it.book_id, ...change })} />
           ))}
-          <li className={span}>
-            {adding ? (
-              <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-border p-4">{form}</div>
-            ) : (
-              <button type="button" onClick={() => setAdding(true)} className="flex h-full w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground hover:border-primary/50 hover:bg-card hover:text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <Plus className="w-4 h-4" /> {t("Add a book you're reading")}
-              </button>
-            )}
-          </li>
         </ul>
-      ) : form}
+      )}
       {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
       <p className="mt-2 text-xs text-muted-foreground">{t("Only you see your page. You can also text it to Dewey, like \"page 150\".")}</p>
     </section>

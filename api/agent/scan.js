@@ -30,7 +30,7 @@ export async function POST(request) {
     const image = { data: new Uint8Array(await data.arrayBuffer()), mediaType: data.type };
     await admin.storage.from('covers').remove([image_path]).catch(() => {});
 
-    const { books, unreadable_count } = await identifyBooks(image);
+    const { books, unreadable_count, image: photo } = await identifyBooks(image);
     const seen = new Set();
     const unique = books.filter((b) => {
       const k = b.isbn || `${b.title}|${b.author}`.toLowerCase();
@@ -55,6 +55,12 @@ export async function POST(request) {
       if (t?.found) return { ...tidy(t), found: true, query: query(b), matches: (t.matches || []).map(tidy) };
       return { found: false, query: { ...query(b), isbn: b.isbn || '' }, matches: [] };
     });
+    // No cover in the catalogue: another edition's, or the one in a photo of just this book.
+    await Promise.all(results.map(async (r) => {
+      if (r.cover_image) return;
+      const book = r.found ? r : r.query;
+      r.cover_image = await shelfDeps.coverFor(user, book, total === 1 ? photo : null);
+    }));
     return Response.json({ results, total, unreadable_count });
   } catch (e) {
     console.error('agent scan', e);
