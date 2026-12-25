@@ -71,6 +71,8 @@ export const messages = {
   "\"{title}\" is available to borrow. Request it before someone else does.": "\"{title}\" متاح للاستعارة. اطلبه قبل أن يسبقك أحد.",
   "Waitlist": "قائمة الانتظار",
   "Good news: it’s available": "خبر سار: الكتاب متاح",
+  "{name} has \"{title}\" to lend.": "لدى {name} كتاب \"{title}\" متاح للإعارة.",
+  "You asked Dewey to look out for this book, and someone you know has it to lend.": "طلبت من ديوي البحث عن هذا الكتاب، وهو متاح للإعارة لدى شخص تعرفه.",
   "A book you were waiting for is now available to borrow.": "كتاب كنت تنتظره أصبح متاحًا للاستعارة.",
   "Head to Shelf to request it before someone else does!": "ادخل إلى Shelf واطلبه قبل أن يسبقك أحد!",
   "Open Shelf": "فتح Shelf",

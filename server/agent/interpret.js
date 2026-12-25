@@ -52,6 +52,10 @@ They may refer to books by position ("the second one", "the last one") or by nam
 const INTENTS = {
   find_book: 'they want to find, borrow or read one specific book (who has it, does anyone have it, they want it)',
   browse: 'they want to see which books they could borrow, without naming one',
+  recommend: 'they want a suggestion of what to read, by mood, subject, length or taste, without naming a book ("something funny", "what should I read next")',
+  wish: 'they want to be told later, when someone they know has or adds a specific book',
+  my_wishes: 'they ask which books Dewey is looking out for on their behalf',
+  forget_wish: 'they no longer want to be told about a book they asked Dewey to look out for',
   invite: 'they want to add or invite friends',
   start_group: 'they want to set up a lending group or book club for several people',
   question: 'they ask about their own books or loans, or how many books Shelf has (see topic)',

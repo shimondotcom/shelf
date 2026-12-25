@@ -265,7 +265,14 @@ async function availableBooks(entities, user, scope = {}) {
     const emails = scope.friend ? [scope.friend] : (await connectionsOf(entities, user.email)).filter((c) => c.status === "accepted").map((c) => c.email);
     people += emails.length;
     const both = [...new Set(emails.filter(Boolean).flatMap((e) => [e, normEmail(e)]))];
-    if (both.length) add(await entities.Book.filter({ owner_email: { $in: both }, status: "available" }), { source: "friend" });
+    if (both.length) {
+      const [books2, users] = await Promise.all([
+        entities.Book.filter({ owner_email: { $in: both }, status: "available" }),
+        entities.User.filter({ email: { $in: both } })
+      ]);
+      const nameOf = new Map(users.map((u) => [normEmail(u.email), publicName(u.full_name, "")]));
+      add(books2.map((b) => ({ ...b, owner_name: nameOf.get(normEmail(b.owner_email)) || b.owner_name || "" })), { source: "friend" });
+    }
   }
   if (!scope.friend) {
     const groups = scope.group ? [scope.group] : (await entities.GroupMembership.filter({ user_email: normEmail(user.email), status: "active" })).map((m) => ({ id: m.group_id, name: m.group_name }));

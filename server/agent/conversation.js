@@ -39,6 +39,9 @@ import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
 import { READING, OPENER, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
 import { readCommand, handleCommand, inviteNudge } from './invite.js';
+import { WISHES, handleWish } from './wishes.js';
+import { handleRecommend } from './recommend.js';
+import { reaction, thanksReaction } from './react.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
 // Shared share of two [l, t, r, b] boxes, relative to the smaller one.
@@ -59,6 +62,13 @@ const MAX_LISTED = 12;
 
 const ENTITIES = { '&amp;': '&', '&quot;': '"', '&#39;': "'", '&apos;': "'", '&lt;': '<', '&gt;': '>', '&nbsp;': ' ' };
 const decode = (s) => String(s || '').replace(/&(amp|quot|#39|apos|lt|gt|nbsp);/g, (m) => ENTITIES[m]).trim();
+// Catalogue authors as a person would write them: "Gladwell, Malcolm" and "Henry Kissinger
+// (Author)" become plain names, and only the first of several is kept.
+export function cleanAuthor(author) {
+  const first = decode(author).split(';')[0].replace(/\((?:author|editor|translator|illustrator)s?\)/gi, '').replace(/\s+/g, ' ').replace(/[\s,]+$/, '').trim();
+  const m = first.match(/^([^,]+), ([^,]+)$/);
+  return m && !/\s(?:and|&)\s/.test(first) && !m[1].includes(' ') && m[2].split(' ').length <= 2 && !/^(?:jr|sr|ph\.?d|md)\.?$/i.test(m[2]) ? `${m[2]} ${m[1]}` : first;
+}
 const NO_AUTHOR = /^(not stated|unknown|n\/?a|none|various|anonymous)$/i;
 // ISBNdb data is messy: HTML entities in titles, "Not Stated" as an author.
 export function tidy(b) {
@@ -160,7 +170,7 @@ export function describeBook(guess, alone = false, lang = 'en') {
   return where ? say(lang, 'the {looks} {where}', vars) : say(lang, 'the {looks}', vars);
 }
 
-const named = (b, lang) => `${short(b.title)}${b.author ? ` ${say(lang, 'by')} ${b.author}` : ''}`;
+const named = (b, lang) => `${short(b.title)}${b.author ? ` ${say(lang, 'by')} ${cleanAuthor(b.author)}` : ''}`;
 
 // The question about books we aren't sure of. Each one is described by how it looks
 // and where it is, with a cut-out of it when we have one. Returns messages: strings,
@@ -191,8 +201,8 @@ function compose(parts, pending, lang) {
   return [text, ...q].filter(Boolean);
 }
 
-// How many books they have now: "You have 21 books on your shelf."
-export const shelfCount = (lang, count) => sayN(lang, count, '📚 You have {count} book on your shelf.', '📚 You have {count} books on your shelf.').replace(/^📚 /, '');
+// How many books they have now: "📚 You have 21 books on your shelf."
+export const shelfCount = (lang, count) => sayN(lang, count, '📚 You have {count} book on your shelf.', '📚 You have {count} books on your shelf.');
 
 // Adds a line to the last reply, so one event stays one message.
 function addLine(replies, line) {
@@ -490,6 +500,7 @@ function scanLimitReply(user, limit) {
   return say(user.lang, "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.", { limit });
 }
 
+const VAGUE = /^(?:(?:something|anything|some|a (?:good|great|nice|new|fun|funny|short|light|sad|scary|happy|quick|fantasy|crime|sci-fi)|good|funny|algo|algum|algún|un (?:buen )?livre|un (?:buen )?libro|quelque chose|etwas|ein (?:gutes )?buch|um (?:bom )?livro)(?=\s|$)|משהו|ספר (?:טוב|מצחיק|קליל|מותח|קצר)|شيء|شيئا|كتاب جيد|कुछ|好看的|有趣的)/i;
 const NOT_A_TITLE = /[?？؟]|^(?:how|what|why|where|when|who|is|are|do|does|can|i|i'm|איך|מה|למה|איפה|מתי|מי|אני|האם|cómo|por qué|comment|pourquoi|كيف|لماذا|क्या|कैसे)(?=\s|$)|怎么|为什么/i;
 
 export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '' }, deps) {
@@ -578,7 +589,9 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.explain && c?.intent === 'about_shelf') {
       const reply = await deps.explain(words, lang).catch((e) => { console.error('agent explain', e.message); return null; });
       if (reply) found.doing = () => ({ kind: 'explain', state, replies: [reply] });
-    } else if (c?.intent === 'thanks') found.doing = () => ({ kind: 'thanks', state, replies: [say(lang, 'Any time 🤓')] });
+    } else if (c?.intent === 'thanks') found.doing = () => ({ kind: 'thanks', state, replies: [thanksReaction(words)] });
+    else if (deps.addWish && WISHES.includes(c?.intent)) found.doing = () => handleWish(user, c, deps, state);
+    else if (deps.pickBooks && c?.intent === 'recommend') found.doing = () => handleRecommend(user, words, deps, state);
     else if (deps.findBooks && !wanted && c?.intent === 'find_book' && c.title) found.wanted = { title: c.title, author: c.author || '' };
     else if (deps.joinByCode && c?.intent === 'browse') found.command = { type: 'books' };
     else if (deps.joinByCode && c?.intent === 'invite') found.command = { type: 'invite' };
@@ -587,12 +600,16 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     ({ doing, wanted, command } = found);
     return true;
   };
+  // "I want to read something funny" looks like a title, but asks for a suggestion.
+  const looked = deps.pickBooks && wanted && VAGUE.test(wanted.title) ? wanted : null;
+  if (looked) wanted = null;
   const checkAbout = asksAbout && free && !offerAnswer && (!command || command.type === 'books');
   const severalWords = said.split(/\s+/).length >= 2 || /\p{Script=Han}{4}/u.test(said);
   const unread = free && !wanted && !command && !offerAnswer && said && deps.classify && !state.pending?.length
     && !WANTS_LINK.test(said) && !GREETING.test(said) && !HELP.test(said) && !menuChoice(said, payload) && (!known || /^never returned it$/.test(said)) && severalWords;
   // If the model fails or can't tell, the message means what it already looked like.
-  if (checkAbout || unread) await understand(checkAbout ? written : said === 'never returned it' ? written : said);
+  const emoji = free && !command && !offerAnswer && !wanted && !state.pending?.length ? reaction(written) || (known && reaction(known.text)) : null;
+  if (looked) { if (!await understand(written)) wanted = looked; } else if (!emoji && (checkAbout || unread)) await understand(checkAbout ? written : said === 'never returned it' ? written : said);
 
   // A tap on the welcome buttons, or the same words typed.
   const choice = !images.length && !command && !onTask && !onReading && !doing ? menuChoice(said, payload) : null;
@@ -618,7 +635,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (wanted) out = await handleFind(user, wanted, deps, state);
   else if (WANTS_LINK.test(said) && deps.signInLink) {
     out = { state, kind: 'link', replies: [say(lang, "Here's your shelf on the web (the link signs you in, so don't share it): {url}", { url: await deps.signInLink(user) })] };
-  } else if (said && (state.pending?.length || state.recent_dupes?.length)) out = await handleConfirmation(user, written, deps, state);
+  } else if (emoji) out = { state, kind: 'thanks', replies: [emoji] };
+  else if (said && (state.pending?.length || state.recent_dupes?.length)) out = await handleConfirmation(user, written, deps, state);
   else if (audio && !heard) out = { state, kind: 'unheard', replies: [say(lang, "Sorry, I couldn't make out that voice note. Try again, or type it.")] };
   else if (!said || HELP.test(said)) out = { state, kind: 'help', replies: [help(lang, !!deps.doTask)] };
   else out = { state, kind: 'unclear', replies: [notFollowed(lang)] };

@@ -16,6 +16,7 @@
 //   and signInLink for the plan page.
 import { readJoinCode } from '../shared/invites.js';
 import { OPENER } from './reading.js';
+import { cleanAuthor } from './conversation.js';
 import { say, sayN } from './lang.js';
 
 const PAGE = 5;
@@ -28,7 +29,7 @@ const START_GROUP = [
   /^(?:(?:i want to|i'd like to|can you|let's|please)\s+)?(?:start|create|make|open|set up)\s+(?:a|an|the|my|our)?\s*(?:new\s+)?(?:(?:book|lending|reading)\s+)?(?:group|club)\b[\s:,-]*(?:(?:for|called|named)\b\s*)?(.*)$/i,
   /^(?:(?:אני רוצה|אפשר|בואו|בוא|בבקשה)\s+)?(?:לפתוח|לפתוח לי|פתחו|פתח|תפתח|נפתח|ליצור|צרו|צור|להקים)\s+(?:קבוצה|קבוצת קריאה|מועדון קריאה|מועדון ספר|מועדון)(?=$|[\s:,-])(?:\s+חדשה?(?=$|\s))?[\s:,-]*(?:(?:בשם|עבור)\s+)?(.*)$/,
 ];
-const BOOKS = /^(?:(?:show me |see |browse )?(?:(?:the|all|available) )*books|browse|what(?:'s| is) available|(?:what|which) books (?:are|can|do).*|what can i borrow|show me what(?:'s| is) available|(?:ה)?ספרים|(?:איזה|אילו|מה) ספרים .*|מה (?:יש|זמין|פנוי|אפשר לשאול|יש לשאול))[?.! ]*$/i;
+const BOOKS = /^(?!.*\blooking\b)(?:(?:show me |see |browse )?(?:(?:the|all|available) )*books|browse|what(?:'s| is) available|(?:what|which) books (?:are|can|do).*|what can i borrow|show me what(?:'s| is) available|(?:ה)?ספרים|(?:איזה|אילו|מה) ספרים .*|מה (?:יש|זמין|פנוי|אפשר לשאול|יש לשאול))[?.! ]*$/i;
 const INVITE = /^(?:(?:(?:how (?:do|can) i|i want to|can i)\s+)?(?:invite|add (?:a )?friends?)|(?:(?:איך|אני רוצה|אפשר)\s+)?(?:להזמין|הזמנה|תזמין|הזמינו))(?:\s+(.*?))?[?.!]*$/i;
 
 const first = (text, patterns) => { for (const re of patterns) { const m = text.match(re); if (m) return m; } return null; };
@@ -71,7 +72,7 @@ async function browse(user, scope, deps, state, { shown = [] } = {}) {
   if (!page.length) return { total, alone, state: { ...state, browse: null }, lines: [] };
   const lines = page.map((b, i) => {
     const from = scope.friend ? '' : ` (${say(lang, b.owner)}${!scope.group && b.group_name ? `, ${b.group_name}` : ''})`;
-    return `${shown.length + i + 1}. ${shortTitle(b.title)}${b.author ? ` ${say(lang, 'by')} ${b.author}` : ''}${from}`;
+    return `${shown.length + i + 1}. ${shortTitle(b.title)}${b.author ? ` ${say(lang, 'by')} ${cleanAuthor(b.author)}` : ''}${from}`;
   });
   lines.push(left > 0
     ? say(lang, 'Reply with a number and I\'ll ask to borrow it, or "more" for {count} more.', { count: left })
@@ -140,7 +141,7 @@ const pageLink = async (user, scope, deps) =>
   (deps.bookPageLink ? deps.bookPageLink(user, scope).catch((e) => { console.error('agent bookPageLink', e.message); return null; }) : null);
 
 const canBorrow = (lang, n) => sayN(lang, n, '📚 {count} book you can borrow:', '📚 {count} books you can borrow:');
-const nobodyYet = (lang) => say(lang, 'You\'re not connected to anyone yet. Text "invite" to bring in friends.');
+export const nobodyYet = (lang) => say(lang, 'You\'re not connected to anyone yet. Text "invite" to bring in friends.');
 const groupHint = (lang) => say(lang, 'For a whole group chat, text me "start a group for" and its name.');
 const groupReady = (lang, name) => say(lang, 'Forward this next message to the group chat. Anyone who taps it joins {name} right away, and can see what everyone has to lend.', { name });
 

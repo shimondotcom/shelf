@@ -87,6 +87,8 @@ export const messages = {
   "\"{title}\" is available to borrow. Request it before someone else does.": "אפשר לקחת את \"{title}\". כדאי לבקש אותו לפני שמישהו אחר יבקש.",
   "Waitlist": "רשימת המתנה",
   "Good news: it’s available": "חדשות טובות: הספר פנוי",
+  "{name} has \"{title}\" to lend.": "הספר \"{title}\" נמצא אצל {name} ופנוי להשאלה.",
+  "You asked Dewey to look out for this book, and someone you know has it to lend.": "ביקשתם מדיואי לחפש את הספר הזה, ולמישהו שאתם מכירים יש אותו להשאלה.",
   "A book you were waiting for is now available to borrow.": "ספר שחיכיתם לו פנוי עכשיו להשאלה.",
   "Head to Shelf to request it before someone else does!": "היכנסו ל-Shelf ובקשו אותו לפני שמישהו אחר יבקש!",
   "Open Shelf": "כניסה ל-Shelf",

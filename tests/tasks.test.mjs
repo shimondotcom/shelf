@@ -142,7 +142,7 @@ test('works while photo guesses wait for an answer', async () => {
 test('questions about Shelf, and thanks', async () => {
   const c = chat();
   assert.equal(await c.say('is this free?', { intent: 'about_shelf' }), 'Lending is free.');
-  assert.equal(await c.say('thanks so much', { intent: 'thanks' }), 'Any time 🤓');
+  assert.equal(await c.say('thanks so much', { intent: 'thanks' }), '❤️');
 });
 
 test('explanations come only from the facts, and not a guess', async () => {

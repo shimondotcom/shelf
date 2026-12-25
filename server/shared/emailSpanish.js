@@ -66,6 +66,8 @@ const messages = {
   '"{title}" is available to borrow. Request it before someone else does.': '"{title}" est\xE1 disponible. P\xEDdelo antes de que se te adelanten.',
   "Waitlist": "Lista de espera",
   "Good news: it\u2019s available": "Buenas noticias: est\xE1 disponible",
+  '{name} has "{title}" to lend.': '{name} tiene "{title}" para prestar.',
+  "You asked Dewey to look out for this book, and someone you know has it to lend.": "Le pediste a Dewey que estuviera atento a este libro, y alguien que conoces lo tiene para prestar.",
   "A book you were waiting for is now available to borrow.": "Un libro que esperabas ya se puede pedir prestado.",
   "Head to Shelf to request it before someone else does!": "\xA1Entra en Shelf y p\xEDdelo antes de que se te adelanten!",
   "Open Shelf": "Abrir Shelf",

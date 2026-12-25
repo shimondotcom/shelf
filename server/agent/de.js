@@ -211,7 +211,6 @@ export const DE = {
   '✓ {name} can keep {title} longer. I let them know.': '✓ {name} kann {title} länger behalten. Ich habe Bescheid gesagt.',
   'OK, I let {name} know the due date for {title} stays the same.': 'OK, ich habe {name} gesagt, dass das Rückgabedatum für {title} gleich bleibt.',
   'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".': 'Du kannst mir auch einfach Dinge sagen, zum Beispiel „Ich habe Dana das Buch gegeben“, „Erinnere Sam“ oder „Nimm Sapiens aus meinem Regal“.',
-  'Any time 🤓': 'Jederzeit gern 🤓',
   'No borrow requests are waiting for your answer right now.': 'Gerade wartet keine Ausleihanfrage auf deine Antwort.',
   'I don\'t see {title} among the books you\'re borrowing.': 'Ich sehe {title} nicht unter den Büchern, die du ausgeliehen hast.',
   'I don\'t see {title} among the books you\'ve lent out.': 'Ich sehe {title} nicht unter den Büchern, die du verliehen hast.',
@@ -273,4 +272,14 @@ export const DE = {
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "Welches Buch liest du gerade? Schick mir ein Foto davon und sag mir, auf welcher Seite du bist.",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ Du und {name} seid jetzt befreundet und könnt gegenseitig eure Bücher sehen.',
   'OK, {name} won\'t see your books.': 'OK, {name} sieht deine Bücher nicht.',
+
+  // wishes.js, recommend.js
+  "✓ I'll tell you when someone you know has {title}.": "✓ Ich sage dir Bescheid, sobald jemand, den du kennst, {title} hat.",
+  "You haven't asked me to look out for any books.": "Du hast mich noch nicht gebeten, nach einem Buch Ausschau zu halten.",
+  "OK, I'm not looking out for {title} anymore.": "OK, ich halte nicht mehr nach {title} Ausschau.",
+  "I'm looking out for:": "Ich halte Ausschau nach:",
+  "Want me to tell you when one of them does?": "Soll ich dir Bescheid sagen, wenn es jemand von ihnen hat?",
+  "{title} isn't free anymore. I'll keep looking.": "{title} ist nicht mehr frei. Ich suche weiter.",
+  "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "Unter den Büchern, die du ausleihen kannst, habe ich nichts Passendes gefunden. Schreib „Bücher“, um alle zu sehen.",
+  "📚 From people you know:": "📚 Von Leuten, die du kennst:",
 };

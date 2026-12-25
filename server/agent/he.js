@@ -211,7 +211,6 @@ export const HE = {
   '✓ {name} can keep {title} longer. I let them know.': '✓ אישרתי עוד זמן עם {title}, והודעתי ל{name}.',
   'OK, I let {name} know the due date for {title} stays the same.': 'בסדר, הודעתי ל{name} שמועד ההחזרה של {title} לא משתנה.',
   'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".': 'אפשר גם פשוט לספר לי דברים, כמו "נתתי לדנה את הספר", "תזכיר לסם" או "תוריד את ספיינס מהמדף".',
-  'Any time 🤓': 'תמיד בשמחה 🤓',
   'No borrow requests are waiting for your answer right now.': 'אין כרגע בקשות השאלה שמחכות לתשובה שלכם.',
   'I don\'t see {title} among the books you\'re borrowing.': 'אני לא רואה את {title} בין הספרים ששאלתם.',
   'I don\'t see {title} among the books you\'ve lent out.': 'אני לא רואה את {title} בין הספרים שהשאלתם.',
@@ -273,4 +272,14 @@ export const HE = {
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "איזה ספר אתם קוראים? שלחו לי תמונה שלו וכתבו לי באיזה עמוד אתם.",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ אתם ו-{name} חברים עכשיו, ואפשר לראות זה את הספרים של זה.',
   'OK, {name} won\'t see your books.': 'בסדר, הספרים שלכם לא יוצגו ל-{name}.',
+
+  // wishes.js, recommend.js
+  "✓ I'll tell you when someone you know has {title}.": "✓ אגיד לכם כשלמישהו שאתם מכירים יהיה {title}.",
+  "You haven't asked me to look out for any books.": "לא ביקשתם ממני לחפש אף ספר.",
+  "OK, I'm not looking out for {title} anymore.": "בסדר, אני כבר לא מחפש את {title}.",
+  "I'm looking out for:": "אני מחפש בשבילכם:",
+  "Want me to tell you when one of them does?": "רוצים שאגיד לכם כשיהיה?",
+  "{title} isn't free anymore. I'll keep looking.": "{title} כבר לא פנוי. אמשיך לחפש.",
+  "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "לא מצאתי התאמה טובה בין הספרים שאפשר לקחת. כתבו \"ספרים\" כדי לראות את כולם.",
+  "📚 From people you know:": "📚 מאנשים שאתם מכירים:",
 };
