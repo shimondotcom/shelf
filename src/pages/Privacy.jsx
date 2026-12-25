@@ -48,7 +48,7 @@ export default function Privacy() {
         </Section>
 
         <Section title={t("Services we use")}>
-          <p>{t("Shelf relies on these providers, who process data on our behalf: Supabase (database, sign-in and file storage), Vercel (hosting), Resend (email delivery), Google (Google sign-in and finding your neighborhood or town), ISBNdb (book details), Anthropic's Claude via Vercel (reading book titles from shelf photos you choose to scan, understanding and answering what you write to Dewey, sometimes with a web search, and, when someone asks Dewey for a suggestion, choosing from the titles and authors their friends and groups can lend, without names), OpenAI via Vercel (turning voice messages you send Dewey into text), Twilio and WhatsApp (messages with Dewey, if you text him), and Stripe (payments for Shelf Plus; we never see or store your card number).")}</p>
+          <p>{t("Shelf relies on these providers, who process data on our behalf: Supabase (database, sign-in and file storage), Vercel (hosting), Resend (email delivery), Google (Google sign-in and finding your neighborhood or town), ISBNdb (book details), Anthropic's Claude via Vercel (reading book titles from shelf photos you choose to scan, understanding and answering what you write to Dewey, sometimes with a web search, and, when someone asks Dewey for a suggestion or for a book they only half remember, choosing from the titles and authors their friends and groups can lend, without names), OpenAI via Vercel (turning voice messages you send Dewey into text), Twilio and WhatsApp (messages with Dewey, if you text him), and Stripe (payments for Shelf Plus; we never see or store your card number).")}</p>
         </Section>
 
         <Section title={t("Children")}>

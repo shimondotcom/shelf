@@ -66,11 +66,22 @@ test('talking about a book mentions the friend who has it, once', async () => {
   assert.equal(await chat([LETTERS], [{ id: 'm', title: 'Letters for Life' }]).say('what is letters for life then?', about), 'It is a 2024 book.');
 });
 
-test('two telling words in common, not one, and not everyday words', () => {
+test('the model gets titles and authors, never whose they are', async () => {
+  let prompt;
+  const llm = async (q) => { prompt = q.prompt; return { matches: [{ n: 1, name: 'Letters for Life' }, { n: 9, name: 'x' }] }; };
+  const out = await matchBooks('letters from the rebbe', { title: 'Letters from the Rebbe' }, [{ ...LETTERS, book_id: 'z', title: 'Emma' }, LETTERS, { ...LETTERS, book_id: 'b3', owner: 'Ann' }], { llm });
+  assert.deepEqual(out.map((b) => [b.book_id, b.name]), [['b1', 'Letters for Life']]);
+  assert.match(prompt, /1\. Letters for Life Guidance from the Rebbe by M\. Schneerson\n2\. Emma/);
+  assert.doesNotMatch(prompt, /Sam|Ann/);
+});
+
+test('when the model fails: two telling words in common, not one, and not everyday words', async () => {
+  const llm = async () => { throw new Error('down'); };
   const books = [{ ...LETTERS, book_id: 'z', title: 'The Rebbe: A Biography' }, { ...LETTERS, book_id: 'y', title: 'Something Borrowed', author: 'E. Giffin' }, LETTERS, { ...LETTERS, book_id: 'b3', owner: 'Ann' }];
-  const ids = (words, title = '') => matchBooks(words, { title }, books).map((b) => b.book_id);
-  assert.deepEqual(ids("I wanna borrow the book that's about, like, letters from the Rebbe or something. I think maybe one or two friends have it."), ['b1']);
-  assert.equal(matchBooks('letters rebbe', {}, [{ ...LETTERS, title: 'Letters for Life Guidance for Emotional Wellness from the Lubavitcher Rebbe' }])[0].name, 'Letters for Life Guidance for Emotional Wellness');
-  assert.deepEqual(ids('something about cooking I could borrow'), []);
-  assert.deepEqual(ids('who has Dune?', 'Dune'), []);
+  const ids = async (words, title = '') => (await matchBooks(words, { title }, books, { llm })).map((b) => b.book_id);
+  assert.deepEqual(await ids("I wanna borrow the book that's about, like, letters from the Rebbe or something. I think maybe one or two friends have it."), ['b1']);
+  const long = [{ ...LETTERS, title: 'Letters for Life Guidance for Emotional Wellness from the Lubavitcher Rebbe' }];
+  assert.equal((await matchBooks('letters rebbe', {}, long, { llm }))[0].name, 'Letters for Life Guidance for Emotional Wellness');
+  assert.deepEqual(await ids('something about cooking I could borrow'), []);
+  assert.deepEqual(await ids('who has Dune?', 'Dune'), []);
 });
