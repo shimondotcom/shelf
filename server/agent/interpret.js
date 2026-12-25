@@ -74,7 +74,7 @@ const INTENTS = {
   reading: 'they say which book they are reading now, or what page or how far they have got in it (also how many pages it has)',
   finished: 'they say they finished reading a book',
   stop_reading: 'they gave up on a book they were reading, or want Dewey to stop keeping track of it',
-  my_reading: 'they ask what they are reading, what page they are on, how far they are or how much is left',
+  my_reading: 'they ask what they are reading, what page they are on, how far they are or how much is left, or whether Dewey got or saved their page',
   read_now: 'they are about to read for a few minutes, have a moment to read, or ask for a reading challenge',
   nudge: 'they want Dewey to remind them to read, or to change when he does',
   stop_nudge: 'they no longer want the reminders to read',

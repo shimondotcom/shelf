@@ -101,6 +101,7 @@ const missedSince = (nudge, lastRead) => nudge.last && lastRead && lastRead >= n
 export {
   MOST_MISSED,
   dayIn,
+  minutesIn,
   missedSince,
   newNudge,
   nudgeDay,

@@ -103,6 +103,7 @@ function chat(books = SHELF(), lang = 'en', me = ME) {
   const deps = {
     loadState: async () => structuredClone(state),
     saveState: async (_u, s) => { state = JSON.parse(JSON.stringify(s)); },
+    now: () => now,
     shelfUrl: () => 'https://shelf.is/s',
     classify: async () => ({ intent: 'other', topic: '', title: '', author: '', page: 0, pages: 0, percent: 0, ...next }),
     findBooks: async () => ({ mine: [], elsewhere: 0 }),
@@ -121,7 +122,7 @@ function chat(books = SHELF(), lang = 'en', me = ME) {
   deps.existingBooks = deps.myBooks;
   const photo = (books) => { seen = books.map((title) => ({ title, author: '', confidence: 'high' })); return { images: [{ data: 'x' }] }; };
   const say = async (text, meaning = {}, more = {}) => { next = meaning; const { replies } = await handleMessage({ user: me, text, ...more }, deps); assert.equal(replies.length, 1); return replies[0]; };
-  return { say, photo, db, start: (ask = 'start') => { state.reading = { ask }; }, state: () => state, nudge: () => nudge, on: (d) => { now = at(d); } };
+  return { say, photo, db, start: (ask = 'start') => { state.reading = { ask }; }, state: () => state, nudge: () => nudge, on: (d, time) => { now = at(d, time); } };
 }
 
 test('a book from your shelf, day by day', async () => {
@@ -129,7 +130,7 @@ test('a book from your shelf, day by day', async () => {
   assert.equal(await c.say("I'm on page 116 of Sapiens", { intent: 'reading', title: 'Sapiens', page: 116 }),
     "📖 Sapiens: page 116 of 464 (25%)\nIt's marked as reading on your shelf, so nobody asks for it.\nNow read for 5 minutes and tell me what page you get to.");
   c.on(21);
-  assert.equal(await c.say('135'), 'Nice job! 19 more pages 🎉\n📖 Sapiens: page 135 of 464 (29%)\n🔥 2 days in a row.');
+  assert.equal(await c.say('135'), 'Nice job! 19 more pages 🎉\n📖 Sapiens: page 135 of 464 (29%)\n🔥 2 days in a row. That\'s great, keep reading 🐛📚');
   assert.equal(await c.say('what page am I on?', { intent: 'my_reading' }), '📖 Sapiens: page 135 of 464 (29%)\n329 pages to go.\n🔥 2 days in a row.');
   assert.match(await c.say('page 464'), /\nDid you finish it\?$/);
   assert.equal(await c.say('yes'), '🎉 You finished Sapiens!\nPeople can borrow it from your shelf again.');
@@ -141,7 +142,7 @@ test('books that are not on your shelf', async () => {
   assert.equal(await c.say('Dune'), "📖 You're reading Dune. What page are you on?");
   assert.equal(await c.say('150'), '📖 Dune: page 150 of 600 (25%)\nNow read for 5 minutes and tell me what page you get to.');
   assert.equal(await c.say("I'm on page 20 of Odd Little Book", { intent: 'reading', title: 'Odd Little Book', page: 20 }), '📖 Odd Little Book: page 20\nHow many pages does it have?');
-  assert.equal(await c.say('200'), '📖 Odd Little Book: page 20 of 200 (10%)');
+  assert.equal(await c.say('200'), '📖 Odd Little Book: page 20 of 200 (10%)\nHappy reading 🐛📚');
   assert.equal(await c.say('what am I reading?', { intent: 'my_reading' }), "📖 You're reading:\n• Dune: page 150 of 600 (25%)\n• Odd Little Book: page 20 of 200 (10%)");
   assert.equal(await c.say('page 30'), 'Which one?\n1. Dune\n2. Odd Little Book\nReply with a number.');
   assert.match(await c.say('2'), /^Nice job! 10 more pages 🎉\n📖 Odd Little Book: page 30 of 200/);
@@ -210,7 +211,7 @@ for (const [lang, [page, finished]] of Object.entries(SAID)) {
     assert.deepEqual(readReading(english(finished), null), { kind: 'finished' });
     const c = chat([{ id: 'b1', title: 'Dune', status: 'personal', pages: 600 }], lang);
     const R = REPLIES[lang];
-    assert.equal(await c.say(page), `📖 ${R['{title}: page {page} of {pages} ({percent}%)'].replace('{title}', 'Dune').replace('{page}', 150).replace('{pages}', 600).replace('{percent}', 25)}`);
+    assert.equal(await c.say(page), `📖 ${R['{title}: page {page} of {pages} ({percent}%)'].replace('{title}', 'Dune').replace('{page}', 150).replace('{pages}', 600).replace('{percent}', 25)}\n${R["That's great, keep reading 🐛📚"]}`);
     assert.ok((await c.say(finished)).startsWith(R['🎉 You finished {title}!'].replace('{title}', 'Dune')));
   });
 }
@@ -308,3 +309,18 @@ for (const [lang, words] of Object.entries(STOPS)) {
     assert.equal(alertCommand(words), null);
   });
 }
+
+test('sends them off warmly, and says good night only late in their own evening', async () => {
+  const c = chat();
+  await c.say('page 100');
+  await c.say('Sapiens');
+  assert.equal(await c.say('103'), 'Nice job! 3 more pages 🎉\n📖 Sapiens: page 103 of 464 (22%)\nEnjoy the next pages 🐛📖');
+  assert.equal(await c.say('page 103'), '📖 Sapiens: page 103 of 464 (22%)\nEnjoy the next pages 🐛📖');
+  c.on(21, '20:30'); // 22:30 in Israel
+  assert.equal(await c.say('106'), 'Way to go! 3 more pages 👏\n📖 Sapiens: page 106 of 464 (23%)\n🔥 2 days in a row. Sleep well, see you tomorrow 🌙');
+  const us = chat(SHELF(), 'en', { ...ME, phone_number: '+13105550123' });
+  us.on(21, '05:00');
+  await us.say('page 100');
+  await us.say('Sapiens');
+  assert.doesNotMatch(await us.say('103'), /tomorrow/);
+});
