@@ -1051,6 +1051,8 @@ export const messages = {
   "If you tell us your neighborhood or town, your friends see it. People you only share a group with see just whether you're near them. We don't keep an address: if you type one or share your location with Dewey, we look up the area with Google and keep only that. Twilio, which carries the messages, keeps what you sent. You can change or remove the area at any time.": "إذا أخبرتنا بالحي أو المدينة التي أنت فيها، فسيراها أصدقاؤك. أما من تجمعك بهم مجموعة فقط فيرون إن كنت قريبًا منهم لا أكثر. لا نحتفظ بأي عنوان: إذا كتبت عنوانًا أو شاركت موقعك مع ديوي، نبحث عن المنطقة عبر Google ونحتفظ بها وحدها. وتحتفظ Twilio، التي تنقل الرسائل، بما أرسلته. يمكنك تغيير المنطقة أو إزالتها في أي وقت.",
   "You have {count} invite left.": "بقيت لديك دعوة واحدة.",
   "You have {count} invites left.": "عدد الدعوات المتبقية لديك: {count}.",
+  "You have unlimited invites.": "لديك دعوات بلا حدود.",
+  "Shelf is invite-only for now. Each new friend who joins uses one.": "الانضمام إلى Shelf بالدعوات فقط حاليًا. كل صديق جديد ينضم يستخدم دعوة واحدة.",
   "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist.": "لقد استخدمت كل دعواتك في الوقت الحالي. لا يزال بإمكان الأصدقاء الموجودين على Shelf التواصل معك، أما الجدد فينضمون إلى قائمة الانتظار.",
   "That invite link doesn't work anymore. Ask for a new one.": "رابط الدعوة هذا لم يعد يعمل. اطلب رابطًا جديدًا.",
   "You can't join {name} with this link. Ask one of its admins to add you.": "لا يمكنك الانضمام إلى {name} بهذا الرابط. اطلب من أحد المشرفين إضافتك.",

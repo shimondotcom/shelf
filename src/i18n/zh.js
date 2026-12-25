@@ -1051,6 +1051,8 @@ export const messages = {
   "If you tell us your neighborhood or town, your friends see it. People you only share a group with see just whether you're near them. We don't keep an address: if you type one or share your location with Dewey, we look up the area with Google and keep only that. Twilio, which carries the messages, keeps what you sent. You can change or remove the area at any time.": "如果你告诉我们你所在的街区或城市，你的朋友能看到。只和你同在一个群组的人只能看到你是否在他们附近。我们不保存地址：如果你输入地址或向 Dewey 分享位置，我们会通过 Google 查找所在区域，并且只保存该区域。传送消息的 Twilio 会保留你发送的内容。你可以随时更改或移除该区域。",
   "You have {count} invite left.": "你还剩 {count} 个邀请名额。",
   "You have {count} invites left.": "你还剩 {count} 个邀请名额。",
+  "You have unlimited invites.": "你的邀请名额没有上限。",
+  "Shelf is invite-only for now. Each new friend who joins uses one.": "Shelf 目前仅限受邀加入。每位新加入的朋友会用掉一个名额。",
   "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist.": "你的邀请名额暂时用完了。已经在 Shelf 上的朋友仍然可以和你建立联系，新人会进入等候名单。",
   "That invite link doesn't work anymore. Ask for a new one.": "这个邀请链接已经失效了。请要一个新的。",
   "You can't join {name} with this link. Ask one of its admins to add you.": "你不能通过这个链接加入 {name}。请让其中一位管理员添加你。",

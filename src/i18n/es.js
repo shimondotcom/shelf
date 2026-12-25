@@ -1051,6 +1051,8 @@ export const messages = {
   "If you tell us your neighborhood or town, your friends see it. People you only share a group with see just whether you're near them. We don't keep an address: if you type one or share your location with Dewey, we look up the area with Google and keep only that. Twilio, which carries the messages, keeps what you sent. You can change or remove the area at any time.": "Si nos dices tu barrio o ciudad, tus amigos lo ven. Las personas con las que solo compartes un grupo ven únicamente si estás cerca. No guardamos ninguna dirección: si escribes una o compartes tu ubicación con Dewey, buscamos la zona con Google y guardamos solo eso. Twilio, que transmite los mensajes, conserva lo que enviaste. Puedes cambiar o quitar la zona cuando quieras.",
   "You have {count} invite left.": "Te queda {count} invitación.",
   "You have {count} invites left.": "Te quedan {count} invitaciones.",
+  "You have unlimited invites.": "Tienes invitaciones ilimitadas.",
+  "Shelf is invite-only for now. Each new friend who joins uses one.": "Por ahora, a Shelf solo se entra con invitación. Cada amigo nuevo que se une usa una.",
   "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist.": "Ya usaste todas tus invitaciones por ahora. Los amigos que ya están en Shelf pueden conectarse contigo, y las personas nuevas pasan a la lista de espera.",
   "That invite link doesn't work anymore. Ask for a new one.": "Ese enlace de invitación ya no funciona. Pide uno nuevo.",
   "You can't join {name} with this link. Ask one of its admins to add you.": "No puedes unirte a {name} con este enlace. Pide a alguien que administre el grupo que te agregue.",
