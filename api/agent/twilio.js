@@ -55,11 +55,11 @@ async function respond(inbound, user, isNew) {
     const audio = inbound.audio[0] ? await downloadMedia(inbound.audio[0]) : null;
     // The number tells which country they're in, so what day and time it is for them.
     const located = String(user.phone_number || '').startsWith('+') ? user : { ...user, phone_number: e164(inbound.from) };
-    const { replies, underage, joined } = await handleMessage({ user: located, text: turn.text, next: turn.next, images, audio, isNew, payload: inbound.payload, quote, location: inbound.location }, shelfDeps);
+    const { replies, underage, waitlisted, joined } = await handleMessage({ user: located, text: turn.text, next: turn.next, images, audio, isNew, payload: inbound.payload, quote, location: inbound.location }, shelfDeps);
     clearTimeout(slow);
     await waiting; // keeps "reading…" ahead of the answer
     if (joined) return; // the message after this one answers both
-    const notice = contact && !underage && await firstNotice(contact, user).catch((e) => { console.error('agent notice', e.message); return null; });
+    const notice = contact && !underage && !waitlisted && await firstNotice(contact, user).catch((e) => { console.error('agent notice', e.message); return null; });
     for (const r of withNotice(replies, notice)) {
       const msg = typeof r === 'string' ? { body: r } : { body: r.text, mediaUrl: r.image };
       await sendMessage({ to: inbound.from, from: inbound.to, ...msg });

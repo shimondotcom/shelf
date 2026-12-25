@@ -1049,6 +1049,19 @@ export const messages = {
   "Near me": "In meiner Nähe",
   "Near you": "In deiner Nähe",
   "If you tell us your neighborhood or town, your friends see it. People you only share a group with see just whether you're near them. We don't keep an address: if you type one or share your location with Dewey, we look up the area with Google and keep only that. Twilio, which carries the messages, keeps what you sent. You can change or remove the area at any time.": "Wenn du uns deinen Stadtteil oder Ort nennst, sehen ihn deine Freunde. Wer nur in einer Gruppe mit dir ist, sieht bloß, ob du in der Nähe bist. Wir speichern keine Adresse: Wenn du eine eingibst oder deinen Standort mit Dewey teilst, suchen wir die Gegend mit Google und behalten nur sie. Twilio, das die Nachrichten überträgt, bewahrt auf, was du geschickt hast. Du kannst die Gegend jederzeit ändern oder entfernen.",
+  "You have {count} invite left.": "Du hast noch {count} Einladung.",
+  "You have {count} invites left.": "Du hast noch {count} Einladungen.",
+  "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist.": "Du hast vorerst alle Einladungen verbraucht. Freunde, die schon auf Shelf sind, können sich weiter mit dir verbinden, und neue Leute kommen auf die Warteliste.",
+  "That invite link doesn't work anymore. Ask for a new one.": "Dieser Einladungslink funktioniert nicht mehr. Bitte um einen neuen.",
+  "You can't join {name} with this link. Ask one of its admins to add you.": "Mit diesem Link kannst du {name} nicht beitreten. Bitte jemanden aus der Gruppenleitung, dich hinzuzufügen.",
+  "Shelf is invite-only for now": "Shelf gibt es im Moment nur mit Einladung",
+  "You're on the waitlist, and we'll tell you when there's room. If a friend sent you an invite, paste it here to come in right away.": "Du stehst auf der Warteliste, und wir sagen dir Bescheid, sobald Platz ist. Hast du eine Einladung von Freunden? Füg sie hier ein, dann kommst du sofort rein.",
+  "Invite link or code": "Einladungslink oder Code",
+  "Use my invite": "Einladung einlösen",
+  "{name}'s invites have run out for now, so you're still on the waitlist.": "{name} hat im Moment keine Einladungen mehr, deshalb stehst du noch auf der Warteliste.",
+  "Already use Shelf on WhatsApp? Connect it": "Nutzt du Shelf schon auf WhatsApp? Verbinden",
+  "How do I join?": "Wie kann ich mitmachen?",
+  "Shelf is invite-only for now. A friend's invite link, or the link of a lending group, lets you in right away. Without one, text Dewey or sign up here, and you're on the waitlist.": "Zu Shelf kommt man im Moment nur mit Einladung. Mit dem Link von Freunden oder einer Leihgruppe kommst du sofort rein. Ohne Link schreib Dewey oder melde dich hier an, dann stehst du auf der Warteliste.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1188,4 +1201,6 @@ export const serverMessages = {
   "This friend request is no longer there.": "Diese Freundschaftsanfrage gibt es nicht mehr.",
   "We couldn't find that place. Try the neighborhood and the town.": "Diesen Ort haben wir nicht gefunden. Versuch es mit Stadtteil und Ort.",
   "That's a lot of changes for one day. Try again tomorrow.": "Das sind viele Änderungen für einen Tag. Versuch es morgen noch einmal.",
+  "You're on the waitlist.": "Du stehst auf der Warteliste.",
+  "Shelf is open to everyone right now.": "Shelf ist gerade für alle offen.",
 };

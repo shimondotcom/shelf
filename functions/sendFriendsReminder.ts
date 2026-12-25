@@ -3,6 +3,7 @@ import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscrib
 import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, userLang } from "./shared/emailLanguage.ts";
 import { hasInbox } from "./shared/whatsappAlerts.ts";
+import { waiting } from "./shared/inviteOnly.ts";
 
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const MIN_FRIENDS = 3;
@@ -55,7 +56,7 @@ Deno.serve(async (req) => {
     let skipped = 0;
 
     for (const user of allUsers) {
-      if (!hasInbox(user.email) || !user.created_date) { skipped++; continue; }
+      if (!hasInbox(user.email) || !user.created_date || waiting(user)) { skipped++; continue; }
 
       // Already reminded — never send twice.
       if (user.friends_reminder_sent_at) { skipped++; continue; }

@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { personName, publicEmail } from "./shared/groups.ts";
+import { waiting } from "./shared/inviteOnly.ts";
 
 // Return every friends-of-friends candidate — the UI cycles through them as
 // the user dismisses ("No") individual cards, so we don't cap here.
@@ -60,7 +61,7 @@ Deno.serve(async (req) => {
     for (const u of allUsers) {
       const email = (u.email || '').toLowerCase();
       if (!email) continue;
-      if (email === myEmail) continue;
+      if (email === myEmail || waiting(u)) continue;
       if (myAllContacts.has(email)) continue;
 
       const theirFriends = friendsByEmail.get(email) || new Set();

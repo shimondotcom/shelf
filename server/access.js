@@ -9,6 +9,12 @@ export const INTERNAL_ONLY = new Set([
   '_entityHook',
 ]);
 
+// While Shelf is invite-only, the functions someone on the waitlist can use as themselves
+// (server/client.js). For every other one they count as signed out.
+export const WAITLIST_CAN = new Set([
+  'checkInvite', 'joinLendingGroup', 'getWhatsAppLink', 'startWhatsAppLink', 'disconnectWhatsApp', '_deleteMe',
+]);
+
 // Scheduled jobs -> Vercel cron (schedules in vercel.json)
 export const CRON_JOBS = {
   'due-soon': 'sendDueSoonReminders',

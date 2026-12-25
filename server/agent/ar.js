@@ -408,4 +408,11 @@ export const AR = {
   "✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you're near them.": "✓ حسنًا، كتبك في {area}. يمكن لأصدقائك رؤية ذلك، أما أعضاء مجموعاتك فيرون فقط إن كنت قريبًا منهم.",
   "✓ I've forgotten where your books are.": "✓ نسيت أين كتبك.",
   "near you": "قريب منك",
+  "Shelf is invite-only for now, so you're on the waitlist. I'll text you here when there's room. If a friend is on Shelf, their invite link lets you in right away.": "الانضمام إلى Shelf بالدعوات فقط حاليًا، لذا أنت على قائمة الانتظار. سأراسلك هنا عندما يتوفر مكان. إذا كان لديك صديق على Shelf، فرابط دعوته يدخلك فورًا.",
+  "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.": "ما زلت على قائمة الانتظار. سأراسلك هنا عندما يتوفر مكان، أو يدخلك رابط دعوة من صديق فورًا.",
+  "{name}'s invites have run out for now, so you're on the waitlist. I'll text you here when there's room.": "نفدت دعوات {name} في الوقت الحالي، لذا أنت على قائمة الانتظار. سأراسلك هنا عندما يتوفر مكان.",
+  "You have {count} invite left.": "بقيت لديك دعوة واحدة.",
+  "You have {count} invites left.": "عدد الدعوات المتبقية لديك: {count}.",
+  "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist.": "لقد استخدمت كل دعواتك في الوقت الحالي. لا يزال بإمكان الأصدقاء الموجودين على Shelf التواصل معك، أما الجدد فينضمون إلى قائمة الانتظار.",
+  "Good news: there's room for you on Shelf now, so you're off the waitlist 📚 What book are you reading? Text me the title or a photo.": "خبر سار: أصبح لك مكان على Shelf ولم تعد على قائمة الانتظار 📚 ما الكتاب الذي تقرؤه؟ أرسل لي العنوان أو صورة.",
 };

@@ -2,6 +2,7 @@
 import { invokeFunction } from '../client.js';
 import { normEmail } from '../shared/groups.js';
 import * as invites from '../shared/invites.js';
+import { stillWaiting } from '../shared/inviteOnly.js';
 import { bookPageLink } from '../shared/bookPage.js';
 
 const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
@@ -21,6 +22,7 @@ export function inviteDeps(db) {
     (await invites.connectionsOf(db, user.email)).filter((c) => c.status === 'accepted');
 
   return {
+    stillWaiting: (user) => stillWaiting(db, user),
     joinByCode: (user, code) => invites.joinByCode(db, user, code),
     friendInvite: (user, options) => invites.friendInvite(db, user, options),
     availableBooks: (user, scope) => invites.availableBooks(db, user, scope),

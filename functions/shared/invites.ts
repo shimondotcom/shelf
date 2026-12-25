@@ -12,6 +12,7 @@
 // `entities` is a service-role entity client.
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.ts";
 import { userLang } from "./emailLanguage.ts";
+import { invitesLeft, letInByFriend, letInByGroup } from "./inviteOnly.ts";
 import { sendAlert } from "./whatsappAlerts.ts";
 
 const DEWEY_NUMBER = () => (Deno.env.get("DEWEY_WHATSAPP_NUMBER") || "16206478408").replace(/\D/g, "");
@@ -180,6 +181,7 @@ export const friendMessage = (code, locale = "en") => `📚 ${FRIEND[locale] || 
 export const groupMessage = (code, name, locale = "en") =>
   `📚 ${(GROUP[locale] || GROUP.en).replace("{name}", () => name)}\n${joinLink(code)}`;
 
+// left: how many new people it can still let in, null when there's no limit (inviteOnly.ts).
 export async function friendInvite(entities, user, { reset = false } = {}) {
   const fresh = await entities.User.get(user.id);
   let code = fresh.dewey_code;
@@ -188,7 +190,7 @@ export async function friendInvite(entities, user, { reset = false } = {}) {
     await entities.User.update(user.id, { dewey_code: code });
   }
   const locale = user.lang || user.locale;
-  return { url: joinLink(code), message: friendMessage(code, locale) };
+  return { url: joinLink(code), message: friendMessage(code, locale), left: await invitesLeft(entities, user) };
 }
 
 // The caller has already checked that the person is an admin of this group.
@@ -228,6 +230,7 @@ export async function connectionsOf(entities, email) {
 }
 
 // -> { kind: 'invalid' | 'self' | 'removed' }
+//  | { kind: 'no_invites', name }   while Shelf is invite-only: they stay on the waitlist
 //  | { kind: 'friend', already, id, name, email, undo }
 //  | { kind: 'group', already, id, name, members, undo }
 export async function joinByCode(entities, user, code) {
@@ -237,6 +240,11 @@ export async function joinByCode(entities, user, code) {
     if (sameEmail(inviter.email, user.email)) return { kind: "self" };
     const name = publicName(inviter.full_name || inviter.username, "your friend");
     const result = { kind: "friend", id: inviter.id, name, email: inviter.email };
+    if (!(await letInByFriend(entities, user, inviter))) {
+      // Kept, so they're connected when an admin lets them in (manageInvites).
+      await entities.User.update(user.id, { invited_code: code });
+      return { kind: "no_invites", name };
+    }
     const existing = (await connectionsOf(entities, user.email)).find((c) => sameEmail(c.email, inviter.email));
     if (existing?.status === "accepted") return { ...result, already: true };
     const connection = existing
@@ -267,6 +275,7 @@ export async function joinByCode(entities, user, code) {
     const mine = rows.find((m) => sameEmail(m.user_email, user.email));
     // An admin took them out: a link must not let them back in.
     if (mine?.status === "removed") return { kind: "removed", name: group.name };
+    await letInByGroup(entities, user.email);
     const active = rows.filter((m) => m.status === "active").length;
     const result = { kind: "group", id: group.id, name: group.name };
     if (mine?.status === "active") return { ...result, already: true, members: active };

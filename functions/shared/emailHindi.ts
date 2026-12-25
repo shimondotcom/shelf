@@ -352,4 +352,8 @@ export const messages = {
   "{senderName} wants to be your friend on Shelf": "{senderName} Shelf पर आपसे दोस्ती करना चाहते हैं",
   "If you accept, you'll see each other's books.": "स्वीकार करने पर आप एक-दूसरे की किताबें देख सकेंगे।",
   "Friend request": "दोस्ती का अनुरोध",
+  "There's room for you on Shelf": "Shelf पर आपके लिए जगह है",
+  "You're in": "आप शामिल हो गए",
+  "You're off the waitlist, and your shelf is ready.": "आप प्रतीक्षा सूची से बाहर हैं, और आपकी शेल्फ़ तैयार है।",
+  "Open my shelf": "मेरी शेल्फ़ खोलें",
 };

@@ -20,6 +20,16 @@ import { cleanAuthor } from './conversation.js';
 import { say, sayN } from './lang.js';
 
 const PAGE = 5;
+
+// While Shelf is invite-only, for someone nobody has let in yet (functions/shared/inviteOnly.ts).
+const waitlisted = (lang) => say(lang, "Shelf is invite-only for now, so you're on the waitlist. I'll text you here when there's room. If a friend is on Shelf, their invite link lets you in right away.");
+
+// What they get instead of a conversation.
+export function waitlistReply(user, state) {
+  if (state.waitlisted) return say(user.lang, "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.");
+  return `${say(user.lang, "Hi{name}, I'm Dewey 🤓, your Shelf librarian.", { name: firstName(user) })} ${waitlisted(user.lang)}`;
+}
+
 const shortTitle = (t) => { const s = String(t).split(':')[0].trim(); return s.length > 60 ? `${s.slice(0, 59)}…` : s; };
 
 const cleanName = (s) => String(s || '').trim().replace(/^["“'‘״]+|["”'’״.!?]+$/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -91,6 +101,10 @@ async function join(user, code, isNew, deps, state) {
   const parts = (...p) => p.filter(Boolean).join('\n\n');
   if (r.kind === 'self') return { state, replies: [say(lang, "That's your own invite link 🙂 Forward it to a friend, and you'll be connected when they press send.")] };
   if (r.kind === 'removed') return { state, replies: [parts(hello, say(lang, "You can't join {name} with this link. Ask one of its admins to add you.", { name }))] };
+  if (r.kind === 'no_invites') return { state: { ...state, waitlisted: true }, replies: [parts(hello, say(lang, "{name}'s invites have run out for now, so you're on the waitlist. I'll text you here when there's room.", { name }))] };
+  if (r.kind === 'invalid' && await deps.stillWaiting?.(user)) {
+    return { state: { ...state, waitlisted: true }, replies: [parts(hello, say(lang, "That invite link doesn't work anymore. Ask for a new one."), waitlisted(lang))] };
+  }
   if (r.kind === 'invalid') {
     return { state: isNew ? { ...state, reading: { ask: 'start' } } : state, replies: [parts(hello, say(lang, "That invite link doesn't work anymore. Ask for a new one."), isNew && say(lang, OPENER))] };
   }
@@ -149,10 +163,13 @@ const groupReady = (lang, name) => say(lang, 'Forward this next message to the g
 
 async function inviteFriends(user, deps, state, reset = false) {
   const { lang } = user;
-  const { message } = await deps.friendInvite(user, { reset });
+  const { message, left } = await deps.friendInvite(user, { reset });
   return forward(state, [
     reset ? say(lang, 'Your old link no longer works.') : '',
     say(lang, 'Forward this next message to your friends. When someone presses send, you two are connected.'),
+    typeof left !== 'number' ? '' : left
+      ? sayN(lang, left, 'You have {count} invite left.', 'You have {count} invites left.')
+      : say(lang, "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist."),
     groupHint(lang),
   ].filter(Boolean).join('\n\n'), message);
 }

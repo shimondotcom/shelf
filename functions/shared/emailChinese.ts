@@ -352,4 +352,8 @@ export const messages = {
   "{senderName} wants to be your friend on Shelf": "{senderName} 想在 Shelf 上加你为好友",
   "If you accept, you'll see each other's books.": "接受后，你们可以看到彼此的书。",
   "Friend request": "好友请求",
+  "There's room for you on Shelf": "Shelf 有你的位置了",
+  "You're in": "欢迎加入",
+  "You're off the waitlist, and your shelf is ready.": "你已离开等候名单，你的书架准备好了。",
+  "Open my shelf": "打开我的书架",
 };

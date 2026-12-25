@@ -408,4 +408,11 @@ export const ZH = {
   "✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you're near them.": "✓ 记下了，你的书在{area}。朋友能看到，群组里的人只能看到你是否在他们附近。",
   "✓ I've forgotten where your books are.": "✓ 我已经忘掉你的书在哪里了。",
   "near you": "你附近",
+  "Shelf is invite-only for now, so you're on the waitlist. I'll text you here when there's room. If a friend is on Shelf, their invite link lets you in right away.": "Shelf 目前仅限受邀加入，所以你在等候名单上。有名额时我会在这里告诉你。如果你有朋友在 Shelf 上，用 TA 的邀请链接可以马上加入。",
+  "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.": "你还在等候名单上。有名额时我会在这里告诉你，用朋友的邀请链接也可以马上加入。",
+  "{name}'s invites have run out for now, so you're on the waitlist. I'll text you here when there's room.": "{name} 的邀请名额暂时用完了，所以你在等候名单上。有名额时我会在这里告诉你。",
+  "You have {count} invite left.": "你还剩 {count} 个邀请名额。",
+  "You have {count} invites left.": "你还剩 {count} 个邀请名额。",
+  "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist.": "你的邀请名额暂时用完了。已经在 Shelf 上的朋友仍然可以和你建立联系，新人会进入等候名单。",
+  "Good news: there's room for you on Shelf now, so you're off the waitlist 📚 What book are you reading? Text me the title or a photo.": "好消息：Shelf 现在有你的位置了，你不用再等了 📚 你在读什么书？把书名或照片发给我吧。",
 };

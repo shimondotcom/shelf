@@ -189,6 +189,12 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. The deposit for \"{{1}}\" was charged, and we'll order you a new copy. We'll write to you to arrange delivery.",
     he: "היי, כאן דיואי מ-Shelf. הפיקדון על \"{{1}}\" חויב, ונזמין עבורך עותק חדש. נכתוב לך כדי לתאם את המשלוח.",
   },
+  let_in: {
+    version: 1,
+    samples: [],
+    en: "Hi, it's Dewey from Shelf. There's room for you now, so you're off the waitlist and your shelf is ready. What book are you reading? Text me the title or a photo.",
+    he: "היי, כאן דיואי מ-Shelf. התפנה לכם מקום, אז יצאתם מרשימת ההמתנה והמדף שלכם מוכן. איזה ספר אתם קוראים? כתבו לי את השם או שלחו תמונה.",
+  },
   handover: {
     version: 1,
     sessionOnly: true,

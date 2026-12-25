@@ -12,6 +12,7 @@ import Home from './pages/Home';
 import LanguageToggle from "@/components/LanguageToggle";
 import AppShell from '@/components/AppShell';
 import { loadDashboard, preloadDashboard } from '@/lib/preload';
+import { onWaitlist } from '@/lib/waitlist';
 
 preloadDashboard();
 
@@ -46,6 +47,10 @@ const HowItWorks = lazy(() => import('./pages/HowItWorks'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Plan = lazy(() => import('./pages/Plan'));
 const Deposit = lazy(() => import('./pages/Deposit'));
+const Waitlist = lazy(() => import('./pages/Waitlist'));
+
+// The pages someone on the waitlist can still open. Everything else shows the waitlist.
+const OPEN_TO_ALL = /^\/(?:how|privacy|terms|plan|pricing|login|auth|connect-whatsapp|unsubscribe|guest-loan|group-invite|shelf|s)(?:\/|$)/;
 
 const PageLoader = () => (
   <div className="fixed inset-0 flex items-center justify-center">
@@ -54,7 +59,8 @@ const PageLoader = () => (
 );
 
 const AuthenticatedApp = () => {
-  const { isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated } = useAuth();
+  const { isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated, user } = useAuth();
+  const { pathname } = useLocation();
 
   // The other pages in the menu, once this one has had time to load, so they open at once.
   useEffect(() => {
@@ -81,6 +87,8 @@ const AuthenticatedApp = () => {
   if (authError && authError.type === 'user_not_registered') {
     return <UserNotRegisteredError />;
   }
+
+  if (onWaitlist(user) && !OPEN_TO_ALL.test(pathname)) return <Suspense fallback={<PageLoader />}><Waitlist /></Suspense>;
 
   // Render the main app
   return (

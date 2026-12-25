@@ -370,4 +370,8 @@ export const messages = {
   "{senderName} wants to be your friend on Shelf": "התקבלה בקשת חברות ב-Shelf מ-{senderName}",
   "If you accept, you'll see each other's books.": "אם תאשרו, תוכלו לראות זה את הספרים של זה.",
   "Friend request": "בקשת חברות",
+  "There's room for you on Shelf": "התפנה לכם מקום ב-Shelf",
+  "You're in": "אתם בפנים",
+  "You're off the waitlist, and your shelf is ready.": "יצאתם מרשימת ההמתנה, והמדף שלכם מוכן.",
+  "Open my shelf": "לפתוח את המדף שלי",
 };

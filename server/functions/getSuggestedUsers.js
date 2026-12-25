@@ -1,6 +1,7 @@
 // Generated from functions/getSuggestedUsers.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { personName, publicEmail } from "../shared/groups.js";
+import { waiting } from "../shared/inviteOnly.js";
 const MAX_RESULTS = 50;
 const slugify = (str) => String(str || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14);
 var stdin_default = (async (req) => {
@@ -46,7 +47,7 @@ var stdin_default = (async (req) => {
     for (const u of allUsers) {
       const email = (u.email || "").toLowerCase();
       if (!email) continue;
-      if (email === myEmail) continue;
+      if (email === myEmail || waiting(u)) continue;
       if (myAllContacts.has(email)) continue;
       const theirFriends = friendsByEmail.get(email) || /* @__PURE__ */ new Set();
       const mutuals = [...theirFriends].filter((f) => myAcceptedFriends.has(f));

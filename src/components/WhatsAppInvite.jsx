@@ -3,7 +3,7 @@ import { Check, Copy, Loader2, MessageCircle, RefreshCw } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
-import { t } from "@/i18n";
+import { t, tn } from "@/i18n";
 
 // The address wa.me redirects to. Going through wa.me/?text= turns emoji into "�".
 const shareUrl = (text) => `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
@@ -14,6 +14,7 @@ const shareUrl = (text) => `https://api.whatsapp.com/send?text=${encodeURICompon
 export default function WhatsAppInvite({ groupId }) {
   const confirm = useConfirm();
   const [message, setMessage] = useState("");
+  const [left, setLeft] = useState(null); // invites left while Shelf is invite-only, else null
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
@@ -24,6 +25,7 @@ export default function WhatsAppInvite({ groupId }) {
     try {
       const res = await api.functions.invoke("getInviteLink", { ...(groupId ? { group_id: groupId } : {}), ...options });
       setMessage(res.data.message);
+      setLeft(res.data.left ?? null);
     } catch (e) {
       setError(tError(e));
     } finally {
@@ -84,6 +86,13 @@ export default function WhatsAppInvite({ groupId }) {
               </Button>
             )}
           </div>
+          {left !== null && (
+            <p className="text-xs text-muted-foreground mt-3">
+              {left
+                ? tn(left, "You have {count} invite left.", "You have {count} invites left.")
+                : t("You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist.")}
+            </p>
+          )}
         </>
       ) : !error ? (
         <div className="h-36 rounded-xl bg-muted animate-pulse" />

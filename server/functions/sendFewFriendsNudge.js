@@ -4,6 +4,7 @@ import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscri
 import { paragraph, callout, esc } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
 import { hasInbox } from "../shared/whatsappAlerts.js";
+import { waiting } from "../shared/inviteOnly.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -62,7 +63,7 @@ var stdin_default = (async (req) => {
     let emailsSent = 0;
     let skipped = 0;
     for (const user of allUsers) {
-      if (!hasInbox(user.email)) {
+      if (!hasInbox(user.email) || waiting(user)) {
         skipped++;
         continue;
       }

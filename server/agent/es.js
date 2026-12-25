@@ -408,4 +408,11 @@ export const ES = {
   "✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you're near them.": "✓ Entendido, tus libros están en {area}. Tus amigos pueden verlo, y las personas de tus grupos solo ven si estás cerca.",
   "✓ I've forgotten where your books are.": "✓ Ya olvidé dónde están tus libros.",
   "near you": "cerca de ti",
+  "Shelf is invite-only for now, so you're on the waitlist. I'll text you here when there's room. If a friend is on Shelf, their invite link lets you in right away.": "Por ahora a Shelf solo se entra con invitación, así que estás en la lista de espera. Te escribiré por aquí cuando haya sitio. Si tienes algún amigo en Shelf, con su enlace de invitación entras al momento.",
+  "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.": "Sigues en la lista de espera. Te escribiré por aquí cuando haya sitio, o entras al momento con el enlace de invitación de un amigo.",
+  "{name}'s invites have run out for now, so you're on the waitlist. I'll text you here when there's room.": "A {name} se le acabaron las invitaciones por ahora, así que estás en la lista de espera. Te escribiré por aquí cuando haya sitio.",
+  "You have {count} invite left.": "Te queda {count} invitación.",
+  "You have {count} invites left.": "Te quedan {count} invitaciones.",
+  "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist.": "Ya usaste todas tus invitaciones por ahora. Los amigos que ya están en Shelf pueden conectarse contigo, y las personas nuevas pasan a la lista de espera.",
+  "Good news: there's room for you on Shelf now, so you're off the waitlist 📚 What book are you reading? Text me the title or a photo.": "Buenas noticias: ya hay sitio para ti en Shelf y sales de la lista de espera 📚 ¿Qué libro estás leyendo? Escríbeme el título o mándame una foto.",
 };

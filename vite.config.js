@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import path from 'node:path'
 
 // main.jsx imports the app after picking a language. Preload it from index.html
@@ -18,8 +18,10 @@ const preloadApp = () => ({
   },
 });
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   logLevel: 'error',
   plugins: [react(), preloadApp()],
   resolve: { alias: { '@': path.resolve(__dirname, './src') } },
-});
+  // One setting for the server and the browser (src/lib/inviteOnly.js).
+  define: { 'import.meta.env.VITE_INVITE_ONLY_SINCE': JSON.stringify(loadEnv(mode, __dirname, '').INVITE_ONLY_SINCE || '') },
+}));

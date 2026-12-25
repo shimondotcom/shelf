@@ -408,4 +408,11 @@ export const HI = {
   "✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you're near them.": "✓ ठीक है, आपकी किताबें {area} में हैं। दोस्त यह देख सकते हैं, और आपके समूहों के लोगों को सिर्फ़ यह दिखता है कि आप उनके पास हैं या नहीं।",
   "✓ I've forgotten where your books are.": "✓ मैं भूल गया कि आपकी किताबें कहाँ हैं।",
   "near you": "आपके आसपास",
+  "Shelf is invite-only for now, so you're on the waitlist. I'll text you here when there's room. If a friend is on Shelf, their invite link lets you in right away.": "फ़िलहाल Shelf में सिर्फ़ आमंत्रण से ही आ सकते हैं, इसलिए आप प्रतीक्षा सूची में हैं। जगह होते ही मैं आपको यहीं लिखूँगा। अगर आपका कोई दोस्त Shelf पर है, तो उसके आमंत्रण लिंक से आप तुरंत आ सकते हैं।",
+  "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.": "आप अभी भी प्रतीक्षा सूची में हैं। जगह होते ही मैं आपको यहीं लिखूँगा, या किसी दोस्त के आमंत्रण लिंक से आप तुरंत आ सकते हैं।",
+  "{name}'s invites have run out for now, so you're on the waitlist. I'll text you here when there's room.": "{name} के आमंत्रण फ़िलहाल ख़त्म हो गए हैं, इसलिए आप प्रतीक्षा सूची में हैं। जगह होते ही मैं आपको यहीं लिखूँगा।",
+  "You have {count} invite left.": "आपके पास {count} आमंत्रण बचा है।",
+  "You have {count} invites left.": "आपके पास {count} आमंत्रण बचे हैं।",
+  "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist.": "फ़िलहाल आपके सभी आमंत्रण इस्तेमाल हो चुके हैं। जो दोस्त पहले से Shelf पर हैं वे अब भी आपसे जुड़ सकते हैं, और नए लोग प्रतीक्षा सूची में जाते हैं।",
+  "Good news: there's room for you on Shelf now, so you're off the waitlist 📚 What book are you reading? Text me the title or a photo.": "अच्छी ख़बर: अब Shelf पर आपके लिए जगह है और आप प्रतीक्षा सूची से बाहर हैं 📚 आप कौन-सी किताब पढ़ रहे हैं? मुझे उसका नाम या फ़ोटो भेजें।",
 };

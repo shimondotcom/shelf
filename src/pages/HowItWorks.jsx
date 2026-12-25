@@ -6,6 +6,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { api } from "@/api/client";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
+import { inviteOnly } from "@/lib/waitlist";
 
 const STEPS = [
   {
@@ -43,6 +44,9 @@ const FAQ = [
 
 // Shown only where deposits are switched on (DEPOSITS_ENABLED).
 const DEPOSIT_FAQ = { q: t("Can I lend to people I don't know?"), a: t("Yes, to people in your lending groups. You can ask for a deposit when you approve the loan. They save a card, and nothing is charged unless the book never comes back. If that happens, we use the deposit to get you a replacement copy. Friends never pay a deposit.") };
+
+// Only while Shelf is invite-only (INVITE_ONLY_SINCE).
+const INVITE_FAQ = { q: t("How do I join?"), a: t("Shelf is invite-only for now. A friend's invite link, or the link of a lending group, lets you in right away. Without one, text Dewey or sign up here, and you're on the waitlist.") };
 
 function FaqItem({ q, a }) {
   const [open, setOpen] = useState(false);
@@ -88,7 +92,8 @@ export default function HowItWorks() {
   useScrollToSection(deposits);
 
   // Right after "What if a book doesn't come back?".
-  const faq = deposits ? [...FAQ.slice(0, 4), DEPOSIT_FAQ, ...FAQ.slice(4)] : FAQ;
+  const questions = deposits ? [...FAQ.slice(0, 4), DEPOSIT_FAQ, ...FAQ.slice(4)] : FAQ;
+  const faq = inviteOnly() ? [INVITE_FAQ, ...questions] : questions;
 
   return (
     <div className="min-h-screen bg-background">

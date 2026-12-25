@@ -4,6 +4,7 @@ import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscri
 import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
 import { hasInbox } from "../shared/whatsappAlerts.js";
+import { waiting } from "../shared/inviteOnly.js";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const MIN_FRIENDS = 3;
 async function sendTranslated(api, user, recipientName) {
@@ -39,7 +40,7 @@ var stdin_default = (async (req) => {
     let emailsSent = 0;
     let skipped = 0;
     for (const user of allUsers) {
-      if (!hasInbox(user.email) || !user.created_date) {
+      if (!hasInbox(user.email) || !user.created_date || waiting(user)) {
         skipped++;
         continue;
       }

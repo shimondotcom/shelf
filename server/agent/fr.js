@@ -408,4 +408,11 @@ export const FR = {
   "✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you're near them.": "✓ C'est noté, vos livres sont à {area}. Vos amis peuvent le voir, et les membres de vos groupes voient seulement si vous êtes près d'eux.",
   "✓ I've forgotten where your books are.": "✓ J'ai oublié où sont vos livres.",
   "near you": "près de vous",
+  "Shelf is invite-only for now, so you're on the waitlist. I'll text you here when there's room. If a friend is on Shelf, their invite link lets you in right away.": "Shelf est accessible uniquement sur invitation pour le moment, vous êtes donc sur la liste d'attente. Je vous écrirai ici dès qu'il y aura de la place. Si vous avez un ami sur Shelf, son lien d'invitation vous fait entrer tout de suite.",
+  "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.": "Vous êtes toujours sur la liste d'attente. Je vous écrirai ici dès qu'il y aura de la place, et le lien d'invitation d'un ami vous fait entrer tout de suite.",
+  "{name}'s invites have run out for now, so you're on the waitlist. I'll text you here when there's room.": "{name} n'a plus d'invitations pour le moment, vous êtes donc sur la liste d'attente. Je vous écrirai ici dès qu'il y aura de la place.",
+  "You have {count} invite left.": "Il vous reste {count} invitation.",
+  "You have {count} invites left.": "Il vous reste {count} invitations.",
+  "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist.": "Vous avez utilisé toutes vos invitations pour le moment. Vos amis déjà sur Shelf peuvent toujours se connecter avec vous, et les nouveaux rejoignent la liste d'attente.",
+  "Good news: there's room for you on Shelf now, so you're off the waitlist 📚 What book are you reading? Text me the title or a photo.": "Bonne nouvelle : il y a maintenant de la place pour vous sur Shelf, vous quittez la liste d'attente 📚 Quel livre lisez-vous ? Envoyez-moi le titre ou une photo.",
 };
