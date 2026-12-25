@@ -21,6 +21,9 @@ function shared(name) {
 
 export const getConnections = shared("getMyConnections");
 const getFriendBooks = shared("getFriendBooks");
+export const getReading = shared("getMyReading");
+const getBorrowedBooks = shared("getBorrowedBooks");
+export const getBorrowed = async (options) => (await getBorrowedBooks(options)).books || [];
 
 // The books on Browse, each with the name of its owner.
 export async function getFeed() {
@@ -44,9 +47,16 @@ export function preloadDashboard() {
   if (dashboardTab(search) === "browse") getFriendBooks().catch(() => {});
 }
 
+const log = (e) => console.error("Could not load a tab ahead of time", e);
+
+// What My shelf shows besides the books, loaded at the same time as them.
+export function warmShelf() {
+  warm("reading", getReading).catch(log);
+  warm("borrowed", getBorrowed).catch(log);
+}
+
 // The dashboard's other tabs, so switching to one for the first time is quick too.
 export function warmDashboard() {
-  const log = (e) => console.error("Could not load a tab ahead of time", e);
   warm("feed", getFeed).catch(log);
-  warm("reading", async () => (await api.functions.invoke("getMyReading", {})).data).catch(log);
+  warmShelf();
 }

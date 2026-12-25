@@ -80,7 +80,7 @@ const WEEKLY_UPDATE_HTML = renderEmail({
     "{{new_books_section}}" +
     sectionTitle("Back & available") +
     "{{available_again_section}}",
-  cta: { label: "Browse your friends' books", url: "{{app_url}}/dashboard" },
+  cta: { label: "Browse your friends' books", url: "{{app_url}}/dashboard?tab=browse" },
   footerNote: "You're receiving this because you have friends on Shelf. Sent every Monday.",
 });
 

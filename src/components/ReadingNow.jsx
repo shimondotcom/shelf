@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useOnReturn } from "@/hooks/useOnReturn";
+import { getReading } from "@/lib/preload";
 import { useRemembered } from "@/lib/remembered";
 import { t } from "@/i18n";
 
@@ -102,10 +103,9 @@ export default function ReadingNow({ books, onShelfChanged }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (options) => {
     try {
-      const { data } = await api.functions.invoke("getMyReading", {});
-      setData(data);
+      setData(await getReading(options));
     } catch (e) {
       console.error("Failed to load what you're reading", e);
     }
@@ -113,13 +113,13 @@ export default function ReadingNow({ books, onShelfChanged }) {
   // Marking a book on the shelf below changes this list too.
   const marked = books.filter((b) => b.status === "personal").map((b) => b.id).join();
   useEffect(() => { load(); }, [load, marked]);
-  useOnReturn(load);
+  useOnReturn(() => load({ fresh: true }));
 
   const save = async (change) => {
     setError("");
     try {
       const { data } = await api.functions.invoke("updateReading", change);
-      await load();
+      await load({ fresh: true });
       if (data.marked || data.freed) onShelfChanged();
       return true;
     } catch (e) {

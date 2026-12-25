@@ -104,7 +104,7 @@ const STEPS = [
   {
     picture: LendPicture,
     title: t("Lend and get your books back"),
-    text: t("Requests for your books wait in Lending. Say yes and Shelf keeps track of who has the book and reminds them when it's due."),
+    text: t("Requests for your books wait on My shelf. Say yes and Shelf keeps track of who has the book and reminds them when it's due."),
   },
 ];
 
