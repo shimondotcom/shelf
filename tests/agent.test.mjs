@@ -107,8 +107,8 @@ test('an ISBN read from the back is looked up exactly and added without asking',
 test('the same book twice in a photo is added once; catalogue text is tidied', async () => {
   const { deps, shelf } = fakeDeps({
     books: [
-      { title: 'Laws', author: '', visible_text: 'LAWS', confidence: 'high' },
-      { title: 'Laws', author: '', visible_text: 'LAWS', confidence: 'high' },
+      { title: 'The Laws of Lashon Hara', author: '', visible_text: 'LAWS', confidence: 'high' },
+      { title: 'The Laws of Lashon Hara', author: '', visible_text: 'LAWS', confidence: 'high' },
     ],
     unreadable_count: 0,
   });

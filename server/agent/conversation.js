@@ -133,8 +133,8 @@ export function pickMatch(guess, found) {
     const author = sameAuthor(guess.author, b.author);
     const [wanted, got] = [guess.language, b.language].map(languageCode);
     const set = SET.test(b.title) && !SET.test(guess.title);
-    const score = (author ? 4 : author === null ? 2 : 0) + read * 2 + extra + (b.cover_image ? 0.5 : 0)
-      - (wanted && got && wanted !== got ? 1.5 : 0) - (NOT_PRINTED.test(b.binding || '') ? 1.5 : 0) - (/e-?book|kindle/i.test(b.binding || '') ? 0.4 : 0) - (set ? 2 : 0);
+    const score = (author ? 4 : author === null ? 2 : 0) + read * 2 + extra + (b.cover_image ? 0.5 : 0) + (/^(?:paperback|hardcover|mass market paperback)$/i.test(b.binding || '') ? 0.3 : 0)
+      + (!wanted || !got ? 0 : wanted === got ? 0.3 : -1.5) - (NOT_PRINTED.test(b.binding || '') ? 1.5 : 0) - (/e-?book|kindle|spiral/i.test(b.binding || '') ? 0.4 : 0) - (set ? 2 : 0);
     // Not the title we read, or our title somewhere inside another (a set, a guide to it).
     const other = (read < 0.6 && extra < 1) || (extra < 0.5 && !fullNorm(b.title).startsWith(fullNorm(guess.title)));
     return { b, score, doubtful: author === false || other || set };
