@@ -280,6 +280,7 @@ export const DE = {
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "Wie kann ich helfen? Leih dir ein Buch aus, teile eins oder sag mir, was du gerade liest.",
   "How's {title} going?": 'Wie läuft es mit {title}?',
   'You were on page {page}.': 'Du warst auf Seite {page}.',
+  "Got books to share? Send me a photo of them.": "Hast du Bücher zum Teilen? Schick mir ein Foto davon.",
   "No problem!": "Kein Problem!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ Du und {name} seid jetzt befreundet und könnt gegenseitig eure Bücher sehen.',
   'OK, {name} won\'t see your books.': 'OK, {name} sieht deine Bücher nicht.',

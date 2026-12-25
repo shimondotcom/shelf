@@ -145,11 +145,20 @@ async function join(user, code, isNew, deps, state) {
       ? say(lang, '{name} hasn\'t added any books yet. Text me "books" any time to check again.', { name })
       : say(lang, 'Nobody has added books yet, so you can be the first.');
   }
-  // The question that gets people started, for those with no books here yet. With books to
-  // borrow, it waits until they've asked for one (handleMessage).
+  // The question that gets people started, for those with no books here yet. A group is
+  // for swapping, so it asks for their books, and nothing else that a photo could answer.
+  // From a friend with books to borrow, it waits until they've asked for one (handleMessage).
   const start = !r.already && !(deps.existingBooks && (await deps.existingBooks(user)).length);
-  if (start) after = total ? { ...after, opener_due: true } : { ...after, reading: { ask: 'start' } };
-  return { state: after, replies: [parts([hello, intro].filter(Boolean).join(' '), books, start && !total && say(lang, OPENER))] };
+  let ask = '';
+  if (start && r.kind !== 'friend') {
+    after = { ...after, reading: null, opener_due: false, offered_lend: true };
+    ask = say(lang, 'Got books to share? Send me a photo of them.');
+  } else if (start && total) after = { ...after, opener_due: true };
+  else if (start) {
+    after = { ...after, reading: { ask: 'start' } };
+    ask = say(lang, OPENER);
+  }
+  return { state: after, replies: [parts([hello, intro].filter(Boolean).join(' '), books, ask)] };
 }
 
 // A private page with every book and its cover, or null: then the list in the chat will do.

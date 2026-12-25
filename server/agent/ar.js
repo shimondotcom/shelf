@@ -280,6 +280,7 @@ export const AR = {
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "كيف يمكنني المساعدة؟ استعر كتابًا، أو شارك كتابًا، أو أخبرني ماذا تقرأ.",
   "How's {title} going?": 'كيف تسير قراءة {title}؟',
   'You were on page {page}.': 'كنت في الصفحة {page}.',
+  "Got books to share? Send me a photo of them.": "هل لديك كتب تريد مشاركتها؟ أرسل لي صورة لها.",
   "No problem!": "لا مشكلة!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ أصبحت أنت و{name} صديقين، ويمكن لكل منكما رؤية كتب الآخر.',
   'OK, {name} won\'t see your books.': 'حسنًا، لن يرى {name} كتبك.',
