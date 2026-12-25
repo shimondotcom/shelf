@@ -8,6 +8,7 @@ import { toEnglish } from './words.js';
 import { userLang } from '../shared/emailLanguage.js';
 import { CURRENCIES, currencyFor, money } from '../shared/deposits.js';
 import { signInLink } from './identity.js';
+import { publicName } from '../shared/groups.js';
 
 const STOP = /^(stop|stop all|stop alerts|unsubscribe|עצור|עצרו|הסר|הסירו|די)[.!]*$/i;
 const START = /^(start|start alerts|unstop|התחל|התחילו)[.!]*$/i;
@@ -51,6 +52,27 @@ async function handleExtendButton({ user, contact }, { action, requestId }, { en
   }
   const vars = { name: request.borrower_name || 'them', title: request.book_title };
   return [action === 'approve' ? say(contact.lang, '✓ {name} can keep {title} longer. I let them know.', vars) : say(contact.lang, 'OK, I let {name} know the due date for {title} stays the same.', vars)];
+}
+
+// "friend:accept:<connection id>" -> { action, connectionId }
+export function friendButton(payload) {
+  const m = String(payload || '').match(/^friend:(accept|decline):([\w-]+)$/);
+  return m ? { action: m[1], connectionId: m[2] } : null;
+}
+
+// Someone asked to be friends. respondFriendRequest checks who is answering.
+async function handleFriendButton({ user, contact }, { action, connectionId }, { entities, invoke }) {
+  const request = await entities.Connection.get(connectionId).catch(() => null);
+  if (!request) return [say(contact.lang, 'I can\'t find that request anymore.')];
+  try {
+    const { data } = await invoke('respondFriendRequest', { connection_id: connectionId, action }, { actorEmail: user.email });
+    if (data?.alreadyHandled) return [say(contact.lang, 'That\'s already been taken care of.')];
+  } catch (e) {
+    console.error('agent friend button', action, e.message);
+    return [e.status === 404 ? say(contact.lang, 'I can\'t find that request anymore.') : say(contact.lang, 'Sorry, that didn\'t work. Try again in a minute.')];
+  }
+  const vars = { name: publicName(request.requester_name, 'them') };
+  return [action === 'accept' ? say(contact.lang, '✓ You and {name} are friends now, and can see each other\'s books.', vars) : say(contact.lang, 'OK, {name} won\'t see your books.', vars)];
 }
 
 // "deposit:card:<deposit id>" -> { step, depositId }
@@ -186,6 +208,9 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
 
   const onDeposit = depositButton(payload);
   if (onDeposit) return handleDepositButton({ user, contact }, onDeposit, { entities, invoke, link });
+
+  const onFriend = friendButton(payload);
+  if (onFriend) return handleFriendButton({ user, contact }, onFriend, { entities, invoke });
 
   const onExtend = extendButton(payload);
   if (onExtend) return handleExtendButton({ user, contact }, onExtend, { entities, invoke });

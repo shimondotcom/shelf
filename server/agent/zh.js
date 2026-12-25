@@ -271,4 +271,6 @@ export const ZH = {
   "Did you finish it?": "读完了吗？",
   "Is it your own copy? I can put it on your shelf.": "这本是你自己的吗？我可以放到你的书架上。",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "你在读什么书？拍张照片发给我，再告诉我读到第几页。",
+  '✓ You and {name} are friends now, and can see each other\'s books.': '✓ 你和 {name} 现在是好友了，可以看到彼此的书。',
+  'OK, {name} won\'t see your books.': '好的，{name} 不会看到你的书。',
 };

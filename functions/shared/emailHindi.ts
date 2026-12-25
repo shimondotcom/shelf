@@ -343,4 +343,7 @@ export const messages = {
   "You also get this on WhatsApp.": "यह आपको WhatsApp पर भी मिलता है।",
   "Choose where you get it": "चुनें कि यह कहाँ मिले",
   "Get this on WhatsApp": "इसे WhatsApp पर पाएँ",
+  "{senderName} wants to be your friend on Shelf": "{senderName} Shelf पर आपसे दोस्ती करना चाहते हैं",
+  "If you accept, you'll see each other's books.": "स्वीकार करने पर आप एक-दूसरे की किताबें देख सकेंगे।",
+  "Friend request": "दोस्ती का अनुरोध",
 };

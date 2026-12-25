@@ -271,4 +271,6 @@ export const HE = {
   "Did you finish it?": "סיימתם אותו?",
   "Is it your own copy? I can put it on your shelf.": "זה העותק שלכם? אני יכול להוסיף אותו למדף שלכם.",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "איזה ספר אתם קוראים? שלחו לי תמונה שלו וכתבו לי באיזה עמוד אתם.",
+  '✓ You and {name} are friends now, and can see each other\'s books.': '✓ אתם ו-{name} חברים עכשיו, ואפשר לראות זה את הספרים של זה.',
+  'OK, {name} won\'t see your books.': 'בסדר, הספרים שלכם לא יוצגו ל-{name}.',
 };

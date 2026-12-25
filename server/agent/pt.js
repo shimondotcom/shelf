@@ -271,4 +271,6 @@ export const PT = {
   "Did you finish it?": "Você já terminou?",
   "Is it your own copy? I can put it on your shelf.": "O livro é seu? Posso colocar na sua estante.",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "Que livro você está lendo? Me mande uma foto dele e diga em que página está.",
+  '✓ You and {name} are friends now, and can see each other\'s books.': '✓ Você e {name} agora são amigos e podem ver os livros um do outro.',
+  'OK, {name} won\'t see your books.': 'Tudo bem, {name} não verá seus livros.',
 };

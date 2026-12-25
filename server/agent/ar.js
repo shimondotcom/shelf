@@ -271,4 +271,6 @@ export const AR = {
   "Did you finish it?": "هل أنهيته؟",
   "Is it your own copy? I can put it on your shelf.": "هل هذه نسختك؟ يمكنني إضافتها إلى رفك.",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "ما الكتاب الذي تقرؤه؟ أرسل لي صورة له وأخبرني في أي صفحة أنت.",
+  '✓ You and {name} are friends now, and can see each other\'s books.': '✓ أصبحت أنت و{name} صديقين، ويمكن لكل منكما رؤية كتب الآخر.',
+  'OK, {name} won\'t see your books.': 'حسنًا، لن يرى {name} كتبك.',
 };

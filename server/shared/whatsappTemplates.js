@@ -68,6 +68,14 @@ const TEMPLATES = {
     en: `Hi, it's Dewey from Shelf. You asked me to tell you when "{{1}}" is available to borrow again, and now it is. You can request it at {{2}} on Shelf.`,
     he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D1\u05D9\u05E7\u05E9\u05EA\u05DD \u05E9\u05D0\u05D5\u05D3\u05D9\u05E2 \u05DC\u05DB\u05DD \u05DB\u05E9\u05D0\u05E4\u05E9\u05E8 \u05D9\u05D4\u05D9\u05D4 \u05E9\u05D5\u05D1 \u05DC\u05E9\u05D0\u05D5\u05DC \u05D0\u05EA "{{1}}", \u05D5\u05E2\u05DB\u05E9\u05D9\u05D5 \u05D0\u05E4\u05E9\u05E8. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05E7\u05E9 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8 \u05D1\u05DB\u05EA\u05D5\u05D1\u05EA {{2}} \u05D1\u05D0\u05EA\u05E8.'
   },
+  // Someone asked to be friends (functions/shared/friends.ts).
+  friend_request: {
+    version: 1,
+    samples: ["Noa Levi", "request"],
+    buttons: [["friend:accept:{{2}}", { en: "Accept", he: "\u05DC\u05D0\u05E9\u05E8" }], ["friend:decline:{{2}}", { en: "Decline", he: "\u05DC\u05D3\u05D7\u05D5\u05EA" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} wants to be your friend on Shelf. If you accept, you'll see each other's books. Would you like to accept?",
+    he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05EA\u05E7\u05D1\u05DC\u05D4 \u05D1\u05E7\u05E9\u05EA \u05D7\u05D1\u05E8\u05D5\u05EA \u05DE-{{1}}. \u05D0\u05DD \u05EA\u05D0\u05E9\u05E8\u05D5, \u05EA\u05D5\u05DB\u05DC\u05D5 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D6\u05D4 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8\u05D9\u05DD \u05E9\u05DC \u05D6\u05D4. \u05DC\u05D0\u05E9\u05E8?"
+  },
   // A friend or group invite was used (server/agent/invite.js).
   invite_joined: {
     version: 1,

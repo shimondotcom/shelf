@@ -343,4 +343,7 @@ export const messages = {
   "You also get this on WhatsApp.": "También recibes esto por WhatsApp.",
   "Choose where you get it": "Elige dónde recibirlo",
   "Get this on WhatsApp": "Recibir esto por WhatsApp",
+  "{senderName} wants to be your friend on Shelf": "{senderName} quiere ser tu amigo en Shelf",
+  "If you accept, you'll see each other's books.": "Si aceptas, podrán ver los libros del otro.",
+  "Friend request": "Solicitud de amistad",
 };

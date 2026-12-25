@@ -271,4 +271,6 @@ export const HI = {
   "Did you finish it?": "क्या आपने इसे पूरा पढ़ लिया?",
   "Is it your own copy? I can put it on your shelf.": "क्या यह आपकी अपनी किताब है? मैं इसे आपकी शेल्फ़ पर रख सकता हूँ।",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "आप कौन सी किताब पढ़ रहे हैं? मुझे उसकी फ़ोटो भेजिए और बताइए कि आप किस पेज पर हैं।",
+  '✓ You and {name} are friends now, and can see each other\'s books.': '✓ आप और {name} अब दोस्त हैं और एक-दूसरे की किताबें देख सकते हैं।',
+  'OK, {name} won\'t see your books.': 'ठीक है, {name} को आपकी किताबें नहीं दिखेंगी।',
 };
