@@ -93,7 +93,7 @@ var stdin_default = (async (req) => {
       cta: { label: t("Borrow from {senderName}'s shelf", { senderName: sender_name }), url: ctaUrl },
       ctaAlign: "center",
       afterCtaHtml: (whatsApp ? paragraph(`${t("Rather use WhatsApp?")} ${link(t("Join by text"), whatsApp.url)}. ${t("Tap, press send, and you're connected. No app or password needed.")}`, { small: true, align: "center", margin: "4px 0 0" }) : "") + divider() + subheading(t("Create your own shelf too")) + list([
-        t("<strong>Add books with a photo.</strong> Lay a few face down and take one picture of the barcodes on the backs."),
+        t("<strong>Add books with a photo.</strong> Lay a few flat and take one picture of the front covers or the backs."),
         t("<strong>Discover new reads.</strong> Browse books from people you trust."),
         t("<strong>Start a group.</strong> Share books with your neighbors, book club or community."),
         t("<strong>You decide.</strong> Nobody borrows a book until you approve it.")

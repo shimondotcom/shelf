@@ -271,7 +271,7 @@ export const messages = {
   "{senderName} is sharing their personal library with you on Shelf. Create your account to browse their collection and borrow books!": "{senderName} משתף/ת איתכם ספרייה אישית ב-Shelf. פתחו חשבון כדי לראות את האוסף ולקחת ספרים!",
   "Borrow from {senderName}'s shelf": "לשאול מהמדף של {senderName}",
   "Create your own shelf too": "פתחו גם מדף משלכם",
-  "<strong>Add books with a photo.</strong> Lay a few face down and take one picture of the barcodes on the backs.": "<strong>הוסיפו ספרים בתמונה.</strong> הניחו כמה ספרים עם הגב כלפי מעלה וצלמו תמונה אחת של הברקודים.",
+  "<strong>Add books with a photo.</strong> Lay a few flat and take one picture of the front covers or the backs.": "<strong>הוסיפו ספרים בתמונה.</strong> הניחו כמה ספרים זה ליד זה וצלמו תמונה אחת של הכריכות, מקדימה או מאחור.",
   "<strong>Discover new reads.</strong> Browse books from people you trust.": "<strong>גלו ספרים חדשים.</strong> הציצו בספרים של אנשים שאתם סומכים עליהם.",
   "<strong>Start a group.</strong> Share books with your neighbors, book club or community.": "<strong>פתחו קבוצה.</strong> שתפו ספרים עם השכנים, מועדון הקריאה או הקהילה.",
   "<strong>You decide.</strong> Nobody borrows a book until you approve it.": "<strong>ההחלטה שלכם.</strong> אף אחד לא שואל ספר לפני שאישרתם.",

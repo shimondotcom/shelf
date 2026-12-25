@@ -12,7 +12,7 @@ const STEPS = [
   {
     icon: Plus,
     title: t("Put your books on Shelf"),
-    body: t("Text Dewey a photo of the backs of your books on WhatsApp and he adds them. On the website you can also scan a barcode or search by title."),
+    body: t("Text Dewey a photo of your books on WhatsApp, covers or backs, and he adds them. On the website you can also scan a barcode or search by title."),
   },
   {
     icon: Users,
@@ -39,7 +39,7 @@ const FAQ = [
   { q: t("Can I lend to someone who isn't on Shelf?"), a: t("Yes. Enter their email when you lend the book. They get a short note to confirm, and the same reminders, without needing an account.") },
   { q: t("Is Shelf open source?"), a: t("Yes. All of Shelf's code is public on GitHub (github.com/shimondotcom/shelf) under the AGPL license. You can read it, suggest changes, or run your own copy.") },
   { q: t("Is this for e-books?"), a: t("No. Shelf is for the paper books on your shelves.") },
-  { q: t("How do I add a lot of books quickly?"), a: t("Lay about six books face down, take one photo of the backs so the barcodes show, and send it to Dewey on WhatsApp. On the website you can also scan barcodes one after another, or search by title.") },
+  { q: t("How do I add a lot of books quickly?"), a: t("Lay up to 10 books flat, take one photo of the front covers or the backs, and send it to Dewey on WhatsApp. On the website you can also scan barcodes one after another, or search by title.") },
 ];
 
 // Shown only where deposits are switched on (DEPOSITS_ENABLED).

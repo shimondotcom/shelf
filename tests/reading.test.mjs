@@ -225,7 +225,7 @@ test('hello after hours away: how he can help, not what they last talked about',
   assert.match(await c.say('hi'), /How's Dune going/);
   later(3);
   await c.say('hi');
-  assert.match((await c.say('share one')).text, /^Lay about 6 books/);
+  assert.match((await c.say('share one')).text, /^Lay up to 10 books/);
 });
 
 test('answering the opening question in words', async () => {

@@ -13,7 +13,7 @@ export const AR = {
   'the {looks} {where}': '{looks}، {where}',
   'the {looks}': '{looks}',
   // conversation.js: after a photo
-  "I couldn't read any books in that photo. Try a bit closer, in good light. Photos of the backs, where the ISBN barcodes are, work best.": 'لم أتمكن من قراءة أي كتاب في هذه الصورة. جرّب من مسافة أقرب وبإضاءة جيدة. أفضل الصور هي صور ظهور الكتب حيث الباركود.',
+  "I couldn't read any books in that photo. Try a bit closer, in good light, with the titles or the barcodes on the backs showing.": 'لم أتمكن من قراءة أي كتاب في هذه الصورة. جرّب من مسافة أقرب وبإضاءة جيدة، مع ظهور العناوين أو الباركود على ظهور الكتب.',
   '✓ Added {count} book: {titles}.': '✓ أضفت كتابًا واحدًا: {titles}.',
   '✓ Added {count} books: {titles}.': '✓ أضفت كتبًا (العدد {count}): {titles}.',
   '✓ Added {titles} from the photo (no catalogue details yet; a photo of the back fills them in).': '✓ أضفت {titles} من الصورة (بلا تفاصيل من الفهرس بعد؛ صورة لظهر الكتاب تكملها).',
@@ -40,7 +40,7 @@ export const AR = {
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "مرحبًا، أنا ديوي 🤓، أمين مكتبة Shelf. أتذكر صفحتك في كل كتاب، وأساعد الأصدقاء والمجموعات على استعارة الكتب بعضهم من بعض.",
   'Reply "find" to look for a book, or "lend" to share yours.': 'أجب "بحث" للبحث عن كتاب، أو "إعارة" لمشاركة كتبك.',
-  "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": 'ضع نحو 6 كتب مقلوبة بحيث يظهر الباركود، وأرسل لي صورة (بجودة HD). سأضيفها إلى رفك، ويمكن لأصدقائك ومجموعاتك طلب استعارتها. وأنت من يوافق أو يرفض في كل مرة.',
+  "Lay up to 10 books flat, front covers or backs showing, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": 'ضع حتى 10 كتب جنبًا إلى جنب بحيث تظهر الأغلفة الأمامية أو الظهور، وأرسل لي صورة (بجودة HD). سأضيفها إلى رفك، ويمكن لأصدقائك ومجموعاتك طلب استعارتها. وأنت من يوافق أو يرفض في كل مرة.',
   "Tell me a title or an author, and I'll see who has it.": 'اكتب لي عنوانًا أو اسم مؤلف، وسأرى لدى من هو.',
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": 'لست متصلًا بأحد بعد، لذلك سأخبرك كم شخصًا على Shelf لديه الكتاب.',
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': 'للاستعارة من أصدقائك، اكتب "دعوة" وأعد توجيه رسالتي إليهم. ستظهر كتبهم هنا عند انضمامهم.',
@@ -51,7 +51,7 @@ export const AR = {
   "Hi{name}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.": 'مرحبًا{name}، أنا ديوي 🤓، أمين مكتبتك في Shelf. رقمك هو حسابك، بلا تطبيق ولا كلمة مرور.',
   "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf.": 'ضع نحو 6 كتب مقلوبة بحيث يظهر الباركود، وأرسل لي صورة (بجودة HD). سأضيفها إلى رفك.',
   'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").': 'مرحبًا، أنا ديوي 🤓 من Shelf. أرسل لي صورة لكتبك فأضيفها إلى رفك، أو اسألني عمّن لديه كتاب ("هل لدى أحد الأيام؟").',
-  'Best photo: about 6 books face down, barcodes showing, sent in HD.': 'أفضل صورة: نحو 6 كتب مقلوبة، والباركود ظاهر، بجودة HD.',
+  'Best photo: up to 10 books lying flat, front covers or backs showing, sent in HD.': 'أفضل صورة: حتى 10 كتب جنبًا إلى جنب، تظهر أغلفتها الأمامية أو ظهورها، بجودة HD.',
   "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.": 'وصلنا إلى {limit} صورة اليوم، وهذا حدي اليومي 📚 أرسل المزيد غدًا.',
   "Here's your shelf on the web (the link signs you in, so don't share it): {url}": 'هذا رفك على الموقع (الرابط يسجّل دخولك، فلا تشاركه): {url}',
   "Sorry, I couldn't make out that voice note. Try again, or type it.": 'عذرًا، لم أفهم الرسالة الصوتية. حاول مرة أخرى، أو اكتبها.',
@@ -132,7 +132,7 @@ export const AR = {
   // link.js
   '✓ Done. Your books from WhatsApp are now on your {email} shelf.': '✓ تم. كتبك من WhatsApp أصبحت على رف {email}.',
   '✓ Connected to {email}. Books you send me go on that shelf.': '✓ تم الربط بحساب {email}. الكتب التي ترسلها لي ستذهب إلى ذلك الرف.',
-  'Send me a photo of the backs of about 6 books, barcodes showing, to add them. (Not your account? Reply "disconnect".)': 'لإضافة كتب، أرسل لي صورة لظهور نحو 6 كتب والباركود ظاهر. (ليس حسابك؟ أجب "فصل".)',
+  'Send me a photo of up to 10 books, front covers or backs, to add them. (Not your account? Reply "disconnect".)': 'لإضافة كتب، أرسل لي صورة لما يصل إلى 10 كتب، أغلفتها الأمامية أو ظهورها. (ليس حسابك؟ أجب "فصل".)',
   "Both accounts have Shelf Plus. Cancel one at {url} first, so you don't pay twice, then connect again.": 'كلا الحسابين لديه Shelf Plus. حتى لا تدفع مرتين، ألغِ أحدهما أولًا على {url} ثم اربط من جديد.',
   "Sorry, I couldn't connect the accounts. Nothing changed. Try again in a minute.": 'عذرًا، لم أتمكن من ربط الحسابين. لم يتغير شيء. حاول مرة أخرى بعد دقيقة.',
   "Your Shelf code is {code}. Type it on the screen where you're signing in. It works for 10 minutes.": "رمزك في Shelf هو {code}. اكتبه على الشاشة التي تسجّل الدخول منها. وهو صالح لمدة 10 دقائق.",
@@ -170,7 +170,7 @@ export const AR = {
   'That request was already answered, or the book is lent out.': 'تم الرد على هذا الطلب من قبل، أو أن الكتاب مُعار.',
   'I can\'t find that request anymore.': 'لم أعد أجد هذا الطلب.',
   'Sorry, that didn\'t work. Try again in a minute.': 'عذرًا، لم ينجح ذلك. حاول مرة أخرى بعد دقيقة.',
-  'Your shelf is still empty 📚 Lay a few books face down so the barcodes show, and send me a photo. I\'ll do the rest. This is the only time I\'ll remind you.': 'رفك ما زال فارغًا 📚 ضع بعض الكتب مقلوبة بحيث يظهر الباركود، وأرسل لي صورة، والباقي عليّ. هذه هي المرة الوحيدة التي سأذكّرك فيها.',
+  "Your shelf is still empty 📚 Lay a few books flat, front covers or backs showing, and send me a photo. I'll do the rest. This is the only time I'll remind you.": 'رفك ما زال فارغًا 📚 ضع بعض الكتب جنبًا إلى جنب بحيث تظهر الأغلفة الأمامية أو الظهور، وأرسل لي صورة، والباقي عليّ. هذه هي المرة الوحيدة التي سأذكّرك فيها.',
 
   // Deposits (deposit.js, alerts.js)
   "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.": '✓ طلبت من {name} حفظ بطاقة لتأمين قدره {amount} على {title}. سأخبرك عندما يصبح جاهزًا، فاحتفظ بالكتاب حتى ذلك الحين.',
@@ -206,7 +206,7 @@ export const AR = {
   'You\'re not borrowing any books right now.': 'لا تستعير أي كتاب الآن.',
   '{title} is on your shelf, and nobody is borrowing it.': '{title} موجود على رفك، ولا أحد يستعيره الآن.',
   'I don\'t see {title} on your shelf.': 'لا أرى {title} على رفك.',
-  'You have no books on your shelf yet. Send me a photo of the backs of some, and I\'ll add them.': 'لا توجد كتب على رفك بعد. أرسل لي صورة لظهر بعض الكتب وسأضيفها.',
+  "You have no books on your shelf yet. Send me a photo of some, covers or backs, and I'll add them.": 'لا توجد كتب على رفك بعد. أرسل لي صورة لأغلفة بعض الكتب أو ظهورها وسأضيفها.',
   '📚 You have {count} book on your shelf.': '📚 لديك كتاب واحد على رفك.',
   '📚 You have {count} books on your shelf.': '📚 عدد الكتب على رفك: {count}.',
   'Free to lend: {free}. Lent out: {out}.': 'متاح للإعارة: {free}. مُعار: {out}.',

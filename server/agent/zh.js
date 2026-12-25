@@ -13,7 +13,7 @@ export const ZH = {
   'the {looks} {where}': '{looks}，{where}',
   'the {looks}': '{looks}',
   // conversation.js: after a photo
-  "I couldn't read any books in that photo. Try a bit closer, in good light. Photos of the backs, where the ISBN barcodes are, work best.": '这张照片里的书我一本都没读出来。试着靠近一点、光线好一点。拍有条形码的封底效果最好。',
+  "I couldn't read any books in that photo. Try a bit closer, in good light, with the titles or the barcodes on the backs showing.": '这张照片里我没认出任何书。请靠近一点，在光线好的地方拍，露出书名或封底的条形码。',
   '✓ Added {count} book: {titles}.': '✓ 已添加 {count} 本书：{titles}。',
   '✓ Added {count} books: {titles}.': '✓ 已添加 {count} 本书：{titles}。',
   '✓ Added {titles} from the photo (no catalogue details yet; a photo of the back fills them in).': '✓ 已根据照片添加 {titles}（暂时没有目录信息，拍一张封底就能补全）。',
@@ -40,7 +40,7 @@ export const ZH = {
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "你好，我是 Dewey 🤓，Shelf 的图书管理员。我会记住你每本书读到第几页，也帮朋友和群组互相借书。",
   'Reply "find" to look for a book, or "lend" to share yours.': '回复“找书”来找一本书，或回复“借出”来分享你的书。',
-  "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": '把大约 6 本书封底朝上摆好，露出条形码，拍一张照片（高清）发给我。我会把它们加到你的书架上，你的朋友和群组就可以向你借。每次同不同意都由你决定。',
+  "Lay up to 10 books flat, front covers or backs showing, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": '把书并排放好（最多 10 本），封面或封底朝上，拍张照（高清）发给我。我会把它们加到你的书架上，你的朋友和群组可以向你借。每次借不借都由你决定。',
   "Tell me a title or an author, and I'll see who has it.": '告诉我书名或作者，我来看看谁有。',
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": '你还没有联系任何人，所以我会告诉你 Shelf 上有多少人有这本书。',
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': '想向朋友借书，发“邀请”，再把我的消息转发给他们。他们加入后，书就会显示在这里。',
@@ -51,7 +51,7 @@ export const ZH = {
   "Hi{name}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.": '你好{name}，我是 Dewey 🤓，你的 Shelf 图书管理员。你的号码就是你的账号，不需要应用，也不需要密码。',
   "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf.": '把大约 6 本书封底朝上摆好，露出条形码，拍一张照片（高清）发给我。我会把它们加到你的书架上。',
   'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").': '你好，我是 Shelf 的 Dewey 🤓。给我发一张书的照片，我会加到你的书架上；也可以问我谁有某本书（“谁有活着？”）。',
-  'Best photo: about 6 books face down, barcodes showing, sent in HD.': '最好的照片：大约 6 本书封底朝上，露出条形码，用高清发送。',
+  'Best photo: up to 10 books lying flat, front covers or backs showing, sent in HD.': '最佳照片：最多 10 本书并排放好，露出封面或封底，以高清发送。',
   "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.": '今天已经 {limit} 张照片了，这是我每天的上限 📚 明天再发给我吧。',
   "Here's your shelf on the web (the link signs you in, so don't share it): {url}": '这是你的网页书架（这个链接会直接登录你的账号，请不要分享）：{url}',
   "Sorry, I couldn't make out that voice note. Try again, or type it.": '抱歉，这条语音我没听清。请再试一次，或者打字给我。',
@@ -132,7 +132,7 @@ export const ZH = {
   // link.js
   '✓ Done. Your books from WhatsApp are now on your {email} shelf.': '✓ 完成了。你在 WhatsApp 上的书现在都在 {email} 的书架上。',
   '✓ Connected to {email}. Books you send me go on that shelf.': '✓ 已连接到 {email}。你发给我的书会放到那个书架上。',
-  'Send me a photo of the backs of about 6 books, barcodes showing, to add them. (Not your account? Reply "disconnect".)': '想添加书，给我发一张大约 6 本书的封底照片，露出条形码。（不是你的账号？回复“断开”。）',
+  'Send me a photo of up to 10 books, front covers or backs, to add them. (Not your account? Reply "disconnect".)': '想添加书，给我发一张照片，最多 10 本书，封面或封底都行。（不是你的账号？回复“断开”。）',
   "Both accounts have Shelf Plus. Cancel one at {url} first, so you don't pay twice, then connect again.": '两个账号都有 Shelf Plus。为了不重复付费，请先在 {url} 取消其中一个，再重新连接。',
   "Sorry, I couldn't connect the accounts. Nothing changed. Try again in a minute.": '抱歉，没能连接这两个账号。什么都没有改变。请过一分钟再试。',
   "Your Shelf code is {code}. Type it on the screen where you're signing in. It works for 10 minutes.": "你的 Shelf 登录码是 {code}。请在你正在登录的页面上输入，10 分钟内有效。",
@@ -170,7 +170,7 @@ export const ZH = {
   'That request was already answered, or the book is lent out.': '这个申请已经答复过了，或者书已借出。',
   'I can\'t find that request anymore.': '我找不到这个申请了。',
   'Sorry, that didn\'t work. Try again in a minute.': '抱歉，没有成功。请过一分钟再试。',
-  'Your shelf is still empty 📚 Lay a few books face down so the barcodes show, and send me a photo. I\'ll do the rest. This is the only time I\'ll remind you.': '你的书架还是空的 📚 把几本书封底朝上摆好，露出条形码，拍一张照片发给我，剩下的交给我。我只提醒这一次。',
+  "Your shelf is still empty 📚 Lay a few books flat, front covers or backs showing, and send me a photo. I'll do the rest. This is the only time I'll remind you.": '你的书架还是空的 📚 把几本书并排放好，封面或封底朝上，拍一张照片发给我，剩下的交给我。我只提醒这一次。',
 
   // Deposits (deposit.js, alerts.js)
   "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.": '✓ 我已请 {name} 为 {title} 绑定银行卡，押金 {amount}。准备好了我会告诉你，在那之前请先留着书。',
@@ -206,7 +206,7 @@ export const ZH = {
   'You\'re not borrowing any books right now.': '你目前没有借别人的书。',
   '{title} is on your shelf, and nobody is borrowing it.': '《{title}》在你的书架上，没有人在借。',
   'I don\'t see {title} on your shelf.': '你的书架上没有《{title}》。',
-  'You have no books on your shelf yet. Send me a photo of the backs of some, and I\'ll add them.': '你的书架上还没有书。给我发一张几本书封底的照片，我来添加。',
+  "You have no books on your shelf yet. Send me a photo of some, covers or backs, and I'll add them.": '你的书架上还没有书。给我发一张几本书封面或封底的照片，我来添加。',
   '📚 You have {count} book on your shelf.': '📚 你的书架上有 {count} 本书。',
   '📚 You have {count} books on your shelf.': '📚 你的书架上有 {count} 本书。',
   'Free to lend: {free}. Lent out: {out}.': '可借出：{free}。已借出：{out}。',

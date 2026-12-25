@@ -91,7 +91,7 @@ for (const lang of LANGS) {
     assert.ok((await c.say('Dune'))[0].startsWith('📚'));
     assert.equal(c.state().lang, lang);
     assert.equal((await c.say(s.no))[0], R["OK, I won't ask."]);
-    assert.equal((await c.say(s.lend))[0].text, R[Object.keys(R).find((k) => k.startsWith('Lay about 6 books') && k.includes('friends and groups'))]);
+    assert.equal((await c.say(s.lend))[0].text, R[Object.keys(R).find((k) => k.startsWith('Lay up to 10 books') && k.includes('friends and groups'))]);
   });
 
   test(`${lang}: commands`, () => {

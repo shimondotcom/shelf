@@ -117,7 +117,7 @@ export async function handleAbout(user, { topic, title = '', author = '', since 
       by.length > MOST ? say(lang, 'And {count} more.', { count: by.length - MOST }) : '');
   }
 
-  if (!mine.length) return answer(say(lang, 'You have no books on your shelf yet. Send me a photo of the backs of some, and I\'ll add them.'));
+  if (!mine.length) return answer(say(lang, "You have no books on your shelf yet. Send me a photo of some, covers or backs, and I'll add them."));
   const personal = mine.filter((b) => b.status === 'personal').length;
   return answer(
     sayN(lang, mine.length, '📚 You have {count} book on your shelf.', '📚 You have {count} books on your shelf.'),

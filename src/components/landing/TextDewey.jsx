@@ -55,7 +55,7 @@ export default function TextDewey() {
           {t("Meet Dewey 🤓, the librarian you can text")}
         </h2>
         <p className="mt-4 text-muted-foreground text-base md:text-lg leading-relaxed">
-          {t("Lay a few books face down, take a photo of the backs, and send it to Dewey on WhatsApp. He puts them on your shelf. Then ask him who has the book you want to read next.")}
+          {t("Lay a few books flat, take a photo of the covers or the backs, and send it to Dewey on WhatsApp. He puts them on your shelf. Then ask him who has the book you want to read next.")}
         </p>
         <p className="mt-4 text-muted-foreground text-base md:text-lg leading-relaxed">
           {t("Your number is your account, so there's no app, form or password.")}

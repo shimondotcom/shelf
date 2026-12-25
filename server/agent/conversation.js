@@ -107,6 +107,34 @@ export function titlesAgree(a, b) {
   return shared / Math.max(tx.size, ty.length) >= 0.6;
 }
 
+// Of the books a title search found, the one that is really the book in the photo: the
+// right author first (many books share a title), then the closest title, then one with a
+// cover that isn't an audiobook. `doubtful` when it could still be another book. Null when none
+// has the title. found: { title, author, ..., matches } in the bulkLookupBooks shape.
+const plainWords = (s) => fullNorm(String(s || '').normalize('NFKD').replace(/\p{M}/gu, '')).split(' ').filter(Boolean);
+const latin = (s) => /\p{Script=Latin}/u.test(s || '');
+function sameAuthor(a, b) {
+  const theirs = plainWords(cleanAuthor(b));
+  const names = String(a || '').split(/[,;&]|\band\b/i).map((n) => plainWords(n).at(-1)).filter(Boolean);
+  if (!names.length || !theirs.length || latin(a) !== latin(b)) return null; // can't tell
+  return names.some((n) => theirs.includes(n));
+}
+export function pickMatch(guess, found) {
+  if (!found?.found) return null;
+  const mine = plainWords(guess.title);
+  const scored = [found, ...(found.matches || [])].map(tidy).filter((b) => titlesAgree(guess.title, b.title)).map((b) => {
+    const theirs = plainWords(b.title);
+    const read = mine.filter((w) => theirs.includes(w)).length / mine.length;
+    const extra = theirs.filter((w) => mine.includes(w)).length / theirs.length;
+    const author = sameAuthor(guess.author, b.author);
+    const score = (author ? 4 : author === null ? 2 : 0) + read * 2 + extra + (b.cover_image ? 0.5 : 0) - (/audio|\bcd\b|mp3/i.test(b.binding || '') ? 0.7 : 0);
+    return { b, score, doubtful: author === false || (read < 0.6 && extra < 1) };
+  }).sort((x, y) => y.score - x.score);
+  if (!scored.length) return null;
+  const { matches, ...book } = scored[0].b;
+  return { ...book, found: true, doubtful: scored[0].doubtful };
+}
+
 const digits = (s) => String(s || '').replace(/[^0-9X]/gi, '').toUpperCase();
 const lastName = (a) => norm(a).split(' ').pop() || '';
 
@@ -236,7 +264,10 @@ export async function lookupAll(guesses, user, deps) {
   const rest = guesses.map((g, i) => [i, g]).filter(([i, g]) => !results[i] && !untitled(g));
   if (rest.length) {
     const found = await deps.lookup(rest.map(([, g]) => ({ title: g.title, author: g.author })), user);
-    rest.forEach(([i], j) => { if (found[j]?.found) results[i] = { ...tidy(found[j]), via: 'title' }; });
+    rest.forEach(([i, g], j) => {
+      const match = pickMatch(g, found[j]);
+      if (match) results[i] = { ...match, via: 'title' };
+    });
   }
   return results;
 }
@@ -255,7 +286,7 @@ export async function handlePhoto(user, images, deps, state) {
   if (found.length === 0) {
     return {
       state,
-      replies: [{ text: say(lang, "I couldn't read any books in that photo. Try a bit closer, in good light. Photos of the backs, where the ISBN barcodes are, work best."), image: PHOTO_EXAMPLE }],
+      replies: [{ text: say(lang, "I couldn't read any books in that photo. Try a bit closer, in good light, with the titles or the barcodes on the backs showing."), image: PHOTO_EXAMPLE }],
     };
   }
 
@@ -270,8 +301,6 @@ export async function handlePhoto(user, images, deps, state) {
   const completed = []; // needs_isbn books we can now fill in
   found.forEach((guess, i) => {
     let match = results[i];
-    // A title search that came back with a different book is no match at all.
-    if (match?.via === 'title' && !titlesAgree(guess.title, match.title)) match = null;
     // The ISBN printed on their copy wins over that of the edition a title search found.
     if (match?.via === 'title' && toIsbn13(guess.isbn)) match = { ...match, isbn13: toIsbn13(guess.isbn), isbn10: '' };
     const book = match || guess;
@@ -282,7 +311,7 @@ export async function handlePhoto(user, images, deps, state) {
     if (mine) {
       if (mine.needs_isbn && match && deps.updateBook) completed.push({ id: mine.id, details: match });
       else dupes.push(tidy(untitled(book) ? { ...book, title: mine.title } : book));
-    } else if (match && (match.via === 'isbn' || guess.confidence === 'high')) sure.push(match);
+    } else if (match && (match.via === 'isbn' || (guess.confidence === 'high' && !match.doubtful))) sure.push(match);
     else if (!match && guess.confidence === 'high' && !untitled(guess)) clear.push(guess);
     else if (match) unsure.push({ guess, match });
     else unknown.push(guess);
@@ -499,7 +528,7 @@ const welcome = (lang) => [
 // down, barcodes showing, no words, so it works in every language.
 export const PHOTO_EXAMPLE = `${process.env.APP_URL || 'https://shelf.is'}/dewey/photo-example.jpg`;
 const lendTip = (lang) => ({ text: lendText(lang), image: PHOTO_EXAMPLE });
-const lendText = (lang) => say(lang, "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.");
+const lendText = (lang) => say(lang, "Lay up to 10 books flat, front covers or backs showing, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.");
 
 // "Find a book": ask what they want, with a few books they could borrow right now.
 async function findIntro(user, deps, state) {
@@ -531,7 +560,7 @@ const help = (lang, tasks) => [
   say(lang, 'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").'),
   say(lang, 'Text "books" to see what you can borrow, "invite" to add friends, or "start a group for" and a name for a whole group chat.'),
   tasks && say(lang, 'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".'),
-  say(lang, 'Best photo: about 6 books face down, barcodes showing, sent in HD.'),
+  say(lang, 'Best photo: up to 10 books lying flat, front covers or backs showing, sent in HD.'),
 ].filter(Boolean).join('\n');
 
 function scanLimitReply(user, limit) {

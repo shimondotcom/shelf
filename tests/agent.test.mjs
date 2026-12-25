@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseConfirmation } from '../server/agent/parse.js';
-import { handleMessage, titlesAgree, isOnShelf } from '../server/agent/conversation.js';
+import { handleMessage, isOnShelf, pickMatch, titlesAgree } from '../server/agent/conversation.js';
 import { validSignature, parseInbound } from '../server/agent/channels/twilio.js';
 import { createHmac } from 'node:crypto';
 
@@ -419,8 +419,54 @@ test('"find" and "lend": find a book, lend my books, and then the other', async 
   assert.equal(yes.replies.length, 1);
   assert.match(yes.replies[0], /Text "lend"/);
   const lend = await handleMessage({ user, text: 'lend' }, deps);
-  assert.match(lend.replies[0].text, /face down/);
+  assert.match(lend.replies[0].text, /front covers or backs/);
   assert.match(lend.replies[0].image, /\/dewey\/photo-example\.jpg$/);
   const typedHe = await handleMessage({ user, text: 'להשאיל ספרים' }, deps);
-  assert.match(typedHe.replies[0].text, /הפוכים/);
+  assert.match(typedHe.replies[0].text, /הכריכה הקדמית או האחורית/);
+});
+
+// Front covers: no ISBN to go by, so the catalogue's answer has to be the right book.
+const hit = (...books) => ({ found: true, ...books[0], matches: books });
+
+test('of books that share a title, the one by the author on the cover is picked', () => {
+  const m = pickMatch({ title: 'Wildfire', author: 'Hannah Grace' }, hit(
+    { title: 'Wildfire', author: 'Ilona Andrews', cover_image: 'a.jpg' },
+    { title: 'Wildfire: A Novel', author: 'Grace, Hannah', cover_image: '' },
+  ));
+  assert.equal(m.title, 'Wildfire: A Novel');
+  assert.equal(m.doubtful, false);
+  assert.equal(pickMatch({ title: 'Wildfire', author: 'Hannah Grace' }, hit({ title: 'Wildfire', author: 'Ilona Andrews' })).doubtful, true);
+});
+
+test('another book of the same series is not taken for the one on the cover', () => {
+  const guess = { title: 'Bridgerton: Romancing Mister Bridgerton', author: 'Julia Quinn' };
+  const other = { title: 'Bridgerton: The Duke and I', author: 'Julia Quinn', cover_image: 'a.jpg' };
+  assert.equal(pickMatch(guess, hit(other, { title: 'Romancing Mister Bridgerton', author: 'Julia Quinn' })).title, 'Romancing Mister Bridgerton');
+  assert.equal(pickMatch(guess, hit(other)).doubtful, true);
+  assert.equal(pickMatch({ title: 'The Ex Talk', author: '' }, hit({ title: 'Cooking for Two', author: 'X' })), null);
+});
+
+test('an author in another alphabet, or a missing subtitle, is no reason to doubt', () => {
+  assert.equal(pickMatch({ title: 'Sapiens: A Brief History of Humankind', author: 'Yuval Noah Harari' }, hit({ title: 'Sapiens', author: 'יובל נח הררי' })).doubtful, false);
+});
+
+test('a photo of front covers adds the books, and asks when the catalogue has only another author', async () => {
+  const book = (title, author) => ({ title, author, isbn: '', visible_text: title, side: 'front', confidence: 'high', box: null });
+  const { deps } = fakeDeps({ books: [book('The Ex Talk', 'Rachel Lynn Solomon'), book('Wildfire', 'Hannah Grace')], unreadable_count: 0 });
+  deps.lookup = async () => [hit({ title: 'The Ex Talk', author: 'Rachel Lynn Solomon' }), hit({ title: 'Wildfire', author: 'Ilona Andrews' })];
+  const { handlePhoto } = await import('../server/agent/conversation.js');
+  const r = await handlePhoto({ email: 'a@b.c', lang: 'en' }, [{}], deps, {});
+  assert.equal(r.added, 1);
+  assert.equal(r.state.pending.length, 1);
+  assert.match(JSON.stringify(r.replies), /Added 1 book: The Ex Talk|Added The Ex Talk/);
+});
+
+test('front covers that were read are not looked at a second time', async () => {
+  const { identifyBooks } = await import('../server/agent/vision.js');
+  const sharp = (await import('sharp')).default;
+  const data = await sharp({ create: { width: 400, height: 600, channels: 3, background: '#888' } }).jpeg().toBuffer();
+  let calls = 0;
+  const llm = async () => { calls += 1; return { books: [{ title: 'Wildfire', author: 'Hannah Grace', isbn: '', visible_text: 'Wildfire', side: 'front', looks: '', confidence: 'high', box: [0.1, 0.1, 0.5, 0.5] }], unreadable_count: 0 }; };
+  await identifyBooks({ data, mediaType: 'image/jpeg' }, { llm, barcodes: async () => [] });
+  assert.equal(calls, 1);
 });
