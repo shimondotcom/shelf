@@ -284,7 +284,12 @@ export const AR = {
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "عذرًا على ذلك! سأكتب لك بالعربية. أجيب دائمًا باللغة التي تكتب بها.",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "أجيب باللغة التي تكتب بها: الإنجليزية أو العبرية أو العربية أو الإسبانية أو الفرنسية أو الألمانية أو الهندية أو البرتغالية أو الصينية. أيها تفضّل؟",
 
-  // Cheering on someone who read further (reading.js)
+  // Warm words (cheer.js)
+  "That's great, keep reading 🐛📚": "هذا رائع، واصل القراءة 🐛📚",
+  "Enjoy the next pages 🐛📖": "استمتع بالصفحات القادمة 🐛📖",
+  "Happy reading 🐛📚": "قراءة ممتعة 🐛📚",
+  "Sleep well, see you tomorrow 🌙": "نومًا هنيئًا، أراك غدًا 🌙",
+  "Good night, see you tomorrow 🌙📚": "تصبح على خير، أراك غدًا 🌙📚",
   "Nice job!": "أحسنت!",
   "Way to go!": "رائع!",
   "Look at you go!": "يا له من تقدّم!",

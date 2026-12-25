@@ -9,11 +9,13 @@
 // deps (readingDeps.js):
 //   reading(user)           -> { reading: [{ id, book_id, title, author, page, pages, percent }], streak }
 //   saveReading(user, ask)  -> what functions/shared/reading.ts saveReading returns
+//   now() -> optional; the time, for tests
 //   nudge(user), setNudge(user, nudge or null) -> the reading reminder (shared/nudges.ts)
 //   findEdition(user, { title, author }) -> { title, author, pages, cover_image } or null
 //   myBooks(user), borrowedBooks(user)   as in about.js
 //   addBooks(user, books), existingBooks(user)   as in conversation.js, for a book sent as a photo
 
+import { cheer, seeOff } from './cheer.js';
 import { titlesAgree } from './conversation.js';
 import { newNudge, readTime, saysDaily, sureZone, timeText, zoneAt } from '../shared/nudges.js';
 import { say, sayN } from './lang.js';
@@ -88,20 +90,6 @@ function place(b, lang) {
   return !b.page ? vars.title : b.pages ? say(lang, '{title}: page {page} of {pages} ({percent}%)', vars) : say(lang, '{title}: page {page}', vars);
 }
 const inARow = (n, lang) => (n > 1 ? say(lang, '🔥 {count} days in a row.', { count: n }) : '');
-
-// "Nice job! 7 more pages 🎉": a different one each time, from `turn`.
-const CHEERS = [
-  (lang) => [say(lang, 'Nice job!'), '🎉'],
-  (lang) => [say(lang, 'Way to go!'), '👏'],
-  (lang) => [say(lang, 'Look at you go!'), '💪'],
-  (lang) => [say(lang, 'Well done!'), '🙌'],
-  (lang) => [say(lang, "You're on a roll!"), '✨'],
-  (lang) => [say(lang, 'Love it!'), '📚'],
-];
-function cheer(turn, gained, lang) {
-  const [words, emoji] = CHEERS[turn % CHEERS.length](lang);
-  return `${words} ${sayN(lang, gained, '{count} more page', '{count} more pages')} ${emoji}`;
-}
 
 export async function handleReading(user, asked, deps, before, last = null) {
   const { lang } = user;
@@ -230,10 +218,11 @@ export async function handleReading(user, asked, deps, before, last = null) {
   // They read on: offer a reminder, once.
   const offer = free && !fresh && r.gained > 0 && !!deps.nudge && !before.nudge_offered && !(await deps.nudge(user));
   if (offer) state.nudge_offered = true;
+  const bye = free && !(fresh && urge) && !offer && seeOff(user, item.page, deps.now?.());
   return out(free && fresh && urge ? urged(here) : { ...here, ...(total ? { ask: 'total', page: item.page } : atEnd ? { ask: 'finish' } : edition ? { ask: 'own' } : offer ? { ask: 'nudge' } : {}) },
     r.gained > 0 && cheer(state.cheers - 1, r.gained, lang),
     `📖 ${place(item, lang)}`,
-    r.first_today && inARow(r.streak, lang),
+    [r.first_today && inARow(r.streak, lang), bye].filter(Boolean).join(' '),
     marked, total,
     atEnd && say(lang, 'Did you finish it?'),
     edition && !total && !atEnd && say(lang, 'Is it your own copy? I can put it on your shelf.'),

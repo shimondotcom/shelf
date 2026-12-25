@@ -284,7 +284,12 @@ export const ZH = {
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "抱歉！我用中文回复。你用什么语言写，我就用什么语言回答。",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "你用什么语言写，我就用什么语言回答：英语、希伯来语、阿拉伯语、西班牙语、法语、德语、印地语、葡萄牙语或中文。你想用哪一种？",
 
-  // Cheering on someone who read further (reading.js)
+  // Warm words (cheer.js)
+  "That's great, keep reading 🐛📚": "太好了，继续读吧 🐛📚",
+  "Enjoy the next pages 🐛📖": "好好享受接下来的内容 🐛📖",
+  "Happy reading 🐛📚": "祝你阅读愉快 🐛📚",
+  "Sleep well, see you tomorrow 🌙": "睡个好觉，明天见 🌙",
+  "Good night, see you tomorrow 🌙📚": "晚安，明天见 🌙📚",
   "Nice job!": "真棒！",
   "Way to go!": "干得漂亮！",
   "Look at you go!": "进展神速！",

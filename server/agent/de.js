@@ -284,7 +284,12 @@ export const DE = {
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "Entschuldige! Ich schreibe dir auf Deutsch. Ich antworte immer in der Sprache, in der du schreibst.",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "Ich antworte in der Sprache, in der du schreibst: Englisch, Hebräisch, Arabisch, Spanisch, Französisch, Deutsch, Hindi, Portugiesisch oder Chinesisch. Welche möchtest du?",
 
-  // Cheering on someone who read further (reading.js)
+  // Warm words (cheer.js)
+  "That's great, keep reading 🐛📚": "Toll, lies weiter 🐛📚",
+  "Enjoy the next pages 🐛📖": "Viel Spaß mit den nächsten Seiten 🐛📖",
+  "Happy reading 🐛📚": "Viel Freude beim Lesen 🐛📚",
+  "Sleep well, see you tomorrow 🌙": "Schlaf gut, bis morgen 🌙",
+  "Good night, see you tomorrow 🌙📚": "Gute Nacht, bis morgen 🌙📚",
   "Nice job!": "Super gemacht!",
   "Way to go!": "Weiter so!",
   "Look at you go!": "Wow, du kommst voran!",

@@ -284,7 +284,12 @@ export const HE = {
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "סליחה על הבלבול! אכתוב לכם בעברית. אני תמיד עונה בשפה שבה כותבים לי.",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "אני עונה בשפה שבה כותבים לי: אנגלית, עברית, ערבית, ספרדית, צרפתית, גרמנית, הינדי, פורטוגזית או סינית. מה תעדיפו?",
 
-  // Cheering on someone who read further (reading.js)
+  // Warm words (cheer.js)
+  "That's great, keep reading 🐛📚": "נהדר, תמשיכו לקרוא 🐛📚",
+  "Enjoy the next pages 🐛📖": "תיהנו מהעמודים הבאים 🐛📖",
+  "Happy reading 🐛📚": "קריאה נעימה 🐛📚",
+  "Sleep well, see you tomorrow 🌙": "שינה טובה, נתראה מחר 🌙",
+  "Good night, see you tomorrow 🌙📚": "לילה טוב, נתראה מחר 🌙📚",
   "Nice job!": "כל הכבוד!",
   "Way to go!": "יפה מאוד!",
   "Look at you go!": "איזה קצב!",

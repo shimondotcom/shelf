@@ -36,7 +36,7 @@ export const sureZone = (user) => user?.reading_nudge?.zone || (zonesFor(user).l
 
 export const dayIn = (timeZone, now = new Date()) =>
   new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-function minutesIn(timeZone, now) {
+export function minutesIn(timeZone, now) {
   const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now).split(":");
   return Number(h) * 60 + Number(m);
 }

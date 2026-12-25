@@ -284,7 +284,12 @@ export const HI = {
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "माफ़ कीजिए! मैं हिंदी में लिखूँगा। आप जिस भाषा में लिखते हैं, मैं उसी में जवाब देता हूँ।",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "आप जिस भाषा में लिखते हैं, मैं उसी में जवाब देता हूँ: अंग्रेज़ी, हिब्रू, अरबी, स्पेनिश, फ़्रेंच, जर्मन, हिंदी, पुर्तगाली या चीनी। आपको कौन सी चाहिए?",
 
-  // Cheering on someone who read further (reading.js)
+  // Warm words (cheer.js)
+  "That's great, keep reading 🐛📚": "बहुत अच्छा, पढ़ते रहिए 🐛📚",
+  "Enjoy the next pages 🐛📖": "अगले पन्नों का मज़ा लीजिए 🐛📖",
+  "Happy reading 🐛📚": "पढ़ने का आनंद लीजिए 🐛📚",
+  "Sleep well, see you tomorrow 🌙": "अच्छी नींद लीजिए, कल मिलते हैं 🌙",
+  "Good night, see you tomorrow 🌙📚": "शुभ रात्रि, कल मिलते हैं 🌙📚",
   "Nice job!": "शाबाश!",
   "Way to go!": "बहुत बढ़िया!",
   "Look at you go!": "क्या रफ़्तार है!",
