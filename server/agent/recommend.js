@@ -1,10 +1,12 @@
 // "Recommend something funny": picks from the books their friends and groups can lend.
 // The model gets the message and those books' titles and authors, never whose they are
-// (the Privacy page says so).
+// (the Privacy page says so). When none fits, beyond.js looks further.
 import { invokeLLM } from '../llm.js';
 import { say } from './lang.js';
 import { nobodyYet } from './invite.js';
 import { cleanAuthor } from './conversation.js';
+import { beyondReply } from './beyond.js';
+import { chatsLeft, remember, talkSoFar } from './chat.js';
 
 const MOST = 400;
 const LANGUAGE = { en: 'English', he: 'Hebrew', ar: 'Arabic', de: 'German', es: 'Spanish', fr: 'French', hi: 'Hindi', pt: 'Brazilian Portuguese', zh: 'Simplified Chinese' };
@@ -38,9 +40,19 @@ const short = (title) => { const s = String(title).split(':')[0].trim(); return 
 export async function handleRecommend(user, message, deps, state) {
   const { lang } = user;
   const only = (text, next = state) => ({ kind: 'recommend', state: next, replies: [text] });
+  const now = deps.now?.() || new Date();
+  // Nothing to borrow that fits: a few good ones from the wider world, or `otherwise`.
+  const further = async (otherwise) => {
+    if (!deps.beyond || !chatsLeft(state, now)) return only(otherwise);
+    const found = await deps.beyond(user, message, talkSoFar(state, now.getTime())).catch((e) => { console.error('agent beyond', e.message); return []; });
+    if (!found.length) return only(otherwise);
+    const said = found.map((b, i) => `${i + 1}. ${b.title} by ${b.author}`).join('\n');
+    const options = found.map(({ title, author }) => ({ title: short(title), author }));
+    return { ...only(beyondReply(lang, found), { ...remember(state, message, said, now), browse: null, offer: { kind: 'wish', options, browse: true } }), kind: 'recommend_beyond' };
+  };
   const { books = [], alone } = await deps.availableBooks(user, {});
-  if (alone) return only(nobodyYet(lang));
-  if (!books.length) return only(say(lang, 'Nobody you know has a book free to lend right now. Text "invite" to bring in more friends.'));
+  if (alone) return further(nobodyYet(lang));
+  if (!books.length) return further(say(lang, 'Nobody you know has a book free to lend right now. Text "invite" to bring in more friends.'));
   let picks;
   try {
     picks = await deps.pickBooks(message, books.slice(0, MOST), lang);
@@ -48,7 +60,7 @@ export async function handleRecommend(user, message, deps, state) {
     console.error('agent recommend', e.message);
     return only(say(lang, 'Sorry, something went wrong on my end. Try that again in a minute.'));
   }
-  if (!picks.length) return only(say(lang, 'I didn\'t find a good match among the books you can borrow. Text "books" to see them all.'));
+  if (!picks.length) return further(say(lang, 'I didn\'t find a good match among the books you can borrow. Text "books" to see them all.'));
   const options = picks.map(({ book: { cover, ...b } }) => b);
   return only([
     say(lang, '📚 From people you know:'),

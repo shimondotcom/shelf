@@ -17,6 +17,7 @@ import { explain } from './explain.js';
 import { readIdea } from './ideas.js';
 import { converse } from './chat.js';
 import { pickBooks } from './recommend.js';
+import { inCatalogue, searchBeyond } from './beyond.js';
 import { byTitle } from './tasks.js';
 import { learnRow } from './learn.js';
 import { areFriends, currencyFor, depositsEnabled, money } from '../shared/deposits.js';
@@ -160,6 +161,7 @@ export const shelfDeps = {
     return [...new Set(rows.map((r) => r.wanted).filter(Boolean))].slice(0, 60);
   },
   pickBooks: (text, books, lang) => pickBooks(text, books, lang),
+  beyond: async (user, text, talk) => inCatalogue(await searchBeyond(text, { lang: user.lang, talk }), (queries) => shelfDeps.lookup(queries, user)),
 
   // Books they asked Dewey to look out for (wishes.js).
   wishes: (user) => db.BookWish.filter({ user_email: user.email.toLowerCase(), found_at: null }, '-created_date', 200),
