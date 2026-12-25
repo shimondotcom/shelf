@@ -285,6 +285,8 @@ export const ZH = {
   "Want me to tell you when one of them does?": "等他们当中有人有了，要我告诉你吗？",
   "{title} isn't free anymore. I'll keep looking.": "《{title}》已经借不到了。我会继续留意。",
   "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "在你可以借的书里没找到合适的。发“书”查看全部。",
+  "Nobody you know has a good match yet, but these are worth a look:": "你认识的人还没有合适的书，不过这几本值得一看：",
+  "Reply with a number and I'll tell you when someone you know has it.": "回复编号，等你认识的人有了这本书，我会告诉你。",
   "📚 From people you know:": "📚 来自你认识的人：",
   "Sure! I'll write in English. I always answer in the language you write in.": "好的！我用中文回复。你用什么语言写，我就用什么语言回答。",
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "抱歉！我用中文回复。你用什么语言写，我就用什么语言回答。",

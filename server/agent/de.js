@@ -285,6 +285,8 @@ export const DE = {
   "Want me to tell you when one of them does?": "Soll ich dir Bescheid sagen, wenn es jemand von ihnen hat?",
   "{title} isn't free anymore. I'll keep looking.": "{title} ist nicht mehr frei. Ich suche weiter.",
   "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "Unter den Büchern, die du ausleihen kannst, habe ich nichts Passendes gefunden. Schreib „Bücher“, um alle zu sehen.",
+  "Nobody you know has a good match yet, but these are worth a look:": "Noch hat niemand, den du kennst, etwas Passendes, aber diese hier lohnen sich:",
+  "Reply with a number and I'll tell you when someone you know has it.": "Antworte mit einer Nummer, und ich sage dir Bescheid, sobald jemand, den du kennst, das Buch hat.",
   "📚 From people you know:": "📚 Von Leuten, die du kennst:",
   "Sure! I'll write in English. I always answer in the language you write in.": "Klar! Ich schreibe dir auf Deutsch. Ich antworte immer in der Sprache, in der du schreibst.",
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "Entschuldige! Ich schreibe dir auf Deutsch. Ich antworte immer in der Sprache, in der du schreibst.",

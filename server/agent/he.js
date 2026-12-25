@@ -285,6 +285,8 @@ export const HE = {
   "Want me to tell you when one of them does?": "רוצים שאגיד לכם כשיהיה?",
   "{title} isn't free anymore. I'll keep looking.": "{title} כבר לא פנוי. אמשיך לחפש.",
   "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "לא מצאתי התאמה טובה בין הספרים שאפשר לקחת. כתבו \"ספרים\" כדי לראות את כולם.",
+  "Nobody you know has a good match yet, but these are worth a look:": "לאף אחד שאתם מכירים אין עדיין משהו מתאים, אבל כדאי להציץ באלה:",
+  "Reply with a number and I'll tell you when someone you know has it.": "ענו עם מספר ואגיד לכם כשלמישהו שאתם מכירים יהיה הספר.",
   "📚 From people you know:": "📚 מאנשים שאתם מכירים:",
   "Sure! I'll write in English. I always answer in the language you write in.": "בטח! אכתוב לכם בעברית. אני תמיד עונה בשפה שבה כותבים לי.",
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "סליחה על הבלבול! אכתוב לכם בעברית. אני תמיד עונה בשפה שבה כותבים לי.",

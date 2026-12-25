@@ -11,7 +11,7 @@ const { DAILY_CHATS, converse, whenIsIt } = await import('../server/agent/chat.j
 const { classifyMessage } = await import('../server/agent/interpret.js');
 
 const NIGHT = new Date('2026-12-24T22:59:00Z'); // already Friday in Israel
-function chat(intent = 'chat', state = {}) {
+function chat(intent = 'chat', state = {}, extra = {}) {
   const c = { intent, asked: [], classified: [], kinds: [], searched: [], now: NIGHT, answer: 'An answer.', state: () => state };
   const deps = {
     loadState: async () => state, saveState: async (_u, s) => { state = JSON.parse(JSON.stringify(s)); }, record: async (_u, e) => c.kinds.push(e.kind),
@@ -19,6 +19,7 @@ function chat(intent = 'chat', state = {}) {
     classify: async (t, _a, talk) => { c.classified.push(talk); return { intent: c.intent, title: '' }; },
     converse: async (text, about) => { c.asked.push({ text, ...about }); return c.answer; },
     findBooks: async (_u, q) => { c.searched.push(q.title); return { mine: [], elsewhere: 0 }; },
+    ...extra,
   };
   c.say = async (text, more = {}) => (await handleMessage({ user: { id: 'u', email: 'd@x.com', full_name: 'Dana Levi', phone_number: '+972541234567' }, text, ...more }, deps)).replies[0];
   return c;
@@ -87,4 +88,39 @@ test('"who has that?" after talking about a book is that book', async () => {
   c.intent = 'find_book'; // no title: he asks which
   assert.equal(await c.say('who has that?'), 'An answer.');
   assert.deepEqual([c.searched, c.classified[1][0].q], [[], 'is Piranesi any good?']);
+});
+
+test('when no friend has a book that fits, he names some from the web with Amazon links', async () => {
+  const { amazonLink, inCatalogue, searchBeyond } = await import('../server/agent/beyond.js');
+  const wishes = [];
+  const c = chat('recommend', {}, {
+    availableBooks: async () => ({ total: 1, books: [{ book_id: 'b', title: 'Emma', author: 'Jane Austen', owner: 'Sam' }] }),
+    pickBooks: async () => [],
+    wishes: async () => wishes, addWish: async (_u, w) => { wishes.push(w); },
+    beyond: async (_u, text, talk) => { c.further = { text, talk }; return c.none ? [] : [{ title: 'The Soul of an Octopus: A Surprising Exploration', author: 'Sy Montgomery', why: 'Life with octopuses' }, { title: 'Other Minds', author: 'Peter Godfrey-Smith', why: '' }]; },
+  });
+  const reply = await c.say('What book can I read to learn about octopuses');
+  assert.equal(reply, `Nobody you know has a good match yet, but these are worth a look:
+
+1. The Soul of an Octopus by Sy Montgomery: Life with octopuses
+https://www.amazon.com/s?k=The+Soul+of+an+Octopus+Sy+Montgomery&i=stripbooks
+
+2. Other Minds by Peter Godfrey-Smith
+https://www.amazon.com/s?k=Other+Minds+Peter+Godfrey+Smith&i=stripbooks
+
+Reply with a number and I'll tell you when someone you know has it.`);
+  assert.equal(await c.say('2'), "✓ I'll tell you when someone you know has Other Minds.");
+  assert.deepEqual(wishes, [{ title: 'Other Minds', author: 'Peter Godfrey-Smith' }]);
+  assert.match(c.state().talk[0].a, /2\. Other Minds/); // "who wrote the second one?"
+  c.none = true;
+  assert.match(await c.say('something about left-handed snails'), /^I didn't find a good match/);
+  assert.equal(c.further.talk.length, 1);
+
+  const found = await searchBeyond('octopuses', { lang: 'en' }, { llm: async () => 'title | author | why\n1. **Other Minds** | Peter Godfrey-Smith | Smart, 4.0 on Goodreads https://x.y\nHope this helps!' });
+  assert.deepEqual(found, [{ title: 'Other Minds', author: 'Peter Godfrey-Smith', why: 'Smart, 4.0 on Goodreads' }]);
+  const two = [{ title: 'Other Minds' }, { title: 'Made Up' }];
+  assert.deepEqual(await inCatalogue(two, async () => [{ title: 'X', matches: [{ title: 'Other Minds: The Octopus' }] }, { title: 'Made in China' }]), [two[0]]);
+  assert.equal((await inCatalogue(two, async () => [{ found: false }, { found: false }])).length, 2);
+  assert.match(amazonLink("L'été", 'A & B'), /k=L%27%C3%A9t%C3%A9\+A\+B&/);
+  assert.equal(await converse('where can I buy it?', { lang: 'en', when: '' }, { llm: async () => 'Here you go:\n[[Other Minds | Peter Godfrey-Smith]]' }), 'Here you go:\nhttps://www.amazon.com/s?k=Other+Minds+Peter+Godfrey+Smith&i=stripbooks');
 });

@@ -285,6 +285,8 @@ export const AR = {
   "Want me to tell you when one of them does?": "هل تريد أن أخبرك عندما يتوفر لدى أحدهم؟",
   "{title} isn't free anymore. I'll keep looking.": "{title} لم يعد متاحًا. سأواصل البحث.",
   "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "لم أجد كتابًا مناسبًا بين الكتب التي يمكنك استعارتها. اكتب \"الكتب\" لرؤيتها كلها.",
+  "Nobody you know has a good match yet, but these are worth a look:": "لا أحد تعرفه لديه كتاب مناسب بعد، لكن هذه تستحق نظرة:",
+  "Reply with a number and I'll tell you when someone you know has it.": "أجب برقم وسأخبرك عندما يكون الكتاب لدى أحد تعرفه.",
   "📚 From people you know:": "📚 من أشخاص تعرفهم:",
   "Sure! I'll write in English. I always answer in the language you write in.": "بالتأكيد! سأكتب لك بالعربية. أجيب دائمًا باللغة التي تكتب بها.",
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "عذرًا على ذلك! سأكتب لك بالعربية. أجيب دائمًا باللغة التي تكتب بها.",
