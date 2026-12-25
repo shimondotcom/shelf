@@ -315,4 +315,18 @@ export const ZH = {
   // When someone says he got it wrong (feedback.js)
   "Sorry about that. What did you expect me to do?": "抱歉。你希望我怎么做？",
   "Thanks for telling me. I've noted it, so I can do better.": "谢谢你告诉我。我记下来了，好做得更好。",
+
+  // Good news (cheer.js)
+  "Great pick!": "选得好！",
+  "Lovely one!": "好书！",
+  "Good taste!": "有品位！",
+  "Your shelf is looking great!": "你的书架真棒！",
+  "What a collection!": "好丰富的收藏！",
+  "Happy lending!": "借书愉快！",
+  "Welcome home, book!": "欢迎回家，小书！",
+  "You're a great borrower!": "借书给你真放心！",
+  "That's kind of you!": "你真好！",
+  "You just made someone's day!": "你让某个人开心了一整天！",
+  "Fingers crossed!": "希望能成！",
+  "Hooray!": "太好了！",
 };

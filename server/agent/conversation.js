@@ -42,6 +42,7 @@ import { readCommand, handleCommand, inviteNudge } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
 import { handleRecommend } from './recommend.js';
 import { reaction, thanksReaction } from './react.js';
+import { warm } from './cheer.js';
 import { askExpected, complains, noteExpected } from './feedback.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
@@ -318,8 +319,8 @@ export async function handlePhoto(user, images, deps, state) {
   const addedBare = added.filter((b) => b.needs_isbn);
   const lines = [];
   const titles = (books) => books.map((b) => short(b.title)).join(', ');
-  if (addedFull.length === 1) lines.push(say(lang, '✓ Added {titles}.', { titles: titles(addedFull) }));
-  else if (addedFull.length) lines.push(sayN(lang, addedFull.length, '✓ Added {count} book: {titles}.', '✓ Added {count} books: {titles}.', { titles: titles(addedFull) }));
+  if (addedFull.length === 1) lines.push(warm(lang, say(lang, '✓ Added {titles}.', { titles: titles(addedFull) }), 'added', titles(addedFull)));
+  else if (addedFull.length) lines.push(warm(lang, sayN(lang, addedFull.length, '✓ Added {count} book: {titles}.', '✓ Added {count} books: {titles}.', { titles: titles(addedFull) }), 'added_many', titles(addedFull)));
   if (addedBare.length) lines.push(say(lang, '✓ Added {titles} from the photo (no catalogue details yet; a photo of the back fills them in).', { titles: titles(addedBare) }));
   if (filled.length) lines.push(say(lang, '✓ Filled in details for {titles}.', { titles: titles(filled) }));
   if (dupes.length === 1 && found.length === 1) lines.push(say(lang, '{title} is already on your shelf.', { title: short(dupes[0].title) }));
@@ -412,7 +413,7 @@ export async function handleConfirmation(user, text, deps, state) {
   const leftover = [...stillPending, ...failed.map((b) => ({ guess: { title: b.title, author: b.author }, match: b }))];
 
   const parts = [];
-  if (added.length) parts.push(say(lang, '✓ Added {titles}.', { titles: added.map((b) => short(b.title)).join(', ') }));
+  if (added.length) parts.push(warm(lang, say(lang, '✓ Added {titles}.', { titles: added.map((b) => short(b.title)).join(', ') }), added.length > 1 ? 'added_many' : 'added', added[0].title));
   if (skipped && !added.length) parts.push(say(lang, skipped === 1 ? 'Skipped that one.' : 'Skipped those.'));
   if (failed.length) parts.push(say(lang, failed.length === 1 ? "I couldn't save {titles}. I'll keep it on the list." : "I couldn't save {titles}. I'll keep them on the list.", { titles: list(failed, lang) }));
   const owned = added.length && deps.existingBooks ? (await deps.existingBooks(user)).length : null;

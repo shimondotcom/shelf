@@ -213,12 +213,12 @@ test('one book is one short message, with no link and no tip for people who know
   deps.friendInvite = async () => ({ message: 'https://shelf.is/join/ABCDEFGH' });
   deps.people = async () => ({ friends, groups: [] });
   const send = async (id) => (await handleMessage({ user: { id }, images: [{ url: 'x' }] }, deps)).replies;
-  assert.deepEqual(await send('u1'), ['✓ Added Piranesi. 📚 You have 21 books on your shelf.']);
+  assert.deepEqual(await send('u1'), ['✓ Added Piranesi. Good taste! 😎 📚 You have 21 books on your shelf.']);
   [books, friends] = [[], ['Sam']];
-  assert.deepEqual(await send('u2'), ['✓ Added Piranesi. 📚 You have 1 book on your shelf.']);
+  assert.deepEqual(await send('u2'), ['✓ Added Piranesi. Good taste! 😎 📚 You have 1 book on your shelf.']);
   friends = [];
-  assert.deepEqual(await send('u3'), ['✓ Added Piranesi. 📚 You have 1 book on your shelf.\n\nWant friends to see your books? Text "invite".']);
-  assert.deepEqual(await send('u3'), ['✓ Added Piranesi. 📚 You have 1 book on your shelf.']);
+  assert.deepEqual(await send('u3'), ['✓ Added Piranesi. Good taste! 😎 📚 You have 1 book on your shelf.\n\nWant friends to see your books? Text "invite".']);
+  assert.deepEqual(await send('u3'), ['✓ Added Piranesi. Good taste! 😎 📚 You have 1 book on your shelf.']);
   books = [{ id: 'b', title: 'Piranesi', author: 'Susanna Clarke' }];
   assert.deepEqual(await send('u3'), ['Piranesi is already on your shelf.']);
 });

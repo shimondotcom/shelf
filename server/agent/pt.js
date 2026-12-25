@@ -315,4 +315,18 @@ export const PT = {
   // When someone says he got it wrong (feedback.js)
   "Sorry about that. What did you expect me to do?": "Desculpe. O que você esperava que eu fizesse?",
   "Thanks for telling me. I've noted it, so I can do better.": "Obrigado por me dizer. Anotei para melhorar.",
+
+  // Good news (cheer.js)
+  "Great pick!": "Ótima escolha!",
+  "Lovely one!": "Que livro lindo!",
+  "Good taste!": "Bom gosto!",
+  "Your shelf is looking great!": "Sua estante está linda!",
+  "What a collection!": "Que coleção!",
+  "Happy lending!": "Bom empréstimo!",
+  "Welcome home, book!": "Bem-vindo de volta, livro!",
+  "You're a great borrower!": "Dá gosto emprestar livros para você!",
+  "That's kind of you!": "Que gentileza!",
+  "You just made someone's day!": "Você acabou de alegrar o dia de alguém!",
+  "Fingers crossed!": "Dedos cruzados!",
+  "Hooray!": "Oba!",
 };

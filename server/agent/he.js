@@ -315,4 +315,18 @@ export const HE = {
   // When someone says he got it wrong (feedback.js)
   "Sorry about that. What did you expect me to do?": "סליחה על זה. למה ציפיתם ממני?",
   "Thanks for telling me. I've noted it, so I can do better.": "תודה שאמרתם לי. רשמתי את זה כדי להשתפר.",
+
+  // Good news (cheer.js)
+  "Great pick!": "בחירה מעולה!",
+  "Lovely one!": "איזה ספר יפה!",
+  "Good taste!": "יש לכם טעם טוב!",
+  "Your shelf is looking great!": "המדף שלכם נראה נהדר!",
+  "What a collection!": "איזה אוסף!",
+  "Happy lending!": "השאלה נעימה!",
+  "Welcome home, book!": "ברוך השב, ספר!",
+  "You're a great borrower!": "אתם שואלים למופת!",
+  "That's kind of you!": "איזה יופי מצדכם!",
+  "You just made someone's day!": "שימחתם מישהו היום!",
+  "Fingers crossed!": "מחזיקים אצבעות!",
+  "Hooray!": "איזה כיף!",
 };

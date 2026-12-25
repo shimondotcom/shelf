@@ -60,3 +60,13 @@ test('a complaint is not a title, and the page still counts after it', async () 
   await c.say("that's wrong");
   assert.match((await c.say('100'))[0], /page 100 of 400/);
 });
+
+test('good news ends on a happy note, in every language', async () => {
+  const { warm } = await import('../server/agent/cheer.js');
+  for (const lang of ['en', 'he', 'ar', 'es', 'fr', 'de', 'hi', 'pt', 'zh']) {
+    const line = warm(lang, '✓', 'got_back');
+    assert.match(line, /^✓ .+ 📖$/u);
+    if (lang !== 'en') assert.doesNotMatch(line, /Welcome home/);
+  }
+  assert.notEqual(warm('en', '✓', 'added', 'Dune'), warm('en', '✓', 'added', 'Piranesi'));
+});
