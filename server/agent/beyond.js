@@ -7,6 +7,7 @@ import { searchLLM } from '../llm.js';
 import { LANGUAGE } from './explain.js';
 import { say } from './lang.js';
 import { FAMILY } from './persona.js';
+import { transcript } from './talk.js';
 
 const words = (s) => String(s || '').normalize('NFKC').replace(/’/g, "'").replace(/[^\p{L}\p{M}\p{N}']+/gu, ' ').trim();
 const main = (title) => String(title || '').split(/[:(]/)[0].trim();
@@ -21,7 +22,7 @@ export async function searchBeyond(message, { lang, talk = [] }, { llm = searchL
     prompt: `You are a well-read librarian. Someone asked for a book to read, and none of their friends has one that fits.
 ${talk.length ? `
 The conversation so far:
-${talk.map((t) => `Them: ${t.q}\nYou: ${t.a}`).join('\n')}
+${transcript(talk)}
 ` : ''}
 Their message:
 """${message}"""

@@ -3,31 +3,27 @@
 // date and time where they live, and searches the web for whatever may have changed, so it
 // doesn't guess.
 //
-// It gets the message, the time and the last few turns of this small talk, which is kept in
-// state.talk for an hour so "and tomorrow?" works. Never their name, books or friends: other
-// replies, which can have those in them, aren't part of it.
+// It gets the message, the time and the last hour of the conversation (talk.js). Never their
+// name, books or friends: replies that can have those in them are only described.
 import { searchLLM } from '../llm.js';
 import { zoneOf, sureZone } from '../shared/nudges.js';
 import { LANGUAGE, facts } from './explain.js';
 import { say } from './lang.js';
+import { addTurn, talkSoFar, transcript } from './talk.js';
 import { amazonLink } from './beyond.js';
 import { CHARACTER, FAMILY, notHere } from './persona.js';
 
-const HOUR = 3600000;
-const TURNS = 3;
 // Fair use: each answer, and most of all each search, costs money.
 export const DAILY_CHATS = 50;
 
-export const talkSoFar = (state, now = Date.now()) => (state.talk || []).filter((t) => now - t.at < HOUR);
 
 // The daily count also covers looking for books on the web (beyond.js).
 const dayOf = (now) => now.toISOString().slice(0, 10);
 const usedToday = (state, now) => (state.chats?.day === dayOf(now) ? state.chats.n : 0);
 export const chatsLeft = (state, now) => usedToday(state, now) < DAILY_CHATS;
 export const remember = (state, q, a, now) => ({
-  ...state,
+  ...addTurn(state, { q, a }, now.getTime()),
   chats: { day: dayOf(now), n: usedToday(state, now) + 1 },
-  talk: [...talkSoFar(state, now.getTime()), { q: q.slice(0, 300), a: a.slice(0, 600), at: now.getTime() }].slice(-TURNS),
 });
 
 const clock = (timeZone, now) => new Intl.DateTimeFormat('en-GB', { timeZone, dateStyle: 'full', timeStyle: 'short' }).format(now);
@@ -42,7 +38,7 @@ const UNCLEAR = 'UNCLEAR';
 const NOT_HERE = 'NOT_HERE'; // asking for something adult
 
 // The answer, or null when the message makes no sense even to the model.
-export async function converse(message, { lang, when, talk = [] }, { llm = searchLLM } = {}) {
+export async function converse(message, { lang, when, talk = [], quote = null }, { llm = searchLLM } = {}) {
   const reply = await llm({
     prompt: `You are Dewey 🤓, the librarian of Shelf, chatting on WhatsApp. You are warm, quick and well read, and you happily answer ordinary questions too. You are an AI, and say so if asked.
 
@@ -53,13 +49,16 @@ ${FAMILY}
 ${when}
 ${talk.length ? `
 The conversation so far:
-${talk.map((t) => `Them: ${t.q}\nYou: ${t.a}`).join('\n')}
+${transcript(talk)}
+` : ''}${quote ? `
+Their message is a reply to ${quote.a ? `your message "${quote.a}"` : `what they had written earlier: "${quote.q}"`}
 ` : ''}
 Their message:
 """${message}"""
 
 Answer it:
 - In ${LANGUAGE[lang] || LANGUAGE.en}. Give the answer first, in one to three short sentences. If they ask for several books or things, give at most three, one per line, each starting with "• ".
+- If it only points back ("and?", "well?", "answer me", "why did you say that"), it is about the conversation so far: answer the last thing they asked that wasn't really answered. If they ask why you said something, tell them honestly in a few words, and answer what you had missed. Never reply with an unrelated fact or change the subject.
 - Plain text: no headings, no markdown, no links or lists of sources, no greeting, and at most one emoji. Don't end with an offer or a question unless you need one.
 - Search the web for anything that is recent or may have changed: new and upcoming books, bestsellers, prizes, news, weather, prices, opening hours, sport. Check the dates in what you find against today's date. If nothing came out on the very day they ask about, say so and give the closest you found, with its date. Never fill a gap from memory: if you can't find it, say so.
 - About a particular book, answer like someone who follows readers everywhere: what it is about without spoilers, what readers liked and didn't, and the average rating with its source and number of ratings when you find one. Similar books: say in a few words why each fits. Always in your own words; never copy a review or a description.
@@ -82,12 +81,12 @@ ${facts()}
 }
 
 // Null when he has no sensible answer.
-export async function handleChat(user, words, deps, state) {
+export async function handleChat(user, words, deps, state, quote = null) {
   const { lang } = user;
   const now = deps.now?.() || new Date();
   if (!chatsLeft(state, now)) return { kind: 'chat', state, replies: [say(lang, "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.")] };
   const talk = talkSoFar(state, now.getTime());
-  const reply = await deps.converse(words, { lang, when: whenIsIt(user, now), talk }).catch((e) => { console.error('agent converse', e.message); return null; });
+  const reply = await deps.converse(words, { lang, when: whenIsIt(user, now), talk, quote }).catch((e) => { console.error('agent converse', e.message); return null; });
   if (!reply) return null;
   return { kind: 'chat', state: remember(state, words, reply, now), replies: [reply] };
 }

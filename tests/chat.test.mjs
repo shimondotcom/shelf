@@ -16,7 +16,7 @@ function chat(intent = 'chat', state = {}, extra = {}) {
   const deps = {
     loadState: async () => state, saveState: async (_u, s) => { state = JSON.parse(JSON.stringify(s)); }, record: async (_u, e) => c.kinds.push(e.kind),
     now: () => c.now,
-    classify: async (t, _a, talk) => { c.classified.push(talk); return { intent: c.intent, title: '' }; },
+    classify: async (t, a, talk, quote) => { c.classified.push(talk); if (c.classify) return { title: '', ...await c.classify(t, a, talk, quote) }; return { intent: c.intent, title: '' }; },
     converse: async (text, about) => { c.asked.push({ text, ...about }); return c.answer; },
     findBooks: async (_u, q) => { c.searched.push(q.title); return { mine: [], elsewhere: 0 }; },
     ...extra,
@@ -136,4 +136,72 @@ test('adult content is not in his library, and he never searches for it', async 
   assert.match(await m.say('something really dirty please'), no);
   assert.match(await converse('x y', { lang: 'en', when: '' }, { llm: async ({ prompt }) => { assert.match(prompt, /inside voices[\s\S]*PG-13/); return 'NOT_HERE.'; } }), no);
   for (const t of ['Popcorn', 'a romance novel', 'Middlesex', 'heroic tales']) assert.ok(!isAdult(t), t);
+});
+
+test('he picks an earlier question back up', async () => {
+  const OCTO = 'What book can I read about octopuses';
+  let picks = [];
+  const c = chat('recommend', {}, {
+    availableBooks: async () => ({ total: 1, books: [{ book_id: 'b', title: 'Emma', author: 'Jane Austen', owner: 'Samantha' }] }), pickBooks: async (m) => { picks.push(m); return []; },
+    beyond: async () => (picks.length > 1 ? [{ title: 'Other Minds', author: 'P', why: '' }] : []), askedBefore: async (_u, r) => (r.startsWith('I didn') ? OCTO : ''),
+  });
+  let next = {};
+  const seen = [];
+  const reply = { recommend: { intent: 'recommend' }, again: { intent: 'continue', request: OCTO } };
+  c.classify = async (t, _a, talk, quote) => { seen.push({ t, talk, quote }); return t === OCTO ? reply.recommend : next; };
+  assert.match(await c.say(OCTO), /^I didn't find/);
+  next = reply.again;
+  for (const [text, quote, as] of [['And?', { text: 'I didn\'t find a good match among the books you can borrow.', mine: false }, { q: OCTO }], ['Respond to this', { text: OCTO, mine: true }, { q: OCTO }], ['So can you respond pls', null, null]]) {
+    seen.length = 0;
+    assert.match(await c.say(text, { quote }), /1\. Other Minds/, text);
+    assert.deepEqual([seen[0].t, seen[0].quote, seen[1].t], [text, as, OCTO]);
+  }
+  assert.equal(picks.at(-1), OCTO);
+  // After "What did you expect me to do?" he does it, too.
+  next = { intent: 'complaint' };
+  assert.match(await c.say('hmm you keep missing it'), /What did you expect/);
+  next = reply.again;
+  assert.match(await c.say('answer my question'), /1\. Other Minds/);
+  // Nothing to go back to: he answers from the conversation, and never loops.
+  next = { intent: 'continue', request: '' };
+  assert.equal(await c.say('so?'), 'An answer.');
+  next = { intent: 'continue', request: 'so?' };
+  assert.equal(await c.say('so?'), 'An answer.');
+});
+
+test('what the model sees of a conversation never has names or books from his replies', async () => {
+  const { transcript } = await import('../server/agent/talk.js');
+  const c = chat('recommend', {}, {
+    availableBooks: async () => ({ total: 1, books: [{ book_id: 'b', title: 'Emma', author: 'Jane Austen', owner: 'Samantha' }] }), pickBooks: async (_m, b) => [{ book: b[0], why: '' }],
+  });
+  assert.match(await c.say('something funny please'), /Samantha/);
+  c.intent = 'chat';
+  await c.say('and what is the capital of Peru');
+  const talk = c.state().talk;
+  assert.equal(transcript(talk), 'Them: something funny please\nYou: (suggested books their friends can lend)\nThem: and what is the capital of Peru\nYou: An answer.');
+  let prompt;
+  const llm = async (q) => { prompt = q.prompt; return { intent: 'chat' }; };
+  await classifyMessage('and?', { llm, talk, quote: { q: 'something funny please' } });
+  assert.match(prompt, /earlier message of theirs[^]*"something funny please"/);
+  assert.doesNotMatch(prompt, /Samantha|Emma/);
+  await converse('and?', { lang: 'en', when: '', talk, quote: { q: 'x', a: 'An answer.' } }, { llm: async (q) => { prompt = q.prompt; return 'ok'; } });
+  assert.match(prompt, /reply to your message "An answer\."/);
+});
+
+test('a swiped-on message is read only from this chat', async () => {
+  const { parseInbound, quotedMessage } = await import('../server/agent/channels/twilio.js');
+  const sid = `SM${'a'.repeat(32)}`;
+  const inbound = parseInbound({ From: 'whatsapp:+1', To: 'whatsapp:+2', Body: 'And?', OriginalRepliedMessageSid: sid });
+  const real = globalThis.fetch;
+  let m;
+  globalThis.fetch = async () => new Response(JSON.stringify(m));
+  try {
+    m = { from: 'whatsapp:+1', to: 'whatsapp:+2', body: 'Hi' };
+    assert.deepEqual(await quotedMessage(inbound), { text: 'Hi', mine: true });
+    m = { from: 'whatsapp:+2', to: 'whatsapp:+1', body: 'Hello' };
+    assert.deepEqual(await quotedMessage(inbound), { text: 'Hello', mine: false });
+    m = { from: 'whatsapp:+2', to: 'whatsapp:+9', body: 'secret' };
+    assert.equal(await quotedMessage(inbound), null);
+    assert.equal(await quotedMessage({ ...inbound, replyTo: '../x' }), null);
+  } finally { globalThis.fetch = real; }
 });

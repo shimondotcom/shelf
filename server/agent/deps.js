@@ -19,7 +19,7 @@ import { converse } from './chat.js';
 import { pickBooks } from './recommend.js';
 import { inCatalogue, searchBeyond } from './beyond.js';
 import { byTitle } from './tasks.js';
-import { learnRow } from './learn.js';
+import { learnRow, scrub } from './learn.js';
 import { areFriends, currencyFor, depositsEnabled, money } from '../shared/deposits.js';
 
 setRegistry(handlers);
@@ -151,7 +151,7 @@ export const shelfDeps = {
   },
 
   interpret: (text, pending, dupes) => interpretReply(text, pending, dupes),
-  classify: (text, asked, talk) => classifyMessage(text, { asked, talk }),
+  classify: (text, asked, talk, quote) => classifyMessage(text, { asked, talk, quote }),
   converse: (text, about) => converse(text, about),
   explain: (text, lang) => explain(text, lang),
   readIdea: (text, lang, known) => readIdea(text, lang, known),
@@ -261,6 +261,13 @@ export const shelfDeps = {
 
   async saveState(user, state) {
     await db.User.update(user.id, { agent_state: state });
+  },
+
+  // What they had written when he answered `reply`, a message of his they swiped on.
+  async askedBefore(user, reply) {
+    const rows = await db.DeweyEvent.filter({ user_email: user.email.toLowerCase() }, '-created_date', 200);
+    const start = scrub(reply).slice(0, 80);
+    return (start && rows.find((r) => r.said && r.reply?.includes(start))?.said) || '';
   },
 
   // Never lets a note about the conversation get in the way of it.

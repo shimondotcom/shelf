@@ -47,7 +47,8 @@ import { reaction, thanksReaction } from './react.js';
 import { warm } from './cheer.js';
 import { askExpected, complains, noteExpected } from './feedback.js';
 import { handleIdea } from './ideas.js';
-import { handleChat, talkSoFar } from './chat.js';
+import { handleChat } from './chat.js';
+import { noteTurn, readQuote, talkSoFar } from './talk.js';
 import { isAdult, notHere } from './persona.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
@@ -535,7 +536,7 @@ const VAGUE = /^(?:(?:something|anything|some|a (?:good|great|nice|new|fun|funny
 const NOT_AN_ANSWER = /^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה|yes|yeah|cool|great|wow|nice|כן|מעולה|איזה יופי)[.!? ]*$/i;
 const NOT_A_TITLE = /[?？؟]|^(?:how|what|why|where|when|who|is|are|do|does|can|i|i'm|איך|מה|למה|איפה|מתי|מי|אני|האם|cómo|por qué|comment|pourquoi|كيف|لماذا|क्या|कैसे)(?=\s|$)|怎么|为什么/i;
 
-export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '' }, deps) {
+export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '', quote = null }, deps) {
   const state = (await deps.loadState(who)) || {};
   // Older versions kept already-owned books on the pending list; they're skipped now.
   if (state.pending) state.pending = state.pending.filter((p) => !p.duplicate);
@@ -638,15 +639,18 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // Everything else, in their own words: a question, a loan, a change to their shelf.
   // Returns true when it's something Dewey can do.
   let understood = false;
-  const understand = async (words) => {
+  const quoted = images.length ? null : await readQuote(quote, user, state, deps);
+  const understand = async (words, again = false) => {
     understood = true;
-    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : '', talkSoFar(state, deps.now?.().getTime())).catch((e) => { console.error('agent classify', e.message); return null; });
+    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : '', talkSoFar(state, deps.now?.().getTime()), again ? null : quoted).catch((e) => { console.error('agent classify', e.message); return null; });
     // Words detectLang doesn't know: the model says which language they're in.
     if (!known && !names && LANGS.includes(c?.written_in) && !detectLang(words)) lang = state.lang = user.lang = c.written_in;
+    // "And?", "respond to this": what they had asked before, as if they had just written it.
+    if (c?.intent === 'continue' && c.request?.trim() && !again) return understand(c.request.trim().slice(0, 500), true);
     const found = { about: null, wanted: null, command: null, doing: null };
     // Everything else: small talk and questions about the world (chat.js).
     const chat = async () => {
-      const answer = deps.converse ? await handleChat(user, words, deps, { ...state, reading: lastRead }) : null;
+      const answer = deps.converse ? await handleChat(user, words, deps, { ...state, reading: lastRead }, again ? null : quoted) : null;
       if (answer) found.doing = () => answer;
     };
     if (task && deps.doTask && canRedate(task, c)) found.doing = () => redate(user, c, deps, { ...state, task });
@@ -677,7 +681,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.joinByCode && c?.intent === 'invite') found.command = { type: 'invite' };
     else if (deps.joinByCode && c?.intent === 'start_group') found.command = { type: 'start_group', name: String(c.group_name || '').trim().slice(0, 60) };
     // The answer to "What did you expect me to do?" is noted, not chatted about.
-    else if (c?.intent === 'chat' || (c?.intent === 'other' && !looked && !expecting)) await chat();
+    else if (c?.intent === 'chat' || c?.intent === 'continue' || (c?.intent === 'other' && !looked && !expecting)) await chat();
     if (!found.doing && !found.wanted && !found.command) return false;
     ({ doing, wanted, command } = found);
     return true;
@@ -751,6 +755,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     const books = deps.existingBooks ? await deps.existingBooks(user) : [];
     if (!books.length) out = { state: { ...out.state, offered_lend: true }, replies: addLine(out.replies, offerLend(lang)) };
   }
+  out.state = noteTurn(out.state, out.words ?? written, kind, deps.now?.().getTime());
   await deps.saveState(user, { ...out.state, updated_at: new Date().toISOString() });
   if (deps.record) {
     await deps.record(user, { kind, text: out.words ?? written, wanted: out.idea || (kind === 'find_none' ? wanted?.title : ''), photos: images.length, voice: !!audio, replies: out.replies });
