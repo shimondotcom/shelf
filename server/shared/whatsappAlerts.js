@@ -3,7 +3,7 @@ import { deweyEnabled, isPhoneOnly } from "./whatsapp.js";
 import { userLang } from "./emailLanguage.js";
 import { isRtl, translator } from "./emailText.js";
 import { link } from "./emailLayout.js";
-import { TEMPLATES, LANGS, templateName, templateContent } from "./whatsappTemplates.js";
+import { TEMPLATES, LANGS, templateName, templateContent, chatBody, chatName } from "./whatsappTemplates.js";
 const hasInbox = (email) => !!email && !isPhoneOnly(email);
 const CHANNELS = ["both", "whatsapp", "email"];
 const alertChannel = (user) => !hasInbox(user?.email) ? "whatsapp" : CHANNELS.includes(user.alert_channel) ? user.alert_channel : "both";
@@ -55,23 +55,43 @@ async function alertContact(api, email, { asked = false } = {}) {
   return { ...contact, channel: alertChannel(user), lang: user.locale ? userLang(user) : contact.lang || "en" };
 }
 const templateLang = (kind, lang) => TEMPLATES[kind][lang] ? lang : "en";
+async function madeOnce(name, content) {
+  const found = await findTemplate(name);
+  if (found?.sid) return found.sid;
+  const { sid } = await twilioContent("POST", "/Content", content);
+  if (known && sid) known[name] = { sid, approved: false };
+  return sid;
+}
+const variables = (kind, list, lang) => Object.fromEntries(list.map((v, i) => {
+  const inButton = TEMPLATES[kind].buttons?.some(([id]) => id.includes(`{{${i + 1}}}`));
+  return [String(i + 1), inButton ? String(v) : cleanVar(v, lang)];
+}));
+async function chatMessage(kind, list, lang) {
+  const vars = variables(kind, list, lang);
+  if (!TEMPLATES[kind].buttons) return { body: chatBody(kind, lang).replace(/\{\{(\d+)\}\}/g, (_, n) => vars[n]) };
+  try {
+    const contentSid = await madeOnce(chatName(kind, lang), templateContent(kind, lang, { chat: true }));
+    return contentSid ? { contentSid, contentVariables: vars } : null;
+  } catch (e) {
+    console.error("WhatsApp chat message", kind, e?.message);
+    return null;
+  }
+}
 async function sendTemplate(contact, kind, values) {
   const lang = templateLang(kind, contact.lang);
   const list = typeof values === "function" ? values(lang) : values;
-  const found = await findTemplate(templateName(kind, lang));
-  let sid = found?.sid;
-  if (!sid && TEMPLATES[kind].sessionOnly) {
-    sid = (await twilioContent("POST", "/Content", templateContent(kind, lang))).sid;
-    if (known && sid) known[templateName(kind, lang)] = { sid, approved: false };
+  const to = { to: contact.address, from: contact.sender };
+  if (!TEMPLATES[kind].sessionOnly && contact.last_inbound_at && inSession(contact)) {
+    const message = await chatMessage(kind, list, lang);
+    if (message) return sendMessage({ ...to, ...message });
   }
-  if (!sid) throw new Error(`template ${templateName(kind, lang)} isn't set up in Twilio`);
-  if (!found?.approved && !inSession(contact)) throw new Error(`template ${templateName(kind, lang)} isn't approved yet`);
-  if (found?.approved && found.marketing && /^whatsapp:\+1/.test(contact.address)) throw new Error(`template ${templateName(kind, lang)} is marketing, not delivered to +1 numbers`);
-  const vars = Object.fromEntries(list.map((v, i) => {
-    const inButton = TEMPLATES[kind].buttons?.some(([id]) => id.includes(`{{${i + 1}}}`));
-    return [String(i + 1), inButton ? String(v) : cleanVar(v, lang)];
-  }));
-  return sendMessage({ to: contact.address, from: contact.sender, contentSid: sid, contentVariables: vars });
+  const name = templateName(kind, lang);
+  const found = await findTemplate(name);
+  const sid = TEMPLATES[kind].sessionOnly ? await madeOnce(name, templateContent(kind, lang)) : found?.sid;
+  if (!sid) throw new Error(`template ${name} isn't set up in Twilio`);
+  if (!found?.approved && !inSession(contact)) throw new Error(`template ${name} isn't approved yet`);
+  if (found?.approved && found.marketing && /^whatsapp:\+1/.test(contact.address)) throw new Error(`template ${name} is marketing, not delivered to +1 numbers`);
+  return sendMessage({ ...to, contentSid: sid, contentVariables: variables(kind, list, lang) });
 }
 async function sendAlert(api, email, kind, values, { key, text = null, recentText = null, asked = false }) {
   if (!twilioConfigured()) return false;
