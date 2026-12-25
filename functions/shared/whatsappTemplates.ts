@@ -80,6 +80,14 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. You asked me to tell you when \"{{1}}\" is available to borrow again, and now it is. You can request it at {{2}} on Shelf.",
     he: "היי, כאן דיואי מ-Shelf. ביקשתם שאודיע לכם כשאפשר יהיה שוב לשאול את \"{{1}}\", ועכשיו אפשר. אפשר לבקש את הספר בכתובת {{2}} באתר.",
   },
+  // Someone asked to be friends (functions/shared/friends.ts).
+  friend_request: {
+    version: 1,
+    samples: ["Noa Levi", "request"],
+    buttons: [["friend:accept:{{2}}", { en: "Accept", he: "לאשר" }], ["friend:decline:{{2}}", { en: "Decline", he: "לדחות" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} wants to be your friend on Shelf. If you accept, you'll see each other's books. Would you like to accept?",
+    he: "היי, כאן דיואי מ-Shelf. התקבלה בקשת חברות מ-{{1}}. אם תאשרו, תוכלו לראות זה את הספרים של זה. לאשר?",
+  },
   // A friend or group invite was used (server/agent/invite.js).
   invite_joined: {
     version: 1,

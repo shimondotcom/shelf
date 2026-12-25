@@ -249,4 +249,6 @@ export const HE = {
   '✓ {title} is off your shelf.': '✓ {title} כבר לא על המדף שלכם.',
   '✓ {title} is only for you now. To lend it again, text me that people can borrow it.': '✓ {title} רק שלכם עכשיו. כדי להשאיל אותו שוב, כתבו לי שאפשר לשאול אותו.',
   '✓ People can borrow {title} again.': '✓ אפשר שוב לשאול את {title}.',
+  '✓ You and {name} are friends now, and can see each other\'s books.': '✓ אתם ו-{name} חברים עכשיו, ואפשר לראות זה את הספרים של זה.',
+  'OK, {name} won\'t see your books.': 'בסדר, הספרים שלכם לא יוצגו ל-{name}.',
 };

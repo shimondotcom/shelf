@@ -249,4 +249,6 @@ export const HI = {
   '✓ {title} is off your shelf.': '✓ {title} अब आपकी शेल्फ़ पर नहीं है।',
   '✓ {title} is only for you now. To lend it again, text me that people can borrow it.': '✓ {title} अब सिर्फ़ आपके लिए है। फिर से उधार देने के लिए मुझे लिखें कि लोग इसे ले सकते हैं।',
   '✓ People can borrow {title} again.': '✓ लोग {title} फिर से उधार ले सकते हैं।',
+  '✓ You and {name} are friends now, and can see each other\'s books.': '✓ आप और {name} अब दोस्त हैं और एक-दूसरे की किताबें देख सकते हैं।',
+  'OK, {name} won\'t see your books.': 'ठीक है, {name} को आपकी किताबें नहीं दिखेंगी।',
 };

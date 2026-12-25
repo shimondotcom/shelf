@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { personName, publicEmail } from "./shared/groups.ts";
+import { requestFriend } from "./shared/friends.ts";
 
 // Owner-lend flow (mirrors borrowBook, but initiated by the book owner).
 // Does everything server-side so the confirmation email ALWAYS fires:
@@ -165,27 +166,11 @@ Deno.serve(async (req) => {
       guest: isGuestLoan,
     }).catch((e) => console.error('sendLoanConfirmations failed', e?.message));
 
-    // Lending implies trust — auto-connect lender & borrower (idempotent).
-    if (ownerEmail && borrower_email) {
-      const lenderLower = ownerEmail.toLowerCase();
-      const borrowerLower = borrower_email.toLowerCase();
-      if (lenderLower !== borrowerLower) {
-        const allConnections = await api.asServiceRole.entities.Connection.list('-created_date', 1000);
-        const alreadyConnected = allConnections.find(c => {
-          const r = (c.requester_email || '').toLowerCase();
-          const p = (c.recipient_email || '').toLowerCase();
-          return (r === lenderLower && p === borrowerLower) || (r === borrowerLower && p === lenderLower);
-        });
-        if (!alreadyConnected) {
-          await api.asServiceRole.entities.Connection.create({
-            requester_email: ownerEmail,
-            requester_name: ownerName || '',
-            recipient_email: borrower_email,
-            recipient_name: borrowerName,
-            status: 'accepted',
-          });
-        }
-      }
+    // Lending to someone asks them to be friends too. They have to accept: otherwise lending a
+    // book to any address would open that person's shelf.
+    if (ownerEmail && ownerEmail.toLowerCase() !== borrowerLower) {
+      await requestFriend(api, { email: ownerEmail, full_name: ownerName || '' }, { email: borrowerTrimmed, full_name: borrower_name || '' }, { asked_by_email: true })
+        .catch((e) => console.error('friend request failed', e?.message));
     }
 
     return Response.json({ book: updated, is_guest_loan: isGuestLoan });

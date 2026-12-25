@@ -10,13 +10,21 @@ Deno.serve(async (req) => {
 
     // Use service role so case-mismatched emails (e.g. "Hecht.m10@" vs "hecht.m10@")
     // aren't filtered out by case-sensitive RLS.
-    const allConnections = await api.asServiceRole.entities.Connection.list('-created_date', 500);
+    const allConnections = await api.asServiceRole.entities.Connection.list('-created_date', 5000);
     const myConnections = allConnections.filter(c =>
       c.requester_email?.toLowerCase() === userEmail ||
       c.recipient_email?.toLowerCase() === userEmail
     );
 
-    return Response.json({ connections: myConnections });
+    // While a request waits, whoever asked sees only what they typed, and never that they were
+    // turned down.
+    const asked = (c) => c.requester_email?.toLowerCase() === userEmail && c.status !== 'accepted';
+    const shown = myConnections
+      .filter((c) => c.status === 'accepted' || c.status === 'pending' || (asked(c) && c.asked_by_email !== undefined))
+      .map((c) => (asked(c)
+        ? { ...c, status: 'pending', updated_date: c.created_date, recipient_email: c.asked_by_email ? c.recipient_email : '' }
+        : c));
+    return Response.json({ connections: shown });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

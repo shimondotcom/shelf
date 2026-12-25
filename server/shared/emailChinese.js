@@ -328,7 +328,10 @@ const messages = {
   "Someone from WhatsApp": "\u4E00\u4F4D WhatsApp \u7528\u6237",
   "You also get this on WhatsApp.": "\u4F60\u5728 WhatsApp \u4E0A\u4E5F\u4F1A\u6536\u5230\u8FD9\u6761\u6D88\u606F\u3002",
   "Choose where you get it": "\u9009\u62E9\u5728\u54EA\u91CC\u63A5\u6536",
-  "Get this on WhatsApp": "\u5728 WhatsApp \u4E0A\u63A5\u6536"
+  "Get this on WhatsApp": "\u5728 WhatsApp \u4E0A\u63A5\u6536",
+  "{senderName} wants to be your friend on Shelf": "{senderName} \u60F3\u5728 Shelf \u4E0A\u52A0\u4F60\u4E3A\u597D\u53CB",
+  "If you accept, you'll see each other's books.": "\u63A5\u53D7\u540E\uFF0C\u4F60\u4EEC\u53EF\u4EE5\u770B\u5230\u5F7C\u6B64\u7684\u4E66\u3002",
+  "Friend request": "\u597D\u53CB\u8BF7\u6C42"
 };
 export {
   messages

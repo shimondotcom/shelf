@@ -249,4 +249,6 @@ export const ZH = {
   '✓ {title} is off your shelf.': '✓ 《{title}》已从你的书架上移除。',
   '✓ {title} is only for you now. To lend it again, text me that people can borrow it.': '✓ 《{title}》现在只有你能看到。想再借出时，告诉我大家可以借就行。',
   '✓ People can borrow {title} again.': '✓ 大家又可以借《{title}》了。',
+  '✓ You and {name} are friends now, and can see each other\'s books.': '✓ 你和 {name} 现在是好友了，可以看到彼此的书。',
+  'OK, {name} won\'t see your books.': '好的，{name} 不会看到你的书。',
 };

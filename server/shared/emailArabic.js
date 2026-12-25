@@ -328,7 +328,10 @@ const messages = {
   "Someone from WhatsApp": "\u0634\u062E\u0635 \u0645\u0646 WhatsApp",
   "You also get this on WhatsApp.": "\u062A\u0635\u0644\u0643 \u0647\u0630\u0647 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0639\u0644\u0649 WhatsApp \u0623\u064A\u0636\u064B\u0627.",
   "Choose where you get it": "\u0627\u062E\u062A\u0631 \u0623\u064A\u0646 \u062A\u0635\u0644\u0643",
-  "Get this on WhatsApp": "\u0627\u0633\u062A\u0644\u0645\u0647\u0627 \u0639\u0644\u0649 WhatsApp"
+  "Get this on WhatsApp": "\u0627\u0633\u062A\u0644\u0645\u0647\u0627 \u0639\u0644\u0649 WhatsApp",
+  "{senderName} wants to be your friend on Shelf": "\u064A\u0631\u064A\u062F {senderName} \u0623\u0646 \u064A\u0643\u0648\u0646 \u0635\u062F\u064A\u0642\u0643 \u0639\u0644\u0649 Shelf",
+  "If you accept, you'll see each other's books.": "\u0625\u0630\u0627 \u0642\u0628\u0644\u062A\u060C \u0633\u064A\u0631\u0649 \u0643\u0644 \u0645\u0646\u0643\u0645\u0627 \u0643\u062A\u0628 \u0627\u0644\u0622\u062E\u0631.",
+  "Friend request": "\u0637\u0644\u0628 \u0635\u062F\u0627\u0642\u0629"
 };
 export {
   messages

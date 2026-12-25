@@ -249,4 +249,6 @@ export const AR = {
   '✓ {title} is off your shelf.': '✓ لم يعد {title} على رفك.',
   '✓ {title} is only for you now. To lend it again, text me that people can borrow it.': '✓ أصبح {title} لك وحدك الآن. لإعارته من جديد، اكتب لي أنه متاح للاستعارة.',
   '✓ People can borrow {title} again.': '✓ يمكن استعارة {title} من جديد.',
+  '✓ You and {name} are friends now, and can see each other\'s books.': '✓ أصبحت أنت و{name} صديقين، ويمكن لكل منكما رؤية كتب الآخر.',
+  'OK, {name} won\'t see your books.': 'حسنًا، لن يرى {name} كتبك.',
 };

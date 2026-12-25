@@ -47,6 +47,24 @@ Deno.serve(async (req) => {
     const me = await api.auth.me();
     const { t, subjectLine, renderEmail, list } = emailKit(await emailLang(api, to, me?.email));
 
+    // Someone who has an account only needs to answer the friend request.
+    const [account] = await api.asServiceRole.entities.User.filter({ email: String(to).trim().toLowerCase() }, null, 1);
+    if (account) {
+      const subject = subjectLine(t("{senderName} wants to be your friend on Shelf", { senderName: sender_name }));
+      await sendEmail({
+        to,
+        subject,
+        html: renderEmail({
+          preheader: t("If you accept, you'll see each other's books."),
+          eyebrow: t("Friend request"),
+          heading: t("{senderName} wants to be your friend on Shelf", { senderName: sender_name }),
+          bodyHtml: paragraph(t("If you accept, you'll see each other's books.")),
+          cta: { label: t("Answer now"), url: `${Deno.env.get("APP_URL") || "https://shelf.is"}/friends` },
+        }),
+      });
+      return Response.json({ success: true, subject });
+    }
+
     // The button should send invitees into account creation + onboarding, not the
     // public shelf. Fall back to a /welcome route on the app if no invite_url given.
     const appUrlBase = Deno.env.get("APP_URL") || "https://shelf.is";
