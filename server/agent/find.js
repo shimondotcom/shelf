@@ -32,6 +32,10 @@ const QUESTION = [
   /^(?:למצוא|לחפש|חפש|תמצא|תחפש)\s+(?:את\s+)?(?!ספר$)(.+)$/,
 ];
 
+// "Who has that?", "do you have it?": the book was named earlier, so the model works out which.
+// A capital "It" is the novel.
+const POINTING = /^(?:it|[Tt]hat|[Tt]his|[Tt]hem|[Tt]hose|[Tt]hese|(?:[Tt]hat|[Tt]his|the (?:first|second|third|last)) (?:one|book)|זה|אותו|אותה|אותם|את זה|הספר הזה)$/;
+
 // "anyone have Piranesi by Susanna Clarke?" -> { title: 'Piranesi', author: 'Susanna Clarke' }
 export function askedFor(text) {
   const t = String(text || '').trim();
@@ -45,6 +49,7 @@ export function askedFor(text) {
     const by = q.match(/^(.+?)\s+(?:by|מאת|של)\s+(.+)$/i);
     if (by) [q, author] = [by[1].trim(), by[2].trim()];
     q = q.replace(/^["“'‘]|["”'’]$/g, '').trim();
+    if (POINTING.test(q)) return null;
     if (q.length >= 2) return { title: q, author };
   }
   return null;
