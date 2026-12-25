@@ -473,26 +473,19 @@ const WANTS_LINK = /^(link|web|website|site|login|log in|sign in|my shelf|shelf|
 const HELP = /^(?:help|menu|\?+|what can you do|עזרה|תפריט|מה אתה יודע לעשות)[?.! ]*$/i;
 const GREETING = /^(hi|hey|hello|hiya|shalom|היי|הי|שלום|אהלן|הלו)(\s+(dewey|there|דיואי))?[\s!.?🤓👋]*$/i;
 
-// The first message: who he is, and the question that gets someone started (OPENER in
-// reading.js), beside finding a book or lending yours.
-// On WhatsApp the choice is two buttons (the "welcome" template); typing works too.
+// "find" and "lend", offered to someone who isn't reading anything (reading.js). The ids
+// are the buttons of older welcomes, which people can still tap.
 export const MENU = [
-  { id: 'dewey:find', en: 'Find a book', re: /^(?:find(?: a)?(?: book)?|find a book to (?:borrow|read)|borrow(?: a book)?|search|look for a book|למצוא|למצוא ספר|לחפש|לחפש ספר|חיפוש|לשאול ספר|מצא ספר)[.!? ]*$/i },
-  { id: 'dewey:lend', en: 'Lend my books', re: /^(?:lend(?: my books)?|lend books|share(?: my books)?|add(?: my)? books|להשאיל(?: ספרים| את הספרים שלי)?|להוסיף ספרים|לשתף ספרים)[.!? ]*$/i },
+  { id: 'dewey:find', re: /^(?:find(?: a)?(?: book)?|find a book to (?:borrow|read)|borrow(?: a book)?|search|look for a book|למצוא|למצוא ספר|לחפש|לחפש ספר|חיפוש|לשאול ספר|מצא ספר)[.!? ]*$/i },
+  { id: 'dewey:lend', re: /^(?:lend(?: my books)?|lend books|share(?: my books)?|add(?: my)? books|להשאיל(?: ספרים| את הספרים שלי)?|להוסיף ספרים|לשתף ספרים)[.!? ]*$/i },
 ];
 const menuChoice = (said, payload) => (MENU.find((m) => m.id === payload) || MENU.find((m) => m.re.test(said)))?.id || null;
 
-const welcome = (lang) => {
-  // Same words as the "welcome" template (functions/shared/whatsappTemplates.ts).
-  const text = say(lang, "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.");
-  return {
-    text,
-    buttons: MENU.map((m) => ({ id: m.id, title: say(lang, m.en) })),
-    template: { kind: 'welcome', values: [], lang },
-    // Where buttons can't be shown.
-    fallback: `${text}\n\n${say(lang, 'Reply "find" to look for a book, or "lend" to share yours.')}`,
-  };
-};
+// The first message: who he is, and one question. Their page comes next (reading.js).
+const welcome = (lang) => [
+  say(lang, "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books."),
+  say(lang, OPENER),
+].join('\n\n');
 
 // A made-up example of the photo we want (public/dewey/photo-example.jpg): books face
 // down, barcodes showing, no words, so it works in every language.
@@ -742,9 +735,14 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };
     else if (out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: addLine(out.replies, offerFind(lang)) };
   }
+  // They joined by a link to books they could borrow (invite.js), and asked for one: now the
+  // opening question.
+  if (out.asked && out.state.opener_due) {
+    out = { state: { ...out.state, opener_due: false, awaiting_title: false, reading: { ask: 'start' } }, replies: addLine(out.replies, say(lang, OPENER)) };
+  }
   // They came to find a book and asked someone for one: now offer lending, once, unless
   // they have books here already.
-  if (out.asked && !out.state.picked_lend && !out.state.offered_lend) {
+  else if (out.asked && !out.state.picked_lend && !out.state.offered_lend) {
     const books = deps.existingBooks ? await deps.existingBooks(user) : [];
     if (!books.length) out = { state: { ...out.state, offered_lend: true }, replies: addLine(out.replies, offerLend(lang)) };
   }

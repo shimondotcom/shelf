@@ -37,10 +37,8 @@ export const ZH = {
   '{titles} and {count} more': '{titles}，还有 {count} 本',
   '{title} is already on your shelf.': "{title} 已经在你的书架上了。",
   '{title} is already on your shelf, and now it has a cover too.': "{title} 已经在你的书架上了，现在也有封面了。",
-  // conversation.js: welcome and its two choices
-  "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "你好，我是 Dewey 🤓，Shelf 的图书管理员。我会记住你每本书读到第几页，也帮朋友和群组互相借书。你在读什么书？拍张照片发给我，再告诉我读到第几页。",
-  'Find a book': '找一本书',
-  'Lend my books': '借出我的书',
+  // conversation.js: welcome, "find" and "lend"
+  "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "你好，我是 Dewey 🤓，Shelf 的图书管理员。我会记住你每本书读到第几页，也帮朋友和群组互相借书。",
   'Reply "find" to look for a book, or "lend" to share yours.': '回复“找书”来找一本书，或回复“借出”来分享你的书。',
   "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": '把大约 6 本书封底朝上摆好，露出条形码，拍一张照片（高清）发给我。我会把它们加到你的书架上，你的朋友和群组就可以向你借。每次同不同意都由你决定。',
   "Tell me a title or an author, and I'll see who has it.": '告诉我书名或作者，我来看看谁有。',
@@ -75,7 +73,6 @@ export const ZH = {
   "Sorry, I couldn't send that: {error}": '抱歉，没能发送：{error}',
   // invite.js
   'Text "books" to see what you can borrow, "invite" to add friends, or "start a group for" and a name for a whole group chat.': '发“书”看看可以借什么，发“邀请”添加朋友，或发“建群”加名称，把整个群聊都带进来。',
-  'To share your own books, lay about 6 face down so the barcodes show, and send me a photo (in HD).': '想分享你自己的书，把大约 6 本封底朝上摆好，露出条形码，拍一张照片（高清）发给我。',
   'Reply with a number and I\'ll ask to borrow it, or "more" for {count} more.': '回复编号，我就帮你借；回复“更多”再看 {count} 本。',
   'Hi{name}, I\'m Dewey 🤓, your Shelf librarian.': '你好{name}，我是 Dewey 🤓，你的 Shelf 图书管理员。',
   'That\'s your own invite link 🙂 Forward it to a friend, and you\'ll be connected when they press send.': '这是你自己的邀请链接 🙂 把它转发给朋友，对方点发送后你们就联系上了。',
@@ -87,7 +84,7 @@ export const ZH = {
   '📚 Here are all {count} books you can borrow from {name}: {url}': '📚 你可以向 {name} 借这 {count} 本书：{url}',
   '📚 Here\'s the book you can borrow: {url}': '📚 你可以借这本书：{url}',
   '📚 Here are all {count} books you can borrow: {url}': '📚 你可以借这 {count} 本书：{url}',
-  'Tap a book there, or just text me a title, and I\'ll ask for it for you. The link is only for you.': '在页面上点一本书，或者直接发书名给我，我就帮你借。这个链接只给你用。',
+  "Tap one to ask for it, or text me its title. The link is just for you.": "点一本就能借，或者把书名发给我。这个链接只给你用。",
   'Or see all {count} with their covers: {url}': '或者查看全部 {count} 本书的封面：{url}',
   '{name} hasn\'t added any books yet. Text me "books" any time to check again.': '{name} 还没有添加书。随时发“书”再看看。',
   'You\'re already in {name}.': '你已经在 {name} 里了。',
@@ -158,7 +155,7 @@ export const ZH = {
 
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "有人向你借书或书该还时，我会在这里告诉你。发 STOP 就能关闭。",
-  "I keep our chats, with no time limit, so the Shelf team can improve me. They're deleted if you ask us or delete your account. More: {page}": "我会无限期保存我们的聊天，以便 Shelf 团队改进我。如果你向我们提出要求或删除账号，这些聊天会被删除。了解更多：{page}",
+  "I keep our chats so the Shelf team can improve me. More: {page}": "我会保存我们的聊天，以便 Shelf 团队改进我。了解更多：{page}",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': '好的，我不会再主动给你发消息。你随时可以给我发消息。发 START 重新开启提醒。',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': '提醒已重新开启。借书申请和归还日期我都会告诉你。发 STOP 可以关闭。',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ 我已告诉 {name} 你同意了。把书交给对方后，请在 Shelf 主页把它标记为已借出。',
@@ -272,7 +269,8 @@ export const ZH = {
   "How many pages does it have?": "它有多少页？",
   "Did you finish it?": "读完了吗？",
   "Is it your own copy? I can put it on your shelf.": "这本是你自己的吗？我可以放到你的书架上。",
-  "What book are you reading? Send me a photo of it and tell me what page you're on.": "你在读什么书？拍张照片发给我，再告诉我读到第几页。",
+  "What book are you reading? Text me the title or a photo.": "你在读什么书？告诉我书名，或者发张照片。",
+  "No problem!": "没问题！",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ 你和 {name} 现在是好友了，可以看到彼此的书。',
   'OK, {name} won\'t see your books.': '好的，{name} 不会看到你的书。',
 
