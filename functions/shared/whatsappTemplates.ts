@@ -105,6 +105,14 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf with the reading reminder you asked for. Read \"{{1}}\" for 5 minutes, then tell me what page you get to.",
     he: "היי, כאן דיואי מ-Shelf עם תזכורת הקריאה שביקשתם. קראו את \"{{1}}\" במשך 5 דקות, ואז כתבו לי לאיזה עמוד הגעתם.",
   },
+  // The weekly summary someone said yes to (sendReadingWeek).
+  reading_week: {
+    version: 1,
+    samples: ["43", "3", "2"],
+    buttons: [["week:stop", { en: "Stop weekly summary", he: "להפסיק סיכום שבועי" }]],
+    en: "Hi, it's Dewey from Shelf with the weekly reading summary you asked for. Pages read in the last 7 days: {{1}}. Days with reading: {{2}}. Books: {{3}}. To add to it, text me the page you're on.",
+    he: "היי, כאן דיואי מ-Shelf עם סיכום הקריאה השבועי שביקשתם. עמודים שקראתם ב-7 הימים האחרונים: {{1}}. ימים עם קריאה: {{2}}. ספרים: {{3}}. כדי להוסיף, כתבו לי באיזה עמוד אתם.",
+  },
   // A friend or group invite was used (server/agent/invite.js).
   invite_joined: {
     version: 1,

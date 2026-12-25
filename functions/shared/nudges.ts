@@ -94,4 +94,14 @@ export function nudgeDay(nudge, lastRead, now = new Date()) {
   if (soon(nudge.last) || soon(lastRead)) return null;
   return missedSince(nudge, lastRead) >= MOST_MISSED ? null : day;
 }
+// The weekly summary goes out at 6 pm on Sunday, in their own time zone. Kept on the person as
+// users.extra.reading_week = { zone }. Returns that Sunday while it's due, else null.
+const WEEK_AT = 18 * 60;
+export const weekTime = (lang) => timeText(WEEK_AT, lang);
+export function weekDay(zone, now = new Date()) {
+  const day = dayIn(zone, now);
+  const late = minutesIn(zone, now) - WEEK_AT;
+  return new Date(`${day}T00:00:00Z`).getUTCDay() === 0 && late >= 0 && late < STEP * 2 ? day : null;
+}
+
 export const missedSince = (nudge, lastRead) => (nudge.last && lastRead && lastRead >= nudge.last ? 0 : nudge.missed || 0);

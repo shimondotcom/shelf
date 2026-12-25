@@ -23,7 +23,7 @@ globalThis.fetch = async (input, init = {}) => {
   const url = new URL(String(input?.url || input));
   const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json' } });
   if (url.host.endsWith('twilio.com')) {
-    if (url.pathname.endsWith('/ContentAndApprovals')) return json({ contents: [{ friendly_name: 'shelf_reading_nudge_en_v1', sid: 'HX1', approval_requests: { status: 'approved' } }] });
+    if (url.pathname.endsWith('/ContentAndApprovals')) return json({ contents: [{ friendly_name: 'shelf_reading_nudge_en_v1', sid: 'HX1', approval_requests: { status: 'approved' } }, { friendly_name: 'shelf_reading_week_en_v1', sid: 'HX2', approval_requests: { status: 'approved' } }] });
     sent.push(Object.fromEntries(new URLSearchParams(init.body)));
     return json({ sid: 'SM1' }, 201);
   }
@@ -104,4 +104,29 @@ test('the button on the reminder stops it', async () => {
   const entities = { User: { update: async (id, d) => { saved.push([id, d]); } } };
   assert.deepEqual(await handleAlertReply({ user: { id: 'u1' }, contact: { lang: 'en' }, text: 'Stop reminders', payload: 'reading:stop' }, { entities }), ['OK, no more reminders to read.']);
   assert.deepEqual(saved, [['u1', { reading_nudge: null }]]);
+});
+
+test('the weekly summary goes once on Sunday, to those who said yes and read', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-20T16:05:00Z') }); // Sunday, 18:05 in Israel
+  const week = (log, hoursAgo) => {
+    setUp({ log });
+    tables.users[0].extra.reading_week = { zone };
+    tables.whatsapp_contacts[0].last_inbound_at = new Date(Date.now() - hoursAgo * 3600000).toISOString();
+  };
+  const go = async () => (await invokeFunction('sendReadingWeek', {})).data.sent;
+  const log = [{ day: '2026-12-18', page: 40, from: 10 }, { day: '2026-12-20', page: 52, from: 40 }];
+  week(log, 2);
+  assert.deepEqual([await go(), await go(), sent.length], [1, 0, 1]);
+  assert.equal(sent[0].Body, '📊 Your last 7 days: 42 pages · 2 days · 1 book');
+  week(log, 30);
+  assert.equal(await go(), 1);
+  assert.deepEqual([sent[0].ContentSid, JSON.parse(sent[0].ContentVariables)], ['HX2', { 1: '42', 2: '2', 3: '1' }]);
+  week([{ day: '2026-12-01', page: 40 }], 2);
+  assert.equal(await go(), 0, 'no reading this week');
+  week(log, 2);
+  delete tables.users[0].extra.reading_week;
+  assert.equal(await go(), 0, 'never asked for it');
+  week(log, 2);
+  t.mock.timers.setTime(new Date('2026-12-21T16:05:00Z').getTime());
+  assert.equal(await go(), 0, 'Monday');
 });

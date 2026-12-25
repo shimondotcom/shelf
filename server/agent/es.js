@@ -289,6 +289,22 @@ export const ES = {
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "¡Perdona! Te escribo en español. Siempre respondo en el idioma en que me escribes.",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "Respondo en el idioma en que me escribes: inglés, hebreo, árabe, español, francés, alemán, hindi, portugués o chino. ¿Cuál prefieres?",
 
+  // The weekly summary (week.js)
+  "Your last 7 days:": "Tus últimos 7 días:",
+  "{count} page": "{count} página",
+  "{count} pages": "{count} páginas",
+  "{count} day": "{count} día",
+  "{count} days": "{count} días",
+  "That's {count} page more than the week before!": "¡Es {count} página más que la semana anterior!",
+  "That's {count} pages more than the week before!": "¡Son {count} páginas más que la semana anterior!",
+  "The week before: {count} page.": "La semana anterior: {count} página.",
+  "The week before: {count} pages.": "La semana anterior: {count} páginas.",
+  "I count from the first page you tell me, so keep them coming.": "Cuento desde la primera página que me dices, así que sigue contándome.",
+  "OK, no more weekly summary. Ask me any time how much you read.": "De acuerdo, no más resumen semanal. Pregúntame cuando quieras cuánto leíste.",
+  "You turned off messages from me, so I can't send it. Text START to turn them back on, then ask me again.": "Desactivaste mis mensajes, así que no puedo enviarlo. Escribe START para volver a activarlos y pídemelo otra vez.",
+  "✓ Every Sunday at {time} I'll send you how much you read that week. If you didn't read, I'll leave you alone. To stop, text \"stop weekly summary\".": "✓ Cada domingo a las {time} te enviaré cuánto leíste esa semana. Si no leíste, no te molestaré. Para dejar de recibirlo, escribe \"parar resumen semanal\".",
+  "📊 No reading in the last 7 days. It's never too late to pick up a book 🐛📖": "📊 Nada de lectura en los últimos 7 días. Nunca es tarde para abrir un libro 🐛📖",
+  "Want this every Sunday? Just say yes.": "¿Quieres esto cada domingo? Solo di que sí.",
   // Warm words (cheer.js)
   "That's great, keep reading 🐛📚": "¡Genial, sigue leyendo! 🐛📚",
   "Enjoy the next pages 🐛📖": "Disfruta de las próximas páginas 🐛📖",

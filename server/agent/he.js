@@ -289,6 +289,22 @@ export const HE = {
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "סליחה על הבלבול! אכתוב לכם בעברית. אני תמיד עונה בשפה שבה כותבים לי.",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "אני עונה בשפה שבה כותבים לי: אנגלית, עברית, ערבית, ספרדית, צרפתית, גרמנית, הינדי, פורטוגזית או סינית. מה תעדיפו?",
 
+  // The weekly summary (week.js)
+  "Your last 7 days:": "7 הימים האחרונים:",
+  "{count} page": "עמוד אחד",
+  "{count} pages": "{count} עמודים",
+  "{count} day": "יום אחד",
+  "{count} days": "{count} ימים",
+  "That's {count} page more than the week before!": "זה עמוד אחד יותר מהשבוע שלפניו!",
+  "That's {count} pages more than the week before!": "אלה {count} עמודים יותר מהשבוע שלפניו!",
+  "The week before: {count} page.": "בשבוע שלפניו: עמוד אחד.",
+  "The week before: {count} pages.": "בשבוע שלפניו: {count} עמודים.",
+  "I count from the first page you tell me, so keep them coming.": "אני סופר מהעמוד הראשון שכתבתם לי, אז המשיכו לעדכן.",
+  "OK, no more weekly summary. Ask me any time how much you read.": "בסדר, בלי סיכום שבועי. אפשר לשאול אותי בכל רגע כמה קראתם.",
+  "You turned off messages from me, so I can't send it. Text START to turn them back on, then ask me again.": "כיביתם את ההודעות ממני, אז אני לא יכול לשלוח אותו. כתבו START כדי להפעיל אותן שוב, ואז בקשו ממני שוב.",
+  "✓ Every Sunday at {time} I'll send you how much you read that week. If you didn't read, I'll leave you alone. To stop, text \"stop weekly summary\".": "✓ בכל יום ראשון בשעה {time} אשלח לכם כמה קראתם באותו שבוע. אם לא קראתם, לא אטריד אתכם. כדי להפסיק, כתבו \"להפסיק סיכום שבועי\".",
+  "📊 No reading in the last 7 days. It's never too late to pick up a book 🐛📖": "📊 לא קראתם ב-7 הימים האחרונים. אף פעם לא מאוחר לפתוח ספר 🐛📖",
+  "Want this every Sunday? Just say yes.": "רוצים את זה בכל יום ראשון? פשוט כתבו כן.",
   // Warm words (cheer.js)
   "That's great, keep reading 🐛📚": "נהדר, תמשיכו לקרוא 🐛📚",
   "Enjoy the next pages 🐛📖": "תיהנו מהעמודים הבאים 🐛📖",
