@@ -10,7 +10,7 @@ import { say } from './lang.js';
 import { SHOWN, talkSoFar } from './talk.js';
 import { NO, YES } from './tasks.js';
 
-export const REMEMBERED = ['chat', 'recommend', 'recommend_none', 'recommend_beyond', 'explain', 'reading', 'finished', 'wish',
+export const REMEMBERED = ['chat', 'chat_find', 'recommend', 'recommend_none', 'recommend_beyond', 'explain', 'reading', 'finished', 'wish',
   'find_none', 'find_free', 'find_lent', 'own'];
 const LATEST = 30;
 const RELATED = 15;

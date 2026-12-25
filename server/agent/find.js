@@ -9,6 +9,7 @@
 //
 // deps:
 //   findBooks(user, { title, author }) -> { mine: [{ book_id, title, author, owner, source, group_name, group_id, status, area, near }], elsewhere: number }
+//   matchBooks(user, words, query)      -> optional; the same kind of options, each with `name`: the ones they may mean (match.js)
 //   requestBorrow(user, option)         -> optional; asks the owner (requestBook)
 //   watchBook(user, option)             -> optional; tells them when a lent-out copy is back (joinWaitlist)
 
@@ -63,9 +64,33 @@ function who(o, lang) {
   return said ? `${o.owner} (${said})` : o.owner;
 }
 
-export async function handleFind(user, query, deps, state) {
+// No such title: is it one of the books they could borrow, half remembered? Null when it isn't.
+async function guess(user, words, query, deps, state) {
+  const { lang } = user;
+  const found = await deps.matchBooks(user, words, query).catch((e) => { console.error('agent match', e.message); return []; });
+  const free = found.filter((o) => o.status === 'available');
+  const offer = (kind, options) => ({ ...state, offer: { kind, options, guess: true } });
+  if (free.length > 1) {
+    return { kind: 'find_free', state: offer('borrow', free), replies: [[say(lang, '📚 Could it be one of these?'),
+      ...free.map((o, i) => `${i + 1}. ${o.name}${o.author ? ` ${say(lang, 'by')} ${o.author}` : ''} (${who(o, lang)})`),
+      say(lang, "Reply with a number and I'll ask to borrow it.")].join('\n')] };
+  }
+  const o = free[0] || (deps.watchBook && found[0]);
+  if (!o) return null;
+  return free.length
+    ? { kind: 'find_free', state: offer('borrow', [o]), replies: [say(lang, '📚 I think you mean {name}. {who} has it. Want me to ask to borrow it?', { name: o.name, who: who(o, lang) })] }
+    : { kind: 'find_lent', state: offer('watch', [o]), replies: [say(lang, "📚 I think you mean {name}. {who} has it, but it's lent out right now. Want me to tell you when it's back?", { name: o.name, who: who(o, lang) })] };
+}
+
+// The one he guessed isn't it.
+const notThatOne = (lang, state) => ({ kind: 'find_none', state: { ...state, offer: null }, replies: [say(lang, "OK, not that one. What else do you remember about it? The author, the cover or what it's about.")] });
+export const rejectsGuess = (user, state) => (state.offer?.guess ? notThatOne(user.lang, state) : null);
+
+// query.about: what they said about a book they only describe; its title can then be empty.
+// words: their message.
+export async function handleFind(user, query, deps, state, words = '') {
   const lang = user.lang;
-  let { mine = [], elsewhere = 0 } = await deps.findBooks(user, query);
+  let { mine = [], elsewhere = 0 } = query.title ? await deps.findBooks(user, query) : {};
   // "Rayuela de Julio Cortázar": the "de" may be part of the title, so look for the whole
   // thing first and split it only when nobody has that.
   const split = !mine.length && !elsewhere && !query.author && ['es', 'fr', 'pt', 'de'].includes(lang) && query.title.match(/^(.+)\s(?:de |von |d['’])(\p{Lu}.+)$/u);
@@ -74,7 +99,9 @@ export async function handleFind(user, query, deps, state) {
     const r = await deps.findBooks(user, shorter);
     if (r.mine?.length || r.elsewhere) [query, mine, elsewhere] = [shorter, r.mine || [], r.elsewhere || 0];
   }
-  const name = mine[0]?.title?.split(':')[0] || query.title;
+  // Some catalogues run the subtitle on without a colon: then the part they named is enough.
+  const full = mine[0]?.title || '';
+  const name = query.title?.includes(' ') && full.toLowerCase().startsWith(`${query.title.toLowerCase()} `) ? full.slice(0, query.title.length) : full.split(':')[0] || query.title;
   const free = mine.filter((o) => o.status === 'available');
   const out = mine.filter((o) => o.status !== 'available');
 
@@ -104,6 +131,10 @@ export async function handleFind(user, query, deps, state) {
       replies: [[say(lang, "{who} has {name}, but it's lent out right now.", { who: who(o, lang), name }), deps.watchBook ? say(lang, "Want me to tell you when it's back?") : ''].filter(Boolean).join(' ')],
     };
   }
+  const about = query.about || words || query.title;
+  const maybe = deps.matchBooks && (query.about || !elsewhere) ? await guess(user, `${about} ${words}`, query, deps, state) : null;
+  if (maybe) return maybe;
+  if (!query.title) return { kind: 'find_none', state: { ...state, offer: null, awaiting_title: true }, replies: [say(lang, "I couldn't find that one among your friends' books. Do you remember the title or the author?")] };
   const lines = [say(lang, 'None of your friends or groups has {name} yet.', { name })];
   if (elsewhere) lines.push(sayN(lang, elsewhere, "{count} other person on Shelf has it. I can't ask them for you yet, but it's coming.", "{count} other people on Shelf have it. I can't ask them for you yet, but it's coming."));
   else if (!deps.addWish) lines.push(say(lang, 'Nobody else on Shelf has it either.'));
@@ -114,6 +145,7 @@ export async function handleFind(user, query, deps, state) {
 // A reply to "Want me to ask to borrow it?": yes, no, or a number.
 const YES = /^(?:(?:y|yes|yeah|yep|yup|sure|ok|okay|please|yes please|do it|go ahead|ask|ask them|ask (?:him|her))(?:\b|$)|👍|(?:כן|בטח|אוקיי|אוקי|יאללה|סבבה|בבקשה|תבקש|כן בבקשה)(?=$|[\s,.!]))/i;
 const NO = /^(?:(?:n|no|nope|nah|no thanks|don'?t|never ?mind|skip)(?:\b|$)|(?:לא|לא תודה|עזוב|אל תבקש|דלג)(?=$|[\s,.!]))/i;
+const NOT_IT = /\bnot (?:it|that|this|the one|the book|what)\b|לא (?:זה|הספר|לזה)/i;
 export function readOffer(text, offer) {
   const t = String(text || '').trim().replace(/[.!]+$/, '');
   if (!offer?.options?.length || !t) return null;
@@ -122,6 +154,7 @@ export function readOffer(text, offer) {
     const n = Number(num[1]);
     return n >= 1 && n <= offer.options.length ? { pick: offer.options[n - 1] } : null;
   }
+  if (NOT_IT.test(t)) return null; // "No, that's not it" is about the answer, not the offer
   if (NO.test(t)) return { no: true };
   if (YES.test(t) && offer.options.length === 1) return { pick: offer.options[0] };
   return null;
@@ -130,6 +163,7 @@ export function readOffer(text, offer) {
 export async function handleOffer(user, answer, deps, state) {
   const lang = user.lang;
   const offer = state.offer;
+  if (answer.no && offer.guess) return notThatOne(lang, state);
   // A list of available books stays on offer, so they can ask for several.
   const next = { ...state, offer: offer.browse && offer.options.length > 1 && !answer.no ? offer : null };
   if (offer.kind === 'wish' || answer.pick?.wish) {

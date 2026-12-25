@@ -37,7 +37,7 @@
 //   record(user, { kind, text, … }) -> optional; keeps the message and the answer (learn.js)
 
 import { parseConfirmation } from './parse.js';
-import { askedFor, handleFind, readOffer, handleOffer } from './find.js';
+import { askedFor, handleFind, readOffer, handleOffer, rejectsGuess } from './find.js';
 import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
@@ -527,6 +527,16 @@ export const MENU = [
 ];
 const menuChoice = (said, payload) => (MENU.find((m) => m.id === payload) || MENU.find((m) => m.re.test(said)))?.id || null;
 
+// After talking about a book: a friend's copy they could borrow, once, unless it's theirs already.
+// Its own kind, so the friend's name never goes back to the model (memory.js).
+async function whoHasIt(user, { title, author = '' }, answer, deps) {
+  if (!deps.findBooks || answer.state.has_told === title) return answer;
+  const [found, mine] = await Promise.all([handleFind(user, { title, author }, { findBooks: deps.findBooks }, answer.state), deps.myBooks ? deps.myBooks(user) : []])
+    .catch((e) => { console.error('agent whoHasIt', e.message); return [{}, []]; });
+  if (found.kind !== 'find_free' || byTitle(title, mine).length) return answer;
+  return { kind: 'chat_find', state: { ...found.state, has_told: title }, replies: [`${answer.replies[0]}\n\n${found.replies[0]}`] };
+}
+
 // Someone's first message: who he is, and one question. After that, greetAgain. Their page comes next (reading.js).
 const welcome = (lang) => [
   say(lang, "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books."),
@@ -731,7 +741,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     // Everything else: small talk and questions about the world (chat.js).
     const chat = async () => {
       const answer = deps.converse ? await handleChat(user, first || words, deps, { ...state, reading: lastRead }, quoted) : null;
-      if (answer) found.doing = () => answer;
+      if (answer) found.doing = () => (c?.intent === 'chat' && c.title ? whoHasIt(user, c, answer, deps) : answer);
     };
     if (task && deps.doTask && canRedate(task, c)) found.doing = () => redate(user, c, deps, { ...state, task });
     else if (deps.myBooks && c?.intent === 'question' && TOPICS.includes(c.topic)) found.doing = () => handleAbout(user, c, deps, state);
@@ -771,7 +781,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
         return { ...better, disliked: true, replies: [`${say(lang, 'Sorry about those. Let me try again.')}\n\n${better.replies[0]}`] };
       };
     }
-    else if (deps.findBooks && !wanted && c?.intent === 'find_book' && c.title) found.wanted = { title: c.title, author: c.author || '' };
+    else if (deps.findBooks && !wanted && c?.intent === 'find_book' && (c.title || (deps.matchBooks && c.request?.trim()))) found.wanted = { title: c.title || '', author: c.author || '', about: c.request?.trim().slice(0, 500) || '' };
     else if (c?.intent === 'find_book' && !wanted && !c.title) await chat(); // "who has that?": he asks which
     else if (deps.joinByCode && c?.intent === 'browse') found.command = { type: 'books' };
     else if (deps.joinByCode && c?.intent === 'invite') found.command = { type: 'invite' };
@@ -797,6 +807,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
 
   let out;
   if (deposit) out = deposit;
+  else if (complaint && !onTask && !doing && rejectsGuess(user, state)) out = rejectsGuess(user, state);
   else if (complaint && !onTask && !doing) out = expecting ? noteExpected(user, state) : askExpected(user, { ...state, reading: lastRead });
   else if (choice === 'dewey:find') out = await findIntro(user, deps, { ...state, offer: null, picked_find: true });
   else if (choice === 'dewey:lend') out = { state: { ...state, offer: null, picked_lend: true }, replies: [lendTip(lang)] };
@@ -814,7 +825,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       : { state, replies: [scanLimitReply(user, quota.limit)] };
   }
   else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);
-  else if (wanted) out = await handleFind(user, wanted, deps, state);
+  else if (wanted) out = await handleFind(user, wanted, deps, state, written);
   else if (WANTS_LINK.test(said) && deps.signInLink) {
     out = { state, kind: 'link', replies: [say(lang, "Here's your shelf on the web (the link signs you in, so don't share it): {url}", { url: await deps.signInLink(user) })] };
   } else if (emoji) out = { state: { ...state, reading: lastRead?.challenge || lastRead?.ask === 'page' ? lastRead : null }, kind: 'thanks', replies: [emoji] };
@@ -824,7 +835,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else out = { state, kind: 'unclear', replies: [notFollowed(lang)] };
   // Not an answer about the photo after all.
   if (out.kind === 'unclear' && !understood && !known && deps.classify && (severalWords || deps.converse) && await understand(written)) {
-    out = doing ? await doing() : command ? await handleCommand(user, command, deps, state, { isNew }) : await handleFind(user, wanted, deps, state);
+    out = doing ? await doing() : command ? await handleCommand(user, command, deps, state, { isNew }) : await handleFind(user, wanted, deps, state, written);
   }
   if (out.kind === 'underage') {
     await deps.saveState(user, { ...state, underage: true, updated_at: new Date().toISOString() });

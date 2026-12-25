@@ -18,6 +18,7 @@ import { readIdea } from './ideas.js';
 import { setWeeklyList } from './newBooks.js';
 import { converse } from './chat.js';
 import { pickBooks } from './recommend.js';
+import { matchBooks } from './match.js';
 import { inCatalogue, searchBeyond } from './beyond.js';
 import { byTitle } from './tasks.js';
 import { loanHistory } from '../shared/history.js';
@@ -96,6 +97,16 @@ async function savePicture(user, jpeg, prefix = '') {
   const { error } = await admin.storage.from('covers').upload(path, jpeg, { contentType: 'image/jpeg' });
   if (error) throw error;
   return admin.storage.from('covers').getPublicUrl(path).data.publicUrl;
+}
+
+// Every book on friends' and groups' shelves, nearest first.
+async function lendable(user) {
+  const { data } = await invokeFunction('getFriendBooks', {}, { actorEmail: user.email });
+  return (data?.books || []).map((b) => ({
+    book_id: b.id, title: b.title, author: b.author || '', owner: b.ownerName || b.owner_name || 'A friend',
+    source: b.source, group_name: b.group_name || '', group_id: b.group_id || '', status: b.status,
+    area: b.area || '', near: !!b.near, rank: b.near_rank ?? 0,
+  })).sort((a, b) => a.rank - b.rank).map(({ rank, ...b }) => b);
 }
 
 export const shelfDeps = {
@@ -180,16 +191,17 @@ export const shelfDeps = {
   },
   dropWish: (id) => db.BookWish.delete(id),
 
+  // The ones they may mean when nothing has that title (match.js): a copy that's free first.
+  async matchBooks(user, words, q) {
+    const books = await lendable(user);
+    return matchBooks(words, q, [...books.filter((b) => b.status === 'available'), ...books.filter((b) => b.status !== 'available')]);
+  },
+
   // Copies on friends' and groups' shelves (what getFriendBooks shows on the
   // website), and how many other people on Shelf have it, without who.
   async findBooks(user, q) {
     const same = (b) => titlesAgree(q.title, b.title) || isOnShelf(q, [{ title: b.title, author: b.author, isbn: '' }]);
-    const { data } = await invokeFunction('getFriendBooks', {}, { actorEmail: user.email });
-    const mine = (data?.books || []).filter(same).map((b) => ({
-      book_id: b.id, title: b.title, author: b.author || '', owner: b.ownerName || b.owner_name || 'A friend',
-      source: b.source, group_name: b.group_name || '', group_id: b.group_id || '', status: b.status,
-      area: b.area || '', near: !!b.near, rank: b.near_rank ?? 0,
-    })).sort((a, b) => a.rank - b.rank).map(({ rank, ...b }) => b);
+    const mine = (await lendable(user)).filter(same);
     const word = (q.title.split(/\s+/).find((w) => w.length > 3) || q.title).replace(/[%_\\]/g, '');
     const { data: rows } = await admin.from('books').select('id,title,author,status,owner_email')
       .ilike('title', `%${word}%`).neq('status', 'personal').limit(300);

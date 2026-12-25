@@ -15,7 +15,7 @@ import { readLanguage } from './language.js';
 const db = createEntities(admin);
 
 // Answers that changed nothing yet, so they can be thrown away.
-export const JOINS = ['chat', 'recommend', 'recommend_none', 'recommend_beyond', 'nearby', 'explain', 'complaint', 'unclear'];
+export const JOINS = ['chat', 'chat_find', 'recommend', 'recommend_none', 'recommend_beyond', 'nearby', 'explain', 'complaint', 'unclear'];
 
 const EVERY = 500;
 const LONGEST = 60_000; // then he answers anyway
