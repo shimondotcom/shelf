@@ -265,8 +265,6 @@ export const AR = {
   "📖 You're reading {title}. What page are you on?": "📖 تقرأ {title}. في أي صفحة أنت؟",
   "I thought it had {pages} pages. How many does yours have?": "ظننت أن عدد صفحاته {pages}. كم صفحة في نسختك؟",
   "How many pages does it have?": "كم عدد صفحاته؟",
-  "{count} page since last time.": "صفحة واحدة منذ آخر مرة.",
-  "{count} pages since last time.": "الصفحات منذ آخر مرة: {count}.",
   "Did you finish it?": "هل أنهيته؟",
   "Is it your own copy? I can put it on your shelf.": "هل هذه نسختك؟ يمكنني إضافتها إلى رفك.",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "ما الكتاب الذي تقرؤه؟ أرسل لي صورة له وأخبرني في أي صفحة أنت.",
@@ -282,4 +280,14 @@ export const AR = {
   "{title} isn't free anymore. I'll keep looking.": "{title} لم يعد متاحًا. سأواصل البحث.",
   "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "لم أجد كتابًا مناسبًا بين الكتب التي يمكنك استعارتها. اكتب \"الكتب\" لرؤيتها كلها.",
   "📚 From people you know:": "📚 من أشخاص تعرفهم:",
+
+  // Cheering on someone who read further (reading.js)
+  "Nice job!": "أحسنت!",
+  "Way to go!": "رائع!",
+  "Look at you go!": "يا له من تقدّم!",
+  "Well done!": "عمل ممتاز!",
+  "You're on a roll!": "استمر هكذا!",
+  "Love it!": "جميل جدًا!",
+  "{count} more page": "صفحة إضافية واحدة",
+  "{count} more pages": "عدد الصفحات الإضافية: {count}",
 };

@@ -69,6 +69,20 @@ function place(b, lang) {
 }
 const inARow = (n, lang) => (n > 1 ? say(lang, '🔥 {count} days in a row.', { count: n }) : '');
 
+// "Nice job! 7 more pages 🎉": a different one each time, from `turn`.
+const CHEERS = [
+  (lang) => [say(lang, 'Nice job!'), '🎉'],
+  (lang) => [say(lang, 'Way to go!'), '👏'],
+  (lang) => [say(lang, 'Look at you go!'), '💪'],
+  (lang) => [say(lang, 'Well done!'), '🙌'],
+  (lang) => [say(lang, "You're on a roll!"), '✨'],
+  (lang) => [say(lang, 'Love it!'), '📚'],
+];
+function cheer(turn, gained, lang) {
+  const [words, emoji] = CHEERS[turn % CHEERS.length](lang);
+  return `${words} ${sayN(lang, gained, '{count} more page', '{count} more pages')} ${emoji}`;
+}
+
 export async function handleReading(user, asked, deps, before, last = null) {
   const { lang } = user;
   const state = { ...before, offer: null, browse: null, reading: null };
@@ -158,9 +172,10 @@ export async function handleReading(user, asked, deps, before, last = null) {
     ? say(lang, 'I thought it had {pages} pages. How many does yours have?', { pages: r.outgrown })
     : r.started && say(lang, 'How many pages does it have?'));
   const atEnd = item.pages && item.page >= item.pages;
+  if (r.gained > 0) state.cheers = (state.cheers || 0) + 1;
   return out({ ...here, ...(total ? { ask: 'total', page: item.page } : atEnd ? { ask: 'finish' } : edition ? { ask: 'own' } : {}) },
+    r.gained > 0 && cheer(state.cheers - 1, r.gained, lang),
     `📖 ${place(item, lang)}`,
-    r.gained > 0 && sayN(lang, r.gained, '{count} page since last time.', '{count} pages since last time.'),
     r.first_today && inARow(r.streak, lang),
     marked, total,
     atEnd && say(lang, 'Did you finish it?'),

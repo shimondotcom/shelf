@@ -265,8 +265,6 @@ export const FR = {
   "📖 You're reading {title}. What page are you on?": "📖 Vous lisez {title}. À quelle page êtes-vous ?",
   "I thought it had {pages} pages. How many does yours have?": "Je pensais qu'il avait {pages} pages. Combien en a le vôtre ?",
   "How many pages does it have?": "Combien de pages a-t-il ?",
-  "{count} page since last time.": "{count} page depuis la dernière fois.",
-  "{count} pages since last time.": "{count} pages depuis la dernière fois.",
   "Did you finish it?": "Vous l'avez fini ?",
   "Is it your own copy? I can put it on your shelf.": "C'est votre exemplaire ? Je peux l'ajouter à votre étagère.",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "Quel livre lisez-vous ? Envoyez-m'en une photo et dites-moi à quelle page vous êtes.",
@@ -282,4 +280,14 @@ export const FR = {
   "{title} isn't free anymore. I'll keep looking.": "{title} n'est plus disponible. Je continue à chercher.",
   "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "Je n'ai rien trouvé qui convienne parmi les livres que vous pouvez emprunter. Écrivez « livres » pour tous les voir.",
   "📚 From people you know:": "📚 Chez des gens que vous connaissez :",
+
+  // Cheering on someone who read further (reading.js)
+  "Nice job!": "Bravo !",
+  "Way to go!": "Beau travail !",
+  "Look at you go!": "Quel rythme !",
+  "Well done!": "Bien joué !",
+  "You're on a roll!": "Vous êtes sur votre lancée !",
+  "Love it!": "J'adore !",
+  "{count} more page": "{count} page de plus",
+  "{count} more pages": "{count} pages de plus",
 };

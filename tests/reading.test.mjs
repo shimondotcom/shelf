@@ -125,7 +125,7 @@ test('a book from your shelf, day by day', async () => {
   assert.equal(await c.say("I'm on page 116 of Sapiens", { intent: 'reading', title: 'Sapiens', page: 116 }),
     "📖 Sapiens: page 116 of 464 (25%)\nIt's marked as reading on your shelf, so nobody asks for it.");
   c.on(21);
-  assert.equal(await c.say('135'), '📖 Sapiens: page 135 of 464 (29%)\n19 pages since last time.\n🔥 2 days in a row.');
+  assert.equal(await c.say('135'), 'Nice job! 19 more pages 🎉\n📖 Sapiens: page 135 of 464 (29%)\n🔥 2 days in a row.');
   assert.equal(await c.say('what page am I on?', { intent: 'my_reading' }), '📖 Sapiens: page 135 of 464 (29%)\n329 pages to go.\n🔥 2 days in a row.');
   assert.match(await c.say('page 464'), /\nDid you finish it\?$/);
   assert.equal(await c.say('yes'), '🎉 You finished Sapiens!\nPeople can borrow it from your shelf again.');
@@ -140,7 +140,7 @@ test('books that are not on your shelf', async () => {
   assert.equal(await c.say('200'), '📖 Odd Little Book: page 20 of 200 (10%)');
   assert.equal(await c.say('what am I reading?', { intent: 'my_reading' }), "📖 You're reading:\n• Dune: page 150 of 600 (25%)\n• Odd Little Book: page 20 of 200 (10%)");
   assert.equal(await c.say('page 30'), 'Which one?\n1. Dune\n2. Odd Little Book\nReply with a number.');
-  assert.match(await c.say('2'), /^📖 Odd Little Book: page 30 of 200/);
+  assert.match(await c.say('2'), /^Nice job! 10 more pages 🎉\n📖 Odd Little Book: page 30 of 200/);
   assert.equal(await c.say('I gave up on Dune', { intent: 'stop_reading', title: 'Dune' }), 'OK, I stopped keeping track of Dune.');
 });
 
@@ -211,3 +211,18 @@ for (const [lang, [page, finished]] of Object.entries(SAID)) {
   });
 }
 test('"page 150" in an English chat stays English', () => assert.equal(toEnglish('page 150', 'en'), null));
+
+test('cheers people on, in different words, only when they read further', async () => {
+  const c = chat();
+  await c.say('page 142');
+  assert.doesNotMatch(await c.say('Sapiens'), /more page/);
+  assert.match(await c.say('Now page 149'), /^Nice job! 7 more pages 🎉\n📖 Sapiens: page 149 of 464/);
+  assert.match(await c.say('150'), /^Way to go! 1 more page 👏\n/);
+  assert.match(await c.say('page 150'), /^📖/);
+  assert.match(await c.say('page 120'), /^📖/);
+  assert.match(await c.say('page 130'), /^Look at you go! 10 more pages 💪/);
+  const he = chat(SHELF(), 'he');
+  await he.say('עמוד 10');
+  await he.say('Sapiens');
+  assert.match(await he.say('עמוד 12'), /^כל הכבוד! עוד 2 עמודים 🎉\n/);
+});
