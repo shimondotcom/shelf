@@ -97,6 +97,13 @@ function nudgeDay(nudge, lastRead, now = /* @__PURE__ */ new Date()) {
   if (soon(nudge.last) || soon(lastRead)) return null;
   return missedSince(nudge, lastRead) >= MOST_MISSED ? null : day;
 }
+const WEEK_AT = 18 * 60;
+const weekTime = (lang) => timeText(WEEK_AT, lang);
+function weekDay(zone, now = /* @__PURE__ */ new Date()) {
+  const day = dayIn(zone, now);
+  const late = minutesIn(zone, now) - WEEK_AT;
+  return (/* @__PURE__ */ new Date(`${day}T00:00:00Z`)).getUTCDay() === 0 && late >= 0 && late < STEP * 2 ? day : null;
+}
 const missedSince = (nudge, lastRead) => nudge.last && lastRead && lastRead >= nudge.last ? 0 : nudge.missed || 0;
 export {
   MOST_MISSED,
@@ -110,6 +117,8 @@ export {
   sureZone,
   timeText,
   toStep,
+  weekDay,
+  weekTime,
   zoneAt,
   zoneOf
 };

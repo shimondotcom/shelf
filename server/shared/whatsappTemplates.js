@@ -92,6 +92,14 @@ const TEMPLATES = {
     en: `Hi, it's Dewey from Shelf with the reading reminder you asked for. Read "{{1}}" for 5 minutes, then tell me what page you get to.`,
     he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf \u05E2\u05DD \u05EA\u05D6\u05DB\u05D5\u05E8\u05EA \u05D4\u05E7\u05E8\u05D9\u05D0\u05D4 \u05E9\u05D1\u05D9\u05E7\u05E9\u05EA\u05DD. \u05E7\u05E8\u05D0\u05D5 \u05D0\u05EA "{{1}}" \u05D1\u05DE\u05E9\u05DA 5 \u05D3\u05E7\u05D5\u05EA, \u05D5\u05D0\u05D6 \u05DB\u05EA\u05D1\u05D5 \u05DC\u05D9 \u05DC\u05D0\u05D9\u05D6\u05D4 \u05E2\u05DE\u05D5\u05D3 \u05D4\u05D2\u05E2\u05EA\u05DD.'
   },
+  // The weekly summary someone said yes to (sendReadingWeek).
+  reading_week: {
+    version: 1,
+    samples: ["43", "3", "2"],
+    buttons: [["week:stop", { en: "Stop weekly summary", he: "\u05DC\u05D4\u05E4\u05E1\u05D9\u05E7 \u05E1\u05D9\u05DB\u05D5\u05DD \u05E9\u05D1\u05D5\u05E2\u05D9" }]],
+    en: "Hi, it's Dewey from Shelf with the weekly reading summary you asked for. Pages read in the last 7 days: {{1}}. Days with reading: {{2}}. Books: {{3}}. To add to it, text me the page you're on.",
+    he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf \u05E2\u05DD \u05E1\u05D9\u05DB\u05D5\u05DD \u05D4\u05E7\u05E8\u05D9\u05D0\u05D4 \u05D4\u05E9\u05D1\u05D5\u05E2\u05D9 \u05E9\u05D1\u05D9\u05E7\u05E9\u05EA\u05DD. \u05E2\u05DE\u05D5\u05D3\u05D9\u05DD \u05E9\u05E7\u05E8\u05D0\u05EA\u05DD \u05D1-7 \u05D4\u05D9\u05DE\u05D9\u05DD \u05D4\u05D0\u05D7\u05E8\u05D5\u05E0\u05D9\u05DD: {{1}}. \u05D9\u05DE\u05D9\u05DD \u05E2\u05DD \u05E7\u05E8\u05D9\u05D0\u05D4: {{2}}. \u05E1\u05E4\u05E8\u05D9\u05DD: {{3}}. \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3, \u05DB\u05EA\u05D1\u05D5 \u05DC\u05D9 \u05D1\u05D0\u05D9\u05D6\u05D4 \u05E2\u05DE\u05D5\u05D3 \u05D0\u05EA\u05DD."
+  },
   // A friend or group invite was used (server/agent/invite.js).
   invite_joined: {
     version: 1,

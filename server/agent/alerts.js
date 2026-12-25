@@ -246,6 +246,11 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
     return [say(contact.lang, "OK, no more reminders to read.")];
   }
 
+  if (payload === 'week:stop') {
+    await entities.User.update(user.id, { reading_week: null });
+    return [say(contact.lang, 'OK, no more weekly summary. Ask me any time how much you read.')];
+  }
+
   const wish = String(payload || '').match(/^wish:ask:([\w-]+)$/);
   if (wish) return handleWishButton({ user, contact }, wish[1], { entities, invoke });
 

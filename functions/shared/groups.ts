@@ -70,6 +70,9 @@ export async function upsertActiveMember(api, { group, email, name, role = "memb
     join_method: joinMethod,
     invited_by_email: invitedBy,
     joined_at: new Date().toISOString(),
+    // Someone let in again chooses again whether to be on the reading board.
+    board: null,
+    claps: null,
   };
   const existing = await api.asServiceRole.entities.GroupMembership.filter({
     group_id: group.id,

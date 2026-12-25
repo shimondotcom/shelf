@@ -289,6 +289,22 @@ export const HI = {
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "माफ़ कीजिए! मैं हिंदी में लिखूँगा। आप जिस भाषा में लिखते हैं, मैं उसी में जवाब देता हूँ।",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "आप जिस भाषा में लिखते हैं, मैं उसी में जवाब देता हूँ: अंग्रेज़ी, हिब्रू, अरबी, स्पेनिश, फ़्रेंच, जर्मन, हिंदी, पुर्तगाली या चीनी। आपको कौन सी चाहिए?",
 
+  // The weekly summary (week.js)
+  "Your last 7 days:": "आपके पिछले 7 दिन:",
+  "{count} page": "{count} पेज",
+  "{count} pages": "{count} पेज",
+  "{count} day": "{count} दिन",
+  "{count} days": "{count} दिन",
+  "That's {count} page more than the week before!": "यह उससे पिछले हफ़्ते से {count} पेज ज़्यादा है!",
+  "That's {count} pages more than the week before!": "यह उससे पिछले हफ़्ते से {count} पेज ज़्यादा हैं!",
+  "The week before: {count} page.": "उससे पिछला हफ़्ता: {count} पेज।",
+  "The week before: {count} pages.": "उससे पिछला हफ़्ता: {count} पेज।",
+  "I count from the first page you tell me, so keep them coming.": "मैं उस पहले पेज से गिनता हूँ जो आप मुझे बताते हैं, तो बताते रहिए।",
+  "OK, no more weekly summary. Ask me any time how much you read.": "ठीक है, अब साप्ताहिक सारांश नहीं भेजूँगा। आपने कितना पढ़ा, यह मुझसे कभी भी पूछिए।",
+  "You turned off messages from me, so I can't send it. Text START to turn them back on, then ask me again.": "आपने मेरे संदेश बंद कर दिए हैं, इसलिए मैं इसे नहीं भेज सकता। उन्हें फिर चालू करने के लिए START लिखें, फिर मुझसे दोबारा कहें।",
+  "✓ Every Sunday at {time} I'll send you how much you read that week. If you didn't read, I'll leave you alone. To stop, text \"stop weekly summary\".": "✓ हर रविवार {time} बजे मैं आपको बताऊँगा कि आपने उस हफ़्ते कितना पढ़ा। अगर नहीं पढ़ा, तो परेशान नहीं करूँगा। बंद करने के लिए \"साप्ताहिक सारांश बंद करें\" लिखें।",
+  "📊 No reading in the last 7 days. It's never too late to pick up a book 🐛📖": "📊 पिछले 7 दिनों में कुछ नहीं पढ़ा। किताब खोलने में कभी देर नहीं होती 🐛📖",
+  "Want this every Sunday? Just say yes.": "क्या यह हर रविवार चाहिए? बस हाँ कहिए।",
   // Warm words (cheer.js)
   "That's great, keep reading 🐛📚": "बहुत अच्छा, पढ़ते रहिए 🐛📚",
   "Enjoy the next pages 🐛📖": "अगले पन्नों का मज़ा लीजिए 🐛📖",

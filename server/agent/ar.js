@@ -289,6 +289,22 @@ export const AR = {
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "عذرًا على ذلك! سأكتب لك بالعربية. أجيب دائمًا باللغة التي تكتب بها.",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "أجيب باللغة التي تكتب بها: الإنجليزية أو العبرية أو العربية أو الإسبانية أو الفرنسية أو الألمانية أو الهندية أو البرتغالية أو الصينية. أيها تفضّل؟",
 
+  // The weekly summary (week.js)
+  "Your last 7 days:": "آخر 7 أيام:",
+  "{count} page": "صفحة واحدة",
+  "{count} pages": "الصفحات: {count}",
+  "{count} day": "يوم واحد",
+  "{count} days": "الأيام: {count}",
+  "That's {count} page more than the week before!": "أي بزيادة صفحة واحدة عن الأسبوع الذي قبله!",
+  "That's {count} pages more than the week before!": "بزيادة عن الأسبوع الذي قبله، عدد الصفحات: {count}!",
+  "The week before: {count} page.": "الأسبوع الذي قبله: صفحة واحدة.",
+  "The week before: {count} pages.": "صفحات الأسبوع الذي قبله: {count}.",
+  "I count from the first page you tell me, so keep them coming.": "أحسب من أول صفحة تخبرني بها، فواصل إخباري.",
+  "OK, no more weekly summary. Ask me any time how much you read.": "حسنًا، لن أرسل الملخص الأسبوعي بعد الآن. اسألني في أي وقت كم قرأت.",
+  "You turned off messages from me, so I can't send it. Text START to turn them back on, then ask me again.": "لقد أوقفت رسائلي، فلا يمكنني إرساله. أرسل START لتشغيلها من جديد، ثم اطلب مني مرة أخرى.",
+  "✓ Every Sunday at {time} I'll send you how much you read that week. If you didn't read, I'll leave you alone. To stop, text \"stop weekly summary\".": "✓ كل يوم أحد في الساعة {time} سأرسل لك كم قرأت في ذلك الأسبوع. وإن لم تقرأ فلن أزعجك. للإيقاف، اكتب \"إيقاف الملخص الأسبوعي\".",
+  "📊 No reading in the last 7 days. It's never too late to pick up a book 🐛📖": "📊 لا قراءة في آخر 7 أيام. لم يفت الأوان أبدًا لفتح كتاب 🐛📖",
+  "Want this every Sunday? Just say yes.": "هل تريد هذا كل يوم أحد؟ قل نعم فقط.",
   // Warm words (cheer.js)
   "That's great, keep reading 🐛📚": "هذا رائع، واصل القراءة 🐛📚",
   "Enjoy the next pages 🐛📖": "استمتع بالصفحات القادمة 🐛📖",

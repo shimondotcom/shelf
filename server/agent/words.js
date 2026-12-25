@@ -36,6 +36,7 @@ const WORDS = {
   es: [
     ['sign in to shelf', String.raw`iniciar sesion en shelf`],
     ['stop reminders', String.raw`(?:parar|para|detener|quitar|cancelar) (?:los |mis )?recordatorios(?: de lectura)?`],
+    ['stop weekly summary', String.raw`(?:parar|para|detener|quitar|cancelar) (?:el )?resumen semanal`],
     ['read 5 minutes', String.raw`(?:leer|reto(?: de lectura)?|leer (?:durante )?5 minutos|5 minutos)`],
     ['page $1', String.raw`(?:(?:ya )?(?:estoy|voy) (?:en|por) (?:la )?)?(?:pagina|pag\.?) (\d{1,5})`],
     ['finished', String.raw`(?:ya )?(?:lo )?(?:termine|he terminado|acabe)(?: (?:el libro|de leer(?:lo)?))?|terminado`],
@@ -81,6 +82,7 @@ const WORDS = {
   fr: [
     ['sign in to shelf', String.raw`me connecter a shelf`],
     ['stop reminders', String.raw`(?:arreter|arretez|arrete|stopper) les rappels(?: de lecture)?`],
+    ['stop weekly summary', String.raw`(?:arreter|arretez|arrete|stopper) le resume hebdomadaire`],
     ['read 5 minutes', String.raw`(?:defi(?: de lecture)?|lire (?:pendant )?5 minutes|5 minutes)`],
     ['page $1', String.raw`(?:(?:je suis|j'en suis) (?:a la )?)?page (\d{1,5})`],
     ['finished', String.raw`(?:je l'ai|j'ai) (?:fini|termine)(?: (?:le livre|de lire))?|fini|termine`],
@@ -127,6 +129,7 @@ const WORDS = {
   de: [
     ['sign in to shelf', String.raw`bei shelf anmelden`],
     ['stop reminders', String.raw`(?:lese)?erinnerungen (?:stoppen|beenden|abschalten|ausschalten)|(?:stopp|keine) (?:lese)?erinnerungen(?: mehr)?`],
+    ['stop weekly summary', String.raw`wochenubersicht (?:beenden|stoppen|abschalten)`],
     ['read 5 minutes', String.raw`(?:lese-?challenge|5 minuten(?: lesen)?)`],
     ['page $1', String.raw`(?:ich bin )?(?:(?:jetzt )?(?:auf|bei) )?seite (\d{1,5})`],
     ['finished', String.raw`fertig(?: gelesen)?|ausgelesen|ich (?:bin|habe es|hab's) (?:fertig|ausgelesen)(?: gelesen)?`],
@@ -180,6 +183,7 @@ const WORDS = {
   pt: [
     ['sign in to shelf', String.raw`entrar no shelf`],
     ['stop reminders', String.raw`(?:parar|pare|cancelar) (?:os |meus )?lembretes(?: de leitura)?`],
+    ['stop weekly summary', String.raw`(?:parar|pare|cancelar) (?:o )?resumo semanal`],
     ['read 5 minutes', String.raw`(?:desafio(?: de leitura)?|ler (?:por )?5 minutos|5 minutos)`],
     ['page $1', String.raw`(?:(?:ja )?(?:estou|to|cheguei) (?:na|a) )?(?:pagina|pag\.?) (\d{1,5})`],
     ['finished', String.raw`(?:ja )?(?:terminei|acabei)(?: (?:o livro|de ler))?`],
@@ -227,6 +231,7 @@ const WORDS = {
   ar: [
     ['sign in to shelf', String.raw`تسجيل الدخول الي shelf`],
     ['stop reminders', String.raw`(?:اوقف|ايقاف|الغاء) التذكيرات`],
+    ['stop weekly summary', String.raw`(?:اوقف|ايقاف|الغاء) الملخص الاسبوعي`],
     ['read 5 minutes', String.raw`(?:تحدي(?: القراءه)?|(?:اقرا |قراءه )?5 دقائق)`],
     ['page $1', String.raw`(?:انا )?(?:في |وصلت الي )?(?:ال)?صفحه (\d{1,5})`],
     ['finished', String.raw`انهيته|انتهيت(?: منه| من الكتاب| من قراءته)?|انهيت الكتاب`],
@@ -275,6 +280,7 @@ const WORDS = {
   hi: [
     ['sign in to shelf', String.raw`shelf में साइन इन करें`],
     ['stop reminders', String.raw`(?:रिमाइंडर|याद दिलाना) बंद (?:करें|करो|कर दो)`],
+    ['stop weekly summary', String.raw`साप्ताहिक सारांश बंद (?:करें|करो|कर दो)`],
     ['read 5 minutes', String.raw`5 मिनट(?: पढ़ना| पढ़ूं| पढ़ें)?`],
     ['page $1', String.raw`(?:मैं )?(?:पेज|पृष्ठ|पन्ना)(?: नंबर)? (\d{1,5})(?: पर(?: हूं)?)?`],
     ['finished', String.raw`(?:मैंने )?(?:किताब )?(?:पूरी )?पढ़ ली|(?:किताब )?(?:खत्म|ख़त्म)(?: हो गई| कर ली)?`],
@@ -326,6 +332,7 @@ const WORDS = {
   zh: [
     ['sign in to shelf', String.raw`登录\s*shelf`],
     ['stop reminders', String.raw`(?:停止|关闭|取消)(?:每天的?)?阅读提醒`],
+    ['stop weekly summary', String.raw`(?:停止|关闭|取消)每周总结`],
     ['read 5 minutes', String.raw`(?:读|阅读)?\s*5\s*分钟|阅读挑战`],
     ['page $1', String.raw`(?:我)?(?:现在)?(?:读到|看到|在)?(?:了)?第?\s*(\d{1,5})\s*页(?:了)?`],
     ['finished', String.raw`(?:我)?(?:已经)?(?:读|看)完了?`],

@@ -63,6 +63,10 @@
     {
       "path": "/api/cron/reading-nudges",
       "schedule": "*/30 * * * *"
+    },
+    {
+      "path": "/api/cron/reading-week",
+      "schedule": "*/30 * * * 0,1"
     }
   ],
   "rewrites": [

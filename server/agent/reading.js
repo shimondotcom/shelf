@@ -11,6 +11,7 @@
 //   saveReading(user, ask)  -> what functions/shared/reading.ts saveReading returns
 //   now() -> optional; the time, for tests
 //   nudge(user), setNudge(user, nudge or null) -> the reading reminder (shared/nudges.ts)
+//   week(user), setWeek(user, { zone } or null) -> the weekly summary (week.js)
 //   findEdition(user, { title, author }) -> { title, author, pages, cover_image } or null
 //   myBooks(user), borrowedBooks(user)   as in about.js
 //   addBooks(user, books), existingBooks(user)   as in conversation.js, for a book sent as a photo
@@ -19,11 +20,12 @@ import { cheer, seeOff } from './cheer.js';
 import { findOnShelf, titlesAgree } from './conversation.js';
 import { untitled, whichBook } from './isbnTalk.js';
 import { validIsbn } from './isbn.js';
-import { newNudge, readTime, saysDaily, sureZone, timeText, zoneAt } from '../shared/nudges.js';
+import { newNudge, readTime, saysDaily, sureZone, timeText, weekTime, zoneAt, zoneOf } from '../shared/nudges.js';
 import { say, sayN } from './lang.js';
 import { NO, YES, byTitle } from './tasks.js';
+import { weekLines } from './week.js';
 
-export const READING = ['reading', 'finished', 'stop_reading', 'my_reading', 'read_now', 'nudge', 'stop_nudge'];
+export const READING = ['reading', 'finished', 'stop_reading', 'my_reading', 'read_now', 'nudge', 'stop_nudge', 'my_week', 'week_on', 'week_off'];
 const ACTION = { reading: 'update', finished: 'finish', stop_reading: 'stop' };
 
 const PAGE = /^(?:(?:ok|okay|hi|hey)[\s,]+)?(?:(?:i'?m|i am|im|אני)\s+)?(?:now\s+)?(?:(?:up\s+to|on|at|got\s+to|reached)\s+)?(?:page|pg?\.?|ב?עמוד|ב?עמ['׳]?)\s*(\d{1,5})(?:\s+(?:now|today|עכשיו|היום))?[\s.!]*$/i;
@@ -35,6 +37,7 @@ export const OPENER = "What book are you reading? Send me a photo of it and tell
 const NOTHING = /^(?:nothing|none|nope|skip|כלום|שום דבר)[\s.!]*$/i;
 const READ_NOW = /^(?:(?:let'?s\s+)?read(?:ing)?(?:\s+(?:for\s+)?(?:5|five)\s+min(?:ute)?s?)?|(?:5|five)\s+min(?:ute)?s?|(?:reading\s+)?challenge|(?:לקרוא\s+)?(?:5|חמש)\s+דקות|אתגר(?:\s+קריאה)?)[\s.!]*$/i;
 const STOP_NUDGE = /^(?:stop|cancel|no more|turn off)\s+(?:the\s+|my\s+)?(?:daily\s+|reading\s+)*reminders?[\s.!]*$|^(?:להפסיק|הפסיקו|תפסיק|בלי|לבטל)\s+(?:את\s+)?ה?תזכורות[\s.!]*$/i;
+const STOP_WEEK = /^(?:stop|cancel|no more|turn off)\s+(?:the\s+|my\s+)?weekly\s+(?:reading\s+)?(?:summary|summaries|updates?|progress|reports?)[\s.!]*$|^(?:להפסיק|תפסיק|בלי|לבטל)\s+(?:את\s+)?ה?סיכום\s+ה?שבועי[\s.!]*$/i;
 // "Done", after the 5 minutes: not the whole book.
 const DONE = /^(?:(?:i\s+|i['’]?m\s+|i['’]ve\s+)?(?:just\s+)?(?:done|finished|read)(?:\s+(?:it|reading))?|did it|סיימתי|קראתי|עשיתי)[\s.!🎉]*$/i;
 const MOST = 9;
@@ -50,6 +53,8 @@ export function readReading(text, last, other = false, now = Date.now()) {
   const page = Number(t.match(PAGE)?.[1]);
   if (page) return { kind: 'reading', page };
   if (STOP_NUDGE.test(t)) return { kind: 'stop_nudge' };
+  if (STOP_WEEK.test(t)) return { kind: 'week_off' };
+  if (last?.ask === 'week' && YES.test(t)) return { kind: 'week_on' };
   if (last?.challenge && DONE.test(t)) return { kind: 'done' };
   if (last?.challenge && YES.test(t)) return { kind: 'ok' };
   if (FINISHED.test(t)) return { kind: 'finished' };
@@ -82,7 +87,7 @@ export function readReading(text, last, other = false, now = Date.now()) {
   if (n && last.ask === 'total' && n >= last.page && now - last.at < HOUR) return { kind: 'reading', pages: n };
   if (n && last.ask !== 'title') return { kind: 'reading', page: n };
   if (last.ask && NO.test(t)) return { no: true };
-  if (last.ask === 'title' && !other && t.length <= 120 && !/[?？؟]/.test(t)) return { ...last.asked, title: t.replace(/[.!]+$/, '') };
+  if (last.ask === 'title' && !other && !/\bpage \d|עמוד \d/i.test(t) && t.length <= 120 && !/[?？؟]/.test(t)) return { ...last.asked, title: t.replace(/[.!]+$/, '') };
   return null;
 }
 
@@ -112,9 +117,17 @@ export async function handleReading(user, asked, deps, before, last = null) {
     await deps.setNudge(user, null);
     return out(null, say(lang, 'OK, no more reminders to read.'));
   }
+  if (kind === 'week_off') {
+    await deps.setWeek(user, null);
+    return out(null, say(lang, 'OK, no more weekly summary. Ask me any time how much you read.'));
+  }
   if (kind === 'ok') return out(last, '👍');
   if (kind === 'done') return out({ ...last, ask: 'finish', challenge: false }, say(lang, 'Nice! What page did you get to? Or did you finish the whole book?'));
-  const { reading, streak } = await deps.reading(user);
+  const { reading, streak, week } = await deps.reading(user);
+  if (kind === 'week_on') {
+    if (await deps.setWeek(user, { zone: zoneOf(user) }) === 'stopped') return out(null, say(lang, "You turned off messages from me, so I can't send it. Text START to turn them back on, then ask me again."));
+    return out(null, say(lang, '✓ Every Sunday at {time} I\'ll send you how much you read that week. If you didn\'t read, I\'ll leave you alone. To stop, text "stop weekly summary".', { time: weekTime(lang) }));
+  }
   if (kind === 'nudge') {
     const at = asked.at ?? (asked.time ? readTime(asked.time.replace(/^(\d):/, '0$1:')) : null);
     if (at == null) return out({ ask: 'nudge', daily: !!asked.daily }, say(lang, 'What time should I remind you to read? For example, 8 pm.'));
@@ -144,6 +157,16 @@ export async function handleReading(user, asked, deps, before, last = null) {
     return out(last.fresh && urge ? urged(here) : here, say(lang, '✓ Added {titles}.', { titles: short(mine.title) }), say(lang, "It's marked as reading on your shelf, so nobody asks for it."), last.fresh && urge);
   }
   const none = () => out({ ask: 'title', asked: { kind: 'reading' } }, say(lang, "You haven't told me what you're reading yet. What's the title?"));
+
+  if (kind === 'my_week') {
+    if (!week?.days && !week?.before && !reading.length) return none();
+    // Offered once. After that they can ask.
+    const offer = week.days > 0 && !!deps.week && !before.week_offered && !(await deps.week(user));
+    if (offer) state.week_offered = true;
+    return out(offer ? { ask: 'week' } : null,
+      week.days ? weekLines(week, streak, lang) : say(lang, "📊 No reading in the last 7 days. It's never too late to pick up a book 🐛📖"),
+      offer && say(lang, 'Want this every Sunday? Just say yes.'));
+  }
 
   if (kind === 'my_reading') {
     const named = title ? byTitle(title, reading) : [];
