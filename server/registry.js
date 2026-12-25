@@ -77,6 +77,7 @@ export const handlers = {
   sendOverdueReminders: lazy(() => import('./functions/sendOverdueReminders.js')),
   sendReadingNudges: lazy(() => import('./functions/sendReadingNudges.js')),
   sendReadingWeek: lazy(() => import('./functions/sendReadingWeek.js')),
+  sendRequestReminders: lazy(() => import('./functions/sendRequestReminders.js')),
   sendShelfInviteEmail: lazy(() => import('./functions/sendShelfInviteEmail.js')),
   sendTemplatedEmail: lazy(() => import('./functions/sendTemplatedEmail.js')),
   sendWeeklyCommunityUpdate: lazy(() => import('./functions/sendWeeklyCommunityUpdate.js')),
