@@ -89,7 +89,7 @@ const STEPS = [
   {
     picture: AddPicture,
     title: t("Add your books with one photo"),
-    text: t("Lay about six books face down and photograph the backs. Shelf reads the barcodes and fills in the rest. You can also text the photo to Dewey, our librarian, on WhatsApp."),
+    text: t("Lay up to 10 books flat and photograph the front covers or the backs. Shelf fills in the rest. You can also text the photo to Dewey, our librarian, on WhatsApp."),
   },
   {
     picture: InvitePicture,

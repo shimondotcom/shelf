@@ -13,7 +13,7 @@ export const DE = {
   'the {looks} {where}': "{looks} {where}",
   'the {looks}': "{looks}",
   // conversation.js: after a photo
-  "I couldn't read any books in that photo. Try a bit closer, in good light. Photos of the backs, where the ISBN barcodes are, work best.": "Ich konnte auf dem Foto keine Bücher lesen. Geh etwas näher ran, bei gutem Licht. Am besten klappt es mit Fotos der Rückseiten, wo die ISBN-Barcodes sind.",
+  "I couldn't read any books in that photo. Try a bit closer, in good light, with the titles or the barcodes on the backs showing.": "Ich konnte auf dem Foto keine Bücher lesen. Geh etwas näher ran, bei gutem Licht, sodass man die Titel oder die Barcodes auf der Rückseite sieht.",
   '✓ Added {count} book: {titles}.': "✓ {count} Buch hinzugefügt: {titles}.",
   '✓ Added {count} books: {titles}.': "✓ {count} Bücher hinzugefügt: {titles}.",
   '✓ Added {titles} from the photo (no catalogue details yet; a photo of the back fills them in).': "✓ Vom Foto hinzugefügt: {titles} (noch ohne Katalogdaten, ein Foto der Rückseite ergänzt sie).",
@@ -40,7 +40,7 @@ export const DE = {
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "Hallo, ich bin Dewey 🤓, der Bibliothekar von Shelf. Ich merke mir deine Seite in jedem Buch und helfe Freunden und Gruppen, sich gegenseitig Bücher zu leihen.",
   'Reply "find" to look for a book, or "lend" to share yours.': "Antworte „suchen“, um ein Buch zu finden, oder „verleihen“, um deine zu teilen.",
-  "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": "Leg etwa 6 Bücher mit der Rückseite nach oben hin, sodass man die Barcodes sieht, und schick mir ein Foto (in HD). Ich stelle sie in dein Regal, und deine Freunde und Gruppen können fragen, ob sie sie ausleihen dürfen. Du sagst jedes Mal ja oder nein.",
+  "Lay up to 10 books flat, front covers or backs showing, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": "Leg bis zu 10 Bücher nebeneinander, mit der Vorder- oder Rückseite nach oben, und schick mir ein Foto (in HD). Ich stelle sie in dein Regal, und deine Freunde und Gruppen können fragen, ob sie sie ausleihen dürfen. Du sagst jedes Mal ja oder nein.",
   "Tell me a title or an author, and I'll see who has it.": "Nenn mir einen Titel oder Autor, und ich schaue, wer das Buch hat.",
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": "Du bist noch mit niemandem verbunden, deshalb sage ich dir, wie viele Leute auf Shelf es haben.",
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': "Um von Freunden auszuleihen, schreib „einladen“ und leite ihnen meine Nachricht weiter. Sobald sie dabei sind, siehst du hier ihre Bücher.",
@@ -51,7 +51,7 @@ export const DE = {
   "Hi{name}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.": "Hallo{name}, ich bin Dewey 🤓, dein Bibliothekar bei Shelf. Deine Nummer ist dein Konto, ganz ohne App oder Passwort.",
   "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf.": "Leg etwa 6 Bücher mit der Rückseite nach oben hin, sodass man die Barcodes sieht, und schick mir ein Foto (in HD). Ich stelle sie in dein Regal.",
   'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").': "Hallo, ich bin Dewey 🤓 von Shelf. Schick mir ein Foto deiner Bücher, und ich stelle sie in dein Regal, oder frag mich, wer ein Buch hat („Hat jemand Momo?“).",
-  'Best photo: about 6 books face down, barcodes showing, sent in HD.': "So klappt das Foto am besten: etwa 6 Bücher mit der Rückseite nach oben, Barcodes sichtbar, in HD geschickt.",
+  'Best photo: up to 10 books lying flat, front covers or backs showing, sent in HD.': "Das beste Foto: bis zu 10 Bücher nebeneinander, Vorder- oder Rückseite sichtbar, in HD geschickt.",
   "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.": "Das waren heute {limit} Fotos, mehr schaffe ich am Tag nicht 📚 Schick mir morgen gern weitere.",
   "Here's your shelf on the web (the link signs you in, so don't share it): {url}": "Hier ist dein Regal im Web (der Link meldet dich an, also teile ihn nicht): {url}",
   "Sorry, I couldn't make out that voice note. Try again, or type it.": "Die Sprachnachricht konnte ich leider nicht verstehen. Versuch es noch mal oder schreib es mir.",
@@ -132,7 +132,7 @@ export const DE = {
   // link.js
   '✓ Done. Your books from WhatsApp are now on your {email} shelf.': "✓ Fertig. Deine Bücher aus WhatsApp stehen jetzt im Regal von {email}.",
   '✓ Connected to {email}. Books you send me go on that shelf.': "✓ Verbunden mit {email}. Bücher, die du mir schickst, kommen in dieses Regal.",
-  'Send me a photo of the backs of about 6 books, barcodes showing, to add them. (Not your account? Reply "disconnect".)': "Um Bücher hinzuzufügen, schick mir ein Foto der Rückseiten von etwa 6 Büchern, Barcodes sichtbar. (Nicht dein Konto? Antworte „trennen“.)",
+  'Send me a photo of up to 10 books, front covers or backs, to add them. (Not your account? Reply "disconnect".)': "Um Bücher hinzuzufügen, schick mir ein Foto von bis zu 10 Büchern, Vorder- oder Rückseiten. (Nicht dein Konto? Antworte „trennen“.)",
   "Both accounts have Shelf Plus. Cancel one at {url} first, so you don't pay twice, then connect again.": "Beide Konten haben Shelf Plus. Kündige zuerst eins auf {url}, damit du nicht doppelt zahlst, und verbinde sie dann noch mal.",
   "Sorry, I couldn't connect the accounts. Nothing changed. Try again in a minute.": "Ich konnte die Konten leider nicht verbinden. Es hat sich nichts geändert. Versuch es in einer Minute noch mal.",
   "Your Shelf code is {code}. Type it on the screen where you're signing in. It works for 10 minutes.": "Dein Shelf-Code ist {code}. Gib ihn dort ein, wo du dich gerade anmeldest. Er gilt 10 Minuten.",
@@ -170,7 +170,7 @@ export const DE = {
   'That request was already answered, or the book is lent out.': "Diese Anfrage wurde schon beantwortet, oder das Buch ist verliehen.",
   'I can\'t find that request anymore.': "Ich kann diese Anfrage nicht mehr finden.",
   'Sorry, that didn\'t work. Try again in a minute.': "Das hat leider nicht geklappt. Versuch es in einer Minute noch mal.",
-  'Your shelf is still empty 📚 Lay a few books face down so the barcodes show, and send me a photo. I\'ll do the rest. This is the only time I\'ll remind you.': "Dein Regal ist noch leer 📚 Leg ein paar Bücher mit der Rückseite nach oben hin, sodass man die Barcodes sieht, und schick mir ein Foto. Den Rest mache ich. Ich erinnere dich nur dieses eine Mal.",
+  "Your shelf is still empty 📚 Lay a few books flat, front covers or backs showing, and send me a photo. I'll do the rest. This is the only time I'll remind you.": "Dein Regal ist noch leer 📚 Leg ein paar Bücher nebeneinander, mit der Vorder- oder Rückseite nach oben, und schick mir ein Foto. Den Rest mache ich. Ich erinnere dich nur dieses eine Mal.",
 
   // Deposits (deposit.js, alerts.js)
   "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.": "✓ Ich habe {name} gebeten, eine Karte für eine Kaution von {amount} auf {title} zu hinterlegen. Ich sage dir Bescheid, wenn das erledigt ist. Behalte das Buch bis dahin.",
@@ -206,7 +206,7 @@ export const DE = {
   'You\'re not borrowing any books right now.': 'Du hast gerade keine Bücher ausgeliehen.',
   '{title} is on your shelf, and nobody is borrowing it.': '{title} steht in deinem Regal, und niemand hat es ausgeliehen.',
   'I don\'t see {title} on your shelf.': 'Ich sehe {title} nicht in deinem Regal.',
-  'You have no books on your shelf yet. Send me a photo of the backs of some, and I\'ll add them.': 'In deinem Regal stehen noch keine Bücher. Schick mir ein Foto von ein paar Rückseiten, dann füge ich sie hinzu.',
+  "You have no books on your shelf yet. Send me a photo of some, covers or backs, and I'll add them.": 'In deinem Regal stehen noch keine Bücher. Schick mir ein Foto von ein paar, Vorder- oder Rückseiten, dann füge ich sie hinzu.',
   '📚 You have {count} book on your shelf.': '📚 Du hast {count} Buch in deinem Regal.',
   '📚 You have {count} books on your shelf.': '📚 Du hast {count} Bücher in deinem Regal.',
   'Free to lend: {free}. Lent out: {out}.': 'Zum Verleihen frei: {free}. Verliehen: {out}.',

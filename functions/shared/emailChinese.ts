@@ -259,7 +259,7 @@ export const messages = {
   "{senderName} is sharing their personal library with you on Shelf. Create your account to browse their collection and borrow books!": "{senderName} 在 Shelf 上向你分享了个人书架。创建账号，浏览藏书并借书吧！",
   "Borrow from {senderName}'s shelf": "从 {senderName} 的书架借书",
   "Create your own shelf too": "也建一个自己的书架",
-  "<strong>Add books with a photo.</strong> Lay a few face down and take one picture of the barcodes on the backs.": "<strong>拍照添加图书。</strong>把几本书封底朝上放好，拍一张条形码的照片即可。",
+  "<strong>Add books with a photo.</strong> Lay a few flat and take one picture of the front covers or the backs.": "<strong>拍照添加图书。</strong>把几本书并排放好，拍一张封面或封底的照片即可。",
   "<strong>Discover new reads.</strong> Browse books from people you trust.": "<strong>发现新书。</strong>看看你信任的人有哪些书。",
   "<strong>Start a group.</strong> Share books with your neighbors, book club or community.": "<strong>创建群组。</strong>和邻居、读书会或社区分享图书。",
   "<strong>You decide.</strong> Nobody borrows a book until you approve it.": "<strong>由你决定。</strong>没有你的同意，谁也借不走书。",

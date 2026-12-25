@@ -249,7 +249,7 @@ const messages = {
   "{senderName} is sharing their personal library with you on Shelf. Create your account to browse their collection and borrow books!": "{senderName} comparte su biblioteca personal contigo en Shelf. \xA1Crea tu cuenta para ver su colecci\xF3n y pedir libros!",
   "Borrow from {senderName}'s shelf": "Pedir libros del estante de {senderName}",
   "Create your own shelf too": "Crea tambi\xE9n tu propio estante",
-  "<strong>Add books with a photo.</strong> Lay a few face down and take one picture of the barcodes on the backs.": "<strong>A\xF1ade libros con una foto.</strong> Pon algunos boca abajo y haz una sola foto de los c\xF3digos de barras.",
+  "<strong>Add books with a photo.</strong> Lay a few flat and take one picture of the front covers or the backs.": "<strong>A\xF1ade libros con una foto.</strong> Pon algunos uno al lado del otro y haz una sola foto de las portadas o las contraportadas.",
   "<strong>Discover new reads.</strong> Browse books from people you trust.": "<strong>Descubre nuevas lecturas.</strong> Mira los libros de personas en las que conf\xEDas.",
   "<strong>Start a group.</strong> Share books with your neighbors, book club or community.": "<strong>Crea un grupo.</strong> Comparte libros con tus vecinos, tu club de lectura o tu comunidad.",
   "<strong>You decide.</strong> Nobody borrows a book until you approve it.": "<strong>T\xFA decides.</strong> Nadie se lleva un libro hasta que lo apruebes.",

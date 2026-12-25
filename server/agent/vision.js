@@ -6,7 +6,7 @@
 //    its title, author, where it is, and how sure it is.
 // 3. Close-ups: books still without an ISBN are cut out of the full-resolution photo
 //    and shown to the model one by one, so it can read small print like the ISBN
-//    under a barcode it couldn't decode.
+//    under a barcode it couldn't decode. Front covers that were read are done by then.
 import sharp from 'sharp';
 import { invokeLLM } from '../llm.js';
 import { findIsbnBarcodes } from './barcodes.js';
@@ -15,10 +15,12 @@ import { toIsbn13 } from './isbn.js';
 const OVERVIEW = `You are looking at a photo someone sent of their books. It may show spines on a shelf, a stack, front covers, or the backs of books laid out side by side.
 
 Identify every distinct physical book, once each (a back cover's title, blurb and barcode are all the same book). For each one return:
-- title: the book's title (expand truncated text when you recognise the book), never a quote or blurb from the cover, and "" if you can't tell (never a description like "unknown yellow book"). Keep the original language and script (Hebrew stays Hebrew).
+- title: the book's title (expand truncated text when you recognise the book), never a quote or blurb from the cover, a series name or another book it mentions ("from the author of ..."), and "" if you can't tell (never a description like "unknown yellow book"). Keep the original language and script (Hebrew stays Hebrew).
 - author: the author, or "" if you can't tell
 - isbn: the ISBN if you can clearly read it printed on the book, digits only, else "". Never guess a digit.
 - visible_text: the exact text you can actually read for this book
+- language: the language this copy is in, as a three-letter code ("eng", "heb", "fra"), or "" if you can't tell
+- side: which side of the book is up: "front", "back" or "spine"
 - looks: 2 to 5 plain words so the owner can spot it, colour first, e.g. "blue hardcover", "white paperback with red title"
 - confidence: "high" if you are sure which book it is; "medium" if you are inferring from partial text; "low" if you are mostly guessing
 - box: where the whole book is in the photo, as [left, top, right, bottom] fractions of the image width and height (0 to 1)
@@ -40,11 +42,13 @@ const OVERVIEW_SCHEMA = {
           author: { type: 'string' },
           isbn: { type: 'string' },
           visible_text: { type: 'string' },
+          language: { type: 'string' },
+          side: { type: 'string', enum: ['front', 'back', 'spine'] },
           looks: { type: 'string' },
           confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
           box: { type: 'array', items: { type: 'number' } },
         },
-        required: ['title', 'author', 'isbn', 'visible_text', 'looks', 'confidence', 'box'],
+        required: ['title', 'author', 'isbn', 'visible_text', 'language', 'side', 'looks', 'confidence', 'box'],
       },
     },
     unreadable_count: { type: 'number' },
@@ -138,6 +142,8 @@ export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsb
       author: (b.author || '').trim(),
       isbn: toIsbn13(b.isbn) || '',
       visible_text: (b.visible_text || '').trim(),
+      language: b.language || '',
+      side: b.side || '',
       looks: (b.looks || '').trim(),
       confidence: b.confidence || 'low',
       box: cropBox(b.box, 0),
@@ -176,8 +182,9 @@ export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsb
     books: books.map((b) => [b.title.slice(0, 40), b.isbn, b.confidence, b.box && b.box.map((v) => +v.toFixed(2))]),
   }));
 
-  // Close-ups for books still without an ISBN.
-  const need = books.filter((b) => !b.isbn && b.box);
+  // Close-ups for books still without an ISBN. A front cover has none, so one we could
+  // already read isn't looked at again.
+  const need = books.filter((b) => !b.isbn && b.box && !(b.side === 'front' && b.title && b.confidence === 'high'));
   if (need.length) {
     try {
       const crops = await Promise.all(need.map((b) => crop(jpeg, b.box)));

@@ -7,7 +7,7 @@
 import { createClientFromRequest, admin } from '../../server/client.js';
 import { shelfDeps } from '../../server/agent/deps.js';
 import { identifyBooks } from '../../server/agent/vision.js';
-import { tidy } from '../../server/agent/conversation.js';
+import { pickMatch, tidy } from '../../server/agent/conversation.js';
 
 export const maxDuration = 120;
 const MAX_BOOKS = 25;
@@ -52,8 +52,10 @@ export async function POST(request) {
       const viaIsbn = b.isbn ? isbnHits[byIsbn.indexOf(b)] : null;
       if (viaIsbn?.found) return { ...tidy(viaIsbn), found: true, query: query(b), matches: viaIsbn.matches || [] };
       const t = byTitle.includes(b) ? titleHits[byTitle.indexOf(b)] : null;
-      if (t?.found) return { ...tidy(t), found: true, query: query(b), matches: (t.matches || []).map(tidy) };
-      return { found: false, query: { ...query(b), isbn: b.isbn || '' }, matches: [] };
+      const matches = t?.found ? (t.matches || []).slice(0, 5).map(tidy) : [];
+      const match = pickMatch({ ...query(b), language: b.language }, t);
+      if (match && !match.doubtful && b.confidence === 'high') return { ...match, query: query(b), matches };
+      return { found: false, query: { ...query(b), isbn: b.isbn || '' }, matches };
     });
     // No cover in the catalogue: another edition's, or the one in a photo of just this book.
     await Promise.all(results.map(async (r) => {

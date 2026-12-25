@@ -13,7 +13,7 @@ export const HI = {
   'the {looks} {where}': '{looks}, {where}',
   'the {looks}': '{looks}',
   // conversation.js: after a photo
-  "I couldn't read any books in that photo. Try a bit closer, in good light. Photos of the backs, where the ISBN barcodes are, work best.": 'उस फ़ोटो में मैं कोई किताब नहीं पढ़ पाया। थोड़ा पास से, अच्छी रोशनी में फिर कोशिश करें। किताबों के पिछले कवर की फ़ोटो, जहाँ बारकोड होता है, सबसे अच्छी रहती है।',
+  "I couldn't read any books in that photo. Try a bit closer, in good light, with the titles or the barcodes on the backs showing.": 'इस फ़ोटो में कोई किताब नहीं पढ़ पाया। थोड़ा पास से, अच्छी रोशनी में लें, ताकि किताबों के नाम या पीछे के बारकोड दिखें।',
   '✓ Added {count} book: {titles}.': '✓ {count} किताब जोड़ी: {titles}।',
   '✓ Added {count} books: {titles}.': '✓ {count} किताबें जोड़ीं: {titles}।',
   '✓ Added {titles} from the photo (no catalogue details yet; a photo of the back fills them in).': '✓ फ़ोटो से जोड़ा: {titles} (कैटलॉग की जानकारी अभी नहीं है; पिछले कवर की फ़ोटो से वह भर जाएगी)।',
@@ -40,7 +40,7 @@ export const HI = {
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "नमस्ते, मैं ड्यूई 🤓 हूँ, Shelf का लाइब्रेरियन। मैं याद रखता हूँ कि आप हर किताब में किस पेज पर हैं, और दोस्तों व समूहों को एक-दूसरे की किताबें उधार लेने में मदद करता हूँ।",
   'Reply "find" to look for a book, or "lend" to share yours.': 'किताब ढूँढने के लिए "खोजें" लिखें, या अपनी किताबें देने के लिए "उधार दें"।',
-  "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": 'करीब 6 किताबें उल्टी रखें ताकि बारकोड दिखें, और मुझे फ़ोटो भेजें (HD में)। मैं उन्हें आपकी शेल्फ़ पर जोड़ दूँगा, और आपके दोस्त और समूह उन्हें माँग सकेंगे। हर बार हाँ या ना आप कहेंगे।',
+  "Lay up to 10 books flat, front covers or backs showing, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": '10 तक किताबें साथ-साथ रखें, सामने का कवर या पीछे का हिस्सा दिखाते हुए, और मुझे फ़ोटो (HD में) भेजें। मैं उन्हें आपकी शेल्फ़ में जोड़ दूँगा, और आपके दोस्त और ग्रुप उन्हें उधार माँग सकेंगे। हर बार हाँ या ना आप कहेंगे।',
   "Tell me a title or an author, and I'll see who has it.": 'किताब या लेखक का नाम बताइए, मैं देखता हूँ किसके पास है।',
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": 'आप अभी किसी से जुड़े नहीं हैं, इसलिए मैं बताऊँगा कि Shelf पर कितने लोगों के पास है।',
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': 'दोस्तों से किताबें लेने के लिए "बुलाएँ" लिखें और मेरा संदेश उन्हें भेजें। उनके जुड़ते ही उनकी किताबें यहाँ दिखेंगी।',
@@ -51,7 +51,7 @@ export const HI = {
   "Hi{name}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.": 'नमस्ते{name}, मैं ड्यूई 🤓 हूँ, Shelf पर आपका लाइब्रेरियन। आपका नंबर ही आपका खाता है, न ऐप चाहिए न पासवर्ड।',
   "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf.": 'करीब 6 किताबें उल्टी रखें ताकि बारकोड दिखें, और मुझे फ़ोटो भेजें (HD में)। मैं उन्हें आपकी शेल्फ़ पर जोड़ दूँगा।',
   'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").': 'नमस्ते, मैं Shelf से ड्यूई 🤓 हूँ। अपनी किताबों की फ़ोटो भेजें और मैं उन्हें आपकी शेल्फ़ पर जोड़ दूँगा, या पूछें कि कोई किताब किसके पास है ("किसी के पास गोदान है?")।',
-  'Best photo: about 6 books face down, barcodes showing, sent in HD.': 'सबसे अच्छी फ़ोटो: करीब 6 किताबें उल्टी रखी हों, बारकोड दिख रहे हों, HD में भेजी गई।',
+  'Best photo: up to 10 books lying flat, front covers or backs showing, sent in HD.': 'सबसे अच्छी फ़ोटो: 10 तक किताबें साथ-साथ, सामने का कवर या पीछे का हिस्सा दिखता हुआ, HD में भेजी गई।',
   "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.": 'आज {limit} फ़ोटो हो गईं, यही मेरी रोज़ की सीमा है 📚 बाकी कल भेजें।',
   "Here's your shelf on the web (the link signs you in, so don't share it): {url}": 'वेब पर आपकी शेल्फ़ यहाँ है (इस लिंक से आपका खाता खुलता है, इसे किसी को न दें): {url}',
   "Sorry, I couldn't make out that voice note. Try again, or type it.": 'माफ़ कीजिए, वह वॉइस नोट समझ नहीं आया। फिर कोशिश करें, या लिखकर भेजें।',
@@ -132,7 +132,7 @@ export const HI = {
   // link.js
   '✓ Done. Your books from WhatsApp are now on your {email} shelf.': '✓ हो गया। WhatsApp वाली आपकी किताबें अब {email} की शेल्फ़ पर हैं।',
   '✓ Connected to {email}. Books you send me go on that shelf.': '✓ {email} से जुड़ गया। आप जो किताबें भेजेंगे, वे उसी शेल्फ़ पर जाएँगी।',
-  'Send me a photo of the backs of about 6 books, barcodes showing, to add them. (Not your account? Reply "disconnect".)': 'किताबें जोड़ने के लिए करीब 6 किताबों के पिछले कवर की फ़ोटो भेजें, बारकोड दिखते हुए। (यह आपका खाता नहीं है? "डिस्कनेक्ट" लिखें।)',
+  'Send me a photo of up to 10 books, front covers or backs, to add them. (Not your account? Reply "disconnect".)': 'किताबें जोड़ने के लिए 10 तक किताबों की फ़ोटो भेजें, सामने का कवर या पीछे का हिस्सा दिखाते हुए। (यह आपका खाता नहीं है? "डिस्कनेक्ट" लिखें।)',
   "Both accounts have Shelf Plus. Cancel one at {url} first, so you don't pay twice, then connect again.": 'दोनों खातों में Shelf Plus है। दो बार भुगतान न हो, इसलिए पहले {url} पर एक रद्द करें, फिर दोबारा जोड़ें।',
   "Sorry, I couldn't connect the accounts. Nothing changed. Try again in a minute.": 'माफ़ कीजिए, खाते नहीं जोड़ पाया। कुछ नहीं बदला। एक मिनट में फिर कोशिश करें।',
   "Your Shelf code is {code}. Type it on the screen where you're signing in. It works for 10 minutes.": "आपका Shelf कोड {code} है। इसे उस स्क्रीन पर लिखें जहाँ आप साइन इन कर रहे हैं। यह 10 मिनट तक चलेगा।",
@@ -170,7 +170,7 @@ export const HI = {
   'That request was already answered, or the book is lent out.': 'उस अनुरोध का जवाब दिया जा चुका है, या किताब उधार पर है।',
   'I can\'t find that request anymore.': 'वह अनुरोध अब नहीं मिल रहा।',
   'Sorry, that didn\'t work. Try again in a minute.': 'माफ़ कीजिए, यह नहीं हुआ। एक मिनट में फिर कोशिश करें।',
-  'Your shelf is still empty 📚 Lay a few books face down so the barcodes show, and send me a photo. I\'ll do the rest. This is the only time I\'ll remind you.': 'आपकी शेल्फ़ अभी खाली है 📚 कुछ किताबें उल्टी रखें ताकि बारकोड दिखें, और मुझे फ़ोटो भेजें। बाकी मैं कर दूँगा। यह याद मैं बस एक ही बार दिला रहा हूँ।',
+  "Your shelf is still empty 📚 Lay a few books flat, front covers or backs showing, and send me a photo. I'll do the rest. This is the only time I'll remind you.": 'आपकी शेल्फ़ अभी खाली है 📚 कुछ किताबें साथ-साथ रखें, सामने का कवर या पीछे का हिस्सा दिखाते हुए, और मुझे फ़ोटो भेजें। बाकी मैं कर दूँगा। यह याद मैं बस एक ही बार दिला रहा हूँ।',
 
   // Deposits (deposit.js, alerts.js)
   "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.": '✓ मैंने {name} से {title} के लिए {amount} की जमानत का कार्ड सेव करने को कहा है। तैयार होने पर बताऊँगा, तब तक किताब अपने पास रखें।',
@@ -206,7 +206,7 @@ export const HI = {
   'You\'re not borrowing any books right now.': 'अभी आपने कोई किताब उधार नहीं ली है।',
   '{title} is on your shelf, and nobody is borrowing it.': '{title} आपकी शेल्फ़ पर है, और किसी ने उसे उधार नहीं लिया है।',
   'I don\'t see {title} on your shelf.': 'मुझे {title} आपकी शेल्फ़ पर नहीं दिख रही।',
-  'You have no books on your shelf yet. Send me a photo of the backs of some, and I\'ll add them.': 'आपकी शेल्फ़ पर अभी कोई किताब नहीं है। कुछ किताबों के पिछले हिस्से की फ़ोटो भेजें, मैं उन्हें जोड़ दूँगा।',
+  "You have no books on your shelf yet. Send me a photo of some, covers or backs, and I'll add them.": 'आपकी शेल्फ़ पर अभी कोई किताब नहीं है। कुछ किताबों के सामने के कवर या पीछे की फ़ोटो भेजें, मैं उन्हें जोड़ दूँगा।',
   '📚 You have {count} book on your shelf.': '📚 आपकी शेल्फ़ पर {count} किताब है।',
   '📚 You have {count} books on your shelf.': '📚 आपकी शेल्फ़ पर {count} किताबें हैं।',
   'Free to lend: {free}. Lent out: {out}.': 'उधार देने के लिए उपलब्ध: {free}। उधार पर: {out}।',

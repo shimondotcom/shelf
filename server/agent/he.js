@@ -13,7 +13,7 @@ export const HE = {
   'the {looks} {where}': '{looks} {where}',
   'the {looks}': '{looks}',
   // conversation.js: after a photo
-  "I couldn't read any books in that photo. Try a bit closer, in good light. Photos of the backs, where the ISBN barcodes are, work best.": 'לא הצלחתי לקרוא אף ספר בתמונה. נסו קצת יותר קרוב, באור טוב. תמונות של גב הספרים, איפה שהברקודים, עובדות הכי טוב.',
+  "I couldn't read any books in that photo. Try a bit closer, in good light, with the titles or the barcodes on the backs showing.": 'לא הצלחתי לקרוא אף ספר בתמונה. נסו קצת יותר קרוב, באור טוב, כך שרואים את שמות הספרים או את הברקודים שעל הגב.',
   '✓ Added {count} book: {titles}.': '✓ הוספתי ספר אחד: {titles}.',
   '✓ Added {count} books: {titles}.': '✓ הוספתי {count} ספרים: {titles}.',
   '✓ Added {titles} from the photo (no catalogue details yet; a photo of the back fills them in).': '✓ הוספתי את {titles} מהתמונה (עדיין בלי פרטים מהקטלוג; תמונה של הגב תשלים אותם).',
@@ -40,7 +40,7 @@ export const HE = {
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "היי, אני דיואי 🤓, הספרן של Shelf. אני זוכר באיזה עמוד אתם בכל ספר, ועוזר לחברים ולקבוצות לשאול ספרים זה מזה.",
   'Reply "find" to look for a book, or "lend" to share yours.': 'ענו "למצוא ספר" כדי לחפש ספר, או "להשאיל ספרים" כדי לשתף את שלכם.',
-  "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": 'הניחו כ-6 ספרים הפוכים, כך שרואים את הברקודים שעל הגב, ושלחו לי תמונה (ב-HD). אוסיף אותם למדף שלכם, וחברים וקבוצות יוכלו לבקש לשאול אותם. בכל פעם אתם מחליטים אם לאשר.',
+  "Lay up to 10 books flat, front covers or backs showing, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": 'הניחו עד 10 ספרים זה ליד זה, עם הכריכה הקדמית או האחורית כלפי מעלה, ושלחו לי תמונה (ב-HD). אוסיף אותם למדף שלכם, וחברים וקבוצות יוכלו לבקש לשאול אותם. בכל פעם אתם מחליטים אם לאשר.',
   "Tell me a title or an author, and I'll see who has it.": 'כתבו לי שם של ספר או של סופר, ואבדוק למי יש אותו.',
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": 'אתם עוד לא מחוברים לאף אחד, אז אגיד לכם לכמה אנשים ב-Shelf יש אותו.',
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': 'כדי לקחת ספרים מחברים, כתבו "להזמין" והעבירו להם את ההודעה שלי. הספרים שלהם יופיעו כאן כשהם מצטרפים.',
@@ -51,7 +51,7 @@ export const HE = {
   "Hi{name}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.": 'היי{name}, אני דיואי 🤓, הספרן של Shelf. המספר שלכם הוא החשבון, בלי אפליקציה ובלי סיסמה.',
   "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf.": 'הניחו כ-6 ספרים הפוכים, כך שרואים את הברקודים שעל הגב, ושלחו לי תמונה (ב-HD). אוסיף אותם למדף שלכם.',
   'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").': 'היי, אני דיואי 🤓 מ-Shelf. שלחו לי תמונה של הספרים ואוסיף אותם למדף שלכם, או שאלו אותי למי יש ספר ("למישהו יש את הנסיך הקטן?").',
-  'Best photo: about 6 books face down, barcodes showing, sent in HD.': 'התמונה הכי טובה: כ-6 ספרים הפוכים, עם הברקודים גלויים, ב-HD.',
+  'Best photo: up to 10 books lying flat, front covers or backs showing, sent in HD.': 'התמונה הכי טובה: עד 10 ספרים זה ליד זה, מקדימה או מאחור, ב-HD.',
   "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.": 'זה {limit} תמונות היום, וזו המגבלה היומית שלי 📚 שלחו לי עוד מחר.',
   "Here's your shelf on the web (the link signs you in, so don't share it): {url}": 'הנה המדף שלכם באתר (הקישור מחבר אתכם, אז אל תשתפו אותו): {url}',
   "Sorry, I couldn't make out that voice note. Try again, or type it.": 'סליחה, לא הצלחתי להבין את ההודעה הקולית. נסו שוב, או כתבו אותה.',
@@ -132,7 +132,7 @@ export const HE = {
   // link.js
   '✓ Done. Your books from WhatsApp are now on your {email} shelf.': '✓ סיימנו. הספרים שלכם מ-WhatsApp נמצאים עכשיו במדף של {email}.',
   '✓ Connected to {email}. Books you send me go on that shelf.': '✓ המספר חובר לחשבון {email}. ספרים שתשלחו לי יופיעו במדף הזה.',
-  'Send me a photo of the backs of about 6 books, barcodes showing, to add them. (Not your account? Reply "disconnect".)': 'כדי להוסיף ספרים, שלחו לי תמונה של הגב של כ-6 ספרים, עם הברקודים גלויים. (זה לא החשבון שלכם? ענו "ניתוק".)',
+  'Send me a photo of up to 10 books, front covers or backs, to add them. (Not your account? Reply "disconnect".)': 'כדי להוסיף ספרים, שלחו לי תמונה של עד 10 ספרים, מקדימה או מאחור. (זה לא החשבון שלכם? ענו "ניתוק".)',
   "Both accounts have Shelf Plus. Cancel one at {url} first, so you don't pay twice, then connect again.": 'לשני החשבונות יש Shelf Plus. כדי לא לשלם פעמיים, בטלו קודם אחד מהם ב{url}, ואז חברו שוב.',
   "Sorry, I couldn't connect the accounts. Nothing changed. Try again in a minute.": 'סליחה, לא הצלחתי לחבר את החשבונות. שום דבר לא השתנה. נסו שוב בעוד דקה.',
   "Your Shelf code is {code}. Type it on the screen where you're signing in. It works for 10 minutes.": "הקוד שלכם ל-Shelf הוא {code}. הקלידו אותו במסך שבו אתם מתחברים. הוא תקף ל-10 דקות.",
@@ -170,7 +170,7 @@ export const HE = {
   'That request was already answered, or the book is lent out.': 'כבר ענו לבקשה הזאת, או שהספר מושאל.',
   'I can\'t find that request anymore.': 'הבקשה הזאת כבר לא קיימת.',
   'Sorry, that didn\'t work. Try again in a minute.': 'סליחה, זה לא עבד. נסו שוב בעוד דקה.',
-  'Your shelf is still empty 📚 Lay a few books face down so the barcodes show, and send me a photo. I\'ll do the rest. This is the only time I\'ll remind you.': 'המדף שלכם עדיין ריק 📚 הניחו כמה ספרים עם הגב כלפי מעלה, כך שרואים את הברקודים, ושלחו לי תמונה. אני אדאג לשאר. זו התזכורת היחידה שאשלח על זה.',
+  "Your shelf is still empty 📚 Lay a few books flat, front covers or backs showing, and send me a photo. I'll do the rest. This is the only time I'll remind you.": 'המדף שלכם עדיין ריק 📚 הניחו כמה ספרים זה ליד זה, מקדימה או מאחור, ושלחו לי תמונה. אני אדאג לשאר. זו התזכורת היחידה שאשלח על זה.',
 
   // Deposits (deposit.js, alerts.js)
   "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.": '✓ ביקשתי מ-{name} לשמור כרטיס לפיקדון של {amount} על {title}. אעדכן אתכם כשזה מוכן, ועד אז אל תמסרו את הספר.',
@@ -206,7 +206,7 @@ export const HE = {
   'You\'re not borrowing any books right now.': 'אין אצלכם כרגע ספרים בהשאלה.',
   '{title} is on your shelf, and nobody is borrowing it.': '{title} נמצא על המדף שלכם, ואף אחד לא שאל אותו כרגע.',
   'I don\'t see {title} on your shelf.': 'אני לא רואה את {title} על המדף שלכם.',
-  'You have no books on your shelf yet. Send me a photo of the backs of some, and I\'ll add them.': 'עוד אין ספרים על המדף שלכם. שלחו לי תמונה של גב הספרים, ואוסיף אותם.',
+  "You have no books on your shelf yet. Send me a photo of some, covers or backs, and I'll add them.": 'עוד אין ספרים על המדף שלכם. שלחו לי תמונה של כמה ספרים, מקדימה או מאחור, ואוסיף אותם.',
   '📚 You have {count} book on your shelf.': '📚 יש לכם ספר אחד על המדף.',
   '📚 You have {count} books on your shelf.': '📚 יש לכם {count} ספרים על המדף.',
   'Free to lend: {free}. Lent out: {out}.': 'פנויים להשאלה: {free}. מושאלים: {out}.',

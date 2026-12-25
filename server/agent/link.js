@@ -84,7 +84,7 @@ async function connect(phone, target, lang, store) {
         : say(lang, '✓ Connected to {email}. Books you send me go on that shelf.', vars),
       waiting(target) && waiting(await store.getUser(target.id))
         ? say(lang, "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.")
-        : say(lang, 'Send me a photo of the backs of about 6 books, barcodes showing, to add them. (Not your account? Reply "disconnect".)'),
+        : say(lang, 'Send me a photo of up to 10 books, front covers or backs, to add them. (Not your account? Reply "disconnect".)'),
     ].join('\n\n');
   } catch (e) {
     if (/two_subscriptions/.test(e.message)) {

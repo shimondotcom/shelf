@@ -24,7 +24,7 @@ export default function AgentSim() {
 
 function Simulator() {
   const [messages, setMessages] = useState([
-    { from: "agent", text: t("Hi, I'm Dewey 🤓. Send me a photo of the backs of a few books and I'll add them to your shelf.") },
+    { from: "agent", text: t("Hi, I'm Dewey 🤓. Send me a photo of a few books, covers or backs, and I'll add them to your shelf.") },
   ]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);

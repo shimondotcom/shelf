@@ -259,7 +259,7 @@ export const messages = {
   "{senderName} is sharing their personal library with you on Shelf. Create your account to browse their collection and borrow books!": "{senderName} Shelf पर अपनी निजी लाइब्रेरी आपके साथ साझा कर रहे हैं। उनका संग्रह देखने और किताबें उधार लेने के लिए अपना खाता बनाएँ!",
   "Borrow from {senderName}'s shelf": "{senderName} की शेल्फ़ से उधार लें",
   "Create your own shelf too": "अपनी शेल्फ़ भी बनाएँ",
-  "<strong>Add books with a photo.</strong> Lay a few face down and take one picture of the barcodes on the backs.": "<strong>फ़ोटो से किताबें जोड़ें।</strong> कुछ किताबें उलटी रखें और पीछे के बारकोड की एक फ़ोटो लें।",
+  "<strong>Add books with a photo.</strong> Lay a few flat and take one picture of the front covers or the backs.": "<strong>फ़ोटो से किताबें जोड़ें।</strong> कुछ किताबें साथ-साथ रखें और सामने के कवर या पीछे की एक फ़ोटो लें।",
   "<strong>Discover new reads.</strong> Browse books from people you trust.": "<strong>नई किताबें खोजें।</strong> भरोसेमंद लोगों की किताबें देखें।",
   "<strong>Start a group.</strong> Share books with your neighbors, book club or community.": "<strong>समूह बनाएँ।</strong> पड़ोसियों, बुक क्लब या अपने समुदाय के साथ किताबें साझा करें।",
   "<strong>You decide.</strong> Nobody borrows a book until you approve it.": "<strong>फ़ैसला आपका।</strong> आपकी मंज़ूरी के बिना कोई किताब नहीं ले सकता।",

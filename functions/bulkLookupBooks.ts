@@ -3,7 +3,8 @@ import { mapBook, searchBooks } from './shared/isbndb.ts';
 
 // Verifies a batch of AI-extracted { title, author } guesses against the catalogue (ISBNdb, or Open Library without a key),
 // running the lookups concurrently. Returns, for each input, the best match
-// plus a few alternates so the UI can offer "did you mean" choices.
+// plus the other editions and books found: "did you mean" choices, and what
+// pickMatch (server/agent/conversation.js) chooses the right edition from.
 
 Deno.serve(async (req) => {
   try {
@@ -23,14 +24,14 @@ Deno.serve(async (req) => {
       const title = (q.title || '').trim();
       if (!title) return { found: false, query: q, matches: [] };
       try {
-        const books = await searchBooks(apiKey, `${title} ${q.author || ''}`.trim());
+        const books = await searchBooks(apiKey, `${title} ${q.author || ''}`.trim(), 20);
         if (books.length === 0) return { found: false, query: q, matches: [] };
         const best = books.find((b: any) => b.image) || books[0];
         return {
           found: true,
           query: q,
           ...mapBook(best),
-          matches: books.slice(0, 5).map(mapBook),
+          matches: books.map(mapBook),
         };
       } catch (_e) {
         return { found: false, query: q, matches: [] };

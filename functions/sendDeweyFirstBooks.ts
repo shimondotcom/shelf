@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
       if (waiting((await User.filter({ email: c.user_email }, null, 1))[0])) continue;
       const ok = await sendAlert(api, c.user_email, 'first_books', [], {
         key: `first_books:${c.address}`,
-        text: (lang) => say(lang, 'Your shelf is still empty 📚 Lay a few books face down so the barcodes show, and send me a photo. I\'ll do the rest. This is the only time I\'ll remind you.'),
+        text: (lang) => say(lang, 'Your shelf is still empty 📚 Lay a few books flat, front covers or backs showing, and send me a photo. I\'ll do the rest. This is the only time I\'ll remind you.'),
       });
       if (ok === true) sent++;
     }

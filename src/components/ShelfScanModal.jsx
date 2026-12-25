@@ -64,7 +64,7 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
         return;
       }
       if (results.length === 0) {
-        setError(t("We couldn't read any books in that photo. Try again closer, in good light, with the barcodes on the backs showing."));
+        setError(t("We couldn't read any books in that photo. Try again closer, in good light, with the titles or the barcodes showing."));
         setStep("capture");
         return;
       }
@@ -235,10 +235,10 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
               />
               <h3 className="font-fraunces text-xl mb-2">{t("Snap a photo of your books")}</h3>
               <p className="text-sm text-muted-foreground mb-1 max-w-sm">
-                {t("Lay your books face down so the barcodes on the backs show, and take a clear photo. We'll read the barcodes and identify each book.")}
+                {t("Lay your books flat, showing the front covers or the backs, and take a clear photo. The barcodes on the backs tell us the exact edition.")}
               </p>
               <p className="text-sm text-muted-foreground mb-6 max-w-sm">
-                {rich("For best results, photograph <0>about 6 books</0> at a time.", {}, [<strong />])}
+                {rich("For best results, photograph <0>up to 10 books</0> at a time.", {}, [<strong />])}
               </p>
 
               {tooMany && (

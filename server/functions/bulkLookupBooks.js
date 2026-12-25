@@ -16,14 +16,14 @@ var stdin_default = (async (req) => {
       const title = (q.title || "").trim();
       if (!title) return { found: false, query: q, matches: [] };
       try {
-        const books = await searchBooks(apiKey, `${title} ${q.author || ""}`.trim());
+        const books = await searchBooks(apiKey, `${title} ${q.author || ""}`.trim(), 20);
         if (books.length === 0) return { found: false, query: q, matches: [] };
         const best = books.find((b) => b.image) || books[0];
         return {
           found: true,
           query: q,
           ...mapBook(best),
-          matches: books.slice(0, 5).map(mapBook)
+          matches: books.map(mapBook)
         };
       } catch (_e) {
         return { found: false, query: q, matches: [] };
