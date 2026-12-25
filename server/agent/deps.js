@@ -128,6 +128,8 @@ export const shelfDeps = {
     }
   },
 
+  setCover: (id, cover_image) => db.Book.update(id, { cover_image }),
+
   // Their photo with the books we're asking about marked, as a public URL.
   async markPhoto(image, marks, user) {
     const jpeg = await annotate(image.data, marks);
@@ -238,7 +240,7 @@ export const shelfDeps = {
 
   async existingBooks(user) {
     const books = await db.Book.filter({ owner_email: user.email }, null, 5000);
-    return books.map((b) => ({ id: b.id, title: b.title, author: b.author, isbn: b.isbn, needs_isbn: !!b.needs_isbn }));
+    return books.map((b) => ({ id: b.id, title: b.title, author: b.author, isbn: b.isbn, cover_image: b.cover_image || '', needs_isbn: !!b.needs_isbn }));
   },
 
   async loadState(user) {

@@ -36,6 +36,7 @@ export const HE = {
   "I couldn't save {titles}. I'll keep them on the list.": 'לא הצלחתי לשמור את {titles}. אשאיר אותם ברשימה.',
   '{titles} and {count} more': '{titles} ועוד {count}',
   '{title} is already on your shelf.': "{title} כבר נמצא על המדף שלכם.",
+  '{title} is already on your shelf, and now it has a cover too.': "{title} כבר נמצא על המדף שלכם, ועכשיו יש לו גם כריכה.",
   // conversation.js: welcome and its two choices
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "היי, אני דיואי 🤓, הספרן של Shelf. אני זוכר באיזה עמוד אתם בכל ספר, ועוזר לחברים ולקבוצות לשאול ספרים זה מזה. איזה ספר אתם קוראים? שלחו לי תמונה שלו וכתבו לי באיזה עמוד אתם.",
   'Find a book': 'למצוא ספר',
@@ -329,4 +330,14 @@ export const HE = {
   "You just made someone's day!": "שימחתם מישהו היום!",
   "Fingers crossed!": "מחזיקים אצבעות!",
   "Hooray!": "איזה כיף!",
+
+  // Books by their ISBN (isbnTalk.js)
+  "I read the ISBN {isbn}, but the book catalogues don't have it. What's the title?": "קראתי את ה-ISBN {isbn}, אבל הוא לא מופיע בקטלוגים של הספרים. מה שם הספר?",
+  "I read an ISBN the book catalogues don't have ({isbns}). Send me a photo of its front cover.": "קראתי ISBN שלא מופיע בקטלוגים של הספרים ({isbns}). שלחו לי תמונה של הכריכה הקדמית.",
+  "I read {count} ISBNs the book catalogues don't have ({isbns}). Send me photos of their front covers.": "קראתי {count} מספרי ISBN שלא מופיעים בקטלוגים של הספרים ({isbns}). שלחו לי תמונות של הכריכות הקדמיות.",
+  "✓ Got it, that's the ISBN of {title}.": "✓ הבנתי, זה ה-ISBN של {title}.",
+  "That ISBN doesn't add up, so one of its digits may be wrong. Check it, or send me a photo of the barcode.": "ה-ISBN הזה לא תקין, אז אולי אחת הספרות שגויה. בדקו אותו, או שלחו לי תמונה של הברקוד.",
+  "Send me the ISBN (the number by the barcode on the back), typed or as a photo, and I'll look it up.": "שלחו לי את ה-ISBN (המספר שליד הברקוד בגב הספר), בהודעה או בתמונה, ואחפש אותו.",
+  "The ISBN {isbn} is {title}.": "ה-ISBN {isbn} הוא של {title}.",
+  "The ISBN {isbn} is saved with {title}. The book catalogues don't have it, so there are no more details to add.": "ה-ISBN {isbn} שמור עם {title}. הוא לא מופיע בקטלוגים של הספרים, אז אין לי פרטים נוספים להוסיף.",
 };

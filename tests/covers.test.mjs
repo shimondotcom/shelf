@@ -55,3 +55,52 @@ test("another edition's cover needs the same title and author", async () => {
   assert.equal(await cover([{ title: 'Dreams', author: 'Ana Levi', cover_image: 'https://x/a.jpg' }], { title: 'Dreams', author: '' }), '', 'a title alone is not enough');
   assert.equal(await cover([]), '');
 });
+
+const { handleMessage } = await import('../server/agent/conversation.js');
+const { handleReadingPhoto } = await import('../server/agent/reading.js');
+const user = { id: 'u', email: 'd@x.com', lang: 'en' };
+function dewey(books, shelf = []) {
+  const asked = [], added = [], set = [];
+  const deps = {
+    identify: async () => ({ books: books.map((b) => ({ confidence: 'high', author: 'Ana Levi', ...b })), unreadable_count: 0, image: { data: 'photo' } }),
+    lookup: async (qs) => qs.map(() => ({ found: false })),
+    addBooks: async (_u, b) => { added.push(...b); return { added: b, failed: [] }; },
+    existingBooks: async () => shelf,
+    loadState: async () => ({ lang: 'en' }),
+    saveState: async () => {},
+    shelfUrl: () => '',
+    coverFor: async (_u, book, image) => { asked.push([book.title, image?.data || null]); return image ? 'https://x/crop.jpg' : ''; },
+    setCover: async (...a) => set.push(a),
+  };
+  return { deps, asked, added, set, send: () => handleMessage({ user, images: [{ data: 'x' }] }, deps) };
+}
+
+test('a book added from its own photo gets a cover; a photo of several is never cut up', async () => {
+  const one = dewey([{ title: 'Dreams' }]);
+  await one.send();
+  assert.deepEqual([one.asked, one.added[0].cover_image], [[['Dreams', 'photo']], 'https://x/crop.jpg']);
+  const two = dewey([{ title: 'Dreams' }, { title: 'Walden' }]);
+  await two.send();
+  assert.deepEqual([two.asked, two.added.map((b) => b.cover_image)], [[['Dreams', null], ['Walden', null]], [undefined, undefined]]);
+});
+
+test('a photo of a book on the shelf gives it a cover only when it has none', async () => {
+  const bare = dewey([{ title: 'Dreams' }], [{ id: 'b1', title: 'Dreams', author: 'Ana Levi', cover_image: '' }]);
+  assert.match((await bare.send()).replies[0], /^Dreams is already on your shelf, and now it has a cover too\./);
+  assert.deepEqual(bare.set, [['b1', 'https://x/crop.jpg']]);
+  const fine = dewey([{ title: 'Dreams' }], [{ id: 'b1', title: 'Dreams', author: 'Ana Levi', cover_image: 'https://x/real.jpg' }]);
+  await fine.send();
+  assert.deepEqual([fine.asked, fine.set], [[], []]);
+});
+
+test("the photo of a book they're reading is its cover, unless it already has one", async () => {
+  for (const [cover_image, expected] of [['', 'https://x/crop.jpg'], ['https://x/real.jpg', undefined]]) {
+    const { deps, asked } = dewey([]);
+    let saved;
+    const item = { id: 'r1', book_id: '', title: 'Dreams', author: 'Ana Levi', page: 20, pages: 177, percent: 11, cover_image };
+    Object.assign(deps, { reading: async () => ({ reading: [item], streak: 1 }), saveReading: async (_u, ask) => { saved = ask; return { item, gained: 0 }; } });
+    await handleReadingPhoto(user, { page: 20 }, { title: 'Dreams', author: 'Ana Levi' }, null, deps, {}, null, { data: 'photo' });
+    assert.equal(asked.length, cover_image ? 0 : 1);
+    assert.equal(saved.cover_image || undefined, expected || cover_image || undefined);
+  }
+});
