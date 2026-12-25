@@ -344,4 +344,8 @@ export const ZH = {
   "Send me the ISBN (the number by the barcode on the back), typed or as a photo, and I'll look it up.": "把 ISBN（封底条形码旁的号码）打字或拍照发给我，我来查。",
   "The ISBN {isbn} is {title}.": "ISBN {isbn} 是《{title}》。",
   "The ISBN {isbn} is saved with {title}. The book catalogues don't have it, so there are no more details to add.": "ISBN {isbn} 已经和《{title}》存在一起了。图书目录里没有它，所以没有更多信息可以补充。",
+
+  // Things he can't do, and ideas (ideas.js)
+  "I can't do that yet, but I'm passing your idea on.": "这个我还做不到，不过我会把你的想法转达上去。",
+  "Thanks for the idea! I'm passing it on.": "谢谢你的想法！我会转达上去。",
 };

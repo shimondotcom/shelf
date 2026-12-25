@@ -344,4 +344,8 @@ export const AR = {
   "Send me the ISBN (the number by the barcode on the back), typed or as a photo, and I'll look it up.": "أرسل لي رقم ISBN (الرقم بجانب الباركود على ظهر الكتاب)، كتابةً أو في صورة، وسأبحث عنه.",
   "The ISBN {isbn} is {title}.": "رقم ISBN {isbn} هو لكتاب {title}.",
   "The ISBN {isbn} is saved with {title}. The book catalogues don't have it, so there are no more details to add.": "رقم ISBN {isbn} محفوظ مع {title}. وهو غير موجود في فهارس الكتب، لذلك لا توجد تفاصيل أخرى أضيفها.",
+
+  // Things he can't do, and ideas (ideas.js)
+  "I can't do that yet, but I'm passing your idea on.": "لا أستطيع فعل ذلك بعد، لكنني سأنقل فكرتك.",
+  "Thanks for the idea! I'm passing it on.": "شكرًا على الفكرة! سأنقلها.",
 };

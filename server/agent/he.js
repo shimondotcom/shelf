@@ -344,4 +344,8 @@ export const HE = {
   "Send me the ISBN (the number by the barcode on the back), typed or as a photo, and I'll look it up.": "שלחו לי את ה-ISBN (המספר שליד הברקוד בגב הספר), בהודעה או בתמונה, ואחפש אותו.",
   "The ISBN {isbn} is {title}.": "ה-ISBN {isbn} הוא של {title}.",
   "The ISBN {isbn} is saved with {title}. The book catalogues don't have it, so there are no more details to add.": "ה-ISBN {isbn} שמור עם {title}. הוא לא מופיע בקטלוגים של הספרים, אז אין לי פרטים נוספים להוסיף.",
+
+  // Things he can't do, and ideas (ideas.js)
+  "I can't do that yet, but I'm passing your idea on.": "אני עדיין לא יודע לעשות את זה, אבל אעביר את הרעיון שלכם הלאה.",
+  "Thanks for the idea! I'm passing it on.": "תודה על הרעיון! אעביר אותו הלאה.",
 };
