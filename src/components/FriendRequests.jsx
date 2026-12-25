@@ -4,21 +4,23 @@ import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { getConnections } from "@/lib/preload";
+import { useRemembered } from "@/lib/remembered";
 import { personName } from "@/lib/personName";
 import { t, tServer } from "@/i18n";
 
 // People who asked to be friends and are waiting for an answer. Renders nothing without any.
 export default function FriendRequests({ className, onAnswered }) {
   const { user } = useAuth();
-  const [requests, setRequests] = useState([]);
+  const [requests, setRequests] = useRemembered("friend-requests", []);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const email = (user?.email || "").toLowerCase();
 
   useEffect(() => {
     if (!email) return;
-    api.functions.invoke("getMyConnections", {})
-      .then((res) => setRequests((res?.data?.connections || []).filter((c) => c.status === "pending" && (c.recipient_email || "").toLowerCase() === email)))
+    getConnections()
+      .then((data) => setRequests((data.connections || []).filter((c) => c.status === "pending" && (c.recipient_email || "").toLowerCase() === email)))
       .catch((e) => console.error("Failed to load friend requests", e));
   }, [email]);
 

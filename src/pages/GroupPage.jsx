@@ -9,13 +9,14 @@ import GroupBooks from "@/components/groups/GroupBooks";
 import GroupHeader from "@/components/groups/GroupHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/lib/AuthContext";
+import { useRemembered } from "@/lib/remembered";
 import { isRtl, rich, t } from "@/i18n";
 
 export default function GroupPage() {
   const { groupId } = useParams();
   const { user } = useAuth();
-  const [detail, setDetail] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [detail, setDetail] = useRemembered(`group:${groupId}`, null);
+  const [loading, setLoading] = useState(!detail);
   const [error, setError] = useState(null);
 
   const load = async () => {

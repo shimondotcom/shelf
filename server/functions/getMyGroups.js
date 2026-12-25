@@ -7,21 +7,19 @@ var stdin_default = (async (req) => {
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const email = normEmail(user.email);
-    const memberships = await api.asServiceRole.entities.GroupMembership.filter({
-      user_email: email,
-      status: "active"
-    });
-    const groups = [];
-    for (const membership of memberships) {
-      const group = await api.asServiceRole.entities.LendingGroup.get(membership.group_id).catch(() => null);
-      if (!group) continue;
-      const members = await api.asServiceRole.entities.GroupMembership.filter({
-        group_id: group.id,
-        status: "active"
-      });
-      const books = await groupSharedBooks(api, group.id);
-      const pendingRequests = membership.role === "admin" ? await api.asServiceRole.entities.GroupJoinRequest.filter({ group_id: group.id, status: "pending" }) : [];
-      groups.push({
+    const [memberships, invitations, requests] = await Promise.all([
+      api.asServiceRole.entities.GroupMembership.filter({ user_email: email, status: "active" }),
+      api.asServiceRole.entities.GroupInvitation.filter({ invited_email: email, status: "pending" }),
+      api.asServiceRole.entities.GroupJoinRequest.filter({ requester_email: email, status: "pending" })
+    ]);
+    const groups = (await Promise.all(memberships.map(async (membership) => {
+      const [group, members, books, pendingRequests] = await Promise.all([
+        api.asServiceRole.entities.LendingGroup.get(membership.group_id).catch(() => null),
+        api.asServiceRole.entities.GroupMembership.filter({ group_id: membership.group_id, status: "active" }),
+        groupSharedBooks(api, membership.group_id),
+        membership.role === "admin" ? api.asServiceRole.entities.GroupJoinRequest.filter({ group_id: membership.group_id, status: "pending" }) : []
+      ]);
+      return group && {
         id: group.id,
         name: group.name,
         description: group.description || "",
@@ -30,17 +28,9 @@ var stdin_default = (async (req) => {
         memberCount: members.length,
         bookCount: books.length,
         pendingRequestCount: pendingRequests.length
-      });
-    }
+      };
+    }))).filter(Boolean);
     groups.sort((a, b) => a.name.localeCompare(b.name));
-    const invitations = await api.asServiceRole.entities.GroupInvitation.filter({
-      invited_email: email,
-      status: "pending"
-    });
-    const requests = await api.asServiceRole.entities.GroupJoinRequest.filter({
-      requester_email: email,
-      status: "pending"
-    });
     return Response.json({
       groups,
       invitations: invitations.map((i) => ({
