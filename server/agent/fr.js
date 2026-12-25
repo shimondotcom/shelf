@@ -364,4 +364,7 @@ export const FR = {
   // Things he can't do, and ideas (ideas.js)
   "I can't do that yet, but I'm passing your idea on.": "Je ne sais pas encore faire ça, mais je transmets votre idée.",
   "Thanks for the idea! I'm passing it on.": "Merci pour l'idée ! Je la transmets.",
+
+  // Small talk (chat.js)
+  "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "Ça fait beaucoup de questions pour une journée ! Reposez-m'en demain. Je peux toujours vous aider avec vos livres.",
 };

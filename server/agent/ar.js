@@ -364,4 +364,7 @@ export const AR = {
   // Things he can't do, and ideas (ideas.js)
   "I can't do that yet, but I'm passing your idea on.": "لا أستطيع فعل ذلك بعد، لكنني سأنقل فكرتك.",
   "Thanks for the idea! I'm passing it on.": "شكرًا على الفكرة! سأنقلها.",
+
+  // Small talk (chat.js)
+  "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "هذه أسئلة كثيرة ليوم واحد! اسألني المزيد غدًا. ما زلت أستطيع مساعدتك في كتبك.",
 };

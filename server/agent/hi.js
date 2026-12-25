@@ -364,4 +364,7 @@ export const HI = {
   // Things he can't do, and ideas (ideas.js)
   "I can't do that yet, but I'm passing your idea on.": "यह मैं अभी नहीं कर सकता, लेकिन आपका सुझाव आगे पहुँचा रहा हूँ।",
   "Thanks for the idea! I'm passing it on.": "सुझाव के लिए धन्यवाद! मैं इसे आगे पहुँचा रहा हूँ।",
+
+  // Small talk (chat.js)
+  "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "एक दिन के लिए काफ़ी सवाल हो गए! बाकी कल पूछें। किताबों में मैं अब भी मदद कर सकता हूँ।",
 };

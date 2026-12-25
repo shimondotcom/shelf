@@ -364,4 +364,7 @@ export const HE = {
   // Things he can't do, and ideas (ideas.js)
   "I can't do that yet, but I'm passing your idea on.": "אני עדיין לא יודע לעשות את זה, אבל אעביר את הרעיון שלכם הלאה.",
   "Thanks for the idea! I'm passing it on.": "תודה על הרעיון! אעביר אותו הלאה.",
+
+  // Small talk (chat.js)
+  "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "הרבה שאלות ליום אחד! שאלו אותי עוד מחר. עם הספרים שלכם אני עדיין יכול לעזור.",
 };

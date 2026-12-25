@@ -46,7 +46,9 @@ async function respond(inbound, user, isNew) {
     }
     const images = await Promise.all(inbound.media.slice(0, 4).map(downloadMedia));
     const audio = inbound.audio[0] ? await downloadMedia(inbound.audio[0]) : null;
-    const { replies } = await handleMessage({ user, text: inbound.text, images, audio, isNew, payload: inbound.payload }, shelfDeps);
+    // The number tells which country they're in, so what day and time it is for them.
+    const located = String(user.phone_number || '').startsWith('+') ? user : { ...user, phone_number: e164(inbound.from) };
+    const { replies } = await handleMessage({ user: located, text: inbound.text, images, audio, isNew, payload: inbound.payload }, shelfDeps);
     clearTimeout(slow);
     await waiting; // keeps "reading…" ahead of the answer
     const notice = contact && await firstNotice(contact, user).catch((e) => { console.error('agent notice', e.message); return null; });
