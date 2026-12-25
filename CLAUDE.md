@@ -82,6 +82,7 @@ Stack: React + Vite on **Vercel**, **Supabase** (Postgres, auth, storage), **Res
 - **AI:** `server/llm.js` (Claude Sonnet via Vercel AI Gateway), used by `extractBooksFromShelf`.
 
 - **Admin page:** `/admin` (`src/pages/Admin.jsx`, tabs in `src/components/admin/`) shows what `getAdminStats` counts; all the counting is in `functions/shared/adminStats.ts`. Dewey's numbers come from `summarize` in `functions/shared/deweyReport.ts`, shared with Monday's email, so the two agree. It stays within the Privacy page: reading is only counted (never the book or page), what people wrote to Dewey has no name on it, and hidden books and addresses are left out. When a new feature is worth following, add it there.
+  - "Needs a look" lists things by key. Clear (`clearAttention`) hides those keys for that admin (`users.extra.admin_cleared`) and changes nothing else, so only something new brings a line back. Dewey's mistakes also leave for everyone once the daily read-through of his chats marks the `dewey_events` row: `extra.reviewed = { at, note }`, with the note shown on the Dewey tab (what changed, one plain sentence, no names).
 
 ## Secrets
 All in Vercel env vars (see README). Never commit keys. `.env.local` is gitignored; `.env.example` lists the names.

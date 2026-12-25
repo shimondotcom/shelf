@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { BarChart, Bar, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowRight, CircleCheck } from "lucide-react";
+import { api } from "@/api/client";
 import { isRtl, locale, rich, t, tn } from "@/i18n";
 import { ago, day, Nothing, Tile, Panel, Section } from "./parts";
 
@@ -20,32 +22,77 @@ function sentence({ kind, name, other, title, n }) {
   }
 }
 
-function Attention({ attention: a, openTab }) {
+function Attention({ attention: a, openTab, reload }) {
+  const [hidden, setHidden] = useState([]);
+  const [last, setLast] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const change = async (keys, undo) => {
+    const before = hidden;
+    setBusy(true);
+    setError("");
+    if (!undo) setHidden([...before, ...keys]);
+    try {
+      await api.functions.invoke("clearAttention", { keys, undo });
+      await reload();
+      if (undo) setHidden(before.filter((k) => !keys.includes(k)));
+      setLast(undo ? null : keys);
+    } catch (e) {
+      setHidden(before);
+      setError(e.message);
+    }
+    setBusy(false);
+  };
+
+  const waiting = (keys) => keys.filter((k) => !hidden.includes(k));
   const items = [
-    a.requests > 0 && [tn(a.requests, "{count} borrow request has waited 3 days or more", "{count} borrow requests have waited 3 days or more"), "lending"],
-    a.overdue > 0 && [tn(a.overdue, "{count} book is overdue", "{count} books are overdue"), "lending"],
-    a.joins > 0 && [tn(a.joins, "{count} person is waiting to join a group", "{count} people are waiting to join a group"), "lending"],
-    a.waitlist > 0 && [tn(a.waitlist, "{count} person is on the waitlist", "{count} people are on the waitlist"), "people"],
-    a.feedback > 0 && [tn(a.feedback, "Someone told Dewey he got it wrong", "Dewey was told {count} times that he got it wrong"), "dewey"],
-    a.errors > 0 && [tn(a.errors, "Dewey ran into {count} error", "Dewey ran into {count} errors"), "dewey"],
-  ].filter(Boolean);
-  if (!items.length) {
-    return (
-      <Panel className="flex items-center gap-2 px-4 py-3 text-sm">
-        <CircleCheck className="w-4 h-4 text-primary shrink-0" /> {t("Nothing needs you right now.")}
-      </Panel>
-    );
-  }
+    ["requests", "lending", (n) => tn(n, "{count} borrow request has waited 3 days or more", "{count} borrow requests have waited 3 days or more")],
+    ["overdue", "lending", (n) => tn(n, "{count} book is overdue", "{count} books are overdue")],
+    ["joins", "lending", (n) => tn(n, "{count} person is waiting to join a group", "{count} people are waiting to join a group")],
+    ["waitlist", "people", (n) => tn(n, "{count} person is on the waitlist", "{count} people are on the waitlist")],
+    ["feedback", "dewey", (n) => tn(n, "Someone told Dewey he got it wrong", "Dewey was told {count} times that he got it wrong")],
+    ["errors", "dewey", (n) => tn(n, "Dewey ran into {count} error", "Dewey ran into {count} errors")],
+  ].map(([kind, tab, text]) => ({ kind, tab, text, keys: waiting(a[kind]) })).filter((i) => i.keys.length);
+
   return (
-    <Panel className="divide-y divide-border">
-      {items.map(([text, tab]) => (
-        <button key={text} onClick={() => openTab(tab)} className="w-full min-h-11 flex items-center gap-3 px-4 py-2.5 text-sm text-start hover:bg-secondary/60 first:rounded-t-xl last:rounded-b-xl">
-          <span className="w-2 h-2 rounded-full bg-clay shrink-0" aria-hidden="true" />
-          <span className="flex-1">{text}</span>
-          <ArrowRight className="w-4 h-4 text-muted-foreground rtl:rotate-180" />
-        </button>
-      ))}
-    </Panel>
+    <>
+      {items.length === 0 ? (
+        <Panel className="flex items-center gap-2 px-4 py-3 text-sm">
+          <CircleCheck className="w-4 h-4 text-primary shrink-0" /> {t("Nothing needs you right now.")}
+        </Panel>
+      ) : (
+        <Panel className="divide-y divide-border overflow-hidden">
+          {items.map(({ kind, tab, text, keys }) => (
+            <div key={kind} className="flex items-stretch">
+              <button onClick={() => openTab(tab)} className="flex-1 min-w-0 min-h-11 flex items-center gap-3 ps-4 pe-2 py-2.5 text-sm text-start hover:bg-secondary/60">
+                <span className="w-2 h-2 rounded-full bg-clay shrink-0" aria-hidden="true" />
+                <span className="flex-1">
+                  {text(keys.length)}
+                  {tab === "dewey" && <span className="block text-xs text-muted-foreground">{t("Leaves this list by itself once it's been looked into.")}</span>}
+                </span>
+                <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0 rtl:rotate-180" />
+              </button>
+              <button
+                onClick={() => change(keys, false)}
+                disabled={busy}
+                aria-label={t("Clear: {what}", { what: text(keys.length) })}
+                className="shrink-0 px-4 text-sm font-medium text-primary border-s border-border hover:bg-secondary/60 disabled:opacity-50"
+              >
+                {t("Clear")}
+              </button>
+            </div>
+          ))}
+        </Panel>
+      )}
+      {error && <p role="alert" className="text-sm text-destructive mt-2">{error}</p>}
+      {last && !error && (
+        <p role="status" className="text-sm text-muted-foreground mt-2">
+          {t("Cleared. It only comes back if something new happens.")}{" "}
+          <button onClick={() => change(last, true)} disabled={busy} className="font-medium text-primary hover:underline disabled:opacity-50">{t("Undo")}</button>
+        </p>
+      )}
+    </>
   );
 }
 
@@ -93,7 +140,7 @@ function Step({ label, value, of }) {
   );
 }
 
-export default function Overview({ stats, openTab }) {
+export default function Overview({ stats, openTab, reload }) {
   const { period: p, totals, steps } = stats;
   const before = ({ before: n }) => t("{n} in the period before", { n });
   const now = [
@@ -108,7 +155,7 @@ export default function Overview({ stats, openTab }) {
   ];
   return (
     <div className="space-y-8">
-      <Section title={t("Needs a look")}><Attention attention={stats.attention} openTab={openTab} /></Section>
+      <Section title={t("Needs a look")}><Attention attention={stats.attention} openTab={openTab} reload={reload} /></Section>
 
       <Section title={t("What happened")}>
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
