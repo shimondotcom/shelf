@@ -47,6 +47,7 @@ import { reaction, thanksReaction } from './react.js';
 import { warm } from './cheer.js';
 import { askExpected, complains, noteExpected } from './feedback.js';
 import { handleIdea } from './ideas.js';
+import { WEEKLY_LIST } from './newBooks.js';
 import { handleChat } from './chat.js';
 import { noteTurn, readQuote, talkSoFar } from './talk.js';
 import { isAdult, notHere } from './persona.js';
@@ -657,6 +658,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.myBooks && c?.intent === 'question' && TOPICS.includes(c.topic)) found.doing = () => handleAbout(user, c, deps, state);
     else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0 }, deps, state);
     else if (deps.reading && READING.includes(c?.intent)) found.doing = () => handleReading(user, { ...c, kind: c.intent }, deps, state, lastRead);
+    else if (deps.setWeeklyList && WEEKLY_LIST.includes(c?.intent)) found.doing = async () => ({ kind: c.intent, state, replies: [await deps.setWeeklyList({ ...user, lang }, c.intent)] });
     else if (deps.explain && c?.intent === 'about_shelf') {
       const reply = await deps.explain(words, lang).catch((e) => { console.error('agent explain', e.message); return null; });
       // Not in what he knows: it may be something they'd like him to do.

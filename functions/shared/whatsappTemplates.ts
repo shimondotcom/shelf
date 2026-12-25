@@ -113,6 +113,22 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf with the weekly reading summary you asked for. Pages read in the last 7 days: {{1}}. Days with reading: {{2}}. Books: {{3}}. To add to it, text me the page you're on.",
     he: "היי, כאן דיואי מ-Shelf עם סיכום הקריאה השבועי שביקשתם. עמודים שקראתם ב-7 הימים האחרונים: {{1}}. ימים עם קריאה: {{2}}. ספרים: {{3}}. כדי להוסיף, כתבו לי באיזה עמוד אתם.",
   },
+  // New books from friends and groups, once a week (sendWeeklyDigest), and the same together
+  // with the reading summary for those who get that (sendReadingWeek).
+  new_books: {
+    version: 1,
+    samples: ["\"Piranesi\" (Noa Levi), \"Dune\" (Sam Cohen) and 4 more"],
+    buttons: [["books:stop", { en: "Stop weekly list", he: "להפסיק רשימה שבועית" }]],
+    en: "Hi, it's Dewey from Shelf with your weekly list of new books you can borrow from friends and groups: {{1}}. To see them, text me \"books\".",
+    he: "היי, כאן דיואי מ-Shelf עם הרשימה השבועית של ספרים חדשים שאפשר לשאול מחברים ומקבוצות: {{1}}. כדי לראות אותם, כתבו לי \"ספרים\".",
+  },
+  reading_week_books: {
+    version: 1,
+    samples: ["43", "3", "2", "\"Piranesi\" (Noa Levi), \"Dune\" (Sam Cohen) and 4 more"],
+    buttons: [["week:stop", { en: "Stop weekly summary", he: "להפסיק סיכום שבועי" }], ["books:stop", { en: "Stop weekly list", he: "להפסיק רשימה שבועית" }]],
+    en: "Hi, it's Dewey from Shelf with the weekly reading summary you asked for. Pages read in the last 7 days: {{1}}. Days with reading: {{2}}. Books: {{3}}. New books you can borrow from friends and groups: {{4}}. To see them, text me \"books\".",
+    he: "היי, כאן דיואי מ-Shelf עם סיכום הקריאה השבועי שביקשתם. עמודים שקראתם ב-7 הימים האחרונים: {{1}}. ימים עם קריאה: {{2}}. ספרים: {{3}}. ספרים חדשים שאפשר לשאול מחברים ומקבוצות: {{4}}. כדי לראות אותם, כתבו לי \"ספרים\".",
+  },
   // A friend or group invite was used (server/agent/invite.js).
   invite_joined: {
     version: 1,

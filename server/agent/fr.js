@@ -374,4 +374,12 @@ export const FR = {
 
   // Small talk (chat.js)
   "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "Ça fait beaucoup de questions pour une journée ! Reposez-m'en demain. Je peux toujours vous aider avec vos livres.",
+
+  // New books from friends and groups, once a week (newBooks.js)
+  "📚 New books you can borrow this week, from your friends and groups:": "📚 Nouveaux livres à emprunter cette semaine, chez vos amis et dans vos groupes :",
+  "…and {count} more": "…et {count} de plus",
+  "and {count} more": "et {count} de plus",
+  "To see them, text \"books\". Don't want this weekly list? Text \"stop weekly list\".": "Pour les voir, écrivez « livres ». Vous ne voulez plus de cette liste ? Écrivez « arrêter la liste hebdomadaire ».",
+  "OK, no more weekly list of new books. To get it again, text \"start weekly list\".": "D'accord, plus de liste hebdomadaire des nouveaux livres. Pour la recevoir à nouveau, écrivez « activer la liste hebdomadaire ».",
+  "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ Une fois par semaine, je vous dirai ce qu'il y a de nouveau chez vos amis et dans vos groupes. S'il n'y a rien, je vous laisserai tranquille.",
 };

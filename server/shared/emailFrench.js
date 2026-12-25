@@ -276,6 +276,11 @@ const messages = {
   "Weekly digest": "R\xE9cap de la semaine",
   "Here's what's happening on your friends' shelves this week, all in one place.": "Tout ce qui se passe cette semaine sur les \xE9tag\xE8res de vos amis, au m\xEAme endroit.",
   "You're receiving this weekly digest because you have friends on Shelf.": "Vous recevez ce r\xE9cap hebdomadaire parce que vous avez des amis sur Shelf.",
+  "New in your groups": "Nouveau dans vos groupes",
+  "New books from your friends and groups this week.": "Les nouveaux livres de vos amis et de vos groupes cette semaine.",
+  "Here's what's new from your friends and groups this week, all in one place.": "Toutes les nouveaut\xE9s de vos amis et de vos groupes cette semaine, au m\xEAme endroit.",
+  "See what you can borrow": "Voir ce que vous pouvez emprunter",
+  "You're receiving this weekly digest because you have friends or groups on Shelf.": "Vous recevez ce r\xE9cap hebdomadaire parce que vous avez des amis ou des groupes sur Shelf.",
   "\u{1F4DA} Your weekly Shelf digest": "\u{1F4DA} Votre r\xE9cap Shelf de la semaine",
   // Reviews
   "Review": "Avis",

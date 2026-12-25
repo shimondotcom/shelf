@@ -78,6 +78,8 @@ const INTENTS = {
   my_week: 'they ask how much they have read this week or lately, for their weekly progress or a summary of their reading, or how it compares with the week before',
   week_on: 'they want that summary of their reading sent to them every week',
   week_off: 'they no longer want the weekly summary of their reading',
+  books_off: 'they no longer want the weekly list of new books from friends and groups',
+  books_on: 'they want that weekly list of new books sent to them (again)',
   my_reading: 'they ask what they are reading, what page they are on now, how far they are in it or how much is left, or whether Dewey got or saved their page',
   read_now: 'they are about to read for a few minutes, have a moment to read, or ask for a reading challenge',
   nudge: 'they want Dewey to remind them to read, or to change when he does',

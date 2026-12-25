@@ -2,6 +2,7 @@
 // but only from the facts below. Keep them true when Shelf changes. Nothing about the
 // person asking, or anyone's books, is sent.
 import { invokeLLM } from '../llm.js';
+import { newBooksOn } from '../shared/newBooks.js';
 import { depositsEnabled } from '../shared/deposits.js';
 import { DAILY_SCAN_CAP, billingEnabled } from '../shared/plans.js';
 
@@ -26,7 +27,8 @@ export const facts = () => `
 - Dewey is named after the Dewey Decimal System, the numbers libraries shelve books by. He is an AI with an old-school librarian's manners. He keeps things family-friendly: nothing pornographic, erotic or explicit.
 - Dewey also answers everyday questions and chats, and looks things up on the web when needed, such as new books, prizes, authors or the weather. Just ask.
 - Alerts come by WhatsApp, email or both: text "WhatsApp only", "email only" or "WhatsApp and email". STOP turns WhatsApp alerts off.
-- After a loan, the lender and borrower can rate each other on the website, and the borrower can rate the book.
+${newBooksOn() ? `- New books: once a week, and only when there are some, Dewey lists the books friends and groups added, on WhatsApp for people who get alerts there and by email for the rest, never both. "stop weekly list" ends it and "start weekly list" brings it back.
+` : ''}- After a loan, the lender and borrower can rate each other on the website, and the borrower can rate the book.
 - ${billingEnabled() ? 'Price: lending, borrowing and photo scans are free, with one lending group you run included. Shelf Plus ($4 a month or $36 a year) lets you run as many groups as you like. Joining groups is always free.' : 'Price: everything is free.'} Up to ${DAILY_SCAN_CAP} photos a day.
 - ${depositsEnabled() ? 'Deposits: when someone who isn\'t your friend asks for a book, you can ask for a deposit. They save a card, and it is charged only if the book never comes back. Friends never pay a deposit.' : 'Deposits, payments for lost books and any guarantee: Shelf has none right now. If a book is late, Shelf reminds the borrower, and the owner always sees who has it.'}
 - Privacy: Shelf doesn't sell data. Conversations with Dewey are kept to improve him, and are deleted with the account or on request. Details: shelf.is/privacy.

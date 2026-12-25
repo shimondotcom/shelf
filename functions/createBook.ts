@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { readersOf } from "./shared/newBooks.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -50,20 +51,15 @@ Deno.serve(async (req) => {
       created_by_id: user.id,
     });
 
-    // Queue a digestible "new book" notification for each of the owner's friends.
-    // These are batched into the weekly digest rather than emailed immediately.
+    // Queue a "new book" event for each friend and group member who could borrow it.
+    // These wait for the weekly message about new books (shared/newBooks.ts).
     // notifyFriends: false (the Dewey simulator) adds the book without telling anyone.
     if (created.status === 'available' && notifyFriends !== false) {
       try {
-        const ownerEmail = (lib.owner_email || user.email || '').toLowerCase();
         const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
-        const allConnections = await api.asServiceRole.entities.Connection.filter({ status: 'accepted' });
-        const friendEmails = allConnections
-          .filter(c => c.requester_email?.toLowerCase() === ownerEmail || c.recipient_email?.toLowerCase() === ownerEmail)
-          .map(c => c.requester_email?.toLowerCase() === ownerEmail ? c.recipient_email : c.requester_email)
-          .filter(Boolean);
+        const readers = await readersOf(api.asServiceRole.entities, lib.owner_email || user.email);
 
-        if (friendEmails.length > 0) {
+        if (readers.length > 0) {
           const shelfUsername = lib.owner_username || (lib.owner_email || '').split('@')[0];
           const shelfUrl = `${appUrl}/shelf/${shelfUsername}`;
           const payload = {
@@ -76,7 +72,7 @@ Deno.serve(async (req) => {
             cover_image: created.cover_image || '',
           };
           await api.asServiceRole.entities.NotificationQueue.bulkCreate(
-            friendEmails.map(email => ({
+            readers.map(email => ({
               recipient_email: email,
               category: 'digestible',
               event_type: 'new_book_added',

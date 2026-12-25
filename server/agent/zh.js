@@ -374,4 +374,12 @@ export const ZH = {
 
   // Small talk (chat.js)
   "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "今天的问题够多啦！明天再继续问我吧。你的书我还是可以帮忙的。",
+
+  // New books from friends and groups, once a week (newBooks.js)
+  "📚 New books you can borrow this week, from your friends and groups:": "📚 本周可以向朋友和小组借的新书：",
+  "…and {count} more": "……还有 {count} 本",
+  "and {count} more": "还有 {count} 本",
+  "To see them, text \"books\". Don't want this weekly list? Text \"stop weekly list\".": "想查看，请发送“书”。不想要这份每周书单？请发送“停止每周书单”。",
+  "OK, no more weekly list of new books. To get it again, text \"start weekly list\".": "好的，不再发送每周新书书单。想重新接收，请发送“开启每周书单”。",
+  "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ 每周一次，我会告诉你朋友和小组有什么新书。没有新书就不打扰你。",
 };

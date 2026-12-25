@@ -3,7 +3,9 @@ import { createClientFromRequest } from "../client.js";
 import { weekLines } from "../agent/week.js";
 import { listReading } from "../shared/reading.js";
 import { weekDay } from "../shared/nudges.js";
-import { sendAlert } from "../shared/whatsappAlerts.js";
+import { alertChannel, sendAlert } from "../shared/whatsappAlerts.js";
+import { markTold, loadNews, newBooksOn, pendingNews, wantsNews } from "../shared/newBooks.js";
+import { newBooksList, newBooksText } from "../agent/newBooks.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -17,11 +19,18 @@ var stdin_default = (async (req) => {
       try {
         const { week, streak } = await listReading(db, user, now);
         if (!week.days) continue;
-        const ok = await sendAlert(api, user.email, "reading_week", [week.pages, week.days, week.books], {
-          key: `reading_week:${user.id}:${day}`,
-          asked: true,
-          recentText: (lang) => weekLines(week, streak, lang)
+        const values = [week.pages, week.days, week.books];
+        const options = { key: `reading_week:${user.id}:${day}`, asked: true };
+        const events = newBooksOn() && alertChannel(user) !== "email" ? await pendingNews(db, { recipient_email: user.email.toLowerCase() }) : [];
+        const books = events.length && await wantsNews(api, user.email, user) ? await (await loadNews(db, events))(user.email) : [];
+        let ok = books.length > 0 && await sendAlert(api, user.email, "reading_week_books", (lang) => [...values, newBooksList(books, lang)], {
+          ...options,
+          recentText: (lang) => `${weekLines(week, streak, lang)}
+
+${newBooksText(books, lang)}`
         });
+        if (ok === true) await markTold(db, events);
+        ok ||= await sendAlert(api, user.email, "reading_week", values, { ...options, recentText: (lang) => weekLines(week, streak, lang) });
         if (ok === true) sent++;
       } catch (e) {
         console.error("reading week", e.message);

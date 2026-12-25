@@ -5,6 +5,7 @@ import { admin, invokeFunction } from '../client.js';
 import { alertChannel, hasInbox, sendTemplate } from '../shared/whatsappAlerts.js';
 import { say, currentLang, detectLang } from './lang.js';
 import { warm } from './cheer.js';
+import { setWeeklyList, weeklyListCommand } from './newBooks.js';
 import { readLanguage } from './language.js';
 import { toEnglish } from './words.js';
 import { userLang } from '../shared/emailLanguage.js';
@@ -224,6 +225,9 @@ async function changeAlerts({ user, contact }, command, entities) {
 export async function handleAlertReply({ user, contact, text, payload }, { entities = db, invoke = invokeFunction, send = sendTemplate, link = signInLink } = {}) {
   const command = alertCommand(text);
   if (command) return [(await changeAlerts({ user, contact }, command, entities)).filter(Boolean).join(' ')];
+
+  const weeklyList = payload === 'books:stop' ? 'books_off' : weeklyListCommand(text);
+  if (weeklyList) return [await setWeeklyList({ ...user, lang: contact.lang }, weeklyList, entities)];
 
   const onDeposit = depositButton(payload);
   if (onDeposit) return handleDepositButton({ user, contact }, onDeposit, { entities, invoke, link });

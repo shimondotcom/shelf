@@ -2,10 +2,13 @@ import { createClientFromRequest } from '../server/client.js';
 import { weekLines } from '../server/agent/week.js';
 import { listReading } from "./shared/reading.ts";
 import { weekDay } from "./shared/nudges.ts";
-import { sendAlert } from "./shared/whatsappAlerts.ts";
+import { alertChannel, sendAlert } from "./shared/whatsappAlerts.ts";
+import { markTold, loadNews, newBooksOn, pendingNews, wantsNews } from "./shared/newBooks.ts";
+import { newBooksList, newBooksText } from '../server/agent/newBooks.js';
 
 // Runs every half hour from Sunday to Monday (UTC): how much someone read this week, at 6 pm on
 // Sunday where they are, to people who said yes to it. Nothing after a week without reading.
+// New books from friends and groups go in the same message, so they don't get another on Monday.
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -19,11 +22,17 @@ Deno.serve(async (req) => {
       try {
         const { week, streak } = await listReading(db, user, now);
         if (!week.days) continue;
-        const ok = await sendAlert(api, user.email, 'reading_week', [week.pages, week.days, week.books], {
-          key: `reading_week:${user.id}:${day}`,
-          asked: true,
-          recentText: (lang) => weekLines(week, streak, lang),
+        const values = [week.pages, week.days, week.books];
+        const options = { key: `reading_week:${user.id}:${day}`, asked: true };
+        const events = newBooksOn() && alertChannel(user) !== 'email' ? await pendingNews(db, { recipient_email: user.email.toLowerCase() }) : [];
+        const books = events.length && await wantsNews(api, user.email, user) ? await (await loadNews(db, events))(user.email) : [];
+        let ok = books.length > 0 && await sendAlert(api, user.email, 'reading_week_books', (lang) => [...values, newBooksList(books, lang)], {
+          ...options,
+          recentText: (lang) => `${weekLines(week, streak, lang)}\n\n${newBooksText(books, lang)}`,
         });
+        if (ok === true) await markTold(db, events);
+        // No new books, or that message couldn't go out: the reading on its own.
+        ok ||= await sendAlert(api, user.email, 'reading_week', values, { ...options, recentText: (lang) => weekLines(week, streak, lang) });
         if (ok === true) sent++;
       } catch (e) {
         console.error('reading week', e.message);

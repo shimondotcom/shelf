@@ -287,6 +287,11 @@ export const messages = {
   "Weekly digest": "साप्ताहिक खबर",
   "Here's what's happening on your friends' shelves this week, all in one place.": "इस हफ़्ते दोस्तों की शेल्फ़ पर जो कुछ हुआ, सब एक जगह।",
   "You're receiving this weekly digest because you have friends on Shelf.": "आपको यह साप्ताहिक खबर इसलिए मिलती है क्योंकि Shelf पर आपके दोस्त हैं।",
+  "New in your groups": "आपके ग्रुप में नई किताबें",
+  "New books from your friends and groups this week.": "इस हफ़्ते आपके दोस्तों और ग्रुप की नई किताबें।",
+  "Here's what's new from your friends and groups this week, all in one place.": "इस हफ़्ते दोस्तों और ग्रुप में जो कुछ नया है, सब एक जगह।",
+  "See what you can borrow": "देखें कि आप क्या ले सकते हैं",
+  "You're receiving this weekly digest because you have friends or groups on Shelf.": "आपको यह साप्ताहिक खबर इसलिए मिलती है क्योंकि Shelf पर आपके दोस्त या ग्रुप हैं।",
   "📚 Your weekly Shelf digest": "📚 Shelf की आपकी साप्ताहिक खबर",
 
   // Reviews
