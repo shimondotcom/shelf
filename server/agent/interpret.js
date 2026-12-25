@@ -80,6 +80,8 @@ const INTENTS = {
   stop_nudge: 'they no longer want the reminders to read',
   about_shelf: 'they ask how Shelf or Dewey works: getting started, adding books, groups, cost, privacy, deposits, reminders, alerts, what he can do',
   language: 'they want Dewey to write in another language, or ask why he writes in the one he does (see language)',
+  complaint: 'they say Dewey got something wrong, misunderstood or was not helpful, without saying what they want instead',
+  suggestion: 'they say what Dewey should have said or done differently, or suggest how he or Shelf could be better, and it is not something he can do for them now',
   thanks: 'they only say thanks, or something friendly that needs no action',
   other: 'anything else',
 };

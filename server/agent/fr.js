@@ -305,4 +305,8 @@ export const FR = {
   "OK, no more daily reminders to read.": "D'accord, plus de rappels de lecture quotidiens.",
   "📖 Time to read {title} for 5 minutes. Then tell me what page you get to.": "📖 C'est l'heure de lire {title} pendant 5 minutes. Dites-moi ensuite à quelle page vous êtes.",
   "You're on page {page}.": "Vous êtes à la page {page}.",
+
+  // When someone says he got it wrong (feedback.js)
+  "Sorry about that. What did you expect me to do?": "Désolé. Qu'attendiez-vous de moi ?",
+  "Thanks for telling me. I've noted it, so I can do better.": "Merci de me l'avoir dit. Je l'ai noté pour m'améliorer.",
 };

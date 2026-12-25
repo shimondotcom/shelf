@@ -42,6 +42,7 @@ import { readCommand, handleCommand, inviteNudge } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
 import { handleRecommend } from './recommend.js';
 import { reaction, thanksReaction } from './react.js';
+import { askExpected, complains, noteExpected } from './feedback.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
 // Shared share of two [l, t, r, b] boxes, relative to the smaller one.
@@ -539,15 +540,19 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const task = state.task;
   state.task = null;
   const command0 = readCommand(said, state);
-  const looksElse = command0 || askedFor(said) || menuChoice(said, payload) || GREETING.test(said) || HELP.test(said) || WANTS_LINK.test(said) || asksAbout;
+  // "That's wrong" (feedback.js). About unsure books it's an answer, read further down.
+  const complaint = !images.length && !state.pending?.length && complains(said);
+  const expecting = state.feedback; // he asked what they expected
+  state.feedback = false;
+  const looksElse = command0 || askedFor(said) || menuChoice(said, payload) || GREETING.test(said) || HELP.test(said) || WANTS_LINK.test(said) || asksAbout || complaint;
   const onTask = task && !images.length && !(looksElse && ['title', 'person'].includes(task.step)) ? readTask(said, task) : null;
   // "Page 135", or an answer to what Dewey asked about the book they're reading (reading.js).
   const lastRead = state.reading;
   state.reading = null;
-  let onReading = deps.reading && !images.length && !onTask && !state.naming_group ? readReading(said, lastRead, !!looksElse) : null;
+  let onReading = deps.reading && !images.length && !onTask && !complaint && !state.naming_group ? readReading(said, lastRead, !!looksElse) : null;
   // "Finished", from someone who isn't reading anything, is about something else, such as their photos.
   if (onReading?.kind === 'finished' && !lastRead && !(await deps.reading(who)).reading.length) onReading = null;
-  const titleOnly = state.awaiting_title && !known && !question && !asksAbout && !askedFor(said) && !GREETING.test(said) && !menuChoice(said) && !readCommand(said);
+  const titleOnly = state.awaiting_title && !complaint && !known && !question && !asksAbout && !askedFor(said) && !GREETING.test(said) && !menuChoice(said) && !readCommand(said);
   // A title or a name says nothing about their language, but "yes please" does.
   const names = onTask?.title || onTask?.item || onReading?.title || onReading?.item || titleOnly;
   let lang = speak?.lang || known?.lang || (names ? spoke : chooseLang(said, state, who));
@@ -583,7 +588,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // The answer to "Tell me a title or an author": a bare "Dune" is the title.
   const awaiting = state.awaiting_title;
   state.awaiting_title = false;
-  if (!wanted && awaiting && !known && !question && !asksAbout && free && !command && !offerAnswer && said && deps.findBooks
+  if (!wanted && awaiting && !complaint && !known && !question && !asksAbout && free && !command && !offerAnswer && said && deps.findBooks
     && !/^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה|yes|yeah|cool|great|wow|nice|כן|מעולה|איזה יופי)[.!? ]*$/i.test(said) && !GREETING.test(said) && !WANTS_LINK.test(said)) {
     const by = said.replace(/[?.!]+$/, '').match(/^(.+?)\s+(?:by|מאת|של)\s+(.+)$/i);
     wanted = by ? { title: by[1].trim(), author: by[2].trim() } : { title: said.replace(/[?.!]+$/, '').trim(), author: '' };
@@ -604,7 +609,9 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.explain && c?.intent === 'about_shelf') {
       const reply = await deps.explain(words, lang).catch((e) => { console.error('agent explain', e.message); return null; });
       if (reply) found.doing = () => ({ kind: 'explain', state, replies: [reply] });
-    } else if (c?.intent === 'thanks') found.doing = () => ({ kind: 'thanks', state, replies: [thanksReaction(words)] });
+    } else if (c?.intent === 'complaint' && !expecting) found.doing = () => askExpected(user, { ...state, reading: lastRead });
+    else if (['complaint', 'suggestion'].includes(c?.intent)) found.doing = () => noteExpected(user, state);
+    else if (c?.intent === 'thanks') found.doing = () => ({ kind: 'thanks', state, replies: [thanksReaction(words)] });
     else if (c?.intent === 'language') {
       const to = LANGS.includes(c.language) ? c.language : null;
       if (to) lang = state.lang = user.lang = to;
@@ -625,7 +632,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const checkAbout = asksAbout && free && !offerAnswer && (!command || command.type === 'books');
   const severalWords = said.split(/\s+/).length >= 2 || /\p{Script=Han}{4}/u.test(said);
   const unread = free && !wanted && !command && !offerAnswer && said && deps.classify && !state.pending?.length
-    && !WANTS_LINK.test(said) && !GREETING.test(said) && !HELP.test(said) && !menuChoice(said, payload) && (!known || /^never returned it$/.test(said)) && severalWords;
+    && !complaint && !WANTS_LINK.test(said) && !GREETING.test(said) && !HELP.test(said) && !menuChoice(said, payload) && (!known || /^never returned it$/.test(said)) && severalWords;
   // If the model fails or can't tell, the message means what it already looked like.
   const emoji = free && !command && !offerAnswer && !wanted && !state.pending?.length ? reaction(written) || (known && reaction(known.text)) : null;
   if (looked) { if (!await understand(written)) wanted = looked; } else if (!emoji && (checkAbout || unread)) await understand(checkAbout ? written : said === 'never returned it' ? written : said);
@@ -636,6 +643,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
 
   let out;
   if (deposit) out = deposit;
+  else if (complaint && !onTask && !doing) out = expecting ? noteExpected(user, state) : askExpected(user, { ...state, reading: lastRead });
   else if (choice === 'dewey:find') out = await findIntro(user, deps, { ...state, offer: null, picked_find: true });
   else if (choice === 'dewey:lend') out = { state: { ...state, offer: null, picked_lend: true }, replies: [lendTip(lang)] };
   else if (onTask) out = await answerTask(user, onTask, deps, { ...state, task });
@@ -663,6 +671,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (out.kind === 'unclear' && !understood && !known && deps.classify && severalWords && await understand(written)) {
     out = doing ? await doing() : command ? await handleCommand(user, command, deps, state, { isNew }) : await handleFind(user, wanted, deps, state);
   }
+  // Their answer to "What did you expect me to do?", when it isn't something he can do.
+  if (out.kind === 'unclear' && expecting) out = noteExpected(user, out.state, said);
   // What this message led to, for getting better (learn.js). handleFind, handleOffer
   // and handleConfirmation say so themselves.
   const kind = out.kind || (deposit ? 'deposit' : choice ? choice.replace('dewey:', '') : command ? command.type : images.length ? 'photo'

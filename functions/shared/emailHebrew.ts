@@ -30,6 +30,7 @@ export const messages = {
   "People who added books": "אנשים שהוסיפו ספרים",
   "Errors": "תקלות",
   "Messages he didn't understand": "הודעות שהוא לא הבין",
+  "What people told him to do better": "מה אנשים ביקשו שישפר",
   "Books nobody had": "ספרים שלא היו לאף אחד",
   "None this week.": "לא היו השבוע.",
 

@@ -64,5 +64,6 @@ test('the weekly report counts people and repeats, and runs only on the server',
   ]);
   assert.deepEqual([s.people, s.searches, s.found, s.lenders], [2, 3, 1, 1]);
   assert.deepEqual(s.missing, [['Emma', 2]]);
+  assert.deepEqual(summarize([{ kind: 'complaint', said: "that's wrong" }, { kind: 'expected', said: 'cheer me on' }]).feedback, [["that's wrong", 1], ['cheer me on', 1]]);
   assert.ok(INTERNAL_ONLY.has(CRON_JOBS['dewey-report']));
 });

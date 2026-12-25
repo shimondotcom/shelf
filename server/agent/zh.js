@@ -305,4 +305,8 @@ export const ZH = {
   "OK, no more daily reminders to read.": "好的，不再每天提醒你读书了。",
   "📖 Time to read {title} for 5 minutes. Then tell me what page you get to.": "📖 该读 5 分钟《{title}》了。读完告诉我你读到第几页。",
   "You're on page {page}.": "你读到第 {page} 页。",
+
+  // When someone says he got it wrong (feedback.js)
+  "Sorry about that. What did you expect me to do?": "抱歉。你希望我怎么做？",
+  "Thanks for telling me. I've noted it, so I can do better.": "谢谢你告诉我。我记下来了，好做得更好。",
 };
