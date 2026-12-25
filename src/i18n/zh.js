@@ -570,7 +570,6 @@ export const messages = {
   "Delete this location?": "删除这个位置？",
   "All books stored at this location will also be permanently deleted.": "存放在这个位置的所有图书也会被永久删除。",
   "Delete Location": "删除位置",
-  "Share": "分享",
   "Your borrowing and lending activity.": "你的借阅动态。",
   "Profile": "个人资料",
   "Profile & settings": "个人资料和设置",

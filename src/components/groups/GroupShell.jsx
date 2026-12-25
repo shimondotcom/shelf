@@ -5,6 +5,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { useShowsSidebar } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import LanguageToggle from "@/components/LanguageToggle";
+import { HeaderDewey } from "@/components/TextDeweyLink";
 import { t } from "@/i18n";
 
 // Shared chrome for the group pages so they match the dashboard's look.
@@ -20,6 +21,7 @@ export default function GroupShell({ children, backTo = "/dashboard", backLabel 
             <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
           </Link>
           <LanguageToggle className="ms-auto" />
+          <HeaderDewey />
           <Link
             to={backTo}
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"

@@ -570,7 +570,6 @@ export const messages = {
   "Delete this location?": "¿Eliminar este lugar?",
   "All books stored at this location will also be permanently deleted.": "Todos los libros guardados en este lugar también se eliminarán para siempre.",
   "Delete Location": "Eliminar lugar",
-  "Share": "Compartir",
   "Your borrowing and lending activity.": "Tu actividad de préstamos.",
   "Profile": "Perfil",
   "Profile & settings": "Perfil y ajustes",

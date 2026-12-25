@@ -3,9 +3,7 @@ import { MessageCircle } from "lucide-react";
 import { lang, t } from "@/i18n";
 import { useAuth } from "@/lib/AuthContext";
 import { deweyChatUrl } from "@/lib/dewey";
-import { useShowsTabBar } from "@/lib/navigation";
 import { connectUrl, isPhoneOnly, useWhatsAppLink } from "@/lib/whatsappLink";
-import { cn } from "@/lib/utils";
 
 // The way to Dewey from the signed-in pages. Someone whose number isn't connected goes to
 // the connect step first: a plain chat would start a second, empty shelf for that number.
@@ -33,20 +31,13 @@ export function SidebarDewey() {
   );
 }
 
-// On phones, floating above the tab bar. Hides with it while typing.
-export function FloatingDewey() {
-  if (!useShowsTabBar()) return null;
+// In the phone header of the signed-in pages, where it never covers a book. The narrowest
+// phones get only the icon.
+export function HeaderDewey() {
   return (
-    <>
-      {/* room to scroll the end of the page clear of the button */}
-      <div className="hidden max-md:[&:has(+a)]:block h-16" aria-hidden="true" />
-      <TextDeweyLink className={cn(
-        "phone-tab-bar md:hidden fixed end-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-40",
-        "flex items-center gap-2 h-12 px-5 rounded-full bg-primary text-primary-foreground text-sm font-medium shadow-lg",
-      )}>
-        <MessageCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
-        {t("Text Dewey")}
-      </TextDeweyLink>
-    </>
+    <TextDeweyLink className="md:hidden ms-auto me-1 inline-flex min-w-0 items-center gap-1.5 h-9 px-2.5 rounded-full bg-primary text-primary-foreground text-xs font-medium whitespace-nowrap">
+      <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+      <span className="truncate max-[374px]:hidden">{t("Text Dewey")}</span>
+    </TextDeweyLink>
   );
 }

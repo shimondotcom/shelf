@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { BookOpen, User, ShieldCheck, Bell, MapPin, Home, Building, Plane, School, Share2 } from "lucide-react";
+import { BookOpen, User, ShieldCheck, Bell, MapPin, Home, Building, Plane, School } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -29,7 +29,7 @@ import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { loadNavBadges, setNavBadge, useNavBadges } from "@/lib/navBadges";
 import { useOnReturn } from "@/hooks/useOnReturn";
 import { dashboardTab } from "@/lib/navigation";
-import LanguageToggle from "@/components/LanguageToggle";
+import { HeaderDewey } from "@/components/TextDeweyLink";
 import { t } from "@/i18n";
 
 const categoryIcons = {
@@ -272,17 +272,8 @@ export default function Dashboard() {
             <LogoMark className="w-7 h-7" />
             <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
           </Link>
-          <LanguageToggle className="ms-auto" />
+          <HeaderDewey />
           <div className="flex items-center gap-2">
-            <Link to="/friends">
-              <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground relative">
-                <Share2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{t("Share")}</span>
-                {badges.friends === 0 && (
-                  <span className="absolute top-0.5 end-0.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-card" />
-                )}
-              </Button>
-            </Link>
             {currentUser?.role === "admin" && (
               <Link to="/admin">
                 <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">

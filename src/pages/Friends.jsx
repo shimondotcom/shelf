@@ -10,7 +10,7 @@ import { useConfirm } from "@/components/ConfirmDialogProvider";
 import FriendRequests from "@/components/FriendRequests";
 import SuggestedUsers from "@/components/SuggestedUsers";
 import WhatsAppInvite from "@/components/WhatsAppInvite";
-import LanguageToggle from "@/components/LanguageToggle";
+import { HeaderDewey } from "@/components/TextDeweyLink";
 import { rich, t } from "@/i18n";
 import { personName, shownEmail } from "@/lib/personName";
 
@@ -126,7 +126,7 @@ export default function Friends() {
             <LogoMark className="w-7 h-7" />
             <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
           </Link>
-          <LanguageToggle className="ms-auto" />
+          <HeaderDewey />
           <Link to="/dashboard">
             <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground">
               <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> {t("Dashboard")}

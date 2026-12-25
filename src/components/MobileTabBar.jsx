@@ -42,6 +42,10 @@ export default function MobileTabBar() {
                         {count > 9 ? "9+" : count}
                       </span>
                     )}
+                    {/* no friends yet: a nudge to add the first one */}
+                    {to === "/friends" && badges.friends === 0 && (
+                      <span className="absolute top-0.5 end-2 w-2 h-2 rounded-full bg-red-500 ring-2 ring-card" aria-hidden="true" />
+                    )}
                   </span>
                   {label}
                 </Link>

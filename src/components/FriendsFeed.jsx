@@ -159,7 +159,7 @@ export default function FriendsFeed() {
               <button
                 type="button"
                 onClick={() => setDetailBook(book)}
-                className="text-start w-full hover:text-primary transition-colors"
+                className="block text-start w-full hover:text-primary transition-colors"
               >
                 <p className="text-sm font-medium leading-tight line-clamp-2"><bdi>{book.title}</bdi></p>
               </button>

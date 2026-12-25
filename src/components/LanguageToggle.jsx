@@ -10,9 +10,11 @@ import { useAuth } from "@/lib/AuthContext";
 import { cn } from "@/lib/utils";
 
 // The 🌐 menu that changes the site's language. Each language is listed under its own
-// name, so it's readable to the person who needs it.
+// name, so it's readable to the person who needs it. Signed-in people have this setting in
+// their profile instead.
 export default function LanguageToggle({ className }) {
-  const { chooseLanguage } = useAuth();
+  const { chooseLanguage, isAuthenticated } = useAuth();
+  if (isAuthenticated) return null;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger

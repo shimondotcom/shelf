@@ -5,7 +5,7 @@ import { api } from "@/api/client";
 import PlanRow from "@/components/billing/PlanRow";
 import { LogoMark } from "@/components/brand/Logo";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
-import LanguageToggle from "@/components/LanguageToggle";
+import { HeaderDewey } from "@/components/TextDeweyLink";
 import ProfileDetails from "@/components/profile/ProfileDetails";
 import ProfileHeader from "@/components/profile/ProfileHeader";
 import { SettingRow, SettingsCard } from "@/components/profile/SettingRow";
@@ -34,7 +34,7 @@ export default function Profile() {
             <LogoMark className="w-7 h-7" />
             <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
           </Link>
-          <LanguageToggle className="ms-auto" />
+          <HeaderDewey />
           <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={signOut}>
             <LogOut className="w-4 h-4" /> {t("Sign out")}
           </Button>
