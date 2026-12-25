@@ -156,6 +156,9 @@ export const HI = {
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "उधार के अनुरोधों और लौटाने की तारीख़ों के बारे में मैं आपको यहाँ लिखूँगा। इसे बंद करने के लिए STOP लिखें।",
   "I keep our chats so the Shelf team can improve me. More: {page}": "मैं हमारी बातचीत रखता हूँ, ताकि Shelf की टीम मुझे बेहतर बना सके। और जानें: {page}",
+  "Shelf is for people 18 and over.": "Shelf 18 साल और उससे ज़्यादा उम्र के लोगों के लिए है।",
+  "Shelf is for people 18 and over, so I can't help you myself. Ask your parent to write to me, and we'll find you a good book together 📚": "Shelf 18 साल और उससे ज़्यादा उम्र के लोगों के लिए है, इसलिए मैं खुद आपकी मदद नहीं कर सकता। अपने माता-पिता से कहें कि मुझे लिखें, फिर हम मिलकर आपके लिए एक अच्छी किताब ढूँढेंगे 📚",
+  "Sorry, I misunderstood. How can I help?": "माफ़ कीजिए, मैंने गलत समझा। मैं कैसे मदद करूँ?",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'ठीक है, अब मैं पहले संदेश नहीं भेजूँगा। आप जब चाहें मुझे लिख सकते हैं। सूचनाएँ फिर चालू करने के लिए START लिखें।',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'सूचनाएँ फिर चालू हैं। किताब के अनुरोधों और लौटाने की तारीखों पर लिखूँगा। बंद करने के लिए STOP लिखें।',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ मैंने {name} को हाँ कह दी। किताब देने के बाद Shelf के डैशबोर्ड पर "उधार दी का निशान लगाएँ" दबाएँ।',

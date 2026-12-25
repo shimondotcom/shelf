@@ -156,6 +156,9 @@ export const HE = {
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "אכתוב לכם כאן כשמבקשים מכם ספר וכשצריך להחזיר. כדי להפסיק, כתבו \"עצור\".",
   "I keep our chats so the Shelf team can improve me. More: {page}": "אני שומר את השיחות שלנו כדי שצוות Shelf יוכל לשפר אותי. עוד על זה: {page}",
+  "Shelf is for people 18 and over.": "Shelf מיועד לבני 18 ומעלה.",
+  "Shelf is for people 18 and over, so I can't help you myself. Ask your parent to write to me, and we'll find you a good book together 📚": "Shelf מיועד לבני 18 ומעלה, אז אני לא יכול לעזור לכם בעצמי. בקשו מההורים לכתוב לי, ונמצא לכם יחד ספר טוב 📚",
+  "Sorry, I misunderstood. How can I help?": "סליחה, לא הבנתי נכון. איך אפשר לעזור?",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'בסדר, לא אכתוב יותר ביוזמתי. תמיד אפשר לכתוב לי. כדי לחזור לקבל עדכונים כתבו "התחל".',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'העדכונים חזרו לפעול. אכתוב לכם על בקשות השאלה ועל מועדי החזרה. כדי להפסיק, כתבו "עצור".',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ הודעתי ל-{name} שאישרתם. אחרי שתמסרו את הספר, לחצו "מסרתי את הספר" בעמוד "בהשאלה" ב-Shelf.',

@@ -156,6 +156,9 @@ export const FR = {
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "Je vous écrirai ici pour les demandes d'emprunt et les dates de retour. Écrivez STOP pour désactiver ces messages.",
   "I keep our chats so the Shelf team can improve me. More: {page}": "Je garde nos conversations pour que l'équipe de Shelf puisse m'améliorer. En savoir plus : {page}",
+  "Shelf is for people 18 and over.": "Shelf est réservé aux personnes de 18 ans et plus.",
+  "Shelf is for people 18 and over, so I can't help you myself. Ask your parent to write to me, and we'll find you a good book together 📚": "Shelf est réservé aux personnes de 18 ans et plus, je ne peux donc pas vous aider directement. Demandez à un parent de m'écrire, et nous vous trouverons ensemble un bon livre 📚",
+  "Sorry, I misunderstood. How can I help?": "Pardon, j'ai mal compris. Comment puis-je vous aider ?",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'D\'accord, je ne vous écrirai plus en premier. Vous pouvez toujours m\'écrire. Écrivez START pour réactiver les alertes.',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'Les alertes sont réactivées. Je vous écrirai pour les demandes d\'emprunt et les dates de retour. Écrivez STOP pour les désactiver.',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ J\'ai dit oui à {name}. Une fois le livre remis, marquez-le comme prêté dans votre tableau de bord Shelf.',

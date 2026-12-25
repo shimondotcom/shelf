@@ -21,11 +21,15 @@ export default function Terms() {
       <main className="max-w-3xl mx-auto px-4 py-10 space-y-8">
         <header className="space-y-1">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">{t("Terms of Service")}</h1>
-          <p className="text-sm text-muted-foreground">{t("Last updated December 24, 2026")}</p>
+          <p className="text-sm text-muted-foreground">{t("Last updated December 25, 2026")}</p>
         </header>
 
         <Section title={t("Who we are")}>
           <p>{t("The hosted Shelf service at shelf.is (including Dewey, Shelf's assistant on WhatsApp) is run by Ageless Industries, LLC (\"we\", \"us\"). By using it you agree to these terms. Shelf's code is open source under the AGPL-3.0 license; these terms cover only the service we host, not copies you run yourself.")}</p>
+        </Section>
+
+        <Section title={t("Who can use Shelf")}>
+          <p>{t("You must be 18 or over to open a Shelf account, on the website or by texting Dewey. If you're a parent, you're welcome to keep your children's books on your own shelf.")}</p>
         </Section>
 
         <Section title={t("Using Shelf")}>

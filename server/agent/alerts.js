@@ -165,6 +165,7 @@ async function sayOnce(id, contact, entities) {
 const PAGE = `${APP_URL.replace(/^https?:\/\//, '')}/privacy`; // no https://, so WhatsApp doesn't add a card
 const alertsText = (lang) => say(lang, "I'll message you here about borrow requests and due dates. Text STOP to turn that off.");
 const keepsText = (lang) => say(lang, "I keep our chats so the Shelf team can improve me. More: {page}", { page: PAGE });
+const adultsText = (lang) => say(lang, 'Shelf is for people 18 and over.');
 
 export async function firstNotice(contact, user, { entities = db } = {}) {
   const channel = alertChannel(user);
@@ -173,7 +174,7 @@ export async function firstNotice(contact, user, { entities = db } = {}) {
   const keeps = await sayOnce(`keeps-always:${contact.address}`, contact, entities);
   return [
     alerts && [alertsText(contact.lang), channel === 'both' && choice(contact.lang)].filter(Boolean).join(' '),
-    keeps && keepsText(contact.lang),
+    keeps && `${keepsText(contact.lang)} ${adultsText(contact.lang)}`,
   ].filter(Boolean).join(' ') || null;
 }
 

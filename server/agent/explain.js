@@ -34,6 +34,7 @@ ${newBooksOn() ? `- New books: once a week, and only when there are some, Dewey 
 - ${depositsEnabled() ? 'Deposits: when someone who isn\'t your friend asks for a book, you can ask for a deposit. They save a card, and it is charged only if the book never comes back. Friends never pay a deposit.' : 'Deposits, payments for lost books and any guarantee: Shelf has none right now. If a book is late, Shelf reminds the borrower, and the owner always sees who has it.'}
 - Privacy: Shelf doesn't sell data. Conversations with Dewey are kept to improve him, and are deleted with the account or on request. Details: shelf.is/privacy.
 - Shelf is open source: github.com/shimondotcom/shelf. Languages: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese and Chinese.
+- Who it's for: people 18 and over. Parents are welcome to keep their children's books on their own shelf and ask Dewey for children's books.
 - To reach a person: hello@shelf.is.`.trim();
 
 const SCHEMA = {

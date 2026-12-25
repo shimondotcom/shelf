@@ -156,6 +156,9 @@ export const AR = {
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "سأراسلك هنا بشأن طلبات الاستعارة ومواعيد الإرجاع. اكتب \"توقف\" لإيقاف ذلك.",
   "I keep our chats so the Shelf team can improve me. More: {page}": "أحتفظ بمحادثاتنا كي يتمكن فريق Shelf من تحسيني. المزيد: {page}",
+  "Shelf is for people 18 and over.": "Shelf مخصص لمن هم في سن 18 عامًا فأكثر.",
+  "Shelf is for people 18 and over, so I can't help you myself. Ask your parent to write to me, and we'll find you a good book together 📚": "Shelf مخصص لمن هم في سن 18 عامًا فأكثر، لذلك لا أستطيع مساعدتك بنفسي. اطلب من أحد والديك أن يكتب لي، وسنجد لك معًا كتابًا جميلًا 📚",
+  "Sorry, I misunderstood. How can I help?": "عذرًا، أسأت الفهم. كيف يمكنني المساعدة؟",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'حسنًا، لن أبدأ بمراسلتك بعد الآن. يمكنك أن تكتب لي في أي وقت. اكتب "ابدأ" لتشغيل التنبيهات من جديد.',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'عادت التنبيهات. سأراسلك بشأن طلبات الاستعارة ومواعيد الإرجاع. اكتب "توقف" لإيقافها.',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ أخبرت {name} أنك وافقت. بعد تسليم الكتاب، ضع عليه علامة "مُعار" في لوحة التحكم على Shelf.',

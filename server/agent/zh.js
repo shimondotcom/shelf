@@ -156,6 +156,9 @@ export const ZH = {
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "有人向你借书或书该还时，我会在这里告诉你。发 STOP 就能关闭。",
   "I keep our chats so the Shelf team can improve me. More: {page}": "我会保存我们的聊天，以便 Shelf 团队改进我。了解更多：{page}",
+  "Shelf is for people 18 and over.": "Shelf 面向 18 岁及以上的用户。",
+  "Shelf is for people 18 and over, so I can't help you myself. Ask your parent to write to me, and we'll find you a good book together 📚": "Shelf 面向 18 岁及以上的用户，所以我不能直接帮你。请让爸爸或妈妈给我写信，我们一起为你找一本好书 📚",
+  "Sorry, I misunderstood. How can I help?": "抱歉，我理解错了。有什么可以帮你？",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': '好的，我不会再主动给你发消息。你随时可以给我发消息。发 START 重新开启提醒。',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': '提醒已重新开启。借书申请和归还日期我都会告诉你。发 STOP 可以关闭。',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ 我已告诉 {name} 你同意了。把书交给对方后，请在 Shelf 主页把它标记为已借出。',
