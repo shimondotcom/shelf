@@ -8,7 +8,7 @@
 // Personal (not for lending) books are never searched.
 //
 // deps:
-//   findBooks(user, { title, author }) -> { mine: [{ book_id, title, author, owner, source, group_name, group_id, status }], elsewhere: number }
+//   findBooks(user, { title, author }) -> { mine: [{ book_id, title, author, owner, source, group_name, group_id, status, area, near }], elsewhere: number }
 //   requestBorrow(user, option)         -> optional; asks the owner (requestBook)
 //   watchBook(user, option)             -> optional; tells them when a lent-out copy is back (joinWaitlist)
 
@@ -55,7 +55,13 @@ export function askedFor(text) {
   return null;
 }
 
-const who = (o) => (o.source === 'group' && o.group_name ? `${o.owner} (${o.group_name})` : o.owner);
+// "Dana (Baka)", or "Yossi (Book club, near you)": friends see the area, people in a group only
+// whether it's near.
+function who(o, lang) {
+  const about = o.source === 'group' ? [o.group_name, o.near && say(lang, 'near you')] : [o.area];
+  const said = about.filter(Boolean).join(', ');
+  return said ? `${o.owner} (${said})` : o.owner;
+}
 
 export async function handleFind(user, query, deps, state) {
   const lang = user.lang;
@@ -77,7 +83,7 @@ export async function handleFind(user, query, deps, state) {
     return {
       kind: 'find_free',
       state: { ...state, offer: { kind: 'borrow', options: [o] } },
-      replies: [say(lang, '📚 {who} has {name}. Want me to ask to borrow it?', { who: who(o), name })],
+      replies: [say(lang, '📚 {who} has {name}. Want me to ask to borrow it?', { who: who(o, lang), name })],
     };
   }
   if (free.length > 1) {
@@ -86,7 +92,7 @@ export async function handleFind(user, query, deps, state) {
       kind: 'find_free',
       state: { ...state, offer: { kind: 'borrow', options: shown } },
       replies: [[sayN(lang, free.length, '📚 {count} person you know has {name}:', '📚 {count} people you know have {name}:', { name }),
-        ...shown.map((o, i) => `${i + 1}. ${who(o)}`),
+        ...shown.map((o, i) => `${i + 1}. ${who(o, lang)}`),
         say(lang, "Reply with a number and I'll ask to borrow it.")].join('\n')],
     };
   }
@@ -95,7 +101,7 @@ export async function handleFind(user, query, deps, state) {
     return {
       kind: 'find_lent',
       state: { ...state, offer: deps.watchBook ? { kind: 'watch', options: [o] } : null },
-      replies: [[say(lang, "{who} has {name}, but it's lent out right now.", { who: who(o), name }), deps.watchBook ? say(lang, "Want me to tell you when it's back?") : ''].filter(Boolean).join(' ')],
+      replies: [[say(lang, "{who} has {name}, but it's lent out right now.", { who: who(o, lang), name }), deps.watchBook ? say(lang, "Want me to tell you when it's back?") : ''].filter(Boolean).join(' ')],
     };
   }
   const lines = [say(lang, 'None of your friends or groups has {name} yet.', { name })];

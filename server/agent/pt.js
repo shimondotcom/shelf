@@ -374,4 +374,20 @@ export const PT = {
 
   // Small talk (chat.js)
   "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "São muitas perguntas para um dia só! Pergunte mais amanhã. Com os seus livros eu ainda posso ajudar.",
+
+  // Who has books nearby (near.js)
+  "What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.": "Em que bairro ou cidade você está? Escreva ou compartilhe sua localização aqui. Guardo só a região, nunca um endereço.",
+  "{count} other friend hasn't told me where their books are.": "{count} outra pessoa entre seus amigos não me disse onde estão os livros dela.",
+  "{count} other friends haven't told me where their books are.": "{count} outros amigos não me disseram onde estão os livros deles.",
+  "📍 Near you, in and around {area}:": "📍 Perto de você, em {area} e arredores:",
+  "• {who}: {count} book": "• {who}: {count} livro",
+  "• {who}: {count} books": "• {who}: {count} livros",
+  "Nobody you know has books near {area} yet.": "Ninguém que você conhece tem livros perto de {area} ainda.",
+  "The closest is {who}, in {area}.": "Mais perto: {who}, em {area}.",
+  "Your books are in {area}. If you move, just tell me the new neighborhood or town.": "Seus livros estão em {area}. Se você se mudar, é só me dizer o novo bairro ou cidade.",
+  "That's a lot of moves for one day! Try again tomorrow.": "São muitas mudanças para um dia! Tente de novo amanhã.",
+  "I couldn't find that place. Try the neighborhood and the town, like Baka, Jerusalem.": "Não encontrei esse lugar. Tente o bairro e a cidade, como Pinheiros, São Paulo.",
+  "✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you're near them.": "✓ Entendi, seus livros estão em {area}. Seus amigos podem ver isso, e as pessoas dos seus grupos só veem se você está perto delas.",
+  "✓ I've forgotten where your books are.": "✓ Esqueci onde estão seus livros.",
+  "near you": "perto de você",
 };

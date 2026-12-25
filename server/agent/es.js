@@ -374,4 +374,20 @@ export const ES = {
 
   // Small talk (chat.js)
   "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "¡Son muchas preguntas para un día! Pregúntame más mañana. Con tus libros te sigo ayudando.",
+
+  // Who has books nearby (near.js)
+  "What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.": "¿En qué barrio o ciudad estás? Escríbelo o comparte tu ubicación aquí. Guardo solo la zona, nunca una dirección.",
+  "{count} other friend hasn't told me where their books are.": "Otra persona de tus amigos no me ha dicho dónde están sus libros.",
+  "{count} other friends haven't told me where their books are.": "Otros {count} amigos no me han dicho dónde están sus libros.",
+  "📍 Near you, in and around {area}:": "📍 Cerca de ti, en {area} y alrededores:",
+  "• {who}: {count} book": "• {who}: {count} libro",
+  "• {who}: {count} books": "• {who}: {count} libros",
+  "Nobody you know has books near {area} yet.": "Nadie que conozcas tiene libros cerca de {area} todavía.",
+  "The closest is {who}, in {area}.": "Lo más cercano: {who}, en {area}.",
+  "Your books are in {area}. If you move, just tell me the new neighborhood or town.": "Tus libros están en {area}. Si te mudas, solo dime el nuevo barrio o ciudad.",
+  "That's a lot of moves for one day! Try again tomorrow.": "¡Son muchas mudanzas para un día! Inténtalo de nuevo mañana.",
+  "I couldn't find that place. Try the neighborhood and the town, like Baka, Jerusalem.": "No encontré ese lugar. Prueba con el barrio y la ciudad, como Palermo, Buenos Aires.",
+  "✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you're near them.": "✓ Entendido, tus libros están en {area}. Tus amigos pueden verlo, y las personas de tus grupos solo ven si estás cerca.",
+  "✓ I've forgotten where your books are.": "✓ Ya olvidé dónde están tus libros.",
+  "near you": "cerca de ti",
 };
