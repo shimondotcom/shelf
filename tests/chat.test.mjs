@@ -76,3 +76,15 @@ test('the answer is plain text without links, and the model knows the rules', as
   await classifyMessage('and tomorrow?', { talk: about.talk, llm: async (q) => { prompt = q.prompt; return {}; } });
   assert.match(prompt, /Them: hi\nDewey: hello/);
 });
+
+test('"who has that?" after talking about a book is that book', async () => {
+  const { askedFor } = await import('../server/agent/find.js');
+  for (const t of ['who has that?', 'who has it', 'does anyone have this one?', 'who has the first one?']) assert.equal(askedFor(t), null, t);
+  assert.equal(askedFor('who has It?').title, 'It');
+  assert.equal(askedFor('who has That Summer?').title, 'That Summer');
+  const c = chat();
+  await c.say('is Piranesi any good?');
+  c.intent = 'find_book'; // no title: he asks which
+  assert.equal(await c.say('who has that?'), 'An answer.');
+  assert.deepEqual([c.searched, c.classified[1][0].q], [[], 'is Piranesi any good?']);
+});
