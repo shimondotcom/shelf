@@ -1,6 +1,7 @@
 // Generated from functions/respondGroupJoinRequest.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { adminMembership, normEmail, upsertActiveMember } from "../shared/groups.js";
+import { tellAdminsJoined } from "../shared/groupJoins.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -23,7 +24,7 @@ var stdin_default = (async (req) => {
     if (action === "approve") {
       const group = await api.asServiceRole.entities.LendingGroup.get(joinRequest.group_id).catch(() => null);
       if (!group) return Response.json({ error: "Group not found." }, { status: 404 });
-      await upsertActiveMember(api, {
+      const membership = await upsertActiveMember(api, {
         group,
         email: joinRequest.requester_email,
         name: joinRequest.requester_name,
@@ -31,6 +32,7 @@ var stdin_default = (async (req) => {
         joinMethod: "link",
         invitedBy: email
       });
+      await tellAdminsJoined(api.asServiceRole.entities, { group, membership, name: joinRequest.requester_name, by: email });
     }
     const updated = await api.asServiceRole.entities.GroupJoinRequest.update(request_id, {
       status: action === "approve" ? "approved" : "declined",

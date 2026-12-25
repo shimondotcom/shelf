@@ -1245,6 +1245,7 @@ export const serverMessages = {
   "New friend on Shelf": "חבר/ה חדש/ה ב-Shelf",
   "{name} used your invite link. You can now see each other's books.": "{name} השתמש/ה בקישור ההזמנה שלך. עכשיו אפשר לראות אחד את הספרים של השני.",
   "New group member": "חבר/ת קבוצה חדש/ה",
+  "{name} joined \"{group}\".": "{name} הצטרף/ה ל\"{group}\".",
   "{name} joined \"{group}\" with the WhatsApp link.": "{name} הצטרף/ה ל\"{group}\" דרך הקישור בוואטסאפ.",
   "New borrow request": "בקשת השאלה חדשה",
   "{name} requested to borrow \"{title}\". Approve or decline it from your dashboard.": "{name} מבקש/ת לשאול את \"{title}\". אפשר לאשר או לדחות בדף הראשי.",

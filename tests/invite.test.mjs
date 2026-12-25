@@ -48,7 +48,7 @@ function world() {
       { id: 'm1', group_id: 'g', group_name: 'Tuesday Club', user_email: 'sam@x.com', role: 'admin', status: 'active' },
       { id: 'm2', group_id: 'g', group_name: 'Tuesday Club', user_email: 'ari@x.com', role: 'member', status: 'active' },
     ]),
-    Connection: table(), Notification: table(),
+    Connection: table(), Notification: table(), NotificationQueue: table(),
   };
   const states = {};
   const asked = [];
@@ -306,7 +306,7 @@ test('the whole flow works in Hebrew', async () => {
   assert.equal(readCommand('למישהו יש את הנסיך הקטן?'), null);
 });
 
-test('a friend joining alerts the inviter on WhatsApp once; a group join does not', async () => {
+test('a friend joining alerts the inviter on WhatsApp once; a group join waits for sendGroupJoins', async () => {
   const { db, say } = world();
   const alerts = new Map();
   db.WhatsappLink = table([{ id: 'l', user_id: 'sam', phone: '+15550001111' }]);
@@ -327,6 +327,7 @@ test('a friend joining alerts the inviter on WhatsApp once; a group join does no
   try {
     await say('dana', 'Join GRPGRP33');
     assert.equal(sent.length, 0);
+    assert.deepEqual(db.NotificationQueue.rows.map((r) => [r.recipient_email, r.category]), [['sam@x.com', 'group_joined']]);
     await say('dana', 'Join SAMSAM22');
     assert.equal(sent.length, 1);
     assert.equal(sent[0].To, 'whatsapp:+15550001111');

@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { activeMembership, normEmail, publicEmail, upsertActiveMember } from "./shared/groups.ts";
+import { tellAdminsJoined } from "./shared/groupJoins.ts";
 
 // Entry point for anyone arriving from a group link or an invitation email.
 //   resolve        — describe what the token offers (never grants access)
@@ -57,7 +58,7 @@ Deno.serve(async (req) => {
       }
       // Someone who got in another way meanwhile keeps their role.
       if (!membership) {
-        await upsertActiveMember(api, {
+        const joined = await upsertActiveMember(api, {
           group,
           email,
           name: user.full_name,
@@ -65,6 +66,7 @@ Deno.serve(async (req) => {
           joinMethod: 'invite',
           invitedBy: invitation.invited_by_email,
         });
+        await tellAdminsJoined(api.asServiceRole.entities, { group, membership: joined, name: user.full_name });
       }
       await api.asServiceRole.entities.GroupInvitation.update(invitation.id, {
         status: 'accepted',

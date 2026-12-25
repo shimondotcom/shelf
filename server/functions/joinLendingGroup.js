@@ -1,6 +1,7 @@
 // Generated from functions/joinLendingGroup.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { activeMembership, normEmail, publicEmail, upsertActiveMember } from "../shared/groups.js";
+import { tellAdminsJoined } from "../shared/groupJoins.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -40,7 +41,7 @@ var stdin_default = (async (req) => {
         return Response.json({ error: "This invitation is no longer open." }, { status: 409 });
       }
       if (!membership) {
-        await upsertActiveMember(api, {
+        const joined = await upsertActiveMember(api, {
           group,
           email,
           name: user.full_name,
@@ -48,6 +49,7 @@ var stdin_default = (async (req) => {
           joinMethod: "invite",
           invitedBy: invitation.invited_by_email
         });
+        await tellAdminsJoined(api.asServiceRole.entities, { group, membership: joined, name: user.full_name });
       }
       await api.asServiceRole.entities.GroupInvitation.update(invitation.id, {
         status: "accepted",
