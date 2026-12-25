@@ -276,6 +276,8 @@ export const PT = {
   "Is it your own copy? I can put it on your shelf.": "O livro é seu? Posso colocar na sua estante.",
   "What book are you reading? Text me the title or a photo.": "Que livro você está lendo? Me diga o título ou mande uma foto.",
   'Hi{name}! 🤓': 'Oi{name}! 🤓',
+  "How can I help? Borrow a book, share one, or tell me what page you're on.": "Como posso ajudar? Pegue um livro emprestado, compartilhe um ou me diga em que página você está.",
+  "How can I help? Borrow a book, share one, or tell me what you're reading.": "Como posso ajudar? Pegue um livro emprestado, compartilhe um ou me diga o que está lendo.",
   "How's {title} going?": 'Como vai a leitura de {title}?',
   'You were on page {page}.': 'Você estava na página {page}.',
   "No problem!": "Sem problema!",

@@ -211,6 +211,23 @@ test('"hi" from someone Dewey knows: their name and their book, not who he is ag
   for (const full_name of ['', null, '+972541234567', 'wa-1@phone.shelf.is', '🌸']) assert.equal(firstName({ full_name }), '');
 });
 
+test('hello after hours away: how he can help, not what they last talked about', async () => {
+  const c = chat([], 'en', { ...ME, full_name: 'Dana Levi' });
+  const later = (h) => { const s = c.state(); s.updated_at = new Date(Date.parse(s.updated_at) - h * 3600000).toISOString(); };
+  await c.say('hi');
+  later(5);
+  assert.equal(await c.say('Good morning'), "Hi Dana! 🤓 How can I help? Borrow a book, share one, or tell me what you're reading.");
+  await c.say("I'm reading Dune", { intent: 'reading', title: 'Dune' });
+  later(5);
+  assert.equal(await c.say('Good evening Dewey!'), "Hi Dana! 🤓 How can I help? Borrow a book, share one, or tell me what page you're on.");
+  assert.match(await c.say('60'), /Dune: page 60 of 600/);
+  later(0.1);
+  assert.match(await c.say('hi'), /How's Dune going/);
+  later(3);
+  await c.say('hi');
+  assert.match((await c.say('share one')).text, /^Lay about 6 books/);
+});
+
 test('answering the opening question in words', async () => {
   const c = chat([]);
   c.start();

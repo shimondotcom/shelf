@@ -53,11 +53,16 @@ export function firstName(user) {
 }
 
 // "Hi" from someone he has talked with before: he picks up at their book, or asks for one.
-export async function greetAgain(user, deps, state) {
+// `fresh`, after hours away: he only asks how he can help.
+export async function greetAgain(user, deps, state, fresh = false) {
   const { lang } = user;
   const { reading = [] } = deps.reading ? await deps.reading(user).catch((e) => { console.error('agent greet', e.message); return {}; }) : {};
   const [b] = reading;
   const hi = say(lang, 'Hi{name}! 🤓', { name: firstName(user) });
+  if (fresh) {
+    const help = b ? "How can I help? Borrow a book, share one, or tell me what page you're on." : "How can I help? Borrow a book, share one, or tell me what you're reading.";
+    return { kind: 'hello', state: { ...state, opener_due: false, reading: b ? { id: b.id, book_id: b.book_id, ask: 'page', at: Date.now() } : null }, replies: [`${hi} ${say(lang, help)}`] };
+  }
   if (!b) return { kind: 'hello', state: { ...state, opener_due: false, reading: { ask: 'start' } }, replies: [`${hi} ${say(lang, OPENER)}`] };
   const words = [hi, say(lang, "How's {title} going?", { title: short(b.title) }), b.page ? say(lang, 'You were on page {page}.', { page: b.page }) : say(lang, 'What page are you on?')];
   return { kind: 'hello', state: { ...state, reading: { id: b.id, book_id: b.book_id, ask: 'page', at: Date.now() } }, replies: [words.join(' ')] };
