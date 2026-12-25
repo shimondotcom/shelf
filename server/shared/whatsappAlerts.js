@@ -44,10 +44,10 @@ async function findTemplate(name) {
   return known[name] || null;
 }
 const inSession = (contact) => !contact.last_inbound_at || Date.now() - new Date(contact.last_inbound_at).getTime() < 24 * 60 * 60 * 1e3;
-async function alertContact(api, email) {
+async function alertContact(api, email, { asked = false } = {}) {
   const { WhatsappLink, WhatsappContact } = api.asServiceRole.entities;
   const user = await findUser(api, email);
-  if (!user || user.disabled || alertChannel(user) === "email") return null;
+  if (!user || user.disabled || !asked && alertChannel(user) === "email") return null;
   const [link2] = await WhatsappLink.filter({ user_id: user.id }, null, 1);
   if (!link2) return null;
   const [contact] = await WhatsappContact.filter({ address: `whatsapp:${link2.phone}` }, null, 1);
@@ -72,12 +72,12 @@ async function sendTemplate(contact, kind, values) {
   }));
   return sendMessage({ to: contact.address, from: contact.sender, contentSid: sid, contentVariables: vars });
 }
-async function sendAlert(api, email, kind, values, { key, text = null }) {
+async function sendAlert(api, email, kind, values, { key, text = null, recentText = null, asked = false }) {
   if (!twilioConfigured()) return false;
   const { WhatsappAlert } = api.asServiceRole.entities;
   let claimed = false;
   try {
-    const contact = await alertContact(api, email);
+    const contact = await alertContact(api, email, { asked });
     if (!contact) return false;
     try {
       await WhatsappAlert.create({ id: key, user_email: contact.user_email, kind });
@@ -86,7 +86,8 @@ async function sendAlert(api, email, kind, values, { key, text = null }) {
       throw e;
     }
     claimed = true;
-    const msg = text ? await sendMessage({ to: contact.address, from: contact.sender, body: text(contact.lang) }) : await sendTemplate(contact, kind, values);
+    const words = text || (contact.last_inbound_at && inSession(contact) ? recentText : null);
+    const msg = words ? await sendMessage({ to: contact.address, from: contact.sender, body: words(contact.lang) }) : await sendTemplate(contact, kind, values);
     await WhatsappAlert.update(key, { message_sid: msg.sid }).catch(() => {
     });
     return true;

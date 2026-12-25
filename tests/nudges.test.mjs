@@ -1,0 +1,107 @@
+// The "read for 5 minutes" reminder, from the job to WhatsApp (functions/sendReadingNudges.ts).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+process.env.SUPABASE_URL = 'https://example.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
+process.env.SUPABASE_ANON_KEY ||= 'test';
+process.env.TWILIO_ACCOUNT_SID = 'AC1';
+process.env.TWILIO_AUTH_TOKEN = 'token';
+
+const tables = {};
+const sent = [];
+const flat = (r) => ({ ...r.extra, ...r });
+const matches = (row, params) => [...params].every(([k, v]) => {
+  if (['select', 'order', 'limit', 'offset', 'columns', 'on_conflict'].includes(k)) return true;
+  const have = flat(row)[k.replace('extra->>', '')];
+  if (v === 'not.is.null') return have != null;
+  if (v.startsWith('eq.')) return String(have ?? '') === v.slice(3);
+  if (v.startsWith('in.')) return v.slice(4, -1).split(',').map((x) => x.replace(/^"|"$/g, '')).includes(String(have));
+  throw new Error(`filter ${k}=${v}`);
+});
+globalThis.fetch = async (input, init = {}) => {
+  const url = new URL(String(input?.url || input));
+  const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json' } });
+  if (url.host.endsWith('twilio.com')) {
+    if (url.pathname.endsWith('/ContentAndApprovals')) return json({ contents: [{ friendly_name: 'shelf_reading_nudge_en_v1', sid: 'HX1', approval_requests: { status: 'approved' } }] });
+    sent.push(Object.fromEntries(new URLSearchParams(init.body)));
+    return json({ sid: 'SM1' }, 201);
+  }
+  const body = init.body ? JSON.parse(init.body) : null;
+  const rows = (tables[url.pathname.split('/').pop()] ||= []);
+  const one = String(new Headers(init.headers).get('accept')).includes('vnd.pgrst.object');
+  const reply = (list) => (one ? (list[0] ? json(list[0]) : json({ code: 'PGRST116', message: 'none' }, 406)) : json(list));
+  if (init.method === 'POST') {
+    if (rows.some((r) => r.id === body.id)) return json({ code: '23505', message: 'duplicate key value' }, 409);
+    rows.push(body);
+    return reply([body]);
+  }
+  const hits = rows.filter((r) => matches(r, url.searchParams));
+  if (init.method === 'PATCH') hits.forEach((r) => Object.assign(r, body));
+  return reply(hits);
+};
+
+const { invokeFunction, setRegistry } = await import('../server/client.js');
+const { handlers } = await import('../server/registry.js');
+const { handleAlertReply } = await import('../server/agent/alerts.js');
+const { dayIn } = await import('../server/shared/nudges.js');
+setRegistry(handlers);
+
+const zone = 'Asia/Jerusalem';
+const now = new Date();
+const minutes = Number(new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', hourCycle: 'h23' }).format(now)) * 60 + now.getUTCMinutes();
+const today = dayIn(zone, now);
+
+function setUp({ hoursAgo = 2, log = [], stopped_at = null, nudge = {} } = {}) {
+  sent.length = 0;
+  Object.assign(tables, {
+    users: [{ id: 'u1', email: 'dana@example.com', extra: { alert_channel: 'email', reading_nudge: { at: minutes, zone, ...nudge }, agent_state: { lang: 'en' } } }, { id: 'u2', email: 'noa@example.com', extra: {} }],
+    reading: [{ id: 'r1', user_email: 'dana@example.com', title: 'Dune: Book One', page: 40, status: 'reading', log, read_at: '2026-12-20' }],
+    books: [],
+    whatsapp_links: [{ id: 'l1', user_id: 'u1', phone: '+972541234567' }],
+    whatsapp_contacts: [{ id: 'c1', address: 'whatsapp:+972541234567', sender: 'whatsapp:+1620', user_email: 'dana@example.com', lang: 'en', stopped_at, last_inbound_at: new Date(now - hoursAgo * 3600000).toISOString() }],
+    whatsapp_alerts: [],
+  });
+}
+const run = async () => (await invokeFunction('sendReadingNudges', {})).data;
+const user = () => flat(tables.users[0]);
+
+test('reminds once, and a number is then the page', async () => {
+  setUp();
+  assert.deepEqual(await run(), { sent: 1, people: 1 });
+  assert.equal(sent[0].Body, "📖 Time to read Dune for 5 minutes. Then tell me what page you get to.\nYou're on page 40.");
+  assert.equal(user().agent_state.reading.challenge, true);
+  assert.deepEqual([user().reading_nudge.missed, user().agent_state.lang], [1, 'en']);
+  assert.equal((await run()).sent, 0);
+  // Even if saving had failed, the alert's own key stops a repeat.
+  delete tables.users[0].extra.reading_nudge.last;
+  assert.equal((await run()).sent, 0);
+  assert.equal(sent.length, 1);
+});
+
+test('more than a day after their last message it goes as the approved template', async () => {
+  setUp({ hoursAgo: 30 });
+  assert.equal((await run()).sent, 1);
+  assert.deepEqual([sent[0].ContentSid, JSON.parse(sent[0].ContentVariables), sent[0].Body], ['HX1', { 1: 'Dune' }, undefined]);
+});
+
+test('nothing after STOP, on a day they read, at another time, or with no book', async () => {
+  for (const s of [{ stopped_at: '2026-12-01' }, { log: [{ day: today, page: 40 }] }, { nudge: { at: (minutes + 720) % 1440 } }, { nudge: { missed: 2, last: '2026-12-01' } }, { nudge: { last: dayIn(zone, new Date(now - 2 * 86400000)) } }]) {
+    setUp(s);
+    assert.equal((await run()).sent, 0, JSON.stringify(s));
+  }
+  // Two unanswered, and then they read: it comes back.
+  setUp({ nudge: { missed: 2, last: '2026-12-01' }, log: [{ day: '2026-12-02', page: 40 }] });
+  assert.equal((await run()).sent, 1);
+  assert.equal(user().reading_nudge.missed, 1);
+  setUp();
+  tables.reading = [];
+  assert.equal((await run()).sent, 0);
+});
+
+test('the button on the reminder stops it', async () => {
+  const saved = [];
+  const entities = { User: { update: async (id, d) => { saved.push([id, d]); } } };
+  assert.deepEqual(await handleAlertReply({ user: { id: 'u1' }, contact: { lang: 'en' }, text: 'Stop reminders', payload: 'reading:stop' }, { entities }), ['OK, no more reminders to read.']);
+  assert.deepEqual(saved, [['u1', { reading_nudge: null }]]);
+});

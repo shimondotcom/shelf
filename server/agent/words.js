@@ -34,6 +34,8 @@ const NUMS = String.raw`(\d+(?:\s*(?:,|、|，|y|et|und|e|و|और|和)\s*\d+)*
 // [what it means, how it's said]
 const WORDS = {
   es: [
+    ['stop reminders', String.raw`(?:parar|para|detener|quitar|cancelar) (?:los |mis )?recordatorios(?: de lectura)?`],
+    ['read 5 minutes', String.raw`(?:leer|reto(?: de lectura)?|leer (?:durante )?5 minutos|5 minutos)`],
     ['page $1', String.raw`(?:(?:ya )?(?:estoy|voy) (?:en|por) (?:la )?)?(?:pagina|pag\.?) (\d{1,5})`],
     ['finished', String.raw`(?:ya )?(?:lo )?(?:termine|he terminado|acabe)(?: (?:el libro|de leer(?:lo)?))?|terminado`],
     ['hi', String.raw`(?:hola|buenas|buenos dias|buenas tardes|buenas noches)(?:[\s,]+dewey)?`],
@@ -76,6 +78,8 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.es}(?:quiero|quisiera|me gustaria|puedo) (?:leer|pedir prestad[oa]|pedir) (?:el libro )?(.+?)`],
   ],
   fr: [
+    ['stop reminders', String.raw`(?:arreter|arretez|arrete|stopper) les rappels(?: de lecture)?`],
+    ['read 5 minutes', String.raw`(?:defi(?: de lecture)?|lire (?:pendant )?5 minutes|5 minutes)`],
     ['page $1', String.raw`(?:(?:je suis|j'en suis) (?:a la )?)?page (\d{1,5})`],
     ['finished', String.raw`(?:je l'ai|j'ai) (?:fini|termine)(?: (?:le livre|de lire))?|fini|termine`],
     ['hi', String.raw`(?:bonjour|salut|coucou|bonsoir)(?:[\s,]+dewey)?`],
@@ -119,6 +123,8 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.fr}(?:je veux|je voudrais|j'aimerais|puis-je|je peux) (?:lire|emprunter) (?:le livre )?(.+?)`],
   ],
   de: [
+    ['stop reminders', String.raw`(?:lese)?erinnerungen (?:stoppen|beenden|abschalten|ausschalten)|(?:stopp|keine) (?:lese)?erinnerungen(?: mehr)?`],
+    ['read 5 minutes', String.raw`(?:lese-?challenge|5 minuten(?: lesen)?)`],
     ['page $1', String.raw`(?:ich bin )?(?:(?:jetzt )?(?:auf|bei) )?seite (\d{1,5})`],
     ['finished', String.raw`fertig(?: gelesen)?|ausgelesen|ich (?:bin|habe es|hab's) (?:fertig|ausgelesen)(?: gelesen)?`],
     ['hi', String.raw`(?:hallo|moin|servus|gruss gott|guten (?:tag|morgen|abend))(?:[\s,]+dewey)?`],
@@ -169,6 +175,8 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.de}(.+?) suchen`],
   ],
   pt: [
+    ['stop reminders', String.raw`(?:parar|pare|cancelar) (?:os |meus )?lembretes(?: de leitura)?`],
+    ['read 5 minutes', String.raw`(?:desafio(?: de leitura)?|ler (?:por )?5 minutos|5 minutos)`],
     ['page $1', String.raw`(?:(?:ja )?(?:estou|to|cheguei) (?:na|a) )?(?:pagina|pag\.?) (\d{1,5})`],
     ['finished', String.raw`(?:ja )?(?:terminei|acabei)(?: (?:o livro|de ler))?`],
     ['hi', String.raw`(?:oi|ola|bom dia|boa tarde|boa noite|e ai)(?:[\s,]+dewey)?`],
@@ -213,6 +221,8 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.pt}(?:quero|queria|gostaria de|posso) (?:ler|pegar emprestado|pegar|pedir emprestado|pedir) (?:o livro )?(.+?)`],
   ],
   ar: [
+    ['stop reminders', String.raw`(?:اوقف|ايقاف|الغاء) التذكيرات`],
+    ['read 5 minutes', String.raw`(?:تحدي(?: القراءه)?|(?:اقرا |قراءه )?5 دقائق)`],
     ['page $1', String.raw`(?:انا )?(?:في |وصلت الي )?(?:ال)?صفحه (\d{1,5})`],
     ['finished', String.raw`انهيته|انتهيت(?: منه| من الكتاب| من قراءته)?|انهيت الكتاب`],
     ['hi', String.raw`(?:مرحبا|اهلا|اهلا وسهلا|هلا|السلام عليكم|سلام|صباح الخير|مساء الخير)(?:[\s،,]+(?:ديوي|يا ديوي))?`],
@@ -258,6 +268,8 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.ar}(?:اريد|اود|هل يمكنني|ممكن) (?:ان )?(?:اقرا|قراءه|استعير|استعاره) (?:كتاب )?(.+?)`],
   ],
   hi: [
+    ['stop reminders', String.raw`(?:रिमाइंडर|याद दिलाना) बंद (?:करें|करो|कर दो)`],
+    ['read 5 minutes', String.raw`5 मिनट(?: पढ़ना| पढ़ूं| पढ़ें)?`],
     ['page $1', String.raw`(?:मैं )?(?:पेज|पृष्ठ|पन्ना)(?: नंबर)? (\d{1,5})(?: पर(?: हूं)?)?`],
     ['finished', String.raw`(?:मैंने )?(?:किताब )?(?:पूरी )?पढ़ ली|(?:किताब )?(?:खत्म|ख़त्म)(?: हो गई| कर ली)?`],
     ['hi', String.raw`(?:नमस्ते|नमस्कार|हाय|हैलो|हेलो)(?:[\s,]+ड्यूई)?`],
@@ -306,6 +318,8 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.hi}(?:खोजें|खोजो|ढूंढें) (.+?)`],
   ],
   zh: [
+    ['stop reminders', String.raw`(?:停止|关闭|取消)(?:每天的?)?阅读提醒`],
+    ['read 5 minutes', String.raw`(?:读|阅读)?\s*5\s*分钟|阅读挑战`],
     ['page $1', String.raw`(?:我)?(?:现在)?(?:读到|看到|在)?(?:了)?第?\s*(\d{1,5})\s*页(?:了)?`],
     ['finished', String.raw`(?:我)?(?:已经)?(?:读|看)完了?`],
     ['hi', String.raw`(?:你好|您好|嗨|哈喽|哈啰|早上好|晚上好)[\s,，]*(?:dewey|呀|啊)?`],
@@ -357,7 +371,7 @@ const RULES = Object.entries(WORDS).flatMap(([lang, rows]) => rows.map(([meaning
 })));
 
 // Written the same in English, so they only count in a chat already in that language.
-const ENGLISH = /^(?:invite|remove|stop|menu|page)\b/;
+const ENGLISH = /^(?:invite|remove|stop|menu|page|5 minutes)\b/;
 
 const unquote = (s) => s.trim().replace(/^["“„'‘‚«《「\s]+|["”“'’‘»》」\s]+$/g, '').trim();
 

@@ -293,4 +293,17 @@ export const FR = {
   "Love it!": "J'adore !",
   "{count} more page": "{count} page de plus",
   "{count} more pages": "{count} pages de plus",
+  // the 5-minute challenge and the reading reminder (reading.js)
+  "Now read for 5 minutes and tell me what page you get to.": "Maintenant, lisez 5 minutes et dites-moi à quelle page vous arrivez.",
+  "⏱️ Read {title} for 5 minutes, then tell me what page you get to.": "⏱️ Lisez {title} pendant 5 minutes, puis dites-moi à quelle page vous êtes.",
+  "Nice! What page did you get to? Or did you finish the whole book?": "Bravo ! À quelle page êtes-vous ? Ou avez-vous fini tout le livre ?",
+  "Want a nudge when you haven't read for a few days? Tell me a time, like 8 pm.": "Voulez-vous un petit rappel quand vous n'avez pas lu depuis quelques jours ? Donnez-moi une heure, par exemple 20:00.",
+  "✓ If a few days go by without reading, I'll nudge you at {time}. To stop, text \"stop reminders\".": "✓ Si quelques jours passent sans lecture, je vous le rappellerai à {time}. Pour arrêter, écrivez « arrêter les rappels ».",
+  "What time should I remind you to read? For example, 8 pm.": "À quelle heure dois-je vous rappeler de lire ? Par exemple 20:00.",
+  "What time is it where you are now?": "Quelle heure est-il chez vous en ce moment ?",
+  "✓ Every day at {time} I'll remind you to read for 5 minutes. To stop, text \"stop reminders\".": "✓ Chaque jour à {time}, je vous rappellerai de lire 5 minutes. Pour arrêter, écrivez « arrêter les rappels ».",
+  "You turned off messages from me, so I can't remind you. Text START to turn them back on, then ask me again.": "Vous avez désactivé mes messages, je ne peux donc pas vous le rappeler. Écrivez START pour les réactiver, puis redemandez-moi.",
+  "OK, no more reminders to read.": "D'accord, plus de rappels de lecture.",
+  "📖 Time to read {title} for 5 minutes. Then tell me what page you get to.": "📖 C'est l'heure de lire {title} pendant 5 minutes. Dites-moi ensuite à quelle page vous êtes.",
+  "You're on page {page}.": "Vous êtes à la page {page}.",
 };

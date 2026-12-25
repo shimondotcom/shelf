@@ -293,4 +293,17 @@ export const AR = {
   "Love it!": "جميل جدًا!",
   "{count} more page": "صفحة إضافية واحدة",
   "{count} more pages": "عدد الصفحات الإضافية: {count}",
+  // the 5-minute challenge and the reading reminder (reading.js)
+  "Now read for 5 minutes and tell me what page you get to.": "اقرأ الآن لمدة 5 دقائق وأخبرني إلى أي صفحة وصلت.",
+  "⏱️ Read {title} for 5 minutes, then tell me what page you get to.": "⏱️ اقرأ {title} لمدة 5 دقائق، ثم أخبرني إلى أي صفحة وصلت.",
+  "Nice! What page did you get to? Or did you finish the whole book?": "رائع! إلى أي صفحة وصلت؟ أم أنك أنهيت الكتاب كله؟",
+  "Want a nudge when you haven't read for a few days? Tell me a time, like 8 pm.": "هل تريد تذكيرًا إذا مرّت بضعة أيام دون أن تقرأ؟ اكتب لي الوقت، مثل 20:00.",
+  "✓ If a few days go by without reading, I'll nudge you at {time}. To stop, text \"stop reminders\".": "✓ إذا مرّت بضعة أيام دون قراءة، سأذكّرك في الساعة {time}. للإيقاف، اكتب \"أوقف التذكيرات\".",
+  "What time should I remind you to read? For example, 8 pm.": "في أي ساعة أذكّرك بالقراءة؟ مثلًا 20:00.",
+  "What time is it where you are now?": "كم الساعة الآن عندك؟",
+  "✓ Every day at {time} I'll remind you to read for 5 minutes. To stop, text \"stop reminders\".": "✓ سأذكّرك كل يوم في الساعة {time} بالقراءة لمدة 5 دقائق. للإيقاف، اكتب \"أوقف التذكيرات\".",
+  "You turned off messages from me, so I can't remind you. Text START to turn them back on, then ask me again.": "لقد أوقفت رسائلي، لذا لا أستطيع تذكيرك. اكتب START لتشغيلها من جديد، ثم اطلب مني مرة أخرى.",
+  "OK, no more reminders to read.": "حسنًا، لن أرسل تذكيرات بالقراءة بعد الآن.",
+  "📖 Time to read {title} for 5 minutes. Then tell me what page you get to.": "📖 حان وقت قراءة {title} لمدة 5 دقائق. ثم أخبرني إلى أي صفحة وصلت.",
+  "You're on page {page}.": "أنت في الصفحة {page}.",
 };
