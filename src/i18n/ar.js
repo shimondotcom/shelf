@@ -1080,6 +1080,7 @@ export const serverMessages = {
   "New friend on Shelf": "صديق جديد على Shelf",
   "{name} used your invite link. You can now see each other's books.": "استخدم {name} رابط دعوتك. يمكن لكل منكما الآن رؤية كتب الآخر.",
   "New group member": "عضو جديد في المجموعة",
+  "{name} joined \"{group}\".": "انضم {name} إلى \"{group}\".",
   "{name} joined \"{group}\" with the WhatsApp link.": "انضم {name} إلى \"{group}\" عبر رابط WhatsApp.",
   "New borrow request": "طلب استعارة جديد",
   "{name} requested to borrow \"{title}\". Approve or decline it from your dashboard.": "طلب {name} استعارة \"{title}\". وافق أو ارفض من لوحة التحكم.",

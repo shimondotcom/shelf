@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { adminMembership, normEmail, upsertActiveMember } from "./shared/groups.ts";
+import { tellAdminsJoined } from "./shared/groupJoins.ts";
 
 // An admin approves or declines someone asking to join through the group link.
 Deno.serve(async (req) => {
@@ -28,7 +29,7 @@ Deno.serve(async (req) => {
     if (action === 'approve') {
       const group = await api.asServiceRole.entities.LendingGroup.get(joinRequest.group_id).catch(() => null);
       if (!group) return Response.json({ error: 'Group not found.' }, { status: 404 });
-      await upsertActiveMember(api, {
+      const membership = await upsertActiveMember(api, {
         group,
         email: joinRequest.requester_email,
         name: joinRequest.requester_name,
@@ -36,6 +37,7 @@ Deno.serve(async (req) => {
         joinMethod: 'link',
         invitedBy: email,
       });
+      await tellAdminsJoined(api.asServiceRole.entities, { group, membership, name: joinRequest.requester_name, by: email });
     }
 
     const updated = await api.asServiceRole.entities.GroupJoinRequest.update(request_id, {

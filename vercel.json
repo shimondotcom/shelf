@@ -73,6 +73,10 @@
       "schedule": "0 9 * * *"
     },
     {
+      "path": "/api/cron/group-joins",
+      "schedule": "*/10 * * * *"
+    },
+    {
       "path": "/api/cron/reading-nudges",
       "schedule": "*/30 * * * *"
     },

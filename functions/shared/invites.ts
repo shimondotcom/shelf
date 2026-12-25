@@ -10,6 +10,7 @@
 // Codes live in the `extra` field dewey_code of users and lending_groups.
 //
 // `entities` is a service-role entity client.
+import { tellAdminsJoined } from "./groupJoins.ts";
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.ts";
 import { userLang } from "./emailLanguage.ts";
 import { invitesLeft, letInByFriend, letInByGroup } from "./inviteOnly.ts";
@@ -279,8 +280,7 @@ export async function joinByCode(entities, user, code) {
       message: `${publicName(user.full_name, "Someone")} used your invite link. You can now see each other's books.`,
       read: false,
     }).catch((e) => console.error("friend_joined notification", e.message));
-    // Once per person, so undoing and joining again can't flood the inviter. Groups get
-    // only the website notification: a busy group would mean a message per member.
+    // Once per person, so undoing and joining again can't flood the inviter.
     await sendAlert({ asServiceRole: { entities } }, inviter.email, "invite_joined", [publicName(user.full_name, "Someone")],
       { key: `invite_joined:${inviter.id}:${user.id}` });
     await keepZone(entities, user, sureZone(inviter)).catch(failed);
@@ -303,16 +303,7 @@ export async function joinByCode(entities, user, code) {
       joinMethod: "whatsapp_link",
       invitedBy: group.owner_email,
     });
-    // The person who started the group may have deleted their account; then its admins hear.
-    const tell = group.owner_email ? [group.owner_email]
-      : (await entities.GroupMembership.filter({ group_id: group.id, role: "admin", status: "active" })).map((m) => m.user_email);
-    await Promise.all(tell.map((recipient_email) => entities.Notification.create({
-      recipient_email,
-      type: "group_joined",
-      title: "New group member",
-      message: `${publicName(user.full_name, "Someone")} joined "${group.name}" with the WhatsApp link.`,
-      read: false,
-    }))).catch((e) => console.error("group_joined notification", e.message));
+    await tellAdminsJoined(entities, { group, membership, name: user.full_name });
     await groupZone(entities, rows.filter((m) => m.status === "active"))
       .then((zone) => keepZone(entities, user, zone, { group: true })).catch(failed);
     return { ...result, already: false, members: active + 1, undo: { kind: "group", id: membership.id, name: group.name } };

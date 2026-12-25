@@ -120,6 +120,13 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. You have an invitation from {{1}} to the group \"{{2}}\", waiting for your answer. People in a group can see each other's books. Would you like to accept or decline?",
     he: "היי, כאן דיואי מ-Shelf. הזמנה מ-{{1}} לקבוצה \"{{2}}\" ממתינה לתשובה שלכם. חברי הקבוצה יכולים לראות זה את הספרים של זה. לאשר או לדחות?",
   },
+  // Told to a group's admins (sendGroupJoins). {{1}} is one name or several.
+  group_joined: {
+    version: 1,
+    samples: ["Noa Levi and Sam Cohen", "Tuesday Book Club"],
+    en: "Hi, it's Dewey from Shelf. {{1}} joined your group \"{{2}}\". You can see all its members on the group's page on Shelf.",
+    he: "היי, כאן דיואי מ-Shelf. הצטרפות חדשה לקבוצה שלכם \"{{2}}\": {{1}}. אפשר לראות את כל החברים בדף הקבוצה באתר.",
+  },
   // The reading reminder someone asked for (sendReadingNudges).
   reading_nudge: {
     version: 1,
