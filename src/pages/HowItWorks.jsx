@@ -1,0 +1,122 @@
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Handshake, Plus, Undo2, Users } from "lucide-react";
+import LandingHeader from "@/components/landing/LandingHeader";
+import TextDewey from "@/components/landing/TextDewey";
+import SiteFooter from "@/components/SiteFooter";
+import { api } from "@/api/client";
+import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
+
+const STEPS = [
+  {
+    icon: Plus,
+    title: t("Put your books on Shelf"),
+    body: t("Text Dewey a photo of the backs of your books on WhatsApp and he adds them. On the website you can also scan a barcode or search by title."),
+  },
+  {
+    icon: Users,
+    title: t("Invite your people"),
+    body: t("Friends, family, your book club, the office. Your shelf is private: only your friends and groups you join can see it."),
+  },
+  {
+    icon: Handshake,
+    title: t("Lend and borrow"),
+    body: t("Friends tap “Borrow”, you approve, and you hand the book over. Shelf records who has it and when it's due."),
+  },
+  {
+    icon: Undo2,
+    title: t("Get it back"),
+    body: t("Shelf sends the reminders so you don't have to. Borrowers can ask for more time, and you get the book back."),
+  },
+];
+
+const FAQ = [
+  { q: t("Do I need to download an app?"), a: t("No. Text Dewey on WhatsApp and your number becomes your account. To see your shelf and any borrow requests on the website, text him “link” and he sends you a one-tap sign-in link. You can also skip WhatsApp and use shelf.is in your browser.") },
+  { q: t("How much does Shelf cost?"), a: t("Lending, borrowing and photo scans with Dewey are free. The free plan includes one lending group you run. Shelf Plus ($4 a month or $36 a year) lets you run as many groups as you like on shelf.is and pays for hosting it. These plans are only for the hosted site: if you run your own copy of the open source code, it is free and unlimited. We don't sell your data.") },
+  { q: t("Who can see my books?"), a: t("Only people you're connected with, and members of lending groups you join. You can also share a link to one of your shelves if you want to.") },
+  { q: t("What if a book doesn't come back?"), a: t("Every loan has a due date. Shelf reminds the borrower before it's due, on the day, and afterwards if it's late, so you never have to send the awkward message. You can always see who has what.") },
+  { q: t("Can I lend to someone who isn't on Shelf?"), a: t("Yes. Enter their email when you lend the book. They get a short note to confirm, and the same reminders, without needing an account.") },
+  { q: t("Is Shelf open source?"), a: t("Yes. All of Shelf's code is public on GitHub (github.com/shimondotcom/shelf) under the AGPL license. You can read it, suggest changes, or run your own copy.") },
+  { q: t("Is this for e-books?"), a: t("No. Shelf is for the paper books on your shelves.") },
+  { q: t("How do I add a lot of books quickly?"), a: t("Lay about six books face down, take one photo of the backs so the barcodes show, and send it to Dewey on WhatsApp. On the website you can also scan barcodes one after another, or search by title.") },
+];
+
+// Shown only where deposits are switched on (DEPOSITS_ENABLED).
+const DEPOSIT_FAQ = { q: t("Can I lend to people I don't know?"), a: t("Yes, to people in your lending groups. You can ask for a deposit when you approve the loan. They save a card, and nothing is charged unless the book never comes back. If that happens, we use the deposit to get you a replacement copy. Friends never pay a deposit.") };
+
+function FaqItem({ q, a }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b border-border">
+      <button
+        className="w-full flex items-center justify-between gap-4 py-5 text-start min-touch"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+      >
+        <span className="font-fraunces text-lg md:text-xl font-medium">{q}</span>
+        <ChevronDown className={cn("w-5 h-5 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
+      </button>
+      <div className={cn("grid transition-all duration-300", open ? "grid-rows-[1fr] opacity-100 pb-5" : "grid-rows-[0fr] opacity-0")}>
+        <p className="overflow-hidden text-muted-foreground leading-relaxed">{a}</p>
+      </div>
+    </div>
+  );
+}
+
+// Opens the page at the section in the address (/#faq). The browser can't do it: the section isn't
+// there yet when it looks. `ready` changes as parts above it load, which would push it down again.
+function useScrollToSection(ready) {
+  const scrolledAway = useRef(false);
+  useEffect(() => {
+    const stop = () => { scrolledAway.current = true; };
+    const events = ["wheel", "touchmove", "keydown", "pointerdown"];
+    events.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    return () => events.forEach((e) => window.removeEventListener(e, stop));
+  }, []);
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id && !scrolledAway.current) document.getElementById(id)?.scrollIntoView();
+  }, [ready]);
+}
+
+// Everything the homepage leaves out: the steps, Dewey, and the questions people ask.
+export default function HowItWorks() {
+  const [deposits, setDeposits] = useState(false);
+  useEffect(() => {
+    api.functions.invoke("getPlatformStats").then((res) => setDeposits(!!res.data?.deposits)).catch(console.error);
+  }, []);
+  useScrollToSection(deposits);
+
+  // Right after "What if a book doesn't come back?".
+  const faq = deposits ? [...FAQ.slice(0, 4), DEPOSIT_FAQ, ...FAQ.slice(4)] : FAQ;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <LandingHeader />
+      <main>
+        <section className="max-w-6xl mx-auto safe-x pt-8 md:pt-14">
+          <h1 className="font-fraunces text-4xl md:text-6xl font-semibold tracking-[-0.02em] text-balance">{t("How it works")}</h1>
+          <ol className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
+            {STEPS.map((s) => (
+              <li key={s.title}>
+                <s.icon className="w-6 h-6 text-primary" />
+                <h2 className="mt-4 font-fraunces text-xl font-semibold">{s.title}</h2>
+                <p className="mt-2 text-muted-foreground leading-relaxed">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <TextDewey />
+
+        <section id="faq" className="scroll-mt-8 max-w-3xl mx-auto safe-x pb-16 md:pb-24">
+          <h2 className="mb-8 font-fraunces text-3xl md:text-[44px] leading-[1.08] font-semibold text-balance">{t("Good questions, short answers")}</h2>
+          <div className="border-t border-border">
+            {faq.map((f) => <FaqItem key={f.q} {...f} />)}
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
