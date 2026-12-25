@@ -1,4 +1,5 @@
 // Reminders about unanswered borrow requests: when, how often, and what a late yes does.
+import './weekday.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 

@@ -294,6 +294,7 @@ export const messages = {
   "Message Borrower": "הודעה לשואל/ת",
   "Sending...": "שולחים...",
   "Send Reminder": "שליחת תזכורת",
+  "Shelf doesn't send reminders on Shabbat, so {name} gets it when Shabbat is over.": "Shelf לא שולח תזכורות בשבת, אז התזכורת תגיע אל {name} בצאת השבת.",
   "Add New Location": "הוספת מיקום חדש",
   "Delete This Location": "מחיקת המיקום הזה",
   "Home": "בית",

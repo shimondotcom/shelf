@@ -45,6 +45,7 @@ const NOT_TODAY = /didn['’]?t|did not|haven['’]?t|\bnot (?:today|yet|really)
 const SAYS_YES = /^(?:yes|yeah|yep|yup|sure|ok|okay|please|of course|absolutely|definitely|why not|sounds good|כן|בטח|ברור|סבבה|אשמח|בשמחה)(?=$|[\s,.!])/i;
 // Anything longer that begins with "no" goes to the model: it may only mean "not today".
 const NO_MORE = /^(?:no|nope|nah|לא)[\s,.!]+(?:thanks|thank you|thank u|thx|more|please stop|stop|i['’]?m good|תודה)/i;
+const STOP_ASKING = /(?:\bstop\b|\bquit\b|\bdon['’]?t\b|\bdo not\b|\bno more\b).*\b(?:ask|check|messag|text|bug|remind|send)|leave me alone|not interested|turn (?:this|it|these|them) off|turn off|(?:תפסיק|תפסיקו|אל ת|די ל|לא רוצה ש).*(?:שאל|לשאול|הודע|לשלוח|תשלח|הזכיר|תזכיר)|לא מעוניי/i;
 const CHECK_IN = /^(?:please\s+)?(?:check\s+in(?:\s+(?:with|on)\s+me)?|(?:start|turn on)\s+(?:the\s+|my\s+)?(?:daily\s+)?check-?\s?ins?)(?:\s+(?:every day|daily|again))?[\s.!]*$|^(?:תשאל|תשאלו|לשאול|שאל) אותי (?:בכל|כל) יום[\s.!]*$/i;
 // Without "am", "pm" or minutes, a number after these questions is more likely a page.
 const CLOCK = /\d\s*(?:[:.]\s*\d\d|h\b|[点點时時]|uhr|o['’]?clock|[ap]\.?\s?m\b)/i;
@@ -92,6 +93,7 @@ export function readReading(text, last, other = false, now = Date.now()) {
   const words = t.length <= 60 && !/\d/.test(t);
   // "Did you read today?": "no, thank you" ends the check-ins, "not today" doesn't.
   if (last?.checkin && words) {
+    if (STOP_ASKING.test(t)) return { kind: 'stop_nudge' };
     if (NOT_TODAY.test(t)) return { kind: 'no_reading' };
     if (NO.test(t) || NO_MORE.test(t)) return { kind: 'stop_nudge' };
     if (YES.test(t) || SAYS_YES.test(t)) return { kind: last.id ? 'done' : 'read_now' };

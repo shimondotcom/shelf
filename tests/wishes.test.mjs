@@ -1,4 +1,5 @@
 // Looking out for a book, suggestions, and answering with an emoji.
+import './weekday.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 

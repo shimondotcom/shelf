@@ -4,6 +4,7 @@ import { paragraph, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { depositNote } from "./shared/deposits.ts";
 import { alertDate, alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
+import { keepReminder, onShabbat } from "./shared/shabbat.ts";
 
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 
@@ -28,6 +29,12 @@ Deno.serve(async (req) => {
       return Response.json({ skipped: 'unsubscribed' });
     }
 
+    // On Shabbat it waits until that's over (sendAfterShabbat).
+    if (await onShabbat(api.asServiceRole.entities, book.borrower_email)) {
+      await keepReminder(api.asServiceRole.entities, book.borrower_email, 'sendLoanReminder', { at: new Date().toISOString(), lender: user.email, book_id: book.id });
+      return Response.json({ success: true, sent: 'later' });
+    }
+
     // The same reminder on WhatsApp, at most once a day.
     const today = new Date().toISOString().split('T')[0];
     let alerted: boolean | string = false;
@@ -37,7 +44,7 @@ Deno.serve(async (req) => {
         { key: `reminder:${book.id}:${today}` });
     }
 
-    // sent: false when nothing reached them, 'already' when today's WhatsApp reminder had gone out.
+    // sent: 'later' on Shabbat (above), false when nothing reached them, 'already' when today's WhatsApp reminder had gone out.
     if (!(await alsoEmail(api, book.borrower_email, alerted))) return Response.json({ success: true, sent: alerted });
 
     const kit = emailKit(await emailLang(api, book.borrower_email, user.email));

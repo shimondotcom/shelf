@@ -132,5 +132,6 @@ export {
   weekDay,
   weekTime,
   zoneAt,
-  zoneOf
+  zoneOf,
+  zonesFor
 };

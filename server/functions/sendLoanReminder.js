@@ -5,6 +5,7 @@ import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { depositNote } from "../shared/deposits.js";
 import { alertDate, alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
+import { keepReminder, onShabbat } from "../shared/shabbat.js";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 var stdin_default = (async (req) => {
   try {
@@ -22,6 +23,10 @@ var stdin_default = (async (req) => {
     }
     if (await shouldSkipEmail(api, book.borrower_email, "transactional")) {
       return Response.json({ skipped: "unsubscribed" });
+    }
+    if (await onShabbat(api.asServiceRole.entities, book.borrower_email)) {
+      await keepReminder(api.asServiceRole.entities, book.borrower_email, "sendLoanReminder", { at: (/* @__PURE__ */ new Date()).toISOString(), lender: user.email, book_id: book.id });
+      return Response.json({ success: true, sent: "later" });
     }
     const today = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
     let alerted = false;

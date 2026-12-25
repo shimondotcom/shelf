@@ -292,8 +292,10 @@ test('a daily check-in starts by itself, and is easy to turn off and on', async 
   assert.match(await c.say("No, I didn't get to it"), /^No problem! There's always tomorrow/);
   asked();
   assert.match(await c.say('nope, was a crazy day', { intent: 'no_reading' }), /^No problem! There's always tomorrow/);
+  asked();
+  assert.match(await c.say('not today, ask me tomorrow'), /^No problem! There's always tomorrow/);
   assert.equal(c.nudge().daily, true);
-  for (const no of ['No', 'no, thank you', 'No thanks!', 'לא תודה']) {
+  for (const no of ['No', 'no, thank you', 'No thanks!', 'לא תודה', "please don't ask me this again", 'nah, not interested', 'turn this off', 'stop asking me', 'תפסיק לשאול אותי']) {
     asked();
     await c.say(no);
     assert.deepEqual(c.nudge(), OFF, no);

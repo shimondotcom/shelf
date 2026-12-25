@@ -49,6 +49,14 @@
       "schedule": "0 19 * * *"
     },
     {
+      "path": "/api/cron/dewey-first-books",
+      "schedule": "0 11 * * 5"
+    },
+    {
+      "path": "/api/cron/after-shabbat",
+      "schedule": "*/30 * * * 0,6"
+    },
+    {
       "path": "/api/cron/dewey-report",
       "schedule": "0 7 * * 1"
     },

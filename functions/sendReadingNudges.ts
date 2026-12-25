@@ -4,6 +4,7 @@ import { listReading } from "./shared/reading.ts";
 import { missedSince, nudgeDay } from "./shared/nudges.ts";
 import { sendAlert } from "./shared/whatsappAlerts.ts";
 import { TEMPLATES } from "./shared/whatsappTemplates.ts";
+import { onShabbat } from "./shared/shabbat.ts";
 
 // Runs every half hour (shared/nudges.ts): a daily check-in for people who told Dewey what
 // they're reading, or "read for 5 minutes" after a few days without reading for those who asked.
@@ -20,6 +21,7 @@ Deno.serve(async (req) => {
       if (user.disabled || !nudge?.zone) continue;
       try {
         if (!nudgeDay({ ...nudge, missed: 0 }, null, now)) continue; // not their time
+        if (await onShabbat(db, user.email, now)) continue; // left out, and not counted as unanswered
         const { reading: [book], streak, last_day } = await listReading(db, user, now);
         const day = nudgeDay(nudge, last_day, now);
         const checkin = !!nudge.daily;

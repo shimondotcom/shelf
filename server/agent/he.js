@@ -249,6 +249,7 @@ export const HE = {
   '✓ {name} has until {date} now.': '✓ המועד החדש להחזרה מ{name} הוא {date}.',
   '✓ I asked {name}. The due date changes only if they say yes, and I\'ll let you know.': '✓ שלחתי את הבקשה ל{name}. מועד ההחזרה ישתנה רק אם התשובה תהיה כן, ואעדכן אתכם.',
   '{name} already got a reminder today.': 'כבר נשלחה היום תזכורת ל{name}.',
+  "Shelf doesn't send reminders on Shabbat, so {name} gets it when Shabbat is over.": "Shelf לא שולח תזכורות בשבת, אז התזכורת תגיע אל {name} בצאת השבת.",
   'I can\'t reach {name} right now, so it\'s best to ask them yourself.': 'אני לא מצליח להגיע ל{name} כרגע, אז כדאי לפנות ישירות.',
   '✓ I sent {name} a reminder.': '✓ שלחתי ל{name} תזכורת.',
   '✓ I told {name} it\'s a yes. Once you\'ve handed over the book, tell me and I\'ll mark it as lent.': '✓ הודעתי ל{name} שהתשובה היא כן. אחרי שתמסרו את הספר, ספרו לי ואסמן אותו כמושאל.',
