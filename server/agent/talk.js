@@ -1,4 +1,4 @@
-// The last hour of a conversation, so he can follow "and tomorrow?", "and?" and "so can you
+// The last day of a conversation, so he can follow "and tomorrow?", "and?" and "so can you
 // answer me?". Kept in state.talk: { q, a, kind, at }.
 //
 // The model sees q, their own words, and a, his, only for small talk and books from the web.
@@ -7,7 +7,8 @@
 import { scrub } from './learn.js';
 
 const HOUR = 3600000;
-const TURNS = 6;
+const DAY = 24 * HOUR;
+const TURNS = 15;
 
 const OUTCOME = {
   recommend: 'suggested books their friends can lend',
@@ -18,7 +19,7 @@ const OUTCOME = {
   unclear: "didn't understand",
 };
 
-export const talkSoFar = (state, now = Date.now()) => (state.talk || []).filter((t) => now - t.at < HOUR);
+export const talkSoFar = (state, now = Date.now()) => (state.talk || []).filter((t) => now - t.at < DAY);
 
 export const addTurn = (state, { q, a = '', kind = 'chat' }, now = Date.now()) => ({
   ...state, talk: [...talkSoFar(state, now), { q: scrub(q).slice(0, 300), a: a.slice(0, 600), kind, at: now }].slice(-TURNS),
@@ -27,7 +28,18 @@ export const addTurn = (state, { q, a = '', kind = 'chat' }, now = Date.now()) =
 // After each message: what he could only describe. Small talk has added itself (chat.js).
 export const noteTurn = (state, q, kind, now) => (OUTCOME[kind] && q ? addTurn(state, { q, kind }, now) : state);
 
-export const transcript = (talk, him = 'You') => talk.map((t) => `Them: ${t.q}\n${him}: ${t.a || `(${OUTCOME[t.kind] || 'answered'})`}`).join('\n');
+// Long breaks are marked, so "and tomorrow?" isn't taken to follow what was said this morning.
+export function transcript(talk, him = 'You', now = Date.now()) {
+  const pause = (from, to) => { const h = Math.round((to - from) / HOUR); return to - from < HOUR ? '' : `(${h} ${h === 1 ? 'hour' : 'hours'} later)`; };
+  return talk.flatMap((t, i) => [
+    i && pause(talk[i - 1].at, t.at),
+    `Them: ${t.q}\n${him}: ${t.a || `(${OUTCOME[t.kind] || 'answered'})`}`,
+    i === talk.length - 1 && pause(t.at, now),
+  ]).filter(Boolean).join('\n');
+}
+
+// What he said himself may be shown again only when it was small talk or books from the web.
+export const SHOWN = ['chat', 'recommend_beyond'];
 
 // The message they swiped on, as { q } (what they had asked) and, for small talk, { a }.
 export async function readQuote(quote, user, state, deps) {
@@ -36,6 +48,7 @@ export async function readQuote(quote, user, state, deps) {
   if (quote.mine) return { q: scrub(text).slice(0, 300) };
   const turn = (state.talk || []).findLast((t) => t.a && (t.a.startsWith(text.slice(0, 80)) || text.startsWith(t.a.slice(0, 80))));
   if (turn) return { q: turn.q, a: turn.a };
-  const q = deps.askedBefore ? await deps.askedBefore(user, text).catch((e) => { console.error('agent quote', e.message); return ''; }) : '';
-  return q ? { q: q.slice(0, 300) } : null;
+  const before = deps.askedBefore ? await deps.askedBefore(user, text).catch((e) => { console.error('agent quote', e.message); return null; }) : null;
+  if (!before) return null;
+  return { q: before.said.slice(0, 300), ...(SHOWN.includes(before.kind) && { a: text.slice(0, 600) }) };
 }

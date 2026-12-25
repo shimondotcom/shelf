@@ -47,6 +47,7 @@ async function respond(inbound, user, isNew) {
       quotedMessage(inbound).catch((e) => { console.error('agent quote', e.message); return null; }),
       ...inbound.media.slice(0, 4).map(downloadMedia),
     ]);
+    if (inbound.replyTo) console.log('agent quote', JSON.stringify({ found: !!quote, mine: !!quote?.mine })); // never its words
     const audio = inbound.audio[0] ? await downloadMedia(inbound.audio[0]) : null;
     // The number tells which country they're in, so what day and time it is for them.
     const located = String(user.phone_number || '').startsWith('+') ? user : { ...user, phone_number: e164(inbound.from) };

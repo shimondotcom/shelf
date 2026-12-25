@@ -93,7 +93,7 @@ const INTENTS = {
   suggestion: 'they ask Dewey for something that none of the other intents does, or suggest how he or Shelf could be better, or say what he should have done differently',
   chat: 'an ordinary question or small talk that has nothing to do with their own books, their friends or Shelf: the date or time, general knowledge, news, "how are you", "who are you", or the wider book world (new releases, bestsellers, prizes, authors, what a book is about, whether it is any good)',
   adult: 'they ask for something pornographic, erotic or sexually explicit. Not this: ordinary romance novels, or an honest question about health, the body or growing up (that is "chat")',
-  continue: 'they want an earlier message of theirs answered, tried again or taken further, without saying it again: "and?", "so?", "respond to this", "can you answer me", "try again", "any others?" (put what they want in request)',
+  continue: 'they want an earlier message of theirs answered, tried again or taken further, without saying it again: "and?", "so?", "respond to this", "can you answer me", "try again", "any others?" (put what they want in request). Not this: a short "so?" or "and?" about small talk he did answer, which is "chat"',
   thanks: 'they only say thanks, or something friendly that needs no action',
   other: 'anything else, or it makes no sense',
 };
