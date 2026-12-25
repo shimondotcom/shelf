@@ -88,8 +88,6 @@ export const messages = {
   "Options for {title}": "{title} के विकल्प",
   "Shelf settings": "शेल्फ़ की सेटिंग",
   "{count} lent out": "{count} उधार दी हुई",
-  "{count} borrowed": "{count} उधार ली हुई",
-  "Nothing on loan right now": "अभी कुछ भी उधार पर नहीं है",
   "{count} book overdue": "{count} किताब की तारीख निकल गई",
   "{count} books overdue": "{count} किताबों की तारीख निकल गई",
   "Borrowed": "उधार ली हुई",

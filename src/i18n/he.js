@@ -90,8 +90,6 @@ export const messages = {
   "Options for {title}": "אפשרויות עבור {title}",
   "Shelf settings": "הגדרות המדף",
   "{count} lent out": "מושאלים: {count}",
-  "{count} borrowed": "שאולים: {count}",
-  "Nothing on loan right now": "אין כרגע ספרים בהשאלה",
   "{count} book overdue": "ספר אחד באיחור",
   "{count} books overdue": "{count} ספרים באיחור",
   "Borrowed": "בהשאלה",

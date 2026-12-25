@@ -3,18 +3,18 @@ import { ShieldCheck } from "lucide-react";
 import { LogoMark } from "@/components/brand/Logo";
 import { SidebarDewey } from "@/components/TextDeweyLink";
 import { useAuth } from "@/lib/AuthContext";
-import { useNavBadges } from "@/lib/navBadges";
+import { lendingBadge, useNavBadges } from "@/lib/navBadges";
 import { NAV_ITEMS, dashboardTab } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 
 // One row of the menu. Tablets get a narrow strip with only the icons.
-function Item({ to, label, icon: Icon, active, count = 0, dot }) {
+function Item({ to, label, icon: Icon, active, count = 0, urgent, dot, spoken = label }) {
   return (
     <Link
       to={to}
       title={label}
-      aria-label={count > 0 ? t("{label} ({count} pending)", { label, count }) : label}
+      aria-label={spoken}
       aria-current={active ? "page" : undefined}
       className={cn(
         "relative flex items-center justify-center lg:justify-start gap-3 w-full h-11 lg:px-3 rounded-xl border text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -26,7 +26,7 @@ function Item({ to, label, icon: Icon, active, count = 0, dot }) {
       <Icon className={cn("w-5 h-5 shrink-0", active && "text-primary")} />
       <span className="hidden lg:inline truncate">{label}</span>
       {count > 0 && (
-        <span className="absolute top-1 end-1 lg:static lg:ms-auto min-w-[18px] h-[18px] px-1 rounded-full bg-clay text-white text-[10px] font-bold leading-[18px] text-center">
+        <span className={cn("absolute top-1 end-1 lg:static lg:ms-auto min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold leading-[18px] text-center", urgent ? "bg-clay text-white" : "bg-primary text-primary-foreground")}>
           {count > 9 ? "9+" : count}
         </span>
       )}
@@ -50,17 +50,22 @@ export default function AppSidebar() {
       </Link>
 
       <nav aria-label={t("Main")} className="flex-1 min-h-0 overflow-y-auto px-2 py-2 space-y-1">
-        {NAV_ITEMS.map(({ to, label, icon, match, badge }) => (
+        {NAV_ITEMS.map(({ to, label, icon, match, badge }) => {
+          const lending = badge === "lending" ? lendingBadge(badges, label) : {};
+          return (
           <Item
             key={to}
             to={to}
             label={label}
             icon={icon}
             active={match(pathname, tab)}
-            count={badge ? badges[badge] : 0}
-            dot={to === "/friends" && badges.friends === 0}
+            count={lending.count}
+            urgent={lending.urgent}
+            spoken={lending.label}
+            dot={lending.dot || (to === "/friends" && badges.friends === 0)}
           />
-        ))}
+          );
+        })}
         {user?.role === "admin" && (
           <div className="pt-3 !mt-3 border-t border-border">
             <Item to="/admin" label={t("Admin")} icon={ShieldCheck} active={pathname === "/admin"} />

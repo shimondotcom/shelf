@@ -88,8 +88,6 @@ export const messages = {
   "Options for {title}": "Opções de {title}",
   "Shelf settings": "Configurações da estante",
   "{count} lent out": "{count} emprestados",
-  "{count} borrowed": "{count} com você",
-  "Nothing on loan right now": "Nada emprestado agora",
   "{count} book overdue": "{count} livro atrasado",
   "{count} books overdue": "{count} livros atrasados",
   "Borrowed": "Emprestado",

@@ -88,8 +88,6 @@ export const messages = {
   "Options for {title}": "《{title}》的选项",
   "Shelf settings": "书架设置",
   "{count} lent out": "已借出 {count} 本",
-  "{count} borrowed": "已借入 {count} 本",
-  "Nothing on loan right now": "目前没有借阅",
   "{count} book overdue": "{count} 本书逾期",
   "{count} books overdue": "{count} 本书逾期",
   "Borrowed": "借入",
