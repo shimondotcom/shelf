@@ -346,6 +346,11 @@ export const HE = {
   "You're on page {page}.": "אתם בעמוד {page}.",
 
   // When someone says he got it wrong (feedback.js)
+  "📚 Nobody you know has exactly that. The closest:": "📚 לאף אחד שאתם מכירים אין בדיוק את זה. הכי קרוב:",
+  "Worth a look elsewhere:": "ושווה להציץ גם באלה:",
+  "Reply with a number, and I'll ask to borrow it or tell you when someone you know has it.": "השיבו עם מספר, ואבקש להשאיל אותו או אעדכן כשיהיה למישהו שאתם מכירים.",
+  "Sorry about those. Let me try again.": "סליחה על אלה. אנסה שוב.",
+  "Sorry, those missed the mark. What do you like? A subject, a mood, or a book you loved will do.": "סליחה, לא קלעתי. מה אתם אוהבים? נושא, מצב רוח או ספר שאהבתם יספיקו.",
   "Sorry about that. What did you expect me to do?": "סליחה על זה. למה ציפיתם ממני?",
   "Thanks for telling me. I've noted it, so I can do better.": "תודה שאמרתם לי. רשמתי את זה כדי להשתפר.",
 

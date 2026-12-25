@@ -47,7 +47,7 @@ import { AREA, NEAR_ME, forgetArea, handleArea, handleNearby, readArea } from '.
 import { handleRecommend } from './recommend.js';
 import { reaction, thanksReaction } from './react.js';
 import { warm } from './cheer.js';
-import { askExpected, complains, noteExpected } from './feedback.js';
+import { askExpected, askTaste, complains, noteExpected } from './feedback.js';
 import { handleIdea } from './ideas.js';
 import { WEEKLY_LIST } from './newBooks.js';
 import { handleChat } from './chat.js';
@@ -541,7 +541,7 @@ const VAGUE = /^(?:(?:something|anything|some|a (?:good|great|nice|new|fun|funny
 const NOT_AN_ANSWER = /^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה|yes|yeah|cool|great|wow|nice|כן|מעולה|איזה יופי)[.!? ]*$/i;
 const NOT_A_TITLE = /[?？؟]|^(?:how|what|why|where|when|who|is|are|do|does|can|i|i'm|איך|מה|למה|איפה|מתי|מי|אני|האם|cómo|por qué|comment|pourquoi|كيف|لماذا|क्या|कैसे)(?=\s|$)|怎么|为什么/i;
 
-export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '', quote = null, location = null }, deps) {
+export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '', quote = null, location = null, next = null }, deps) {
   const state = (await deps.loadState(who)) || {};
   // Someone who said they're under 18 (age.js). Nothing they write or send is read any further, or kept.
   const minor = state.underage || (!images.length && !audio && saysUnderage(text, { inBook: !!state.reading?.id }));
@@ -712,7 +712,16 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       if (to) lang = state.lang = user.lang = to;
       found.doing = () => ({ kind: 'language', state, replies: [languageReply({ lang: to, sorry: !!to && to !== spoke && to === (detectLang(words) || c.written_in) }, lang)] });
     } else if (deps.addWish && WISHES.includes(c?.intent)) found.doing = () => handleWish(user, c, deps, state);
-    else if (deps.pickBooks && c?.intent === 'recommend') found.doing = () => handleRecommend(user, words, deps, state);
+    else if (deps.pickBooks && c?.intent === 'recommend') found.doing = () => handleRecommend(user, words, deps, state, { request: c.request?.trim().slice(0, 500) || words, onlyFriends: !!c.only_friends });
+    else if (deps.pickBooks && c?.intent === 'bad_picks') {
+      // Better ones at once when he knows what they're after, else he asks.
+      const request = c.request?.trim().slice(0, 500);
+      found.doing = async () => {
+        if (!request) return askTaste(user, { ...state, reading: lastRead });
+        const better = await handleRecommend(user, words, deps, state, { request, onlyFriends: !!c.only_friends });
+        return { ...better, disliked: true, replies: [`${say(lang, 'Sorry about those. Let me try again.')}\n\n${better.replies[0]}`] };
+      };
+    }
     else if (deps.findBooks && !wanted && c?.intent === 'find_book' && c.title) found.wanted = { title: c.title, author: c.author || '' };
     else if (c?.intent === 'find_book' && !wanted && !c.title) await chat(); // "who has that?": he asks which
     else if (deps.joinByCode && c?.intent === 'browse') found.command = { type: 'books' };
@@ -779,6 +788,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // and handleConfirmation say so themselves.
   const kind = out.kind || (deposit ? 'deposit' : choice ? choice.replace('dewey:', '') : command ? command.type : images.length ? 'photo'
     : state.pending?.length || state.recent_dupes?.length ? 'confirm' : 'chat');
+  // They wrote more while he was thinking: the next message is answered together with this one (turns.js).
+  if (next && !isNew && out.kind && await next(out.kind)) return { replies: [], joined: true };
   const added = !!out.added;
   // One tip at most, in the same message, and only while they're getting started.
   const starting = (out.owned ?? 0) <= FEW_BOOKS;
@@ -801,7 +812,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   out.state = noteTurn(out.state, out.words ?? written, kind, deps.now?.().getTime());
   await deps.saveState(user, { ...out.state, updated_at: new Date().toISOString() });
   if (deps.record && kind !== 'forgot') {
-    await deps.record(user, { kind, text: out.words ?? written, wanted: out.idea || (kind === 'find_none' ? wanted?.title : ''), photos: images.length, voice: !!audio, replies: out.replies });
+    await deps.record(user, { kind: out.disliked ? 'complaint' : kind, text: out.words ?? written, wanted: out.idea || (kind === 'find_none' ? wanted?.title : ''), photos: images.length, voice: !!audio, replies: out.replies });
     if (added) await deps.record(user, { kind: 'added_books' });
   }
   if (!heard) return { replies: out.replies };

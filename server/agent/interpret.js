@@ -54,7 +54,8 @@ They may refer to books by position ("the second one", "the last one") or by nam
 const INTENTS = {
   find_book: 'they want to find, borrow or read one specific book (who has it, does anyone have it, they want it)',
   browse: 'they want to see which books they could borrow, without naming one',
-  recommend: 'they want a suggestion of what to read, by mood, subject, length or taste, without naming a book ("something funny", "what should I read next")',
+  recommend: 'they want a suggestion of what to read, by mood, subject, length, taste or likeness to another book ("something funny", "a book about whales", "what is closest to that subject", "what should I read next"), or want to get back to books after talking about something else',
+  bad_picks: 'they do not like the books Dewey suggested ("your recommendations are not good", "none of these")',
   wish: 'they want to be told later, when someone they know has or adds a specific book',
   my_wishes: 'they ask which books Dewey is looking out for on their behalf',
   forget_wish: 'they no longer want to be told about a book they asked Dewey to look out for',
@@ -86,8 +87,8 @@ const INTENTS = {
   stop_nudge: 'they no longer want the reminders to read',
   about_shelf: 'they ask how Shelf or Dewey works: getting started, adding books, groups, cost, privacy, deposits, reminders, alerts, what he can do',
   language: 'they want Dewey to write in another language, or ask why he writes in the one he does (see language)',
-  complaint: 'they say Dewey got something wrong, misunderstood or was not helpful, without saying what they want instead (asking why he said something is "chat")',
-  nearby: 'they ask which friends, people, shelves or books are near them or close by, or who lives nearby, without naming a book',
+  complaint: 'they say Dewey got something wrong, misunderstood or was not helpful, without saying what they want instead; about books he suggested it is "bad_picks" (asking why he said something is "chat")',
+  nearby: 'they ask which friends, people, shelves or books are near where they live, or who lives nearby, without naming a book. Not this: the book "closest" to a subject or to what they asked for, or "the closest available to me" when they were talking about a kind of book, which is "recommend"',
   set_area: 'they say which neighborhood, town or address they live in or keep their books at, say they moved, or ask what Dewey knows about where they are (see place)',
   forget_area: 'they want Dewey to forget or stop showing where they or their books are',
   suggestion: 'they ask Dewey for something that none of the other intents does, or suggest how he or Shelf could be better, or say what he should have done differently',
@@ -108,10 +109,10 @@ const CLASSIFY_SCHEMA = {
     topic: { type: 'string', enum: [...TOPICS, ''] },
     title: text, author: text, group_name: text, person: text, place: text, until: text, time: text, daily: { type: 'boolean' },
     days: { type: 'number' }, page: { type: 'number' }, pages: { type: 'number' }, percent: { type: 'number' },
-    add_to_shelf: { type: 'boolean' }, request: text,
+    add_to_shelf: { type: 'boolean' }, only_friends: { type: 'boolean' }, request: text,
     written_in: { type: 'string', enum: [...LANGS, ''] }, language: { type: 'string', enum: [...LANGS, ''] },
   },
-  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'place', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'request', 'written_in', 'language'],
+  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'place', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'only_friends', 'request', 'written_in', 'language'],
 };
 
 export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [], quote = null } = {}) {
@@ -137,7 +138,7 @@ topic, for "question" only, else "":
 - "borrowed": which or how many books they are borrowing from others now, or when they must return them
 - "loans": books "on loan", when it isn't clear whether they mean lent out or borrowed
 - "shelf_total": how many books, or how many people sharing books, there are on Shelf altogether
-Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action. What to read in general is "recommend", which picks from books friends can lend; which books were published, sold or awarded lately, or are good on a subject in the world at large, is "chat". Already reading a book is "reading"; wanting to read one is "find_book". An action fits only if doing exactly that gives them what they ask for: "my_reading" only tells the book, the page, what is left and the days in a row, and "question" only covers its topics. If they want more than that, such as totals for a month or a year, a chart, an export, a schedule or another kind of thing, it is "suggestion", also when put as "can you...". Giving a book back is "gave_back" or "got_back", even if they also finished it.
+Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action. What to read in general is "recommend", which picks from books friends can lend; which books were published, sold or awarded lately is "chat". Already reading a book is "reading"; wanting to read one is "find_book". An action fits only if doing exactly that gives them what they ask for: "my_reading" only tells the book, the page, what is left and the days in a row, and "question" only covers its topics. If they want more than that, such as totals for a month or a year, a chart, an export, a schedule or another kind of thing, it is "suggestion", also when put as "can you...". Giving a book back is "gave_back" or "got_back", even if they also finished it.
 title and author: the book they mean, as they named it (fix obvious typos; give the real title if they describe a well-known book unambiguously), else "". Words like "it", "the book" or "my book" aren't a title.
 person: the name of the other person, as they wrote it, else "". "She" or "my friend" isn't a name.
 place: for "set_area" only, the neighborhood, town or address they gave, as they wrote it, else "".
@@ -150,7 +151,9 @@ page: the page they are on in the book they are reading, else 0.
 pages: how many pages that book has, if they said so, else 0.
 percent: how far they are in it, if they said it as a share ("halfway" is 50), else 0.
 add_to_shelf: true only if they also ask to add that book to their own shelf or library.
-request: for "continue" only, the earlier request in full, as they would write it if they asked again, in their language: the message they replied to, else the last thing they asked that wasn't really answered. Include anything they add now. "" if there is none, and for every other intent.
+only_friends: for "recommend" and "bad_picks", true if they want only books they can borrow from people they know ("available to me", "from my friends"), else false.
+request: for "recommend", what they want to read in one full sentence that makes sense on its own, in their language, with everything they said about it in the conversation: after a talk about octopus books, "the closest available to me?" is "The book closest to the subject of octopuses". A new kind of book replaces the old one. For "bad_picks", the same: the kind of book they had asked for and what was wrong with the ones he chose, but "" if they never said what kind. For "continue", the earlier request in full, as they would write it if they asked again, in their language: the message they replied to, else the last thing they asked that wasn't really answered. Include anything they add now. "" if there is none, and for every other intent.
+Their message can be several, sent one after another, a line each: they belong together, and a later line can explain or correct an earlier one. The intent is what they want in the end.
 written_in: the language of the sentence they wrote, whatever language a title or name in it is in. "" if the message is only a title or a name, or in a language not listed.
 language: for "language" only, the one they want Dewey to write in; if they object to his language without saying which they want, the one their own message is written in. "" if it isn't listed, and for every other intent.`;
   return llm({ prompt, response_json_schema: CLASSIFY_SCHEMA });

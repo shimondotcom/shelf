@@ -346,6 +346,11 @@ export const AR = {
   "You're on page {page}.": "أنت في الصفحة {page}.",
 
   // When someone says he got it wrong (feedback.js)
+  "📚 Nobody you know has exactly that. The closest:": "📚 لا أحد تعرفه لديه هذا بالضبط. الأقرب:",
+  "Worth a look elsewhere:": "وتستحق نظرة أيضًا:",
+  "Reply with a number, and I'll ask to borrow it or tell you when someone you know has it.": "أرسل رقمًا، وسأطلب استعارته أو أخبرك عندما يكون لدى شخص تعرفه.",
+  "Sorry about those. Let me try again.": "عذرًا على تلك الاقتراحات. سأحاول مرة أخرى.",
+  "Sorry, those missed the mark. What do you like? A subject, a mood, or a book you loved will do.": "عذرًا، لم أصب. ماذا تحب؟ يكفي موضوع أو مزاج أو كتاب أحببته.",
   "Sorry about that. What did you expect me to do?": "عذرًا على ذلك. ماذا كنت تتوقع مني؟",
   "Thanks for telling me. I've noted it, so I can do better.": "شكرًا لإخباري. دوّنت ذلك كي أتحسّن.",
 

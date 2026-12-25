@@ -111,6 +111,7 @@ export async function deleteAccountData(entities, userEmail) {
     ['WhatsappContact', 'user_email'],
     ['WhatsappAlert', 'user_email'],
     ['DeweyEvent', 'user_email'],
+    ['DeweyTurn', 'user_email'],
     ['Reading', 'user_email'],
     ['BookWish', 'user_email'],
   ]) await deleteIds(entities[name], await mine(entities[name], fields, email));

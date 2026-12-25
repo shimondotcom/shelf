@@ -3,7 +3,7 @@
 //
 // The model sees q, their own words, and a, his, only for small talk and books from the web.
 // His other replies can have people's names and books in them, so they are only described
-// (OUTCOME), and messages about loans, friends and their own shelf aren't kept here at all.
+// (OUTCOME), and messages about loans and their own shelf aren't kept here at all.
 import { scrub } from './learn.js';
 
 const HOUR = 3600000;
@@ -12,6 +12,8 @@ const TURNS = 15;
 
 const OUTCOME = {
   recommend: 'suggested books their friends can lend',
+  books: 'listed some of the books they can borrow',
+  nearby: 'told them which friends have books near them',
   recommend_none: 'found no book that fits, and left it at that',
   explain: 'explained how Shelf works',
   complaint: 'said sorry and asked what they had expected',
@@ -25,8 +27,9 @@ export const addTurn = (state, { q, a = '', kind = 'chat' }, now = Date.now()) =
   ...state, talk: [...talkSoFar(state, now), { q: scrub(q).slice(0, 300), a: a.slice(0, 600), kind, at: now }].slice(-TURNS),
 });
 
-// After each message: what he could only describe. Small talk has added itself (chat.js).
-export const noteTurn = (state, q, kind, now) => (OUTCOME[kind] && q ? addTurn(state, { q, kind }, now) : state);
+// After each message: what he could only describe. Small talk and books from the web
+// have added themselves (chat.js, recommend.js).
+export const noteTurn = (state, q, kind, now) => (OUTCOME[kind] && q && !(state.talk?.at(-1)?.a && state.talk.at(-1).q === scrub(q).slice(0, 300)) ? addTurn(state, { q, kind }, now) : state);
 
 // Long breaks are marked, so "and tomorrow?" isn't taken to follow what was said this morning.
 export function transcript(talk, him = 'You', now = Date.now()) {
