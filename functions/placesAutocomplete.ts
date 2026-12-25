@@ -9,8 +9,9 @@ Deno.serve(async (req) => {
     const { input } = await req.json();
     if (!input) return Response.json({ predictions: [] });
 
+    // Towns and neighborhoods, no streets.
     const apiKey = Deno.env.get('GOOGLE_MAPS_API_KEY');
-    const url = `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(input)}&types=geocode&key=${apiKey}`;
+    const url = `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(input)}&types=${encodeURIComponent('(regions)')}&key=${apiKey}`;
     const res = await fetch(url);
     const data = await res.json();
 

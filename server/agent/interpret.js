@@ -85,6 +85,9 @@ const INTENTS = {
   about_shelf: 'they ask how Shelf or Dewey works: getting started, adding books, groups, cost, privacy, deposits, reminders, alerts, what he can do',
   language: 'they want Dewey to write in another language, or ask why he writes in the one he does (see language)',
   complaint: 'they say Dewey got something wrong, misunderstood or was not helpful, without saying what they want instead (asking why he said something is "chat")',
+  nearby: 'they ask which friends, people, shelves or books are near them or close by, or who lives nearby, without naming a book',
+  set_area: 'they say which neighborhood, town or address they live in or keep their books at, say they moved, or ask what Dewey knows about where they are (see place)',
+  forget_area: 'they want Dewey to forget or stop showing where they or their books are',
   suggestion: 'they ask Dewey for something that none of the other intents does, or suggest how he or Shelf could be better, or say what he should have done differently',
   chat: 'an ordinary question or small talk that has nothing to do with their own books, their friends or Shelf: the date or time, general knowledge, news, "how are you", "who are you", or the wider book world (new releases, bestsellers, prizes, authors, what a book is about, whether it is any good)',
   adult: 'they ask for something pornographic, erotic or sexually explicit. Not this: ordinary romance novels, or an honest question about health, the body or growing up (that is "chat")',
@@ -99,12 +102,12 @@ const CLASSIFY_SCHEMA = {
   properties: {
     intent: { type: 'string', enum: Object.keys(INTENTS) },
     topic: { type: 'string', enum: [...TOPICS, ''] },
-    title: text, author: text, group_name: text, person: text, until: text, time: text, daily: { type: 'boolean' },
+    title: text, author: text, group_name: text, person: text, place: text, until: text, time: text, daily: { type: 'boolean' },
     days: { type: 'number' }, page: { type: 'number' }, pages: { type: 'number' }, percent: { type: 'number' },
     add_to_shelf: { type: 'boolean' }, request: text,
     written_in: { type: 'string', enum: [...LANGS, ''] }, language: { type: 'string', enum: [...LANGS, ''] },
   },
-  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'request', 'written_in', 'language'],
+  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'place', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'request', 'written_in', 'language'],
 };
 
 export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [], quote = null } = {}) {
@@ -133,6 +136,7 @@ topic, for "question" only, else "":
 Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action. What to read in general is "recommend", which picks from books friends can lend; which books were published, sold or awarded lately, or are good on a subject in the world at large, is "chat". Already reading a book is "reading"; wanting to read one is "find_book". An action fits only if doing exactly that gives them what they ask for: "my_reading" only tells the book, the page, what is left and the days in a row, and "question" only covers its topics. If they want more than that, such as totals for a month or a year, a chart, an export, a schedule or another kind of thing, it is "suggestion", also when put as "can you...". Giving a book back is "gave_back" or "got_back", even if they also finished it.
 title and author: the book they mean, as they named it (fix obvious typos; give the real title if they describe a well-known book unambiguously), else "". Words like "it", "the book" or "my book" aren't a title.
 person: the name of the other person, as they wrote it, else "". "She" or "my friend" isn't a name.
+place: for "set_area" only, the neighborhood, town or address they gave, as they wrote it, else "".
 group_name: the name they gave the new group, else "".
 until: the date a loan should last until, as YYYY-MM-DD, if they named a day or date, else "".
 time: the time of day they want to be reminded to read, as HH:MM on a 24-hour clock (a plain "8" is 20:00), else "".

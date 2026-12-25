@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, MapPin } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import BookCard from "../components/BookCard";
@@ -89,12 +89,6 @@ export default function PublicLibrary() {
         <div className="mb-6 md:mb-8">
           <h1 className="font-fraunces text-3xl md:text-4xl font-light mb-1">{library.name}</h1>
           <p className="text-muted-foreground text-sm">{t("Curated by {ownerName}", { ownerName: personName(library.owner_name, library.owner_email) })}</p>
-          {library.address && (
-            <div className="flex items-center gap-1 text-muted-foreground text-sm mt-1">
-              <MapPin className="w-3.5 h-3.5" />
-              {library.address.split(",").slice(-2).join(",").trim()}
-            </div>
-          )}
           {library.description && (
             <p className="text-muted-foreground mt-3 max-w-xl">{library.description}</p>
           )}
