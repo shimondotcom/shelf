@@ -144,7 +144,7 @@ test('unanswered requests are left for the next day', async () => {
 });
 
 test('where someone is comes from their area, then their phone', async () => {
-  const { onShabbat } = await import('../server/shared/shabbat.js');
+  const { onShabbat, placesOf } = await import('../server/shared/shabbat.js');
   const { createClientFromRequest } = await import('../server/client.js');
   const { entities } = createClientFromRequest(new Request('http://x')).asServiceRole;
   setUp('2026-12-28');
@@ -152,7 +152,16 @@ test('where someone is comes from their area, then their phone', async () => {
   const on = (email, time) => onShabbat(entities, email, new Date(time));
   // Friday's early note to people without books (sendDeweyFirstBooks): Israel at 1 pm, America at the usual time.
   assert.deepEqual([await on('noa@example.com', '2026-12-25T11:00Z'), await on('noa@example.com', '2026-12-25T15:00Z')], [false, true]);
-  assert.equal(await on('12125550100@phone.shelf.is', '2026-12-25T15:00Z'), false);
+  // An American number may well be in Israel, so both count.
+  const us = '12125550100@phone.shelf.is';
+  assert.deepEqual([await on(us, '2026-12-25T13:00Z'), await on(us, '2026-12-25T15:00Z'), await on(us, '2026-12-26T20:00Z'), await on(us, '2026-12-27T06:00Z')], [false, true, true, false]);
+  assert.equal(canSendNow(await placesOf(entities, us), new Date('2026-12-25T11:00Z')), false);
+  // Whatever the number's country, there's an hour on Sunday when a kept reminder can go out.
+  for (const code of [1, 20, 27, 30, 33, 34, 44, 52, 54, 55, 56, 57, 61, 64, 65, 86, 90, 91, 852, 972]) {
+    tables.users.at(-1).phone_number = `+${code}2125550100`;
+    const places = await placesOf(entities, us);
+    assert.ok(Array.from({ length: 48 }, (_, i) => new Date(Date.UTC(2026, 11, 27, 0, i * 30))).some((d) => canSendNow(places, d)), `+${code}`);
+  }
   tables.libraries.push({ id: 'ny', owner_email: 'noa@example.com', address: 'Brooklyn', lat: 40.65, lng: -73.95, extra: {} });
   assert.equal(await on('noa@example.com', '2026-12-25T15:00Z'), false);
 });

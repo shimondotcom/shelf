@@ -95,7 +95,7 @@ function shabbatAt(place, now) {
 const isShabbat = (places, now = /* @__PURE__ */ new Date()) => places.some((p) => shabbatAt(p, now));
 const canSendNow = (places, now = /* @__PURE__ */ new Date()) => !isShabbat(places, now) && places.every((p) => {
   const h = sunTime(p, now).getUTCHours();
-  return h >= 8 && h < 21;
+  return h >= 7 && h < 21;
 });
 async function placesOf(entities, email) {
   const address = normEmail(email);
@@ -105,14 +105,14 @@ async function placesOf(entities, email) {
   if (home) return [[home.lat, home.lng]];
   const { reading_nudge: nudge, reading_week: week } = user;
   const known = PLACES[!nudge?.guess && nudge?.zone || week?.zone];
-  if (known) return [known];
+  if (known) return [known, JERUSALEM];
   let zones = zonesFor(user);
   if (!zones.length && !isPhoneOnly(address)) {
     const [link] = await entities.WhatsappLink.filter({ user_id: user.id }, null, 1);
     if (link) zones = zonesFor({ phone_number: link.phone });
   }
   const places = zones.map((z) => PLACES[z]).filter(Boolean);
-  return places.length ? places : user.locale === "he" ? [JERUSALEM] : ANYWHERE;
+  return places.length ? [...places, JERUSALEM] : user.locale === "he" ? [JERUSALEM] : ANYWHERE;
 }
 async function onShabbat(entities, email, now = /* @__PURE__ */ new Date()) {
   if (!isShabbat(Object.values(PLACES), now)) return false;
