@@ -155,7 +155,9 @@ export const PT = {
 
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "Vou escrever aqui sobre pedidos de empréstimo e datas de devolução. Escreva STOP para desativar.",
-  "I keep our chats so the Shelf team can improve me. More: {page}": "Guardo nossas conversas para que a equipe do Shelf possa me melhorar. Saiba mais: {page}",
+  "I remember our chats, to help you and so the Shelf team can improve me. Ask me to forget them any time. More: {page}": "Eu me lembro das nossas conversas, para ajudar você e para que a equipe do Shelf possa me melhorar. Você pode me pedir para esquecê-las quando quiser. Saiba mais: {page}",
+  "Want me to forget all our chats? I can't undo that. Your books, loans and reading pages stay.": "Quer que eu esqueça todas as nossas conversas? Não dá para desfazer. Seus livros, empréstimos e páginas de leitura ficam.",
+  "✓ Done, I've forgotten all our chats.": "✓ Pronto, esqueci todas as nossas conversas.",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'Tudo bem, não vou mais escrever primeiro. Você pode me escrever quando quiser. Escreva START para reativar os avisos.',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'Os avisos estão ativos de novo. Vou escrever sobre pedidos e datas de devolução. Escreva STOP para desativar.',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ Eu disse a {name} que sim. Depois de entregar o livro, marque-o como emprestado no seu painel do Shelf.',

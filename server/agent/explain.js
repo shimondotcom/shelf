@@ -32,7 +32,8 @@ ${newBooksOn() ? `- New books: once a week, and only when there are some, Dewey 
 ` : ''}- After a loan, the lender and borrower can rate each other on the website, and the borrower can rate the book.
 - ${billingEnabled() ? 'Price: lending, borrowing and photo scans are free, with one lending group you run included. Shelf Plus ($4 a month or $36 a year) lets you run as many groups as you like. Joining groups is always free.' : 'Price: everything is free.'} Up to ${DAILY_SCAN_CAP} photos a day.
 - ${depositsEnabled() ? 'Deposits: when someone who isn\'t your friend asks for a book, you can ask for a deposit. They save a card, and it is charged only if the book never comes back. Friends never pay a deposit.' : 'Deposits, payments for lost books and any guarantee: Shelf has none right now. If a book is late, Shelf reminds the borrower, and the owner always sees who has it.'}
-- Privacy: Shelf doesn't sell data. Conversations with Dewey are kept to improve him, and are deleted with the account or on request. Details: shelf.is/privacy.
+- Memory: Dewey remembers every chat with you, with no time limit, so you can pick up where you left off. Tell him "forget our chats" and, after a yes, he erases them all; your books, loans and reading pages stay.
+- Privacy: Shelf doesn't sell data. Conversations with Dewey are kept so he remembers you and to improve him, and are deleted with the account or when you ask him to forget them. Details: shelf.is/privacy.
 - Shelf is open source: github.com/shimondotcom/shelf. Languages: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese and Chinese.
 - To reach a person: hello@shelf.is.`.trim();
 

@@ -155,7 +155,9 @@ export const FR = {
 
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "Je vous écrirai ici pour les demandes d'emprunt et les dates de retour. Écrivez STOP pour désactiver ces messages.",
-  "I keep our chats so the Shelf team can improve me. More: {page}": "Je garde nos conversations pour que l'équipe de Shelf puisse m'améliorer. En savoir plus : {page}",
+  "I remember our chats, to help you and so the Shelf team can improve me. Ask me to forget them any time. More: {page}": "Je me souviens de nos conversations, pour vous aider et pour que l'équipe de Shelf puisse m'améliorer. Vous pouvez me demander de les oublier à tout moment. En savoir plus : {page}",
+  "Want me to forget all our chats? I can't undo that. Your books, loans and reading pages stay.": "Voulez-vous que j'oublie toutes nos conversations ? C'est irréversible. Vos livres, prêts et pages de lecture restent.",
+  "✓ Done, I've forgotten all our chats.": "✓ C'est fait, j'ai oublié toutes nos conversations.",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'D\'accord, je ne vous écrirai plus en premier. Vous pouvez toujours m\'écrire. Écrivez START pour réactiver les alertes.',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'Les alertes sont réactivées. Je vous écrirai pour les demandes d\'emprunt et les dates de retour. Écrivez STOP pour les désactiver.',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ J\'ai dit oui à {name}. Une fois le livre remis, marquez-le comme prêté dans votre tableau de bord Shelf.',

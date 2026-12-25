@@ -17,7 +17,8 @@ const db = createEntities(admin);
 // or the open question of the tester's real WhatsApp chat, nor count as something to learn from.
 const loadState = async (user) => (await db.User.get(user.id))?.sim_state || {};
 const saveState = (user, state) => db.User.update(user.id, { sim_state: state });
-const simDeps = { ...shelfDeps, loadState, saveState, record: null, addBooks: (user, books) => shelfDeps.addBooks(user, books, { notifyFriends: false }) };
+const simDeps = { ...shelfDeps, loadState, saveState, record: null, forgetChats: async () => {}, // their real chats stay
+  addBooks: (user, books) => shelfDeps.addBooks(user, books, { notifyFriends: false }) };
 
 // The conversation, kept so a refresh doesn't lose it (text and our pictures; their
 // photo itself is deleted after reading, so it shows as "📷 Photo").
