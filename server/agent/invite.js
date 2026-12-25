@@ -145,19 +145,10 @@ async function join(user, code, isNew, deps, state) {
       ? say(lang, '{name} hasn\'t added any books yet. Text me "books" any time to check again.', { name })
       : say(lang, 'Nobody has added books yet, so you can be the first.');
   }
-  // The question that gets people started, for those with no books here yet. A group is
-  // for swapping, so it asks for their books, and nothing else that a photo could answer.
-  // From a friend with books to borrow, it waits until they've asked for one (handleMessage).
+  // With no books here yet, they're asked for theirs, and nothing else that a photo could answer.
   const start = !r.already && !(deps.existingBooks && (await deps.existingBooks(user)).length);
-  let ask = '';
-  if (start && r.kind !== 'friend') {
-    after = { ...after, reading: null, opener_due: false, offered_lend: true };
-    ask = say(lang, 'Got books to share? Send me a photo of them.');
-  } else if (start && total) after = { ...after, opener_due: true };
-  else if (start) {
-    after = { ...after, reading: { ask: 'start' } };
-    ask = say(lang, OPENER);
-  }
+  if (start) after = { ...after, reading: null, offered_lend: true };
+  const ask = start && say(lang, 'Got books to share? Send me a photo of them.');
   return { state: after, replies: [parts([hello, intro].filter(Boolean).join(' '), books, ask)] };
 }
 
