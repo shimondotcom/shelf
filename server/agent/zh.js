@@ -249,6 +249,7 @@ export const ZH = {
   '✓ {name} has until {date} now.': '✓ {name} 现在可以借到{date}。',
   '✓ I asked {name}. The due date changes only if they say yes, and I\'ll let you know.': '✓ 我已经问了 {name}。对方同意后归还日期才会改变，我会告诉你。',
   '{name} already got a reminder today.': '{name} 今天已经收到过提醒了。',
+  "Shelf doesn't send reminders on Shabbat, so {name} gets it when Shabbat is over.": "Shelf 在安息日不发送提醒，{name} 会在安息日结束后收到。",
   'I can\'t reach {name} right now, so it\'s best to ask them yourself.': '我现在联系不上 {name}，最好你直接问对方。',
   '✓ I sent {name} a reminder.': '✓ 我已提醒 {name}。',
   '✓ I told {name} it\'s a yes. Once you\'ve handed over the book, tell me and I\'ll mark it as lent.': '✓ 我已告诉 {name} 你同意了。把书交给对方后告诉我，我会标记为已借出。',

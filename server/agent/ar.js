@@ -249,6 +249,7 @@ export const AR = {
   '✓ {name} has until {date} now.': '✓ لدى {name} الآن مهلة حتى {date}.',
   '✓ I asked {name}. The due date changes only if they say yes, and I\'ll let you know.': '✓ أرسلت طلبك إلى {name}. لن يتغير موعد الإرجاع إلا بعد الموافقة، وسأخبرك بالرد.',
   '{name} already got a reminder today.': 'وصل إلى {name} تذكير اليوم بالفعل.',
+  "Shelf doesn't send reminders on Shabbat, so {name} gets it when Shabbat is over.": "لا يرسل Shelf تذكيرات يوم السبت اليهودي (شابات)، لذا سيصل التذكير إلى {name} بعد انتهائه.",
   'I can\'t reach {name} right now, so it\'s best to ask them yourself.': 'لا أستطيع الوصول إلى {name} الآن، فمن الأفضل أن تتواصل معه مباشرة.',
   '✓ I sent {name} a reminder.': '✓ أرسلت تذكيرًا إلى {name}.',
   '✓ I told {name} it\'s a yes. Once you\'ve handed over the book, tell me and I\'ll mark it as lent.': '✓ أخبرت {name} بموافقتك. بعد تسليم الكتاب، أخبرني وسأسجّله كمُعار.',

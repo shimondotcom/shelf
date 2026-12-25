@@ -4,6 +4,7 @@ import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, userLang } from "./shared/emailLanguage.ts";
 import { hasInbox } from "./shared/whatsappAlerts.ts";
 import { waiting } from "./shared/inviteOnly.ts";
+import { reminderRun } from "./shared/shabbat.ts";
 
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const MIN_FRIENDS = 3;
@@ -36,10 +37,11 @@ async function sendTranslated(api, user, recipientName) {
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
+    const run = await reminderRun(api, req, 'sendFriendsReminder');
 
     // Window: users who signed up between 7 and 8 days ago.
     // Running daily, this catches each user exactly once around their 1-week mark.
-    const now = new Date();
+    const now = run.now;
     const windowEnd = new Date(now);
     windowEnd.setDate(windowEnd.getDate() - 7);
     const windowStart = new Date(now);
@@ -72,6 +74,8 @@ Deno.serve(async (req) => {
       if (friendCount >= MIN_FRIENDS) { skipped++; continue; }
 
       if (await shouldSkipEmail(api, user.email, "marketing")) { skipped++; continue; }
+
+      if (await run.skip(user.email)) { skipped++; continue; }
 
       try {
         const recipientName = user.full_name?.split(' ')[0] || user.email.split('@')[0];

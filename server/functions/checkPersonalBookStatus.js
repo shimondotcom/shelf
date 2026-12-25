@@ -4,6 +4,7 @@ import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscri
 import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
 import { hasInbox } from "../shared/whatsappAlerts.js";
+import { reminderRun } from "../shared/shabbat.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -43,8 +44,9 @@ function buildEmail({ recipientName, book, kit }) {
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
+    const run = await reminderRun(api, req, "checkPersonalBookStatus");
     const personalBooks = (await api.asServiceRole.entities.Book.filter({ status: "personal" })).filter((b) => !b.only_me);
-    const cutoff = Date.now() - STALE_DAYS * 24 * 60 * 60 * 1e3;
+    const cutoff = run.now.getTime() - STALE_DAYS * 24 * 60 * 60 * 1e3;
     const stale = personalBooks.filter((b) => {
       const updated = parseUTC(b.status_updated_at || b.updated_date);
       return updated && updated.getTime() < cutoff;
@@ -64,6 +66,7 @@ var stdin_default = (async (req) => {
     for (const book of stale) {
       const ownerEmail = book.owner_email;
       if (!hasInbox(ownerEmail) || await shouldSkipEmail(api, ownerEmail, "marketing")) continue;
+      if (await run.skip(ownerEmail)) continue;
       const kit = emailKit(langByEmail[ownerEmail.toLowerCase()]);
       const { t, subjectLine } = kit;
       try {

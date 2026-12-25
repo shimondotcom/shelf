@@ -348,7 +348,7 @@ async function charge(api, d, stripe = stripeApi) {
   await tellAdmin(api, "Deposit charged, lender needs a replacement", done);
   return done;
 }
-async function chargeDue(api, stripe = stripeApi, now = /* @__PURE__ */ new Date()) {
+async function chargeDue(api, stripe = stripeApi, now = /* @__PURE__ */ new Date(), wait = async (_d) => false) {
   const entities = api.asServiceRole.entities;
   const before = new Date(now.getTime() - CONTEST_DAYS * DAY).toISOString();
   const due = [
@@ -357,6 +357,7 @@ async function chargeDue(api, stripe = stripeApi, now = /* @__PURE__ */ new Date
   ];
   const results = [];
   for (const d of due) {
+    if (await wait(d)) continue;
     try {
       results.push({ id: d.id, status: (await charge(api, d, stripe)).status });
     } catch (e) {

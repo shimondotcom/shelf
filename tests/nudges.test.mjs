@@ -1,4 +1,5 @@
 // The "read for 5 minutes" reminder, from the job to WhatsApp (functions/sendReadingNudges.ts).
+import './weekday.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 

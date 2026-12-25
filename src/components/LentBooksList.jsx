@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useToast } from "@/components/ui/use-toast";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import ExtendLoanModal from "@/components/ExtendLoanModal";
 import GuestLoanStatus from "@/components/GuestLoanStatus";
@@ -18,6 +19,7 @@ import { isPlaceholderEmail, personName, shownEmail } from "@/lib/personName";
 
 export default function LentBooksList({ books, onUpdated }) {
   const confirm = useConfirm();
+  const { toast } = useToast();
   const [returningId, setReturningId] = useState(null);
   const [remindingId, setRemindingId] = useState(null);
   const [extendingBook, setExtendingBook] = useState(null);
@@ -139,7 +141,10 @@ export default function LentBooksList({ books, onUpdated }) {
     if (!book.borrower_email) return;
     setRemindingId(book.id);
     try {
-      await api.functions.invoke("sendLoanReminder", { book_id: book.id });
+      const { data } = await api.functions.invoke("sendLoanReminder", { book_id: book.id });
+      if (data?.sent === "later") {
+        toast({ description: t("Shelf doesn't send reminders on Shabbat, so {name} gets it when Shabbat is over.", { name: personName(book.borrower_name, book.borrower_email) }) });
+      }
     } catch (err) {
       console.error("Failed to send reminder:", err);
     } finally {

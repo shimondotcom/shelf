@@ -292,6 +292,7 @@ export const messages = {
   "Message Borrower": "उधार लेने वाले को संदेश भेजें",
   "Sending...": "भेजा जा रहा है...",
   "Send Reminder": "याद दिलाएँ",
+  "Shelf doesn't send reminders on Shabbat, so {name} gets it when Shabbat is over.": "Shelf शब्बात पर रिमाइंडर नहीं भेजता, इसलिए {name} को यह शब्बात खत्म होने पर मिलेगा।",
   "Add New Location": "नई जगह जोड़ें",
   "Delete This Location": "यह जगह हटाएँ",
   "Home": "घर",

@@ -1,5 +1,6 @@
 // Asking for more time with a book, and the records behind Dewey's tasks, against a
 // stand-in for the database.
+import './weekday.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 

@@ -398,8 +398,8 @@ export async function charge(api: any, d: any, stripe = stripeApi) {
   return done;
 }
 
-// Daily: charge claims the borrower didn't answer in time.
-export async function chargeDue(api: any, stripe = stripeApi, now = new Date()) {
+// Daily: charge claims the borrower didn't answer in time. wait(d): leave this one for tomorrow.
+export async function chargeDue(api: any, stripe = stripeApi, now = new Date(), wait = async (_d: any) => false) {
   const entities = api.asServiceRole.entities;
   const before = new Date(now.getTime() - CONTEST_DAYS * DAY).toISOString();
   const due = [
@@ -408,6 +408,7 @@ export async function chargeDue(api: any, stripe = stripeApi, now = new Date()) 
   ];
   const results = [];
   for (const d of due) {
+    if (await wait(d)) continue;
     try { results.push({ id: d.id, status: (await charge(api, d, stripe)).status }); }
     catch (e) { console.error('chargeDue', d.id, e.message); results.push({ id: d.id, error: e.message }); }
   }

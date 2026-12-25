@@ -249,6 +249,7 @@ export const HI = {
   '✓ {name} has until {date} now.': '✓ अब {name} के पास {date} तक का समय है।',
   '✓ I asked {name}. The due date changes only if they say yes, and I\'ll let you know.': '✓ मैंने {name} से पूछ लिया। तारीख तभी बदलेगी जब वे हाँ कहेंगे, और मैं आपको बता दूँगा।',
   '{name} already got a reminder today.': '{name} को आज पहले ही याद दिलाया जा चुका है।',
+  "Shelf doesn't send reminders on Shabbat, so {name} gets it when Shabbat is over.": "Shelf शब्बात पर रिमाइंडर नहीं भेजता, इसलिए {name} को यह शब्बात खत्म होने पर मिलेगा।",
   'I can\'t reach {name} right now, so it\'s best to ask them yourself.': 'अभी मैं {name} तक नहीं पहुँच पा रहा, इसलिए बेहतर है कि आप खुद पूछ लें।',
   '✓ I sent {name} a reminder.': '✓ मैंने {name} को याद दिला दिया।',
   '✓ I told {name} it\'s a yes. Once you\'ve handed over the book, tell me and I\'ll mark it as lent.': '✓ मैंने {name} को हाँ कह दी। किताब देने के बाद मुझे बताएँ, मैं उसे उधार दी हुई दर्ज कर दूँगा।',

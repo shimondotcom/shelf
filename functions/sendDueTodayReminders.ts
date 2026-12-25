@@ -5,6 +5,7 @@ import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { depositNote } from "./shared/deposits.ts";
 import { alsoEmail, channelNote, hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 import { personName } from "./shared/groups.ts";
+import { reminderRun } from "./shared/shabbat.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -31,7 +32,10 @@ async function sendEmail({ to, subject, html }) {
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
-    const todayStr = new Date().toISOString().split('T')[0];
+    const run = await reminderRun(api, req, 'sendDueTodayReminders');
+    // Kept over Shabbat until the next day: "due today" isn't true any more.
+    if (run.late) return Response.json({ sent: 0, skipped: 'the day has passed' });
+    const todayStr = run.now.toISOString().split('T')[0];
     const appUrl = Deno.env.get("APP_URL") || 'https://shelf.is';
 
     const allBooks = await api.asServiceRole.entities.Book.list();
@@ -49,14 +53,15 @@ Deno.serve(async (req) => {
     for (const book of dueToday) {
       const lib = libraryMap[book.library_id];
       const lenderEmail = book.owner_email || lib?.owner_email;
-      const alerted = await sendAlert(api, book.borrower_email, 'due_today', [book.title, book.owner_name || lib?.owner_name || 'a friend'],
+      const tellBorrower = !(await run.skip(book.borrower_email));
+      const alerted = tellBorrower && await sendAlert(api, book.borrower_email, 'due_today', [book.title, book.owner_name || lib?.owner_name || 'a friend'],
         { key: `due_today:${book.id}:${book.due_date}` });
 
       // Borrower: it's due today — return it or ask for more time.
       const kit = emailKit(await emailLang(api, book.borrower_email, lenderEmail));
       const { t, subjectLine, renderEmail, greeting, bookCard, signoff } = kit;
       const lenderName = book.owner_name || lib?.owner_name || t("your friend");
-      if (await alsoEmail(api, book.borrower_email, alerted)) await sendEmail({
+      if (tellBorrower && await alsoEmail(api, book.borrower_email, alerted)) await sendEmail({
         to: book.borrower_email,
         subject: subjectLine(t("\"{title}\" is due back today", { title: book.title })),
         html: renderEmail({
@@ -78,10 +83,10 @@ Deno.serve(async (req) => {
           footerNote: channelNote(t, alerted),
         }),
       }).catch((e) => console.error(`Borrower due-today email failed for book ${book.id}`, e?.message));
-      sent++;
+      if (tellBorrower) sent++;
 
       // Lender: your book is due back today.
-      if (hasInbox(lenderEmail)) {
+      if (hasInbox(lenderEmail) && !(await run.skip(lenderEmail))) {
         const kit = emailKit(await emailLang(api, lenderEmail));
         const { t, subjectLine, renderEmail, greeting, bookCard } = kit;
         const lenderName = book.owner_name || lib?.owner_name || t("your friend");
