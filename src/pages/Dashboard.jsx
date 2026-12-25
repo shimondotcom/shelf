@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, BookOpen, User, ShieldCheck, Bell, MapPin, Home, Building, Plane, School } from "lucide-react";
+import { BookOpen, User, ShieldCheck, Bell, MapPin, Home, Building, Plane, School } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -327,15 +327,10 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Lending, opened from My shelf: requests, books lent out, and books borrowed, in one place */}
+        {/* Lending: requests, books lent out, and books borrowed, in one place */}
         {!loading && activeTab === "lending" && (
           <div className="space-y-6">
-            <div>
-              <Link to="/dashboard?tab=my-library" className="inline-flex items-center gap-1.5 py-1 text-sm text-muted-foreground hover:text-foreground">
-                <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> {t("My shelf")}
-              </Link>
-              <h1 className="font-fraunces text-2xl font-medium">{t("Lending")}</h1>
-            </div>
+            <h1 className="font-fraunces text-2xl font-medium">{t("Lending")}</h1>
 
             <section className="space-y-3">
               <h2 className="font-fraunces text-xl font-medium">{t("Borrow requests")}</h2>
