@@ -75,6 +75,14 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. {{1}} can't give you more time with \"{{2}}\". It's still due back on {{3}}, as agreed.",
     he: "היי, כאן דיואי מ-Shelf. הבקשה שלכם לעוד זמן עם \"{{2}}\" לא אושרה על ידי {{1}}. מועד ההחזרה נשאר {{3}}, כפי שסוכם.",
   },
+  // A book someone asked Dewey to look out for (sendWishAlerts).
+  wish_found: {
+    version: 1,
+    samples: ["Piranesi", "Noa Levi", "wish"],
+    buttons: [["wish:ask:{{3}}", { en: "Ask to borrow", he: "לבקש לשאול" }]],
+    en: "Hi, it's Dewey from Shelf. You asked me to look out for \"{{1}}\", and {{2}} has it to lend. Want me to ask to borrow it?",
+    he: "היי, כאן דיואי מ-Shelf. ביקשתם שאחפש בשבילכם את \"{{1}}\", והספר נמצא אצל {{2}} ופנוי להשאלה. לבקש אותו בשבילכם?",
+  },
   book_back: {
     version: 1,
     samples: ["Piranesi", "https://shelf.is/book/123"],

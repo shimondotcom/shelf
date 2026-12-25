@@ -13,6 +13,7 @@
 //   watchBook(user, option)             -> optional; tells them when a lent-out copy is back (joinWaitlist)
 
 import { say, sayN } from './lang.js';
+import { wishOffer, saved } from './wishes.js';
 
 const QUESTION = [
   // Hebrew: "למישהו יש את X?", "מי יש לו X", "יש למישהו X", "אני מחפש/ת X", "מחפשת את X"
@@ -93,8 +94,9 @@ export async function handleFind(user, query, deps, state) {
   }
   const lines = [say(lang, 'None of your friends or groups has {name} yet.', { name })];
   if (elsewhere) lines.push(sayN(lang, elsewhere, "{count} other person on Shelf has it. I can't ask them for you yet, but it's coming.", "{count} other people on Shelf have it. I can't ask them for you yet, but it's coming."));
-  else lines.push(say(lang, 'Nobody else on Shelf has it either.'));
-  return { kind: 'find_none', state: { ...state, offer: null }, replies: [lines.join(' ')] };
+  else if (!deps.addWish) lines.push(say(lang, 'Nobody else on Shelf has it either.'));
+  if (deps.addWish) lines.push(say(lang, 'Want me to tell you when one of them does?'));
+  return { kind: 'find_none', state: { ...state, offer: deps.addWish ? wishOffer(query) : null }, replies: [lines.join(' ')] };
 }
 
 // A reply to "Want me to ask to borrow it?": yes, no, or a number.
@@ -118,6 +120,11 @@ export async function handleOffer(user, answer, deps, state) {
   const offer = state.offer;
   // A list of available books stays on offer, so they can ask for several.
   const next = { ...state, offer: offer.browse && offer.options.length > 1 && !answer.no ? offer : null };
+  if (offer.kind === 'wish') {
+    if (answer.no) return { kind: 'offer_no', state: next, replies: ['👍'] };
+    await deps.addWish(user, answer.pick);
+    return { kind: 'wish', state: next, replies: [saved(lang, answer.pick.title)] };
+  }
   if (answer.no) return { kind: 'offer_no', state: next, replies: [say(lang, "OK, I won't ask.")] };
   const o = answer.pick;
   try {

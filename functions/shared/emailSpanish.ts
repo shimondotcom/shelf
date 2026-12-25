@@ -71,6 +71,8 @@ export const messages = {
   "\"{title}\" is available to borrow. Request it before someone else does.": "\"{title}\" está disponible. Pídelo antes de que se te adelanten.",
   "Waitlist": "Lista de espera",
   "Good news: it’s available": "Buenas noticias: está disponible",
+  "{name} has \"{title}\" to lend.": "{name} tiene \"{title}\" para prestar.",
+  "You asked Dewey to look out for this book, and someone you know has it to lend.": "Le pediste a Dewey que estuviera atento a este libro, y alguien que conoces lo tiene para prestar.",
   "A book you were waiting for is now available to borrow.": "Un libro que esperabas ya se puede pedir prestado.",
   "Head to Shelf to request it before someone else does!": "¡Entra en Shelf y pídelo antes de que se te adelanten!",
   "Open Shelf": "Abrir Shelf",

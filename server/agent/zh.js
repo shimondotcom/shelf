@@ -211,7 +211,6 @@ export const ZH = {
   '✓ {name} can keep {title} longer. I let them know.': '✓ {name} 可以多借《{title}》一段时间，我已经通知对方了。',
   'OK, I let {name} know the due date for {title} stays the same.': '好的，我已告诉 {name}，《{title}》的归还日期不变。',
   'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".': '你也可以直接告诉我，比如“我把书给了小丹”、“提醒小山”或“把《人类简史》从我的书架上拿掉”。',
-  'Any time 🤓': '随时效劳 🤓',
   'No borrow requests are waiting for your answer right now.': '目前没有等你答复的借书请求。',
   'I don\'t see {title} among the books you\'re borrowing.': '你借的书里没有《{title}》。',
   'I don\'t see {title} among the books you\'ve lent out.': '你借出的书里没有《{title}》。',
@@ -273,4 +272,14 @@ export const ZH = {
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "你在读什么书？拍张照片发给我，再告诉我读到第几页。",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ 你和 {name} 现在是好友了，可以看到彼此的书。',
   'OK, {name} won\'t see your books.': '好的，{name} 不会看到你的书。',
+
+  // wishes.js, recommend.js
+  "✓ I'll tell you when someone you know has {title}.": "✓ 等你认识的人有了《{title}》，我会告诉你。",
+  "You haven't asked me to look out for any books.": "你还没有请我留意任何书。",
+  "OK, I'm not looking out for {title} anymore.": "好的，我不再留意《{title}》了。",
+  "I'm looking out for:": "我正在留意：",
+  "Want me to tell you when one of them does?": "等他们当中有人有了，要我告诉你吗？",
+  "{title} isn't free anymore. I'll keep looking.": "《{title}》已经借不到了。我会继续留意。",
+  "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "在你可以借的书里没找到合适的。发“书”查看全部。",
+  "📚 From people you know:": "📚 来自你认识的人：",
 };

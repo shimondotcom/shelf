@@ -8,6 +8,7 @@ import { toEnglish } from './words.js';
 import { userLang } from '../shared/emailLanguage.js';
 import { CURRENCIES, currencyFor, money } from '../shared/deposits.js';
 import { signInLink } from './identity.js';
+import { availableBooks } from '../shared/invites.js';
 import { publicName } from '../shared/groups.js';
 
 const STOP = /^(stop|stop all|stop alerts|unsubscribe|עצור|עצרו|הסר|הסירו|די)[.!]*$/i;
@@ -73,6 +74,29 @@ async function handleFriendButton({ user, contact }, { action, connectionId }, {
   }
   const vars = { name: publicName(request.requester_name, 'them') };
   return [action === 'accept' ? say(contact.lang, '✓ You and {name} are friends now, and can see each other\'s books.', vars) : say(contact.lang, 'OK, {name} won\'t see your books.', vars)];
+}
+
+// "Ask to borrow" on a book they asked Dewey to look out for (sendWishAlerts).
+async function handleWishButton({ user, contact }, id, { entities, invoke }) {
+  const wish = await entities.BookWish.get(id).catch(() => null);
+  if (!wish || wish.user_email !== user.email.toLowerCase()) return [say(contact.lang, 'I can\'t find that request anymore.')];
+  const { books } = await availableBooks(entities, user);
+  const book = books.find((b) => b.book_id === wish.book_id);
+  if (!book) {
+    await entities.BookWish.update(wish.id, { found_at: null }); // look for another copy
+    return [say(contact.lang, "{title} isn't free anymore. I'll keep looking.", { title: wish.title })];
+  }
+  try {
+    const { data } = await invoke('requestBook', {
+      book_id: book.book_id, borrower_name: user.full_name || user.username || 'A Shelf member', borrower_email: user.email,
+      ...(book.source === 'group' && { group_id: book.group_id }),
+    }, { actorEmail: user.email });
+    if (data?.error) throw new Error(data.error);
+  } catch (e) {
+    console.error('agent wish button', e.message);
+    return [say(contact.lang, "Sorry, I couldn't send that: {error}", { error: e.message })];
+  }
+  return [say(contact.lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: say(contact.lang, book.owner), title: book.title.split(':')[0] })];
 }
 
 // "deposit:card:<deposit id>" -> { step, depositId }
@@ -214,6 +238,9 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
 
   const onExtend = extendButton(payload);
   if (onExtend) return handleExtendButton({ user, contact }, onExtend, { entities, invoke });
+
+  const wish = String(payload || '').match(/^wish:ask:([\w-]+)$/);
+  if (wish) return handleWishButton({ user, contact }, wish[1], { entities, invoke });
 
   const button = lendButton(payload);
   if (!button) return null;
