@@ -26,7 +26,6 @@ export const HE = {
   "{books} (the ones marked * in the photo, and {count} I couldn't read at all)": '{books} (אלה שמסומנים ב-* בתמונה, ועוד {count} שלא הצלחתי לקרוא בכלל)',
   "Couldn't identify {which}. A closer photo of the back, sent in HD, would help.": 'לא הצלחתי לזהות: {which}. תמונה קרובה יותר של הגב, ב-HD, תעזור.',
   "Couldn't identify {which}. A closer photo of the backs, sent in HD, would help.": 'לא הצלחתי לזהות: {which}. תמונה קרובה יותר של הגבים, ב-HD, תעזור.',
-  'Your shelf: {url}': 'המדף שלכם: {url}',
   // conversation.js: replies to the question
   'Sorry, I didn\'t follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.': 'סליחה, לא הבנתי. אפשר לשאול אותי למי יש ספר מסוים, כמה ספרים יש לכם או אצל מי הספרים שלכם, או לשלוח לי תמונה של ספרים כדי להוסיף אותם.',
   "Sorry, I didn't follow.": 'סליחה, לא הבנתי.',
@@ -36,7 +35,7 @@ export const HE = {
   "I couldn't save {titles}. I'll keep it on the list.": 'לא הצלחתי לשמור את {titles}. אשאיר אותו ברשימה.',
   "I couldn't save {titles}. I'll keep them on the list.": 'לא הצלחתי לשמור את {titles}. אשאיר אותם ברשימה.',
   '{titles} and {count} more': '{titles} ועוד {count}',
-  'All done. Your shelf: {url}': 'סיימנו. המדף שלכם: {url}',
+  '{title} is already on your shelf.': "{title} כבר נמצא על המדף שלכם.",
   // conversation.js: welcome and its two choices
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "היי, אני דיואי 🤓, הספרן של Shelf. אני זוכר באיזה עמוד אתם בכל ספר, ועוזר לחברים ולקבוצות לשאול ספרים זה מזה. איזה ספר אתם קוראים? שלחו לי תמונה שלו וכתבו לי באיזה עמוד אתם.",
   'Find a book': 'למצוא ספר',
@@ -102,7 +101,7 @@ export const HE = {
   'Your old link no longer works.': 'הקישור הישן כבר לא עובד.',
   'Forward this next message to your friends. When someone presses send, you two are connected.': 'העבירו את ההודעה הבאה לחברים. מי ששולח אותה מתחבר אליכם.',
   'That\'s all of them.': 'אלה כולם.',
-  'You\'re not connected to anyone yet. Forward this next message to your friends, and you\'ll see their books as they join.': 'אתם עדיין לא מחוברים לאף אחד. העבירו את ההודעה הבאה לחברים, ותראו את הספרים שלהם כשהם יצטרפו.',
+  'You\'re not connected to anyone yet. Text "invite" to bring in friends.': "אתם עדיין לא מחוברים לאף אחד. כתבו \"להזמין\" כדי לצרף חברים.",
   'Nobody you know has a book free to lend right now. Text "invite" to bring in more friends.': 'לאף אחד מהחברים או מהקבוצות שלכם אין כרגע ספר פנוי. כתבו "להזמין" כדי לצרף עוד חברים.',
   'The join link for {name} is turned off. You can turn it back on from the group\'s page on shelf.is.': 'קישור ההצטרפות ל-{name} כבוי. אפשר להפעיל אותו מחדש בעמוד הקבוצה ב-shelf.is.',
   'Only an admin of {name} can invite people to it.': 'רק מנהלי {name} יכולים להזמין אליה.',
@@ -125,7 +124,7 @@ export const HE = {
   '✓ You and {name} are no longer connected.': '✓ אתם ו-{name} כבר לא מחוברים.',
   '✓ You\'ve left {name}.': '✓ יצאתם מהקבוצה {name}.',
   'You\'re the only admin of {name}. Make someone else an admin on shelf.is first.': 'אתם המנהלים היחידים של {name}. קודם מנו מנהל נוסף ב-shelf.is.',
-  'Want to see what your friends have? Forward this next message to them.': 'רוצים לראות מה יש לחברים שלכם? העבירו להם את ההודעה הבאה.',
+  'Want friends to see your books? Text "invite".': "רוצים שחברים יראו את הספרים שלכם? כתבו \"להזמין\".",
   'A member': 'חבר/ה',
   'your friend': 'החבר/ה שלכם',
   // api/agent/twilio.js
@@ -153,8 +152,8 @@ export const HE = {
   "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Add it to your profile at {url}, then text me a photo of your books.": 'היי, אני דיואי 🤓 מ-Shelf! אני עוד לא מכיר את המספר הזה. הוסיפו אותו לפרופיל שלכם ב-{url}, ואז שלחו לי תמונה של הספרים.',
 
   // Alerts (alerts.js)
-  'I\'ll also message you here when someone asks for one of your books, answers your request, or a book is due back. Text STOP any time to turn that off.': 'אכתוב לכם כאן גם כשמבקשים מכם ספר, כשעונים לבקשה שלכם או כשצריך להחזיר ספר. כדי להפסיק, כתבו "עצור" בכל שלב.',
-  "I keep our chats, with no time limit, so the Shelf team can make me better. They're deleted if you delete your account or ask us to. More about that: {url}": "אני שומר את השיחות שלנו ללא הגבלת זמן, כדי שצוות Shelf יוכל לשפר אותי. הן יימחקו אם תמחקו את החשבון או תבקשו מאיתנו. עוד על זה: {url}",
+  "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "אכתוב לכם כאן כשמבקשים מכם ספר וכשצריך להחזיר. כדי להפסיק, כתבו \"עצור\".",
+  "I keep our chats, with no time limit, so the Shelf team can improve me. They're deleted if you ask us or delete your account. More: {page}": "אני שומר את השיחות שלנו ללא הגבלת זמן, כדי שצוות Shelf יוכל לשפר אותי. הן יימחקו אם תבקשו מאיתנו או תמחקו את החשבון. עוד על זה: {page}",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'בסדר, לא אכתוב יותר ביוזמתי. תמיד אפשר לכתוב לי. כדי לחזור לקבל עדכונים כתבו "התחל".',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'העדכונים חזרו לפעול. אכתוב לכם על בקשות השאלה ועל מועדי החזרה. כדי להפסיק, כתבו "עצור".',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ הודעתי ל-{name} שאישרתם. אחרי שתמסרו את הספר, לחצו "מסרתי את הספר" בעמוד "בהשאלה" ב-Shelf.',

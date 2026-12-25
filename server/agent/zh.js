@@ -26,7 +26,6 @@ export const ZH = {
   "{books} (the ones marked * in the photo, and {count} I couldn't read at all)": '{books}（照片中标 * 的，还有 {count} 本完全看不清）',
   "Couldn't identify {which}. A closer photo of the back, sent in HD, would help.": '没能认出{which}。请靠近封底再拍一张，用高清发送，会有帮助。',
   "Couldn't identify {which}. A closer photo of the backs, sent in HD, would help.": '没能认出{which}。请靠近封底再拍一张，用高清发送，会有帮助。',
-  'Your shelf: {url}': '你的书架：{url}',
   // conversation.js: replies to the question
   'Sorry, I didn\'t follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.': '抱歉，我没看懂。你可以问我谁有某本书、你有多少本书、你的书在谁那里，或者发一张书的照片给我来添加。',
   "Sorry, I didn't follow.": '抱歉，我没看懂。',
@@ -36,7 +35,7 @@ export const ZH = {
   "I couldn't save {titles}. I'll keep it on the list.": '没能保存 {titles}，我先留在列表里。',
   "I couldn't save {titles}. I'll keep them on the list.": '没能保存 {titles}，我先留在列表里。',
   '{titles} and {count} more': '{titles}，还有 {count} 本',
-  'All done. Your shelf: {url}': '都好了。你的书架：{url}',
+  '{title} is already on your shelf.': "{title} 已经在你的书架上了。",
   // conversation.js: welcome and its two choices
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "你好，我是 Dewey 🤓，Shelf 的图书管理员。我会记住你每本书读到第几页，也帮朋友和群组互相借书。你在读什么书？拍张照片发给我，再告诉我读到第几页。",
   'Find a book': '找一本书',
@@ -102,7 +101,7 @@ export const ZH = {
   'Your old link no longer works.': '你的旧链接已经失效。',
   'Forward this next message to your friends. When someone presses send, you two are connected.': '把下一条消息转发给朋友。对方点发送后，你们就联系上了。',
   'That\'s all of them.': '就这些了。',
-  'You\'re not connected to anyone yet. Forward this next message to your friends, and you\'ll see their books as they join.': '你还没有联系任何人。把下一条消息转发给朋友，他们加入后你就能看到他们的书。',
+  'You\'re not connected to anyone yet. Text "invite" to bring in friends.': "你还没有联系任何人。发“邀请”带朋友进来。",
   'Nobody you know has a book free to lend right now. Text "invite" to bring in more friends.': '你认识的人现在没有可以借出的书。发“邀请”带更多朋友进来。',
   'The join link for {name} is turned off. You can turn it back on from the group\'s page on shelf.is.': '{name} 的加入链接已关闭。你可以在 shelf.is 的群组页面重新打开。',
   'Only an admin of {name} can invite people to it.': '只有 {name} 的管理员可以邀请别人。',
@@ -125,7 +124,7 @@ export const ZH = {
   '✓ You and {name} are no longer connected.': '✓ 你和 {name} 已不再是朋友。',
   '✓ You\'ve left {name}.': '✓ 你已退出 {name}。',
   'You\'re the only admin of {name}. Make someone else an admin on shelf.is first.': '你是 {name} 唯一的管理员。请先在 shelf.is 上让别人也成为管理员。',
-  'Want to see what your friends have? Forward this next message to them.': '想看看朋友们有什么书吗？把下一条消息转发给他们。',
+  'Want friends to see your books? Text "invite".': "想让朋友看到你的书吗？发“邀请”。",
   'A member': '一位成员',
   'your friend': '你的朋友',
   // api/agent/twilio.js
@@ -153,8 +152,8 @@ export const ZH = {
   "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Add it to your profile at {url}, then text me a photo of your books.": '你好，我是 Shelf 的 Dewey 🤓！我还不认识这个号码。请在 {url} 把它加到你的个人资料里，然后给我发一张书的照片。',
 
   // Alerts (alerts.js)
-  'I\'ll also message you here when someone asks for one of your books, answers your request, or a book is due back. Text STOP any time to turn that off.': '有人向你借书、答复你的申请，或者书该还了，我也会在这里告诉你。随时发 STOP 就能关闭。',
-  "I keep our chats, with no time limit, so the Shelf team can make me better. They're deleted if you delete your account or ask us to. More about that: {url}": "我会无限期保存我们的聊天，以便 Shelf 团队改进我。如果你删除账号或向我们提出要求，这些聊天会被删除。了解更多：{url}",
+  "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "有人向你借书或书该还时，我会在这里告诉你。发 STOP 就能关闭。",
+  "I keep our chats, with no time limit, so the Shelf team can improve me. They're deleted if you ask us or delete your account. More: {page}": "我会无限期保存我们的聊天，以便 Shelf 团队改进我。如果你向我们提出要求或删除账号，这些聊天会被删除。了解更多：{page}",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': '好的，我不会再主动给你发消息。你随时可以给我发消息。发 START 重新开启提醒。',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': '提醒已重新开启。借书申请和归还日期我都会告诉你。发 STOP 可以关闭。',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ 我已告诉 {name} 你同意了。把书交给对方后，请在 Shelf 主页把它标记为已借出。',

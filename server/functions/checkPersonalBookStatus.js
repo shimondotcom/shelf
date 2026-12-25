@@ -41,7 +41,7 @@ function buildEmail({ recipientName, book, kit }) {
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
-    const personalBooks = await api.asServiceRole.entities.Book.filter({ status: "personal" });
+    const personalBooks = (await api.asServiceRole.entities.Book.filter({ status: "personal" })).filter((b) => !b.only_me);
     const cutoff = Date.now() - STALE_DAYS * 24 * 60 * 60 * 1e3;
     const stale = personalBooks.filter((b) => {
       const updated = parseUTC(b.status_updated_at || b.updated_date);

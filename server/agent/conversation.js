@@ -191,6 +191,15 @@ function compose(parts, pending, lang) {
   return [text, ...q].filter(Boolean);
 }
 
+// How many books they have now: "You have 21 books on your shelf."
+export const shelfCount = (lang, count) => sayN(lang, count, '📚 You have {count} book on your shelf.', '📚 You have {count} books on your shelf.').replace(/^📚 /, '');
+
+// Adds a line to the last reply, so one event stays one message.
+function addLine(replies, line) {
+  const last = replies.at(-1);
+  return [...replies.slice(0, -1), typeof last === 'string' ? `${last}\n\n${line}` : { ...last, text: `${last.text}\n\n${line}` }];
+}
+
 async function lookupAll(guesses, user, deps) {
   const results = new Array(guesses.length).fill(null);
   const byIsbn = deps.lookupIsbn ? guesses.map((g, i) => [i, validIsbn(g.isbn)]).filter(([, isbn]) => isbn) : [];
@@ -297,10 +306,12 @@ export async function handlePhoto(user, images, deps, state) {
   const addedBare = added.filter((b) => b.needs_isbn);
   const lines = [];
   const titles = (books) => books.map((b) => short(b.title)).join(', ');
-  if (addedFull.length) lines.push(sayN(lang, addedFull.length, '✓ Added {count} book: {titles}.', '✓ Added {count} books: {titles}.', { titles: titles(addedFull) }));
+  if (addedFull.length === 1) lines.push(say(lang, '✓ Added {titles}.', { titles: titles(addedFull) }));
+  else if (addedFull.length) lines.push(sayN(lang, addedFull.length, '✓ Added {count} book: {titles}.', '✓ Added {count} books: {titles}.', { titles: titles(addedFull) }));
   if (addedBare.length) lines.push(say(lang, '✓ Added {titles} from the photo (no catalogue details yet; a photo of the back fills them in).', { titles: titles(addedBare) }));
   if (filled.length) lines.push(say(lang, '✓ Filled in details for {titles}.', { titles: titles(filled) }));
-  if (dupes.length) lines.push(say(lang, 'Skipped {count} already on your shelf.', { count: dupes.length }));
+  if (dupes.length === 1 && found.length === 1) lines.push(say(lang, '{title} is already on your shelf.', { title: short(dupes[0].title) }));
+  else if (dupes.length) lines.push(say(lang, 'Skipped {count} already on your shelf.', { count: dupes.length }));
   const total = unknown.length + unreadable;
   if (total) {
     const starred = marked ? unknown.filter((g) => g.box).length : 0;
@@ -310,10 +321,12 @@ export async function handlePhoto(user, images, deps, state) {
     if (starred) which = starred === total ? say(lang, starred === 1 ? 'the book marked * in the photo' : 'the books marked * in the photo') : say(lang, "{books} (the ones marked * in the photo, and {count} I couldn't read at all)", { books: nBooks, count: total - starred });
     lines.push(say(lang, total === 1 ? "Couldn't identify {which}. A closer photo of the back, sent in HD, would help." : "Couldn't identify {which}. A closer photo of the backs, sent in HD, would help.", { which }));
   }
-  const shelf = !pending.length && (added.length || filled.length) ? say(lang, 'Your shelf: {url}', { url: deps.shelfUrl(user) }) : '';
-  const replies = compose([lines.join('\n'), shelf], pending, lang);
+  // No link to the shelf: WhatsApp turns every link into a big card. Texting "link" gets one.
+  const owned = deps.existingBooks ? existing.length + added.length : null;
+  if (added.length && !pending.length && owned) lines[0] += ` ${shelfCount(lang, owned)}`;
+  const replies = compose([lines.join('\n')], pending, lang);
   if (marked) replies[0] = { text: replies[0], image: marked };
-  return { state: { ...state, pending, recent_dupes: dupes }, replies, added: added.length };
+  return { state: { ...state, pending, recent_dupes: dupes }, replies, added: added.length, owned };
 }
 
 // Free-form replies ("the second one is X", a voice note) go through the LLM when
@@ -340,13 +353,15 @@ async function readReply(text, pending, dupes, deps) {
   return actions.length ? actions : null;
 }
 
+const notFollowed = (lang) => say(lang, "Sorry, I didn't follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.");
+
 export async function handleConfirmation(user, text, deps, state) {
   const lang = user.lang;
   const pending = state.pending || [];
   const dupes = state.recent_dupes || [];
   const actions = await readReply(text, pending, dupes, deps);
   if (!actions) {
-    if (!pending.length) return { state, kind: 'unclear', replies: [say(lang, "Sorry, I didn't follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.")] };
+    if (!pending.length) return { state, kind: 'unclear', replies: [notFollowed(lang)] };
     return { state, kind: 'unclear', replies: compose([say(lang, "Sorry, I didn't follow.")], pending, lang) };
   }
 
@@ -388,9 +403,10 @@ export async function handleConfirmation(user, text, deps, state) {
   if (added.length) parts.push(say(lang, '✓ Added {titles}.', { titles: added.map((b) => short(b.title)).join(', ') }));
   if (skipped && !added.length) parts.push(say(lang, skipped === 1 ? 'Skipped that one.' : 'Skipped those.'));
   if (failed.length) parts.push(say(lang, failed.length === 1 ? "I couldn't save {titles}. I'll keep it on the list." : "I couldn't save {titles}. I'll keep them on the list.", { titles: list(failed, lang) }));
-  if (!leftover.length) parts.push(say(lang, 'All done. Your shelf: {url}', { url: deps.shelfUrl(user) }));
+  const owned = added.length && deps.existingBooks ? (await deps.existingBooks(user)).length : null;
+  if (owned && !leftover.length) parts[0] += ` ${shelfCount(lang, owned)}`;
 
-  return { state: { ...state, pending: leftover, recent_dupes: dupes.filter((d) => !copies.includes(d)) }, replies: compose(parts, leftover, lang), added: added.length };
+  return { state: { ...state, pending: leftover, recent_dupes: dupes.filter((d) => !copies.includes(d)) }, replies: compose(parts, leftover, lang), added: added.length, owned };
 }
 
 // One photo of the book they're reading (reading.js), or books for their shelf.
@@ -447,17 +463,20 @@ async function findIntro(user, deps, state) {
   const { alone } = deps.availableBooks ? await deps.availableBooks(user, {}).catch(() => ({})) : {};
   if (alone) {
     // Nobody to borrow from yet: a search still says how many people on Shelf have it.
-    return { state: r.state, replies: [
+    return { state: r.state, replies: [[
       `${ask} ${say(lang, "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.")}`,
       say(lang, 'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.'),
-    ] };
+    ].join('\n\n')] };
   }
   const list = r.replies[0] || '';
   return { state: r.state, replies: [list.startsWith('📚') ? `${ask}\n\n${say(lang, 'Or pick one of these:')}\n${list}` : `${ask}\n\n${list}`, ...r.replies.slice(1)] };
 }
 
+// Past this many books, they know their way around: no more tips.
+const FEW_BOOKS = 12;
+
 // After one path, offer the other, once each.
-const offerLend = (lang) => say(lang, 'Have books of your own to lend? Text "lend" whenever you like.');
+export const offerLend = (lang) => say(lang, 'Have books of your own to lend? Text "lend" whenever you like.');
 const offerFind = (lang) => say(lang, 'Looking for something to read? Text "find" and a title, or "books" to see what you can borrow.');
 
 const help = (lang, tasks) => [
@@ -601,7 +620,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     out = { state, kind: 'link', replies: [say(lang, "Here's your shelf on the web (the link signs you in, so don't share it): {url}", { url: await deps.signInLink(user) })] };
   } else if (said && (state.pending?.length || state.recent_dupes?.length)) out = await handleConfirmation(user, written, deps, state);
   else if (audio && !heard) out = { state, kind: 'unheard', replies: [say(lang, "Sorry, I couldn't make out that voice note. Try again, or type it.")] };
-  else out = { state, kind: !said || HELP.test(said) ? 'help' : 'unclear', replies: [help(lang, !!deps.doTask)] };
+  else if (!said || HELP.test(said)) out = { state, kind: 'help', replies: [help(lang, !!deps.doTask)] };
+  else out = { state, kind: 'unclear', replies: [notFollowed(lang)] };
   // Not an answer about the photo after all.
   if (out.kind === 'unclear' && !understood && !known && deps.classify && severalWords && await understand(written)) {
     out = doing ? await doing() : command ? await handleCommand(user, command, deps, state, { isNew }) : await handleFind(user, wanted, deps, state);
@@ -611,13 +631,19 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const kind = out.kind || (deposit ? 'deposit' : choice ? choice.replace('dewey:', '') : command ? command.type : images.length ? 'photo'
     : state.pending?.length || state.recent_dupes?.length ? 'confirm' : 'chat');
   const added = !!out.added;
-  if (out.added && !out.state.pending?.length) {
+  // One tip at most, in the same message, and only while they're getting started.
+  const starting = (out.owned ?? 0) <= FEW_BOOKS;
+  if (out.added && starting && !out.state.pending?.length) {
     const nudge = await inviteNudge(user, deps, out.state).catch((e) => { console.error('agent inviteNudge', e.message); return null; });
-    if (nudge) out = { state: nudge.state, replies: [...out.replies, ...nudge.replies] };
-    else if (out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: [...out.replies, offerFind(lang)] };
+    if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };
+    else if (out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: addLine(out.replies, offerFind(lang)) };
   }
-  // They came to find a book and asked someone for one: now offer lending, once.
-  if (out.asked && !out.state.picked_lend && !out.state.offered_lend) out = { state: { ...out.state, offered_lend: true }, replies: [...out.replies, offerLend(lang)] };
+  // They came to find a book and asked someone for one: now offer lending, once, unless
+  // they have books here already.
+  if (out.asked && !out.state.picked_lend && !out.state.offered_lend) {
+    const books = deps.existingBooks ? await deps.existingBooks(user) : [];
+    if (!books.length) out = { state: { ...out.state, offered_lend: true }, replies: addLine(out.replies, offerLend(lang)) };
+  }
   await deps.saveState(user, { ...out.state, updated_at: new Date().toISOString() });
   if (deps.record) {
     await deps.record(user, { kind, text: written, wanted: kind === 'find_none' ? wanted?.title : '', photos: images.length, voice: !!audio, replies: out.replies });
