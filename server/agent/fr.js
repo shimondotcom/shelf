@@ -265,8 +265,6 @@ export const FR = {
   "📖 You're reading {title}. What page are you on?": "📖 Vous lisez {title}. À quelle page êtes-vous ?",
   "I thought it had {pages} pages. How many does yours have?": "Je pensais qu'il avait {pages} pages. Combien en a le vôtre ?",
   "How many pages does it have?": "Combien de pages a-t-il ?",
-  "{count} page since last time.": "{count} page depuis la dernière fois.",
-  "{count} pages since last time.": "{count} pages depuis la dernière fois.",
   "Did you finish it?": "Vous l'avez fini ?",
   "Is it your own copy? I can put it on your shelf.": "C'est votre exemplaire ? Je peux l'ajouter à votre étagère.",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "Quel livre lisez-vous ? Envoyez-m'en une photo et dites-moi à quelle page vous êtes.",
@@ -285,4 +283,14 @@ export const FR = {
   "Sure! I'll write in English. I always answer in the language you write in.": "Bien sûr ! Je vous écris en français. Je réponds toujours dans la langue où vous m'écrivez.",
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "Désolé ! Je vous écris en français. Je réponds toujours dans la langue où vous m'écrivez.",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "Je réponds dans la langue où vous m'écrivez : anglais, hébreu, arabe, espagnol, français, allemand, hindi, portugais ou chinois. Laquelle préférez-vous ?",
+
+  // Cheering on someone who read further (reading.js)
+  "Nice job!": "Bravo !",
+  "Way to go!": "Beau travail !",
+  "Look at you go!": "Quel rythme !",
+  "Well done!": "Bien joué !",
+  "You're on a roll!": "Vous êtes sur votre lancée !",
+  "Love it!": "J'adore !",
+  "{count} more page": "{count} page de plus",
+  "{count} more pages": "{count} pages de plus",
 };

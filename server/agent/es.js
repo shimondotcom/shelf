@@ -265,8 +265,6 @@ export const ES = {
   "📖 You're reading {title}. What page are you on?": "📖 Estás leyendo {title}. ¿En qué página vas?",
   "I thought it had {pages} pages. How many does yours have?": "Creía que tenía {pages} páginas. ¿Cuántas tiene el tuyo?",
   "How many pages does it have?": "¿Cuántas páginas tiene?",
-  "{count} page since last time.": "{count} página desde la última vez.",
-  "{count} pages since last time.": "{count} páginas desde la última vez.",
   "Did you finish it?": "¿Lo has terminado?",
   "Is it your own copy? I can put it on your shelf.": "¿Es tuyo? Puedo ponerlo en tu estante.",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "¿Qué libro estás leyendo? Mándame una foto y dime en qué página vas.",
@@ -285,4 +283,14 @@ export const ES = {
   "Sure! I'll write in English. I always answer in the language you write in.": "¡Claro! Te escribo en español. Siempre respondo en el idioma en que me escribes.",
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "¡Perdona! Te escribo en español. Siempre respondo en el idioma en que me escribes.",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "Respondo en el idioma en que me escribes: inglés, hebreo, árabe, español, francés, alemán, hindi, portugués o chino. ¿Cuál prefieres?",
+
+  // Cheering on someone who read further (reading.js)
+  "Nice job!": "¡Muy bien!",
+  "Way to go!": "¡Así se hace!",
+  "Look at you go!": "¡Vaya ritmo!",
+  "Well done!": "¡Buen trabajo!",
+  "You're on a roll!": "¡Estás en racha!",
+  "Love it!": "¡Me encanta!",
+  "{count} more page": "{count} página más",
+  "{count} more pages": "{count} páginas más",
 };

@@ -265,8 +265,6 @@ export const HI = {
   "📖 You're reading {title}. What page are you on?": "📖 आप {title} पढ़ रहे हैं। आप किस पेज पर हैं?",
   "I thought it had {pages} pages. How many does yours have?": "मुझे लगा इसमें {pages} पेज हैं। आपकी किताब में कितने हैं?",
   "How many pages does it have?": "इसमें कितने पेज हैं?",
-  "{count} page since last time.": "पिछली बार से {count} पेज।",
-  "{count} pages since last time.": "पिछली बार से {count} पेज।",
   "Did you finish it?": "क्या आपने इसे पूरा पढ़ लिया?",
   "Is it your own copy? I can put it on your shelf.": "क्या यह आपकी अपनी किताब है? मैं इसे आपकी शेल्फ़ पर रख सकता हूँ।",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "आप कौन सी किताब पढ़ रहे हैं? मुझे उसकी फ़ोटो भेजिए और बताइए कि आप किस पेज पर हैं।",
@@ -285,4 +283,14 @@ export const HI = {
   "Sure! I'll write in English. I always answer in the language you write in.": "ज़रूर! मैं हिंदी में लिखूँगा। आप जिस भाषा में लिखते हैं, मैं उसी में जवाब देता हूँ।",
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "माफ़ कीजिए! मैं हिंदी में लिखूँगा। आप जिस भाषा में लिखते हैं, मैं उसी में जवाब देता हूँ।",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "आप जिस भाषा में लिखते हैं, मैं उसी में जवाब देता हूँ: अंग्रेज़ी, हिब्रू, अरबी, स्पेनिश, फ़्रेंच, जर्मन, हिंदी, पुर्तगाली या चीनी। आपको कौन सी चाहिए?",
+
+  // Cheering on someone who read further (reading.js)
+  "Nice job!": "शाबाश!",
+  "Way to go!": "बहुत बढ़िया!",
+  "Look at you go!": "क्या रफ़्तार है!",
+  "Well done!": "बहुत ख़ूब!",
+  "You're on a roll!": "ऐसे ही पढ़ते रहिए!",
+  "Love it!": "मज़ा आ गया!",
+  "{count} more page": "{count} पेज और",
+  "{count} more pages": "{count} पेज और",
 };

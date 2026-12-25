@@ -265,8 +265,6 @@ export const AR = {
   "📖 You're reading {title}. What page are you on?": "📖 تقرأ {title}. في أي صفحة أنت؟",
   "I thought it had {pages} pages. How many does yours have?": "ظننت أن عدد صفحاته {pages}. كم صفحة في نسختك؟",
   "How many pages does it have?": "كم عدد صفحاته؟",
-  "{count} page since last time.": "صفحة واحدة منذ آخر مرة.",
-  "{count} pages since last time.": "الصفحات منذ آخر مرة: {count}.",
   "Did you finish it?": "هل أنهيته؟",
   "Is it your own copy? I can put it on your shelf.": "هل هذه نسختك؟ يمكنني إضافتها إلى رفك.",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "ما الكتاب الذي تقرؤه؟ أرسل لي صورة له وأخبرني في أي صفحة أنت.",
@@ -285,4 +283,14 @@ export const AR = {
   "Sure! I'll write in English. I always answer in the language you write in.": "بالتأكيد! سأكتب لك بالعربية. أجيب دائمًا باللغة التي تكتب بها.",
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "عذرًا على ذلك! سأكتب لك بالعربية. أجيب دائمًا باللغة التي تكتب بها.",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "أجيب باللغة التي تكتب بها: الإنجليزية أو العبرية أو العربية أو الإسبانية أو الفرنسية أو الألمانية أو الهندية أو البرتغالية أو الصينية. أيها تفضّل؟",
+
+  // Cheering on someone who read further (reading.js)
+  "Nice job!": "أحسنت!",
+  "Way to go!": "رائع!",
+  "Look at you go!": "يا له من تقدّم!",
+  "Well done!": "عمل ممتاز!",
+  "You're on a roll!": "استمر هكذا!",
+  "Love it!": "جميل جدًا!",
+  "{count} more page": "صفحة إضافية واحدة",
+  "{count} more pages": "عدد الصفحات الإضافية: {count}",
 };

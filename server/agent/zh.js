@@ -265,8 +265,6 @@ export const ZH = {
   "📖 You're reading {title}. What page are you on?": "📖 你正在读《{title}》。读到第几页了？",
   "I thought it had {pages} pages. How many does yours have?": "我以为它有 {pages} 页。你那本有多少页？",
   "How many pages does it have?": "它有多少页？",
-  "{count} page since last time.": "比上次多读了 {count} 页。",
-  "{count} pages since last time.": "比上次多读了 {count} 页。",
   "Did you finish it?": "读完了吗？",
   "Is it your own copy? I can put it on your shelf.": "这本是你自己的吗？我可以放到你的书架上。",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "你在读什么书？拍张照片发给我，再告诉我读到第几页。",
@@ -285,4 +283,14 @@ export const ZH = {
   "Sure! I'll write in English. I always answer in the language you write in.": "好的！我用中文回复。你用什么语言写，我就用什么语言回答。",
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "抱歉！我用中文回复。你用什么语言写，我就用什么语言回答。",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "你用什么语言写，我就用什么语言回答：英语、希伯来语、阿拉伯语、西班牙语、法语、德语、印地语、葡萄牙语或中文。你想用哪一种？",
+
+  // Cheering on someone who read further (reading.js)
+  "Nice job!": "真棒！",
+  "Way to go!": "干得漂亮！",
+  "Look at you go!": "进展神速！",
+  "Well done!": "做得好！",
+  "You're on a roll!": "势头正好！",
+  "Love it!": "太喜欢了！",
+  "{count} more page": "又读了 {count} 页",
+  "{count} more pages": "又读了 {count} 页",
 };

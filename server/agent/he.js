@@ -265,8 +265,6 @@ export const HE = {
   "📖 You're reading {title}. What page are you on?": "📖 אתם קוראים את {title}. באיזה עמוד אתם?",
   "I thought it had {pages} pages. How many does yours have?": "חשבתי שיש בו {pages} עמודים. כמה יש בעותק שלכם?",
   "How many pages does it have?": "כמה עמודים יש בו?",
-  "{count} page since last time.": "עמוד אחד מאז הפעם הקודמת.",
-  "{count} pages since last time.": "{count} עמודים מאז הפעם הקודמת.",
   "Did you finish it?": "סיימתם אותו?",
   "Is it your own copy? I can put it on your shelf.": "זה העותק שלכם? אני יכול להוסיף אותו למדף שלכם.",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "איזה ספר אתם קוראים? שלחו לי תמונה שלו וכתבו לי באיזה עמוד אתם.",
@@ -285,4 +283,14 @@ export const HE = {
   "Sure! I'll write in English. I always answer in the language you write in.": "בטח! אכתוב לכם בעברית. אני תמיד עונה בשפה שבה כותבים לי.",
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "סליחה על הבלבול! אכתוב לכם בעברית. אני תמיד עונה בשפה שבה כותבים לי.",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "אני עונה בשפה שבה כותבים לי: אנגלית, עברית, ערבית, ספרדית, צרפתית, גרמנית, הינדי, פורטוגזית או סינית. מה תעדיפו?",
+
+  // Cheering on someone who read further (reading.js)
+  "Nice job!": "כל הכבוד!",
+  "Way to go!": "יפה מאוד!",
+  "Look at you go!": "איזה קצב!",
+  "Well done!": "מעולה!",
+  "You're on a roll!": "המשיכו ככה!",
+  "Love it!": "איזה יופי!",
+  "{count} more page": "עוד עמוד אחד",
+  "{count} more pages": "עוד {count} עמודים",
 };
