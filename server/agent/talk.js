@@ -10,6 +10,11 @@ const HOUR = 3600000;
 const DAY = 24 * HOUR;
 const TURNS = 15;
 
+// After this long, a message starts a new conversation: a "good morning" isn't about last
+// night's octopuses. What was said is still known, for when they refer back to it.
+const BREAK = 2 * HOUR;
+export const longBreak = (since, now = Date.now()) => !!since && now - new Date(since).getTime() >= BREAK;
+
 const OUTCOME = {
   recommend: 'suggested books their friends can lend',
   books: 'listed some of the books they can borrow',

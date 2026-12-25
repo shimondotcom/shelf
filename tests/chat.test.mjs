@@ -78,6 +78,14 @@ test('the answer is plain text without links, and the model knows the rules', as
   assert.match(prompt, /Them: hi\nDewey: hello/);
 });
 
+test('after hours away he starts fresh, unless they reply to an earlier message', async () => {
+  let prompt;
+  const llm = { llm: async (q) => { prompt = q.prompt; return 'Hi!'; } };
+  const now = Date.now();
+  const ask = async (hours, more) => { await converse('good morning to you', { lang: 'en', when: '', now, talk: [{ q: 'octopus facts', a: 'Three hearts.', at: now - hours * 3600000 }], ...more }, llm); return /this is a new conversation/.test(prompt); };
+  assert.deepEqual([await ask(5), await ask(0.1), await ask(5, { quote: { q: 'octopus facts' } })], [true, false, false]);
+});
+
 test('"who has that?" after talking about a book is that book', async () => {
   const { askedFor } = await import('../server/agent/find.js');
   for (const t of ['who has that?', 'who has it', 'does anyone have this one?', 'who has the first one?']) assert.equal(askedFor(t), null, t);

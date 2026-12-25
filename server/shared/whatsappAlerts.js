@@ -38,7 +38,7 @@ let knownAt = 0;
 async function findTemplate(name) {
   if (!known || !known[name]?.approved && Date.now() - knownAt > 10 * 60 * 1e3) {
     const { contents = [] } = await twilioContent("GET", "/ContentAndApprovals?PageSize=500");
-    known = Object.fromEntries(contents.map((c) => [c.friendly_name, { sid: c.sid, approved: c.approval_requests?.status === "approved" }]));
+    known = Object.fromEntries(contents.map((c) => [c.friendly_name, { sid: c.sid, approved: c.approval_requests?.status === "approved", marketing: /marketing/i.test(c.approval_requests?.category || "") }]));
     knownAt = Date.now();
   }
   return known[name] || null;
@@ -66,6 +66,7 @@ async function sendTemplate(contact, kind, values) {
   }
   if (!sid) throw new Error(`template ${templateName(kind, lang)} isn't set up in Twilio`);
   if (!found?.approved && !inSession(contact)) throw new Error(`template ${templateName(kind, lang)} isn't approved yet`);
+  if (found?.approved && found.marketing && /^whatsapp:\+1/.test(contact.address)) throw new Error(`template ${templateName(kind, lang)} is marketing, not delivered to +1 numbers`);
   const vars = Object.fromEntries(list.map((v, i) => {
     const inButton = TEMPLATES[kind].buttons?.some(([id]) => id.includes(`{{${i + 1}}}`));
     return [String(i + 1), inButton ? String(v) : cleanVar(v, lang)];

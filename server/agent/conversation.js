@@ -53,7 +53,7 @@ import { handleIdea } from './ideas.js';
 import { WEEKLY_LIST } from './newBooks.js';
 import { handleChat } from './chat.js';
 import { answerForget, askForget, readForget } from './memory.js';
-import { noteTurn, readQuote, talkSoFar } from './talk.js';
+import { longBreak, noteTurn, readQuote, talkSoFar } from './talk.js';
 import { forAdults, saysAdult, saysUnderage, sorryAdult } from './age.js';
 import { isAdult, notHere } from './persona.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
@@ -479,13 +479,13 @@ const WANTS_LINK = /^(link|web|website|site|login|log in|sign in|my shelf|shelf|
 
 // "Hi Dewey" / "היי דיואי": a greeting, which gets the welcome rather than help.
 const HELP = /^(?:help|menu|\?+|what can you do|עזרה|תפריט|מה אתה יודע לעשות)[?.! ]*$/i;
-const GREETING = /^(hi|hey|hello|hiya|shalom|היי|הי|שלום|אהלן|הלו)(\s+(dewey|there|דיואי))?[\s!.?🤓👋]*$/i;
+const GREETING = /^(hi|hey|hello|hiya|shalom|(?:good )?(?:morning|afternoon|evening)|היי|הי|שלום|אהלן|הלו|בוקר טוב|צהריים טובים|ערב טוב)(,?\s+(dewey|there|again|דיואי))?[\s!.?🤓👋☀️☕]*$/iu;
 
 // "find" and "lend", offered to someone who isn't reading anything (reading.js). The ids
 // are the buttons of older welcomes, which people can still tap.
 export const MENU = [
-  { id: 'dewey:find', re: /^(?:find(?: a)?(?: book)?|find a book to (?:borrow|read)|borrow(?: a book)?|search|look for a book|למצוא|למצוא ספר|לחפש|לחפש ספר|חיפוש|לשאול ספר|מצא ספר)[.!? ]*$/i },
-  { id: 'dewey:lend', re: /^(?:lend(?: my books)?|lend books|share(?: my books)?|add(?: my)? books|להשאיל(?: ספרים| את הספרים שלי)?|להוסיף ספרים|לשתף ספרים)[.!? ]*$/i },
+  { id: 'dewey:find', re: /^(?:find(?: a)?(?: book)?|find a book to (?:borrow|read)|borrow(?: (?:a book|one))?|search|look for a book|למצוא|למצוא ספר|לחפש|לחפש ספר|חיפוש|לשאול ספר|מצא ספר)[.!? ]*$/i },
+  { id: 'dewey:lend', re: /^(?:lend(?: (?:my books|a book|one))?|lend books|share(?: (?:my books|a book|one|books))?|add(?: my)? books|להשאיל(?: ספרים| את הספרים שלי)?|להוסיף ספרים|לשתף ספרים)[.!? ]*$/i },
 ];
 const menuChoice = (said, payload) => (MENU.find((m) => m.id === payload) || MENU.find((m) => m.re.test(said)))?.id || null;
 
@@ -766,7 +766,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (onReading) out = await handleReading(user, onReading, deps, state, lastRead);
   else if (doing) out = await doing();
   else if (command) out = await handleCommand(user, command, deps, state, { isNew });
-  else if (!isNew && state.updated_at && GREETING.test(said) && !state.pending?.length && !images.length && !wanted) out = await greetAgain(user, deps, state);
+  else if (!isNew && state.updated_at && GREETING.test(said) && !state.pending?.length && !images.length && !wanted) out = await greetAgain(user, deps, state, longBreak(state.updated_at, deps.now?.().getTime()));
   else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state: { ...state, reading: { ask: 'start' } }, kind: 'hello', replies: [welcome(lang)] };
   else if (images.length) {
     const quota = deps.usePhotoScans ? await deps.usePhotoScans(user, images.length) : { ok: true };
@@ -821,7 +821,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (!books.length) out = { state: { ...out.state, offered_lend: true }, replies: addLine(out.replies, offerLend(lang)) };
   }
   out.state = noteTurn(out.state, out.words ?? written, kind, deps.now?.().getTime());
-  await deps.saveState(user, { ...out.state, updated_at: new Date().toISOString() });
+  await deps.saveState(user, { ...out.state, updated_at: (deps.now?.() || new Date()).toISOString() });
   if (deps.record && kind !== 'forgot') {
     await deps.record(user, { kind: out.disliked ? 'complaint' : kind, text: out.words ?? written, wanted: out.idea || (kind === 'find_none' ? wanted?.title : ''), photos: images.length, voice: !!audio, replies: out.replies });
     if (added) await deps.record(user, { kind: 'added_books' });

@@ -12,20 +12,36 @@ async function byIds(entity, field, ids) {
 }
 const reviewAbout = (review) => review.about === "lender" ? "lender" : "borrower";
 const indexBy = (rows, field) => Object.fromEntries(rows.map((r) => [r[field], r]));
-async function pastLoans(entities, viewerEmail) {
-  const me = normEmail(viewerEmail);
-  if (!me) return [];
+async function loansOf(entities, me) {
   const [borrowed, myLibraries] = await Promise.all([
     byEmail(entities.LendingHistory, "borrower_email", me),
     byEmail(entities.Library, "owner_email", me)
   ]);
   const mine = new Set(myLibraries.map((l) => l.id));
   const lent = (await byIds(entities.LendingHistory, "library_id", [...mine])).filter((h) => normEmail(h.borrower_email) !== me);
-  const loans = [
+  return [
     // Checking out your own book isn't borrowing.
     ...borrowed.filter((h) => !mine.has(h.library_id)).map((h) => ({ ...h, role: "borrower" })),
     ...lent.map((h) => ({ ...h, role: "lender" }))
-  ].filter(returned);
+  ];
+}
+async function loanHistory(entities, viewerEmail) {
+  const me = normEmail(viewerEmail);
+  if (!me) return [];
+  const loans = await loansOf(entities, me);
+  const libraryById = indexBy(await byIds(entities.Library, "id", unique(loans.filter((h) => h.role === "borrower").map((h) => h.library_id))), "id");
+  return loans.map((h) => ({
+    book_id: h.book_id || h.id,
+    title: h.book_title || "",
+    role: h.role,
+    who: h.role === "lender" ? publicName(h.borrower_name, publicEmail(h.borrower_email) || "") : publicName(libraryById[h.library_id]?.owner_name, ""),
+    date: String(h.checked_out_date || h.created_date || "").slice(0, 10)
+  })).sort((a, b) => b.date.localeCompare(a.date));
+}
+async function pastLoans(entities, viewerEmail) {
+  const me = normEmail(viewerEmail);
+  if (!me) return [];
+  const loans = (await loansOf(entities, me)).filter(returned);
   const [books, libraries, reviews] = await Promise.all([
     byIds(entities.Book, "id", unique(loans.map((h) => h.book_id))),
     byIds(entities.Library, "id", unique(loans.map((h) => h.library_id))),
@@ -98,6 +114,7 @@ async function ratingsOf(entities, email) {
 }
 export {
   loanForReview,
+  loanHistory,
   pastLoans,
   rateBook,
   ratingsOf,
