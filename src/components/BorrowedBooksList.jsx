@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import ExtensionRequestModal from "./ExtensionRequestModal.jsx";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import { getBorrowed } from "@/lib/preload";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { formatDate, t } from "@/i18n";
 
@@ -67,8 +68,7 @@ export default function BorrowedBooksList({ onReturned }) {
 
   const load = async () => {
     try {
-      const res = await api.functions.invoke("getBorrowedBooks", {});
-      setBooks(res?.data?.books || []);
+      setBooks(await getBorrowed());
     } catch (e) {
       console.error("Failed to load borrowed books", e);
     } finally {
