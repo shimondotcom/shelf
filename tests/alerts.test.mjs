@@ -85,6 +85,25 @@ test('an alert goes out once, as a template, in the person\'s language', async (
   assert.equal(calls.filter((c) => c.url.includes('/Messages.json')).length, 1);
 });
 
+test('someone who wrote today gets no introduction, with or without buttons', async () => {
+  const recent = { ...contactRow, last_inbound_at: new Date().toISOString() };
+  const go = async (kind, values, locale) => {
+    contents = everyTemplate; calls = [];
+    const e = memory({ WhatsappLink: [link], User: [{ ...person, locale }], WhatsappContact: [recent] });
+    assert.equal(await sendAlert(apiFor(e), person.email, kind, values, { key: `${kind}:${locale}` }), true);
+    return new URLSearchParams(calls.find((c) => c.url.includes('/Messages.json')).body);
+  };
+  assert.equal((await go('invite_joined', ['Sam Lee'], 'en')).get('Body'), 'Sam Lee joined through your invite link and can now see your books. To undo it, reply "remove" and their name.');
+  assert.match((await go('invite_joined', ['Sam Lee'], 'he')).get('Body'), /^הצטרפות חדשה/);
+  const sent = await go('borrow_request', ['Sam Lee', 'Piranesi', 'req1'], 'en');
+  assert.equal(sent.get('ContentSid'), 'HXnew');
+  assert.deepEqual(JSON.parse(sent.get('ContentVariables')), { 1: 'Sam Lee', 2: 'Piranesi', 3: 'req1' });
+  const made = JSON.parse(calls.find((c) => c.method === 'POST' && c.url.endsWith('/v1/Content')).body);
+  assert.equal(made.friendly_name, 'shelf_borrow_request_en_v1_chat');
+  assert.match(made.types['twilio/quick-reply'].body, /^\{\{1\}\} asked to borrow/);
+  assert.equal(made.types['twilio/quick-reply'].actions[0].id, 'lend:approve:{{3}}');
+});
+
 test('the empty-shelf follow-up is plain text, sent once', async () => {
   calls = [];
   const { REPLIES } = await import('../server/agent/lang.js');

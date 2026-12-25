@@ -202,12 +202,15 @@ const TEMPLATES = {
 const LANGS = ["en", "he"];
 const META_LANG = { pt: "pt_BR", zh: "zh_CN" };
 const templateName = (kind, lang) => `shelf_${kind}_${lang}_v${TEMPLATES[kind].version}`;
-function templateContent(kind, lang) {
+const INTRO = /^(?:Hi, it's Dewey from Shelf|היי, כאן דיואי מ-Shelf)\. /;
+const chatBody = (kind, lang) => TEMPLATES[kind][lang].replace(INTRO, "");
+const chatName = (kind, lang) => `${templateName(kind, lang)}_chat`;
+function templateContent(kind, lang, { chat = false } = {}) {
   const d = TEMPLATES[kind];
   const page = (Deno.env.get("APP_URL") || "https://shelf.is").replace(/^https?:\/\//, "") + "/privacy";
-  const body = d[lang].replace("{page}", page);
+  const body = (chat ? chatBody(kind, lang) : d[lang]).replace("{page}", page);
   return {
-    friendly_name: templateName(kind, lang),
+    friendly_name: chat ? chatName(kind, lang) : templateName(kind, lang),
     language: META_LANG[lang] || lang,
     variables: Object.fromEntries(d.samples.map((s, i) => [String(i + 1), s])),
     types: d.buttons ? { "twilio/quick-reply": { body, actions: d.buttons.map(([id, title]) => ({ type: "QUICK_REPLY", title: title[lang], id })) } } : { "twilio/text": { body } }
@@ -216,6 +219,8 @@ function templateContent(kind, lang) {
 export {
   LANGS,
   TEMPLATES,
+  chatBody,
+  chatName,
   templateContent,
   templateName
 };

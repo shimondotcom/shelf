@@ -10,7 +10,7 @@ import { deweyEnabled, isPhoneOnly } from "./whatsapp.ts";
 import { userLang } from "./emailLanguage.ts";
 import { isRtl, translator } from "./emailText.ts";
 import { link } from "./emailLayout.ts";
-import { TEMPLATES, LANGS, templateName, templateContent } from "./whatsappTemplates.ts";
+import { TEMPLATES, LANGS, templateName, templateContent, chatBody, chatName } from "./whatsappTemplates.ts";
 
 // People who joined over WhatsApp have a placeholder address that gets no mail.
 export const hasInbox = (email) => !!email && !isPhoneOnly(email);
@@ -97,27 +97,53 @@ export async function alertContact(api, email, { asked = false } = {}) {
 // get the English one.
 const templateLang = (kind, lang) => (TEMPLATES[kind][lang] ? lang : "en");
 
+// Messages that need no approval are made in Twilio the first time.
+async function madeOnce(name, content) {
+  const found = await findTemplate(name);
+  if (found?.sid) return found.sid;
+  const { sid } = await twilioContent("POST", "/Content", content);
+  if (known && sid) known[name] = { sid, approved: false };
+  return sid;
+}
+
+// The values as Twilio takes them: { "1": "Noa Levi", ... }
+const variables = (kind, list, lang) => Object.fromEntries(list.map((v, i) => {
+  const inButton = TEMPLATES[kind].buttons?.some(([id]) => id.includes(`{{${i + 1}}}`)); // ids stay exactly as they are
+  return [String(i + 1), inButton ? String(v) : cleanVar(v, lang)];
+}));
+
+// The alert without "Hi, it's Dewey from Shelf", for someone who wrote in the last 24 hours.
+// Returns what to send, or null when it can't be made, and then the template goes out.
+async function chatMessage(kind, list, lang) {
+  const vars = variables(kind, list, lang);
+  if (!TEMPLATES[kind].buttons) return { body: chatBody(kind, lang).replace(/\{\{(\d+)\}\}/g, (_, n) => vars[n]) };
+  try {
+    const contentSid = await madeOnce(chatName(kind, lang), templateContent(kind, lang, { chat: true }));
+    return contentSid ? { contentSid, contentVariables: vars } : null;
+  } catch (e) {
+    console.error("WhatsApp chat message", kind, e?.message);
+    return null;
+  }
+}
+
 // values: an array, or (lang) => array when they include a date.
 export async function sendTemplate(contact, kind, values) {
   const lang = templateLang(kind, contact.lang);
   const list = typeof values === "function" ? values(lang) : values;
-  const found = await findTemplate(templateName(kind, lang));
-  let sid = found?.sid;
-  // Session-only templates need no approval from Meta, so make them the first time.
-  if (!sid && TEMPLATES[kind].sessionOnly) {
-    sid = (await twilioContent("POST", "/Content", templateContent(kind, lang))).sid;
-    if (known && sid) known[templateName(kind, lang)] = { sid, approved: false };
+  const to = { to: contact.address, from: contact.sender };
+  if (!TEMPLATES[kind].sessionOnly && contact.last_inbound_at && inSession(contact)) {
+    const message = await chatMessage(kind, list, lang);
+    if (message) return sendMessage({ ...to, ...message });
   }
-  if (!sid) throw new Error(`template ${templateName(kind, lang)} isn't set up in Twilio`);
-  if (!found?.approved && !inSession(contact)) throw new Error(`template ${templateName(kind, lang)} isn't approved yet`);
+  const name = templateName(kind, lang);
+  const found = await findTemplate(name);
+  const sid = TEMPLATES[kind].sessionOnly ? await madeOnce(name, templateContent(kind, lang)) : found?.sid;
+  if (!sid) throw new Error(`template ${name} isn't set up in Twilio`);
+  if (!found?.approved && !inSession(contact)) throw new Error(`template ${name} isn't approved yet`);
   // WhatsApp doesn't deliver marketing templates to US numbers, and Twilio says so only later.
   // Meta decides what counts as marketing. Failing here lets the email go out instead.
-  if (found?.approved && found.marketing && /^whatsapp:\+1/.test(contact.address)) throw new Error(`template ${templateName(kind, lang)} is marketing, not delivered to +1 numbers`);
-  const vars = Object.fromEntries(list.map((v, i) => {
-    const inButton = TEMPLATES[kind].buttons?.some(([id]) => id.includes(`{{${i + 1}}}`)); // ids stay exactly as they are
-    return [String(i + 1), inButton ? String(v) : cleanVar(v, lang)];
-  }));
-  return sendMessage({ to: contact.address, from: contact.sender, contentSid: sid, contentVariables: vars });
+  if (found?.approved && found.marketing && /^whatsapp:\+1/.test(contact.address)) throw new Error(`template ${name} is marketing, not delivered to +1 numbers`);
+  return sendMessage({ ...to, contentSid: sid, contentVariables: variables(kind, list, lang) });
 }
 
 // values: as in sendTemplate.
