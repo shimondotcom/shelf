@@ -329,4 +329,14 @@ export const ES = {
   "You just made someone's day!": "¡Le has alegrado el día a alguien!",
   "Fingers crossed!": "¡Crucemos los dedos!",
   "Hooray!": "¡Qué bien!",
+
+  // Books by their ISBN (isbnTalk.js)
+  "I read the ISBN {isbn}, but the book catalogues don't have it. What's the title?": "Leí el ISBN {isbn}, pero no está en los catálogos de libros. ¿Cuál es el título?",
+  "I read an ISBN the book catalogues don't have ({isbns}). Send me a photo of its front cover.": "Leí un ISBN que no está en los catálogos de libros ({isbns}). Envíame una foto de la portada.",
+  "I read {count} ISBNs the book catalogues don't have ({isbns}). Send me photos of their front covers.": "Leí {count} ISBN que no están en los catálogos de libros ({isbns}). Envíame fotos de las portadas.",
+  "✓ Got it, that's the ISBN of {title}.": "✓ Entendido, ese es el ISBN de {title}.",
+  "That ISBN doesn't add up, so one of its digits may be wrong. Check it, or send me a photo of the barcode.": "Ese ISBN no cuadra, así que puede que alguna cifra esté mal. Revísalo o envíame una foto del código de barras.",
+  "Send me the ISBN (the number by the barcode on the back), typed or as a photo, and I'll look it up.": "Envíame el ISBN (el número junto al código de barras de la contraportada), escrito o en una foto, y lo busco.",
+  "The ISBN {isbn} is {title}.": "El ISBN {isbn} es de {title}.",
+  "The ISBN {isbn} is saved with {title}. The book catalogues don't have it, so there are no more details to add.": "El ISBN {isbn} está guardado con {title}. No está en los catálogos de libros, así que no hay más datos que añadir.",
 };

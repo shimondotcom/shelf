@@ -41,8 +41,8 @@ export const mapBook = (book: any) => ({
 });
 // ---------------------------------------------------------------------------
 // Catalogue lookups. ISBNdb is used when ISBN_DB_API_KEY is set (shelf.is pays
-// for it). Without a key (e.g. a self-hosted copy), lookups use the free
-// Open Library API instead. Both return raw ISBNdb-shaped records for mapBook.
+// for it), then the free Open Library for an ISBN it doesn't have. Without a key
+// (e.g. a self-hosted copy), every lookup uses Open Library. Both return raw ISBNdb-shaped records for mapBook.
 
 const OL = 'https://openlibrary.org';
 const OL_HEADERS = { 'User-Agent': 'Shelf (open-source book lending app)' };
@@ -74,7 +74,7 @@ async function openLibrarySearch(query: string) {
 }
 
 async function openLibraryByIsbn(isbn: string) {
-  const res = await fetch(`${OL}/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`, { headers: OL_HEADERS });
+  const res = await fetch(`${OL}/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`, { headers: OL_HEADERS, signal: AbortSignal.timeout(8000) });
   if (!res.ok) return null;
   const b = (await res.json())[`ISBN:${isbn}`];
   if (!b) return null;
@@ -112,8 +112,9 @@ export async function bookByIsbn(apiKey: string | undefined, isbn: string) {
   const res = await fetch(`https://api2.isbndb.com/book/${isbn}`, {
     headers: { 'Authorization': apiKey, 'Content-Type': 'application/json' },
   });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`ISBNdb error: ${res.status}`);
-  const data = await res.json();
-  return data.book || null;
+  const book = res.ok ? (await res.json()).book : null;
+  if (book) return book;
+  const other = await openLibraryByIsbn(isbn).catch((e) => { console.error('open library', e.message); return null; });
+  if (!other && !res.ok && res.status !== 404) throw new Error(`ISBNdb error: ${res.status}`);
+  return other;
 }

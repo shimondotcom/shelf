@@ -16,7 +16,7 @@ export async function POST(request) {
   const report = { sid: params.MessageSid, status: params.MessageStatus, error_code: params.ErrorCode || null, to: params.To ? `…${String(params.To).slice(-4)}` : '' };
   if (report.error_code || report.status === 'failed' || report.status === 'undelivered') console.error('agent twilio status', JSON.stringify(report));
   else console.log('agent twilio status', JSON.stringify(report));
-  return new Response('', { status: 204 });
+  return new Response(null, { status: 204 });
 }
 
 export async function GET(request) {

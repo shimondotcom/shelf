@@ -59,6 +59,7 @@ export { validIsbn };
 import { say, sayN, joinTwo, chooseLang, currentLang, detectLang } from './lang.js';
 import { toEnglish } from './words.js';
 import { LANGS, languageReply, readLanguage } from './language.js';
+import { handleBackPhoto, handleIsbn, nameIsbn, readIsbn, untitled, whichBook } from './isbnTalk.js';
 import { readJoinCode } from '../shared/invites.js';
 
 const MAX_LISTED = 12;
@@ -213,14 +214,14 @@ function addLine(replies, line) {
   return [...replies.slice(0, -1), typeof last === 'string' ? `${last}\n\n${line}` : { ...last, text: `${last.text}\n\n${line}` }];
 }
 
-async function lookupAll(guesses, user, deps) {
+export async function lookupAll(guesses, user, deps) {
   const results = new Array(guesses.length).fill(null);
   const byIsbn = deps.lookupIsbn ? guesses.map((g, i) => [i, validIsbn(g.isbn)]).filter(([, isbn]) => isbn) : [];
   if (byIsbn.length) {
     const found = await deps.lookupIsbn(byIsbn.map(([, isbn]) => isbn), user);
     byIsbn.forEach(([i], j) => { if (found[j]?.found) results[i] = { ...tidy(found[j]), via: 'isbn' }; });
   }
-  const rest = guesses.map((g, i) => [i, g]).filter(([i]) => !results[i]);
+  const rest = guesses.map((g, i) => [i, g]).filter(([i, g]) => !results[i] && !untitled(g));
   if (rest.length) {
     const found = await deps.lookup(rest.map(([, g]) => ({ title: g.title, author: g.author })), user);
     rest.forEach(([i], j) => { if (found[j]?.found) results[i] = { ...tidy(found[j]), via: 'title' }; });
@@ -259,6 +260,8 @@ export async function handlePhoto(user, images, deps, state) {
     let match = results[i];
     // A title search that came back with a different book is no match at all.
     if (match?.via === 'title' && !titlesAgree(guess.title, match.title)) match = null;
+    // The ISBN printed on their copy wins over that of the edition a title search found.
+    if (match?.via === 'title' && toIsbn13(guess.isbn)) match = { ...match, isbn13: toIsbn13(guess.isbn), isbn10: '' };
     const book = match || guess;
     const k = key(book);
     if (seen.has(k)) return; // the same book twice in one photo
@@ -266,9 +269,9 @@ export async function handlePhoto(user, images, deps, state) {
     const mine = findOnShelf(book, existing) || (match && findOnShelf(guess, existing));
     if (mine) {
       if (mine.needs_isbn && match && deps.updateBook) completed.push({ id: mine.id, details: match });
-      else dupes.push(tidy(book));
+      else dupes.push(tidy(untitled(book) ? { ...book, title: mine.title } : book));
     } else if (match && (match.via === 'isbn' || guess.confidence === 'high')) sure.push(match);
-    else if (!match && guess.confidence === 'high') clear.push(guess);
+    else if (!match && guess.confidence === 'high' && !untitled(guess)) clear.push(guess);
     else if (match) unsure.push({ guess, match });
     else unknown.push(guess);
   });
@@ -281,11 +284,15 @@ export async function handlePhoto(user, images, deps, state) {
     if (u.box && placed.some((g) => g.imageIndex === u.imageIndex && overlap(g.box, u.box) > 0.3)) unknown.splice(i, 1);
   }
 
+  // Books whose ISBN we read, but no catalogue knows it and we can't see a title.
+  const bare = unknown.filter((g) => untitled(g) && toIsbn13(g.isbn)).map((g) => toIsbn13(g.isbn));
+  for (let i = unknown.length - 1; i >= 0; i--) if (bare.includes(toIsbn13(unknown[i].isbn)) && untitled(unknown[i])) unknown.splice(i, 1);
+
   // Books we can read but the catalogue doesn't know: keep them, with a picture.
   const homemade = [];
   for (const g of clear) {
     const cover = deps.cropCover && g.box ? await deps.cropCover(prepared[g.imageIndex], g.box, user).catch(() => null) : null;
-    homemade.push({ title: g.title, author: g.author, cover_image: cover || undefined, needs_isbn: true });
+    homemade.push({ title: g.title, author: g.author, cover_image: cover || undefined, ...(toIsbn13(g.isbn) ? { isbn13: toIsbn13(g.isbn) } : { needs_isbn: true }) });
   }
 
   const { added, failed } = sure.length || homemade.length ? await deps.addBooks(user, [...sure, ...homemade]) : { added: [], failed: [] };
@@ -334,12 +341,16 @@ export async function handlePhoto(user, images, deps, state) {
     if (starred) which = starred === total ? say(lang, starred === 1 ? 'the book marked * in the photo' : 'the books marked * in the photo') : say(lang, "{books} (the ones marked * in the photo, and {count} I couldn't read at all)", { books: nBooks, count: total - starred });
     lines.push(say(lang, total === 1 ? "Couldn't identify {which}. A closer photo of the back, sent in HD, would help." : "Couldn't identify {which}. A closer photo of the backs, sent in HD, would help.", { which }));
   }
+  // One question at a time: only ask for the title when nothing else is open.
+  const askBare = bare.length === 1 && !pending.length && !total;
+  if (askBare) lines.push(whichBook(user, bare[0], {}).replies[0]);
+  else if (bare.length) lines.push(sayN(lang, bare.length, "I read an ISBN the book catalogues don't have ({isbns}). Send me a photo of its front cover.", "I read {count} ISBNs the book catalogues don't have ({isbns}). Send me photos of their front covers.", { isbns: bare.join(', ') }));
   // No link to the shelf: WhatsApp turns every link into a big card. Texting "link" gets one.
   const owned = deps.existingBooks ? existing.length + added.length : null;
   if (added.length && !pending.length && owned) lines[0] += ` ${shelfCount(lang, owned)}`;
   const replies = compose([lines.join('\n')], pending, lang);
   if (marked) replies[0] = { text: replies[0], image: marked };
-  return { state: { ...state, pending, recent_dupes: dupes }, replies, added: added.length, owned };
+  return { state: { ...(askBare ? whichBook(user, bare[0], state).state : state), pending, recent_dupes: dupes }, replies, added: added.length, owned };
 }
 
 // Free-form replies ("the second one is X", a voice note) go through the LLM when
@@ -423,7 +434,17 @@ export async function handleConfirmation(user, text, deps, state) {
 }
 
 // One photo of the book they're reading (reading.js), or books for their shelf.
-async function handleImages(user, images, said, deps, state, lastRead) {
+async function handleImages(user, images, said, realDeps, state, lastRead, isbnAsk) {
+  let deps = realDeps;
+  if (images.length === 1 && (isbnAsk || (deps.reading && lastRead?.id))) {
+    const seen = await deps.identify(images[0]);
+    // The front cover of the book whose ISBN no catalogue knows.
+    const [only] = seen.books;
+    if (isbnAsk && seen.books.length === 1 && !untitled(only) && !only.isbn) only.isbn = isbnAsk.isbn;
+    deps = { ...deps, identify: async () => seen };
+    const back = deps.reading ? await handleBackPhoto(user, seen, said, lastRead, deps, state) : null;
+    if (back) return back;
+  }
   const asked = deps.reading && images.length === 1 ? await readingPhoto(said, lastRead, deps) : null;
   if (!asked) return handlePhoto(user, images, deps, state);
   const seen = await deps.identify(images[0]);
@@ -504,6 +525,7 @@ function scanLimitReply(user, limit) {
 }
 
 const VAGUE = /^(?:(?:something|anything|some|a (?:good|great|nice|new|fun|funny|short|light|sad|scary|happy|quick|fantasy|crime|sci-fi)|good|funny|algo|algum|algún|un (?:buen )?livre|un (?:buen )?libro|quelque chose|etwas|ein (?:gutes )?buch|um (?:bom )?livro)(?=\s|$)|משהו|ספר (?:טוב|מצחיק|קליל|מותח|קצר)|شيء|شيئا|كتاب جيد|कुछ|好看的|有趣的)/i;
+const NOT_AN_ANSWER = /^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה|yes|yeah|cool|great|wow|nice|כן|מעולה|איזה יופי)[.!? ]*$/i;
 const NOT_A_TITLE = /[?？؟]|^(?:how|what|why|where|when|who|is|are|do|does|can|i|i'm|איך|מה|למה|איפה|מתי|מי|אני|האם|cómo|por qué|comment|pourquoi|كيف|لماذا|क्या|कैसे)(?=\s|$)|怎么|为什么/i;
 
 export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '' }, deps) {
@@ -550,18 +572,23 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // "Page 135", or an answer to what Dewey asked about the book they're reading (reading.js).
   const lastRead = state.reading;
   state.reading = null;
-  let onReading = deps.reading && !images.length && !onTask && !complaint && !state.naming_group ? readReading(said, lastRead, !!looksElse) : null;
+  // An ISBN, typed or asked about, or the title of one no catalogue has (isbnTalk.js).
+  const isbnAsk = state.isbn_ask;
+  state.isbn_ask = null;
+  const isbnSaid = !images.length && deps.lookupIsbn && !onTask && !complaint && !state.naming_group && !askedFor(said) && !(state.pending?.length > 1) ? readIsbn(written) : null;
+  let onReading = deps.reading && !images.length && !isbnSaid && !onTask && !complaint && !state.naming_group ? readReading(said, lastRead, !!looksElse) : null;
   // "Finished", from someone who isn't reading anything, is about something else, such as their photos.
   if (onReading?.kind === 'finished' && !lastRead && !(await deps.reading(who)).reading.length) onReading = null;
   const titleOnly = state.awaiting_title && !complaint && !known && !question && !asksAbout && !askedFor(said) && !GREETING.test(said) && !menuChoice(said) && !readCommand(said);
+  const isbnTitle = isbnAsk && !images.length && said && !isbnSaid && !onTask && !onReading && !looksElse && !known && !NOT_A_TITLE.test(said) && !NOT_AN_ANSWER.test(said) && !reaction(written);
   // A title or a name says nothing about their language, but "yes please" does.
-  const names = onTask?.title || onTask?.item || onReading?.title || onReading?.item || titleOnly;
+  const names = onTask?.title || onTask?.item || onReading?.title || onReading?.item || titleOnly || isbnTitle;
   let lang = speak?.lang || known?.lang || (names ? spoke : chooseLang(said, state, who));
   state.lang = lang;
   const user = { ...who, lang };
 
   // About a deposit: "deposit 100", "card", "she never returned it".
-  const deposit = !images.length && !onTask && !onReading && said && deps.depositState ? await handleDeposit(user, said, deps, state) : null;
+  const deposit = !images.length && !onTask && !onReading && !isbnSaid && !isbnTitle && said && deps.depositState ? await handleDeposit(user, said, deps, state) : null;
   if (!deposit) state.deposit_pick = null; // a later "2" answers something newer
 
   // Asked what to call a new group, they turned to something else: a tap on "Find a book"
@@ -572,6 +599,9 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // Joining by invite link, browsing, inviting and groups (invite.js).
   let command = !images.length && !deposit && !onTask && !onReading && deps.joinByCode ? readCommand(said, state) : null;
   let doing = null; // () => what they asked for in their own words
+  if (isbnSaid) doing = () => handleIsbn(user, isbnSaid, deps, state, lastRead);
+  else if (isbnTitle) doing = () => nameIsbn(user, written, isbnAsk, deps, state);
+  if (doing) command = null;
   // "Remove Sapiens" is a book, unless a friend has that name.
   if (command?.type === 'remove' && deps.doTask) {
     const [mine, { friends = [] } = {}] = await Promise.all([deps.myBooks(user), deps.people?.(user)]);
@@ -590,7 +620,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const awaiting = state.awaiting_title;
   state.awaiting_title = false;
   if (!wanted && awaiting && !complaint && !known && !question && !asksAbout && free && !command && !offerAnswer && said && deps.findBooks
-    && !/^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה|yes|yeah|cool|great|wow|nice|כן|מעולה|איזה יופי)[.!? ]*$/i.test(said) && !GREETING.test(said) && !WANTS_LINK.test(said)) {
+    && !NOT_AN_ANSWER.test(said) && !GREETING.test(said) && !WANTS_LINK.test(said)) {
     const by = said.replace(/[?.!]+$/, '').match(/^(.+?)\s+(?:by|מאת|של)\s+(.+)$/i);
     wanted = by ? { title: by[1].trim(), author: by[2].trim() } : { title: said.replace(/[?.!]+$/, '').trim(), author: '' };
   }
@@ -656,7 +686,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     const quota = deps.usePhotoScans ? await deps.usePhotoScans(user, images.length) : { ok: true };
     const next = { ...state, offer: null, browse: null, naming_group: false };
     out = quota.ok
-      ? await handleImages(user, images, said, deps, next, lastRead)
+      ? await handleImages(user, images, said, deps, next, lastRead, isbnAsk)
       : { state, replies: [scanLimitReply(user, quota.limit)] };
   }
   else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);
