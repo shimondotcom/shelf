@@ -1197,6 +1197,8 @@ export const messages = {
   "If you tell us your neighborhood or town, your friends see it. People you only share a group with see just whether you're near them. We don't keep an address: if you type one or share your location with Dewey, we look up the area with Google and keep only that. Twilio, which carries the messages, keeps what you sent. You can change or remove the area at any time.": "אם תספרו לנו באיזו שכונה או עיר אתם, החברים שלכם יראו זאת. מי שרק נמצא איתכם בקבוצה יראה רק אם אתם קרובים אליו. איננו שומרים כתובת: אם תכתבו כתובת או תשתפו מיקום עם דיואי, נחפש את האזור בעזרת Google ונשמור רק אותו. Twilio, שמעבירה את ההודעות, שומרת את מה ששלחתם. אפשר לשנות או להסיר את האזור בכל עת.",
   "You have {count} invite left.": "נשארה לכם הזמנה אחת.",
   "You have {count} invites left.": "נשארו לכם {count} הזמנות.",
+  "You have unlimited invites.": "אין הגבלה על ההזמנות שלכם.",
+  "Shelf is invite-only for now. Each new friend who joins uses one.": "כרגע נכנסים ל-Shelf רק בהזמנה. כל חבר חדש שמצטרף משתמש באחת.",
   "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist.": "ההזמנות שלכם נגמרו לעת עתה. חברים שכבר נמצאים ב-Shelf עדיין יכולים להתחבר אליכם, וחדשים נכנסים לרשימת ההמתנה.",
   "That invite link doesn't work anymore. Ask for a new one.": "קישור ההזמנה הזה כבר לא עובד. בקשו קישור חדש.",
   "You can't join {name} with this link. Ask one of its admins to add you.": "אי אפשר להצטרף אל {name} עם הקישור הזה. בקשו מאחד המנהלים להוסיף אתכם.",
