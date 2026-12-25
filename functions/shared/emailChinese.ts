@@ -343,4 +343,7 @@ export const messages = {
   "You also get this on WhatsApp.": "你在 WhatsApp 上也会收到这条消息。",
   "Choose where you get it": "选择在哪里接收",
   "Get this on WhatsApp": "在 WhatsApp 上接收",
+  "{senderName} wants to be your friend on Shelf": "{senderName} 想在 Shelf 上加你为好友",
+  "If you accept, you'll see each other's books.": "接受后，你们可以看到彼此的书。",
+  "Friend request": "好友请求",
 };

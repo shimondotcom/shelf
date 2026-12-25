@@ -273,6 +273,8 @@ Deno.serve(async (req) => {
             recipient_name: borrowerName,
             status: 'accepted',
           });
+        } else if (alreadyConnected.status === 'pending') {
+          await api.asServiceRole.entities.Connection.update(alreadyConnected.id, { status: 'accepted' });
         }
       }
     }

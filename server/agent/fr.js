@@ -250,4 +250,6 @@ export const FR = {
   '✓ {title} is off your shelf.': '✓ {title} n\'est plus sur votre étagère.',
   '✓ {title} is only for you now. To lend it again, text me that people can borrow it.': '✓ {title} est maintenant réservé à vous. Pour le prêter à nouveau, écrivez-moi qu\'on peut l\'emprunter.',
   '✓ People can borrow {title} again.': '✓ On peut à nouveau emprunter {title}.',
+  '✓ You and {name} are friends now, and can see each other\'s books.': '✓ {name} et vous êtes maintenant amis et pouvez voir les livres l\'un de l\'autre.',
+  'OK, {name} won\'t see your books.': 'D\'accord, {name} ne verra pas vos livres.',
 };

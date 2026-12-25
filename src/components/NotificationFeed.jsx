@@ -13,6 +13,7 @@ const typeConfig = {
   book_returned_lender: { icon: CheckCircle, bg: "bg-green-100", color: "text-green-600" },
   borrow_requested: { icon: Inbox, bg: "bg-purple-100", color: "text-purple-600" },
   borrow_rejected: { icon: XCircle, bg: "bg-red-100", color: "text-red-600" },
+  friend_request: { icon: UserPlus, bg: "bg-purple-100", color: "text-purple-600" },
   friend_joined: { icon: UserPlus, bg: "bg-green-100", color: "text-green-600" },
   group_joined: { icon: UserPlus, bg: "bg-green-100", color: "text-green-600" },
 };
@@ -108,6 +109,10 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
             {item.deposit_id ? (
               <Link to={`/deposit/${item.deposit_id}`}>
                 <Button variant="ghost" size="sm">{t("View")}</Button>
+              </Link>
+            ) : item.type === "friend_request" ? (
+              <Link to="/friends">
+                <Button variant="ghost" size="sm">{t("Review")}</Button>
               </Link>
             ) : item.type === "borrow_requested" ? (
               <Link to="/dashboard?tab=requests">
