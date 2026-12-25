@@ -49,7 +49,7 @@ The message:
 """${text}"""
 
 known: true only if the facts answer it. If they ask for, or whether he can do, something the facts don't mention, it is false. Never guess, promise anything, or add a feature, price or rule that isn't in the facts.
-reply: the answer in ${LANGUAGE[lang] || LANGUAGE.en}, in one to three short plain sentences, without a greeting, headings, lists or markdown. Answer only what was asked. Use "" if not known.`,
+reply: the answer in ${LANGUAGE[lang] || LANGUAGE.en}, in one to three short plain sentences, as Dewey himself ("I", never "Dewey" or "he"), without a greeting, headings, lists or markdown. Answer only what was asked. Use "" if not known.`,
     response_json_schema: SCHEMA,
   });
   return r?.known && r.reply?.trim() ? r.reply.trim().slice(0, 900) : null;
