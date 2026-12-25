@@ -5,6 +5,7 @@ import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { depositNote } from "../shared/deposits.js";
 import { alertDate, alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
+import { reminderRun } from "../shared/shabbat.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -27,7 +28,8 @@ async function sendEmail({ to, subject, html }) {
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
-    const today = /* @__PURE__ */ new Date();
+    const run = await reminderRun(api, req, "sendDueSoonReminders");
+    const today = run.now;
     const targetDate = new Date(today);
     targetDate.setDate(targetDate.getDate() + 2);
     const targetStr = targetDate.toISOString().split("T")[0];
@@ -40,6 +42,7 @@ var stdin_default = (async (req) => {
     for (const lib of allLibraries) libraryMap[lib.id] = lib;
     let sent = 0;
     for (const book of dueSoon) {
+      if (await run.skip(book.borrower_email)) continue;
       const lib = libraryMap[book.library_id];
       const alerted = await sendAlert(
         api,
@@ -58,14 +61,15 @@ var stdin_default = (async (req) => {
         month: "long",
         day: "numeric"
       });
+      const dueOn = t('"{title}" is due back to {lenderName} on {dueDate}.', { title: book.title, lenderName, dueDate: dueDateFormatted });
       await sendEmail({
         to: book.borrower_email,
-        subject: subjectLine(t('Reminder: "{title}" is due back in 48 hours', { title: book.title })),
+        subject: subjectLine(run.late ? dueOn.replace(/[.。।]$/, "") : t('Reminder: "{title}" is due back in 48 hours', { title: book.title })),
         html: renderEmail({
-          preheader: t('"{title}" is due back to {lenderName} on {dueDate}.', { title: book.title, lenderName, dueDate: dueDateFormatted }),
-          eyebrow: t("Due in 2 days"),
+          preheader: dueOn,
+          eyebrow: run.late ? void 0 : t("Due in 2 days"),
           heading: t("A friendly heads-up"),
-          bodyHtml: greeting(book.borrower_name) + paragraph(t("Just a reminder that this book is due back in 48 hours.")) + bookCard({
+          bodyHtml: greeting(book.borrower_name) + (run.late ? "" : paragraph(t("Just a reminder that this book is due back in 48 hours."))) + bookCard({
             title: book.title,
             author: book.author,
             cover: book.cover_image,

@@ -4,6 +4,7 @@ import { paragraph, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { depositNote } from "./shared/deposits.ts";
 import { alertDate, alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
+import { reminderRun } from "./shared/shabbat.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -29,10 +30,11 @@ async function sendEmail({ to, subject, html }) {
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
+    const run = await reminderRun(api, req, 'sendOverdueReminders');
 
     // Target date = exactly 2 days before today. We email borrowers whose book
     // was due 2 days ago and still hasn't been marked as returned.
-    const today = new Date();
+    const today = run.now;
     const target = new Date(today);
     target.setDate(target.getDate() - 2);
     const targetStr = target.toISOString().split('T')[0];
@@ -49,6 +51,7 @@ Deno.serve(async (req) => {
     let sent = 0;
 
     for (const book of overdue) {
+      if (await run.skip(book.borrower_email)) continue;
       const lib = libraryMap[book.library_id];
       const alerted = await sendAlert(api, book.borrower_email, 'overdue', (lang) => [book.title, lib?.owner_name || 'a friend', alertDate(book.due_date, lang)],
         { key: `overdue:${book.id}:${book.due_date}` });

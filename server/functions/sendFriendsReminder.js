@@ -5,6 +5,7 @@ import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
 import { hasInbox } from "../shared/whatsappAlerts.js";
 import { waiting } from "../shared/inviteOnly.js";
+import { reminderRun } from "../shared/shabbat.js";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const MIN_FRIENDS = 3;
 async function sendTranslated(api, user, recipientName) {
@@ -27,7 +28,8 @@ async function sendTranslated(api, user, recipientName) {
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
-    const now = /* @__PURE__ */ new Date();
+    const run = await reminderRun(api, req, "sendFriendsReminder");
+    const now = run.now;
     const windowEnd = new Date(now);
     windowEnd.setDate(windowEnd.getDate() - 7);
     const windowStart = new Date(now);
@@ -61,6 +63,10 @@ var stdin_default = (async (req) => {
         continue;
       }
       if (await shouldSkipEmail(api, user.email, "marketing")) {
+        skipped++;
+        continue;
+      }
+      if (await run.skip(user.email)) {
         skipped++;
         continue;
       }

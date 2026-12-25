@@ -8,6 +8,7 @@ import { areFriends, depositsEnabled } from "./shared/deposits.ts";
 import { personName } from "./shared/groups.ts";
 import { waiting } from "./shared/inviteOnly.ts";
 import { remindersDue } from "./shared/borrowRequests.ts";
+import { onShabbat } from "./shared/shabbat.ts";
 
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 
@@ -26,6 +27,7 @@ Deno.serve(async (req) => {
       try {
         const [user] = await User.filter({ email }, null, 1);
         if (!user || user.disabled || waiting(user)) continue;
+        if (await onShabbat(api.asServiceRole.entities, email)) continue; // tomorrow, then
         if (!(await remind(api, user, requests, books))) continue;
         reminded++;
         for (const r of requests) {

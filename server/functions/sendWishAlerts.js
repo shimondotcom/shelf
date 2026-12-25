@@ -6,6 +6,7 @@ import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { availableBooks } from "../shared/invites.js";
 import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
+import { onShabbat } from "../shared/shabbat.js";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 var stdin_default = (async (req) => {
   try {
@@ -20,6 +21,7 @@ var stdin_default = (async (req) => {
       try {
         const [user] = await User.filter({ email }, null, 1);
         if (!user || user.disabled) continue;
+        if (await onShabbat(api.asServiceRole.entities, email)) continue;
         const { books } = await availableBooks(api.asServiceRole.entities, user);
         for (const wish of wishes) {
           const book = books.find((b) => isOnShelf(wish, [b]));

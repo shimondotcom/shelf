@@ -5,6 +5,7 @@ import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { depositNote } from "./shared/deposits.ts";
 import { alertContact, alertDate, alsoEmail, hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 import { personName } from "./shared/groups.ts";
+import { reminderRun } from "./shared/shabbat.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -40,7 +41,8 @@ export const lateEmailDue = (daysOverdue) => daysOverdue > 2 && (daysOverdue - 2
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
-    const today = new Date();
+    const run = await reminderRun(api, req, 'sendLateReminders');
+    const today = run.now;
     const todayStr = today.toISOString().split('T')[0];
     const appUrl = Deno.env.get("APP_URL") || 'https://shelf.is';
 
@@ -62,8 +64,9 @@ Deno.serve(async (req) => {
     for (const book of checkedOut) {
       const lib = libraryMap[book.library_id];
       const lenderEmail = lib?.owner_email;
-      const daysOverdue = Math.floor((today.getTime() - new Date(book.due_date).getTime()) / (1000 * 60 * 60 * 24));
-      if (book.due_date !== soonStr && !lateEmailDue(daysOverdue)) continue;
+      const daysLate = (day) => Math.floor((day.getTime() - new Date(book.due_date).getTime()) / (1000 * 60 * 60 * 24));
+      if (book.due_date !== soonStr && !lateEmailDue(daysLate(today))) continue;
+      const daysOverdue = daysLate(new Date());
 
       const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
       const kit = emailKit(await emailLang(api, book.borrower_email, lenderEmail));
@@ -74,10 +77,13 @@ Deno.serve(async (req) => {
       // sends the late reminders below.
       const contact = hasInbox(book.borrower_email) ? await alertContact(api, book.borrower_email).catch(() => null) : null;
       const onWhatsApp = contact?.channel === 'whatsapp';
+      const tellBorrower = !(await run.skip(book.borrower_email));
+      const tellLender = !!lenderEmail && !(await run.skip(lenderEmail));
 
       if (book.due_date === soonStr) {
         // Upcoming reminder — 3 days before due
-        if (!onWhatsApp) await sendEmail({
+        // Kept over Shabbat until the next day: they get the 2-day reminder that day anyway.
+        if (tellBorrower && !onWhatsApp && !run.late) await sendEmail({
           to: book.borrower_email,
           subject: subjectLine(t("Reminder: \"{title}\" is due back in 3 days", { title: book.title })),
           html: renderEmail({
@@ -99,23 +105,24 @@ Deno.serve(async (req) => {
             afterCtaHtml: signoff(t("Happy reading!")),
           }),
         });
-        sent++;
+        if (tellBorrower) sent++;
 
-        if (lenderEmail) {
+        if (tellLender) {
           const kit = emailKit(await emailLang(api, lenderEmail));
           const { t, tn, subjectLine, formatDate, renderEmail, greeting, bookCard } = kit;
           const lenderName = lib?.owner_name || t("your friend");
           const dueDateFormatted = formatDate(book.due_date, dateOptions);
+          const dueOn = t("{borrowerName} is due to return \"{title}\" on {dueDate}.", { borrowerName: personName(book.borrower_name, book.borrower_email, t), title: book.title, dueDate: dueDateFormatted });
           await sendEmail({
             to: lenderEmail,
-            subject: subjectLine(t("\"{title}\" is due back from {borrowerName} in 3 days", { title: book.title, borrowerName: personName(book.borrower_name, book.borrower_email, t) })),
+            subject: subjectLine(run.late ? dueOn.replace(/[.。।]$/, "") : t("\"{title}\" is due back from {borrowerName} in 3 days", { title: book.title, borrowerName: personName(book.borrower_name, book.borrower_email, t) })),
             html: renderEmail({
-              preheader: t("{borrowerName} is due to return \"{title}\" on {dueDate}.", { borrowerName: personName(book.borrower_name, book.borrower_email, t), title: book.title, dueDate: dueDateFormatted }),
-              eyebrow: t("Due in 3 days"),
+              preheader: dueOn,
+              eyebrow: run.late ? undefined : t("Due in 3 days"),
               heading: t("Your book is coming home soon"),
               bodyHtml:
                 greeting(lenderName) +
-                paragraph(t("Just to let you know, this book is due back in 3 days.")) +
+                (run.late ? "" : paragraph(t("Just to let you know, this book is due back in 3 days."))) +
                 bookCard({
                   title: book.title,
                   author: book.author,
@@ -131,9 +138,9 @@ Deno.serve(async (req) => {
 
       } else if (book.due_date < todayStr) {
         // Overdue reminder
-        const alerted = onWhatsApp && await sendAlert(api, book.borrower_email, 'overdue',
+        const alerted = tellBorrower && onWhatsApp && await sendAlert(api, book.borrower_email, 'overdue',
           (lang) => [book.title, lib?.owner_name || 'a friend', alertDate(book.due_date, lang)], { key: `overdue:${book.id}:${todayStr}` });
-        if (await alsoEmail(api, book.borrower_email, alerted)) await sendEmail({
+        if (tellBorrower && await alsoEmail(api, book.borrower_email, alerted)) await sendEmail({
           to: book.borrower_email,
           subject: subjectLine(tn(daysOverdue, "\"{title}\" is {count} day overdue", "\"{title}\" is {count} days overdue", { title: book.title })),
           html: renderEmail({
@@ -154,9 +161,9 @@ Deno.serve(async (req) => {
             afterCtaHtml: signoff(t("Thanks!")),
           }),
         });
-        sent++;
+        if (tellBorrower) sent++;
 
-        if (lenderEmail) {
+        if (tellLender) {
           const kit = emailKit(await emailLang(api, lenderEmail));
           const { t, tn, subjectLine, formatDate, renderEmail, greeting, bookCard } = kit;
           const lenderName = lib?.owner_name || t("your friend");

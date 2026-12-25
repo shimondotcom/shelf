@@ -5,6 +5,7 @@ import { paragraph, callout, esc } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
 import { hasInbox } from "../shared/whatsappAlerts.js";
 import { waiting } from "../shared/inviteOnly.js";
+import { reminderRun } from "../shared/shabbat.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -52,7 +53,8 @@ function buildEmail({ recipientName, friendCount, kit }) {
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
-    const now = /* @__PURE__ */ new Date();
+    const run = await reminderRun(api, req, "sendFewFriendsNudge");
+    const now = run.now;
     const cutoff = new Date(now);
     cutoff.setDate(cutoff.getDate() - 29);
     const [allUsers, allConnections] = await Promise.all([
@@ -82,6 +84,10 @@ var stdin_default = (async (req) => {
         }
       }
       if (await shouldSkipEmail(api, user.email, "marketing")) {
+        skipped++;
+        continue;
+      }
+      if (await run.skip(user.email)) {
         skipped++;
         continue;
       }

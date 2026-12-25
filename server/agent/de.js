@@ -249,6 +249,7 @@ export const DE = {
   '✓ {name} has until {date} now.': '✓ {name} hat jetzt bis {date} Zeit.',
   '✓ I asked {name}. The due date changes only if they say yes, and I\'ll let you know.': '✓ Ich habe {name} gefragt. Das Rückgabedatum ändert sich nur bei einem Ja, und ich sage dir Bescheid.',
   '{name} already got a reminder today.': '{name} hat heute schon eine Erinnerung bekommen.',
+  "Shelf doesn't send reminders on Shabbat, so {name} gets it when Shabbat is over.": "Shelf verschickt am Schabbat keine Erinnerungen. {name} bekommt sie, wenn der Schabbat vorbei ist.",
   'I can\'t reach {name} right now, so it\'s best to ask them yourself.': 'Ich kann {name} gerade nicht erreichen, frag also am besten selbst nach.',
   '✓ I sent {name} a reminder.': '✓ Ich habe {name} eine Erinnerung geschickt.',
   '✓ I told {name} it\'s a yes. Once you\'ve handed over the book, tell me and I\'ll mark it as lent.': '✓ Ich habe {name} zugesagt. Sag mir, wenn du das Buch übergeben hast, dann trage ich es als verliehen ein.',

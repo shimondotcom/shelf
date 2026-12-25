@@ -5,6 +5,7 @@ import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { availableBooks } from "./shared/invites.ts";
 import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
+import { onShabbat } from "./shared/shabbat.ts";
 
 // Once a day: tells people when a friend or group has a book they asked Dewey to look out
 // for (server/agent/wishes.js). Each wish is told once; found_at says it's done.
@@ -24,6 +25,7 @@ Deno.serve(async (req) => {
       try {
         const [user] = await User.filter({ email }, null, 1);
         if (!user || user.disabled) continue;
+        if (await onShabbat(api.asServiceRole.entities, email)) continue; // tomorrow, then
         const { books } = await availableBooks(api.asServiceRole.entities, user);
         for (const wish of wishes) {
           const book = books.find((b) => isOnShelf(wish, [b]));

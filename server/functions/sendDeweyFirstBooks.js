@@ -3,6 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { say } from "../agent/lang.js";
 import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 import { waiting } from "../shared/inviteOnly.js";
+import { onShabbat } from "../shared/shabbat.js";
 const HOUR = 60 * 60 * 1e3;
 var stdin_default = (async (req) => {
   try {
@@ -13,11 +14,15 @@ var stdin_default = (async (req) => {
       last_inbound_at: { $gte: new Date(now - 23.5 * HOUR).toISOString() },
       created_date: { $gte: new Date(now - 23.5 * HOUR).toISOString(), $lte: new Date(now - 2 * HOUR).toISOString() }
     });
+    const usual = new Date(new Date(now).setUTCHours(15, 0, 0, 0));
+    const early = now < usual.getTime();
     let sent = 0;
     for (const c of contacts) {
       if (c.stopped_at || hasInbox(c.user_email)) continue;
       if ((await Book.filter({ owner_email: c.user_email }, null, 1)).length) continue;
       if (waiting((await User.filter({ email: c.user_email }, null, 1))[0])) continue;
+      const { entities } = api.asServiceRole;
+      if (await onShabbat(entities, c.user_email) || early && !await onShabbat(entities, c.user_email, usual)) continue;
       const ok = await sendAlert(api, c.user_email, "first_books", [], {
         key: `first_books:${c.address}`,
         text: (lang) => say(lang, "Your shelf is still empty \u{1F4DA} Lay a few books flat, front covers or backs showing, and send me a photo. I'll do the rest. This is the only time I'll remind you.")

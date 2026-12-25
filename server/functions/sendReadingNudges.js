@@ -4,6 +4,7 @@ import { say } from "../agent/lang.js";
 import { listReading } from "../shared/reading.js";
 import { missedSince, nudgeDay } from "../shared/nudges.js";
 import { sendAlert } from "../shared/whatsappAlerts.js";
+import { onShabbat } from "../shared/shabbat.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -16,6 +17,7 @@ var stdin_default = (async (req) => {
       if (user.disabled || !nudge?.zone) continue;
       try {
         if (!nudgeDay({ ...nudge, missed: 0 }, null, now)) continue;
+        if (await onShabbat(db, user.email, now)) continue;
         const { reading: [book], streak, last_day } = await listReading(db, user, now);
         const day = nudgeDay(nudge, last_day, now);
         if (!book || !day) continue;

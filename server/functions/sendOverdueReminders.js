@@ -5,6 +5,7 @@ import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { depositNote } from "../shared/deposits.js";
 import { alertDate, alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
+import { reminderRun } from "../shared/shabbat.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -27,7 +28,8 @@ async function sendEmail({ to, subject, html }) {
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
-    const today = /* @__PURE__ */ new Date();
+    const run = await reminderRun(api, req, "sendOverdueReminders");
+    const today = run.now;
     const target = new Date(today);
     target.setDate(target.getDate() - 2);
     const targetStr = target.toISOString().split("T")[0];
@@ -40,6 +42,7 @@ var stdin_default = (async (req) => {
     for (const lib of allLibraries) libraryMap[lib.id] = lib;
     let sent = 0;
     for (const book of overdue) {
+      if (await run.skip(book.borrower_email)) continue;
       const lib = libraryMap[book.library_id];
       const alerted = await sendAlert(
         api,

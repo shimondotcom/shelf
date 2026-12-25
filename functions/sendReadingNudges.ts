@@ -3,6 +3,7 @@ import { say } from '../server/agent/lang.js';
 import { listReading } from "./shared/reading.ts";
 import { missedSince, nudgeDay } from "./shared/nudges.ts";
 import { sendAlert } from "./shared/whatsappAlerts.ts";
+import { onShabbat } from "./shared/shabbat.ts";
 
 // Runs every half hour: "read for 5 minutes" to people who asked Dewey for it, at the time they
 // chose, after a few days without reading (shared/nudges.ts). It pauses after two unanswered.
@@ -18,6 +19,7 @@ Deno.serve(async (req) => {
       if (user.disabled || !nudge?.zone) continue;
       try {
         if (!nudgeDay({ ...nudge, missed: 0 }, null, now)) continue; // not their time
+        if (await onShabbat(db, user.email, now)) continue; // left out, and not counted as unanswered
         const { reading: [book], streak, last_day } = await listReading(db, user, now);
         const day = nudgeDay(nudge, last_day, now);
         if (!book || !day) continue;

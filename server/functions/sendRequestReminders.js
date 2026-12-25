@@ -9,6 +9,7 @@ import { areFriends, depositsEnabled } from "../shared/deposits.js";
 import { personName } from "../shared/groups.js";
 import { waiting } from "../shared/inviteOnly.js";
 import { remindersDue } from "../shared/borrowRequests.js";
+import { onShabbat } from "../shared/shabbat.js";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 var stdin_default = (async (req) => {
   try {
@@ -22,6 +23,7 @@ var stdin_default = (async (req) => {
       try {
         const [user] = await User.filter({ email }, null, 1);
         if (!user || user.disabled || waiting(user)) continue;
+        if (await onShabbat(api.asServiceRole.entities, email)) continue;
         if (!await remind(api, user, requests, books)) continue;
         reminded++;
         for (const r of requests) {

@@ -4,6 +4,7 @@ import { paragraph, callout, esc } from "./shared/emailLayout.ts";
 import { emailKit, userLang } from "./shared/emailLanguage.ts";
 import { hasInbox } from "./shared/whatsappAlerts.ts";
 import { waiting } from "./shared/inviteOnly.ts";
+import { reminderRun } from "./shared/shabbat.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -67,10 +68,11 @@ function buildEmail({ recipientName, friendCount, kit }) {
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
+    const run = await reminderRun(api, req, 'sendFewFriendsNudge');
 
     // Only re-send if the last nudge was more than ~29 days ago (monthly cadence,
     // with a little slack so a slightly-early run doesn't skip everyone).
-    const now = new Date();
+    const now = run.now;
     const cutoff = new Date(now);
     cutoff.setDate(cutoff.getDate() - 29);
 
@@ -101,6 +103,8 @@ Deno.serve(async (req) => {
       }
 
       if (await shouldSkipEmail(api, user.email, "marketing")) { skipped++; continue; }
+
+      if (await run.skip(user.email)) { skipped++; continue; }
 
       const kit = emailKit(userLang(user));
       const { t, tn, subjectLine } = kit;
