@@ -364,4 +364,7 @@ export const ES = {
   // Things he can't do, and ideas (ideas.js)
   "I can't do that yet, but I'm passing your idea on.": "Eso todavía no puedo hacerlo, pero voy a pasar tu idea.",
   "Thanks for the idea! I'm passing it on.": "¡Gracias por la idea! La voy a pasar.",
+
+  // Small talk (chat.js)
+  "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "¡Son muchas preguntas para un día! Pregúntame más mañana. Con tus libros te sigo ayudando.",
 };

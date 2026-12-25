@@ -85,8 +85,9 @@ const INTENTS = {
   language: 'they want Dewey to write in another language, or ask why he writes in the one he does (see language)',
   complaint: 'they say Dewey got something wrong, misunderstood or was not helpful, without saying what they want instead',
   suggestion: 'they ask Dewey for something that none of the other intents does, or suggest how he or Shelf could be better, or say what he should have done differently',
+  chat: 'an ordinary question or small talk that has nothing to do with their own books, their friends or Shelf: the date or time, general knowledge, news, "how are you", "who are you", or the wider book world (new releases, bestsellers, prizes, authors, what a book is about, whether it is any good)',
   thanks: 'they only say thanks, or something friendly that needs no action',
-  other: 'anything else',
+  other: 'anything else, or it makes no sense',
 };
 
 const text = { type: 'string' };
@@ -103,12 +104,16 @@ const CLASSIFY_SCHEMA = {
   required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'written_in', 'language'],
 };
 
-export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '' } = {}) {
+export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [] } = {}) {
   const prompt = `A message sent to Dewey, a librarian bot that helps friends lend each other books:
 """${message}"""
 ${asked && `
 It answers Dewey, who had just asked: "${asked}" A title on its own is then the book they are reading; if they are not reading anything, the intent is "other".
-`}
+`}${talk.length ? `
+Just before it, they had this small talk:
+Them: ${talk.at(-1).q}\nDewey: ${talk.at(-1).a}
+A follow-up to that ("and tomorrow?", "what else did she write?") is "chat". If they now want one of the books in it from friends, or to add it or be told about it, that is the matching action, and title is that book.
+` : ''}
 It was sent on ${today.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })}, ${today.toISOString().slice(0, 10)}.
 
 intent, the one that fits best:
@@ -120,7 +125,7 @@ topic, for "question" only, else "":
 - "borrowed": which or how many books they are borrowing from others now, or when they must return them
 - "loans": books "on loan", when it isn't clear whether they mean lent out or borrowed
 - "shelf_total": how many books, or how many people sharing books, there are on Shelf altogether
-Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action. Already reading a book is "reading"; wanting to read one is "find_book". An action fits only if doing exactly that gives them what they ask for: "my_reading" only tells the book, the page, what is left and the days in a row, and "question" only covers its topics. If they want more than that, such as totals for a month or a year, a chart, an export, a schedule or another kind of thing, it is "suggestion", also when put as "can you...". Giving a book back is "gave_back" or "got_back", even if they also finished it.
+Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action. What to read in general is "recommend", which picks from books friends can lend; which books were published, sold or awarded lately, or are good on a subject in the world at large, is "chat". Already reading a book is "reading"; wanting to read one is "find_book". An action fits only if doing exactly that gives them what they ask for: "my_reading" only tells the book, the page, what is left and the days in a row, and "question" only covers its topics. If they want more than that, such as totals for a month or a year, a chart, an export, a schedule or another kind of thing, it is "suggestion", also when put as "can you...". Giving a book back is "gave_back" or "got_back", even if they also finished it.
 title and author: the book they mean, as they named it (fix obvious typos; give the real title if they describe a well-known book unambiguously), else "". Words like "it", "the book" or "my book" aren't a title.
 person: the name of the other person, as they wrote it, else "". "She" or "my friend" isn't a name.
 group_name: the name they gave the new group, else "".

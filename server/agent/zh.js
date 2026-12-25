@@ -364,4 +364,7 @@ export const ZH = {
   // Things he can't do, and ideas (ideas.js)
   "I can't do that yet, but I'm passing your idea on.": "这个我还做不到，不过我会把你的想法转达上去。",
   "Thanks for the idea! I'm passing it on.": "谢谢你的想法！我会转达上去。",
+
+  // Small talk (chat.js)
+  "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "今天的问题够多啦！明天再继续问我吧。你的书我还是可以帮忙的。",
 };

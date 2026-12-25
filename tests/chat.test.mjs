@@ -1,0 +1,78 @@
+// Everyday questions and small talk (server/agent/chat.js).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+process.env.SUPABASE_URL ||= 'https://example.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
+process.env.SUPABASE_ANON_KEY ||= 'test';
+await import('../server/client.js'); // Deno.env
+const { handleMessage } = await import('../server/agent/conversation.js');
+const { DAILY_CHATS, converse, whenIsIt } = await import('../server/agent/chat.js');
+const { classifyMessage } = await import('../server/agent/interpret.js');
+
+const NIGHT = new Date('2026-12-24T22:59:00Z'); // already Friday in Israel
+function chat(intent = 'chat', state = {}) {
+  const c = { intent, asked: [], classified: [], kinds: [], searched: [], now: NIGHT, answer: 'An answer.', state: () => state };
+  const deps = {
+    loadState: async () => state, saveState: async (_u, s) => { state = JSON.parse(JSON.stringify(s)); }, record: async (_u, e) => c.kinds.push(e.kind),
+    now: () => c.now,
+    classify: async (t, _a, talk) => { c.classified.push(talk); return { intent: c.intent, title: '' }; },
+    converse: async (text, about) => { c.asked.push({ text, ...about }); return c.answer; },
+    findBooks: async (_u, q) => { c.searched.push(q.title); return { mine: [], elsewhere: 0 }; },
+  };
+  c.say = async (text, more = {}) => (await handleMessage({ user: { id: 'u', email: 'd@x.com', full_name: 'Dana Levi', phone_number: '+972541234567' }, text, ...more }, deps)).replies[0];
+  return c;
+}
+
+test('he answers with the day where they live, and follows the conversation', async () => {
+  const c = chat();
+  assert.equal(await c.say('what day is today'), 'An answer.');
+  assert.match(c.asked[0].when, /Friday,? 25 December 2026.*00:59.*Asia\/Jerusalem/);
+  assert.deepEqual(c.asked[0].talk, []);
+  await c.say('and tomorrow?');
+  assert.deepEqual([c.asked[1].talk[0].q, c.asked[1].talk[0].a], ['what day is today', 'An answer.']);
+  assert.doesNotMatch(JSON.stringify(c.asked), /Dana|Levi/);
+  assert.deepEqual(c.kinds, ['chat', 'chat']);
+  c.now = new Date(NIGHT.getTime() + 2 * 3600000); // the small talk is over
+  await c.say('what is the weather like');
+  assert.deepEqual(c.asked[2].talk, []);
+});
+
+test('an unclear time zone is said to be unclear', () => {
+  assert.match(whenIsIt({ phone_number: '+12125550100' }, NIGHT), /isn't known for sure.*New_York/);
+});
+
+test('one word is enough, and nonsense still gets the plain help', async () => {
+  const c = chat('other');
+  assert.equal(await c.say('weather?'), 'An answer.');
+  c.answer = null;
+  assert.match(await c.say('blorp fizzle wump'), /^Sorry, I didn't follow/);
+});
+
+test('a question is not a title, but a title that sounds like one still is', async () => {
+  const c = chat('chat', { awaiting_title: true });
+  assert.equal(await c.say('what day is today'), 'An answer.');
+  assert.deepEqual(c.searched, []);
+  const t = chat('other', { awaiting_title: true });
+  await t.say('Who Moved My Cheese');
+  assert.deepEqual(t.searched, ['Who Moved My Cheese']);
+});
+
+test('what they were reading still stands, and there is a daily limit', async () => {
+  const c = chat('chat', { reading: { id: 'r' }, chats: { day: '2026-12-24', n: DAILY_CHATS - 1 } });
+  await c.say('how are you today');
+  assert.deepEqual(c.state().reading, { id: 'r' });
+  assert.match(await c.say('and how was yesterday'), /Ask me more tomorrow/);
+  assert.equal(c.asked.length, 1);
+});
+
+test('the answer is plain text without links, and the model knows the rules', async () => {
+  let prompt;
+  const llm = (text) => ({ llm: async (q) => { prompt = q.prompt; return text; } });
+  const about = { lang: 'he', when: 'It is Friday.', talk: [{ q: 'hi', a: 'hello' }] };
+  assert.equal(await converse('x', about, llm('**Dune** is out ([NYT](https://nyt.com/x)). See https://a.b/c')), '*Dune* is out (NYT). See');
+  assert.match(prompt, /It is Friday\.[^]*Them: hi\nYou: hello[^]*In Hebrew/);
+  assert.equal(await converse('x', about, llm('UNCLEAR.')), null);
+  await classifyMessage('and tomorrow?', { talk: about.talk, llm: async (q) => { prompt = q.prompt; return {}; } });
+  assert.match(prompt, /Them: hi\nDewey: hello/);
+});

@@ -47,6 +47,7 @@ import { reaction, thanksReaction } from './react.js';
 import { warm } from './cheer.js';
 import { askExpected, complains, noteExpected } from './feedback.js';
 import { handleIdea } from './ideas.js';
+import { handleChat, talkSoFar } from './chat.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
 // Shared share of two [l, t, r, b] boxes, relative to the smaller one.
@@ -636,15 +637,24 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     const by = said.replace(/[?.!]+$/, '').match(/^(.+?)\s+(?:by|מאת|של)\s+(.+)$/i);
     wanted = by ? { title: by[1].trim(), author: by[2].trim() } : { title: said.replace(/[?.!]+$/, '').trim(), author: '' };
   }
+  // "I want to read something funny" looks like a title, but asks for a suggestion. So does
+  // "what day is it?" when he has just asked for a title.
+  const looked = wanted && ((deps.pickBooks && VAGUE.test(wanted.title)) || (deps.converse && deps.classify && awaiting && NOT_A_TITLE.test(said))) ? wanted : null;
+  if (looked) wanted = null;
   // Everything else, in their own words: a question, a loan, a change to their shelf.
   // Returns true when it's something Dewey can do.
   let understood = false;
   const understand = async (words) => {
     understood = true;
-    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : '').catch((e) => { console.error('agent classify', e.message); return null; });
+    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : '', talkSoFar(state)).catch((e) => { console.error('agent classify', e.message); return null; });
     // Words detectLang doesn't know: the model says which language they're in.
     if (!known && !names && LANGS.includes(c?.written_in) && !detectLang(words)) lang = state.lang = user.lang = c.written_in;
     const found = { about: null, wanted: null, command: null, doing: null };
+    // Everything else: small talk and questions about the world (chat.js).
+    const chat = async () => {
+      const answer = deps.converse ? await handleChat(user, words, deps, { ...state, reading: lastRead }) : null;
+      if (answer) found.doing = () => answer;
+    };
     if (task && deps.doTask && canRedate(task, c)) found.doing = () => redate(user, c, deps, { ...state, task });
     else if (deps.myBooks && c?.intent === 'question' && TOPICS.includes(c.topic)) found.doing = () => handleAbout(user, c, deps, state);
     else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0 }, deps, state);
@@ -655,6 +665,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       const idea = !reply && deps.readIdea ? await handleIdea(user, words, deps, { ...state, reading: lastRead }, false) : null;
       if (reply) found.doing = () => ({ kind: 'explain', state, replies: [reply] });
       else if (idea) found.doing = () => idea;
+      else await chat();
     } else if (c?.intent === 'complaint' && !expecting) found.doing = () => askExpected(user, { ...state, reading: lastRead });
     else if (deps.readIdea && c?.intent === 'suggestion') found.doing = () => handleIdea(user, words, deps, { ...state, reading: lastRead });
     else if (['complaint', 'suggestion'].includes(c?.intent)) found.doing = () => noteExpected(user, state);
@@ -669,13 +680,12 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.joinByCode && c?.intent === 'browse') found.command = { type: 'books' };
     else if (deps.joinByCode && c?.intent === 'invite') found.command = { type: 'invite' };
     else if (deps.joinByCode && c?.intent === 'start_group') found.command = { type: 'start_group', name: String(c.group_name || '').trim().slice(0, 60) };
+    // The answer to "What did you expect me to do?" is noted, not chatted about.
+    else if (c?.intent === 'chat' || (c?.intent === 'other' && !looked && !expecting)) await chat();
     if (!found.doing && !found.wanted && !found.command) return false;
     ({ doing, wanted, command } = found);
     return true;
   };
-  // "I want to read something funny" looks like a title, but asks for a suggestion.
-  const looked = deps.pickBooks && wanted && VAGUE.test(wanted.title) ? wanted : null;
-  if (looked) wanted = null;
   const checkAbout = asksAbout && free && !offerAnswer && (!command || command.type === 'books');
   const severalWords = said.split(/\s+/).length >= 2 || /\p{Script=Han}{4}/u.test(said);
   const unread = free && !wanted && !command && !offerAnswer && said && deps.classify && !state.pending?.length
@@ -715,7 +725,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (!said || HELP.test(said)) out = { state, kind: 'help', replies: [help(lang, !!deps.doTask)] };
   else out = { state, kind: 'unclear', replies: [notFollowed(lang)] };
   // Not an answer about the photo after all.
-  if (out.kind === 'unclear' && !understood && !known && deps.classify && severalWords && await understand(written)) {
+  if (out.kind === 'unclear' && !understood && !known && deps.classify && (severalWords || deps.converse) && await understand(written)) {
     out = doing ? await doing() : command ? await handleCommand(user, command, deps, state, { isNew }) : await handleFind(user, wanted, deps, state);
   }
   // Their answer to "What did you expect me to do?", when it isn't something he can do.
