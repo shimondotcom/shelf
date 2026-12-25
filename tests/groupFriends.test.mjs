@@ -1,4 +1,4 @@
-// A group's admin invites friends who are already on Shelf.
+// A group's admin adds friends who are already on Shelf.
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -64,7 +64,7 @@ beforeEach(() => {
       { id: 'm1', group_id: 'g', user_email: NOA, role: 'admin', status: 'active' },
       { id: 'm2', group_id: 'g', user_email: 'in@example.com', role: 'member', status: 'active' },
     ],
-    group_invitations: [], notifications: [],
+    group_invitations: [], notifications: [], notification_queue: [],
   });
 });
 
@@ -75,22 +75,60 @@ test('lists friends on Shelf who are not in the group, without addresses', async
   await assert.rejects(as('in@example.com', 'getFriendsToInvite'), { status: 403 });
 });
 
-test('inviting a friend tells them once, and they join only by accepting', async () => {
-  assert.deepEqual(await as(NOA, 'inviteToGroup', { connection_id: 'c1' }), { status: 'invited', reached: true });
+const wasMember = (user_email, status = 'left') => tables.group_memberships.push({ id: 'old', group_id: 'g', group_name: 'Book Club', user_email, role: 'member', status });
+const memberOf = (email) => tables.group_memberships.find((m) => m.user_email === email);
+
+test('a friend is in at once, and told once how to leave', async () => {
+  assert.deepEqual(await as(NOA, 'inviteToGroup', { connection_id: 'c1' }), { status: 'added', reached: true });
+  assert.equal(memberOf(DANA).status, 'active');
+  assert.equal(memberOf(DANA).role, 'member');
   assert.equal(emails.length, 1);
   assert.equal(emails[0].to, DANA);
-  assert.deepEqual(tables.notifications.map((n) => [n.recipient_email, n.type, n.message]), [[DANA, 'group_invite', 'Noa invited you to join Book Club.']]);
-  assert.equal(tables.group_memberships.length, 2);
-  assert.equal((await listed())[0].invited, true);
-
-  await as(NOA, 'inviteToGroup', { connection_id: 'c1' });
-  assert.equal(emails.length, 1);
-  assert.equal(tables.group_invitations.length, 1);
-
-  const { token } = tables.group_invitations[0];
-  await as(DANA, 'joinLendingGroup', { action: 'accept_invite', token });
-  assert.equal(tables.group_memberships.at(-1).user_email, DANA);
+  assert.match(emails[0].subject, /Noa added you to Book Club/);
+  assert.match(emails[0].html, /You can leave at any time/);
+  assert.deepEqual(tables.notifications.map((n) => [n.recipient_email, n.type]), [[DANA, 'group_added']]);
+  assert.equal(tables.group_invitations.length, 0);
   assert.deepEqual((await listed()).map((f) => f.name), ['Omer']);
+  await assert.rejects(as(NOA, 'inviteToGroup', { connection_id: 'c1' }), { status: 409 });
+  assert.equal(emails.length, 1);
+});
+
+test('someone with an unanswered invitation can be added, but not after a no', async () => {
+  tables.group_invitations.push({ id: 'i1', group_id: 'g', invited_email: DANA, status: 'pending', token: 't1' }, { id: 'i2', group_id: 'g', invited_email: PHONE, status: 'declined', token: 't2' });
+  assert.deepEqual((await listed()).map((f) => f.invited), [false, true]);
+  assert.equal((await as(NOA, 'inviteToGroup', { connection_id: 'c1' })).status, 'added');
+  assert.equal(tables.group_invitations[0].status, 'accepted');
+  assert.equal((await as(NOA, 'inviteToGroup', { connection_id: 'c2' })).status, 'invited');
+  assert.equal(memberOf(PHONE), undefined);
+});
+
+for (const status of ['left', 'removed']) {
+  test(`someone who ${status === 'left' ? 'left' : 'was removed'} is asked first`, async () => {
+    wasMember(DANA, status);
+    assert.deepEqual((await listed()).map((f) => [f.name, f.was_member]), [['Dana', true], ['Omer', false]]);
+    assert.deepEqual(await as(NOA, 'inviteToGroup', { connection_id: 'c1' }), { status: 'invited', reached: true });
+    assert.equal(memberOf(DANA).status, status);
+    assert.equal((await listed())[0].invited, true);
+    await as(NOA, 'inviteToGroup', { connection_id: 'c1' });
+    assert.equal(emails.length, 1);
+    await as(DANA, 'joinLendingGroup', { action: 'accept_invite', token: tables.group_invitations[0].token });
+    assert.equal(memberOf(DANA).status, 'active');
+  });
+}
+
+test('members leave by themselves, on the website or with the button, but never the only admin', async () => {
+  await as(NOA, 'inviteToGroup', { connection_id: 'c2' });
+  const [noa, dana, omer] = tables.users;
+  const { id } = memberOf(PHONE);
+  assert.match((await tap(dana, `group:leave:${id}`))[0], /can't find/);
+  assert.match((await tap(omer, `group:leave:${id}`))[0], /You've left Book Club/);
+  assert.equal(memberOf(PHONE).status, 'left');
+  assert.match((await tap(omer, `group:leave:${id}`))[0], /already been taken care of/);
+
+  await assert.rejects(as(DANA, 'updateGroupMember', { membership_id: 'm2', action: 'leave' }), { status: 404 });
+  await as('in@example.com', 'updateGroupMember', { membership_id: 'm2', action: 'leave' });
+  assert.equal(memberOf('in@example.com').status, 'left');
+  await assert.rejects(as(noa.email, 'updateGroupMember', { membership_id: 'm1', action: 'leave' }), { status: 409 });
 });
 
 test('only the admin\'s own friends can be invited this way', async () => {
@@ -102,6 +140,7 @@ test('only the admin\'s own friends can be invited this way', async () => {
 });
 
 test('a friend from WhatsApp: the number stays private, and the buttons answer', async () => {
+  wasMember(PHONE);
   // WhatsApp isn't set up here, so nothing could be sent, and the admin hears so.
   assert.deepEqual(await as(NOA, 'inviteToGroup', { connection_id: 'c2' }), { status: 'invited', reached: false });
   assert.equal(emails.length, 0);
@@ -111,12 +150,13 @@ test('a friend from WhatsApp: the number stays private, and the buttons answer',
   const [, dana, omer] = tables.users;
   assert.match((await tap(dana, `group:accept:${invitation.id}`))[0], /can't find/);
   assert.match((await tap(omer, `group:accept:${invitation.id}`))[0], /You're in Book Club now/);
-  assert.equal(tables.group_memberships.at(-1).user_email, PHONE);
+  assert.equal(memberOf(PHONE).status, 'active');
   assert.match((await tap(omer, `group:decline:${invitation.id}`))[0], /already been taken care of/);
   assert.equal(invitation.status, 'accepted');
 });
 
 test('after a no, asking again sends nothing', async () => {
+  wasMember(DANA);
   await as(NOA, 'inviteToGroup', { connection_id: 'c1' });
   assert.match((await tap(tables.users[1], `group:decline:${tables.group_invitations[0].id}`))[0], /won't join Book Club/);
   assert.equal((await listed())[0].invited, true);
@@ -126,8 +166,9 @@ test('after a no, asking again sends nothing', async () => {
 });
 
 test('accepting late does not take away a role someone got meanwhile', async () => {
+  wasMember(DANA);
   await as(NOA, 'inviteToGroup', { connection_id: 'c1' });
-  tables.group_memberships.push({ id: 'm3', group_id: 'g', user_email: DANA, role: 'admin', status: 'active' });
+  Object.assign(memberOf(DANA), { role: 'admin', status: 'active' });
   await as(DANA, 'joinLendingGroup', { action: 'accept_invite', token: tables.group_invitations[0].token });
-  assert.equal(tables.group_memberships.at(-1).role, 'admin');
+  assert.equal(memberOf(DANA).role, 'admin');
 });

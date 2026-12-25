@@ -1,7 +1,8 @@
 // Generated from functions/inviteToGroup.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { activeMembership, adminMembership, newToken, normEmail, personName, publicEmail, publicName, sendGroupInviteEmail, tellInvited } from "../shared/groups.js";
+import { activeMembership, adminMembership, newToken, normEmail, personName, publicEmail, publicName, sendGroupInviteEmail, tellAdded, tellInvited, upsertActiveMember } from "../shared/groups.js";
 import { friendsOf } from "../shared/friends.js";
+import { tellAdminsJoined } from "../shared/groupJoins.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -29,8 +30,23 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "They are already a member of this group." }, { status: 409 });
     }
     if (friend) {
-      const before = await api.asServiceRole.entities.GroupInvitation.filter({ group_id, invited_email: target, status: { $in: ["pending", "declined"] } });
-      if (before.length) return Response.json({ status: "invited", reached: true });
+      const { GroupInvitation, GroupMembership } = api.asServiceRole.entities;
+      const [asked, [before]] = await Promise.all([
+        GroupInvitation.filter({ group_id, invited_email: target, status: { $in: ["pending", "declined"] } }),
+        GroupMembership.filter({ group_id, user_email: target })
+      ]);
+      if (asked.some((i) => i.status === "declined") || before && asked.length) {
+        return Response.json({ status: "invited", reached: true });
+      }
+      if (!before) {
+        const added = await upsertActiveMember(api, { group, email: target, name: publicName(friendUser.full_name, ""), joinMethod: "friend", invitedBy: email });
+        for (const i of asked) await GroupInvitation.update(i.id, { status: "accepted", accepted_at: (/* @__PURE__ */ new Date()).toISOString() });
+        const [reached] = await Promise.all([
+          tellAdded(api, added, group, user),
+          tellAdminsJoined(api.asServiceRole.entities, { group, membership: added, name: friendUser.full_name, by: email })
+        ]);
+        return Response.json({ status: "added", reached });
+      }
     }
     let invitation = (await api.asServiceRole.entities.GroupInvitation.filter({
       group_id,

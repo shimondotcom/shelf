@@ -1064,12 +1064,21 @@ export const messages = {
   "How do I join?": "كيف أنضم؟",
   "Shelf is invite-only for now. A friend's invite link, or the link of a lending group, lets you in right away. Without one, text Dewey or sign up here, and you're on the waitlist.": "الانضمام إلى Shelf بالدعوات فقط حاليًا. رابط دعوة من صديق، أو رابط مجموعة إعارة، يدخلك فورًا. إن لم يكن لديك رابط، راسل ديوي أو سجّل هنا لتنضم إلى قائمة الانتظار.",
   "Your friends on Shelf": "أصدقاؤك على Shelf",
-  "They get an invitation and choose whether to join.": "تصلهم دعوة ويقررون إن كانوا سينضمون.",
   "Search by name": "البحث بالاسم",
   "No friends with that name.": "لا أصدقاء بهذا الاسم.",
   "Invited": "تمت الدعوة",
   "Invite {name}": "دعوة {name}",
   "The invitation for {name} is waiting on Shelf, but we couldn't message them, so let them know.": "دعوة {name} تنتظر على Shelf، لكن تعذّر علينا إرسال رسالة، لذا من الأفضل أن تخبره بنفسك.",
+  "They're in the group right away. We tell them, and they can leave at any time.": "ينضمون إلى المجموعة فورًا. نخبرهم بذلك، ويمكنهم المغادرة في أي وقت.",
+  "{name} is in the group, but we couldn't message them, so let them know.": "أصبح {name} في المجموعة، لكن تعذّر علينا إرسال رسالة، لذا من الأفضل أن تخبره بنفسك.",
+  "Was in the group before, so we ask first": "كان في المجموعة من قبل، لذا نسأله أولًا",
+  "Added": "تمت الإضافة",
+  "Add {name}": "إضافة {name}",
+  "Could not add them. Try again.": "تعذّرت الإضافة. حاول مرة أخرى.",
+  "Leave the group": "مغادرة المجموعة",
+  "Leave this group?": "هل تريد مغادرة هذه المجموعة؟",
+  "You won't see its books anymore, and its members won't see yours.": "لن ترى كتبها بعد الآن، ولن يرى أعضاؤها كتبك.",
+  "An admin of a lending group can add their friends on Shelf to it. We tell you when that happens, and you can leave at any time.": "يمكن لمشرف مجموعة إعارة أن يضيف إليها أصدقاءه على Shelf. نخبرك عند حدوث ذلك، ويمكنك المغادرة في أي وقت.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1215,4 +1224,6 @@ export const serverMessages = {
   "Group invitation": "دعوة إلى مجموعة",
   "{name} invited you to join {group}.": "وصلتك دعوة من {name} للانضمام إلى {group}.",
   "You're not friends with this person on Shelf.": "لستما صديقين على Shelf.",
+  "You're in a new group": "أنت في مجموعة جديدة",
+  "{name} added you to {group}. People in a group can see each other's books.": "أضافك {name} إلى {group}. يمكن لأعضاء المجموعة رؤية كتب بعضهم.",
 };

@@ -362,4 +362,12 @@ export const messages = {
   "You're in": "欢迎加入",
   "You're off the waitlist, and your shelf is ready.": "你已离开等候名单，你的书架准备好了。",
   "Open my shelf": "打开我的书架",
+  "People in a group can see each other's books.": "群组成员可以看到彼此的书。",
+  "Your groups": "你的群组",
+  "You're in {groupName}": "你已在 {groupName} 中",
+  "{name} added you to {groupName}, a private lending group on Shelf.": "{name} 把你加入了 {groupName}，这是 Shelf 上的一个私密借阅群组。",
+  "People in a group can see each other's books, so you can borrow theirs and they can ask for yours.": "群组成员可以看到彼此的书，你可以借他们的，他们也可以向你借。",
+  "Open the group": "打开群组",
+  "Don't want to be in it? You can leave at any time under Members on the group's page.": "不想加入？你可以随时在群组页面的“成员”中退出。",
+  "{name} added you to {groupName} on Shelf": "{name} 在 Shelf 上把你加入了 {groupName}",
 };

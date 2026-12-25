@@ -1064,12 +1064,21 @@ export const messages = {
   "How do I join?": "Comment rejoindre Shelf ?",
   "Shelf is invite-only for now. A friend's invite link, or the link of a lending group, lets you in right away. Without one, text Dewey or sign up here, and you're on the waitlist.": "Shelf est accessible uniquement sur invitation pour le moment. Le lien d'un ami, ou celui d'un groupe de prêt, vous fait entrer tout de suite. Sans lien, écrivez à Dewey ou inscrivez-vous ici, et vous serez sur la liste d'attente.",
   "Your friends on Shelf": "Vos amis sur Shelf",
-  "They get an invitation and choose whether to join.": "Ils reçoivent une invitation et choisissent de rejoindre le groupe ou non.",
   "Search by name": "Rechercher par nom",
   "No friends with that name.": "Aucun ami de ce nom.",
   "Invited": "Invitation envoyée",
   "Invite {name}": "Inviter {name}",
   "The invitation for {name} is waiting on Shelf, but we couldn't message them, so let them know.": "L'invitation pour {name} attend sur Shelf, mais nous n'avons pas pu envoyer de message. Pensez à le lui dire.",
+  "They're in the group right away. We tell them, and they can leave at any time.": "Ils entrent dans le groupe tout de suite. Nous les prévenons, et ils peuvent le quitter à tout moment.",
+  "{name} is in the group, but we couldn't message them, so let them know.": "{name} est dans le groupe, mais nous n'avons pas pu envoyer de message. Pensez à le lui dire.",
+  "Was in the group before, so we ask first": "Déjà passé par ce groupe, donc nous demandons d'abord",
+  "Added": "Dans le groupe",
+  "Add {name}": "Ajouter {name}",
+  "Could not add them. Try again.": "L'ajout n'a pas fonctionné. Réessayez.",
+  "Leave the group": "Quitter le groupe",
+  "Leave this group?": "Quitter ce groupe ?",
+  "You won't see its books anymore, and its members won't see yours.": "Vous ne verrez plus ses livres, et ses membres ne verront plus les vôtres.",
+  "An admin of a lending group can add their friends on Shelf to it. We tell you when that happens, and you can leave at any time.": "L'administrateur d'un groupe de prêt peut y ajouter ses amis sur Shelf. Nous vous prévenons quand cela arrive, et vous pouvez quitter le groupe à tout moment.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1215,4 +1224,6 @@ export const serverMessages = {
   "Group invitation": "Invitation à un groupe",
   "{name} invited you to join {group}.": "{name} vous invite à rejoindre {group}.",
   "You're not friends with this person on Shelf.": "Vous n'êtes pas amis sur Shelf.",
+  "You're in a new group": "Vous êtes dans un nouveau groupe",
+  "{name} added you to {group}. People in a group can see each other's books.": "{name} vous a ajouté à {group}. Les membres d'un groupe voient les livres des uns et des autres.",
 };

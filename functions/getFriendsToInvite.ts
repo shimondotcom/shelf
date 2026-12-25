@@ -2,8 +2,9 @@ import { createClientFromRequest } from '../server/client.js';
 import { adminMembership, normEmail, publicName } from "./shared/groups.ts";
 import { friendsOf } from "./shared/friends.ts";
 
-// { group_id } -> the friends an admin can invite to the group: on Shelf and not in it yet.
-// Names only. Someone who said no still shows as invited, so the admin isn't told.
+// { group_id } -> the friends an admin can add to the group: on Shelf and not in it. Names only.
+// was_member: they left or were removed, so they're asked instead of added.
+// Someone who said no still shows as invited, so the admin isn't told.
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -19,11 +20,13 @@ Deno.serve(async (req) => {
     const { GroupInvitation, GroupMembership, User } = api.asServiceRole.entities;
     const [friends, members, invitations] = await Promise.all([
       friendsOf(api, email),
-      GroupMembership.filter({ group_id, status: 'active' }),
+      GroupMembership.filter({ group_id }),
       GroupInvitation.filter({ group_id, status: { $in: ['pending', 'declined'] } }),
     ]);
-    const inGroup = new Set(members.map((m) => normEmail(m.user_email)));
+    const inGroup = new Set(members.filter((m) => m.status === 'active').map((m) => normEmail(m.user_email)));
+    const ever = new Set(members.map((m) => normEmail(m.user_email)));
     const invited = new Set(invitations.map((i) => normEmail(i.invited_email)));
+    const declined = new Set(invitations.filter((i) => i.status === 'declined').map((i) => normEmail(i.invited_email)));
     const outside = friends.filter((f) => !inGroup.has(f.email));
     const users = outside.length ? await User.filter({ email: { $in: outside.map((f) => f.email) } }) : [];
     const byEmail = new Map(users.filter((u) => !u.disabled).map((u) => [normEmail(u.email), u]));
@@ -33,7 +36,8 @@ Deno.serve(async (req) => {
         id: f.id,
         name: publicName(byEmail.get(f.email).full_name, ''),
         photo_url: byEmail.get(f.email).avatar_url || null,
-        invited: invited.has(f.email),
+        invited: declined.has(f.email) || (ever.has(f.email) && invited.has(f.email)),
+        was_member: ever.has(f.email),
       })).sort((a, b) => a.name.localeCompare(b.name)),
     });
   } catch (error) {

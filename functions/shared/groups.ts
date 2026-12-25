@@ -145,18 +145,17 @@ export async function sendGroupInviteEmail(api, { to, groupName, inviterName, in
     footerNote: channelNote(t, alerted),
   });
 
+  return sendGroupEmail(apiKey, to, subjectLine(t("You're invited to join {groupName} on Shelf", { groupName })), html);
+}
+
+async function sendGroupEmail(apiKey, to, subject, html) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
-    body: JSON.stringify({
-      from: "Shelf <hello@shelf.is>",
-      to,
-      subject: subjectLine(t("You're invited to join {groupName} on Shelf", { groupName })),
-      html: appendUnsubscribeLink(html, to),
-    }),
+    body: JSON.stringify({ from: "Shelf <hello@shelf.is>", to, subject, html: appendUnsubscribeLink(html, to) }),
   });
   if (!res.ok) {
-    console.error("Failed to send group invite email", await res.text());
+    console.error("Failed to send group email", await res.text());
     return { sent: false };
   }
   return { sent: true };
@@ -179,5 +178,47 @@ export async function tellInvited(api, invitation, group, inviter) {
   const { sent } = await sendGroupInviteEmail(api, {
     to, groupName: group.name, inviterName: name, inviterEmail: inviter.email, token: invitation.token, alerted,
   }).catch((e) => (console.error("Group invite email failed", e?.message), { sent: false }));
+  return sent || !!alerted;
+}
+
+// Someone was added by a friend who is an admin. The group sees their name and books from now
+// on, so this isn't marketing: it tells them, and how to leave.
+async function sendGroupAddedEmail(api, { to, group, adder, alerted }) {
+  const apiKey = Deno.env.get("RESEND_API_KEY");
+  if (!apiKey || (await shouldSkipEmail(api, to, "transactional"))) return { sent: false };
+
+  const { t, subjectLine, renderEmail } = emailKit(await emailLang(api, to, adder.email));
+  const name = personName(adder.full_name, adder.email, t);
+  const html = renderEmail({
+    appUrl: APP_URL(),
+    preheader: t("People in a group can see each other's books."),
+    eyebrow: t("Your groups"),
+    heading: t("You're in {groupName}", { groupName: group.name }),
+    bodyHtml:
+      paragraph(t("{name} added you to {groupName}, a private lending group on Shelf.", { name: esc(name), groupName: strong(group.name) })) +
+      paragraph(t("People in a group can see each other's books, so you can borrow theirs and they can ask for yours.")),
+    cta: { label: t("Open the group"), url: `${APP_URL()}/groups/${group.id}` },
+    afterCtaHtml: paragraph(t("Don't want to be in it? You can leave at any time under Members on the group's page."), { muted: true, small: true, margin: "16px 0 0" }),
+    footerNote: channelNote(t, alerted),
+  });
+  return sendGroupEmail(apiKey, to, subjectLine(t("{name} added you to {groupName} on Shelf", { name, groupName: group.name })), html);
+}
+
+// Returns whether a message went out, like tellInvited.
+export async function tellAdded(api, membership, group, adder) {
+  const to = membership.user_email;
+  const name = personName(adder.full_name, adder.email);
+  await api.asServiceRole.entities.Notification.create({
+    recipient_email: to,
+    type: "group_added",
+    title: "You're in a new group",
+    message: `${name} added you to ${group.name}. People in a group can see each other's books.`,
+    group_id: group.id,
+    read: false,
+  }).catch((e) => console.error("group_added notification", e.message));
+  const alerted = await sendAlert(api, to, "group_added", [name, group.name, membership.id], { key: `group_added:${membership.id}` });
+  if (!(await alsoEmail(api, to, alerted))) return !!alerted;
+  const { sent } = await sendGroupAddedEmail(api, { to, group, adder, alerted })
+    .catch((e) => (console.error("Group added email failed", e?.message), { sent: false }));
   return sent || !!alerted;
 }

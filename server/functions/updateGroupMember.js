@@ -1,13 +1,14 @@
 // Generated from functions/updateGroupMember.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { adminCount, adminMembership, normEmail } from "../shared/groups.js";
+import { leaveGroup } from "../shared/invites.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const { membership_id, action } = await req.json();
-    if (!membership_id || !["promote", "demote", "remove"].includes(action)) {
+    if (!membership_id || !["promote", "demote", "remove", "leave"].includes(action)) {
       return Response.json({ error: "Missing or invalid membership_id / action." }, { status: 400 });
     }
     const membership = await api.asServiceRole.entities.GroupMembership.get(membership_id).catch(() => null);
@@ -15,6 +16,11 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "Member not found." }, { status: 404 });
     }
     const email = normEmail(user.email);
+    if (action === "leave") {
+      if (normEmail(membership.user_email) !== email) return Response.json({ error: "Member not found." }, { status: 404 });
+      if (await leaveGroup(api.asServiceRole.entities, membership)) return Response.json({ status: "left" });
+      return Response.json({ error: "A group needs at least one admin \u2014 make someone else an admin first." }, { status: 409 });
+    }
     const admin = await adminMembership(api, membership.group_id, email);
     if (!admin) {
       return Response.json({ error: "Only a group admin can manage members." }, { status: 403 });

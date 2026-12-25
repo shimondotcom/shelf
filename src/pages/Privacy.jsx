@@ -43,6 +43,7 @@ export default function Privacy() {
 
         <Section title={t("Who sees your information")}>
           <p>{t("Your shelf is private to the friends and groups you connect with unless you make it public. People you lend to or borrow from see the details needed for that loan, such as your name and the book.")}</p>
+          <p>{t("An admin of a lending group can add their friends on Shelf to it. We tell you when that happens, and you can leave at any time.")}</p>
           <p>{t("If you tell us your neighborhood or town, your friends see it. People you only share a group with see just whether you're near them. We don't keep an address: if you type one or share your location with Dewey, we look up the area with Google and keep only that. Twilio, which carries the messages, keeps what you sent. You can change or remove the area at any time.")}</p>
           <p>{t("The page you're on is only for you. If you join a group's reading board, the others on it see your name, how many pages and days you read in the last 7 days, and how many 👏 you got. They see the books you're reading only if you turn that on. You can leave the board at any time.")}</p>
         </Section>

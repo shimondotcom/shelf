@@ -107,6 +107,14 @@ const TEMPLATES = {
     en: `Hi, it's Dewey from Shelf. You have an invitation from {{1}} to the group "{{2}}", waiting for your answer. People in a group can see each other's books. Would you like to accept or decline?`,
     he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05D6\u05DE\u05E0\u05D4 \u05DE-{{1}} \u05DC\u05E7\u05D1\u05D5\u05E6\u05D4 "{{2}}" \u05DE\u05DE\u05EA\u05D9\u05E0\u05D4 \u05DC\u05EA\u05E9\u05D5\u05D1\u05D4 \u05E9\u05DC\u05DB\u05DD. \u05D7\u05D1\u05E8\u05D9 \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 \u05D9\u05DB\u05D5\u05DC\u05D9\u05DD \u05DC\u05E8\u05D0\u05D5\u05EA \u05D6\u05D4 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8\u05D9\u05DD \u05E9\u05DC \u05D6\u05D4. \u05DC\u05D0\u05E9\u05E8 \u05D0\u05D5 \u05DC\u05D3\u05D7\u05D5\u05EA?'
   },
+  // A friend who runs a group added them to it (tellAdded in functions/shared/groups.ts).
+  group_added: {
+    version: 1,
+    samples: ["Noa Levi", "Tuesday Book Club", "membership"],
+    buttons: [["group:leave:{{3}}", { en: "Leave the group", he: "\u05DC\u05E6\u05D0\u05EA \u05DE\u05D4\u05E7\u05D1\u05D5\u05E6\u05D4" }]],
+    en: `Hi, it's Dewey from Shelf. {{1}} added you to the group "{{2}}". People in a group can see each other's books. If you don't want to be in it, tap below to leave.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05E6\u05D5\u05E8\u05E4\u05EA\u05DD \u05DC\u05E7\u05D1\u05D5\u05E6\u05D4 "{{2}}" \u05E2\u05DC \u05D9\u05D3\u05D9 {{1}}. \u05D7\u05D1\u05E8\u05D9 \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 \u05D9\u05DB\u05D5\u05DC\u05D9\u05DD \u05DC\u05E8\u05D0\u05D5\u05EA \u05D6\u05D4 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8\u05D9\u05DD \u05E9\u05DC \u05D6\u05D4. \u05D0\u05DD \u05D0\u05EA\u05DD \u05DC\u05D0 \u05E8\u05D5\u05E6\u05D9\u05DD \u05DC\u05D4\u05D9\u05D5\u05EA \u05D1\u05D4, \u05DC\u05D7\u05E6\u05D5 \u05DB\u05D0\u05DF \u05DB\u05D3\u05D9 \u05DC\u05E6\u05D0\u05EA.'
+  },
   // Told to a group's admins (sendGroupJoins). {{1}} is one name or several.
   group_joined: {
     version: 1,

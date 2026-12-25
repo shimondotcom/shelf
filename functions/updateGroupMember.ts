@@ -1,7 +1,8 @@
 import { createClientFromRequest } from '../server/client.js';
 import { adminCount, adminMembership, normEmail } from "./shared/groups.ts";
+import { leaveGroup } from "./shared/invites.ts";
 
-// Promote a member to admin, demote an admin, or remove a member.
+// Promote a member to admin, demote an admin, or remove a member. Anyone can leave.
 // A group always keeps at least one admin.
 Deno.serve(async (req) => {
   try {
@@ -10,7 +11,7 @@ Deno.serve(async (req) => {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { membership_id, action } = await req.json();
-    if (!membership_id || !['promote', 'demote', 'remove'].includes(action)) {
+    if (!membership_id || !['promote', 'demote', 'remove', 'leave'].includes(action)) {
       return Response.json({ error: 'Missing or invalid membership_id / action.' }, { status: 400 });
     }
 
@@ -20,6 +21,12 @@ Deno.serve(async (req) => {
     }
 
     const email = normEmail(user.email);
+    if (action === 'leave') {
+      if (normEmail(membership.user_email) !== email) return Response.json({ error: 'Member not found.' }, { status: 404 });
+      if (await leaveGroup(api.asServiceRole.entities, membership)) return Response.json({ status: 'left' });
+      return Response.json({ error: 'A group needs at least one admin — make someone else an admin first.' }, { status: 409 });
+    }
+
     const admin = await adminMembership(api, membership.group_id, email);
     if (!admin) {
       return Response.json({ error: 'Only a group admin can manage members.' }, { status: 403 });

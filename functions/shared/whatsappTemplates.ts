@@ -120,6 +120,14 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. You have an invitation from {{1}} to the group \"{{2}}\", waiting for your answer. People in a group can see each other's books. Would you like to accept or decline?",
     he: "היי, כאן דיואי מ-Shelf. הזמנה מ-{{1}} לקבוצה \"{{2}}\" ממתינה לתשובה שלכם. חברי הקבוצה יכולים לראות זה את הספרים של זה. לאשר או לדחות?",
   },
+  // A friend who runs a group added them to it (tellAdded in functions/shared/groups.ts).
+  group_added: {
+    version: 1,
+    samples: ["Noa Levi", "Tuesday Book Club", "membership"],
+    buttons: [["group:leave:{{3}}", { en: "Leave the group", he: "לצאת מהקבוצה" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} added you to the group \"{{2}}\". People in a group can see each other's books. If you don't want to be in it, tap below to leave.",
+    he: "היי, כאן דיואי מ-Shelf. צורפתם לקבוצה \"{{2}}\" על ידי {{1}}. חברי הקבוצה יכולים לראות זה את הספרים של זה. אם אתם לא רוצים להיות בה, לחצו כאן כדי לצאת.",
+  },
   // Told to a group's admins (sendGroupJoins). {{1}} is one name or several.
   group_joined: {
     version: 1,
