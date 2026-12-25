@@ -329,4 +329,14 @@ export const AR = {
   "You just made someone's day!": "لقد أسعدت أحدهم اليوم!",
   "Fingers crossed!": "نأمل خيرًا!",
   "Hooray!": "يا للفرحة!",
+
+  // Books by their ISBN (isbnTalk.js)
+  "I read the ISBN {isbn}, but the book catalogues don't have it. What's the title?": "قرأت رقم ISBN {isbn}، لكنه غير موجود في فهارس الكتب. ما عنوان الكتاب؟",
+  "I read an ISBN the book catalogues don't have ({isbns}). Send me a photo of its front cover.": "قرأت رقم ISBN غير موجود في فهارس الكتب ({isbns}). أرسل لي صورة للغلاف الأمامي.",
+  "I read {count} ISBNs the book catalogues don't have ({isbns}). Send me photos of their front covers.": "قرأت أرقام ISBN غير موجودة في فهارس الكتب، وعددها {count} ({isbns}). أرسل لي صورًا للأغلفة الأمامية.",
+  "✓ Got it, that's the ISBN of {title}.": "✓ فهمت، هذا رقم ISBN لكتاب {title}.",
+  "That ISBN doesn't add up, so one of its digits may be wrong. Check it, or send me a photo of the barcode.": "رقم ISBN هذا غير صحيح، وقد يكون أحد أرقامه خاطئًا. تحقق منه، أو أرسل لي صورة للباركود.",
+  "Send me the ISBN (the number by the barcode on the back), typed or as a photo, and I'll look it up.": "أرسل لي رقم ISBN (الرقم بجانب الباركود على ظهر الكتاب)، كتابةً أو في صورة، وسأبحث عنه.",
+  "The ISBN {isbn} is {title}.": "رقم ISBN {isbn} هو لكتاب {title}.",
+  "The ISBN {isbn} is saved with {title}. The book catalogues don't have it, so there are no more details to add.": "رقم ISBN {isbn} محفوظ مع {title}. وهو غير موجود في فهارس الكتب، لذلك لا توجد تفاصيل أخرى أضيفها.",
 };

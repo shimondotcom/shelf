@@ -329,4 +329,14 @@ export const HI = {
   "You just made someone's day!": "आपने किसी का दिन बना दिया!",
   "Fingers crossed!": "उम्मीद है हाँ होगी!",
   "Hooray!": "वाह!",
+
+  // Books by their ISBN (isbnTalk.js)
+  "I read the ISBN {isbn}, but the book catalogues don't have it. What's the title?": "मैंने ISBN {isbn} पढ़ लिया, लेकिन यह किताबों के कैटलॉग में नहीं है। किताब का नाम क्या है?",
+  "I read an ISBN the book catalogues don't have ({isbns}). Send me a photo of its front cover.": "मैंने एक ISBN पढ़ा जो किताबों के कैटलॉग में नहीं है ({isbns})। मुझे उसके सामने वाले कवर की फ़ोटो भेजें।",
+  "I read {count} ISBNs the book catalogues don't have ({isbns}). Send me photos of their front covers.": "मैंने {count} ISBN पढ़े जो किताबों के कैटलॉग में नहीं हैं ({isbns})। मुझे उनके सामने वाले कवर की फ़ोटो भेजें।",
+  "✓ Got it, that's the ISBN of {title}.": "✓ समझ गया, यह {title} का ISBN है।",
+  "That ISBN doesn't add up, so one of its digits may be wrong. Check it, or send me a photo of the barcode.": "यह ISBN सही नहीं है, शायद कोई अंक गलत है। इसे जाँच लें, या मुझे बारकोड की फ़ोटो भेजें।",
+  "Send me the ISBN (the number by the barcode on the back), typed or as a photo, and I'll look it up.": "मुझे ISBN (पीछे बारकोड के पास वाला नंबर) लिखकर या फ़ोटो में भेजें, मैं उसे ढूँढ दूँगा।",
+  "The ISBN {isbn} is {title}.": "ISBN {isbn} {title} का है।",
+  "The ISBN {isbn} is saved with {title}. The book catalogues don't have it, so there are no more details to add.": "ISBN {isbn} {title} के साथ सेव है। यह किताबों के कैटलॉग में नहीं है, इसलिए जोड़ने के लिए और जानकारी नहीं है।",
 };

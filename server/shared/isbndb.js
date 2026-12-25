@@ -50,7 +50,7 @@ async function openLibrarySearch(query) {
   return (data.docs || []).map(fromOpenLibraryDoc);
 }
 async function openLibraryByIsbn(isbn) {
-  const res = await fetch(`${OL}/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`, { headers: OL_HEADERS });
+  const res = await fetch(`${OL}/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`, { headers: OL_HEADERS, signal: AbortSignal.timeout(8e3) });
   if (!res.ok) return null;
   const b = (await res.json())[`ISBN:${isbn}`];
   if (!b) return null;
@@ -83,10 +83,14 @@ async function bookByIsbn(apiKey, isbn) {
   const res = await fetch(`https://api2.isbndb.com/book/${isbn}`, {
     headers: { "Authorization": apiKey, "Content-Type": "application/json" }
   });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`ISBNdb error: ${res.status}`);
-  const data = await res.json();
-  return data.book || null;
+  const book = res.ok ? (await res.json()).book : null;
+  if (book) return book;
+  const other = await openLibraryByIsbn(isbn).catch((e) => {
+    console.error("open library", e.message);
+    return null;
+  });
+  if (!other && !res.ok && res.status !== 404) throw new Error(`ISBNdb error: ${res.status}`);
+  return other;
 }
 export {
   bookByIsbn,
