@@ -306,4 +306,8 @@ export const DE = {
   "OK, no more reminders to read.": "Okay, keine Leseerinnerungen mehr.",
   "📖 Time to read {title} for 5 minutes. Then tell me what page you get to.": "📖 Zeit, 5 Minuten in {title} zu lesen. Sag mir danach, bis zu welcher Seite du gekommen bist.",
   "You're on page {page}.": "Du bist auf Seite {page}.",
+
+  // When someone says he got it wrong (feedback.js)
+  "Sorry about that. What did you expect me to do?": "Entschuldige. Was hattest du von mir erwartet?",
+  "Thanks for telling me. I've noted it, so I can do better.": "Danke, dass du es mir sagst. Ich habe es notiert, um besser zu werden.",
 };

@@ -306,4 +306,8 @@ export const HE = {
   "OK, no more reminders to read.": "בסדר, לא אשלח יותר תזכורות לקריאה.",
   "📖 Time to read {title} for 5 minutes. Then tell me what page you get to.": "📖 הגיע הזמן לקרוא את {title} במשך 5 דקות. אחר כך כתבו לי לאיזה עמוד הגעתם.",
   "You're on page {page}.": "אתם בעמוד {page}.",
+
+  // When someone says he got it wrong (feedback.js)
+  "Sorry about that. What did you expect me to do?": "סליחה על זה. למה ציפיתם ממני?",
+  "Thanks for telling me. I've noted it, so I can do better.": "תודה שאמרתם לי. רשמתי את זה כדי להשתפר.",
 };

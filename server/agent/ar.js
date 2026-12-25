@@ -306,4 +306,8 @@ export const AR = {
   "OK, no more reminders to read.": "حسنًا، لن أرسل تذكيرات بالقراءة بعد الآن.",
   "📖 Time to read {title} for 5 minutes. Then tell me what page you get to.": "📖 حان وقت قراءة {title} لمدة 5 دقائق. ثم أخبرني إلى أي صفحة وصلت.",
   "You're on page {page}.": "أنت في الصفحة {page}.",
+
+  // When someone says he got it wrong (feedback.js)
+  "Sorry about that. What did you expect me to do?": "عذرًا على ذلك. ماذا كنت تتوقع مني؟",
+  "Thanks for telling me. I've noted it, so I can do better.": "شكرًا لإخباري. دوّنت ذلك كي أتحسّن.",
 };

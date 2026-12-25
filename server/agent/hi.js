@@ -306,4 +306,8 @@ export const HI = {
   "OK, no more reminders to read.": "ठीक है, अब पढ़ने के रिमाइंडर नहीं आएँगे।",
   "📖 Time to read {title} for 5 minutes. Then tell me what page you get to.": "📖 {title} 5 मिनट पढ़ने का समय हो गया। फिर बताइए कि आप किस पेज तक पहुँचे।",
   "You're on page {page}.": "आप पेज {page} पर हैं।",
+
+  // When someone says he got it wrong (feedback.js)
+  "Sorry about that. What did you expect me to do?": "माफ़ कीजिए। आप मुझसे क्या उम्मीद कर रहे थे?",
+  "Thanks for telling me. I've noted it, so I can do better.": "बताने के लिए धन्यवाद। मैंने इसे नोट कर लिया है, ताकि बेहतर हो सकूँ।",
 };

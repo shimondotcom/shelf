@@ -30,6 +30,7 @@ function summarize(events) {
     requests: of("borrow_request").length,
     lenders: people("added_books"),
     failed: of("error").length,
+    feedback: tally(of("complaint", "expected")),
     unclear: tally(of("unclear")),
     missing: tally(of("find_none"))
   };
@@ -60,7 +61,7 @@ var stdin_default = (async (req) => {
           [t("Borrow requests sent"), String(s.requests)],
           [t("People who added books"), String(s.lenders)],
           [t("Errors"), String(s.failed)]
-        ]) + sectionTitle(t("Messages he didn't understand")) + (s.unclear.length ? lines(s.unclear) : paragraph(t("None this week."))) + sectionTitle(t("Books nobody had")) + (s.missing.length ? lines(s.missing) : paragraph(t("None this week.")))
+        ]) + sectionTitle(t("What people told him to do better")) + (s.feedback.length ? lines(s.feedback) : paragraph(t("None this week."))) + sectionTitle(t("Messages he didn't understand")) + (s.unclear.length ? lines(s.unclear) : paragraph(t("None this week."))) + sectionTitle(t("Books nobody had")) + (s.missing.length ? lines(s.missing) : paragraph(t("None this week.")))
       });
       await sendEmail({ to: admin.email, subject: t("What people asked Dewey this week"), html });
       sent++;
