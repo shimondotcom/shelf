@@ -72,6 +72,7 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
   }
   const friendships = connections.filter((c) => c.status === "accepted");
   const members = memberships.filter((m) => m.status === "active");
+  const joins = joinRequests.filter((r) => r.status === "pending" && groups.some((g) => g.id === r.group_id));
   const bookCount = count(books, ownerOfBook);
   const friendCount = count(friendships.flatMap((c) => [normEmail(c.requester_email), normEmail(c.recipient_email)]), (e) => e);
   const loanCount = count(loans.flatMap((l) => [l.lender, l.borrower]), (e) => e);
@@ -152,7 +153,7 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
     attention: {
       requests: waiting.filter((r) => r.days >= WAITING_DAYS).length,
       overdue: out.filter((l) => l.overdue).length,
-      joins: joinRequests.filter((r) => r.status === "pending").length,
+      joins: joins.length,
       feedback: events.filter((e) => e.kind === "complaint" && inPeriod(e.created_date)).length,
       errors: dewey.failed
     },
@@ -182,7 +183,8 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
         name: g.name || "",
         owner: nameOf(g.owner_email, g.owner_name),
         created: g.created_date,
-        members: members.filter((m) => m.group_id === g.id).length
+        members: members.filter((m) => m.group_id === g.id).length,
+        waiting: joins.filter((r) => r.group_id === g.id).length
       })).sort((a, b) => b.members - a.members)
     },
     dewey
