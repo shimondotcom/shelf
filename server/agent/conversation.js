@@ -53,6 +53,7 @@ import { WEEKLY_LIST } from './newBooks.js';
 import { handleChat } from './chat.js';
 import { answerForget, askForget, readForget } from './memory.js';
 import { noteTurn, readQuote, talkSoFar } from './talk.js';
+import { forAdults, saysAdult, saysUnderage, sorryAdult } from './age.js';
 import { isAdult, notHere } from './persona.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
@@ -542,6 +543,15 @@ const NOT_A_TITLE = /[?？؟]|^(?:how|what|why|where|when|who|is|are|do|does|can
 
 export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '', quote = null, location = null }, deps) {
   const state = (await deps.loadState(who)) || {};
+  // Someone who said they're under 18 (age.js). Nothing they write or send is read any further, or kept.
+  const minor = state.underage || (!images.length && !audio && saysUnderage(text, { inBook: !!state.reading?.id }));
+  if (minor) {
+    const adult = !!state.underage && saysAdult(text);
+    const lang = chooseLang(String(text || ''), state, who);
+    await deps.saveState(who, { ...state, lang, underage: !adult, updated_at: new Date().toISOString() });
+    if (deps.record && !state.underage) await deps.record({ ...who, lang }, { kind: 'underage' });
+    return { replies: [adult ? sorryAdult(lang) : forAdults(lang)], underage: !adult };
+  }
   // Older versions kept already-owned books on the pending list; they're skipped now.
   if (state.pending) state.pending = state.pending.filter((p) => !p.duplicate);
   let said = String(text || '').trim();
@@ -657,6 +667,13 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     const again = !!first;
     understood = true;
     const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : '', talkSoFar(state, deps.now?.().getTime()), again ? null : quoted).catch((e) => { console.error('agent classify', e.message); return null; });
+    // Said in a way age.js doesn't know.
+    if (c?.intent === 'underage') {
+      if (!known && LANGS.includes(c.written_in) && !detectLang(words)) lang = state.lang = user.lang = c.written_in;
+      doing = () => ({ kind: 'underage', state, replies: [forAdults(lang)] });
+      wanted = command = null;
+      return true;
+    }
     // Words detectLang doesn't know: the model says which language they're in.
     if (!known && !names && LANGS.includes(c?.written_in) && !detectLang(words)) lang = state.lang = user.lang = c.written_in;
     // "And?", "respond to this": what they had asked before, as if they had just written it.
@@ -750,6 +767,11 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // Not an answer about the photo after all.
   if (out.kind === 'unclear' && !understood && !known && deps.classify && (severalWords || deps.converse) && await understand(written)) {
     out = doing ? await doing() : command ? await handleCommand(user, command, deps, state, { isNew }) : await handleFind(user, wanted, deps, state);
+  }
+  if (out.kind === 'underage') {
+    await deps.saveState(user, { ...state, underage: true, updated_at: new Date().toISOString() });
+    if (deps.record) await deps.record(user, { kind: 'underage' });
+    return { replies: out.replies, underage: true };
   }
   // Their answer to "What did you expect me to do?", when it isn't something he can do.
   if (out.kind === 'unclear' && expecting) out = noteExpected(user, out.state, said);

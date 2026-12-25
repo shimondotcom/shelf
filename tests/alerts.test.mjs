@@ -163,7 +163,7 @@ test('the first message is remembered, with one notice about alerts', async () =
   // Someone told about alerts before chats were kept hears only that, once.
   entities.WhatsappAlert.rows.splice(entities.WhatsappAlert.rows.findIndex((r) => r.id.startsWith('keeps-memory:')), 1);
   const later = await firstNotice(again, person, { entities });
-  assert.match(later, /^I remember our chats.*forget them.* shelf\.is\/privacy$/);
+  assert.match(later, /^I remember our chats.*forget them.* shelf\.is\/privacy Shelf is for people 18 and over\.$/);
   assert.equal(await firstNotice(again, person, { entities }), null);
   assert.equal(entities.WhatsappContact.rows.length, 1);
 });

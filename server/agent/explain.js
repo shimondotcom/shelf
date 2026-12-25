@@ -35,6 +35,7 @@ ${newBooksOn() ? `- New books: once a week, and only when there are some, Dewey 
 - Memory: Dewey remembers every chat with you, with no time limit, so you can pick up where you left off. Tell him "forget our chats" and, after a yes, he erases them all; your books, loans and reading pages stay.
 - Privacy: Shelf doesn't sell data. Conversations with Dewey are kept so he remembers you and to improve him, and are deleted with the account or when you ask him to forget them. Details: shelf.is/privacy.
 - Shelf is open source: github.com/shimondotcom/shelf. Languages: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese and Chinese.
+- Who it's for: people 18 and over. Parents are welcome to keep their children's books on their own shelf and ask Dewey for children's books.
 - To reach a person: hello@shelf.is.`.trim();
 
 const SCHEMA = {

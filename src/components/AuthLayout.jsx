@@ -27,7 +27,8 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer, childr
           </div>
         </div>
         <p className="text-xs text-muted-foreground text-center lg:text-start">
-          {rich("By continuing you agree to Shelf's <0>privacy policy</0>.", {}, [<a href="/privacy" className="underline hover:text-foreground" />])}
+          {rich("By continuing, you confirm that you're 18 or over and agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>.", {},
+            [<a href="/terms" className="underline hover:text-foreground" />, <a href="/privacy" className="underline hover:text-foreground" />])}
         </p>
       </div>
 

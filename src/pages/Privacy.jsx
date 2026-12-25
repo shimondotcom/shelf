@@ -51,6 +51,10 @@ export default function Privacy() {
           <p>{t("Shelf relies on these providers, who process data on our behalf: Supabase (database, sign-in and file storage), Vercel (hosting), Resend (email delivery), Google (Google sign-in and finding your neighborhood or town), ISBNdb (book details), Anthropic's Claude via Vercel (reading book titles from shelf photos you choose to scan, understanding and answering what you write to Dewey, sometimes with a web search, and, when someone asks Dewey for a suggestion, choosing from the titles and authors their friends and groups can lend, without names), Twilio and WhatsApp (messages with Dewey, if you text him), and Stripe (payments for Shelf Plus; we never see or store your card number).")}</p>
         </Section>
 
+        <Section title={t("Children")}>
+          <p>{t("Shelf is for people 18 and over, and we don't knowingly collect information from children. If someone tells Dewey they're under 18, he stops the conversation and doesn't keep what they write after that. If you think a child has an account, email us and we will delete it.")}</p>
+        </Section>
+
         <Section title={t("Deleting your account")}>
           <p>{t("You can delete your account from your profile page. You can also email us and we will delete your account and the information tied to it.")}</p>
         </Section>
