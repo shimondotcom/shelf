@@ -1,0 +1,75 @@
+// A book someone half remembers: found among their friends' books, or asked about once more.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+process.env.SUPABASE_URL ||= 'https://example.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
+process.env.SUPABASE_ANON_KEY ||= 'test';
+await import('../server/client.js'); // Deno.env
+const { handleMessage } = await import('../server/agent/conversation.js');
+const { matchBooks } = await import('../server/agent/match.js');
+const { complains } = await import('../server/agent/feedback.js');
+
+const LETTERS = { book_id: 'b1', title: 'Letters for Life Guidance from the Rebbe', author: 'M. Schneerson', owner: 'Sam', source: 'friend', status: 'available' };
+function chat(found = [LETTERS], mine = []) {
+  let state = {};
+  const c = { intent: {}, asked: [], kinds: [], state: () => state };
+  const deps = {
+    loadState: async () => structuredClone(state), saveState: async (_u, s) => { state = JSON.parse(JSON.stringify(s)); }, record: async (_u, e) => c.kinds.push(e.kind),
+    classify: async (_t, _a, talk) => { c.talk = talk; return { title: '', ...c.intent }; }, converse: async () => 'It is a 2024 book.',
+    findBooks: async (_u, q) => ({ mine: /for life/i.test(q.title) ? found : [], elsewhere: 0 }), myBooks: async () => mine,
+    matchBooks: async (_u, words, q) => { c.asked.push([words, q.title]); return found.map((b) => ({ ...b, name: 'Letters for Life' })); },
+    watchBook: async () => {}, requestBorrow: async (_u, b) => { c.borrowed = b.book_id; }, addWish: async () => {}, wishes: async () => [],
+  };
+  c.say = async (text, intent = {}) => { c.intent = intent; return (await handleMessage({ user: { id: 'u', email: 'd@x.com', full_name: 'Dana' }, text }, deps)).replies[0]; };
+  return c;
+}
+const LOOSE = 'please find me that one about, like, letters from the Rebbe or something';
+const described = { intent: 'find_book', title: '', request: 'A book about letters from the Rebbe' };
+
+test('a loose description finds the friend who has it', async () => {
+  const c = chat();
+  assert.equal(await c.say(LOOSE, described), '📚 I think you mean Letters for Life. Sam has it. Want me to ask to borrow it?');
+  assert.match(c.asked[0][0], /^A book about letters from the Rebbe/);
+  await c.say('yes');
+  assert.equal(c.borrowed, 'b1');
+  // A title that is slightly off, caught without the model.
+  const t = chat();
+  assert.match(await t.say('who has Letters from the Rebbe?'), /^📚 I think you mean Letters for Life/);
+  assert.equal(t.asked[0][1], 'Letters from the Rebbe');
+  assert.match(await chat([{ ...LETTERS, status: 'checked_out' }]).say(LOOSE, described), /lent out right now\. Want me to tell you when it's back\?$/);
+  assert.match(await chat([LETTERS, { ...LETTERS, book_id: 'b2', owner: 'Ann' }]).say(LOOSE, described), /^📚 Could it be one of these\?\n1\. Letters for Life by M\. Schneerson \(Sam\)\n2\. /);
+});
+
+test('"no, that\'s not it": what else do you remember?', async () => {
+  for (const no of ["No that’s not it!", 'no', 'not that one']) {
+    const c = chat();
+    await c.say(LOOSE, described);
+    assert.match(await c.say(no, { intent: 'complaint' }), /^OK, not that one\. What else do you remember/, no);
+  }
+  assert.ok(complains("No that's not it!") && !complains('Not That Bad'));
+  // With nothing like it, he asks instead of naming a title they never gave.
+  assert.equal(await chat([]).say(LOOSE, described), "I couldn't find that one among your friends' books. Do you remember the title or the author?");
+  // About an earlier offer it isn't a no: he says sorry and asks.
+  const w = chat([]);
+  await w.say('who has Emma?');
+  assert.match(await w.say("No that's not it!"), /^Sorry about that/);
+});
+
+test('talking about a book mentions the friend who has it, once', async () => {
+  const c = chat();
+  const about = { intent: 'chat', title: 'Letters for Life' };
+  assert.match(await c.say('what is letters for life then?', about), /^It is a 2024 book\.\n\n📚 Sam has Letters for Life\. Want me to ask to borrow it\?$/);
+  assert.equal(await c.say('is it any good?', about), 'It is a 2024 book.');
+  assert.deepEqual(c.kinds, ['chat_find', 'chat']);
+  assert.doesNotMatch(JSON.stringify(c.talk), /Sam/);
+  assert.equal(await chat([LETTERS], [{ id: 'm', title: 'Letters for Life' }]).say('what is letters for life then?', about), 'It is a 2024 book.');
+});
+
+test('two telling words in common, not one, and not everyday words', () => {
+  const books = [{ ...LETTERS, book_id: 'z', title: 'The Rebbe: A Biography' }, { ...LETTERS, book_id: 'y', title: 'Something Borrowed', author: 'E. Giffin' }, LETTERS, { ...LETTERS, book_id: 'b3', owner: 'Ann' }];
+  const ids = (words, title = '') => matchBooks(words, { title }, books).map((b) => b.book_id);
+  assert.deepEqual(ids("I wanna borrow the book that's about, like, letters from the Rebbe or something. I think maybe one or two friends have it."), ['b1']);
+  assert.deepEqual(ids('something about cooking I could borrow'), []);
+  assert.deepEqual(ids('who has Dune?', 'Dune'), []);
+});
