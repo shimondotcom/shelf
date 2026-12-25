@@ -13,6 +13,7 @@ let tables = {};
 let texts = [];
 let emails = [];
 let failSend = false;
+const category = 'MARKETING';
 const flat = (r) => ({ ...r.extra, ...r });
 const matches = (row, params) => [...params].every(([k, v]) => {
   if (['select', 'order', 'limit', 'offset', 'columns', 'on_conflict'].includes(k)) return true;
@@ -27,7 +28,7 @@ globalThis.fetch = async (input, init = {}) => {
   const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json' } });
   if (url.host.endsWith('twilio.com')) {
     if (url.pathname.endsWith('/ContentAndApprovals')) {
-      return json({ contents: ['new_books', 'reading_week_books', 'reading_week'].map((k) => ({ friendly_name: `shelf_${k}_en_v1`, sid: `HX_${k}`, approval_requests: { status: 'approved' } })) });
+      return json({ contents: ['new_books', 'reading_week_books', 'reading_week'].map((k) => ({ friendly_name: `shelf_${k}_en_v1`, sid: `HX_${k}`, approval_requests: { status: 'approved', category } })) });
     }
     if (failSend) return json({ message: 'nope' }, 400);
     texts.push(Object.fromEntries(new URLSearchParams(init.body)));
@@ -139,6 +140,15 @@ test('after a day it is the approved template, and email when WhatsApp can\'t de
   await add('Piranesi');
   await send();
   assert.deepEqual([texts.length, emails.length], [0, 2]);
+});
+
+test('a US number gets the email, because WhatsApp drops marketing messages there', async () => {
+  setUp({ hoursAgo: 48 });
+  tables.whatsapp_links[0].phone = '+12025550100';
+  tables.whatsapp_contacts[0].address = 'whatsapp:+12025550100';
+  await add('Piranesi');
+  await send();
+  assert.deepEqual([texts.length, emails.map((e) => e.to).sort()], [0, ['dana@example.com', 'sam@example.com']]);
 });
 
 test('stopping it stops both, and unsubscribing from emails counts', async () => {
