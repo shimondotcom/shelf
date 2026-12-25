@@ -33,7 +33,7 @@ var stdin_default = (async (req) => {
     };
     const rows = await Promise.all(Object.values(names).map((name) => E[name].list()));
     const tables = Object.fromEntries(Object.keys(names).map((key, i) => [key, rows[i]]));
-    return Response.json(adminStats(tables, { days: PERIODS.includes(days) ? days : PERIODS[0], zone: validZone(zone) }));
+    return Response.json(adminStats(tables, { days: PERIODS.includes(days) ? days : PERIODS[0], zone: validZone(zone), cleared: user.admin_cleared }));
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

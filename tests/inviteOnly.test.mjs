@@ -197,7 +197,7 @@ test('the admin page lists the waitlist apart from the people', () => {
   const on = adminStats(tables, { now: new Date('2026-12-12T00:00:00Z') });
   assert.deepEqual(on.waitlist.map((p) => [p.name, p.email, p.invited_by]), [['Dana', '', 'Sam'], ['Noa', 'noa@x.com', '']]);
   assert.deepEqual(on.people.map((p) => [p.name, p.invites]), [['Sam', INVITES], ['Boss', null]]);
-  assert.deepEqual([on.totals.people, on.attention.waitlist, on.period.active.now], [2, 2, 0]);
+  assert.deepEqual([on.totals.people, on.attention.waitlist.length, on.period.active.now], [2, 2, 0]);
   delete process.env.INVITE_ONLY_SINCE;
   const off = adminStats(tables, {});
   assert.equal(off.waitlist, null);

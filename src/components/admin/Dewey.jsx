@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { t } from "@/i18n";
 import { Nothing, Tile, Panel, Section } from "./parts";
 
@@ -19,7 +20,28 @@ function Said({ title, note, rows }) {
   );
 }
 
-export default function Dewey({ dewey: d }) {
+// What people told him to do better, and what the read-through of his chats did about it.
+function Mistakes({ rows }) {
+  return (
+    <Section title={t("What he got wrong")} note={t("What people told him to do better")}>
+      {rows.length === 0 ? <Nothing>{t("None in this period.")}</Nothing> : (
+        <Panel className="divide-y divide-border">
+          {rows.map(({ id, said, reviewed, note }) => (
+            <div key={id} className="px-4 py-2.5 text-sm">
+              <div dir="auto" className="break-words line-clamp-4">{said}</div>
+              <div className="flex items-start gap-1.5 mt-1 text-xs text-muted-foreground">
+                {reviewed && <Check className="w-3.5 h-3.5 mt-px text-primary shrink-0" />}
+                <span dir="auto">{reviewed ? note || t("Looked into") : t("Not looked into yet")}</span>
+              </div>
+            </div>
+          ))}
+        </Panel>
+      )}
+    </Section>
+  );
+}
+
+export default function Dewey({ dewey: d, mistakes }) {
   return (
     <div className="space-y-8">
       <div>
@@ -33,7 +55,7 @@ export default function Dewey({ dewey: d }) {
         <p className="text-xs text-muted-foreground mt-2">{t("Counted the same way as Monday's email. Nobody is named.")}</p>
       </div>
       <div className="grid lg:grid-cols-2 gap-8">
-        <Said title={t("What he got wrong")} note={t("What people told him to do better")} rows={d.feedback} />
+        <Mistakes rows={mistakes} />
         <Said title={t("Ideas")} note={t("Things people want that he can't do yet")} rows={d.ideas} />
         <Said title={t("Messages he didn't understand")} rows={d.unclear} />
         <Said title={t("Books nobody had")} rows={d.missing} />
