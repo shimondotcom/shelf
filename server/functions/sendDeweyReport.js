@@ -7,6 +7,7 @@ import { hasInbox } from "../shared/whatsappAlerts.js";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const DAY = 24 * 60 * 60 * 1e3;
 const MOST = 25;
+const byPeople = (rows) => tally([...new Map(rows.map((e) => [`${e.user_email} ${(e.wanted || e.said || "").toLowerCase()}`, e])).values()]);
 function tally(rows) {
   const seen = /* @__PURE__ */ new Map();
   for (const { said: words, wanted } of rows) {
@@ -31,6 +32,7 @@ function summarize(events) {
     lenders: people("added_books"),
     failed: of("error").length,
     feedback: tally(of("complaint", "expected")),
+    ideas: byPeople(of("suggestion")),
     unclear: tally(of("unclear")),
     missing: tally(of("find_none"))
   };
@@ -61,7 +63,7 @@ var stdin_default = (async (req) => {
           [t("Borrow requests sent"), String(s.requests)],
           [t("People who added books"), String(s.lenders)],
           [t("Errors"), String(s.failed)]
-        ]) + sectionTitle(t("What people told him to do better")) + (s.feedback.length ? lines(s.feedback) : paragraph(t("None this week."))) + sectionTitle(t("Messages he didn't understand")) + (s.unclear.length ? lines(s.unclear) : paragraph(t("None this week."))) + sectionTitle(t("Books nobody had")) + (s.missing.length ? lines(s.missing) : paragraph(t("None this week.")))
+        ]) + sectionTitle(t("What people told him to do better")) + (s.feedback.length ? lines(s.feedback) : paragraph(t("None this week."))) + sectionTitle(t("Ideas, and things he can't do yet")) + (s.ideas.length ? lines(s.ideas) : paragraph(t("None this week."))) + sectionTitle(t("Messages he didn't understand")) + (s.unclear.length ? lines(s.unclear) : paragraph(t("None this week."))) + sectionTitle(t("Books nobody had")) + (s.missing.length ? lines(s.missing) : paragraph(t("None this week.")))
       });
       await sendEmail({ to: admin.email, subject: t("What people asked Dewey this week"), html });
       sent++;

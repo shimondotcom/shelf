@@ -340,4 +340,8 @@ export const DE = {
   "Send me the ISBN (the number by the barcode on the back), typed or as a photo, and I'll look it up.": "Schick mir die ISBN (die Nummer beim Barcode auf der Rückseite), getippt oder als Foto, dann schlage ich sie nach.",
   "The ISBN {isbn} is {title}.": "Die ISBN {isbn} gehört zu {title}.",
   "The ISBN {isbn} is saved with {title}. The book catalogues don't have it, so there are no more details to add.": "Die ISBN {isbn} ist bei {title} gespeichert. Sie steht nicht in den Buchkatalogen, deshalb gibt es keine weiteren Angaben.",
+
+  // Things he can't do, and ideas (ideas.js)
+  "I can't do that yet, but I'm passing your idea on.": "Das kann ich noch nicht, aber ich gebe deine Idee weiter.",
+  "Thanks for the idea! I'm passing it on.": "Danke für die Idee! Ich gebe sie weiter.",
 };
