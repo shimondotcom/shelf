@@ -265,8 +265,6 @@ export const HE = {
   "📖 You're reading {title}. What page are you on?": "📖 אתם קוראים את {title}. באיזה עמוד אתם?",
   "I thought it had {pages} pages. How many does yours have?": "חשבתי שיש בו {pages} עמודים. כמה יש בעותק שלכם?",
   "How many pages does it have?": "כמה עמודים יש בו?",
-  "{count} page since last time.": "עמוד אחד מאז הפעם הקודמת.",
-  "{count} pages since last time.": "{count} עמודים מאז הפעם הקודמת.",
   "Did you finish it?": "סיימתם אותו?",
   "Is it your own copy? I can put it on your shelf.": "זה העותק שלכם? אני יכול להוסיף אותו למדף שלכם.",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "איזה ספר אתם קוראים? שלחו לי תמונה שלו וכתבו לי באיזה עמוד אתם.",
@@ -282,4 +280,14 @@ export const HE = {
   "{title} isn't free anymore. I'll keep looking.": "{title} כבר לא פנוי. אמשיך לחפש.",
   "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "לא מצאתי התאמה טובה בין הספרים שאפשר לקחת. כתבו \"ספרים\" כדי לראות את כולם.",
   "📚 From people you know:": "📚 מאנשים שאתם מכירים:",
+
+  // Cheering on someone who read further (reading.js)
+  "Nice job!": "כל הכבוד!",
+  "Way to go!": "יפה מאוד!",
+  "Look at you go!": "איזה קצב!",
+  "Well done!": "מעולה!",
+  "You're on a roll!": "המשיכו ככה!",
+  "Love it!": "איזה יופי!",
+  "{count} more page": "עוד עמוד אחד",
+  "{count} more pages": "עוד {count} עמודים",
 };

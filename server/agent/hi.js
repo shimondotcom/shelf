@@ -265,8 +265,6 @@ export const HI = {
   "📖 You're reading {title}. What page are you on?": "📖 आप {title} पढ़ रहे हैं। आप किस पेज पर हैं?",
   "I thought it had {pages} pages. How many does yours have?": "मुझे लगा इसमें {pages} पेज हैं। आपकी किताब में कितने हैं?",
   "How many pages does it have?": "इसमें कितने पेज हैं?",
-  "{count} page since last time.": "पिछली बार से {count} पेज।",
-  "{count} pages since last time.": "पिछली बार से {count} पेज।",
   "Did you finish it?": "क्या आपने इसे पूरा पढ़ लिया?",
   "Is it your own copy? I can put it on your shelf.": "क्या यह आपकी अपनी किताब है? मैं इसे आपकी शेल्फ़ पर रख सकता हूँ।",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "आप कौन सी किताब पढ़ रहे हैं? मुझे उसकी फ़ोटो भेजिए और बताइए कि आप किस पेज पर हैं।",
@@ -282,4 +280,14 @@ export const HI = {
   "{title} isn't free anymore. I'll keep looking.": "{title} अब खाली नहीं है। मैं ढूँढता रहूँगा।",
   "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "जो किताबें आप ले सकते हैं, उनमें कोई सही मेल नहीं मिला। सभी देखने के लिए \"किताबें\" लिखें।",
   "📚 From people you know:": "📚 आपके परिचितों से:",
+
+  // Cheering on someone who read further (reading.js)
+  "Nice job!": "शाबाश!",
+  "Way to go!": "बहुत बढ़िया!",
+  "Look at you go!": "क्या रफ़्तार है!",
+  "Well done!": "बहुत ख़ूब!",
+  "You're on a roll!": "ऐसे ही पढ़ते रहिए!",
+  "Love it!": "मज़ा आ गया!",
+  "{count} more page": "{count} पेज और",
+  "{count} more pages": "{count} पेज और",
 };

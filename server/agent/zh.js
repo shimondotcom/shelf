@@ -265,8 +265,6 @@ export const ZH = {
   "📖 You're reading {title}. What page are you on?": "📖 你正在读《{title}》。读到第几页了？",
   "I thought it had {pages} pages. How many does yours have?": "我以为它有 {pages} 页。你那本有多少页？",
   "How many pages does it have?": "它有多少页？",
-  "{count} page since last time.": "比上次多读了 {count} 页。",
-  "{count} pages since last time.": "比上次多读了 {count} 页。",
   "Did you finish it?": "读完了吗？",
   "Is it your own copy? I can put it on your shelf.": "这本是你自己的吗？我可以放到你的书架上。",
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "你在读什么书？拍张照片发给我，再告诉我读到第几页。",
@@ -282,4 +280,14 @@ export const ZH = {
   "{title} isn't free anymore. I'll keep looking.": "《{title}》已经借不到了。我会继续留意。",
   "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "在你可以借的书里没找到合适的。发“书”查看全部。",
   "📚 From people you know:": "📚 来自你认识的人：",
+
+  // Cheering on someone who read further (reading.js)
+  "Nice job!": "真棒！",
+  "Way to go!": "干得漂亮！",
+  "Look at you go!": "进展神速！",
+  "Well done!": "做得好！",
+  "You're on a roll!": "势头正好！",
+  "Love it!": "太喜欢了！",
+  "{count} more page": "又读了 {count} 页",
+  "{count} more pages": "又读了 {count} 页",
 };
