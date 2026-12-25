@@ -20,7 +20,7 @@ export default function MobileTabBar() {
         className="phone-tab-bar md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-card/95 backdrop-blur-md safe-bottom"
         aria-label={t("Main")}
       >
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-5">
           {NAV_ITEMS.map(({ to, label, icon: Icon, match, badge }) => {
             const active = match(pathname, tab);
             const count = badge ? badges[badge] : 0;
