@@ -290,4 +290,16 @@ export const DE = {
   "Love it!": "Klasse!",
   "{count} more page": "{count} Seite mehr",
   "{count} more pages": "{count} Seiten mehr",
+  // the 5-minute challenge and the daily reminder (reading.js)
+  "Now read for 5 minutes and tell me what page you get to.": "Lies jetzt 5 Minuten und sag mir, bis zu welcher Seite du kommst.",
+  "⏱️ Read {title} for 5 minutes, then tell me what page you get to.": "⏱️ Lies 5 Minuten in {title} und sag mir dann, bis zu welcher Seite du gekommen bist.",
+  "Nice! What page did you get to? Or did you finish the whole book?": "Super! Bis zu welcher Seite bist du gekommen? Oder hast du das ganze Buch fertig gelesen?",
+  "Want me to remind you to read 5 minutes every day? Tell me a time, like 8 pm.": "Soll ich dich jeden Tag daran erinnern, 5 Minuten zu lesen? Sag mir eine Uhrzeit, zum Beispiel 20:00.",
+  "What time should I remind you to read? For example, 8 pm.": "Um wie viel Uhr soll ich dich ans Lesen erinnern? Zum Beispiel 20:00.",
+  "What time is it where you are now?": "Wie spät ist es gerade bei dir?",
+  "✓ Every day at {time} I'll remind you to read for 5 minutes. To stop, text \"stop reminders\".": "✓ Ich erinnere dich jeden Tag um {time} daran, 5 Minuten zu lesen. Zum Beenden schreib „Erinnerungen stoppen“.",
+  "You turned off messages from me, so I can't remind you. Text START to turn them back on, then ask me again.": "Du hast Nachrichten von mir ausgeschaltet, deshalb kann ich dich nicht erinnern. Schreib START, um sie wieder einzuschalten, und frag mich dann noch einmal.",
+  "OK, no more daily reminders to read.": "Okay, keine täglichen Leseerinnerungen mehr.",
+  "📖 Time to read {title} for 5 minutes. Then tell me what page you get to.": "📖 Zeit, 5 Minuten in {title} zu lesen. Sag mir danach, bis zu welcher Seite du gekommen bist.",
+  "You're on page {page}.": "Du bist auf Seite {page}.",
 };

@@ -8,20 +8,14 @@
 //   - freeing or lending the copy anywhere else ends the reading here
 // A book kept private for another reason (only_me) isn't one you're reading.
 import { normEmail } from "./groups.ts";
+import { dayIn, zoneOf } from "./nudges.ts";
 
 export const ACTIONS = ["update", "finish", "stop"];
 const MAX_PAGE = 20000;
 const LOG_DAYS = 400;
 
-// The person's own calendar day, for the days in a row. Nobody tells us their time zone,
-// so it's guessed from their number, or from Hebrew.
-const ZONES = [["972", "Asia/Jerusalem"], ["1", "America/New_York"], ["44", "Europe/London"], ["33", "Europe/Paris"], ["49", "Europe/Berlin"], ["34", "Europe/Madrid"], ["55", "America/Sao_Paulo"], ["52", "America/Mexico_City"], ["91", "Asia/Kolkata"], ["86", "Asia/Shanghai"], ["971", "Asia/Dubai"]];
-export function dayOf(user, now = new Date()) {
-  const phone = String(user?.phone_number || "");
-  const digits = phone.startsWith("+") ? phone.replace(/\D/g, "") : "";
-  const timeZone = ZONES.find(([code]) => digits.startsWith(code))?.[1] || (user?.locale === "he" ? "Asia/Jerusalem" : "UTC");
-  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-}
+// The person's own calendar day, for the days in a row (see nudges.ts for the time zone).
+export const dayOf = (user, now = new Date()) => dayIn(zoneOf(user), now);
 
 const dayBefore = (day) => new Date(Date.parse(`${day}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
 
@@ -71,7 +65,8 @@ async function load(db, user, now) {
 
 export async function listReading(db, user, now = new Date()) {
   const { rows, active } = await load(db, user, now);
-  return { reading: active.map(view), streak: streakOf(rows, dayOf(user, now)) };
+  const last_day = rows.flatMap((r) => (r.log || []).map((l) => l.day)).sort().at(-1) || null;
+  return { reading: active.map(view), streak: streakOf(rows, dayOf(user, now)), last_day };
 }
 
 // Changes one book: { action, id?, book_id?, title?, author?, cover_image?, page?, pages?, percent? }.

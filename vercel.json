@@ -59,6 +59,10 @@
     {
       "path": "/api/cron/wishes",
       "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/cron/reading-nudges",
+      "schedule": "*/30 * * * *"
     }
   ],
   "rewrites": [

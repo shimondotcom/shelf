@@ -1,14 +1,9 @@
 import { normEmail } from "./groups.js";
+import { dayIn, zoneOf } from "./nudges.js";
 const ACTIONS = ["update", "finish", "stop"];
 const MAX_PAGE = 2e4;
 const LOG_DAYS = 400;
-const ZONES = [["972", "Asia/Jerusalem"], ["1", "America/New_York"], ["44", "Europe/London"], ["33", "Europe/Paris"], ["49", "Europe/Berlin"], ["34", "Europe/Madrid"], ["55", "America/Sao_Paulo"], ["52", "America/Mexico_City"], ["91", "Asia/Kolkata"], ["86", "Asia/Shanghai"], ["971", "Asia/Dubai"]];
-function dayOf(user, now = /* @__PURE__ */ new Date()) {
-  const phone = String(user?.phone_number || "");
-  const digits = phone.startsWith("+") ? phone.replace(/\D/g, "") : "";
-  const timeZone = ZONES.find(([code]) => digits.startsWith(code))?.[1] || (user?.locale === "he" ? "Asia/Jerusalem" : "UTC");
-  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-}
+const dayOf = (user, now = /* @__PURE__ */ new Date()) => dayIn(zoneOf(user), now);
 const dayBefore = (day) => new Date(Date.parse(`${day}T00:00:00Z`) - 864e5).toISOString().slice(0, 10);
 function streakOf(rows, today) {
   const days = new Set(rows.flatMap((r) => (r.log || []).map((l) => l.day)));
@@ -51,7 +46,8 @@ async function load(db, user, now) {
 }
 async function listReading(db, user, now = /* @__PURE__ */ new Date()) {
   const { rows, active } = await load(db, user, now);
-  return { reading: active.map(view), streak: streakOf(rows, dayOf(user, now)) };
+  const last_day = rows.flatMap((r) => (r.log || []).map((l) => l.day)).sort().at(-1) || null;
+  return { reading: active.map(view), streak: streakOf(rows, dayOf(user, now)), last_day };
 }
 async function saveReading(db, user, ask, now = /* @__PURE__ */ new Date()) {
   const { action } = ask;
