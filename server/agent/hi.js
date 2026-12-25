@@ -280,6 +280,7 @@ export const HI = {
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "मैं कैसे मदद करूँ? किताब उधार लीजिए, कोई किताब साझा कीजिए, या बताइए कि आप क्या पढ़ रहे हैं।",
   "How's {title} going?": '{title} कैसी चल रही है?',
   'You were on page {page}.': 'आप पेज {page} पर थे।',
+  "Got books to share? Send me a photo of them.": "क्या आपके पास साझा करने के लिए किताबें हैं? मुझे उनकी फ़ोटो भेजिए।",
   "No problem!": "कोई बात नहीं!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ आप और {name} अब दोस्त हैं और एक-दूसरे की किताबें देख सकते हैं।',
   'OK, {name} won\'t see your books.': 'ठीक है, {name} को आपकी किताबें नहीं दिखेंगी।',

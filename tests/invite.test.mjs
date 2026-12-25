@@ -195,6 +195,7 @@ test('the person whose link it was can remove whoever used it', async () => {
 test('a group link joins only the group, without making friends or showing phone numbers', async () => {
   const { db, say } = world();
   const r = await say('dana', 'Join GRPGRP33', { isNew: true });
+  assert.match(r[0], /\n\nGot books to share\? Send me a photo of them\.$/);
   assert.match(r[0], /You're in Tuesday Club, with 3 members/);
   assert.match(r[0], /all 7 books you can borrow: https:/);
   assert.match((await say('dana', 'books'))[0], /1\. Sam 6 \(Sam, Tuesday Club\)\n2\. Ari 1 \(Ari, Tuesday Club\)/); // owners take turns
@@ -203,6 +204,30 @@ test('a group link joins only the group, without making friends or showing phone
   assert.equal(publicEmail('972541234567@phone.shelf.is', '972541234567@phone.shelf.is'), '972541234567@phone.shelf.is');
   assert.match((await say('dana', 'leave tuesday club'))[0], /You've left Tuesday Club/);
   assert.match((await say('dana', 'Join GRPGRP33'))[0], /You're in Tuesday Club/);
+});
+
+test('after a group link, a photo is books to share, also after asking for one', async () => {
+  for (const first of [[], ['who has Sam 5?', 'yes']]) {
+    const { deps, say, states } = world();
+    deps.reading = async () => ({ reading: [] });
+    deps.findBooks = async (_u, { title }) => ({ mine: [{ book_id: 's5', title, owner: 'Sam', source: 'group', status: 'available' }], elsewhere: 0 });
+    deps.identify = async () => ({ books: [{ title: 'Dune', author: '', visible_text: 'DUNE', confidence: 'high' }], unreadable_count: 0 });
+    deps.lookup = async () => [{ found: true, title: 'Dune', author: 'Frank Herbert' }];
+    deps.addBooks = async (_u, books) => ({ added: books, failed: [] });
+    states.dana = { reading: { ask: 'start' }, updated_at: 'x' }; // said hi before joining
+    await say('dana', 'Join GRPGRP33', { isNew: true });
+    for (const t of first) assert.doesNotMatch((await say('dana', t))[0], /What book are you reading|Text "lend"/);
+    assert.match((await say('dana', '', { images: [{ url: 'x' }] }))[0], /^✓ Added Dune/);
+  }
+});
+
+test('an empty group asks for their books too; someone with books is not asked', async () => {
+  const { db, say, deps } = world();
+  db.Book.rows.length = 0;
+  assert.match((await say('dana', 'Join GRPGRP33', { isNew: true }))[0], /you can be the first\.\n\nGot books to share\?/);
+  await say('dana', 'leave tuesday club');
+  deps.existingBooks = async () => [{ title: 'Dune' }];
+  assert.doesNotMatch((await say('dana', 'Join GRPGRP33'))[0], /Got books/);
 });
 
 test('links that must not work', async () => {
