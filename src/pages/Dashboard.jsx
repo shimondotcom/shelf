@@ -14,7 +14,6 @@ import LibrarySetupModal from "../components/LibrarySetupModal";
 import CheckoutModal from "../components/CheckoutModal";
 import FriendsFeed from "../components/FriendsFeed";
 import LentBooksList from "../components/LentBooksList";
-import LendingSummary from "../components/LendingSummary";
 import BorrowRequestsList from "../components/BorrowRequestsList";
 import BorrowedBooksList from "../components/BorrowedBooksList";
 import PastLoans from "../components/PastLoans";
@@ -27,7 +26,7 @@ import FriendRequests from "../components/FriendRequests";
 import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
 import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
-import { loadNavBadges, setNavBadge, useNavBadges } from "@/lib/navBadges";
+import { countLent, loadNavBadges, setNavBadge, useNavBadges } from "@/lib/navBadges";
 import { useOnReturn } from "@/hooks/useOnReturn";
 import { warmDashboard, warmShelf } from "@/lib/preload";
 import { isRemembered, useRemembered } from "@/lib/remembered";
@@ -259,6 +258,11 @@ export default function Dashboard() {
     closeTour("my-library");
   };
 
+  // Lending or getting back a book here changes the Lending tab's number at once.
+  useEffect(() => {
+    if (isRemembered("library-books")) countLent(Object.values(libraryBooks).flat());
+  }, [libraryBooks]);
+
   useOnReturn(() => { if (currentUser?.email) loadLibraries(); });
 
   // Lending a book changes the shelf too. Opening the list only counts who's waiting.
@@ -370,7 +374,7 @@ export default function Dashboard() {
 
             <section className="space-y-3 border-t border-border pt-6">
               <h2 className="font-fraunces text-xl font-medium">{t("Books you've borrowed")}</h2>
-              <BorrowedBooksList onReturned={() => setReturnCount((n) => n + 1)} />
+              <BorrowedBooksList onReturned={() => { setReturnCount((n) => n + 1); loadNavBadges(currentUser.email); }} />
             </section>
 
             <section className="space-y-3 border-t border-border pt-6">
@@ -394,9 +398,6 @@ export default function Dashboard() {
         {!loading && activeTab === "my-library" && libraries.length > 0 && (
           <ReadingNow books={Object.values(libraryBooks).flat()} onShelfChanged={loadLibraries} />
         )}
-        {!loading && activeTab === "my-library" && libraries.length > 0 && (
-          <LendingSummary books={Object.values(libraryBooks).flat()} className="mb-10" />
-        )}
         {!loading && activeTab === "my-library" && (
           <MyShelf
             libraries={libraries}
@@ -410,8 +411,6 @@ export default function Dashboard() {
             onBookDeleted={handleBookDeleted}
           />
         )}
-        {/* Someone new sets up a shelf first, but may already have borrowed a book. */}
-        {!loading && activeTab === "my-library" && libraries.length === 0 && <LendingSummary books={[]} className="mt-6" />}
       </div>
       </PullToRefresh>
 

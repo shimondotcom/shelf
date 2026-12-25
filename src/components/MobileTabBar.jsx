@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { useNavBadges } from "@/lib/navBadges";
+import { lendingBadge, useNavBadges } from "@/lib/navBadges";
 import { NAV_ITEMS, dashboardTab, useShowsTabBar } from "@/lib/navigation";
 import { t } from "@/i18n";
 
@@ -23,7 +23,7 @@ export default function MobileTabBar() {
         <ul className="grid grid-cols-5">
           {NAV_ITEMS.map(({ to, label, icon: Icon, match, badge }) => {
             const active = match(pathname, tab);
-            const count = badge ? badges[badge] : 0;
+            const { count = 0, urgent, dot, label: spoken } = badge === "lending" ? lendingBadge(badges, label) : {};
             return (
               <li key={to}>
                 <Link
@@ -33,15 +33,16 @@ export default function MobileTabBar() {
                     active ? "text-primary" : "text-muted-foreground",
                   )}
                   aria-current={active ? "page" : undefined}
-                  aria-label={count > 0 ? t("{label} ({count} pending)", { label, count }) : undefined}
+                  aria-label={spoken}
                 >
                   <span className={cn("relative rounded-full px-3 py-1 transition-colors", active && "bg-accent")}>
                     <Icon className="w-5 h-5" />
                     {count > 0 && (
-                      <span className="absolute -top-0.5 end-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-clay text-white text-[10px] font-bold leading-[18px] text-center ring-2 ring-card">
+                      <span className={cn("absolute -top-0.5 end-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold leading-[18px] text-center ring-2 ring-card", urgent ? "bg-clay text-white" : "bg-primary text-primary-foreground")}>
                         {count > 9 ? "9+" : count}
                       </span>
                     )}
+                    {dot && <span className="absolute top-0.5 end-2 w-2 h-2 rounded-full bg-clay ring-2 ring-card" aria-hidden="true" />}
                     {/* no friends yet: a nudge to add the first one */}
                     {to === "/friends" && badges.friends === 0 && (
                       <span className="absolute top-0.5 end-2 w-2 h-2 rounded-full bg-red-500 ring-2 ring-card" aria-hidden="true" />

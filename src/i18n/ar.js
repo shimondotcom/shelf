@@ -88,8 +88,6 @@ export const messages = {
   "Options for {title}": "خيارات {title}",
   "Shelf settings": "إعدادات الرف",
   "{count} lent out": "الكتب المُعارة: {count}",
-  "{count} borrowed": "الكتب المستعارة: {count}",
-  "Nothing on loan right now": "لا توجد كتب مُعارة الآن",
   "{count} book overdue": "كتاب واحد متأخر",
   "{count} books overdue": {"two": "كتابان متأخران", "few": "{count} كتب متأخرة", "many": "{count} كتابًا متأخرًا", "other": "{count} كتاب متأخر"},
   "Borrowed": "مُستعار",

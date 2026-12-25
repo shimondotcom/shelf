@@ -50,14 +50,14 @@ export function preloadDashboard() {
 
 const log = (e) => console.error("Could not load a tab ahead of time", e);
 
-// What My shelf shows besides the books, loaded at the same time as them.
+// What you're reading, at the top of My shelf, loaded at the same time as the books.
 export function warmShelf() {
   warm("reading", getReading).catch(log);
-  warm("borrowed", getBorrowed).catch(log);
 }
 
 // The dashboard's other tabs, so switching to one for the first time is quick too.
 export function warmDashboard() {
   warm("feed", getFeed).catch(log);
   warmShelf();
+  warm("borrowed", getBorrowed).catch(log);
 }
