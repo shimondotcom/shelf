@@ -1,0 +1,43 @@
+import { t } from "@/i18n";
+import { Nothing, Tile, Panel, Section } from "./parts";
+
+// [["the words", how many times], …]
+function Said({ title, note, rows }) {
+  return (
+    <Section title={title} note={note}>
+      {rows.length === 0 ? <Nothing>{t("None in this period.")}</Nothing> : (
+        <Panel className="divide-y divide-border">
+          {rows.map(([words, n]) => (
+            <div key={words} className="flex justify-between gap-4 px-4 py-2.5 text-sm">
+              <span dir="auto" className="min-w-0 break-words line-clamp-4">{words}</span>
+              {n > 1 && <span className="text-muted-foreground">×{n}</span>}
+            </div>
+          ))}
+        </Panel>
+      )}
+    </Section>
+  );
+}
+
+export default function Dewey({ dewey: d }) {
+  return (
+    <div className="space-y-8">
+      <div>
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          <Tile label={t("People")} value={d.people} />
+          <Tile label={t("Messages")} value={d.messages} />
+          <Tile label={t("Books looked for")} value={d.searches} note={t("{n} found", { n: d.found })} />
+          <Tile label={t("Asked to borrow")} value={d.requests} />
+          <Tile label={t("Errors")} value={d.failed} />
+        </div>
+        <p className="text-xs text-muted-foreground mt-2">{t("Counted the same way as Monday's email. Nobody is named.")}</p>
+      </div>
+      <div className="grid lg:grid-cols-2 gap-8">
+        <Said title={t("What he got wrong")} note={t("What people told him to do better")} rows={d.feedback} />
+        <Said title={t("Ideas")} note={t("Things people want that he can't do yet")} rows={d.ideas} />
+        <Said title={t("Messages he didn't understand")} rows={d.unclear} />
+        <Said title={t("Books nobody had")} rows={d.missing} />
+      </div>
+    </div>
+  );
+}

@@ -4,39 +4,9 @@ import { sendEmail } from "../email.js";
 import { paragraph, sectionTitle, details, esc } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
 import { hasInbox } from "../shared/whatsappAlerts.js";
+import { summarize } from "../shared/deweyReport.js";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const DAY = 24 * 60 * 60 * 1e3;
-const MOST = 25;
-const byPeople = (rows) => tally([...new Map(rows.map((e) => [`${e.user_email} ${(e.wanted || e.said || "").toLowerCase()}`, e])).values()]);
-function tally(rows) {
-  const seen = /* @__PURE__ */ new Map();
-  for (const { said: words, wanted } of rows) {
-    const said = wanted || words;
-    if (!said) continue;
-    const key = said.toLowerCase().replace(/[?.!\s]+$/, "");
-    const entry = seen.get(key) || [said, 0];
-    entry[1]++;
-    seen.set(key, entry);
-  }
-  return [...seen.values()].sort((a, b) => b[1] - a[1]).slice(0, MOST);
-}
-function summarize(events) {
-  const people = (...kinds) => new Set(events.filter((e) => !kinds.length || kinds.includes(e.kind)).map((e) => e.user_email)).size;
-  const of = (...kinds) => events.filter((e) => kinds.includes(e.kind));
-  return {
-    messages: events.length,
-    people: people(),
-    searches: of("find_free", "find_lent", "find_none").length,
-    found: of("find_free", "find_lent").length,
-    requests: of("borrow_request").length,
-    lenders: people("added_books"),
-    failed: of("error").length,
-    feedback: tally(of("complaint", "expected")),
-    ideas: byPeople(of("suggestion")),
-    unclear: tally(of("unclear")),
-    missing: tally(of("find_none"))
-  };
-}
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -74,7 +44,5 @@ var stdin_default = (async (req) => {
   }
 });
 export {
-  stdin_default as default,
-  summarize,
-  tally
+  stdin_default as default
 };

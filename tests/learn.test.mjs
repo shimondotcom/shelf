@@ -56,7 +56,7 @@ test('keeps both sides, without contact details, links or codes', () => {
 });
 
 test('the weekly report counts people and repeats, and runs only on the server', async () => {
-  const { summarize } = await import('../server/functions/sendDeweyReport.js');
+  const { summarize } = await import('../server/shared/deweyReport.js');
   const { INTERNAL_ONLY, CRON_JOBS } = await import('../server/access.js');
   const s = summarize([
     { user_email: 'a', kind: 'find_none', said: 'who has Emma', wanted: 'Emma' }, { user_email: 'b', kind: 'find_none', said: 'emma?' },

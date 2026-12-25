@@ -115,7 +115,7 @@ test('asked for something he cannot do: he says so, passes it on and names the c
 });
 
 test('the report counts how many people want the same idea', async () => {
-  const { summarize } = await import('../server/functions/sendDeweyReport.js');
+  const { summarize } = await import('../server/shared/deweyReport.js');
   const e = (user_email, wanted) => ({ kind: 'suggestion', user_email, wanted, said: 'anything' });
   assert.deepEqual(summarize([e('a', 'Audiobooks'), e('a', 'Audiobooks'), e('b', 'Audiobooks'), e('a', 'Dark mode')]).ideas, [['Audiobooks', 2], ['Dark mode', 1]]);
 });
