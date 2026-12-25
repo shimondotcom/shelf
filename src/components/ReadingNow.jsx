@@ -141,34 +141,43 @@ export default function ReadingNow({ books, onShelfChanged }) {
     setSaving(false);
   };
 
+  const form = (
+    <form onSubmit={start} className="flex w-full max-w-md gap-2">
+      <Input value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setAdding(false)} list="reading-now-books" placeholder={t("What are you reading?")} aria-label={t("What are you reading?")} autoFocus={adding} maxLength={300} />
+      <datalist id="reading-now-books">
+        {books.filter((b) => b.status !== "checked_out").map((b) => <option key={b.id} value={b.title} />)}
+      </datalist>
+      <Button type="submit" disabled={saving || !title.trim()}>{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Add")}</Button>
+    </form>
+  );
+
   if (!reading) return null;
+  // The books and the "add" tile share the grid; the tile fills what's left of its row.
+  const tiles = reading.length + 1;
+  const wide = tiles > 2;
+  const span = `${tiles % 2 ? "md:col-span-2" : ""} ${wide ? ["2xl:col-span-1", "2xl:col-span-3", "2xl:col-span-2"][tiles % 3] : ""}`;
   return (
-    <section className="mb-8">
-      <div className="flex items-center justify-between gap-3 mb-3">
+    <section className="mb-10">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">
         <h2 className="font-fraunces text-2xl font-medium flex items-center gap-2"><BookOpen className="w-5 h-5 text-primary" /> {t("Reading now")}</h2>
-        <div className="flex items-center gap-3">
-          {streak > 1 && <span className="text-sm text-muted-foreground whitespace-nowrap">🔥 {t("{count} days in a row", { count: streak })}</span>}
-          {reading.length > 0 && !adding && (
-            <Button variant="ghost" size="icon" className="w-8 h-8" onClick={() => setAdding(true)} aria-label={t("Add a book you're reading")}><Plus className="w-4 h-4" /></Button>
-          )}
-        </div>
+        {streak > 1 && <span className="text-sm text-muted-foreground whitespace-nowrap">🔥 {t("{count} days in a row", { count: streak })}</span>}
       </div>
-      {reading.length > 0 && (
-        <ul className="grid gap-3 md:grid-cols-2">
+      {reading.length > 0 ? (
+        <ul className={`grid gap-3 md:grid-cols-2 ${wide ? "2xl:grid-cols-3" : ""}`}>
           {reading.map((item) => (
             <ReadingCard key={item.id || item.book_id} item={item} onAct={(it, change) => save({ id: it.id, book_id: it.book_id, ...change })} />
           ))}
+          <li className={span}>
+            {adding ? (
+              <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-border p-4">{form}</div>
+            ) : (
+              <button type="button" onClick={() => setAdding(true)} className="flex h-full w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground hover:border-primary/50 hover:bg-card hover:text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Plus className="w-4 h-4" /> {t("Add a book you're reading")}
+              </button>
+            )}
+          </li>
         </ul>
-      )}
-      {(adding || reading.length === 0) && (
-        <form onSubmit={start} className={`flex gap-2 max-w-md ${reading.length ? "mt-3" : ""}`}>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} list="reading-now-books" placeholder={t("What are you reading?")} aria-label={t("What are you reading?")} autoFocus={adding} maxLength={300} />
-          <datalist id="reading-now-books">
-            {books.filter((b) => b.status !== "checked_out").map((b) => <option key={b.id} value={b.title} />)}
-          </datalist>
-          <Button type="submit" disabled={saving || !title.trim()}>{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Add")}</Button>
-        </form>
-      )}
+      ) : form}
       {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
       <p className="mt-2 text-xs text-muted-foreground">{t("Only you see your page. You can also text it to Dewey, like \"page 150\".")}</p>
     </section>
