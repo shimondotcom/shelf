@@ -382,4 +382,20 @@ export const FR = {
   "To see them, text \"books\". Don't want this weekly list? Text \"stop weekly list\".": "Pour les voir, écrivez « livres ». Vous ne voulez plus de cette liste ? Écrivez « arrêter la liste hebdomadaire ».",
   "OK, no more weekly list of new books. To get it again, text \"start weekly list\".": "D'accord, plus de liste hebdomadaire des nouveaux livres. Pour la recevoir à nouveau, écrivez « activer la liste hebdomadaire ».",
   "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ Une fois par semaine, je vous dirai ce qu'il y a de nouveau chez vos amis et dans vos groupes. S'il n'y a rien, je vous laisserai tranquille.",
+
+  // Who has books nearby (near.js)
+  "What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.": "Dans quel quartier ou quelle ville êtes-vous ? Écrivez-le ou partagez votre position ici. Je ne garde que le secteur, jamais une adresse.",
+  "{count} other friend hasn't told me where their books are.": "{count} autre personne parmi vos amis ne m'a pas dit où sont ses livres.",
+  "{count} other friends haven't told me where their books are.": "{count} autres amis ne m'ont pas dit où sont leurs livres.",
+  "📍 Near you, in and around {area}:": "📍 Près de vous, à {area} et aux alentours :",
+  "• {who}: {count} book": "• {who} : {count} livre",
+  "• {who}: {count} books": "• {who} : {count} livres",
+  "Nobody you know has books near {area} yet.": "Personne que vous connaissez n'a encore de livres près de {area}.",
+  "The closest is {who}, in {area}.": "Au plus près : {who}, à {area}.",
+  "Your books are in {area}. If you move, just tell me the new neighborhood or town.": "Vos livres sont à {area}. Si vous déménagez, dites-moi simplement le nouveau quartier ou la nouvelle ville.",
+  "That's a lot of moves for one day! Try again tomorrow.": "Cela fait beaucoup de déménagements pour une journée ! Réessayez demain.",
+  "I couldn't find that place. Try the neighborhood and the town, like Baka, Jerusalem.": "Je n'ai pas trouvé cet endroit. Essayez le quartier et la ville, comme Belleville, Paris.",
+  "✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you're near them.": "✓ C'est noté, vos livres sont à {area}. Vos amis peuvent le voir, et les membres de vos groupes voient seulement si vous êtes près d'eux.",
+  "✓ I've forgotten where your books are.": "✓ J'ai oublié où sont vos livres.",
+  "near you": "près de vous",
 };

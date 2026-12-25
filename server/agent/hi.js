@@ -382,4 +382,20 @@ export const HI = {
   "To see them, text \"books\". Don't want this weekly list? Text \"stop weekly list\".": "इन्हें देखने के लिए \"किताबें\" लिखें। यह साप्ताहिक सूची नहीं चाहिए? \"साप्ताहिक सूची बंद करें\" लिखें।",
   "OK, no more weekly list of new books. To get it again, text \"start weekly list\".": "ठीक है, नई किताबों की साप्ताहिक सूची अब नहीं भेजूँगा। फिर से पाने के लिए \"साप्ताहिक सूची चालू करें\" लिखें।",
   "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ हफ़्ते में एक बार मैं बताऊँगा कि आपके दोस्तों और ग्रुप में नया क्या है। कुछ नया न हो, तो परेशान नहीं करूँगा।",
+
+  // Who has books nearby (near.js)
+  "What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.": "आप किस मोहल्ले या शहर में हैं? लिख दें, या यहाँ अपनी लोकेशन भेजें। मैं सिर्फ़ इलाका रखता हूँ, पता कभी नहीं।",
+  "{count} other friend hasn't told me where their books are.": "{count} और दोस्त ने मुझे नहीं बताया कि उनकी किताबें कहाँ हैं।",
+  "{count} other friends haven't told me where their books are.": "{count} और दोस्तों ने मुझे नहीं बताया कि उनकी किताबें कहाँ हैं।",
+  "📍 Near you, in and around {area}:": "📍 आपके आसपास, {area} और उसके पास:",
+  "• {who}: {count} book": "• {who}: {count} किताब",
+  "• {who}: {count} books": "• {who}: {count} किताबें",
+  "Nobody you know has books near {area} yet.": "{area} के पास अभी आपके किसी जानने वाले की किताबें नहीं हैं।",
+  "The closest is {who}, in {area}.": "सबसे पास {who} हैं, {area} में।",
+  "Your books are in {area}. If you move, just tell me the new neighborhood or town.": "आपकी किताबें {area} में हैं। अगर आप कहीं और जाएँ, तो बस नया मोहल्ला या शहर बता दें।",
+  "That's a lot of moves for one day! Try again tomorrow.": "एक दिन में इतनी बार जगह बदली! कल फिर कोशिश करें।",
+  "I couldn't find that place. Try the neighborhood and the town, like Baka, Jerusalem.": "मुझे यह जगह नहीं मिली। मोहल्ला और शहर लिखकर देखें, जैसे बांद्रा, मुंबई।",
+  "✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you're near them.": "✓ ठीक है, आपकी किताबें {area} में हैं। दोस्त यह देख सकते हैं, और आपके समूहों के लोगों को सिर्फ़ यह दिखता है कि आप उनके पास हैं या नहीं।",
+  "✓ I've forgotten where your books are.": "✓ मैं भूल गया कि आपकी किताबें कहाँ हैं।",
+  "near you": "आपके आसपास",
 };

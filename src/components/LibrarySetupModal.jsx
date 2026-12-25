@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { t } from "@/i18n";
+import { t, tServer } from "@/i18n";
 
 const locationCategories = [
   { value: "home", label: t("Home"), icon: Home, description: t("Your primary residence") },
@@ -26,22 +26,14 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
   const [form, setForm] = useState({
     name: library?.name || "",
     description: library?.description || "",
-    address: library?.address || "",
     is_public: library?.is_public || false,
     visibility: library?.visibility || "friends_only",
   });
   const [category, setCategory] = useState(library?.category || "home");
   const [saving, setSaving] = useState(false);
-  const [geocoding, setGeocoding] = useState(false);
-
-  const geocodeAddress = async (addr) => {
-    if (!addr.trim()) return { lat: null, lng: null };
-    setGeocoding(true);
-    const res = await api.functions.invoke('geocode', { address: addr });
-    setGeocoding(false);
-    if (res.data?.found) return { lat: res.data.lat, lng: res.data.lng };
-    return { lat: null, lng: null };
-  };
+  const [area, setArea] = useState(library?.address || "");
+  const [error, setError] = useState("");
+  const [created, setCreated] = useState(null); // a new shelf whose area wasn't found yet
 
   const generateSlug = (name) => {
     return name
@@ -63,25 +55,32 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
 
   const handleSave = async () => {
     setSaving(true);
-    let coords = { lat: library?.lat || null, lng: library?.lng || null };
-    if (form.address && form.address !== library?.address) {
-      coords = await geocodeAddress(form.address);
-    }
+    setError("");
+    const existing = library || created;
 
     // Generate unique slug for each location (location name only, username is separate in URL)
     const locationName = form.name || ownerName || t("My Shelf");
     // Hebrew names have no Latin letters to build a slug from, so fall back to the category.
     const locationSlug = generateSlug(locationName) || category;
     // For new libraries, create a unique slug; for existing, keep the same
-    const slug = library?.slug || locationSlug;
-    const payload = { ...form, ...coords, slug, owner_email: ownerEmail, owner_name: ownerName, owner_username: ownerUsername || null, category };
-    let saved;
-    if (library?.id) {
-      saved = await api.entities.Library.update(library.id, payload);
-    } else {
-      saved = await api.entities.Library.create(payload);
+    const slug = existing?.slug || locationSlug;
+    const payload = { ...form, slug, owner_email: ownerEmail, owner_name: ownerName, owner_username: ownerUsername || null, category };
+    try {
+      let saved = existing?.id
+        ? await api.entities.Library.update(existing.id, payload)
+        : await api.entities.Library.create(payload);
+      if (!library) setCreated(saved);
+      // Only the server saves where it is, and only the neighborhood or town.
+      if (area.trim() !== (library?.address || "")) {
+        const { data } = await api.functions.invoke("setArea", { library_id: saved.id, place: area.trim() });
+        saved = { ...saved, address: data.area };
+      }
+      onSaved(saved);
+    } catch (e) {
+      console.error("Failed to save the shelf", e);
+      setError(tServer(e?.response?.data?.error) || t("Something went wrong. Please try again."));
+      setSaving(false);
     }
-    onSaved(saved);
   };
 
   const selectedCategory = locationCategories.find(c => c.value === category);
@@ -138,25 +137,25 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
             />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Address (for discovery)")}</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Neighborhood or town")}</Label>
             <AddressAutocomplete
-              value={form.address}
-              onChange={(val) => setForm({ ...form, address: val })}
-              placeholder={t("e.g. 123 Main St, Brooklyn, NY")}
+              value={area}
+              onChange={setArea}
+              placeholder={t("e.g. Park Slope, Brooklyn")}
             />
-            <p className="text-xs text-muted-foreground mt-1">{t("Used only for distance search — your full address is never shown to others.")}</p>
+            <p className="text-xs text-muted-foreground mt-1">{t("Friends see this area. People in your groups only see whether you're near them. We never keep a street address.")}</p>
           </div>
-
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </div>
 
         <div className="flex gap-2 p-5 border-t border-border">
           <Button variant="outline" onClick={onClose} className="flex-1">{t("Cancel")}</Button>
           <Button
             onClick={handleSave}
-            disabled={saving || geocoding}
+            disabled={saving}
             className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
           >
-            {saving || geocoding ? <Loader2 className="w-4 h-4 animate-spin" /> : library ? t("Save Changes") : t("Add Location")}
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : library ? t("Save Changes") : t("Add Location")}
           </Button>
         </div>
       </div>

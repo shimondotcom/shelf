@@ -382,4 +382,20 @@ export const AR = {
   "To see them, text \"books\". Don't want this weekly list? Text \"stop weekly list\".": "لرؤيتها، اكتب \"الكتب\". لا تريد هذه القائمة الأسبوعية؟ اكتب \"إيقاف القائمة الأسبوعية\".",
   "OK, no more weekly list of new books. To get it again, text \"start weekly list\".": "حسنًا، لن أرسل قائمة الكتب الجديدة الأسبوعية. لتصلك من جديد، اكتب \"تشغيل القائمة الأسبوعية\".",
   "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ مرة في الأسبوع سأخبرك بالجديد لدى أصدقائك ومجموعاتك. وإن لم يكن هناك جديد فلن أزعجك.",
+
+  // Who has books nearby (near.js)
+  "What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.": "في أي حي أو مدينة أنت؟ اكتبها لي أو شارك موقعك هنا. أحتفظ بالمنطقة فقط، ولا أحتفظ بأي عنوان أبدًا.",
+  "{count} other friend hasn't told me where their books are.": "صديق واحد آخر لم يخبرني أين كتبه.",
+  "{count} other friends haven't told me where their books are.": "أصدقاء آخرون لم يخبروني أين كتبهم: {count}.",
+  "📍 Near you, in and around {area}:": "📍 بالقرب منك، في {area} وما حولها:",
+  "• {who}: {count} book": "• {who}: كتاب واحد",
+  "• {who}: {count} books": "• {who}: عدد الكتب {count}",
+  "Nobody you know has books near {area} yet.": "لا أحد ممن تعرفهم لديه كتب قرب {area} بعد.",
+  "The closest is {who}, in {area}.": "الأقرب هو {who}، في {area}.",
+  "Your books are in {area}. If you move, just tell me the new neighborhood or town.": "كتبك في {area}. إذا انتقلت، أخبرني بالحي أو المدينة الجديدة.",
+  "That's a lot of moves for one day! Try again tomorrow.": "هذه تنقلات كثيرة ليوم واحد! حاول مجددًا غدًا.",
+  "I couldn't find that place. Try the neighborhood and the town, like Baka, Jerusalem.": "لم أعثر على هذا المكان. جرّب الحي والمدينة، مثل الزمالك، القاهرة.",
+  "✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you're near them.": "✓ حسنًا، كتبك في {area}. يمكن لأصدقائك رؤية ذلك، أما أعضاء مجموعاتك فيرون فقط إن كنت قريبًا منهم.",
+  "✓ I've forgotten where your books are.": "✓ نسيت أين كتبك.",
+  "near you": "قريب منك",
 };

@@ -382,4 +382,20 @@ export const ZH = {
   "To see them, text \"books\". Don't want this weekly list? Text \"stop weekly list\".": "想查看，请发送“书”。不想要这份每周书单？请发送“停止每周书单”。",
   "OK, no more weekly list of new books. To get it again, text \"start weekly list\".": "好的，不再发送每周新书书单。想重新接收，请发送“开启每周书单”。",
   "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ 每周一次，我会告诉你朋友和小组有什么新书。没有新书就不打扰你。",
+
+  // Who has books nearby (near.js)
+  "What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.": "你在哪个街区或城市？可以打字告诉我，或在这里分享位置。我只保存区域，从不保存地址。",
+  "{count} other friend hasn't told me where their books are.": "还有 {count} 位朋友没告诉我书在哪里。",
+  "{count} other friends haven't told me where their books are.": "还有 {count} 位朋友没告诉我书在哪里。",
+  "📍 Near you, in and around {area}:": "📍 你附近（{area}一带）：",
+  "• {who}: {count} book": "• {who}：{count} 本书",
+  "• {who}: {count} books": "• {who}：{count} 本书",
+  "Nobody you know has books near {area} yet.": "你认识的人里，{area}附近还没有人有书。",
+  "The closest is {who}, in {area}.": "最近的是{who}，在{area}。",
+  "Your books are in {area}. If you move, just tell me the new neighborhood or town.": "你的书在{area}。如果搬家了，告诉我新的街区或城市就行。",
+  "That's a lot of moves for one day! Try again tomorrow.": "一天搬这么多次！请明天再试。",
+  "I couldn't find that place. Try the neighborhood and the town, like Baka, Jerusalem.": "我找不到这个地方。试试写上街区和城市，例如上海徐汇区。",
+  "✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you're near them.": "✓ 记下了，你的书在{area}。朋友能看到，群组里的人只能看到你是否在他们附近。",
+  "✓ I've forgotten where your books are.": "✓ 我已经忘掉你的书在哪里了。",
+  "near you": "你附近",
 };

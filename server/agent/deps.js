@@ -21,6 +21,7 @@ import { pickBooks } from './recommend.js';
 import { inCatalogue, searchBeyond } from './beyond.js';
 import { byTitle } from './tasks.js';
 import { learnRow, scrub } from './learn.js';
+import { ownPlace, saveArea } from '../shared/area.js';
 import { areFriends, currencyFor, depositsEnabled, money } from '../shared/deposits.js';
 
 setRegistry(handlers);
@@ -183,7 +184,8 @@ export const shelfDeps = {
     const mine = (data?.books || []).filter(same).map((b) => ({
       book_id: b.id, title: b.title, author: b.author || '', owner: b.ownerName || b.owner_name || 'A friend',
       source: b.source, group_name: b.group_name || '', group_id: b.group_id || '', status: b.status,
-    }));
+      area: b.area || '', near: !!b.near, rank: b.near_rank ?? 0,
+    })).sort((a, b) => a.rank - b.rank).map(({ rank, ...b }) => b);
     const word = (q.title.split(/\s+/).find((w) => w.length > 3) || q.title).replace(/[%_\\]/g, '');
     const { data: rows } = await admin.from('books').select('id,title,author,status,owner_email')
       .ilike('title', `%${word}%`).neq('status', 'personal').limit(300);
@@ -194,6 +196,20 @@ export const shelfDeps = {
       .map((b) => String(b.owner_email).toLowerCase()));
     return { mine, elsewhere: owners.size };
   },
+
+  // People whose books they can borrow, nearest first (near.js).
+  async nearby(user) {
+    const { data } = await invokeFunction('getFriendBooks', {}, { actorEmail: user.email });
+    const people = new Map();
+    for (const b of data.books) {
+      const p = people.get(b.library_id) || { who: b.ownerName || 'A friend', area: b.area || '', group_name: b.source === 'group' ? b.group_name || '' : '', near: !!b.near, rank: b.near_rank, count: 0 };
+      p.count += 1;
+      people.set(b.library_id, p);
+    }
+    return { area: data.area, alone: !data.friendCount && !data.groupCount, people: [...people.values()].sort((a, b) => a.rank - b.rank) };
+  },
+  setArea: async (user, where) => saveArea(db, user, await ensureLibrary(user), where, user.lang),
+  myArea: async (user) => ownPlace(await db.Library.filter({ owner_email: user.email }))?.address || '',
 
   async requestBorrow(user, o) {
     const { data } = await invokeFunction('requestBook', {
