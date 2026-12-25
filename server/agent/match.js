@@ -6,10 +6,11 @@ const stems = (text) => new Set((String(text || '').toLowerCase().normalize('NFK
 const PLAIN = stems(`about book books borrow called could does find friend friends from have into know like looking maybe more much named please read remember
   some somebody someone something somewhere that their them then there these they think this title want wanna what when where which with would your written author novel story`);
 
-// "Letters for Life Guidance for Emotional Wellness from …": catalogues often run the subtitle on.
+// Catalogues often run the subtitle on without a colon: "Letters for Life Guidance for Emotional
+// Wellness from the …". Cut at a whole word, and not after a "from the".
 const short = (title) => {
   const main = title.split(':')[0].trim();
-  return main.length <= 60 ? main : `${main.slice(0, 59).replace(/\s+\S*$/, '')}…`;
+  return main.length <= 60 ? main : main.slice(0, 60).replace(/\s+\S*$/, '').replace(/(?:\s+(?:a|an|and|by|for|from|in|of|on|or|the|to|with))+$/i, '');
 };
 
 // -> the books that share at least two telling words with what they said, best first, at most 3,
