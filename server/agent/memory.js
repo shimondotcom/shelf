@@ -40,7 +40,7 @@ export async function recall(user, message, deps, state, now = new Date()) {
     .map((r) => `[${String(r.created_date).slice(0, 10)}] Them: ${cut(r.said, 200)}${shown(r) ? ` | Dewey: ${cut(shown(r), 250)}` : ''}`).join('\n');
 }
 
-export const MEMORY_RULES = `Use it as a good librarian who knows a regular would: when they refer back to it, or when it plainly helps, and briefly. Never bring up health, family, money or anything else private before they do. Never put anything personal from it in a web search.`;
+export const MEMORY_RULES = `Use it as a good librarian who knows a regular would: when they refer back to it, or when it plainly helps, and briefly. Never open with it or suggest going back to it. Never bring up health, family, money or anything else private before they do. Never put anything personal from it in a web search.`;
 
 export const askForget = (lang, state) => ({
   kind: 'forget', state: { ...state, offer: null, forget: true },

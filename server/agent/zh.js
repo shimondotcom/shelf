@@ -276,6 +276,8 @@ export const ZH = {
   "Is it your own copy? I can put it on your shelf.": "这本是你自己的吗？我可以放到你的书架上。",
   "What book are you reading? Text me the title or a photo.": "你在读什么书？告诉我书名，或者发张照片。",
   'Hi{name}! 🤓': '你好{name}！🤓',
+  "How can I help? Borrow a book, share one, or tell me what page you're on.": "有什么可以帮你？可以借一本书、分享一本书，或者告诉我你读到第几页了。",
+  "How can I help? Borrow a book, share one, or tell me what you're reading.": "有什么可以帮你？可以借一本书、分享一本书，或者告诉我你在读什么。",
   "How's {title} going?": '《{title}》读得怎么样？',
   'You were on page {page}.': '你上次读到第 {page} 页。',
   "No problem!": "没问题！",

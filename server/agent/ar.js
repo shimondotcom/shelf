@@ -276,6 +276,8 @@ export const AR = {
   "Is it your own copy? I can put it on your shelf.": "هل هذه نسختك؟ يمكنني إضافتها إلى رفك.",
   "What book are you reading? Text me the title or a photo.": "ما الكتاب الذي تقرؤه؟ اكتب لي عنوانه أو أرسل صورة له.",
   'Hi{name}! 🤓': 'مرحبًا{name}! 🤓',
+  "How can I help? Borrow a book, share one, or tell me what page you're on.": "كيف يمكنني المساعدة؟ استعر كتابًا، أو شارك كتابًا، أو أخبرني في أي صفحة أنت.",
+  "How can I help? Borrow a book, share one, or tell me what you're reading.": "كيف يمكنني المساعدة؟ استعر كتابًا، أو شارك كتابًا، أو أخبرني ماذا تقرأ.",
   "How's {title} going?": 'كيف تسير قراءة {title}؟',
   'You were on page {page}.': 'كنت في الصفحة {page}.',
   "No problem!": "لا مشكلة!",

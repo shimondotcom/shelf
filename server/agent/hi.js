@@ -276,6 +276,8 @@ export const HI = {
   "Is it your own copy? I can put it on your shelf.": "क्या यह आपकी अपनी किताब है? मैं इसे आपकी शेल्फ़ पर रख सकता हूँ।",
   "What book are you reading? Text me the title or a photo.": "आप कौन सी किताब पढ़ रहे हैं? मुझे उसका नाम या फ़ोटो भेजिए।",
   'Hi{name}! 🤓': 'नमस्ते{name}! 🤓',
+  "How can I help? Borrow a book, share one, or tell me what page you're on.": "मैं कैसे मदद करूँ? किताब उधार लीजिए, कोई किताब साझा कीजिए, या बताइए कि आप किस पेज पर हैं।",
+  "How can I help? Borrow a book, share one, or tell me what you're reading.": "मैं कैसे मदद करूँ? किताब उधार लीजिए, कोई किताब साझा कीजिए, या बताइए कि आप क्या पढ़ रहे हैं।",
   "How's {title} going?": '{title} कैसी चल रही है?',
   'You were on page {page}.': 'आप पेज {page} पर थे।',
   "No problem!": "कोई बात नहीं!",

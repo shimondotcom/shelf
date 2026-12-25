@@ -276,6 +276,8 @@ export const HE = {
   "Is it your own copy? I can put it on your shelf.": "זה העותק שלכם? אני יכול להוסיף אותו למדף שלכם.",
   "What book are you reading? Text me the title or a photo.": "איזה ספר אתם קוראים? כתבו לי את השם או שלחו תמונה.",
   'Hi{name}! 🤓': 'היי{name}! 🤓',
+  "How can I help? Borrow a book, share one, or tell me what page you're on.": "איך אפשר לעזור? אפשר לשאול ספר, לשתף ספר, או לספר לי באיזה עמוד אתם.",
+  "How can I help? Borrow a book, share one, or tell me what you're reading.": "איך אפשר לעזור? אפשר לשאול ספר, לשתף ספר, או לספר לי מה אתם קוראים.",
   "How's {title} going?": 'איך הולך עם {title}?',
   'You were on page {page}.': 'הייתם בעמוד {page}.',
   "No problem!": "אין בעיה!",

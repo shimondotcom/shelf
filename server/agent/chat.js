@@ -11,7 +11,7 @@ import { zoneOf, sureZone } from '../shared/nudges.js';
 import { LANGUAGE, facts } from './explain.js';
 import { say } from './lang.js';
 import { MEMORY_RULES, recall } from './memory.js';
-import { addTurn, talkSoFar, transcript } from './talk.js';
+import { addTurn, longBreak, talkSoFar, transcript } from './talk.js';
 import { amazonLink } from './beyond.js';
 import { CHARACTER, FAMILY, notHere } from './persona.js';
 
@@ -40,7 +40,8 @@ const UNCLEAR = 'UNCLEAR';
 const NOT_HERE = 'NOT_HERE'; // asking for something adult
 
 // The answer, or null when the message makes no sense even to the model.
-export async function converse(message, { lang, when, talk = [], quote = null, memory = '' }, { llm = searchLLM } = {}) {
+export async function converse(message, { lang, when, talk = [], quote = null, memory = '', now = Date.now() }, { llm = searchLLM } = {}) {
+  const fresh = !quote && longBreak(talk.at(-1)?.at, now);
   const reply = await llm({
     prompt: `You are Dewey 🤓, the librarian of Shelf, chatting on WhatsApp. You are warm, quick and well read, and you happily answer ordinary questions too. You are an AI, and say so if asked.
 
@@ -55,11 +56,13 @@ ${memory}
 ${MEMORY_RULES}
 ` : ''}${talk.length ? `
 The conversation so far:
-${transcript(talk)}
+${transcript(talk, 'You', now)}
 ` : ''}${quote ? `
 Their message is a reply to ${quote.a ? `your message "${quote.a}"` : `what they had written earlier: "${quote.q}"`}
 ` : ''}
-Their message:
+${fresh ? `They are back after a break of hours, so this is a new conversation. Unless their message itself refers to something earlier, don't mention, joke about or go back to any subject from before. If they only say hello, say hello and ask how you can help: borrow a book, share one, or note where they are in their reading.
+
+` : ''}Their message:
 """${message}"""
 
 Answer it:
@@ -94,7 +97,7 @@ export async function handleChat(user, words, deps, state, quote = null) {
   if (!chatsLeft(state, now)) return { kind: 'chat', state, replies: [say(lang, "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.")] };
   const talk = talkSoFar(state, now.getTime());
   const memory = await recall(user, `${words} ${quote?.q || ''}`, deps, state, now);
-  const reply = await deps.converse(words, { lang, when: whenIsIt(user, now), talk, quote, memory }).catch((e) => { console.error('agent converse', e.message); return null; });
+  const reply = await deps.converse(words, { lang, when: whenIsIt(user, now), talk, quote, memory, now: now.getTime() }).catch((e) => { console.error('agent converse', e.message); return null; });
   if (!reply) return null;
   return { kind: 'chat', state: remember(state, words, reply, now), replies: [reply] };
 }
