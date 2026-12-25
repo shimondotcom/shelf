@@ -42,6 +42,7 @@ var stdin_default = (async (req) => {
     for (const lib of allLibraries) libraryMap[lib.id] = lib;
     let sent = 0;
     for (const book of dueSoon) {
+      if (run.late && book.due_date < (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)) continue;
       if (await run.skip(book.borrower_email)) continue;
       const lib = libraryMap[book.library_id];
       const alerted = await sendAlert(

@@ -292,7 +292,7 @@ export const messages = {
   "Message Borrower": "Nachricht schreiben",
   "Sending...": "Wird gesendet …",
   "Send Reminder": "Erinnerung senden",
-  "Shelf doesn't send reminders on Shabbat, so {name} gets it when Shabbat is over.": "Shelf verschickt am Schabbat keine Erinnerungen. {name} bekommt sie, wenn der Schabbat vorbei ist.",
+  "Shelf doesn't send reminders on Shabbat or Jewish holidays, so {name} gets it afterwards.": "Shelf verschickt am Schabbat und an jüdischen Feiertagen keine Erinnerungen. {name} bekommt sie danach.",
   "Add New Location": "Neuen Ort hinzufügen",
   "Delete This Location": "Diesen Ort löschen",
   "Home": "Zuhause",

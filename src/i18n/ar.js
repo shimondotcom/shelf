@@ -292,7 +292,7 @@ export const messages = {
   "Message Borrower": "مراسلة المستعير",
   "Sending...": "جارٍ الإرسال...",
   "Send Reminder": "إرسال تذكير",
-  "Shelf doesn't send reminders on Shabbat, so {name} gets it when Shabbat is over.": "لا يرسل Shelf تذكيرات يوم السبت اليهودي (شابات)، لذا سيصل التذكير إلى {name} بعد انتهائه.",
+  "Shelf doesn't send reminders on Shabbat or Jewish holidays, so {name} gets it afterwards.": "لا يرسل Shelf تذكيرات يوم السبت اليهودي (شابات) وفي الأعياد اليهودية، لذا سيصل التذكير إلى {name} بعد ذلك.",
   "Add New Location": "إضافة مكان جديد",
   "Delete This Location": "حذف هذا المكان",
   "Home": "المنزل",

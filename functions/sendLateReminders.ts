@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
         });
         if (tellBorrower) sent++;
 
-        if (tellLender) {
+        if (tellLender && daysOverdue <= 0) {
           const kit = emailKit(await emailLang(api, lenderEmail));
           const { t, tn, subjectLine, formatDate, renderEmail, greeting, bookCard } = kit;
           const lenderName = lib?.owner_name || t("your friend");

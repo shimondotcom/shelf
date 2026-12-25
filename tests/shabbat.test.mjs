@@ -156,3 +156,31 @@ test('where someone is comes from their area, then their phone', async () => {
   tables.libraries.push({ id: 'ny', owner_email: 'noa@example.com', address: 'Brooklyn', lat: 40.65, lng: -73.95, extra: {} });
   assert.equal(await on('noa@example.com', '2026-12-25T15:00Z'), false);
 });
+
+test('the major holidays count too, with the extra day outside Israel', () => {
+  const noon = (place, day) => on(place, `${day}T${place === JERUSALEM ? '10' : '17'}:00Z`);
+  // Rosh Hashanah, Yom Kippur, Sukkot, Shemini Atzeret 2027; Pesach and Shavuot 2027.
+  for (const day of ['2027-10-02', '2027-10-03', '2027-10-11', '2027-10-16', '2027-10-23', '2027-04-22', '2027-04-28', '2027-06-11']) {
+    assert.equal(noon(JERUSALEM, day), true, day);
+    assert.equal(noon(NEW_YORK, day), true, day);
+  }
+  for (const day of ['2027-10-17', '2027-10-24', '2027-04-23', '2027-04-29']) {
+    assert.equal(noon(JERUSALEM, day), false, day);
+    assert.equal(noon(NEW_YORK, day), true, day);
+  }
+  // The days in between, Chanukah and Purim.
+  for (const day of ['2027-10-19', '2027-04-26', '2027-12-27', '2027-03-23']) assert.equal(noon(NEW_YORK, day), false, day);
+  // It starts the evening before, and runs on into Shabbat without a break.
+  assert.equal(on(JERUSALEM, '2027-10-10T14:00Z'), false);
+  assert.equal(on(JERUSALEM, '2027-10-10T15:00Z'), true);
+  assert.equal(on(NEW_YORK, '2027-04-24T01:00Z'), true);
+});
+
+test('a holiday on a Monday holds the weekly report until it is over', async () => {
+  setUp('2027-12-28');
+  Object.assign(tables.users[0], { role: 'admin' });
+  tables.dewey_events = [{ id: 'e', user_email: 'sam@example.com', kind: 'chat', text: 'hi', created_date: '2027-10-08T10:00:00Z', extra: {} }];
+  assert.deepEqual((await at('2027-10-11T07:00Z', 'sendDeweyReport')).to, []);
+  assert.deepEqual((await at('2027-10-11T14:00Z', 'sendAfterShabbat')).to, []);
+  assert.equal((await at('2027-10-11T17:00Z', 'sendAfterShabbat')).to.length, 1);
+});

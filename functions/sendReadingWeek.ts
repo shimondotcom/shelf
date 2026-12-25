@@ -5,6 +5,7 @@ import { weekDay } from "./shared/nudges.ts";
 import { alertChannel, sendAlert } from "./shared/whatsappAlerts.ts";
 import { markTold, loadNews, newBooksOn, pendingNews, wantsNews } from "./shared/newBooks.ts";
 import { newBooksList, newBooksText } from '../server/agent/newBooks.js';
+import { reminderRun } from "./shared/shabbat.ts";
 
 // Runs every half hour from Sunday to Monday (UTC): how much someone read this week, at 6 pm on
 // Sunday where they are, to people who said yes to it. Nothing after a week without reading.
@@ -12,16 +13,17 @@ import { newBooksList, newBooksText } from '../server/agent/newBooks.js';
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
+    const run = await reminderRun(api, req, 'sendReadingWeek');
     const db = api.asServiceRole.entities;
     const now = new Date();
     let sent = 0;
     const people = await db.User.filter({ reading_week: { $exists: true } }, 'created_date', 5000);
     for (const user of people) {
-      const day = user.disabled || !user.reading_week?.zone ? null : weekDay(user.reading_week.zone, now);
+      const day = user.disabled || !user.reading_week?.zone ? null : weekDay(user.reading_week.zone, run.now);
       if (!day) continue;
       try {
         const { week, streak } = await listReading(db, user, now);
-        if (!week.days) continue;
+        if (!week.days || await run.skip(user.email)) continue;
         const values = [week.pages, week.days, week.books];
         const options = { key: `reading_week:${user.id}:${day}`, asked: true };
         const events = newBooksOn() && alertChannel(user) !== 'email' ? await pendingNews(db, { recipient_email: user.email.toLowerCase() }) : [];

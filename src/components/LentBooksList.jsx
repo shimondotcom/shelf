@@ -143,7 +143,7 @@ export default function LentBooksList({ books, onUpdated }) {
     try {
       const { data } = await api.functions.invoke("sendLoanReminder", { book_id: book.id });
       if (data?.sent === "later") {
-        toast({ description: t("Shelf doesn't send reminders on Shabbat, so {name} gets it when Shabbat is over.", { name: personName(book.borrower_name, book.borrower_email) }) });
+        toast({ description: t("Shelf doesn't send reminders on Shabbat or Jewish holidays, so {name} gets it afterwards.", { name: personName(book.borrower_name, book.borrower_email) }) });
       }
     } catch (err) {
       console.error("Failed to send reminder:", err);

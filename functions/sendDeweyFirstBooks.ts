@@ -9,8 +9,8 @@ const HOUR = 60 * 60 * 1000;
 // One follow-up from Dewey to people who joined over WhatsApp but haven't added a book.
 // It goes out within 24 hours of their last message, while Dewey may still write
 // freely: Meta would treat a "come back" template as marketing. Runs twice a day
-// (vercel.json), timed so everyone who joins gets one run in that window. Never on Shabbat:
-// Friday has an earlier run for those whose Shabbat has started by the usual one.
+// (vercel.json), timed so everyone who joins gets one run in that window. Never on
+// Shabbat or a holiday: an earlier run is for those for whom it has started by the usual one.
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);

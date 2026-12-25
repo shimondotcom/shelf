@@ -6,19 +6,21 @@ import { weekDay } from "../shared/nudges.js";
 import { alertChannel, sendAlert } from "../shared/whatsappAlerts.js";
 import { markTold, loadNews, newBooksOn, pendingNews, wantsNews } from "../shared/newBooks.js";
 import { newBooksList, newBooksText } from "../agent/newBooks.js";
+import { reminderRun } from "../shared/shabbat.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
+    const run = await reminderRun(api, req, "sendReadingWeek");
     const db = api.asServiceRole.entities;
     const now = /* @__PURE__ */ new Date();
     let sent = 0;
     const people = await db.User.filter({ reading_week: { $exists: true } }, "created_date", 5e3);
     for (const user of people) {
-      const day = user.disabled || !user.reading_week?.zone ? null : weekDay(user.reading_week.zone, now);
+      const day = user.disabled || !user.reading_week?.zone ? null : weekDay(user.reading_week.zone, run.now);
       if (!day) continue;
       try {
         const { week, streak } = await listReading(db, user, now);
-        if (!week.days) continue;
+        if (!week.days || await run.skip(user.email)) continue;
         const values = [week.pages, week.days, week.books];
         const options = { key: `reading_week:${user.id}:${day}`, asked: true };
         const events = newBooksOn() && alertChannel(user) !== "email" ? await pendingNews(db, { recipient_email: user.email.toLowerCase() }) : [];

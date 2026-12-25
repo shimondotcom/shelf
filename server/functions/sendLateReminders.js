@@ -82,7 +82,7 @@ var stdin_default = (async (req) => {
           })
         });
         if (tellBorrower) sent++;
-        if (tellLender) {
+        if (tellLender && daysOverdue <= 0) {
           const kit2 = emailKit(await emailLang(api, lenderEmail));
           const { t: t2, tn: tn2, subjectLine: subjectLine2, formatDate: formatDate2, renderEmail: renderEmail2, greeting: greeting2, bookCard: bookCard2 } = kit2;
           const lenderName2 = lib?.owner_name || t2("your friend");

@@ -1,4 +1,5 @@
-// No reminders on Shabbat. Every job that writes to people on its own schedule asks here first,
+// No reminders on Shabbat and the major Jewish holidays, the ones when work isn't done. Below,
+// "Shabbat" means both. Every job that writes to people on its own schedule asks here first,
 // for each person, by the sun where they are. Messages about something another person just did
 // (a borrow request, an answer) and Dewey's replies aren't reminders and go out as always.
 //
@@ -53,11 +54,25 @@ function sunDown([lat, lng], date, altitude) {
 
 const sunTime = ([, lng], now) => new Date(now.getTime() + (lng / 15) * HOUR);
 
+// Rosh Hashanah, Yom Kippur, Sukkot, Shemini Atzeret, Pesach (first and last day), Shavuot, and the
+// extra days kept outside Israel. Not the days in between, Chanukah or Purim.
+const HOLIDAYS = ["1 Tishri", "2 Tishri", "10 Tishri", "15 Tishri", "22 Tishri", "15 Nisan", "21 Nisan", "6 Sivan"];
+const ABROAD = ["16 Tishri", "23 Tishri", "16 Nisan", "22 Nisan", "7 Sivan"];
+const hebrew = new Intl.DateTimeFormat("en-u-ca-hebrew", { timeZone: "UTC", day: "numeric", month: "long" });
+const inIsrael = ([lat, lng]) => lat > 29.4 && lat < 33.4 && lng > 34.2 && lng < 35.9;
+
+// Whether the day itself, not the evening before, is Shabbat or a holiday. `date`: midnight UTC, in ms.
+function restDay(place, date) {
+  if (new Date(date).getUTCDay() === 6) return true;
+  const day = hebrew.format(date);
+  return HOLIDAYS.includes(day) || (ABROAD.includes(day) && !inIsrael(place));
+}
+
 function shabbatAt(place, now) {
   const local = sunTime(place, now);
   const date = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
-  if (local.getUTCDay() === 5) return now.getTime() >= sunDown(place, date, -0.833) - BEFORE_SUNSET;
-  return local.getUTCDay() === 6 && now.getTime() < sunDown(place, date, STARS);
+  return (restDay(place, date) && now.getTime() < sunDown(place, date, STARS))
+    || (restDay(place, date + DAY) && now.getTime() >= sunDown(place, date, -0.833) - BEFORE_SUNSET);
 }
 export const isShabbat = (places, now = new Date()) => places.some((p) => shabbatAt(p, now));
 
@@ -86,7 +101,7 @@ export async function placesOf(entities, email) {
 }
 
 export async function onShabbat(entities, email, now = new Date()) {
-  // Most of the week nobody needs looking up.
+  // Most days nobody needs looking up.
   if (!isShabbat(Object.values(PLACES), now)) return false;
   return isShabbat(await placesOf(entities, email), now);
 }
