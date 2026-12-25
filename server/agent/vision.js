@@ -19,6 +19,7 @@ Identify every distinct physical book, once each (a back cover's title, blurb an
 - author: the author, or "" if you can't tell
 - isbn: the ISBN if you can clearly read it printed on the book, digits only, else "". Never guess a digit.
 - visible_text: the exact text you can actually read for this book
+- language: the language this copy is in, as a three-letter code ("eng", "heb", "fra"), or "" if you can't tell
 - side: which side of the book is up: "front", "back" or "spine"
 - looks: 2 to 5 plain words so the owner can spot it, colour first, e.g. "blue hardcover", "white paperback with red title"
 - confidence: "high" if you are sure which book it is; "medium" if you are inferring from partial text; "low" if you are mostly guessing
@@ -41,12 +42,13 @@ const OVERVIEW_SCHEMA = {
           author: { type: 'string' },
           isbn: { type: 'string' },
           visible_text: { type: 'string' },
+          language: { type: 'string' },
           side: { type: 'string', enum: ['front', 'back', 'spine'] },
           looks: { type: 'string' },
           confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
           box: { type: 'array', items: { type: 'number' } },
         },
-        required: ['title', 'author', 'isbn', 'visible_text', 'side', 'looks', 'confidence', 'box'],
+        required: ['title', 'author', 'isbn', 'visible_text', 'language', 'side', 'looks', 'confidence', 'box'],
       },
     },
     unreadable_count: { type: 'number' },
@@ -140,6 +142,7 @@ export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsb
       author: (b.author || '').trim(),
       isbn: toIsbn13(b.isbn) || '',
       visible_text: (b.visible_text || '').trim(),
+      language: b.language || '',
       side: b.side || '',
       looks: (b.looks || '').trim(),
       confidence: b.confidence || 'low',

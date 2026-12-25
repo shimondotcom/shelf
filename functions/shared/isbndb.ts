@@ -65,9 +65,9 @@ const fromOpenLibraryDoc = (d: any) => ({
   isbn13: pickIsbn13(d.isbn),
 });
 
-async function openLibrarySearch(query: string) {
+async function openLibrarySearch(query: string, size: number) {
   const fields = 'title,author_name,first_publish_year,isbn,cover_i,publisher,number_of_pages_median,subject,language';
-  const res = await fetch(`${OL}/search.json?q=${encodeURIComponent(query)}&limit=5&fields=${fields}`, { headers: OL_HEADERS });
+  const res = await fetch(`${OL}/search.json?q=${encodeURIComponent(query)}&limit=${size}&fields=${fields}`, { headers: OL_HEADERS });
   if (!res.ok) return [];
   const data = await res.json();
   return (data.docs || []).map(fromOpenLibraryDoc);
@@ -94,11 +94,11 @@ async function openLibraryByIsbn(isbn: string) {
   };
 }
 
-// Search by "title author". Returns up to 5 raw records; [] when nothing matched.
+// Search by "title author". Returns up to `size` raw records; [] when nothing matched.
 // Throws only when ISBNdb itself fails, so callers can report the error.
-export async function searchBooks(apiKey: string | undefined, query: string) {
-  if (!apiKey) return openLibrarySearch(query);
-  const res = await fetch(`https://api2.isbndb.com/books/${encodeURIComponent(query)}?page=1&pageSize=5`, {
+export async function searchBooks(apiKey: string | undefined, query: string, size = 5) {
+  if (!apiKey) return openLibrarySearch(query, size);
+  const res = await fetch(`https://api2.isbndb.com/books/${encodeURIComponent(query)}?page=1&pageSize=${size}`, {
     headers: { 'Authorization': apiKey, 'Content-Type': 'application/json' },
   });
   if (!res.ok) return [];

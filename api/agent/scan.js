@@ -52,8 +52,8 @@ export async function POST(request) {
       const viaIsbn = b.isbn ? isbnHits[byIsbn.indexOf(b)] : null;
       if (viaIsbn?.found) return { ...tidy(viaIsbn), found: true, query: query(b), matches: viaIsbn.matches || [] };
       const t = byTitle.includes(b) ? titleHits[byTitle.indexOf(b)] : null;
-      const matches = t?.found ? (t.matches || []).map(tidy) : [];
-      const match = pickMatch(query(b), t);
+      const matches = t?.found ? (t.matches || []).slice(0, 5).map(tidy) : [];
+      const match = pickMatch({ ...query(b), language: b.language }, t);
       if (match && !match.doubtful && b.confidence === 'high') return { ...match, query: query(b), matches };
       return { found: false, query: { ...query(b), isbn: b.isbn || '' }, matches };
     });

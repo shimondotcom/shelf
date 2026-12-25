@@ -470,3 +470,15 @@ test('front covers that were read are not looked at a second time', async () => 
   await identifyBooks({ data, mediaType: 'image/jpeg' }, { llm, barcodes: async () => [] });
   assert.equal(calls, 1);
 });
+
+test('a printed copy in the language of the cover is picked over audiobooks, translations and sets', () => {
+  const by = { author: 'Hannah Grace', cover_image: 'a.jpg' };
+  const found = hit(
+    { ...by, title: 'Wildfire', language: 'eng', binding: 'Audio Cassette' },
+    { ...by, title: 'Wildfire', language: 'fra', binding: 'Paperback' },
+    { ...by, title: 'Hannah Grace 2 Books Collection Set (Icebreaker, Wildfire)', language: 'eng', binding: 'Paperback' },
+    { ...by, title: 'Wildfire: A Novel', language: 'en_US', binding: 'Paperback', isbn13: 'right' },
+  );
+  assert.equal(pickMatch({ title: 'Wildfire', author: 'Hannah Grace', language: 'eng' }, found).isbn13, 'right');
+  assert.equal(pickMatch({ title: 'Wildfire', author: 'Hannah Grace', language: 'eng' }, hit(found.matches[2])).doubtful, true);
+});

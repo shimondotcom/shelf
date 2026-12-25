@@ -108,9 +108,9 @@ export function titlesAgree(a, b) {
 }
 
 // Of the books a title search found, the one that is really the book in the photo: the
-// right author first (many books share a title), then the closest title, then one with a
-// cover that isn't an audiobook. `doubtful` when it could still be another book. Null when none
-// has the title. found: { title, author, ..., matches } in the bulkLookupBooks shape.
+// right author first (many books share a title), then a printed copy in the right language
+// (searches also bring audiobooks, translations and boxed sets), then the closest title and
+// one with a cover. `doubtful` when it could still be another book. Null when none has the title. found: { title, author, ..., matches } in the bulkLookupBooks shape.
 const plainWords = (s) => fullNorm(String(s || '').normalize('NFKD').replace(/\p{M}/gu, '')).split(' ').filter(Boolean);
 const latin = (s) => /\p{Script=Latin}/u.test(s || '');
 function sameAuthor(a, b) {
@@ -119,6 +119,10 @@ function sameAuthor(a, b) {
   if (!names.length || !theirs.length || latin(a) !== latin(b)) return null; // can't tell
   return names.some((n) => theirs.includes(n));
 }
+const LANGUAGE = { en: 'eng', he: 'heb', iw: 'heb', ar: 'ara', es: 'spa', fr: 'fra', fre: 'fra', de: 'deu', ger: 'deu', hi: 'hin', pt: 'por', zh: 'zho', chi: 'zho', ru: 'rus', it: 'ita', nl: 'nld', dut: 'nld' };
+const languageCode = (s) => { const c = String(s || '').toLowerCase().split(/[-_]/)[0]; return LANGUAGE[c] || c; };
+const NOT_PRINTED = /audio|cassette|\bcd\b|mp3/i;
+const SET = /\b(?:box(?:ed)? ?set|collection set|\d+ books?)\b/i;
 export function pickMatch(guess, found) {
   if (!found?.found) return null;
   const mine = plainWords(guess.title);
@@ -127,8 +131,13 @@ export function pickMatch(guess, found) {
     const read = mine.filter((w) => theirs.includes(w)).length / mine.length;
     const extra = theirs.filter((w) => mine.includes(w)).length / theirs.length;
     const author = sameAuthor(guess.author, b.author);
-    const score = (author ? 4 : author === null ? 2 : 0) + read * 2 + extra + (b.cover_image ? 0.5 : 0) - (/audio|\bcd\b|mp3/i.test(b.binding || '') ? 0.7 : 0);
-    return { b, score, doubtful: author === false || (read < 0.6 && extra < 1) };
+    const [wanted, got] = [guess.language, b.language].map(languageCode);
+    const set = SET.test(b.title) && !SET.test(guess.title);
+    const score = (author ? 4 : author === null ? 2 : 0) + read * 2 + extra + (b.cover_image ? 0.5 : 0)
+      - (wanted && got && wanted !== got ? 1.5 : 0) - (NOT_PRINTED.test(b.binding || '') ? 1.5 : 0) - (/e-?book|kindle/i.test(b.binding || '') ? 0.4 : 0) - (set ? 2 : 0);
+    // Not the title we read, or our title somewhere inside another (a set, a guide to it).
+    const other = (read < 0.6 && extra < 1) || (extra < 0.5 && !fullNorm(b.title).startsWith(fullNorm(guess.title)));
+    return { b, score, doubtful: author === false || other || set };
   }).sort((x, y) => y.score - x.score);
   if (!scored.length) return null;
   const { matches, ...book } = scored[0].b;
