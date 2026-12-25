@@ -39,7 +39,7 @@ import { askedFor, handleFind, readOffer, handleOffer } from './find.js';
 import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
-import { READING, OPENER, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
+import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
 import { readCommand, handleCommand, inviteNudge } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
 import { handleRecommend } from './recommend.js';
@@ -47,6 +47,7 @@ import { reaction, thanksReaction } from './react.js';
 import { warm } from './cheer.js';
 import { askExpected, complains, noteExpected } from './feedback.js';
 import { handleIdea } from './ideas.js';
+import { handleChat, talkSoFar } from './chat.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
 // Shared share of two [l, t, r, b] boxes, relative to the smaller one.
@@ -472,26 +473,19 @@ const WANTS_LINK = /^(link|web|website|site|login|log in|sign in|my shelf|shelf|
 const HELP = /^(?:help|menu|\?+|what can you do|עזרה|תפריט|מה אתה יודע לעשות)[?.! ]*$/i;
 const GREETING = /^(hi|hey|hello|hiya|shalom|היי|הי|שלום|אהלן|הלו)(\s+(dewey|there|דיואי))?[\s!.?🤓👋]*$/i;
 
-// The first message: who he is, and the question that gets someone started (OPENER in
-// reading.js), beside finding a book or lending yours.
-// On WhatsApp the choice is two buttons (the "welcome" template); typing works too.
+// "find" and "lend", offered to someone who isn't reading anything (reading.js). The ids
+// are the buttons of older welcomes, which people can still tap.
 export const MENU = [
-  { id: 'dewey:find', en: 'Find a book', re: /^(?:find(?: a)?(?: book)?|find a book to (?:borrow|read)|borrow(?: a book)?|search|look for a book|למצוא|למצוא ספר|לחפש|לחפש ספר|חיפוש|לשאול ספר|מצא ספר)[.!? ]*$/i },
-  { id: 'dewey:lend', en: 'Lend my books', re: /^(?:lend(?: my books)?|lend books|share(?: my books)?|add(?: my)? books|להשאיל(?: ספרים| את הספרים שלי)?|להוסיף ספרים|לשתף ספרים)[.!? ]*$/i },
+  { id: 'dewey:find', re: /^(?:find(?: a)?(?: book)?|find a book to (?:borrow|read)|borrow(?: a book)?|search|look for a book|למצוא|למצוא ספר|לחפש|לחפש ספר|חיפוש|לשאול ספר|מצא ספר)[.!? ]*$/i },
+  { id: 'dewey:lend', re: /^(?:lend(?: my books)?|lend books|share(?: my books)?|add(?: my)? books|להשאיל(?: ספרים| את הספרים שלי)?|להוסיף ספרים|לשתף ספרים)[.!? ]*$/i },
 ];
 const menuChoice = (said, payload) => (MENU.find((m) => m.id === payload) || MENU.find((m) => m.re.test(said)))?.id || null;
 
-const welcome = (lang) => {
-  // Same words as the "welcome" template (functions/shared/whatsappTemplates.ts).
-  const text = say(lang, "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.");
-  return {
-    text,
-    buttons: MENU.map((m) => ({ id: m.id, title: say(lang, m.en) })),
-    template: { kind: 'welcome', values: [], lang },
-    // Where buttons can't be shown.
-    fallback: `${text}\n\n${say(lang, 'Reply "find" to look for a book, or "lend" to share yours.')}`,
-  };
-};
+// Someone's first message: who he is, and one question. After that, greetAgain. Their page comes next (reading.js).
+const welcome = (lang) => [
+  say(lang, "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books."),
+  say(lang, OPENER),
+].join('\n\n');
 
 // A made-up example of the photo we want (public/dewey/photo-example.jpg): books face
 // down, barcodes showing, no words, so it works in every language.
@@ -636,15 +630,24 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     const by = said.replace(/[?.!]+$/, '').match(/^(.+?)\s+(?:by|מאת|של)\s+(.+)$/i);
     wanted = by ? { title: by[1].trim(), author: by[2].trim() } : { title: said.replace(/[?.!]+$/, '').trim(), author: '' };
   }
+  // "I want to read something funny" looks like a title, but asks for a suggestion. So does
+  // "what day is it?" when he has just asked for a title.
+  const looked = wanted && ((deps.pickBooks && VAGUE.test(wanted.title)) || (deps.converse && deps.classify && awaiting && NOT_A_TITLE.test(said))) ? wanted : null;
+  if (looked) wanted = null;
   // Everything else, in their own words: a question, a loan, a change to their shelf.
   // Returns true when it's something Dewey can do.
   let understood = false;
   const understand = async (words) => {
     understood = true;
-    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : '').catch((e) => { console.error('agent classify', e.message); return null; });
+    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : '', talkSoFar(state, deps.now?.().getTime())).catch((e) => { console.error('agent classify', e.message); return null; });
     // Words detectLang doesn't know: the model says which language they're in.
     if (!known && !names && LANGS.includes(c?.written_in) && !detectLang(words)) lang = state.lang = user.lang = c.written_in;
     const found = { about: null, wanted: null, command: null, doing: null };
+    // Everything else: small talk and questions about the world (chat.js).
+    const chat = async () => {
+      const answer = deps.converse ? await handleChat(user, words, deps, { ...state, reading: lastRead }) : null;
+      if (answer) found.doing = () => answer;
+    };
     if (task && deps.doTask && canRedate(task, c)) found.doing = () => redate(user, c, deps, { ...state, task });
     else if (deps.myBooks && c?.intent === 'question' && TOPICS.includes(c.topic)) found.doing = () => handleAbout(user, c, deps, state);
     else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0 }, deps, state);
@@ -655,6 +658,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       const idea = !reply && deps.readIdea ? await handleIdea(user, words, deps, { ...state, reading: lastRead }, false) : null;
       if (reply) found.doing = () => ({ kind: 'explain', state, replies: [reply] });
       else if (idea) found.doing = () => idea;
+      else await chat();
     } else if (c?.intent === 'complaint' && !expecting) found.doing = () => askExpected(user, { ...state, reading: lastRead });
     else if (deps.readIdea && c?.intent === 'suggestion') found.doing = () => handleIdea(user, words, deps, { ...state, reading: lastRead });
     else if (['complaint', 'suggestion'].includes(c?.intent)) found.doing = () => noteExpected(user, state);
@@ -666,16 +670,16 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     } else if (deps.addWish && WISHES.includes(c?.intent)) found.doing = () => handleWish(user, c, deps, state);
     else if (deps.pickBooks && c?.intent === 'recommend') found.doing = () => handleRecommend(user, words, deps, state);
     else if (deps.findBooks && !wanted && c?.intent === 'find_book' && c.title) found.wanted = { title: c.title, author: c.author || '' };
+    else if (c?.intent === 'find_book' && !wanted && !c.title) await chat(); // "who has that?": he asks which
     else if (deps.joinByCode && c?.intent === 'browse') found.command = { type: 'books' };
     else if (deps.joinByCode && c?.intent === 'invite') found.command = { type: 'invite' };
     else if (deps.joinByCode && c?.intent === 'start_group') found.command = { type: 'start_group', name: String(c.group_name || '').trim().slice(0, 60) };
+    // The answer to "What did you expect me to do?" is noted, not chatted about.
+    else if (c?.intent === 'chat' || (c?.intent === 'other' && !looked && !expecting)) await chat();
     if (!found.doing && !found.wanted && !found.command) return false;
     ({ doing, wanted, command } = found);
     return true;
   };
-  // "I want to read something funny" looks like a title, but asks for a suggestion.
-  const looked = deps.pickBooks && wanted && VAGUE.test(wanted.title) ? wanted : null;
-  if (looked) wanted = null;
   const checkAbout = asksAbout && free && !offerAnswer && (!command || command.type === 'books');
   const severalWords = said.split(/\s+/).length >= 2 || /\p{Script=Han}{4}/u.test(said);
   const unread = free && !wanted && !command && !offerAnswer && said && deps.classify && !state.pending?.length
@@ -697,6 +701,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (onReading) out = await handleReading(user, onReading, deps, state, lastRead);
   else if (doing) out = await doing();
   else if (command) out = await handleCommand(user, command, deps, state, { isNew });
+  else if (!isNew && state.updated_at && GREETING.test(said) && !state.pending?.length && !images.length && !wanted) out = await greetAgain(user, deps, state);
   else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state: { ...state, reading: { ask: 'start' } }, kind: 'hello', replies: [welcome(lang)] };
   else if (images.length) {
     const quota = deps.usePhotoScans ? await deps.usePhotoScans(user, images.length) : { ok: true };
@@ -709,13 +714,13 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (wanted) out = await handleFind(user, wanted, deps, state);
   else if (WANTS_LINK.test(said) && deps.signInLink) {
     out = { state, kind: 'link', replies: [say(lang, "Here's your shelf on the web (the link signs you in, so don't share it): {url}", { url: await deps.signInLink(user) })] };
-  } else if (emoji) out = { state: { ...state, reading: lastRead?.challenge ? lastRead : null }, kind: 'thanks', replies: [emoji] };
+  } else if (emoji) out = { state: { ...state, reading: lastRead?.challenge || lastRead?.ask === 'page' ? lastRead : null }, kind: 'thanks', replies: [emoji] };
   else if (said && (state.pending?.length || state.recent_dupes?.length)) out = await handleConfirmation(user, written, deps, state);
   else if (audio && !heard) out = { state, kind: 'unheard', replies: [say(lang, "Sorry, I couldn't make out that voice note. Try again, or type it.")] };
   else if (!said || HELP.test(said)) out = { state, kind: 'help', replies: [help(lang, !!deps.doTask)] };
   else out = { state, kind: 'unclear', replies: [notFollowed(lang)] };
   // Not an answer about the photo after all.
-  if (out.kind === 'unclear' && !understood && !known && deps.classify && severalWords && await understand(written)) {
+  if (out.kind === 'unclear' && !understood && !known && deps.classify && (severalWords || deps.converse) && await understand(written)) {
     out = doing ? await doing() : command ? await handleCommand(user, command, deps, state, { isNew }) : await handleFind(user, wanted, deps, state);
   }
   // Their answer to "What did you expect me to do?", when it isn't something he can do.
@@ -732,9 +737,14 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };
     else if (out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: addLine(out.replies, offerFind(lang)) };
   }
+  // They joined by a link to books they could borrow (invite.js), and asked for one: now the
+  // opening question.
+  if (out.asked && out.state.opener_due) {
+    out = { state: { ...out.state, opener_due: false, awaiting_title: false, reading: { ask: 'start' } }, replies: addLine(out.replies, say(lang, OPENER)) };
+  }
   // They came to find a book and asked someone for one: now offer lending, once, unless
   // they have books here already.
-  if (out.asked && !out.state.picked_lend && !out.state.offered_lend) {
+  else if (out.asked && !out.state.picked_lend && !out.state.offered_lend) {
     const books = deps.existingBooks ? await deps.existingBooks(user) : [];
     if (!books.length) out = { state: { ...out.state, offered_lend: true }, replies: addLine(out.replies, offerLend(lang)) };
   }

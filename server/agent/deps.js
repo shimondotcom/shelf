@@ -15,6 +15,7 @@ import { taskDeps } from './taskDeps.js';
 import { readingDeps } from './readingDeps.js';
 import { explain } from './explain.js';
 import { readIdea } from './ideas.js';
+import { converse } from './chat.js';
 import { pickBooks } from './recommend.js';
 import { byTitle } from './tasks.js';
 import { learnRow } from './learn.js';
@@ -149,7 +150,8 @@ export const shelfDeps = {
   },
 
   interpret: (text, pending, dupes) => interpretReply(text, pending, dupes),
-  classify: (text, asked) => classifyMessage(text, { asked }),
+  classify: (text, asked, talk) => classifyMessage(text, { asked, talk }),
+  converse: (text, about) => converse(text, about),
   explain: (text, lang) => explain(text, lang),
   readIdea: (text, lang, known) => readIdea(text, lang, known),
   // What people have asked for before, so the same idea is counted as one (ideas.js).

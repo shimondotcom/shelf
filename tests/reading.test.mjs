@@ -9,7 +9,7 @@ process.env.SUPABASE_ANON_KEY ||= 'test';
 const { listReading, saveReading, streakOf, dayOf } = await import('../server/shared/reading.js');
 const { handleMessage } = await import('../server/agent/conversation.js');
 const { nudgeDay, saysDaily, readTime, sureZone, weekDay, zoneAt } = await import('../server/shared/nudges.js');
-const { readReading } = await import('../server/agent/reading.js');
+const { readReading, firstName } = await import('../server/agent/reading.js');
 const { alertCommand } = await import('../server/agent/alerts.js');
 const { toEnglish } = await import('../server/agent/words.js');
 const { REPLIES } = await import('../server/agent/lang.js');
@@ -176,7 +176,7 @@ test('numbers and "finished" mean something else when nobody is reading', async 
 
 test('starting with a photo of the book', async () => {
   const c = chat([]);
-  assert.match((await c.say('Hi')).text, /What book are you reading\? Send me a photo/);
+  assert.match(await c.say('Hi'), /What book are you reading\? Text me the title or a photo\.$/);
   assert.equal(await c.say('', {}, c.photo(['Dune'])), "📖 You're reading Dune. What page are you on?");
   assert.equal(await c.say('150'), '📖 Dune: page 150 of 600 (25%)\nIs it your own copy? I can put it on your shelf.');
   assert.equal(await c.say('yes'), "✓ Added Dune.\nIt's marked as reading on your shelf, so nobody asks for it.\nNow read for 5 minutes and tell me what page you get to.");
@@ -198,12 +198,17 @@ test('the photo with its page, a wrong guess, and shelf photos', async () => {
   assert.match(await c.say('', {}, c.photo(['Dune'])), /^✓ Added Dune\./);
 });
 
-test('after an invite link, a photo is the book they read and a number is still a pick', async () => {
-  assert.equal(readReading('2', { ask: 'photo' }), null);
-  assert.equal(readReading('Dune', { ask: 'photo' }), null);
-  const c = chat([]);
-  c.start('photo');
-  assert.match(await c.say('page 60', {}, c.photo(['Dune'])), /^📖 Dune: page 60/);
+test('"hi" from someone Dewey knows: their name and their book, not who he is again', async () => {
+  const c = chat([], 'en', { ...ME, full_name: 'Dana Levi' });
+  assert.match(await c.say('hi'), /^Hi, I'm Dewey/);
+  assert.equal(await c.say('hi'), 'Hi Dana! 🤓 What book are you reading? Text me the title or a photo.');
+  assert.match(await c.say('Dune'), /What page are you on\?$/);
+  assert.equal(await c.say('hey dewey'), "Hi Dana! 🤓 How's Dune going? What page are you on?");
+  await c.say('40');
+  assert.equal(await c.say('hi'), "Hi Dana! 🤓 How's Dune going? You were on page 40.");
+  assert.equal(await c.say('good'), '👍');
+  assert.match(await c.say('60'), /Dune: page 60 of 600/);
+  for (const full_name of ['', null, '+972541234567', 'wa-1@phone.shelf.is', '🌸']) assert.equal(firstName({ full_name }), '');
 });
 
 test('answering the opening question in words', async () => {
@@ -213,7 +218,7 @@ test('answering the opening question in words', async () => {
   c.start();
   assert.match(await c.say('Dune, page 60', { intent: 'reading', title: 'Dune', page: 60 }), /^📖 Dune: page 60/);
   c.start();
-  assert.equal(await c.say('nothing'), "OK, I'll leave it as it is.");
+  assert.match(await c.say('nothing'), /^No problem! Reply "find"/);
 });
 
 const SAID = {

@@ -37,10 +37,8 @@ export const AR = {
   '{titles} and {count} more': '{titles} و{count} غيرها',
   '{title} is already on your shelf.': "{title} موجود على رفك بالفعل.",
   '{title} is already on your shelf, and now it has a cover too.': "{title} موجود على رفك بالفعل، وأصبح له غلاف الآن.",
-  // conversation.js: welcome and its two choices
-  "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "مرحبًا، أنا ديوي 🤓، أمين مكتبة Shelf. أتذكر صفحتك في كل كتاب، وأساعد الأصدقاء والمجموعات على استعارة الكتب بعضهم من بعض. ما الكتاب الذي تقرؤه؟ أرسل لي صورة له وأخبرني في أي صفحة أنت.",
-  'Find a book': 'البحث عن كتاب',
-  'Lend my books': 'إعارة كتبي',
+  // conversation.js: welcome, "find" and "lend"
+  "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "مرحبًا، أنا ديوي 🤓، أمين مكتبة Shelf. أتذكر صفحتك في كل كتاب، وأساعد الأصدقاء والمجموعات على استعارة الكتب بعضهم من بعض.",
   'Reply "find" to look for a book, or "lend" to share yours.': 'أجب "بحث" للبحث عن كتاب، أو "إعارة" لمشاركة كتبك.',
   "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": 'ضع نحو 6 كتب مقلوبة بحيث يظهر الباركود، وأرسل لي صورة (بجودة HD). سأضيفها إلى رفك، ويمكن لأصدقائك ومجموعاتك طلب استعارتها. وأنت من يوافق أو يرفض في كل مرة.',
   "Tell me a title or an author, and I'll see who has it.": 'اكتب لي عنوانًا أو اسم مؤلف، وسأرى لدى من هو.',
@@ -75,7 +73,6 @@ export const AR = {
   "Sorry, I couldn't send that: {error}": 'عذرًا، لم أتمكن من إرسال ذلك: {error}',
   // invite.js
   'Text "books" to see what you can borrow, "invite" to add friends, or "start a group for" and a name for a whole group chat.': 'اكتب "كتب" لترى ما يمكنك استعارته، أو "دعوة" لإضافة أصدقاء، أو "إنشاء مجموعة" واسمًا لمجموعة محادثة كاملة.',
-  'To share your own books, lay about 6 face down so the barcodes show, and send me a photo (in HD).': 'لمشاركة كتبك، ضع نحو 6 منها مقلوبة بحيث يظهر الباركود، وأرسل لي صورة (بجودة HD).',
   'Reply with a number and I\'ll ask to borrow it, or "more" for {count} more.': 'أجب برقم وسأطلب استعارته لك، أو "المزيد" لرؤية الباقي ({count}).',
   'Hi{name}, I\'m Dewey 🤓, your Shelf librarian.': 'مرحبًا{name}، أنا ديوي 🤓، أمين مكتبتك في Shelf.',
   'That\'s your own invite link 🙂 Forward it to a friend, and you\'ll be connected when they press send.': 'هذا رابط دعوتك أنت 🙂 أعد توجيهه إلى أحد أصدقائك، وستصبحان متصلين عندما يضغط إرسال.',
@@ -87,7 +84,7 @@ export const AR = {
   '📚 Here are all {count} books you can borrow from {name}: {url}': '📚 هذه كل الكتب التي يمكنك استعارتها من {name} (العدد {count}): {url}',
   '📚 Here\'s the book you can borrow: {url}': '📚 هذا هو الكتاب الذي يمكنك استعارته: {url}',
   '📚 Here are all {count} books you can borrow: {url}': '📚 هذه كل الكتب التي يمكنك استعارتها (العدد {count}): {url}',
-  'Tap a book there, or just text me a title, and I\'ll ask for it for you. The link is only for you.': 'اضغط على كتاب هناك، أو اكتب لي عنوانًا فقط، وسأطلبه لك. هذا الرابط لك وحدك.',
+  "Tap one to ask for it, or text me its title. The link is just for you.": "اضغط على كتاب لطلبه، أو اكتب لي عنوانه. هذا الرابط لك وحدك.",
   'Or see all {count} with their covers: {url}': 'أو شاهد كل الكتب ({count}) مع أغلفتها: {url}',
   '{name} hasn\'t added any books yet. Text me "books" any time to check again.': 'لم يُضِف {name} أي كتب بعد. اكتب لي "كتب" في أي وقت للتحقق من جديد.',
   'You\'re already in {name}.': 'أنت في {name} من قبل.',
@@ -158,7 +155,7 @@ export const AR = {
 
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "سأراسلك هنا بشأن طلبات الاستعارة ومواعيد الإرجاع. اكتب \"توقف\" لإيقاف ذلك.",
-  "I keep our chats, with no time limit, so the Shelf team can improve me. They're deleted if you ask us or delete your account. More: {page}": "أحتفظ بمحادثاتنا دون حد زمني كي يتمكن فريق Shelf من تحسيني. تُحذف إذا طلبت منا ذلك أو حذفت حسابك. المزيد: {page}",
+  "I keep our chats so the Shelf team can improve me. More: {page}": "أحتفظ بمحادثاتنا كي يتمكن فريق Shelf من تحسيني. المزيد: {page}",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'حسنًا، لن أبدأ بمراسلتك بعد الآن. يمكنك أن تكتب لي في أي وقت. اكتب "ابدأ" لتشغيل التنبيهات من جديد.',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'عادت التنبيهات. سأراسلك بشأن طلبات الاستعارة ومواعيد الإرجاع. اكتب "توقف" لإيقافها.',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ أخبرت {name} أنك وافقت. بعد تسليم الكتاب، ضع عليه علامة "مُعار" في لوحة التحكم على Shelf.',
@@ -272,7 +269,11 @@ export const AR = {
   "How many pages does it have?": "كم عدد صفحاته؟",
   "Did you finish it?": "هل أنهيته؟",
   "Is it your own copy? I can put it on your shelf.": "هل هذه نسختك؟ يمكنني إضافتها إلى رفك.",
-  "What book are you reading? Send me a photo of it and tell me what page you're on.": "ما الكتاب الذي تقرؤه؟ أرسل لي صورة له وأخبرني في أي صفحة أنت.",
+  "What book are you reading? Text me the title or a photo.": "ما الكتاب الذي تقرؤه؟ اكتب لي عنوانه أو أرسل صورة له.",
+  'Hi{name}! 🤓': 'مرحبًا{name}! 🤓',
+  "How's {title} going?": 'كيف تسير قراءة {title}؟',
+  'You were on page {page}.': 'كنت في الصفحة {page}.',
+  "No problem!": "لا مشكلة!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ أصبحت أنت و{name} صديقين، ويمكن لكل منكما رؤية كتب الآخر.',
   'OK, {name} won\'t see your books.': 'حسنًا، لن يرى {name} كتبك.',
 
@@ -364,4 +365,7 @@ export const AR = {
   // Things he can't do, and ideas (ideas.js)
   "I can't do that yet, but I'm passing your idea on.": "لا أستطيع فعل ذلك بعد، لكنني سأنقل فكرتك.",
   "Thanks for the idea! I'm passing it on.": "شكرًا على الفكرة! سأنقلها.",
+
+  // Small talk (chat.js)
+  "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "هذه أسئلة كثيرة ليوم واحد! اسألني المزيد غدًا. ما زلت أستطيع مساعدتك في كتبك.",
 };

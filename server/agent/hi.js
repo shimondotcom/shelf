@@ -37,10 +37,8 @@ export const HI = {
   '{titles} and {count} more': '{titles} और {count} और',
   '{title} is already on your shelf.': "{title} पहले से आपकी शेल्फ़ पर है।",
   '{title} is already on your shelf, and now it has a cover too.': "{title} पहले से आपकी शेल्फ़ पर है, और अब उसका कवर भी है।",
-  // conversation.js: welcome and its two choices
-  "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "नमस्ते, मैं ड्यूई 🤓 हूँ, Shelf का लाइब्रेरियन। मैं याद रखता हूँ कि आप हर किताब में किस पेज पर हैं, और दोस्तों व समूहों को एक-दूसरे की किताबें उधार लेने में मदद करता हूँ। आप कौन सी किताब पढ़ रहे हैं? मुझे उसकी फ़ोटो भेजिए और बताइए कि आप किस पेज पर हैं।",
-  'Find a book': 'किताब खोजें',
-  'Lend my books': 'किताबें उधार दें',
+  // conversation.js: welcome, "find" and "lend"
+  "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "नमस्ते, मैं ड्यूई 🤓 हूँ, Shelf का लाइब्रेरियन। मैं याद रखता हूँ कि आप हर किताब में किस पेज पर हैं, और दोस्तों व समूहों को एक-दूसरे की किताबें उधार लेने में मदद करता हूँ।",
   'Reply "find" to look for a book, or "lend" to share yours.': 'किताब ढूँढने के लिए "खोजें" लिखें, या अपनी किताबें देने के लिए "उधार दें"।',
   "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": 'करीब 6 किताबें उल्टी रखें ताकि बारकोड दिखें, और मुझे फ़ोटो भेजें (HD में)। मैं उन्हें आपकी शेल्फ़ पर जोड़ दूँगा, और आपके दोस्त और समूह उन्हें माँग सकेंगे। हर बार हाँ या ना आप कहेंगे।',
   "Tell me a title or an author, and I'll see who has it.": 'किताब या लेखक का नाम बताइए, मैं देखता हूँ किसके पास है।',
@@ -75,7 +73,6 @@ export const HI = {
   "Sorry, I couldn't send that: {error}": 'माफ़ कीजिए, भेज नहीं पाया: {error}',
   // invite.js
   'Text "books" to see what you can borrow, "invite" to add friends, or "start a group for" and a name for a whole group chat.': 'क्या उधार ले सकते हैं यह देखने के लिए "किताबें" लिखें, दोस्त जोड़ने के लिए "बुलाएँ", या पूरे ग्रुप चैट के लिए "समूह बनाएँ" और नाम।',
-  'To share your own books, lay about 6 face down so the barcodes show, and send me a photo (in HD).': 'अपनी किताबें साझा करने के लिए करीब 6 किताबें उल्टी रखें ताकि बारकोड दिखें, और मुझे फ़ोटो भेजें (HD में)।',
   'Reply with a number and I\'ll ask to borrow it, or "more" for {count} more.': 'नंबर लिखें और मैं आपके लिए माँग लूँगा, या बाकी {count} देखने के लिए "और" लिखें।',
   'Hi{name}, I\'m Dewey 🤓, your Shelf librarian.': 'नमस्ते{name}, मैं ड्यूई 🤓 हूँ, Shelf पर आपका लाइब्रेरियन।',
   'That\'s your own invite link 🙂 Forward it to a friend, and you\'ll be connected when they press send.': 'यह तो आपका अपना बुलावे का लिंक है 🙂 इसे किसी दोस्त को भेजें। उनके भेजें दबाते ही आप दोनों जुड़ जाएँगे।',
@@ -87,7 +84,7 @@ export const HI = {
   '📚 Here are all {count} books you can borrow from {name}: {url}': '📚 {name} से आप ये {count} किताबें उधार ले सकते हैं: {url}',
   '📚 Here\'s the book you can borrow: {url}': '📚 आप यह किताब उधार ले सकते हैं: {url}',
   '📚 Here are all {count} books you can borrow: {url}': '📚 आप ये {count} किताबें उधार ले सकते हैं: {url}',
-  'Tap a book there, or just text me a title, and I\'ll ask for it for you. The link is only for you.': 'वहाँ किसी किताब पर टैप करें, या मुझे बस किताब का नाम लिखें, और मैं आपके लिए माँग लूँगा। यह लिंक सिर्फ़ आपके लिए है।',
+  "Tap one to ask for it, or text me its title. The link is just for you.": "किसी किताब को माँगने के लिए उस पर टैप करें, या मुझे उसका नाम लिखें। यह लिंक सिर्फ़ आपके लिए है।",
   'Or see all {count} with their covers: {url}': 'या सभी {count} किताबें कवर के साथ देखें: {url}',
   '{name} hasn\'t added any books yet. Text me "books" any time to check again.': '{name} ने अभी कोई किताब नहीं जोड़ी है। फिर देखने के लिए कभी भी "किताबें" लिखें।',
   'You\'re already in {name}.': 'आप पहले से {name} में हैं।',
@@ -158,7 +155,7 @@ export const HI = {
 
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "उधार के अनुरोधों और लौटाने की तारीख़ों के बारे में मैं आपको यहाँ लिखूँगा। इसे बंद करने के लिए STOP लिखें।",
-  "I keep our chats, with no time limit, so the Shelf team can improve me. They're deleted if you ask us or delete your account. More: {page}": "मैं हमारी बातचीत बिना किसी समय-सीमा के रखता हूँ, ताकि Shelf की टीम मुझे बेहतर बना सके। अगर आप हमसे कहते हैं या अपना खाता मिटाते हैं, तो इसे मिटा दिया जाता है। और जानें: {page}",
+  "I keep our chats so the Shelf team can improve me. More: {page}": "मैं हमारी बातचीत रखता हूँ, ताकि Shelf की टीम मुझे बेहतर बना सके। और जानें: {page}",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'ठीक है, अब मैं पहले संदेश नहीं भेजूँगा। आप जब चाहें मुझे लिख सकते हैं। सूचनाएँ फिर चालू करने के लिए START लिखें।',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'सूचनाएँ फिर चालू हैं। किताब के अनुरोधों और लौटाने की तारीखों पर लिखूँगा। बंद करने के लिए STOP लिखें।',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ मैंने {name} को हाँ कह दी। किताब देने के बाद Shelf के डैशबोर्ड पर "उधार दी का निशान लगाएँ" दबाएँ।',
@@ -272,7 +269,11 @@ export const HI = {
   "How many pages does it have?": "इसमें कितने पेज हैं?",
   "Did you finish it?": "क्या आपने इसे पूरा पढ़ लिया?",
   "Is it your own copy? I can put it on your shelf.": "क्या यह आपकी अपनी किताब है? मैं इसे आपकी शेल्फ़ पर रख सकता हूँ।",
-  "What book are you reading? Send me a photo of it and tell me what page you're on.": "आप कौन सी किताब पढ़ रहे हैं? मुझे उसकी फ़ोटो भेजिए और बताइए कि आप किस पेज पर हैं।",
+  "What book are you reading? Text me the title or a photo.": "आप कौन सी किताब पढ़ रहे हैं? मुझे उसका नाम या फ़ोटो भेजिए।",
+  'Hi{name}! 🤓': 'नमस्ते{name}! 🤓',
+  "How's {title} going?": '{title} कैसी चल रही है?',
+  'You were on page {page}.': 'आप पेज {page} पर थे।',
+  "No problem!": "कोई बात नहीं!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ आप और {name} अब दोस्त हैं और एक-दूसरे की किताबें देख सकते हैं।',
   'OK, {name} won\'t see your books.': 'ठीक है, {name} को आपकी किताबें नहीं दिखेंगी।',
 
@@ -364,4 +365,7 @@ export const HI = {
   // Things he can't do, and ideas (ideas.js)
   "I can't do that yet, but I'm passing your idea on.": "यह मैं अभी नहीं कर सकता, लेकिन आपका सुझाव आगे पहुँचा रहा हूँ।",
   "Thanks for the idea! I'm passing it on.": "सुझाव के लिए धन्यवाद! मैं इसे आगे पहुँचा रहा हूँ।",
+
+  // Small talk (chat.js)
+  "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "एक दिन के लिए काफ़ी सवाल हो गए! बाकी कल पूछें। किताबों में मैं अब भी मदद कर सकता हूँ।",
 };

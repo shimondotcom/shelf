@@ -2,7 +2,7 @@
 // Default: Vercel AI Gateway (authenticates automatically on Vercel via OIDC; locally
 // set AI_GATEWAY_API_KEY). If ANTHROPIC_API_KEY is set, calls Anthropic directly instead.
 import { generateObject, generateText, jsonSchema, transcribe, gateway } from 'ai';
-import { createAnthropic } from '@ai-sdk/anthropic';
+import { anthropic, createAnthropic } from '@ai-sdk/anthropic';
 
 const GATEWAY_MODEL = process.env.LLM_MODEL || 'anthropic/claude-sonnet-5.5';
 const MODEL = process.env.ANTHROPIC_API_KEY
@@ -24,6 +24,17 @@ export async function invokeLLM({ prompt, file_urls, images, response_json_schem
   }
   const { text } = await generateText({ model: MODEL, messages });
   return text;
+}
+
+// Text only, with web search when the model decides it needs it. Searching is done by
+// Anthropic ($10 per 1,000 searches), so no other company sees the question.
+export async function searchLLM({ prompt, searches = 3 }) {
+  const { content } = await generateText({
+    model: MODEL, prompt, tools: { web_search: anthropic.tools.webSearch_20250305({ maxUses: searches }) }, abortSignal: AbortSignal.timeout(75000),
+  });
+  // What it wrote before searching ("Let me look that up") isn't the answer.
+  const from = content.findLastIndex((p) => p.type === 'tool-call' || p.type === 'tool-result') + 1;
+  return content.slice(from).filter((p) => p.type === 'text').map((p) => p.text).join('');
 }
 
 // Voice notes -> text, via the AI Gateway (handles Hebrew and English).

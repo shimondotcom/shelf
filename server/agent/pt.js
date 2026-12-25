@@ -37,10 +37,8 @@ export const PT = {
   '{titles} and {count} more': '{titles} e mais {count}',
   '{title} is already on your shelf.': "{title} já está na sua estante.",
   '{title} is already on your shelf, and now it has a cover too.': "{title} já está na sua estante, e agora também tem capa.",
-  // conversation.js: welcome and its two choices
-  "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "Oi, eu sou o Dewey 🤓, o bibliotecário do Shelf. Eu lembro em que página você está em cada livro e ajudo amigos e grupos a emprestar livros uns aos outros. Que livro você está lendo? Me mande uma foto dele e diga em que página está.",
-  'Find a book': 'Buscar um livro',
-  'Lend my books': 'Emprestar livros',
+  // conversation.js: welcome, "find" and "lend"
+  "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "Oi, eu sou o Dewey 🤓, o bibliotecário do Shelf. Eu lembro em que página você está em cada livro e ajudo amigos e grupos a emprestar livros uns aos outros.",
   'Reply "find" to look for a book, or "lend" to share yours.': 'Responda "buscar" para procurar um livro, ou "emprestar" para compartilhar os seus.',
   "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": 'Coloque uns 6 livros virados para baixo, com os códigos de barras à mostra, e me mande uma foto (em HD). Eu adiciono à sua estante, e seus amigos e grupos podem pedir emprestado. Você diz sim ou não a cada vez.',
   "Tell me a title or an author, and I'll see who has it.": 'Me diga um título ou um autor, e eu vejo quem tem.',
@@ -75,7 +73,6 @@ export const PT = {
   "Sorry, I couldn't send that: {error}": 'Desculpe, não consegui enviar: {error}',
   // invite.js
   'Text "books" to see what you can borrow, "invite" to add friends, or "start a group for" and a name for a whole group chat.': 'Escreva "livros" para ver o que pode pegar emprestado, "convidar" para chamar amigos, ou "criar grupo" e um nome para um grupo inteiro do WhatsApp.',
-  'To share your own books, lay about 6 face down so the barcodes show, and send me a photo (in HD).': 'Para compartilhar seus livros, coloque uns 6 virados para baixo, com os códigos de barras à mostra, e me mande uma foto (em HD).',
   'Reply with a number and I\'ll ask to borrow it, or "more" for {count} more.': 'Responda com um número e eu peço emprestado, ou "mais" para ver os outros {count}.',
   'Hi{name}, I\'m Dewey 🤓, your Shelf librarian.': 'Oi{name}, eu sou o Dewey 🤓, seu bibliotecário do Shelf.',
   'That\'s your own invite link 🙂 Forward it to a friend, and you\'ll be connected when they press send.': 'Esse é o seu próprio link de convite 🙂 Encaminhe para alguém, e vocês ficam conectados quando a pessoa tocar em enviar.',
@@ -87,7 +84,7 @@ export const PT = {
   '📚 Here are all {count} books you can borrow from {name}: {url}': '📚 Estes são os {count} livros que você pode pegar com {name}: {url}',
   '📚 Here\'s the book you can borrow: {url}': '📚 Este é o livro que você pode pegar emprestado: {url}',
   '📚 Here are all {count} books you can borrow: {url}': '📚 Estes são os {count} livros que você pode pegar emprestados: {url}',
-  'Tap a book there, or just text me a title, and I\'ll ask for it for you. The link is only for you.': 'Toque em um livro lá, ou só me escreva um título, e eu peço para você. O link é só para você.',
+  "Tap one to ask for it, or text me its title. The link is just for you.": "Toque em um para pedir, ou me escreva o título. O link é só para você.",
   'Or see all {count} with their covers: {url}': 'Ou veja todos os {count} com as capas: {url}',
   '{name} hasn\'t added any books yet. Text me "books" any time to check again.': '{name} ainda não adicionou livros. Me escreva "livros" quando quiser para ver de novo.',
   'You\'re already in {name}.': 'Você já está em {name}.',
@@ -158,7 +155,7 @@ export const PT = {
 
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "Vou escrever aqui sobre pedidos de empréstimo e datas de devolução. Escreva STOP para desativar.",
-  "I keep our chats, with no time limit, so the Shelf team can improve me. They're deleted if you ask us or delete your account. More: {page}": "Guardo nossas conversas sem limite de tempo para que a equipe do Shelf possa me melhorar. Elas são apagadas se você nos pedir ou excluir sua conta. Saiba mais: {page}",
+  "I keep our chats so the Shelf team can improve me. More: {page}": "Guardo nossas conversas para que a equipe do Shelf possa me melhorar. Saiba mais: {page}",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'Tudo bem, não vou mais escrever primeiro. Você pode me escrever quando quiser. Escreva START para reativar os avisos.',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'Os avisos estão ativos de novo. Vou escrever sobre pedidos e datas de devolução. Escreva STOP para desativar.',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ Eu disse a {name} que sim. Depois de entregar o livro, marque-o como emprestado no seu painel do Shelf.',
@@ -272,7 +269,11 @@ export const PT = {
   "How many pages does it have?": "Quantas páginas ele tem?",
   "Did you finish it?": "Você já terminou?",
   "Is it your own copy? I can put it on your shelf.": "O livro é seu? Posso colocar na sua estante.",
-  "What book are you reading? Send me a photo of it and tell me what page you're on.": "Que livro você está lendo? Me mande uma foto dele e diga em que página está.",
+  "What book are you reading? Text me the title or a photo.": "Que livro você está lendo? Me diga o título ou mande uma foto.",
+  'Hi{name}! 🤓': 'Oi{name}! 🤓',
+  "How's {title} going?": 'Como vai a leitura de {title}?',
+  'You were on page {page}.': 'Você estava na página {page}.',
+  "No problem!": "Sem problema!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ Você e {name} agora são amigos e podem ver os livros um do outro.',
   'OK, {name} won\'t see your books.': 'Tudo bem, {name} não verá seus livros.',
 
@@ -364,4 +365,7 @@ export const PT = {
   // Things he can't do, and ideas (ideas.js)
   "I can't do that yet, but I'm passing your idea on.": "Isso eu ainda não consigo fazer, mas vou passar sua ideia adiante.",
   "Thanks for the idea! I'm passing it on.": "Obrigado pela ideia! Vou passá-la adiante.",
+
+  // Small talk (chat.js)
+  "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "São muitas perguntas para um dia só! Pergunte mais amanhã. Com os seus livros eu ainda posso ajudar.",
 };

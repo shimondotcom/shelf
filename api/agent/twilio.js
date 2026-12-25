@@ -10,7 +10,6 @@ import { askAboutClaim, handleLinking, linkStore } from '../../server/agent/link
 import { answerSignIn, readSignIn } from '../../server/agent/signin.js';
 import { noteInbound, firstNotice, withNotice, handleAlertReply } from '../../server/agent/alerts.js';
 import { say, chooseLang, detectLang } from '../../server/agent/lang.js';
-import { sendTemplate } from '../../server/shared/whatsappAlerts.js';
 import { validSignature, parseInbound, downloadMedia, sendMessage, sendTyping, twiml } from '../../server/agent/channels/twilio.js';
 
 export const maxDuration = 120;
@@ -46,18 +45,14 @@ async function respond(inbound, user, isNew) {
     }
     const images = await Promise.all(inbound.media.slice(0, 4).map(downloadMedia));
     const audio = inbound.audio[0] ? await downloadMedia(inbound.audio[0]) : null;
-    const { replies } = await handleMessage({ user, text: inbound.text, images, audio, isNew, payload: inbound.payload }, shelfDeps);
+    // The number tells which country they're in, so what day and time it is for them.
+    const located = String(user.phone_number || '').startsWith('+') ? user : { ...user, phone_number: e164(inbound.from) };
+    const { replies } = await handleMessage({ user: located, text: inbound.text, images, audio, isNew, payload: inbound.payload }, shelfDeps);
     clearTimeout(slow);
     await waiting; // keeps "reading…" ahead of the answer
     const notice = contact && await firstNotice(contact, user).catch((e) => { console.error('agent notice', e.message); return null; });
     for (const r of withNotice(replies, notice)) {
-      // A message with buttons goes as its template; if that fails, as words.
-      if (r.template && isWhatsApp(inbound.from)) {
-        const sent = await sendTemplate({ address: inbound.from, sender: inbound.to, lang: r.template.lang }, r.template.kind, r.template.values)
-          .then(() => true, (e) => { console.error('agent template', r.template.kind, e.message); return false; });
-        if (sent) continue;
-      }
-      const msg = typeof r === 'string' ? { body: r } : { body: r.fallback || r.text, mediaUrl: r.image };
+      const msg = typeof r === 'string' ? { body: r } : { body: r.text, mediaUrl: r.image };
       await sendMessage({ to: inbound.from, from: inbound.to, ...msg });
     }
   } catch (e) {
