@@ -78,11 +78,12 @@ const TEMPLATES = {
   },
   // Someone asked to be friends (functions/shared/friends.ts).
   friend_request: {
-    version: 1,
+    // Plain on purpose: Meta filed version 1 ("wants to be your friend") as marketing.
+    version: 2,
     samples: ["Noa Levi", "request"],
     buttons: [["friend:accept:{{2}}", { en: "Accept", he: "\u05DC\u05D0\u05E9\u05E8" }], ["friend:decline:{{2}}", { en: "Decline", he: "\u05DC\u05D3\u05D7\u05D5\u05EA" }]],
-    en: "Hi, it's Dewey from Shelf. {{1}} wants to be your friend on Shelf. If you accept, you'll see each other's books. Would you like to accept?",
-    he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05EA\u05E7\u05D1\u05DC\u05D4 \u05D1\u05E7\u05E9\u05EA \u05D7\u05D1\u05E8\u05D5\u05EA \u05DE-{{1}}. \u05D0\u05DD \u05EA\u05D0\u05E9\u05E8\u05D5, \u05EA\u05D5\u05DB\u05DC\u05D5 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D6\u05D4 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8\u05D9\u05DD \u05E9\u05DC \u05D6\u05D4. \u05DC\u05D0\u05E9\u05E8?"
+    en: "Hi, it's Dewey from Shelf. You have a friend request from {{1}} waiting for your answer. Friends can see each other's books. Would you like to accept or decline?",
+    he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D1\u05E7\u05E9\u05EA \u05D7\u05D1\u05E8\u05D5\u05EA \u05DE-{{1}} \u05DE\u05DE\u05EA\u05D9\u05E0\u05D4 \u05DC\u05EA\u05E9\u05D5\u05D1\u05D4 \u05E9\u05DC\u05DB\u05DD. \u05D7\u05D1\u05E8\u05D9\u05DD \u05D9\u05DB\u05D5\u05DC\u05D9\u05DD \u05DC\u05E8\u05D0\u05D5\u05EA \u05D6\u05D4 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8\u05D9\u05DD \u05E9\u05DC \u05D6\u05D4. \u05DC\u05D0\u05E9\u05E8 \u05D0\u05D5 \u05DC\u05D3\u05D7\u05D5\u05EA?"
   },
   // The reading reminder someone asked for (sendReadingNudges).
   reading_nudge: {
