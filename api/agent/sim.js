@@ -6,27 +6,33 @@ import { createClientFromRequest } from '../../server/client.js';
 import { handleMessage } from '../../server/agent/conversation.js';
 import { shelfDeps } from '../../server/agent/deps.js';
 import { admin } from '../../server/client.js';
+import { createEntities } from '../../lib/entities.js';
 
 export const maxDuration = 120;
+const db = createEntities(admin);
 
 // Testing Dewey here still adds real books to the tester's shelf, but doesn't announce
 // them to their friends in the weekly digest.
-const simDeps = { ...shelfDeps, addBooks: (user, books) => shelfDeps.addBooks(user, books, { notifyFriends: false }) };
+// The conversation is its own (`sim_state`): what's said here must not change the language
+// or the open question of the tester's real WhatsApp chat, nor count as something to learn from.
+const loadState = async (user) => (await db.User.get(user.id))?.sim_state || {};
+const saveState = (user, state) => db.User.update(user.id, { sim_state: state });
+const simDeps = { ...shelfDeps, loadState, saveState, record: null, addBooks: (user, books) => shelfDeps.addBooks(user, books, { notifyFriends: false }) };
 
 // The conversation, kept so a refresh doesn't lose it (text and our pictures; their
 // photo itself is deleted after reading, so it shows as "📷 Photo").
 const LOG_MAX = 60;
 async function appendLog(user, entries) {
-  const state = (await shelfDeps.loadState(user)) || {};
+  const state = (await loadState(user)) || {};
   const log = [...(state.sim_log || []), ...entries.map((e) => ({ ...e, at: new Date().toISOString() }))].slice(-LOG_MAX);
-  await shelfDeps.saveState(user, { ...state, sim_log: log });
+  await saveState(user, { ...state, sim_log: log });
 }
 
 export async function GET(request) {
   const user = await createClientFromRequest(request).auth.me();
   if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   if (user.role !== 'admin') return Response.json({ error: 'Admins only' }, { status: 403 });
-  const state = (await shelfDeps.loadState(user)) || {};
+  const state = (await loadState(user)) || {};
   return Response.json({ log: state.sim_log || [] });
 }
 
@@ -38,7 +44,7 @@ export async function POST(request) {
   const { text = '', image, image_path, audio, reset, payload = '' } = await request.json();
   try {
     if (reset) {
-      await shelfDeps.saveState(user, {}); // and the conversation log
+      await saveState(user, {}); // and the conversation log
       return Response.json({ replies: ['(Cleared the pending list.)'] });
     }
     const images = image?.data ? [{ data: image.data, mediaType: image.mediaType || 'image/jpeg' }] : [];

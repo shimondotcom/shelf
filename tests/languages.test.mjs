@@ -9,6 +9,7 @@ import { parseConfirmation } from '../server/agent/parse.js';
 import { readCommand } from '../server/agent/invite.js';
 import { readDeposit } from '../server/agent/deposit.js';
 import { toEnglish } from '../server/agent/words.js';
+import { readLanguage } from '../server/agent/language.js';
 import { groupMessage, inviteLang, joinPage, joinText, JOIN_WORDS, readJoinCode } from '../server/shared/invites.js';
 import { askToBorrow, listBooks } from '../src/lib/dewey.js';
 import { TEMPLATES, templateContent } from '../server/shared/whatsappTemplates.js';
@@ -205,4 +206,51 @@ test('an author after "de" is split off only when the whole title is not found',
   c.deps.findBooks = async (_u, q) => ({ mine: q.title === 'Rayuela' && q.author === 'Julio Cortázar' ? [{ book_id: 'b', title: 'Rayuela', owner: 'Sam', source: 'friend', status: 'available' }] : [], elsewhere: 0 });
   assert.match((await c.say('¿alguien tiene Rayuela de Julio Cortázar?'))[0], /Sam tiene Rayuela/);
   assert.match((await c.say('¿alguien tiene La casa de Bernarda Alba?'))[0], /tiene La casa de Bernarda Alba todavía/);
+});
+
+test('a clear sentence decides the language, whatever the chat was in', () => {
+  for (const [text, lang] of [
+    ['Now page 149', 'en'], ['Why are you writing Hebrew', 'en'], ["I'm on page 12", 'en'], ['who has ספר הזוהר?', 'en'], ['Now page 30 of בראשית', 'en'],
+    ['למי יש The Power of Now', 'he'], ['How to Win Friends יש למישהו?', 'he'], ['עכשיו עמוד 149', 'he'], ['أنا في صفحة 149', 'ar'], ['ahora voy por la página 149', 'es'],
+    ['maintenant je suis à la page 149', 'fr'], ['jetzt bin ich auf Seite 149', 'de'], ['agora estou na página 149', 'pt'], ['अब मैं पेज 149 पर हूँ', 'hi'], ['我现在看到第149页', 'zh'],
+  ]) for (const before of ['en', 'he', 'es', 'fr', 'zh']) assert.equal(chooseLang(text, { lang: before }), lang, `${text} after ${before}`);
+  // A number, a title and "ok" say nothing, so the chat goes on as it was.
+  for (const text of ['142', 'ok', 'Dune', '👍', '']) assert.equal(chooseLang(text, { lang: 'he' }), 'he', text);
+});
+
+test('"English please" and "why are you writing Hebrew"', () => {
+  const ask = (text, lang) => readLanguage(text, { lang });
+  for (const [text, lang] of [
+    ['English please', 'en'], ['English', 'en'], ['can you write in English?', 'en'], ['Hebrew please', 'he'], ['do you speak Hebrew?', 'he'], ['אנגלית בבקשה', 'en'], ['אפשר בעברית?', 'he'], ['תכתוב לי באנגלית', 'en'],
+    ['بالعربية من فضلك', 'ar'], ['en español por favor', 'es'], ['¿hablas español?', 'es'], ['en français s’il vous plaît', 'fr'], ['auf Deutsch bitte', 'de'], ['em português por favor', 'pt'],
+    ['हिंदी में लिखो', 'hi'], ['请用中文', 'zh'], ['说中文可以吗？', 'zh'],
+  ]) assert.deepEqual(ask(text, lang === 'he' ? 'en' : 'he'), { lang, sorry: false }, text);
+  for (const [text, before, lang] of [
+    ['Why are you writing Hebrew', 'he', 'en'], ['why are you writing to me in Hebrew?', 'he', 'en'], ["I don't speak Hebrew", 'he', 'en'], ['no Hebrew', 'he', 'en'], ['English, not Hebrew', 'he', 'en'],
+    ["why don't you write in English?", 'he', 'en'], ['Why are you writing Hebrew', 'en', 'en'], ['למה אתה כותב באנגלית?', 'en', 'he'], ['لماذا تكتب بالعبرية؟', 'he', 'ar'],
+    ['¿Por qué me escribes en hebreo?', 'he', 'es'], ['pourquoi écrivez-vous en hébreu ?', 'he', 'fr'], ['Warum schreibst du Hebräisch?', 'he', 'de'], ['por que você está escrevendo em hebraico?', 'he', 'pt'],
+    ['आप हिब्रू में क्यों लिख रहे हैं?', 'he', 'hi'], ['你为什么用希伯来语写？', 'he', 'zh'],
+  ]) assert.deepEqual(ask(text, before), { lang, sorry: true }, text);
+  assert.deepEqual(ask('למה אתה כותב בעברית?', 'he'), { lang: null, sorry: true });
+  for (const text of ['anyone have a Hebrew dictionary?', 'English Passengers', 'who has The French Lieutenant’s Woman', 'books in Hebrew', 'why is this book in Hebrew', 'ספרים בעברית', 'invite to Spanish Readers', 'yes', '42', '']) assert.equal(ask(text, 'he'), null, text);
+});
+
+test('he switches, says so briefly, and keeps the open question', async () => {
+  let state = { lang: 'he', reading: { ask: 'page', id: 'r', at: 1 } };
+  const kinds = [];
+  const deps = { loadState: async () => state, saveState: async (_u, s) => { state = s; }, record: async (_u, e) => kinds.push(e.kind), classify: async () => ({ intent: 'other', written_in: 'en' }) };
+  const say = async (text) => (await handleMessage({ user: { id: 'u', email: 'd@x.com', locale: 'en' }, text }, deps)).replies;
+  assert.deepEqual(await say('Why are you writing Hebrew'), ["Sorry about that! I'll write in English. I always answer in the language you write in."]);
+  assert.equal(state.lang, 'en');
+  assert.equal(state.reading.ask, 'page');
+  assert.match((await say('Hebrew please'))[0], /^בטח!/);
+  assert.equal(state.lang, 'he');
+  assert.deepEqual(kinds, ['language', 'language']);
+  // Words he doesn't know: the model says which language they're in.
+  assert.match((await say('blorp fizzle wump'))[0], /^Sorry, I didn't follow/);
+  // Longer ones are the model's to read.
+  deps.classify = async () => ({ intent: 'language', language: 'en', written_in: 'en' });
+  state = { lang: 'he' };
+  assert.match((await say('hmm could we maybe continue this chat in English from here onwards'))[0], /I'll write in English/);
+  assert.equal(state.lang, 'en');
 });
