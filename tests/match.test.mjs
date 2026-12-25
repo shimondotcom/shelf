@@ -70,6 +70,7 @@ test('two telling words in common, not one, and not everyday words', () => {
   const books = [{ ...LETTERS, book_id: 'z', title: 'The Rebbe: A Biography' }, { ...LETTERS, book_id: 'y', title: 'Something Borrowed', author: 'E. Giffin' }, LETTERS, { ...LETTERS, book_id: 'b3', owner: 'Ann' }];
   const ids = (words, title = '') => matchBooks(words, { title }, books).map((b) => b.book_id);
   assert.deepEqual(ids("I wanna borrow the book that's about, like, letters from the Rebbe or something. I think maybe one or two friends have it."), ['b1']);
+  assert.equal(matchBooks('letters rebbe', {}, [{ ...LETTERS, title: 'Letters for Life Guidance for Emotional Wellness from the Lubavitcher Rebbe' }])[0].name, 'Letters for Life Guidance for Emotional Wellness');
   assert.deepEqual(ids('something about cooking I could borrow'), []);
   assert.deepEqual(ids('who has Dune?', 'Dune'), []);
 });
