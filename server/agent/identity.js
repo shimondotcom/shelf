@@ -12,6 +12,7 @@
 import { randomUUID } from 'node:crypto';
 import { createEntities } from '../../lib/entities.js';
 import { admin } from '../client.js';
+import { signInToken } from '../signIn.js';
 import { findUserByTypedPhone } from './deps.js';
 
 export const PHONE_EMAIL_DOMAIN = 'phone.shelf.is';
@@ -76,16 +77,7 @@ export async function resolveSender({ from, profileName, ownShelf = false }) {
   return { user, isNew: true };
 }
 
-// A one-tap sign-in link for the website, sent over the chat. Creates the auth
-// user on first use; the on_auth_user_created trigger links it to the profile by email.
+// A one-tap sign-in link for the website, sent over the chat.
 export async function signInLink(user, next = '/dashboard') {
-  let res = await admin.auth.admin.generateLink({ type: 'magiclink', email: user.email });
-  if (res.error) {
-    const created = await admin.auth.admin.createUser({ email: user.email, email_confirm: true, user_metadata: { full_name: user.full_name } });
-    if (created.error) throw created.error;
-    res = await admin.auth.admin.generateLink({ type: 'magiclink', email: user.email });
-    if (res.error) throw res.error;
-  }
-  const hash = res.data.properties.hashed_token;
-  return `${APP_URL}/auth/link?token_hash=${encodeURIComponent(hash)}&next=${encodeURIComponent(next)}`;
+  return `${APP_URL}/auth/link?token_hash=${encodeURIComponent(await signInToken(user))}&next=${encodeURIComponent(next)}`;
 }

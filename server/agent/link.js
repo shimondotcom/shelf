@@ -15,6 +15,7 @@ import { admin } from '../client.js';
 import { readJoinCode } from '../shared/invites.js';
 import { LINK_TTL_MS, newLinkCode, readLinkCode } from '../shared/whatsapp.js';
 import { chooseLang, say } from './lang.js';
+import { readSignIn } from './signin.js';
 import { toEnglish } from './words.js';
 import { e164, isPhoneOnlyEmail, linkedUser } from './identity.js';
 
@@ -150,7 +151,7 @@ export async function askAboutClaim({ from, text = '', media = [], audio = [] },
   return [
     say(lang, "Hi, I'm Dewey 🤓 from Shelf. This number is on the web account {email}. Is that you?", { email: maskEmail(claim.email) }),
     // Their message isn't kept while we ask, and an invite link's "Join …" matters.
-    media.length || audio.length || readJoinCode(text)
+    media.length || audio.length || readJoinCode(text) || readSignIn(text)
       ? say(lang, 'Reply yes to use that shelf here, or no to start a new one. Then send that again.')
       : say(lang, 'Reply yes to use that shelf here, or no to start a new one.'),
   ].join('\n\n');
