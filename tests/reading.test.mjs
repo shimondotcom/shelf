@@ -8,7 +8,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
 const { listReading, saveReading, streakOf, dayOf } = await import('../server/shared/reading.js');
 const { handleMessage } = await import('../server/agent/conversation.js');
-const { nudgeDay, saysDaily, readTime, sureZone, zoneAt } = await import('../server/shared/nudges.js');
+const { nudgeDay, saysDaily, readTime, sureZone, weekDay, zoneAt } = await import('../server/shared/nudges.js');
 const { readReading } = await import('../server/agent/reading.js');
 const { alertCommand } = await import('../server/agent/alerts.js');
 const { toEnglish } = await import('../server/agent/words.js');
@@ -111,6 +111,7 @@ test('days in a row, on the reader\'s own calendar', () => {
 
 function chat(books = SHELF(), lang = 'en', me = ME) {
   let nudge = null;
+  let week = null;
   const db = fakeDb(books);
   let state = { lang };
   let next = {};
@@ -128,7 +129,7 @@ function chat(books = SHELF(), lang = 'en', me = ME) {
     saveReading: async (u, ask) => { const r = await saveReading(db, u, ask, now); if (r.error) throw new Error(r.error); return r; },
     findEdition: async (_u, { title }) => (title === 'Dune' ? { title: 'Dune', author: 'Frank Herbert', pages: 600 } : null),
   };
-  if (me.nudges) Object.assign(deps, { nudge: async () => nudge, setNudge: async (_u, n) => { if (me.stopped) return 'stopped'; nudge = n; return 'ok'; } });
+  if (me.nudges) Object.assign(deps, { nudge: async () => nudge, setNudge: async (_u, n) => { if (me.stopped) return 'stopped'; nudge = n; return 'ok'; }, week: async () => week, setWeek: async (_u, w) => { if (me.stopped) return 'stopped'; week = w; return 'ok'; } });
   let seen = [];
   deps.identify = async () => ({ books: seen, unreadable_count: 0 });
   deps.lookupIsbn = async (isbns) => isbns.map(() => ({ found: false }));
@@ -137,7 +138,7 @@ function chat(books = SHELF(), lang = 'en', me = ME) {
   deps.existingBooks = deps.myBooks;
   const photo = (books) => { seen = books.map((title) => ({ title, author: '', confidence: 'high' })); return { images: [{ data: 'x' }] }; };
   const say = async (text, meaning = {}, more = {}) => { next = meaning; const { replies } = await handleMessage({ user: me, text, ...more }, deps); assert.equal(replies.length, 1); return replies[0]; };
-  return { say, photo, db, start: (ask = 'start') => { state.reading = { ask }; }, state: () => state, nudge: () => nudge, on: (d, time) => { now = at(d, time); } };
+  return { say, photo, db, start: (ask = 'start') => { state.reading = { ask }; }, state: () => state, nudge: () => nudge, week: () => week, on: (d, time) => { now = at(d, time); } };
 }
 
 test('a book from your shelf, day by day', async () => {
@@ -338,4 +339,49 @@ test('sends them off warmly, and says good night only late in their own evening'
   await us.say('page 100');
   await us.say('Sapiens');
   assert.doesNotMatch(await us.say('103'), /tomorrow/);
+});
+
+test('how much they read in the last 7 days, beside the 7 before', async () => {
+  const c = chat(SHELF(), 'en', { ...ME, nudges: true });
+  const ask = () => c.say('can you give me a weekly progress of how much i read?', { intent: 'my_week' });
+  assert.match(await ask(), /^You haven't told me what you're reading yet/);
+  c.on(10);
+  await c.say('page 100 of Sapiens', { intent: 'reading', title: 'Sapiens', page: 100 });
+  assert.equal(await ask(), "📊 Your last 7 days: 0 pages · 1 day · 1 book\nI count from the first page you tell me, so keep them coming.\nWant this every Sunday? Just say yes.");
+  assert.match(await c.say('yes'), /^✓ Every Sunday at 6:00 PM/);
+  assert.deepEqual(c.week(), { zone: 'Asia/Jerusalem' });
+  c.on(11);
+  await c.say('page 120');
+  await c.say('page 130'); // the same day counts from where it began
+  c.on(17);
+  await c.say('page 150');
+  c.on(18);
+  await c.say('page 175');
+  // The 12th to the 18th, then the 5th to the 11th. Offered only once.
+  assert.equal(await ask(), "📊 Your last 7 days: 45 pages · 2 days · 1 book\nThat's 15 pages more than the week before! 👏\n🔥 2 days in a row.");
+  c.on(24);
+  assert.equal(await ask(), '📊 Your last 7 days: 25 pages · 1 day · 1 book\nThe week before: 50 pages.');
+  c.on(30);
+  assert.match(await ask(), /^📊 No reading in the last 7 days\./);
+  assert.equal(await c.say('stop weekly summary'), 'OK, no more weekly summary. Ask me any time how much you read.');
+  assert.equal(c.week(), null);
+});
+
+test('the weekly summary is stopped in every language, and never sent to someone who texted STOP', async () => {
+  for (const [lang, dictionary] of Object.entries(REPLIES)) {
+    const words = Object.entries(dictionary).find(([en]) => en.startsWith('✓ Every Sunday at'))[1].match(/["„«“]\s?([^"”“»]+?)\s?["”“»]/)[1];
+    assert.equal(readReading(lang === 'he' ? words : toEnglish(words, lang)?.text, null)?.kind, 'week_off', `${lang}: ${words}`);
+    assert.equal(alertCommand(words), null, `${lang}: ${words}`);
+  }
+  const c = chat(SHELF(), 'en', { ...ME, nudges: true, stopped: true });
+  assert.match(await c.say('send me that every week', { intent: 'week_on' }), /Text START/);
+  assert.equal(c.week(), null);
+});
+
+test('it is due for an hour on Sunday evening where they are', () => {
+  const due = (time) => weekDay('Asia/Jerusalem', new Date(time));
+  assert.equal(due('2026-12-20T16:00:00Z'), '2026-12-20');
+  assert.equal(due('2026-12-20T16:59:00Z'), '2026-12-20');
+  for (const t of ['2026-12-20T15:59:00Z', '2026-12-20T17:00:00Z', '2026-12-21T16:00:00Z']) assert.equal(due(t), null, t);
+  assert.equal(weekDay('America/Los_Angeles', new Date('2026-12-21T02:10:00Z')), '2026-12-20');
 });

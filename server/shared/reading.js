@@ -4,7 +4,8 @@ const ACTIONS = ["update", "finish", "stop"];
 const MAX_PAGE = 2e4;
 const LOG_DAYS = 400;
 const dayOf = (user, now = /* @__PURE__ */ new Date()) => dayIn(zoneOf(user), now);
-const dayBefore = (day) => new Date(Date.parse(`${day}T00:00:00Z`) - 864e5).toISOString().slice(0, 10);
+const daysBefore = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) - n * 864e5).toISOString().slice(0, 10);
+const dayBefore = (day) => daysBefore(day, 1);
 function streakOf(rows, today) {
   const days = new Set(rows.flatMap((r) => (r.log || []).map((l) => l.day)));
   let day = days.has(today) ? today : dayBefore(today);
@@ -14,6 +15,28 @@ function streakOf(rows, today) {
     day = dayBefore(day);
   }
   return n;
+}
+function readSince(rows, from, until = "9999") {
+  let pages = 0;
+  let books = 0;
+  const days = /* @__PURE__ */ new Set();
+  for (const row of rows) {
+    const log = row.log || [];
+    const during = log.filter((l) => l.day >= from && l.day < until);
+    if (during.length) books++;
+    for (const entry of during) {
+      days.add(entry.day);
+      const start = entry.from ?? log[log.indexOf(entry) - 1]?.page;
+      if (start && entry.page > start) pages += entry.page - start;
+    }
+  }
+  return { pages, days: days.size, books };
+}
+const WEEK = 7;
+function weekOf(rows, today) {
+  const from = daysBefore(today, WEEK - 1);
+  const before = readSince(rows, daysBefore(from, WEEK), from);
+  return { ...readSince(rows, from), before: before.days ? before : null };
 }
 const whole = (n, max = MAX_PAGE) => Number.isFinite(Number(n)) && Number(n) >= 1 && Number(n) <= max ? Math.round(Number(n)) : null;
 const text = (s, max) => String(s || "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -47,7 +70,7 @@ async function load(db, user, now) {
 async function listReading(db, user, now = /* @__PURE__ */ new Date()) {
   const { rows, active } = await load(db, user, now);
   const last_day = rows.flatMap((r) => (r.log || []).map((l) => l.day)).sort().at(-1) || null;
-  return { reading: active.map(view), streak: streakOf(rows, dayOf(user, now)), last_day };
+  return { reading: active.map(view), streak: streakOf(rows, dayOf(user, now)), week: weekOf(rows, dayOf(user, now)), last_day };
 }
 async function saveReading(db, user, ask, now = /* @__PURE__ */ new Date()) {
   const { action } = ask;
@@ -86,8 +109,8 @@ async function saveReading(db, user, ask, now = /* @__PURE__ */ new Date()) {
   const log = [...row.log || []];
   const last = log.at(-1);
   const wentOn = page > before;
-  if (page && last?.day === today) log[log.length - 1] = { day: today, page };
-  else if (wentOn || action === "finish" && !page) log.push({ day: today, page: page || before || null });
+  if (page && last?.day === today) log[log.length - 1] = { day: today, page, from: Math.min(page, last.from || log.at(-2)?.page || last.page || page) };
+  else if (wentOn || action === "finish" && !page) log.push({ day: today, page: page || before || null, from: before || page || null });
   patch.log = log.slice(-LOG_DAYS);
   let marked = false;
   let freed = false;
@@ -123,8 +146,12 @@ async function saveReading(db, user, ask, now = /* @__PURE__ */ new Date()) {
 }
 export {
   ACTIONS,
+  WEEK,
   dayOf,
+  daysBefore,
   listReading,
+  readSince,
   saveReading,
-  streakOf
+  streakOf,
+  weekOf
 };

@@ -289,6 +289,22 @@ export const ZH = {
   "Sorry about that! I'll write in English. I always answer in the language you write in.": "抱歉！我用中文回复。你用什么语言写，我就用什么语言回答。",
   "I answer in the language you write in: English, Hebrew, Arabic, Spanish, French, German, Hindi, Portuguese or Chinese. Which would you like?": "你用什么语言写，我就用什么语言回答：英语、希伯来语、阿拉伯语、西班牙语、法语、德语、印地语、葡萄牙语或中文。你想用哪一种？",
 
+  // The weekly summary (week.js)
+  "Your last 7 days:": "你最近 7 天：",
+  "{count} page": "{count} 页",
+  "{count} pages": "{count} 页",
+  "{count} day": "{count} 天",
+  "{count} days": "{count} 天",
+  "That's {count} page more than the week before!": "比前一周多了 {count} 页！",
+  "That's {count} pages more than the week before!": "比前一周多了 {count} 页！",
+  "The week before: {count} page.": "前一周：{count} 页。",
+  "The week before: {count} pages.": "前一周：{count} 页。",
+  "I count from the first page you tell me, so keep them coming.": "我从你告诉我的第一个页码开始计算，记得继续告诉我。",
+  "OK, no more weekly summary. Ask me any time how much you read.": "好的，不再发送每周总结。随时可以问我你读了多少。",
+  "You turned off messages from me, so I can't send it. Text START to turn them back on, then ask me again.": "你关闭了我的消息，所以我无法发送。发送 START 重新开启，然后再告诉我一次。",
+  "✓ Every Sunday at {time} I'll send you how much you read that week. If you didn't read, I'll leave you alone. To stop, text \"stop weekly summary\".": "✓ 每周日 {time} 我会告诉你这一周读了多少。如果没读，我不会打扰你。要停止，请发送“停止每周总结”。",
+  "📊 No reading in the last 7 days. It's never too late to pick up a book 🐛📖": "📊 最近 7 天没有阅读。什么时候翻开一本书都不晚 🐛📖",
+  "Want this every Sunday? Just say yes.": "想每周日都收到吗？回复“是”就行。",
   // Warm words (cheer.js)
   "That's great, keep reading 🐛📚": "太好了，继续读吧 🐛📚",
   "Enjoy the next pages 🐛📖": "好好享受接下来的内容 🐛📖",

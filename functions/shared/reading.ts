@@ -1,5 +1,6 @@
 // What someone is reading, and which page they're on. Dewey (server/agent/reading.js) and
-// the website (ReadingNow.jsx) both go through here. Only the reader sees any of it.
+// the website (ReadingNow.jsx) both go through here. Only the reader sees any of it, except
+// what they share on a group's reading board (readingBoard.ts).
 //
 // It follows the shelf's own "currently reading" (books.status = 'personal'):
 //   - starting a book from your own shelf marks it that way, so nobody asks for it
@@ -17,7 +18,8 @@ const LOG_DAYS = 400;
 // The person's own calendar day, for the days in a row (see nudges.ts for the time zone).
 export const dayOf = (user, now = new Date()) => dayIn(zoneOf(user), now);
 
-const dayBefore = (day) => new Date(Date.parse(`${day}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
+export const daysBefore = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) - n * 86400000).toISOString().slice(0, 10);
+const dayBefore = (day) => daysBefore(day, 1);
 
 // Days in a row with some reading, up to today. Not having read yet today doesn't end it.
 export function streakOf(rows, today) {
@@ -26,6 +28,33 @@ export function streakOf(rows, today) {
   let n = 0;
   while (days.has(day)) { n++; day = dayBefore(day); }
   return n;
+}
+
+// Pages, days and books read from `from` up to (not including) `until`. A log entry's own
+// `from` is the page that day began on; older entries without one count from the entry before.
+export function readSince(rows, from, until = "9999") {
+  let pages = 0;
+  let books = 0;
+  const days = new Set();
+  for (const row of rows) {
+    const log = row.log || [];
+    const during = log.filter((l) => l.day >= from && l.day < until);
+    if (during.length) books++;
+    for (const entry of during) {
+      days.add(entry.day);
+      const start = entry.from ?? log[log.indexOf(entry) - 1]?.page;
+      if (start && entry.page > start) pages += entry.page - start;
+    }
+  }
+  return { pages, days: days.size, books };
+}
+
+// The last 7 days, today included, and the 7 before them if there was any reading then.
+export const WEEK = 7;
+export function weekOf(rows, today) {
+  const from = daysBefore(today, WEEK - 1);
+  const before = readSince(rows, daysBefore(from, WEEK), from);
+  return { ...readSince(rows, from), before: before.days ? before : null };
 }
 
 const whole = (n, max = MAX_PAGE) => (Number.isFinite(Number(n)) && Number(n) >= 1 && Number(n) <= max ? Math.round(Number(n)) : null);
@@ -66,7 +95,7 @@ async function load(db, user, now) {
 export async function listReading(db, user, now = new Date()) {
   const { rows, active } = await load(db, user, now);
   const last_day = rows.flatMap((r) => (r.log || []).map((l) => l.day)).sort().at(-1) || null;
-  return { reading: active.map(view), streak: streakOf(rows, dayOf(user, now)), last_day };
+  return { reading: active.map(view), streak: streakOf(rows, dayOf(user, now)), week: weekOf(rows, dayOf(user, now)), last_day };
 }
 
 // Changes one book: { action, id?, book_id?, title?, author?, cover_image?, page?, pages?, percent? }.
@@ -113,12 +142,13 @@ export async function saveReading(db, user, ask, now = new Date()) {
   patch.pages = pages;
   if (page) patch.page = page;
 
-  // One entry a day, only for reading on.
+  // One entry a day, only for reading on. `from` is the page the day began on, for how much
+  // they read (readSince). A first page has nothing before it, so it counts for none.
   const log = [...(row.log || [])];
   const last = log.at(-1);
   const wentOn = page > before;
-  if (page && last?.day === today) log[log.length - 1] = { day: today, page };
-  else if (wentOn || (action === "finish" && !page)) log.push({ day: today, page: page || before || null });
+  if (page && last?.day === today) log[log.length - 1] = { day: today, page, from: Math.min(page, last.from || log.at(-2)?.page || last.page || page) };
+  else if (wentOn || (action === "finish" && !page)) log.push({ day: today, page: page || before || null, from: before || page || null });
   patch.log = log.slice(-LOG_DAYS);
 
   let marked = false;

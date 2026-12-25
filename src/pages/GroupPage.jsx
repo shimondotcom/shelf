@@ -6,6 +6,7 @@ import GroupShell from "@/components/groups/GroupShell";
 import GroupMembers from "@/components/groups/GroupMembers";
 import GroupJoinRequests from "@/components/groups/GroupJoinRequests";
 import GroupBooks from "@/components/groups/GroupBooks";
+import GroupReading from "@/components/groups/GroupReading";
 import GroupHeader from "@/components/groups/GroupHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/lib/AuthContext";
@@ -78,6 +79,7 @@ export default function GroupPage() {
         <TabsList>
           <TabsTrigger value="books">{t("Books")} <Count>{books.length}</Count></TabsTrigger>
           <TabsTrigger value="members">{t("Members")} <Count>{members.length}</Count></TabsTrigger>
+          <TabsTrigger value="reading">{t("Reading")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="books" className="mt-4">
@@ -85,6 +87,10 @@ export default function GroupPage() {
           <p className="text-xs text-muted-foreground mt-6">
             {rich("Members' books show up here on their own. <0>Choose if yours do</0>", {}, [<Link to="/profile" className="text-primary underline underline-offset-4" />])}
           </p>
+        </TabsContent>
+
+        <TabsContent value="reading" className="mt-4 max-w-2xl">
+          <GroupReading groupId={group.id} />
         </TabsContent>
 
         <TabsContent value="members" className="mt-4 max-w-2xl space-y-6">
