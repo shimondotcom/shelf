@@ -102,7 +102,11 @@ test('"your recommendations aren\'t good": better ones, or what do you like?', a
   assert.match(await c.say("Your recommendations aren't good"), /^Sorry, those missed the mark\. What do you like\?/);
   c.intent = { intent: 'bad_picks', request: 'Something like octopuses', only_friends: true };
   assert.match(await c.say("Your recommendations aren't good"), /^Sorry about those\. Let me try again\.\n\n📚/);
+  assert.ok(c.searched); // friends' books missed, so he looks further
   assert.deepEqual(c.kinds, ['complaint', 'complaint']);
+  const none = shelf([], { beyond: async () => [] });
+  none.intent = { intent: 'bad_picks', request: 'Something like octopuses' };
+  assert.match(await none.say('none of these please'), /^Sorry, those missed the mark/);
 });
 
 test('an answer dropped for the next message leaves no trace', async () => {

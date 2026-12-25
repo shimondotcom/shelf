@@ -718,7 +718,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       const request = c.request?.trim().slice(0, 500);
       found.doing = async () => {
         if (!request) return askTaste(user, { ...state, reading: lastRead });
-        const better = await handleRecommend(user, words, deps, state, { request, onlyFriends: !!c.only_friends });
+        const better = await handleRecommend(user, words, deps, state, { request }); // friends' books have just missed, so elsewhere too
+        if (better.kind === 'recommend_none') return askTaste(user, { ...state, reading: lastRead });
         return { ...better, disliked: true, replies: [`${say(lang, 'Sorry about those. Let me try again.')}\n\n${better.replies[0]}`] };
       };
     }
