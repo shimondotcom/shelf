@@ -122,3 +122,15 @@ test('existing friends stay friends, and an invite link connects at once', async
   assert.equal(joined.kind, 'friend');
   assert.equal(tables.connections.at(-1).status, 'accepted');
 });
+
+test('someone with a foreign number who joins a local group is probably there', async () => {
+  const db = createEntities(admin);
+  const people = ['+972541111111', '+972542222222', '+447700900000', '+17185550100'].map((phone_number, i) => ({ id: `z${i}`, email: `z${i}@example.com`, phone_number, extra: {} }));
+  tables.users.push(...people);
+  tables.lending_groups = [{ id: 'g', name: 'TLV', join_link_active: true, extra: { dewey_code: 'GRPABCD2' } }];
+  tables.group_memberships = people.slice(0, 3).map((u) => ({ id: `m${u.id}`, group_id: 'g', user_email: u.email, status: 'active', role: 'member', extra: {} }));
+  assert.equal((await joinByCode(db, people[3], 'GRPABCD2')).kind, 'group');
+  // At night in Israel but not in New York, the hour speaks against it.
+  const hour = new Date().getUTCHours();
+  if (hour >= 5 && hour < 21) assert.equal(people[3].extra.zone_guess, 'Asia/Jerusalem');
+});

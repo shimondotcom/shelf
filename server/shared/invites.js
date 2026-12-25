@@ -2,6 +2,7 @@ import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember
 import { userLang } from "./emailLanguage.js";
 import { invitesLeft, letInByFriend, letInByGroup } from "./inviteOnly.js";
 import { sendAlert } from "./whatsappAlerts.js";
+import { guessZone, sureZone } from "./nudges.js";
 const DEWEY_NUMBER = () => (Deno.env.get("DEWEY_WHATSAPP_NUMBER") || "16206478408").replace(/\D/g, "");
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ";
 const DIGITS = "23456789";
@@ -182,6 +183,17 @@ async function connectionsOf(entities, email) {
     };
   });
 }
+async function keepZone(entities, user, near, options = {}) {
+  const zone = guessZone(user, near, options);
+  if (zone && zone !== user.zone_guess) await entities.User.update(user.id, { zone_guess: zone });
+}
+const failed = (e) => console.error("zone guess", e.message);
+async function groupZone(entities, members) {
+  const emails = members.map((m) => normEmail(m.user_email));
+  const zones = emails.length ? (await entities.User.filter({ email: { $in: emails } })).map(sureZone).filter(Boolean) : [];
+  const count = (z) => zones.filter((x) => x === z).length;
+  return zones.find((z) => count(z) * 2 > zones.length) || null;
+}
 async function joinByCode(entities, user, code) {
   const { inviter, group } = await findCode(entities, code);
   if (inviter && !inviter.disabled) {
@@ -215,6 +227,7 @@ async function joinByCode(entities, user, code) {
       [publicName(user.full_name, "Someone")],
       { key: `invite_joined:${inviter.id}:${user.id}` }
     );
+    await keepZone(entities, user, sureZone(inviter)).catch(failed);
     return { ...result, already: false, undo: { kind: "friend", id: connection.id, name } };
   }
   if (group && group.join_link_active) {
@@ -240,6 +253,7 @@ async function joinByCode(entities, user, code) {
       message: `${publicName(user.full_name, "Someone")} joined "${group.name}" with the WhatsApp link.`,
       read: false
     }))).catch((e) => console.error("group_joined notification", e.message));
+    await groupZone(entities, rows.filter((m) => m.status === "active")).then((zone) => keepZone(entities, user, zone, { group: true })).catch(failed);
     return { ...result, already: false, members: active + 1, undo: { kind: "group", id: membership.id, name: group.name } };
   }
   return { kind: "invalid" };

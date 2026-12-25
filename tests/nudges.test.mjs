@@ -129,6 +129,27 @@ test('the daily check-in, for those who said yes to it', async () => {
   }
 });
 
+test('a foreign number, and where someone probably is', async () => {
+  const { guessZone, zoneOf } = await import('../server/shared/nudges.js');
+  const IL = 'Asia/Jerusalem';
+  const us = { phone_number: '+17185550100' };
+  const morning = new Date('2026-12-25T07:42:00Z'); // 9:42 in Israel, 2:42 am in New York
+  const evening = new Date('2026-12-25T17:00:00Z'); // 7 pm and noon
+  const night = new Date('2026-12-25T01:00:00Z'); // 3 am and 8 pm
+  // Through a friend's link only the hour tells; a group is a clue of its own.
+  assert.deepEqual([morning, evening, night].map((t) => guessZone(us, IL, {}, t)), [IL, null, null]);
+  assert.deepEqual([morning, evening, night].map((t) => guessZone(us, IL, { group: true }, t)), [IL, IL, null]);
+  assert.equal(guessZone({ phone_number: '+972500000000' }, IL, { group: true }, morning), null);
+  assert.equal(guessZone({}, IL, { group: true }, morning), null);
+  assert.equal(guessZone(us, null, { group: true }, morning), null);
+  const guessed = { ...us, zone_guess: IL };
+  assert.equal(zoneOf(guessed), IL);
+  assert.equal(sureZone(guessed), null);
+  assert.equal(sureZone({ phone_number: '+447700900000', zone_guess: IL }), null);
+  const first = firstCheckIn(guessed, morning);
+  assert.deepEqual([first.zone, first.guess], [IL, true]);
+});
+
 test('the check-in that starts by itself waits two days, and only goes where it is welcome', async () => {
   const dana = { phone_number: '+972500000000' };
   const first = firstCheckIn(dana, new Date('2026-12-21T10:00:00Z'));

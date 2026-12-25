@@ -14,6 +14,7 @@ import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember
 import { userLang } from "./emailLanguage.ts";
 import { invitesLeft, letInByFriend, letInByGroup } from "./inviteOnly.ts";
 import { sendAlert } from "./whatsappAlerts.ts";
+import { guessZone, sureZone } from "./nudges.ts";
 
 const DEWEY_NUMBER = () => (Deno.env.get("DEWEY_WHATSAPP_NUMBER") || "16206478408").replace(/\D/g, "");
 
@@ -233,6 +234,21 @@ export async function connectionsOf(entities, email) {
 //  | { kind: 'no_invites', name }   while Shelf is invite-only: they stay on the waitlist
 //  | { kind: 'friend', already, id, name, email, undo }
 //  | { kind: 'group', already, id, name, members, undo }
+// Where they probably are, when their number is from somewhere else (guessZone).
+async function keepZone(entities, user, near, options = {}) {
+  const zone = guessZone(user, near, options);
+  if (zone && zone !== user.zone_guess) await entities.User.update(user.id, { zone_guess: zone });
+}
+const failed = (e) => console.error("zone guess", e.message);
+
+// The zone most of a group's members are in, going by those we're sure of.
+async function groupZone(entities, members) {
+  const emails = members.map((m) => normEmail(m.user_email));
+  const zones = emails.length ? (await entities.User.filter({ email: { $in: emails } })).map(sureZone).filter(Boolean) : [];
+  const count = (z) => zones.filter((x) => x === z).length;
+  return zones.find((z) => count(z) * 2 > zones.length) || null;
+}
+
 export async function joinByCode(entities, user, code) {
   const { inviter, group } = await findCode(entities, code);
 
@@ -267,6 +283,7 @@ export async function joinByCode(entities, user, code) {
     // only the website notification: a busy group would mean a message per member.
     await sendAlert({ asServiceRole: { entities } }, inviter.email, "invite_joined", [publicName(user.full_name, "Someone")],
       { key: `invite_joined:${inviter.id}:${user.id}` });
+    await keepZone(entities, user, sureZone(inviter)).catch(failed);
     return { ...result, already: false, undo: { kind: "friend", id: connection.id, name } };
   }
 
@@ -296,6 +313,8 @@ export async function joinByCode(entities, user, code) {
       message: `${publicName(user.full_name, "Someone")} joined "${group.name}" with the WhatsApp link.`,
       read: false,
     }))).catch((e) => console.error("group_joined notification", e.message));
+    await groupZone(entities, rows.filter((m) => m.status === "active"))
+      .then((zone) => keepZone(entities, user, zone, { group: true })).catch(failed);
     return { ...result, already: false, members: active + 1, undo: { kind: "group", id: membership.id, name: group.name } };
   }
 
