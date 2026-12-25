@@ -898,7 +898,15 @@ export const messages = {
   "Members can ask to borrow, and you approve every request. Books you're reading stay private.": "Les membres peuvent demander un livre et vous approuvez chaque demande. Ceux que vous lisez restent privés.",
   "Your books are hidden from every group.": "Vos livres sont masqués dans tous les groupes.",
   "Delete your account?": "Supprimer votre compte ?",
-  "Your account and library will be deleted for good. This cannot be undone.": "Votre compte et votre bibliothèque seront supprimés définitivement. Cette action est irréversible.",
+  "delete": "supprimer",
+  "This deletes for good, and cannot be undone:": "Tout ceci sera supprimé définitivement, sans retour possible :",
+  "Your profile, your shelves and every book on them": "Votre profil, vos étagères et tous les livres qui s'y trouvent",
+  "Your friends, group memberships and borrow requests": "Vos amis, vos groupes et les demandes d'emprunt",
+  "What you're reading and your conversations with Dewey": "Vos lectures en cours et vos conversations avec Dewey",
+  "Still lent out: {titles}. Shelf won't remember who has them.": "Encore prêtés : {titles}. Shelf ne saura plus qui les a.",
+  "Still borrowed: {titles}. Please give them back.": "Encore empruntés : {titles}. Pensez à les rendre.",
+  "Your Shelf Plus plan ends right away, with no refund for the time left.": "Votre offre Shelf Plus prend fin immédiatement, sans remboursement du temps restant.",
+  "Type <0>{word}</0> to confirm": "Tapez <0>{word}</0> pour confirmer",
   "Your name": "Votre nom",
   "Phone Number": "Numéro de téléphone",
   "Shared with book owners when you request to borrow, so they can reach you.": "Partagé avec les propriétaires quand vous demandez un livre, pour qu'ils puissent vous joindre.",
@@ -907,7 +915,6 @@ export const messages = {
   "Saved!": "Enregistré !",
   "Share my books with my groups": "Partager mes livres avec mes groupes",
   "Delete Account": "Supprimer le compte",
-  "Yes, delete": "Oui, supprimer",
   "Library not found.": "Bibliothèque introuvable.",
   "Curated by {ownerName}": "Proposée par {ownerName}",
   "<0>{count}</0> books": "<0>{count}</0> livres",
@@ -1079,6 +1086,7 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "We couldn't cancel your Shelf Plus plan, so nothing was deleted. Try again, or cancel it on your plan page first.": "Nous n'avons pas pu annuler votre offre Shelf Plus, donc rien n'a été supprimé. Réessayez, ou annulez-la d'abord depuis la page de votre offre.",
   "New friend on Shelf": "Nouvel ami sur Shelf",
   "{name} used your invite link. You can now see each other's books.": "{name} a utilisé votre lien d'invitation. Vous pouvez maintenant voir les livres l'un de l'autre.",
   "New group member": "Nouveau membre du groupe",

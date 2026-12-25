@@ -4,8 +4,8 @@ import { LogOut } from "lucide-react";
 import { api } from "@/api/client";
 import PlanRow from "@/components/billing/PlanRow";
 import { LogoMark } from "@/components/brand/Logo";
-import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { HeaderDewey } from "@/components/TextDeweyLink";
+import DeleteAccount from "@/components/profile/DeleteAccount";
 import ProfileDetails from "@/components/profile/ProfileDetails";
 import ProfileHeader from "@/components/profile/ProfileHeader";
 import { SettingRow, SettingsCard } from "@/components/profile/SettingRow";
@@ -115,44 +115,5 @@ function LanguageRow() {
         triggerClassName="w-auto gap-2 text-sm"
       />
     </SettingRow>
-  );
-}
-
-function DeleteAccount() {
-  const { logout } = useAuth();
-  const confirm = useConfirm();
-  const [deleting, setDeleting] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleDelete = async () => {
-    const ok = await confirm({
-      title: t("Delete your account?"),
-      description: t("Your account and library will be deleted for good. This cannot be undone."),
-      confirmText: t("Yes, delete"),
-    });
-    if (!ok) return;
-    setDeleting(true);
-    setError("");
-    try {
-      await api.auth.deleteMe();
-      logout(true);
-    } catch (e) {
-      setError(e.message);
-      setDeleting(false);
-    }
-  };
-
-  return (
-    <div className="mt-4 px-5">
-      <button
-        type="button"
-        onClick={handleDelete}
-        disabled={deleting}
-        className="py-2 text-xs text-muted-foreground hover:text-destructive hover:underline underline-offset-4 disabled:opacity-60"
-      >
-        {t("Delete Account")}
-      </button>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    </div>
   );
 }
