@@ -36,6 +36,7 @@ export const AR = {
   "I couldn't save {titles}. I'll keep them on the list.": 'لم أتمكن من حفظ {titles}. سأبقيها في القائمة.',
   '{titles} and {count} more': '{titles} و{count} غيرها',
   '{title} is already on your shelf.': "{title} موجود على رفك بالفعل.",
+  '{title} is already on your shelf, and now it has a cover too.': "{title} موجود على رفك بالفعل، وأصبح له غلاف الآن.",
   // conversation.js: welcome and its two choices
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "مرحبًا، أنا ديوي 🤓، أمين مكتبة Shelf. أتذكر صفحتك في كل كتاب، وأساعد الأصدقاء والمجموعات على استعارة الكتب بعضهم من بعض. ما الكتاب الذي تقرؤه؟ أرسل لي صورة له وأخبرني في أي صفحة أنت.",
   'Find a book': 'البحث عن كتاب',

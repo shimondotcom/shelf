@@ -36,6 +36,7 @@ export const ZH = {
   "I couldn't save {titles}. I'll keep them on the list.": '没能保存 {titles}，我先留在列表里。',
   '{titles} and {count} more': '{titles}，还有 {count} 本',
   '{title} is already on your shelf.': "{title} 已经在你的书架上了。",
+  '{title} is already on your shelf, and now it has a cover too.': "{title} 已经在你的书架上了，现在也有封面了。",
   // conversation.js: welcome and its two choices
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "你好，我是 Dewey 🤓，Shelf 的图书管理员。我会记住你每本书读到第几页，也帮朋友和群组互相借书。你在读什么书？拍张照片发给我，再告诉我读到第几页。",
   'Find a book': '找一本书',

@@ -17,6 +17,8 @@
 //   lookupIsbn(isbns, user)         -> optional; [{ found, ... }] exact lookups by ISBN
 //   addBooks(user, books)           -> { added: [book], failed: [book] }
 //   cropCover(image, box, user)     -> optional; public URL of that book cut out of the photo
+//   coverFor(user, book, image)     -> optional; a cover for a book without one, or '' (covers.js). image: only a photo of just that book
+//   setCover(id, url)               -> optional; saves it for a book on their shelf
 //   updateBook(id, details, user)   -> optional; fill in a needs_isbn book
 //   existingBooks(user)             -> optional; [{ id, title, author, isbn, needs_isbn }] already on their shelf
 //   interpret(text, pending, dupes) -> optional; LLM reading of a free-form reply (see interpret.js)
@@ -288,11 +290,19 @@ export async function handlePhoto(user, images, deps, state) {
   const bare = unknown.filter((g) => untitled(g) && toIsbn13(g.isbn)).map((g) => toIsbn13(g.isbn));
   for (let i = unknown.length - 1; i >= 0; i--) if (bare.includes(toIsbn13(unknown[i].isbn)) && untitled(unknown[i])) unknown.splice(i, 1);
 
-  // Books we can read but the catalogue doesn't know: keep them, with a picture.
-  const homemade = [];
-  for (const g of clear) {
-    const cover = deps.cropCover && g.box ? await deps.cropCover(prepared[g.imageIndex], g.box, user).catch(() => null) : null;
-    homemade.push({ title: g.title, author: g.author, cover_image: cover || undefined, ...(toIsbn13(g.isbn) ? { isbn13: toIsbn13(g.isbn) } : { needs_isbn: true }) });
+  // Books we can read but the catalogue doesn't know: keep them.
+  const homemade = clear.map((g) => ({ title: g.title, author: g.author, ...(toIsbn13(g.isbn) ? { isbn13: toIsbn13(g.isbn) } : { needs_isbn: true }) }));
+
+  // A cover for those without one, from the photo when it's of a single book.
+  const only = found.length === 1 && images.length === 1 && !unreadable ? prepared[0] : null;
+  const covered = [];
+  if (deps.coverFor) {
+    await Promise.all([...sure, ...homemade].filter((b) => !b.cover_image).map(async (b) => { b.cover_image = await deps.coverFor(user, b, only) || undefined; }));
+    const mine = only && dupes.length ? findOnShelf(dupes[0], existing) : null;
+    if (mine && !mine.cover_image && deps.setCover) {
+      const url = await deps.coverFor(user, mine, only);
+      if (url) { await deps.setCover(mine.id, url); covered.push(mine); }
+    }
   }
 
   const { added, failed } = sure.length || homemade.length ? await deps.addBooks(user, [...sure, ...homemade]) : { added: [], failed: [] };
@@ -330,7 +340,8 @@ export async function handlePhoto(user, images, deps, state) {
   else if (addedFull.length) lines.push(warm(lang, sayN(lang, addedFull.length, '✓ Added {count} book: {titles}.', '✓ Added {count} books: {titles}.', { titles: titles(addedFull) }), 'added_many', titles(addedFull)));
   if (addedBare.length) lines.push(say(lang, '✓ Added {titles} from the photo (no catalogue details yet; a photo of the back fills them in).', { titles: titles(addedBare) }));
   if (filled.length) lines.push(say(lang, '✓ Filled in details for {titles}.', { titles: titles(filled) }));
-  if (dupes.length === 1 && found.length === 1) lines.push(say(lang, '{title} is already on your shelf.', { title: short(dupes[0].title) }));
+  if (covered.length) lines.push(say(lang, '{title} is already on your shelf, and now it has a cover too.', { title: short(covered[0].title) }));
+  else if (dupes.length === 1 && found.length === 1) lines.push(say(lang, '{title} is already on your shelf.', { title: short(dupes[0].title) }));
   else if (dupes.length) lines.push(say(lang, 'Skipped {count} already on your shelf.', { count: dupes.length }));
   const total = unknown.length + unreadable;
   if (total) {
@@ -451,7 +462,7 @@ async function handleImages(user, images, said, realDeps, state, lastRead, isbnA
   if (seen.books.length > 1) return handlePhoto(user, images, { ...deps, identify: async () => seen }, state);
   const [guess] = seen.books;
   const [match] = guess ? await lookupAll([guess], user, deps) : [];
-  return handleReadingPhoto(user, asked, guess, match, deps, state, lastRead);
+  return handleReadingPhoto(user, asked, guess, match, deps, state, lastRead, seen.unreadable_count ? null : seen.image);
 }
 
 const WANTS_LINK = /^(link|web|website|site|login|log in|sign in|my shelf|shelf|open shelf)[.!?]*$/i;

@@ -36,6 +36,7 @@ export const HE = {
   "I couldn't save {titles}. I'll keep them on the list.": 'לא הצלחתי לשמור את {titles}. אשאיר אותם ברשימה.',
   '{titles} and {count} more': '{titles} ועוד {count}',
   '{title} is already on your shelf.': "{title} כבר נמצא על המדף שלכם.",
+  '{title} is already on your shelf, and now it has a cover too.': "{title} כבר נמצא על המדף שלכם, ועכשיו יש לו גם כריכה.",
   // conversation.js: welcome and its two choices
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "היי, אני דיואי 🤓, הספרן של Shelf. אני זוכר באיזה עמוד אתם בכל ספר, ועוזר לחברים ולקבוצות לשאול ספרים זה מזה. איזה ספר אתם קוראים? שלחו לי תמונה שלו וכתבו לי באיזה עמוד אתם.",
   'Find a book': 'למצוא ספר',

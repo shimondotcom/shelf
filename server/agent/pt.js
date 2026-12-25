@@ -36,6 +36,7 @@ export const PT = {
   "I couldn't save {titles}. I'll keep them on the list.": 'Não consegui salvar {titles}. Vou deixar todos na lista.',
   '{titles} and {count} more': '{titles} e mais {count}',
   '{title} is already on your shelf.': "{title} já está na sua estante.",
+  '{title} is already on your shelf, and now it has a cover too.': "{title} já está na sua estante, e agora também tem capa.",
   // conversation.js: welcome and its two choices
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "Oi, eu sou o Dewey 🤓, o bibliotecário do Shelf. Eu lembro em que página você está em cada livro e ajudo amigos e grupos a emprestar livros uns aos outros. Que livro você está lendo? Me mande uma foto dele e diga em que página está.",
   'Find a book': 'Buscar um livro',

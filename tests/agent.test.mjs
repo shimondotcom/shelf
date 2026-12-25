@@ -80,7 +80,7 @@ test('photo: adds sure books, asks about the rest, then applies the reply', asyn
 
 test('a clearly read book the catalogue lacks is added with a cropped cover and flagged', async () => {
   const { deps, shelf } = fakeDeps({ books: [{ title: 'State Makers', author: '', visible_text: 'STATE MAKERS', confidence: 'high', box: [0.5, 0.3, 0.8, 0.6] }], unreadable_count: 0 });
-  deps.cropCover = async () => 'https://img/crop.jpg';
+  deps.coverFor = async () => 'https://img/crop.jpg';
   const r = await handleMessage({ user: { id: 'u', email: 'd@x' }, images: [{ url: 'x' }] }, deps);
   assert.match(r.replies[0], /✓ Added State Makers from the photo/);
   assert.deepEqual(shelf, [{ title: 'State Makers', author: '', cover_image: 'https://img/crop.jpg', needs_isbn: true }]);

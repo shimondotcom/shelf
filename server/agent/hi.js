@@ -36,6 +36,7 @@ export const HI = {
   "I couldn't save {titles}. I'll keep them on the list.": '{titles} को सेव नहीं कर पाया। इन्हें सूची में रखूँगा।',
   '{titles} and {count} more': '{titles} और {count} और',
   '{title} is already on your shelf.': "{title} पहले से आपकी शेल्फ़ पर है।",
+  '{title} is already on your shelf, and now it has a cover too.': "{title} पहले से आपकी शेल्फ़ पर है, और अब उसका कवर भी है।",
   // conversation.js: welcome and its two choices
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "नमस्ते, मैं ड्यूई 🤓 हूँ, Shelf का लाइब्रेरियन। मैं याद रखता हूँ कि आप हर किताब में किस पेज पर हैं, और दोस्तों व समूहों को एक-दूसरे की किताबें उधार लेने में मदद करता हूँ। आप कौन सी किताब पढ़ रहे हैं? मुझे उसकी फ़ोटो भेजिए और बताइए कि आप किस पेज पर हैं।",
   'Find a book': 'किताब खोजें',

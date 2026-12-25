@@ -191,7 +191,7 @@ export async function handleReading(user, asked, deps, before, last = null) {
   }
 
   const r = await deps.saveReading(user, {
-    action: ACTION[kind], id: book.id || '', book_id: book.book_id || '', title: book.title, author: book.author, cover_image: book.cover_image,
+    action: ACTION[kind], id: book.id || '', book_id: book.book_id || '', title: book.title, author: book.author, cover_image: book.cover_image || asked.edition?.cover_image,
     page: ask.page || undefined, pages: ask.pages || (book.id || book.book_id ? undefined : book.pages) || undefined, percent: ask.percent || undefined,
   });
   const { item } = r;
@@ -249,15 +249,21 @@ export async function readingPhoto(caption, last, deps) {
   return c?.intent === 'reading' ? { page: c.page || 0, pages: c.pages || 0, percent: c.percent || 0, shelf: !!c.add_to_shelf || TO_SHELF.test(caption) } : null;
 }
 
-// `match` finds the one book in the photo in the catalogue, or null.
-export async function handleReadingPhoto(user, { shelf, ...asked }, guess, match, deps, state, last) {
+// `match` finds the one book in the photo in the catalogue, or null. `image` is the photo,
+// for a cover when there's none (covers.js).
+export async function handleReadingPhoto(user, { shelf, ...asked }, guess, match, deps, state, last, image = null) {
   const found = match && (match.via === 'isbn' || titlesAgree(guess.title, match.title)) ? match : null;
   const edition = found || (!untitled(guess) ? { title: guess.title, author: guess.author, ...(validIsbn(guess.isbn) ? { isbn13: guess.isbn } : { needs_isbn: true }) } : null);
   if (!edition) {
     return { kind: 'reading', state: { ...state, reading: { ask: 'title', asked: { kind: 'reading', ...asked }, at: Date.now() } }, replies: [validIsbn(guess?.isbn) ? whichBook(user, guess.isbn, {}).replies[0] : say(user.lang, 'Which book? Tell me its title.')] };
   }
+  const mine = deps.existingBooks ? findOnShelf(edition, await deps.existingBooks(user)) : null;
+  if (!edition.cover_image && deps.coverFor) {
+    const [now] = byTitle(edition.title, (await deps.reading(user)).reading);
+    if (!mine?.cover_image && !now?.cover_image) edition.cover_image = await deps.coverFor(user, edition, image) || undefined;
+  }
   const reading = { kind: 'reading', ...asked, title: edition.title, author: edition.author, edition };
-  if (!shelf || findOnShelf(edition, await deps.existingBooks(user))) return handleReading(user, reading, deps, state, last);
+  if (!shelf || mine) return handleReading(user, reading, deps, state, last);
   // Onto their shelf first, so the page goes with their own copy.
   const { added } = await deps.addBooks(user, [edition]);
   const out = await handleReading(user, reading, deps, state, last);

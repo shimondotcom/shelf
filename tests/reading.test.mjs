@@ -64,6 +64,21 @@ test('the website and Dewey agree on what is being read', async () => {
   assert.equal(db.tables.Reading[1].status, 'stopped');
 });
 
+test('a cover found later is filled in, here and on their own copy, but never replaced', async () => {
+  const db = fakeDb(SHELF());
+  await saveReading(db, ME, { action: 'update', book_id: 'b1', page: 10 });
+  const save = (cover_image) => saveReading(db, ME, { action: 'update', book_id: 'b1', cover_image });
+  await save('http://x/plain.jpg');
+  assert.equal(db.tables.Book[0].cover_image, undefined);
+  assert.equal((await save('https://x/a.jpg')).item.cover_image, 'https://x/a.jpg');
+  assert.equal((await save('https://x/b.jpg')).item.cover_image, 'https://x/a.jpg');
+  assert.equal(db.tables.Book[0].cover_image, 'https://x/a.jpg');
+  const other = await saveReading(db, ME, { action: 'update', title: 'Odd', cover_image: 'https://x/c.jpg' });
+  assert.equal(other.item.cover_image, 'https://x/c.jpg');
+  await saveReading(db, ME, { action: 'update', book_id: 'b3', cover_image: 'https://x/d.jpg' });
+  assert.equal(db.tables.Book[2].cover_image, undefined, "not on someone else's book");
+});
+
 test('private and other people\'s books keep their status', async () => {
   const db = fakeDb(SHELF());
   await saveReading(db, ME, { action: 'update', book_id: 'b2', page: 5 });

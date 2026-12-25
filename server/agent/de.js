@@ -36,6 +36,7 @@ export const DE = {
   "I couldn't save {titles}. I'll keep them on the list.": "Ich konnte {titles} nicht speichern. Ich lasse sie auf der Liste.",
   '{titles} and {count} more': "{titles} und {count} weitere",
   '{title} is already on your shelf.': "{title} steht schon in deinem Regal.",
+  '{title} is already on your shelf, and now it has a cover too.': "{title} steht schon in deinem Regal und hat jetzt auch ein Cover.",
   // conversation.js: welcome and its two choices
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "Hallo, ich bin Dewey 🤓, der Bibliothekar von Shelf. Ich merke mir deine Seite in jedem Buch und helfe Freunden und Gruppen, sich gegenseitig Bücher zu leihen. Welches Buch liest du gerade? Schick mir ein Foto davon und sag mir, auf welcher Seite du bist.",
   'Find a book': "Buch suchen",
