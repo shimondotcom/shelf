@@ -1,7 +1,7 @@
 // POST /api/agent/sim — drive the texting agent from the browser (/agent-sim) without
 // a phone number. Admins only; acts as that admin and writes to their own shelf.
 // Body: { text?, image?: { data: base64, mediaType }, image_path?: path in the covers bucket,
-//         audio?: { data: base64, mediaType }, reset? }
+//         audio?: { data: base64, mediaType }, quote?: { text, mine }, reset? }
 import { createClientFromRequest } from '../../server/client.js';
 import { handleMessage } from '../../server/agent/conversation.js';
 import { shelfDeps } from '../../server/agent/deps.js';
@@ -41,7 +41,7 @@ export async function POST(request) {
   if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   if (user.role !== 'admin') return Response.json({ error: 'Admins only' }, { status: 403 });
 
-  const { text = '', image, image_path, audio, reset, payload = '' } = await request.json();
+  const { text = '', image, image_path, audio, reset, payload = '', quote = null } = await request.json();
   try {
     if (reset) {
       await saveState(user, {}); // and the conversation log
@@ -57,7 +57,7 @@ export async function POST(request) {
       await admin.storage.from('covers').remove([image_path]).catch(() => {});
     }
     await appendLog(user, [{ from: 'me', text: [images.length ? '📷 Photo' : '', audio?.data ? '🎤 Voice note' : '', text].filter(Boolean).join('\n') }]);
-    const { replies } = await handleMessage({ user, text, images, audio: audio?.data ? audio : null, payload: typeof payload === 'string' ? payload.slice(0, 40) : '' }, simDeps);
+    const { replies } = await handleMessage({ user, text, images, audio: audio?.data ? audio : null, payload: typeof payload === 'string' ? payload.slice(0, 40) : '', quote: typeof quote?.text === 'string' ? { text: quote.text.slice(0, 2000), mine: !!quote.mine } : null }, simDeps);
     await appendLog(user, replies.map((r) => (typeof r === 'string' ? { from: 'agent', text: r } : { from: 'agent', text: r.text, image: r.image, buttons: r.buttons })));
     return Response.json({ replies });
   } catch (e) {

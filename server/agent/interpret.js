@@ -1,6 +1,7 @@
 // Reads a free-form reply to the "not sure about these" list: typed in any language,
 // or transcribed from a voice note. "Yes, and the second one is Pirkei Avot by
 // Steinsaltz, the Pirkei Avot is a second copy" -> structured actions.
+import { transcript } from './talk.js';
 import { invokeLLM } from '../llm.js';
 import { TOPICS } from './about.js';
 import { LANGS } from './language.js';
@@ -83,10 +84,11 @@ const INTENTS = {
   stop_nudge: 'they no longer want the reminders to read',
   about_shelf: 'they ask how Shelf or Dewey works: getting started, adding books, groups, cost, privacy, deposits, reminders, alerts, what he can do',
   language: 'they want Dewey to write in another language, or ask why he writes in the one he does (see language)',
-  complaint: 'they say Dewey got something wrong, misunderstood or was not helpful, without saying what they want instead',
+  complaint: 'they say Dewey got something wrong, misunderstood or was not helpful, without saying what they want instead (asking why he said something is "chat")',
   suggestion: 'they ask Dewey for something that none of the other intents does, or suggest how he or Shelf could be better, or say what he should have done differently',
   chat: 'an ordinary question or small talk that has nothing to do with their own books, their friends or Shelf: the date or time, general knowledge, news, "how are you", "who are you", or the wider book world (new releases, bestsellers, prizes, authors, what a book is about, whether it is any good)',
   adult: 'they ask for something pornographic, erotic or sexually explicit. Not this: ordinary romance novels, or an honest question about health, the body or growing up (that is "chat")',
+  continue: 'they want an earlier message of theirs answered, tried again or taken further, without saying it again: "and?", "so?", "respond to this", "can you answer me", "try again", "any others?" (put what they want in request)',
   thanks: 'they only say thanks, or something friendly that needs no action',
   other: 'anything else, or it makes no sense',
 };
@@ -99,21 +101,23 @@ const CLASSIFY_SCHEMA = {
     topic: { type: 'string', enum: [...TOPICS, ''] },
     title: text, author: text, group_name: text, person: text, until: text, time: text, daily: { type: 'boolean' },
     days: { type: 'number' }, page: { type: 'number' }, pages: { type: 'number' }, percent: { type: 'number' },
-    add_to_shelf: { type: 'boolean' },
+    add_to_shelf: { type: 'boolean' }, request: text,
     written_in: { type: 'string', enum: [...LANGS, ''] }, language: { type: 'string', enum: [...LANGS, ''] },
   },
-  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'written_in', 'language'],
+  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'request', 'written_in', 'language'],
 };
 
-export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [] } = {}) {
+export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [], quote = null } = {}) {
   const prompt = `A message sent to Dewey, a librarian bot that helps friends lend each other books:
 """${message}"""
 ${asked && `
 It answers Dewey, who had just asked: "${asked}" A title on its own is then the book they are reading; if they are not reading anything, the intent is "other".
 `}${talk.length ? `
-Just before it, they had this small talk:
-Them: ${talk.at(-1).q}\nDewey: ${talk.at(-1).a}
+The conversation just before it (his answers in brackets are only described):
+${transcript(talk, 'Dewey')}
 A follow-up to that ("and tomorrow?", "what else did she write?") is "chat". If they now want one of the books in it from friends, or to add it or be told about it, that is the matching action, and title is that book.
+` : ''}${quote ? `
+They sent it as a reply to ${quote.a ? `Dewey's message "${quote.a}", which answered` : 'this earlier message of theirs, or his answer to it:'} "${quote.q}"
 ` : ''}
 It was sent on ${today.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })}, ${today.toISOString().slice(0, 10)}.
 
@@ -138,6 +142,7 @@ page: the page they are on in the book they are reading, else 0.
 pages: how many pages that book has, if they said so, else 0.
 percent: how far they are in it, if they said it as a share ("halfway" is 50), else 0.
 add_to_shelf: true only if they also ask to add that book to their own shelf or library.
+request: for "continue" only, the earlier request in full, as they would write it if they asked again, in their language: the message they replied to, else the last thing they asked that wasn't really answered. Include anything they add now. "" if there is none, and for every other intent.
 written_in: the language of the sentence they wrote, whatever language a title or name in it is in. "" if the message is only a title or a name, or in a language not listed.
 language: for "language" only, the one they want Dewey to write in; if they object to his language without saying which they want, the one their own message is written in. "" if it isn't listed, and for every other intent.`;
   return llm({ prompt, response_json_schema: CLASSIFY_SCHEMA });

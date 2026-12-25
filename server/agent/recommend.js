@@ -7,7 +7,8 @@ import { FAMILY } from './persona.js';
 import { nobodyYet } from './invite.js';
 import { cleanAuthor } from './conversation.js';
 import { beyondReply } from './beyond.js';
-import { chatsLeft, remember, talkSoFar } from './chat.js';
+import { chatsLeft, remember } from './chat.js';
+import { talkSoFar } from './talk.js';
 
 const MOST = 400;
 const LANGUAGE = { en: 'English', he: 'Hebrew', ar: 'Arabic', de: 'German', es: 'Spanish', fr: 'French', hi: 'Hindi', pt: 'Brazilian Portuguese', zh: 'Simplified Chinese' };
@@ -46,10 +47,11 @@ export async function handleRecommend(user, message, deps, state) {
   const only = (text, next = state) => ({ kind: 'recommend', state: next, replies: [text] });
   const now = deps.now?.() || new Date();
   // Nothing to borrow that fits: a few good ones from the wider world, or `otherwise`.
-  const further = async (otherwise) => {
-    if (!deps.beyond || !chatsLeft(state, now)) return only(otherwise);
+  const further = async (text) => {
+    const otherwise = { ...only(text), kind: 'recommend_none' };
+    if (!deps.beyond || !chatsLeft(state, now)) return otherwise;
     const found = await deps.beyond(user, message, talkSoFar(state, now.getTime())).catch((e) => { console.error('agent beyond', e.message); return []; });
-    if (!found.length) return only(otherwise);
+    if (!found.length) return otherwise;
     const said = found.map((b, i) => `${i + 1}. ${b.title} by ${b.author}`).join('\n');
     const options = found.map(({ title, author }) => ({ title: short(title), author }));
     return { ...only(beyondReply(lang, found), { ...remember(state, message, said, now), browse: null, offer: { kind: 'wish', options, browse: true } }), kind: 'recommend_beyond' };

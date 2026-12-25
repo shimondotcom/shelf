@@ -30,7 +30,8 @@ export function parseInbound(params) {
     if (type.startsWith('audio/')) audio.push({ url: params[`MediaUrl${i}`], mediaType: type });
   }
   // payload: the id of the button they tapped on one of our templates, if any
-  return { sid: params.MessageSid || '', from: params.From, to: params.To, text: params.Body || '', media, audio, payload: params.ButtonPayload || '' };
+  // replyTo: the message they swiped on to answer (WhatsApp, for messages up to 7 days old)
+  return { sid: params.MessageSid || '', from: params.From, to: params.To, text: params.Body || '', media, audio, payload: params.ButtonPayload || '', replyTo: params.OriginalRepliedMessageSid || '' };
 }
 
 // Twilio media URLs need the account credentials, so download them ourselves
@@ -95,6 +96,17 @@ export async function fetchMessage(sid) {
   if (!res.ok) throw new Error(`twilio fetch failed: ${res.status}`);
   const m = await res.json();
   return { sid: m.sid, status: m.status, error_code: m.error_code, error_message: m.error_message, from: m.from, date_created: m.date_created };
+}
+
+// The message they swiped on: its words, and whether they wrote it themselves. Null when it
+// isn't from this chat or had no words. https://www.twilio.com/docs/messaging/guides/webhook-request
+export async function quotedMessage({ replyTo, from, to }) {
+  if (!/^(?:SM|MM)[0-9a-f]{32}$/i.test(replyTo || '')) return null;
+  const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${SID()}/Messages/${replyTo}.json`, { headers: { Authorization: basic() }, signal: AbortSignal.timeout(5000) });
+  if (!res.ok) throw new Error(`twilio quoted failed: ${res.status}`);
+  const m = await res.json();
+  const mine = m.from === from && m.to === to;
+  return m.body && (mine || (m.from === to && m.to === from)) ? { text: m.body, mine } : null;
 }
 
 const escapeXml = (s) => s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));

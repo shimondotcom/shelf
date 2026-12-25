@@ -10,7 +10,7 @@ import { askAboutClaim, handleLinking, linkStore } from '../../server/agent/link
 import { answerSignIn, readSignIn } from '../../server/agent/signin.js';
 import { noteInbound, firstNotice, withNotice, handleAlertReply } from '../../server/agent/alerts.js';
 import { say, chooseLang, detectLang } from '../../server/agent/lang.js';
-import { validSignature, parseInbound, downloadMedia, sendMessage, sendTyping, twiml } from '../../server/agent/channels/twilio.js';
+import { validSignature, parseInbound, downloadMedia, quotedMessage, sendMessage, sendTyping, twiml } from '../../server/agent/channels/twilio.js';
 
 export const maxDuration = 120;
 const APP_URL = process.env.APP_URL || 'https://shelf.is';
@@ -43,11 +43,14 @@ async function respond(inbound, user, isNew) {
           .then(typing, (e) => console.error('agent slow', e.message));
       }, SLOW);
     }
-    const images = await Promise.all(inbound.media.slice(0, 4).map(downloadMedia));
+    const [quote, ...images] = await Promise.all([
+      quotedMessage(inbound).catch((e) => { console.error('agent quote', e.message); return null; }),
+      ...inbound.media.slice(0, 4).map(downloadMedia),
+    ]);
     const audio = inbound.audio[0] ? await downloadMedia(inbound.audio[0]) : null;
     // The number tells which country they're in, so what day and time it is for them.
     const located = String(user.phone_number || '').startsWith('+') ? user : { ...user, phone_number: e164(inbound.from) };
-    const { replies } = await handleMessage({ user: located, text: inbound.text, images, audio, isNew, payload: inbound.payload }, shelfDeps);
+    const { replies } = await handleMessage({ user: located, text: inbound.text, images, audio, isNew, payload: inbound.payload, quote }, shelfDeps);
     clearTimeout(slow);
     await waiting; // keeps "reading…" ahead of the answer
     const notice = contact && await firstNotice(contact, user).catch((e) => { console.error('agent notice', e.message); return null; });
