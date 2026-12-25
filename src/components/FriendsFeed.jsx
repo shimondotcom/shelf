@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
 import { useOnReturn } from "@/hooks/useOnReturn";
 import { Users, UsersRound } from "lucide-react";
@@ -8,7 +7,10 @@ import { Button } from "@/components/ui/button";
 import CheckoutModal from "./CheckoutModal";
 import BookDetailModal from "./BookDetailModal";
 import BookFilterBar, { applyBookFilters, getGenres } from "./BookFilterBar";
+import BookGrid from "./BookGrid";
 import PullToRefresh from "./PullToRefresh";
+import { getFeed } from "@/lib/preload";
+import { isRemembered, useRemembered } from "@/lib/remembered";
 import { t, tn } from "@/i18n";
 
 const statusDot = { available: "bg-green-400", checked_out: "bg-amber-400" };
@@ -23,10 +25,8 @@ const isNewBook = (book) => {
 
 export default function FriendsFeed() {
   const { user } = useAuth();
-  const [books, setBooks] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [friendCount, setFriendCount] = useState(0);
-  const [groupCount, setGroupCount] = useState(0);
+  const [{ books, friendCount, groupCount }, setFeed] = useRemembered("feed", { books: [], friendCount: 0, groupCount: 0 });
+  const [loading, setLoading] = useState(!isRemembered("feed"));
   const [borrowBook, setBorrowBook] = useState(null);
   const [detailBook, setDetailBook] = useState(null);
   const [query, setQuery] = useState("");
@@ -42,19 +42,7 @@ export default function FriendsFeed() {
   // The spinner is only for the first load; later ones update the books in place.
   const load = async () => {
     try {
-      const res = await api.functions.invoke('getFriendBooks', {});
-      const { libraries: friendLibs = [], books: friendBooks = [], friendCount: fc = 0, groupCount: gc = 0 } = res.data || {};
-
-      setFriendCount(fc);
-      setGroupCount(gc);
-
-      const enriched = friendBooks.map((b) => ({
-        ...b,
-        ownerName: b.ownerName || friendLibs.find((l) => l.id === b.library_id)?.owner_name || t("A friend"),
-        libraryName: friendLibs.find((l) => l.id === b.library_id)?.name || "",
-      }));
-
-      setBooks(enriched);
+      setFeed(await getFeed());
     } catch (e) {
       console.error("Failed to load friends feed", e);
     } finally {
@@ -65,7 +53,7 @@ export default function FriendsFeed() {
   useOnReturn(() => { if (user) load(); });
 
   const handleBorrowed = (updated) => {
-    setBooks((prev) => prev.map((b) => b.id === updated.id ? { ...b, ...updated } : b));
+    setFeed((prev) => ({ ...prev, books: prev.books.map((b) => b.id === updated.id ? { ...b, ...updated } : b) }));
     setBorrowBook(null);
   };
 
@@ -135,8 +123,8 @@ export default function FriendsFeed() {
       {filtered.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground text-sm">{t("No books match your filters.")}</div>
       ) : (
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4 md:gap-x-5 md:gap-y-6">
-        {filtered.map((book) => (
+      <BookGrid books={filtered} className="gap-4 md:gap-x-5 md:gap-y-6">
+        {(book) => (
           <div key={book.id} className="flex flex-col">
             <button
               type="button"
@@ -144,7 +132,7 @@ export default function FriendsFeed() {
               className="relative aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm text-start transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {book.cover_image ? (
-                <img src={book.cover_image} alt={book.title} className="w-full h-full object-cover" />
+                <img src={book.cover_image} alt={book.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-3xl">📖</div>
               )}
@@ -190,8 +178,8 @@ export default function FriendsFeed() {
               </p>
             )}
           </div>
-        ))}
-      </div>
+        )}
+      </BookGrid>
       )}
         </PullToRefresh>
       )}

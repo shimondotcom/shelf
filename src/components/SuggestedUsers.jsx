@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { X } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
+import { useRemembered } from "@/lib/remembered";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 
@@ -53,7 +54,7 @@ const saveNoIds = (set) => {
  * add so parents can refresh.
  */
 export default function SuggestedUsers({ onAdded }) {
-  const [suggestions, setSuggestions] = useState(null); // null = loading
+  const [suggestions, setSuggestions] = useRemembered("suggested", null); // null = loading
   const [adding, setAdding] = useState(null);
   const [added, setAdded] = useState(new Set());
   const [noIds, setNoIds] = useState(loadNoIds);
@@ -77,6 +78,7 @@ export default function SuggestedUsers({ onAdded }) {
     try {
       await api.functions.invoke("addSuggestedFriend", { user_id: user.id });
       setAdded((prev) => new Set(prev).add(user.id));
+      setSuggestions((prev) => prev.filter((u) => u.id !== user.id));
       onAdded?.();
     } catch (e) {
       console.error("Failed to add suggested friend", e);

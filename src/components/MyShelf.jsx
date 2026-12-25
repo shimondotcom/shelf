@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import BookFilterBar, { applyBookFilters, getGenres } from "@/components/BookFilterBar";
+import BookGrid from "@/components/BookGrid";
 import EmptyNote from "@/components/EmptyNote";
 import MyBookCard from "@/components/MyBookCard";
 import { t, tn } from "@/i18n";
@@ -122,8 +123,8 @@ export default function MyShelf({ libraries, libraryBooks, username, onAddBook, 
               ) : visible.length === 0 ? (
                 <EmptyNote>{t("No books match your filters at this location.")}</EmptyNote>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-4 gap-y-6 md:gap-x-5">
-                  {visible.map((book) => (
+                <BookGrid books={visible} className="gap-x-4 gap-y-6 md:gap-x-5">
+                  {(book) => (
                     <MyBookCard
                       key={book.id}
                       book={book}
@@ -131,8 +132,8 @@ export default function MyShelf({ libraries, libraryBooks, username, onAddBook, 
                       onUpdated={onBookUpdated}
                       onDeleted={(id) => onBookDeleted(id, lib.id)}
                     />
-                  ))}
-                </div>
+                  )}
+                </BookGrid>
               )}
             </section>
           );

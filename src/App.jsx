@@ -1,9 +1,8 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import { BrowserRouter as Router, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
@@ -12,6 +11,9 @@ import { ConfirmDialogProvider } from '@/components/ConfirmDialogProvider';
 import Home from './pages/Home';
 import LanguageToggle from "@/components/LanguageToggle";
 import AppShell from '@/components/AppShell';
+import { loadDashboard, preloadDashboard } from '@/lib/preload';
+
+preloadDashboard();
 
 // Lazy-load the rest so first-time visitors only download the landing page bundle.
 const PublicLibrary = lazy(() => import('./pages/PublicLibrary'));
@@ -19,20 +21,23 @@ const ShelfPage = lazy(() => import('./pages/ShelfPage'));
 const BookPage = lazy(() => import('./pages/BookPage'));
 const ScanQR = lazy(() => import('./pages/ScanQR'));
 const Analytics = lazy(() => import('./pages/Analytics'));
-const Profile = lazy(() => import('./pages/Profile'));
+const loadProfile = () => import('./pages/Profile');
+const Profile = lazy(loadProfile);
 const AgentSim = lazy(() => import('./pages/AgentSim'));
 const AuthLink = lazy(() => import('./pages/AuthLink'));
 const Borrow = lazy(() => import('./pages/Borrow'));
 const ConnectWhatsApp = lazy(() => import('./pages/ConnectWhatsApp'));
-const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Dashboard = lazy(loadDashboard);
 const Admin = lazy(() => import('./pages/Admin'));
-const Friends = lazy(() => import('./pages/Friends'));
+const loadFriends = () => import('./pages/Friends');
+const Friends = lazy(loadFriends);
 const ExtensionResponse = lazy(() => import('./pages/ExtensionResponse'));
 const Welcome = lazy(() => import('./pages/Welcome'));
 const MakeAvailable = lazy(() => import('./pages/MakeAvailable'));
 const Unsubscribe = lazy(() => import('./pages/Unsubscribe'));
 const GuestLoanResponse = lazy(() => import('./pages/GuestLoanResponse'));
-const Groups = lazy(() => import('./pages/Groups'));
+const loadGroups = () => import('./pages/Groups');
+const Groups = lazy(loadGroups);
 const GroupPage = lazy(() => import('./pages/GroupPage'));
 const GroupInvite = lazy(() => import('./pages/GroupInvite'));
 const Login = lazy(() => import('./pages/Login'));
@@ -50,6 +55,15 @@ const PageLoader = () => (
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated } = useAuth();
+
+  // The other pages in the menu, once this one has had time to load, so they open at once.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const timer = setTimeout(() => {
+      [loadDashboard, loadFriends, loadGroups, loadProfile].forEach((load) => load().catch(() => {}));
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [isAuthenticated]);
 
   // Show loading spinner while checking app public settings or auth
   if (isLoadingPublicSettings || isLoadingAuth) {
@@ -91,46 +105,44 @@ const AnimatedRoutes = () => {
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        {/* Signed-in people go straight to their books, without the landing page showing first. */}
-        <Route path="/" element={
-          MOVED_SECTIONS[location.hash] ? <Navigate to={MOVED_SECTIONS[location.hash]} replace />
-            : isAuthenticated ? <Navigate to="/dashboard" replace />
-              : wrap(<Home />)
-        } />
-        <Route path="/how" element={wrap(<HowItWorks />)} />
-        <Route path="/login" element={wrap(<Login />)} />
-        <Route path="/privacy" element={wrap(<Privacy />)} />
-        <Route path="/terms" element={wrap(<Terms />)} />
-        <Route path="/plan" element={wrap(<Plan />)} />
-        <Route path="/pricing" element={wrap(<Plan />)} />
-        <Route path="/dashboard" element={wrap(<Dashboard />)} />
-        <Route path="/library/:libraryId" element={wrap(<PublicLibrary />)} />
-        <Route path="/shelf/:username/:locationSlug" element={wrap(<ShelfPage />)} />
-        <Route path="/shelf/:username" element={wrap(<ShelfPage />)} />
-        <Route path="/book/:bookId" element={wrap(<BookPage />)} />
-        <Route path="/scan/:qrId" element={wrap(<><LanguageToggle className="absolute top-3 end-3 z-10" /><ScanQR /></>)} />
-        <Route path="/analytics" element={wrap(<Analytics />)} />
-        <Route path="/admin" element={wrap(<Admin />)} />
-        <Route path="/friends" element={wrap(<Friends />)} />
-        <Route path="/welcome" element={wrap(<Welcome />)} />
-        <Route path="/profile" element={wrap(<Profile />)} />
-        <Route path="/agent-sim" element={wrap(<AgentSim />)} />
-        <Route path="/s/:id" element={wrap(<Borrow />)} />
-        <Route path="/auth/link" element={wrap(<AuthLink />)} />
-        <Route path="/connect-whatsapp" element={wrap(<ConnectWhatsApp />)} />
-        <Route path="/extension/:extensionId/:action" element={wrap(<ExtensionResponse />)} />
-        <Route path="/make-available/:bookId" element={wrap(<MakeAvailable />)} />
-        <Route path="/unsubscribe/:token" element={wrap(<Unsubscribe />)} />
-        <Route path="/guest-loan/:token" element={wrap(<GuestLoanResponse />)} />
-        <Route path="/deposit/:depositId" element={wrap(<Deposit />)} />
-        <Route path="/groups" element={wrap(<Groups />)} />
-        <Route path="/groups/:groupId" element={wrap(<GroupPage />)} />
-        <Route path="/group-invite/:token" element={wrap(<GroupInvite />)} />
-        <Route path="*" element={wrap(<PageNotFound />)} />
-      </Routes>
-    </AnimatePresence>
+    <Routes location={location} key={location.pathname}>
+      {/* Signed-in people go straight to their books, without the landing page showing first. */}
+      <Route path="/" element={
+        MOVED_SECTIONS[location.hash] ? <Navigate to={MOVED_SECTIONS[location.hash]} replace />
+          : isAuthenticated ? <Navigate to="/dashboard" replace />
+            : wrap(<Home />)
+      } />
+      <Route path="/how" element={wrap(<HowItWorks />)} />
+      <Route path="/login" element={wrap(<Login />)} />
+      <Route path="/privacy" element={wrap(<Privacy />)} />
+      <Route path="/terms" element={wrap(<Terms />)} />
+      <Route path="/plan" element={wrap(<Plan />)} />
+      <Route path="/pricing" element={wrap(<Plan />)} />
+      <Route path="/dashboard" element={wrap(<Dashboard />)} />
+      <Route path="/library/:libraryId" element={wrap(<PublicLibrary />)} />
+      <Route path="/shelf/:username/:locationSlug" element={wrap(<ShelfPage />)} />
+      <Route path="/shelf/:username" element={wrap(<ShelfPage />)} />
+      <Route path="/book/:bookId" element={wrap(<BookPage />)} />
+      <Route path="/scan/:qrId" element={wrap(<><LanguageToggle className="absolute top-3 end-3 z-10" /><ScanQR /></>)} />
+      <Route path="/analytics" element={wrap(<Analytics />)} />
+      <Route path="/admin" element={wrap(<Admin />)} />
+      <Route path="/friends" element={wrap(<Friends />)} />
+      <Route path="/welcome" element={wrap(<Welcome />)} />
+      <Route path="/profile" element={wrap(<Profile />)} />
+      <Route path="/agent-sim" element={wrap(<AgentSim />)} />
+      <Route path="/s/:id" element={wrap(<Borrow />)} />
+      <Route path="/auth/link" element={wrap(<AuthLink />)} />
+      <Route path="/connect-whatsapp" element={wrap(<ConnectWhatsApp />)} />
+      <Route path="/extension/:extensionId/:action" element={wrap(<ExtensionResponse />)} />
+      <Route path="/make-available/:bookId" element={wrap(<MakeAvailable />)} />
+      <Route path="/unsubscribe/:token" element={wrap(<Unsubscribe />)} />
+      <Route path="/guest-loan/:token" element={wrap(<GuestLoanResponse />)} />
+      <Route path="/deposit/:depositId" element={wrap(<Deposit />)} />
+      <Route path="/groups" element={wrap(<Groups />)} />
+      <Route path="/groups/:groupId" element={wrap(<GroupPage />)} />
+      <Route path="/group-invite/:token" element={wrap(<GroupInvite />)} />
+      <Route path="*" element={wrap(<PageNotFound />)} />
+    </Routes>
   );
 };
 

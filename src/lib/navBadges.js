@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { api } from "@/api/client";
+import { getConnections } from "@/lib/preload";
 
 // Tiny shared store for the counts shown in the navigation (side menu, phone tab
 // bar and phone header). AppShell loads them; pages update them as things change.
@@ -38,6 +39,6 @@ export async function loadNavBadges(email) {
     // Service-role fetch so case-mismatched connection emails aren't hidden
     // by RLS — matches how the Friends page loads connections.
     load("friends", async () =>
-      ((await api.functions.invoke("getMyConnections", {}))?.data?.connections || []).length),
+      ((await getConnections()).connections || []).length),
   ]);
 }

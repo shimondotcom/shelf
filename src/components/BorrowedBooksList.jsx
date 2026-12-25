@@ -12,12 +12,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import ExtensionRequestModal from "./ExtensionRequestModal.jsx";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import { isRemembered, useRemembered } from "@/lib/remembered";
 import { formatDate, t } from "@/i18n";
 
 export default function BorrowedBooksList({ onReturned }) {
   const confirm = useConfirm();
-  const [books, setBooks] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [books, setBooks] = useRemembered("borrowed", []);
+  const [loading, setLoading] = useState(!isRemembered("borrowed"));
   const [returningId, setReturningId] = useState(null);
   const [extensionBook, setExtensionBook] = useState(null);
   const [requestedIds, setRequestedIds] = useState([]);
@@ -65,7 +66,6 @@ export default function BorrowedBooksList({ onReturned }) {
   };
 
   const load = async () => {
-    setLoading(true);
     try {
       const res = await api.functions.invoke("getBorrowedBooks", {});
       setBooks(res?.data?.books || []);

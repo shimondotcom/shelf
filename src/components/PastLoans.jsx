@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import EmptyNote from "@/components/EmptyNote";
 import StarRating from "@/components/StarRating";
 import { parseDueDate } from "@/lib/loanDates";
+import { useRemembered } from "@/lib/remembered";
 import { formatDate, t } from "@/i18n";
 
 const FIRST = 10;
@@ -14,7 +15,7 @@ const COLUMNS = "md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_9.5rem_15rem]";
 // Books this person lent or borrowed that have come back, with the borrower's rating of
 // the book and what the two people thought of each other. Change refreshKey to load again.
 export default function PastLoans({ refreshKey = 0 }) {
-  const [loans, setLoans] = useState(null);
+  const [loans, setLoans] = useRemembered("past-loans", null);
   const [failed, setFailed] = useState(false);
   const [show, setShow] = useState("all");
   const [expanded, setExpanded] = useState(false);

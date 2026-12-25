@@ -11,14 +11,16 @@ import FriendRequests from "@/components/FriendRequests";
 import SuggestedUsers from "@/components/SuggestedUsers";
 import WhatsAppInvite from "@/components/WhatsAppInvite";
 import { HeaderDewey } from "@/components/TextDeweyLink";
+import { getConnections } from "@/lib/preload";
+import { isRemembered, useRemembered } from "@/lib/remembered";
 import { rich, t } from "@/i18n";
 import { personName, shownEmail } from "@/lib/personName";
 
 export default function Friends() {
   const { user, isLoadingAuth } = useAuth();
   const confirm = useConfirm();
-  const [connections, setConnections] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [connections, setConnections] = useRemembered("connections", []);
+  const [loading, setLoading] = useState(!isRemembered("connections"));
   const [inviteEmail, setInviteEmail] = useState("");
   const [sending, setSending] = useState(false);
   const [sentMsg, setSentMsg] = useState("");
@@ -42,14 +44,16 @@ export default function Friends() {
     load();
   }, [user]);
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (options) => {
     // Use a backend function (service role) so connections stored with a different
     // email casing aren't hidden by case-sensitive row-level security.
-    const res = await api.functions.invoke("getMyConnections", {});
-    setConnections(res?.data?.connections || []);
+    const { connections: found = [] } = await getConnections(options);
+    setConnections(found);
     setLoading(false);
   };
+
+  // After a change, an answer already on its way would be out of date.
+  const reload = () => load({ fresh: true });
 
   const sendRequest = async () => {
     if (!inviteEmail.trim() || inviteEmail.trim() === user.email) return;
@@ -77,7 +81,7 @@ export default function Friends() {
         accepted: t("Friend added!"),
         waiting: t("You've already asked them. You'll be connected when they accept."),
       }[res?.data?.status] || t("Request sent. You'll be connected when they accept."));
-      load();
+      reload();
       // The invite email is now sent server-side by addConnection so it delivers
       // reliably regardless of the browser session.
     } catch (err) {
@@ -97,14 +101,14 @@ export default function Friends() {
     if (!ok) return;
     // Route through a backend function so case-mismatched emails aren't blocked by RLS.
     await api.functions.invoke("removeConnection", { connectionId: conn.id });
-    load();
+    reload();
   };
 
   if (isLoadingAuth || !user) return null;
 
   const cancel = async (conn) => {
     await api.functions.invoke("removeConnection", { connectionId: conn.id });
-    load();
+    reload();
   };
 
   const friends = connections.filter((c) => c.status === "accepted");
@@ -145,7 +149,7 @@ export default function Friends() {
           </p>
         </div>
 
-        <FriendRequests className="md:col-span-2" onAnswered={load} />
+        <FriendRequests className="md:col-span-2" onAnswered={reload} />
 
         {/* Ways to invite: WhatsApp first, the shelf link and email beside it */}
         <div className="md:col-span-2 bg-card border border-border rounded-2xl grid grid-cols-1 md:grid-cols-2">
@@ -209,7 +213,7 @@ export default function Friends() {
         </div>
 
         <div className="md:col-span-2 empty:hidden">
-          <SuggestedUsers onAdded={load} />
+          <SuggestedUsers onAdded={reload} />
         </div>
 
         {loading ? (

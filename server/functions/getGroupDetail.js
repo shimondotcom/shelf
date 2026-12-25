@@ -15,14 +15,13 @@ var stdin_default = (async (req) => {
     }
     const group = await api.asServiceRole.entities.LendingGroup.get(group_id).catch(() => null);
     if (!group) return Response.json({ error: "Group not found." }, { status: 404 });
-    const members = await api.asServiceRole.entities.GroupMembership.filter({
-      group_id,
-      status: "active"
-    });
     const isAdmin = membership?.role === "admin" || user.role === "admin";
-    const requests = isAdmin ? await api.asServiceRole.entities.GroupJoinRequest.filter({ group_id, status: "pending" }) : [];
-    const invitations = isAdmin ? await api.asServiceRole.entities.GroupInvitation.filter({ group_id, status: "pending" }) : [];
-    const books = await groupSharedBooks(api, group_id);
+    const [members, requests, invitations, books] = await Promise.all([
+      api.asServiceRole.entities.GroupMembership.filter({ group_id, status: "active" }),
+      isAdmin ? api.asServiceRole.entities.GroupJoinRequest.filter({ group_id, status: "pending" }) : [],
+      isAdmin ? api.asServiceRole.entities.GroupInvitation.filter({ group_id, status: "pending" }) : [],
+      groupSharedBooks(api, group_id)
+    ]);
     const readable = books.map((b) => ({
       id: b.id,
       title: b.title,

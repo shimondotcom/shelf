@@ -6,17 +6,17 @@ import { Button } from "@/components/ui/button";
 import GroupShell from "@/components/groups/GroupShell";
 import GroupCard from "@/components/groups/GroupCard";
 import CreateGroupModal from "@/components/groups/CreateGroupModal";
+import { isRemembered, useRemembered } from "@/lib/remembered";
 import { t } from "@/i18n";
 
 export default function Groups() {
   const navigate = useNavigate();
-  const [data, setData] = useState({ groups: [], invitations: [], requests: [] });
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useRemembered("groups", { groups: [], invitations: [], requests: [] });
+  const [loading, setLoading] = useState(!isRemembered("groups"));
   const [error, setError] = useState(null);
   const [showCreate, setShowCreate] = useState(false);
 
   const load = async () => {
-    setLoading(true);
     try {
       const res = await api.functions.invoke("getMyGroups", {});
       setData(res.data || { groups: [], invitations: [], requests: [] });
@@ -60,7 +60,7 @@ export default function Groups() {
             <div className="text-center px-4 py-10 border border-dashed border-border rounded-2xl">
               <h2 className="font-fraunces text-xl font-medium mb-1">{t("Could not load your groups.")}</h2>
               <p className="text-muted-foreground text-sm mb-6">{error}</p>
-              <Button variant="outline" onClick={load}>{t("Try again")}</Button>
+              <Button variant="outline" onClick={() => { setLoading(true); load(); }}>{t("Try again")}</Button>
             </div>
           )}
 

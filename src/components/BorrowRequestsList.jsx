@@ -7,14 +7,15 @@ import EmptyNote from "@/components/EmptyNote";
 import { Input } from "@/components/ui/input";
 import DeclineRequestDialog from "@/components/DeclineRequestDialog";
 import { locale, rich, t } from "@/i18n";
+import { isRemembered, useRemembered } from "@/lib/remembered";
 import { personName, shownEmail } from "@/lib/personName";
 
 // Owner view of pending borrow requests — approve (checks the book out) or decline.
 export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount = 0 }) {
-  const [requests, setRequests] = useState([]);
+  const [requests, setRequests] = useRemembered("borrow-requests", []);
   // Only show the spinner when the dashboard already knows there are pending
   // requests to fetch. If the count is 0, render the empty state immediately.
-  const [loading, setLoading] = useState(pendingCount > 0);
+  const [loading, setLoading] = useState(pendingCount > 0 && !isRemembered("borrow-requests"));
   const [actingId, setActingId] = useState(null);
   const [decliningRequest, setDecliningRequest] = useState(null);
   // Deposits, for requests from people who aren't friends. null while loading or when off.

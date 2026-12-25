@@ -62,7 +62,7 @@ export default function GroupBooks({ books, myEmail, groupId, onBorrowed }) {
               className="relative aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {book.cover_image ? (
-                <img src={book.cover_image} alt="" className="w-full h-full object-cover" />
+                <img src={book.cover_image} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
               ) : (
                 <span className="w-full h-full flex items-center justify-center text-3xl">📖</span>
               )}
