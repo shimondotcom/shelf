@@ -62,6 +62,13 @@ const MAX_LISTED = 12;
 
 const ENTITIES = { '&amp;': '&', '&quot;': '"', '&#39;': "'", '&apos;': "'", '&lt;': '<', '&gt;': '>', '&nbsp;': ' ' };
 const decode = (s) => String(s || '').replace(/&(amp|quot|#39|apos|lt|gt|nbsp);/g, (m) => ENTITIES[m]).trim();
+// Catalogue authors as a person would write them: "Gladwell, Malcolm" and "Henry Kissinger
+// (Author)" become plain names, and only the first of several is kept.
+export function cleanAuthor(author) {
+  const first = decode(author).split(';')[0].replace(/\((?:author|editor|translator|illustrator)s?\)/gi, '').replace(/\s+/g, ' ').replace(/[\s,]+$/, '').trim();
+  const m = first.match(/^([^,]+), ([^,]+)$/);
+  return m && !/\s(?:and|&)\s/.test(first) && !m[1].includes(' ') && m[2].split(' ').length <= 2 && !/^(?:jr|sr|ph\.?d|md)\.?$/i.test(m[2]) ? `${m[2]} ${m[1]}` : first;
+}
 const NO_AUTHOR = /^(not stated|unknown|n\/?a|none|various|anonymous)$/i;
 // ISBNdb data is messy: HTML entities in titles, "Not Stated" as an author.
 export function tidy(b) {
@@ -163,7 +170,7 @@ export function describeBook(guess, alone = false, lang = 'en') {
   return where ? say(lang, 'the {looks} {where}', vars) : say(lang, 'the {looks}', vars);
 }
 
-const named = (b, lang) => `${short(b.title)}${b.author ? ` ${say(lang, 'by')} ${b.author}` : ''}`;
+const named = (b, lang) => `${short(b.title)}${b.author ? ` ${say(lang, 'by')} ${cleanAuthor(b.author)}` : ''}`;
 
 // The question about books we aren't sure of. Each one is described by how it looks
 // and where it is, with a cut-out of it when we have one. Returns messages: strings,

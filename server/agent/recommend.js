@@ -4,6 +4,7 @@
 import { invokeLLM } from '../llm.js';
 import { say } from './lang.js';
 import { nobodyYet } from './invite.js';
+import { cleanAuthor } from './conversation.js';
 
 const MOST = 400;
 const LANGUAGE = { en: 'English', he: 'Hebrew', ar: 'Arabic', de: 'German', es: 'Spanish', fr: 'French', hi: 'Hindi', pt: 'Brazilian Portuguese', zh: 'Simplified Chinese' };
@@ -51,7 +52,7 @@ export async function handleRecommend(user, message, deps, state) {
   const options = picks.map(({ book: { cover, ...b } }) => b);
   return only([
     say(lang, '📚 From people you know:'),
-    ...picks.map(({ book: b, why }, i) => `${i + 1}. ${short(b.title)}${b.author ? ` ${say(lang, 'by')} ${b.author}` : ''} (${say(lang, b.owner)})${why ? `: ${why}` : ''}`),
+    ...picks.map(({ book: b, why }, i) => `${i + 1}. ${short(b.title)}${b.author ? ` ${say(lang, 'by')} ${cleanAuthor(b.author)}` : ''} (${say(lang, b.owner)})${why ? `: ${why}` : ''}`),
     say(lang, "Reply with a number and I'll ask to borrow it."),
   ].join('\n'), { ...state, browse: null, offer: { kind: 'borrow', options, browse: true } });
 }
