@@ -12,7 +12,7 @@ The hosted version runs at **https://shelf.is**. This repository is the full sou
 - **Supabase**: Postgres with row-level security, sign-in (email code + Google), file storage (`covers` bucket)
 - **Resend** for all email, including Supabase sign-in emails (via SMTP)
 - **Claude** (through Vercel AI Gateway or the Anthropic API) to read book titles from shelf photos
-- **Open Library** (free) or **ISBNdb** (if you set a key) for book details, and **Google Maps** for address search
+- **Open Library** (free) or **ISBNdb** (if you set a key) for book details, and **Google Maps** to find neighborhoods and towns
 - **Twilio** (optional) for Dewey, the WhatsApp/SMS librarian agent
 
 ## Run it locally

@@ -27,12 +27,13 @@ export const getBorrowed = async (options) => (await getBorrowedBooks(options)).
 
 // The books on Browse, each with the name of its owner.
 export async function getFeed() {
-  const { libraries = [], books = [], friendCount = 0, groupCount = 0 } = await getFriendBooks();
+  const { libraries = [], books = [], friendCount = 0, groupCount = 0, area = "" } = await getFriendBooks();
   const owners = new Map(libraries.map((l) => [l.id, l.owner_name]));
   return {
     books: books.map((b) => ({ ...b, ownerName: b.ownerName || owners.get(b.library_id) || t("A friend") })),
     friendCount,
     groupCount,
+    area,
   };
 }
 

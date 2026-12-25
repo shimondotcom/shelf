@@ -50,7 +50,6 @@ globalThis.fetch = async (input, init = {}) => {
 
 const { POST } = await import('../api/fn/[name].js');
 const { encodeEmailToken } = await import('../server/shared/emailUnsubscribe.js');
-const { area } = await import('../server/shared/publicShelf.js');
 const call = async (name, token, body = {}) => {
   const res = await POST(new Request(`https://shelf.test/api/fn/${name}`, {
     method: 'POST', headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) }, body: JSON.stringify(body),
@@ -70,14 +69,7 @@ test('a shelf page shows no email, street, coordinates or borrower', async () =>
   const { status, data } = await call('getPublicShelf', null, { username: 'owner' });
   assert.equal(status, 200);
   assert.deepEqual(data.books.map((b) => b.id), ['out', 'in']);
-  assert.equal(data.library.address, 'NY, USA');
-  assert.doesNotMatch(JSON.stringify(data), /@example|Main St|40\.1|Rower/);
-});
-
-test('the street never shows, however short the address', () => {
-  assert.equal(area('12 Main St'), '');
-  assert.equal(area('12 Main St, Brooklyn'), 'Brooklyn');
-  assert.equal(area(null), '');
+  assert.doesNotMatch(JSON.stringify(data), /@example|Main St|NY|40\.1|Rower/);
 });
 
 test('a book page needs sign-in, and hides private books and details', async () => {
@@ -126,7 +118,7 @@ test('loan notifications come from the owner, about a real loan', async () => {
 });
 
 test('map lookups need sign-in', async () => {
-  assert.equal((await call('geocode', null, { address: 'x' })).status, 401);
+  assert.equal((await call('setArea', null, { place: 'x' })).status, 401);
   assert.equal((await call('placesAutocomplete', null, { input: 'x' })).status, 401);
 });
 

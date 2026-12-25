@@ -374,4 +374,20 @@ export const HE = {
 
   // Small talk (chat.js)
   "That's a lot of questions for one day! Ask me more tomorrow. I can still help with your books.": "הרבה שאלות ליום אחד! שאלו אותי עוד מחר. עם הספרים שלכם אני עדיין יכול לעזור.",
+
+  // Who has books nearby (near.js)
+  "What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.": "באיזו שכונה או עיר אתם? כתבו לי, או שתפו כאן מיקום. אני שומר רק את האזור, אף פעם לא כתובת.",
+  "{count} other friend hasn't told me where their books are.": "עוד חבר אחד לא סיפר לי איפה הספרים שלו.",
+  "{count} other friends haven't told me where their books are.": "עוד {count} חברים לא סיפרו לי איפה הספרים שלהם.",
+  "📍 Near you, in and around {area}:": "📍 קרוב אליכם, באזור {area}:",
+  "• {who}: {count} book": "• {who}: ספר אחד",
+  "• {who}: {count} books": "• {who}: {count} ספרים",
+  "Nobody you know has books near {area} yet.": "עדיין אין לאף אחד שאתם מכירים ספרים ליד {area}.",
+  "The closest is {who}, in {area}.": "הכי קרוב: {who}, ב{area}.",
+  "Your books are in {area}. If you move, just tell me the new neighborhood or town.": "הספרים שלכם ב{area}. אם עברתם, פשוט כתבו לי את השכונה או העיר החדשה.",
+  "That's a lot of moves for one day! Try again tomorrow.": "הרבה מעברים ליום אחד! נסו שוב מחר.",
+  "I couldn't find that place. Try the neighborhood and the town, like Baka, Jerusalem.": "לא מצאתי את המקום הזה. נסו שכונה ועיר, למשל בקעה, ירושלים.",
+  "✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you're near them.": "✓ רשמתי, הספרים שלכם ב{area}. חברים יכולים לראות את זה, ומי שאיתכם בקבוצות רואה רק אם אתם קרובים אליו.",
+  "✓ I've forgotten where your books are.": "✓ שכחתי איפה הספרים שלכם.",
+  "near you": "קרוב אליכם",
 };
