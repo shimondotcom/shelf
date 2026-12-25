@@ -4,6 +4,7 @@ import { api, supabase } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import BarcodeScanner from "./BarcodeScanner.jsx";
+import { useBackToClose } from "@/hooks/useBackToClose";
 import { rich, t, tn } from "@/i18n";
 
 // Recommended sweet spot for a single shelf photo.
@@ -11,6 +12,7 @@ const MAX_BOOKS = 20;
 
 // Steps: "capture" → "processing" → "review" → "importing" → "done"
 export default function ShelfScanModal({ libraryId, onImported, onClose }) {
+  useBackToClose(onClose);
   const [step, setStep] = useState("capture");
   const [error, setError] = useState(null);
   const [tooMany, setTooMany] = useState(null); // number detected when over the limit

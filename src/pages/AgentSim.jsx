@@ -1,11 +1,13 @@
 // /agent-sim — try the texting agent without a phone number. Looks like a message
 // thread; sends to /api/agent/sim, which runs the same conversation as the Twilio
-// webhook and writes to your real shelf. Open to any signed-in user; unlisted.
+// webhook and writes to your real shelf. Admins only; anyone else gets "page not found".
 import LanguageToggle from "@/components/LanguageToggle";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/api/client";
 import { ImagePlus, Send, RotateCcw, Mic, Square } from "lucide-react";
+import { useAuth } from "@/lib/AuthContext";
+import PageNotFound from "@/lib/PageNotFound";
 import { t } from "@/i18n";
 
 const toBase64 = (blob) => new Promise((resolve, reject) => {
@@ -16,6 +18,11 @@ const toBase64 = (blob) => new Promise((resolve, reject) => {
 });
 
 export default function AgentSim() {
+  const { user } = useAuth();
+  return user && user.role !== "admin" ? <PageNotFound /> : <Simulator />;
+}
+
+function Simulator() {
   const [messages, setMessages] = useState([
     { from: "agent", text: t("Hi, I'm Dewey 🤓. Send me a photo of the backs of a few books and I'll add them to your shelf.") },
   ]);

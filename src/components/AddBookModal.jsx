@@ -5,9 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import BarcodeScanner from "./BarcodeScanner.jsx";
+import { useBackToClose } from "@/hooks/useBackToClose";
 import { rich, t } from "@/i18n";
 
 export default function AddBookModal({ libraryId, onAdded, onClose }) {
+  useBackToClose(onClose);
   const [isbn, setIsbn] = useState("");
   const [fetching, setFetching] = useState(false);
   const [lookingUpCover, setLookingUpCover] = useState(false);

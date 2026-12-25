@@ -1,6 +1,5 @@
 // POST /api/agent/sim — drive the texting agent from the browser (/agent-sim) without
-// a phone number. Any signed-in user (the page is unlisted); acts as that user and
-// writes to their own shelf.
+// a phone number. Admins only; acts as that admin and writes to their own shelf.
 // Body: { text?, image?: { data: base64, mediaType }, image_path?: path in the covers bucket,
 //         audio?: { data: base64, mediaType }, reset? }
 import { createClientFromRequest } from '../../server/client.js';
@@ -26,6 +25,7 @@ async function appendLog(user, entries) {
 export async function GET(request) {
   const user = await createClientFromRequest(request).auth.me();
   if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  if (user.role !== 'admin') return Response.json({ error: 'Admins only' }, { status: 403 });
   const state = (await shelfDeps.loadState(user)) || {};
   return Response.json({ log: state.sim_log || [] });
 }
@@ -33,6 +33,7 @@ export async function GET(request) {
 export async function POST(request) {
   const user = await createClientFromRequest(request).auth.me();
   if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  if (user.role !== 'admin') return Response.json({ error: 'Admins only' }, { status: 403 });
 
   const { text = '', image, image_path, audio, reset, payload = '' } = await request.json();
   try {
