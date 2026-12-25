@@ -649,17 +649,19 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // Returns true when it's something Dewey can do.
   let understood = false;
   const quoted = images.length ? null : await readQuote(quote, user, state, deps);
-  const understand = async (words, again = false) => {
+  const understand = async (words, first = '') => { // first: what they really wrote, when words restates an earlier message
+    const again = !!first;
     understood = true;
     const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : '', talkSoFar(state, deps.now?.().getTime()), again ? null : quoted).catch((e) => { console.error('agent classify', e.message); return null; });
     // Words detectLang doesn't know: the model says which language they're in.
     if (!known && !names && LANGS.includes(c?.written_in) && !detectLang(words)) lang = state.lang = user.lang = c.written_in;
     // "And?", "respond to this": what they had asked before, as if they had just written it.
-    if (c?.intent === 'continue' && c.request?.trim() && !again) return understand(c.request.trim().slice(0, 500), true);
+    // After small talk ("So?") there is nothing to do again: he carries on with it (chat.js).
+    if (c?.intent === 'continue' && c.request?.trim() && !again && !quoted?.a) return understand(c.request.trim().slice(0, 500), words);
     const found = { about: null, wanted: null, command: null, doing: null };
     // Everything else: small talk and questions about the world (chat.js).
     const chat = async () => {
-      const answer = deps.converse ? await handleChat(user, words, deps, { ...state, reading: lastRead }, again ? null : quoted) : null;
+      const answer = deps.converse ? await handleChat(user, first || words, deps, { ...state, reading: lastRead }, quoted) : null;
       if (answer) found.doing = () => answer;
     };
     if (task && deps.doTask && canRedate(task, c)) found.doing = () => redate(user, c, deps, { ...state, task });

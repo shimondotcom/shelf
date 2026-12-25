@@ -34,7 +34,7 @@ test('he answers with the day where they live, and follows the conversation', as
   assert.deepEqual([c.asked[1].talk[0].q, c.asked[1].talk[0].a], ['what day is today', 'An answer.']);
   assert.doesNotMatch(JSON.stringify(c.asked), /Dana|Levi/);
   assert.deepEqual(c.kinds, ['chat', 'chat']);
-  c.now = new Date(NIGHT.getTime() + 2 * 3600000); // the small talk is over
+  c.now = new Date(NIGHT.getTime() + 25 * 3600000); // the next day
   await c.say('what is the weather like');
   assert.deepEqual(c.asked[2].talk, []);
 });
@@ -143,7 +143,7 @@ test('he picks an earlier question back up', async () => {
   let picks = [];
   const c = chat('recommend', {}, {
     availableBooks: async () => ({ total: 1, books: [{ book_id: 'b', title: 'Emma', author: 'Jane Austen', owner: 'Samantha' }] }), pickBooks: async (m) => { picks.push(m); return []; },
-    beyond: async () => (picks.length > 1 ? [{ title: 'Other Minds', author: 'P', why: '' }] : []), askedBefore: async (_u, r) => (r.startsWith('I didn') ? OCTO : ''),
+    beyond: async () => (picks.length > 1 ? [{ title: 'Other Minds', author: 'P', why: '' }] : []), askedBefore: async (_u, r) => (r.startsWith('I didn') ? { said: OCTO, kind: 'recommend' } : null),
   });
   let next = {};
   const seen = [];
@@ -178,7 +178,7 @@ test('what the model sees of a conversation never has names or books from his re
   c.intent = 'chat';
   await c.say('and what is the capital of Peru');
   const talk = c.state().talk;
-  assert.equal(transcript(talk), 'Them: something funny please\nYou: (suggested books their friends can lend)\nThem: and what is the capital of Peru\nYou: An answer.');
+  assert.equal(transcript(talk, 'You', NIGHT.getTime()), 'Them: something funny please\nYou: (suggested books their friends can lend)\nThem: and what is the capital of Peru\nYou: An answer.');
   let prompt;
   const llm = async (q) => { prompt = q.prompt; return { intent: 'chat' }; };
   await classifyMessage('and?', { llm, talk, quote: { q: 'something funny please' } });
@@ -204,4 +204,20 @@ test('a swiped-on message is read only from this chat', async () => {
     assert.equal(await quotedMessage(inbound), null);
     assert.equal(await quotedMessage({ ...inbound, replyTo: '../x' }), null);
   } finally { globalThis.fetch = real; }
+});
+
+test('"So?" about an old fact stays on that fact', async () => {
+  const { transcript } = await import('../server/agent/talk.js');
+  const FACT = 'Right? Octopuses also have blue blood and nine brains.';
+  const c = chat('continue', {}, { askedBefore: async (_u, r) => (r === FACT ? { said: "That's so cool", kind: 'chat' } : null) });
+  c.classify = async () => ({ intent: 'continue', request: 'Tell me another fun fact' });
+  assert.equal(await c.say('So?', { quote: { text: FACT, mine: false } }), 'An answer.');
+  assert.deepEqual([c.asked[0].text, c.asked[0].quote], ['So?', { q: "That's so cool", a: FACT }]);
+  assert.equal(c.state().talk[0].q, 'So?'); // never words they didn't write
+  // A reply that can have names in it isn't shown, even when they swipe on it.
+  const f = chat('chat', {}, { askedBefore: async () => ({ said: 'who has Emma', kind: 'find_free' }) });
+  await f.say('and?', { quote: { text: 'Sam has Emma. Want me to ask?', mine: false } });
+  assert.deepEqual(f.asked[0].quote, { q: 'who has Emma' });
+  const at = NIGHT.getTime();
+  assert.equal(transcript([{ q: 'a', a: 'b', at }, { q: 'c', a: 'd', at: at + 3 * 3600000 }], 'You', at + 3.2 * 3600000), 'Them: a\nYou: b\n(3 hours later)\nThem: c\nYou: d');
 });
