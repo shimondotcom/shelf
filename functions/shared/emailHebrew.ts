@@ -380,4 +380,12 @@ export const messages = {
   "You're in": "אתם בפנים",
   "You're off the waitlist, and your shelf is ready.": "יצאתם מרשימת ההמתנה, והמדף שלכם מוכן.",
   "Open my shelf": "לפתוח את המדף שלי",
+  "People in a group can see each other's books.": "חברי הקבוצה יכולים לראות זה את הספרים של זה.",
+  "Your groups": "הקבוצות שלכם",
+  "You're in {groupName}": "אתם בקבוצה {groupName}",
+  "{name} added you to {groupName}, a private lending group on Shelf.": "צורפתם על ידי {name} אל {groupName}, קבוצת השאלה פרטית ב-Shelf.",
+  "People in a group can see each other's books, so you can borrow theirs and they can ask for yours.": "חברי הקבוצה יכולים לראות זה את הספרים של זה, כך שאפשר לשאול מהם והם יכולים לבקש מכם.",
+  "Open the group": "לדף הקבוצה",
+  "Don't want to be in it? You can leave at any time under Members on the group's page.": "לא רוצים להיות בה? אפשר לצאת בכל רגע, תחת ״חברים״ בדף הקבוצה.",
+  "{name} added you to {groupName} on Shelf": "צורפתם אל {groupName} ב-Shelf על ידי {name}",
 };

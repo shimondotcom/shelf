@@ -347,7 +347,15 @@ const messages = {
   "There's room for you on Shelf": "Tem lugar para voc\xEA no Shelf",
   "You're in": "Voc\xEA entrou",
   "You're off the waitlist, and your shelf is ready.": "Voc\xEA saiu da lista de espera, e sua estante est\xE1 pronta.",
-  "Open my shelf": "Abrir minha estante"
+  "Open my shelf": "Abrir minha estante",
+  "People in a group can see each other's books.": "As pessoas de um grupo podem ver os livros umas das outras.",
+  "Your groups": "Seus grupos",
+  "You're in {groupName}": "Voc\xEA est\xE1 em {groupName}",
+  "{name} added you to {groupName}, a private lending group on Shelf.": "{name} adicionou voc\xEA a {groupName}, um grupo de empr\xE9stimo privado no Shelf.",
+  "People in a group can see each other's books, so you can borrow theirs and they can ask for yours.": "As pessoas de um grupo podem ver os livros umas das outras, ent\xE3o voc\xEA pode pegar os delas emprestados e elas podem pedir os seus.",
+  "Open the group": "Abrir o grupo",
+  "Don't want to be in it? You can leave at any time under Members on the group's page.": "N\xE3o quer participar? Voc\xEA pode sair quando quiser em Membros, na p\xE1gina do grupo.",
+  "{name} added you to {groupName} on Shelf": "{name} adicionou voc\xEA a {groupName} no Shelf"
 };
 export {
   messages

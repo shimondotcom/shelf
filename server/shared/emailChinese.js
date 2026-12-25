@@ -347,7 +347,15 @@ const messages = {
   "There's room for you on Shelf": "Shelf \u6709\u4F60\u7684\u4F4D\u7F6E\u4E86",
   "You're in": "\u6B22\u8FCE\u52A0\u5165",
   "You're off the waitlist, and your shelf is ready.": "\u4F60\u5DF2\u79BB\u5F00\u7B49\u5019\u540D\u5355\uFF0C\u4F60\u7684\u4E66\u67B6\u51C6\u5907\u597D\u4E86\u3002",
-  "Open my shelf": "\u6253\u5F00\u6211\u7684\u4E66\u67B6"
+  "Open my shelf": "\u6253\u5F00\u6211\u7684\u4E66\u67B6",
+  "People in a group can see each other's books.": "\u7FA4\u7EC4\u6210\u5458\u53EF\u4EE5\u770B\u5230\u5F7C\u6B64\u7684\u4E66\u3002",
+  "Your groups": "\u4F60\u7684\u7FA4\u7EC4",
+  "You're in {groupName}": "\u4F60\u5DF2\u5728 {groupName} \u4E2D",
+  "{name} added you to {groupName}, a private lending group on Shelf.": "{name} \u628A\u4F60\u52A0\u5165\u4E86 {groupName}\uFF0C\u8FD9\u662F Shelf \u4E0A\u7684\u4E00\u4E2A\u79C1\u5BC6\u501F\u9605\u7FA4\u7EC4\u3002",
+  "People in a group can see each other's books, so you can borrow theirs and they can ask for yours.": "\u7FA4\u7EC4\u6210\u5458\u53EF\u4EE5\u770B\u5230\u5F7C\u6B64\u7684\u4E66\uFF0C\u4F60\u53EF\u4EE5\u501F\u4ED6\u4EEC\u7684\uFF0C\u4ED6\u4EEC\u4E5F\u53EF\u4EE5\u5411\u4F60\u501F\u3002",
+  "Open the group": "\u6253\u5F00\u7FA4\u7EC4",
+  "Don't want to be in it? You can leave at any time under Members on the group's page.": "\u4E0D\u60F3\u52A0\u5165\uFF1F\u4F60\u53EF\u4EE5\u968F\u65F6\u5728\u7FA4\u7EC4\u9875\u9762\u7684\u201C\u6210\u5458\u201D\u4E2D\u9000\u51FA\u3002",
+  "{name} added you to {groupName} on Shelf": "{name} \u5728 Shelf \u4E0A\u628A\u4F60\u52A0\u5165\u4E86 {groupName}"
 };
 export {
   messages

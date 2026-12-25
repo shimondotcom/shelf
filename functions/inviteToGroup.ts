@@ -1,10 +1,12 @@
 import { createClientFromRequest } from '../server/client.js';
-import { activeMembership, adminMembership, newToken, normEmail, personName, publicEmail, publicName, sendGroupInviteEmail, tellInvited } from "./shared/groups.ts";
+import { activeMembership, adminMembership, newToken, normEmail, personName, publicEmail, publicName, sendGroupInviteEmail, tellAdded, tellInvited, upsertActiveMember } from "./shared/groups.ts";
 import { friendsOf } from "./shared/friends.ts";
+import { tellAdminsJoined } from "./shared/groupJoins.ts";
 
-// An admin invites someone by email, or a friend of theirs who is already on Shelf by
-// connection_id (from getFriendsToInvite), so the friend's address stays private. The invite grants nothing on its own:
-// the recipient must accept it before they can see the group.
+// An admin invites someone by email: the invite grants nothing until they accept it. Or they
+// add a friend who is already on Shelf, by connection_id (from getFriendsToInvite), so the
+// friend's address stays private. The friend is in at once and told so. Only someone who was in
+// the group before gets an invitation instead, and nobody who said no is added or asked again.
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -38,10 +40,25 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'They are already a member of this group.' }, { status: 409 });
     }
 
-    // Asked before. Also after a no, which the admin isn't told, so asking again can't pester anyone.
     if (friend) {
-      const before = await api.asServiceRole.entities.GroupInvitation.filter({ group_id, invited_email: target, status: { $in: ['pending', 'declined'] } });
-      if (before.length) return Response.json({ status: 'invited', reached: true });
+      const { GroupInvitation, GroupMembership } = api.asServiceRole.entities;
+      const [asked, [before]] = await Promise.all([
+        GroupInvitation.filter({ group_id, invited_email: target, status: { $in: ['pending', 'declined'] } }),
+        GroupMembership.filter({ group_id, user_email: target }),
+      ]);
+      // They said no, which the admin isn't told, or they left before and haven't answered yet.
+      if (asked.some((i) => i.status === 'declined') || (before && asked.length)) {
+        return Response.json({ status: 'invited', reached: true });
+      }
+      if (!before) {
+        const added = await upsertActiveMember(api, { group, email: target, name: publicName(friendUser.full_name, ''), joinMethod: 'friend', invitedBy: email });
+        for (const i of asked) await GroupInvitation.update(i.id, { status: 'accepted', accepted_at: new Date().toISOString() });
+        const [reached] = await Promise.all([
+          tellAdded(api, added, group, user),
+          tellAdminsJoined(api.asServiceRole.entities, { group, membership: added, name: friendUser.full_name, by: email }),
+        ]);
+        return Response.json({ status: 'added', reached });
+      }
     }
 
     let invitation = (await api.asServiceRole.entities.GroupInvitation.filter({

@@ -362,4 +362,12 @@ export const messages = {
   "You're in": "Ya estás dentro",
   "You're off the waitlist, and your shelf is ready.": "Has salido de la lista de espera y tu estante está listo.",
   "Open my shelf": "Abrir mi estante",
+  "People in a group can see each other's books.": "Las personas de un grupo pueden ver los libros de los demás.",
+  "Your groups": "Tus grupos",
+  "You're in {groupName}": "Estás en {groupName}",
+  "{name} added you to {groupName}, a private lending group on Shelf.": "{name} te añadió a {groupName}, un grupo de préstamo privado en Shelf.",
+  "People in a group can see each other's books, so you can borrow theirs and they can ask for yours.": "Las personas de un grupo pueden ver los libros de los demás, así que puedes pedir prestados los suyos y ellas los tuyos.",
+  "Open the group": "Abrir el grupo",
+  "Don't want to be in it? You can leave at any time under Members on the group's page.": "¿No quieres estar? Puedes salir cuando quieras desde Miembros, en la página del grupo.",
+  "{name} added you to {groupName} on Shelf": "{name} te añadió a {groupName} en Shelf",
 };

@@ -1227,12 +1227,21 @@ export const messages = {
   "{count} person is on the waitlist": "אדם אחד ברשימת ההמתנה",
   "{count} people are on the waitlist": "{count} אנשים ברשימת ההמתנה",
   "Your friends on Shelf": "החברים שלכם ב-Shelf",
-  "They get an invitation and choose whether to join.": "הם יקבלו הזמנה ויחליטו אם להצטרף.",
   "Search by name": "חיפוש לפי שם",
   "No friends with that name.": "אין חברים בשם הזה.",
   "Invited": "נשלחה הזמנה",
   "Invite {name}": "הזמנה של {name}",
   "The invitation for {name} is waiting on Shelf, but we couldn't message them, so let them know.": "ההזמנה של {name} מחכה ב-Shelf, אבל לא הצלחנו לשלוח הודעה, אז כדאי לעדכן.",
+  "They're in the group right away. We tell them, and they can leave at any time.": "הם נכנסים לקבוצה מיד. אנחנו מודיעים להם, ואפשר לצאת בכל רגע.",
+  "{name} is in the group, but we couldn't message them, so let them know.": "הצירוף של {name} לקבוצה הצליח, אבל לא הצלחנו לשלוח הודעה, אז כדאי לעדכן.",
+  "Was in the group before, so we ask first": "היו בקבוצה בעבר, אז נשאל קודם",
+  "Added": "בקבוצה",
+  "Add {name}": "צירוף של {name}",
+  "Could not add them. Try again.": "הצירוף לא הצליח. נסו שוב.",
+  "Leave the group": "יציאה מהקבוצה",
+  "Leave this group?": "לצאת מהקבוצה?",
+  "You won't see its books anymore, and its members won't see yours.": "לא תראו יותר את הספרים של הקבוצה, וחבריה לא יראו את שלכם.",
+  "An admin of a lending group can add their friends on Shelf to it. We tell you when that happens, and you can leave at any time.": "מנהלי קבוצת השאלה יכולים לצרף אליה את החברים שלהם ב-Shelf. אנחנו מודיעים לכם כשזה קורה, ואפשר לצאת בכל רגע.",
 };
 
 // Sentences written by the server (notifications, errors), translated when shown.
@@ -1382,4 +1391,6 @@ export const serverMessages = {
   "Group invitation": "הזמנה לקבוצה",
   "{name} invited you to join {group}.": "קיבלתם הזמנה מ-{name} להצטרף אל {group}.",
   "You're not friends with this person on Shelf.": "אתם לא חברים ב-Shelf.",
+  "You're in a new group": "אתם בקבוצה חדשה",
+  "{name} added you to {group}. People in a group can see each other's books.": "צורפתם אל {group} על ידי {name}. חברי הקבוצה יכולים לראות זה את הספרים של זה.",
 };

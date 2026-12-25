@@ -13,7 +13,8 @@ import { toEnglish } from './words.js';
 import { userLang } from '../shared/emailLanguage.js';
 import { CURRENCIES, currencyFor, money } from '../shared/deposits.js';
 import { signInLink } from './identity.js';
-import { availableBooks } from '../shared/invites.js';
+import { availableBooks, leaveGroup } from '../shared/invites.js';
+import { hasLeft, onlyAdmin } from './invite.js';
 import { publicName } from '../shared/groups.js';
 
 const STOP = /^(stop|stop all|stop alerts|unsubscribe|עצור|עצרו|הסר|הסירו|די)[.!]*$/i;
@@ -101,6 +102,14 @@ async function handleGroupButton({ user, contact }, { action, invitationId }, { 
   }
   const vars = { name: invitation.group_name };
   return [action === 'accept' ? warm(contact.lang, say(contact.lang, '✓ You\'re in {name} now. Text "books" to see what you can borrow.', vars), 'friends') : say(contact.lang, 'OK, you won\'t join {name}.', vars)];
+}
+
+// A friend added them to a group, and they'd rather not be in it.
+async function handleLeaveButton({ user, contact }, id, { entities }) {
+  const membership = await entities.GroupMembership.get(id).catch(() => null);
+  if (!membership || membership.user_email !== user.email.toLowerCase()) return [say(contact.lang, 'I can\'t find that request anymore.')];
+  if (membership.status !== 'active') return [say(contact.lang, 'That\'s already been taken care of.')];
+  return [await leaveGroup(entities, membership) ? hasLeft(contact.lang, membership.group_name) : onlyAdmin(contact.lang, membership.group_name)];
 }
 
 // "Ask to borrow" on a book they asked Dewey to look out for (sendWishAlerts).
@@ -262,6 +271,9 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
 
   const onGroup = groupButton(payload);
   if (onGroup) return handleGroupButton({ user, contact }, onGroup, { entities, invoke });
+
+  const leaving = String(payload || '').match(/^group:leave:([\w-]+)$/);
+  if (leaving) return handleLeaveButton({ user, contact }, leaving[1], { entities });
 
   const onExtend = extendButton(payload);
   if (onExtend) return handleExtendButton({ user, contact }, onExtend, { entities, invoke });

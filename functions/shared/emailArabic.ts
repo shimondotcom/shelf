@@ -362,4 +362,12 @@ export const messages = {
   "You're in": "أهلًا بك",
   "You're off the waitlist, and your shelf is ready.": "لم تعد على قائمة الانتظار، ورفّك جاهز.",
   "Open my shelf": "فتح رفّي",
+  "People in a group can see each other's books.": "يمكن لأعضاء المجموعة رؤية كتب بعضهم.",
+  "Your groups": "مجموعاتك",
+  "You're in {groupName}": "أنت الآن في {groupName}",
+  "{name} added you to {groupName}, a private lending group on Shelf.": "أضافك {name} إلى {groupName}، وهي مجموعة إعارة خاصة على Shelf.",
+  "People in a group can see each other's books, so you can borrow theirs and they can ask for yours.": "يمكن لأعضاء المجموعة رؤية كتب بعضهم، فيمكنك استعارة كتبهم ويمكنهم طلب كتبك.",
+  "Open the group": "فتح المجموعة",
+  "Don't want to be in it? You can leave at any time under Members on the group's page.": "لا تريد البقاء فيها؟ يمكنك المغادرة في أي وقت من قسم الأعضاء في صفحة المجموعة.",
+  "{name} added you to {groupName} on Shelf": "أضافك {name} إلى {groupName} على Shelf",
 };

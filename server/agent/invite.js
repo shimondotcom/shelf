@@ -175,8 +175,8 @@ async function inviteFriends(user, deps, state, reset = false) {
 }
 
 const disconnected = (lang, name) => say(lang, '✓ You and {name} are no longer connected.', { name: say(lang, name || 'A member') });
-const hasLeft = (lang, name) => say(lang, "✓ You've left {name}.", { name });
-const onlyAdmin = (lang, name) => say(lang, "You're the only admin of {name}. Make someone else an admin on shelf.is first.", { name });
+export const hasLeft = (lang, name) => say(lang, "✓ You've left {name}.", { name });
+export const onlyAdmin = (lang, name) => say(lang, "You're the only admin of {name}. Make someone else an admin on shelf.is first.", { name });
 
 export async function handleCommand(user, cmd, deps, before, { isNew = false } = {}) {
   const state = { ...before, naming_group: false };

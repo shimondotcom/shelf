@@ -8,8 +8,8 @@ import { t } from "@/i18n";
 
 const SEARCH_FROM = 7; // friends, before a search box is worth its space
 
-// The admin's own friends who are on Shelf and not in the group yet. Shows nothing when
-// there are none.
+// The admin's own friends who are on Shelf and not in the group yet. They're added at once,
+// except people who were in it before, who are asked. Shows nothing when there are none.
 export default function GroupInviteFriends({ groupId, onInvited }) {
   const [friends, setFriends] = useRemembered(`group-friends:${groupId}`, null);
   const [query, setQuery] = useState("");
@@ -28,17 +28,19 @@ export default function GroupInviteFriends({ groupId, onInvited }) {
 
   const nameOf = (friend) => friend.name || t("Friend from WhatsApp");
 
-  const invite = async (friend) => {
+  const add = async (friend) => {
     setSending(friend.id);
     setNotice("");
     setError("");
     try {
       const { data } = await api.functions.invoke("inviteToGroup", { group_id: groupId, connection_id: friend.id });
-      setFriends((all) => all.map((f) => (f.id === friend.id ? { ...f, invited: true } : f)));
-      if (!data.reached) setNotice(t("The invitation for {name} is waiting on Shelf, but we couldn't message them, so let them know.", { name: nameOf(friend) }));
+      setFriends((all) => all.map((f) => (f.id === friend.id ? { ...f, [data.status]: true } : f)));
+      if (!data.reached) setNotice(data.status === "added"
+        ? t("{name} is in the group, but we couldn't message them, so let them know.", { name: nameOf(friend) })
+        : t("The invitation for {name} is waiting on Shelf, but we couldn't message them, so let them know.", { name: nameOf(friend) }));
       onInvited?.();
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || t("Could not send the invitation."));
+      setError(e?.response?.data?.error || e?.message || t("Could not add them. Try again."));
     } finally {
       setSending(null);
     }
@@ -55,7 +57,7 @@ export default function GroupInviteFriends({ groupId, onInvited }) {
       <p className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
         <Users className="w-4 h-4 text-primary" /> {t("Your friends on Shelf")}
       </p>
-      <p className="text-xs text-muted-foreground mb-3">{t("They get an invitation and choose whether to join.")}</p>
+      <p className="text-xs text-muted-foreground mb-3">{t("They're in the group right away. We tell them, and they can leave at any time.")}</p>
       {friends.length >= SEARCH_FROM && (
         <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Search by name")} aria-label={t("Search by name")} className="mb-2" />
       )}
@@ -70,10 +72,15 @@ export default function GroupInviteFriends({ groupId, onInvited }) {
                   {[...nameOf(f)][0].toUpperCase()}
                 </span>
               )}
-              <span dir="auto" className="min-w-0 flex-1 text-sm font-medium truncate text-start">{nameOf(f)}</span>
-              {f.invited ? (
+              <div className="min-w-0 flex-1">
+                <p dir="auto" className="text-sm font-medium truncate text-start">{nameOf(f)}</p>
+                {f.was_member && !f.invited && !f.added && (
+                  <p className="text-xs text-muted-foreground">{t("Was in the group before, so we ask first")}</p>
+                )}
+              </div>
+              {f.invited || f.added ? (
                 <span className="shrink-0 h-8 px-3 inline-flex items-center gap-1 text-xs text-muted-foreground">
-                  <Check className="w-3.5 h-3.5" /> {t("Invited")}
+                  <Check className="w-3.5 h-3.5" /> {f.added ? t("Added") : t("Invited")}
                 </span>
               ) : (
                 <Button
@@ -82,11 +89,11 @@ export default function GroupInviteFriends({ groupId, onInvited }) {
                   variant="outline"
                   className="shrink-0 h-8 gap-1.5"
                   disabled={!!sending}
-                  onClick={() => invite(f)}
-                  aria-label={t("Invite {name}", { name: nameOf(f) })}
+                  onClick={() => add(f)}
+                  aria-label={f.was_member ? t("Invite {name}", { name: nameOf(f) }) : t("Add {name}", { name: nameOf(f) })}
                 >
                   {sending === f.id && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  {t("Invite")}
+                  {f.was_member ? t("Invite") : t("Add")}
                 </Button>
               )}
             </li>
