@@ -282,11 +282,11 @@ export const shelfDeps = {
     await db.User.update(user.id, { agent_state: state });
   },
 
-  // What they had written when he answered `reply`, a message of his they swiped on.
+  // The message ({ said, kind }) that he answered with `reply`, a message of his they swiped on.
   async askedBefore(user, reply) {
     const rows = await db.DeweyEvent.filter({ user_email: user.email.toLowerCase() }, '-created_date', 200);
     const start = scrub(reply).slice(0, 80);
-    return (start && rows.find((r) => r.said && r.reply?.includes(start))?.said) || '';
+    return (start && rows.find((r) => r.said && r.reply?.includes(start))) || null;
   },
 
   // Never lets a note about the conversation get in the way of it.
