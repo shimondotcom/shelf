@@ -10,6 +10,7 @@ import GroupReading from "@/components/groups/GroupReading";
 import GroupHeader from "@/components/groups/GroupHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/lib/AuthContext";
+import { shownEmail } from "@/lib/personName";
 import { useRemembered } from "@/lib/remembered";
 import { isRtl, rich, t } from "@/i18n";
 
@@ -102,8 +103,7 @@ export default function GroupPage() {
               <ul className="text-sm text-muted-foreground space-y-1">
                 {invitations.map((i) => (
                   <li key={i.id} className="truncate">
-                    {i.invited_name ? `${i.invited_name} — ` : ""}
-                    {i.invited_email}
+                    {[i.invited_name, shownEmail(i.invited_email)].filter(Boolean).join(" — ") || t("Someone from WhatsApp")}
                   </li>
                 ))}
               </ul>

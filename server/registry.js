@@ -25,6 +25,7 @@ export const handlers = {
   getBookPage: lazy(() => import('./functions/getBookPage.js')),
   getBorrowedBooks: lazy(() => import('./functions/getBorrowedBooks.js')),
   getFriendBooks: lazy(() => import('./functions/getFriendBooks.js')),
+  getFriendsToInvite: lazy(() => import('./functions/getFriendsToInvite.js')),
   getGroupDetail: lazy(() => import('./functions/getGroupDetail.js')),
   getGuestLoan: lazy(() => import('./functions/getGuestLoan.js')),
   getInviteLink: lazy(() => import('./functions/getInviteLink.js')),

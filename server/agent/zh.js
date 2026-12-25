@@ -283,6 +283,8 @@ export const ZH = {
   "No problem!": "没问题！",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ 你和 {name} 现在是好友了，可以看到彼此的书。',
   'OK, {name} won\'t see your books.': '好的，{name} 不会看到你的书。',
+  "✓ You're in {name} now. Text \"books\" to see what you can borrow.": "✓ 你已加入 {name}。发“书”看看可以借什么。",
+  "OK, you won't join {name}.": "好的，你不会加入 {name}。",
 
   // wishes.js, recommend.js
   "✓ I'll tell you when someone you know has {title}.": "✓ 等你认识的人有了《{title}》，我会告诉你。",

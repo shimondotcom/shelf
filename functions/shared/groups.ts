@@ -6,6 +6,7 @@ import { appendUnsubscribeLink, shouldSkipEmail } from "./emailUnsubscribe.ts";
 import { paragraph, strong, esc } from "./emailLayout.ts";
 import { emailKit, emailLang } from "./emailLanguage.ts";
 import { letInByGroup } from "./inviteOnly.ts";
+import { alsoEmail, channelNote, sendAlert } from "./whatsappAlerts.ts";
 
 const APP_URL = () => (Deno.env.get("APP_URL") || "https://shelf.is").replace(/\/+$/, "");
 
@@ -123,7 +124,7 @@ export async function groupSharedBooks(api, groupId) {
 // admins still approve.
 export const inviteUrl = (token) => `${APP_URL()}/group-invite/${token}`;
 
-export async function sendGroupInviteEmail(api, { to, groupName, inviterName, inviterEmail, token }) {
+export async function sendGroupInviteEmail(api, { to, groupName, inviterName, inviterEmail, token, alerted = false }) {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   if (!apiKey || !to) return { sent: false };
 
@@ -141,6 +142,7 @@ export async function sendGroupInviteEmail(api, { to, groupName, inviterName, in
       paragraph(t("Members share books with each other, so you can borrow from people in your community without adding them one by one.")),
     cta: { label: t("Review the invitation"), url: link },
     afterCtaHtml: paragraph(t("If you don't have a Shelf account yet, signing up takes a minute and this invitation will be waiting."), { muted: true, small: true, margin: "16px 0 0" }),
+    footerNote: channelNote(t, alerted),
   });
 
   const res = await fetch("https://api.resend.com/emails", {
@@ -158,4 +160,24 @@ export async function sendGroupInviteEmail(api, { to, groupName, inviterName, in
     return { sent: false };
   }
   return { sent: true };
+}
+
+// Tells a friend of the admin, who is on Shelf already, about their invitation: inside Shelf,
+// and on WhatsApp or by email. Returns whether a message went out.
+export async function tellInvited(api, invitation, group, inviter) {
+  const to = invitation.invited_email;
+  const name = personName(inviter.full_name, inviter.email);
+  await api.asServiceRole.entities.Notification.create({
+    recipient_email: to,
+    type: "group_invite",
+    title: "Group invitation",
+    message: `${name} invited you to join ${group.name}.`,
+    read: false,
+  }).catch((e) => console.error("group_invite notification", e.message));
+  const alerted = await sendAlert(api, to, "group_invite", [name, group.name, invitation.id], { key: `group_invite:${invitation.id}` });
+  if (!(await alsoEmail(api, to, alerted))) return !!alerted;
+  const { sent } = await sendGroupInviteEmail(api, {
+    to, groupName: group.name, inviterName: name, inviterEmail: inviter.email, token: invitation.token, alerted,
+  }).catch((e) => (console.error("Group invite email failed", e?.message), { sent: false }));
+  return sent || !!alerted;
 }

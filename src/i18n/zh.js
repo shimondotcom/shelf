@@ -1062,6 +1062,13 @@ export const messages = {
   "Already use Shelf on WhatsApp? Connect it": "已经在 WhatsApp 上使用 Shelf？连接账号",
   "How do I join?": "我怎么加入？",
   "Shelf is invite-only for now. A friend's invite link, or the link of a lending group, lets you in right away. Without one, text Dewey or sign up here, and you're on the waitlist.": "Shelf 目前仅限受邀加入。用朋友的邀请链接或借书群组的链接可以马上加入。没有链接的话，给 Dewey 发消息或在这里注册，就会进入等候名单。",
+  "Your friends on Shelf": "你在 Shelf 上的朋友",
+  "They get an invitation and choose whether to join.": "他们会收到邀请，自己决定是否加入。",
+  "Search by name": "按名字搜索",
+  "No friends with that name.": "没有叫这个名字的朋友。",
+  "Invited": "已邀请",
+  "Invite {name}": "邀请 {name}",
+  "The invitation for {name} is waiting on Shelf, but we couldn't message them, so let them know.": "给 {name} 的邀请已在 Shelf 上等候，但我们没能发消息通知对方，请你告诉对方一声。",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1203,4 +1210,7 @@ export const serverMessages = {
   "That's a lot of changes for one day. Try again tomorrow.": "今天改动太多次了。请明天再试。",
   "You're on the waitlist.": "你在等候名单上。",
   "Shelf is open to everyone right now.": "Shelf 目前对所有人开放。",
+  "Group invitation": "群组邀请",
+  "{name} invited you to join {group}.": "{name} 邀请你加入 {group}。",
+  "You're not friends with this person on Shelf.": "你们在 Shelf 上不是好友。",
 };

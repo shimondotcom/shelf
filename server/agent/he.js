@@ -283,6 +283,8 @@ export const HE = {
   "No problem!": "אין בעיה!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ אתם ו-{name} חברים עכשיו, ואפשר לראות זה את הספרים של זה.',
   'OK, {name} won\'t see your books.': 'בסדר, הספרים שלכם לא יוצגו ל-{name}.',
+  "✓ You're in {name} now. Text \"books\" to see what you can borrow.": "✓ הצטרפתם ל-{name}. כתבו \"ספרים\" כדי לראות מה אפשר לקחת.",
+  "OK, you won't join {name}.": "בסדר, לא תצטרפו ל-{name}.",
 
   // wishes.js, recommend.js
   "✓ I'll tell you when someone you know has {title}.": "✓ אגיד לכם כשלמישהו שאתם מכירים יהיה {title}.",

@@ -283,6 +283,8 @@ export const HI = {
   "No problem!": "कोई बात नहीं!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ आप और {name} अब दोस्त हैं और एक-दूसरे की किताबें देख सकते हैं।',
   'OK, {name} won\'t see your books.': 'ठीक है, {name} को आपकी किताबें नहीं दिखेंगी।',
+  "✓ You're in {name} now. Text \"books\" to see what you can borrow.": "✓ अब आप {name} में हैं। क्या उधार ले सकते हैं यह देखने के लिए \"किताबें\" लिखें।",
+  "OK, you won't join {name}.": "ठीक है, आप {name} में शामिल नहीं होंगे।",
 
   // wishes.js, recommend.js
   "✓ I'll tell you when someone you know has {title}.": "✓ जब आपके किसी परिचित के पास {title} होगी, मैं बता दूँगा।",

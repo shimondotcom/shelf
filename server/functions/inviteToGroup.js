@@ -1,19 +1,25 @@
 // Generated from functions/inviteToGroup.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { activeMembership, adminMembership, newToken, normEmail, personName, publicEmail, sendGroupInviteEmail } from "../shared/groups.js";
+import { activeMembership, adminMembership, newToken, normEmail, personName, publicEmail, publicName, sendGroupInviteEmail, tellInvited } from "../shared/groups.js";
+import { friendsOf } from "../shared/friends.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    const { group_id, email: inviteEmail, name } = await req.json();
+    const { group_id, email: inviteEmail, name, connection_id } = await req.json();
     if (!group_id) return Response.json({ error: "Missing group_id" }, { status: 400 });
     const email = normEmail(user.email);
     const admin = await adminMembership(api, group_id, email);
     if (!admin) {
       return Response.json({ error: "Only a group admin can invite people." }, { status: 403 });
     }
-    const target = normEmail(inviteEmail);
+    const friend = connection_id ? (await friendsOf(api, email)).find((f) => f.id === connection_id) : null;
+    const [friendUser] = friend ? await api.asServiceRole.entities.User.filter({ email: friend.email }) : [];
+    if (connection_id && (!friendUser || friendUser.disabled)) {
+      return Response.json({ error: "You're not friends with this person on Shelf." }, { status: 404 });
+    }
+    const target = friend ? friend.email : normEmail(inviteEmail);
     if (!target || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(target)) {
       return Response.json({ error: "Enter a valid email address." }, { status: 400 });
     }
@@ -21,6 +27,10 @@ var stdin_default = (async (req) => {
     if (!group) return Response.json({ error: "Group not found." }, { status: 404 });
     if (await activeMembership(api, group_id, target)) {
       return Response.json({ error: "They are already a member of this group." }, { status: 409 });
+    }
+    if (friend) {
+      const before = await api.asServiceRole.entities.GroupInvitation.filter({ group_id, invited_email: target, status: { $in: ["pending", "declined"] } });
+      if (before.length) return Response.json({ status: "invited", reached: true });
     }
     let invitation = (await api.asServiceRole.entities.GroupInvitation.filter({
       group_id,
@@ -32,13 +42,14 @@ var stdin_default = (async (req) => {
         group_id,
         group_name: group.name,
         invited_email: target,
-        invited_name: (name || "").trim(),
+        invited_name: friend ? publicName(friendUser.full_name, "") : (name || "").trim(),
         invited_by_email: email,
         invited_by_name: user.full_name || publicEmail(email),
         token: newToken(),
         status: "pending"
       });
     }
+    if (friend) return Response.json({ status: "invited", reached: await tellInvited(api, invitation, group, user) });
     await sendGroupInviteEmail(api, {
       to: target,
       groupName: group.name,

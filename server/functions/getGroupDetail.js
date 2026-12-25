@@ -58,13 +58,13 @@ var stdin_default = (async (req) => {
       })),
       requests: requests.map((r) => ({
         id: r.id,
-        requester_email: r.requester_email,
+        requester_email: publicEmail(r.requester_email),
         requester_name: r.requester_name,
         message: r.message || ""
       })),
       invitations: invitations.map((i) => ({
         id: i.id,
-        invited_email: i.invited_email,
+        invited_email: publicEmail(i.invited_email),
         invited_name: i.invited_name || ""
       })),
       books: readable

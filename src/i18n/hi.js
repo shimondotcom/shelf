@@ -1062,6 +1062,13 @@ export const messages = {
   "Already use Shelf on WhatsApp? Connect it": "WhatsApp पर पहले से Shelf इस्तेमाल करते हैं? उसे जोड़ें",
   "How do I join?": "मैं कैसे शामिल हो सकता/सकती हूँ?",
   "Shelf is invite-only for now. A friend's invite link, or the link of a lending group, lets you in right away. Without one, text Dewey or sign up here, and you're on the waitlist.": "फ़िलहाल Shelf में सिर्फ़ आमंत्रण से आ सकते हैं। किसी दोस्त के आमंत्रण लिंक या किसी समूह के लिंक से आप तुरंत आ सकते हैं। लिंक न हो तो ड्यूई को लिखें या यहाँ साइन अप करें, और आप प्रतीक्षा सूची में आ जाएँगे।",
+  "Your friends on Shelf": "Shelf पर आपके दोस्त",
+  "They get an invitation and choose whether to join.": "उन्हें न्योता मिलता है और वे खुद तय करते हैं कि जुड़ना है या नहीं।",
+  "Search by name": "नाम से खोजें",
+  "No friends with that name.": "इस नाम का कोई दोस्त नहीं।",
+  "Invited": "न्योता भेजा",
+  "Invite {name}": "{name} को बुलाएँ",
+  "The invitation for {name} is waiting on Shelf, but we couldn't message them, so let them know.": "{name} का न्योता Shelf पर इंतज़ार कर रहा है, लेकिन हम उन्हें संदेश नहीं भेज पाए, इसलिए उन्हें बता दें।",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1203,4 +1210,7 @@ export const serverMessages = {
   "That's a lot of changes for one day. Try again tomorrow.": "एक दिन के लिए ये बहुत सारे बदलाव हैं। कल फिर कोशिश करें।",
   "You're on the waitlist.": "आप प्रतीक्षा सूची में हैं।",
   "Shelf is open to everyone right now.": "Shelf अभी सबके लिए खुला है।",
+  "Group invitation": "समूह का न्योता",
+  "{name} invited you to join {group}.": "{name} ने आपको {group} में शामिल होने के लिए बुलाया है।",
+  "You're not friends with this person on Shelf.": "आप Shelf पर इनके दोस्त नहीं हैं।",
 };

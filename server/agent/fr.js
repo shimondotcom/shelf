@@ -283,6 +283,8 @@ export const FR = {
   "No problem!": "Pas de problème !",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ {name} et vous êtes maintenant amis et pouvez voir les livres l\'un de l\'autre.',
   'OK, {name} won\'t see your books.': 'D\'accord, {name} ne verra pas vos livres.',
+  "✓ You're in {name} now. Text \"books\" to see what you can borrow.": "✓ Vous êtes maintenant dans {name}. Écrivez « livres » pour voir ce que vous pouvez emprunter.",
+  "OK, you won't join {name}.": "D'accord, vous ne rejoindrez pas {name}.",
 
   // wishes.js, recommend.js
   "✓ I'll tell you when someone you know has {title}.": "✓ Je vous préviendrai quand quelqu'un que vous connaissez aura {title}.",

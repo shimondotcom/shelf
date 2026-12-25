@@ -1,0 +1,102 @@
+import { useEffect, useState } from "react";
+import { Check, Loader2, Users } from "lucide-react";
+import { api } from "@/api/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useRemembered } from "@/lib/remembered";
+import { t } from "@/i18n";
+
+const SEARCH_FROM = 7; // friends, before a search box is worth its space
+
+// The admin's own friends who are on Shelf and not in the group yet. Shows nothing when
+// there are none.
+export default function GroupInviteFriends({ groupId, onInvited }) {
+  const [friends, setFriends] = useRemembered(`group-friends:${groupId}`, null);
+  const [query, setQuery] = useState("");
+  const [sending, setSending] = useState(null);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    api.functions.invoke("getFriendsToInvite", { group_id: groupId })
+      .then((res) => setFriends(res.data.friends))
+      .catch((e) => {
+        console.error("Failed to load friends to invite", e);
+        setFriends((shown) => shown || []); // the other ways to invite still work
+      });
+  }, [groupId]);
+
+  const nameOf = (friend) => friend.name || t("Friend from WhatsApp");
+
+  const invite = async (friend) => {
+    setSending(friend.id);
+    setNotice("");
+    setError("");
+    try {
+      const { data } = await api.functions.invoke("inviteToGroup", { group_id: groupId, connection_id: friend.id });
+      setFriends((all) => all.map((f) => (f.id === friend.id ? { ...f, invited: true } : f)));
+      if (!data.reached) setNotice(t("The invitation for {name} is waiting on Shelf, but we couldn't message them, so let them know.", { name: nameOf(friend) }));
+      onInvited?.();
+    } catch (e) {
+      setError(e?.response?.data?.error || e?.message || t("Could not send the invitation."));
+    } finally {
+      setSending(null);
+    }
+  };
+
+  if (!friends) return <div className="h-28 rounded-xl bg-muted animate-pulse" />;
+  if (!friends.length) return null;
+
+  const wanted = query.trim().toLowerCase();
+  const shown = friends.filter((f) => nameOf(f).toLowerCase().includes(wanted));
+
+  return (
+    <div>
+      <p className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
+        <Users className="w-4 h-4 text-primary" /> {t("Your friends on Shelf")}
+      </p>
+      <p className="text-xs text-muted-foreground mb-3">{t("They get an invitation and choose whether to join.")}</p>
+      {friends.length >= SEARCH_FROM && (
+        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Search by name")} aria-label={t("Search by name")} className="mb-2" />
+      )}
+      {shown.length > 0 ? (
+        <ul className="divide-y divide-border border border-border rounded-xl max-h-60 overflow-y-auto">
+          {shown.map((f) => (
+            <li key={f.id} className="flex items-center gap-3 px-3 py-2">
+              {f.photo_url ? (
+                <img src={f.photo_url} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
+              ) : (
+                <span aria-hidden="true" className="w-8 h-8 rounded-full bg-primary/10 text-primary text-sm font-medium flex items-center justify-center shrink-0">
+                  {[...nameOf(f)][0].toUpperCase()}
+                </span>
+              )}
+              <span dir="auto" className="min-w-0 flex-1 text-sm font-medium truncate text-start">{nameOf(f)}</span>
+              {f.invited ? (
+                <span className="shrink-0 h-8 px-3 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                  <Check className="w-3.5 h-3.5" /> {t("Invited")}
+                </span>
+              ) : (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="shrink-0 h-8 gap-1.5"
+                  disabled={!!sending}
+                  onClick={() => invite(f)}
+                  aria-label={t("Invite {name}", { name: nameOf(f) })}
+                >
+                  {sending === f.id && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  {t("Invite")}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-muted-foreground">{t("No friends with that name.")}</p>
+      )}
+      {notice && <p role="status" className="text-xs text-muted-foreground mt-2">{notice}</p>}
+      {error && <p role="alert" className="text-xs text-destructive mt-2">{error}</p>}
+    </div>
+  );
+}

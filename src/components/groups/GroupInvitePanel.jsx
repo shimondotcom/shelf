@@ -4,10 +4,12 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import GroupInviteFriends from "@/components/groups/GroupInviteFriends";
 import WhatsAppInvite from "@/components/WhatsAppInvite";
 import { t } from "@/i18n";
 
-// What the Invite button opens. WhatsApp first, then email. The web link, where an admin
+// What the Invite button opens. Friends who are already on Shelf
+// first, then WhatsApp and email. The web link, where an admin
 // approves each person, is folded away together with turning the links off.
 export default function GroupInvitePanel({ group, onChanged }) {
   const confirm = useConfirm();
@@ -73,6 +75,8 @@ export default function GroupInvitePanel({ group, onChanged }) {
 
   return (
     <div className="space-y-6">
+      <GroupInviteFriends groupId={group.id} onInvited={onChanged} />
+
       {/* Keyed by the join link, so replacing or turning that off clears the shown message */}
       {group.join_link_active && <WhatsAppInvite key={group.join_token} groupId={group.id} />}
 
