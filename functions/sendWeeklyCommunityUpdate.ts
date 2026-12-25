@@ -65,7 +65,7 @@ function buildEmail({ recipientName, newBooks, availableAgain, libraries, friend
       paragraph(tn(friendCount, "Here's what's new across your {count} friend's shelf this week.", "Here's what's new across your {count} friends' shelves this week."), { margin: '0' }) +
       newSection +
       availSection,
-    cta: { label: t("Browse your friends' books"), url: `${appUrl}/dashboard` },
+    cta: { label: t("Browse your friends' books"), url: `${appUrl}/dashboard?tab=browse` },
     footerNote: t("You're receiving this because you have friends on Shelf. Weekly digest every Monday."),
   });
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { BookOpen, User, ShieldCheck, Bell, MapPin, Home, Building, Plane, School } from "lucide-react";
+import { ArrowLeft, BookOpen, User, ShieldCheck, Bell, MapPin, Home, Building, Plane, School } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
@@ -14,6 +14,7 @@ import LibrarySetupModal from "../components/LibrarySetupModal";
 import CheckoutModal from "../components/CheckoutModal";
 import FriendsFeed from "../components/FriendsFeed";
 import LentBooksList from "../components/LentBooksList";
+import LendingSummary from "../components/LendingSummary";
 import BorrowRequestsList from "../components/BorrowRequestsList";
 import BorrowedBooksList from "../components/BorrowedBooksList";
 import PastLoans from "../components/PastLoans";
@@ -28,7 +29,7 @@ import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { loadNavBadges, setNavBadge, useNavBadges } from "@/lib/navBadges";
 import { useOnReturn } from "@/hooks/useOnReturn";
-import { warmDashboard } from "@/lib/preload";
+import { warmDashboard, warmShelf } from "@/lib/preload";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { dashboardTab } from "@/lib/navigation";
 import { HeaderDewey } from "@/components/TextDeweyLink";
@@ -91,6 +92,7 @@ export default function Dashboard() {
     }
     if (currentUser?.email) {
       loadLibraries();
+      if (activeTab !== "browse") warmShelf();
       maybeShowInvitePrompt();
       // First visit on this device, or opened again with ?tour=1
       if (!localStorage.getItem("shelf_tutorial_seen") || new URLSearchParams(search).has("tour")) {
@@ -259,6 +261,14 @@ export default function Dashboard() {
 
   useOnReturn(() => { if (currentUser?.email) loadLibraries(); });
 
+  // Lending a book changes the shelf too. Opening the list only counts who's waiting.
+  const waiting = useRef(null);
+  const handleRequestsChanged = (count) => {
+    setNavBadge("lending", count);
+    if (waiting.current !== null && waiting.current !== count) loadLibraries();
+    waiting.current = count;
+  };
+
   const handleRefresh = async () => {
     await Promise.all([loadLibraries(), loadNavBadges(currentUser.email)]);
   };
@@ -317,15 +327,22 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Lending tab — requests, books lent out, and books borrowed, in one place */}
+        {/* Lending, opened from My shelf: requests, books lent out, and books borrowed, in one place */}
         {!loading && activeTab === "lending" && (
           <div className="space-y-6">
+            <div>
+              <Link to="/dashboard?tab=my-library" className="inline-flex items-center gap-1.5 py-1 text-sm text-muted-foreground hover:text-foreground">
+                <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> {t("My shelf")}
+              </Link>
+              <h1 className="font-fraunces text-2xl font-medium">{t("Lending")}</h1>
+            </div>
+
             <section className="space-y-3">
               <h2 className="font-fraunces text-xl font-medium">{t("Borrow requests")}</h2>
               <BorrowRequestsList
                 ownerEmail={currentUser.email}
                 pendingCount={badges.lending}
-                onChange={(count) => { setNavBadge("lending", count); loadLibraries(); }}
+                onChange={handleRequestsChanged}
               />
             </section>
 
@@ -376,8 +393,14 @@ export default function Dashboard() {
           </div>
         )}
 
+        {!loading && activeTab === "my-library" && (
+          <BorrowRequestsList title={t("Borrow requests")} ownerEmail={currentUser.email} onChange={handleRequestsChanged} />
+        )}
         {!loading && activeTab === "my-library" && libraries.length > 0 && (
           <ReadingNow books={Object.values(libraryBooks).flat()} onShelfChanged={loadLibraries} />
+        )}
+        {!loading && activeTab === "my-library" && libraries.length > 0 && (
+          <LendingSummary books={Object.values(libraryBooks).flat()} className="mb-10" />
         )}
         {!loading && activeTab === "my-library" && (
           <MyShelf
@@ -392,6 +415,8 @@ export default function Dashboard() {
             onBookDeleted={handleBookDeleted}
           />
         )}
+        {/* Someone new sets up a shelf first, but may already have borrowed a book. */}
+        {!loading && activeTab === "my-library" && libraries.length === 0 && <LendingSummary books={[]} className="mt-6" />}
       </div>
       </PullToRefresh>
 
