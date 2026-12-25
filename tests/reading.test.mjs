@@ -271,14 +271,15 @@ test('cheers people on, in different words, only when they read further', async 
 });
 
 const STOPPED = 'OK, I won\'t ask about your reading any more. If you change your mind, text "check in with me".';
-const OFFER = 'Would you like me to check in with you every day and ask how your reading went? Just say yes or no.';
+const OFF = { off: true };
 
-test('a daily check-in: offered once, and easy to turn on and off', async () => {
+test('a daily check-in starts by itself, and is easy to turn off and on', async () => {
   const c = chat(SHELF(), 'en', { ...ME, nudges: true });
   await c.say('page 100');
   const first = await c.say('Sapiens');
-  assert.ok(first.endsWith(OFFER) && !/5 minutes/.test(first), first);
-  assert.match(await c.say('yes please'), /^✓ I'll check in every day at 8:00 PM, /);
+  assert.doesNotMatch(first, /check in/);
+  assert.deepEqual(c.nudge(), { at: 1200, zone: 'Asia/Jerusalem', daily: true, auto: true, last: '2026-12-21' });
+  assert.match(await c.say('check in with me'), /^✓ I'll check in every day at 8:00 PM, /);
   assert.deepEqual(c.nudge(), { at: 1200, zone: 'Asia/Jerusalem', daily: true });
   // A bare number is a page, not a time.
   assert.match(await c.say('120'), /page 120 of 464/);
@@ -295,21 +296,13 @@ test('a daily check-in: offered once, and easy to turn on and off', async () => 
   for (const no of ['No', 'no, thank you', 'No thanks!', 'לא תודה']) {
     asked();
     await c.say(no);
-    assert.equal(c.nudge(), null, no);
+    assert.deepEqual(c.nudge(), OFF, no);
     assert.match(await c.say('check in with me'), /^✓ I'll check in every day/);
   }
   assert.equal(await c.say('stop checking in'), STOPPED);
-  // Never offered twice.
-  assert.doesNotMatch(await c.say('page 130'), /check in/);
-});
-
-test('no to the check-in is fine, and he still sends them off to read', async () => {
-  const c = chat(SHELF(), 'en', { ...ME, nudges: true });
-  await c.say('page 100');
-  await c.say('Sapiens');
-  assert.equal(await c.say('no thanks'), 'No problem! Now read for 5 minutes and tell me what page you get to.');
-  assert.equal(c.nudge(), null);
-  assert.match(await c.say('110'), /page 110/);
+  // It never starts again by itself.
+  await c.say('page 130');
+  assert.deepEqual(c.nudge(), OFF);
 });
 
 test('reading for 5 minutes, then a reminder now and then', async () => {
@@ -321,11 +314,12 @@ test('reading for 5 minutes, then a reminder now and then', async () => {
   // "Done" is the 5 minutes, not the book.
   assert.match(await c.say('done'), /^Nice! What page did you get to\?/);
   assert.match(await c.say('104'), /^Nice job! 4 more pages 🎉\n📖 Sapiens: page 104 of 464 \(22%\)/);
+  await c.say('stop reminders');
   assert.match(await c.say('remind me to read', { intent: 'nudge', time: '' }), /^What time should I/);
   assert.match(await c.say('8:30 pm'), /^✓ If a few days go by without reading, I'll nudge you at 8:30 PM\./);
   assert.deepEqual(c.nudge(), { at: 20 * 60 + 30, zone: 'Asia/Jerusalem', last: dayOf(ME) });
   assert.equal(await c.say('stop reminders'), STOPPED);
-  assert.equal(c.nudge(), null);
+  assert.deepEqual(c.nudge(), OFF);
   await c.say('remind me to read', { intent: 'nudge', time: '' });
   assert.match(await c.say('7'), /at 7:00 PM/);
   await c.say('stop reminders');
@@ -392,7 +386,7 @@ for (const [lang, [no, again]] of Object.entries(NO_THANKS)) {
     c.start('page');
     c.state().reading.checkin = true;
     assert.equal(await c.say(no), REPLIES[lang][STOPPED]);
-    assert.equal(c.nudge(), null);
+    assert.deepEqual(c.nudge(), OFF);
   });
 }
 for (const [lang, words] of Object.entries(STOPS)) {

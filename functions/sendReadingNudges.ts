@@ -5,9 +5,9 @@ import { missedSince, nudgeDay } from "./shared/nudges.ts";
 import { sendAlert } from "./shared/whatsappAlerts.ts";
 import { TEMPLATES } from "./shared/whatsappTemplates.ts";
 
-// Runs every half hour, for people who said yes, at the time they chose (shared/nudges.ts): a
-// daily check-in, or "read for 5 minutes" after a few days without reading. Both pause after
-// two unanswered.
+// Runs every half hour (shared/nudges.ts): a daily check-in for people who told Dewey what
+// they're reading, or "read for 5 minutes" after a few days without reading for those who asked.
+// Both pause after two unanswered.
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -23,17 +23,17 @@ Deno.serve(async (req) => {
         const { reading: [book], streak, last_day } = await listReading(db, user, now);
         const day = nudgeDay(nudge, last_day, now);
         const checkin = !!nudge.daily;
-        if (!day || (!book && !checkin)) continue;
+        if (!day || (!book && (!checkin || nudge.auto))) continue;
         const title = book?.title.split(':')[0].trim();
         const kind = !checkin ? 'reading_nudge' : book ? 'reading_checkin' : 'reading_checkin_new';
         const ok = await sendAlert(api, user.email, kind, book ? [title] : [], {
           key: `reading_nudge:${user.id}:${day}`,
-          asked: true,
+          asked: !nudge.auto, // then only to people who take alerts on WhatsApp
           // English and Hebrew get the template, for its buttons.
           recentText: checkin ? (lang) => (TEMPLATES[kind][lang] ? '' : [
-            book ? say(lang, '📖 Did you read {title} for 5 minutes today? Tell me what page you\'re on.', { title })
-              : say(lang, '📖 Did you read for 5 minutes today? Tell me the book and what page you\'re on.'),
-            say(lang, 'To stop these, just say "no, thank you".'),
+            book ? say(lang, '📖 Did you read {title} today? If so, tell me what page you\'re on and I\'ll keep track of it for you.', { title })
+              : say(lang, '📖 Did you read today? If so, tell me the book and what page you\'re on, and I\'ll keep track of it for you.'),
+            say(lang, 'You can always turn this off: just say "no, thank you".'),
           ].join('\n')) : (lang) => [
             say(lang, '📖 Time to read {title} for 5 minutes. Then tell me what page you get to.', { title }),
             book.page && say(lang, "You're on page {page}.", { page: book.page }),

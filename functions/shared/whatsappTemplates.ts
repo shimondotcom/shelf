@@ -132,16 +132,16 @@ export const TEMPLATES = {
   reading_checkin: {
     version: 1,
     samples: ["Piranesi"],
-    buttons: [["reading:later", { en: "Not today", he: "לא היום" }], ["reading:stop", { en: "Stop asking me", he: "להפסיק לשאול" }]],
-    en: "Hi, it's Dewey from Shelf. This is the daily check-in you asked for. Did you read \"{{1}}\" for 5 minutes today? Tell me what page you're on.",
-    he: "היי, כאן דיואי מ-Shelf. זו השאלה היומית שביקשתם. קראתם היום 5 דקות את \"{{1}}\"? כתבו לי באיזה עמוד אתם.",
+    buttons: [["reading:later", { en: "Not today", he: "לא היום" }], ["reading:stop", { en: "Turn this off", he: "לכבות" }]],
+    en: "Did you read \"{{1}}\" today? If so, tell me what page you're on and I'll keep track of it for you. You can always turn this off.",
+    he: "קראתם היום את \"{{1}}\"? אם כן, כתבו לי באיזה עמוד אתם ואני אעקוב בשבילכם. תמיד אפשר לכבות את השאלה הזאת.",
   },
   reading_checkin_new: {
     version: 1,
     samples: [],
-    buttons: [["reading:later", { en: "Not today", he: "לא היום" }], ["reading:stop", { en: "Stop asking me", he: "להפסיק לשאול" }]],
-    en: "Hi, it's Dewey from Shelf. This is the daily check-in you asked for. Did you read for 5 minutes today? Tell me the name of the book and what page you're on.",
-    he: "היי, כאן דיואי מ-Shelf. זו השאלה היומית שביקשתם. קראתם היום 5 דקות? כתבו לי את שם הספר ובאיזה עמוד אתם.",
+    buttons: [["reading:later", { en: "Not today", he: "לא היום" }], ["reading:stop", { en: "Turn this off", he: "לכבות" }]],
+    en: "Did you read today? If so, tell me the name of the book and what page you're on, and I'll keep track of it for you. You can always turn this off.",
+    he: "קראתם היום? אם כן, כתבו לי את שם הספר ובאיזה עמוד אתם, ואני אעקוב בשבילכם. תמיד אפשר לכבות את השאלה הזאת.",
   },
   // The weekly summary someone said yes to (sendReadingWeek).
   reading_week: {

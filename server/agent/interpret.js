@@ -122,7 +122,7 @@ export async function classifyMessage(message, { llm = invokeLLM, today = new Da
 ${asked && `
 It answers Dewey, who had just asked: "${asked}" A title on its own is then the book they are reading; if they are not reading anything, the intent is "other".
 `}${checkin ? `
-It probably answers Dewey's daily check-in: "Did you read for 5 minutes today? What page are you on?" Not having read today is "no_reading", even when it begins with "no"; not wanting to be asked is "stop_nudge". A title on its own is the book they are reading.
+It probably answers Dewey's daily check-in: "Did you read today? If so, tell me your page." Not having read today is "no_reading", even when it begins with "no"; not wanting to be asked is "stop_nudge". A title on its own is the book they are reading.
 ` : ''}${talk.length ? `
 The conversation just before it (his answers in brackets are only described):
 ${transcript(talk, 'Dewey')}

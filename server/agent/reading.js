@@ -10,7 +10,7 @@
 //   reading(user)           -> { reading: [{ id, book_id, title, author, page, pages, percent }], streak }
 //   saveReading(user, ask)  -> what functions/shared/reading.ts saveReading returns
 //   now() -> optional; the time, for tests
-//   nudge(user), setNudge(user, nudge or null) -> the reading reminder (shared/nudges.ts)
+//   nudge(user), setNudge(user, nudge) -> the daily check-in or reminder (shared/nudges.ts)
 //   week(user), setWeek(user, { zone } or null) -> the weekly summary (week.js)
 //   findEdition(user, { title, author }) -> { title, author, pages, cover_image } or null
 //   myBooks(user), borrowedBooks(user)   as in about.js
@@ -20,7 +20,7 @@ import { cheer, seeOff } from './cheer.js';
 import { findOnShelf, titlesAgree } from './conversation.js';
 import { untitled, whichBook } from './isbnTalk.js';
 import { validIsbn } from './isbn.js';
-import { newNudge, readTime, saysDaily, sureZone, timeText, weekTime, zoneAt, zoneOf } from '../shared/nudges.js';
+import { CHECK_IN_AT, NUDGE_OFF, firstCheckIn, newNudge, readTime, saysDaily, sureZone, timeText, weekTime, zoneAt, zoneOf } from '../shared/nudges.js';
 import { say, sayN } from './lang.js';
 import { NO, YES, byTitle } from './tasks.js';
 import { weekLines } from './week.js';
@@ -40,16 +40,14 @@ export const nextTime = (lang) => say(lang, "No problem! There's always tomorrow
 const NOTHING = /^(?:nothing|none|nope|skip|כלום|שום דבר)[\s.!]*$/i;
 const READ_NOW = /^(?:(?:let'?s\s+)?read(?:ing)?(?:\s+(?:for\s+)?(?:5|five)\s+min(?:ute)?s?)?|(?:5|five)\s+min(?:ute)?s?|(?:reading\s+)?challenge|(?:לקרוא\s+)?(?:5|חמש)\s+דקות|אתגר(?:\s+קריאה)?)[\s.!]*$/i;
 const STOP_NUDGE = /^(?:stop|cancel|no more|turn off)\s+(?:the\s+|my\s+)?(?:daily\s+|reading\s+)*(?:reminders?|check(?:ing)?-?\s?ins?)[\s.!]*$|^(?:להפסיק|הפסיקו|תפסיק|בלי|לבטל)\s+(?:את\s+)?ה?תזכורות[\s.!]*$/i;
-// Answers to "Did you read today?" and to "Would you like me to check in?", in a few words.
+// Answers to "Did you read today?", in a few words.
 const NOT_TODAY = /didn['’]?t|did not|haven['’]?t|\bnot (?:today|yet|really)\b|\blater\b|\btomorrow\b|\btoo busy\b|לא (?:היום|קראתי|הספקתי)|עדיין לא|עוד לא|מחר|אחר כך/i;
 const SAYS_YES = /^(?:yes|yeah|yep|yup|sure|ok|okay|please|of course|absolutely|definitely|why not|sounds good|כן|בטח|ברור|סבבה|אשמח|בשמחה)(?=$|[\s,.!])/i;
-const SAYS_NO = /^(?:no|nope|nah|not now|not interested|לא)(?=$|[\s,.!])/i;
 // Anything longer that begins with "no" goes to the model: it may only mean "not today".
 const NO_MORE = /^(?:no|nope|nah|לא)[\s,.!]+(?:thanks|thank you|thank u|thx|more|please stop|stop|i['’]?m good|תודה)/i;
 const CHECK_IN = /^(?:please\s+)?(?:check\s+in(?:\s+(?:with|on)\s+me)?|(?:start|turn on)\s+(?:the\s+|my\s+)?(?:daily\s+)?check-?\s?ins?)(?:\s+(?:every day|daily|again))?[\s.!]*$|^(?:תשאל|תשאלו|לשאול|שאל) אותי (?:בכל|כל) יום[\s.!]*$/i;
 // Without "am", "pm" or minutes, a number after these questions is more likely a page.
 const CLOCK = /\d\s*(?:[:.]\s*\d\d|h\b|[点點时時]|uhr|o['’]?clock|[ap]\.?\s?m\b)/i;
-const CHECK_IN_AT = 20 * 60; // 8 pm, until they choose another time
 const STOP_WEEK = /^(?:stop|cancel|no more|turn off)\s+(?:the\s+|my\s+)?weekly\s+(?:reading\s+)?(?:summary|summaries|updates?|progress|reports?)[\s.!]*$|^(?:להפסיק|תפסיק|בלי|לבטל)\s+(?:את\s+)?ה?סיכום\s+ה?שבועי[\s.!]*$/i;
 // "Done", after the 5 minutes: not the whole book.
 const DONE = /^(?:(?:i\s+|i['’]?m\s+|i['’]ve\s+)?(?:just\s+)?(?:done|finished|read)(?:\s+(?:it|reading))?|did it|סיימתי|קראתי|עשיתי)[\s.!🎉]*$/i;
@@ -102,10 +100,8 @@ export function readReading(text, last, other = false, now = Date.now()) {
   if (last?.challenge && YES.test(t)) return { kind: 'ok' };
   if (FINISHED.test(t)) return { kind: 'finished' };
   if (READ_NOW.test(t) && !['title', 'start'].includes(last?.ask)) return { kind: 'read_now' };
-  if (last?.ask === 'nudge' && last.daily && (last.offer || last.set)) {
+  if (last?.ask === 'nudge' && last.daily && last.set) {
     if (CLOCK.test(t) && readTime(t) != null) return { kind: 'nudge', at: readTime(t), daily: true };
-    if (last.offer && words && (YES.test(t) || SAYS_YES.test(t))) return { kind: 'nudge', daily: true };
-    if (last.offer && words && (NO.test(t) || SAYS_NO.test(t))) return { no: true };
   } else if (last?.ask === 'nudge') {
     const daily = !!last.daily || saysDaily(t);
     const at = readTime(t);
@@ -155,7 +151,6 @@ export async function handleReading(user, asked, deps, before, last = null) {
   const urged = (b) => { state.challenged = true; return readOn(b); };
   // Reading nothing: here's what else he does.
   if (asked.no && last?.ask === 'start') return out(null, `${say(lang, 'No problem!')} ${say(lang, 'Reply "find" to look for a book, or "lend" to share yours.')}`);
-  if (asked.no && last?.offer) return out(urge ? urged(last) : null, `${say(lang, 'No problem!')} ${urge || ''}`.trim());
   if (asked.no) return last?.ask === 'own' && last.fresh && urge ? out(urged(last), urge) : out(null, say(lang, "OK, I'll leave it as it is."));
   const { kind, title = '', author = '' } = asked;
   // We read the photo wrong: forget that book.
@@ -164,7 +159,7 @@ export async function handleReading(user, asked, deps, before, last = null) {
     if (asked.wrong) return out({ ask: 'title', asked: { kind } }, say(lang, 'Which book? Tell me its title.'));
   }
   if (kind === 'stop_nudge') {
-    await deps.setNudge(user, null);
+    await deps.setNudge(user, NUDGE_OFF);
     return out(null, stoppedAsking(lang));
   }
   if (kind === 'no_reading') {
@@ -283,6 +278,11 @@ export async function handleReading(user, asked, deps, before, last = null) {
       r.finished_this_year > 1 && say(lang, "That's {count} books this year.", { count: r.finished_this_year }), freed);
   }
 
+  // He asks how it's going from two days on, unless they ever said anything about being asked.
+  if (deps.nudge && !(await deps.nudge(user))) {
+    const first = firstCheckIn(user, deps.now?.());
+    if (first) await deps.setNudge(user, first);
+  }
   const marked = r.marked && say(lang, "It's marked as reading on your shelf, so nobody asks for it.");
   // From a photo of a book that isn't on Shelf: it may belong on their shelf.
   const edition = !item.book_id && (asked.edition || (last?.id === item.id && last.edition)) || undefined;
@@ -297,20 +297,16 @@ export async function handleReading(user, asked, deps, before, last = null) {
   const atEnd = item.pages && item.page >= item.pages;
   if (r.gained > 0) state.cheers = (state.cheers || 0) + 1;
   const free = !total && !atEnd && !edition;
-  // Their book and page are in: offer to check in every day, once.
-  const offer = free && (fresh || r.gained > 0) && !!deps.nudge && !before.checkin_offered && !(await deps.nudge(user));
-  if (offer) state.checkin_offered = true;
-  const send = free && fresh && urge && !offer;
-  const bye = free && !send && !offer && seeOff(user, item.page, deps.now?.());
-  return out(send ? urged(here) : { ...here, ...(total ? { ask: 'total', page: item.page } : atEnd ? { ask: 'finish' } : edition ? { ask: 'own' } : offer ? { ask: 'nudge', daily: true, offer: true } : {}) },
+  const send = free && fresh && urge;
+  const bye = free && !send && seeOff(user, item.page, deps.now?.());
+  return out(send ? urged(here) : { ...here, ...(total ? { ask: 'total', page: item.page } : atEnd ? { ask: 'finish' } : edition ? { ask: 'own' } : {}) },
     r.gained > 0 && cheer(state.cheers - 1, r.gained, lang),
     `📖 ${place(item, lang)}`,
     [r.first_today && inARow(r.streak, lang), bye].filter(Boolean).join(' '),
     marked, total,
     atEnd && say(lang, 'Did you finish it?'),
     edition && !total && !atEnd && say(lang, 'Is it your own copy? I can put it on your shelf.'),
-    send && urge,
-    offer && say(lang, 'Would you like me to check in with you every day and ask how your reading went? Just say yes or no.'));
+    send && urge);
 }
 
 // "Add it to my library", in the caption of a photo of the book they're reading.
