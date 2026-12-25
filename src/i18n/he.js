@@ -671,7 +671,6 @@ export const messages = {
   "Delete this location?": "למחוק את המיקום?",
   "All books stored at this location will also be permanently deleted.": "כל הספרים שנמצאים במיקום הזה יימחקו גם הם לצמיתות.",
   "Delete Location": "מחיקת המיקום",
-  "Share": "שיתוף",
   "Your borrowing and lending activity.": "הספרים שהשאלתם ושלקחתם.",
   "Profile": "פרופיל",
   "Profile & settings": "פרופיל והגדרות",

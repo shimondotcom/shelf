@@ -3,7 +3,6 @@ import { useLocation } from "react-router-dom";
 import AppSidebar from "@/components/AppSidebar";
 import AppTopBar from "@/components/AppTopBar";
 import MobileTabBar from "@/components/MobileTabBar";
-import { FloatingDewey } from "@/components/TextDeweyLink";
 import { useAuth } from "@/lib/AuthContext";
 import { useOnReturn } from "@/hooks/useOnReturn";
 import { loadNavBadges } from "@/lib/navBadges";
@@ -39,7 +38,6 @@ export default function AppShell({ children }) {
         {showsSidebar && <AppTopBar />}
         {children}
       </div>
-      <FloatingDewey />
       <MobileTabBar />
     </>
   );

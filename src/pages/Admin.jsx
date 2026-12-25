@@ -9,7 +9,6 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, 
 import EmailTemplateEditor from "@/components/admin/EmailTemplateEditor";
 import WeeklyActivity from "@/components/admin/WeeklyActivity";
 import SortableUserTable from "@/components/admin/SortableUserTable";
-import LanguageToggle from "@/components/LanguageToggle";
 import { locale, t, tn } from "@/i18n";
 
 const TABS = ["Overview", "Users", "Libraries", "Books", "Activity", "Communications"];
@@ -126,7 +125,6 @@ export default function Admin() {
             <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
             <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">{t("Admin")}</span>
           </Link>
-          <LanguageToggle className="ms-auto" />
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={load} className="gap-1 text-muted-foreground">
               <RefreshCw className="w-3.5 h-3.5" /> <span className="hidden sm:inline">{t("Refresh")}</span>
