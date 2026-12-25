@@ -71,6 +71,18 @@ export async function handOverGroups(entities, userEmail) {
   for (const id of await mine(entities.LendingGroup, ['owner_email'], email)) await entities.LendingGroup.update(id, { owner_email: null, owner_name: null });
 }
 
+// Covers and pictures Dewey made from their photos (savePicture in server/agent/deps.js).
+export async function deleteDeweyPictures(bucket, user) {
+  const folder = `agent/${user.id}`;
+  for (;;) {
+    const { data, error } = await bucket.list(folder, { limit: 100 });
+    if (error) throw new Error(error.message);
+    if (!data.length) return;
+    const { data: gone, error: failed } = await bucket.remove(data.map((f) => `${folder}/${f.name}`));
+    if (failed || !gone?.length) throw new Error(failed?.message || 'Could not delete the pictures');
+  }
+}
+
 export async function deleteAccountData(entities, userEmail) {
   const email = normEmail(userEmail);
   if (!email) throw new Error('No email on this account');

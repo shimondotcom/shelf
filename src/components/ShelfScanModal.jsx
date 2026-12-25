@@ -97,7 +97,7 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
           title: guess.title || "",
           author: guess.author || "",
           description: "",
-          cover_image: "",
+          cover_image: r.cover_image || "",
           published_year: "",
           isbn: guess.isbn || "",
           matches: [],

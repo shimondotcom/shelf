@@ -5,7 +5,7 @@ process.env.SUPABASE_URL ||= 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
 await import('../server/client.js'); // the Deno.env shim the ported code reads
-const { deleteAccountData, endSubscription } = await import('../server/extra/accountData.js');
+const { deleteAccountData, deleteDeweyPictures, endSubscription } = await import('../server/extra/accountData.js');
 
 const matches = (row, q) => Object.entries(q).every(([k, v]) =>
   v?.$in ? v.$in.includes(row[k]) : v?.$regex ? String(row[k] || '').toLowerCase().includes(v.$regex) : row[k] === v);
@@ -67,6 +67,17 @@ const run = async (sub, stripe) => {
     .then(() => null, (e) => e);
   return { calls, error, status: sub.status };
 };
+
+test('the pictures Dewey made go too, however many', async () => {
+  let files = Array.from({ length: 130 }, (_, i) => `agent/u1/${i}.jpg`).concat('agent/u2/theirs.jpg');
+  const bucket = {
+    list: async (folder, { limit }) => ({ data: files.filter((f) => f.startsWith(`${folder}/`)).slice(0, limit).map((f) => ({ name: f.split('/').pop() })) }),
+    remove: async (paths) => { files = files.filter((f) => !paths.includes(f)); return { data: paths }; },
+  };
+  await deleteDeweyPictures(bucket, { id: 'u1' });
+  assert.deepEqual(files, ['agent/u2/theirs.jpg']);
+  await assert.rejects(deleteDeweyPictures({ ...bucket, list: async () => ({ error: { message: 'offline' } }) }, { id: 'u1' }));
+});
 
 test('a paid plan is cancelled in Stripe', async () => {
   assert.deepEqual(await run(plus(), async () => ({ status: 'canceled' })),

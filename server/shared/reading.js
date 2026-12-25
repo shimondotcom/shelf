@@ -66,9 +66,12 @@ async function saveReading(db, user, ask, now = /* @__PURE__ */ new Date()) {
   if (!row) {
     const title = text(book?.title || ask.title, 300);
     if (!title || action === "stop") return { status: 400, error: "Something went wrong. Please try again." };
-    row = { ...book ? fromBook(book) : { title, author: text(ask.author, 200), cover_image: /^https:\/\//.test(ask.cover_image || "") ? ask.cover_image : "", pages: whole(ask.pages) } };
+    row = { ...book ? fromBook(book) : { title, author: text(ask.author, 200), cover_image: "", pages: whole(ask.pages) } };
   }
   const patch = { read_at: at };
+  const cover = /^https:\/\//.test(ask.cover_image || "") ? ask.cover_image : "";
+  if (cover && !row.cover_image) Object.assign(patch, { cover_image: cover });
+  if (cover && own && !book.cover_image) await db.Book.update(book.id, { cover_image: cover });
   if (row.id && !row.book_id && book) Object.assign(patch, { book_id: book.id });
   const before = row.page || 0;
   let pages = whole(ask.pages) || row.pages || null;

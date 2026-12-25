@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { identifyBooks, crop, annotate } from './vision.js';
 import { interpretReply, classifyMessage } from './interpret.js';
 import { titlesAgree, isOnShelf } from './conversation.js';
+import { findCover, frontCover } from './covers.js';
 import { transcribeAudio } from '../llm.js';
 import { usePhotoScans } from '../shared/plans.js';
 import { inviteDeps } from './inviteDeps.js';
@@ -82,6 +83,14 @@ function toBookData(libraryId, b) {
   return data;
 }
 
+// Pictures Dewey makes go in the person's own folder, which is deleted with their account.
+async function savePicture(user, jpeg, prefix = '') {
+  const path = `agent/${user.id}/${prefix}${randomUUID()}.jpg`;
+  const { error } = await admin.storage.from('covers').upload(path, jpeg, { contentType: 'image/jpeg' });
+  if (error) throw error;
+  return admin.storage.from('covers').getPublicUrl(path).data.publicUrl;
+}
+
 export const shelfDeps = {
   ...inviteDeps(db),
   ...taskDeps(db),
@@ -105,23 +114,28 @@ export const shelfDeps = {
       invokeFunction('lookupBook', { isbn }, { actorEmail: user.email }).then((r) => r.data).catch(() => ({ found: false }))));
   },
 
-  // Cut one book out of the photo and store it as its cover.
+  // A cover for a book the catalogue has no picture of: another edition's, or the front
+  // cover from their photo of it (`image`, only when it shows this one book). '' when neither.
+  async coverFor(user, book, image) {
+    try {
+      const found = await findCover(user, book, shelfDeps.lookup);
+      if (found || !image) return found;
+      const jpeg = await frontCover(image.data);
+      return jpeg ? await savePicture(user, jpeg) : '';
+    } catch (e) {
+      console.error('agent coverFor', e.message);
+      return '';
+    }
+  },
+
   // Their photo with the books we're asking about marked, as a public URL.
   async markPhoto(image, marks, user) {
     const jpeg = await annotate(image.data, marks);
-    const path = `agent/${user.id}/marked-${randomUUID()}.jpg`;
-    const { error } = await admin.storage.from('covers').upload(path, jpeg, { contentType: 'image/jpeg' });
-    if (error) throw error;
-    return admin.storage.from('covers').getPublicUrl(path).data.publicUrl;
+    return savePicture(user, jpeg, 'marked-');
   },
 
-  async cropCover(image, box, user) {
-    const jpeg = await crop(image.data, box, 800);
-    const path = `agent/${user.id}/${randomUUID()}.jpg`;
-    const { error } = await admin.storage.from('covers').upload(path, jpeg, { contentType: 'image/jpeg' });
-    if (error) throw error;
-    return admin.storage.from('covers').getPublicUrl(path).data.publicUrl;
-  },
+  // One book cut out of the photo, to ask about it.
+  cropCover: async (image, box, user) => savePicture(user, await crop(image.data, box, 800)),
 
   // A book added from its photo alone, now matched in the catalogue: fill it in.
   async updateBook(id, b) {
