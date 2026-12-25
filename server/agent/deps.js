@@ -21,6 +21,7 @@ import { pickBooks } from './recommend.js';
 import { inCatalogue, searchBeyond } from './beyond.js';
 import { byTitle } from './tasks.js';
 import { learnRow, scrub } from './learn.js';
+import { REMEMBERED } from './memory.js';
 import { ownPlace, saveArea } from '../shared/area.js';
 import { areFriends, currencyFor, depositsEnabled, money } from '../shared/deposits.js';
 
@@ -164,8 +165,8 @@ export const shelfDeps = {
     const rows = await db.DeweyEvent.filter({ kind: 'suggestion' }, '-created_date', 300);
     return [...new Set(rows.map((r) => r.wanted).filter(Boolean))].slice(0, 60);
   },
-  pickBooks: (text, books, lang) => pickBooks(text, books, lang),
-  beyond: async (user, text, talk) => inCatalogue(await searchBeyond(text, { lang: user.lang, talk }), (queries) => shelfDeps.lookup(queries, user)),
+  pickBooks: (text, books, lang, memory) => pickBooks(text, books, lang, { memory }),
+  beyond: async (user, text, talk, memory) => inCatalogue(await searchBeyond(text, { lang: user.lang, talk, memory }), (queries) => shelfDeps.lookup(queries, user)),
 
   // Books they asked Dewey to look out for (wishes.js).
   wishes: (user) => db.BookWish.filter({ user_email: user.email.toLowerCase(), found_at: null }, '-created_date', 200),
@@ -281,6 +282,10 @@ export const shelfDeps = {
   async saveState(user, state) {
     await db.User.update(user.id, { agent_state: state });
   },
+
+  // Every chat they've had with him, newest first (memory.js), and forgetting them.
+  history: (user) => db.DeweyEvent.filter({ user_email: user.email.toLowerCase(), kind: { $in: REMEMBERED } }, '-created_date', 5000),
+  forgetChats: (user) => db.DeweyEvent.deleteMany({ user_email: user.email.toLowerCase() }),
 
   // The message ({ said, kind }) that he answered with `reply`, a message of his they swiped on.
   async askedBefore(user, reply) {
