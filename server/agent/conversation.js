@@ -39,7 +39,7 @@ import { askedFor, handleFind, readOffer, handleOffer } from './find.js';
 import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
-import { READING, OPENER, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
+import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
 import { readCommand, handleCommand, inviteNudge } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
 import { handleRecommend } from './recommend.js';
@@ -481,7 +481,7 @@ export const MENU = [
 ];
 const menuChoice = (said, payload) => (MENU.find((m) => m.id === payload) || MENU.find((m) => m.re.test(said)))?.id || null;
 
-// The first message: who he is, and one question. Their page comes next (reading.js).
+// Someone's first message: who he is, and one question. After that, greetAgain. Their page comes next (reading.js).
 const welcome = (lang) => [
   say(lang, "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books."),
   say(lang, OPENER),
@@ -701,6 +701,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (onReading) out = await handleReading(user, onReading, deps, state, lastRead);
   else if (doing) out = await doing();
   else if (command) out = await handleCommand(user, command, deps, state, { isNew });
+  else if (!isNew && state.updated_at && GREETING.test(said) && !state.pending?.length && !images.length && !wanted) out = await greetAgain(user, deps, state);
   else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state: { ...state, reading: { ask: 'start' } }, kind: 'hello', replies: [welcome(lang)] };
   else if (images.length) {
     const quota = deps.usePhotoScans ? await deps.usePhotoScans(user, images.length) : { ok: true };
@@ -713,7 +714,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (wanted) out = await handleFind(user, wanted, deps, state);
   else if (WANTS_LINK.test(said) && deps.signInLink) {
     out = { state, kind: 'link', replies: [say(lang, "Here's your shelf on the web (the link signs you in, so don't share it): {url}", { url: await deps.signInLink(user) })] };
-  } else if (emoji) out = { state: { ...state, reading: lastRead?.challenge ? lastRead : null }, kind: 'thanks', replies: [emoji] };
+  } else if (emoji) out = { state: { ...state, reading: lastRead?.challenge || lastRead?.ask === 'page' ? lastRead : null }, kind: 'thanks', replies: [emoji] };
   else if (said && (state.pending?.length || state.recent_dupes?.length)) out = await handleConfirmation(user, written, deps, state);
   else if (audio && !heard) out = { state, kind: 'unheard', replies: [say(lang, "Sorry, I couldn't make out that voice note. Try again, or type it.")] };
   else if (!said || HELP.test(said)) out = { state, kind: 'help', replies: [help(lang, !!deps.doTask)] };

@@ -15,7 +15,7 @@
 //   undoJoin, removeFriend, leaveGroup, people, bookPageLink (all the covers on a web page),
 //   and signInLink for the plan page.
 import { readJoinCode } from '../shared/invites.js';
-import { OPENER } from './reading.js';
+import { OPENER, firstName } from './reading.js';
 import { cleanAuthor } from './conversation.js';
 import { say, sayN } from './lang.js';
 
@@ -87,7 +87,7 @@ async function join(user, code, isNew, deps, state) {
   const { lang } = user;
   const r = await deps.joinByCode(user, code);
   const name = say(lang, r.name || '');
-  const hello = isNew ? say(lang, "Hi{name}, I'm Dewey 🤓, your Shelf librarian.", { name: user.full_name ? ` ${user.full_name.split(' ')[0]}` : '' }) : '';
+  const hello = isNew ? say(lang, "Hi{name}, I'm Dewey 🤓, your Shelf librarian.", { name: firstName(user) }) : '';
   const parts = (...p) => p.filter(Boolean).join('\n\n');
   if (r.kind === 'self') return { state, replies: [say(lang, "That's your own invite link 🙂 Forward it to a friend, and you'll be connected when they press send.")] };
   if (r.kind === 'removed') return { state, replies: [parts(hello, say(lang, "You can't join {name} with this link. Ask one of its admins to add you.", { name }))] };

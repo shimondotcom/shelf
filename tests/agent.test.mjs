@@ -394,7 +394,7 @@ test('Dewey answers in the language of the message', async () => {
   const en = await handleMessage({ user, text: 'anyone have Piranesi?' }, deps);
   assert.match(en.replies[0], /has Piranesi\. Want me to ask/);
   const hello = await handleMessage({ user: { ...user, locale: 'he' }, text: 'Hi Dewey' }, deps);
-  assert.match(hello.replies[0], /^Hi, I'm Dewey/);
+  assert.match(hello.replies[0], /^Hi Dana! 🤓/);
 });
 
 test('Hebrew replies to the unsure list', () => {

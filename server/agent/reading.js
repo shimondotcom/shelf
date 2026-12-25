@@ -46,6 +46,23 @@ const HOUR = 3600000;
 const short = (t) => String(t).split(':')[0].trim();
 const lines = (...l) => l.filter(Boolean).join('\n');
 
+// " Dana", for after "Hi", or nothing: some WhatsApp names are a number, an address or an emoji.
+export function firstName(user) {
+  const [name = ''] = String(user.full_name || '').trim().split(/\s+/);
+  return /\p{L}/u.test(name) && !/[\d@]/.test(name) ? ` ${name}` : '';
+}
+
+// "Hi" from someone he has talked with before: he picks up at their book, or asks for one.
+export async function greetAgain(user, deps, state) {
+  const { lang } = user;
+  const { reading = [] } = deps.reading ? await deps.reading(user).catch((e) => { console.error('agent greet', e.message); return {}; }) : {};
+  const [b] = reading;
+  const hi = say(lang, 'Hi{name}! 🤓', { name: firstName(user) });
+  if (!b) return { kind: 'hello', state: { ...state, opener_due: false, reading: { ask: 'start' } }, replies: [`${hi} ${say(lang, OPENER)}`] };
+  const words = [hi, say(lang, "How's {title} going?", { title: short(b.title) }), b.page ? say(lang, 'You were on page {page}.', { page: b.page }) : say(lang, 'What page are you on?')];
+  return { kind: 'hello', state: { ...state, reading: { id: b.id, book_id: b.book_id, ask: 'page', at: Date.now() } }, replies: [words.join(' ')] };
+}
+
 // A short answer about their book, or null. `last` is state.reading: what was asked, or
 // just the book we last talked about. `other`: it already means something else.
 export function readReading(text, last, other = false, now = Date.now()) {

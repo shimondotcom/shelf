@@ -9,7 +9,7 @@ process.env.SUPABASE_ANON_KEY ||= 'test';
 const { listReading, saveReading, streakOf, dayOf } = await import('../server/shared/reading.js');
 const { handleMessage } = await import('../server/agent/conversation.js');
 const { nudgeDay, saysDaily, readTime, sureZone, weekDay, zoneAt } = await import('../server/shared/nudges.js');
-const { readReading } = await import('../server/agent/reading.js');
+const { readReading, firstName } = await import('../server/agent/reading.js');
 const { alertCommand } = await import('../server/agent/alerts.js');
 const { toEnglish } = await import('../server/agent/words.js');
 const { REPLIES } = await import('../server/agent/lang.js');
@@ -196,6 +196,19 @@ test('the photo with its page, a wrong guess, and shelf photos', async () => {
   // Without the question or a caption, a photo is still for the shelf.
   await c.say('nothing');
   assert.match(await c.say('', {}, c.photo(['Dune'])), /^✓ Added Dune\./);
+});
+
+test('"hi" from someone Dewey knows: their name and their book, not who he is again', async () => {
+  const c = chat([], 'en', { ...ME, full_name: 'Dana Levi' });
+  assert.match(await c.say('hi'), /^Hi, I'm Dewey/);
+  assert.equal(await c.say('hi'), 'Hi Dana! 🤓 What book are you reading? Text me the title or a photo.');
+  assert.match(await c.say('Dune'), /What page are you on\?$/);
+  assert.equal(await c.say('hey dewey'), "Hi Dana! 🤓 How's Dune going? What page are you on?");
+  await c.say('40');
+  assert.equal(await c.say('hi'), "Hi Dana! 🤓 How's Dune going? You were on page 40.");
+  assert.equal(await c.say('good'), '👍');
+  assert.match(await c.say('60'), /Dune: page 60 of 600/);
+  for (const full_name of ['', null, '+972541234567', 'wa-1@phone.shelf.is', '🌸']) assert.equal(firstName({ full_name }), '');
 });
 
 test('answering the opening question in words', async () => {
