@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { X, Loader2 } from "lucide-react";
+import { useBackToClose } from "@/hooks/useBackToClose";
 import { t } from "@/i18n";
 
 export default function BarcodeScanner({ onScanned, onClose }) {
+  useBackToClose(onClose);
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const readerRef = useRef(null);

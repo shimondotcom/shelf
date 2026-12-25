@@ -20,6 +20,7 @@ globalThis.fetch = async (input, init = {}) => {
     const role = decodeURIComponent(url).includes('admin@example.com') ? 'admin' : 'user';
     return json([{ id: role, email: `${role}@example.com`, role }]);
   }
+  if (url.includes('/rest/v1/users') && /[?&]id=eq\.admin\b/.test(url)) return json([{ id: 'admin', email: 'admin@example.com', role: 'admin' }]);
   return json([]);
 };
 
@@ -42,4 +43,18 @@ test('templated emails cannot be sent from a browser, even by an admin', async (
     assert.equal((await call('sendTemplatedEmail', token, body)).status, 404);
   }
   assert.equal(emails.length, 0);
+});
+
+test('the page for testing Dewey is for admins only', async () => {
+  const sim = await import('../api/agent/sim.js');
+  const request = (method, token) => new Request('https://shelf.test/api/agent/sim', {
+    method,
+    headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) },
+    ...(method === 'POST' && { body: JSON.stringify({ reset: true }) }),
+  });
+  for (const method of ['GET', 'POST']) {
+    assert.equal((await sim[method](request(method))).status, 401);
+    assert.equal((await sim[method](request(method, 'user'))).status, 403);
+    assert.equal((await sim[method](request(method, 'admin'))).status, 200);
+  }
 });
