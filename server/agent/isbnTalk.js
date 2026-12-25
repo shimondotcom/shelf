@@ -100,7 +100,7 @@ export async function handleIsbn(user, asked, deps, state, last) {
   if (book && (!match || titlesAgree(match.title, book.title))) return giveIsbn(user, last, book, isbn, match, null, deps, state);
   if (!match) return whichBook(user, isbn, state);
   // The answer to "What book are you reading?"
-  if (deps.reading && ['start', 'photo', 'title'].includes(last?.ask) && [undefined, 'reading'].includes(last.asked?.kind)) {
+  if (deps.reading && ['start', 'title'].includes(last?.ask) && [undefined, 'reading'].includes(last.asked?.kind)) {
     return handleReading(user, { kind: 'reading', page: last.asked?.page, title: match.title, author: match.author, edition: match }, deps, state, last);
   }
   const mine = deps.existingBooks ? findOnShelf(match, await deps.existingBooks(user)) : null;

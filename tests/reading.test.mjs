@@ -176,7 +176,7 @@ test('numbers and "finished" mean something else when nobody is reading', async 
 
 test('starting with a photo of the book', async () => {
   const c = chat([]);
-  assert.match((await c.say('Hi')).text, /What book are you reading\? Send me a photo/);
+  assert.match(await c.say('Hi'), /What book are you reading\? Text me the title or a photo\.$/);
   assert.equal(await c.say('', {}, c.photo(['Dune'])), "📖 You're reading Dune. What page are you on?");
   assert.equal(await c.say('150'), '📖 Dune: page 150 of 600 (25%)\nIs it your own copy? I can put it on your shelf.');
   assert.equal(await c.say('yes'), "✓ Added Dune.\nIt's marked as reading on your shelf, so nobody asks for it.\nNow read for 5 minutes and tell me what page you get to.");
@@ -198,14 +198,6 @@ test('the photo with its page, a wrong guess, and shelf photos', async () => {
   assert.match(await c.say('', {}, c.photo(['Dune'])), /^✓ Added Dune\./);
 });
 
-test('after an invite link, a photo is the book they read and a number is still a pick', async () => {
-  assert.equal(readReading('2', { ask: 'photo' }), null);
-  assert.equal(readReading('Dune', { ask: 'photo' }), null);
-  const c = chat([]);
-  c.start('photo');
-  assert.match(await c.say('page 60', {}, c.photo(['Dune'])), /^📖 Dune: page 60/);
-});
-
 test('answering the opening question in words', async () => {
   const c = chat([]);
   c.start();
@@ -213,7 +205,7 @@ test('answering the opening question in words', async () => {
   c.start();
   assert.match(await c.say('Dune, page 60', { intent: 'reading', title: 'Dune', page: 60 }), /^📖 Dune: page 60/);
   c.start();
-  assert.equal(await c.say('nothing'), "OK, I'll leave it as it is.");
+  assert.match(await c.say('nothing'), /^No problem! Reply "find"/);
 });
 
 const SAID = {

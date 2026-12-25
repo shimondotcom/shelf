@@ -110,10 +110,13 @@ test('a friend link connects a new person and links to every book', async () => 
   assert.match(r[0], /all 6 books you can borrow from Sam: https:\/\/shelf\.is\/s\/\w{12}\n/);
   assert.doesNotMatch(r[0], /1\. |more/);
   assert.equal(r.length, 1);
-  assert.match(r[0], /What book are you reading\? Send me a photo of it and tell me what page you're on\.$/);
+  assert.match(r[0], /The link is just for you\.$/); // the opening question waits
   assert.equal(db.Connection.rows.length, 1);
   assert.equal(db.Notification.rows[0].recipient_email, 'sam@x.com');
   assert.match((await say('dana', 'Sam 5'))[0], /Sam has Sam 5\. Want me to ask/); // a bare title
+  const yes = await say('dana', 'yes');
+  assert.match(yes[0], /^✓ Asked Sam for Sam 5[^]*\n\nWhat book are you reading\? Text me the title or a photo\.$/);
+  assert.doesNotMatch((await say('dana', 'no'))[0], /What book/);
 
   assert.match((await say('dana', 'join samsam22'))[0], /already connected/); // links sent earlier
   assert.doesNotMatch((await say('dana', 'how does this work?'))[0], /Want me to ask/);
@@ -126,7 +129,7 @@ test('a friend with no books yet: no link', async () => {
   const { db, say } = world();
   db.Book.rows.length = 0;
   const r = await say('dana', 'Join SAMSAM22', { isNew: true });
-  assert.match(r[0], /Sam hasn't added any books yet/);
+  assert.match(r[0], /Sam hasn't added any books yet[^]*What book are you reading\?/);
   assert.doesNotMatch(r[0], /https?:/);
 });
 

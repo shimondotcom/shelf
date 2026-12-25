@@ -188,46 +188,10 @@ export const TEMPLATES = {
     pt: "✓ Eu disse a {{1}} que sim. Depois de entregar \"{{2}}\", toque abaixo e eu marco como emprestado.",
     zh: "✓ 我已告诉 {{1}} 你同意了。把《{{2}}》交给对方后，点下面的按钮，我会标记为已借出。",
   },
-  // Dewey's first message: what Shelf is, and two choices (server/agent/conversation.js).
-  welcome: {
-    version: 2,
-    sessionOnly: true,
-    samples: [],
-    buttons: [["dewey:find", { en: "Find a book", he: "למצוא ספר", ar: "البحث عن كتاب", es: "Buscar un libro", fr: "Chercher un livre", de: "Buch suchen", hi: "किताब खोजें", pt: "Buscar um livro", zh: "找一本书" }], ["dewey:lend", { en: "Lend my books", he: "להשאיל ספרים", ar: "إعارة كتبي", es: "Prestar mis libros", fr: "Prêter mes livres", de: "Bücher verleihen", hi: "किताबें उधार दें", pt: "Emprestar livros", zh: "借出我的书" }]],
-    en: "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.",
-    he: "היי, אני דיואי 🤓, הספרן של Shelf. אני זוכר באיזה עמוד אתם בכל ספר, ועוזר לחברים ולקבוצות לשאול ספרים זה מזה. איזה ספר אתם קוראים? שלחו לי תמונה שלו וכתבו לי באיזה עמוד אתם.",
-    ar: "مرحبًا، أنا ديوي 🤓، أمين مكتبة Shelf. أتذكر صفحتك في كل كتاب، وأساعد الأصدقاء والمجموعات على استعارة الكتب بعضهم من بعض. ما الكتاب الذي تقرؤه؟ أرسل لي صورة له وأخبرني في أي صفحة أنت.",
-    es: "Hola, soy Dewey 🤓, el bibliotecario de Shelf. Recuerdo en qué página vas de cada libro y ayudo a amigos y grupos a prestarse libros. ¿Qué libro estás leyendo? Mándame una foto y dime en qué página vas.",
-    fr: "Bonjour, je suis Dewey 🤓, le bibliothécaire de Shelf. Je retiens votre page dans chaque livre et j'aide amis et groupes à se prêter leurs livres. Quel livre lisez-vous ? Envoyez-m'en une photo et dites-moi à quelle page vous êtes.",
-    de: "Hallo, ich bin Dewey 🤓, der Bibliothekar von Shelf. Ich merke mir deine Seite in jedem Buch und helfe Freunden und Gruppen, sich gegenseitig Bücher zu leihen. Welches Buch liest du gerade? Schick mir ein Foto davon und sag mir, auf welcher Seite du bist.",
-    hi: "नमस्ते, मैं ड्यूई 🤓 हूँ, Shelf का लाइब्रेरियन। मैं याद रखता हूँ कि आप हर किताब में किस पेज पर हैं, और दोस्तों व समूहों को एक-दूसरे की किताबें उधार लेने में मदद करता हूँ। आप कौन सी किताब पढ़ रहे हैं? मुझे उसकी फ़ोटो भेजिए और बताइए कि आप किस पेज पर हैं।",
-    pt: "Oi, eu sou o Dewey 🤓, o bibliotecário do Shelf. Eu lembro em que página você está em cada livro e ajudo amigos e grupos a emprestar livros uns aos outros. Que livro você está lendo? Me mande uma foto dele e diga em que página está.",
-    zh: "你好，我是 Dewey 🤓，Shelf 的图书管理员。我会记住你每本书读到第几页，也帮朋友和群组互相借书。你在读什么书？拍张照片发给我，再告诉我读到第几页。",
-  },
 };
 
-// The welcome with what people are told once (fullNotice in server/agent/alerts.js), so a
-// first hello gets one message. Raise NOTICE_VERSION when the notice changes.
-const NOTICE_VERSION = 1;
-const NOTICE = {
-  en: "I'll message you here about borrow requests and due dates. Text STOP to turn that off.\n\nI keep our chats, with no time limit, so the Shelf team can improve me. They're deleted if you ask us or delete your account. More: {page}",
-  he: "אכתוב לכם כאן כשמבקשים מכם ספר וכשצריך להחזיר. כדי להפסיק, כתבו \"עצור\".\n\nאני שומר את השיחות שלנו ללא הגבלת זמן, כדי שצוות Shelf יוכל לשפר אותי. הן יימחקו אם תבקשו מאיתנו או תמחקו את החשבון. עוד על זה: {page}",
-  ar: "سأراسلك هنا بشأن طلبات الاستعارة ومواعيد الإرجاع. اكتب \"توقف\" لإيقاف ذلك.\n\nأحتفظ بمحادثاتنا دون حد زمني كي يتمكن فريق Shelf من تحسيني. تُحذف إذا طلبت منا ذلك أو حذفت حسابك. المزيد: {page}",
-  es: "Te escribiré por aquí sobre solicitudes de préstamo y fechas de devolución. Escribe STOP para desactivarlo.\n\nGuardo nuestras conversaciones sin límite de tiempo para que el equipo de Shelf pueda mejorarme. Se borran si nos lo pides o eliminas tu cuenta. Más información: {page}",
-  fr: "Je vous écrirai ici pour les demandes d'emprunt et les dates de retour. Écrivez STOP pour désactiver ces messages.\n\nJe garde nos conversations sans limite de durée pour que l'équipe de Shelf puisse m'améliorer. Elles sont supprimées si vous nous le demandez ou supprimez votre compte. En savoir plus : {page}",
-  de: "Ich schreibe dir hier, wenn es um Leihanfragen und Rückgabetermine geht. Schreib STOP, um das auszuschalten.\n\nIch speichere unsere Chats ohne zeitliche Begrenzung, damit das Shelf-Team mich verbessern kann. Sie werden gelöscht, wenn du uns darum bittest oder dein Konto löschst. Mehr dazu: {page}",
-  hi: "उधार के अनुरोधों और लौटाने की तारीख़ों के बारे में मैं आपको यहाँ लिखूँगा। इसे बंद करने के लिए STOP लिखें।\n\nमैं हमारी बातचीत बिना किसी समय-सीमा के रखता हूँ, ताकि Shelf की टीम मुझे बेहतर बना सके। अगर आप हमसे कहते हैं या अपना खाता मिटाते हैं, तो इसे मिटा दिया जाता है। और जानें: {page}",
-  pt: "Vou escrever aqui sobre pedidos de empréstimo e datas de devolução. Escreva STOP para desativar.\n\nGuardo nossas conversas sem limite de tempo para que a equipe do Shelf possa me melhorar. Elas são apagadas se você nos pedir ou excluir sua conta. Saiba mais: {page}",
-  zh: "有人向你借书或书该还时，我会在这里告诉你。发 STOP 就能关闭。\n\n我会无限期保存我们的聊天，以便 Shelf 团队改进我。如果你向我们提出要求或删除账号，这些聊天会被删除。了解更多：{page}",
-};
-TEMPLATES.welcome_notice = {
-  ...TEMPLATES.welcome,
-  version: `${TEMPLATES.welcome.version}_${NOTICE_VERSION}`,
-  ...Object.fromEntries(Object.entries(NOTICE).map(([lang, text]) => [lang, `${TEMPLATES.welcome[lang]}\n\n${text}`])),
-};
-
-// The languages every template is written in, submitted to Meta one by one. The two
-// session-only templates need no approval, so they're in all of Shelf's languages.
+// The languages every template is written in, submitted to Meta one by one. The
+// session-only template needs no approval, so it's in all of Shelf's languages.
 export const LANGS = ["en", "he"];
 const META_LANG = { pt: "pt_BR", zh: "zh_CN" };
 export const templateName = (kind, lang) => `shelf_${kind}_${lang}_v${TEMPLATES[kind].version}`;

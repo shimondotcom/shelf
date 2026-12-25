@@ -160,11 +160,10 @@ async function sayOnce(id, contact, entities) {
   }
 }
 
-// The notice in full, as people hear it with their first message.
+// Two short sentences under someone's first reply. The Privacy page has the rest.
 const PAGE = `${APP_URL.replace(/^https?:\/\//, '')}/privacy`; // no https://, so WhatsApp doesn't add a card
 const alertsText = (lang) => say(lang, "I'll message you here about borrow requests and due dates. Text STOP to turn that off.");
-const keepsText = (lang) => say(lang, "I keep our chats, with no time limit, so the Shelf team can improve me. They're deleted if you ask us or delete your account. More: {page}", { page: PAGE });
-export const fullNotice = (lang) => `${alertsText(lang)}\n\n${keepsText(lang)}`;
+const keepsText = (lang) => say(lang, "I keep our chats so the Shelf team can improve me. More: {page}", { page: PAGE });
 
 export async function firstNotice(contact, user, { entities = db } = {}) {
   const channel = alertChannel(user);
@@ -174,7 +173,7 @@ export async function firstNotice(contact, user, { entities = db } = {}) {
   return [
     alerts && [alertsText(contact.lang), channel === 'both' && choice(contact.lang)].filter(Boolean).join(' '),
     keeps && keepsText(contact.lang),
-  ].filter(Boolean).join('\n\n') || null;
+  ].filter(Boolean).join(' ') || null;
 }
 
 // Puts the notice in one of the replies, so it isn't one more message. WhatsApp allows
@@ -183,15 +182,9 @@ export function withNotice(replies, notice) {
   if (!notice) return replies;
   // A message to forward (an invite link) goes out as it is; the one before it explains it.
   const plain = (r) => typeof r === 'string' && !r.includes('/join/');
-  const at = replies.length - 1 - [...replies].reverse().findIndex((r) => plain(r) || (r.text && !r.template));
+  const at = replies.length - 1 - [...replies].reverse().findIndex((r) => plain(r) || r.text);
   const reply = replies[at];
   const put = (r) => replies.map((old, i) => (i === at ? r : old));
-  const last = replies.at(-1);
-  // The welcome is a template, which can't be added to, so there's one with the notice in it.
-  if (last?.template?.kind === 'welcome' && notice === fullNotice(last.template.lang)) {
-    const add = (s) => `${s}\n\n${notice}`;
-    return [...replies.slice(0, -1), { ...last, text: add(last.text), fallback: add(last.fallback), template: { ...last.template, kind: 'welcome_notice' } }];
-  }
   if (typeof reply === 'string' && reply.length + notice.length < 1500) return put(`${reply}\n\n${notice}`);
   if (reply?.text && reply.text.length + notice.length < 1000) return put({ ...reply, text: `${reply.text}\n\n${notice}` });
   return [...replies, notice];

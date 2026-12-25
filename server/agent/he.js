@@ -37,10 +37,8 @@ export const HE = {
   '{titles} and {count} more': '{titles} ועוד {count}',
   '{title} is already on your shelf.': "{title} כבר נמצא על המדף שלכם.",
   '{title} is already on your shelf, and now it has a cover too.': "{title} כבר נמצא על המדף שלכם, ועכשיו יש לו גם כריכה.",
-  // conversation.js: welcome and its two choices
-  "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books. What book are you reading? Send me a photo of it and tell me what page you're on.": "היי, אני דיואי 🤓, הספרן של Shelf. אני זוכר באיזה עמוד אתם בכל ספר, ועוזר לחברים ולקבוצות לשאול ספרים זה מזה. איזה ספר אתם קוראים? שלחו לי תמונה שלו וכתבו לי באיזה עמוד אתם.",
-  'Find a book': 'למצוא ספר',
-  'Lend my books': 'להשאיל ספרים',
+  // conversation.js: welcome, "find" and "lend"
+  "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "היי, אני דיואי 🤓, הספרן של Shelf. אני זוכר באיזה עמוד אתם בכל ספר, ועוזר לחברים ולקבוצות לשאול ספרים זה מזה.",
   'Reply "find" to look for a book, or "lend" to share yours.': 'ענו "למצוא ספר" כדי לחפש ספר, או "להשאיל ספרים" כדי לשתף את שלכם.',
   "Lay about 6 books face down so the backs show the barcodes, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": 'הניחו כ-6 ספרים הפוכים, כך שרואים את הברקודים שעל הגב, ושלחו לי תמונה (ב-HD). אוסיף אותם למדף שלכם, וחברים וקבוצות יוכלו לבקש לשאול אותם. בכל פעם אתם מחליטים אם לאשר.',
   "Tell me a title or an author, and I'll see who has it.": 'כתבו לי שם של ספר או של סופר, ואבדוק למי יש אותו.',
@@ -75,7 +73,6 @@ export const HE = {
   "Sorry, I couldn't send that: {error}": 'סליחה, לא הצלחתי לשלוח את זה: {error}',
   // invite.js
   'Text "books" to see what you can borrow, "invite" to add friends, or "start a group for" and a name for a whole group chat.': 'כתבו "ספרים" כדי לראות מה אפשר לקחת, "להזמין" כדי לצרף חברים, או "לפתוח קבוצה בשם" ואת השם בשביל קבוצת וואטסאפ שלמה.',
-  'To share your own books, lay about 6 face down so the barcodes show, and send me a photo (in HD).': 'כדי לשתף את הספרים שלכם, הניחו כ-6 ספרים הפוכים, כך שרואים את הברקודים, ושלחו לי תמונה (ב-HD).',
   'Reply with a number and I\'ll ask to borrow it, or "more" for {count} more.': 'ענו עם מספר ואבקש אותו בשבילכם, או "עוד" כדי לראות את השאר ({count}).',
   'Hi{name}, I\'m Dewey 🤓, your Shelf librarian.': 'היי{name}, אני דיואי 🤓, הספרן של Shelf.',
   'That\'s your own invite link 🙂 Forward it to a friend, and you\'ll be connected when they press send.': 'זה קישור ההזמנה שלכם 🙂 העבירו אותו לחברים, ותהיו מחוברים כשהם ישלחו את ההודעה.',
@@ -87,7 +84,7 @@ export const HE = {
   '📚 Here are all {count} books you can borrow from {name}: {url}': '📚 אלה כל הספרים ({count}) שאפשר לקחת מ{name}: {url}',
   "📚 Here's the book you can borrow: {url}": '📚 זה הספר שאפשר לקחת: {url}',
   '📚 Here are all {count} books you can borrow: {url}': '📚 אלה כל הספרים ({count}) שאפשר לקחת: {url}',
-  "Tap a book there, or just text me a title, and I'll ask for it for you. The link is only for you.": 'לחצו שם על ספר, או פשוט כתבו לי שם של ספר, ואבקש אותו בשבילכם. הקישור רק בשבילכם.',
+  "Tap one to ask for it, or text me its title. The link is just for you.": "לחצו על ספר כדי לבקש אותו, או כתבו לי את שמו. הקישור רק בשבילכם.",
   'Or see all {count} with their covers: {url}': 'או לראות את כל הספרים ({count}) עם הכריכות: {url}',
   '{name} hasn\'t added any books yet. Text me "books" any time to check again.': 'אצל {name} עדיין אין ספרים. כתבו לי "ספרים" מתי שתרצו כדי לבדוק שוב.',
   'You\'re already in {name}.': 'אתם כבר בקבוצה {name}.',
@@ -158,7 +155,7 @@ export const HE = {
 
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "אכתוב לכם כאן כשמבקשים מכם ספר וכשצריך להחזיר. כדי להפסיק, כתבו \"עצור\".",
-  "I keep our chats, with no time limit, so the Shelf team can improve me. They're deleted if you ask us or delete your account. More: {page}": "אני שומר את השיחות שלנו ללא הגבלת זמן, כדי שצוות Shelf יוכל לשפר אותי. הן יימחקו אם תבקשו מאיתנו או תמחקו את החשבון. עוד על זה: {page}",
+  "I keep our chats so the Shelf team can improve me. More: {page}": "אני שומר את השיחות שלנו כדי שצוות Shelf יוכל לשפר אותי. עוד על זה: {page}",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'בסדר, לא אכתוב יותר ביוזמתי. תמיד אפשר לכתוב לי. כדי לחזור לקבל עדכונים כתבו "התחל".',
   'Alerts are back on. I\'ll message you about borrow requests and due dates. Text STOP to turn them off.': 'העדכונים חזרו לפעול. אכתוב לכם על בקשות השאלה ועל מועדי החזרה. כדי להפסיק, כתבו "עצור".',
   '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.': '✓ הודעתי ל-{name} שאישרתם. אחרי שתמסרו את הספר, לחצו "מסרתי את הספר" בעמוד "בהשאלה" ב-Shelf.',
@@ -272,7 +269,8 @@ export const HE = {
   "How many pages does it have?": "כמה עמודים יש בו?",
   "Did you finish it?": "סיימתם אותו?",
   "Is it your own copy? I can put it on your shelf.": "זה העותק שלכם? אני יכול להוסיף אותו למדף שלכם.",
-  "What book are you reading? Send me a photo of it and tell me what page you're on.": "איזה ספר אתם קוראים? שלחו לי תמונה שלו וכתבו לי באיזה עמוד אתם.",
+  "What book are you reading? Text me the title or a photo.": "איזה ספר אתם קוראים? כתבו לי את השם או שלחו תמונה.",
+  "No problem!": "אין בעיה!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ אתם ו-{name} חברים עכשיו, ואפשר לראות זה את הספרים של זה.',
   'OK, {name} won\'t see your books.': 'בסדר, הספרים שלכם לא יוצגו ל-{name}.',
 

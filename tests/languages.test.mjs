@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handleMessage } from '../server/agent/conversation.js';
+import { OPENER } from '../server/agent/reading.js';
 import { chooseLang, detectLang, REPLIES } from '../server/agent/lang.js';
 import { parseConfirmation } from '../server/agent/parse.js';
 import { readCommand } from '../server/agent/invite.js';
@@ -80,9 +81,7 @@ for (const lang of LANGS) {
   test(`${lang}: asking for a book, in their language throughout`, async () => {
     const c = chat();
     const [hello] = await c.say(s.hi);
-    assert.equal(hello.text, R[Object.keys(R).find((k) => k.startsWith("Hi, I'm Dewey 🤓, Shelf's"))]);
-    assert.deepEqual(hello.buttons.map((b) => b.title), [R['Find a book'], R['Lend my books']]);
-    assert.equal(TEMPLATES.welcome[lang], hello.text);
+    assert.equal(hello, `${R[Object.keys(R).find((k) => k.startsWith("Hi, I'm Dewey 🤓, Shelf's") && k.includes('your page'))]}\n\n${R[OPENER]}`);
     const [found] = await c.say(s.who);
     assert.equal(found, R['📚 {who} has {name}. Want me to ask to borrow it?'].replace('{who}', 'Sam').replace('{name}', s.title));
     assert.deepEqual(c.asked, [s.title]);
@@ -163,7 +162,7 @@ for (const lang of LANGS) {
   });
 
   test(`${lang}: buttons fit, and need no approval`, () => {
-    for (const kind of ['welcome', 'handover']) {
+    for (const kind of ['handover']) {
       assert.ok(TEMPLATES[kind].sessionOnly);
       for (const a of templateContent(kind, lang).types['twilio/quick-reply'].actions) assert.ok(a.title && a.title.length <= 20, `${a.title}`);
     }

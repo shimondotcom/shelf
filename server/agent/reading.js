@@ -33,7 +33,7 @@ const NUMBER = /^(\d{1,5})[\s.!]*$/;
 const FINISHED = /^(?:(?:i\s+|i['’]?m\s+|i['’]ve\s+)?(?:just\s+)?(?:finished|done reading)(?:\s+(?:it|the book|reading))?|סיימתי(?:\s+(?:אותו|את הספר|לקרוא))?)[\s.!🎉]*$/i;
 // The question that starts someone off with Dewey. A photo of the book answers it, with the
 // page as its caption or in the next message.
-export const OPENER = "What book are you reading? Send me a photo of it and tell me what page you're on.";
+export const OPENER = "What book are you reading? Text me the title or a photo.";
 const NOTHING = /^(?:nothing|none|nope|skip|כלום|שום דבר)[\s.!]*$/i;
 const READ_NOW = /^(?:(?:let'?s\s+)?read(?:ing)?(?:\s+(?:for\s+)?(?:5|five)\s+min(?:ute)?s?)?|(?:5|five)\s+min(?:ute)?s?|(?:reading\s+)?challenge|(?:לקרוא\s+)?(?:5|חמש)\s+דקות|אתגר(?:\s+קריאה)?)[\s.!]*$/i;
 const STOP_NUDGE = /^(?:stop|cancel|no more|turn off)\s+(?:the\s+|my\s+)?(?:daily\s+|reading\s+)*reminders?[\s.!]*$|^(?:להפסיק|הפסיקו|תפסיק|בלי|לבטל)\s+(?:את\s+)?ה?תזכורות[\s.!]*$/i;
@@ -69,7 +69,7 @@ export function readReading(text, last, other = false, now = Date.now()) {
     const clock = readTime(t, null);
     if (clock != null) return { kind: 'nudge', at: last.time, daily: last.daily, clock };
   }
-  if (!last || last.ask === 'photo') return null;
+  if (!last) return null;
   const n = Number(t.match(NUMBER)?.[1]);
   if (last.ask === 'pick') {
     const hits = n ? [last.books[n - 1]].filter(Boolean) : other ? [] : byTitle(t, last.books);
@@ -106,6 +106,8 @@ export async function handleReading(user, asked, deps, before, last = null) {
   const urge = !before.challenged && say(lang, 'Now read for 5 minutes and tell me what page you get to.');
   const readOn = (b) => ({ id: b.id, book_id: b.book_id, ask: 'page', challenge: true });
   const urged = (b) => { state.challenged = true; return readOn(b); };
+  // Reading nothing: here's what else he does.
+  if (asked.no && last?.ask === 'start') return out(null, `${say(lang, 'No problem!')} ${say(lang, 'Reply "find" to look for a book, or "lend" to share yours.')}`);
   if (asked.no) return last?.ask === 'own' && last.fresh && urge ? out(urged(last), urge) : out(null, say(lang, "OK, I'll leave it as it is."));
   const { kind, title = '', author = '' } = asked;
   // We read the photo wrong: forget that book.
@@ -261,7 +263,7 @@ const TO_SHELF = /\badd\b.*\b(?:library|shelf|books|collection)\b|(?:תוסיף|
 // Is this photo the book they're reading? { page } when it is: they were asked for it, or
 // the caption says so.
 export async function readingPhoto(caption, last, deps) {
-  if (['start', 'photo', 'title'].includes(last?.ask) && [undefined, 'reading'].includes(last.asked?.kind)) {
+  if (['start', 'title'].includes(last?.ask) && [undefined, 'reading'].includes(last.asked?.kind)) {
     const n = Number(caption.match(NUMBER)?.[1]);
     return { page: readReading(caption, null)?.page || n || last.asked?.page || 0, shelf: TO_SHELF.test(caption) };
   }

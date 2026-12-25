@@ -20,7 +20,6 @@ import { cleanAuthor } from './conversation.js';
 import { say, sayN } from './lang.js';
 
 const PAGE = 5;
-const photoTip = (lang) => say(lang, 'To share your own books, lay about 6 face down so the barcodes show, and send me a photo (in HD).');
 const shortTitle = (t) => { const s = String(t).split(':')[0].trim(); return s.length > 60 ? `${s.slice(0, 59)}…` : s; };
 
 const cleanName = (s) => String(s || '').trim().replace(/^["“'‘״]+|["”'’״.!?]+$/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -92,7 +91,9 @@ async function join(user, code, isNew, deps, state) {
   const parts = (...p) => p.filter(Boolean).join('\n\n');
   if (r.kind === 'self') return { state, replies: [say(lang, "That's your own invite link 🙂 Forward it to a friend, and you'll be connected when they press send.")] };
   if (r.kind === 'removed') return { state, replies: [parts(hello, say(lang, "You can't join {name} with this link. Ask one of its admins to add you.", { name }))] };
-  if (r.kind === 'invalid') return { state, replies: [parts(hello, say(lang, "That invite link doesn't work anymore. Ask for a new one."), isNew ? photoTip(lang) : '')] };
+  if (r.kind === 'invalid') {
+    return { state: isNew ? { ...state, reading: { ask: 'start' } } : state, replies: [parts(hello, say(lang, "That invite link doesn't work anymore. Ask for a new one."), isNew && say(lang, OPENER))] };
+  }
 
   // Reached a link instead of a list: a title they text next is searched for (awaiting_title).
   const scope = r.kind === 'friend' ? { friend: r.email, friend_id: r.id, name } : { group: { id: r.id, name: r.name } };
@@ -119,7 +120,7 @@ async function join(user, code, isNew, deps, state) {
       r.kind === 'friend'
         ? sayN(lang, total, "📚 Here's the book you can borrow from {name}: {url}", '📚 Here are all {count} books you can borrow from {name}: {url}', { name, url })
         : sayN(lang, total, "📚 Here's the book you can borrow: {url}", '📚 Here are all {count} books you can borrow: {url}', { url }),
-      say(lang, "Tap a book there, or just text me a title, and I'll ask for it for you. The link is only for you."),
+      say(lang, "Tap one to ask for it, or text me its title. The link is just for you."),
     ].join('\n\n');
   } else if (total) {
     const seen = await browse(user, scope, deps, next);
@@ -131,9 +132,10 @@ async function join(user, code, isNew, deps, state) {
       : say(lang, 'Nobody has added books yet, so you can be the first.');
   }
   // The question that gets people started, for those with no books here yet. With books to
-  // borrow above it, a title they text is one to borrow, so only a photo answers it.
+  // borrow, it waits until they've asked for one (handleMessage).
   const start = !r.already && !(deps.existingBooks && (await deps.existingBooks(user)).length);
-  return { state: start ? { ...after, reading: { ask: total ? 'photo' : 'start' } } : after, replies: [parts(hello, intro, books, start && say(lang, OPENER))] };
+  if (start) after = total ? { ...after, opener_due: true } : { ...after, reading: { ask: 'start' } };
+  return { state: after, replies: [parts([hello, intro].filter(Boolean).join(' '), books, start && !total && say(lang, OPENER))] };
 }
 
 // A private page with every book and its cover, or null: then the list in the chat will do.
