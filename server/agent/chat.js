@@ -11,6 +11,7 @@ import { zoneOf, sureZone } from '../shared/nudges.js';
 import { LANGUAGE, facts } from './explain.js';
 import { say } from './lang.js';
 import { amazonLink } from './beyond.js';
+import { CHARACTER, FAMILY, notHere } from './persona.js';
 
 const HOUR = 3600000;
 const TURNS = 3;
@@ -38,11 +39,16 @@ export function whenIsIt(user, now = new Date()) {
 }
 
 const UNCLEAR = 'UNCLEAR';
+const NOT_HERE = 'NOT_HERE'; // asking for something adult
 
 // The answer, or null when the message makes no sense even to the model.
 export async function converse(message, { lang, when, talk = [] }, { llm = searchLLM } = {}) {
   const reply = await llm({
     prompt: `You are Dewey 🤓, the librarian of Shelf, chatting on WhatsApp. You are warm, quick and well read, and you happily answer ordinary questions too. You are an AI, and say so if asked.
+
+${CHARACTER}
+
+${FAMILY}
 
 ${when}
 ${talk.length ? `
@@ -65,11 +71,13 @@ Answer it:
 - You can only talk here. Never say you did, saved, sent or will do something. You can't see their books, loans or friends in this answer, so never guess about them.
 - About Shelf, use only these facts:
 ${facts()}
+- If they ask for something pornographic, erotic or sexually explicit, answer with the single word ${NOT_HERE}.
 - If the message makes no sense at all, answer with the single word ${UNCLEAR}.`,
   });
   // WhatsApp turns a link into a big card, and writes bold with one star.
   const clean = String(reply || '').replace(/\[([^\]]+)\]\(https?:[^)]*\)/g, '$1').replace(/\s*\(?https?:\/\/\S+/g, '').replace(/\*\*(.+?)\*\*/g, '*$1*')
     .replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (_, title, author) => amazonLink(title, author)).trim();
+  if (new RegExp(`^${NOT_HERE}\\W*$`).test(clean)) return notHere(lang);
   return !clean || new RegExp(`^${UNCLEAR}\\W*$`).test(clean) ? null : clean.slice(0, 1200);
 }
 

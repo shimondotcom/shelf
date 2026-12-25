@@ -22,10 +22,12 @@ const DAY = [
   (lang) => say(lang, "That's great, keep reading 🐛📚"),
   (lang) => say(lang, 'Enjoy the next pages 🐛📖'),
   (lang) => say(lang, 'Happy reading 🐛📚'),
+  (lang) => say(lang, 'Enjoy it, in your inside voice 🤫📖'),
 ];
 const NIGHT = [
   (lang) => say(lang, 'Sleep well, see you tomorrow 🌙'),
   (lang) => say(lang, 'Good night, see you tomorrow 🌙📚'),
+  (lang) => say(lang, 'Shh, the library is closing. See you tomorrow 🌙'),
 ];
 // The last words of a reply. Good night only where we know what time it is for them.
 export function seeOff(user, turn, now = new Date()) {
@@ -37,7 +39,7 @@ export function seeOff(user, turn, now = new Date()) {
 // A few happy words at the end of good news: books added, a loan, a book back home. One short
 // phrase on the same line, and never on errors, reminders, deposits or anything taken away.
 const GOOD_NEWS = {
-  added: [(l) => `${say(l, 'Great pick!')} 🤓`, (l) => `${say(l, 'Lovely one!')} 😍`, (l) => `${say(l, 'Good taste!')} 😎`],
+  added: [(l) => `${say(l, 'Great pick!')} 🤓`, (l) => `${say(l, 'Lovely one!')} 😍`, (l) => `${say(l, 'Good taste!')} 😎`, (l) => `${say(l, 'Stamped and shelved!')} 📇`],
   added_many: [(l) => `${say(l, 'Your shelf is looking great!')} 😍`, (l) => `${say(l, 'What a collection!')} 🤩`],
   lend: [(l) => `${say(l, 'Happy lending!')} 🤗`],
   got_back: [(l) => `${say(l, 'Welcome home, book!')} 📖`],

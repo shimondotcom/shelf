@@ -48,6 +48,7 @@ import { warm } from './cheer.js';
 import { askExpected, complains, noteExpected } from './feedback.js';
 import { handleIdea } from './ideas.js';
 import { handleChat, talkSoFar } from './chat.js';
+import { isAdult, notHere } from './persona.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
 // Shared share of two [l, t, r, b] boxes, relative to the smaller one.
@@ -662,6 +663,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     } else if (c?.intent === 'complaint' && !expecting) found.doing = () => askExpected(user, { ...state, reading: lastRead });
     else if (deps.readIdea && c?.intent === 'suggestion') found.doing = () => handleIdea(user, words, deps, { ...state, reading: lastRead });
     else if (['complaint', 'suggestion'].includes(c?.intent)) found.doing = () => noteExpected(user, state);
+    else if (c?.intent === 'adult') found.doing = () => ({ kind: 'adult', state, replies: [notHere(lang)] });
     else if (c?.intent === 'thanks') found.doing = () => ({ kind: 'thanks', state, replies: [thanksReaction(words)] });
     else if (c?.intent === 'language') {
       const to = LANGS.includes(c.language) ? c.language : null;
@@ -680,13 +682,14 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     ({ doing, wanted, command } = found);
     return true;
   };
-  const checkAbout = asksAbout && free && !offerAnswer && (!command || command.type === 'books');
+  if (free && !command && !offerAnswer && !state.pending?.length && isAdult(said)) { doing = () => ({ kind: 'adult', state, replies: [notHere(lang)] }); wanted = null; }
+  const checkAbout = !doing && asksAbout && free && !offerAnswer && (!command || command.type === 'books');
   const severalWords = said.split(/\s+/).length >= 2 || /\p{Script=Han}{4}/u.test(said);
-  const unread = free && !wanted && !command && !offerAnswer && said && deps.classify && !state.pending?.length
+  const unread = !doing && free && !wanted && !command && !offerAnswer && said && deps.classify && !state.pending?.length
     && !complaint && !WANTS_LINK.test(said) && !GREETING.test(said) && !HELP.test(said) && !menuChoice(said, payload) && (!known || /^never returned it$/.test(said)) && severalWords;
   // If the model fails or can't tell, the message means what it already looked like.
   const emoji = free && !command && !offerAnswer && !wanted && !state.pending?.length ? reaction(written) || (known && reaction(known.text)) : null;
-  if (looked) { if (!await understand(written)) wanted = looked; } else if (!emoji && (checkAbout || unread)) await understand(checkAbout ? written : said === 'never returned it' ? written : said);
+  if (looked && !doing) { if (!await understand(written)) wanted = looked; } else if (!emoji && (checkAbout || unread)) await understand(checkAbout ? written : said === 'never returned it' ? written : said);
 
   // A tap on the welcome buttons, or the same words typed.
   const choice = !images.length && !command && !onTask && !onReading && !doing ? menuChoice(said, payload) : null;

@@ -124,3 +124,16 @@ Reply with a number and I'll tell you when someone you know has it.`);
   assert.match(amazonLink("L'été", 'A & B'), /k=L%27%C3%A9t%C3%A9\+A\+B&/);
   assert.equal(await converse('where can I buy it?', { lang: 'en', when: '' }, { llm: async () => 'Here you go:\n[[Other Minds | Peter Godfrey-Smith]]' }), 'Here you go:\nhttps://www.amazon.com/s?k=Other+Minds+Peter+Godfrey+Smith&i=stripbooks');
 });
+
+test('adult content is not in his library, and he never searches for it', async () => {
+  const { isAdult } = await import('../server/agent/persona.js');
+  const no = /^That's not something you'll find in my library/;
+  const c = chat('recommend');
+  for (const t of ['who has porn?', 'any erotica to borrow', 'יש לך פורנו']) assert.match(await c.say(t), t.startsWith('יש') ? /בספרייה שלי/ : no, t);
+  assert.deepEqual([c.searched, c.asked, c.classified], [[], [], []]);
+  assert.deepEqual([...new Set(c.kinds)], ['adult']);
+  const m = chat('adult');
+  assert.match(await m.say('something really dirty please'), no);
+  assert.match(await converse('x y', { lang: 'en', when: '' }, { llm: async ({ prompt }) => { assert.match(prompt, /inside voices[\s\S]*PG-13/); return 'NOT_HERE.'; } }), no);
+  for (const t of ['Popcorn', 'a romance novel', 'Middlesex', 'heroic tales']) assert.ok(!isAdult(t), t);
+});
