@@ -11,7 +11,8 @@ import { isRemembered, useRemembered } from "@/lib/remembered";
 import { personName, shownEmail } from "@/lib/personName";
 
 // Owner view of pending borrow requests — approve (checks the book out) or decline.
-export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount = 0 }) {
+// With `title` it brings its own heading, and shows nothing at all when no one is waiting.
+export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount = 0, title }) {
   const [requests, setRequests] = useRemembered("borrow-requests", []);
   // Only show the spinner when the dashboard already knows there are pending
   // requests to fetch. If the count is 0, render the empty state immediately.
@@ -94,6 +95,8 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
     }
   };
 
+  if (title && requests.length === 0) return null;
+
   if (loading) {
     return (
       <div className="flex justify-center py-10">
@@ -110,7 +113,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
     );
   }
 
-  return (
+  const list = (
     <div className="grid gap-3 xl:grid-cols-2">
       {requests.map((r) => {
         const found = deposits?.byRequest[r.id];
@@ -249,5 +252,13 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
         onConfirm={(note) => respond(decliningRequest, "reject", { note })}
       />
     </div>
+  );
+
+  if (!title) return list;
+  return (
+    <section className="mb-10 space-y-3">
+      <h2 className="font-fraunces text-2xl font-medium">{title}</h2>
+      {list}
+    </section>
   );
 }
