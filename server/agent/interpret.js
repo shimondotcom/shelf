@@ -83,8 +83,9 @@ const INTENTS = {
   books_on: 'they want that weekly list of new books sent to them (again)',
   my_reading: 'they ask what they are reading, what page they are on now, how far they are in it or how much is left, or whether Dewey got or saved their page',
   read_now: 'they are about to read for a few minutes, have a moment to read, or ask for a reading challenge',
-  nudge: 'they want Dewey to remind them to read, or to change when he does',
-  stop_nudge: 'they no longer want the reminders to read',
+  nudge: 'they want Dewey to remind them to read or check in with them about their reading, or to change when he does',
+  stop_nudge: 'they no longer want the reminders to read, or want Dewey to stop asking about their reading',
+  no_reading: 'they say they did not read today, have not read yet, or will read later',
   about_shelf: 'they ask how Shelf or Dewey works: getting started, adding books, groups, cost, privacy, deposits, reminders, alerts, what he can do',
   language: 'they want Dewey to write in another language, or ask why he writes in the one he does (see language)',
   complaint: 'they say Dewey got something wrong, misunderstood or was not helpful, without saying what they want instead; about books he suggested it is "bad_picks" (asking why he said something is "chat")',
@@ -115,12 +116,14 @@ const CLASSIFY_SCHEMA = {
   required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'place', 'since', 'to', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'only_friends', 'request', 'written_in', 'language'],
 };
 
-export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [], quote = null } = {}) {
+export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [], quote = null, checkin = false } = {}) {
   const prompt = `A message sent to Dewey, a librarian bot that helps friends lend each other books:
 """${message}"""
 ${asked && `
 It answers Dewey, who had just asked: "${asked}" A title on its own is then the book they are reading; if they are not reading anything, the intent is "other".
-`}${talk.length ? `
+`}${checkin ? `
+It probably answers Dewey's daily check-in: "Did you read today? If so, tell me your page." Not having read today is "no_reading", even when it begins with "no"; not wanting to be asked is "stop_nudge". A title on its own is the book they are reading.
+` : ''}${talk.length ? `
 The conversation just before it (his answers in brackets are only described):
 ${transcript(talk, 'Dewey')}
 A follow-up to that ("and tomorrow?", "what else did she write?") is "chat". If they now want one of the books in it from friends, or to add it or be told about it, that is the matching action, and title is that book.
@@ -148,7 +151,7 @@ since and to: for "lent_before" and "borrowed_before" only, the first and last d
 group_name: the name they gave the new group, else "".
 until: the date a loan should last until, as YYYY-MM-DD, if they named a day or date, else "".
 time: the time of day they want to be reminded to read, as HH:MM on a 24-hour clock (a plain "8" is 20:00), else "".
-daily: true only if they want that reminder every day.
+daily: true only if they want that reminder or check-in every day; asking to "check in with me" means every day.
 days: how much longer or how long in days, if they gave a length of time instead ("another week" is 7), else 0.
 page: the page they are on in the book they are reading, else 0.
 pages: how many pages that book has, if they said so, else 0.

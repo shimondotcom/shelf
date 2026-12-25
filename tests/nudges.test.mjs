@@ -24,7 +24,7 @@ globalThis.fetch = async (input, init = {}) => {
   const url = new URL(String(input?.url || input));
   const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json' } });
   if (url.host.endsWith('twilio.com')) {
-    if (url.pathname.endsWith('/ContentAndApprovals')) return json({ contents: [{ friendly_name: 'shelf_reading_nudge_en_v1', sid: 'HX1', approval_requests: { status: 'approved' } }, { friendly_name: 'shelf_reading_week_en_v1', sid: 'HX2', approval_requests: { status: 'approved' } }] });
+    if (url.pathname.endsWith('/ContentAndApprovals')) return json({ contents: [{ friendly_name: 'shelf_reading_nudge_en_v1', sid: 'HX1', approval_requests: { status: 'approved' } }, { friendly_name: 'shelf_reading_checkin_en_v1', sid: 'HX3', approval_requests: { status: 'approved' } }, { friendly_name: 'shelf_reading_checkin_en_v1_chat', sid: 'HX4' }, { friendly_name: 'shelf_reading_checkin_new_en_v1', sid: 'HX5', approval_requests: { status: 'approved' } }, { friendly_name: 'shelf_reading_week_en_v1', sid: 'HX2', approval_requests: { status: 'approved' } }] });
     sent.push(Object.fromEntries(new URLSearchParams(init.body)));
     return json({ sid: 'SM1' }, 201);
   }
@@ -45,7 +45,7 @@ globalThis.fetch = async (input, init = {}) => {
 const { invokeFunction, setRegistry } = await import('../server/client.js');
 const { handlers } = await import('../server/registry.js');
 const { handleAlertReply } = await import('../server/agent/alerts.js');
-const { dayIn } = await import('../server/shared/nudges.js');
+const { dayIn, firstCheckIn, nudgeDay, sureZone } = await import('../server/shared/nudges.js');
 setRegistry(handlers);
 
 const zone = 'Asia/Jerusalem';
@@ -100,11 +100,69 @@ test('nothing after STOP, on a day they read, at another time, or with no book',
   assert.equal((await run()).sent, 0);
 });
 
+test('the daily check-in, for those who said yes to it', async () => {
+  // Every day, also the day after the last one, with its buttons.
+  const yesterday = dayIn(zone, new Date(now - 86400000));
+  setUp({ nudge: { daily: true, last: yesterday, missed: 1 } });
+  assert.equal((await run()).sent, 1);
+  assert.deepEqual([sent[0].ContentSid, JSON.parse(sent[0].ContentVariables)], ['HX4', { 1: 'Dune' }]);
+  assert.deepEqual([user().agent_state.reading.checkin, user().reading_nudge.missed], [true, 2]);
+  assert.equal((await run()).sent, 0);
+  setUp({ hoursAgo: 30, nudge: { daily: true } });
+  await run();
+  assert.equal(sent[0].ContentSid, 'HX3');
+  // With no book he asks for one.
+  setUp({ hoursAgo: 30, nudge: { daily: true } });
+  tables.reading = [];
+  await run();
+  assert.equal(sent[0].ContentSid, 'HX5');
+  assert.equal(user().agent_state.reading.ask, 'start');
+  // In other languages it's plain text.
+  setUp({ nudge: { daily: true } });
+  tables.users[0].locale = 'es';
+  await run();
+  assert.match(sent[0].Body, /^📖 ¿Leíste Dune hoy.*no, gracias/s);
+  // Not on a day they told him their page, nor after two unanswered.
+  for (const s of [{ log: [{ day: today, page: 40 }], nudge: { daily: true } }, { nudge: { daily: true, missed: 2, last: yesterday } }]) {
+    setUp(s);
+    assert.equal((await run()).sent, 0);
+  }
+});
+
+test('the check-in that starts by itself waits two days, and only goes where it is welcome', async () => {
+  const dana = { phone_number: '+972500000000' };
+  const first = firstCheckIn(dana, new Date('2026-12-21T10:00:00Z'));
+  const on = (day) => nudgeDay(first, '2026-12-21', new Date(`${day}T18:10:00Z`));
+  assert.deepEqual(['2026-12-21', '2026-12-22', '2026-12-23'].map(on), [null, null, '2026-12-23']);
+  // Several zones: a guess, so a time they choose later still asks which one. None: not at all.
+  assert.equal(firstCheckIn({ phone_number: '+12125550100' }).guess, true);
+  assert.equal(sureZone({ phone_number: '+12125550100', reading_nudge: firstCheckIn({ phone_number: '+12125550100' }) }), null);
+  assert.equal(firstCheckIn({ phone_number: '+99900000' }), null);
+  const auto = { daily: true, auto: true };
+  setUp({ nudge: auto });
+  assert.equal((await run()).sent, 0); // email only
+  tables.users[0].extra.alert_channel = 'both';
+  assert.equal((await run()).sent, 1);
+  setUp({ nudge: auto });
+  tables.users[0].extra.alert_channel = 'both';
+  tables.reading = [];
+  assert.equal((await run()).sent, 0); // no book now
+  setUp({ nudge: { off: true, zone: undefined, at: undefined } });
+  assert.equal((await run()).sent, 0);
+});
+
+test('"Not today" keeps the check-ins going', async () => {
+  let nudge = { at: 1200, zone, daily: true, missed: 1 };
+  const entities = { User: { get: async () => ({ reading_nudge: nudge }), update: async (_id, d) => { nudge = d.reading_nudge; } } };
+  assert.deepEqual(await handleAlertReply({ user: { id: 'u1' }, contact: { lang: 'en' }, text: 'Not today', payload: 'reading:later' }, { entities }), ["No problem! There's always tomorrow 🐛📖"]);
+  assert.deepEqual([nudge.daily, nudge.missed], [true, 0]);
+});
+
 test('the button on the reminder stops it', async () => {
   const saved = [];
   const entities = { User: { update: async (id, d) => { saved.push([id, d]); } } };
-  assert.deepEqual(await handleAlertReply({ user: { id: 'u1' }, contact: { lang: 'en' }, text: 'Stop reminders', payload: 'reading:stop' }, { entities }), ['OK, no more reminders to read.']);
-  assert.deepEqual(saved, [['u1', { reading_nudge: null }]]);
+  assert.deepEqual(await handleAlertReply({ user: { id: 'u1' }, contact: { lang: 'en' }, text: 'Stop reminders', payload: 'reading:stop' }, { entities }), ['OK, I won\'t ask about your reading any more. If you change your mind, text "check in with me".']);
+  assert.deepEqual(saved, [['u1', { reading_nudge: { off: true } }]]);
 });
 
 test('the weekly summary goes once on Sunday, to those who said yes and read', async (t) => {

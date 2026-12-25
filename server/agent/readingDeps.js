@@ -6,7 +6,7 @@ const db = createEntities(admin);
 
 // Turns on (or off, with null) something Dewey sends first.
 async function setAsked(user, patch) {
-  const on = Object.values(patch).some(Boolean);
+  const on = Object.values(patch).some((v) => v && !v.off);
   const [contact] = on ? await db.WhatsappContact.filter({ user_email: user.email }, '-last_inbound_at', 1) : [];
   if (contact?.stopped_at) return 'stopped';
   await db.User.update(user.id, patch);
@@ -17,8 +17,8 @@ export const readingDeps = {
   reading: async (user) => (await invokeFunction('getMyReading', {}, { actorEmail: user.email })).data,
   saveReading: async (user, ask) => (await invokeFunction('updateReading', ask, { actorEmail: user.email })).data,
 
-  // The reading reminder: { at, zone, daily, last }, or null to stop it. 'stopped' when they turned off
-  // everything Dewey sends first, so a reminder couldn't reach them.
+  // The check-in or reminder to read, as in shared/nudges.ts. 'stopped' when they turned off
+  // everything Dewey sends first, so it couldn't reach them.
   nudge: async (user) => (await db.User.get(user.id)).reading_nudge || null,
   setNudge: (user, nudge) => setAsked(user, { reading_nudge: nudge }),
   // The weekly summary: { zone }, or null.

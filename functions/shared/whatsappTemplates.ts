@@ -128,6 +128,21 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf with the reading reminder you asked for. Read \"{{1}}\" for 5 minutes, then tell me what page you get to.",
     he: "היי, כאן דיואי מ-Shelf עם תזכורת הקריאה שביקשתם. קראו את \"{{1}}\" במשך 5 דקות, ואז כתבו לי לאיזה עמוד הגעתם.",
   },
+  // The daily check-in someone said yes to (sendReadingNudges), with a book and without.
+  reading_checkin: {
+    version: 1,
+    samples: ["Piranesi"],
+    buttons: [["reading:later", { en: "Not today", he: "לא היום" }], ["reading:stop", { en: "Turn this off", he: "לכבות" }]],
+    en: "Did you read \"{{1}}\" today? If so, tell me what page you're on and I'll keep track of it for you. You can always turn this off.",
+    he: "קראתם היום את \"{{1}}\"? אם כן, כתבו לי באיזה עמוד אתם ואני אעקוב בשבילכם. תמיד אפשר לכבות את השאלה הזאת.",
+  },
+  reading_checkin_new: {
+    version: 1,
+    samples: [],
+    buttons: [["reading:later", { en: "Not today", he: "לא היום" }], ["reading:stop", { en: "Turn this off", he: "לכבות" }]],
+    en: "Did you read today? If so, tell me the name of the book and what page you're on, and I'll keep track of it for you. You can always turn this off.",
+    he: "קראתם היום? אם כן, כתבו לי את שם הספר ובאיזה עמוד אתם, ואני אעקוב בשבילכם. תמיד אפשר לכבות את השאלה הזאת.",
+  },
   // The weekly summary someone said yes to (sendReadingWeek).
   reading_week: {
     version: 1,

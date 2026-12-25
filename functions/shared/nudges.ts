@@ -1,8 +1,11 @@
-// "Read for 5 minutes": the reminder people ask Dewey for. It must never be annoying: it comes
-// only after a few days without reading (daily only for those who say so). Kept on the person
-// as users.extra.reading_nudge = { at, zone, daily, last, missed }: minutes after midnight,
-// their time zone, the day of the last reminder (or of setting it), and how many in a row went
-// unanswered.
+// Dewey asking about someone's reading. It must never be annoying.
+// `daily`: a check-in ("did you read today?") on days they haven't told him their page. It starts
+// by itself (`auto`) two days after someone tells Dewey what they're reading, or when they ask.
+// Otherwise "read for 5 minutes", only for people who asked, after a few days without reading.
+// Kept on the person as users.extra.reading_nudge = { at, zone, daily, auto, guess, last, missed }:
+// minutes after midnight, their time zone (`guess`: their country has several), the day of the
+// last one (or the day before it may start), and how many in a row went unanswered. Someone who
+// said no has { off: true }, so it never starts again by itself.
 // functions/sendReadingNudges.ts sends them; server/agent/reading.js sets them.
 
 const STEP = 30; // the job runs every half hour
@@ -10,6 +13,9 @@ const DAY = 24 * 60;
 // After this many without any reading, they pause until the person reads again.
 export const MOST_MISSED = 2;
 const QUIET_DAYS = 3;
+export const CHECK_IN_AT = 20 * 60; // 8 pm, until they choose another time
+const FIRST_AFTER = 2; // days
+export const NUDGE_OFF = { off: true };
 
 // Time zones by country code. Where a country has several, people are asked for their time.
 const ZONES = {
@@ -32,7 +38,7 @@ export function zonesFor(user) {
 
 // The best guess, for which day it is; and the zone only when there's no doubt.
 export const zoneOf = (user) => user?.reading_nudge?.zone || zonesFor(user)[0] || (user?.locale === "he" ? "Asia/Jerusalem" : "UTC");
-export const sureZone = (user) => user?.reading_nudge?.zone || (zonesFor(user).length === 1 ? zonesFor(user)[0] : null);
+export const sureZone = (user) => (!user?.reading_nudge?.guess && user?.reading_nudge?.zone) || (zonesFor(user).length === 1 ? zonesFor(user)[0] : null);
 
 export const dayIn = (timeZone, now = new Date()) =>
   new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
@@ -67,6 +73,15 @@ export function readTime(text, bare = "evening") {
 export const saysDaily = (text) => /every ?(?:day|night|evening|morning)|daily|each day|(?:ב)?כל (?:יום|ערב|בוקר)|cada d[ií]a|todos los d[ií]as|todos os dias|chaque (?:jour|soir|matin)|tous les (?:jours|soirs|matins)|jeden (?:tag|abend|morgen)|t[äa]glich|كل (?:يوم|مساء|صباح|ليلة)|हर (?:दिन|रोज़|शाम|रात|सुबह)|रोज़|每天|每晚/i.test(String(text || ""));
 
 export const newNudge = (at, zone, daily, now = new Date()) => ({ at: toStep(at), zone, ...(daily ? { daily: true } : { last: dayIn(zone, now) }) });
+
+// The check-in nobody asked for, or null when we can't tell what time it is for them: it could
+// reach them in the middle of the night.
+export function firstCheckIn(user, now = new Date()) {
+  const zone = zoneOf(user);
+  if (zone === "UTC") return null;
+  const last = dayIn(zone, new Date(now.getTime() + (FIRST_AFTER - 1) * 86400000));
+  return { at: CHECK_IN_AT, zone, daily: true, auto: true, ...(!sureZone(user) && user?.locale !== "he" && { guess: true }), last };
+}
 
 export const toStep = (at) => (Math.round(at / STEP) * STEP) % DAY;
 
