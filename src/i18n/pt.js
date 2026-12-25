@@ -897,7 +897,15 @@ export const messages = {
   "Members can ask to borrow, and you approve every request. Books you're reading stay private.": "Os membros podem pedir livros, e você aprova cada pedido. Os que você está lendo continuam privados.",
   "Your books are hidden from every group.": "Seus livros estão ocultos em todos os grupos.",
   "Delete your account?": "Excluir sua conta?",
-  "Your account and library will be deleted for good. This cannot be undone.": "Sua conta e sua biblioteca serão excluídas para sempre. Isso não pode ser desfeito.",
+  "delete": "excluir",
+  "This deletes for good, and cannot be undone:": "Isto será excluído para sempre e não pode ser desfeito:",
+  "Your profile, your shelves and every book on them": "Seu perfil, suas estantes e todos os livros nelas",
+  "Your friends, group memberships and borrow requests": "Seus amigos, seus grupos e os pedidos de empréstimo",
+  "What you're reading and your conversations with Dewey": "O que você está lendo e suas conversas com o Dewey",
+  "Still lent out: {titles}. Shelf won't remember who has them.": "Ainda emprestados: {titles}. O Shelf não vai lembrar com quem estão.",
+  "Still borrowed: {titles}. Please give them back.": "Ainda com você: {titles}. Devolva-os, por favor.",
+  "Your Shelf Plus plan ends right away, with no refund for the time left.": "Seu plano Shelf Plus termina imediatamente, sem reembolso pelo tempo restante.",
+  "Type <0>{word}</0> to confirm": "Digite <0>{word}</0> para confirmar",
   "Your name": "Seu nome",
   "Phone Number": "Telefone",
   "Shared with book owners when you request to borrow, so they can reach you.": "Compartilhado com os donos quando você pede um livro, para que possam falar com você.",
@@ -906,7 +914,6 @@ export const messages = {
   "Saved!": "Salvo!",
   "Share my books with my groups": "Compartilhar meus livros com meus grupos",
   "Delete Account": "Excluir conta",
-  "Yes, delete": "Sim, excluir",
   "Library not found.": "Biblioteca não encontrada.",
   "Curated by {ownerName}": "Organizada por {ownerName}",
   "<0>{count}</0> books": "<0>{count}</0> livros",
@@ -1078,6 +1085,7 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "We couldn't cancel your Shelf Plus plan, so nothing was deleted. Try again, or cancel it on your plan page first.": "Não conseguimos cancelar seu plano Shelf Plus, então nada foi excluído. Tente de novo ou cancele-o primeiro na página do seu plano.",
   "New friend on Shelf": "Novo amigo no Shelf",
   "{name} used your invite link. You can now see each other's books.": "{name} usou seu link de convite. Agora vocês podem ver os livros um do outro.",
   "New group member": "Novo membro no grupo",

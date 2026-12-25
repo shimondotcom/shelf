@@ -997,7 +997,15 @@ export const messages = {
   "Members can ask to borrow, and you approve every request. Books you're reading stay private.": "חברי הקבוצה יכולים לבקש לשאול, ואתם מאשרים כל בקשה. ספרים שאתם קוראים עכשיו נשארים פרטיים.",
   "Your books are hidden from every group.": "הספרים שלכם מוסתרים מכל הקבוצות.",
   "Delete your account?": "למחוק את החשבון?",
-  "Your account and library will be deleted for good. This cannot be undone.": "החשבון והספרייה שלכם יימחקו לצמיתות. אי אפשר לבטל את הפעולה.",
+  "delete": "מחיקה",
+  "This deletes for good, and cannot be undone:": "הדברים האלה יימחקו לצמיתות, ואי אפשר לבטל את זה:",
+  "Your profile, your shelves and every book on them": "הפרופיל, המדפים וכל הספרים שעליהם",
+  "Your friends, group memberships and borrow requests": "החברים, החברות בקבוצות ובקשות ההשאלה",
+  "What you're reading and your conversations with Dewey": "מה שאתם קוראים והשיחות שלכם עם דיואי",
+  "Still lent out: {titles}. Shelf won't remember who has them.": "עדיין מושאלים לאחרים: {titles}. Shelf לא יזכור אצל מי הם.",
+  "Still borrowed: {titles}. Please give them back.": "עדיין אצלכם בהשאלה: {titles}. נא להחזיר אותם.",
+  "Your Shelf Plus plan ends right away, with no refund for the time left.": "תוכנית Shelf Plus שלכם תסתיים מיד, בלי החזר על הזמן שנותר.",
+  "Type <0>{word}</0> to confirm": "הקלידו <0>{word}</0> כדי לאשר",
   "Your name": "השם שלכם",
   "Phone Number": "מספר טלפון",
   "Shared with book owners when you request to borrow, so they can reach you.": "מוצג לבעלי ספרים כשאתם מבקשים לשאול, כדי שיוכלו ליצור איתכם קשר.",
@@ -1006,7 +1014,6 @@ export const messages = {
   "Saved!": "נשמר!",
   "Share my books with my groups": "שיתוף הספרים שלי עם הקבוצות שלי",
   "Delete Account": "מחיקת החשבון",
-  "Yes, delete": "כן, למחוק",
   "Library not found.": "הספרייה לא נמצאה.",
   "Curated by {ownerName}": "הספרים של {ownerName}",
   "<0>{count}</0> books": "<0>{count}</0> ספרים",
@@ -1183,6 +1190,7 @@ export const messages = {
 // Order matters: put a longer sentence before a shorter one that starts the same way.
 // {due} is a date and is reformatted.
 export const serverMessages = {
+  "We couldn't cancel your Shelf Plus plan, so nothing was deleted. Try again, or cancel it on your plan page first.": "לא הצלחנו לבטל את תוכנית Shelf Plus שלכם, ולכן שום דבר לא נמחק. נסו שוב, או בטלו אותה קודם בעמוד התוכנית.",
   "New friend on Shelf": "חבר/ה חדש/ה ב-Shelf",
   "{name} used your invite link. You can now see each other's books.": "{name} השתמש/ה בקישור ההזמנה שלך. עכשיו אפשר לראות אחד את הספרים של השני.",
   "New group member": "חבר/ת קבוצה חדש/ה",

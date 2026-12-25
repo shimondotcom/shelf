@@ -1,14 +1,26 @@
-// Replacement for api.auth.deleteMe(): removes the caller's login and profile row.
+// Replacement for api.auth.deleteMe(): removes the caller's data, login and profile row.
+// If a step fails the login still works, so the person can simply try again.
 import { createClientFromRequest, admin } from '../client.js';
 import { deletePhotoFile } from '../shared/profilePhoto.js';
+import { deleteAccountData, endSubscription } from './accountData.js';
 
 export default async (req) => {
   const api = createClientFromRequest(req);
   const me = await api.auth.me();
   if (!me) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  const { entities } = api.asServiceRole;
+  try {
+    await endSubscription(entities, me.email);
+  } catch (e) {
+    console.error('deleteMe: could not end the subscription', e.message);
+    return Response.json({ error: "We couldn't cancel your Shelf Plus plan, so nothing was deleted. Try again, or cancel it on your plan page first." }, { status: 502 });
+  }
+  await deleteAccountData(entities, me.email);
   await deletePhotoFile(admin.storage.from('covers'), me);
-  if (me.auth_user_id) await admin.auth.admin.deleteUser(me.auth_user_id);
-  for (const name of ['WhatsappContact', 'WhatsappAlert', 'DeweyEvent', 'Reading']) await api.asServiceRole.entities[name].deleteMany({ user_email: me.email.toLowerCase() });
-  await api.asServiceRole.entities.User.delete(me.id);
+  if (me.auth_user_id) {
+    const { error } = await admin.auth.admin.deleteUser(me.auth_user_id);
+    if (error && error.status !== 404) throw new Error(error.message);
+  }
+  await entities.User.delete(me.id);
   return Response.json({ deleted: true });
 };

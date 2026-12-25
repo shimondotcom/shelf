@@ -897,7 +897,15 @@ export const messages = {
   "Members can ask to borrow, and you approve every request. Books you're reading stay private.": "يمكن للأعضاء طلب الاستعارة، وأنت توافق على كل طلب. تبقى الكتب التي تقرؤها خاصة.",
   "Your books are hidden from every group.": "كتبك مخفية عن كل المجموعات.",
   "Delete your account?": "هل تريد حذف حسابك؟",
-  "Your account and library will be deleted for good. This cannot be undone.": "سيُحذف حسابك ومكتبتك نهائيًا. لا يمكن التراجع عن ذلك.",
+  "delete": "حذف",
+  "This deletes for good, and cannot be undone:": "سيُحذف ما يلي نهائيًا، ولا يمكن التراجع عن ذلك:",
+  "Your profile, your shelves and every book on them": "ملفك الشخصي ورفوفك وكل الكتب التي عليها",
+  "Your friends, group memberships and borrow requests": "أصدقاؤك وعضوياتك في المجموعات وطلبات الاستعارة",
+  "What you're reading and your conversations with Dewey": "ما تقرؤه الآن ومحادثاتك مع ديوي",
+  "Still lent out: {titles}. Shelf won't remember who has them.": "كتب ما زالت مُعارة: {titles}. لن يتذكر Shelf عند مَن هي.",
+  "Still borrowed: {titles}. Please give them back.": "كتب ما زلت تستعيرها: {titles}. يُرجى إعادتها.",
+  "Your Shelf Plus plan ends right away, with no refund for the time left.": "ستنتهي خطة Shelf Plus فورًا، دون استرداد مقابل المدة المتبقية.",
+  "Type <0>{word}</0> to confirm": "اكتب <0>{word}</0> للتأكيد",
   "Your name": "اسمك",
   "Phone Number": "رقم الهاتف",
   "Shared with book owners when you request to borrow, so they can reach you.": "يُشارَك مع أصحاب الكتب عند طلب الاستعارة ليتمكنوا من التواصل معك.",
@@ -906,7 +914,6 @@ export const messages = {
   "Saved!": "تم الحفظ!",
   "Share my books with my groups": "مشاركة كتبي مع مجموعاتي",
   "Delete Account": "حذف الحساب",
-  "Yes, delete": "نعم، احذف",
   "Library not found.": "لم نجد المكتبة.",
   "Curated by {ownerName}": "بإشراف {ownerName}",
   "<0>{count}</0> books": "<0>{count}</0> من الكتب",
@@ -1078,6 +1085,7 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "We couldn't cancel your Shelf Plus plan, so nothing was deleted. Try again, or cancel it on your plan page first.": "لم نتمكن من إلغاء خطة Shelf Plus، لذلك لم يُحذف أي شيء. حاول مرة أخرى، أو ألغها أولًا من صفحة خطتك.",
   "New friend on Shelf": "صديق جديد على Shelf",
   "{name} used your invite link. You can now see each other's books.": "استخدم {name} رابط دعوتك. يمكن لكل منكما الآن رؤية كتب الآخر.",
   "New group member": "عضو جديد في المجموعة",

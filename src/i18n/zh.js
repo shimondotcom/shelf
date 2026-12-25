@@ -897,7 +897,15 @@ export const messages = {
   "Members can ask to borrow, and you approve every request. Books you're reading stay private.": "成员可以申请借书，每个申请都由你批准。你正在阅读的书保持私密。",
   "Your books are hidden from every group.": "你的书已对所有群组隐藏。",
   "Delete your account?": "删除你的账号？",
-  "Your account and library will be deleted for good. This cannot be undone.": "你的账号和书库将被永久删除。此操作无法撤销。",
+  "delete": "删除",
+  "This deletes for good, and cannot be undone:": "以下内容将被永久删除，且无法撤销：",
+  "Your profile, your shelves and every book on them": "你的个人资料、书架和书架上的所有书",
+  "Your friends, group memberships and borrow requests": "你的好友、小组成员身份和借书请求",
+  "What you're reading and your conversations with Dewey": "你正在读的书，以及你与 Dewey 的对话",
+  "Still lent out: {titles}. Shelf won't remember who has them.": "仍借给别人的书：{titles}。Shelf 将不再记得书在谁那里。",
+  "Still borrowed: {titles}. Please give them back.": "仍未归还的书：{titles}。请记得还书。",
+  "Your Shelf Plus plan ends right away, with no refund for the time left.": "你的 Shelf Plus 方案将立即结束，剩余时间不予退款。",
+  "Type <0>{word}</0> to confirm": "输入<0>{word}</0>以确认",
   "Your name": "你的姓名",
   "Phone Number": "电话号码",
   "Shared with book owners when you request to borrow, so they can reach you.": "你申请借书时会分享给主人，方便对方联系你。",
@@ -906,7 +914,6 @@ export const messages = {
   "Saved!": "已保存！",
   "Share my books with my groups": "与我的群组共享图书",
   "Delete Account": "删除账号",
-  "Yes, delete": "是的，删除",
   "Library not found.": "未找到书库。",
   "Curated by {ownerName}": "由 {ownerName} 整理",
   "<0>{count}</0> books": "<0>{count}</0> 本书",
@@ -1078,6 +1085,7 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "We couldn't cancel your Shelf Plus plan, so nothing was deleted. Try again, or cancel it on your plan page first.": "我们无法取消你的 Shelf Plus 方案，因此没有删除任何内容。请重试，或先在方案页面取消。",
   "New friend on Shelf": "Shelf 上的新朋友",
   "{name} used your invite link. You can now see each other's books.": "{name} 使用了你的邀请链接。现在你们可以看到彼此的书了。",
   "New group member": "新的群组成员",
