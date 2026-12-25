@@ -77,9 +77,18 @@ export function paragraph(html, opts: { muted?: boolean; small?: boolean; align?
 }
 export const p = paragraph;
 
+// What to call someone in a greeting: their first name, or nothing when their "name" is an
+// email address. "Dr. Levi" stays whole.
+export function firstName(name) {
+  const full = String(name || "").trim();
+  if (full.includes("@")) return "";
+  const first = full.split(/\s+/)[0];
+  return first.endsWith(".") ? full : first;
+}
+
 export function greeting(name, lang = "en") {
   const { t } = translator(lang);
-  return paragraph(t("Hi {name},", { name: esc(name || t("there")) }));
+  return paragraph(t("Hi {name},", { name: esc(firstName(name) || t("there")) }));
 }
 
 // Bold inline text (escaped).
@@ -174,7 +183,8 @@ export function bookCard(book: { title?: string; author?: string; cover?: string
 // Label / value rows (e.g. loan details). rows: [label, valueHtml][]
 export function details(rows: Array<[string, string]>) {
   const tr = rows.filter((r) => r && r[1]).map(([label, valueHtml]) => `<tr>
-    <td valign="top" style="padding:6px 12px 6px 0;font-family:${FONT_SANS};font-size:13px;line-height:1.5;color:${C.muted};white-space:nowrap;vertical-align:top;">${esc(label)}</td>
+    <td valign="top" style="padding:6px 0;font-family:${FONT_SANS};font-size:13px;line-height:1.5;color:${C.muted};white-space:nowrap;vertical-align:top;">${esc(label)}</td>
+    <td width="12" style="width:12px;">&nbsp;</td>
     <td valign="top" style="padding:6px 0;font-family:${FONT_SANS};font-size:15px;line-height:1.5;color:${C.ink};font-weight:600;vertical-align:top;">${valueHtml}</td>
   </tr>`).join("");
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;">${tr}</table>`;
@@ -194,7 +204,7 @@ export function quote(text, attribution?: string, lang = "en") {
   const { start } = sides(lang);
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px;">
   <tr><td style="border-${start}:3px solid ${C.brass};padding:${start === "left" ? "4px 0 4px 16px" : "4px 16px 4px 0"};font-family:${FONT_SERIF};font-size:17px;line-height:1.55;font-style:italic;color:${C.ink};">
-    &ldquo;${asIs(esc(text))}&rdquo;${attribution ? `<div style="margin-top:6px;font-family:${FONT_SANS};font-size:13px;font-style:normal;color:${C.muted};">— ${esc(attribution)}</div>` : ""}
+    ${asIs(`&ldquo;${esc(text)}&rdquo;`)}${attribution ? `<div style="margin-top:6px;font-family:${FONT_SANS};font-size:13px;font-style:normal;color:${C.muted};">— ${esc(attribution)}</div>` : ""}
   </td></tr>
 </table>`;
 }
@@ -217,10 +227,10 @@ export function list(items: string[], ordered = false, lang = "en") {
   return `<${tag} style="margin:0 0 20px;padding-${start}:22px;font-family:${FONT_SANS};font-size:15px;line-height:1.6;color:${C.ink};">${lis}</${tag}>`;
 }
 
-// Stars for a 1–5 rating.
+// Stars for a 1–5 rating. The missing ones are outlines, which dark mode can't turn bright.
 export function stars(rating) {
   const n = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
-  return `<div style="margin:4px 0 20px;font-size:28px;line-height:1;letter-spacing:4px;color:${C.brass};">${"★".repeat(n)}<span style="color:${C.border};">${"★".repeat(5 - n)}</span></div>`;
+  return `<div style="margin:4px 0 20px;font-size:28px;line-height:1;letter-spacing:4px;color:${C.brass};">${"★".repeat(n)}${"☆".repeat(5 - n)}</div>`;
 }
 
 // Thin divider.
@@ -337,7 +347,7 @@ ${pre}
           <td bgcolor="${C.card}" style="background:${C.card};border:1px solid ${C.border};border-radius:16px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td class="sh-pad"${dir} style="padding:40px 40px 36px;font-family:${FONT_SANS};font-size:16px;line-height:1.6;color:${C.ink};text-align:${start};">
+                <td class="sh-pad"${dir} style="padding:40px 40px 36px;font-family:${FONT_SANS};font-size:16px;line-height:1.6;color:${C.ink};text-align:${start};word-break:break-word;overflow-wrap:anywhere;">
                   ${eyebrow}${h1}
                   ${opts.bodyHtml || ""}
                   ${buttons(opts.cta, opts.secondaryCta, opts.ctaAlign)}

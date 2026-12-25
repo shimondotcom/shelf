@@ -55,9 +55,9 @@ Deno.serve(async (req) => {
           bodyHtml:
             greeting(entry.name) +
             paragraph(t("A book you were waiting for is now available to borrow.")) +
-            bookCard({ title: book_title }) +
+            bookCard({ title: book_title, author: body.data?.author, cover: body.data?.cover_image }) +
             paragraph(t("Head to Shelf to request it before someone else does!")),
-          cta: { label: t("Open Shelf"), url: book_id ? `${appUrl}/book/${book_id}` : appUrl },
+          cta: book_id ? { label: t("Request this book"), url: `${appUrl}/book/${book_id}` } : { label: t("Open Shelf"), url: appUrl },
           footerNote: channelNote(t, alerted),
         }),
       });

@@ -33,7 +33,7 @@ var stdin_default = (async (req) => {
       eyebrow: t("Waitlist"),
       heading: t("Good news: it\u2019s available"),
       bodyHtml: greeting(entry.name) + paragraph(t("A book you were waiting for is now available to borrow.")) + bookCard({ title, author: book.author, cover: book.cover_image }) + paragraph(t("Head to Shelf to request it before someone else does!")),
-      cta: { label: t("Open Shelf"), url: `${appUrl}/book/${book.id}` },
+      cta: { label: t("Request this book"), url: `${appUrl}/book/${book.id}` },
       footerNote: channelNote(t, alerted)
     }), entry.email);
     const res = await fetch("https://api.resend.com/emails", {

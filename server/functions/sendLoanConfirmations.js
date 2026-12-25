@@ -46,6 +46,8 @@ var stdin_default = (async (req) => {
         ownerName = lib.owner_name;
       }
     }
+    const [book] = book_id ? await api.asServiceRole.entities.Book.filter({ id: book_id }) : [];
+    const card = { title: book_title, author: book?.author, cover: book?.cover_image };
     if (!guest) {
       const kit = emailKit(await emailLang(api, borrower_email, lenderEmail));
       const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, signoff } = kit;
@@ -59,7 +61,7 @@ var stdin_default = (async (req) => {
           eyebrow: t("Loan confirmed"),
           heading: t("Enjoy the read!"),
           bodyHtml: greeting(borrower_name) + paragraph(t("You've successfully borrowed this book from {lenderName}.", { lenderName: esc(lenderName) })) + bookCard({
-            title: book_title,
+            ...card,
             metaHtml: [
               t("Lent by <strong>{lenderName}</strong>", { lenderName: esc(lenderName) }),
               dueDateFormatted ? t("Please return by <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }) : ""
@@ -83,7 +85,7 @@ var stdin_default = (async (req) => {
           eyebrow: t("Book lent"),
           heading: t("Your book is out in the world"),
           bodyHtml: greeting(lenderName) + paragraph(hasInbox(borrower_email) ? t("You've lent this book to {borrowerName} ({borrowerEmail}).", { borrowerName: esc(personName(borrower_name, borrower_email, t)), borrowerEmail: esc(borrower_email) }) : t("You've lent this book to {borrowerName}.", { borrowerName: esc(borrower_name || t("a friend")) })) + bookCard({
-            title: book_title,
+            ...card,
             metaHtml: [
               t("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(personName(borrower_name, borrower_email, t)) }),
               dueDateFormatted ? t("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }) : ""

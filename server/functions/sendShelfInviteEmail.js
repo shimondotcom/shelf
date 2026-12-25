@@ -98,7 +98,7 @@ var stdin_default = (async (req) => {
         t("<strong>Start a group.</strong> Share books with your neighbors, book club or community."),
         t("<strong>You decide.</strong> Nobody borrows a book until you approve it.")
       ]) + paragraph(link(t("Create your account and add your first books \u2192"), ctaUrl), { margin: "0" }),
-      footerNote: `${t("You received this invitation because {senderName} added you as a friend on Shelf.", { senderName: esc(sender_name) })}<br><a href="${escUrl(ctaUrl)}" style="color:#6B6257;text-decoration:underline;">${t("Create account")}</a> &nbsp;\xB7&nbsp; <a href="${escUrl(appHome)}" style="color:#6B6257;text-decoration:underline;">${t("Learn more")}</a>`
+      footerNote: `${t("You received this invitation because {senderName} wants to be your friend on Shelf.", { senderName: esc(sender_name) })}<br><a href="${escUrl(ctaUrl)}" style="color:#6B6257;text-decoration:underline;">${t("Create account")}</a> &nbsp;\xB7&nbsp; <a href="${escUrl(appHome)}" style="color:#6B6257;text-decoration:underline;">${t("Learn more")}</a>`
     });
     await sendEmail({ to, subject, html: body });
     return Response.json({ success: true, subject });

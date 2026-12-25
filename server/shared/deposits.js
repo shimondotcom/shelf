@@ -1,13 +1,13 @@
 import { billingEnabled } from "./plans.js";
 import { stripe as stripeApi } from "./stripe.js";
-import { callout, esc, link, paragraph } from "./emailLayout.js";
+import { callout, esc, link, paragraph, renderEmail } from "./emailLayout.js";
 import { emailKit, emailLang, userLang } from "./emailLanguage.js";
 import { alertDate, hasInbox, sendAlert } from "./whatsappAlerts.js";
 import { personName } from "./groups.js";
 const CLAIM_AFTER_DAYS = 14;
 const CONTEST_DAYS = 7;
 const DEFAULT_LOAN_DAYS = 30;
-const ADMIN_EMAIL = "hello@shelf.is";
+const LONG_DATE = { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" };
 const CURRENCIES = {
   usd: { min: 500, max: 1e4, suggested: 2e3, symbol: "$" },
   ils: { min: 2e3, max: 35e3, suggested: 7e3, symbol: "\u20AA" }
@@ -125,7 +125,7 @@ async function notifyDeposit(api, kind, d) {
       due: chargeOn
     };
     const inEnglish = emailKit("en");
-    const en = MESSAGES[kind](inEnglish.t, { ...vars, due: chargeOn ? inEnglish.formatDate(chargeOn) : "" });
+    const en = MESSAGES[kind](inEnglish.t, { ...vars, due: chargeOn ? inEnglish.formatDate(chargeOn, LONG_DATE) : "" });
     await api.asServiceRole.entities.Notification.create({
       recipient_email: to,
       type: `deposit_${kind}`,
@@ -141,10 +141,10 @@ async function notifyDeposit(api, kind, d) {
     }
     const key = Deno.env.get("RESEND_API_KEY");
     if (!key || !hasInbox(to)) return;
-    const { t, subjectLine, formatDate, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, to));
+    const { t, subjectLine, formatDate, renderEmail: renderEmail2, greeting, bookCard } = emailKit(await emailLang(api, to));
     const book = await api.asServiceRole.entities.Book.get(d.book_id).catch(() => null);
     const name = SENT_TO[kind] === "borrower" ? d.borrower_name : d.lender_name;
-    const m = MESSAGES[kind](t, Object.fromEntries(Object.entries({ ...vars, due: chargeOn ? formatDate(chargeOn) : "" }).map(([k, x]) => [k, esc(x)])));
+    const m = MESSAGES[kind](t, Object.fromEntries(Object.entries({ ...vars, due: chargeOn ? formatDate(chargeOn, LONG_DATE) : "" }).map(([k, x]) => [k, esc(x)])));
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
@@ -152,7 +152,7 @@ async function notifyDeposit(api, kind, d) {
         from: "Shelf <hello@shelf.is>",
         to: [to],
         subject: subjectLine(m.title),
-        html: renderEmail({ preheader: m.title, eyebrow: t("Deposit"), heading: m.title, bodyHtml: greeting(name) + paragraph(m.text) + bookCard({ title: d.book_title, author: book?.author, cover: book?.cover_image }), cta: { label: m.cta, url: depositUrl(d.id) } })
+        html: renderEmail2({ preheader: m.title, eyebrow: t("Deposit"), heading: m.title, bodyHtml: greeting(name) + paragraph(m.text) + bookCard({ title: d.book_title, author: book?.author, cover: book?.cover_image }), cta: { label: m.cta, url: depositUrl(d.id) } })
       })
     });
     if (!res.ok) console.error("deposit email failed", kind, await res.text());
@@ -174,17 +174,25 @@ async function depositNote(api, book, role, { t, formatDate }) {
     return "";
   }
 }
-async function tellAdmin(subject, d) {
+async function tellAdmin(api, subject, d) {
   const key = Deno.env.get("RESEND_API_KEY");
   if (!key) return;
+  const admins = await api.asServiceRole.entities.User.filter({ role: "admin" }).catch(() => []);
+  const to = admins.filter((u) => !u.disabled && hasInbox(u.email)).map((u) => u.email);
+  if (!to.length) return console.error("deposit admin email: no admin to tell", subject, d.id);
   await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({
       from: "Shelf <hello@shelf.is>",
-      to: [ADMIN_EMAIL],
+      to,
       subject: `${subject}: ${d.book_title}`,
-      html: paragraph(`${esc(personName(d.lender_name, d.lender_email))} lent "${esc(d.book_title)}" to ${esc(personName(d.borrower_name, d.borrower_email))} with a ${money(d.amount, d.currency)} deposit.`) + paragraph(`Lender: ${esc(d.lender_email)}. Borrower: ${esc(d.borrower_email)}.`) + paragraph(`<a href="${depositUrl(d.id)}">Open the deposit</a>`)
+      html: renderEmail({
+        eyebrow: "Deposit",
+        heading: subject,
+        bodyHtml: paragraph(`${esc(personName(d.lender_name, d.lender_email))} lent "${esc(d.book_title)}" to ${esc(personName(d.borrower_name, d.borrower_email))} with a ${money(d.amount, d.currency)} deposit.`) + paragraph(`Lender: ${esc(d.lender_email)}. Borrower: ${esc(d.borrower_email)}.`),
+        cta: { label: "Open the deposit", url: depositUrl(d.id) }
+      })
     })
   }).catch((e) => console.error("deposit admin email", e?.message));
 }
@@ -284,7 +292,7 @@ async function claim(api, d, book, now = /* @__PURE__ */ new Date()) {
   if (!from || now.toISOString().slice(0, 10) < from) return { error: `You can report this book as not returned from ${from}.`, status: 409 };
   const disputed = !!d.borrower_returned_at;
   const next = await entities.Deposit.update(d.id, { status: disputed ? "disputed" : "claimed", claimed_at: now.toISOString() });
-  if (disputed) await tellAdmin("Deposit dispute", next);
+  if (disputed) await tellAdmin(api, "Deposit dispute", next);
   else await notifyDeposit(api, "claimed", next);
   return { deposit: next };
 }
@@ -294,7 +302,7 @@ async function reportReturned(api, d) {
     borrower_returned_at: d.borrower_returned_at || (/* @__PURE__ */ new Date()).toISOString(),
     ...wasClaimed ? { status: "disputed" } : {}
   });
-  if (wasClaimed) await tellAdmin("Deposit dispute", next);
+  if (wasClaimed) await tellAdmin(api, "Deposit dispute", next);
   if (!d.borrower_returned_at) await notifyDeposit(api, "return_reported", next);
   return next;
 }
@@ -331,13 +339,13 @@ async function charge(api, d, stripe = stripeApi) {
   if (pi?.status !== "succeeded") {
     const failed = await entities.Deposit.update(d.id, { status: "charge_failed" });
     await notifyDeposit(api, "charge_failed", failed);
-    await tellAdmin("Deposit charge failed", failed);
+    await tellAdmin(api, "Deposit charge failed", failed);
     return failed;
   }
   const done = await entities.Deposit.update(d.id, { status: "charged", charged_at: (/* @__PURE__ */ new Date()).toISOString(), stripe_payment_intent_id: pi.id });
   await notifyDeposit(api, "charged_borrower", done);
   await notifyDeposit(api, "charged_lender", done);
-  await tellAdmin("Deposit charged, lender needs a replacement", done);
+  await tellAdmin(api, "Deposit charged, lender needs a replacement", done);
   return done;
 }
 async function chargeDue(api, stripe = stripeApi, now = /* @__PURE__ */ new Date()) {

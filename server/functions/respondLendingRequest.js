@@ -128,7 +128,7 @@ var stdin_default = (async (req) => {
                 title: book.title,
                 author: book.author,
                 cover: book.cover_image,
-                metaHtml: [dueDate ? t("Due {dueDate}", { dueDate: esc(formatDate(dueDate)) }) : ""]
+                metaHtml: [dueDate ? t("Due {dueDate}", { dueDate: esc(formatDate(dueDate, { month: "long", day: "numeric", year: "numeric" })) }) : ""]
               }) + paragraph(t("Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.")),
               footerNote: channelNote(t, alerted)
             })

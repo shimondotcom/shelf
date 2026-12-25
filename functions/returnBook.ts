@@ -46,6 +46,14 @@ Deno.serve(async (req) => {
     const todayStr = new Date().toISOString().split('T')[0];
     const borrowerName = personName(book.borrower_name, book.borrower_email) || 'A borrower';
 
+    // Take the waitlist before the book becomes available: that change also runs notifyWaitlist
+    // (server/extra/entityHook.js), and nobody should hear about the same book twice.
+    const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+    const { Waitlist } = api.asServiceRole.entities;
+    const waitlist = RESEND_API_KEY ? await Waitlist.filter({ book_id, notified: false }).catch(() => []) : [];
+    const markNotified = (entry, notified) => Waitlist.update(entry.id, { notified }).catch((e) => console.error('waitlist', entry.id, e.message));
+    await Promise.all(waitlist.map((entry) => markNotified(entry, true)));
+
     const updated = await api.asServiceRole.entities.Book.update(book_id, {
       status: 'available',
       borrower_name: null,
@@ -53,6 +61,9 @@ Deno.serve(async (req) => {
       due_date: null,
       checked_out_date: null,
       status_updated_at: new Date().toISOString(),
+    }).catch(async (e) => {
+      await Promise.all(waitlist.map((entry) => markNotified(entry, false)));
+      throw e;
     });
 
     // Close out the open lending history record with the return date.
@@ -110,15 +121,12 @@ Deno.serve(async (req) => {
     // Notify anyone on the waitlist that this book is now available again.
     let waitlistNotified = 0;
     try {
-      const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
-      const waitlist = await api.asServiceRole.entities.Waitlist.filter({ book_id, notified: false });
       const bookUrl = `${Deno.env.get('APP_URL') || 'https://shelf.is'}/book/${book_id}`;
-      if (RESEND_API_KEY && waitlist.length) {
+      if (waitlist.length) {
         await Promise.all(waitlist.map(async (entry) => {
           try {
             const alerted = await sendAlert(api, entry.email, 'book_back', [book.title, bookUrl], { key: `book_back:${entry.id}` });
             if (!(await alsoEmail(api, entry.email, alerted))) {
-              await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
               waitlistNotified++;
               return;
             }
@@ -151,11 +159,10 @@ Deno.serve(async (req) => {
                 html: waitlistHtml,
               }),
             });
-            if (res.ok) {
-              await api.asServiceRole.entities.Waitlist.update(entry.id, { notified: true });
-              waitlistNotified++;
-            }
+            if (!res.ok) throw new Error(`Resend error: ${await res.text()}`);
+            waitlistNotified++;
           } catch (e) {
+            await markNotified(entry, false);
             console.error('Failed to notify waitlist entry', entry.id, e.message);
           }
         }));

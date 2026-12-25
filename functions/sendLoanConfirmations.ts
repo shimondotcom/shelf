@@ -56,6 +56,9 @@ Deno.serve(async (req) => {
       }
     }
 
+    const [book] = book_id ? await api.asServiceRole.entities.Book.filter({ id: book_id }) : [];
+    const card = { title: book_title, author: book?.author, cover: book?.cover_image };
+
     // Email to borrower — a guest borrower gets the richer invite email from
     // sendGuestLoanInvite instead (it carries the confirm-receipt link), so skip
     // them here to avoid emailing them twice.
@@ -76,7 +79,7 @@ Deno.serve(async (req) => {
             greeting(borrower_name) +
             paragraph(t("You've successfully borrowed this book from {lenderName}.", { lenderName: esc(lenderName) })) +
             bookCard({
-              title: book_title,
+              ...card,
               metaHtml: [
                 t("Lent by <strong>{lenderName}</strong>", { lenderName: esc(lenderName) }),
                 dueDateFormatted ? t("Please return by <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }) : '',
@@ -110,7 +113,7 @@ Deno.serve(async (req) => {
               ? t("You've lent this book to {borrowerName} ({borrowerEmail}).", { borrowerName: esc(personName(borrower_name, borrower_email, t)), borrowerEmail: esc(borrower_email) })
               : t("You've lent this book to {borrowerName}.", { borrowerName: esc(borrower_name || t("a friend")) })) +
             bookCard({
-              title: book_title,
+              ...card,
               metaHtml: [
                 t("Borrowed by <strong>{borrowerName}</strong>", { borrowerName: esc(personName(borrower_name, borrower_email, t)) }),
                 dueDateFormatted ? t("Due back <strong>{dueDate}</strong>", { dueDate: esc(dueDateFormatted) }) : '',
