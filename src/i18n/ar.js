@@ -863,6 +863,7 @@ export const messages = {
   "Print {count} Stickers": {"other":"طباعة {count} ملصق","two":"طباعة ملصقين","few":"طباعة {count} ملصقات","many":"طباعة {count} ملصقًا"},
   "Privacy Policy": "سياسة الخصوصية",
   "Last updated December 21, 2026": "آخر تحديث: 21 ديسمبر 2026",
+  "Last updated December 24, 2026": "آخر تحديث: 24 ديسمبر 2026",
   "Last updated December 25, 2026": "آخر تحديث: 25 ديسمبر 2026",
   "What Shelf is": "ما هو Shelf",
   "Shelf helps friends lend and borrow physical books. The hosted service at shelf.is is run by Ageless Industries, LLC (\"we\"). This policy explains what we store to make that work and who helps us run it.": "يساعد Shelf الأصدقاء على إعارة الكتب الورقية واستعارتها. تدير الخدمة المستضافة على shelf.is شركة Ageless Industries, LLC (\"نحن\"). توضح هذه السياسة ما نخزّنه لتشغيلها ومن يساعدنا في ذلك.",

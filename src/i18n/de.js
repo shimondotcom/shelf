@@ -863,6 +863,7 @@ export const messages = {
   "Print {count} Stickers": "{count} Sticker drucken",
   "Privacy Policy": "Datenschutzerklärung",
   "Last updated December 21, 2026": "Zuletzt aktualisiert am 21. Dezember 2026",
+  "Last updated December 24, 2026": "Zuletzt aktualisiert am 24. Dezember 2026",
   "Last updated December 25, 2026": "Zuletzt aktualisiert am 25. Dezember 2026",
   "What Shelf is": "Was Shelf ist",
   "Shelf helps friends lend and borrow physical books. The hosted service at shelf.is is run by Ageless Industries, LLC (\"we\"). This policy explains what we store to make that work and who helps us run it.": "Shelf hilft Freunden, sich gedruckte Bücher zu leihen. Den gehosteten Dienst auf shelf.is betreibt Ageless Industries, LLC („wir“). Diese Erklärung beschreibt, was wir dafür speichern und wer uns beim Betrieb hilft.",

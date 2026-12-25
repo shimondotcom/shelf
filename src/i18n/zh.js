@@ -863,6 +863,7 @@ export const messages = {
   "Print {count} Stickers": "打印 {count} 张贴纸",
   "Privacy Policy": "隐私政策",
   "Last updated December 21, 2026": "最后更新：2026 年 12 月 21 日",
+  "Last updated December 24, 2026": "最后更新：2026 年 12 月 24 日",
   "Last updated December 25, 2026": "最后更新：2026 年 12 月 25 日",
   "What Shelf is": "Shelf 是什么",
   "Shelf helps friends lend and borrow physical books. The hosted service at shelf.is is run by Ageless Industries, LLC (\"we\"). This policy explains what we store to make that work and who helps us run it.": "Shelf 帮助朋友之间互借纸质书。shelf.is 上的托管服务由 Ageless Industries, LLC（“我们”）运营。本政策说明我们为提供服务保存哪些信息，以及谁在协助我们运营。",
