@@ -2,7 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { say } from '../server/agent/lang.js';
 import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 import { waiting } from "./shared/inviteOnly.ts";
-import { onShabbat } from "./shared/shabbat.ts";
+import { canSendNow, onShabbat, placesOf } from "./shared/shabbat.ts";
 
 const HOUR = 60 * 60 * 1000;
 
@@ -30,7 +30,9 @@ Deno.serve(async (req) => {
       if ((await Book.filter({ owner_email: c.user_email }, null, 1)).length) continue;
       if (waiting((await User.filter({ email: c.user_email }, null, 1))[0])) continue;
       const { entities } = api.asServiceRole;
-      if (await onShabbat(entities, c.user_email) || (early && !(await onShabbat(entities, c.user_email, usual)))) continue;
+      if (await onShabbat(entities, c.user_email)) continue;
+      // The early run can be the middle of the night in America.
+      if (early && !(await onShabbat(entities, c.user_email, usual) && canSendNow(await placesOf(entities, c.user_email)))) continue;
       const ok = await sendAlert(api, c.user_email, 'first_books', [], {
         key: `first_books:${c.address}`,
         text: (lang) => say(lang, 'Your shelf is still empty 📚 Lay a few books flat, front covers or backs showing, and send me a photo. I\'ll do the rest. This is the only time I\'ll remind you.'),

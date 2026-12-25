@@ -78,10 +78,11 @@ export const isShabbat = (places, now = new Date()) => places.some((p) => shabba
 
 // Kept reminders go out when it's over, but not in the middle of the night.
 export const canSendNow = (places, now = new Date()) =>
-  !isShabbat(places, now) && places.every((p) => { const h = sunTime(p, now).getUTCHours(); return h >= 8 && h < 21; });
+  !isShabbat(places, now) && places.every((p) => { const h = sunTime(p, now).getUTCHours(); return h >= 7 && h < 21; });
 
 // Where someone may be: where their books are, else what their phone number or language says.
-// Several places when that isn't certain.
+// Several places when that isn't certain. A number, and the time zone we took from it, only says
+// where someone got it: many people in Israel have a foreign one, so Israel always counts too.
 export async function placesOf(entities, email) {
   const address = normEmail(email);
   const [user] = address ? await entities.User.filter({ email: address }, null, 1) : [];
@@ -90,14 +91,14 @@ export async function placesOf(entities, email) {
   if (home) return [[home.lat, home.lng]];
   const { reading_nudge: nudge, reading_week: week } = user;
   const known = PLACES[(!nudge?.guess && nudge?.zone) || week?.zone];
-  if (known) return [known];
+  if (known) return [known, JERUSALEM];
   let zones = zonesFor(user);
   if (!zones.length && !isPhoneOnly(address)) {
     const [link] = await entities.WhatsappLink.filter({ user_id: user.id }, null, 1);
     if (link) zones = zonesFor({ phone_number: link.phone });
   }
   const places = zones.map((z) => PLACES[z]).filter(Boolean);
-  return places.length ? places : user.locale === "he" ? [JERUSALEM] : ANYWHERE;
+  return places.length ? [...places, JERUSALEM] : user.locale === "he" ? [JERUSALEM] : ANYWHERE;
 }
 
 export async function onShabbat(entities, email, now = new Date()) {
