@@ -16,6 +16,7 @@ var stdin_default = (async (req) => {
     }
     await api.asServiceRole.entities.Book.update(bookId, {
       status: "available",
+      only_me: false,
       status_updated_at: (/* @__PURE__ */ new Date()).toISOString()
     });
     return Response.json({ success: true, title: book.title, status: "available" });

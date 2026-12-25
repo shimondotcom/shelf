@@ -109,7 +109,8 @@ test('a friend link connects a new person and links to every book', async () => 
   assert.match(r[0], /You and Sam are now connected/);
   assert.match(r[0], /all 6 books you can borrow from Sam: https:\/\/shelf\.is\/s\/\w{12}\n/);
   assert.doesNotMatch(r[0], /1\. |more/);
-  assert.match(r[1].text || r[1], /send me a photo/);
+  assert.equal(r.length, 1);
+  assert.match(r[0], /Text "lend" whenever you like\.$/);
   assert.equal(db.Connection.rows.length, 1);
   assert.equal(db.Notification.rows[0].recipient_email, 'sam@x.com');
   assert.match((await say('dana', 'Sam 5'))[0], /Sam has Sam 5\. Want me to ask/); // a bare title
@@ -249,9 +250,10 @@ test('after the first books are in, Dewey offers the invite once', async () => {
   deps.lookup = async () => [{ found: true, title: 'Dune', author: 'Frank Herbert' }];
   deps.addBooks = async (_u, books) => ({ added: books, failed: [] });
   const first = await say('dana', '', { images: [{ url: 'x' }], isNew: true });
-  assert.equal(first.length, 3);
-  assert.match(first[2], /shelf\.is\/join\//);
-  assert.equal((await say('dana', '', { images: [{ url: 'x' }] })).length, 1);
+  assert.equal(first.length, 1);
+  assert.match(first[0], /Text "invite"\.$/);
+  assert.doesNotMatch((await say('dana', '', { images: [{ url: 'x' }] }))[0], /invite/);
+  assert.match((await say('dana', 'invite'))[1], /shelf\.is\/join\//);
 });
 
 test('the whole flow works in Hebrew', async () => {
@@ -263,7 +265,7 @@ test('the whole flow works in Hebrew', async () => {
   const joined = await say('dana', text, { isNew: true });
   assert.match(joined[0], /^היי Dana, אני דיואי/);
   assert.match(joined[0], /זה הספר שאפשר לקחת: https/);
-  assert.match(joined[1].text || joined[1], he);
+  assert.match(joined[0].split('\n').at(-1), he);
   assert.equal(states.dana.lang, 'he');
   // An English link doesn't switch someone who already writes in Hebrew.
   assert.match((await say('dana', 'Join SAMSAM22'))[0], /מחוברים עכשיו/);

@@ -168,12 +168,32 @@ const TEMPLATES = {
     zh: "\u4F60\u597D\uFF0C\u6211\u662F Dewey \u{1F913}\uFF0CShelf \u7684\u56FE\u4E66\u7BA1\u7406\u5458\u3002\u5728 Shelf \u4E0A\uFF0C\u670B\u53CB\u548C\u7FA4\u7EC4\u53EF\u4EE5\u4E92\u76F8\u501F\u4E66\u3002\u544A\u8BC9\u6211\u4F60\u60F3\u8BFB\u4EC0\u4E48\uFF0C\u6211\u6765\u770B\u770B\u8C01\u6709\uFF1B\u6216\u8005\u628A\u4F60\u7684\u4E66\u501F\u51FA\u53BB\uFF0C\u6211\u5E2E\u4F60\u8BB0\u7740\u5728\u8C01\u624B\u91CC\u3002\u4F60\u60F3\u505A\u4EC0\u4E48\uFF1F"
   }
 };
+const NOTICE_VERSION = 1;
+const NOTICE = {
+  en: "I'll message you here about borrow requests and due dates. Text STOP to turn that off.\n\nI keep our chats, with no time limit, so the Shelf team can improve me. They're deleted if you ask us or delete your account. More: {page}",
+  he: '\u05D0\u05DB\u05EA\u05D5\u05D1 \u05DC\u05DB\u05DD \u05DB\u05D0\u05DF \u05DB\u05E9\u05DE\u05D1\u05E7\u05E9\u05D9\u05DD \u05DE\u05DB\u05DD \u05E1\u05E4\u05E8 \u05D5\u05DB\u05E9\u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D7\u05D6\u05D9\u05E8. \u05DB\u05D3\u05D9 \u05DC\u05D4\u05E4\u05E1\u05D9\u05E7, \u05DB\u05EA\u05D1\u05D5 "\u05E2\u05E6\u05D5\u05E8".\n\n\u05D0\u05E0\u05D9 \u05E9\u05D5\u05DE\u05E8 \u05D0\u05EA \u05D4\u05E9\u05D9\u05D7\u05D5\u05EA \u05E9\u05DC\u05E0\u05D5 \u05DC\u05DC\u05D0 \u05D4\u05D2\u05D1\u05DC\u05EA \u05D6\u05DE\u05DF, \u05DB\u05D3\u05D9 \u05E9\u05E6\u05D5\u05D5\u05EA Shelf \u05D9\u05D5\u05DB\u05DC \u05DC\u05E9\u05E4\u05E8 \u05D0\u05D5\u05EA\u05D9. \u05D4\u05DF \u05D9\u05D9\u05DE\u05D7\u05E7\u05D5 \u05D0\u05DD \u05EA\u05D1\u05E7\u05E9\u05D5 \u05DE\u05D0\u05D9\u05EA\u05E0\u05D5 \u05D0\u05D5 \u05EA\u05DE\u05D7\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF. \u05E2\u05D5\u05D3 \u05E2\u05DC \u05D6\u05D4: {page}',
+  ar: '\u0633\u0623\u0631\u0627\u0633\u0644\u0643 \u0647\u0646\u0627 \u0628\u0634\u0623\u0646 \u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0627\u0633\u062A\u0639\u0627\u0631\u0629 \u0648\u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0625\u0631\u062C\u0627\u0639. \u0627\u0643\u062A\u0628 "\u062A\u0648\u0642\u0641" \u0644\u0625\u064A\u0642\u0627\u0641 \u0630\u0644\u0643.\n\n\u0623\u062D\u062A\u0641\u0638 \u0628\u0645\u062D\u0627\u062F\u062B\u0627\u062A\u0646\u0627 \u062F\u0648\u0646 \u062D\u062F \u0632\u0645\u0646\u064A \u0643\u064A \u064A\u062A\u0645\u0643\u0646 \u0641\u0631\u064A\u0642 Shelf \u0645\u0646 \u062A\u062D\u0633\u064A\u0646\u064A. \u062A\u064F\u062D\u0630\u0641 \u0625\u0630\u0627 \u0637\u0644\u0628\u062A \u0645\u0646\u0627 \u0630\u0644\u0643 \u0623\u0648 \u062D\u0630\u0641\u062A \u062D\u0633\u0627\u0628\u0643. \u0627\u0644\u0645\u0632\u064A\u062F: {page}',
+  es: "Te escribir\xE9 por aqu\xED sobre solicitudes de pr\xE9stamo y fechas de devoluci\xF3n. Escribe STOP para desactivarlo.\n\nGuardo nuestras conversaciones sin l\xEDmite de tiempo para que el equipo de Shelf pueda mejorarme. Se borran si nos lo pides o eliminas tu cuenta. M\xE1s informaci\xF3n: {page}",
+  fr: "Je vous \xE9crirai ici pour les demandes d'emprunt et les dates de retour. \xC9crivez STOP pour d\xE9sactiver ces messages.\n\nJe garde nos conversations sans limite de dur\xE9e pour que l'\xE9quipe de Shelf puisse m'am\xE9liorer. Elles sont supprim\xE9es si vous nous le demandez ou supprimez votre compte. En savoir plus : {page}",
+  de: "Ich schreibe dir hier, wenn es um Leihanfragen und R\xFCckgabetermine geht. Schreib STOP, um das auszuschalten.\n\nIch speichere unsere Chats ohne zeitliche Begrenzung, damit das Shelf-Team mich verbessern kann. Sie werden gel\xF6scht, wenn du uns darum bittest oder dein Konto l\xF6schst. Mehr dazu: {page}",
+  hi: "\u0909\u0927\u093E\u0930 \u0915\u0947 \u0905\u0928\u0941\u0930\u094B\u0927\u094B\u0902 \u0914\u0930 \u0932\u094C\u091F\u093E\u0928\u0947 \u0915\u0940 \u0924\u093E\u0930\u0940\u0916\u093C\u094B\u0902 \u0915\u0947 \u092C\u093E\u0930\u0947 \u092E\u0947\u0902 \u092E\u0948\u0902 \u0906\u092A\u0915\u094B \u092F\u0939\u093E\u0901 \u0932\u093F\u0916\u0942\u0901\u0917\u093E\u0964 \u0907\u0938\u0947 \u092C\u0902\u0926 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F STOP \u0932\u093F\u0916\u0947\u0902\u0964\n\n\u092E\u0948\u0902 \u0939\u092E\u093E\u0930\u0940 \u092C\u093E\u0924\u091A\u0940\u0924 \u092C\u093F\u0928\u093E \u0915\u093F\u0938\u0940 \u0938\u092E\u092F-\u0938\u0940\u092E\u093E \u0915\u0947 \u0930\u0916\u0924\u093E \u0939\u0942\u0901, \u0924\u093E\u0915\u093F Shelf \u0915\u0940 \u091F\u0940\u092E \u092E\u0941\u091D\u0947 \u092C\u0947\u0939\u0924\u0930 \u092C\u0928\u093E \u0938\u0915\u0947\u0964 \u0905\u0917\u0930 \u0906\u092A \u0939\u092E\u0938\u0947 \u0915\u0939\u0924\u0947 \u0939\u0948\u0902 \u092F\u093E \u0905\u092A\u0928\u093E \u0916\u093E\u0924\u093E \u092E\u093F\u091F\u093E\u0924\u0947 \u0939\u0948\u0902, \u0924\u094B \u0907\u0938\u0947 \u092E\u093F\u091F\u093E \u0926\u093F\u092F\u093E \u091C\u093E\u0924\u093E \u0939\u0948\u0964 \u0914\u0930 \u091C\u093E\u0928\u0947\u0902: {page}",
+  pt: "Vou escrever aqui sobre pedidos de empr\xE9stimo e datas de devolu\xE7\xE3o. Escreva STOP para desativar.\n\nGuardo nossas conversas sem limite de tempo para que a equipe do Shelf possa me melhorar. Elas s\xE3o apagadas se voc\xEA nos pedir ou excluir sua conta. Saiba mais: {page}",
+  zh: "\u6709\u4EBA\u5411\u4F60\u501F\u4E66\u6216\u4E66\u8BE5\u8FD8\u65F6\uFF0C\u6211\u4F1A\u5728\u8FD9\u91CC\u544A\u8BC9\u4F60\u3002\u53D1 STOP \u5C31\u80FD\u5173\u95ED\u3002\n\n\u6211\u4F1A\u65E0\u9650\u671F\u4FDD\u5B58\u6211\u4EEC\u7684\u804A\u5929\uFF0C\u4EE5\u4FBF Shelf \u56E2\u961F\u6539\u8FDB\u6211\u3002\u5982\u679C\u4F60\u5411\u6211\u4EEC\u63D0\u51FA\u8981\u6C42\u6216\u5220\u9664\u8D26\u53F7\uFF0C\u8FD9\u4E9B\u804A\u5929\u4F1A\u88AB\u5220\u9664\u3002\u4E86\u89E3\u66F4\u591A\uFF1A{page}"
+};
+TEMPLATES.welcome_notice = {
+  ...TEMPLATES.welcome,
+  version: `${TEMPLATES.welcome.version}_${NOTICE_VERSION}`,
+  ...Object.fromEntries(Object.entries(NOTICE).map(([lang, text]) => [lang, `${TEMPLATES.welcome[lang]}
+
+${text}`]))
+};
 const LANGS = ["en", "he"];
 const META_LANG = { pt: "pt_BR", zh: "zh_CN" };
 const templateName = (kind, lang) => `shelf_${kind}_${lang}_v${TEMPLATES[kind].version}`;
 function templateContent(kind, lang) {
   const d = TEMPLATES[kind];
-  const body = d[lang];
+  const page = (Deno.env.get("APP_URL") || "https://shelf.is").replace(/^https?:\/\//, "") + "/privacy";
+  const body = d[lang].replace("{page}", page);
   return {
     friendly_name: templateName(kind, lang),
     language: META_LANG[lang] || lang,

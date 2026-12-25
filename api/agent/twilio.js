@@ -7,15 +7,22 @@ import { handleMessage } from '../../server/agent/conversation.js';
 import { shelfDeps } from '../../server/agent/deps.js';
 import { e164, isWhatsApp, linkedUser, resolveSender } from '../../server/agent/identity.js';
 import { askAboutClaim, handleLinking, linkStore } from '../../server/agent/link.js';
-import { noteInbound, firstNotice, handleAlertReply } from '../../server/agent/alerts.js';
+import { noteInbound, firstNotice, withNotice, handleAlertReply } from '../../server/agent/alerts.js';
 import { say, chooseLang, detectLang } from '../../server/agent/lang.js';
 import { sendTemplate } from '../../server/shared/whatsappAlerts.js';
-import { validSignature, parseInbound, downloadMedia, sendMessage, twiml } from '../../server/agent/channels/twilio.js';
+import { validSignature, parseInbound, downloadMedia, sendMessage, sendTyping, twiml } from '../../server/agent/channels/twilio.js';
 
 export const maxDuration = 120;
 const APP_URL = process.env.APP_URL || 'https://shelf.is';
 
+// Most photos are read while WhatsApp shows "typing…". Say something only when it takes longer.
+const SLOW = 18_000;
+
 async function respond(inbound, user, isNew) {
+  const typing = () => { if (isWhatsApp(inbound.from) && inbound.sid) sendTyping(inbound.sid).catch((e) => console.error('agent typing', e.message)); };
+  typing();
+  let slow = null;
+  let waiting = null;
   try {
     // Who may get alerts. If this fails (say, before its migration has run), still answer.
     const contact = isWhatsApp(inbound.from)
@@ -29,10 +36,20 @@ async function respond(inbound, user, isNew) {
         return;
       }
     }
+    if (inbound.media.length) {
+      slow = setTimeout(() => {
+        waiting = shelfDeps.loadState(user).catch(() => null)
+          .then((state) => sendMessage({ to: inbound.from, from: inbound.to, body: say(chooseLang(inbound.text, state || {}, user), 'Got it 🤓 reading your books…') }))
+          .then(typing, (e) => console.error('agent slow', e.message));
+      }, SLOW);
+    }
     const images = await Promise.all(inbound.media.slice(0, 4).map(downloadMedia));
     const audio = inbound.audio[0] ? await downloadMedia(inbound.audio[0]) : null;
     const { replies } = await handleMessage({ user, text: inbound.text, images, audio, isNew, payload: inbound.payload }, shelfDeps);
-    for (const r of replies) {
+    clearTimeout(slow);
+    await waiting; // keeps "reading…" ahead of the answer
+    const notice = contact && await firstNotice(contact, user).catch((e) => { console.error('agent notice', e.message); return null; });
+    for (const r of withNotice(replies, notice)) {
       // A message with buttons goes as its template; if that fails, as words.
       if (r.template && isWhatsApp(inbound.from)) {
         const sent = await sendTemplate({ address: inbound.from, sender: inbound.to, lang: r.template.lang }, r.template.kind, r.template.values)
@@ -42,9 +59,8 @@ async function respond(inbound, user, isNew) {
       const msg = typeof r === 'string' ? { body: r } : { body: r.fallback || r.text, mediaUrl: r.image };
       await sendMessage({ to: inbound.from, from: inbound.to, ...msg });
     }
-    const notice = contact && await firstNotice(contact, user);
-    if (notice) await sendMessage({ to: inbound.from, from: inbound.to, body: notice });
   } catch (e) {
+    clearTimeout(slow);
     console.error('agent twilio', e);
     await shelfDeps.record(user, { kind: 'error', text: inbound.text, photos: inbound.media.length, voice: !!inbound.audio.length });
     const lang = chooseLang(inbound.text, {}, user);
@@ -91,7 +107,5 @@ export async function POST(request) {
   }
 
   waitUntil(respond(inbound, user, isNew));
-  if (!inbound.media.length) return twiml('');
-  const state = await shelfDeps.loadState(user).catch(() => null);
-  return twiml(say(chooseLang(inbound.text, state || {}, user), 'Got it 🤓 reading your books…'));
+  return twiml('');
 }
