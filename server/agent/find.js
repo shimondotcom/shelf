@@ -13,6 +13,7 @@
 //   watchBook(user, option)             -> optional; tells them when a lent-out copy is back (joinWaitlist)
 
 import { say, sayN } from './lang.js';
+import { warm } from './warm.js';
 import { wishOffer, saved } from './wishes.js';
 
 const QUESTION = [
@@ -133,7 +134,7 @@ export async function handleOffer(user, answer, deps, state) {
       return { kind: 'watch', state: next, replies: [say(lang, "✓ I'll tell you when {title} is back.", { title: o.title.split(':')[0] })] };
     }
     await deps.requestBorrow(user, o);
-    return { asked: true, kind: 'borrow_request', state: next, replies: [say(lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: o.owner, title: o.title.split(':')[0] })] };
+    return { asked: true, kind: 'borrow_request', state: next, replies: [warm(lang, say(lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: o.owner, title: o.title.split(':')[0] }), 'asked')] };
   } catch (e) {
     console.error('agent offer', e.message);
     return { kind: 'error', state: next, replies: [say(lang, "Sorry, I couldn't send that: {error}", { error: e.message })] };

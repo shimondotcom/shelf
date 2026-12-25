@@ -4,6 +4,7 @@ import { createEntities } from '../../lib/entities.js';
 import { admin, invokeFunction } from '../client.js';
 import { alertChannel, hasInbox, sendTemplate } from '../shared/whatsappAlerts.js';
 import { say, currentLang, detectLang } from './lang.js';
+import { warm } from './warm.js';
 import { readLanguage } from './language.js';
 import { toEnglish } from './words.js';
 import { userLang } from '../shared/emailLanguage.js';
@@ -53,7 +54,7 @@ async function handleExtendButton({ user, contact }, { action, requestId }, { en
     return [e.status === 403 || e.status === 404 ? say(contact.lang, 'I can\'t find that request anymore.') : say(contact.lang, 'Sorry, that didn\'t work. Try again in a minute.')];
   }
   const vars = { name: request.borrower_name || 'them', title: request.book_title };
-  return [action === 'approve' ? say(contact.lang, '✓ {name} can keep {title} longer. I let them know.', vars) : say(contact.lang, 'OK, I let {name} know the due date for {title} stays the same.', vars)];
+  return [action === 'approve' ? warm(contact.lang, say(contact.lang, '✓ {name} can keep {title} longer. I let them know.', vars), 'kind') : say(contact.lang, 'OK, I let {name} know the due date for {title} stays the same.', vars)];
 }
 
 // "friend:accept:<connection id>" -> { action, connectionId }
@@ -74,7 +75,7 @@ async function handleFriendButton({ user, contact }, { action, connectionId }, {
     return [e.status === 404 ? say(contact.lang, 'I can\'t find that request anymore.') : say(contact.lang, 'Sorry, that didn\'t work. Try again in a minute.')];
   }
   const vars = { name: publicName(request.requester_name, 'them') };
-  return [action === 'accept' ? say(contact.lang, '✓ You and {name} are friends now, and can see each other\'s books.', vars) : say(contact.lang, 'OK, {name} won\'t see your books.', vars)];
+  return [action === 'accept' ? warm(contact.lang, say(contact.lang, '✓ You and {name} are friends now, and can see each other\'s books.', vars), 'friends') : say(contact.lang, 'OK, {name} won\'t see your books.', vars)];
 }
 
 // "Ask to borrow" on a book they asked Dewey to look out for (sendWishAlerts).
@@ -97,7 +98,7 @@ async function handleWishButton({ user, contact }, id, { entities, invoke }) {
     console.error('agent wish button', e.message);
     return [say(contact.lang, "Sorry, I couldn't send that: {error}", { error: e.message })];
   }
-  return [say(contact.lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: say(contact.lang, book.owner), title: book.title.split(':')[0] })];
+  return [warm(contact.lang, say(contact.lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: say(contact.lang, book.owner), title: book.title.split(':')[0] }), 'asked')];
 }
 
 // "deposit:card:<deposit id>" -> { step, depositId }
@@ -269,7 +270,7 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
   const name = request.requester_name || 'them';
   const title = request.book_title || 'the book';
   if (action === 'reject') return [say(contact.lang, 'OK, I let {name} know you can\'t lend "{title}" right now.', { name, title })];
-  if (action === 'handover') return [say(contact.lang, '✓ "{title}" is marked as lent to {name}.', { name, title })];
+  if (action === 'handover') return [warm(contact.lang, say(contact.lang, '✓ "{title}" is marked as lent to {name}.', { name, title }), 'lend')];
   if (action === 'deposit') {
     const currency = currencyFor(user);
     return [say(contact.lang, '✓ I asked {name} to save a card for a {amount} deposit on {title}. I\'ll tell you when it\'s ready, so hold on to the book until then.', { name, title, amount: money(CURRENCIES[currency].suggested, currency) })];
@@ -277,7 +278,7 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
   // The approval already went through, so never let the follow-up look like a failure.
   const asked = await send(contact, 'handover', [name, title, requestId]).then(() => true, (e) => { console.error('agent handover', e.message); return false; });
   return [
-    !asked && say(contact.lang, '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.', { name }),
+    !asked && warm(contact.lang, say(contact.lang, '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.', { name }), 'approve'),
     request.requester_phone && say(contact.lang, 'You can reach {name} at {phone}.', { name, phone: request.requester_phone }),
   ].filter(Boolean);
 }

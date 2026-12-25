@@ -310,4 +310,18 @@ export const AR = {
   // When someone says he got it wrong (feedback.js)
   "Sorry about that. What did you expect me to do?": "عذرًا على ذلك. ماذا كنت تتوقع مني؟",
   "Thanks for telling me. I've noted it, so I can do better.": "شكرًا لإخباري. دوّنت ذلك كي أتحسّن.",
+
+  // Good news (warm.js)
+  "Great pick!": "اختيار رائع!",
+  "Lovely one!": "كتاب جميل!",
+  "Good taste!": "ذوق رفيع!",
+  "Your shelf is looking great!": "رفّك يبدو رائعًا!",
+  "What a collection!": "يا لها من مجموعة!",
+  "Happy lending!": "إعارة سعيدة!",
+  "Welcome home, book!": "أهلًا بعودة الكتاب!",
+  "You're a great borrower!": "أمانة رائعة في الاستعارة!",
+  "That's kind of you!": "هذا لطف كبير!",
+  "You just made someone's day!": "لقد أسعدت أحدهم اليوم!",
+  "Fingers crossed!": "نأمل خيرًا!",
+  "Hooray!": "يا للفرحة!",
 };

@@ -310,4 +310,18 @@ export const HI = {
   // When someone says he got it wrong (feedback.js)
   "Sorry about that. What did you expect me to do?": "माफ़ कीजिए। आप मुझसे क्या उम्मीद कर रहे थे?",
   "Thanks for telling me. I've noted it, so I can do better.": "बताने के लिए धन्यवाद। मैंने इसे नोट कर लिया है, ताकि बेहतर हो सकूँ।",
+
+  // Good news (warm.js)
+  "Great pick!": "बढ़िया पसंद!",
+  "Lovely one!": "क्या सुंदर किताब है!",
+  "Good taste!": "आपकी पसंद लाजवाब है!",
+  "Your shelf is looking great!": "आपकी शेल्फ़ शानदार लग रही है!",
+  "What a collection!": "क्या संग्रह है!",
+  "Happy lending!": "किताब बाँटना मुबारक!",
+  "Welcome home, book!": "किताब, घर वापसी मुबारक!",
+  "You're a great borrower!": "आपको किताब देना अच्छा लगता है!",
+  "That's kind of you!": "यह आपकी उदारता है!",
+  "You just made someone's day!": "आपने किसी का दिन बना दिया!",
+  "Fingers crossed!": "उम्मीद है हाँ होगी!",
+  "Hooray!": "वाह!",
 };

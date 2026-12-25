@@ -310,4 +310,18 @@ export const FR = {
   // When someone says he got it wrong (feedback.js)
   "Sorry about that. What did you expect me to do?": "Désolé. Qu'attendiez-vous de moi ?",
   "Thanks for telling me. I've noted it, so I can do better.": "Merci de me l'avoir dit. Je l'ai noté pour m'améliorer.",
+
+  // Good news (warm.js)
+  "Great pick!": "Excellent choix !",
+  "Lovely one!": "Quel beau livre !",
+  "Good taste!": "Vous avez bon goût !",
+  "Your shelf is looking great!": "Votre étagère a fière allure !",
+  "What a collection!": "Quelle collection !",
+  "Happy lending!": "Bon prêt !",
+  "Welcome home, book!": "Bon retour à la maison, petit livre !",
+  "You're a great borrower!": "C'est un plaisir de vous prêter des livres !",
+  "That's kind of you!": "C'est gentil de votre part !",
+  "You just made someone's day!": "Vous venez de faire un heureux !",
+  "Fingers crossed!": "Croisons les doigts !",
+  "Hooray!": "Youpi !",
 };

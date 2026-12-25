@@ -51,7 +51,7 @@ test('lending a book by text, after a yes', async () => {
     "Mark Sapiens as lent to Dana Levi, due back January 15? I'll let them know.\nReply yes or no.");
   assert.deepEqual(c.done, []);
   assert.equal(await c.say('until Feb 1 is better', { intent: 'other', until: '2027-02-01' }), "Mark Sapiens as lent to Dana Levi, due back February 1? I'll let them know.\nReply yes or no.");
-  assert.match(await c.say('yes'), /^✓ Sapiens is marked as lent to Dana Levi, due back February 1\.$/);
+  assert.match(await c.say('yes'), /^✓ Sapiens is marked as lent to Dana Levi, due back February 1\. Happy lending! 🤗$/);
   assert.deepEqual(c.done, [['lend', 'b3', 'c1', '2027-02-01']]);
 });
 
@@ -170,6 +170,6 @@ test('answering a request for more time with a button', async () => {
   const entities = { ExtensionRequest: { get: async () => ({ id: 'e1', borrower_name: 'Dana', book_title: 'Dune' }) } };
   const reply = await handleAlertReply({ user: { email: 'me@example.com' }, contact: { lang: 'en' }, text: 'Approve', payload: 'extend:approve:e1' },
     { entities, invoke: async (...a) => { calls.push(a); return { data: { status: 'approved' } }; } });
-  assert.deepEqual(reply, ['✓ Dana can keep Dune longer. I let them know.']);
+  assert.deepEqual(reply, ["✓ Dana can keep Dune longer. I let them know. That's kind of you! 💛"]);
   assert.deepEqual(calls, [['handleExtensionRequest', { action: 'approve', extensionRequestId: 'e1' }, { actorEmail: 'me@example.com' }]]);
 });
