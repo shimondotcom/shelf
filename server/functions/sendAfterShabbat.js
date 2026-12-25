@@ -12,7 +12,7 @@ var stdin_default = (async (req) => {
     for (const row of await keptReminders(entities)) {
       try {
         const { at, lender, book_id } = row.payload;
-        const old = now.getTime() - new Date(at).getTime() > 3 * 24 * 60 * 60 * 1e3;
+        const old = now.getTime() - new Date(at).getTime() > 5 * 24 * 60 * 60 * 1e3;
         if (!old && !canSendNow(await placesOf(entities, row.recipient_email), now)) {
           waiting++;
           continue;

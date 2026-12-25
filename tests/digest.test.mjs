@@ -1,4 +1,5 @@
 // The weekly message about new books: who hears about which books, where, and how to stop it.
+import './weekday.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 

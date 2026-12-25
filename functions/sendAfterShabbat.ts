@@ -1,8 +1,8 @@
 import { createClientFromRequest, invokeFunction } from '../server/client.js';
 import { canSendNow, keptReminders, placesOf } from "./shared/shabbat.ts";
 
-// Runs every half hour on Saturday and Sunday (UTC): sends the reminders that were kept back on
-// Shabbat (shared/shabbat.ts) to those for whom it's over. The job that kept one runs again for
+// Runs every half hour: sends the reminders that were kept back on Shabbat and holidays
+// (shared/shabbat.ts) to those for whom it's over. The job that kept one runs again for
 // that person only, so a book returned meanwhile isn't mentioned.
 Deno.serve(async (req) => {
   try {
@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
     for (const row of await keptReminders(entities)) {
       try {
         const { at, lender, book_id } = row.payload;
-        const old = now.getTime() - new Date(at).getTime() > 3 * 24 * 60 * 60 * 1000;
+        const old = now.getTime() - new Date(at).getTime() > 5 * 24 * 60 * 60 * 1000;
         if (!old && !canSendNow(await placesOf(entities, row.recipient_email), now)) { waiting++; continue; }
         // Marked first: better one lost than the same one every half hour.
         await entities.NotificationQueue.update(row.id, { status: 'processed', processed_at: now.toISOString() });

@@ -7,6 +7,7 @@ import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 import { personName } from "../shared/groups.js";
 import { markTold, loadNews, newBooksOn, pendingNews, wantsNews } from "../shared/newBooks.js";
 import { newBooksList, newBooksText } from "../agent/newBooks.js";
+import { reminderRun } from "../shared/shabbat.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -85,6 +86,7 @@ function buildEmail({ recipientName, books, events, readingByFriend, kit }) {
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
+    const run = await reminderRun(api, req, "sendWeeklyDigest");
     const { entities } = api.asServiceRole;
     const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
     const byRecipient = {};
@@ -137,6 +139,7 @@ var stdin_default = (async (req) => {
     let messagesSent = 0;
     let eventsProcessed = 0;
     for (const [email, events] of Object.entries(byRecipient)) {
+      if (await run.skip(email)) continue;
       const user = userByEmail[email];
       const books = await wantsNews(api, email, user) ? booksFor(email) : [];
       const texted = books.length > 0 && newBooksOn() && user && await sendAlert(api, email, "new_books", (lang) => [newBooksList(books, lang)], {

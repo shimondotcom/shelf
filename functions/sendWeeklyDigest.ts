@@ -6,6 +6,7 @@ import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 import { personName } from "./shared/groups.ts";
 import { markTold, loadNews, newBooksOn, pendingNews, wantsNews } from "./shared/newBooks.ts";
 import { newBooksList, newBooksText } from '../server/agent/newBooks.js';
+import { reminderRun } from "./shared/shabbat.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -109,6 +110,7 @@ export function buildEmail({ recipientName, books, events, readingByFriend, kit 
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
+    const run = await reminderRun(api, req, 'sendWeeklyDigest');
 
     const { entities } = api.asServiceRole;
     const today = new Date().toISOString().slice(0, 10);
@@ -178,6 +180,7 @@ Deno.serve(async (req) => {
     // Only people with new books they can borrow hear anything. "Currently reading" rides
     // along in the email but isn't news on its own.
     for (const [email, events] of Object.entries(byRecipient)) {
+      if (await run.skip(email)) continue;
       const user = userByEmail[email];
       const books = await wantsNews(api, email, user) ? booksFor(email) : [];
 

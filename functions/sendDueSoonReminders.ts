@@ -51,6 +51,7 @@ Deno.serve(async (req) => {
     let sent = 0;
 
     for (const book of dueSoon) {
+      if (run.late && book.due_date < new Date().toISOString().slice(0, 10)) continue; // kept over a long holiday
       if (await run.skip(book.borrower_email)) continue;
       const lib = libraryMap[book.library_id];
       const alerted = await sendAlert(api, book.borrower_email, 'due_soon', (lang) => [book.title, lib?.owner_name || 'a friend', alertDate(book.due_date, lang)],

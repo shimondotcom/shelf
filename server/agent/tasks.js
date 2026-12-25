@@ -227,7 +227,7 @@ export async function answerTask(user, answer, deps, before) {
     gave_back: () => warm(lang, r.awaiting ? say(lang, '✓ I told {name}. The loan closes once they confirm they have it.', vars) : say(lang, '✓ {title} is marked as returned to {name}.', vars), 'gave_back'),
     give_time: () => warm(lang, say(lang, '✓ {name} has until {date} now.', vars), 'kind'),
     ask_time: () => say(lang, "✓ I asked {name}. The due date changes only if they say yes, and I'll let you know.", vars),
-    remind: () => (r.sent === 'later' ? say(lang, "Shelf doesn't send reminders on Shabbat, so {name} gets it when Shabbat is over.", vars)
+    remind: () => (r.sent === 'later' ? say(lang, "Shelf doesn't send reminders on Shabbat or Jewish holidays, so {name} gets it afterwards.", vars)
       : r.sent === 'already' ? say(lang, '{name} already got a reminder today.', vars)
       : r.sent === false ? say(lang, "I can't reach {name} right now, so it's best to ask them yourself.", vars)
         : say(lang, '✓ I sent {name} a reminder.', vars)),

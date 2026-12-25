@@ -5,11 +5,13 @@ import { paragraph, sectionTitle, details, esc } from "../shared/emailLayout.js"
 import { emailKit, userLang } from "../shared/emailLanguage.js";
 import { hasInbox } from "../shared/whatsappAlerts.js";
 import { summarize } from "../shared/deweyReport.js";
+import { reminderRun } from "../shared/shabbat.js";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 const DAY = 24 * 60 * 60 * 1e3;
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
+    const run = await reminderRun(api, req, "sendDeweyReport");
     const { DeweyEvent, User } = api.asServiceRole.entities;
     const now = Date.now();
     const events = await DeweyEvent.filter({ created_date: { $gte: new Date(now - 7 * DAY).toISOString() } });
@@ -17,7 +19,7 @@ var stdin_default = (async (req) => {
     const s = summarize(events);
     let sent = 0;
     for (const admin of await User.filter({ role: "admin" })) {
-      if (admin.disabled || !hasInbox(admin.email)) continue;
+      if (admin.disabled || !hasInbox(admin.email) || await run.skip(admin.email)) continue;
       const { t, renderEmail, list } = emailKit(userLang(admin));
       const lines = (rows) => list(rows.map(([said, n]) => `${esc(said)}${n > 1 ? ` (\xD7${n})` : ""}`));
       const html = renderEmail({

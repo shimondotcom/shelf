@@ -292,7 +292,7 @@ export const messages = {
   "Message Borrower": "给借阅者发消息",
   "Sending...": "正在发送...",
   "Send Reminder": "发送提醒",
-  "Shelf doesn't send reminders on Shabbat, so {name} gets it when Shabbat is over.": "Shelf 在安息日不发送提醒，{name} 会在安息日结束后收到。",
+  "Shelf doesn't send reminders on Shabbat or Jewish holidays, so {name} gets it afterwards.": "Shelf 在安息日和犹太节日不发送提醒，{name} 会在之后收到。",
   "Add New Location": "添加新位置",
   "Delete This Location": "删除这个位置",
   "Home": "家",
