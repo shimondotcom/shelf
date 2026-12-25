@@ -74,7 +74,7 @@ const INTENTS = {
   reading: 'they say which book they are reading now, or what page or how far they have got in it (also how many pages it has)',
   finished: 'they say they finished reading a book',
   stop_reading: 'they gave up on a book they were reading, or want Dewey to stop keeping track of it',
-  my_week: 'they ask how much they have read lately or over time: this week, their weekly progress, a summary, how many pages or days, or compared with before',
+  my_week: 'they ask how much they have read this week or lately, for their weekly progress or a summary of their reading, or how it compares with the week before',
   week_on: 'they want that summary of their reading sent to them every week',
   week_off: 'they no longer want the weekly summary of their reading',
   my_reading: 'they ask what they are reading, what page they are on now, how far they are in it or how much is left, or whether Dewey got or saved their page',
@@ -120,7 +120,7 @@ topic, for "question" only, else "":
 - "borrowed": which or how many books they are borrowing from others now, or when they must return them
 - "loans": books "on loan", when it isn't clear whether they mean lent out or borrowed
 - "shelf_total": how many books, or how many people sharing books, there are on Shelf altogether
-Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action. Already reading a book is "reading"; wanting to read one is "find_book". An action fits only if doing exactly that gives them what they ask for: "my_reading" only tells the book, the page, what is left and the days in a row, and "question" only covers its topics. If they want more than that, such as a summary over time, a chart, an export, a schedule or another kind of thing, it is "suggestion", also when put as "can you...". Giving a book back is "gave_back" or "got_back", even if they also finished it.
+Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action. Already reading a book is "reading"; wanting to read one is "find_book". An action fits only if doing exactly that gives them what they ask for: "my_reading" only tells the book, the page, what is left and the days in a row, and "question" only covers its topics. If they want more than that, such as totals for a month or a year, a chart, an export, a schedule or another kind of thing, it is "suggestion", also when put as "can you...". Giving a book back is "gave_back" or "got_back", even if they also finished it.
 title and author: the book they mean, as they named it (fix obvious typos; give the real title if they describe a well-known book unambiguously), else "". Words like "it", "the book" or "my book" aren't a title.
 person: the name of the other person, as they wrote it, else "". "She" or "my friend" isn't a name.
 group_name: the name they gave the new group, else "".

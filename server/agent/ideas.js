@@ -1,4 +1,4 @@
-// "Can you send me a weekly summary?", "you should do audiobooks": something Dewey can't do,
+// "Can you make a chart of my reading?", "you should do audiobooks": something Dewey can't do,
 // or an idea for him or Shelf. He says so honestly, passes it on, and names the closest thing
 // he can do. He never says it will be built.
 //
@@ -35,7 +35,7 @@ type:
 - "idea": they suggest how Dewey or Shelf could be better, such as how he writes, without asking for something now
 - "neither": a question or remark that isn't about what Dewey or Shelf does or could do
 reply: in ${LANGUAGE[lang] || LANGUAGE.en}, one short plain sentence, no greeting or markdown. For "cannot", the closest thing the facts say he can do and what to text for it, or "" if nothing is close. For "can", how to do it. Otherwise "". Never add a feature that isn't in the facts, and never say or hint that something will be built. Don't say that he can't do it or that he passes it on: that is said already.
-idea: for "cannot" and "idea", what they want in 3 to 8 plain English words, such as "Weekly summary of pages read". No names of people, places or books, no contact details. Otherwise "".${known.length ? `
+idea: for "cannot" and "idea", what they want in 3 to 8 plain English words, such as "Chart of pages read". No names of people, places or books, no contact details. Otherwise "".${known.length ? `
 If it is the same idea as one of these from before, copy that one exactly:
 ${known.map((k) => `- ${k}`).join('\n')}` : ''}
 names: every person's name in the message, exactly as written there.`,
