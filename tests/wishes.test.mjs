@@ -36,6 +36,7 @@ const { handlers } = await import('../server/registry.js');
 const { handleMessage } = await import('../server/agent/conversation.js');
 const { handleAlertReply } = await import('../server/agent/alerts.js');
 const { pickBooks } = await import('../server/agent/recommend.js');
+const { cleanAuthor } = await import('../server/agent/conversation.js');
 const { reaction } = await import('../server/agent/react.js');
 setRegistry(handlers);
 
@@ -113,7 +114,7 @@ test('the daily look tells each person once, and only about books they can borro
       { id: 'w3', user_email: 'dana@example.com', title: 'Piranesi', author: '', found_at: null },
     ],
     books: [
-      { id: 'b1', title: 'Dune', author: 'Frank Herbert', status: 'available', owner_email: 'noa@example.com', owner_name: 'Noa' },
+      { id: 'b1', title: 'Dune', author: 'Frank Herbert', status: 'available', owner_email: 'noa@example.com' }, // the name comes from the profile
       { id: 'b2', title: 'Emma', status: 'personal', owner_email: 'noa@example.com', owner_name: 'Noa' }, // kept to themselves
       { id: 'b3', title: 'Piranesi', status: 'available', owner_email: 'stranger@example.com', owner_name: 'Eve' },
     ],
@@ -136,6 +137,7 @@ test('the button asks for the book, only for the person who wished', async () =>
     BookWish: { get: async () => wish, update: async (_id, p) => Object.assign(wish, p) },
     Connection: Object.fromEntries(['filter', 'list'].map((k) => [k, async () => [{ status: 'accepted', requester_email: 'dana@example.com', recipient_email: 'noa@example.com' }]])),
     GroupMembership: { filter: async () => [] },
+    User: { filter: async () => tables.users },
     Book: { filter: async () => tables.books.filter((b) => b.owner_email === 'noa@example.com') },
   };
   const tap = (email) => handleAlertReply({ user: { email, full_name: 'Dana' }, contact: { lang: 'en' }, text: 'Ask to borrow', payload: 'wish:ask:w1' },
@@ -147,4 +149,9 @@ test('the button asks for the book, only for the person who wished', async () =>
   wish.found_at = 'x';
   assert.match((await tap('dana@example.com'))[0], /isn't free anymore/);
   assert.equal(wish.found_at, null);
+});
+
+test('authors read as a person would write them', () => {
+  for (const [from, to] of [['Gladwell, Malcolm', 'Malcolm Gladwell'], [' Henry Kissinger (Author)', 'Henry Kissinger'], ['George, Michael; Maxey, John', 'Michael George'],
+    ['Jane Austen', 'Jane Austen'], ['Terry Pratchett, Neil Gaiman', 'Terry Pratchett, Neil Gaiman'], ['Henry Louis Gates, Jr.', 'Henry Louis Gates, Jr.']]) assert.equal(cleanAuthor(from), to);
 });

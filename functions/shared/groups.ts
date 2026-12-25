@@ -99,8 +99,11 @@ export async function groupSharedBooks(api, groupId) {
   const users = await api.asServiceRole.entities.User.filter({ email: { $in: emails } });
   const optedOut = new Set(users.filter((u) => !groupSharingOn(u)).map((u) => normEmail(u.email)));
 
+  // Books don't hold their owner's name, so it comes from the profile.
+  const nameOf = new Map(users.map((u) => [normEmail(u.email), publicName(u.full_name, "")]));
   const books = await api.asServiceRole.entities.Book.filter({ owner_email: { $in: emails } });
   return books
+    .map((b) => ({ ...b, owner_name: nameOf.get(normEmail(b.owner_email)) || b.owner_name || "" }))
     .filter((b) => b.status !== "personal" && !optedOut.has(normEmail(b.owner_email)))
     .sort((a, b) => {
       if (a.status !== b.status) return a.status === "available" ? -1 : 1;

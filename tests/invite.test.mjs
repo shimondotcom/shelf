@@ -137,8 +137,8 @@ test('"books" lists a few in the chat, takes several requests, and links to the 
   assert.match(list, /6 books you can borrow:\n1\. Sam 6 /);
   assert.match(list, /"more" for 1 more[^]*see all 6 with their covers: https:/);
   assert.match((await say('dana', 'more'))[0], /^6\. Sam 1/);
-  assert.match((await say('dana', '6'))[0], /Asked sam for Sam 1/);
-  assert.match((await say('dana', '2'))[0], /Asked sam for Sam 5/);
+  assert.match((await say('dana', '6'))[0], /Asked Sam for Sam 1/);
+  assert.match((await say('dana', '2'))[0], /Asked Sam for Sam 5/);
   assert.deepEqual(asked, ['s1', 's5']);
 });
 
@@ -194,7 +194,7 @@ test('a group link joins only the group, without making friends or showing phone
   const r = await say('dana', 'Join GRPGRP33', { isNew: true });
   assert.match(r[0], /You're in Tuesday Club, with 3 members/);
   assert.match(r[0], /all 7 books you can borrow: https:/);
-  assert.match((await say('dana', 'books'))[0], /1\. Sam 6 \(sam, Tuesday Club\)\n2\. Ari 1 \(ari, Tuesday Club\)/); // owners take turns
+  assert.match((await say('dana', 'books'))[0], /1\. Sam 6 \(Sam, Tuesday Club\)\n2\. Ari 1 \(Ari, Tuesday Club\)/); // owners take turns
   assert.equal(db.Connection.rows.length, 0);
   assert.equal(publicEmail('972541234567@phone.shelf.is', 'sam@x.com'), '');
   assert.equal(publicEmail('972541234567@phone.shelf.is', '972541234567@phone.shelf.is'), '972541234567@phone.shelf.is');
