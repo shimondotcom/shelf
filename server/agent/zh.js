@@ -138,7 +138,7 @@ export const ZH = {
   "Both accounts have Shelf Plus. Cancel one at {url} first, so you don't pay twice, then connect again.": '两个账号都有 Shelf Plus。为了不重复付费，请先在 {url} 取消其中一个，再重新连接。',
   "Sorry, I couldn't connect the accounts. Nothing changed. Try again in a minute.": '抱歉，没能连接这两个账号。什么都没有改变。请过一分钟再试。',
   "Your Shelf code is {code}. Type it on the screen where you're signing in. It works for 10 minutes.": "你的 Shelf 登录码是 {code}。请在你正在登录的页面上输入，10 分钟内有效。",
-  "Not signing in to shelf.is right now? Ignore this, and never give the code to anyone.": "现在没有在登录 shelf.is？请忽略这条消息，也不要把登录码告诉任何人。",
+  "Whoever types this code gets into your account, so never give it to anyone, even someone who says they're from Shelf. Not signing in to shelf.is right now? Ignore this message.": "任何人输入这个登录码都能进入你的账号，所以不要告诉任何人，即使对方自称是 Shelf 的人。现在没有在登录 shelf.is？请忽略这条消息。",
   "Hi, I'm Dewey 🤓, Shelf's librarian. This number is new here, so I made it a new shelf.": "你好，我是 Shelf 的图书管理员 Dewey 🤓。这个号码是第一次来，所以我为它建了一个新书架。",
   "Already use Shelf with Google or email? Sign in that way instead at {url}, and your number joins that shelf.": "已经用 Google 或电子邮件使用 Shelf？请改用那种方式登录：{url} 你的号码会加入那个书架。",
   'That code has expired. Get a new one at {url}': '这个验证码已过期。在这里获取新的：{url}',

@@ -138,7 +138,7 @@ export const HE = {
   "Both accounts have Shelf Plus. Cancel one at {url} first, so you don't pay twice, then connect again.": 'לשני החשבונות יש Shelf Plus. כדי לא לשלם פעמיים, בטלו קודם אחד מהם ב{url}, ואז חברו שוב.',
   "Sorry, I couldn't connect the accounts. Nothing changed. Try again in a minute.": 'סליחה, לא הצלחתי לחבר את החשבונות. שום דבר לא השתנה. נסו שוב בעוד דקה.',
   "Your Shelf code is {code}. Type it on the screen where you're signing in. It works for 10 minutes.": "הקוד שלכם ל-Shelf הוא {code}. הקלידו אותו במסך שבו אתם מתחברים. הוא תקף ל-10 דקות.",
-  "Not signing in to shelf.is right now? Ignore this, and never give the code to anyone.": "לא מתחברים עכשיו ל-shelf.is? התעלמו מההודעה, ואל תתנו את הקוד לאף אחד.",
+  "Whoever types this code gets into your account, so never give it to anyone, even someone who says they're from Shelf. Not signing in to shelf.is right now? Ignore this message.": "מי שמקליד את הקוד הזה נכנס לחשבון שלכם, אז אל תתנו אותו לאף אחד, גם לא למי שאומר שהוא מ-Shelf. לא מתחברים עכשיו ל-shelf.is? התעלמו מההודעה.",
   "Hi, I'm Dewey 🤓, Shelf's librarian. This number is new here, so I made it a new shelf.": "היי, אני דיואי 🤓, הספרן של Shelf. המספר הזה חדש כאן, אז פתחתי לו מדף חדש.",
   "Already use Shelf with Google or email? Sign in that way instead at {url}, and your number joins that shelf.": "כבר משתמשים ב-Shelf עם Google או אימייל? התחברו כך במקום זה: {url} והמספר שלכם יצורף למדף ההוא.",
   'That code has expired. Get a new one at {url}': 'תוקף הקוד פג. אפשר לקבל קוד חדש ב{url}',

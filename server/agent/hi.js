@@ -138,7 +138,7 @@ export const HI = {
   "Both accounts have Shelf Plus. Cancel one at {url} first, so you don't pay twice, then connect again.": 'दोनों खातों में Shelf Plus है। दो बार भुगतान न हो, इसलिए पहले {url} पर एक रद्द करें, फिर दोबारा जोड़ें।',
   "Sorry, I couldn't connect the accounts. Nothing changed. Try again in a minute.": 'माफ़ कीजिए, खाते नहीं जोड़ पाया। कुछ नहीं बदला। एक मिनट में फिर कोशिश करें।',
   "Your Shelf code is {code}. Type it on the screen where you're signing in. It works for 10 minutes.": "आपका Shelf कोड {code} है। इसे उस स्क्रीन पर लिखें जहाँ आप साइन इन कर रहे हैं। यह 10 मिनट तक चलेगा।",
-  "Not signing in to shelf.is right now? Ignore this, and never give the code to anyone.": "अभी shelf.is में साइन इन नहीं कर रहे? इसे अनदेखा करें और कोड कभी किसी को न दें।",
+  "Whoever types this code gets into your account, so never give it to anyone, even someone who says they're from Shelf. Not signing in to shelf.is right now? Ignore this message.": "जो भी यह कोड लिखेगा, वह आपके खाते में पहुँच जाएगा, इसलिए इसे कभी किसी को न दें, चाहे वह खुद को Shelf का बताए। अभी shelf.is में साइन इन नहीं कर रहे? इस संदेश को अनदेखा करें।",
   "Hi, I'm Dewey 🤓, Shelf's librarian. This number is new here, so I made it a new shelf.": "नमस्ते, मैं ड्यूई 🤓, Shelf का लाइब्रेरियन। यह नंबर यहाँ नया है, इसलिए मैंने इसके लिए नई शेल्फ़ बनाई है।",
   "Already use Shelf with Google or email? Sign in that way instead at {url}, and your number joins that shelf.": "पहले से Google या ईमेल से Shelf इस्तेमाल करते हैं? इसके बजाय यहाँ उसी तरह साइन इन करें: {url} और आपका नंबर उस शेल्फ़ से जुड़ जाएगा।",
   'That code has expired. Get a new one at {url}': 'वह कोड पुराना हो गया। नया कोड यहाँ से लें: {url}',

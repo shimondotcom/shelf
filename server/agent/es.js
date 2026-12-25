@@ -138,7 +138,7 @@ export const ES = {
   "Both accounts have Shelf Plus. Cancel one at {url} first, so you don't pay twice, then connect again.": 'Las dos cuentas tienen Shelf Plus. Para no pagar doble, cancela primero una en {url} y vuelve a conectar.',
   "Sorry, I couldn't connect the accounts. Nothing changed. Try again in a minute.": 'Perdón, no pude conectar las cuentas. No cambió nada. Inténtalo de nuevo en un minuto.',
   "Your Shelf code is {code}. Type it on the screen where you're signing in. It works for 10 minutes.": "Tu código de Shelf es {code}. Escríbelo en la pantalla donde estás iniciando sesión. Sirve por 10 minutos.",
-  "Not signing in to shelf.is right now? Ignore this, and never give the code to anyone.": "¿No estás iniciando sesión en shelf.is ahora? Ignora este mensaje y nunca le des el código a nadie.",
+  "Whoever types this code gets into your account, so never give it to anyone, even someone who says they're from Shelf. Not signing in to shelf.is right now? Ignore this message.": "Quien escriba este código entra en tu cuenta, así que nunca se lo des a nadie, aunque diga que es de Shelf. ¿No estás iniciando sesión en shelf.is ahora? Ignora este mensaje.",
   "Hi, I'm Dewey 🤓, Shelf's librarian. This number is new here, so I made it a new shelf.": "Hola, soy Dewey 🤓, el bibliotecario de Shelf. Este número es nuevo aquí, así que le creé un estante nuevo.",
   "Already use Shelf with Google or email? Sign in that way instead at {url}, and your number joins that shelf.": "¿Ya usas Shelf con Google o correo? Inicia sesión de esa forma en {url} y tu número se unirá a ese estante.",
   'That code has expired. Get a new one at {url}': 'Ese código venció. Consigue uno nuevo en {url}',

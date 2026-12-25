@@ -27,7 +27,7 @@ export async function answerSignIn({ user, isNew, signIn }, { answerRequest, sig
       if (!code) return say(lang, 'That code has expired. Get a new one at {url}', { url: `${APP_URL}/login` });
       return [
         say(lang, "Your Shelf code is {code}. Type it on the screen where you're signing in. It works for 10 minutes.", { code }),
-        say(lang, 'Not signing in to shelf.is right now? Ignore this, and never give the code to anyone.'),
+        say(lang, "Whoever types this code gets into your account, so never give it to anyone, even someone who says they're from Shelf. Not signing in to shelf.is right now? Ignore this message."),
       ].join('\n\n');
     }
     const link = say(lang, "Here's your shelf on the web (the link signs you in, so don't share it): {url}", { url: await signInLink(user) });

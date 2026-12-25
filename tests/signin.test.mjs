@@ -106,6 +106,7 @@ for (const lang of ['en', 'he', 'ar', 'es', 'fr', 'de', 'hi', 'pt', 'zh']) {
     assert.equal(computer.request, request);
     const code = await answerSignIn({ user: ann, isNew: false, signIn: computer }, deps);
     assert.ok(code.startsWith(first("Your Shelf code is {code}. Type it on the screen where you're signing in. It works for 10 minutes.")), code);
+    assert.ok(code.includes(first("Whoever types this code gets into your account, so never give it to anyone, even someone who says they're from Shelf. Not signing in to shelf.is right now? Ignore this message.")), 'warns against sharing the code');
     assert.ok(code.includes('123456') && !code.includes('/auth/link'));
   });
 }
