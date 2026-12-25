@@ -5,6 +5,7 @@ import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 import { askForDeposit, depositForRequest, depositsEnabled, notifyDeposit } from "../shared/deposits.js";
 import { personName, publicEmail } from "../shared/groups.js";
+import { dueDateNow } from "../shared/borrowRequests.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -33,7 +34,7 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "Only the book owner can respond to this request." }, { status: 403 });
     }
     const borrowerName = personName(lr.requester_name, lr.requester_email);
-    let dueDate = lr.due_date || null;
+    let dueDate = dueDateNow(lr);
     const dueText = () => dueDate ? ` Due ${new Date(dueDate).toLocaleDateString()}.` : "";
     if (action === "reject") {
       if (!["pending", "approved"].includes(lr.status)) {
@@ -93,13 +94,13 @@ var stdin_default = (async (req) => {
         return Response.json({ error: "This book is already checked out." }, { status: 409 });
       }
       if (deposit_amount) {
-        const asked = await askForDeposit(api, { request: lr, book, lender: user, lenderEmail: ownerEmail, lenderName: ownerName, amount: deposit_amount });
+        const asked = await askForDeposit(api, { request: { ...lr, due_date: dueDate }, book, lender: user, lenderEmail: ownerEmail, lenderName: ownerName, amount: deposit_amount });
         if (asked.error) return Response.json({ error: asked.error }, { status: asked.status });
-        await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "approved" });
+        await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "approved", due_date: dueDate });
         await notifyDeposit(api, "card_needed", asked.deposit);
         return Response.json({ status: "approved", deposit_id: asked.deposit.id });
       }
-      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "approved" });
+      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "approved", due_date: dueDate });
       await api.asServiceRole.entities.Notification.create({
         recipient_email: lr.requester_email,
         type: "borrow_approved",

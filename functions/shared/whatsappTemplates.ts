@@ -19,6 +19,20 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. {{1}} asked to borrow your book \"{{2}}\". Would you like to lend it?",
     he: "היי, כאן דיואי מ-Shelf. התקבלה בקשה מ-{{1}} לשאול מכם את הספר \"{{2}}\". לאשר את ההשאלה?",
   },
+  // Requests not answered after a few days (sendRequestReminders): one, with buttons, or several.
+  request_reminder: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["lend:approve:{{3}}", { en: "Approve", he: "לאשר" }], ["lend:reject:{{3}}", { en: "Decline", he: "לדחות" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} is still waiting for your answer about borrowing your book \"{{2}}\". Would you like to approve or decline?",
+    he: "היי, כאן דיואי מ-Shelf. הבקשה של {{1}} לשאול מכם את הספר \"{{2}}\" עדיין ממתינה לתשובה. לאשר או לדחות?",
+  },
+  requests_reminder: {
+    version: 1,
+    samples: ["\"Piranesi\" (Noa Levi), \"Dune\" (Sam Cohen) and 1 more", "https://shelf.is/dashboard?tab=lending"],
+    en: "Hi, it's Dewey from Shelf. Requests to borrow your books are still waiting for your answer: {{1}}. You can approve or decline them at {{2}} on Shelf.",
+    he: "היי, כאן דיואי מ-Shelf. בקשות לשאול ספרים שלכם עדיין ממתינות לתשובה: {{1}}. אפשר לאשר או לדחות אותן בכתובת {{2}} באתר.",
+  },
   request_approved: {
     version: 1,
     samples: ["Noa Levi", "Piranesi"],
