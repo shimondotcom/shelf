@@ -351,6 +351,12 @@ export const HI = {
   "Reply with a number, and I'll ask to borrow it or tell you when someone you know has it.": "नंबर भेजें, मैं उसे उधार माँग लूँगा या जब किसी परिचित के पास होगी तो बता दूँगा।",
   "Sorry about those. Let me try again.": "उन सुझावों के लिए माफ़ कीजिए। मैं फिर कोशिश करता हूँ।",
   "Sorry, those missed the mark. What do you like? A subject, a mood, or a book you loved will do.": "माफ़ कीजिए, निशाना चूक गया। आपको क्या पसंद है? कोई विषय, मूड या आपकी कोई प्रिय किताब बताना काफ़ी है।",
+  "since {date}": "{date} से",
+  "📚 You've lent out {count} book{when}:": "📚 आपने {count} किताब उधार दी है{when}:",
+  "📚 You've lent out {count} books{when}:": "📚 आपने {count} किताबें उधार दी हैं{when}:",
+  "📚 You've borrowed {count} book{when}:": "📚 आपने {count} किताब उधार ली है{when}:",
+  "📚 You've borrowed {count} books{when}:": "📚 आपने {count} किताबें उधार ली हैं{when}:",
+  "I don't have any loans on record for that time.": "उस समय का कोई उधार मेरे पास दर्ज नहीं है।",
   "Sorry about that. What did you expect me to do?": "माफ़ कीजिए। आप मुझसे क्या उम्मीद कर रहे थे?",
   "Thanks for telling me. I've noted it, so I can do better.": "बताने के लिए धन्यवाद। मैंने इसे नोट कर लिया है, ताकि बेहतर हो सकूँ।",
 

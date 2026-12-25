@@ -351,6 +351,12 @@ export const PT = {
   "Reply with a number, and I'll ask to borrow it or tell you when someone you know has it.": "Responda com um número e eu peço emprestado ou aviso quando alguém que você conhece tiver.",
   "Sorry about those. Let me try again.": "Desculpe por esses. Vou tentar de novo.",
   "Sorry, those missed the mark. What do you like? A subject, a mood, or a book you loved will do.": "Desculpe, errei o alvo. Do que você gosta? Um assunto, um clima ou um livro que você amou já ajuda.",
+  "since {date}": "desde {date}",
+  "📚 You've lent out {count} book{when}:": "📚 Você emprestou {count} livro{when}:",
+  "📚 You've lent out {count} books{when}:": "📚 Você emprestou {count} livros{when}:",
+  "📚 You've borrowed {count} book{when}:": "📚 Você pegou {count} livro emprestado{when}:",
+  "📚 You've borrowed {count} books{when}:": "📚 Você pegou {count} livros emprestados{when}:",
+  "I don't have any loans on record for that time.": "Não tenho empréstimos registrados nesse período.",
   "Sorry about that. What did you expect me to do?": "Desculpe. O que você esperava que eu fizesse?",
   "Thanks for telling me. I've noted it, so I can do better.": "Obrigado por me dizer. Anotei para melhorar.",
 

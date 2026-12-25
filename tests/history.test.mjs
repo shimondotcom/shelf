@@ -6,7 +6,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
 
 await import('../server/client.js');
-const { pastLoans, rateBook, loanForReview, ratingsOf } = await import('../server/shared/history.js');
+const { loanHistory, pastLoans, rateBook, loanForReview, ratingsOf } = await import('../server/shared/history.js');
 
 const matches = (row, q) => Object.entries(q).every(([k, v]) =>
   '$in' in v ? v.$in.includes(row[k]) : (row[k] || '').toLowerCase().includes(v.$regex));
@@ -109,4 +109,11 @@ test('a profile has one score from borrowing and lending, counting each loan onc
   assert.equal((await ratingsOf(w, 'new@example.com')).average, null);
   const lenderOnly = { Review: table([review({ lending_history_id: 'l3', about: 'lender' })]) };
   assert.equal((await ratingsOf(lenderOnly, 'sam@example.com')).always_on_time, false, 'only borrowers can be on time');
+});
+
+test('the history for counting has every loan with its date, and no phone address', async () => {
+  const loans = await loanHistory(world(), 'dana@example.com');
+  assert.ok(loans.some((l) => l.role === 'lender') && loans.some((l) => l.role === 'borrower'));
+  assert.ok(loans.length >= (await pastLoans(world(), 'dana@example.com')).length);
+  assert.doesNotMatch(JSON.stringify(loans), /phone\.shelf|97250/);
 });

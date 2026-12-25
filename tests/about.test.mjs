@@ -25,6 +25,12 @@ function chat(answers, { books = BOOKS, state = {} } = {}) {
     interpret: async () => null,
     myBooks: async () => books,
     borrowedBooks: async () => [{ title: 'Ulysses', who: 'A member', due: '' }],
+    loanHistory: async () => [
+      { book_id: '3', title: 'Emma', who: 'Ann', date: '2026-12-01', role: 'borrower' },
+      { book_id: '1', title: 'Dune: Book One', who: 'Sam', date: '2026-10-12', role: 'lender' },
+      { book_id: '1', title: 'Dune: Book One', who: 'Ann', date: '2026-07-03', role: 'lender' },
+      { book_id: '2', title: 'Momo', who: 'Sam', date: '2025-05-01', role: 'lender' },
+    ],
     shelfTotals: async () => ({ books: 449, people: 10 }),
   };
   const say = async (text) => (await handleMessage({ user: { id: 'u1', email: 'dana@example.com' }, text }, deps)).replies[0];
@@ -98,4 +104,13 @@ test("the model is only given the message, not anyone's books", async () => {
   let prompt = '';
   await classifyMessage('how many books do I have?', { llm: async (r) => { prompt = r.prompt; assert.ok(r.response_json_schema.properties.topic.enum.includes('my_books')); return {}; } });
   assert.match(prompt, /how many books do I have\?/);
+});
+
+test('counts past loans, for any time', async () => {
+  const ask = (more) => chat({ ...about('lent_before'), ...more }).say('All good. I want to know how many books did I lend out this year');
+  assert.equal(await ask({ since: '2026-01-01', to: '' }), "📚 You've lent out 1 book (since Jan 1, 2026):\n• Dune (Sam, Ann)");
+  assert.equal(await ask({}), "📚 You've lent out 2 books:\n• Dune (Sam, Ann)\n• Momo (Sam)");
+  assert.equal(await ask({ since: '2025-01-01', to: '2025-12-31' }), "📚 You've lent out 1 book (Jan 1, 2025 – Dec 31, 2025):\n• Momo (Sam)");
+  assert.equal(await ask({ since: '2024-01-01', to: '2024-12-31' }), "I don't have any loans on record for that time.");
+  assert.match(await ask({ topic: 'borrowed_before', since: 'nonsense' }), /You've borrowed 1 book:\n• Emma \(Ann\)/);
 });
