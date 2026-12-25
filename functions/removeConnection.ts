@@ -21,6 +21,9 @@ Deno.serve(async (req) => {
       conn.recipient_email?.toLowerCase() === userEmail;
     if (!isParticipant) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
+    // Cancelling a request that was turned down keeps the no, so it can't be sent again.
+    if (conn.status === 'declined' && conn.requester_email?.toLowerCase() === userEmail) return Response.json({ success: true });
+
     await api.asServiceRole.entities.Connection.delete(connectionId);
     return Response.json({ success: true });
   } catch (error) {

@@ -11,6 +11,7 @@ import { transcribeAudio } from '../llm.js';
 import { usePhotoScans } from '../shared/plans.js';
 import { inviteDeps } from './inviteDeps.js';
 import { taskDeps } from './taskDeps.js';
+import { readingDeps } from './readingDeps.js';
 import { explain } from './explain.js';
 import { learnRow } from './learn.js';
 import { areFriends, currencyFor, depositsEnabled, money } from '../shared/deposits.js';
@@ -82,6 +83,7 @@ function toBookData(libraryId, b) {
 export const shelfDeps = {
   ...inviteDeps(db),
   ...taskDeps(db),
+  ...readingDeps,
 
   identify: (image) => identifyBooks(image),
 
@@ -128,7 +130,7 @@ export const shelfDeps = {
   },
 
   interpret: (text, pending, dupes) => interpretReply(text, pending, dupes),
-  classify: (text) => classifyMessage(text),
+  classify: (text, asked) => classifyMessage(text, { asked }),
   explain: (text, lang) => explain(text, lang),
 
   // Copies on friends' and groups' shelves (what getFriendBooks shows on the

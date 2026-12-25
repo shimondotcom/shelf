@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import SiteFooter from "../components/SiteFooter";
 import MyShelf from "../components/MyShelf";
+import ReadingNow from "../components/ReadingNow";
 import AddBookModal from "../components/AddBookModal";
 import ShelfScanModal from "../components/ShelfScanModal";
 import LibrarySetupModal from "../components/LibrarySetupModal";
@@ -21,6 +22,7 @@ import NotificationsPopover from "../components/NotificationsPopover";
 import ShelfTour from "../components/ShelfTour";
 import PullToRefresh from "../components/PullToRefresh";
 import WhatsAppBanner from "@/components/WhatsAppBanner";
+import FriendRequests from "../components/FriendRequests";
 import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
 import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
@@ -83,7 +85,6 @@ export default function Dashboard() {
       return;
     }
     if (currentUser?.email) {
-      autoAcceptPendingConnections();
       loadLibraries();
       maybeShowInvitePrompt();
       // First visit on this device, or opened again with ?tour=1
@@ -124,19 +125,6 @@ export default function Dashboard() {
   const handleCloseInvitePrompt = () => {
     localStorage.setItem("shelf_invite_prompt_shown", String(Date.now()));
     setShowInvitePrompt(false);
-  };
-
-  const autoAcceptPendingConnections = async () => {
-    // When a new user logs in, auto-accept any pending connections where they are the recipient
-    // Use case-insensitive check since emails may have been stored with different casing
-    const allPending = await api.entities.Connection.filter({ status: "pending" });
-    const pending = allPending.filter(c => (c.recipient_email || "").toLowerCase() === (currentUser.email || "").toLowerCase());
-    for (const conn of pending) {
-      await api.entities.Connection.update(conn.id, {
-        status: "accepted",
-        recipient_name: currentUser.full_name || conn.recipient_name,
-      });
-    }
   };
 
   const loadLibraries = async ({ silent = false } = {}) => {
@@ -326,6 +314,7 @@ export default function Dashboard() {
       <PullToRefresh onRefresh={handleRefresh}>
       <div className="max-w-[1400px] mx-auto px-4 lg:px-8 py-6">
         <WhatsAppBanner user={currentUser} />
+        <FriendRequests className="mb-6" />
 
         {/* "Still reading?" check-in prompt for books sitting in reading status too long */}
         <ReadingCheckinBanner books={Object.values(libraryBooks).flat()} onUpdated={handleBookUpdated} />
@@ -389,6 +378,9 @@ export default function Dashboard() {
           </div>
         )}
 
+        {activeTab === "my-library" && libraries.length > 0 && (
+          <ReadingNow books={Object.values(libraryBooks).flat()} onShelfChanged={() => loadLibraries({ silent: true })} />
+        )}
         {activeTab === "my-library" && (
           <MyShelf
             libraries={libraries}

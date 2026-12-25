@@ -12,6 +12,7 @@ var stdin_default = (async (req) => {
     if (!conn) return Response.json({ error: "Not found" }, { status: 404 });
     const isParticipant = conn.requester_email?.toLowerCase() === userEmail || conn.recipient_email?.toLowerCase() === userEmail;
     if (!isParticipant) return Response.json({ error: "Forbidden" }, { status: 403 });
+    if (conn.status === "declined" && conn.requester_email?.toLowerCase() === userEmail) return Response.json({ success: true });
     await api.asServiceRole.entities.Connection.delete(connectionId);
     return Response.json({ success: true });
   } catch (error) {

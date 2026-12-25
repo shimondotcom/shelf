@@ -34,6 +34,8 @@ const NUMS = String.raw`(\d+(?:\s*(?:,|、|，|y|et|und|e|و|और|和)\s*\d+)*
 // [what it means, how it's said]
 const WORDS = {
   es: [
+    ['page $1', String.raw`(?:(?:ya )?(?:estoy|voy) (?:en|por) (?:la )?)?(?:pagina|pag\.?) (\d{1,5})`],
+    ['finished', String.raw`(?:ya )?(?:lo )?(?:termine|he terminado|acabe)(?: (?:el libro|de leer(?:lo)?))?|terminado`],
     ['hi', String.raw`(?:hola|buenas|buenos dias|buenas tardes|buenas noches)(?:[\s,]+dewey)?`],
     ['yes', String.raw`si|si por favor|claro|claro que si|vale|dale|de acuerdo|bueno|por favor|pidelo|correcto|agregalos?|agregar|todos|si,? todos`],
     ['no thanks', String.raw`no,? gracias|dejalo|no importa|nada`],
@@ -74,6 +76,8 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.es}(?:quiero|quisiera|me gustaria|puedo) (?:leer|pedir prestad[oa]|pedir) (?:el libro )?(.+?)`],
   ],
   fr: [
+    ['page $1', String.raw`(?:(?:je suis|j'en suis) (?:a la )?)?page (\d{1,5})`],
+    ['finished', String.raw`(?:je l'ai|j'ai) (?:fini|termine)(?: (?:le livre|de lire))?|fini|termine`],
     ['hi', String.raw`(?:bonjour|salut|coucou|bonsoir)(?:[\s,]+dewey)?`],
     ['yes', String.raw`oui|oui,? merci|oui,? s'il (?:vous|te) plait|ouais|d'accord|bien sur|s'il (?:vous|te) plait|volontiers|tous|toutes|oui,? tous|c'est (?:ca|bon)|ajoute[rz]?(?:-les)?`],
     ['no thanks', String.raw`non,? merci|laisse[rz]?|laissez tomber|laisse tomber|rien|tant pis`],
@@ -115,6 +119,8 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.fr}(?:je veux|je voudrais|j'aimerais|puis-je|je peux) (?:lire|emprunter) (?:le livre )?(.+?)`],
   ],
   de: [
+    ['page $1', String.raw`(?:ich bin )?(?:(?:jetzt )?(?:auf|bei) )?seite (\d{1,5})`],
+    ['finished', String.raw`fertig(?: gelesen)?|ausgelesen|ich (?:bin|habe es|hab's) (?:fertig|ausgelesen)(?: gelesen)?`],
     ['hi', String.raw`(?:hallo|moin|servus|gruss gott|guten (?:tag|morgen|abend))(?:[\s,]+dewey)?`],
     ['yes', String.raw`ja|ja,? (?:bitte|gerne?|klar|genau|mach das|alle)|jep|jawohl|gerne?|(?:na )?klar|sicher|naturlich|einverstanden|in ordnung|bitte|passt|stimmt|genau|richtig|alle|hinzufugen|fuge? (?:es|sie|alle) hinzu|frag (?:bitte )?(?:nach|an)`],
     ['no thanks', String.raw`nein,? danke|lass (?:es|mal|gut sein)|vergiss es|schon gut|egal|nichts`],
@@ -163,6 +169,8 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.de}(.+?) suchen`],
   ],
   pt: [
+    ['page $1', String.raw`(?:(?:ja )?(?:estou|to|cheguei) (?:na|a) )?(?:pagina|pag\.?) (\d{1,5})`],
+    ['finished', String.raw`(?:ja )?(?:terminei|acabei)(?: (?:o livro|de ler))?`],
     ['hi', String.raw`(?:oi|ola|bom dia|boa tarde|boa noite|e ai)(?:[\s,]+dewey)?`],
     ['yes', String.raw`sim|sim,? por favor|claro|pode|pode sim|isso|isso mesmo|quero|quero sim|beleza|certo|ta bom|por favor|adicionar|adicione|todos|sim,? todos`],
     ['no thanks', String.raw`nao,? obrigad[oa]|deixa(?: pra la)?|deixe|nada`],
@@ -205,6 +213,8 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.pt}(?:quero|queria|gostaria de|posso) (?:ler|pegar emprestado|pegar|pedir emprestado|pedir) (?:o livro )?(.+?)`],
   ],
   ar: [
+    ['page $1', String.raw`(?:انا )?(?:في |وصلت الي )?(?:ال)?صفحه (\d{1,5})`],
+    ['finished', String.raw`انهيته|انتهيت(?: منه| من الكتاب| من قراءته)?|انهيت الكتاب`],
     ['hi', String.raw`(?:مرحبا|اهلا|اهلا وسهلا|هلا|السلام عليكم|سلام|صباح الخير|مساء الخير)(?:[\s،,]+(?:ديوي|يا ديوي))?`],
     ['yes', String.raw`نعم|نعم من فضلك|اجل|ايوه|ايوا|اكيد|طبعا|تمام|حسنا|موافق|من فضلك|صحيح|اطلبه|اضف|اضفها|الكل|كلها|نعم كلها`],
     ['no thanks', String.raw`لا[،,]? شكرا|لا يهم|لا شيء`],
@@ -248,6 +258,8 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.ar}(?:اريد|اود|هل يمكنني|ممكن) (?:ان )?(?:اقرا|قراءه|استعير|استعاره) (?:كتاب )?(.+?)`],
   ],
   hi: [
+    ['page $1', String.raw`(?:मैं )?(?:पेज|पृष्ठ|पन्ना)(?: नंबर)? (\d{1,5})(?: पर(?: हूं)?)?`],
+    ['finished', String.raw`(?:मैंने )?(?:किताब )?(?:पूरी )?पढ़ ली|(?:किताब )?(?:खत्म|ख़त्म)(?: हो गई| कर ली)?`],
     ['hi', String.raw`(?:नमस्ते|नमस्कार|हाय|हैलो|हेलो)(?:[\s,]+ड्यूई)?`],
     ['yes', String.raw`(?:जी )?हां(?: जी)?|हा|जी|ठीक है|ठीक|बिल्कुल|ज़रूर|जरूर|सही|सही है|मांग लो|मांग लें|जोड़ें|जोड़ दो|जोड़ दें|सब|सभी|हां सब`],
     ['no thanks', String.raw`(?:नहीं|नही),? (?:धन्यवाद|शुक्रिया)|रहने दो|रहने दें|कुछ नहीं`],
@@ -294,6 +306,8 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.hi}(?:खोजें|खोजो|ढूंढें) (.+?)`],
   ],
   zh: [
+    ['page $1', String.raw`(?:我)?(?:现在)?(?:读到|看到|在)?(?:了)?第?\s*(\d{1,5})\s*页(?:了)?`],
+    ['finished', String.raw`(?:我)?(?:已经)?(?:读|看)完了?`],
     ['hi', String.raw`(?:你好|您好|嗨|哈喽|哈啰|早上好|晚上好)[\s,，]*(?:dewey|呀|啊)?`],
     ['yes', String.raw`是|是的|好|好的|好啊|可以|行|对|对的|要|要的|嗯|没错|当然|请帮我借|借吧|添加|都是|全部|全部添加|都加`],
     ['no thanks', String.raw`不用|不用了|不了|不要|不需要|不用谢谢|不了谢谢|算了|没事|没什么`],
@@ -343,7 +357,7 @@ const RULES = Object.entries(WORDS).flatMap(([lang, rows]) => rows.map(([meaning
 })));
 
 // Written the same in English, so they only count in a chat already in that language.
-const ENGLISH = /^(?:invite|remove|stop|menu)\b/;
+const ENGLISH = /^(?:invite|remove|stop|menu|page)\b/;
 
 const unquote = (s) => s.trim().replace(/^["“„'‘‚«《「\s]+|["”“'’‘»》」\s]+$/g, '').trim();
 

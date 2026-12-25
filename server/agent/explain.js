@@ -15,11 +15,12 @@ export const facts = () => `
 - Getting started: text Dewey on WhatsApp, and the number becomes the account. No app and no password. shelf.is works in a browser too; texting "link" gets a sign-in link.
 - Adding books: lay about 6 books face down so the barcodes show, and send Dewey a photo. On the website people can also scan barcodes or search by title.
 - Who sees your books: people you're connected with as friends, and members of lending groups you're in. You can also share a link to a shelf. You can keep any book to yourself, and then nobody else sees it.
-- Friends and groups: text "invite" for a message to forward to friends, or "start a group for" and a name for a whole group chat. People in a group see each other's books without being friends.
+- Friends and groups: text "invite" for a message to forward to friends, or "start a group for" and a name for a whole group chat. People in a group see each other's books without being friends. Your invite link connects you at once with whoever uses it. Adding someone on the website sends a friend request, and nothing is shared until they accept.
 - Phone numbers: other people don't see your number, except someone you ask to borrow a book from.
 - Borrowing: tell Dewey the title. He says who has it and asks the owner for you. The owner says yes or no each time. You arrange the handover between yourselves, and Shelf doesn't deliver books.
 - Loans: when the book changes hands, the owner tells Dewey ("I gave Dana the book"). Every loan has a due date. Shelf reminds the borrower before it's due, on the day, and when it's late. Either side can say it's been returned. A borrower can ask for more time, and the owner decides.
 - Lending to someone who isn't on Shelf works with their email address. They get the same reminders and don't need an account.
+- Reading: tell Dewey what you're reading and your page ("I'm on page 40 of Dune"), any book, on Shelf or not. He remembers your place, how far along you are and how many days in a row you've read. Ask him "what am I reading?" any time, or see it on your shelf on the website. Only you see your page. A book from your own shelf is marked as currently reading, so people can't ask to borrow it until you're done, and friends may see in their weekly email that you're reading it.
 - If a book is lent out, Dewey can tell you when it's back.
 - Alerts come by WhatsApp, email or both: text "WhatsApp only", "email only" or "WhatsApp and email". STOP turns WhatsApp alerts off.
 - After a loan, the lender and borrower can rate each other on the website, and the borrower can rate the book.

@@ -15,7 +15,7 @@
 //   undoJoin, removeFriend, leaveGroup, people, bookPageLink (all the covers on a web page),
 //   and signInLink for the plan page.
 import { readJoinCode } from '../shared/invites.js';
-import { offerLend } from './conversation.js';
+import { OPENER } from './reading.js';
 import { say, sayN } from './lang.js';
 
 const PAGE = 5;
@@ -129,9 +129,10 @@ async function join(user, code, isNew, deps, state) {
       ? say(lang, '{name} hasn\'t added any books yet. Text me "books" any time to check again.', { name })
       : say(lang, 'Nobody has added books yet, so you can be the first.');
   }
-  // How to lend, for people with no books here yet. "lend" brings the photo of how to do it.
-  const lend = !r.already && !after.offered_lend && !(deps.existingBooks && (await deps.existingBooks(user)).length);
-  return { state: lend ? { ...after, offered_lend: true } : after, replies: [parts(hello, intro, books, lend && offerLend(lang))] };
+  // The question that gets people started, for those with no books here yet. With books to
+  // borrow above it, a title they text is one to borrow, so only a photo answers it.
+  const start = !r.already && !(deps.existingBooks && (await deps.existingBooks(user)).length);
+  return { state: start ? { ...after, reading: { ask: total ? 'photo' : 'start' } } : after, replies: [parts(hello, intro, books, start && say(lang, OPENER))] };
 }
 
 // A private page with every book and its cover, or null: then the list in the chat will do.
