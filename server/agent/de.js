@@ -346,6 +346,11 @@ export const DE = {
   "You're on page {page}.": "Du bist auf Seite {page}.",
 
   // When someone says he got it wrong (feedback.js)
+  "📚 Nobody you know has exactly that. The closest:": "📚 Niemand, den du kennst, hat genau das. Am nächsten kommt:",
+  "Worth a look elsewhere:": "Auch einen Blick wert:",
+  "Reply with a number, and I'll ask to borrow it or tell you when someone you know has it.": "Antworte mit einer Nummer, dann frage ich, ob du es ausleihen kannst, oder sage dir Bescheid, sobald es jemand hat, den du kennst.",
+  "Sorry about those. Let me try again.": "Entschuldige die Vorschläge. Ich versuche es noch einmal.",
+  "Sorry, those missed the mark. What do you like? A subject, a mood, or a book you loved will do.": "Entschuldige, das war daneben. Was magst du? Ein Thema, eine Stimmung oder ein Buch, das du geliebt hast, genügt.",
   "Sorry about that. What did you expect me to do?": "Entschuldige. Was hattest du von mir erwartet?",
   "Thanks for telling me. I've noted it, so I can do better.": "Danke, dass du es mir sagst. Ich habe es notiert, um besser zu werden.",
 

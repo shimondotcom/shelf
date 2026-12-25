@@ -57,10 +57,13 @@ export async function inCatalogue(books, lookup) {
   return known.length ? known : books;
 }
 
+// Numbered from `first`, when friends' closest books come before them.
+export const beyondLines = (lang, books, first = 1) => books.map((b, i) => `${first + i}. ${main(b.title)} ${say(lang, 'by')} ${b.author}${b.why ? `: ${b.why}` : ''}\n${amazonLink(b.title, b.author)}`);
+
 export function beyondReply(lang, books) {
   return [
     say(lang, "Nobody you know has a good match yet, but these are worth a look:"),
-    ...books.map((b, i) => `${i + 1}. ${main(b.title)} ${say(lang, 'by')} ${b.author}${b.why ? `: ${b.why}` : ''}\n${amazonLink(b.title, b.author)}`),
+    ...beyondLines(lang, books),
     say(lang, "Reply with a number and I'll tell you when someone you know has it."),
   ].join('\n\n');
 }

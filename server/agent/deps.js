@@ -165,7 +165,7 @@ export const shelfDeps = {
     const rows = await db.DeweyEvent.filter({ kind: 'suggestion' }, '-created_date', 300);
     return [...new Set(rows.map((r) => r.wanted).filter(Boolean))].slice(0, 60);
   },
-  pickBooks: (text, books, lang, memory) => pickBooks(text, books, lang, { memory }),
+  pickBooks: (text, books, lang, known) => pickBooks(text, books, lang, known),
   beyond: async (user, text, talk, memory) => inCatalogue(await searchBeyond(text, { lang: user.lang, talk, memory }), (queries) => shelfDeps.lookup(queries, user)),
 
   // Books they asked Dewey to look out for (wishes.js).

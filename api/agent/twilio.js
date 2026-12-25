@@ -10,6 +10,7 @@ import { askAboutClaim, handleLinking, linkStore } from '../../server/agent/link
 import { answerSignIn, readSignIn } from '../../server/agent/signin.js';
 import { noteInbound, firstNotice, withNotice, handleAlertReply } from '../../server/agent/alerts.js';
 import { say, chooseLang, detectLang } from '../../server/agent/lang.js';
+import { takeTurn } from '../../server/agent/turns.js';
 import { validSignature, parseInbound, downloadMedia, quotedMessage, sendMessage, sendTyping, twiml } from '../../server/agent/channels/twilio.js';
 
 export const maxDuration = 120;
@@ -23,11 +24,14 @@ async function respond(inbound, user, isNew) {
   typing();
   let slow = null;
   let waiting = null;
+  let turn = null;
   try {
     // Who may get alerts. If this fails (say, before its migration has run), still answer.
     const contact = isWhatsApp(inbound.from)
       ? await noteInbound(user, inbound).catch((e) => { console.error('agent contact', e.message); return null; })
       : null;
+    // Messages sent in a row are answered in order, or as one (turns.js).
+    turn = await takeTurn(user, inbound);
     if (contact) {
       const answers = await handleAlertReply({ user, contact, text: inbound.text, payload: inbound.payload });
       if (answers) {
@@ -51,9 +55,10 @@ async function respond(inbound, user, isNew) {
     const audio = inbound.audio[0] ? await downloadMedia(inbound.audio[0]) : null;
     // The number tells which country they're in, so what day and time it is for them.
     const located = String(user.phone_number || '').startsWith('+') ? user : { ...user, phone_number: e164(inbound.from) };
-    const { replies, underage } = await handleMessage({ user: located, text: inbound.text, images, audio, isNew, payload: inbound.payload, quote, location: inbound.location }, shelfDeps);
+    const { replies, underage, joined } = await handleMessage({ user: located, text: turn.text, next: turn.next, images, audio, isNew, payload: inbound.payload, quote, location: inbound.location }, shelfDeps);
     clearTimeout(slow);
     await waiting; // keeps "reading…" ahead of the answer
+    if (joined) return; // the message after this one answers both
     const notice = contact && !underage && await firstNotice(contact, user).catch((e) => { console.error('agent notice', e.message); return null; });
     for (const r of withNotice(replies, notice)) {
       const msg = typeof r === 'string' ? { body: r } : { body: r.text, mediaUrl: r.image };
@@ -65,6 +70,8 @@ async function respond(inbound, user, isNew) {
     await shelfDeps.record(user, { kind: 'error', text: inbound.text, photos: inbound.media.length, voice: !!inbound.audio.length });
     const lang = chooseLang(inbound.text, {}, user);
     await sendMessage({ to: inbound.from, from: inbound.to, body: say(lang, 'Sorry, something went wrong on my end. Try that again in a minute.') }).catch(() => {});
+  } finally {
+    await turn?.done();
   }
 }
 

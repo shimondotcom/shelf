@@ -346,6 +346,11 @@ export const ZH = {
   "You're on page {page}.": "你读到第 {page} 页。",
 
   // When someone says he got it wrong (feedback.js)
+  "📚 Nobody you know has exactly that. The closest:": "📚 你认识的人没有完全符合的。最接近的是：",
+  "Worth a look elsewhere:": "这些也值得一看：",
+  "Reply with a number, and I'll ask to borrow it or tell you when someone you know has it.": "回复编号，我会帮你借，或者在你认识的人有这本书时告诉你。",
+  "Sorry about those. Let me try again.": "抱歉，刚才那些不合适。我再试试。",
+  "Sorry, those missed the mark. What do you like? A subject, a mood, or a book you loved will do.": "抱歉，没推荐对。你喜欢什么？说个主题、心情或你喜爱的一本书就行。",
   "Sorry about that. What did you expect me to do?": "抱歉。你希望我怎么做？",
   "Thanks for telling me. I've noted it, so I can do better.": "谢谢你告诉我。我记下来了，好做得更好。",
 
