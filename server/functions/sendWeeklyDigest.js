@@ -28,7 +28,7 @@ function gridItems(books) {
     title: book.title,
     author: book.author,
     cover: book.cover_image,
-    url: book.shelf_url || `${appUrl}/dashboard`
+    url: book.shelf_url || `${appUrl}/dashboard?tab=browse`
   }));
 }
 function friendBlock(label, shelfUrl, books, t) {
@@ -37,7 +37,7 @@ function friendBlock(label, shelfUrl, books, t) {
   return `
     <div style="margin:0 0 20px;">
       <div style="font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;color:#1F1A14;margin:0 0 2px;">
-        <a href="${escUrl(shelfUrl || appUrl + "/dashboard")}" style="color:#1F1A14;text-decoration:none;">${esc(label)}</a>${more}
+        <a href="${escUrl(shelfUrl || appUrl + "/dashboard?tab=browse")}" style="color:#1F1A14;text-decoration:none;">${esc(label)}</a>${more}
       </div>
       ${coverGrid(gridItems(preview))}
     </div>`;
@@ -78,7 +78,7 @@ function buildEmail({ recipientName, books, events, readingByFriend, kit }) {
     eyebrow: t("Weekly digest"),
     heading: t("Your week on Shelf"),
     bodyHtml: greeting(recipientName) + paragraph(inGroups ? t("Here's what's new from your friends and groups this week, all in one place.") : t("Here's what's happening on your friends' shelves this week, all in one place."), { margin: "0" }) + newBooksSection(books, events, t) + readingSection(readingByFriend || {}, t),
-    cta: { label: inGroups ? t("See what you can borrow") : t("Browse your friends' books"), url: `${appUrl}/dashboard` },
+    cta: { label: inGroups ? t("See what you can borrow") : t("Browse your friends' books"), url: `${appUrl}/dashboard?tab=browse` },
     footerNote: inGroups ? t("You're receiving this weekly digest because you have friends or groups on Shelf.") : t("You're receiving this weekly digest because you have friends on Shelf.")
   });
 }
@@ -127,7 +127,7 @@ var stdin_default = (async (req) => {
       const owner = (b.owner_email || "").toLowerCase();
       if (!owner) continue;
       const lib = libById[b.library_id];
-      const shelfUrl = lib ? `${appUrl}/shelf/${lib.owner_username || owner.split("@")[0]}/${lib.slug}` : `${appUrl}/dashboard`;
+      const shelfUrl = lib ? `${appUrl}/shelf/${lib.owner_username || owner.split("@")[0]}/${lib.slug}` : `${appUrl}/dashboard?tab=browse`;
       if (!readingByOwner[owner]) {
         readingByOwner[owner] = { name: nameByEmail[owner] || owner.split("@")[0], shelf_url: shelfUrl, books: [] };
       }
