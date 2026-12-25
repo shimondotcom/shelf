@@ -55,14 +55,17 @@ Deno.serve(async (req) => {
       if (invitation.status !== 'pending') {
         return Response.json({ error: 'This invitation is no longer open.' }, { status: 409 });
       }
-      await upsertActiveMember(api, {
-        group,
-        email,
-        name: user.full_name,
-        role: 'member',
-        joinMethod: 'invite',
-        invitedBy: invitation.invited_by_email,
-      });
+      // Someone who got in another way meanwhile keeps their role.
+      if (!membership) {
+        await upsertActiveMember(api, {
+          group,
+          email,
+          name: user.full_name,
+          role: 'member',
+          joinMethod: 'invite',
+          invitedBy: invitation.invited_by_email,
+        });
+      }
       await api.asServiceRole.entities.GroupInvitation.update(invitation.id, {
         status: 'accepted',
         accepted_at: new Date().toISOString(),

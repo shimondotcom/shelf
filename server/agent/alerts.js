@@ -79,6 +79,28 @@ async function handleFriendButton({ user, contact }, { action, connectionId }, {
   return [action === 'accept' ? warm(contact.lang, say(contact.lang, '✓ You and {name} are friends now, and can see each other\'s books.', vars), 'friends') : say(contact.lang, 'OK, {name} won\'t see your books.', vars)];
 }
 
+// "group:accept:<invitation id>" -> { action, invitationId }
+export function groupButton(payload) {
+  const m = String(payload || '').match(/^group:(accept|decline):([\w-]+)$/);
+  return m ? { action: m[1], invitationId: m[2] } : null;
+}
+
+// A friend invited them to a group. joinLendingGroup takes whoever has the token, so this
+// checks that the invitation is theirs.
+async function handleGroupButton({ user, contact }, { action, invitationId }, { entities, invoke }) {
+  const invitation = await entities.GroupInvitation.get(invitationId).catch(() => null);
+  if (!invitation || invitation.invited_email !== user.email.toLowerCase()) return [say(contact.lang, 'I can\'t find that request anymore.')];
+  if (invitation.status !== 'pending') return [say(contact.lang, 'That\'s already been taken care of.')];
+  try {
+    await invoke('joinLendingGroup', { action: `${action}_invite`, token: invitation.token }, { actorEmail: user.email });
+  } catch (e) {
+    console.error('agent group button', action, e.message);
+    return [e.status === 404 ? say(contact.lang, 'I can\'t find that request anymore.') : say(contact.lang, 'Sorry, that didn\'t work. Try again in a minute.')];
+  }
+  const vars = { name: invitation.group_name };
+  return [action === 'accept' ? warm(contact.lang, say(contact.lang, '✓ You\'re in {name} now. Text "books" to see what you can borrow.', vars), 'friends') : say(contact.lang, 'OK, you won\'t join {name}.', vars)];
+}
+
 // "Ask to borrow" on a book they asked Dewey to look out for (sendWishAlerts).
 async function handleWishButton({ user, contact }, id, { entities, invoke }) {
   const wish = await entities.BookWish.get(id).catch(() => null);
@@ -235,6 +257,9 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
 
   const onFriend = friendButton(payload);
   if (onFriend) return handleFriendButton({ user, contact }, onFriend, { entities, invoke });
+
+  const onGroup = groupButton(payload);
+  if (onGroup) return handleGroupButton({ user, contact }, onGroup, { entities, invoke });
 
   const onExtend = extendButton(payload);
   if (onExtend) return handleExtendButton({ user, contact }, onExtend, { entities, invoke });

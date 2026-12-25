@@ -98,6 +98,14 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. You have a friend request from {{1}} waiting for your answer. Friends can see each other's books. Would you like to accept or decline?",
     he: "היי, כאן דיואי מ-Shelf. בקשת חברות מ-{{1}} ממתינה לתשובה שלכם. חברים יכולים לראות זה את הספרים של זה. לאשר או לדחות?",
   },
+  // A group's admin invited a friend who is on Shelf (tellInvited in functions/shared/groups.ts).
+  group_invite: {
+    version: 1,
+    samples: ["Noa Levi", "Tuesday Book Club", "invitation"],
+    buttons: [["group:accept:{{3}}", { en: "Accept", he: "לאשר" }], ["group:decline:{{3}}", { en: "Decline", he: "לדחות" }]],
+    en: "Hi, it's Dewey from Shelf. You have an invitation from {{1}} to the group \"{{2}}\", waiting for your answer. People in a group can see each other's books. Would you like to accept or decline?",
+    he: "היי, כאן דיואי מ-Shelf. הזמנה מ-{{1}} לקבוצה \"{{2}}\" ממתינה לתשובה שלכם. חברי הקבוצה יכולים לראות זה את הספרים של זה. לאשר או לדחות?",
+  },
   // The reading reminder someone asked for (sendReadingNudges).
   reading_nudge: {
     version: 1,

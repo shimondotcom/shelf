@@ -1225,6 +1225,13 @@ export const messages = {
   "{name} is in, but couldn't be sent a message.": "{name} בפנים, אבל לא הצלחנו לשלוח הודעה.",
   "{count} person is on the waitlist": "אדם אחד ברשימת ההמתנה",
   "{count} people are on the waitlist": "{count} אנשים ברשימת ההמתנה",
+  "Your friends on Shelf": "החברים שלכם ב-Shelf",
+  "They get an invitation and choose whether to join.": "הם יקבלו הזמנה ויחליטו אם להצטרף.",
+  "Search by name": "חיפוש לפי שם",
+  "No friends with that name.": "אין חברים בשם הזה.",
+  "Invited": "נשלחה הזמנה",
+  "Invite {name}": "הזמנה של {name}",
+  "The invitation for {name} is waiting on Shelf, but we couldn't message them, so let them know.": "ההזמנה של {name} מחכה ב-Shelf, אבל לא הצלחנו לשלוח הודעה, אז כדאי לעדכן.",
 };
 
 // Sentences written by the server (notifications, errors), translated when shown.
@@ -1370,4 +1377,7 @@ export const serverMessages = {
   "That's a lot of changes for one day. Try again tomorrow.": "הרבה שינויים ליום אחד. נסו שוב מחר.",
   "You're on the waitlist.": "אתם ברשימת ההמתנה.",
   "Shelf is open to everyone right now.": "Shelf פתוח כרגע לכולם.",
+  "Group invitation": "הזמנה לקבוצה",
+  "{name} invited you to join {group}.": "קיבלתם הזמנה מ-{name} להצטרף אל {group}.",
+  "You're not friends with this person on Shelf.": "אתם לא חברים ב-Shelf.",
 };

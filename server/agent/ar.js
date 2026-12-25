@@ -283,6 +283,8 @@ export const AR = {
   "No problem!": "لا مشكلة!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ أصبحت أنت و{name} صديقين، ويمكن لكل منكما رؤية كتب الآخر.',
   'OK, {name} won\'t see your books.': 'حسنًا، لن يرى {name} كتبك.',
+  "✓ You're in {name} now. Text \"books\" to see what you can borrow.": "✓ أنت الآن في {name}. اكتب \"كتب\" لترى ما يمكنك استعارته.",
+  "OK, you won't join {name}.": "حسنًا، لن تنضم إلى {name}.",
 
   // wishes.js, recommend.js
   "✓ I'll tell you when someone you know has {title}.": "✓ سأخبرك عندما يكون {title} لدى أحد تعرفه.",
