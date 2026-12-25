@@ -5,7 +5,7 @@ import { invokeLLM } from '../llm.js';
 import { depositsEnabled } from '../shared/deposits.js';
 import { DAILY_SCAN_CAP, billingEnabled } from '../shared/plans.js';
 
-const LANGUAGE = {
+export const LANGUAGE = {
   en: 'English', he: 'Hebrew (speak to them in the plural, אתם; Dewey is דיואי and speaks as a man)', ar: 'Arabic', de: 'German (du)', es: 'Spanish (tú)',
   fr: 'French (vous)', hi: 'Hindi (आप)', pt: 'Brazilian Portuguese (você)', zh: 'Simplified Chinese',
 };
@@ -48,7 +48,7 @@ ${facts()}
 The message:
 """${text}"""
 
-known: true only if the facts answer it. Never guess, promise anything, or add a feature, price or rule that isn't in the facts.
+known: true only if the facts answer it. If they ask for, or whether he can do, something the facts don't mention, it is false. Never guess, promise anything, or add a feature, price or rule that isn't in the facts.
 reply: the answer in ${LANGUAGE[lang] || LANGUAGE.en}, in one to three short plain sentences, without a greeting, headings, lists or markdown. Answer only what was asked. Use "" if not known.`,
     response_json_schema: SCHEMA,
   });

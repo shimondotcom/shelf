@@ -360,4 +360,8 @@ export const HI = {
   "Send me the ISBN (the number by the barcode on the back), typed or as a photo, and I'll look it up.": "मुझे ISBN (पीछे बारकोड के पास वाला नंबर) लिखकर या फ़ोटो में भेजें, मैं उसे ढूँढ दूँगा।",
   "The ISBN {isbn} is {title}.": "ISBN {isbn} {title} का है।",
   "The ISBN {isbn} is saved with {title}. The book catalogues don't have it, so there are no more details to add.": "ISBN {isbn} {title} के साथ सेव है। यह किताबों के कैटलॉग में नहीं है, इसलिए जोड़ने के लिए और जानकारी नहीं है।",
+
+  // Things he can't do, and ideas (ideas.js)
+  "I can't do that yet, but I'm passing your idea on.": "यह मैं अभी नहीं कर सकता, लेकिन आपका सुझाव आगे पहुँचा रहा हूँ।",
+  "Thanks for the idea! I'm passing it on.": "सुझाव के लिए धन्यवाद! मैं इसे आगे पहुँचा रहा हूँ।",
 };

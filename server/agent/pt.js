@@ -360,4 +360,8 @@ export const PT = {
   "Send me the ISBN (the number by the barcode on the back), typed or as a photo, and I'll look it up.": "Me mande o ISBN (o número perto do código de barras, na contracapa), digitado ou em foto, e eu procuro.",
   "The ISBN {isbn} is {title}.": "O ISBN {isbn} é de {title}.",
   "The ISBN {isbn} is saved with {title}. The book catalogues don't have it, so there are no more details to add.": "O ISBN {isbn} está salvo com {title}. Ele não está nos catálogos de livros, então não há mais detalhes para adicionar.",
+
+  // Things he can't do, and ideas (ideas.js)
+  "I can't do that yet, but I'm passing your idea on.": "Isso eu ainda não consigo fazer, mas vou passar sua ideia adiante.",
+  "Thanks for the idea! I'm passing it on.": "Obrigado pela ideia! Vou passá-la adiante.",
 };

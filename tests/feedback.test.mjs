@@ -4,6 +4,11 @@ import assert from 'node:assert/strict';
 import { handleMessage } from '../server/agent/conversation.js';
 import { complains } from '../server/agent/feedback.js';
 
+process.env.SUPABASE_URL ||= 'https://example.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
+process.env.SUPABASE_ANON_KEY ||= 'test';
+await import('../server/client.js'); // Deno.env
+
 function chat(intent = {}, state = {}) {
   const kinds = [];
   const c = { next: intent, kinds, state: () => state };
@@ -69,4 +74,48 @@ test('good news ends on a happy note, in every language', async () => {
     if (lang !== 'en') assert.doesNotMatch(line, /Welcome home/);
   }
   assert.notEqual(warm('en', '✓', 'added', 'Dune'), warm('en', '✓', 'added', 'Piranesi'));
+});
+
+test('asked for something he cannot do: he says so, passes it on and names the closest thing', async () => {
+  const { handleIdea, readIdea } = await import('../server/agent/ideas.js');
+  const events = [];
+  let state = { reading: { id: 'r' } };
+  let answer = { type: 'cannot', reply: 'Text "what am I reading?" to see your pages.', idea: 'Weekly summary of pages read', names: ['Dana'] };
+  const deps = {
+    loadState: async () => state, saveState: async (_u, s) => { state = JSON.parse(JSON.stringify(s)); }, record: async (_u, e) => events.push(e),
+    classify: async () => ({ intent: 'suggestion' }), ideas: async () => ['Weekly summary of pages read'],
+    readIdea: async (_t, _l, known) => { assert.equal(known.length, 1); if (answer instanceof Error) throw answer; return answer; },
+    explain: async () => null,
+  };
+  const say = async (text) => (await handleMessage({ user: { id: 'u', email: 'd@x.com' }, text }, deps)).replies;
+  assert.deepEqual(await say('please send me and Dana a weekly summary of our reading'),
+    ['I can\'t do that yet, but I\'m passing your idea on. Text "what am I reading?" to see your pages.']);
+  assert.deepEqual([events[0].kind, events[0].wanted, events[0].text], ['suggestion', 'Weekly summary of pages read', 'please send me and [name] a weekly summary of our reading']);
+  assert.deepEqual(state.reading, { id: 'r' }); // a bare page still counts after it
+  answer = { type: 'idea', reply: '', idea: 'Shorter replies', names: [] };
+  assert.deepEqual(await say('it would be nicer if you wrote shorter'), ["Thanks for the idea! I'm passing it on."]);
+  answer = { type: 'can', reply: 'Send me a photo of the backs.', idea: '', names: [] };
+  assert.deepEqual(await say('you should let me add many books at once'), ['Send me a photo of the backs.']);
+  assert.equal(events[2].kind, 'explain');
+  answer = new Error('down'); // still noted
+  await say('you should do audiobooks as well');
+  assert.equal(events[3].kind, 'suggestion');
+
+  // A question he has no facts for is only an idea when the model says so.
+  deps.classify = async () => ({ intent: 'about_shelf' });
+  answer = { type: 'neither', reply: '', idea: '', names: [] };
+  assert.match((await say('who founded the company behind it'))[0], /didn't follow/);
+  answer = { type: 'cannot', reply: '', idea: 'Audiobooks', names: [] };
+  assert.deepEqual(await say('can you play audiobooks for me'), ["I can't do that yet, but I'm passing your idea on."]);
+
+  let prompt;
+  await readIdea('x', 'he', ['Audiobooks'], { llm: async (q) => { prompt = q.prompt; } });
+  assert.match(prompt, /in Hebrew[^]*- Audiobooks/);
+  assert.equal(await handleIdea({ lang: 'en' }, 'x', deps, {}, false).then((r) => r.idea), 'Audiobooks');
+});
+
+test('the report counts how many people want the same idea', async () => {
+  const { summarize } = await import('../server/functions/sendDeweyReport.js');
+  const e = (user_email, wanted) => ({ kind: 'suggestion', user_email, wanted, said: 'anything' });
+  assert.deepEqual(summarize([e('a', 'Audiobooks'), e('a', 'Audiobooks'), e('b', 'Audiobooks'), e('a', 'Dark mode')]).ideas, [['Audiobooks', 2], ['Dark mode', 1]]);
 });
