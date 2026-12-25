@@ -476,7 +476,7 @@ async function findIntro(user, deps, state) {
 const FEW_BOOKS = 12;
 
 // After one path, offer the other, once each.
-export const offerLend = (lang) => say(lang, 'Have books of your own to lend? Text "lend" whenever you like.');
+const offerLend = (lang) => say(lang, 'Have books of your own to lend? Text "lend" whenever you like.');
 const offerFind = (lang) => say(lang, 'Looking for something to read? Text "find" and a title, or "books" to see what you can borrow.');
 
 const help = (lang, tasks) => [

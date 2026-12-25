@@ -110,7 +110,7 @@ test('a friend link connects a new person and links to every book', async () => 
   assert.match(r[0], /all 6 books you can borrow from Sam: https:\/\/shelf\.is\/s\/\w{12}\n/);
   assert.doesNotMatch(r[0], /1\. |more/);
   assert.equal(r.length, 1);
-  assert.match(r[0], /Text "lend" whenever you like\.$/);
+  assert.match(r[0], /What book are you reading\? Send me a photo of it and tell me what page you're on\.$/);
   assert.equal(db.Connection.rows.length, 1);
   assert.equal(db.Notification.rows[0].recipient_email, 'sam@x.com');
   assert.match((await say('dana', 'Sam 5'))[0], /Sam has Sam 5\. Want me to ask/); // a bare title

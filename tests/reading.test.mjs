@@ -117,7 +117,7 @@ function chat(books = SHELF(), lang = 'en') {
   deps.existingBooks = deps.myBooks;
   const photo = (books) => { seen = books.map((title) => ({ title, author: '', confidence: 'high' })); return { images: [{ data: 'x' }] }; };
   const say = async (text, meaning = {}, more = {}) => { next = meaning; const { replies } = await handleMessage({ user: ME, text, ...more }, deps); assert.equal(replies.length, 1); return replies[0]; };
-  return { say, photo, db, start: () => { state.reading = { ask: 'start' }; }, state: () => state, on: (d) => { now = at(d); } };
+  return { say, photo, db, start: (ask = 'start') => { state.reading = { ask }; }, state: () => state, on: (d) => { now = at(d); } };
 }
 
 test('a book from your shelf, day by day', async () => {
@@ -146,8 +146,8 @@ test('books that are not on your shelf', async () => {
 
 test('numbers and "finished" mean something else when nobody is reading', async () => {
   const c = chat();
-  assert.match(await c.say('finished'), /^Hi, I'm Dewey/);
-  assert.match(await c.say('135'), /^Hi, I'm Dewey/);
+  assert.match(await c.say('finished'), /^Sorry, I didn't follow/);
+  assert.match(await c.say('135'), /^Sorry, I didn't follow/);
   assert.equal(readReading('135', null), null);
   assert.deepEqual(readReading("I'm on page 12", null), { kind: 'reading', page: 12 });
   assert.equal(readReading('page 12 of Dune', null), null);
@@ -174,7 +174,15 @@ test('the photo with its page, a wrong guess, and shelf photos', async () => {
   assert.equal(c.db.tables.Reading[1].status, 'stopped');
   // Without the question or a caption, a photo is still for the shelf.
   await c.say('nothing');
-  assert.match(await c.say('', {}, c.photo(['Dune'])), /^✓ Added 1 book: Dune/);
+  assert.match(await c.say('', {}, c.photo(['Dune'])), /^✓ Added Dune\./);
+});
+
+test('after an invite link, a photo is the book they read and a number is still a pick', async () => {
+  assert.equal(readReading('2', { ask: 'photo' }), null);
+  assert.equal(readReading('Dune', { ask: 'photo' }), null);
+  const c = chat([]);
+  c.start('photo');
+  assert.match(await c.say('page 60', {}, c.photo(['Dune'])), /^📖 Dune: page 60/);
 });
 
 test('answering the opening question in words', async () => {

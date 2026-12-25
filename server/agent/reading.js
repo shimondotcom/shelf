@@ -40,7 +40,7 @@ export function readReading(text, last, other = false, now = Date.now()) {
   const page = Number(t.match(PAGE)?.[1]);
   if (page) return { kind: 'reading', page };
   if (FINISHED.test(t)) return { kind: 'finished' };
-  if (!last) return null;
+  if (!last || last.ask === 'photo') return null;
   const n = Number(t.match(NUMBER)?.[1]);
   if (last.ask === 'pick') {
     const hits = n ? [last.books[n - 1]].filter(Boolean) : other ? [] : byTitle(t, last.books);
@@ -170,7 +170,7 @@ export async function handleReading(user, asked, deps, before, last = null) {
 // Is this photo the book they're reading? { page } when it is: they were asked for it, or
 // the caption says so.
 export async function readingPhoto(caption, last, deps) {
-  if (['start', 'title'].includes(last?.ask) && [undefined, 'reading'].includes(last.asked?.kind)) {
+  if (['start', 'photo', 'title'].includes(last?.ask) && [undefined, 'reading'].includes(last.asked?.kind)) {
     const n = Number(caption.match(NUMBER)?.[1]);
     return { page: readReading(caption, null)?.page || n || last.asked?.page || 0 };
   }
