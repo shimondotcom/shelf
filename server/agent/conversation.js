@@ -847,14 +847,9 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };
     else if (out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: addLine(out.replies, offerFind(lang)) };
   }
-  // They joined by a link to books they could borrow (invite.js), and asked for one: now the
-  // opening question.
-  if (out.asked && out.state.opener_due) {
-    out = { state: { ...out.state, opener_due: false, awaiting_title: false, reading: { ask: 'start' } }, replies: addLine(out.replies, say(lang, OPENER)) };
-  }
   // They came to find a book and asked someone for one: now offer lending, once, unless
   // they have books here already.
-  else if (out.asked && !out.state.picked_lend && !out.state.offered_lend) {
+  if (out.asked && !out.state.picked_lend && !out.state.offered_lend) {
     const books = deps.existingBooks ? await deps.existingBooks(user) : [];
     if (!books.length) out = { state: { ...out.state, offered_lend: true }, replies: addLine(out.replies, offerLend(lang)) };
   }
