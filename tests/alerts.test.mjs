@@ -57,7 +57,7 @@ test('templates follow WhatsApp\'s rules', () => {
       const label = `${kind} ${lang}`;
       assert.match(c.friendly_name, /^[a-z0-9_]+$/, label);
       assert.ok(type.body.length <= 1024, label);
-      assert.doesNotMatch(type.body, /^\s*\{\{|\}\}\s*$/, `${label}: starts or ends with a variable`);
+      assert.doesNotMatch(type.body, /^\s*\{\{|\}\}[\s.!?]*$/, `${label}: starts or ends with a variable`);
       assert.doesNotMatch(type.body, /\}\}\s*\{\{/, label);
       if (!TEMPLATES[kind].sessionOnly) assert.doesNotMatch(type.body, /\n/, label);
       const used = [...new Set(JSON.stringify(type).match(/\{\{\d+\}\}/g))].map((v) => Number(v.slice(2, -2))).sort();
