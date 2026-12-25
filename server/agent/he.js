@@ -316,7 +316,7 @@ export const HE = {
   "Sorry about that. What did you expect me to do?": "סליחה על זה. למה ציפיתם ממני?",
   "Thanks for telling me. I've noted it, so I can do better.": "תודה שאמרתם לי. רשמתי את זה כדי להשתפר.",
 
-  // Good news (warm.js)
+  // Good news (cheer.js)
   "Great pick!": "בחירה מעולה!",
   "Lovely one!": "איזה ספר יפה!",
   "Good taste!": "יש לכם טעם טוב!",

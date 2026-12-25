@@ -42,7 +42,7 @@ import { readCommand, handleCommand, inviteNudge } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
 import { handleRecommend } from './recommend.js';
 import { reaction, thanksReaction } from './react.js';
-import { warm } from './warm.js';
+import { warm } from './cheer.js';
 import { askExpected, complains, noteExpected } from './feedback.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 

@@ -316,7 +316,7 @@ export const HI = {
   "Sorry about that. What did you expect me to do?": "माफ़ कीजिए। आप मुझसे क्या उम्मीद कर रहे थे?",
   "Thanks for telling me. I've noted it, so I can do better.": "बताने के लिए धन्यवाद। मैंने इसे नोट कर लिया है, ताकि बेहतर हो सकूँ।",
 
-  // Good news (warm.js)
+  // Good news (cheer.js)
   "Great pick!": "बढ़िया पसंद!",
   "Lovely one!": "क्या सुंदर किताब है!",
   "Good taste!": "आपकी पसंद लाजवाब है!",

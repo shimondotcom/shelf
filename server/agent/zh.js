@@ -316,7 +316,7 @@ export const ZH = {
   "Sorry about that. What did you expect me to do?": "抱歉。你希望我怎么做？",
   "Thanks for telling me. I've noted it, so I can do better.": "谢谢你告诉我。我记下来了，好做得更好。",
 
-  // Good news (warm.js)
+  // Good news (cheer.js)
   "Great pick!": "选得好！",
   "Lovely one!": "好书！",
   "Good taste!": "有品位！",

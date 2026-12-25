@@ -13,7 +13,7 @@
 //   watchBook(user, option)             -> optional; tells them when a lent-out copy is back (joinWaitlist)
 
 import { say, sayN } from './lang.js';
-import { warm } from './warm.js';
+import { warm } from './cheer.js';
 import { wishOffer, saved } from './wishes.js';
 
 const QUESTION = [

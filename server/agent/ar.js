@@ -316,7 +316,7 @@ export const AR = {
   "Sorry about that. What did you expect me to do?": "عذرًا على ذلك. ماذا كنت تتوقع مني؟",
   "Thanks for telling me. I've noted it, so I can do better.": "شكرًا لإخباري. دوّنت ذلك كي أتحسّن.",
 
-  // Good news (warm.js)
+  // Good news (cheer.js)
   "Great pick!": "اختيار رائع!",
   "Lovely one!": "كتاب جميل!",
   "Good taste!": "ذوق رفيع!",

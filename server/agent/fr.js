@@ -316,7 +316,7 @@ export const FR = {
   "Sorry about that. What did you expect me to do?": "Désolé. Qu'attendiez-vous de moi ?",
   "Thanks for telling me. I've noted it, so I can do better.": "Merci de me l'avoir dit. Je l'ai noté pour m'améliorer.",
 
-  // Good news (warm.js)
+  // Good news (cheer.js)
   "Great pick!": "Excellent choix !",
   "Lovely one!": "Quel beau livre !",
   "Good taste!": "Vous avez bon goût !",
