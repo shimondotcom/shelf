@@ -55,6 +55,10 @@
     {
       "path": "/api/cron/deposits",
       "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/cron/wishes",
+      "schedule": "0 15 * * *"
     }
   ],
   "rewrites": [

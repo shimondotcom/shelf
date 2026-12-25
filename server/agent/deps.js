@@ -13,6 +13,8 @@ import { inviteDeps } from './inviteDeps.js';
 import { taskDeps } from './taskDeps.js';
 import { readingDeps } from './readingDeps.js';
 import { explain } from './explain.js';
+import { pickBooks } from './recommend.js';
+import { byTitle } from './tasks.js';
 import { learnRow } from './learn.js';
 import { areFriends, currencyFor, depositsEnabled, money } from '../shared/deposits.js';
 
@@ -132,6 +134,16 @@ export const shelfDeps = {
   interpret: (text, pending, dupes) => interpretReply(text, pending, dupes),
   classify: (text, asked) => classifyMessage(text, { asked }),
   explain: (text, lang) => explain(text, lang),
+  pickBooks: (text, books, lang) => pickBooks(text, books, lang),
+
+  // Books they asked Dewey to look out for (wishes.js).
+  wishes: (user) => db.BookWish.filter({ user_email: user.email.toLowerCase(), found_at: null }, '-created_date', 200),
+  async addWish(user, { title, author = '' }) {
+    const mine = await shelfDeps.wishes(user);
+    if (mine.length >= 200 || byTitle(title, mine).some((w) => w.title.toLowerCase() === title.toLowerCase())) return;
+    await db.BookWish.create({ user_email: user.email.toLowerCase(), title: title.slice(0, 200), author: author.slice(0, 200) });
+  },
+  dropWish: (id) => db.BookWish.delete(id),
 
   // Copies on friends' and groups' shelves (what getFriendBooks shows on the
   // website), and how many other people on Shelf have it, without who.

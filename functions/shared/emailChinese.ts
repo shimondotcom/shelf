@@ -71,6 +71,8 @@ export const messages = {
   "\"{title}\" is available to borrow. Request it before someone else does.": "《{title}》可以借了。赶在别人之前申请吧。",
   "Waitlist": "候补名单",
   "Good news: it’s available": "好消息：可以借了",
+  "{name} has \"{title}\" to lend.": "{name} 有《{title}》可以借出。",
+  "You asked Dewey to look out for this book, and someone you know has it to lend.": "你请 Dewey 留意这本书，现在你认识的人有一本可以借出。",
   "A book you were waiting for is now available to borrow.": "你等的一本书现在可以借了。",
   "Head to Shelf to request it before someone else does!": "快到 Shelf 上申请，别让别人抢先！",
   "Open Shelf": "打开 Shelf",

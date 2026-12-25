@@ -62,6 +62,14 @@ const TEMPLATES = {
     en: `Hi, it's Dewey from Shelf. {{1}} can't give you more time with "{{2}}", so it's still due back on {{3}}.`,
     he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05D1\u05E7\u05E9\u05D4 \u05E9\u05DC\u05DB\u05DD \u05DC\u05E2\u05D5\u05D3 \u05D6\u05DE\u05DF \u05E2\u05DD "{{2}}" \u05DC\u05D0 \u05D0\u05D5\u05E9\u05E8\u05D4 \u05E2\u05DC \u05D9\u05D3\u05D9 {{1}}, \u05D5\u05DC\u05DB\u05DF \u05DE\u05D5\u05E2\u05D3 \u05D4\u05D4\u05D7\u05D6\u05E8\u05D4 \u05E0\u05E9\u05D0\u05E8 {{3}}.'
   },
+  // A book someone asked Dewey to look out for (sendWishAlerts).
+  wish_found: {
+    version: 1,
+    samples: ["Piranesi", "Noa Levi", "wish"],
+    buttons: [["wish:ask:{{3}}", { en: "Ask to borrow", he: "\u05DC\u05D1\u05E7\u05E9 \u05DC\u05E9\u05D0\u05D5\u05DC" }]],
+    en: `Hi, it's Dewey from Shelf. You asked me to look out for "{{1}}", and {{2}} has it to lend. Want me to ask to borrow it?`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D1\u05D9\u05E7\u05E9\u05EA\u05DD \u05E9\u05D0\u05D7\u05E4\u05E9 \u05D1\u05E9\u05D1\u05D9\u05DC\u05DB\u05DD \u05D0\u05EA "{{1}}", \u05D5\u05D4\u05E1\u05E4\u05E8 \u05E0\u05DE\u05E6\u05D0 \u05D0\u05E6\u05DC {{2}} \u05D5\u05E4\u05E0\u05D5\u05D9 \u05DC\u05D4\u05E9\u05D0\u05DC\u05D4. \u05DC\u05D1\u05E7\u05E9 \u05D0\u05D5\u05EA\u05D5 \u05D1\u05E9\u05D1\u05D9\u05DC\u05DB\u05DD?'
+  },
   book_back: {
     version: 1,
     samples: ["Piranesi", "https://shelf.is/book/123"],

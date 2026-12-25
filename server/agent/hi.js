@@ -211,7 +211,6 @@ export const HI = {
   '✓ {name} can keep {title} longer. I let them know.': '✓ {name} अब {title} ज़्यादा समय तक रख सकते हैं। मैंने उन्हें बता दिया।',
   'OK, I let {name} know the due date for {title} stays the same.': 'ठीक है, मैंने {name} को बता दिया कि {title} लौटाने की तारीख वही रहेगी।',
   'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".': 'आप मुझे सीधे भी बता सकते हैं, जैसे "मैंने दाना को किताब दे दी", "सैम को याद दिलाओ" या "सेपियन्स मेरी शेल्फ़ से हटा दो"।',
-  'Any time 🤓': 'कभी भी 🤓',
   'No borrow requests are waiting for your answer right now.': 'अभी उधार का कोई अनुरोध आपके जवाब का इंतज़ार नहीं कर रहा।',
   'I don\'t see {title} among the books you\'re borrowing.': 'मुझे {title} आपकी उधार ली हुई किताबों में नहीं दिख रही।',
   'I don\'t see {title} among the books you\'ve lent out.': 'मुझे {title} आपकी उधार दी हुई किताबों में नहीं दिख रही।',
@@ -273,4 +272,14 @@ export const HI = {
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "आप कौन सी किताब पढ़ रहे हैं? मुझे उसकी फ़ोटो भेजिए और बताइए कि आप किस पेज पर हैं।",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ आप और {name} अब दोस्त हैं और एक-दूसरे की किताबें देख सकते हैं।',
   'OK, {name} won\'t see your books.': 'ठीक है, {name} को आपकी किताबें नहीं दिखेंगी।',
+
+  // wishes.js, recommend.js
+  "✓ I'll tell you when someone you know has {title}.": "✓ जब आपके किसी परिचित के पास {title} होगी, मैं बता दूँगा।",
+  "You haven't asked me to look out for any books.": "आपने मुझे किसी किताब पर नज़र रखने को नहीं कहा है।",
+  "OK, I'm not looking out for {title} anymore.": "ठीक है, अब मैं {title} पर नज़र नहीं रख रहा।",
+  "I'm looking out for:": "मैं इन पर नज़र रख रहा हूँ:",
+  "Want me to tell you when one of them does?": "जब उनमें से किसी के पास हो, तो क्या मैं आपको बताऊँ?",
+  "{title} isn't free anymore. I'll keep looking.": "{title} अब खाली नहीं है। मैं ढूँढता रहूँगा।",
+  "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "जो किताबें आप ले सकते हैं, उनमें कोई सही मेल नहीं मिला। सभी देखने के लिए \"किताबें\" लिखें।",
+  "📚 From people you know:": "📚 आपके परिचितों से:",
 };

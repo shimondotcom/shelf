@@ -66,6 +66,8 @@ const messages = {
   '"{title}" is available to borrow. Request it before someone else does.': "\u300A{title}\u300B\u53EF\u4EE5\u501F\u4E86\u3002\u8D76\u5728\u522B\u4EBA\u4E4B\u524D\u7533\u8BF7\u5427\u3002",
   "Waitlist": "\u5019\u8865\u540D\u5355",
   "Good news: it\u2019s available": "\u597D\u6D88\u606F\uFF1A\u53EF\u4EE5\u501F\u4E86",
+  '{name} has "{title}" to lend.': "{name} \u6709\u300A{title}\u300B\u53EF\u4EE5\u501F\u51FA\u3002",
+  "You asked Dewey to look out for this book, and someone you know has it to lend.": "\u4F60\u8BF7 Dewey \u7559\u610F\u8FD9\u672C\u4E66\uFF0C\u73B0\u5728\u4F60\u8BA4\u8BC6\u7684\u4EBA\u6709\u4E00\u672C\u53EF\u4EE5\u501F\u51FA\u3002",
   "A book you were waiting for is now available to borrow.": "\u4F60\u7B49\u7684\u4E00\u672C\u4E66\u73B0\u5728\u53EF\u4EE5\u501F\u4E86\u3002",
   "Head to Shelf to request it before someone else does!": "\u5FEB\u5230 Shelf \u4E0A\u7533\u8BF7\uFF0C\u522B\u8BA9\u522B\u4EBA\u62A2\u5148\uFF01",
   "Open Shelf": "\u6253\u5F00 Shelf",

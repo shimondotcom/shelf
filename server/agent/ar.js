@@ -211,7 +211,6 @@ export const AR = {
   '✓ {name} can keep {title} longer. I let them know.': '✓ تم منح {name} وقتًا إضافيًا مع {title}، وأرسلت إشعارًا بذلك.',
   'OK, I let {name} know the due date for {title} stays the same.': 'حسنًا، أخبرت {name} أن موعد إرجاع {title} لم يتغير.',
   'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".': 'يمكنك أيضًا أن تخبرني بالأمور ببساطة، مثل "أعطيت دانا الكتاب" أو "ذكّر سام" أو "احذف كتاب العاقل من رفي".',
-  'Any time 🤓': 'على الرحب والسعة 🤓',
   'No borrow requests are waiting for your answer right now.': 'لا توجد طلبات استعارة تنتظر ردك الآن.',
   'I don\'t see {title} among the books you\'re borrowing.': 'لا أرى {title} بين الكتب التي استعرتها.',
   'I don\'t see {title} among the books you\'ve lent out.': 'لا أرى {title} بين الكتب التي أعرتها.',
@@ -273,4 +272,14 @@ export const AR = {
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "ما الكتاب الذي تقرؤه؟ أرسل لي صورة له وأخبرني في أي صفحة أنت.",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ أصبحت أنت و{name} صديقين، ويمكن لكل منكما رؤية كتب الآخر.',
   'OK, {name} won\'t see your books.': 'حسنًا، لن يرى {name} كتبك.',
+
+  // wishes.js, recommend.js
+  "✓ I'll tell you when someone you know has {title}.": "✓ سأخبرك عندما يكون {title} لدى أحد تعرفه.",
+  "You haven't asked me to look out for any books.": "لم تطلب مني البحث عن أي كتاب.",
+  "OK, I'm not looking out for {title} anymore.": "حسنًا، لم أعد أبحث عن {title}.",
+  "I'm looking out for:": "أبحث لك عن:",
+  "Want me to tell you when one of them does?": "هل تريد أن أخبرك عندما يتوفر لدى أحدهم؟",
+  "{title} isn't free anymore. I'll keep looking.": "{title} لم يعد متاحًا. سأواصل البحث.",
+  "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "لم أجد كتابًا مناسبًا بين الكتب التي يمكنك استعارتها. اكتب \"الكتب\" لرؤيتها كلها.",
+  "📚 From people you know:": "📚 من أشخاص تعرفهم:",
 };

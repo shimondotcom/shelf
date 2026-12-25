@@ -21,7 +21,7 @@ export default function Privacy() {
       <main className="max-w-3xl mx-auto px-4 py-10 space-y-8">
         <header className="space-y-1">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">{t("Privacy Policy")}</h1>
-          <p className="text-sm text-muted-foreground">{t("Last updated December 24, 2026")}</p>
+          <p className="text-sm text-muted-foreground">{t("Last updated December 25, 2026")}</p>
         </header>
 
         <Section title={t("What Shelf is")}>
@@ -30,7 +30,7 @@ export default function Privacy() {
 
         <Section title={t("What we collect")}>
           <p>{rich("<0>Account details:</0> your email address and name. If you sign in with Google, we receive your name, email address and profile picture from Google. We do not receive your Google password.", {}, [<strong />])}</p>
-          <p>{rich("<0>Things you add:</0> your books (including photos you upload or take of your shelf), your shelves and their location or address if you add one, your friends and groups, loans, waitlists, reviews, the books you're reading and your page in them, and an optional profile photo, phone number and bio.", {}, [<strong />])}</p>
+          <p>{rich("<0>Things you add:</0> your books (including photos you upload or take of your shelf), your shelves and their location or address if you add one, your friends and groups, loans, waitlists, books you ask Dewey to look out for, reviews, the books you're reading and your page in them, and an optional profile photo, phone number and bio.", {}, [<strong />])}</p>
           <p>{rich("<0>Messages to Dewey:</0> if you text Dewey, we keep the conversation: what you write or say, what he answers (which can include names and book titles), and what it was about. We take out phone numbers, email addresses, links and codes first, and we don't keep your photos or recordings with it. We read these conversations, with the help of Anthropic's Claude, to fix mistakes and improve Shelf. We keep them with no time limit, and delete them when you delete your account or ask us to.", {}, [<strong />])}</p>
           <p>{rich("<0>Email preferences:</0> which emails you have unsubscribed from.", {}, [<strong />])}</p>
         </Section>
@@ -45,7 +45,7 @@ export default function Privacy() {
         </Section>
 
         <Section title={t("Services we use")}>
-          <p>{t("Shelf relies on these providers, who process data on our behalf: Supabase (database, sign-in and file storage), Vercel (hosting), Resend (email delivery), Google (Google sign-in and address search), ISBNdb (book details), Anthropic's Claude via Vercel (reading book titles from shelf photos you choose to scan), Twilio and WhatsApp (messages with Dewey, if you text him), and Stripe (payments for Shelf Plus; we never see or store your card number).")}</p>
+          <p>{t("Shelf relies on these providers, who process data on our behalf: Supabase (database, sign-in and file storage), Vercel (hosting), Resend (email delivery), Google (Google sign-in and address search), ISBNdb (book details), Anthropic's Claude via Vercel (reading book titles from shelf photos you choose to scan, understanding what you write to Dewey, and, when someone asks Dewey for a suggestion, choosing from the titles and authors their friends and groups can lend, without names), Twilio and WhatsApp (messages with Dewey, if you text him), and Stripe (payments for Shelf Plus; we never see or store your card number).")}</p>
         </Section>
 
         <Section title={t("Deleting your account")}>

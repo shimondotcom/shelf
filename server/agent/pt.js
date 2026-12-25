@@ -211,7 +211,6 @@ export const PT = {
   '✓ {name} can keep {title} longer. I let them know.': '✓ {name} pode ficar mais tempo com {title}. Já avisei.',
   'OK, I let {name} know the due date for {title} stays the same.': 'Certo, avisei {name} que a data de devolução de {title} não muda.',
   'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".': 'Você também pode só me contar as coisas, como "dei o livro para a Dana", "lembra o Sam" ou "tira Sapiens da minha estante".',
-  'Any time 🤓': 'Sempre que quiser 🤓',
   'No borrow requests are waiting for your answer right now.': 'Nenhum pedido de empréstimo está esperando sua resposta agora.',
   'I don\'t see {title} among the books you\'re borrowing.': 'Não vejo {title} entre os livros que você pegou emprestado.',
   'I don\'t see {title} among the books you\'ve lent out.': 'Não vejo {title} entre os livros que você emprestou.',
@@ -273,4 +272,14 @@ export const PT = {
   "What book are you reading? Send me a photo of it and tell me what page you're on.": "Que livro você está lendo? Me mande uma foto dele e diga em que página está.",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ Você e {name} agora são amigos e podem ver os livros um do outro.',
   'OK, {name} won\'t see your books.': 'Tudo bem, {name} não verá seus livros.',
+
+  // wishes.js, recommend.js
+  "✓ I'll tell you when someone you know has {title}.": "✓ Aviso você quando alguém que você conhece tiver {title}.",
+  "You haven't asked me to look out for any books.": "Você não me pediu para procurar nenhum livro.",
+  "OK, I'm not looking out for {title} anymore.": "Certo, não estou mais procurando {title}.",
+  "I'm looking out for:": "Estou procurando:",
+  "Want me to tell you when one of them does?": "Quer que eu avise quando algum deles tiver?",
+  "{title} isn't free anymore. I'll keep looking.": "{title} não está mais livre. Vou continuar procurando.",
+  "I didn't find a good match among the books you can borrow. Text \"books\" to see them all.": "Não encontrei nada que combine entre os livros que você pode pegar. Escreva \"livros\" para ver todos.",
+  "📚 From people you know:": "📚 De pessoas que você conhece:",
 };
