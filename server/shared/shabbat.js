@@ -104,14 +104,14 @@ async function placesOf(entities, email) {
   const home = ownPlace(await entities.Library.filter({ owner_email: address }));
   if (home) return [[home.lat, home.lng]];
   const { reading_nudge: nudge, reading_week: week } = user;
-  const known = PLACES[!nudge?.guess && nudge?.zone || week?.zone];
+  const known = PLACES[!nudge?.guess && nudge?.zone || !user.zone_guess && week?.zone];
   if (known) return [known, JERUSALEM];
   let zones = zonesFor(user);
   if (!zones.length && !isPhoneOnly(address)) {
     const [link] = await entities.WhatsappLink.filter({ user_id: user.id }, null, 1);
     if (link) zones = zonesFor({ phone_number: link.phone });
   }
-  const places = zones.map((z) => PLACES[z]).filter(Boolean);
+  const places = [user.zone_guess, ...zones].map((z) => PLACES[z]).filter(Boolean);
   return places.length ? [...places, JERUSALEM] : user.locale === "he" ? [JERUSALEM] : ANYWHERE;
 }
 async function onShabbat(entities, email, now = /* @__PURE__ */ new Date()) {

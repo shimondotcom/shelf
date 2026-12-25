@@ -50,8 +50,14 @@ function zonesFor(user) {
   const code = [3, 2, 1].map((n) => digits.slice(0, n)).find((c) => c && ZONES[c]);
   return code ? ZONES[code] : [];
 }
-const zoneOf = (user) => user?.reading_nudge?.zone || zonesFor(user)[0] || (user?.locale === "he" ? "Asia/Jerusalem" : "UTC");
-const sureZone = (user) => !user?.reading_nudge?.guess && user?.reading_nudge?.zone || (zonesFor(user).length === 1 ? zonesFor(user)[0] : null);
+const zoneOf = (user) => user?.reading_nudge?.zone || user?.zone_guess || zonesFor(user)[0] || (user?.locale === "he" ? "Asia/Jerusalem" : "UTC");
+const sureZone = (user) => !user?.reading_nudge?.guess && user?.reading_nudge?.zone || (!user?.zone_guess && zonesFor(user).length === 1 ? zonesFor(user)[0] : null);
+function guessZone(user, near, { group = false } = {}, now = /* @__PURE__ */ new Date()) {
+  const [own] = zonesFor(user);
+  if (!near || !own || zonesFor(user).includes(near)) return null;
+  const awake = (zone) => minutesIn(zone, now) >= 7 * 60;
+  return awake(near) ? group || !awake(own) ? near : null : group && !awake(own) ? near : null;
+}
 const dayIn = (timeZone, now = /* @__PURE__ */ new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 function minutesIn(timeZone, now) {
   const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now).split(":");
@@ -91,7 +97,7 @@ function zoneAt(clock, user, now = /* @__PURE__ */ new Date()) {
     return Math.min(d, DAY - d);
   }));
   const near = (zones) => zones.map((zone) => ({ zone, d: off(zone) })).filter((z) => z.d <= 15).sort((a, b) => a.d - b.d)[0]?.zone;
-  return times.length ? near(zonesFor(user)) || near(Object.values(ZONES).flat()) || null : null;
+  return times.length ? near([user?.zone_guess, ...zonesFor(user)].filter(Boolean)) || near(Object.values(ZONES).flat()) || null : null;
 }
 function timeText(at, lang) {
   const locale = { zh: "zh-CN", pt: "pt-BR" }[lang] || lang;
@@ -120,6 +126,7 @@ export {
   NUDGE_OFF,
   dayIn,
   firstCheckIn,
+  guessZone,
   minutesIn,
   missedSince,
   newNudge,

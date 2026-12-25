@@ -37,8 +37,19 @@ export function zonesFor(user) {
 }
 
 // The best guess, for which day it is; and the zone only when there's no doubt.
-export const zoneOf = (user) => user?.reading_nudge?.zone || zonesFor(user)[0] || (user?.locale === "he" ? "Asia/Jerusalem" : "UTC");
-export const sureZone = (user) => (!user?.reading_nudge?.guess && user?.reading_nudge?.zone) || (zonesFor(user).length === 1 ? zonesFor(user)[0] : null);
+export const zoneOf = (user) => user?.reading_nudge?.zone || user?.zone_guess || zonesFor(user)[0] || (user?.locale === "he" ? "Asia/Jerusalem" : "UTC");
+export const sureZone = (user) => (!user?.reading_nudge?.guess && user?.reading_nudge?.zone) || (!user?.zone_guess && zonesFor(user).length === 1 ? zonesFor(user)[0] : null);
+
+// People often keep the number of another country. Someone who joins through a local group, or
+// whose message comes in the night by their number but in the day where the friend who invited them
+// is, is probably there too: that zone, kept as users.extra.zone_guess (joinByCode), else null.
+// `near`: the zone of the group or the friend.
+export function guessZone(user, near, { group = false } = {}, now = new Date()) {
+  const [own] = zonesFor(user);
+  if (!near || !own || zonesFor(user).includes(near)) return null;
+  const awake = (zone) => minutesIn(zone, now) >= 7 * 60;
+  return awake(near) ? (group || !awake(own) ? near : null) : group && !awake(own) ? near : null;
+}
 
 export const dayIn = (timeZone, now = new Date()) =>
   new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
@@ -90,7 +101,7 @@ export function zoneAt(clock, user, now = new Date()) {
   const times = typeof clock === "number" ? [clock] : clock?.either || [];
   const off = (zone) => Math.min(...times.map((t) => { const d = Math.abs(minutesIn(zone, now) - t); return Math.min(d, DAY - d); }));
   const near = (zones) => zones.map((zone) => ({ zone, d: off(zone) })).filter((z) => z.d <= 15).sort((a, b) => a.d - b.d)[0]?.zone;
-  return times.length ? near(zonesFor(user)) || near(Object.values(ZONES).flat()) || null : null;
+  return times.length ? near([user?.zone_guess, ...zonesFor(user)].filter(Boolean)) || near(Object.values(ZONES).flat()) || null : null;
 }
 
 export function timeText(at, lang) {
