@@ -34,7 +34,7 @@ async function board(entities, mine, now) {
       isMe: m.id === mine.id,
       pages: read.pages,
       days: read.days,
-      book: m.board.book ? current.find((r) => normEmail(r.user_email) === email && open(r))?.title || "" : "",
+      books: [...new Set(current.filter((r) => normEmail(r.user_email) === email && open(r)).map((r) => r.title).filter(Boolean))],
       claps: claps.length,
       clapped: claps.some((c) => c.from === mine.id)
     };

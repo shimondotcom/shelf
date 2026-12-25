@@ -3,7 +3,6 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { createEntities, EntityError } from '../lib/entities.js';
-import { invokeLLM } from './llm.js';
 import { sendEmail as resendSend } from './email.js';
 
 // The ported functions read config with Deno.env.get(...)
@@ -66,7 +65,8 @@ function buildClient(ctx) {
         const html = /<[a-z][\s\S]*>/i.test(body || '') ? body : String(body || '').replace(/\n/g, '<br>');
         return resendSend({ to, subject, html, fromName: from_name });
       },
-      InvokeLLM: (args) => invokeLLM(args),
+      // Loaded when needed: the AI library is large and few requests use it.
+      InvokeLLM: async (args) => (await import('./llm.js')).invokeLLM(args),
     },
   });
 

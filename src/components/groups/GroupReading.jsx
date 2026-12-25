@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
@@ -21,13 +21,18 @@ function Person({ person, most, busy, onClap }) {
             {person.isMe && <span className="text-muted-foreground font-normal"> {t("(you)")}</span>}
           </p>
           <p className="text-sm text-muted-foreground whitespace-nowrap">
-            {person.days ? <><span className="font-medium text-foreground">{pagesText(person.pages)}</span> · {daysText(person.days)}</> : t("Nothing yet")}
+            {person.pages > 0 && <><span className="font-medium text-foreground">{pagesText(person.pages)}</span> · </>}
+            {person.days ? daysText(person.days) : t("Nothing yet")}
           </p>
         </div>
         <div className="mt-2 h-1.5 rounded-full bg-secondary overflow-hidden" aria-hidden="true">
           <div className="h-full rounded-full bg-primary" style={{ width: `${most ? (person.pages / most) * 100 : 0}%` }} />
         </div>
-        {person.book && <p className="mt-1.5 text-xs text-muted-foreground truncate">📖 <bdi>{person.book}</bdi></p>}
+        {person.books?.length > 0 && (
+          <p className="mt-1.5 text-xs text-muted-foreground break-words">
+            📖 {person.books.map((title, i) => <Fragment key={title}>{i > 0 && " · "}<bdi>{title}</bdi></Fragment>)}
+          </p>
+        )}
       </div>
       {person.isMe ? (
         <span className="shrink-0 w-16 text-center text-sm text-muted-foreground">{person.claps > 0 && <>👏 {person.claps}</>}</span>
@@ -84,7 +89,7 @@ export default function GroupReading({ groupId }) {
         <Button disabled={busy} onClick={() => act("join")}>{t("Join the reading board")}</Button>
         <p className="text-xs text-muted-foreground">
           {board.count > 0 && <>{tn(board.count, "{count} person is on it.", "{count} people are on it.")} </>}
-          {t("Only people on the board see it: your name, how many pages and days you read, and your 👏. Your book stays private unless you choose to show it.")}
+          {t("Only people on the board see it: your name, how many pages and days you read, and your 👏. Your books stay private unless you choose to show them.")}
         </p>
         {problem}
       </div>
@@ -104,9 +109,9 @@ export default function GroupReading({ groupId }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="flex items-center gap-2.5 text-sm">
           <Switch checked={board.showBook} disabled={busy} onCheckedChange={(on) => act(on ? "show_book" : "hide_book")} />
-          {t("Show the book I'm reading")}
+          {t("Show the books I'm reading")}
         </label>
-        <Button variant="ghost" size="sm" className="text-muted-foreground" disabled={busy} onClick={() => act("leave")}>{t("Leave the board")}</Button>
+        <Button variant="ghost" size="sm" className="px-0 text-muted-foreground hover:bg-transparent" disabled={busy} onClick={() => act("leave")}>{t("Leave the board")}</Button>
       </div>
       <p className="text-xs text-muted-foreground">{t("Pages count from the page you tell Dewey or set on your shelf. Nobody sees which page you're on.")}</p>
       {problem}

@@ -61,20 +61,20 @@ test('nobody is on the board or sees it until they join, and only members can', 
   assert.deepEqual((await w.act(ben)).people.map((p) => p.name), ['ben']);
 });
 
-test('the book shows only when its reader turns that on, and never a private one', async () => {
-  const w = world({ Reading: [row(ben, { book_id: 'b1', held: true })], Book: [{ id: 'b1', title: 'Dune', status: 'personal' }] });
+test('the books show only when its reader turns that on, and never a private one', async () => {
+  const w = world({ Reading: [row(ben, { book_id: 'b1', held: true }), row(ben, { id: 'r2', title: 'Sapiens' })], Book: [{ id: 'b1', title: 'Dune', status: 'personal' }] });
   await w.act(ana, 'join');
   await w.act(ben, 'join');
-  const book = async () => (await w.act(ana)).people.find((p) => p.name === 'ben').book;
-  assert.equal(await book(), '');
+  const books = async () => (await w.act(ana)).people.find((p) => p.name === 'ben').books;
+  assert.deepEqual(await books(), []);
   assert.doesNotMatch(JSON.stringify(await w.act(ana)), /Dune/);
   await w.act(ben, 'show_book');
-  assert.equal(await book(), 'Dune');
+  assert.deepEqual(await books(), ['Dune', 'Sapiens']);
   w.db.Book[0].only_me = true;
-  assert.equal(await book(), '');
+  assert.deepEqual(await books(), ['Sapiens']);
   w.db.Book[0].only_me = false;
   await w.act(ben, 'hide_book');
-  assert.equal(await book(), '');
+  assert.deepEqual(await books(), []);
 });
 
 test('one 👏 from each person, which can be taken back and fades after a week', async () => {

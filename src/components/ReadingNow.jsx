@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useOnReturn } from "@/hooks/useOnReturn";
+import { useRemembered } from "@/lib/remembered";
 import { t } from "@/i18n";
 
 const sameTitle = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -95,8 +96,7 @@ function ReadingCard({ item, onAct }) {
 // What you're reading and your page in it, at the top of your shelf. The same list Dewey
 // keeps: it also has borrowed books and ones that aren't on Shelf. `books` are your own.
 export default function ReadingNow({ books, onShelfChanged }) {
-  const [reading, setReading] = useState(null);
-  const [streak, setStreak] = useState(0);
+  const [{ reading, streak }, setData] = useRemembered("reading", { reading: null, streak: 0 });
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState("");
   const [saving, setSaving] = useState(false);
@@ -105,12 +105,11 @@ export default function ReadingNow({ books, onShelfChanged }) {
   const load = useCallback(async () => {
     try {
       const { data } = await api.functions.invoke("getMyReading", {});
-      setReading(data.reading);
-      setStreak(data.streak);
+      setData(data);
     } catch (e) {
       console.error("Failed to load what you're reading", e);
     }
-  }, []);
+  }, [setData]);
   // Marking a book on the shelf below changes this list too.
   const marked = books.filter((b) => b.status === "personal").map((b) => b.id).join();
   useEffect(() => { load(); }, [load, marked]);

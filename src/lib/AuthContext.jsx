@@ -1,5 +1,6 @@
 import React, { createContext, useState, useContext, useEffect, useCallback, useRef } from 'react';
 import { api, supabase } from '@/api/client';
+import { rememberFor } from '@/lib/remembered';
 import { hasChosenLanguage, isLanguage, lang, setLanguage } from '@/i18n';
 
 const AuthContext = createContext();
@@ -37,6 +38,7 @@ export const AuthProvider = ({ children }) => {
       const signedIn = await api.auth.isAuthenticated();
       if (replaced()) return;
       if (!signedIn) {
+        rememberFor(null);
         setUser(null);
         setIsAuthenticated(false);
         return;
@@ -44,6 +46,7 @@ export const AuthProvider = ({ children }) => {
       const currentUser = await api.auth.me();
       if (replaced()) return;
       loadedAs.current = currentUser.auth_user_id;
+      rememberFor(currentUser.id);
       setUser(currentUser);
       setIsAuthenticated(true);
       // The login page is about to move on; the page it opens does this instead.

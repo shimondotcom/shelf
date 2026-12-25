@@ -1,8 +1,8 @@
 // A group's reading board: how much each person on it read in the last 7 days, and 👏.
 //
 // Nobody is on it until they join, one group at a time, and only the people on it can see
-// it. They see each other's name, pages and days, never the page someone is on. The book
-// shows only for those who turn that on, and never one they keep to themselves.
+// it. They see each other's name, pages and days, never the page someone is on. The books
+// they're reading show only for those who turn that on, and never one kept private.
 // Kept on the membership row (group_memberships.extra), so it ends with the membership:
 //   board = { book }         they joined; `book` shows what they're reading
 //   claps = [{ from, day }]  from = the giver's membership id; each lasts 7 days
@@ -49,7 +49,7 @@ async function board(entities, mine, now) {
       isMe: m.id === mine.id,
       pages: read.pages,
       days: read.days,
-      book: m.board.book ? current.find((r) => normEmail(r.user_email) === email && open(r))?.title || "" : "",
+      books: [...new Set(current.filter((r) => normEmail(r.user_email) === email && open(r)).map((r) => r.title).filter(Boolean))],
       claps: claps.length,
       clapped: claps.some((c) => c.from === mine.id),
     };

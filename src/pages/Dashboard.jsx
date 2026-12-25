@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BookOpen, User, ShieldCheck, Bell, MapPin, Home, Building, Plane, School } from "lucide-react";
@@ -28,6 +28,8 @@ import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { loadNavBadges, setNavBadge, useNavBadges } from "@/lib/navBadges";
 import { useOnReturn } from "@/hooks/useOnReturn";
+import { warmDashboard } from "@/lib/preload";
+import { isRemembered, useRemembered } from "@/lib/remembered";
 import { dashboardTab } from "@/lib/navigation";
 import { HeaderDewey } from "@/components/TextDeweyLink";
 import { t } from "@/i18n";
@@ -59,9 +61,12 @@ export default function Dashboard() {
   const activeTab = dashboardTab(search);
   const badges = useNavBadges();
 
-  const [libraries, setLibraries] = useState([]);
-  const [libraryBooks, setLibraryBooks] = useState({});
-  const [loading, setLoading] = useState(true);
+  const [libraries, setLibraries] = useRemembered("libraries", []);
+  const [libraryBooks, setLibraryBooks] = useRemembered("library-books", {});
+  // Only the first time. Later loads update the shelf in place.
+  const [loading, setLoading] = useState(!isRemembered("library-books"));
+  // Counts changes made here, so a load that started before one doesn't undo it.
+  const changes = useRef(0);
   const [showAddBook, setShowAddBook] = useState(false);
   const [showScanShelf, setShowScanShelf] = useState(false);
   const [showSetup, setShowSetup] = useState(false);
@@ -93,6 +98,12 @@ export default function Dashboard() {
       }
     }
   }, [currentUser?.email, isLoadingAuth, isAuthenticated]);
+
+  useEffect(() => {
+    if (loading) return;
+    const timer = setTimeout(warmDashboard, 1500);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   const maybeShowInvitePrompt = async () => {
     // Nudge users who have invested in their shelf (>1 book) but haven't built
@@ -127,24 +138,18 @@ export default function Dashboard() {
     setShowInvitePrompt(false);
   };
 
-  const loadLibraries = async ({ silent = false } = {}) => {
-    if (!silent) setLoading(true);
+  const loadLibraries = async () => {
+    const before = changes.current;
     try {
       const libs = await api.entities.Library.filter({ owner_email: currentUser.email });
+      const books = await Promise.all(libs.map((lib) => api.entities.Book.filter({ library_id: lib.id })));
+      if (changes.current !== before) return loadLibraries();
       setLibraries(libs);
-      
-      const booksByLibrary = {};
-      
-      for (const lib of libs) {
-        const books = await api.entities.Book.filter({ library_id: lib.id });
-        booksByLibrary[lib.id] = books;
-      }
-      
-      setLibraryBooks(booksByLibrary);
+      setLibraryBooks(Object.fromEntries(libs.map((lib, i) => [lib.id, books[i]])));
     } catch (e) {
       console.error("Failed to load libraries", e);
     } finally {
-      if (!silent) setLoading(false);
+      setLoading(false);
     }
   };
 
@@ -161,6 +166,7 @@ export default function Dashboard() {
   };
 
   const handleBookAdded = (book) => {
+    changes.current++;
     setLibraryBooks((prev) => ({
       ...prev,
       [book.library_id]: [...(prev[book.library_id] || []), book],
@@ -186,6 +192,7 @@ export default function Dashboard() {
   };
 
   const handleBookUpdated = (updated) => {
+    changes.current++;
     setLibraryBooks((prev) => ({
       ...prev,
       [updated.library_id]: prev[updated.library_id].map((b) => (b.id === updated.id ? updated : b)),
@@ -194,6 +201,7 @@ export default function Dashboard() {
   };
 
   const handleBookDeleted = (id, libraryId) => {
+    changes.current++;
     setLibraryBooks((prev) => ({
       ...prev,
       [libraryId]: prev[libraryId].filter((b) => b.id !== id),
@@ -249,19 +257,11 @@ export default function Dashboard() {
     closeTour("my-library");
   };
 
-  useOnReturn(() => { if (currentUser?.email) loadLibraries({ silent: true }); });
+  useOnReturn(() => { if (currentUser?.email) loadLibraries(); });
 
   const handleRefresh = async () => {
-    await Promise.all([loadLibraries({ silent: true }), loadNavBadges(currentUser.email)]);
+    await Promise.all([loadLibraries(), loadNavBadges(currentUser.email)]);
   };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" />
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -310,15 +310,22 @@ export default function Dashboard() {
         {/* "Still reading?" check-in prompt for books sitting in reading status too long */}
         <ReadingCheckinBanner books={Object.values(libraryBooks).flat()} onUpdated={handleBookUpdated} />
 
+        {/* Browse has its own books to load, so it doesn't wait for this. */}
+        {loading && activeTab !== "browse" && (
+          <div className="flex justify-center py-20">
+            <div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" />
+          </div>
+        )}
+
         {/* Lending tab — requests, books lent out, and books borrowed, in one place */}
-        {activeTab === "lending" && (
+        {!loading && activeTab === "lending" && (
           <div className="space-y-6">
             <section className="space-y-3">
               <h2 className="font-fraunces text-xl font-medium">{t("Borrow requests")}</h2>
               <BorrowRequestsList
                 ownerEmail={currentUser.email}
                 pendingCount={badges.lending}
-                onChange={(count) => { setNavBadge("lending", count); loadLibraries({ silent: true }); }}
+                onChange={(count) => { setNavBadge("lending", count); loadLibraries(); }}
               />
             </section>
 
@@ -369,10 +376,10 @@ export default function Dashboard() {
           </div>
         )}
 
-        {activeTab === "my-library" && libraries.length > 0 && (
-          <ReadingNow books={Object.values(libraryBooks).flat()} onShelfChanged={() => loadLibraries({ silent: true })} />
+        {!loading && activeTab === "my-library" && libraries.length > 0 && (
+          <ReadingNow books={Object.values(libraryBooks).flat()} onShelfChanged={loadLibraries} />
         )}
-        {activeTab === "my-library" && (
+        {!loading && activeTab === "my-library" && (
           <MyShelf
             libraries={libraries}
             libraryBooks={libraryBooks}
@@ -435,11 +442,11 @@ export default function Dashboard() {
         />
       )}
 
-      {showInvitePrompt && !showTour && (
+      {showInvitePrompt && !showTour && !loading && (
         <InviteFriendsPrompt bookCount={inviteBookCount} onClose={handleCloseInvitePrompt} />
       )}
 
-      {showTour && (
+      {showTour && !loading && (
         <ShelfTour
           hasBooks={Object.values(libraryBooks).some((books) => books.length > 0)}
           onAddBooks={addFirstBooks}
