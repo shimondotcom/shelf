@@ -226,13 +226,14 @@ async function joinByCode(entities, user, code) {
       joinMethod: "whatsapp_link",
       invitedBy: group.owner_email
     });
-    await entities.Notification.create({
-      recipient_email: group.owner_email,
+    const tell = group.owner_email ? [group.owner_email] : (await entities.GroupMembership.filter({ group_id: group.id, role: "admin", status: "active" })).map((m) => m.user_email);
+    await Promise.all(tell.map((recipient_email) => entities.Notification.create({
+      recipient_email,
       type: "group_joined",
       title: "New group member",
       message: `${publicName(user.full_name, "Someone")} joined "${group.name}" with the WhatsApp link.`,
       read: false
-    }).catch((e) => console.error("group_joined notification", e.message));
+    }))).catch((e) => console.error("group_joined notification", e.message));
     return { ...result, already: false, members: active + 1, undo: { kind: "group", id: membership.id, name: group.name } };
   }
   return { kind: "invalid" };

@@ -38,6 +38,39 @@ async function deleteIds(entity, ids) {
   for (let i = 0; i < ids.length; i += 100) await entity.deleteMany({ id: { $in: ids.slice(i, i + 100) } });
 }
 
+// Run while the person is still a member. A group they were the only admin of goes to whoever
+// has been in it longest, who is told inside Shelf. With nobody left in it, it's closed to
+// newcomers, because no one could let them in.
+export async function handOverGroups(entities, userEmail) {
+  const email = normEmail(userEmail);
+  for (const id of await mine(entities.GroupMembership, ['user_email'], email)) {
+    const [membership] = await entities.GroupMembership.filter({ id });
+    if (membership?.status !== 'active' || membership.role !== 'admin') continue;
+    const { group_id } = membership;
+    const others = (await entities.GroupMembership.filter({ group_id, status: 'active' })).filter((m) => normEmail(m.user_email) !== email);
+    if (others.some((m) => m.role === 'admin')) continue;
+    const [group] = await entities.LendingGroup.filter({ id: group_id });
+    if (!group) continue;
+    const since = (m) => new Date(m.joined_at || m.created_date).getTime();
+    const [next] = others.sort((a, b) => since(a) - since(b));
+    if (next) {
+      await entities.GroupMembership.update(next.id, { role: 'admin' });
+      await entities.Notification.create({
+        recipient_email: next.user_email,
+        type: 'group_admin',
+        title: "You're now a group admin",
+        message: `The admin of "${group.name}" left Shelf. You've been a member the longest, so you're the admin now.`,
+        read: false,
+      }).catch((e) => console.error('group_admin notification', e.message));
+    } else {
+      await entities.LendingGroup.update(group_id, { join_link_active: false });
+      for (const i of await entities.GroupInvitation.filter({ group_id, status: 'pending' })) await entities.GroupInvitation.update(i.id, { status: 'cancelled' });
+    }
+  }
+  // The new admin isn't made the owner: owned groups count towards the free plan's limit.
+  for (const id of await mine(entities.LendingGroup, ['owner_email'], email)) await entities.LendingGroup.update(id, { owner_email: null, owner_name: null });
+}
+
 export async function deleteAccountData(entities, userEmail) {
   const email = normEmail(userEmail);
   if (!email) throw new Error('No email on this account');
@@ -49,6 +82,7 @@ export async function deleteAccountData(entities, userEmail) {
   // Nobody is left to get these books back, so their deposits can't be charged any more.
   if (depositsEnabled()) for (const id of books) await releaseForBook(entities, id);
 
+  await handOverGroups(entities, email);
   // Loans still open end with the book. Finished ones stay in the borrower's history.
   await deleteIds(entities.LendingHistory, await inLibraries(entities.LendingHistory, { status: 'out' }));
   await deleteIds(entities.Waitlist, await inLibraries(entities.Waitlist));
