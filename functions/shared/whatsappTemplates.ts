@@ -3,8 +3,9 @@
 // created in Twilio and submitted to Meta by POST /api/agent/templates.
 //
 // Approved wording can't be edited: to change a message, raise its version, deploy,
-// and submit again. Meta's rules: a message can't start or end with a {{variable}},
-// and has to stay about the person's own loan (no promotion) to count as "utility".
+// and submit again. Meta's rules: a message can't start or end with a {{variable}}
+// (a full stop after it doesn't count as text), and has to stay
+// about the person's own loan (no promotion) to count as "utility".
 //
 //   samples: example values Meta's reviewers see
 //   buttons: [id, label]; the id comes back when it's tapped (server/agent/alerts.js)
@@ -63,16 +64,16 @@ export const TEMPLATES = {
     he: "היי, כאן דיואי מ-Shelf. התקבלה בקשה מ-{{1}} להחזיק בספר שלכם \"{{2}}\" עד {{3}}. לאשר?",
   },
   extension_approved: {
-    version: 1,
+    version: 2,
     samples: ["Noa Levi", "Piranesi", "Sunday, January 10"],
-    en: "Hi, it's Dewey from Shelf. {{1}} gave you more time with \"{{2}}\". It's now due back on {{3}}.",
-    he: "היי, כאן דיואי מ-Shelf. קיבלתם עוד זמן מ-{{1}} עם הספר \"{{2}}\". מועד ההחזרה החדש הוא {{3}}.",
+    en: "Hi, it's Dewey from Shelf. {{1}} gave you more time with \"{{2}}\". Please return it by {{3}} at the latest.",
+    he: "היי, כאן דיואי מ-Shelf. קיבלתם עוד זמן מ-{{1}} עם הספר \"{{2}}\". נא להחזיר אותו עד {{3}} לכל המאוחר.",
   },
   extension_declined: {
-    version: 1,
+    version: 2,
     samples: ["Noa Levi", "Piranesi", "Sunday, January 10"],
-    en: "Hi, it's Dewey from Shelf. {{1}} can't give you more time with \"{{2}}\", so it's still due back on {{3}}.",
-    he: "היי, כאן דיואי מ-Shelf. הבקשה שלכם לעוד זמן עם \"{{2}}\" לא אושרה על ידי {{1}}, ולכן מועד ההחזרה נשאר {{3}}.",
+    en: "Hi, it's Dewey from Shelf. {{1}} can't give you more time with \"{{2}}\". It's still due back on {{3}}, as agreed.",
+    he: "היי, כאן דיואי מ-Shelf. הבקשה שלכם לעוד זמן עם \"{{2}}\" לא אושרה על ידי {{1}}. מועד ההחזרה נשאר {{3}}, כפי שסוכם.",
   },
   book_back: {
     version: 1,
