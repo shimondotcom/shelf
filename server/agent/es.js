@@ -293,16 +293,17 @@ export const ES = {
   "Love it!": "¡Me encanta!",
   "{count} more page": "{count} página más",
   "{count} more pages": "{count} páginas más",
-  // the 5-minute challenge and the daily reminder (reading.js)
+  // the 5-minute challenge and the reading reminder (reading.js)
   "Now read for 5 minutes and tell me what page you get to.": "Ahora lee 5 minutos y dime a qué página llegas.",
   "⏱️ Read {title} for 5 minutes, then tell me what page you get to.": "⏱️ Lee {title} durante 5 minutos y luego dime a qué página llegaste.",
   "Nice! What page did you get to? Or did you finish the whole book?": "¡Muy bien! ¿A qué página llegaste? ¿O terminaste todo el libro?",
-  "Want me to remind you to read 5 minutes every day? Tell me a time, like 8 pm.": "¿Quieres que te recuerde leer 5 minutos cada día? Dime una hora, por ejemplo 20:00.",
+  "Want a nudge when you haven't read for a few days? Tell me a time, like 8 pm.": "¿Quieres un aviso cuando lleves unos días sin leer? Dime una hora, por ejemplo 20:00.",
+  "✓ If a few days go by without reading, I'll nudge you at {time}. To stop, text \"stop reminders\".": "✓ Si pasas unos días sin leer, te avisaré a esta hora: {time}. Para dejar de recibirlo, escribe \"parar recordatorios\".",
   "What time should I remind you to read? For example, 8 pm.": "¿A qué hora te recuerdo que leas? Por ejemplo, 20:00.",
   "What time is it where you are now?": "¿Qué hora es ahora donde estás?",
   "✓ Every day at {time} I'll remind you to read for 5 minutes. To stop, text \"stop reminders\".": "✓ Cada día a esta hora, {time}, te recordaré leer 5 minutos. Para dejar de recibirlo, escribe \"parar recordatorios\".",
   "You turned off messages from me, so I can't remind you. Text START to turn them back on, then ask me again.": "Desactivaste mis mensajes, así que no puedo recordártelo. Escribe START para volver a activarlos y pídemelo otra vez.",
-  "OK, no more daily reminders to read.": "De acuerdo, no más recordatorios diarios de lectura.",
+  "OK, no more reminders to read.": "De acuerdo, no más recordatorios de lectura.",
   "📖 Time to read {title} for 5 minutes. Then tell me what page you get to.": "📖 Es hora de leer {title} durante 5 minutos. Luego dime a qué página llegaste.",
   "You're on page {page}.": "Vas por la página {page}.",
 };

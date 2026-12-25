@@ -1,4 +1,4 @@
-// The daily "read for 5 minutes" reminder, from the job to WhatsApp (functions/sendReadingNudges.ts).
+// The "read for 5 minutes" reminder, from the job to WhatsApp (functions/sendReadingNudges.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -66,7 +66,7 @@ function setUp({ hoursAgo = 2, log = [], stopped_at = null, nudge = {} } = {}) {
 const run = async () => (await invokeFunction('sendReadingNudges', {})).data;
 const user = () => flat(tables.users[0]);
 
-test('reminds once a day, and a number is then the page', async () => {
+test('reminds once, and a number is then the page', async () => {
   setUp();
   assert.deepEqual(await run(), { sent: 1, people: 1 });
   assert.equal(sent[0].Body, "📖 Time to read Dune for 5 minutes. Then tell me what page you get to.\nYou're on page 40.");
@@ -86,12 +86,12 @@ test('more than a day after their last message it goes as the approved template'
 });
 
 test('nothing after STOP, on a day they read, at another time, or with no book', async () => {
-  for (const s of [{ stopped_at: '2026-12-01' }, { log: [{ day: today, page: 40 }] }, { nudge: { at: (minutes + 720) % 1440 } }, { nudge: { missed: 3, last: '2026-12-01' } }]) {
+  for (const s of [{ stopped_at: '2026-12-01' }, { log: [{ day: today, page: 40 }] }, { nudge: { at: (minutes + 720) % 1440 } }, { nudge: { missed: 2, last: '2026-12-01' } }, { nudge: { last: dayIn(zone, new Date(now - 2 * 86400000)) } }]) {
     setUp(s);
     assert.equal((await run()).sent, 0, JSON.stringify(s));
   }
-  // Three unanswered, and then they read: it comes back.
-  setUp({ nudge: { missed: 3, last: '2026-12-01' }, log: [{ day: '2026-12-02', page: 40 }] });
+  // Two unanswered, and then they read: it comes back.
+  setUp({ nudge: { missed: 2, last: '2026-12-01' }, log: [{ day: '2026-12-02', page: 40 }] });
   assert.equal((await run()).sent, 1);
   assert.equal(user().reading_nudge.missed, 1);
   setUp();
@@ -102,6 +102,6 @@ test('nothing after STOP, on a day they read, at another time, or with no book',
 test('the button on the reminder stops it', async () => {
   const saved = [];
   const entities = { User: { update: async (id, d) => { saved.push([id, d]); } } };
-  assert.deepEqual(await handleAlertReply({ user: { id: 'u1' }, contact: { lang: 'en' }, text: 'Stop reminders', payload: 'reading:stop' }, { entities }), ['OK, no more daily reminders to read.']);
+  assert.deepEqual(await handleAlertReply({ user: { id: 'u1' }, contact: { lang: 'en' }, text: 'Stop reminders', payload: 'reading:stop' }, { entities }), ['OK, no more reminders to read.']);
   assert.deepEqual(saved, [['u1', { reading_nudge: null }]]);
 });

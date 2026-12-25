@@ -293,16 +293,17 @@ export const ZH = {
   "Love it!": "太喜欢了！",
   "{count} more page": "又读了 {count} 页",
   "{count} more pages": "又读了 {count} 页",
-  // the 5-minute challenge and the daily reminder (reading.js)
+  // the 5-minute challenge and the reading reminder (reading.js)
   "Now read for 5 minutes and tell me what page you get to.": "现在读 5 分钟，然后告诉我你读到第几页。",
   "⏱️ Read {title} for 5 minutes, then tell me what page you get to.": "⏱️ 读 5 分钟《{title}》，然后告诉我你读到第几页。",
   "Nice! What page did you get to? Or did you finish the whole book?": "真棒！你读到第几页了？还是整本书都读完了？",
-  "Want me to remind you to read 5 minutes every day? Tell me a time, like 8 pm.": "要我每天提醒你读 5 分钟书吗？告诉我一个时间，比如 20:00。",
+  "Want a nudge when you haven't read for a few days? Tell me a time, like 8 pm.": "如果你几天没读书，要我提醒一下吗？告诉我一个时间，比如 20:00。",
+  "✓ If a few days go by without reading, I'll nudge you at {time}. To stop, text \"stop reminders\".": "✓ 如果你几天没读书，我会在 {time} 提醒你。想停止的话，发“停止阅读提醒”。",
   "What time should I remind you to read? For example, 8 pm.": "我该几点提醒你读书？比如 20:00。",
   "What time is it where you are now?": "你那里现在几点？",
   "✓ Every day at {time} I'll remind you to read for 5 minutes. To stop, text \"stop reminders\".": "✓ 我会在每天 {time} 提醒你读 5 分钟书。想停止的话，发“停止阅读提醒”。",
   "You turned off messages from me, so I can't remind you. Text START to turn them back on, then ask me again.": "你关闭了我的消息，所以我没法提醒你。发 START 重新开启，然后再告诉我一次。",
-  "OK, no more daily reminders to read.": "好的，不再每天提醒你读书了。",
+  "OK, no more reminders to read.": "好的，不再提醒你读书了。",
   "📖 Time to read {title} for 5 minutes. Then tell me what page you get to.": "📖 该读 5 分钟《{title}》了。读完告诉我你读到第几页。",
   "You're on page {page}.": "你读到第 {page} 页。",
 };

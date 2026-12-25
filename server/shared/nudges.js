@@ -1,6 +1,7 @@
 const STEP = 30;
 const DAY = 24 * 60;
-const MOST_MISSED = 3;
+const MOST_MISSED = 2;
+const QUIET_DAYS = 3;
 const ZONES = {
   1: ["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Phoenix", "America/Anchorage", "Pacific/Honolulu", "America/Halifax"],
   20: ["Africa/Cairo"],
@@ -71,6 +72,8 @@ function readTime(text, bare = "evening") {
   }
   return h % 24 * 60 + min;
 }
+const saysDaily = (text) => /every ?(?:day|night|evening|morning)|daily|each day|(?:ב)?כל (?:יום|ערב|בוקר)|cada d[ií]a|todos los d[ií]as|todos os dias|chaque (?:jour|soir|matin)|tous les (?:jours|soirs|matins)|jeden (?:tag|abend|morgen)|t[äa]glich|كل (?:يوم|مساء|صباح|ليلة)|हर (?:दिन|रोज़|शाम|रात|सुबह)|रोज़|每天|每晚/i.test(String(text || ""));
+const newNudge = (at, zone, daily, now = /* @__PURE__ */ new Date()) => ({ at: toStep(at), zone, ...daily ? { daily: true } : { last: dayIn(zone, now) } });
 const toStep = (at) => Math.round(at / STEP) * STEP % DAY;
 function zoneAt(clock, user, now = /* @__PURE__ */ new Date()) {
   const times = typeof clock === "number" ? [clock] : clock?.either || [];
@@ -89,7 +92,9 @@ function nudgeDay(nudge, lastRead, now = /* @__PURE__ */ new Date()) {
   const late = (minutesIn(nudge.zone, now) - nudge.at + DAY) % DAY;
   if (late >= STEP * 2) return null;
   const day = dayIn(nudge.zone, new Date(now.getTime() - late * 6e4));
-  if (nudge.last === day || lastRead && lastRead >= day) return null;
+  const gap = nudge.daily ? 1 : QUIET_DAYS;
+  const soon = (since) => since && (Date.parse(day) - Date.parse(since)) / 864e5 < gap;
+  if (soon(nudge.last) || soon(lastRead)) return null;
   return missedSince(nudge, lastRead) >= MOST_MISSED ? null : day;
 }
 const missedSince = (nudge, lastRead) => nudge.last && lastRead && lastRead >= nudge.last ? 0 : nudge.missed || 0;
@@ -97,8 +102,10 @@ export {
   MOST_MISSED,
   dayIn,
   missedSince,
+  newNudge,
   nudgeDay,
   readTime,
+  saysDaily,
   sureZone,
   timeText,
   toStep,

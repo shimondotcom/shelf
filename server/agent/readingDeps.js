@@ -8,7 +8,7 @@ export const readingDeps = {
   reading: async (user) => (await invokeFunction('getMyReading', {}, { actorEmail: user.email })).data,
   saveReading: async (user, ask) => (await invokeFunction('updateReading', ask, { actorEmail: user.email })).data,
 
-  // The daily reminder: { at, zone }, or null to stop it. 'stopped' when they turned off
+  // The reading reminder: { at, zone, daily, last }, or null to stop it. 'stopped' when they turned off
   // everything Dewey sends first, so a reminder couldn't reach them.
   nudge: async (user) => (await db.User.get(user.id)).reading_nudge || null,
   async setNudge(user, nudge) {

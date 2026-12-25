@@ -8,7 +8,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
 const { listReading, saveReading, streakOf, dayOf } = await import('../server/shared/reading.js');
 const { handleMessage } = await import('../server/agent/conversation.js');
-const { nudgeDay, readTime, sureZone, zoneAt } = await import('../server/shared/nudges.js');
+const { nudgeDay, saysDaily, readTime, sureZone, zoneAt } = await import('../server/shared/nudges.js');
 const { readReading } = await import('../server/agent/reading.js');
 const { alertCommand } = await import('../server/agent/alerts.js');
 const { toEnglish } = await import('../server/agent/words.js');
@@ -141,7 +141,7 @@ test('books that are not on your shelf', async () => {
   assert.equal(await c.say('Dune'), "📖 You're reading Dune. What page are you on?");
   assert.equal(await c.say('150'), '📖 Dune: page 150 of 600 (25%)\nNow read for 5 minutes and tell me what page you get to.');
   assert.equal(await c.say("I'm on page 20 of Odd Little Book", { intent: 'reading', title: 'Odd Little Book', page: 20 }), '📖 Odd Little Book: page 20\nHow many pages does it have?');
-  assert.equal(await c.say('200'), '📖 Odd Little Book: page 20 of 200 (10%)\nNow read for 5 minutes and tell me what page you get to.');
+  assert.equal(await c.say('200'), '📖 Odd Little Book: page 20 of 200 (10%)');
   assert.equal(await c.say('what am I reading?', { intent: 'my_reading' }), "📖 You're reading:\n• Dune: page 150 of 600 (25%)\n• Odd Little Book: page 20 of 200 (10%)");
   assert.equal(await c.say('page 30'), 'Which one?\n1. Dune\n2. Odd Little Book\nReply with a number.');
   assert.match(await c.say('2'), /^Nice job! 10 more pages 🎉\n📖 Odd Little Book: page 30 of 200/);
@@ -231,7 +231,7 @@ test('cheers people on, in different words, only when they read further', async 
   assert.match(await he.say('עמוד 12'), /^כל הכבוד! עוד 2 עמודים 🎉\n/);
 });
 
-test('reading for 5 minutes, then a daily reminder', async () => {
+test('reading for 5 minutes, then a reminder now and then', async () => {
   const c = chat(SHELF(), 'en', { ...ME, nudges: true });
   await c.say('page 100', {});
   await c.say('Sapiens');
@@ -239,16 +239,20 @@ test('reading for 5 minutes, then a daily reminder', async () => {
   assert.equal(await c.say('ok'), '👍');
   // "Done" is the 5 minutes, not the book.
   assert.match(await c.say('done'), /^Nice! What page did you get to\?/);
-  assert.equal(await c.say('104'), "Nice job! 4 more pages 🎉\n📖 Sapiens: page 104 of 464 (22%)\nWant me to remind you to read 5 minutes every day? Tell me a time, like 8 pm.");
-  assert.equal(await c.say('8:30 pm'), '✓ Every day at 8:30 PM I\'ll remind you to read for 5 minutes. To stop, text "stop reminders".');
-  assert.deepEqual(c.nudge(), { at: 20 * 60 + 30, zone: 'Asia/Jerusalem' });
+  assert.equal(await c.say('104'), "Nice job! 4 more pages 🎉\n📖 Sapiens: page 104 of 464 (22%)\nWant a nudge when you haven't read for a few days? Tell me a time, like 8 pm.");
+  assert.equal(await c.say('8:30 pm'), '✓ If a few days go by without reading, I\'ll nudge you at 8:30 PM. To stop, text "stop reminders".');
+  assert.deepEqual(c.nudge(), { at: 20 * 60 + 30, zone: 'Asia/Jerusalem', last: dayOf(ME) });
   // Asked once only.
   assert.doesNotMatch(await c.say('page 110'), /remind/);
-  assert.equal(await c.say('stop reminders'), 'OK, no more daily reminders to read.');
+  assert.equal(await c.say('stop reminders'), 'OK, no more reminders to read.');
   assert.equal(c.nudge(), null);
   assert.match(await c.say('remind me to read', { intent: 'nudge', time: '' }), /^What time should I/);
   assert.match(await c.say('7'), /at 7:00 PM/);
-  assert.match(await c.say('make my reminder 8 in the morning', { intent: 'nudge', time: '08:00' }), /at 8:00 AM/);
+  // Every day only when they say so, also in two steps.
+  assert.match(await c.say('remind me every day at 8 in the morning', { intent: 'nudge', time: '08:00', daily: true }), /^✓ Every day at 8:00 AM/);
+  assert.deepEqual(c.nudge(), { at: 480, zone: 'Asia/Jerusalem', daily: true });
+  await c.say('remind me to read daily', { intent: 'nudge', time: '', daily: true });
+  assert.match(await c.say('9 pm'), /^✓ Every day at 9:00 PM/);
 });
 
 test('"done" twice is the whole book, and the page still counts after thanks', async () => {
@@ -266,7 +270,7 @@ test('a reminder where the time zone is not known, or alerts are off', async () 
   const c = chat([], 'en', { ...ME, phone_number: '+13105550123', nudges: true });
   assert.equal(await c.say('remind me to read at 9 pm', { intent: 'nudge', time: '21:00' }), 'What time is it where you are now?');
   const la = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' }).format(new Date());
-  assert.match(await c.say(la), /at 9:00 PM .*\nWhat book are you reading\?/s);
+  assert.match(await c.say(la), /at 9:00 PM\. .*\nWhat book are you reading\?/s);
   assert.equal(c.nudge().at, 21 * 60);
   assert.equal(readTime(la) != null && zoneAt(readTime(la), { phone_number: '+13105550123' }, new Date()), c.nudge().zone);
   assert.match(await chat(SHELF(), 'en', { ...ME, nudges: true, stopped: true }).say('remind me at 9', { intent: 'nudge', time: '21:00' }), /Text START/);
@@ -280,23 +284,27 @@ test('times, as people write them', () => {
 });
 
 test('when a reminder is due', () => {
-  const n = { at: 1200, zone: 'Asia/Jerusalem' };
+  const n = { at: 1200, zone: 'Asia/Jerusalem', last: '2026-12-17' };
   assert.equal(nudgeDay(n, null, at(20, '17:59')), null);
   assert.equal(nudgeDay(n, null, at(20, '18:01')), '2026-12-20');
-  assert.equal(nudgeDay(n, '2026-12-20', at(20, '18:01')), null); // read already
-  assert.equal(nudgeDay({ ...n, last: '2026-12-20' }, null, at(20, '18:31')), null); // sent already
-  assert.equal(nudgeDay({ ...n, last: '2026-12-19', missed: 3 }, '2026-12-16', at(20, '18:01')), null); // paused
-  assert.equal(nudgeDay({ ...n, last: '2026-12-19', missed: 3 }, '2026-12-19', at(20, '18:01')), '2026-12-20'); // back
-  const late = { at: 1410, zone: 'Asia/Jerusalem' };
-  assert.equal(nudgeDay(late, null, at(20, '21:31')), '2026-12-20');
-  assert.equal(nudgeDay({ ...late, last: '2026-12-20' }, null, at(20, '22:01')), null); // past midnight, same reminder
+  assert.equal(nudgeDay(n, null, at(19, '18:01')), null); // too soon
+  assert.equal(nudgeDay(n, '2026-12-18', at(20, '18:01')), null); // they're reading
+  assert.equal(nudgeDay(n, '2026-12-17', at(20, '18:01')), '2026-12-20');
+  assert.equal(nudgeDay({ ...n, missed: 2 }, '2026-12-16', at(20, '18:01')), null); // paused
+  assert.equal(nudgeDay({ ...n, missed: 2 }, '2026-12-17', at(20, '18:01')), '2026-12-20'); // back
+  const daily = { at: 1410, zone: 'Asia/Jerusalem', daily: true };
+  assert.equal(nudgeDay(daily, '2026-12-20', at(20, '21:31')), null); // read already
+  assert.equal(nudgeDay(daily, '2026-12-19', at(20, '21:31')), '2026-12-20');
+  assert.equal(nudgeDay({ ...daily, last: '2026-12-20' }, null, at(20, '22:01')), null); // past midnight, same reminder
+  for (const t of ['every day at 8', 'כל יום ב-20:00', 'jeden Tag um 20 Uhr', '每天晚上8点']) assert.ok(saysDaily(t), t);
+  assert.ok(!saysDaily('8 pm'));
 });
 
 const STOPS = { he: 'להפסיק תזכורות', ar: 'أوقف التذكيرات', es: 'parar recordatorios', fr: 'arrêter les rappels', de: 'Erinnerungen stoppen', hi: 'रिमाइंडर बंद करें', pt: 'parar lembretes', zh: '停止阅读提醒' };
 for (const [lang, words] of Object.entries(STOPS)) {
   test(`stopping the reminder in ${lang}`, async () => {
     const c = chat(SHELF(), lang, { ...ME, nudges: true });
-    assert.equal(await c.say(words), REPLIES[lang]['OK, no more daily reminders to read.']);
+    assert.equal(await c.say(words), REPLIES[lang]['OK, no more reminders to read.']);
     assert.equal(alertCommand(words), null);
   });
 }
