@@ -11,7 +11,12 @@ const LATEST = 20;
 const time = (d) => d ? new Date(d).getTime() : 0;
 const newestFirst = (a, b) => time(b.at) - time(a.at);
 const count = (rows, key) => rows.reduce((n, r) => key(r) ? n.set(key(r), (n.get(key(r)) || 0) + 1) : n, /* @__PURE__ */ new Map());
-function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new Date() } = {}) {
+const KEPT = 2e3;
+const clearedAfter = (before, keys, undo) => {
+  const others = (before || []).filter((k) => !keys.includes(k));
+  return undo ? others : [...others, ...keys].slice(-KEPT);
+};
+function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new Date(), cleared = [] } = {}) {
   const everyone = tables.users;
   const users = everyone.filter((u) => !onWaitlist(u));
   const { books, libraries, history, connections, requests, groups, memberships, joinRequests, events, reading, links, subscriptions } = tables;
@@ -24,6 +29,7 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
   const onRecord = new Set(history.filter((h) => h.status === "out").map((h) => h.book_id));
   const loans = [
     ...history.map((h) => ({
+      id: h.id,
       at: h.created_date,
       title: h.book_title || bookOf.get(h.book_id)?.title || "",
       out: h.status === "out",
@@ -35,6 +41,7 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
       late: h.status === "returned_late"
     })),
     ...books.filter((b) => b.status === "checked_out" && !onRecord.has(b.id)).map((b) => ({
+      id: b.id,
       at: b.checked_out_date || b.status_updated_at || b.created_date,
       title: b.title || "",
       out: true,
@@ -105,6 +112,7 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
     };
   });
   const loanView = (l) => ({
+    id: l.id,
     at: l.at,
     title: l.title,
     lender: nameOf(l.lender),
@@ -116,12 +124,16 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
   });
   const out = loans.filter((l) => l.out).map(loanView).sort((a, b) => String(a.due || "9999").localeCompare(String(b.due || "9999")));
   const waiting = requests.filter((r) => r.status === "pending").map((r) => ({
+    id: r.id,
     at: r.created_date,
     title: r.book_title || bookOf.get(r.book_id)?.title || "",
     borrower: nameOf(r.requester_email, r.requester_name),
     lender: nameOf(r.owner_email || ownerOfBook(bookOf.get(r.book_id)), r.owner_name),
     days: Math.floor((now.getTime() - time(r.created_date)) / DAY)
   })).sort((a, b) => time(a.at) - time(b.at));
+  const hidden = new Set(cleared);
+  const keys = (kind, rows, id = (r) => r.id) => rows.map((r) => `${kind}:${id(r)}`).filter((k) => !hidden.has(k));
+  const open = (kind) => events.filter((e) => e.kind === kind && !e.reviewed);
   const dewey = summarize(events.filter((e) => inPeriod(e.created_date)));
   const added = /* @__PURE__ */ new Map();
   for (const b of books) {
@@ -159,13 +171,15 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
       loans: versus(loans, (l) => l.at)
     },
     chart,
+    // What needs a look, whatever the period: the key of each thing, to clear it by.
     attention: {
-      requests: waiting.filter((r) => r.days >= WAITING_DAYS).length,
-      overdue: out.filter((l) => l.overdue).length,
-      joins: joins.length,
-      waitlist: everyone.length - users.length,
-      feedback: events.filter((e) => e.kind === "complaint" && inPeriod(e.created_date)).length,
-      errors: dewey.failed
+      requests: keys("request", waiting.filter((r) => r.days >= WAITING_DAYS)),
+      // With its due date, so a loan that got more time and is late again comes back.
+      overdue: keys("overdue", out.filter((l) => l.overdue), (l) => `${l.id}:${l.due}`),
+      joins: keys("join", joins),
+      waitlist: keys("waitlist", everyone.filter(onWaitlist)),
+      feedback: keys("feedback", open("complaint")),
+      errors: keys("error", open("error"))
     },
     totals: {
       people: users.length,
@@ -206,10 +220,13 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
         waiting: joins.filter((r) => r.group_id === g.id).length
       })).sort((a, b) => b.members - a.members)
     },
-    dewey
+    dewey,
+    // What people told Dewey to do better, newest first, and what came of it.
+    mistakes: events.filter((e) => ["complaint", "expected"].includes(e.kind) && e.said && inPeriod(e.created_date)).sort((a, b) => time(b.created_date) - time(a.created_date)).slice(0, 25).map((e) => ({ id: e.id, said: e.said, reviewed: !!e.reviewed, note: e.reviewed?.note || "" }))
   };
 }
 export {
   PERIODS,
-  adminStats
+  adminStats,
+  clearedAfter
 };

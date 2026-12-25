@@ -8,6 +8,7 @@ export const handlers = {
   chargeDeposits: lazy(() => import('./functions/chargeDeposits.js')),
   checkInvite: lazy(() => import('./functions/checkInvite.js')),
   checkPersonalBookStatus: lazy(() => import('./functions/checkPersonalBookStatus.js')),
+  clearAttention: lazy(() => import('./functions/clearAttention.js')),
   confirmGuestLoan: lazy(() => import('./functions/confirmGuestLoan.js')),
   createBillingPortal: lazy(() => import('./functions/createBillingPortal.js')),
   createBook: lazy(() => import('./functions/createBook.js')),

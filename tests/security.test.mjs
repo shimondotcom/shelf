@@ -144,3 +144,14 @@ test('only admins get the numbers on the admin page', async () => {
   assert.equal(status, 200);
   assert.equal(data.totals.people, 3);
 });
+
+test('only admins clear things on the admin page, and only from their own list', async () => {
+  const body = { keys: ['request:r1'] };
+  assert.equal((await call('clearAttention', null, body)).status, 401);
+  assert.equal((await call('clearAttention', 'stranger', body)).status, 403);
+  tables.users[0].role = 'admin';
+  assert.equal((await call('clearAttention', 'owner', { keys: [{}] })).status, 400);
+  assert.equal((await call('clearAttention', 'owner', body)).status, 200);
+  assert.deepEqual(writes.map((w) => w.table), ['users']);
+  assert.deepEqual(writes[0].rows[0].extra.admin_cleared, ['request:r1']);
+});
