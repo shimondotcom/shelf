@@ -992,7 +992,7 @@ export const messages = {
   "Set your page": "填写页码",
   "I finished it": "读完了",
   "{count} days in a row": "连续 {count} 天",
-  "Add a book you're reading": "添加正在读的书",
+  "Add a book": "添加一本书",
   "What are you reading?": "你在读什么？",
   "Only you see your page. You can also text it to Dewey, like \"page 150\".": "只有你能看到页码。也可以发给 Dewey，例如“第 150 页”。",
   "I'm reading this": "我在读这本",
