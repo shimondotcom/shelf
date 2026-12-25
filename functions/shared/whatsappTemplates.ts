@@ -97,13 +97,13 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. {{1}} wants to be your friend on Shelf. If you accept, you'll see each other's books. Would you like to accept?",
     he: "היי, כאן דיואי מ-Shelf. התקבלה בקשת חברות מ-{{1}}. אם תאשרו, תוכלו לראות זה את הספרים של זה. לאשר?",
   },
-  // The daily reminder someone asked for (sendReadingNudges).
+  // The reading reminder someone asked for (sendReadingNudges).
   reading_nudge: {
     version: 1,
     samples: ["Piranesi"],
     buttons: [["reading:stop", { en: "Stop reminders", he: "להפסיק תזכורות" }]],
-    en: "Hi, it's Dewey from Shelf with the daily reminder you asked for. Read \"{{1}}\" for 5 minutes, then tell me what page you get to.",
-    he: "היי, כאן דיואי מ-Shelf עם התזכורת היומית שביקשתם. קראו את \"{{1}}\" במשך 5 דקות, ואז כתבו לי לאיזה עמוד הגעתם.",
+    en: "Hi, it's Dewey from Shelf with the reading reminder you asked for. Read \"{{1}}\" for 5 minutes, then tell me what page you get to.",
+    he: "היי, כאן דיואי מ-Shelf עם תזכורת הקריאה שביקשתם. קראו את \"{{1}}\" במשך 5 דקות, ואז כתבו לי לאיזה עמוד הגעתם.",
   },
   // A friend or group invite was used (server/agent/invite.js).
   invite_joined: {

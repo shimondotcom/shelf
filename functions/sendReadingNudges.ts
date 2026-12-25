@@ -4,9 +4,8 @@ import { listReading } from "./shared/reading.ts";
 import { missedSince, nudgeDay } from "./shared/nudges.ts";
 import { sendAlert } from "./shared/whatsappAlerts.ts";
 
-// Every half hour: "read for 5 minutes" to the people who asked Dewey for it, at the time
-// they chose (shared/nudges.ts). Not on a day they already read, and it pauses after a few
-// in a row go unanswered.
+// Runs every half hour: "read for 5 minutes" to people who asked Dewey for it, at the time they
+// chose, after a few days without reading (shared/nudges.ts). It pauses after two unanswered.
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);

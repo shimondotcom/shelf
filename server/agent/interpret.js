@@ -90,11 +90,11 @@ const CLASSIFY_SCHEMA = {
   properties: {
     intent: { type: 'string', enum: Object.keys(INTENTS) },
     topic: { type: 'string', enum: [...TOPICS, ''] },
-    title: text, author: text, group_name: text, person: text, until: text, time: text,
+    title: text, author: text, group_name: text, person: text, until: text, time: text, daily: { type: 'boolean' },
     days: { type: 'number' }, page: { type: 'number' }, pages: { type: 'number' }, percent: { type: 'number' },
     written_in: { type: 'string', enum: [...LANGS, ''] }, language: { type: 'string', enum: [...LANGS, ''] },
   },
-  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'until', 'time', 'days', 'page', 'pages', 'percent', 'written_in', 'language'],
+  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'written_in', 'language'],
 };
 
 export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '' } = {}) {
@@ -120,6 +120,7 @@ person: the name of the other person, as they wrote it, else "". "She" or "my fr
 group_name: the name they gave the new group, else "".
 until: the date a loan should last until, as YYYY-MM-DD, if they named a day or date, else "".
 time: the time of day they want to be reminded to read, as HH:MM on a 24-hour clock (a plain "8" is 20:00), else "".
+daily: true only if they want that reminder every day.
 days: how much longer or how long in days, if they gave a length of time instead ("another week" is 7), else 0.
 page: the page they are on in the book they are reading, else 0.
 pages: how many pages that book has, if they said so, else 0.

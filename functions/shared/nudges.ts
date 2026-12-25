@@ -1,12 +1,15 @@
-// "Read for 5 minutes": the daily reminder people ask Dewey for. Kept on the person as
-// users.extra.reading_nudge = { at, zone, last, missed }: minutes after midnight, their time
-// zone, the day of the last reminder, and how many in a row went unanswered.
+// "Read for 5 minutes": the reminder people ask Dewey for. It must never be annoying: it comes
+// only after a few days without reading (daily only for those who say so). Kept on the person
+// as users.extra.reading_nudge = { at, zone, daily, last, missed }: minutes after midnight,
+// their time zone, the day of the last reminder (or of setting it), and how many in a row went
+// unanswered.
 // functions/sendReadingNudges.ts sends them; server/agent/reading.js sets them.
 
 const STEP = 30; // the job runs every half hour
 const DAY = 24 * 60;
 // After this many without any reading, they pause until the person reads again.
-export const MOST_MISSED = 3;
+export const MOST_MISSED = 2;
+const QUIET_DAYS = 3;
 
 // Time zones by country code. Where a country has several, people are asked for their time.
 const ZONES = {
@@ -60,6 +63,11 @@ export function readTime(text, bare = "evening") {
   return (h % 24) * 60 + min;
 }
 
+// "Every day at 8", rather than now and then.
+export const saysDaily = (text) => /every ?(?:day|night|evening|morning)|daily|each day|(?:ב)?כל (?:יום|ערב|בוקר)|cada d[ií]a|todos los d[ií]as|todos os dias|chaque (?:jour|soir|matin)|tous les (?:jours|soirs|matins)|jeden (?:tag|abend|morgen)|t[äa]glich|كل (?:يوم|مساء|صباح|ليلة)|हर (?:दिन|रोज़|शाम|रात|सुबह)|रोज़|每天|每晚/i.test(String(text || ""));
+
+export const newNudge = (at, zone, daily, now = new Date()) => ({ at: toStep(at), zone, ...(daily ? { daily: true } : { last: dayIn(zone, now) }) });
+
 export const toStep = (at) => (Math.round(at / STEP) * STEP) % DAY;
 
 // Where it's `clock` o'clock now, among the zones of their country first.
@@ -81,7 +89,9 @@ export function nudgeDay(nudge, lastRead, now = new Date()) {
   if (late >= STEP * 2) return null;
   // Late ones just past midnight belong to the day before.
   const day = dayIn(nudge.zone, new Date(now.getTime() - late * 60000));
-  if (nudge.last === day || (lastRead && lastRead >= day)) return null;
+  const gap = nudge.daily ? 1 : QUIET_DAYS;
+  const soon = (since) => since && (Date.parse(day) - Date.parse(since)) / 86400000 < gap;
+  if (soon(nudge.last) || soon(lastRead)) return null;
   return missedSince(nudge, lastRead) >= MOST_MISSED ? null : day;
 }
 export const missedSince = (nudge, lastRead) => (nudge.last && lastRead && lastRead >= nudge.last ? 0 : nudge.missed || 0);

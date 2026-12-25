@@ -9,13 +9,13 @@
 // deps (readingDeps.js):
 //   reading(user)           -> { reading: [{ id, book_id, title, author, page, pages, percent }], streak }
 //   saveReading(user, ask)  -> what functions/shared/reading.ts saveReading returns
-//   nudge(user), setNudge(user, { at, zone } or null) -> the daily reminder (shared/nudges.ts)
+//   nudge(user), setNudge(user, nudge or null) -> the reading reminder (shared/nudges.ts)
 //   findEdition(user, { title, author }) -> { title, author, pages, cover_image } or null
 //   myBooks(user), borrowedBooks(user)   as in about.js
 //   addBooks(user, books), existingBooks(user)   as in conversation.js, for a book sent as a photo
 
 import { titlesAgree } from './conversation.js';
-import { readTime, sureZone, timeText, toStep, zoneAt } from '../shared/nudges.js';
+import { newNudge, readTime, saysDaily, sureZone, timeText, zoneAt } from '../shared/nudges.js';
 import { say, sayN } from './lang.js';
 import { NO, YES, byTitle } from './tasks.js';
 
@@ -51,13 +51,14 @@ export function readReading(text, last, other = false, now = Date.now()) {
   if (FINISHED.test(t)) return { kind: 'finished' };
   if (READ_NOW.test(t) && !['title', 'start'].includes(last?.ask)) return { kind: 'read_now' };
   if (last?.ask === 'nudge') {
+    const daily = !!last.daily || saysDaily(t);
     const at = readTime(t);
-    if (at != null) return { kind: 'nudge', at };
-    if (YES.test(t)) return { kind: 'nudge' };
+    if (at != null) return { kind: 'nudge', at, daily };
+    if (YES.test(t) || saysDaily(t)) return { kind: 'nudge', daily };
   }
   if (last?.ask === 'clock') {
     const clock = readTime(t, null);
-    if (clock != null) return { kind: 'nudge', at: last.time, clock };
+    if (clock != null) return { kind: 'nudge', at: last.time, daily: last.daily, clock };
   }
   if (!last || last.ask === 'photo') return null;
   const n = Number(t.match(NUMBER)?.[1]);
@@ -106,9 +107,11 @@ export async function handleReading(user, asked, deps, before, last = null) {
   const { lang } = user;
   const state = { ...before, offer: null, browse: null, reading: null };
   const out = (reading, ...reply) => ({ kind: 'reading', state: { ...state, reading: reading && { ...reading, at: Date.now() } }, replies: [lines(...reply)] });
-  const now = say(lang, 'Now read for 5 minutes and tell me what page you get to.');
+  // Off they go to read, the first time they start a book with Dewey. Only then: it gets old.
+  const urge = !before.challenged && say(lang, 'Now read for 5 minutes and tell me what page you get to.');
   const readOn = (b) => ({ id: b.id, book_id: b.book_id, ask: 'page', challenge: true });
-  if (asked.no) return last?.ask === 'own' && last.fresh ? out(readOn(last), now) : out(null, say(lang, "OK, I'll leave it as it is."));
+  const urged = (b) => { state.challenged = true; return readOn(b); };
+  if (asked.no) return last?.ask === 'own' && last.fresh && urge ? out(urged(last), urge) : out(null, say(lang, "OK, I'll leave it as it is."));
   const { kind, title = '', author = '' } = asked;
   // We read the photo wrong: forget that book.
   if (last?.ask === 'page' && last.edition && kind === 'reading' && (asked.wrong || (title && !byTitle(title, [last.edition]).length))) {
@@ -117,19 +120,22 @@ export async function handleReading(user, asked, deps, before, last = null) {
   }
   if (kind === 'stop_nudge') {
     await deps.setNudge(user, null);
-    return out(null, say(lang, 'OK, no more daily reminders to read.'));
+    return out(null, say(lang, 'OK, no more reminders to read.'));
   }
   if (kind === 'ok') return out(last, '👍');
   if (kind === 'done') return out({ ...last, ask: 'finish', challenge: false }, say(lang, 'Nice! What page did you get to? Or did you finish the whole book?'));
   const { reading, streak } = await deps.reading(user);
   if (kind === 'nudge') {
     const at = asked.at ?? (asked.time ? readTime(asked.time.replace(/^(\d):/, '0$1:')) : null);
-    if (at == null) return out({ ask: 'nudge' }, say(lang, 'What time should I remind you to read? For example, 8 pm.'));
+    if (at == null) return out({ ask: 'nudge', daily: !!asked.daily }, say(lang, 'What time should I remind you to read? For example, 8 pm.'));
     const zone = asked.clock != null ? zoneAt(asked.clock, user) : sureZone({ ...user, reading_nudge: await deps.nudge(user) });
-    if (!zone) return out({ ask: 'clock', time: at }, say(lang, 'What time is it where you are now?'));
-    const nudge = { at: toStep(at), zone };
+    if (!zone) return out({ ask: 'clock', time: at, daily: !!asked.daily }, say(lang, 'What time is it where you are now?'));
+    const nudge = newNudge(at, zone, asked.daily);
     if (await deps.setNudge(user, nudge) === 'stopped') return out(null, say(lang, "You turned off messages from me, so I can't remind you. Text START to turn them back on, then ask me again."));
-    return out(reading.length ? null : { ask: 'start' }, say(lang, '✓ Every day at {time} I\'ll remind you to read for 5 minutes. To stop, text "stop reminders".', { time: timeText(nudge.at, lang) }),
+    const time = { time: timeText(nudge.at, lang) };
+    return out(reading.length ? null : { ask: 'start' }, nudge.daily
+      ? say(lang, '✓ Every day at {time} I\'ll remind you to read for 5 minutes. To stop, text "stop reminders".', time)
+      : say(lang, '✓ If a few days go by without reading, I\'ll nudge you at {time}. To stop, text "stop reminders".', time),
       !reading.length && say(lang, OPENER));
   }
   if (kind === 'read_now') {
@@ -145,7 +151,7 @@ export async function handleReading(user, asked, deps, before, last = null) {
     if (!mine) return out(null, say(lang, "Sorry, that didn't work. Try again in a minute."));
     await deps.saveReading(user, { action: 'update', id: last.id, book_id: mine.id });
     const here = { id: last.id, book_id: mine.id };
-    return out(last.fresh ? readOn(here) : here, say(lang, '✓ Added {titles}.', { titles: short(mine.title) }), say(lang, "It's marked as reading on your shelf, so nobody asks for it."), last.fresh && now);
+    return out(last.fresh && urge ? urged(here) : here, say(lang, '✓ Added {titles}.', { titles: short(mine.title) }), say(lang, "It's marked as reading on your shelf, so nobody asks for it."), last.fresh && urge);
   }
   const none = () => out({ ask: 'title', asked: { kind: 'reading' } }, say(lang, "You haven't told me what you're reading yet. What's the title?"));
 
@@ -221,18 +227,18 @@ export async function handleReading(user, asked, deps, before, last = null) {
   const atEnd = item.pages && item.page >= item.pages;
   if (r.gained > 0) state.cheers = (state.cheers || 0) + 1;
   const free = !total && !atEnd && !edition;
-  // They read on: offer the daily reminder, once.
+  // They read on: offer a reminder, once.
   const offer = free && !fresh && r.gained > 0 && !!deps.nudge && !before.nudge_offered && !(await deps.nudge(user));
   if (offer) state.nudge_offered = true;
-  return out(free && fresh ? readOn(here) : { ...here, ...(total ? { ask: 'total', page: item.page } : atEnd ? { ask: 'finish' } : edition ? { ask: 'own' } : offer ? { ask: 'nudge' } : {}) },
+  return out(free && fresh && urge ? urged(here) : { ...here, ...(total ? { ask: 'total', page: item.page } : atEnd ? { ask: 'finish' } : edition ? { ask: 'own' } : offer ? { ask: 'nudge' } : {}) },
     r.gained > 0 && cheer(state.cheers - 1, r.gained, lang),
     `📖 ${place(item, lang)}`,
     r.first_today && inARow(r.streak, lang),
     marked, total,
     atEnd && say(lang, 'Did you finish it?'),
     edition && !total && !atEnd && say(lang, 'Is it your own copy? I can put it on your shelf.'),
-    free && fresh && now,
-    offer && say(lang, 'Want me to remind you to read 5 minutes every day? Tell me a time, like 8 pm.'));
+    free && fresh && urge,
+    offer && say(lang, 'Want a nudge when you haven\'t read for a few days? Tell me a time, like 8 pm.'));
 }
 
 // Is this photo the book they're reading? { page } when it is: they were asked for it, or

@@ -293,16 +293,17 @@ export const HI = {
   "Love it!": "मज़ा आ गया!",
   "{count} more page": "{count} पेज और",
   "{count} more pages": "{count} पेज और",
-  // the 5-minute challenge and the daily reminder (reading.js)
+  // the 5-minute challenge and the reading reminder (reading.js)
   "Now read for 5 minutes and tell me what page you get to.": "अब 5 मिनट पढ़िए और बताइए कि आप किस पेज तक पहुँचे।",
   "⏱️ Read {title} for 5 minutes, then tell me what page you get to.": "⏱️ {title} 5 मिनट पढ़िए, फिर बताइए कि आप किस पेज तक पहुँचे।",
   "Nice! What page did you get to? Or did you finish the whole book?": "बहुत बढ़िया! आप किस पेज तक पहुँचे? या पूरी किताब ख़त्म कर ली?",
-  "Want me to remind you to read 5 minutes every day? Tell me a time, like 8 pm.": "क्या मैं आपको हर दिन 5 मिनट पढ़ने की याद दिलाऊँ? मुझे समय बताइए, जैसे 20:00।",
+  "Want a nudge when you haven't read for a few days? Tell me a time, like 8 pm.": "अगर आप कुछ दिन न पढ़ें तो क्या मैं याद दिलाऊँ? मुझे समय बताइए, जैसे 20:00।",
+  "✓ If a few days go by without reading, I'll nudge you at {time}. To stop, text \"stop reminders\".": "✓ अगर कुछ दिन बिना पढ़े निकल जाएँ, तो मैं {time} पर याद दिलाऊँगा। बंद करने के लिए \"रिमाइंडर बंद करें\" लिखें।",
   "What time should I remind you to read? For example, 8 pm.": "मैं आपको पढ़ने की याद किस समय दिलाऊँ? जैसे 20:00।",
   "What time is it where you are now?": "आपके यहाँ अभी कितने बजे हैं?",
   "✓ Every day at {time} I'll remind you to read for 5 minutes. To stop, text \"stop reminders\".": "✓ मैं हर दिन {time} पर आपको 5 मिनट पढ़ने की याद दिलाऊँगा। बंद करने के लिए \"रिमाइंडर बंद करें\" लिखें।",
   "You turned off messages from me, so I can't remind you. Text START to turn them back on, then ask me again.": "आपने मेरे संदेश बंद कर दिए हैं, इसलिए मैं याद नहीं दिला सकता। उन्हें फिर चालू करने के लिए START लिखें, फिर मुझसे दोबारा कहें।",
-  "OK, no more daily reminders to read.": "ठीक है, अब पढ़ने के रोज़ाना रिमाइंडर नहीं आएँगे।",
+  "OK, no more reminders to read.": "ठीक है, अब पढ़ने के रिमाइंडर नहीं आएँगे।",
   "📖 Time to read {title} for 5 minutes. Then tell me what page you get to.": "📖 {title} 5 मिनट पढ़ने का समय हो गया। फिर बताइए कि आप किस पेज तक पहुँचे।",
   "You're on page {page}.": "आप पेज {page} पर हैं।",
 };
