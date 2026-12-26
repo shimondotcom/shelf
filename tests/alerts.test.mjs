@@ -20,7 +20,7 @@ function memory(seed = {}) {
       const rows = (tables[name] ||= [...(seed[name] || [])]);
       return {
         rows,
-        filter: async (q) => rows.filter((r) => Object.entries(q).every(([k, v]) => r[k] === v)),
+        filter: async (q) => rows.filter((r) => Object.entries(q).every(([k, v]) => (v?.$in ? v.$in.includes(r[k]) : r[k] === v))),
         get: async (id) => { const r = rows.find((x) => x.id === id); if (!r) throw new Error('not found'); return r; },
         create: async (d) => {
           if (d.id && rows.some((r) => r.id === d.id)) throw new Error('duplicate key value violates unique constraint');
@@ -57,7 +57,8 @@ test('templates follow WhatsApp\'s rules', () => {
       const label = `${kind} ${lang}`;
       assert.match(c.friendly_name, /^[a-z0-9_]+$/, label);
       assert.ok(type.body.length <= 1024, label);
-      assert.doesNotMatch(type.body, /^\s*\{\{|\}\}[\s.!?]*$/, `${label}: starts or ends with a variable`);
+      // Only for wording Meta approves; in a chat anything goes.
+      if (!TEMPLATES[kind].sessionOnly) assert.doesNotMatch(type.body, /^\s*\{\{|\}\}[\s.!?]*$/, `${label}: starts or ends with a variable`);
       assert.doesNotMatch(type.body, /\}\}\s*\{\{/, label);
       if (!TEMPLATES[kind].sessionOnly) assert.doesNotMatch(type.body, /\n/, label);
       const used = [...new Set(JSON.stringify(type).match(/\{\{\d+\}\}/g))].map((v) => Number(v.slice(2, -2))).sort();
@@ -112,6 +113,35 @@ test('plain words for someone who wrote today, sent once', async () => {
   assert.equal(await sendAlert(api, person.email, 'let_in', [], opts), 'already');
   assert.equal(calls.length, 1);
   assert.equal(new URLSearchParams(calls[0].body).get('Body'), 'There is room for you now');
+});
+
+test('added to a group: the books and the request only for someone who wrote today', async () => {
+  const { tellAdded } = await import('../server/shared/groups.js');
+  const { FEW } = await import('../server/agent/groupBooks.js');
+  const send = async (last_inbound_at, { locale = 'en', count = 2 } = {}) => {
+    contents = everyTemplate; calls = [];
+    const books = Array.from({ length: count }, (_, i) => ({ id: `b${i}`, title: 'x', status: 'available', owner_email: 'noa@example.com' }));
+    const api = apiFor(memory({
+      WhatsappLink: [link], User: [{ ...person, locale, alert_channel: 'whatsapp' }], WhatsappContact: [{ ...contactRow, last_inbound_at }],
+      Notification: [], Book: books, GroupMembership: [{ id: 'm0', group_id: 'g', user_email: 'noa@example.com', status: 'active' }],
+    }));
+    assert.equal(await tellAdded(api, { id: 'm1', user_email: person.email }, { id: 'g', name: 'Book Club' }, { full_name: 'Noa Levi', email: 'noa@example.com' }), true);
+    const sent = new URLSearchParams(calls.find((c) => c.url.includes('/Messages.json')).body);
+    return { sid: sent.get('ContentSid'), vars: JSON.parse(sent.get('ContentVariables')) };
+  };
+  const today = await send(new Date().toISOString());
+  assert.equal(today.sid, 'HX_group_added_books_en');
+  assert.equal(today.vars[4], 'There are 2 books you can borrow. Text "books" to see them. The group is just getting started. Send me one photo of 5 of your books and help it grow.');
+  const later = await send('2026-12-01');
+  assert.equal(later.sid, 'HX_group_added_en');
+  assert.deepEqual(later.vars, { 1: 'Noa Levi', 2: 'Book Club', 3: 'm1' });
+  // Nothing is cut off in any language.
+  for (const locale of ['he', 'ar', 'es', 'fr', 'de', 'hi', 'pt', 'zh']) {
+    for (const count of [0, 1, FEW - 1, FEW]) {
+      const { vars } = await send(new Date().toISOString(), { locale, count });
+      assert.doesNotMatch(vars[4], /…/, `${locale} ${count}`);
+    }
+  }
 });
 
 test('no alert without a matching, active WhatsApp number', async () => {

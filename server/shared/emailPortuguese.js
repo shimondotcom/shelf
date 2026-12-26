@@ -353,6 +353,11 @@ const messages = {
   "You're in {groupName}": "Voc\xEA est\xE1 em {groupName}",
   "{name} added you to {groupName}, a private lending group on Shelf.": "{name} adicionou voc\xEA a {groupName}, um grupo de empr\xE9stimo privado no Shelf.",
   "People in a group can see each other's books, so you can borrow theirs and they can ask for yours.": "As pessoas de um grupo podem ver os livros umas das outras, ent\xE3o voc\xEA pode pegar os delas emprestados e elas podem pedir os seus.",
+  "There's {count} book you can borrow.": "H\xE1 {count} livro que voc\xEA pode pegar emprestado.",
+  "There are {count} books you can borrow.": "H\xE1 {count} livros que voc\xEA pode pegar emprestados.",
+  "Nobody has added books yet, so you can be the first.": "Ningu\xE9m adicionou livros ainda, ent\xE3o voc\xEA pode ser a primeira pessoa.",
+  "Scan 5 of your books and help the group grow.": "Escaneie 5 dos seus livros e ajude o grupo a crescer.",
+  "Scan 5 of your books and get the group started.": "Escaneie 5 dos seus livros e d\xEA o pontap\xE9 inicial no grupo.",
   "Open the group": "Abrir o grupo",
   "Don't want to be in it? You can leave at any time under Members on the group's page.": "N\xE3o quer participar? Voc\xEA pode sair quando quiser em Membros, na p\xE1gina do grupo.",
   "{name} added you to {groupName} on Shelf": "{name} adicionou voc\xEA a {groupName} no Shelf"

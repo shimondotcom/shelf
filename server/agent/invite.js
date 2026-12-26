@@ -14,6 +14,7 @@
 // deps (inviteDeps.js): joinByCode, availableBooks, friendInvite, groupInvite, startGroup,
 //   undoJoin, removeFriend, leaveGroup, people, bookPageLink (all the covers on a web page),
 //   and signInLink for the plan page.
+import { askForBooks } from './groupBooks.js';
 import { readJoinCode } from '../shared/invites.js';
 import { OPENER, firstName } from './reading.js';
 import { cleanAuthor } from './conversation.js';
@@ -148,7 +149,7 @@ async function join(user, code, isNew, deps, state) {
   // With no books here yet, they're asked for theirs, and nothing else that a photo could answer.
   const start = !r.already && !(deps.existingBooks && (await deps.existingBooks(user)).length);
   if (start) after = { ...after, reading: null, offered_lend: true };
-  const ask = start && say(lang, 'Got books to share? Send me a photo of them.');
+  const ask = start && (r.kind === 'friend' ? say(lang, 'Got books to share? Send me a photo of them.') : askForBooks(lang, total));
   return { state: after, replies: [parts([hello, intro].filter(Boolean).join(' '), books, ask)] };
 }
 

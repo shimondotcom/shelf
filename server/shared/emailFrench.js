@@ -353,6 +353,11 @@ const messages = {
   "You're in {groupName}": "Vous \xEAtes dans {groupName}",
   "{name} added you to {groupName}, a private lending group on Shelf.": "{name} vous a ajout\xE9 \xE0 {groupName}, un groupe de pr\xEAt priv\xE9 sur Shelf.",
   "People in a group can see each other's books, so you can borrow theirs and they can ask for yours.": "Les membres d'un groupe voient les livres des uns et des autres : vous pouvez emprunter les leurs, et eux demander les v\xF4tres.",
+  "There's {count} book you can borrow.": "Il y a {count} livre \xE0 emprunter.",
+  "There are {count} books you can borrow.": "Il y a {count} livres \xE0 emprunter.",
+  "Nobody has added books yet, so you can be the first.": "Personne n'a encore ajout\xE9 de livres, \xE0 vous l'honneur.",
+  "Scan 5 of your books and help the group grow.": "Scannez 5 de vos livres et aidez le groupe \xE0 grandir.",
+  "Scan 5 of your books and get the group started.": "Scannez 5 de vos livres et lancez le groupe.",
   "Open the group": "Ouvrir le groupe",
   "Don't want to be in it? You can leave at any time under Members on the group's page.": "Vous ne voulez pas en faire partie ? Vous pouvez le quitter \xE0 tout moment, sous Membres, sur la page du groupe.",
   "{name} added you to {groupName} on Shelf": "{name} vous a ajout\xE9 \xE0 {groupName} sur Shelf"

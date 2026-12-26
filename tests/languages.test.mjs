@@ -162,7 +162,7 @@ for (const lang of LANGS) {
   });
 
   test(`${lang}: buttons fit, and need no approval`, () => {
-    for (const kind of ['handover']) {
+    for (const kind of ['handover', 'group_added_books']) {
       assert.ok(TEMPLATES[kind].sessionOnly);
       for (const a of templateContent(kind, lang).types['twilio/quick-reply'].actions) assert.ok(a.title && a.title.length <= 20, `${a.title}`);
     }

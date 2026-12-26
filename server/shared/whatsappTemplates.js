@@ -115,6 +115,27 @@ const TEMPLATES = {
     en: `Hi, it's Dewey from Shelf. {{1}} added you to the group "{{2}}". People in a group can see each other's books. If you don't want to be in it, tap below to leave.`,
     he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05E6\u05D5\u05E8\u05E4\u05EA\u05DD \u05DC\u05E7\u05D1\u05D5\u05E6\u05D4 "{{2}}" \u05E2\u05DC \u05D9\u05D3\u05D9 {{1}}. \u05D7\u05D1\u05E8\u05D9 \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 \u05D9\u05DB\u05D5\u05DC\u05D9\u05DD \u05DC\u05E8\u05D0\u05D5\u05EA \u05D6\u05D4 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8\u05D9\u05DD \u05E9\u05DC \u05D6\u05D4. \u05D0\u05DD \u05D0\u05EA\u05DD \u05DC\u05D0 \u05E8\u05D5\u05E6\u05D9\u05DD \u05DC\u05D4\u05D9\u05D5\u05EA \u05D1\u05D4, \u05DC\u05D7\u05E6\u05D5 \u05DB\u05D0\u05DF \u05DB\u05D3\u05D9 \u05DC\u05E6\u05D0\u05EA.'
   },
+  // The same for someone who wrote in the last 24 hours. {{4}} is how many books there are and,
+  // for people with none of their own, a request for 5 (server/agent/groupBooks.js).
+  group_added_books: {
+    version: 1,
+    sessionOnly: true,
+    samples: ["Noa Levi", "Tuesday Book Club", "membership", "There are 42 books you can borrow."],
+    buttons: [["group:leave:{{3}}", { en: "Leave the group", he: "\u05DC\u05E6\u05D0\u05EA \u05DE\u05D4\u05E7\u05D1\u05D5\u05E6\u05D4", ar: "\u0645\u063A\u0627\u062F\u0631\u0629 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629", es: "Salir del grupo", fr: "Quitter le groupe", de: "Gruppe verlassen", hi: "\u0938\u092E\u0942\u0939 \u091B\u094B\u0921\u093C\u0947\u0902", pt: "Sair do grupo", zh: "\u9000\u51FA\u7FA4\u7EC4" }]],
+    en: `{{1}} added you to the group "{{2}}", so you can see each other's books.
+
+{{4}}
+
+Don't want to be in it? Tap below to leave.`,
+    he: '\u05E6\u05D5\u05E8\u05E4\u05EA\u05DD \u05DC\u05E7\u05D1\u05D5\u05E6\u05D4 "{{2}}" \u05E2\u05DC \u05D9\u05D3\u05D9 {{1}}, \u05D5\u05E2\u05DB\u05E9\u05D9\u05D5 \u05DB\u05D5\u05DC\u05DD \u05E9\u05DD \u05E8\u05D5\u05D0\u05D9\u05DD \u05D6\u05D4 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8\u05D9\u05DD \u05E9\u05DC \u05D6\u05D4.\n\n{{4}}\n\n\u05DC\u05D0 \u05E8\u05D5\u05E6\u05D9\u05DD \u05DC\u05D4\u05D9\u05D5\u05EA \u05D1\u05D4? \u05DC\u05D7\u05E6\u05D5 \u05DB\u05D0\u05DF \u05DB\u05D3\u05D9 \u05DC\u05E6\u05D0\u05EA.',
+    ar: '\u0623\u0636\u0627\u0641\u0643 {{1}} \u0625\u0644\u0649 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 "{{2}}"\u060C \u0648\u064A\u0645\u0643\u0646 \u0644\u0623\u0639\u0636\u0627\u0626\u0647\u0627 \u0631\u0624\u064A\u0629 \u0643\u062A\u0628 \u0628\u0639\u0636\u0647\u0645.\n\n{{4}}\n\n\u0644\u0627 \u062A\u0631\u064A\u062F \u0627\u0644\u0628\u0642\u0627\u0621 \u0641\u064A\u0647\u0627\u061F \u0627\u0636\u063A\u0637 \u0623\u062F\u0646\u0627\u0647 \u0644\u0644\u0645\u063A\u0627\u062F\u0631\u0629.',
+    es: '{{1}} te agreg\xF3 al grupo "{{2}}", donde todos ven los libros de los dem\xE1s.\n\n{{4}}\n\n\xBFNo quieres estar? Toca abajo para salir.',
+    fr: "{{1}} vous a ajout\xE9 au groupe \xAB {{2}} \xBB, o\xF9 chacun voit les livres des autres.\n\n{{4}}\n\nVous ne voulez pas en faire partie ? Touchez ci-dessous pour le quitter.",
+    de: "{{1}} hat dich zur Gruppe \u201E{{2}}\u201C hinzugef\xFCgt. Dort sehen alle die B\xFCcher der anderen.\n\n{{4}}\n\nDu m\xF6chtest nicht dabei sein? Tipp unten, um sie zu verlassen.",
+    hi: '{{1}} \u0928\u0947 \u0906\u092A\u0915\u094B \u0938\u092E\u0942\u0939 "{{2}}" \u092E\u0947\u0902 \u091C\u094B\u0921\u093C\u093E \u0939\u0948, \u091C\u0939\u093E\u0901 \u0938\u092C \u090F\u0915-\u0926\u0942\u0938\u0930\u0947 \u0915\u0940 \u0915\u093F\u0924\u093E\u092C\u0947\u0902 \u0926\u0947\u0916 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964\n\n{{4}}\n\n\u0907\u0938\u092E\u0947\u0902 \u0928\u0939\u0940\u0902 \u0930\u0939\u0928\u093E \u091A\u093E\u0939\u0924\u0947? \u091B\u094B\u0921\u093C\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0928\u0940\u091A\u0947 \u091F\u0948\u092A \u0915\u0930\u0947\u0902\u0964',
+    pt: '{{1}} adicionou voc\xEA ao grupo "{{2}}", onde todos veem os livros uns dos outros.\n\n{{4}}\n\nN\xE3o quer participar? Toque abaixo para sair.',
+    zh: "{{1}} \u628A\u4F60\u52A0\u5165\u4E86\u7FA4\u7EC4\u201C{{2}}\u201D\uFF0C\u6210\u5458\u53EF\u4EE5\u770B\u5230\u5F7C\u6B64\u7684\u4E66\u3002\n\n{{4}}\n\n\u4E0D\u60F3\u52A0\u5165\uFF1F\u70B9\u4E0B\u9762\u7684\u6309\u94AE\u9000\u51FA\u3002"
+  },
   // Told to a group's admins (sendGroupJoins). {{1}} is one name or several.
   group_joined: {
     version: 1,

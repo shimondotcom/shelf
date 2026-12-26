@@ -151,8 +151,9 @@ export async function sendTemplate(contact, kind, values) {
 // recentText: (lang) => string, plain words used instead of the template for people who wrote in
 // the last 24 hours; WhatsApp drops it otherwise. It may return nothing for a language, and then
 // the template goes out.
+// recent: { kind, values }, a session-only template with buttons used instead for those people.
 // Returns true when sent, "already" when an earlier run sent it, and false when it wasn't.
-export async function sendAlert(api, email, kind, values, { key, recentText = null, asked = false }) {
+export async function sendAlert(api, email, kind, values, { key, recentText = null, recent = null, asked = false }) {
   if (!twilioConfigured()) return false;
   const { WhatsappAlert } = api.asServiceRole.entities;
   let claimed = false;
@@ -166,11 +167,14 @@ export async function sendAlert(api, email, kind, values, { key, recentText = nu
       throw e;
     }
     claimed = true;
-    const words = contact.last_inbound_at && inSession(contact) ? recentText : null;
-    const body = words?.(contact.lang);
+    const wroteToday = contact.last_inbound_at && inSession(contact);
+    const body = wroteToday ? recentText?.(contact.lang) : null;
+    const usual = () => sendTemplate(contact, kind, values);
     const msg = body
       ? await sendMessage({ to: contact.address, from: contact.sender, body })
-      : await sendTemplate(contact, kind, values);
+      : wroteToday && recent
+        ? await sendTemplate(contact, recent.kind, recent.values).catch((e) => (console.error("WhatsApp recent message", recent.kind, e?.message), usual()))
+        : await usual();
     await WhatsappAlert.update(key, { message_sid: msg.sid }).catch(() => {});
     return true;
   } catch (e) {

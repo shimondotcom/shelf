@@ -1,6 +1,7 @@
 import { appendUnsubscribeLink, shouldSkipEmail } from "./emailUnsubscribe.js";
-import { paragraph, strong, esc } from "./emailLayout.js";
+import { paragraph, strong, esc, link } from "./emailLayout.js";
 import { emailKit, emailLang } from "./emailLanguage.js";
+import { askForBooks, booksToBorrow } from "../agent/groupBooks.js";
 import { letInByGroup } from "./inviteOnly.js";
 import { alsoEmail, channelNote, sendAlert } from "./whatsappAlerts.js";
 const APP_URL = () => (Deno.env.get("APP_URL") || "https://shelf.is").replace(/\/+$/, "");
@@ -87,14 +88,14 @@ async function sendGroupInviteEmail(api, { to, groupName, inviterName, inviterEm
   if (!apiKey || !to) return { sent: false };
   if (await shouldSkipEmail(api, to, "marketing")) return { sent: false };
   const { t, subjectLine, renderEmail } = emailKit(await emailLang(api, to, inviterEmail));
-  const link = inviteUrl(token);
+  const invitation = inviteUrl(token);
   const html = renderEmail({
     appUrl: APP_URL(),
     preheader: t("{inviterName} invited you to {groupName}, a private lending group on Shelf.", { inviterName: inviterName || t("A Shelf member"), groupName }),
     eyebrow: t("Group invitation"),
     heading: t("You're invited to {groupName}", { groupName }),
     bodyHtml: paragraph(t("{inviterName} invited you to join {groupName}, a private lending group on Shelf.", { inviterName: esc(inviterName || t("A Shelf member")), groupName: strong(groupName) })) + paragraph(t("Members share books with each other, so you can borrow from people in your community without adding them one by one.")),
-    cta: { label: t("Review the invitation"), url: link },
+    cta: { label: t("Review the invitation"), url: invitation },
     afterCtaHtml: paragraph(t("If you don't have a Shelf account yet, signing up takes a minute and this invitation will be waiting."), { muted: true, small: true, margin: "16px 0 0" }),
     footerNote: channelNote(t, alerted)
   });
@@ -134,17 +135,20 @@ async function tellInvited(api, invitation, group, inviter) {
   }).catch((e) => (console.error("Group invite email failed", e?.message), { sent: false }));
   return sent || !!alerted;
 }
-async function sendGroupAddedEmail(api, { to, group, adder, alerted }) {
+async function sendGroupAddedEmail(api, { to, group, adder, alerted, total, ask }) {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   if (!apiKey || await shouldSkipEmail(api, to, "transactional")) return { sent: false };
-  const { t, subjectLine, renderEmail } = emailKit(await emailLang(api, to, adder.email));
+  const { t, tn, subjectLine, renderEmail } = emailKit(await emailLang(api, to, adder.email));
   const name = personName(adder.full_name, adder.email, t);
   const html = renderEmail({
     appUrl: APP_URL(),
     preheader: t("People in a group can see each other's books."),
     eyebrow: t("Your groups"),
     heading: t("You're in {groupName}", { groupName: group.name }),
-    bodyHtml: paragraph(t("{name} added you to {groupName}, a private lending group on Shelf.", { name: esc(name), groupName: strong(group.name) })) + paragraph(t("People in a group can see each other's books, so you can borrow theirs and they can ask for yours.")),
+    bodyHtml: paragraph(t("{name} added you to {groupName}, a private lending group on Shelf.", { name: esc(name), groupName: strong(group.name) })) + paragraph(t("People in a group can see each other's books, so you can borrow theirs and they can ask for yours.")) + paragraph([
+      total ? tn(total, "There's {count} book you can borrow.", "There are {count} books you can borrow.") : t("Nobody has added books yet, so you can be the first."),
+      ask && link(total ? t("Scan 5 of your books and help the group grow.") : t("Scan 5 of your books and get the group started."), `${APP_URL()}/dashboard?tab=my-library`)
+    ].filter(Boolean).join(" ")),
     cta: { label: t("Open the group"), url: `${APP_URL()}/groups/${group.id}` },
     afterCtaHtml: paragraph(t("Don't want to be in it? You can leave at any time under Members on the group's page."), { muted: true, small: true, margin: "16px 0 0" }),
     footerNote: channelNote(t, alerted)
@@ -162,9 +166,18 @@ async function tellAdded(api, membership, group, adder) {
     group_id: group.id,
     read: false
   }).catch((e) => console.error("group_added notification", e.message));
-  const alerted = await sendAlert(api, to, "group_added", [name, group.name, membership.id], { key: `group_added:${membership.id}` });
+  const [books, own] = await Promise.all([
+    groupSharedBooks(api, group.id),
+    api.asServiceRole.entities.Book.filter({ owner_email: to }, null, 1)
+  ]);
+  const total = books.filter((b) => b.status === "available" && normEmail(b.owner_email) !== normEmail(to)).length;
+  const ask = !own.length;
+  const alerted = await sendAlert(api, to, "group_added", [name, group.name, membership.id], {
+    key: `group_added:${membership.id}`,
+    recent: { kind: "group_added_books", values: (lang) => [name, group.name, membership.id, [booksToBorrow(lang, total), ask && askForBooks(lang, total)].filter(Boolean).join(" ")] }
+  });
   if (!await alsoEmail(api, to, alerted)) return !!alerted;
-  const { sent } = await sendGroupAddedEmail(api, { to, group, adder, alerted }).catch((e) => (console.error("Group added email failed", e?.message), { sent: false }));
+  const { sent } = await sendGroupAddedEmail(api, { to, group, adder, alerted, total, ask }).catch((e) => (console.error("Group added email failed", e?.message), { sent: false }));
   return sent || !!alerted;
 }
 export {

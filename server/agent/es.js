@@ -286,10 +286,15 @@ export const ES = {
   "How's {title} going?": '¿Qué tal va {title}?',
   'You were on page {page}.': 'Ibas por la página {page}.',
   "Got books to share? Send me a photo of them.": "¿Tienes libros para compartir? Mándame una foto de ellos.",
+  "Send me one photo of 5 of your books and help the group grow.": "Mándame una foto de 5 de tus libros y ayuda al grupo a crecer.",
+  "The group is just getting started. Send me one photo of 5 of your books and help it grow.": "El grupo recién empieza. Mándame una foto de 5 de tus libros y ayúdalo a crecer.",
+  "Send me one photo of 5 of your books and get the group started.": "Mándame una foto de 5 de tus libros y pon en marcha el grupo.",
+  "There's {count} book you can borrow. Text \"books\" to see it.": "Hay {count} libro que puedes pedir prestado. Escribe \"libros\" para verlo.",
+  "There are {count} books you can borrow. Text \"books\" to see them.": "Hay {count} libros que puedes pedir prestados. Escribe \"libros\" para verlos.",
+  "✓ You're in {name} now.": "✓ Ya estás en {name}.",
   "No problem!": "¡No hay problema!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ {name} y tú ya son amigos y pueden ver los libros del otro.',
   'OK, {name} won\'t see your books.': 'De acuerdo, {name} no verá tus libros.',
-  "✓ You're in {name} now. Text \"books\" to see what you can borrow.": "✓ Ya estás en {name}. Escribe \"libros\" para ver qué puedes pedir prestado.",
   "OK, you won't join {name}.": "De acuerdo, no te unirás a {name}.",
 
   // wishes.js, recommend.js

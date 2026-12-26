@@ -286,10 +286,15 @@ export const HI = {
   "How's {title} going?": '{title} कैसी चल रही है?',
   'You were on page {page}.': 'आप पेज {page} पर थे।',
   "Got books to share? Send me a photo of them.": "क्या आपके पास साझा करने के लिए किताबें हैं? मुझे उनकी फ़ोटो भेजिए।",
+  "Send me one photo of 5 of your books and help the group grow.": "मुझे अपनी 5 किताबों की एक फ़ोटो भेजिए और समूह को बढ़ने में मदद कीजिए।",
+  "The group is just getting started. Send me one photo of 5 of your books and help it grow.": "समूह की अभी शुरुआत है। मुझे अपनी 5 किताबों की एक फ़ोटो भेजिए और इसे बढ़ने में मदद कीजिए।",
+  "Send me one photo of 5 of your books and get the group started.": "मुझे अपनी 5 किताबों की एक फ़ोटो भेजिए और समूह की शुरुआत कीजिए।",
+  "There's {count} book you can borrow. Text \"books\" to see it.": "आप {count} किताब उधार ले सकते हैं। उसे देखने के लिए \"किताबें\" लिखें।",
+  "There are {count} books you can borrow. Text \"books\" to see them.": "आप {count} किताबें उधार ले सकते हैं। उन्हें देखने के लिए \"किताबें\" लिखें।",
+  "✓ You're in {name} now.": "✓ अब आप {name} में हैं।",
   "No problem!": "कोई बात नहीं!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ आप और {name} अब दोस्त हैं और एक-दूसरे की किताबें देख सकते हैं।',
   'OK, {name} won\'t see your books.': 'ठीक है, {name} को आपकी किताबें नहीं दिखेंगी।',
-  "✓ You're in {name} now. Text \"books\" to see what you can borrow.": "✓ अब आप {name} में हैं। क्या उधार ले सकते हैं यह देखने के लिए \"किताबें\" लिखें।",
   "OK, you won't join {name}.": "ठीक है, आप {name} में शामिल नहीं होंगे।",
 
   // wishes.js, recommend.js

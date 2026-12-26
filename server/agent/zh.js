@@ -286,10 +286,15 @@ export const ZH = {
   "How's {title} going?": '《{title}》读得怎么样？',
   'You were on page {page}.': '你上次读到第 {page} 页。',
   "Got books to share? Send me a photo of them.": "有书想分享吗？拍张照片发给我。",
+  "Send me one photo of 5 of your books and help the group grow.": "给你的 5 本书拍一张照片发给我，帮群组壮大起来。",
+  "The group is just getting started. Send me one photo of 5 of your books and help it grow.": "群组刚刚起步。给你的 5 本书拍一张照片发给我，帮它壮大起来。",
+  "Send me one photo of 5 of your books and get the group started.": "给你的 5 本书拍一张照片发给我，让群组开个好头。",
+  "There's {count} book you can borrow. Text \"books\" to see it.": "有 {count} 本书可以借。发“书”查看。",
+  "There are {count} books you can borrow. Text \"books\" to see them.": "有 {count} 本书可以借。发“书”查看。",
+  "✓ You're in {name} now.": "✓ 你已加入 {name}。",
   "No problem!": "没问题！",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ 你和 {name} 现在是好友了，可以看到彼此的书。',
   'OK, {name} won\'t see your books.': '好的，{name} 不会看到你的书。',
-  "✓ You're in {name} now. Text \"books\" to see what you can borrow.": "✓ 你已加入 {name}。发“书”看看可以借什么。",
   "OK, you won't join {name}.": "好的，你不会加入 {name}。",
 
   // wishes.js, recommend.js

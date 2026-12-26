@@ -128,6 +128,23 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. {{1}} added you to the group \"{{2}}\". People in a group can see each other's books. If you don't want to be in it, tap below to leave.",
     he: "היי, כאן דיואי מ-Shelf. צורפתם לקבוצה \"{{2}}\" על ידי {{1}}. חברי הקבוצה יכולים לראות זה את הספרים של זה. אם אתם לא רוצים להיות בה, לחצו כאן כדי לצאת.",
   },
+  // The same for someone who wrote in the last 24 hours. {{4}} is how many books there are and,
+  // for people with none of their own, a request for 5 (server/agent/groupBooks.js).
+  group_added_books: {
+    version: 1,
+    sessionOnly: true,
+    samples: ["Noa Levi", "Tuesday Book Club", "membership", "There are 42 books you can borrow."],
+    buttons: [["group:leave:{{3}}", { en: "Leave the group", he: "לצאת מהקבוצה", ar: "مغادرة المجموعة", es: "Salir del grupo", fr: "Quitter le groupe", de: "Gruppe verlassen", hi: "समूह छोड़ें", pt: "Sair do grupo", zh: "退出群组" }]],
+    en: "{{1}} added you to the group \"{{2}}\", so you can see each other's books.\n\n{{4}}\n\nDon't want to be in it? Tap below to leave.",
+    he: "צורפתם לקבוצה \"{{2}}\" על ידי {{1}}, ועכשיו כולם שם רואים זה את הספרים של זה.\n\n{{4}}\n\nלא רוצים להיות בה? לחצו כאן כדי לצאת.",
+    ar: "أضافك {{1}} إلى المجموعة \"{{2}}\"، ويمكن لأعضائها رؤية كتب بعضهم.\n\n{{4}}\n\nلا تريد البقاء فيها؟ اضغط أدناه للمغادرة.",
+    es: "{{1}} te agregó al grupo \"{{2}}\", donde todos ven los libros de los demás.\n\n{{4}}\n\n¿No quieres estar? Toca abajo para salir.",
+    fr: "{{1}} vous a ajouté au groupe « {{2}} », où chacun voit les livres des autres.\n\n{{4}}\n\nVous ne voulez pas en faire partie ? Touchez ci-dessous pour le quitter.",
+    de: "{{1}} hat dich zur Gruppe „{{2}}“ hinzugefügt. Dort sehen alle die Bücher der anderen.\n\n{{4}}\n\nDu möchtest nicht dabei sein? Tipp unten, um sie zu verlassen.",
+    hi: "{{1}} ने आपको समूह \"{{2}}\" में जोड़ा है, जहाँ सब एक-दूसरे की किताबें देख सकते हैं।\n\n{{4}}\n\nइसमें नहीं रहना चाहते? छोड़ने के लिए नीचे टैप करें।",
+    pt: "{{1}} adicionou você ao grupo \"{{2}}\", onde todos veem os livros uns dos outros.\n\n{{4}}\n\nNão quer participar? Toque abaixo para sair.",
+    zh: "{{1}} 把你加入了群组“{{2}}”，成员可以看到彼此的书。\n\n{{4}}\n\n不想加入？点下面的按钮退出。",
+  },
   // Told to a group's admins (sendGroupJoins). {{1}} is one name or several.
   group_joined: {
     version: 1,
@@ -266,7 +283,7 @@ export const TEMPLATES = {
 };
 
 // The languages every template is written in, submitted to Meta one by one. The
-// session-only template needs no approval, so it's in all of Shelf's languages.
+// session-only templates need no approval, so they're in all of Shelf's languages.
 export const LANGS = ["en", "he"];
 const META_LANG = { pt: "pt_BR", zh: "zh_CN" };
 export const templateName = (kind, lang) => `shelf_${kind}_${lang}_v${TEMPLATES[kind].version}`;
