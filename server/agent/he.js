@@ -455,7 +455,7 @@ export const HE = {
   "It's the place you used last time, and only {name} gets it.": "זה המקום מהפעם הקודמת, ורק {name} יקבל/תקבל את זה.",
   "✓ I've forgotten your pickup address.": "✓ שכחתי את כתובת האיסוף שלכם.",
   "At my place.": "אצלי בבית.",
-  "Shall I tell {name} that {title} is ready to pick up at your place? Reply yes or no. If there's anything they need to know, like where you'll leave it or a door code, write it and I'll add it.": "לכתוב ל{name} שהספר {title} מחכה לאיסוף אצלכם בבית? ענו כן או לא. אם צריך להוסיף משהו, כמו איפה תשאירו אותו או קוד לדלת, כתבו לי ואוסיף.",
+  "Does {name} know where you live? If yes, I'll say {title} is ready to pick up at your place. If not, write the address. You can also add a door code or where you'll leave it, and you'll see the message before I send it.": "{name} יודעים איפה אתם גרים? אם כן, אכתוב שהספר {title} מחכה לאיסוף אצלכם בבית. אם לא, כתבו לי את הכתובת. אפשר גם להוסיף קוד לדלת או איפה תשאירו אותו, ותראו את ההודעה לפני שאשלח.",
   "No problem. Tell me when you have {title}, and I'll let {name} know.": "אין בעיה. כתבו לי כשהספר {title} אצלכם, ואעדכן את {name}.",
   "No problem. Tell me once {name} has {title}, and I'll mark it as lent.": "אין בעיה. כתבו לי כשהספר {title} יהיה אצל {name}, ואסמן אותו כמושאל.",
   "Shall I tell {name} that you have {title} now? Reply yes or no.": "לעדכן את {name} שהספר {title} אצלכם עכשיו? ענו כן או לא.",

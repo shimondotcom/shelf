@@ -1094,7 +1094,7 @@ export const messages = {
   "Only {name} sees this.": "Seul {name} voit ceci.",
   "Remember this for my next book": "S'en souvenir pour mon prochain livre",
   "At my place.": "Chez moi.",
-  "You're friends, so you don't need to write your address. Add anything {name} should know, like where you'll leave it or a door code.": "Vous êtes amis, inutile donc d'écrire votre adresse. Ajoutez ce que {name} doit savoir, comme l'endroit où vous le laisserez ou un code d'entrée.",
+  "If {name} doesn't know where you live, add your address. You can also say where you'll leave the book or add a door code.": "Si {name} ne sait pas où vous habitez, ajoutez votre adresse. Vous pouvez aussi indiquer où vous laisserez le livre ou un code d'entrée.",
   "I have the book": "J'ai le livre",
   "Pickup address": "Adresse de retrait",
   "Only you see this. We offer it when you lend a book, and send it only when you say so.": "Vous seul voyez ceci. Nous vous la proposons quand vous prêtez un livre et ne l'envoyons qu'avec votre accord.",

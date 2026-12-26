@@ -1255,7 +1255,7 @@ export const messages = {
   "Only {name} sees this.": "רק {name} רואה את זה.",
   "Remember this for my next book": "לזכור את זה לספר הבא שלי",
   "At my place.": "אצלי בבית.",
-  "You're friends, so you don't need to write your address. Add anything {name} should know, like where you'll leave it or a door code.": "אתם חברים, אז אין צורך לכתוב את הכתובת. אפשר להוסיף כל מה ש{name} צריכים לדעת, כמו איפה תשאירו את הספר או קוד לדלת.",
+  "If {name} doesn't know where you live, add your address. You can also say where you'll leave the book or add a door code.": "אם {name} לא יודעים איפה אתם גרים, הוסיפו את הכתובת. אפשר גם לכתוב איפה תשאירו את הספר או להוסיף קוד לדלת.",
   "I have the book": "הספר אצלי",
   "Pickup address": "כתובת לאיסוף",
   "Only you see this. We offer it when you lend a book, and send it only when you say so.": "רק אתם רואים את זה. נציע את זה כשתשאילו ספר, ונשלח רק כשתאשרו.",

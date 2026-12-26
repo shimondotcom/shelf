@@ -455,7 +455,7 @@ export const FR = {
   "It's the place you used last time, and only {name} gets it.": "C'est l'endroit de la dernière fois, et seul {name} le reçoit.",
   "✓ I've forgotten your pickup address.": "✓ J'ai oublié votre adresse de retrait.",
   "At my place.": "Chez moi.",
-  "Shall I tell {name} that {title} is ready to pick up at your place? Reply yes or no. If there's anything they need to know, like where you'll leave it or a door code, write it and I'll add it.": "Est-ce que je dis à {name} que {title} est à récupérer chez vous ? Répondez oui ou non. S'il y a autre chose à savoir, comme l'endroit où vous le laisserez ou un code d'entrée, écrivez-le et je l'ajouterai.",
+  "Does {name} know where you live? If yes, I'll say {title} is ready to pick up at your place. If not, write the address. You can also add a door code or where you'll leave it, and you'll see the message before I send it.": "Est-ce que {name} sait où vous habitez ? Si oui, je dirai que {title} est à récupérer chez vous. Sinon, écrivez l'adresse. Vous pouvez aussi ajouter un code d'entrée ou l'endroit où vous le laisserez, et vous verrez le message avant que je l'envoie.",
   "No problem. Tell me when you have {title}, and I'll let {name} know.": "Pas de souci. Dites-moi quand vous aurez {title}, et je préviendrai {name}.",
   "No problem. Tell me once {name} has {title}, and I'll mark it as lent.": "Pas de souci. Dites-moi quand {name} aura {title}, et je le marquerai comme prêté.",
   "Shall I tell {name} that you have {title} now? Reply yes or no.": "Est-ce que je dis à {name} que vous avez {title} maintenant ? Répondez oui ou non.",
