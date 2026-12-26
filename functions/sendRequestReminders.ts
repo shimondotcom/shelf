@@ -4,6 +4,7 @@ import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscrib
 import { esc, paragraph } from "./shared/emailLayout.ts";
 import { emailKit, userLang } from "./shared/emailLanguage.ts";
 import { alsoEmail, channelNote, connectButton, sendAlert } from "./shared/whatsappAlerts.ts";
+import { textDewey } from "./shared/requestAnswers.ts";
 import { areFriends, depositsEnabled } from "./shared/deposits.ts";
 import { personName } from "./shared/groups.ts";
 import { waiting } from "./shared/inviteOnly.ts";
@@ -73,6 +74,7 @@ async function remind(api, user, requests, books) {
         name: user.full_name,
         items: requests.map((r) => ({ title: titleOf(r), author: books.get(r.book_id).author, cover: books.get(r.book_id).cover_image, borrower: nameOf(r, t), asked: r.created_date })),
         kit,
+        byText: await textDewey(api, user.email, t, first.requester_name),
         whatsApp: await connectButton(api, user.email, t, '/dashboard?tab=lending'),
         footerNote: channelNote(t, alerted),
       }), user.email),
@@ -85,7 +87,7 @@ async function remind(api, user, requests, books) {
   return true;
 }
 
-export function buildEmail({ name, items, kit, whatsApp = null, footerNote = '' }) {
+export function buildEmail({ name, items, kit, whatsApp = null, byText = '', footerNote = '' }) {
   const { t, tn, formatDate, renderEmail, greeting, bookCard } = kit;
   const heading = tn(items.length, "A borrow request is waiting for you", "{count} borrow requests are waiting for you");
   const answer = t("A yes or no is all it takes. If you can't lend a book right now, that's fine: just decline.");
@@ -98,7 +100,8 @@ export function buildEmail({ name, items, kit, whatsApp = null, footerNote = '' 
       items.map((b) => bookCard({
         title: b.title, author: b.author, cover: b.cover,
         metaHtml: [t("Asked by <strong>{name}</strong> on {date}", { name: esc(b.borrower), date: esc(formatDate(b.asked, { month: 'long', day: 'numeric' })) })],
-      })).join(''),
+      })).join('') +
+      byText,
     cta: { label: t("Approve or decline"), url: `${appUrl}/dashboard?tab=lending` },
     secondaryCta: whatsApp,
     footerNote,

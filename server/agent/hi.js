@@ -239,6 +239,7 @@ export const HI = {
   'Ask {name} if you can keep {title} until {date}?': 'क्या {name} से पूछूँ कि आप {title} {date} तक रख सकते हैं?',
   'Send {name} a reminder about {title}?': 'क्या {name} को {title} के बारे में याद दिलाऊँ?',
   'Tell {name} yes, they can borrow {title}?': 'क्या {name} को हाँ कह दूँ कि वे {title} ले सकते हैं?',
+  'Tell {name} the due date for {title} stays the same?': 'क्या {name} को बता दूँ कि {title} लौटाने की तारीख वही रहेगी?',
   'Tell {name} you can\'t lend {title} right now?': 'क्या {name} को बता दूँ कि आप अभी {title} उधार नहीं दे सकते?',
   'Remove {title} from your shelf? This can\'t be undone.': 'क्या {title} को आपकी शेल्फ़ से हटा दूँ? इसे वापस नहीं लाया जा सकता।',
   'Keep {title} to yourself? It stays on your shelf, but nobody can see it or ask for it.': 'क्या {title} सिर्फ़ अपने लिए रखनी है? वह आपकी शेल्फ़ पर रहेगी, पर कोई उसे देख या माँग नहीं सकेगा।',

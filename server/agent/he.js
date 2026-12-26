@@ -239,6 +239,7 @@ export const HE = {
   'Ask {name} if you can keep {title} until {date}?': 'לבקש מ{name} להשאיר אצלכם את {title} עד {date}?',
   'Send {name} a reminder about {title}?': 'לשלוח ל{name} תזכורת על {title}?',
   'Tell {name} yes, they can borrow {title}?': 'לענות ל{name} שכן, אפשר לשאול את {title}?',
+  'Tell {name} the due date for {title} stays the same?': 'לומר ל{name} שמועד ההחזרה של {title} לא משתנה?',
   'Tell {name} you can\'t lend {title} right now?': 'לענות ל{name} שאי אפשר להשאיל את {title} כרגע?',
   'Remove {title} from your shelf? This can\'t be undone.': 'להסיר את {title} מהמדף שלכם? אי אפשר לבטל את זה.',
   'Keep {title} to yourself? It stays on your shelf, but nobody can see it or ask for it.': 'לשמור את {title} רק לכם? הוא יישאר על המדף שלכם, אבל אף אחד לא יראה אותו או יוכל לבקש אותו.',

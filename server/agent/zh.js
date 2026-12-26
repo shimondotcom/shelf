@@ -239,6 +239,7 @@ export const ZH = {
   'Ask {name} if you can keep {title} until {date}?': '要问问 {name}，你能不能把《{title}》留到{date}吗？',
   'Send {name} a reminder about {title}?': '要给 {name} 发一条关于《{title}》的提醒吗？',
   'Tell {name} yes, they can borrow {title}?': '要告诉 {name} 可以借《{title}》吗？',
+  'Tell {name} the due date for {title} stays the same?': '要告诉 {name}，《{title}》的归还日期不变吗？',
   'Tell {name} you can\'t lend {title} right now?': '要告诉 {name} 你现在不能借出《{title}》吗？',
   'Remove {title} from your shelf? This can\'t be undone.': '要把《{title}》从你的书架上移除吗？移除后无法恢复。',
   'Keep {title} to yourself? It stays on your shelf, but nobody can see it or ask for it.': '要把《{title}》留给自己吗？它还在你的书架上，但别人看不到，也不能借。',

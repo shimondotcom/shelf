@@ -3,12 +3,13 @@ import { activeMembership, personName, publicEmail } from "./shared/groups.ts";
 import { callout, esc, paragraph, strong } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { alsoEmail, channelNote, connectButton, hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
+import { textDewey } from "./shared/requestAnswers.ts";
 import { areFriends, depositsEnabled } from "./shared/deposits.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 
-async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, bookAuthor = '', bookCover = '', appUrl, phone, phoneType, canAskDeposit = false, alerted = false, whatsApp = null, until = null, notes = '' }) {
+async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, bookAuthor = '', bookCover = '', appUrl, phone, phoneType, canAskDeposit = false, alerted = false, whatsApp = null, byText = '', until = null, notes = '' }) {
   const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, quote } = emailKit(lang);
   const dashboardUrl = `${appUrl || 'https://shelf.is'}/dashboard?tab=lending`;
   const phoneLine = phone
@@ -30,7 +31,8 @@ async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, 
       (notes ? quote(notes, borrowerName) : '') +
       phoneLine +
       (canAskDeposit ? callout(t("You aren't friends with {borrowerName} on Shelf, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.", { borrowerName: strong(borrowerName) })) : '') +
-      paragraph(t("Approve or decline the request on your Lending page.")),
+      paragraph(t("Approve or decline the request on your Lending page.")) +
+      byText,
     cta: { label: t("Review request"), url: dashboardUrl },
     secondaryCta: whatsApp,
     footerNote: channelNote(t, alerted),
@@ -168,6 +170,7 @@ Deno.serve(async (req) => {
         until: due_date,
         notes,
         alerted,
+        byText: await textDewey(api, ownerEmail, emailKit(ownerLang).t, borrowerName),
         whatsApp: await connectButton(api, ownerEmail, emailKit(ownerLang).t, '/dashboard?tab=lending'),
       }).catch((e) => console.error('Failed to send borrow request email', e?.message));
     }

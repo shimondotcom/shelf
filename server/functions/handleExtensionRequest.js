@@ -4,6 +4,7 @@ import { createClientFromRequest } from "../client.js";
 import { paragraph, link, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { alertDate, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
+import { textDewey } from "../shared/requestAnswers.js";
 import { normEmail, personName } from "../shared/groups.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -79,6 +80,7 @@ var stdin_default = (async (req) => {
       const approveUrl = `${appUrl}/extension/${extensionRequest.id}/approve?t=${approvalToken}`;
       const rejectUrl = `${appUrl}/extension/${extensionRequest.id}/reject?t=${approvalToken}`;
       const { t, subjectLine, formatDate, renderEmail, bookCard, quote } = emailKit(await emailLang(api, ownerEmail));
+      const byText = await textDewey(api, ownerEmail, t, fullName);
       const dueDateFmt = (s) => formatDate(s, { month: "long", day: "numeric", year: "numeric" });
       await sendEmail({
         to: ownerEmail,
@@ -97,7 +99,7 @@ var stdin_default = (async (req) => {
             ]
           }) + (reason ? quote(reason, fullName) : "") + paragraph(t("One click, no sign-in needed."), { muted: true, small: true, margin: "0" }),
           cta: { label: t("\u2713 Approve extension"), url: approveUrl },
-          afterCtaHtml: paragraph(`${t("Not this time?")} ${link(t("Decline this request"), rejectUrl)}`, { small: true, muted: true, margin: "4px 0 0" })
+          afterCtaHtml: paragraph(`${t("Not this time?")} ${link(t("Decline this request"), rejectUrl)}`, { small: true, muted: true, margin: "4px 0 16px" }) + byText
         })
       });
       return Response.json({ success: true, extensionRequestId: extensionRequest.id });

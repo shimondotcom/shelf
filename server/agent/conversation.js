@@ -40,6 +40,7 @@ import { parseConfirmation } from './parse.js';
 import { askedFor, handleFind, readOffer, handleOffer, rejectsGuess } from './find.js';
 import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
+import { readAnswer } from '../shared/requestAnswers.js';
 import { TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
 import { readCommand, handleCommand, inviteNudge, waitlistReply } from './invite.js';
@@ -631,6 +632,15 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     await deps.saveState(who, { ...state, lang: user.lang, waitlisted: true, updated_at: new Date().toISOString() });
     if (deps.record) await deps.record(user, { kind: 'waitlist' });
     return { replies, waitlisted: true };
+  }
+  // "Tell Dana yes", typed in by a link in the email about her request.
+  const answered = deps.doTask && !images.length ? readAnswer(said) : null;
+  if (answered) {
+    const user = { ...who, lang: answered.lang };
+    const r = await startTask(user, answered, deps, { ...state, lang: answered.lang });
+    await deps.saveState(who, { ...r.state, updated_at: new Date().toISOString() });
+    if (deps.record) await deps.record(user, { kind: r.kind, text: said, voice: !!audio, replies: r.replies });
+    return { replies: r.replies };
   }
   const known = readJoinCode(said) ? null : toEnglish(said, spoke);
   if (known) said = known.text;

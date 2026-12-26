@@ -108,3 +108,33 @@ test("the people to choose from come without their addresses", async () => {
   assert.equal(tables.books[1].borrower_email, 'wa-1@phone.shelf.is');
   assert.equal(tables.books[1].due_date, '2027-02-01');
 });
+
+test('saying yes or no to Dewey answers the request itself, once', async () => {
+  seed();
+  await deps.doTask(dana, 'ask_time', { book: { id: 'b1' }, date: '2027-01-20' });
+  const [r] = await deps.openExtensions(owner);
+  assert.deepEqual([r.book_id, r.name, r.due], ['b1', 'Dana', '2027-01-20']);
+  const book = { id: r.book_id, extension_id: r.id };
+  await assert.rejects(deps.doTask(eve, 'approve', { book }), { status: 403 });
+  await deps.doTask(owner, 'approve', { book });
+  assert.equal(tables.books[0].due_date, '2027-01-20');
+  await assert.rejects(deps.doTask(owner, 'decline', { book }), { status: 409 });
+});
+
+test('the email says what to text Dewey only when WhatsApp is connected', async () => {
+  seed();
+  const { textDewey } = await import('../server/shared/requestAnswers.js');
+  const { emailKit } = await import('../server/shared/emailLanguage.js');
+  const api = { asServiceRole: { entities: createEntities(admin) } };
+  Object.assign(process.env, { TWILIO_ACCOUNT_SID: 'AC1', TWILIO_AUTH_TOKEN: 'x' });
+  try {
+    const line = (name, lang = 'en') => textDewey(api, owner.email, emailKit(lang).t, name);
+    assert.equal(await line('Dana Levi'), '');
+    tables.whatsapp_links = [{ id: 'w1', user_id: 'u1', phone: '+1555' }];
+    assert.match(await line('Dana Levi'), /text=Tell%20Dana%20yes"[^>]*>Tell Dana yes<\/a>" or "<a/);
+    assert.match(await line('Sam', 'he'), new RegExp(encodeURIComponent('לענות ל-Sam כן')));
+    assert.equal(await line('dana@example.com'), '');
+  } finally {
+    delete process.env.TWILIO_ACCOUNT_SID; delete process.env.TWILIO_AUTH_TOKEN; delete tables.whatsapp_links;
+  }
+});
