@@ -19,7 +19,7 @@ const MINE = [
 const BORROWED = [{ id: 'x1', title: 'Ulysses', author: '', status: 'checked_out', who: 'Noa', due: '2027-01-05' }];
 const none = { intent: 'other', topic: '', title: '', author: '', group_name: '', person: '', until: '', days: 0 };
 
-function chat({ mine = MINE, borrowed = BORROWED, requests = [], result = {}, fails = null, state = {} } = {}) {
+function chat({ mine = MINE, borrowed = BORROWED, requests = [], extensions = [], result = {}, fails = null, state = {} } = {}) {
   let next = none;
   const done = [];
   const deps = {
@@ -38,6 +38,7 @@ function chat({ mine = MINE, borrowed = BORROWED, requests = [], result = {}, fa
     borrowedBooks: async () => borrowed,
     shelfTotals: async () => ({ books: 1, people: 1 }),
     openRequests: async () => requests,
+    openExtensions: async () => extensions,
     contacts: async () => [{ id: 'c1', name: 'Dana Levi' }, { id: 'c2', name: 'Ari' }],
     doTask: async (_u, kind, d) => { if (fails) throw Object.assign(new Error('x'), { status: fails }); done.push([kind, d.book.id, d.to?.id || d.to?.email || '', d.date || '']); return result; },
   };
@@ -172,4 +173,30 @@ test('answering a request for more time with a button', async () => {
     { entities, invoke: async (...a) => { calls.push(a); return { data: { status: 'approved' } }; } });
   assert.deepEqual(reply, ["✓ Dana can keep Dune longer. I let them know. That's kind of you! 💛"]);
   assert.deepEqual(calls, [['handleExtensionRequest', { action: 'approve', extensionRequestId: 'e1' }, { actorEmail: 'me@example.com' }]]);
+});
+
+test('the words in the request emails are understood in every language, without the model', async () => {
+  const { readAnswer } = await import('../server/shared/requestAnswers.js');
+  const { EMAIL_LANGS, translator } = await import('../server/shared/emailText.js');
+  for (const lang of EMAIL_LANGS) {
+    for (const [kind, text] of [['approve', 'Tell {name} yes'], ['decline', 'Tell {name} no']]) {
+      for (const name of ['Sam', 'נועה', 'Anne-Marie']) assert.deepEqual(readAnswer(translator(lang).t(text, { name })), { kind, person: name, lang });
+    }
+  }
+  assert.equal(readAnswer('Tell me about Dune'), null);
+  const c = chat({ requests: [{ id: 'r1', book_id: 'b3', title: 'Sapiens', name: 'Dana Levi', status: 'pending' }, { id: 'r2', book_id: 'b4', title: 'Homo Deus', name: 'Ari', status: 'pending' }] });
+  assert.equal(await c.say('Tell Dana yes'), 'Tell Dana Levi yes, they can borrow Sapiens?\nReply yes or no.');
+  assert.match(await c.say('yes'), /^✓ I told Dana Levi it's a yes/);
+  assert.deepEqual(c.done, [['approve', 'b3', '', '']]);
+});
+
+test('a request for more time is answered by text too, with the date they asked for', async () => {
+  const extensions = [{ id: 'e1', book_id: 'b1', title: 'Dune', name: 'Dana Levi', due: '2027-01-20' }];
+  const c = chat({ extensions });
+  assert.equal(await c.say('Tell Dana no'), 'Tell Dana Levi the due date for Dune stays the same?\nReply yes or no.');
+  assert.equal(await c.say('yes'), 'OK, I let Dana Levi know the due date for Dune stays the same.');
+  assert.match(await c.say('Dana can keep it', { intent: 'give_time', person: 'Dana' }), /^Give Dana Levi until January 20 to return Dune\?/);
+  assert.match(await c.say('yes'), /^✓ Dana Levi has until January 20 now/);
+  assert.deepEqual(c.done.map(([kind]) => kind), ['decline', 'approve']);
+  assert.match(await c.say('Dana can have a week', { intent: 'give_time', person: 'Dana', days: 7 }), /until January 17/);
 });

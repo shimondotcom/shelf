@@ -51,6 +51,11 @@ export function taskDeps(db) {
       return rows.map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || '', name: publicName(r.requester_name, 'A member'), status: r.status, due: r.due_date || '' }));
     },
 
+    async openExtensions(user) {
+      const rows = await db.ExtensionRequest.filter({ owner_email: both(user.email), status: 'pending' }, '-created_date', 50);
+      return rows.map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || '', name: publicName(r.borrower_name, 'A member'), due: r.requested_due_date || '' }));
+    },
+
     // Without email addresses: these end up in the saved conversation, and members never
     // get to see each other's (publicEmail).
     contacts: async (user) => (await people(user)).map(({ id, name }) => ({ id, name })),
@@ -72,6 +77,11 @@ export function taskDeps(db) {
         }
         case 'approve':
         case 'decline': {
+          if (book.extension_id) {
+            const answer = await call('handleExtensionRequest', { action: kind === 'approve' ? 'approve' : 'reject', extensionRequestId: book.extension_id });
+            if (answer.alreadyHandled) throw Object.assign(new Error('already answered'), { status: 409 });
+            return {};
+          }
           await call('respondLendingRequest', { request_id: book.request_id, action: kind === 'approve' ? 'approve' : 'reject' });
           const request = kind === 'approve' ? await db.LendingRequest.get(book.request_id).catch(() => null) : null;
           return { phone: request?.requester_phone || '' };

@@ -3,6 +3,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { paragraph, link, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { alertDate, hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
+import { textDewey } from "./shared/requestAnswers.ts";
 import { normEmail, personName } from "./shared/groups.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -102,6 +103,7 @@ Deno.serve(async (req) => {
       const rejectUrl = `${appUrl}/extension/${extensionRequest.id}/reject?t=${approvalToken}`;
 
       const { t, subjectLine, formatDate, renderEmail, bookCard, quote } = emailKit(await emailLang(api, ownerEmail));
+      const byText = await textDewey(api, ownerEmail, t, fullName);
       const dueDateFmt = (s) => formatDate(s, { month: 'long', day: 'numeric', year: 'numeric' });
 
       await sendEmail({
@@ -124,7 +126,7 @@ Deno.serve(async (req) => {
             (reason ? quote(reason, fullName) : '') +
             paragraph(t("One click, no sign-in needed."), { muted: true, small: true, margin: '0' }),
           cta: { label: t("✓ Approve extension"), url: approveUrl },
-          afterCtaHtml: paragraph(`${t("Not this time?")} ${link(t("Decline this request"), rejectUrl)}`, { small: true, muted: true, margin: '4px 0 0' }),
+          afterCtaHtml: paragraph(`${t("Not this time?")} ${link(t("Decline this request"), rejectUrl)}`, { small: true, muted: true, margin: '4px 0 16px' }) + byText,
         }),
       });
 

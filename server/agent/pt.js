@@ -239,6 +239,7 @@ export const PT = {
   'Ask {name} if you can keep {title} until {date}?': 'Pergunto a {name} se você pode ficar com {title} até {date}?',
   'Send {name} a reminder about {title}?': 'Envio a {name} um lembrete sobre {title}?',
   'Tell {name} yes, they can borrow {title}?': 'Digo a {name} que sim, que pode pegar {title}?',
+  'Tell {name} the due date for {title} stays the same?': 'Digo a {name} que a data de devolução de {title} não muda?',
   'Tell {name} you can\'t lend {title} right now?': 'Digo a {name} que você não pode emprestar {title} agora?',
   'Remove {title} from your shelf? This can\'t be undone.': 'Tiro {title} da sua estante? Não dá para desfazer.',
   'Keep {title} to yourself? It stays on your shelf, but nobody can see it or ask for it.': 'Quer guardar {title} só para você? Continua na sua estante, mas ninguém pode ver nem pedir.',

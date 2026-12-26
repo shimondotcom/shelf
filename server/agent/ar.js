@@ -239,6 +239,7 @@ export const AR = {
   'Ask {name} if you can keep {title} until {date}?': 'هل أسأل {name} إن كان بإمكانك الاحتفاظ بـ {title} حتى {date}؟',
   'Send {name} a reminder about {title}?': 'هل أرسل إلى {name} تذكيرًا بشأن {title}؟',
   'Tell {name} yes, they can borrow {title}?': 'هل أخبر {name} بالموافقة على استعارة {title}؟',
+  'Tell {name} the due date for {title} stays the same?': 'هل أخبر {name} أن موعد إرجاع {title} لن يتغير؟',
   'Tell {name} you can\'t lend {title} right now?': 'هل أخبر {name} أنه لا يمكنك إعارة {title} الآن؟',
   'Remove {title} from your shelf? This can\'t be undone.': 'هل أزيل {title} من رفك؟ لا يمكن التراجع عن ذلك.',
   'Keep {title} to yourself? It stays on your shelf, but nobody can see it or ask for it.': 'هل تريد الاحتفاظ بـ {title} لنفسك؟ سيبقى على رفك، لكن لن يراه أحد أو يطلبه.',

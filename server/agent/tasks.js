@@ -6,7 +6,7 @@
 //   "Dana can keep it till March 3"   give_time    a later due date for my borrower
 //   "can I keep it another week?"     ask_time     ask the owner for a later due date
 //   "remind Dana it's due"            remind       nudge my borrower
-//   "tell Dana yes" / "no"            approve / decline   answer a borrow request
+//   "tell Dana yes" / "no"            approve / decline   answer a borrow request, or a request for more time
 //   "remove Sapiens"                  remove       take a book off my shelf
 //   "don't lend this one"             hide         keep it to myself; show: lend it again
 //
@@ -18,6 +18,7 @@
 // deps (taskDeps.js):
 //   myBooks(user), borrowedBooks(user)   as in about.js, with id, borrower / owner
 //   openRequests(user)  -> [{ id, book_id, title, name, status, due }] pending or approved, for my books
+//   openExtensions(user) -> [{ id, book_id, title, name, due }] people waiting for more time; due is the date they asked for
 //   contacts(user)      -> [{ name, email }] friends and members of my groups
 //   doTask(user, kind, { book, to, date }) -> { ok } or { sent: false } etc.; throws when it can't
 
@@ -71,7 +72,10 @@ const SWAP = { got_back: 'gave_back', gave_back: 'got_back', give_time: 'ask_tim
 
 async function pool(kind, user, deps) {
   if (kind === 'gave_back' || kind === 'ask_time') return deps.borrowedBooks(user);
-  if (kind === 'approve' || kind === 'decline') return (await deps.openRequests(user)).filter((r) => r.status === 'pending').map(asRequest);
+  if (kind === 'approve' || kind === 'decline') {
+    const [requests, more] = await Promise.all([deps.openRequests(user), moreTime(user, deps)]);
+    return [...requests.filter((r) => r.status === 'pending').map(asRequest), ...more];
+  }
   const mine = await deps.myBooks(user);
   if (['got_back', 'give_time', 'remind'].includes(kind)) return mine.filter((b) => b.status === 'checked_out');
   if (kind === 'hide') return mine.filter((b) => b.status !== 'personal');
@@ -79,6 +83,8 @@ async function pool(kind, user, deps) {
   return mine;
 }
 const asRequest = (r) => ({ id: r.book_id, request_id: r.id, title: r.title, who: r.name, due: r.due || '', requested: r.status });
+
+const moreTime = async (user, deps) => ((await deps.openExtensions?.(user)) || []).map((r) => ({ id: r.book_id, extension_id: r.id, title: r.title, who: r.name, due: r.due }));
 
 // What they said narrows the list; a name it can't place is left for them to see and correct.
 function narrow(books, { title, person }) {
@@ -103,6 +109,12 @@ export async function startTask(user, asked, deps, state) {
   let { kind } = asked;
   const today = deps.today?.() || day(Date.now());
   let books = narrow(await pool(kind, user, deps), asked);
+
+  // "Dana can keep it longer", when she asked for a date and they don't name another.
+  if (kind === 'give_time' && !asked.until && !asked.days) {
+    const waiting = narrow(await moreTime(user, deps), asked).filter((r) => books.some((b) => b.id === r.id));
+    if (waiting.length) { kind = 'approve'; books = waiting; }
+  }
 
   // "I returned it" and "it's back" are easy to mix up, so look on the other side too.
   if (!books.length && SWAP[kind]) {
@@ -158,7 +170,8 @@ async function withBook(user, asked, book, deps, state, today = deps.today?.() |
 function confirm(user, asked, book, to, state, today) {
   const { lang } = user;
   const { kind } = asked;
-  const iso = DATED.has(kind) ? dateFor(kind, asked, book, today) : '';
+  const more = !!book.extension_id;
+  const iso = more ? String(book.due).slice(0, 10) : DATED.has(kind) ? dateFor(kind, asked, book, today) : '';
   const vars = {
     title: short(book.title),
     name: say(lang, (to ? to.name || to.email : book.who) || 'A member'),
@@ -171,8 +184,8 @@ function confirm(user, asked, book, to, state, today) {
     give_time: () => say(lang, "Give {name} until {date} to return {title}? I'll let them know.", vars),
     ask_time: () => say(lang, 'Ask {name} if you can keep {title} until {date}?', vars),
     remind: () => say(lang, 'Send {name} a reminder about {title}?', vars),
-    approve: () => say(lang, 'Tell {name} yes, they can borrow {title}?', vars),
-    decline: () => say(lang, "Tell {name} you can't lend {title} right now?", vars),
+    approve: () => more ? say(lang, "Give {name} until {date} to return {title}? I'll let them know.", vars) : say(lang, 'Tell {name} yes, they can borrow {title}?', vars),
+    decline: () => more ? say(lang, 'Tell {name} the due date for {title} stays the same?', vars) : say(lang, "Tell {name} you can't lend {title} right now?", vars),
     remove: () => say(lang, "Remove {title} from your shelf? This can't be undone.", vars),
     hide: () => say(lang, "Keep {title} to yourself? It stays on your shelf, but nobody can see it or ask for it.", vars),
     show: () => say(lang, 'Let people borrow {title} again?', vars),
@@ -231,8 +244,8 @@ export async function answerTask(user, answer, deps, before) {
       : r.sent === 'already' ? say(lang, '{name} already got a reminder today.', vars)
       : r.sent === false ? say(lang, "I can't reach {name} right now, so it's best to ask them yourself.", vars)
         : say(lang, '✓ I sent {name} a reminder.', vars)),
-    approve: () => lines(warm(lang, say(lang, "✓ I told {name} it's a yes. Once you've handed over the book, tell me and I'll mark it as lent.", vars), 'approve'), r.phone && say(lang, 'You can reach {name} at {phone}.', { ...vars, phone: r.phone })),
-    decline: () => say(lang, 'OK, I let {name} know you can\'t lend "{title}" right now.', vars),
+    approve: () => book.extension_id ? warm(lang, say(lang, '✓ {name} has until {date} now.', vars), 'kind') : lines(warm(lang, say(lang, "✓ I told {name} it's a yes. Once you've handed over the book, tell me and I'll mark it as lent.", vars), 'approve'), r.phone && say(lang, 'You can reach {name} at {phone}.', { ...vars, phone: r.phone })),
+    decline: () => book.extension_id ? say(lang, 'OK, I let {name} know the due date for {title} stays the same.', vars) : say(lang, 'OK, I let {name} know you can\'t lend "{title}" right now.', vars),
     remove: () => say(lang, '✓ {title} is off your shelf.', vars),
     hide: () => say(lang, '✓ {title} is only for you now. To lend it again, text me that people can borrow it.', vars),
     show: () => say(lang, '✓ People can borrow {title} again.', vars),
