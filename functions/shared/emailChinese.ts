@@ -18,14 +18,6 @@ export const messages = {
   "the owner": "书主",
 
   // Reading check-in
-  "Finished \"{title}\"? Freeing it up lets your friends borrow it.": "《{title}》读完了吗？把它标为可借，朋友就能来借了。",
-  "Quick check-in": "小小确认",
-  "Still reading this one?": "还在读这本书吗？",
-  "You marked this book as <strong>currently reading</strong> a little while ago. If you've finished, freeing it up lets your friends borrow it.": "前段时间你把这本书标记为<strong>正在阅读</strong>。如果已经读完，把它标为可借，朋友就能来借了。",
-  "Make it available to borrow": "标为可借",
-  "Still reading? No action needed. Just keep enjoying it.": "还在读？什么都不用做，慢慢享受吧。",
-  "A friendly check-in from Shelf to keep your library fresh.": "这是 Shelf 的友好提醒，帮你保持书架信息最新。",
-  "📚 Still reading \"{title}\"?": "📚 还在读《{title}》吗？",
 
   // Loan extensions
   "New due date: <strong>{newDate}</strong>": "新的归还日期：<strong>{newDate}</strong>",
@@ -193,32 +185,6 @@ export const messages = {
   "Whenever you get a chance, please return it to {lenderName} or reach out to arrange a little more time. No rush, we just wanted to remind you.": "方便的时候请还给 {lenderName}，或联系对方多要一点时间。不着急，我们只是提醒一下。",
 
   // Friends
-  "You haven't connected with any friends on Shelf yet. Once you add a few, you'll see the books on their shelves and they'll see yours.": "你在 Shelf 上还没有朋友。加几位朋友后，你能看到他们书架上的书，他们也能看到你的。",
-  "You've got your first friend on Shelf. Nice start! Books get a lot more fun to share once you have a few more people in your circle.": "你在 Shelf 上有了第一位朋友，开了个好头！圈子里再多几个人，分享书会更有意思。",
-  "You're on your way! You have {friendCount} friends on Shelf. A handful more and there'll be plenty of books flowing both ways.": "进展不错！你在 Shelf 上有 {friendCount} 位朋友。再加几位，就会有很多书互相流动起来。",
-  "More friends means more books to borrow and share. Adding one takes seconds.": "朋友越多，可借可分享的书就越多。添加一位只要几秒钟。",
-  "More friends, more books": "朋友更多，书也更多",
-  "Add a few more friends": "再加几位朋友吧",
-  "Adding a friend takes seconds:": "添加朋友只要几秒钟：",
-  "Open your <strong>Friends</strong> page.": "打开你的<strong>朋友</strong>页面。",
-  "Under <strong>Invite on WhatsApp</strong>, get your invite message and send it to a friend. An email address works too.": "在<strong>通过 WhatsApp 邀请</strong>下获取邀请消息，发给朋友。用邮箱地址也可以。",
-  "They tap the link and press send, and you can see each other's books. No app or password needed.": "对方点开链接并发送消息，你们就能看到彼此的书。不需要应用或密码。",
-  "Add {count} more friend to reach {goal}, the sweet spot where there's almost always something good to borrow.": "再加 {count} 位朋友就有 {goal} 位了，到时几乎总能找到想借的好书。",
-  "Add {count} more friends to reach {goal}, the sweet spot where there's almost always something good to borrow.": "再加 {count} 位朋友就有 {goal} 位了，到时几乎总能找到想借的好书。",
-  "Add friends": "添加朋友",
-  "You're receiving this because you have fewer than {goal} friends on Shelf.": "你收到这封邮件，是因为你在 Shelf 上的朋友还不到 {goal} 位。",
-  "Add a friend on Shelf to start sharing books 📚": "在 Shelf 上添加一位朋友，开始分享书吧 📚",
-  "You're {count} friend away from more books to borrow": "再加 {count} 位朋友，就有更多书可借",
-  "You're {count} friends away from more books to borrow": "再加 {count} 位朋友，就有更多书可借",
-  "Shelf is better with friends! 📚": "和朋友一起用 Shelf 更有趣！📚",
-  "Shelf comes to life when a few friends are connected. Adding one takes a moment.": "有几位朋友加入后，Shelf 才真正热闹起来。添加一位只要一会儿。",
-  "Better with friends": "有朋友更好",
-  "Shelf is better with friends": "和朋友一起用 Shelf 更有趣",
-  "We've noticed you've been exploring your Shelf library, but it looks like you haven't connected with many friends yet.": "我们注意到你已经在 Shelf 上逛过自己的书架，但好像还没有添加多少朋友。",
-  "Shelf really comes to life when you can browse, borrow, and lend books within your own circle. Having just a few friends connected makes it much easier to find your next great read or share your own collection.": "当你能在自己的圈子里看书、借书、出借时，Shelf 才真正热闹起来。只要有几位朋友，就更容易找到下一本好书，或分享你的藏书。",
-  "Add your friends": "添加你的朋友",
-  "The quickest way is WhatsApp: get your invite message on the Friends page and send it to 3 friends who love books. They tap the link and press send, and you're connected.": "最快的方式是 WhatsApp：在“朋友”页面获取邀请消息，发给 3 位爱书的朋友。他们点开链接并发送消息，你们就连上了。",
-  "You're receiving this because you recently joined Shelf.": "你收到这封邮件，是因为你最近加入了 Shelf。",
 
   // New loans
   "{lender} lent you \"{bookTitle}\". Let them know it reached you, no account needed.": "{lender} 借给你《{bookTitle}》。告诉对方你收到了，无需账号。",

@@ -18,14 +18,6 @@ export const messages = {
   "the owner": "किताब के मालिक",
 
   // Reading check-in
-  "Finished \"{title}\"? Freeing it up lets your friends borrow it.": "\"{title}\" पूरी हो गई? इसे खाली कर दें, ताकि आपके दोस्त उधार ले सकें।",
-  "Quick check-in": "एक छोटा सवाल",
-  "Still reading this one?": "क्या आप अब भी यह किताब पढ़ रहे हैं?",
-  "You marked this book as <strong>currently reading</strong> a little while ago. If you've finished, freeing it up lets your friends borrow it.": "कुछ समय पहले आपने इस किताब पर <strong>अभी पढ़ रहे हैं</strong> का निशान लगाया था। अगर पूरी हो गई है, तो इसे खाली कर दें, ताकि आपके दोस्त उधार ले सकें।",
-  "Make it available to borrow": "उधार के लिए उपलब्ध करें",
-  "Still reading? No action needed. Just keep enjoying it.": "अब भी पढ़ रहे हैं? कुछ करने की ज़रूरत नहीं। आराम से पढ़ें।",
-  "A friendly check-in from Shelf to keep your library fresh.": "आपकी लाइब्रेरी को अपडेट रखने के लिए Shelf की ओर से एक छोटा संदेश।",
-  "📚 Still reading \"{title}\"?": "📚 क्या आप अब भी \"{title}\" पढ़ रहे हैं?",
 
   // Loan extensions
   "New due date: <strong>{newDate}</strong>": "लौटाने की नई तारीख: <strong>{newDate}</strong>",
@@ -193,32 +185,6 @@ export const messages = {
   "Whenever you get a chance, please return it to {lenderName} or reach out to arrange a little more time. No rush, we just wanted to remind you.": "जब हो सके, इसे {lenderName} को लौटा दें या थोड़ा और समय माँग लें। कोई जल्दी नहीं, हम बस याद दिलाना चाहते थे।",
 
   // Friends
-  "You haven't connected with any friends on Shelf yet. Once you add a few, you'll see the books on their shelves and they'll see yours.": "Shelf पर अभी आपके कोई दोस्त नहीं हैं। कुछ दोस्त जोड़ने पर आप उनकी शेल्फ़ की किताबें देखेंगे और वे आपकी।",
-  "You've got your first friend on Shelf. Nice start! Books get a lot more fun to share once you have a few more people in your circle.": "Shelf पर आपका पहला दोस्त जुड़ गया। बढ़िया शुरुआत! कुछ और लोग जुड़ने पर किताबें साझा करने में और मज़ा आएगा।",
-  "You're on your way! You have {friendCount} friends on Shelf. A handful more and there'll be plenty of books flowing both ways.": "आप सही राह पर हैं! Shelf पर आपके {friendCount} दोस्त हैं। कुछ और जुड़ें, तो दोनों तरफ़ खूब किताबें चलेंगी।",
-  "More friends means more books to borrow and share. Adding one takes seconds.": "जितने ज़्यादा दोस्त, उतनी ज़्यादा किताबें। दोस्त जोड़ने में बस कुछ सेकंड लगते हैं।",
-  "More friends, more books": "ज़्यादा दोस्त, ज़्यादा किताबें",
-  "Add a few more friends": "कुछ और दोस्त जोड़ें",
-  "Adding a friend takes seconds:": "दोस्त जोड़ने में बस कुछ सेकंड लगते हैं:",
-  "Open your <strong>Friends</strong> page.": "अपना <strong>दोस्त</strong> पेज खोलें।",
-  "Under <strong>Invite on WhatsApp</strong>, get your invite message and send it to a friend. An email address works too.": "<strong>WhatsApp पर बुलाएँ</strong> में अपना निमंत्रण संदेश लें और किसी दोस्त को भेजें। ईमेल पता भी चलेगा।",
-  "They tap the link and press send, and you can see each other's books. No app or password needed.": "वे लिंक पर टैप करके संदेश भेज दें, और आप एक-दूसरे की किताबें देख सकेंगे। न ऐप चाहिए, न पासवर्ड।",
-  "Add {count} more friend to reach {goal}, the sweet spot where there's almost always something good to borrow.": "{goal} तक पहुँचने के लिए {count} और दोस्त जोड़ें। इतने दोस्तों के साथ लगभग हमेशा कोई अच्छी किताब मिल जाती है।",
-  "Add {count} more friends to reach {goal}, the sweet spot where there's almost always something good to borrow.": "{goal} तक पहुँचने के लिए {count} और दोस्त जोड़ें। इतने दोस्तों के साथ लगभग हमेशा कोई अच्छी किताब मिल जाती है।",
-  "Add friends": "दोस्त जोड़ें",
-  "You're receiving this because you have fewer than {goal} friends on Shelf.": "आपको यह ईमेल इसलिए मिला क्योंकि Shelf पर आपके {goal} से कम दोस्त हैं।",
-  "Add a friend on Shelf to start sharing books 📚": "Shelf पर एक दोस्त जोड़ें और किताबें साझा करना शुरू करें 📚",
-  "You're {count} friend away from more books to borrow": "बस {count} और दोस्त, और उधार लेने को ज़्यादा किताबें",
-  "You're {count} friends away from more books to borrow": "बस {count} और दोस्त, और उधार लेने को ज़्यादा किताबें",
-  "Shelf is better with friends! 📚": "Shelf दोस्तों के साथ बेहतर है! 📚",
-  "Shelf comes to life when a few friends are connected. Adding one takes a moment.": "कुछ दोस्त जुड़ते ही Shelf में जान आ जाती है। जोड़ने में बस एक पल लगता है।",
-  "Better with friends": "दोस्तों के साथ बेहतर",
-  "Shelf is better with friends": "Shelf दोस्तों के साथ बेहतर है",
-  "We've noticed you've been exploring your Shelf library, but it looks like you haven't connected with many friends yet.": "हमने देखा कि आप Shelf पर अपनी लाइब्रेरी देख रहे हैं, पर लगता है अभी ज़्यादा दोस्त नहीं जुड़े हैं।",
-  "Shelf really comes to life when you can browse, borrow, and lend books within your own circle. Having just a few friends connected makes it much easier to find your next great read or share your own collection.": "Shelf का असली मज़ा तब है जब आप अपने दायरे में किताबें देख, ले और दे सकें। कुछ ही दोस्त जुड़ने पर अगली अच्छी किताब ढूँढना या अपना संग्रह साझा करना कहीं आसान हो जाता है।",
-  "Add your friends": "अपने दोस्त जोड़ें",
-  "The quickest way is WhatsApp: get your invite message on the Friends page and send it to 3 friends who love books. They tap the link and press send, and you're connected.": "सबसे तेज़ तरीका WhatsApp है: दोस्त पेज से अपना निमंत्रण संदेश लें और किताबें पसंद करने वाले 3 दोस्तों को भेजें। वे लिंक पर टैप करके संदेश भेजें, और आप जुड़ गए।",
-  "You're receiving this because you recently joined Shelf.": "आपको यह ईमेल इसलिए मिला क्योंकि आप हाल ही में Shelf से जुड़े हैं।",
 
   // New loans
   "{lender} lent you \"{bookTitle}\". Let them know it reached you, no account needed.": "{lender} ने आपको \"{bookTitle}\" उधार दी। बता दें कि किताब मिल गई, खाते की ज़रूरत नहीं।",

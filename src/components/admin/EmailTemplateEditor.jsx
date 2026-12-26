@@ -3,7 +3,7 @@ import { Loader2, Save, Eye, EyeOff, ChevronDown, ChevronUp, Mail, Play } from "
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import {
-  renderEmail, paragraph, subheading, list, bookCard, sectionTitle, signoff,
+  renderEmail, paragraph, subheading, list, bookCard, sectionTitle,
 } from "../../../functions/shared/emailLayout.ts";
 import { rich, t } from "@/i18n";
 
@@ -84,23 +84,6 @@ const WEEKLY_UPDATE_HTML = renderEmail({
   footerNote: "You're receiving this because you have friends on Shelf. Sent every Monday.",
 });
 
-// Used by sendFriendsReminder (via sendTemplatedEmail) about a week after sign-up.
-const FRIENDS_ONBOARDING_HTML = renderEmail({
-  appUrl: "{{app_url}}",
-  preheader: "Shelf comes to life when a few friends are connected. Adding one takes a moment.",
-  eyebrow: "Better with friends",
-  heading: "Shelf is better with friends",
-  bodyHtml:
-    paragraph("Hi {{recipient_name}},") +
-    paragraph("We've noticed you've been exploring your Shelf library, but it looks like you haven't connected with many friends yet.") +
-    paragraph("Shelf really comes to life when you can browse, borrow, and lend books within your own circle. Having just a few friends connected makes it much easier to find your next great read or share your own collection."),
-  cta: { label: "Add your friends", url: "{{app_url}}/friends" },
-  afterCtaHtml:
-    paragraph("The quickest way is WhatsApp: get your invite message on the Friends page and send it to 3 friends who love books. They tap the link and press send, and you're connected.", { margin: "16px 0 0" }) +
-    signoff("Happy reading,"),
-  footerNote: "You're receiving this because you recently joined Shelf.",
-});
-
 const DEFAULT_TEMPLATES = [
   {
     key: "welcome",
@@ -142,14 +125,6 @@ const DEFAULT_TEMPLATES = [
     subject: "📚 Your weekly shelf update from friends",
     html_body: WEEKLY_UPDATE_HTML,
     _isAutomated: true,
-  },
-  {
-    key: "friends_onboarding_reminder",
-    name: t("Friends Onboarding Reminder"),
-    description: t("Sent about a week after sign-up to users with fewer than 3 friends (sendFriendsReminder)."),
-    variables: ["{{recipient_name}}", "{{app_url}}"],
-    subject: "Shelf is better with friends! 📚",
-    html_body: FRIENDS_ONBOARDING_HTML,
   },
 ];
 

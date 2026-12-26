@@ -18,14 +18,6 @@ export const messages = {
   "the owner": "die Person, der das Buch gehört,",
 
   // Reading check-in
-  "Finished \"{title}\"? Freeing it up lets your friends borrow it.": "„{title}“ ausgelesen? Gib es frei, damit deine Freunde es ausleihen können.",
-  "Quick check-in": "Kurze Frage",
-  "Still reading this one?": "Liest du das noch?",
-  "You marked this book as <strong>currently reading</strong> a little while ago. If you've finished, freeing it up lets your friends borrow it.": "Vor einer Weile hast du dieses Buch als <strong>lese ich gerade</strong> markiert. Wenn du fertig bist, gib es frei, damit deine Freunde es ausleihen können.",
-  "Make it available to borrow": "Zum Ausleihen freigeben",
-  "Still reading? No action needed. Just keep enjoying it.": "Liest du noch? Dann musst du nichts tun. Lies einfach in Ruhe weiter.",
-  "A friendly check-in from Shelf to keep your library fresh.": "Eine kleine Nachfrage von Shelf, damit deine Bibliothek aktuell bleibt.",
-  "📚 Still reading \"{title}\"?": "📚 Liest du „{title}“ noch?",
 
   // Loan extensions
   "New due date: <strong>{newDate}</strong>": "Neuer Rückgabetermin: <strong>{newDate}</strong>",
@@ -193,32 +185,6 @@ export const messages = {
   "Whenever you get a chance, please return it to {lenderName} or reach out to arrange a little more time. No rush, we just wanted to remind you.": "Gib es {lenderName} zurück, wenn es dir passt, oder bitte um etwas mehr Zeit. Es eilt nicht, wir wollten nur daran erinnern.",
 
   // Friends
-  "You haven't connected with any friends on Shelf yet. Once you add a few, you'll see the books on their shelves and they'll see yours.": "Du bist auf Shelf noch mit niemandem befreundet. Sobald du ein paar Freunde hinzufügst, siehst du ihre Bücher und sie sehen deine.",
-  "You've got your first friend on Shelf. Nice start! Books get a lot more fun to share once you have a few more people in your circle.": "Dein erster Kontakt auf Shelf ist da. Guter Anfang! Mit ein paar Leuten mehr macht das Bücherteilen noch viel mehr Spaß.",
-  "You're on your way! You have {friendCount} friends on Shelf. A handful more and there'll be plenty of books flowing both ways.": "Du bist auf einem guten Weg! Du hast {friendCount} Freunde auf Shelf. Noch ein paar mehr, und die Bücher wandern fleißig hin und her.",
-  "More friends means more books to borrow and share. Adding one takes seconds.": "Mehr Freunde heißt mehr Bücher zum Ausleihen und Teilen. Jemanden hinzuzufügen dauert nur Sekunden.",
-  "More friends, more books": "Mehr Freunde, mehr Bücher",
-  "Add a few more friends": "Füge noch ein paar Freunde hinzu",
-  "Adding a friend takes seconds:": "Freunde hinzuzufügen dauert nur Sekunden:",
-  "Open your <strong>Friends</strong> page.": "Öffne deine Seite <strong>Freunde</strong>.",
-  "Under <strong>Invite on WhatsApp</strong>, get your invite message and send it to a friend. An email address works too.": "Unter <strong>Auf WhatsApp einladen</strong> bekommst du deine Einladungsnachricht. Schick sie an Freunde. Eine E-Mail-Adresse geht auch.",
-  "They tap the link and press send, and you can see each other's books. No app or password needed.": "Sie tippen auf den Link und senden die Nachricht, und ihr seht gegenseitig eure Bücher. Ohne App und ohne Passwort.",
-  "Add {count} more friend to reach {goal}, the sweet spot where there's almost always something good to borrow.": "Füge noch {count} Person hinzu, dann hast du {goal} Freunde. Ab da gibt es fast immer etwas Gutes zum Ausleihen.",
-  "Add {count} more friends to reach {goal}, the sweet spot where there's almost always something good to borrow.": "Füge noch {count} Leute hinzu, dann hast du {goal} Freunde. Ab da gibt es fast immer etwas Gutes zum Ausleihen.",
-  "Add friends": "Freunde hinzufügen",
-  "You're receiving this because you have fewer than {goal} friends on Shelf.": "Du bekommst diese E-Mail, weil du auf Shelf weniger als {goal} Freunde hast.",
-  "Add a friend on Shelf to start sharing books 📚": "Füge Freunde auf Shelf hinzu und teilt eure Bücher 📚",
-  "You're {count} friend away from more books to borrow": "Nur noch {count} Person bis zu mehr Büchern zum Ausleihen",
-  "You're {count} friends away from more books to borrow": "Nur noch {count} Leute bis zu mehr Büchern zum Ausleihen",
-  "Shelf is better with friends! 📚": "Shelf macht mit Freunden mehr Spaß! 📚",
-  "Shelf comes to life when a few friends are connected. Adding one takes a moment.": "Mit ein paar Freunden wird Shelf lebendig. Jemanden hinzuzufügen dauert nur einen Moment.",
-  "Better with friends": "Mit Freunden ist es schöner",
-  "Shelf is better with friends": "Shelf macht mit Freunden mehr Spaß",
-  "We've noticed you've been exploring your Shelf library, but it looks like you haven't connected with many friends yet.": "Du hast dich schon in deiner Shelf-Bibliothek umgesehen, bist aber anscheinend noch nicht mit vielen Freunden verbunden.",
-  "Shelf really comes to life when you can browse, borrow, and lend books within your own circle. Having just a few friends connected makes it much easier to find your next great read or share your own collection.": "Richtig lebendig wird Shelf, wenn du im eigenen Kreis stöbern, ausleihen und verleihen kannst. Schon mit ein paar Freunden findest du viel leichter dein nächstes gutes Buch und kannst deine eigenen teilen.",
-  "Add your friends": "Füge deine Freunde hinzu",
-  "The quickest way is WhatsApp: get your invite message on the Friends page and send it to 3 friends who love books. They tap the link and press send, and you're connected.": "Am schnellsten geht es über WhatsApp: Hol dir auf der Seite „Freunde“ deine Einladungsnachricht und schick sie an 3 Freunde, die Bücher lieben. Sie tippen auf den Link, senden die Nachricht, und ihr seid verbunden.",
-  "You're receiving this because you recently joined Shelf.": "Du bekommst diese E-Mail, weil du seit Kurzem bei Shelf bist.",
 
   // New loans
   "{lender} lent you \"{bookTitle}\". Let them know it reached you, no account needed.": "{lender} hat dir „{bookTitle}“ geliehen. Sag Bescheid, dass es angekommen ist, ganz ohne Konto.",

@@ -25,18 +25,6 @@
       "schedule": "0 6 * * *"
     },
     {
-      "path": "/api/cron/reading-checkin",
-      "schedule": "0 6 1 * *"
-    },
-    {
-      "path": "/api/cron/add-friends-nudge",
-      "schedule": "0 4 1 * *"
-    },
-    {
-      "path": "/api/cron/friends-reminder",
-      "schedule": "0 7 * * *"
-    },
-    {
       "path": "/api/cron/overdue",
       "schedule": "0 7 * * *"
     },

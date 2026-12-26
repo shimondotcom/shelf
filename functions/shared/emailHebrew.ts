@@ -36,14 +36,6 @@ export const messages = {
   "None this week.": "לא היו השבוע.",
 
   // Reading check-in
-  "Finished \"{title}\"? Freeing it up lets your friends borrow it.": "סיימתם את \"{title}\"? אם תפנו אותו, החברים שלכם יוכלו לקחת אותו.",
-  "Quick check-in": "בדיקה קצרה",
-  "Still reading this one?": "עדיין קוראים את הספר הזה?",
-  "You marked this book as <strong>currently reading</strong> a little while ago. If you've finished, freeing it up lets your friends borrow it.": "לפני זמן מה סימנתם שאתם <strong>קוראים עכשיו</strong> את הספר הזה. אם סיימתם, פנו אותו כדי שהחברים שלכם יוכלו לקחת אותו.",
-  "Make it available to borrow": "לפתוח את הספר להשאלה",
-  "Still reading? No action needed. Just keep enjoying it.": "עדיין קוראים? אין צורך לעשות כלום. המשיכו ליהנות.",
-  "A friendly check-in from Shelf to keep your library fresh.": "תזכורת ידידותית מ-Shelf כדי שהספרייה שלכם תישאר מעודכנת.",
-  "📚 Still reading \"{title}\"?": "📚 עדיין קוראים את \"{title}\"?",
 
   // Loan extensions
   "New due date: <strong>{newDate}</strong>": "תאריך ההחזרה החדש: <strong>{newDate}</strong>",
@@ -211,32 +203,6 @@ export const messages = {
   "Whenever you get a chance, please return it to {lenderName} or reach out to arrange a little more time. No rush, we just wanted to remind you.": "כשתוכלו, החזירו אותו ל{lenderName} או צרו קשר כדי לתאם עוד קצת זמן. לא דחוף, רק רצינו להזכיר.",
 
   // Friends
-  "You haven't connected with any friends on Shelf yet. Once you add a few, you'll see the books on their shelves and they'll see yours.": "עוד לא התחברתם לחברים ב-Shelf. אחרי שתוסיפו כמה, תראו את הספרים על המדפים שלהם והם יראו את שלכם.",
-  "You've got your first friend on Shelf. Nice start! Books get a lot more fun to share once you have a few more people in your circle.": "יש לכם חבר/ה ראשון/ה ב-Shelf. התחלה יפה! הרבה יותר כיף לשתף ספרים כשיש עוד כמה אנשים במעגל שלכם.",
-  "You're on your way! You have {friendCount} friends on Shelf. A handful more and there'll be plenty of books flowing both ways.": "אתם בדרך הנכונה! יש לכם {friendCount} חברים ב-Shelf. עוד כמה, והרבה ספרים יעברו בין המדפים.",
-  "More friends means more books to borrow and share. Adding one takes seconds.": "יותר חברים, יותר ספרים לשאול ולשתף. ההוספה לוקחת שניות.",
-  "More friends, more books": "יותר חברים, יותר ספרים",
-  "Add a few more friends": "הוסיפו עוד כמה חברים",
-  "Adding a friend takes seconds:": "הוספת חברים לוקחת שניות:",
-  "Open your <strong>Friends</strong> page.": "פתחו את עמוד <strong>החברים</strong>.",
-  "Under <strong>Invite on WhatsApp</strong>, get your invite message and send it to a friend. An email address works too.": "תחת <strong>הזמנה בוואטסאפ</strong>, קבלו את הודעת ההזמנה ושלחו אותה לחברים. אפשר גם להוסיף לפי כתובת אימייל.",
-  "They tap the link and press send, and you can see each other's books. No app or password needed.": "הם לוחצים על הקישור ושולחים את ההודעה, ואתם רואים זה את הספרים של זה. בלי אפליקציה ובלי סיסמה.",
-  "Add {count} more friend to reach {goal}, the sweet spot where there's almost always something good to borrow.": "הוסיפו עוד חבר/ה כדי להגיע ל{goal}, המספר שבו כמעט תמיד יש משהו טוב לשאול.",
-  "Add {count} more friends to reach {goal}, the sweet spot where there's almost always something good to borrow.": "הוסיפו עוד {count} חברים כדי להגיע ל{goal}, המספר שבו כמעט תמיד יש משהו טוב לשאול.",
-  "Add friends": "הוספת חברים",
-  "You're receiving this because you have fewer than {goal} friends on Shelf.": "קיבלתם את האימייל הזה כי יש לכם פחות מ{goal} חברים ב-Shelf.",
-  "Add a friend on Shelf to start sharing books 📚": "הוסיפו חבר/ה ב-Shelf והתחילו לשתף ספרים 📚",
-  "You're {count} friend away from more books to borrow": "עוד חבר/ה אחד/ת ויהיו לכם יותר ספרים לשאול",
-  "You're {count} friends away from more books to borrow": "עוד {count} חברים ויהיו לכם יותר ספרים לשאול",
-  "Shelf is better with friends! 📚": "יותר כיף ב-Shelf עם חברים! 📚",
-  "Shelf comes to life when a few friends are connected. Adding one takes a moment.": "הכול מתעורר לחיים ב-Shelf כשיש כמה חברים מחוברים. ההוספה לוקחת רגע.",
-  "Better with friends": "יותר כיף עם חברים",
-  "Shelf is better with friends": "יותר כיף ב-Shelf עם חברים",
-  "We've noticed you've been exploring your Shelf library, but it looks like you haven't connected with many friends yet.": "ראינו שהתחלתם להכיר את הספרייה שלכם ב-Shelf, אבל נראה שעוד לא התחברתם להרבה חברים.",
-  "Shelf really comes to life when you can browse, borrow, and lend books within your own circle. Having just a few friends connected makes it much easier to find your next great read or share your own collection.": "Shelf מתעורר לחיים כשאפשר לראות, לקחת ולהשאיל ספרים בתוך המעגל שלכם. מספיק שכמה חברים מחוברים, והרבה יותר קל למצוא את הספר הבא או לשתף את האוסף שלכם.",
-  "Add your friends": "הוספת החברים שלכם",
-  "The quickest way is WhatsApp: get your invite message on the Friends page and send it to 3 friends who love books. They tap the link and press send, and you're connected.": "הדרך הכי מהירה היא וואטסאפ: קבלו את הודעת ההזמנה בעמוד החברים ושלחו אותה ל-3 חברים שאוהבים ספרים. הם לוחצים על הקישור ושולחים את ההודעה, ואתם מחוברים.",
-  "You're receiving this because you recently joined Shelf.": "קיבלתם את האימייל הזה כי הצטרפתם לאחרונה ל-Shelf.",
 
   // New loans
   "{lender} lent you \"{bookTitle}\". Let them know it reached you, no account needed.": "קיבלתם את \"{bookTitle}\" בהשאלה מ{lender}. אשרו שהספר הגיע אליכם, גם בלי חשבון.",

@@ -18,14 +18,6 @@ export const messages = {
   "the owner": "صاحب الكتاب",
 
   // Reading check-in
-  "Finished \"{title}\"? Freeing it up lets your friends borrow it.": "هل أنهيت \"{title}\"؟ أتِحه ليتمكن أصدقاؤك من استعارته.",
-  "Quick check-in": "سؤال سريع",
-  "Still reading this one?": "هل ما زلت تقرأ هذا الكتاب؟",
-  "You marked this book as <strong>currently reading</strong> a little while ago. If you've finished, freeing it up lets your friends borrow it.": "قبل فترة وضعت على هذا الكتاب علامة <strong>أقرأه الآن</strong>. إن أنهيته، فأتِحه ليتمكن أصدقاؤك من استعارته.",
-  "Make it available to borrow": "إتاحته للإعارة",
-  "Still reading? No action needed. Just keep enjoying it.": "ما زلت تقرأ؟ لا حاجة إلى أي إجراء. استمتع به.",
-  "A friendly check-in from Shelf to keep your library fresh.": "تذكير ودّي من Shelf لتبقى مكتبتك محدّثة.",
-  "📚 Still reading \"{title}\"?": "📚 هل ما زلت تقرأ \"{title}\"؟",
 
   // Loan extensions
   "New due date: <strong>{newDate}</strong>": "موعد الإرجاع الجديد: <strong>{newDate}</strong>",
@@ -193,32 +185,6 @@ export const messages = {
   "Whenever you get a chance, please return it to {lenderName} or reach out to arrange a little more time. No rush, we just wanted to remind you.": "عندما تتمكن، أعِده إلى {lenderName} أو تواصل للاتفاق على وقت أطول قليلًا. لا داعي للعجلة، أردنا التذكير فقط.",
 
   // Friends
-  "You haven't connected with any friends on Shelf yet. Once you add a few, you'll see the books on their shelves and they'll see yours.": "ليس لديك أصدقاء على Shelf بعد. عندما تضيف بعضهم، سترى الكتب على رفوفهم وسيرون كتبك.",
-  "You've got your first friend on Shelf. Nice start! Books get a lot more fun to share once you have a few more people in your circle.": "لديك أول صديق على Shelf. بداية جميلة! تصبح مشاركة الكتب أمتع بكثير مع بضعة أشخاص آخرين في دائرتك.",
-  "You're on your way! You have {friendCount} friends on Shelf. A handful more and there'll be plenty of books flowing both ways.": "أنت على الطريق الصحيح! عدد أصدقائك على Shelf: {friendCount}. مع بضعة آخرين ستتنقل كتب كثيرة بينكم.",
-  "More friends means more books to borrow and share. Adding one takes seconds.": "أصدقاء أكثر يعني كتبًا أكثر للاستعارة والمشاركة. الإضافة تستغرق ثواني.",
-  "More friends, more books": "أصدقاء أكثر، كتب أكثر",
-  "Add a few more friends": "أضف بضعة أصدقاء آخرين",
-  "Adding a friend takes seconds:": "إضافة صديق تستغرق ثواني:",
-  "Open your <strong>Friends</strong> page.": "افتح صفحة <strong>الأصدقاء</strong>.",
-  "Under <strong>Invite on WhatsApp</strong>, get your invite message and send it to a friend. An email address works too.": "تحت <strong>الدعوة عبر WhatsApp</strong>، خذ رسالة الدعوة وأرسلها إلى صديق. يمكنك أيضًا استخدام عنوان بريد إلكتروني.",
-  "They tap the link and press send, and you can see each other's books. No app or password needed.": "يضغط على الرابط ويرسل الرسالة، فيرى كل منكما كتب الآخر. لا حاجة إلى تطبيق أو كلمة مرور.",
-  "Add {count} more friend to reach {goal}, the sweet spot where there's almost always something good to borrow.": "أضف صديقًا واحدًا لتصل إلى {goal}، العدد المثالي لتجد دائمًا تقريبًا كتابًا جيدًا تستعيره.",
-  "Add {count} more friends to reach {goal}, the sweet spot where there's almost always something good to borrow.": { other: "أضف {count} صديق آخر لتصل إلى {goal}، العدد المثالي لتجد دائمًا تقريبًا كتابًا جيدًا تستعيره.", two: "أضف صديقين آخرين لتصل إلى {goal}، العدد المثالي لتجد دائمًا تقريبًا كتابًا جيدًا تستعيره.", few: "أضف {count} أصدقاء آخرين لتصل إلى {goal}، العدد المثالي لتجد دائمًا تقريبًا كتابًا جيدًا تستعيره.", many: "أضف {count} صديقًا آخر لتصل إلى {goal}، العدد المثالي لتجد دائمًا تقريبًا كتابًا جيدًا تستعيره." },
-  "Add friends": "إضافة أصدقاء",
-  "You're receiving this because you have fewer than {goal} friends on Shelf.": "وصلك هذا البريد لأن عدد أصدقائك على Shelf أقل من {goal}.",
-  "Add a friend on Shelf to start sharing books 📚": "أضف صديقًا على Shelf وابدأ مشاركة الكتب 📚",
-  "You're {count} friend away from more books to borrow": "يفصلك صديق واحد عن كتب أكثر للاستعارة",
-  "You're {count} friends away from more books to borrow": { other: "يفصلك {count} صديق عن كتب أكثر للاستعارة", two: "يفصلك صديقان عن كتب أكثر للاستعارة", few: "يفصلك {count} أصدقاء عن كتب أكثر للاستعارة", many: "يفصلك {count} صديقًا عن كتب أكثر للاستعارة" },
-  "Shelf is better with friends! 📚": "Shelf أجمل مع الأصدقاء! 📚",
-  "Shelf comes to life when a few friends are connected. Adding one takes a moment.": "تدبّ الحياة في Shelf عندما يتصل بضعة أصدقاء. الإضافة تستغرق لحظة.",
-  "Better with friends": "أجمل مع الأصدقاء",
-  "Shelf is better with friends": "Shelf أجمل مع الأصدقاء",
-  "We've noticed you've been exploring your Shelf library, but it looks like you haven't connected with many friends yet.": "لاحظنا أنك تستكشف مكتبتك على Shelf، لكن يبدو أنك لم تتصل بعد بكثير من الأصدقاء.",
-  "Shelf really comes to life when you can browse, borrow, and lend books within your own circle. Having just a few friends connected makes it much easier to find your next great read or share your own collection.": "تدبّ الحياة حقًا في Shelf عندما تتصفح الكتب وتستعيرها وتعيرها داخل دائرتك. بضعة أصدقاء فقط يجعلون العثور على كتابك التالي أو مشاركة مجموعتك أسهل بكثير.",
-  "Add your friends": "أضف أصدقاءك",
-  "The quickest way is WhatsApp: get your invite message on the Friends page and send it to 3 friends who love books. They tap the link and press send, and you're connected.": "أسرع طريقة هي WhatsApp: خذ رسالة الدعوة من صفحة الأصدقاء وأرسلها إلى 3 أصدقاء يحبون الكتب. يضغطون على الرابط ويرسلون الرسالة، فيتم الاتصال بينكم.",
-  "You're receiving this because you recently joined Shelf.": "وصلك هذا البريد لأنك انضممت حديثًا إلى Shelf.",
 
   // New loans
   "{lender} lent you \"{bookTitle}\". Let them know it reached you, no account needed.": "أعارك {lender} كتاب \"{bookTitle}\". أكّد وصوله إليك، دون حساب.",

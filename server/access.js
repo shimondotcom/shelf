@@ -1,8 +1,8 @@
 // Functions that must never be called from a browser. They don't check the caller
 // themselves, so only cron, the DB hook and other server functions can run them.
 export const INTERNAL_ONLY = new Set([
-  'checkPersonalBookStatus', 'notifyWaitlist', 'sendDueSoonReminders', 'sendDueTodayReminders',
-  'sendFewFriendsNudge', 'sendFriendsReminder', 'sendGuestLoanInvite', 'sendLateReminders',
+  'notifyWaitlist', 'sendDueSoonReminders', 'sendDueTodayReminders',
+  'sendGuestLoanInvite', 'sendLateReminders',
   'sendLoanConfirmations', 'sendNewBooksNotification', 'sendOverdueReminders', 'sendTemplatedEmail',
   'sendWeeklyDigest', 'sendDeweyReport', 'chargeDeposits', 'sendWishAlerts',
   'sendReadingNudges', 'sendReadingWeek', 'sendAfterShabbat', 'sendRequestReminders', 'sendGroupJoins', 'sendShelfInviteEmail', 'notifyWaitlistNext', 'extractBooksFromShelf',
@@ -20,9 +20,6 @@ export const CRON_JOBS = {
   'due-soon': 'sendDueSoonReminders',
   'late': 'sendLateReminders',
   'due-today': 'sendDueTodayReminders',
-  'friends-reminder': 'sendFriendsReminder',
-  'reading-checkin': 'checkPersonalBookStatus',
-  'add-friends-nudge': 'sendFewFriendsNudge',
   'overdue': 'sendOverdueReminders',
   'weekly-digest': 'sendWeeklyDigest',
   'dewey-report': 'sendDeweyReport',
