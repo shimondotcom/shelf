@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Inbox, Loader2, Check, X, Mail, Phone, MessageCircle, BookCheck, ShieldCheck } from "lucide-react";
+import { Inbox, Loader2, Check, X, Mail, Phone, MessageCircle, BookCheck, ChevronDown, ShieldCheck } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import EmptyNote from "@/components/EmptyNote";
@@ -13,6 +13,8 @@ import { personName, shownEmail } from "@/lib/personName";
 
 // Owner view of pending borrow requests — approve (checks the book out) or decline.
 // With `title` it brings its own heading, and shows nothing at all when no one is waiting.
+// On phones each request is one row that opens when tapped; on the Lending page, the ones
+// waiting for an answer start open.
 export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount = 0, title }) {
   const [requests, setRequests] = useRemembered("borrow-requests", []);
   // Only show the spinner when the dashboard already knows there are pending
@@ -26,6 +28,8 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
   const [friends, setFriends] = useState(null);
   const [askingId, setAskingId] = useState(null);
   const [amount, setAmount] = useState("");
+  // Rows opened or closed by hand on a phone, by request id.
+  const [toggled, setToggled] = useState({});
 
   useEffect(() => {
     if (ownerEmail) {
@@ -84,6 +88,8 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
       if (action === "approve") {
         if (deposit) await loadDeposits();
         setAskingId(null);
+        // Arranging the handover comes next, so the row stays open.
+        setToggled((all) => ({ ...all, [request.id]: true }));
         // Approved requests stay in the list, awaiting handover.
         setRequests(requests.map((r) => (r.id === request.id ? { ...r, status: "approved" } : r)));
       } else {
@@ -124,24 +130,47 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
         const deposit = found?.status === "cancelled" ? null : found;
         const waitingForCard = deposit?.status === "requested";
         const canAsk = r.status === "pending" && deposits && !deposits.friends.has((r.requester_email || "").toLowerCase());
+        const open = toggled[r.id] ?? (!title && r.status === "pending");
+        const name = personName(r.requester_name, r.requester_email);
         return (
-        <div key={r.id} className="flex items-start gap-3 p-4 border border-border rounded-xl bg-card">
-          <div className="w-9 h-9 rounded-full bg-purple-100 flex items-center justify-center shrink-0">
+        <div key={r.id} className="min-w-0 border border-border rounded-xl bg-card md:flex md:items-start md:gap-3 md:p-4">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={`request-${r.id}`}
+            onClick={() => setToggled((all) => ({ ...all, [r.id]: !open }))}
+            className="md:hidden flex w-full items-center gap-3 rounded-xl px-4 py-3 text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Inbox className="w-5 h-5 shrink-0 text-primary" />
+            <span className="flex-1 min-w-0">
+              <span className="flex text-sm font-medium leading-snug"><bdi className={open ? "" : "truncate"}>{r.book_title}</bdi></span>
+              <span className="block mt-0.5 text-xs text-muted-foreground">
+                <bdi>{name}</bdi> · {r.status === "pending"
+                  ? <span className="font-medium text-clay">{t("Waiting for your answer")}</span>
+                  : t("Approved, not lent yet")}
+              </span>
+            </span>
+            <ChevronDown className={`w-4 h-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+          </button>
+          <div className="hidden md:flex w-9 h-9 rounded-full bg-purple-100 items-center justify-center shrink-0">
             <Inbox className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium leading-snug">{personName(r.requester_name, r.requester_email)}</p>
-            {shownEmail(r.requester_email) && (
-              <p className="text-xs text-muted-foreground truncate">{r.requester_email}</p>
-            )}
-            {r.requester_phone && (
-              <p className="text-xs text-muted-foreground truncate">
-                {r.requester_phone_type === "whatsapp" ? "💬 " : "📞 "}{r.requester_phone}
+          <div id={`request-${r.id}`} className={`${open ? "px-4 pb-4" : "hidden"} md:block md:p-0 md:flex-1 min-w-0`}>
+            {/* On phones the row above already says who and what, and the buttons below reach them. */}
+            <div className="hidden md:block">
+              <p className="text-sm font-medium leading-snug">{name}</p>
+              {shownEmail(r.requester_email) && (
+                <p className="text-xs text-muted-foreground truncate">{r.requester_email}</p>
+              )}
+              {r.requester_phone && (
+                <p className="text-xs text-muted-foreground truncate">
+                  {r.requester_phone_type === "whatsapp" ? "💬 " : "📞 "}{r.requester_phone}
+                </p>
+              )}
+              <p className="text-sm text-muted-foreground">
+                {rich("wants to borrow <0>\"{bookTitle}\"</0>", { bookTitle: r.book_title }, [<span className="font-medium text-foreground" />])}
               </p>
-            )}
-            <p className="text-sm text-muted-foreground">
-              {rich("wants to borrow <0>\"{bookTitle}\"</0>", { bookTitle: r.book_title }, [<span className="font-medium text-foreground" />])}
-            </p>
+            </div>
             {r.status === "approved" && deposit && (
               <Link to={`/deposit/${deposit.id}`} className="inline-flex items-center gap-1 mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
                 <ShieldCheck className="w-3 h-3" />
@@ -151,7 +180,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
               </Link>
             )}
             {r.status === "approved" && !deposit && (
-              <span className="inline-block mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
+              <span className="hidden md:inline-block mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
                 {t("✓ Approved — mark as lent when you hand it over")}
               </span>
             )}
@@ -159,7 +188,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
               <HandoverPlan
                 request={r}
                 role="lender"
-                name={personName(r.requester_name, r.requester_email)}
+                name={name}
                 stranger={!!friends && !friends.has((r.requester_email || "").toLowerCase())}
                 onChange={(handover) => setRequests((all) => all.map((x) => (x.id === r.id ? { ...x, handover } : x)))}
               />
@@ -228,7 +257,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                 variant="outline"
                 onClick={() => setDecliningRequest(r)}
                 disabled={actingId === r.id}
-                className="gap-1 flex-1 sm:flex-none"
+                className="gap-1 flex-1 sm:flex-none max-md:border-transparent max-md:bg-transparent max-md:text-muted-foreground"
               >
                 <X className="w-3.5 h-3.5" /> {r.status === "approved" ? t("Cancel") : t("Decline")}
               </Button>
@@ -239,7 +268,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                 onSubmit={(e) => { e.preventDefault(); respond(r, "approve", { deposit: Number(amount) }); }}
               >
                 <p className="text-xs text-muted-foreground">
-                  {t("You aren't friends with {name} yet. They save a card before you hand the book over, and it's charged only if the book never comes back.", { name: personName(r.requester_name, r.requester_email) })}
+                  {t("You aren't friends with {name} yet. They save a card before you hand the book over, and it's charged only if the book never comes back.", { name })}
                 </p>
                 <div className="flex items-center gap-2">
                   <span className="text-sm">{deposits.terms.symbol}</span>
@@ -269,8 +298,8 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
 
   if (!title) return list;
   return (
-    <section className="mb-10 space-y-3">
-      <h2 className="font-fraunces text-2xl font-medium">{title}</h2>
+    <section className="mb-6 md:mb-10 md:space-y-3">
+      <h2 className="sr-only md:not-sr-only font-fraunces md:text-2xl md:font-medium">{title}</h2>
       {list}
     </section>
   );
