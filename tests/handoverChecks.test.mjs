@@ -153,6 +153,21 @@ test('a plain yes, "not yet" and the buttons are answers', async () => {
   assert.deepEqual(other.done, []);
 });
 
+test('"Yes, I did" and "No, I didn\'t", the ways people really write it', async () => {
+  const seen = {};
+  for (const [said, done] of [
+    ['Yes, I did', 'lent'], ['yes i did!', 'lent'], ['Yes I did, thank you', 'lent'], ['I did', 'lent'], ['Yes, I picked it up', 'lent'], ['כן, אספתי', 'lent'],
+    ["No, I didn't", 'not_yet'], ['No, I didn\u2019t', 'not_yet'], ['no i didnt', 'not_yet'], ["I didn't", 'not_yet'], ["No, I didn't pick it up yet", 'not_yet'], ["I haven't yet", 'not_yet'], ["Haven't picked it up", 'not_yet'], ['Nope, tomorrow', 'not_yet'], ['לא, עוד לא', 'not_yet'], ['לא אספתי', 'not_yet'],
+  ]) {
+    const c = chat('borrower');
+    const reply = await c.send(said);
+    seen[said] = c.done.join();
+    if (done === 'not_yet' && c.done[0] === 'not_yet' && /^[A-Z]/i.test(said)) assert.match(reply, /^No problem\. Tell me when you have Six Days/, said);
+    assert.ok(c.done.length < 2, said);
+  }
+  assert.deepEqual(Object.entries(seen).filter(([k, v]) => v !== (/^(yes|i did$|כן)/i.test(k) ? 'lent' : 'not_yet')), []);
+});
+
 test('"I picked it up" in their own words, without being asked', async () => {
   const c = chat('borrower', false);
   assert.match(await c.send('I got the book from Dana', '', { intent: 'picked_up', person: 'Dana' }), /^Shall I tell Dana that you have Six Days now\?/);
