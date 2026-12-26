@@ -21,7 +21,7 @@ export const MOST_PLANS = 12; // messages about one book, back and forth
 
 // One line, because WhatsApp doesn't take line breaks inside a message with buttons.
 export const planText = (text) => String(text || "").split(/\s*\n\s*/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean)
-  .reduce((all, line) => (all ? `${all}${/[.,:;!?،。，]$/.test(all) ? "" : ","} ${line}` : line), "").slice(0, MOST_TEXT);
+  .reduce((all, line) => (all ? `${all}${/[.,:;!?،。，।]$/.test(all) ? "" : ","} ${line}` : line), "").slice(0, MOST_TEXT);
 
 export const roleIn = (request, email) =>
   normEmail(request.owner_email) === normEmail(email) ? "lender" : normEmail(request.requester_email) === normEmail(email) ? "borrower" : null;

@@ -4,7 +4,7 @@ const KEEP_DAYS = 30;
 const DRAFT_HOURS = 24;
 const MOST_TEXT = 500;
 const MOST_PLANS = 12;
-const planText = (text) => String(text || "").split(/\s*\n\s*/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean).reduce((all, line) => all ? `${all}${/[.,:;!?،。，]$/.test(all) ? "" : ","} ${line}` : line, "").slice(0, MOST_TEXT);
+const planText = (text) => String(text || "").split(/\s*\n\s*/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean).reduce((all, line) => all ? `${all}${/[.,:;!?،。，।]$/.test(all) ? "" : ","} ${line}` : line, "").slice(0, MOST_TEXT);
 const roleIn = (request, email) => normEmail(request.owner_email) === normEmail(email) ? "lender" : normEmail(request.requester_email) === normEmail(email) ? "borrower" : null;
 const canPickUp = (request, email) => request.status === "approved" && normEmail(request.requester_email) === normEmail(email);
 const arranged = (request) => request.handover?.how === "pickup" || !!request.handover?.agreed;

@@ -454,6 +454,8 @@ export const HE = {
   "Only {name} gets it, and I'll remember it for next time. Ask me to forget it any time.": "רק {name} יקבל/תקבל את זה, ואזכור את זה לפעם הבאה. אפשר לבקש ממני לשכוח בכל רגע.",
   "It's the place you used last time, and only {name} gets it.": "זה המקום מהפעם הקודמת, ורק {name} יקבל/תקבל את זה.",
   "✓ I've forgotten your pickup address.": "✓ שכחתי את כתובת האיסוף שלכם.",
+  "At my place.": "אצלי בבית.",
+  "Shall I tell {name} that {title} is ready to pick up at your place? Reply yes or no. If there's anything they need to know, like where you'll leave it or a door code, write it and I'll add it.": "לכתוב ל{name} שהספר {title} מחכה לאיסוף אצלכם בבית? ענו כן או לא. אם צריך להוסיף משהו, כמו איפה תשאירו אותו או קוד לדלת, כתבו לי ואוסיף.",
   "No problem. Tell me when you have {title}, and I'll let {name} know.": "אין בעיה. כתבו לי כשהספר {title} אצלכם, ואעדכן את {name}.",
   "No problem. Tell me once {name} has {title}, and I'll mark it as lent.": "אין בעיה. כתבו לי כשהספר {title} יהיה אצל {name}, ואסמן אותו כמושאל.",
   "Shall I tell {name} that you have {title} now? Reply yes or no.": "לעדכן את {name} שהספר {title} אצלכם עכשיו? ענו כן או לא.",

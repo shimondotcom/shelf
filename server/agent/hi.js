@@ -454,6 +454,8 @@ export const HI = {
   "Only {name} gets it, and I'll remember it for next time. Ask me to forget it any time.": "यह सिर्फ़ {name} को मिलेगा, और अगली बार के लिए मैं इसे याद रखूँगा। आप कभी भी मुझसे इसे भूलने को कह सकते हैं।",
   "It's the place you used last time, and only {name} gets it.": "यह वही जगह है जो आपने पिछली बार दी थी, और यह सिर्फ़ {name} को मिलेगा।",
   "✓ I've forgotten your pickup address.": "✓ मैं आपका पिकअप का पता भूल गया।",
+  "At my place.": "मेरे घर पर।",
+  "Shall I tell {name} that {title} is ready to pick up at your place? Reply yes or no. If there's anything they need to know, like where you'll leave it or a door code, write it and I'll add it.": "क्या मैं {name} को बता दूँ कि {title} आपके घर से ली जा सकती है? हाँ या नहीं में जवाब दें। अगर कुछ और बताना हो, जैसे किताब कहाँ रखेंगे या दरवाज़े का कोड, तो लिखें, मैं जोड़ दूँगा।",
   "No problem. Tell me when you have {title}, and I'll let {name} know.": "कोई बात नहीं। जब {title} आपके पास आ जाए तो मुझे बताएँ, मैं {name} को बता दूँगा।",
   "No problem. Tell me once {name} has {title}, and I'll mark it as lent.": "कोई बात नहीं। जब {title} {name} के पास पहुँच जाए तो मुझे बताएँ, मैं इसे उधार दी हुई दर्ज कर दूँगा।",
   "Shall I tell {name} that you have {title} now? Reply yes or no.": "क्या मैं {name} को बता दूँ कि {title} अब आपके पास है? हाँ या नहीं में जवाब दें।",

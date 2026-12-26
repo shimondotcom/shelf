@@ -454,6 +454,8 @@ export const AR = {
   "Only {name} gets it, and I'll remember it for next time. Ask me to forget it any time.": "لن يصل إلا إلى {name}، وسأتذكره للمرة القادمة. يمكنك أن تطلب مني نسيانه في أي وقت.",
   "It's the place you used last time, and only {name} gets it.": "هذا هو المكان الذي استخدمته في المرة الماضية، ولن يصل إلا إلى {name}.",
   "✓ I've forgotten your pickup address.": "✓ نسيت عنوان الاستلام الخاص بك.",
+  "At my place.": "عندي في البيت.",
+  "Shall I tell {name} that {title} is ready to pick up at your place? Reply yes or no. If there's anything they need to know, like where you'll leave it or a door code, write it and I'll add it.": "هل أخبر {name} أن {title} جاهز للاستلام من بيتك؟ أجب بنعم أو لا. وإن كان هناك ما يجب معرفته، مثل مكان الكتاب أو رمز الباب، فاكتبه وسأضيفه.",
   "No problem. Tell me when you have {title}, and I'll let {name} know.": "لا مشكلة. أخبرني عندما يصبح {title} عندك وسأُعلم {name}.",
   "No problem. Tell me once {name} has {title}, and I'll mark it as lent.": "لا مشكلة. أخبرني عندما يصبح {title} عند {name} وسأسجّله كمُعار.",
   "Shall I tell {name} that you have {title} now? Reply yes or no.": "هل أخبر {name} أن {title} أصبح عندك الآن؟ أجب بنعم أو لا.",

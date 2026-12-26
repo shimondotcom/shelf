@@ -73,7 +73,7 @@ export function taskDeps(db) {
           id: r.id, role, at: r.updated_date, title: r.book_title || '', who: publicName(role === 'lender' ? r.requester_name : r.owner_name, 'A member'),
           phone: role === 'lender' ? r.requester_phone || '' : '', plan: r.handover || null,
           place: (role === 'lender' && me?.pickup_place?.text) || '',
-          stranger: ['stranger', 'unknown'].includes(known), unknown: known === 'unknown',
+          friend: role === 'lender' && known === 'friend', stranger: ['stranger', 'unknown'].includes(known), unknown: known === 'unknown',
         };
       }));
     },

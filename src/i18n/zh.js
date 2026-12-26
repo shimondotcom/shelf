@@ -1101,6 +1101,8 @@ export const messages = {
   "Only {name} sees this. We delete it once they have the book.": "只有 {name} 能看到。书被取走后我们会删除。",
   "Only {name} sees this.": "只有 {name} 能看到。",
   "Remember this for my next book": "记住，下次借书给别人时再用",
+  "At my place.": "在我家。",
+  "You're friends, so you don't need to write your address. Add anything {name} should know, like where you'll leave it or a door code.": "你们是好友，不用写地址。可以补充 {name} 需要知道的事，比如书放在哪里或门禁密码。",
   "I have the book": "书在我这里",
   "Pickup address": "取书地址",
   "Only you see this. We offer it when you lend a book, and send it only when you say so.": "只有你能看到。你借出书时我们会提供这个地址，经你同意才会发送。",
