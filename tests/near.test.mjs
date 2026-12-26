@@ -7,10 +7,11 @@ process.env.SUPABASE_URL ||= 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
 await import('../server/client.js'); // Deno.env
-const { findArea, placesFor, saveArea } = await import('../server/shared/area.js');
+const { findArea, placesFor, saveArea, shelvesFor } = await import('../server/shared/area.js');
 const { handleMessage } = await import('../server/agent/conversation.js');
 const { parseInbound } = await import('../server/agent/channels/twilio.js');
 const { NEAR_ME, readArea } = await import('../server/agent/near.js');
+const { groupPins, shelvesOf, startingPlaces } = await import('../src/lib/shelvesMap.js');
 
 const part = (long_name, ...types) => ({ long_name, short_name: long_name === 'United States' ? 'US' : long_name === 'New York State' ? 'NY' : long_name, types });
 const ISRAEL = part('Israel', 'country');
@@ -177,4 +178,29 @@ test('reading a place', () => {
   assert.deepEqual(readArea('Baka, Jerusalem', ask), { place: 'Baka, Jerusalem' });
   for (const t of ['why do you ask?', 'thanks', '👍', '']) assert.equal(readArea(t, ask), null, t);
   assert.equal(readArea('Baka', null), null);
+});
+
+test('the map: friends at the centre of their area, never someone from a group', () => {
+  const { area_at, shelves } = shelvesFor([...LIBS, lib('exact', 'Haifa', 32.79412, 34.98957)], 'me@x.com', ['friend@x.com', 'quiet@x.com', 'exact@x.com']);
+  assert.deepEqual(area_at, { lat: 31.77, lng: 35.21 });
+  assert.deepEqual([...shelves.keys()], ['friend', 'quiet', 'exact']);
+  assert.deepEqual([shelves.get('friend').lat, shelves.get('friend').lng, shelves.get('friend').area], [31.76, 35.22, 'Baka']);
+  assert.deepEqual([shelves.get('quiet').lat, shelves.get('quiet').area], [null, '']);
+  assert.deepEqual([shelves.get('exact').lat, shelves.get('exact').lng], [32.79, 34.99]);
+});
+
+test('shelves view: whose shelves, in what order, and labels that would overlap', () => {
+  const book = (id, library_id, more) => ({ id, library_id, source: 'friend', ownerName: library_id, status: 'available', ...more });
+  const shelves = shelvesOf(
+    [{ id: 'far', near_rank: 2001 }, { id: 'near', near_rank: 0, near: true }, { id: 'empty', near_rank: 1 }],
+    [book('1', 'far'), book('2', 'near', { status: 'checked_out' }), book('3', 'near'), book('4', 'group', { source: 'group' })],
+  );
+  assert.deepEqual(shelves.map((s) => [s.id, s.books.map((b) => b.id)]), [['near', ['3', '2']], ['far', ['1']]]);
+  const at = (id, lat, lng, near) => ({ id, lat, lng, near });
+  const [a, b, c] = [at('a', 0, 0, true), at('b', 0, 0), at('c', 5, 50)];
+  const flat = (zoom) => (p) => ({ x: p.lng * zoom, y: p.lat * zoom });
+  assert.deepEqual(groupPins([a, b, c], flat(10)).map((p) => [p.shelves.length, p.together]), [[2, true], [1, true]]);
+  assert.deepEqual(groupPins([a, b, c], flat(1)).map((p) => [p.shelves.length, p.together]), [[3, false]]);
+  assert.deepEqual(startingPlaces([a, b, c], null), [a]);
+  assert.deepEqual(startingPlaces([b, c], a), [b, c, a]);
 });

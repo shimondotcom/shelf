@@ -21,7 +21,7 @@ export default function Privacy() {
       <main className="max-w-3xl mx-auto px-4 py-10 space-y-8">
         <header className="space-y-1">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">{t("Privacy Policy")}</h1>
-          <p className="text-sm text-muted-foreground">{t("Last updated December 25, 2026")}</p>
+          <p className="text-sm text-muted-foreground">{t("Last updated December 26, 2026")}</p>
         </header>
 
         <Section title={t("What Shelf is")}>
@@ -44,7 +44,7 @@ export default function Privacy() {
         <Section title={t("Who sees your information")}>
           <p>{t("Your shelf is private to the friends and groups you connect with unless you make it public. People you lend to or borrow from see the details needed for that loan, such as your name and the book.")}</p>
           <p>{t("An admin of a lending group can add their friends on Shelf to it. We tell you when that happens, and you can leave at any time.")}</p>
-          <p>{t("If you tell us your neighborhood or town, your friends see it. People you only share a group with see just whether you're near them. We don't keep an address: if you type one or share your location with Dewey, we look up the area with Google and keep only that. Twilio, which carries the messages, keeps what you sent. You can change or remove the area at any time.")}</p>
+          <p>{t("If you tell us your neighborhood or town, your friends see it, also on a map of their friends' shelves. The map marks the middle of the area, never your home, and people you only share a group with aren't shown your shelf on it. Mapbox draws the map, so it receives the internet address of whoever opens it and which part of the map they look at, but not whose shelves are there. People you only share a group with see just whether you're near them. We don't keep an address: if you type one or share your location with Dewey, we look up the area with Google and keep only that. Twilio, which carries the messages, keeps what you sent. You can change or remove the area at any time.")}</p>
           <p>{t("The page you're on is only for you. If you join a group's reading board, the others on it see your name, how many pages and days you read in the last 7 days, and how many 👏 you got. They see the books you're reading only if you turn that on. You can leave the board at any time.")}</p>
         </Section>
 

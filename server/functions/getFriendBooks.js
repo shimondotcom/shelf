@@ -2,7 +2,7 @@
 import { createClientFromRequest } from "../client.js";
 import { normEmail, groupSharedBooks, publicEmail, publicName } from "../shared/groups.js";
 import { publicLibrary } from "../shared/publicShelf.js";
-import { placesFor } from "../shared/area.js";
+import { placesFor, shelvesFor } from "../shared/area.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -29,7 +29,9 @@ var stdin_default = (async (req) => {
       friendLibs.length > 0 ? api.asServiceRole.entities.Book.filter({ library_id: { $in: friendLibs.map((l) => l.id) } }) : [],
       Promise.all(memberships.map((m) => groupSharedBooks(api, m.group_id)))
     ]);
-    const { area, places } = placesFor(allLibs, userEmail, friendEmails);
+    const where = placesFor(allLibs, userEmail, friendEmails);
+    const { area, places } = where;
+    const { area_at, shelves } = shelvesFor(allLibs, userEmail, friendEmails, where);
     const whereIs = (b) => places.get(b.library_id) || { area: "", near: false, near_rank: 3e3 };
     const books = [];
     const seen = /* @__PURE__ */ new Set();
@@ -63,9 +65,10 @@ var stdin_default = (async (req) => {
       });
     });
     return Response.json({
-      libraries: friendLibs.map(publicLibrary),
+      libraries: friendLibs.map((l) => ({ ...publicLibrary(l), ...shelves.get(l.id) })),
       books,
       area,
+      area_at,
       friendCount: myConnections.length,
       groupCount: memberships.length
     });

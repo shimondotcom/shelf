@@ -1,7 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { normEmail, groupSharedBooks, publicEmail, publicName } from "./shared/groups.ts";
 import { publicLibrary } from "./shared/publicShelf.ts";
-import { placesFor } from "./shared/area.ts";
+import { placesFor, shelvesFor } from "./shared/area.ts";
 
 // Everything the signed-in member can borrow: books on friends' shelves plus
 // books their lending groups share. Each book says where it comes from, so a
@@ -50,7 +50,9 @@ Deno.serve(async (req) => {
     ]);
 
     // Where the books are, as far as this member may know (shared/area.ts).
-    const { area, places } = placesFor(allLibs, userEmail, friendEmails);
+    const where = placesFor(allLibs, userEmail, friendEmails);
+    const { area, places } = where;
+    const { area_at, shelves } = shelvesFor(allLibs, userEmail, friendEmails, where);
     const whereIs = (b) => places.get(b.library_id) || { area: '', near: false, near_rank: 3000 };
 
     const books = [];
@@ -92,9 +94,10 @@ Deno.serve(async (req) => {
     });
 
     return Response.json({
-      libraries: friendLibs.map(publicLibrary),
+      libraries: friendLibs.map((l) => ({ ...publicLibrary(l), ...shelves.get(l.id) })),
       books,
       area,
+      area_at,
       friendCount: myConnections.length,
       groupCount: memberships.length,
     });
