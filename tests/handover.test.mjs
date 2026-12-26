@@ -1,0 +1,257 @@
+// How an approved book changes hands: what Dewey asks and passes on, who may see it, and that
+// an address or a door code doesn't stay anywhere.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+process.env.SUPABASE_URL ||= 'https://example.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
+process.env.SUPABASE_ANON_KEY ||= 'test';
+process.env.RESEND_API_KEY = 'test';
+process.env.TWILIO_ACCOUNT_SID = 'AC1';
+process.env.TWILIO_AUTH_TOKEN = 'x';
+
+const tables = {};
+let emails = [];
+let texts = [];
+let ids = 0;
+const matches = (row, params) => [...params].every(([k, v]) => {
+  if (['select', 'order', 'limit', 'offset', 'columns', 'on_conflict'].includes(k)) return true;
+  const have = String(row[k] ?? row.extra?.[k.replace('extra->>', '')] ?? '');
+  if (v.startsWith('eq.')) return have === v.slice(3);
+  if (v.startsWith('in.')) return v.slice(4, -1).split(',').map((x) => x.replace(/^"|"$/g, '')).includes(have);
+  return true;
+});
+globalThis.fetch = async (input, init = {}) => {
+  const url = new URL(String(input?.url || input));
+  const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json' } });
+  if (url.host === 'api.twilio.com') { texts.push(Object.fromEntries(new URLSearchParams(String(init.body)))); return json({ sid: 'SM1' }); }
+  if (url.host === 'content.twilio.com') return json(init.method === 'POST' ? { sid: `HX_${JSON.parse(init.body).friendly_name}` } : { contents: [] });
+  const body = init.body ? JSON.parse(init.body) : null;
+  if (url.host === 'api.resend.com') { emails.push(body); return json({ id: 'e' }); }
+  const rows = (tables[url.pathname.split('/').pop()] ||= []);
+  const one = String(new Headers(init.headers).get('accept')).includes('vnd.pgrst.object');
+  const reply = (list) => (one ? (list[0] ? json(list[0]) : json({ code: 'PGRST116', message: 'none' }, 406)) : json(list));
+  const hits = rows.filter((r) => matches(r, url.searchParams));
+  if (init.method === 'POST') { const made = [body].flat().map((r) => ({ id: `n${ids++}`, ...r })); rows.push(...made); return reply(made); }
+  if (init.method === 'PATCH') { hits.forEach((r) => Object.assign(r, body)); return reply(hits); }
+  return reply(hits);
+};
+
+const { invokeFunction, setRegistry } = await import('../server/client.js');
+setRegistry((await import('../server/registry.js')).handlers);
+const { handleMessage } = await import('../server/agent/conversation.js');
+const { learnRow, scrub } = await import('../server/agent/learn.js');
+const { withNotice } = await import('../server/agent/alerts.js');
+const { forgetOldPlans, planText } = await import('../server/shared/handover.js');
+
+const ADDRESS = '5 Oak Street, by the door. The code is 1234#';
+const none = { intent: 'other', topic: '', title: '', author: '', person: '', how: '', details: '' };
+const REQUEST = { id: 'r1', role: 'lender', title: 'Six Days: A History', who: 'Adam Levi', phone: '+972500000000', stranger: false, plan: null };
+
+function chat({ open = [REQUEST], pending = [], fails = 0 } = {}) {
+  let state = {};
+  let next = none;
+  const done = [];
+  const recorded = [];
+  const read = [];
+  const deps = {
+    loadState: async () => structuredClone(state),
+    saveState: async (_u, s) => { state = JSON.parse(JSON.stringify(s)); },
+    shelfUrl: () => 'https://shelf.is/s',
+    classify: async (words) => { read.push(words); return { ...none, ...next }; },
+    findBooks: async () => ({ mine: [], elsewhere: 0 }),
+    myBooks: async () => [], borrowedBooks: async () => [], openRequests: async () => pending, openExtensions: async () => [], contacts: async () => [],
+    doTask: async (_u, kind, { book }) => { done.push([kind, book.request_id]); return {}; },
+    setArea: async () => { done.push(['area']); return { area: 'x' }; },
+    openHandovers: async () => open,
+    arrange: async (_u, ...a) => { if (fails) throw Object.assign(new Error('x'), { status: fails }); done.push(a); },
+    pickedUp: async (_u, id) => { done.push(['got', id]); },
+    record: async (user, event) => { recorded.push(learnRow(user, event)); },
+  };
+  const send = async (text, extra = {}, meaning = none) => { next = meaning; return (await handleMessage({ user: { id: 'u', email: 'me@example.com' }, text, ...extra }, deps)).replies[0]; };
+  const tap = (payload) => send('tapped', { payload });
+  return { send, tap, done, recorded, read, state: () => state };
+}
+
+test('leaving it for pickup: asked, shown, sent after a yes, and never kept', async () => {
+  const c = chat();
+  assert.match(await c.tap('hand:pickup:r1'), /^Where can Adam Levi pick up Six Days\?/);
+  const shown = await c.send(ADDRESS);
+  assert.ok(shown.includes(`\n\n${ADDRESS}\n\n`), shown);
+  assert.match(shown, /^Shall I send this to Adam Levi, about Six Days\?/);
+  assert.deepEqual(c.done, []);
+  assert.match(await c.send('yes'), /^✓ I told Adam Levi where to pick up Six Days\./);
+  assert.deepEqual(c.done, [['r1', 'pickup', ADDRESS]]);
+  assert.doesNotMatch(JSON.stringify([c.recorded, c.state(), c.read]), /Oak|1234/);
+  assert.equal(c.recorded.length, 3);
+});
+
+test('a forgotten door code is added, and no lets them write it again', async () => {
+  const c = chat();
+  await c.tap('hand:pickup:r1');
+  await c.send('5 Oak Street');
+  assert.match(await c.send('and the code is 1234'), /5 Oak Street, and the code is 1234/);
+  assert.match(await c.send('no'), /haven't sent it/);
+  assert.match(await c.send('12 Elm Road'), /\n\n12 Elm Road\n\n/);
+  await c.send('ok');
+  assert.deepEqual(c.done, [['r1', 'pickup', '12 Elm Road']]);
+  await c.tap('hand:pickup:r1');
+  await c.send('never mind');
+  await c.send('yes');
+  assert.equal(c.done.length, 1);
+});
+
+test('something else entirely drops the question, so a later yes sends nothing', async () => {
+  const c = chat();
+  await c.tap('hand:pickup:r1');
+  await c.send(ADDRESS);
+  await c.send('who has Dune?');
+  await c.send('yes');
+  assert.deepEqual(c.done, []);
+  assert.doesNotMatch(JSON.stringify(c.state()), /Oak/);
+});
+
+test('a location shared as the answer is passed on, not saved as their area', async () => {
+  const c = chat();
+  await c.tap('hand:pickup:r1');
+  assert.match(await c.send('', { location: { lat: 31.7, lng: 35.2 } }), /maps\.google\.com\/\?q=31\.7,35\.2/);
+  await c.send('yes');
+  assert.deepEqual(c.done, [['r1', 'pickup', 'https://maps.google.com/?q=31.7,35.2']]);
+});
+
+test('in their own words, and only to the person they named', async () => {
+  const c = chat({ open: [REQUEST, { ...REQUEST, id: 'r2', who: 'Noa', title: 'Dune' }] });
+  assert.match(await c.send('tell Adam it is by my door', {}, { intent: 'handover', how: 'pickup', person: 'Adam', details: "It's by my door" }), /to Adam Levi, about Six Days/);
+  await c.send('no');
+  await c.send('no');
+  assert.match(await c.send('tell Sam to come over', {}, { intent: 'handover', how: 'pickup', person: 'Sam', details: ADDRESS }), /don't see a book/);
+  assert.match(await c.send('help coordinate', {}, { intent: 'handover' }), /^Which one\?\n1\. Six Days \(Adam Levi\)\n2\. Dune \(Noa\)/);
+  const how = await c.send('2');
+  assert.deepEqual(how.buttons.map((b) => b.id), ['hand:pickup:r2', 'hand:meet:r2', 'lend:handover:r2']);
+  assert.doesNotMatch(JSON.stringify(c.recorded), /Oak/);
+});
+
+test('a request still waiting for a yes is answered first', async () => {
+  const c = chat({ open: [], pending: [{ id: 'r9', book_id: 'b9', title: 'Dune', name: 'Adam', status: 'pending', due: '' }] });
+  assert.match(await c.send('he can pick it up', {}, { intent: 'handover', how: 'pickup' }), /^Tell Adam yes/);
+  assert.equal((await c.send('yes')).template.kind, 'handover');
+  assert.deepEqual(c.done, [['approve', 'r9']]);
+});
+
+test('someone known only from a group: a word before giving an address', async () => {
+  const c = chat({ open: [{ ...REQUEST, stranger: true }] });
+  assert.match(await c.tap('hand:pickup:r1'), /only in a group together/);
+  assert.doesNotMatch(await c.tap('hand:meet:r1'), /only in a group/);
+});
+
+test('the borrower sees where it is, says they have it, or suggests a time', async () => {
+  const mine = { ...REQUEST, role: 'borrower', who: 'Shimon', phone: '' };
+  const c = chat({ open: [{ ...mine, plan: { how: 'pickup', by: 'lender', text: ADDRESS } }] });
+  const where = await c.tap('hand:where:r1');
+  assert.ok(where.text.includes(ADDRESS));
+  assert.equal(where.buttons[0].id, 'hand:got:r1');
+  assert.match(await c.tap('hand:got:r1'), /^✓ Enjoy Six Days!/);
+  assert.match(await c.tap('hand:pickup:r1'), /already been taken care of/); // only the lender's button
+  assert.doesNotMatch(JSON.stringify(c.recorded), /Oak|1234/);
+
+  const m = chat({ open: [{ ...mine, plan: { how: 'meet', by: 'lender', text: 'Sunday at 6' } }] });
+  assert.match(await m.tap('hand:ok:r1'), /that works: Sunday at 6$/);
+  assert.match(await m.tap('hand:other:r1'), /^What time and place suit you\?/);
+  await m.send('Monday at 7');
+  await m.send('yes');
+  assert.deepEqual(m.done, [['r1', 'agree'], ['r1', 'meet', 'Monday at 7']]);
+});
+
+test('door codes are taken out of anything that is recorded, page numbers are not', () => {
+  for (const s of ['the door code is 4821#', 'הקוד בכניסה 4821', 'el código es 4821', 'رمز الباب 4821', '密码是4821', 'Code: #4821']) assert.doesNotMatch(scrub(s), /4821/, s);
+  assert.equal(scrub("I'm on page 482 of Dune"), "I'm on page 482 of Dune");
+  assert.equal(scrub('who has The Da Vinci Code?'), 'who has The Da Vinci Code?');
+});
+
+test('a notice never gets lost behind buttons', () => {
+  const r = { text: 'x', template: { kind: 'handover', values: [] } };
+  assert.deepEqual(withNotice([r], 'Notice'), [r, 'Notice']);
+  assert.equal(planText('5 Oak St\n\n  floor 2.\ncode 12 '), '5 Oak St, floor 2. code 12');
+});
+
+const seed = () => {
+  emails = []; texts = [];
+  for (const k of Object.keys(tables)) delete tables[k];
+  const user = (id, email, full_name) => ({ id, email, full_name, extra: {} });
+  Object.assign(tables, {
+    users: [user('u1', 'lender@example.com', 'Shimon'), user('u2', 'adam@example.com', 'Adam Levi'), user('u3', 'other@example.com', 'Eve')],
+    books: [{ id: 'b1', title: 'Six Days', status: 'available', owner_email: 'lender@example.com', owner_name: 'Shimon', extra: {} }],
+    lending_requests: [{ id: 'r1', book_id: 'b1', book_title: 'Six Days', owner_email: 'lender@example.com', owner_name: 'Shimon', requester_email: 'adam@example.com', requester_name: 'Adam Levi', status: 'approved', created_date: new Date().toISOString(), extra: {} }],
+    whatsapp_links: [{ id: 'l2', phone: '+972500000002', user_id: 'u2' }],
+    whatsapp_contacts: [{ id: 'c2', address: 'whatsapp:+972500000002', sender: 'whatsapp:+1', user_email: 'adam@example.com', last_inbound_at: new Date().toISOString() }],
+  });
+};
+const as = (email) => (name, body) => invokeFunction(name, body, { actorEmail: email }).then((r) => r.data, (e) => e.status);
+const [lender, adam, eve] = ['lender@example.com', 'adam@example.com', 'other@example.com'].map(as);
+const plan = () => tables.lending_requests[0].extra.handover;
+
+test('only the two people in the loan can arrange it, each on their own side', async () => {
+  seed();
+  assert.equal(await eve('arrangeHandover', { request_id: 'r1', action: 'meet', text: 'x' }), 404);
+  assert.equal(await adam('arrangeHandover', { request_id: 'r1', action: 'pickup', text: 'x' }), 404);
+  assert.equal(await adam('respondLendingRequest', { request_id: 'r1', action: 'handover' }), 403); // nothing was left for him
+  assert.equal(await lender('arrangeHandover', { request_id: 'r1', action: 'pickup', text: ' \n ' }), 400);
+  assert.equal(plan(), undefined);
+});
+
+test('the address reaches the borrower on WhatsApp only, and is deleted at pickup', async () => {
+  seed();
+  assert.equal((await lender('arrangeHandover', { request_id: 'r1', action: 'pickup', text: ADDRESS })).handover.text, ADDRESS);
+  assert.equal(texts.length, 1);
+  assert.equal(texts[0].To, 'whatsapp:+972500000002');
+  assert.equal(JSON.parse(texts[0].ContentVariables)[3], ADDRESS);
+  assert.equal(emails.length, 1);
+  assert.doesNotMatch(JSON.stringify([emails, tables.notifications, tables.whatsapp_alerts]), /Oak|1234/);
+
+  assert.equal(await eve('respondLendingRequest', { request_id: 'r1', action: 'handover' }), 403);
+  assert.equal(await adam('respondLendingRequest', { request_id: 'r1', action: 'reject' }), 403);
+  const got = await adam('respondLendingRequest', { request_id: 'r1', action: 'handover' });
+  assert.equal(got.status, 'lent');
+  assert.equal(got.book, undefined);
+  assert.equal(tables.books[0].status, 'checked_out');
+  assert.equal(tables.books[0].borrower_email, 'adam@example.com');
+  assert.equal(plan(), null);
+  assert.doesNotMatch(JSON.stringify(tables), /Oak/);
+  assert.equal(await adam('respondLendingRequest', { request_id: 'r1', action: 'handover' }), 403);
+});
+
+test('a day after their last message, WhatsApp gets a button instead of the address', async () => {
+  seed();
+  tables.whatsapp_contacts[0].last_inbound_at = '2026-01-01T00:00:00Z';
+  await lender('arrangeHandover', { request_id: 'r1', action: 'pickup', text: ADDRESS });
+  assert.doesNotMatch(JSON.stringify([texts, emails]), /Oak|1234/);
+});
+
+test('meeting: one suggests, the other agrees, and cancelling deletes it', async () => {
+  seed();
+  await adam('arrangeHandover', { request_id: 'r1', action: 'meet', text: 'Sunday at 6' });
+  assert.equal(await adam('arrangeHandover', { request_id: 'r1', action: 'agree' }), 409); // not to his own
+  assert.equal((await lender('arrangeHandover', { request_id: 'r1', action: 'agree' })).handover.agreed, true);
+  assert.match(texts.at(-1).Body, /Shimon said yes to your plan for Six Days: Sunday at 6$/);
+  assert.equal(await adam('respondLendingRequest', { request_id: 'r1', action: 'handover' }), 403); // meeting: the lender says so
+  await lender('respondLendingRequest', { request_id: 'r1', action: 'reject' });
+  assert.equal(plan(), null);
+});
+
+test('it can go back and forth only so often', async () => {
+  seed();
+  for (let i = 0; i < 12; i++) await adam('arrangeHandover', { request_id: 'r1', action: 'meet', text: `day ${i}` });
+  assert.equal(await adam('arrangeHandover', { request_id: 'r1', action: 'meet', text: 'again' }), 429);
+});
+
+test('plans and drafts nobody finished are deleted', async () => {
+  const now = Date.now();
+  const old = (days) => now - days * 86400000;
+  const updated = [];
+  const entity = (rows) => ({ filter: async () => rows, list: async () => rows, update: async (id, data) => { updated.push([id, data]); } });
+  await forgetOldPlans({
+    LendingRequest: entity([{ id: 'a', handover: { at: old(31) } }, { id: 'b', handover: { at: old(29) } }, { id: 'c' }]),
+    User: entity([{ id: 'u', agent_state: { lang: 'he', hand: { at: old(2), text: ADDRESS } } }, { id: 'v', agent_state: { hand: { at: old(0) } } }]),
+  }, now);
+  assert.deepEqual(updated, [['a', { handover: null }], ['u', { agent_state: { lang: 'he', hand: null } }]]);
+});

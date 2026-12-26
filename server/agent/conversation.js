@@ -29,6 +29,7 @@
 //   depositState, askDeposit        -> optional; deposits for lending to strangers (see deposit.js)
 //   myBooks, borrowedBooks, shelfTotals -> optional; questions about their own books and Shelf (see about.js)
 //   openRequests, contacts, doTask -> optional; loans and changes to their shelf (see tasks.js)
+//   openHandovers, arrange, pickedUp -> optional; how an approved book changes hands (see handover.js)
 //   reading, saveReading, findEdition -> optional; what page they're on in a book (see reading.js)
 //   nearby, setArea, myArea         -> optional; who has books near them (see near.js)
 //   stillWaiting(user)              -> optional; true for someone on the waitlist (inviteOnly.ts)
@@ -42,6 +43,7 @@ import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { readAnswer } from '../shared/requestAnswers.js';
 import { TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
+import { answerHand, handButton, handleHandButton, nothingToHandOver, readHand, startHandover } from './handover.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
 import { readCommand, handleCommand, inviteNudge, waitlistReply } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
@@ -591,6 +593,16 @@ const VAGUE = /^(?:(?:something|anything|some|a (?:good|great|nice|new|fun|funny
 const NOT_AN_ANSWER = /^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה|yes|yeah|cool|great|wow|nice|כן|מעולה|איזה יופי)[.!? ]*$/i;
 const NOT_A_TITLE = /[?？؟]|^(?:how|what|why|where|when|who|is|are|do|does|can|i|i'm|איך|מה|למה|איפה|מתי|מי|אני|האם|cómo|por qué|comment|pourquoi|كيف|لماذا|क्या|कैसे)(?=\s|$)|怎么|为什么/i;
 
+// Their answer about handing over a book, unless it's clearly something else.
+function readHandAnswer(said, location, hand, spoke) {
+  const known = toEnglish(said, spoke);
+  const plain = known?.text || said;
+  const elsewhere = /[?？؟]\s*$/.test(said) || !!readJoinCode(said) || GREETING.test(plain) || HELP.test(plain) || WANTS_LINK.test(plain) || !!askedFor(plain) || !!menuChoice(plain)
+    || (plain.split(/\s+/).length === 1 && !!readCommand(plain, {})) || !!readReading(plain, null);
+  const answer = readHand({ said: plain, written: said, location, elsewhere }, hand);
+  return answer && { ...answer, lang: known && (answer.yes || answer.no) ? known.lang : null };
+}
+
 export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '', quote = null, location = null, next = null }, deps) {
   const state = (await deps.loadState(who)) || {};
   // Someone who said they're under 18 (age.js). Nothing they write or send is read any further, or kept.
@@ -640,6 +652,19 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     const r = await startTask(user, answered, deps, { ...state, lang: answered.lang });
     await deps.saveState(who, { ...r.state, updated_at: new Date().toISOString() });
     if (deps.record) await deps.record(user, { kind: r.kind, text: said, voice: !!audio, replies: r.replies });
+    return { replies: r.replies };
+  }
+  // How a book changes hands: a button, or what he asked to pass on (handover.js). Read before
+  // anything else, because it can be an address, which nothing else should see or keep.
+  const hand = state.hand;
+  state.hand = null;
+  const handTap = deps.openHandovers ? handButton(payload) : null;
+  const handSaid = handTap || !hand || !deps.openHandovers || payload || images.length ? null : readHandAnswer(said, location, hand, spoke);
+  if (handTap || handSaid) {
+    const user = { ...who, lang: handSaid?.lang || spoke };
+    const r = handTap ? await handleHandButton(user, handTap, deps, state) : await answerHand(user, handSaid, hand, deps, state);
+    await deps.saveState(who, { ...r.state, lang: user.lang, updated_at: new Date().toISOString() });
+    if (deps.record) await deps.record(user, { kind: r.kind, text: r.words, voice: !!audio });
     return { replies: r.replies };
   }
   const known = readJoinCode(said) ? null : toEnglish(said, spoke);
@@ -755,6 +780,16 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     };
     if (task && deps.doTask && canRedate(task, c)) found.doing = () => redate(user, c, deps, { ...state, task });
     else if (deps.myBooks && c?.intent === 'question' && TOPICS.includes(c.topic)) found.doing = () => handleAbout(user, c, deps, state);
+    else if (deps.openHandovers && c?.intent === 'handover') {
+      found.doing = async () => {
+        const asked = { how: c.how || '', details: c.details || '', title: c.title || '', person: c.person || '' };
+        const plan = await startHandover(user, asked, deps, state);
+        if (plan) return plan;
+        // Not approved yet: that comes first.
+        const waiting = (await deps.openRequests?.(user) || []).filter((r) => r.status === 'pending' && (!c.person || sameName(c.person, r.name)) && (!c.title || byTitle(c.title, [r]).length));
+        return waiting.length ? { ...await startTask(user, { kind: 'approve', title: asked.title, person: asked.person }, deps, state), hush: true, words: '[handover]' } : nothingToHandOver(lang, state);
+      };
+    }
     else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0 }, deps, state);
     else if (deps.reading && READING.includes(c?.intent)) found.doing = () => handleReading(user, { ...c, kind: c.intent }, deps, state, lastRead);
     else if (deps.setWeeklyList && WEEKLY_LIST.includes(c?.intent)) found.doing = async () => ({ kind: c.intent, state, replies: [await deps.setWeeklyList({ ...user, lang }, c.intent)] });
@@ -877,7 +912,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   out.state = noteTurn(out.state, out.words ?? written, kind, deps.now?.().getTime());
   await deps.saveState(user, { ...out.state, updated_at: (deps.now?.() || new Date()).toISOString() });
   if (deps.record && kind !== 'forgot') {
-    await deps.record(user, { kind: out.disliked ? 'complaint' : kind, text: out.words ?? written, wanted: out.idea || (kind === 'find_none' ? wanted?.title : ''), photos: images.length, voice: !!audio, replies: out.replies });
+    await deps.record(user, { kind: out.disliked ? 'complaint' : kind, text: out.words ?? written, wanted: out.idea || (kind === 'find_none' ? wanted?.title : ''), photos: images.length, voice: !!audio, replies: out.hush ? [] : out.replies });
     if (added) await deps.record(user, { kind: 'added_books' });
   }
   if (!heard) return { replies: out.replies };

@@ -1,0 +1,41 @@
+// Getting a book from the lender to the borrower once a request is approved: the lender leaves
+// it somewhere to be picked up, or either of them suggests a time and place to meet.
+//
+// The plan is kept on the request (in extra) as `handover`:
+//   { how: "pickup" | "meet", by: "lender" | "borrower", text, at, agreed, count }
+// Its text can be an address with a door code, so it goes only to the other person in the loan
+// (WhatsApp and their Lending page), never into an email, a notification, a log or Dewey's saved
+// chats. It's deleted when the book changes hands, when the request is cancelled, and after
+// KEEP_DAYS if neither happens. The Privacy page describes this, so change them together.
+import { normEmail } from "./groups.ts";
+
+const HOUR = 60 * 60 * 1000;
+const KEEP_DAYS = 30;
+const DRAFT_HOURS = 24; // what someone typed to Dewey and never said yes to
+export const MOST_TEXT = 500; // WhatsApp allows 1,024 characters around it
+export const MOST_PLANS = 12; // messages about one book, back and forth
+
+// One line, because WhatsApp doesn't take line breaks inside a message with buttons.
+export const planText = (text) => String(text || "").split(/\s*\n\s*/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean)
+  .reduce((all, line) => (all ? `${all}${/[.,:;!?،。，]$/.test(all) ? "" : ","} ${line}` : line), "").slice(0, MOST_TEXT);
+
+export const roleIn = (request, email) =>
+  normEmail(request.owner_email) === normEmail(email) ? "lender" : normEmail(request.requester_email) === normEmail(email) ? "borrower" : null;
+
+// Once the lender has left the book somewhere, the borrower can say they have it.
+export const canPickUp = (request, email) => request.handover?.how === "pickup" && normEmail(request.requester_email) === normEmail(email);
+
+const older = (at, hours, now) => !at || now - new Date(at).getTime() > hours * HOUR;
+
+// Run daily (sendRequestReminders): plans nobody finished, and drafts left in Dewey's chats.
+export async function forgetOldPlans(entities, now = Date.now()) {
+  const approved = await entities.LendingRequest.filter({ status: "approved" }, null, 5000);
+  for (const r of approved) {
+    if (r.handover && older(r.handover.at, KEEP_DAYS * 24, now)) await entities.LendingRequest.update(r.id, { handover: null });
+  }
+  for (const u of await entities.User.list(null, 5000)) {
+    for (const key of ["agent_state", "sim_state"]) {
+      if (u[key]?.hand && older(u[key].hand.at, DRAFT_HOURS, now)) await entities.User.update(u.id, { [key]: { ...u[key], hand: null } });
+    }
+  }
+}

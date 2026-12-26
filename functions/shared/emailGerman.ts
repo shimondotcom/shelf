@@ -123,7 +123,6 @@ export const messages = {
   "Good news: it’s a yes!": "Gute Nachricht: Es klappt!",
   "{ownerName} approved your request to borrow this book.": "{ownerName} hat deine Leihanfrage für dieses Buch angenommen.",
   "Due {dueDate}": "Rückgabe bis {dueDate}",
-  "Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.": "Meldet euch beieinander und macht eine Zeit zum Abholen aus. Sobald du das Buch hast, wird es als verliehen markiert, und deine Ausleihe beginnt offiziell.",
 
   // Due-date reminders
   "Reminder: \"{title}\" is due back in 48 hours": "Erinnerung: „{title}“ ist in 48 Stunden fällig",
@@ -344,4 +343,16 @@ export const messages = {
   "Open the group": "Gruppe öffnen",
   "Don't want to be in it? You can leave at any time under Members on the group's page.": "Du möchtest nicht dabei sein? Du kannst jederzeit unter „Mitglieder“ auf der Gruppenseite austreten.",
   "{name} added you to {groupName} on Shelf": "{name} hat dich zu {groupName} auf Shelf hinzugefügt",
+  "\"{title}\" is ready for you to pick up": "„{title}“ liegt zum Abholen bereit",
+  "{name} left {title} for you to pick up.": "{name} hat {title} für dich zum Abholen hinterlegt.",
+  "Where to find it is on your Lending page. It's not in this email because it can include an address or a door code.": "Wo es liegt, steht auf deiner Seite „Ausleihen“. Wir schreiben es nicht in diese E-Mail, weil eine Adresse oder ein Türcode dabei sein kann.",
+  "See where to pick it up": "Abholort ansehen",
+  "A time and place to hand over \"{title}\"": "Zeit und Ort für die Übergabe von „{title}“",
+  "{name} suggested a time and place to hand over {title}. Say whether it works for you, or suggest another.": "{name} hat Zeit und Ort für die Übergabe von {title} vorgeschlagen. Sag, ob es dir passt, oder schlag etwas anderes vor.",
+  "See the suggestion": "Vorschlag ansehen",
+  "{name} said yes to your plan": "{name} ist mit deinem Vorschlag einverstanden",
+  "The time and place you suggested for handing over {title} work for {name}.": "Zeit und Ort, die du für die Übergabe von {title} vorgeschlagen hast, passen {name}.",
+  "See the plan": "Absprache ansehen",
+  "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "Wir sagen dir Bescheid, sobald feststeht, wo du es abholen kannst. Du kannst auf deiner Seite „Ausleihen“ auch Zeit und Ort für ein Treffen vorschlagen.",
+  "Go to my Lending page": "Zu „Ausleihen“",
 };

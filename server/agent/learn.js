@@ -8,6 +8,8 @@
 import { readJoinCode } from '../shared/invites.js';
 
 const MOST = 2000;
+// "The door code is 1234#": it opens someone's building, and can turn up in any message.
+const DOOR = /((?<!\p{L})(?:code|c[oó]digo|türcode)(?!\p{L})|(?<!\p{L})ה?קוד(?!\p{L})|(?:ال)?(?:كود|رمز)|कोड|密码|密碼)([^\d#*\n]{0,20})[#*]?\d[\d#*]{2,}/giu;
 
 export function scrub(text) {
   const t = String(text || '');
@@ -15,6 +17,7 @@ export function scrub(text) {
   return (code ? t.replace(new RegExp(code, 'gi'), '[code]') : t)
     .replace(/\bSHELF-\w+/gi, '[code]')
     .replace(/(?:https?:\/\/|\bwww\.|\bwa\.me\/|\bshelf\.is\/)\S+/gi, '[link]')
+    .replace(DOOR, '$1$2[code]')
     .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[email]')
     .replace(/\+?\d(?:[\s().-]*\d){6,}/g, '[number]')
     .replace(/\s+/g, ' ')

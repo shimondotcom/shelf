@@ -123,7 +123,6 @@ export const messages = {
   "Good news: it’s a yes!": "好消息：对方同意了！",
   "{ownerName} approved your request to borrow this book.": "{ownerName} 同意了你借这本书的申请。",
   "Due {dueDate}": "归还日期：{dueDate}",
-  "Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.": "联系对方约个时间取书。书到你手上后，对方会标记为已借出，借阅就正式开始了。",
 
   // Due-date reminders
   "Reminder: \"{title}\" is due back in 48 hours": "提醒：《{title}》还有 48 小时到期",
@@ -344,4 +343,16 @@ export const messages = {
   "Open the group": "打开群组",
   "Don't want to be in it? You can leave at any time under Members on the group's page.": "不想加入？你可以随时在群组页面的“成员”中退出。",
   "{name} added you to {groupName} on Shelf": "{name} 在 Shelf 上把你加入了 {groupName}",
+  "\"{title}\" is ready for you to pick up": "《{title}》可以去取了",
+  "{name} left {title} for you to pick up.": "{name} 把 {title} 留给你自取。",
+  "Where to find it is on your Lending page. It's not in this email because it can include an address or a door code.": "取书地点在你的“借阅”页面上。因为可能包含地址或门禁密码，所以没有写在这封邮件里。",
+  "See where to pick it up": "查看取书地点",
+  "A time and place to hand over \"{title}\"": "交接《{title}》的时间和地点",
+  "{name} suggested a time and place to hand over {title}. Say whether it works for you, or suggest another.": "{name} 建议了交接 {title} 的时间和地点。告诉对方是否方便，或提出其他建议。",
+  "See the suggestion": "查看建议",
+  "{name} said yes to your plan": "{name} 同意你的安排",
+  "The time and place you suggested for handing over {title} work for {name}.": "你建议的交接 {title} 的时间和地点，{name} 觉得可以。",
+  "See the plan": "查看安排",
+  "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "对方说明取书地点后，我们会马上告诉你。你也可以在“借阅”页面上建议见面的时间和地点。",
+  "Go to my Lending page": "前往我的“借阅”页面",
 };

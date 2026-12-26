@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownLeft, ArrowUpRight, CheckCircle, Check, Inbox, ShieldCheck, XCircle, Star, UserPlus } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CheckCircle, Check, Inbox, MapPin, ShieldCheck, XCircle, Star, UserPlus } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import RateBorrowerModal from "@/components/RateBorrowerModal";
@@ -12,6 +12,7 @@ const typeConfig = {
   book_returned_borrower: { icon: CheckCircle, bg: "bg-green-100", color: "text-green-600" },
   book_returned_lender: { icon: CheckCircle, bg: "bg-green-100", color: "text-green-600" },
   borrow_requested: { icon: Inbox, bg: "bg-purple-100", color: "text-purple-600" },
+  handover: { icon: MapPin, bg: "bg-green-100", color: "text-green-600" },
   borrow_rejected: { icon: XCircle, bg: "bg-red-100", color: "text-red-600" },
   friend_request: { icon: UserPlus, bg: "bg-purple-100", color: "text-purple-600" },
   friend_joined: { icon: UserPlus, bg: "bg-green-100", color: "text-green-600" },
@@ -124,6 +125,10 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
             ) : item.type === "group_invite" ? (
               <Link to="/groups">
                 <Button variant="ghost" size="sm">{t("Review")}</Button>
+              </Link>
+            ) : item.type === "handover" ? (
+              <Link to="/dashboard?tab=lending">
+                <Button variant="ghost" size="sm">{t("View")}</Button>
               </Link>
             ) : item.type === "borrow_requested" ? (
               <Link to="/dashboard?tab=requests">

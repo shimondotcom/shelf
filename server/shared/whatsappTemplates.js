@@ -256,20 +256,89 @@ Don't want to be in it? Tap below to leave.`,
     en: "Hi, it's Dewey from Shelf. There's room for you now, so you're off the waitlist and your shelf is ready. What book are you reading? Text me the title or a photo.",
     he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05EA\u05E4\u05E0\u05D4 \u05DC\u05DB\u05DD \u05DE\u05E7\u05D5\u05DD, \u05D0\u05D6 \u05D9\u05E6\u05D0\u05EA\u05DD \u05DE\u05E8\u05E9\u05D9\u05DE\u05EA \u05D4\u05D4\u05DE\u05EA\u05E0\u05D4 \u05D5\u05D4\u05DE\u05D3\u05E3 \u05E9\u05DC\u05DB\u05DD \u05DE\u05D5\u05DB\u05DF. \u05D0\u05D9\u05D6\u05D4 \u05E1\u05E4\u05E8 \u05D0\u05EA\u05DD \u05E7\u05D5\u05E8\u05D0\u05D9\u05DD? \u05DB\u05EA\u05D1\u05D5 \u05DC\u05D9 \u05D0\u05EA \u05D4\u05E9\u05DD \u05D0\u05D5 \u05E9\u05DC\u05D7\u05D5 \u05EA\u05DE\u05D5\u05E0\u05D4."
   },
-  handover: {
+  // How an approved book changes hands (functions/arrangeHandover.ts, server/agent/handover.js).
+  // An address or a door code is only ever sent in a chat, never inside approved wording: later
+  // than a day after someone's last message they get a button that shows it (`hand:where`).
+  pickup_ready: {
     version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["hand:where:{{3}}", { en: "Show me where", he: "\u05D0\u05D9\u05E4\u05D4 \u05D4\u05E1\u05E4\u05E8?" }]],
+    en: `Hi, it's Dewey from Shelf. {{1}} left "{{2}}", which you asked to borrow, for you to pick up. Tap below and I'll tell you where it is.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05E1\u05E4\u05E8 "{{2}}" \u05E9\u05D1\u05D9\u05E7\u05E9\u05EA\u05DD \u05DC\u05E9\u05D0\u05D5\u05DC \u05DE-{{1}} \u05DE\u05D7\u05DB\u05D4 \u05DC\u05D0\u05D9\u05E1\u05D5\u05E3. \u05DC\u05D7\u05E6\u05D5 \u05DB\u05D0\u05DF \u05D5\u05D0\u05DB\u05EA\u05D5\u05D1 \u05DC\u05DB\u05DD \u05D0\u05D9\u05E4\u05D4 \u05D4\u05D5\u05D0.'
+  },
+  meet_suggested: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["hand:where:{{3}}", { en: "Show me", he: "\u05DC\u05D4\u05E6\u05D9\u05D2" }]],
+    en: `Hi, it's Dewey from Shelf. {{1}} suggested a time and place to hand over "{{2}}". Tap below to see it and answer.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05EA\u05E7\u05D1\u05DC\u05D4 \u05D4\u05E6\u05E2\u05D4 \u05DE-{{1}} \u05DC\u05D6\u05DE\u05DF \u05D5\u05DC\u05DE\u05E7\u05D5\u05DD \u05DC\u05DE\u05E1\u05D9\u05E8\u05EA \u05D4\u05E1\u05E4\u05E8 "{{2}}". \u05DC\u05D7\u05E6\u05D5 \u05DB\u05D0\u05DF \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05D5\u05EA\u05D4 \u05D5\u05DC\u05E2\u05E0\u05D5\u05EA.'
+  },
+  meet_agreed: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi"],
+    en: `Hi, it's Dewey from Shelf. {{1}} said yes to the time and place you suggested for handing over "{{2}}", so your plan is set.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05D6\u05DE\u05DF \u05D5\u05D4\u05DE\u05E7\u05D5\u05DD \u05E9\u05D4\u05E6\u05E2\u05EA\u05DD \u05DC\u05DE\u05E1\u05D9\u05E8\u05EA \u05D4\u05E1\u05E4\u05E8 "{{2}}" \u05D0\u05D5\u05E9\u05E8\u05D5 \u05E2\u05DC \u05D9\u05D3\u05D9 {{1}}, \u05D0\u05D6 \u05D4\u05DB\u05D5\u05DC \u05DE\u05E1\u05D5\u05D3\u05E8.'
+  },
+  picked_up: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi"],
+    en: `Hi, it's Dewey from Shelf. {{1}} picked up your book "{{2}}", so it's marked as lent now.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05E1\u05E4\u05E8 \u05E9\u05DC\u05DB\u05DD "{{2}}" \u05E0\u05D0\u05E1\u05E3 \u05E2\u05DC \u05D9\u05D3\u05D9 {{1}}, \u05D5\u05DC\u05DB\u05DF \u05D4\u05D5\u05D0 \u05DE\u05E1\u05D5\u05DE\u05DF \u05E2\u05DB\u05E9\u05D9\u05D5 \u05DB\u05DE\u05D5\u05E9\u05D0\u05DC.'
+  },
+  handover: {
+    version: 2,
     sessionOnly: true,
     samples: ["Noa Levi", "Piranesi", "request"],
-    buttons: [["lend:handover:{{3}}", { en: "I handed it over", he: "\u05DE\u05E1\u05E8\u05EA\u05D9 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8", ar: "\u0633\u0644\u0651\u0645\u062A \u0627\u0644\u0643\u062A\u0627\u0628", es: "Ya lo entregu\xE9", fr: "Je l'ai remis", de: "Buch \xFCbergeben", hi: "\u0915\u093F\u0924\u093E\u092C \u0926\u0947 \u0926\u0940", pt: "J\xE1 entreguei", zh: "\u4E66\u5DF2\u4EA4\u7ED9\u5BF9\u65B9" }]],
-    en: `\u2713 I told {{1}} it's a yes. Once you've given them "{{2}}", tap below and I'll mark it as lent.`,
-    he: '\u2713 \u05D4\u05D5\u05D3\u05E2\u05EA\u05D9 \u05DC-{{1}} \u05E9\u05D0\u05D9\u05E9\u05E8\u05EA\u05DD. \u05D0\u05D7\u05E8\u05D9 \u05E9\u05D4\u05E1\u05E4\u05E8 "{{2}}" \u05D9\u05D9\u05DE\u05E1\u05E8, \u05DC\u05D7\u05E6\u05D5 \u05DB\u05D0\u05DF \u05D5\u05D0\u05E1\u05DE\u05DF \u05D0\u05D5\u05EA\u05D5 \u05DB\u05DE\u05D5\u05E9\u05D0\u05DC.',
-    ar: '\u2713 \u0623\u062E\u0628\u0631\u062A {{1}} \u0623\u0646\u0643 \u0648\u0627\u0641\u0642\u062A. \u0628\u0639\u062F \u062A\u0633\u0644\u064A\u0645 "{{2}}"\u060C \u0627\u0636\u063A\u0637 \u0623\u062F\u0646\u0627\u0647 \u0648\u0633\u0623\u0633\u062C\u0651\u0644\u0647 \u0643\u0645\u064F\u0639\u0627\u0631.',
-    es: '\u2713 Le dije a {{1}} que s\xED. Cuando le entregues "{{2}}", toca abajo y lo marcar\xE9 como prestado.',
-    fr: "\u2713 J'ai dit oui \xE0 {{1}}. Une fois \xAB {{2}} \xBB remis, touchez ci-dessous et je le marquerai comme pr\xEAt\xE9.",
-    de: "\u2713 Ich habe {{1}} gesagt, dass du einverstanden bist. Sobald du \u201E{{2}}\u201C \xFCbergeben hast, tipp unten, und ich markiere es als verliehen.",
-    hi: '\u2713 \u092E\u0948\u0902\u0928\u0947 {{1}} \u0915\u094B \u0939\u093E\u0901 \u0915\u0939 \u0926\u0940\u0964 "{{2}}" \u0926\u0947\u0928\u0947 \u0915\u0947 \u092C\u093E\u0926 \u0928\u0940\u091A\u0947 \u091F\u0948\u092A \u0915\u0930\u0947\u0902 \u0914\u0930 \u092E\u0948\u0902 \u0907\u0938\u0947 \u0909\u0927\u093E\u0930 \u0926\u0940 \u0939\u0941\u0908 \u0926\u0930\u094D\u091C \u0915\u0930 \u0926\u0942\u0901\u0917\u093E\u0964',
-    pt: '\u2713 Eu disse a {{1}} que sim. Depois de entregar "{{2}}", toque abaixo e eu marco como emprestado.',
-    zh: "\u2713 \u6211\u5DF2\u544A\u8BC9 {{1}} \u4F60\u540C\u610F\u4E86\u3002\u628A\u300A{{2}}\u300B\u4EA4\u7ED9\u5BF9\u65B9\u540E\uFF0C\u70B9\u4E0B\u9762\u7684\u6309\u94AE\uFF0C\u6211\u4F1A\u6807\u8BB0\u4E3A\u5DF2\u501F\u51FA\u3002"
+    buttons: [
+      ["hand:pickup:{{3}}", { en: "Leave for pickup", he: "\u05DC\u05D4\u05E9\u05D0\u05D9\u05E8 \u05DC\u05D0\u05D9\u05E1\u05D5\u05E3", ar: "\u0623\u062A\u0631\u0643\u0647 \u0644\u0644\u0627\u0633\u062A\u0644\u0627\u0645", es: "Dejarlo listo", fr: "Le d\xE9poser", de: "Zum Abholen", hi: "\u0915\u0939\u0940\u0902 \u0930\u0916 \u0926\u0942\u0901\u0917\u093E", pt: "Deixar para retirar", zh: "\u653E\u5728\u67D0\u5904\u81EA\u53D6" }],
+      ["hand:meet:{{3}}", { en: "Meet up", he: "\u05DC\u05D4\u05D9\u05E4\u05D2\u05E9", ar: "\u0646\u0644\u062A\u0642\u064A", es: "Quedar", fr: "Se retrouver", de: "Treffen", hi: "\u092E\u093F\u0932\u0915\u0930", pt: "Encontrar", zh: "\u89C1\u9762" }],
+      ["lend:handover:{{3}}", { en: "I handed it over", he: "\u05DE\u05E1\u05E8\u05EA\u05D9 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8", ar: "\u0633\u0644\u0651\u0645\u062A \u0627\u0644\u0643\u062A\u0627\u0628", es: "Ya lo entregu\xE9", fr: "Je l'ai remis", de: "Buch \xFCbergeben", hi: "\u0915\u093F\u0924\u093E\u092C \u0926\u0947 \u0926\u0940", pt: "J\xE1 entreguei", zh: "\u4E66\u5DF2\u4EA4\u7ED9\u5BF9\u65B9" }]
+    ],
+    en: `\u2713 {{1}} knows it's a yes. How should they get "{{2}}"? You can leave it somewhere for them to pick up, or meet, and I'll pass on the details.`,
+    he: '\u2713 \u05D4\u05D5\u05D3\u05E2\u05EA\u05D9 \u05DC-{{1}} \u05E9\u05D0\u05D9\u05E9\u05E8\u05EA\u05DD. \u05D0\u05D9\u05DA \u05DC\u05DE\u05E1\u05D5\u05E8 \u05D0\u05EA "{{2}}"? \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E9\u05D0\u05D9\u05E8 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8 \u05D1\u05DE\u05E7\u05D5\u05DD \u05E9\u05E0\u05D5\u05D7 \u05DC\u05D0\u05E1\u05D5\u05E3 \u05DE\u05DE\u05E0\u05D5, \u05D0\u05D5 \u05DC\u05D4\u05D9\u05E4\u05D2\u05E9, \u05D5\u05D0\u05E0\u05D9 \u05D0\u05E2\u05D1\u05D9\u05E8 \u05D0\u05EA \u05D4\u05E4\u05E8\u05D8\u05D9\u05DD.',
+    ar: '\u2713 \u0623\u062E\u0628\u0631\u062A {{1}} \u0623\u0646\u0643 \u0648\u0627\u0641\u0642\u062A. \u0643\u064A\u0641 \u062A\u0631\u064A\u062F \u062A\u0633\u0644\u064A\u0645 "{{2}}"\u061F \u064A\u0645\u0643\u0646\u0643 \u062A\u0631\u0643\u0647 \u0641\u064A \u0645\u0643\u0627\u0646 \u0645\u0627 \u0644\u0644\u0627\u0633\u062A\u0644\u0627\u0645\u060C \u0623\u0648 \u0623\u0646 \u062A\u0644\u062A\u0642\u064A\u0627\u060C \u0648\u0633\u0623\u0646\u0642\u0644 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644.',
+    es: '\u2713 {{1}} ya sabe que s\xED. \xBFC\xF3mo le das "{{2}}"? Puedes dejarlo en alg\xFAn sitio para que lo recoja, o pueden quedar, y yo le paso los detalles.',
+    fr: "\u2713 {{1}} sait que c'est oui. Comment lui remettre \xAB {{2}} \xBB ? Vous pouvez le laisser quelque part, ou vous retrouver, et je transmets les d\xE9tails.",
+    de: "\u2713 {{1}} wei\xDF, dass du einverstanden bist. Wie soll \u201E{{2}}\u201C \xFCbergeben werden? Du kannst es irgendwo zum Abholen hinterlegen, oder ihr trefft euch, und ich gebe alles weiter.",
+    hi: '\u2713 {{1}} \u0915\u094B \u0906\u092A\u0915\u0940 \u0939\u093E\u0901 \u092A\u0924\u093E \u0939\u0948\u0964 "{{2}}" \u0915\u0948\u0938\u0947 \u0926\u0947\u0902\u0917\u0947? \u0906\u092A \u0909\u0938\u0947 \u0915\u0939\u0940\u0902 \u0930\u0916 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902 \u0924\u093E\u0915\u093F \u0935\u0947 \u0932\u0947 \u091C\u093E\u090F\u0901, \u092F\u093E \u092E\u093F\u0932 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902, \u0914\u0930 \u092E\u0948\u0902 \u091C\u093E\u0928\u0915\u093E\u0930\u0940 \u092A\u0939\u0941\u0901\u091A\u093E \u0926\u0942\u0901\u0917\u093E\u0964',
+    pt: '\u2713 {{1}} j\xE1 sabe que \xE9 sim. Como entregar "{{2}}"? Voc\xEA pode deixar em algum lugar para retirada, ou voc\xEAs podem se encontrar, e eu passo os detalhes.',
+    zh: "\u2713 {{1}} \u77E5\u9053\u4F60\u540C\u610F\u4E86\u3002\u300A{{2}}\u300B\u600E\u4E48\u4EA4\u7ED9\u5BF9\u65B9\uFF1F\u53EF\u4EE5\u653E\u5728\u67D0\u5904\u7B49\u5BF9\u65B9\u6765\u53D6\uFF0C\u4E5F\u53EF\u4EE5\u89C1\u9762\uFF0C\u6211\u6765\u8F6C\u8FBE\u3002"
+  },
+  // {{3}} is what the other person wrote (functions/shared/handover.ts).
+  handover_pickup: {
+    version: 1,
+    sessionOnly: true,
+    long: [3],
+    samples: ["Noa Levi", "Piranesi", "12 Garden Street, on the shelf by the front door. The building code is 1234", "request"],
+    buttons: [["hand:got:{{4}}", { en: "I picked it up", he: "\u05D0\u05E1\u05E4\u05EA\u05D9 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8", ar: "\u0627\u0633\u062A\u0644\u0645\u062A \u0627\u0644\u0643\u062A\u0627\u0628", es: "Ya lo recog\xED", fr: "Je l'ai r\xE9cup\xE9r\xE9", de: "Ich habe es", hi: "\u0915\u093F\u0924\u093E\u092C \u0932\u0947 \u0932\u0940", pt: "J\xE1 peguei", zh: "\u6211\u53D6\u5230\u4E86" }]],
+    en: '\u{1F4DA} {{1}} left "{{2}}" for you to pick up:\n\n{{3}}\n\nTap below once you have it.',
+    he: '\u{1F4DA} \u05D4\u05E1\u05E4\u05E8 "{{2}}" \u05DE-{{1}} \u05DE\u05D7\u05DB\u05D4 \u05DC\u05DB\u05DD \u05DC\u05D0\u05D9\u05E1\u05D5\u05E3:\n\n{{3}}\n\n\u05D0\u05D7\u05E8\u05D9 \u05E9\u05EA\u05D0\u05E1\u05E4\u05D5 \u05D0\u05D5\u05EA\u05D5, \u05DC\u05D7\u05E6\u05D5 \u05DB\u05D0\u05DF.',
+    ar: '\u{1F4DA} \u062A\u0631\u0643 {{1}} \u0643\u062A\u0627\u0628 "{{2}}" \u0644\u062A\u0633\u062A\u0644\u0645\u0647:\n\n{{3}}\n\n\u0627\u0636\u063A\u0637 \u0623\u062F\u0646\u0627\u0647 \u0628\u0639\u062F \u0627\u0633\u062A\u0644\u0627\u0645\u0647.',
+    es: '\u{1F4DA} {{1}} dej\xF3 "{{2}}" para que lo recojas:\n\n{{3}}\n\nToca abajo cuando lo tengas.',
+    fr: "\u{1F4DA} {{1}} vous a laiss\xE9 \xAB {{2}} \xBB :\n\n{{3}}\n\nTouchez ci-dessous une fois que vous l'avez.",
+    de: "\u{1F4DA} {{1}} hat \u201E{{2}}\u201C f\xFCr dich zum Abholen hinterlegt:\n\n{{3}}\n\nTipp unten, sobald du es hast.",
+    hi: '\u{1F4DA} {{1}} \u0928\u0947 "{{2}}" \u0906\u092A\u0915\u0947 \u0932\u093F\u090F \u0930\u0916\u0940 \u0939\u0948:\n\n{{3}}\n\n\u0915\u093F\u0924\u093E\u092C \u092E\u093F\u0932 \u091C\u093E\u0928\u0947 \u092A\u0930 \u0928\u0940\u091A\u0947 \u091F\u0948\u092A \u0915\u0930\u0947\u0902\u0964',
+    pt: '\u{1F4DA} {{1}} deixou "{{2}}" para voc\xEA retirar:\n\n{{3}}\n\nToque abaixo quando estiver com ele.',
+    zh: "\u{1F4DA} {{1}} \u628A\u300A{{2}}\u300B\u7559\u7ED9\u4F60\u81EA\u53D6\uFF1A\n\n{{3}}\n\n\u62FF\u5230\u540E\u8BF7\u70B9\u4E0B\u9762\u7684\u6309\u94AE\u3002"
+  },
+  handover_meet: {
+    version: 1,
+    sessionOnly: true,
+    long: [3],
+    samples: ["Noa Levi", "Piranesi", "Sunday at 6, at the caf\xE9 on the corner", "request"],
+    buttons: [
+      ["hand:ok:{{4}}", { en: "That works", he: "\u05DE\u05EA\u05D0\u05D9\u05DD \u05DC\u05D9", ar: "\u064A\u0646\u0627\u0633\u0628\u0646\u064A", es: "Me va bien", fr: "\xC7a me va", de: "Passt mir", hi: "\u0920\u0940\u0915 \u0939\u0948", pt: "Para mim d\xE1", zh: "\u53EF\u4EE5" }],
+      ["hand:other:{{4}}", { en: "Suggest another", he: "\u05DC\u05D4\u05E6\u05D9\u05E2 \u05DE\u05E9\u05D4\u05D5 \u05D0\u05D7\u05E8", ar: "\u0627\u0642\u062A\u0631\u0627\u062D \u0622\u062E\u0631", es: "Proponer otro", fr: "Proposer autre chose", de: "Anderer Vorschlag", hi: "\u0915\u0941\u091B \u0914\u0930 \u0938\u0941\u091D\u093E\u090F\u0901", pt: "Sugerir outro", zh: "\u6362\u4E2A\u65F6\u95F4\u5730\u70B9" }]
+    ],
+    en: '\u{1F4DA} {{1}} suggests this for handing over "{{2}}":\n\n{{3}}\n\nDoes that work for you?',
+    he: '\u{1F4DA} \u05D4\u05E6\u05E2\u05D4 \u05DE-{{1}} \u05DC\u05DE\u05E1\u05D9\u05E8\u05EA \u05D4\u05E1\u05E4\u05E8 "{{2}}":\n\n{{3}}\n\n\u05DE\u05EA\u05D0\u05D9\u05DD \u05DC\u05DB\u05DD?',
+    ar: '\u{1F4DA} \u064A\u0642\u062A\u0631\u062D {{1}} \u0647\u0630\u0627 \u0644\u062A\u0633\u0644\u064A\u0645 "{{2}}":\n\n{{3}}\n\n\u0647\u0644 \u064A\u0646\u0627\u0633\u0628\u0643\u061F',
+    es: '\u{1F4DA} {{1}} propone esto para la entrega de "{{2}}":\n\n{{3}}\n\n\xBFTe va bien?',
+    fr: "\u{1F4DA} {{1}} propose ceci pour la remise de \xAB {{2}} \xBB :\n\n{{3}}\n\nCela vous convient ?",
+    de: "\u{1F4DA} {{1}} schl\xE4gt f\xFCr die \xDCbergabe von \u201E{{2}}\u201C vor:\n\n{{3}}\n\nPasst dir das?",
+    hi: '\u{1F4DA} "{{2}}" \u0926\u0947\u0928\u0947-\u0932\u0947\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F {{1}} \u0915\u093E \u0938\u0941\u091D\u093E\u0935:\n\n{{3}}\n\n\u0915\u094D\u092F\u093E \u092F\u0939 \u0906\u092A\u0915\u0947 \u0932\u093F\u090F \u0920\u0940\u0915 \u0939\u0948?',
+    pt: '\u{1F4DA} {{1}} sugere isto para a entrega de "{{2}}":\n\n{{3}}\n\nFunciona para voc\xEA?',
+    zh: "\u{1F4DA} \u5173\u4E8E\u300A{{2}}\u300B\u7684\u4EA4\u63A5\uFF0C{{1}} \u5EFA\u8BAE\uFF1A\n\n{{3}}\n\n\u8FD9\u6837\u53EF\u4EE5\u5417\uFF1F"
   }
 };
 const LANGS = ["en", "he"];
@@ -289,11 +358,18 @@ function templateContent(kind, lang, { chat = false } = {}) {
     types: d.buttons ? { "twilio/quick-reply": { body, actions: d.buttons.map(([id, title]) => ({ type: "QUICK_REPLY", title: title[lang], id })) } } : { "twilio/text": { body } }
   };
 }
+function templateReply(kind, lang, values) {
+  const d = TEMPLATES[kind];
+  const fill = (s) => s.replace(/\{\{(\d+)\}\}/g, (_, n) => String(values[n - 1] ?? ""));
+  const to = d[lang] ? lang : "en";
+  return { text: fill(d[to]), buttons: d.buttons.map(([id, title]) => ({ id: fill(id), title: title[to] })), template: { kind, values, lang: to } };
+}
 export {
   LANGS,
   TEMPLATES,
   chatBody,
   chatName,
   templateContent,
-  templateName
+  templateName,
+  templateReply
 };

@@ -117,7 +117,6 @@ const messages = {
   "Good news: it\u2019s a yes!": "Bonne nouvelle\xA0: c'est oui\xA0!",
   "{ownerName} approved your request to borrow this book.": "{ownerName} a approuv\xE9 votre demande pour ce livre.",
   "Due {dueDate}": "\xC0 rendre le {dueDate}",
-  "Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.": "Contactez-vous pour convenir d'un moment. Une fois le livre entre vos mains, il sera marqu\xE9 comme pr\xEAt\xE9 et l'emprunt commencera officiellement.",
   // Due-date reminders
   'Reminder: "{title}" is due back in 48 hours': "Rappel\xA0: \xAB\xA0{title}\xA0\xBB est \xE0 rendre dans 48 heures",
   '"{title}" is due back to {lenderName} on {dueDate}.': "\xAB\xA0{title}\xA0\xBB est \xE0 rendre \xE0 {lenderName} le {dueDate}.",
@@ -329,7 +328,19 @@ const messages = {
   "Scan 5 of your books and get the group started.": "Scannez 5 de vos livres et lancez le groupe.",
   "Open the group": "Ouvrir le groupe",
   "Don't want to be in it? You can leave at any time under Members on the group's page.": "Vous ne voulez pas en faire partie ? Vous pouvez le quitter \xE0 tout moment, sous Membres, sur la page du groupe.",
-  "{name} added you to {groupName} on Shelf": "{name} vous a ajout\xE9 \xE0 {groupName} sur Shelf"
+  "{name} added you to {groupName} on Shelf": "{name} vous a ajout\xE9 \xE0 {groupName} sur Shelf",
+  '"{title}" is ready for you to pick up': "\xAB {title} \xBB est pr\xEAt \xE0 \xEAtre r\xE9cup\xE9r\xE9",
+  "{name} left {title} for you to pick up.": "{name} vous a laiss\xE9 {title} \xE0 r\xE9cup\xE9rer.",
+  "Where to find it is on your Lending page. It's not in this email because it can include an address or a door code.": "L'endroit est indiqu\xE9 sur votre page Pr\xEAts. Il n'est pas dans cet e-mail car il peut contenir une adresse ou un code de porte.",
+  "See where to pick it up": "Voir o\xF9 le r\xE9cup\xE9rer",
+  'A time and place to hand over "{title}"': "Une heure et un endroit pour la remise de \xAB {title} \xBB",
+  "{name} suggested a time and place to hand over {title}. Say whether it works for you, or suggest another.": "{name} a propos\xE9 une heure et un endroit pour la remise de {title}. Dites si cela vous convient, ou proposez autre chose.",
+  "See the suggestion": "Voir la proposition",
+  "{name} said yes to your plan": "{name} accepte votre proposition",
+  "The time and place you suggested for handing over {title} work for {name}.": "L'heure et l'endroit que vous avez propos\xE9s pour la remise de {title} conviennent \xE0 {name}.",
+  "See the plan": "Voir le rendez-vous",
+  "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "Nous vous pr\xE9viendrons d\xE8s que nous saurons o\xF9 le r\xE9cup\xE9rer. Vous pouvez aussi proposer une heure et un endroit, sur votre page Pr\xEAts.",
+  "Go to my Lending page": "Aller \xE0 ma page Pr\xEAts"
 };
 export {
   messages
