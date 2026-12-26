@@ -70,7 +70,7 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
         ? await api.entities.Library.update(existing.id, payload)
         : await api.entities.Library.create(payload);
       if (!library) setCreated(saved);
-      // Only the server saves where it is, and never the address itself.
+      // Only the server saves where it is, and only the neighborhood or town.
       if (area.trim() !== (library?.address || "")) {
         const { data } = await api.functions.invoke("setArea", { library_id: saved.id, place: area.trim() });
         saved = { ...saved, address: data.area };
@@ -137,13 +137,13 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
             />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Address or neighborhood")}</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Neighborhood or town")}</Label>
             <AddressAutocomplete
               value={area}
               onChange={setArea}
               placeholder={t("e.g. Park Slope, Brooklyn")}
             />
-            <p className="text-xs text-muted-foreground mt-1">{t("Only your friends see roughly where you are, also on a map. People in your groups just see whether you're near them. You share an exact address only when you arrange a pickup.")}</p>
+            <p className="text-xs text-muted-foreground mt-1">{t("Friends see this area. People in your groups only see whether you're near them. No street needed.")}</p>
           </div>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </div>

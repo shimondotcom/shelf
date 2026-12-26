@@ -2,7 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { ownPlace } from "./shared/area.ts";
 import { userLang } from "./shared/emailLanguage.ts";
 
-// Neighborhoods, towns and addresses while someone types where their books are. The ones around
+// Neighborhoods and towns, no streets, while someone types where their books are. The ones around
 // them come first: around the area they gave, else very roughly (a whole degree) where they
 // are connected from.
 Deno.serve(async (req) => {
@@ -21,8 +21,9 @@ Deno.serve(async (req) => {
       ? { location: `${mine.lat},${mine.lng}`, radius: '30000' }
       : Number.isFinite(lat) && Number.isFinite(lng) ? { location: `${Math.round(lat)},${Math.round(lng)}`, radius: '100000' } : {};
 
-    // "geocode" is places and addresses without businesses. "(regions)" has no neighborhoods.
-    const query = new URLSearchParams({ input: input.trim().slice(0, 200), types: 'geocode', language: userLang(user), ...around, key: Deno.env.get('GOOGLE_MAPS_API_KEY') || '' });
+    // Not "(regions)", which has no neighborhoods.
+    const types = 'neighborhood|sublocality|locality|postal_town|administrative_area_level_3';
+    const query = new URLSearchParams({ input: input.trim().slice(0, 200), types, language: userLang(user), ...around, key: Deno.env.get('GOOGLE_MAPS_API_KEY') || '' });
     const res = await fetch(`https://maps.googleapis.com/maps/api/place/autocomplete/json?${query}`);
     const data = await res.json();
     if (!['OK', 'ZERO_RESULTS'].includes(data.status)) console.error('placesAutocomplete', data.status);
