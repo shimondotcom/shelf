@@ -60,17 +60,22 @@ export function taskDeps(db) {
 
     // Approved requests whose book hasn't changed hands yet, as lender or borrower (handover.js).
     async openHandovers(user) {
-      const mine = await Promise.all(['owner_email', 'requester_email'].map((f) => db.LendingRequest.filter({ [f]: both(user.email), status: 'approved' }, '-created_date', 50)));
+      const [me, ...mine] = await Promise.all([
+        db.User.get(user.id),
+        ...['owner_email', 'requester_email'].map((f) => db.LendingRequest.filter({ [f]: both(user.email), status: 'approved' }, '-created_date', 50)),
+      ]);
       return Promise.all(mine.flat().map(async (r) => {
         const role = roleIn(r, user.email);
         return {
           id: r.id, role, title: r.book_title || '', who: publicName(role === 'lender' ? r.requester_name : r.owner_name, 'A member'),
           phone: role === 'lender' ? r.requester_phone || '' : '', plan: r.handover || null,
+          place: (role === 'lender' && me?.pickup_place?.text) || '',
           stranger: role === 'lender' && !(await areFriends(db, r.owner_email, r.requester_email)),
         };
       }));
     },
-    arrange: async (user, request_id, action, text = '') => (await invokeFunction('arrangeHandover', { request_id, action, text }, { actorEmail: user.email })).data,
+    arrange: async (user, request_id, action, text = '', remember = false) => (await invokeFunction('arrangeHandover', { request_id, action, text, remember }, { actorEmail: user.email })).data,
+    forgetPlace: async (user) => (await invokeFunction('arrangeHandover', { action: 'forget' }, { actorEmail: user.email })).data,
     pickedUp: async (user, request_id) => (await invokeFunction('respondLendingRequest', { request_id, action: 'handover' }, { actorEmail: user.email })).data,
 
     // Without email addresses: these end up in the saved conversation, and members never

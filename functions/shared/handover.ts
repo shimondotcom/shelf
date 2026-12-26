@@ -7,6 +7,10 @@
 // (WhatsApp and their Lending page), never into an email, a notification, a log or Dewey's saved
 // chats. It's deleted when the book changes hands, when the request is cancelled, and after
 // KEEP_DAYS if neither happens. The Privacy page describes this, so change them together.
+//
+// The lender's own pickup place is remembered for the next book (Shimon, December 2026), as
+// users.extra.pickup_place = { text, at }, until they replace it or ask us to forget it. Only
+// they see it: it goes to a borrower only when they send it for that book.
 import { normEmail } from "./groups.ts";
 
 const HOUR = 60 * 60 * 1000;

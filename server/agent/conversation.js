@@ -29,7 +29,7 @@
 //   depositState, askDeposit        -> optional; deposits for lending to strangers (see deposit.js)
 //   myBooks, borrowedBooks, shelfTotals -> optional; questions about their own books and Shelf (see about.js)
 //   openRequests, contacts, doTask -> optional; loans and changes to their shelf (see tasks.js)
-//   openHandovers, arrange, pickedUp -> optional; how an approved book changes hands (see handover.js)
+//   openHandovers, arrange, pickedUp, forgetPlace -> optional; how an approved book changes hands (see handover.js)
 //   reading, saveReading, findEdition -> optional; what page they're on in a book (see reading.js)
 //   nearby, setArea, myArea         -> optional; who has books near them (see near.js)
 //   stillWaiting(user)              -> optional; true for someone on the waitlist (inviteOnly.ts)
@@ -43,7 +43,7 @@ import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { readAnswer } from '../shared/requestAnswers.js';
 import { TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
-import { answerHand, handButton, handleHandButton, nothingToHandOver, readHand, startHandover } from './handover.js';
+import { answerHand, forgetPlace, handButton, handleHandButton, nothingToHandOver, readHand, startHandover } from './handover.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
 import { readCommand, handleCommand, inviteNudge, waitlistReply } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
@@ -784,6 +784,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     };
     if (task && deps.doTask && canRedate(task, c)) found.doing = () => redate(user, c, deps, { ...state, task });
     else if (deps.myBooks && c?.intent === 'question' && TOPICS.includes(c.topic)) found.doing = () => handleAbout(user, c, deps, state);
+    else if (deps.forgetPlace && c?.intent === 'forget_address') found.doing = () => forgetPlace(user, deps, state);
     else if (deps.openHandovers && c?.intent === 'handover') {
       found.doing = async () => {
         const asked = { how: c.how || '', details: c.details || '', title: c.title || '', person: c.person || '' };
