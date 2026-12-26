@@ -36,7 +36,7 @@ export default function NearMePrompt({ onSaved }) {
         <Button type="submit" disabled={saving || !place.trim()}>{t("Save")}</Button>
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <p className="text-xs text-muted-foreground">{t("Friends see this area. People in your groups only see whether you're near them. No street needed.")}</p>
+      <p className="text-xs text-muted-foreground">{t("Friends see this area, also on a map. People in your groups only see whether you're near them. No street needed.")}</p>
     </form>
   );
 }

@@ -5,10 +5,10 @@ import { normEmail } from "./groups.ts";
 // Kept on the library: `address` is the area's name ("Baka, Jerusalem"), and lat/lng its
 // centre, not the person's home. Only saveArea writes them: the database ignores what the
 // browser sends (0016). Who sees what:
-//   - friends: the area's name
+//   - friends: the area's name, and its centre on the map in Browse
 //   - people who only share a group: just "near you", when it is
 //   - everyone else: nothing
-// Nobody is ever shown a distance, coordinates or a map.
+// Nobody is ever shown a distance, and people who only share a group are never on the map.
 
 const NEAR_KM = 10;
 const FAR_KM = 100; // too far to swap books in person. Tel Aviv and Jerusalem are 55 km apart
@@ -128,6 +128,19 @@ export function placesFor(libraries, email, friendEmails) {
     });
   });
   return { area: mine?.address || "", places };
+}
+
+// Friends' shelves for the map in Browse, nearest first: what placesFor says, plus the centre
+// of the area, rounded again in case an older row is more exact.
+// -> { area_at: { lat, lng } | null, shelves: Map(library id -> { area, near, near_rank, lat, lng }) }
+export function shelvesFor(libraries, email, friendEmails, { places } = placesFor(libraries, email, friendEmails)) {
+  const at = (lib) => (placed(lib) ? { lat: round(lib.lat), lng: round(lib.lng) } : null);
+  const me = normEmail(email);
+  const friends = new Set(friendEmails.map(normEmail));
+  const shelves = new Map(libraries
+    .filter((l) => friends.has(normEmail(l.owner_email)) && normEmail(l.owner_email) !== me)
+    .map((l) => [l.id, { ...places.get(l.id), ...(at(l) || { lat: null, lng: null }) }]));
+  return { area_at: at(ownPlace(libraries.filter((l) => normEmail(l.owner_email) === me))), shelves };
 }
 
 const librariesOf = (entities, emails) =>

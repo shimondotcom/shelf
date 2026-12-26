@@ -85,6 +85,13 @@ function placesFor(libraries, email, friendEmails) {
   });
   return { area: mine?.address || "", places };
 }
+function shelvesFor(libraries, email, friendEmails, { places } = placesFor(libraries, email, friendEmails)) {
+  const at = (lib) => placed(lib) ? { lat: round(lib.lat), lng: round(lib.lng) } : null;
+  const me = normEmail(email);
+  const friends = new Set(friendEmails.map(normEmail));
+  const shelves = new Map(libraries.filter((l) => friends.has(normEmail(l.owner_email)) && normEmail(l.owner_email) !== me).map((l) => [l.id, { ...places.get(l.id), ...at(l) || { lat: null, lng: null } }]));
+  return { area_at: at(ownPlace(libraries.filter((l) => normEmail(l.owner_email) === me))), shelves };
+}
 const librariesOf = (entities, emails) => entities.Library.filter({ owner_email: { $in: [...new Set(emails.filter(Boolean).flatMap((e) => [e, normEmail(e)]))] } });
 async function farLibraries(entities, email, friendEmails) {
   const { places } = placesFor(await librariesOf(entities, [email, ...friendEmails]), email, friendEmails);
@@ -101,5 +108,6 @@ export {
   findArea,
   ownPlace,
   placesFor,
-  saveArea
+  saveArea,
+  shelvesFor
 };
