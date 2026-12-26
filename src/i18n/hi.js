@@ -1093,6 +1093,8 @@ export const messages = {
   "Only {name} sees this. We delete it once they have the book.": "यह सिर्फ़ {name} को दिखता है। किताब मिल जाने पर हम इसे मिटा देते हैं।",
   "Only {name} sees this.": "यह सिर्फ़ {name} को दिखता है।",
   "Remember this for my next book": "मेरी अगली किताब के लिए इसे याद रखें",
+  "At my place.": "मेरे घर पर।",
+  "You're friends, so you don't need to write your address. Add anything {name} should know, like where you'll leave it or a door code.": "आप दोस्त हैं, इसलिए पता लिखने की ज़रूरत नहीं। {name} को जो जानना चाहिए वह जोड़ें, जैसे किताब कहाँ रखेंगे या दरवाज़े का कोड।",
   "I have the book": "किताब मेरे पास है",
   "Pickup address": "पिकअप का पता",
   "Only you see this. We offer it when you lend a book, and send it only when you say so.": "यह सिर्फ़ आपको दिखता है। जब आप किताब उधार देते हैं तो हम इसे सुझाते हैं, और आपके कहने पर ही भेजते हैं।",

@@ -454,6 +454,8 @@ export const ZH = {
   "Only {name} gets it, and I'll remember it for next time. Ask me to forget it any time.": "只有 {name} 会收到，我也会记住，下次再用。你随时可以让我忘掉。",
   "It's the place you used last time, and only {name} gets it.": "这是你上次用的地点，只有 {name} 会收到。",
   "✓ I've forgotten your pickup address.": "✓ 我已经忘掉你的取书地址了。",
+  "At my place.": "在我家。",
+  "Shall I tell {name} that {title} is ready to pick up at your place? Reply yes or no. If there's anything they need to know, like where you'll leave it or a door code, write it and I'll add it.": "要我告诉 {name} 可以到你家取《{title}》吗？请回复“是”或“否”。如果还有需要说明的，比如书放在哪里或门禁密码，写给我，我会加上。",
   "No problem. Tell me when you have {title}, and I'll let {name} know.": "没关系。拿到《{title}》后告诉我，我会转告 {name}。",
   "No problem. Tell me once {name} has {title}, and I'll mark it as lent.": "没关系。{name} 拿到《{title}》后告诉我，我会标记为已借出。",
   "Shall I tell {name} that you have {title} now? Reply yes or no.": "要我告诉 {name} 你已经拿到《{title}》了吗？请回复“是”或“否”。",

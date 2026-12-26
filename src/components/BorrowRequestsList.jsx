@@ -213,6 +213,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                 request={r}
                 role="lender"
                 name={name}
+                friend={known === "friend"}
                 unknown={known === "unknown"}
                 stranger={!!friends && !friends.has((r.requester_email || "").toLowerCase())}
                 onChange={(handover) => setRequests((all) => all.map((x) => (x.id === r.id ? { ...x, handover } : x)))}

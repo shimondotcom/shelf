@@ -102,6 +102,25 @@ test('a forgotten door code is added, and no lets them write it again', async ()
   assert.equal(c.done.length, 1);
 });
 
+test('a friend knows where they live: a yes is enough, and anything they write is added', async () => {
+  const c = chat({ open: [{ ...REQUEST, friend: true }] });
+  const asked = await c.tap('hand:pickup:r1');
+  assert.match(asked, /^Shall I tell Ethan Levi that Six Days is ready to pick up at your place\?/);
+  assert.deepEqual(c.done, []);
+  assert.match(await c.send('yes'), /^✓ I told Ethan Levi/);
+  assert.deepEqual(c.done, [['r1', 'pickup', 'At my place.', false]]);
+
+  const more = chat({ open: [{ ...REQUEST, friend: true }] });
+  await more.tap('hand:pickup:r1');
+  assert.match(await more.send('The code is 1234#'), /At my place\. The code is 1234#/);
+  assert.deepEqual(more.done, []);
+  await more.send('yes');
+  assert.deepEqual(more.done, [['r1', 'pickup', 'At my place. The code is 1234#', false]]);
+
+  const saved = chat({ open: [{ ...REQUEST, friend: true, place: ADDRESS }] });
+  assert.match(await saved.tap('hand:pickup:r1'), /5 Oak Street/); // one they gave before is still offered
+});
+
 test('the place they used last time is offered, and still needs a yes', async () => {
   const c = chat({ open: [{ ...REQUEST, stranger: true, place: ADDRESS }] });
   const shown = await c.tap('hand:pickup:r1');

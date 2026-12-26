@@ -454,6 +454,8 @@ export const ES = {
   "Only {name} gets it, and I'll remember it for next time. Ask me to forget it any time.": "Solo lo recibe {name}, y lo recordaré para la próxima vez. Puedes pedirme que lo olvide cuando quieras.",
   "It's the place you used last time, and only {name} gets it.": "Es el lugar que usaste la última vez, y solo lo recibe {name}.",
   "✓ I've forgotten your pickup address.": "✓ Ya olvidé tu dirección de recogida.",
+  "At my place.": "En mi casa.",
+  "Shall I tell {name} that {title} is ready to pick up at your place? Reply yes or no. If there's anything they need to know, like where you'll leave it or a door code, write it and I'll add it.": "¿Le digo a {name} que puede recoger {title} en tu casa? Responde sí o no. Si hay algo que deba saber, como dónde lo dejarás o un código de la puerta, escríbelo y lo añado.",
   "No problem. Tell me when you have {title}, and I'll let {name} know.": "No hay problema. Avísame cuando tengas {title} y se lo digo a {name}.",
   "No problem. Tell me once {name} has {title}, and I'll mark it as lent.": "No hay problema. Avísame cuando {name} tenga {title} y lo marco como prestado.",
   "Shall I tell {name} that you have {title} now? Reply yes or no.": "¿Le digo a {name} que ya tienes {title}? Responde sí o no.",

@@ -11,10 +11,11 @@ import { useAuth } from "@/lib/AuthContext";
 // picked up, or a time and place to meet. Both sides see it; Dewey does the same on WhatsApp.
 // The text can be an address, so it's only ever shown here and in their chat.
 //   role: "lender" | "borrower" (whoever is looking), name: the other person
+//   friend: they know each other, so "At my place" is enough and an address isn't needed
 //   stranger: they only share a group, so think twice about an address
 //   unknown: the lender said they don't know them (howKnown in functions/shared/deposits.ts), so
 //   meeting comes first. Only for the lender: the borrower must never see a difference.
-export default function HandoverPlan({ request, role, name, stranger = false, unknown = false, onChange, onPickedUp }) {
+export default function HandoverPlan({ request, role, name, friend = false, stranger = false, unknown = false, onChange, onPickedUp }) {
   const plan = request.handover;
   const [writing, setWriting] = useState(null); // "pickup" | "meet"
   const [text, setText] = useState("");
@@ -44,7 +45,9 @@ export default function HandoverPlan({ request, role, name, stranger = false, un
   });
   const write = (how) => {
     const saved = how === "pickup" ? user?.pickup_place?.text : "";
-    setText((plan?.by === role && plan.how === how ? plan.text : saved) || "");
+    const usual = how === "pickup" && friend && !saved;
+    setText((plan?.by === role && plan.how === how ? plan.text : saved) || (usual ? t("At my place.") : ""));
+    setRemember(!usual);
     setWriting(how);
   };
 
@@ -60,8 +63,9 @@ export default function HandoverPlan({ request, role, name, stranger = false, un
           placeholder={pickup ? t("The address, where you'll leave the book, and the door code if there is one") : t("For example: Sunday at 6, at the café on the corner")}
         />
         <p className="text-xs text-muted-foreground">
+          {pickup && friend && `${t("You're friends, so you don't need to write your address. Add anything {name} should know, like where you'll leave it or a door code.", { name })} `}
           {pickup && unknown && `${t("You don't know {name}, so you may prefer to meet instead of giving your address.", { name })} `}
-          {pickup && stranger && !unknown && `${t("You aren't friends with {name}, you only share a group. If you'd rather not give your address, you can meet instead.", { name })} `}
+          {pickup && stranger && !unknown && !friend && `${t("You aren't friends with {name}, you only share a group. If you'd rather not give your address, you can meet instead.", { name })} `}
           {pickup && !remember ? t("Only {name} sees this. We delete it once they have the book.", { name }) : t("Only {name} sees this.", { name })}
         </p>
         {pickup && (

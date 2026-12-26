@@ -8,7 +8,7 @@
 // functions/shared/handover.ts), and shown ready to send for the next book.
 //
 // deps (taskDeps.js):
-//   openHandovers(user) -> [{ id, role, at, title, who, phone, stranger, plan, place }] approved, from either side
+//   openHandovers(user) -> [{ id, role, at, title, who, phone, friend, stranger, plan, place }] approved, from either side
 //   arrange(user, id, action, text, remember), pickedUp(user, id), forgetPlace(user)
 import { planText } from '../shared/handover.js';
 import { templateReply } from '../shared/whatsappTemplates.js';
@@ -55,8 +55,15 @@ function askText(lang, state, h, how, first = '') {
   return out(state, { step: 'text', how, save: how === 'pickup' ? 'new' : '', ...keep(h) }, [first, ...question].filter(Boolean).join('\n\n'));
 }
 
-// Where the book can be picked up: the place they used last time, else he asks.
-const askWhere = (lang, state, h) => (h.place ? preview(lang, state, h, 'pickup', h.place, 'last') : askText(lang, state, h, 'pickup'));
+// Where the book can be picked up: the place they used last time, else he asks. Friends mostly
+// know where they live, so for them a yes is enough (Shimon, December 2026), and anything they
+// write is added to it.
+function askWhere(lang, state, h) {
+  if (h.place) return preview(lang, state, h, 'pickup', h.place, 'last');
+  if (!h.friend) return askText(lang, state, h, 'pickup');
+  return out(state, { step: 'confirm', how: 'pickup', text: say(lang, 'At my place.'), save: '', ...keep(h) },
+    say(lang, "Shall I tell {name} that {title} is ready to pick up at your place? Reply yes or no. If there's anything they need to know, like where you'll leave it or a door code, write it and I'll add it.", vars(h, lang)));
+}
 
 // save: 'new' remembers this place for their next book, 'last' is the one remembered already
 function preview(lang, state, h, how, text, save = '') {
