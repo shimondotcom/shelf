@@ -16,6 +16,7 @@ import FriendsFeed from "../components/FriendsFeed";
 import LentBooksList from "../components/LentBooksList";
 import BorrowRequestsList from "../components/BorrowRequestsList";
 import BorrowedBooksList from "../components/BorrowedBooksList";
+import BooksOnTheWay from "../components/BooksOnTheWay";
 import PastLoans from "../components/PastLoans";
 import EmptyNote from "../components/EmptyNote";
 import NotificationsPopover from "../components/NotificationsPopover";
@@ -79,6 +80,8 @@ export default function Dashboard() {
     .filter((entry) => entry.books.length > 0);
   // Goes up when a book comes back, so the history below picks it up.
   const [returnCount, setReturnCount] = useState(0);
+  // Goes up when they pick up a book, so it shows among the ones they've borrowed.
+  const [pickedUp, setPickedUp] = useState(0);
   const [showTour, setShowTour] = useState(false);
   const [showInvitePrompt, setShowInvitePrompt] = useState(false);
   const [inviteBookCount, setInviteBookCount] = useState(0);
@@ -374,7 +377,8 @@ export default function Dashboard() {
 
             <section className="space-y-3 border-t border-border pt-6">
               <h2 className="font-fraunces text-xl font-medium">{t("Books you've borrowed")}</h2>
-              <BorrowedBooksList onReturned={() => { setReturnCount((n) => n + 1); loadNavBadges(currentUser.email); }} />
+              <BooksOnTheWay email={currentUser.email} onPickedUp={() => { setPickedUp((n) => n + 1); loadNavBadges(currentUser.email); }} />
+              <BorrowedBooksList key={pickedUp} onReturned={() => { setReturnCount((n) => n + 1); loadNavBadges(currentUser.email); }} />
             </section>
 
             <section className="space-y-3 border-t border-border pt-6">

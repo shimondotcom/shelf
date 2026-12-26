@@ -68,6 +68,7 @@ const INTENTS = {
   give_time: 'they let someone keep a book of theirs for longer, or set a later due date for that person',
   ask_time: 'they want to keep a book they borrowed for longer',
   remind: 'they want Dewey to remind or chase someone who has a book of theirs, or complain that it was never returned',
+  handover: 'they want to arrange how a book gets from its owner to the person borrowing it, before it has changed hands: meet, leave it somewhere, let someone come and pick it up, pass on an address, a door code or a time, or help coordinating with the other person; or, as the borrower, where or how to get the book (see how and details). Not this: the book was already given, which is "lend"',
   approve: 'they say yes to someone who asked to borrow a book of theirs, or to keep one longer',
   decline: 'they say no to someone who asked to borrow a book of theirs, or to keep one longer',
   remove: 'they want a book taken off their own shelf (sold, lost, given away, added by mistake)',
@@ -111,9 +112,10 @@ const CLASSIFY_SCHEMA = {
     title: text, author: text, group_name: text, person: text, place: text, since: text, to: text, until: text, time: text, daily: { type: 'boolean' },
     days: { type: 'number' }, page: { type: 'number' }, pages: { type: 'number' }, percent: { type: 'number' },
     add_to_shelf: { type: 'boolean' }, only_friends: { type: 'boolean' }, request: text,
+    how: { type: 'string', enum: ['pickup', 'meet', ''] }, details: text,
     written_in: { type: 'string', enum: [...LANGS, ''] }, language: { type: 'string', enum: [...LANGS, ''] },
   },
-  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'place', 'since', 'to', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'only_friends', 'request', 'written_in', 'language'],
+  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'place', 'since', 'to', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'only_friends', 'request', 'how', 'details', 'written_in', 'language'],
 };
 
 export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [], quote = null, checkin = false } = {}) {
@@ -159,6 +161,8 @@ percent: how far they are in it, if they said it as a share ("halfway" is 50), e
 add_to_shelf: true only if they also ask to add that book to their own shelf or library.
 only_friends: for "recommend" and "bad_picks", true if they want only books they can borrow from people they know ("available to me", "from my friends"), else false.
 request: for "recommend", what they want to read in one full sentence that makes sense on its own, in their language, with everything they said about it in the conversation: after a talk about octopus books, "the closest available to me?" is "The book closest to the subject of octopuses". A new kind of book replaces the old one, and going back to books after small talk ("back to books") is a fresh start, not about that small talk: "Something good to read". So is a request that comes hours after the conversation, unless it refers back to it. For "bad_picks", the same: the kind of book they had asked for and what was wrong with the ones he chose, but "" if they never said what kind. For "find_book", only when they describe the book rather than name it: everything they said about it, also earlier in the conversation, in one sentence in their language; title is then "", unless you are sure which book it is. For "continue", the earlier request in full, as they would write it if they asked again, in their language: the message they replied to, else the last thing they asked that wasn't really answered. Include anything they add now. "" if there is none, and for every other intent.
+how: for "handover" only, "pickup" if the book is to be left somewhere or collected, "meet" if they want to meet, "" if they didn't say, and for every other intent.
+details: for "handover" only, what the other person should be told, word for word as they wrote it: the address, place, door code or time ("tell him it's by my door at 5 Oak St, code 1234" is "It's by my door at 5 Oak St, code 1234"). "" if they gave none, and for every other intent. Never add anything.
 Their message can be several, sent one after another, a line each: they belong together, and a later line can explain or correct an earlier one. The intent is what they want in the end.
 written_in: the language of the sentence they wrote, whatever language a title or name in it is in. "" if the message is only a title or a name, or in a language not listed.
 language: for "language" only, the one they want Dewey to write in; if they object to his language without saying which they want, the one their own message is written in. "" if it isn't listed, and for every other intent.`;

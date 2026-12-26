@@ -117,7 +117,6 @@ const messages = {
   "Good news: it\u2019s a yes!": "Gute Nachricht: Es klappt!",
   "{ownerName} approved your request to borrow this book.": "{ownerName} hat deine Leihanfrage f\xFCr dieses Buch angenommen.",
   "Due {dueDate}": "R\xFCckgabe bis {dueDate}",
-  "Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.": "Meldet euch beieinander und macht eine Zeit zum Abholen aus. Sobald du das Buch hast, wird es als verliehen markiert, und deine Ausleihe beginnt offiziell.",
   // Due-date reminders
   'Reminder: "{title}" is due back in 48 hours': "Erinnerung: \u201E{title}\u201C ist in 48 Stunden f\xE4llig",
   '"{title}" is due back to {lenderName} on {dueDate}.': "\u201E{title}\u201C geht am {dueDate} an {lenderName} zur\xFCck.",
@@ -329,7 +328,19 @@ const messages = {
   "Scan 5 of your books and get the group started.": "Scanne 5 deiner B\xFCcher und bring die Gruppe in Gang.",
   "Open the group": "Gruppe \xF6ffnen",
   "Don't want to be in it? You can leave at any time under Members on the group's page.": "Du m\xF6chtest nicht dabei sein? Du kannst jederzeit unter \u201EMitglieder\u201C auf der Gruppenseite austreten.",
-  "{name} added you to {groupName} on Shelf": "{name} hat dich zu {groupName} auf Shelf hinzugef\xFCgt"
+  "{name} added you to {groupName} on Shelf": "{name} hat dich zu {groupName} auf Shelf hinzugef\xFCgt",
+  '"{title}" is ready for you to pick up': "\u201E{title}\u201C liegt zum Abholen bereit",
+  "{name} left {title} for you to pick up.": "{name} hat {title} f\xFCr dich zum Abholen hinterlegt.",
+  "Where to find it is on your Lending page. It's not in this email because it can include an address or a door code.": "Wo es liegt, steht auf deiner Seite \u201EAusleihen\u201C. Wir schreiben es nicht in diese E-Mail, weil eine Adresse oder ein T\xFCrcode dabei sein kann.",
+  "See where to pick it up": "Abholort ansehen",
+  'A time and place to hand over "{title}"': "Zeit und Ort f\xFCr die \xDCbergabe von \u201E{title}\u201C",
+  "{name} suggested a time and place to hand over {title}. Say whether it works for you, or suggest another.": "{name} hat Zeit und Ort f\xFCr die \xDCbergabe von {title} vorgeschlagen. Sag, ob es dir passt, oder schlag etwas anderes vor.",
+  "See the suggestion": "Vorschlag ansehen",
+  "{name} said yes to your plan": "{name} ist mit deinem Vorschlag einverstanden",
+  "The time and place you suggested for handing over {title} work for {name}.": "Zeit und Ort, die du f\xFCr die \xDCbergabe von {title} vorgeschlagen hast, passen {name}.",
+  "See the plan": "Absprache ansehen",
+  "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "Wir sagen dir Bescheid, sobald feststeht, wo du es abholen kannst. Du kannst auf deiner Seite \u201EAusleihen\u201C auch Zeit und Ort f\xFCr ein Treffen vorschlagen.",
+  "Go to my Lending page": "Zu \u201EAusleihen\u201C"
 };
 export {
   messages

@@ -186,7 +186,9 @@ test('the words in the request emails are understood in every language, without 
   assert.equal(readAnswer('Tell me about Dune'), null);
   const c = chat({ requests: [{ id: 'r1', book_id: 'b3', title: 'Sapiens', name: 'Dana Levi', status: 'pending' }, { id: 'r2', book_id: 'b4', title: 'Homo Deus', name: 'Ari', status: 'pending' }] });
   assert.equal(await c.say('Tell Dana yes'), 'Tell Dana Levi yes, they can borrow Sapiens?\nReply yes or no.');
-  assert.match(await c.say('yes'), /^✓ I told Dana Levi it's a yes/);
+  const how = await c.say('yes');
+  assert.match(how.text, /^✓ Dana Levi knows it's a yes\. How should they get "Sapiens"\?/);
+  assert.deepEqual(how.buttons.map((b) => b.id), ['hand:pickup:r1', 'hand:meet:r1', 'lend:handover:r1']);
   assert.deepEqual(c.done, [['approve', 'b3', '', '']]);
 });
 

@@ -1,0 +1,164 @@
+// Helping an approved book change hands: "he can pick it up from my place", "let's meet on
+// Sunday", and the buttons under a yes (functions/shared/handover.ts has the rules).
+//
+// The lender leaves the book somewhere, or either of them suggests a time and place. Dewey asks
+// what to pass on, shows it, and sends it only after a yes. It can be an address with a door
+// code, so messages here are recorded without their words (`hush`), and what they typed stays in
+// state.hand only until they answer.
+//
+// deps (taskDeps.js):
+//   openHandovers(user) -> [{ id, role, title, who, phone, stranger, plan }] approved, from either side
+//   arrange(user, id, action, text), pickedUp(user, id)
+import { planText } from '../shared/handover.js';
+import { templateReply } from '../shared/whatsappTemplates.js';
+import { say } from './lang.js';
+import { warm } from './cheer.js';
+import { NO, YES, byTitle, sameName } from './tasks.js';
+
+const HOUR = 3600000;
+const PAGE = 9;
+
+// "hand:pickup:<request id>" -> { act, id }
+export function handButton(payload) {
+  const m = String(payload || '').match(/^hand:(pickup|meet|where|ok|other|got):([\w-]+)$/);
+  return m ? { act: m[1], id: m[2] } : null;
+}
+
+const short = (t) => String(t).split(':')[0].trim();
+const out = (state, hand, ...replies) => ({
+  kind: 'handover', hush: true, words: '[handover]',
+  // Whatever he asked before is dropped, so a later "yes" can't set it off.
+  state: { ...state, hand: hand && { ...hand, at: Date.now() }, task: null, offer: null, browse: null, naming_group: false, awaiting_title: false, reading: null, area_ask: null, isbn_ask: null, feedback: false, forget: false },
+  replies,
+});
+const vars = (h, lang) => ({ title: short(h.title), name: say(lang, h.who) });
+const keep = ({ id, role, title, who, phone, stranger }) => ({ id, role, title, who, phone, stranger });
+
+// The choice between the two, with buttons.
+export const askHow = (lang, { id, who, title }) => templateReply('handover', lang, [say(lang, who), short(title), id]);
+
+function askText(lang, state, h, how, first = '') {
+  const v = vars(h, lang);
+  const question = how === 'pickup'
+    ? [say(lang, "Where can {name} pick up {title}? Tell me all they need: the address, where you'll leave it, and the door code if there is one. You'll see the message before I send it.", v),
+      h.stranger && say(lang, "You and {name} aren't friends on Shelf, only in a group together. If you'd rather not share your address, you can meet instead.", v)]
+    : [say(lang, "What time and place suit you? For example: Sunday at 6, at the café on the corner. I'll pass it on to {name}.", v),
+      h.phone && say(lang, 'You can also reach {name} at {phone}.', { ...v, phone: h.phone })];
+  return out(state, { step: 'text', how, ...keep(h) }, [first, ...question].filter(Boolean).join('\n\n'));
+}
+
+function preview(lang, state, h, how, text) {
+  const v = vars(h, lang);
+  return out(state, { step: 'confirm', how, text, ...keep(h) }, [
+    say(lang, 'Shall I send this to {name}, about {title}?', v),
+    text,
+    [how === 'pickup' && say(lang, "Only {name} gets it, and I'll delete my copy once they have the book.", v), say(lang, 'Reply yes or no.')].filter(Boolean).join(' '),
+  ].join('\n\n'));
+}
+
+function showPlan(lang, state, h) {
+  const { plan } = h;
+  const v = vars(h, lang);
+  const values = [say(lang, h.who), short(h.title), plan.text, h.id];
+  if (h.role === 'borrower' && plan.how === 'pickup') return out(state, null, templateReply('handover_pickup', lang, values));
+  if (plan.how === 'meet' && plan.by !== h.role && !plan.agreed) return out(state, null, templateReply('handover_meet', lang, values));
+  if (plan.how === 'meet' && plan.agreed) return out(state, null, say(lang, "You're meeting {name} about {title}: {text}", { ...v, text: plan.text }));
+  return out(state, null, say(lang, 'You told {name} this about {title}: {text}', { ...v, text: plan.text }));
+}
+
+const failed = (lang, state, e) => {
+  console.error('agent handover', e.message);
+  return out(state, null, [403, 404, 409].includes(e.status) ? say(lang, 'That has already changed, so I left it alone.')
+    : e.status === 429 ? say(lang, "You two have gone back and forth a lot, so it's best to talk to each other directly.")
+      : say(lang, "Sorry, that didn't work. Try again in a minute."));
+};
+
+// A tap on one of the buttons.
+export async function handleHandButton(user, { act, id }, deps, state) {
+  const { lang } = user;
+  const h = (await deps.openHandovers(user)).find((r) => r.id === id);
+  if (!h || (act === 'pickup' && h.role !== 'lender')) return out(state, null, say(lang, "That's already been taken care of."));
+  if (act === 'pickup') return askText(lang, state, h, 'pickup');
+  if (act === 'meet' || act === 'other') return askText(lang, state, h, 'meet');
+  if (act === 'where') return h.plan ? showPlan(lang, state, h) : askText(lang, state, h, 'meet', say(lang, "{name} hasn't told me yet how you'll get {title}.", vars(h, lang)));
+  try {
+    if (act === 'got') {
+      await deps.pickedUp(user, id);
+      return out(state, null, say(lang, '✓ Enjoy {title}! I told {name} you have it.', vars(h, lang)));
+    }
+    await deps.arrange(user, id, 'agree');
+  } catch (e) {
+    return failed(lang, state, e);
+  }
+  return out(state, null, [
+    say(lang, '✓ I told {name} that works: {text}', { ...vars(h, lang), text: h.plan.text }),
+    h.role === 'lender' && say(lang, "Once you've given them the book, tell me and I'll mark it as lent."),
+  ].filter(Boolean).join('\n\n'));
+}
+
+// In their own words: { how: 'pickup' | 'meet' | '', details, title, person }. Null when there's
+// no approved request it could be about.
+export async function startHandover(user, asked, deps, state) {
+  const { lang } = user;
+  let open = await deps.openHandovers(user);
+  // Never someone else's request when they named a person: this can be an address.
+  if (asked.person) open = open.filter((h) => sameName(asked.person, h.who));
+  if (asked.title && byTitle(asked.title, open).length) open = byTitle(asked.title, open);
+  if (asked.how === 'pickup' && asked.details && open.some((h) => h.role === 'lender')) open = open.filter((h) => h.role === 'lender');
+  if (!open.length) return null;
+  const { how = '', details = '' } = asked;
+  if (open.length === 1) return withOne(lang, state, open[0], how, planText(details));
+  const list = open.slice(0, PAGE);
+  return out(state, { step: 'pick', how, text: planText(details), list: list.map((h) => ({ ...keep(h), plan: h.plan })) },
+    [say(lang, 'Which one?'), ...list.map((h, i) => `${i + 1}. ${short(h.title)} (${say(lang, h.who)})`), say(lang, 'Reply with a number.')].join('\n'));
+}
+
+function withOne(lang, state, h, how, text) {
+  if (h.role === 'borrower') {
+    if (text) return preview(lang, state, h, 'meet', text);
+    if (how !== 'meet' && h.plan) return showPlan(lang, state, h);
+    return askText(lang, state, h, 'meet', h.plan ? '' : say(lang, "{name} hasn't told me yet how you'll get {title}.", vars(h, lang)));
+  }
+  if (text) return preview(lang, state, h, how || 'meet', text);
+  return how ? askText(lang, state, h, how) : out(state, null, askHow(lang, h));
+}
+
+export const nothingToHandOver = (lang, state) => out(state, null, say(lang, "I don't see a book that's waiting to change hands. Once a borrow request gets a yes, I can help you two arrange it."));
+
+// Their answer to what state.hand asked, or null when it's about something else. said: in English
+// when it's a yes or a no; written: their own words. elsewhere: it looks like another request.
+export function readHand({ said, written, location = null, elsewhere = false }, hand, now = Date.now()) {
+  if (!hand || now - hand.at > 24 * HOUR) return null;
+  if (hand.step === 'pick') {
+    const item = hand.list[Number(said.match(/^#?(\d+)[.!]*$/)?.[1]) - 1];
+    return item ? { item } : NO.test(said) ? { no: true } : null;
+  }
+  // Shared because he asked where the book is, so here it is passed on.
+  const text = location ? `https://maps.google.com/?q=${location.lat},${location.lng}` : planText(written);
+  if (!text) return null;
+  if (!location && NO.test(said)) return { no: true };
+  if (!location && hand.step === 'confirm' && YES.test(said)) return { yes: true };
+  return elsewhere || now - hand.at > 2 * HOUR ? null : { text };
+}
+
+export async function answerHand(user, answer, hand, deps, before) {
+  const { lang } = user;
+  const state = { ...before, hand: null };
+  if (answer.item) return withOne(lang, state, answer.item, hand.how, hand.text);
+  if (answer.no) {
+    return hand.step === 'confirm'
+      ? out(state, { ...hand, step: 'text', text: '' }, say(lang, "OK, I haven't sent it. What should it say instead?"))
+      : out(state, null, say(lang, "OK, I'll leave it as it is."));
+  }
+  // At the question, more words are added: "oh, and the code is 1234".
+  if (answer.text) return preview(lang, state, hand, hand.how, planText([hand.step === 'confirm' && hand.text, answer.text].filter(Boolean).join('\n')));
+  try {
+    await deps.arrange(user, hand.id, hand.how, hand.text);
+  } catch (e) {
+    return failed(lang, state, e);
+  }
+  const v = vars(hand, lang);
+  return out(state, null, hand.how === 'pickup'
+    ? warm(lang, say(lang, "✓ I told {name} where to pick up {title}. You'll hear from me when they have it.", v), 'kind')
+    : say(lang, "✓ I passed it on to {name}. I'll tell you what they say.", v));
+}

@@ -117,7 +117,6 @@ const messages = {
   "Good news: it\u2019s a yes!": "Boa not\xEDcia: \xE9 um sim!",
   "{ownerName} approved your request to borrow this book.": "{ownerName} aprovou seu pedido deste livro.",
   "Due {dueDate}": "Devolver at\xE9 {dueDate}",
-  "Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.": "Entre em contato para combinar quando buscar. Quando o livro estiver com voc\xEA, ele ser\xE1 marcado como emprestado e o empr\xE9stimo come\xE7a oficialmente.",
   // Due-date reminders
   'Reminder: "{title}" is due back in 48 hours': 'Lembrete: "{title}" deve ser devolvido em 48 horas',
   '"{title}" is due back to {lenderName} on {dueDate}.': '"{title}" deve ser devolvido a {lenderName} at\xE9 {dueDate}.',
@@ -329,7 +328,19 @@ const messages = {
   "Scan 5 of your books and get the group started.": "Escaneie 5 dos seus livros e d\xEA o pontap\xE9 inicial no grupo.",
   "Open the group": "Abrir o grupo",
   "Don't want to be in it? You can leave at any time under Members on the group's page.": "N\xE3o quer participar? Voc\xEA pode sair quando quiser em Membros, na p\xE1gina do grupo.",
-  "{name} added you to {groupName} on Shelf": "{name} adicionou voc\xEA a {groupName} no Shelf"
+  "{name} added you to {groupName} on Shelf": "{name} adicionou voc\xEA a {groupName} no Shelf",
+  '"{title}" is ready for you to pick up': '"{title}" est\xE1 pronto para voc\xEA retirar',
+  "{name} left {title} for you to pick up.": "{name} deixou {title} para voc\xEA retirar.",
+  "Where to find it is on your Lending page. It's not in this email because it can include an address or a door code.": "O local est\xE1 na sua p\xE1gina de Empr\xE9stimos. N\xE3o est\xE1 neste e-mail porque pode incluir um endere\xE7o ou c\xF3digo de porta.",
+  "See where to pick it up": "Ver onde retirar",
+  'A time and place to hand over "{title}"': 'Hor\xE1rio e lugar para a entrega de "{title}"',
+  "{name} suggested a time and place to hand over {title}. Say whether it works for you, or suggest another.": "{name} sugeriu um hor\xE1rio e lugar para a entrega de {title}. Diga se funciona para voc\xEA ou sugira outro.",
+  "See the suggestion": "Ver a sugest\xE3o",
+  "{name} said yes to your plan": "{name} aceitou seu plano",
+  "The time and place you suggested for handing over {title} work for {name}.": "O hor\xE1rio e o lugar que voc\xEA sugeriu para a entrega de {title} funcionam para {name}.",
+  "See the plan": "Ver o combinado",
+  "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "Avisaremos assim que soubermos onde retirar. Voc\xEA tamb\xE9m pode sugerir um hor\xE1rio e lugar para se encontrarem, na sua p\xE1gina de Empr\xE9stimos.",
+  "Go to my Lending page": "Ir para minha p\xE1gina de Empr\xE9stimos"
 };
 export {
   messages

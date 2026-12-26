@@ -53,9 +53,9 @@ export const channelNote = (t, alerted) =>
   alerted ? `${t("You also get this on WhatsApp.")} ${link(t("Choose where you get it"), `${Deno.env.get("APP_URL") || "https://shelf.is"}/profile#alerts`)}` : "";
 
 // WhatsApp rejects variables that are empty or contain line breaks or runs of spaces.
-export function cleanVar(value, lang = "en") {
+export function cleanVar(value, lang = "en", most = 200) {
   const text = String(value ?? "").replace(/\s+/g, " ").trim();
-  const short = text.length > 200 ? `${text.slice(0, 199)}…` : text || "-";
+  const short = text.length > most ? `${text.slice(0, most - 1)}…` : text || "-";
   // Keep an English title from scrambling the right-to-left sentence around it.
   return isRtl(lang) && !/^https?:/.test(short) ? `\u2068${short}\u2069` : short;
 }
@@ -109,7 +109,7 @@ async function madeOnce(name, content) {
 // The values as Twilio takes them: { "1": "Noa Levi", ... }
 const variables = (kind, list, lang) => Object.fromEntries(list.map((v, i) => {
   const inButton = TEMPLATES[kind].buttons?.some(([id]) => id.includes(`{{${i + 1}}}`)); // ids stay exactly as they are
-  return [String(i + 1), inButton ? String(v) : cleanVar(v, lang)];
+  return [String(i + 1), inButton ? String(v) : cleanVar(v, lang, TEMPLATES[kind].long?.includes(i + 1) ? 600 : 200)];
 }));
 
 // The alert without "Hi, it's Dewey from Shelf", for someone who wrote in the last 24 hours.

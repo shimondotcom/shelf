@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import EmptyNote from "@/components/EmptyNote";
 import { Input } from "@/components/ui/input";
 import DeclineRequestDialog from "@/components/DeclineRequestDialog";
+import HandoverPlan from "@/components/HandoverPlan";
 import { locale, rich, t } from "@/i18n";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { personName, shownEmail } from "@/lib/personName";
@@ -21,6 +22,8 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
   const [decliningRequest, setDecliningRequest] = useState(null);
   // Deposits, for requests from people who aren't friends. null while loading or when off.
   const [deposits, setDeposits] = useState(null);
+  // Everyone they're friends with, null while loading.
+  const [friends, setFriends] = useState(null);
   const [askingId, setAskingId] = useState(null);
   const [amount, setAmount] = useState("");
 
@@ -38,11 +41,12 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
         api.functions.invoke("getMyDeposits", {}),
         api.entities.Connection.filter({ status: "accepted" }),
       ]);
+      const known = new Set(connections.flatMap((c) => [c.requester_email, c.recipient_email]).map((e) => (e || "").toLowerCase()));
+      setFriends(known);
       if (!res.data.enabled) return;
-      const friends = new Set(connections.flatMap((c) => [c.requester_email, c.recipient_email]).map((e) => (e || "").toLowerCase()));
       setDeposits({
         terms: res.data.terms,
-        friends,
+        friends: known,
         byRequest: Object.fromEntries(res.data.deposits.filter((d) => d.role === "lender").map((d) => [d.lending_request_id, d])),
       });
     } catch (e) {
@@ -150,6 +154,15 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
               <span className="inline-block mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
                 {t("✓ Approved — mark as lent when you hand it over")}
               </span>
+            )}
+            {r.status === "approved" && !waitingForCard && (
+              <HandoverPlan
+                request={r}
+                role="lender"
+                name={personName(r.requester_name, r.requester_email)}
+                stranger={!!friends && !friends.has((r.requester_email || "").toLowerCase())}
+                onChange={(handover) => setRequests((all) => all.map((x) => (x.id === r.id ? { ...x, handover } : x)))}
+              />
             )}
             {r.due_date && (
               <p className="text-xs text-muted-foreground mt-0.5">

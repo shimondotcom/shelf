@@ -4,6 +4,7 @@ const lazy = (load) => async (req) => (await load()).default(req);
 export const handlers = {
   addConnection: lazy(() => import('./functions/addConnection.js')),
   addSuggestedFriend: lazy(() => import('./functions/addSuggestedFriend.js')),
+  arrangeHandover: lazy(() => import('./functions/arrangeHandover.js')),
   bulkLookupBooks: lazy(() => import('./functions/bulkLookupBooks.js')),
   chargeDeposits: lazy(() => import('./functions/chargeDeposits.js')),
   checkInvite: lazy(() => import('./functions/checkInvite.js')),

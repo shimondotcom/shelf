@@ -27,9 +27,9 @@ async function connectButton(api, email, t, next) {
   }
 }
 const channelNote = (t, alerted) => alerted ? `${t("You also get this on WhatsApp.")} ${link(t("Choose where you get it"), `${Deno.env.get("APP_URL") || "https://shelf.is"}/profile#alerts`)}` : "";
-function cleanVar(value, lang = "en") {
+function cleanVar(value, lang = "en", most = 200) {
   const text = String(value ?? "").replace(/\s+/g, " ").trim();
-  const short = text.length > 200 ? `${text.slice(0, 199)}\u2026` : text || "-";
+  const short = text.length > most ? `${text.slice(0, most - 1)}\u2026` : text || "-";
   return isRtl(lang) && !/^https?:/.test(short) ? `\u2068${short}\u2069` : short;
 }
 const alertDate = (date, lang) => translator(lang).formatDate(date, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
@@ -64,7 +64,7 @@ async function madeOnce(name, content) {
 }
 const variables = (kind, list, lang) => Object.fromEntries(list.map((v, i) => {
   const inButton = TEMPLATES[kind].buttons?.some(([id]) => id.includes(`{{${i + 1}}}`));
-  return [String(i + 1), inButton ? String(v) : cleanVar(v, lang)];
+  return [String(i + 1), inButton ? String(v) : cleanVar(v, lang, TEMPLATES[kind].long?.includes(i + 1) ? 600 : 200)];
 }));
 async function chatMessage(kind, list, lang) {
   const vars = variables(kind, list, lang);

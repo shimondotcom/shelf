@@ -117,7 +117,6 @@ const messages = {
   "Good news: it\u2019s a yes!": "\u597D\u6D88\u606F\uFF1A\u5BF9\u65B9\u540C\u610F\u4E86\uFF01",
   "{ownerName} approved your request to borrow this book.": "{ownerName} \u540C\u610F\u4E86\u4F60\u501F\u8FD9\u672C\u4E66\u7684\u7533\u8BF7\u3002",
   "Due {dueDate}": "\u5F52\u8FD8\u65E5\u671F\uFF1A{dueDate}",
-  "Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.": "\u8054\u7CFB\u5BF9\u65B9\u7EA6\u4E2A\u65F6\u95F4\u53D6\u4E66\u3002\u4E66\u5230\u4F60\u624B\u4E0A\u540E\uFF0C\u5BF9\u65B9\u4F1A\u6807\u8BB0\u4E3A\u5DF2\u501F\u51FA\uFF0C\u501F\u9605\u5C31\u6B63\u5F0F\u5F00\u59CB\u4E86\u3002",
   // Due-date reminders
   'Reminder: "{title}" is due back in 48 hours': "\u63D0\u9192\uFF1A\u300A{title}\u300B\u8FD8\u6709 48 \u5C0F\u65F6\u5230\u671F",
   '"{title}" is due back to {lenderName} on {dueDate}.': "\u300A{title}\u300B\u5E94\u5728 {dueDate} \u5F52\u8FD8\u7ED9 {lenderName}\u3002",
@@ -329,7 +328,19 @@ const messages = {
   "Scan 5 of your books and get the group started.": "\u626B\u63CF\u4F60\u7684 5 \u672C\u4E66\uFF0C\u8BA9\u7FA4\u7EC4\u5F00\u4E2A\u597D\u5934\u3002",
   "Open the group": "\u6253\u5F00\u7FA4\u7EC4",
   "Don't want to be in it? You can leave at any time under Members on the group's page.": "\u4E0D\u60F3\u52A0\u5165\uFF1F\u4F60\u53EF\u4EE5\u968F\u65F6\u5728\u7FA4\u7EC4\u9875\u9762\u7684\u201C\u6210\u5458\u201D\u4E2D\u9000\u51FA\u3002",
-  "{name} added you to {groupName} on Shelf": "{name} \u5728 Shelf \u4E0A\u628A\u4F60\u52A0\u5165\u4E86 {groupName}"
+  "{name} added you to {groupName} on Shelf": "{name} \u5728 Shelf \u4E0A\u628A\u4F60\u52A0\u5165\u4E86 {groupName}",
+  '"{title}" is ready for you to pick up': "\u300A{title}\u300B\u53EF\u4EE5\u53BB\u53D6\u4E86",
+  "{name} left {title} for you to pick up.": "{name} \u628A {title} \u7559\u7ED9\u4F60\u81EA\u53D6\u3002",
+  "Where to find it is on your Lending page. It's not in this email because it can include an address or a door code.": "\u53D6\u4E66\u5730\u70B9\u5728\u4F60\u7684\u201C\u501F\u9605\u201D\u9875\u9762\u4E0A\u3002\u56E0\u4E3A\u53EF\u80FD\u5305\u542B\u5730\u5740\u6216\u95E8\u7981\u5BC6\u7801\uFF0C\u6240\u4EE5\u6CA1\u6709\u5199\u5728\u8FD9\u5C01\u90AE\u4EF6\u91CC\u3002",
+  "See where to pick it up": "\u67E5\u770B\u53D6\u4E66\u5730\u70B9",
+  'A time and place to hand over "{title}"': "\u4EA4\u63A5\u300A{title}\u300B\u7684\u65F6\u95F4\u548C\u5730\u70B9",
+  "{name} suggested a time and place to hand over {title}. Say whether it works for you, or suggest another.": "{name} \u5EFA\u8BAE\u4E86\u4EA4\u63A5 {title} \u7684\u65F6\u95F4\u548C\u5730\u70B9\u3002\u544A\u8BC9\u5BF9\u65B9\u662F\u5426\u65B9\u4FBF\uFF0C\u6216\u63D0\u51FA\u5176\u4ED6\u5EFA\u8BAE\u3002",
+  "See the suggestion": "\u67E5\u770B\u5EFA\u8BAE",
+  "{name} said yes to your plan": "{name} \u540C\u610F\u4F60\u7684\u5B89\u6392",
+  "The time and place you suggested for handing over {title} work for {name}.": "\u4F60\u5EFA\u8BAE\u7684\u4EA4\u63A5 {title} \u7684\u65F6\u95F4\u548C\u5730\u70B9\uFF0C{name} \u89C9\u5F97\u53EF\u4EE5\u3002",
+  "See the plan": "\u67E5\u770B\u5B89\u6392",
+  "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "\u5BF9\u65B9\u8BF4\u660E\u53D6\u4E66\u5730\u70B9\u540E\uFF0C\u6211\u4EEC\u4F1A\u9A6C\u4E0A\u544A\u8BC9\u4F60\u3002\u4F60\u4E5F\u53EF\u4EE5\u5728\u201C\u501F\u9605\u201D\u9875\u9762\u4E0A\u5EFA\u8BAE\u89C1\u9762\u7684\u65F6\u95F4\u548C\u5730\u70B9\u3002",
+  "Go to my Lending page": "\u524D\u5F80\u6211\u7684\u201C\u501F\u9605\u201D\u9875\u9762"
 };
 export {
   messages

@@ -123,7 +123,6 @@ export const messages = {
   "Good news: it’s a yes!": "Boa notícia: é um sim!",
   "{ownerName} approved your request to borrow this book.": "{ownerName} aprovou seu pedido deste livro.",
   "Due {dueDate}": "Devolver até {dueDate}",
-  "Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.": "Entre em contato para combinar quando buscar. Quando o livro estiver com você, ele será marcado como emprestado e o empréstimo começa oficialmente.",
 
   // Due-date reminders
   "Reminder: \"{title}\" is due back in 48 hours": "Lembrete: \"{title}\" deve ser devolvido em 48 horas",
@@ -344,4 +343,16 @@ export const messages = {
   "Open the group": "Abrir o grupo",
   "Don't want to be in it? You can leave at any time under Members on the group's page.": "Não quer participar? Você pode sair quando quiser em Membros, na página do grupo.",
   "{name} added you to {groupName} on Shelf": "{name} adicionou você a {groupName} no Shelf",
+  "\"{title}\" is ready for you to pick up": "\"{title}\" está pronto para você retirar",
+  "{name} left {title} for you to pick up.": "{name} deixou {title} para você retirar.",
+  "Where to find it is on your Lending page. It's not in this email because it can include an address or a door code.": "O local está na sua página de Empréstimos. Não está neste e-mail porque pode incluir um endereço ou código de porta.",
+  "See where to pick it up": "Ver onde retirar",
+  "A time and place to hand over \"{title}\"": "Horário e lugar para a entrega de \"{title}\"",
+  "{name} suggested a time and place to hand over {title}. Say whether it works for you, or suggest another.": "{name} sugeriu um horário e lugar para a entrega de {title}. Diga se funciona para você ou sugira outro.",
+  "See the suggestion": "Ver a sugestão",
+  "{name} said yes to your plan": "{name} aceitou seu plano",
+  "The time and place you suggested for handing over {title} work for {name}.": "O horário e o lugar que você sugeriu para a entrega de {title} funcionam para {name}.",
+  "See the plan": "Ver o combinado",
+  "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "Avisaremos assim que soubermos onde retirar. Você também pode sugerir um horário e lugar para se encontrarem, na sua página de Empréstimos.",
+  "Go to my Lending page": "Ir para minha página de Empréstimos",
 };
