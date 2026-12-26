@@ -5,7 +5,7 @@
 import { invokeLLM } from '../llm.js';
 import { say } from './lang.js';
 import { FAMILY } from './persona.js';
-import { nobodyYet, nothingFree } from './invite.js';
+import { nobodyYet } from './invite.js';
 import { cleanAuthor } from './conversation.js';
 import { beyondLines, beyondReply } from './beyond.js';
 import { chatsLeft, remember } from './chat.js';
@@ -78,9 +78,9 @@ export async function handleRecommend(user, message, deps, state, { request = me
     if (!found.length) return { ...only(text), kind: 'recommend_none' };
     return { ...only(beyondReply(lang, found), { ...remember(state, message, said(found), now), ...noting(found), offer: { kind: 'wish', options: wishes(found), browse: true } }), kind: 'recommend_beyond' };
   };
-  const { books = [], alone, far } = await deps.availableBooks(user, {});
+  const { books = [], alone } = await deps.availableBooks(user, {});
   if (alone) return further(nobodyYet(lang));
-  if (!books.length) return further(nothingFree(lang, far));
+  if (!books.length) return further(say(lang, 'Nobody you know has a book free to lend right now. Text "invite" to bring in more friends.'));
   let picks;
   try {
     picks = await deps.pickBooks(request, books.slice(0, MOST), lang, { memory: await remembering, suggested });

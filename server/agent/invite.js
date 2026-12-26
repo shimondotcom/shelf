@@ -73,13 +73,13 @@ export function readCommand(text, state = {}) {
 // shown stays on offer, so "3" still works after "more".
 async function browse(user, scope, deps, state, { shown = [] } = {}) {
   const { lang } = user;
-  const { total, books, alone, far } = await deps.availableBooks(user, scope);
+  const { total, books, alone } = await deps.availableBooks(user, scope);
   const seen = new Set(shown.map((b) => b.book_id));
   const page = books.filter((b) => !seen.has(b.book_id)).slice(0, PAGE);
   // Covers are for the web page; the offer is saved with the conversation.
   const options = [...shown, ...page.map(({ cover, ...b }) => b)];
   const left = books.filter((b) => !seen.has(b.book_id)).length - page.length;
-  if (!page.length) return { total, alone, far, state: { ...state, browse: null }, lines: [] };
+  if (!page.length) return { total, alone, state: { ...state, browse: null }, lines: [] };
   const lines = page.map((b, i) => {
     const from = scope.friend ? '' : ` (${say(lang, b.owner)}${!scope.group && b.group_name ? `, ${b.group_name}` : ''})`;
     return `${shown.length + i + 1}. ${shortTitle(b.title)}${b.author ? ` ${say(lang, 'by')} ${cleanAuthor(b.author)}` : ''}${from}`;
@@ -94,15 +94,26 @@ async function browse(user, scope, deps, state, { shown = [] } = {}) {
 
 const forward = (state, first, message) => ({ state, replies: [first, message] });
 
-async function join(user, code, isNew, deps, state) {
+// Someone used an invite link. A friend's asks where they are first (near.js reads the answer and
+// comes back here with `asked`), because only people near each other are connected.
+export async function join(user, code, isNew, deps, state, { asked = false } = {}) {
   const { lang } = user;
-  const r = await deps.joinByCode(user, code);
+  const r = await deps.joinByCode(user, code, { askArea: !asked && !!deps.setArea });
   const name = say(lang, r.name || '');
   const hello = isNew ? say(lang, "Hi{name}, I'm Dewey 🤓, your Shelf librarian.", { name: firstName(user) }) : '';
   const parts = (...p) => p.filter(Boolean).join('\n\n');
   if (r.kind === 'self') return { state, replies: [say(lang, "That's your own invite link 🙂 Forward it to a friend, and you'll be connected when they press send.")] };
   if (r.kind === 'removed') return { state, replies: [parts(hello, say(lang, "You can't join {name} with this link. Ask one of its admins to add you.", { name }))] };
   if (r.kind === 'no_invites') return { state: { ...state, waitlisted: true }, replies: [parts(hello, say(lang, "{name}'s invites have run out for now, so you're on the waitlist. I'll text you here when there's room.", { name }))] };
+  if (r.kind === 'ask_area') {
+    return {
+      state: { ...state, reading: null, offer: null, browse: null, naming_group: false, area_ask: { then: 'join', code } },
+      replies: [parts([hello, say(lang, 'Shelf is for borrowing books from people near you.')].filter(Boolean).join(' '), askTown(lang))],
+    };
+  }
+  if (r.kind === 'far') {
+    return { state: { ...state, offered_lend: true }, replies: [parts(hello, say(lang, '{name} is too far away to swap books with, so I haven\'t connected you two. Shelf works with friends nearby: text "invite" to bring them in, or send me a photo of your books to start your shelf.', { name }))] };
+  }
   if (r.kind === 'invalid' && await deps.stillWaiting?.(user)) {
     return { state: { ...state, waitlisted: true }, replies: [parts(hello, say(lang, "That invite link doesn't work anymore. Ask for a new one."), waitlisted(lang))] };
   }
@@ -113,7 +124,7 @@ async function join(user, code, isNew, deps, state) {
   // Reached a link instead of a list: a title they text next is searched for (awaiting_title).
   const scope = r.kind === 'friend' ? { friend: r.email, friend_id: r.id, name } : { group: { id: r.id, name: r.name } };
   const next = { ...state, naming_group: false, offer: null, browse: null, last_join: r.undo || state.last_join };
-  const { total, away } = await deps.availableBooks(user, scope);
+  const { total } = await deps.availableBooks(user, scope);
   const url = total ? await pageLink(user, scope, deps) : null;
   let intro, books;
   let after = next;
@@ -129,9 +140,7 @@ async function join(user, code, isNew, deps, state) {
         say(lang, 'They can see your name and your books. Your number is only shown to someone you ask to borrow from. Reply "undo" if that\'s a mistake.'),
       ].join(' ');
   }
-  if (url && away) {
-    books = [say(lang, "📚 Here's what {name} has: {url}", { name, url }), tooFarNow(lang, name, away)].join('\n\n');
-  } else if (url) {
+  if (url) {
     after = { ...next, awaiting_title: 'maybe' };
     books = [
       r.kind === 'friend'
@@ -143,7 +152,6 @@ async function join(user, code, isNew, deps, state) {
     const seen = await browse(user, scope, deps, next);
     after = seen.state;
     books = [canBorrow(lang, total), ...seen.lines].join('\n');
-    if (away) books = `${tooFarNow(lang, name, away)}\n\n${books}`;
   } else {
     books = r.kind === 'friend'
       ? say(lang, '{name} hasn\'t added any books yet. Text me "books" any time to check again.', { name })
@@ -160,13 +168,8 @@ async function join(user, code, isNew, deps, state) {
 const pageLink = async (user, scope, deps) =>
   (deps.bookPageLink ? deps.bookPageLink(user, scope).catch((e) => { console.error('agent bookPageLink', e.message); return null; }) : null);
 
-// A new friend in another city: their books are to look at for now.
-const tooFarNow = (lang, name, area) => say(lang, "{name}'s books are in {area}, so borrowing has to wait until one of you visits.", { name, area });
+export const askTown = (lang) => say(lang, 'What neighborhood or town are you in? I keep only that, never an address.');
 const canBorrow = (lang, n) => sayN(lang, n, '📚 {count} book you can borrow:', '📚 {count} books you can borrow:');
-// far: how many books friends in other cities have.
-export const nothingFree = (lang, far) => (far
-  ? say(lang, 'The books your friends have to lend are all too far away to pick up. Text "invite" to bring in friends nearby.')
-  : say(lang, 'Nobody you know has a book free to lend right now. Text "invite" to bring in more friends.'));
 export const nobodyYet = (lang) => say(lang, 'You\'re not connected to anyone yet. Text "invite" to bring in friends.');
 const groupHint = (lang) => say(lang, 'For a whole group chat, text me "start a group for" and its name.');
 const groupReady = (lang, name) => say(lang, 'Forward this next message to the group chat. Anyone who taps it joins {name} right away, and can see what everyone has to lend.', { name });
@@ -176,7 +179,7 @@ async function inviteFriends(user, deps, state, reset = false) {
   const { message, left } = await deps.friendInvite(user, { reset });
   return forward(state, [
     reset ? say(lang, 'Your old link no longer works.') : '',
-    say(lang, 'Forward this next message to your friends. When someone presses send, you two are connected.'),
+    say(lang, 'Forward this next message to your friends. When someone near you presses send, you two are connected.'),
     typeof left !== 'number' ? '' : left
       ? sayN(lang, left, 'You have {count} invite left.', 'You have {count} invites left.')
       : say(lang, "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist."),
@@ -206,7 +209,7 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
       if (r.lines.length) return only([more ? '' : canBorrow(lang, r.total), ...r.lines].filter(Boolean).join('\n'), r.state);
       if (more) return only(say(lang, "That's all of them."), { ...r.state, offer: state.offer });
       if (r.alone) return only(nobodyYet(lang));
-      return only(nothingFree(lang, r.far));
+      return only(say(lang, 'Nobody you know has a book free to lend right now. Text "invite" to bring in more friends.'));
     }
 
     case 'invite':

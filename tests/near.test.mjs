@@ -179,18 +179,14 @@ test('reading a place', () => {
   assert.equal(readArea('Baka', null), null);
 });
 
-test('far: only a friend known to be in another city, never someone from a group', () => {
-  const far = (libs, friends) => { const { places, apart } = placesFor(libs, 'me@x.com', friends); return [[...places].filter(([, p]) => p.far).map(([id]) => id), apart]; };
-  assert.deepEqual(far(LIBS, ['friend@x.com', 'far@x.com', 'quiet@x.com']), [['far'], false]); // 'away' is as far, but only in a group
-  const nextTown = [LIBS[0], lib('friend', 'Beit Shemesh', 31.75, 34.99)]; // about 20 km
-  assert.deepEqual(far(nextTown, ['friend@x.com']), [[], false]);
-  // Without an area of their own nothing is far, but saying it would help when friends are spread out.
-  const noArea = LIBS.filter((l) => l.id !== 'me');
-  assert.deepEqual(far(noArea, ['friend@x.com', 'far@x.com']), [[], true]);
-  assert.deepEqual(far(noArea, ['friend@x.com']), [[], false]);
+test('far: only a friend known to be too far to swap books, never someone from a group', () => {
+  const far = (libs, friends) => [...placesFor(libs, 'me@x.com', friends).places].filter(([, p]) => p.far).map(([id]) => id);
+  const NY = lib('noa', 'New York, NY', 40.71, -74.01), GIL = lib('gil', 'New York, NY', 40.71, -74.01);
+  assert.deepEqual(far([...LIBS, NY, GIL], ['noa@x.com', 'away@x.com', 'quiet@x.com']), ['noa']); // Tel Aviv is near enough
+  assert.deepEqual(far([...LIBS, NY].filter((l) => l.id !== 'me'), ['noa@x.com']), []);
 });
 
-// A small database: me in Jerusalem, Maya nearby, Noa in New York, and Gil in New York too, from a group.
+// Me in Jerusalem, Maya nearby, Noa in New York, and Gil in New York too, whom I know only from a group.
 const EMAIL = (n) => `${n}@x.com`;
 function world(libraries = [lib('me', 'Jerusalem', 31.77, 35.21), lib('maya', 'Baka, Jerusalem', 31.76, 35.22), lib('noa', 'New York, NY', 40.71, -74.01), lib('gil', 'New York, NY', 40.71, -74.01)]) {
   const has = (v, want) => (want && typeof want === 'object' ? want.$in.includes(v) : v === want);
@@ -201,45 +197,29 @@ function world(libraries = [lib('me', 'Jerusalem', 31.77, 35.21), lib('maya', 'B
     Connection: table(['maya', 'noa'].map((n) => ({ id: n, status: 'accepted', requester_email: EMAIL('me'), recipient_email: EMAIL(n) }))),
     Book: table([book('1', 'maya'), book('2', 'noa'), book('3', 'noa'), book('4', 'gil')]),
     User: table(['me', 'maya', 'noa', 'gil'].map((n) => ({ id: n, email: EMAIL(n), full_name: n }))),
-    GroupMembership: table(['me', 'noa', 'gil'].map((n) => ({ id: `g${n}`, group_id: 'g', group_name: 'Club', user_email: EMAIL(n), status: 'active' }))),
+    GroupMembership: table(['me', 'gil'].map((n) => ({ id: `g${n}`, group_id: 'g', group_name: 'Club', user_email: EMAIL(n), status: 'active' }))),
     LendingGroup: table([{ id: 'g', name: 'Club' }]),
   };
 }
-const ME = { id: 'me', email: EMAIL('me') };
-const ids = ({ books }) => books.map((b) => b.book_id).sort();
 
-test('books to borrow leave out friends in other cities, and count group members the same either way', async () => {
+test('faraway friends\' books are not ones to borrow, and unknown areas change nothing', async () => {
   const { availableBooks } = await import('../server/shared/invites.js');
-  const all = await availableBooks(world(), ME);
-  assert.deepEqual([ids(all), all.total, all.far], [['1', '4'], 2, 2]); // Gil is as far, and nothing says so
-  assert.doesNotMatch(JSON.stringify(all), /New York/);
-  assert.deepEqual(ids(await availableBooks(world(), ME, { group: { id: 'g', name: 'Club' } })), ['4']);
-  const noa = await availableBooks(world(), ME, { friend: EMAIL('noa') });
-  assert.deepEqual([ids(noa), noa.away], [['2', '3'], 'New York, NY']);
-  // Nobody has said where they are: everything as before.
-  const unknown = await availableBooks(world([]), ME);
-  assert.deepEqual([ids(unknown), unknown.far], [['1', '2', '3', '4'], 0]);
-});
-
-test('the weekly list of new books leaves them out too', async () => {
   const { loadNews } = await import('../server/shared/newBooks.js');
+  const ids = (books) => books.map((b) => b.book_id).sort();
+  const me = { id: 'me', email: EMAIL('me') };
   const events = ['1', '2', '3'].map((book_id) => ({ recipient_email: EMAIL('me'), payload: { book_id } }));
-  assert.deepEqual((await loadNews(world(), events))(EMAIL('me')).map((b) => b.book_id), ['1']);
+  assert.deepEqual(ids((await availableBooks(world(), me)).books), ['1', '4']); // Gil is as far, and nothing says so
+  assert.deepEqual(ids((await availableBooks(world([]), me)).books), ['1', '2', '3', '4']);
+  assert.deepEqual(ids((await loadNews(world(), events))(EMAIL('me'))), ['1']);
   assert.equal((await loadNews(world([]), events))(EMAIL('me')).length, 3);
 });
 
-test('a title only a faraway friend has: he says so and offers to look out for a closer copy', async () => {
-  const NOA = { book_id: 'n', title: 'Dune', author: 'Frank Herbert', owner: 'Noa', source: 'friend', status: 'available', area: 'New York, NY', far: true };
-  const MAYA = { ...NOA, book_id: 'm', owner: 'Maya', area: 'Baka', near: true, far: false };
-  const wishes = [];
-  const c = (mine, more) => chat({ findBooks: async () => ({ mine, elsewhere: 0 }), addWish: async (_u, w) => wishes.push(w.title), ...more });
-  const one = c([NOA]);
-  assert.equal(await one.say('who has Dune?'), "📚 Noa (New York, NY) has Dune, but it's too far away to pick up. Want me to tell you when someone closer has it?");
-  assert.match(await one.say('yes'), /^✓ I'll tell you/);
-  assert.deepEqual(wishes, ['Dune']);
-  assert.match(await c([NOA, MAYA]).say('who has Dune?'), /^📚 Maya \(Baka\) has Dune\. Want me to ask/);
-  const wish = c([NOA], { classify: () => ({ intent: 'wish', title: 'Dune' }) });
-  assert.match(await wish.say('tell me when someone has Dune'), /too far away to pick up\. ✓ I'll tell you when someone closer has it\.$/);
-  const guessed = c([], { matchBooks: async () => [{ ...NOA, name: 'Dune' }] });
-  assert.match(await guessed.say('who has the Doon book?'), /^📚 I think you mean Dune\. Noa \(New York, NY\) has it, but it's too far/);
+test('people who joined earlier are asked for their town once, after asking for a book', async () => {
+  const c = chat({ findBooks: async (_u, q) => ({ mine: [{ book_id: 'b', title: q.title, owner: 'Maya', source: 'friend', status: 'available' }], elsewhere: 0 }), requestBorrow: async () => {}, existingBooks: async () => [{}] });
+  await c.say('who has Dune?');
+  assert.match(await c.say('yes'), /Asked Maya for Dune[^]*By the way, what neighborhood or town are you in\?/);
+  assert.match(await c.say('Baka'), /^✓ Got it, your books are in Baka, Jerusalem\./);
+  c.area = '';
+  await c.say('who has Emma?');
+  assert.doesNotMatch(await c.say('yes'), /neighborhood/);
 });

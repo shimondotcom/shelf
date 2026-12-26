@@ -589,6 +589,8 @@ function scanLimitReply(user, limit) {
   return say(user.lang, "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.", { limit });
 }
 
+// After these he may ask, once, where someone is: nothing else is waiting for an answer.
+const ASK_TOWN = ['borrow_request', 'wish', 'invite'];
 const VAGUE = /^(?:(?:something|anything|some|a (?:good|great|nice|new|fun|funny|short|light|sad|scary|happy|quick|fantasy|crime|sci-fi)|good|funny|algo|algum|algún|un (?:buen )?livre|un (?:buen )?libro|quelque chose|etwas|ein (?:gutes )?buch|um (?:bom )?livro)(?=\s|$)|משהו|ספר (?:טוב|מצחיק|קליל|מותח|קצר)|شيء|شيئا|كتاب جيد|कुछ|好看的|有趣的)/i;
 const NOT_AN_ANSWER = /^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה|yes|yeah|cool|great|wow|nice|כן|מעולה|איזה יופי)[.!? ]*$/i;
 const NOT_A_TITLE = /[?？؟]|^(?:how|what|why|where|when|who|is|are|do|does|can|i|i'm|איך|מה|למה|איפה|מתי|מי|אני|האם|cómo|por qué|comment|pourquoi|كيف|لماذا|क्या|कैसे)(?=\s|$)|怎么|为什么/i;
@@ -667,6 +669,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (deps.record) await deps.record(user, { kind: r.kind, text: r.words, voice: !!audio });
     return { replies: r.replies };
   }
+  let onArea = false; // they told him where they are in a sentence
+  let link = null; // what came of a friend's link, when they didn't say where they are
   const known = readJoinCode(said) ? null : toEnglish(said, spoke);
   if (known) said = known.text;
   // "How many books do I have?", "who has my Dune?" (about.js)
@@ -796,7 +800,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.nearby && AREA.includes(c?.intent)) {
       if (c.intent === 'nearby') found.doing = () => handleNearby(user, deps, state);
       else if (c.intent === 'forget_area') found.doing = () => forgetArea(user, deps, state);
-      else found.doing = () => handleArea(user, { place: String(c.place || '').trim().slice(0, 200) }, deps, state, areaAsk);
+      else {
+        onArea = !link;
+        found.doing = () => handleArea(user, { place: String(c.place || '').trim().slice(0, 200) }, deps, state, link ? null : areaAsk);
+      }
     } else if (deps.explain && c?.intent === 'about_shelf') {
       const reply = await deps.explain(words, lang).catch((e) => { console.error('agent explain', e.message); return null; });
       // Not in what he knows: it may be something they'd like him to do.
@@ -849,6 +856,11 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // A tap on the welcome buttons, or the same words typed.
   const choice = !images.length && !command && !onTask && !onReading && !doing ? menuChoice(said, payload) : null;
   if (choice) wanted = null;
+
+  // Asked where they are after using a friend's link, they wrote about something else. They're
+  // connected first, so the answer can have their friend's books in it.
+  if (areaAsk?.then === 'join' && !areaSaid && !onArea && command?.type !== 'join') link = await deps.joinByCode(user, areaAsk.code);
+  if (link?.undo) state.last_join = link.undo;
 
   let out;
   if (deposit) out = deposit;
@@ -905,9 +917,19 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   }
   // They came to find a book and asked someone for one: now offer lending, once, unless
   // they have books here already.
+  let tipped = false;
   if (out.asked && !out.state.picked_lend && !out.state.offered_lend) {
     const books = deps.existingBooks ? await deps.existingBooks(user) : [];
-    if (!books.length) out = { state: { ...out.state, offered_lend: true }, replies: addLine(out.replies, offerLend(lang)) };
+    if (!books.length) {
+      out = { state: { ...out.state, offered_lend: true }, replies: addLine(out.replies, offerLend(lang)) };
+      tipped = true;
+    }
+  }
+  if (link?.kind === 'friend' && !link.already) {
+    out.replies = addLine(out.replies, say(lang, 'You and {name} are now connected, so you can see each other\'s books. Reply "undo" if that\'s a mistake.', { name: link.name }));
+  } else if (deps.myArea && !tipped && !out.state.area_asked && !out.state.area_ask && ASK_TOWN.includes(kind) && !(await deps.myArea(user))) {
+    // Once, to people who joined before he asked everyone.
+    out = { ...out, state: { ...out.state, area_asked: true, area_ask: { then: null } }, replies: [`${typeof out.replies[0] === 'string' ? out.replies[0] : ''}\n\n${say(lang, 'By the way, what neighborhood or town are you in? Then I can leave out books that are too far away.')}`, ...out.replies.slice(1)] };
   }
   out.state = noteTurn(out.state, out.words ?? written, kind, deps.now?.().getTime());
   await deps.saveState(user, { ...out.state, updated_at: (deps.now?.() || new Date()).toISOString() });

@@ -4,7 +4,7 @@ import AddressAutocomplete from "./AddressAutocomplete";
 import { Button } from "@/components/ui/button";
 import { t, tServer } from "@/i18n";
 
-// Asked the first time someone picks "Near me" on Browse: where they are.
+// Where they are, asked when they pick "Near me" on Browse or answer AreaHint.
 export default function NearMePrompt({ onSaved }) {
   const [place, setPlace] = useState("");
   const [saving, setSaving] = useState(false);

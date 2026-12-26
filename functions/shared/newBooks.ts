@@ -40,7 +40,7 @@ export async function markTold(entities, events) {
 }
 
 // Looks up everything these events need at once. Returns booksFor(email): the new books that
-// person can borrow right now (so not a friend's in another city), taking turns between owners so one big shelf doesn't hide the
+// person can borrow right now (so not from a friend too far away), taking turns between owners so one big shelf doesn't hide the
 // others -> [{ book_id, title, author, cover, owner, owner_email, source, group_id, group_name }]
 export async function loadNews(entities, events) {
   const idsFor = new Map();

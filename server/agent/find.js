@@ -8,7 +8,7 @@
 // Personal (not for lending) books are never searched.
 //
 // deps:
-//   findBooks(user, { title, author }) -> { mine: [{ book_id, title, author, owner, source, group_name, group_id, status, area, near, far }], elsewhere: number }
+//   findBooks(user, { title, author }) -> { mine: [{ book_id, title, author, owner, source, group_name, group_id, status, area, near }], elsewhere: number }
 //   matchBooks(user, words, query)      -> optional; the same kind of options, each with `name`: the ones they may mean (match.js)
 //   requestBorrow(user, option)         -> optional; asks the owner (requestBook)
 //   watchBook(user, option)             -> optional; tells them when a lent-out copy is back (joinWaitlist)
@@ -64,32 +64,18 @@ function who(o, lang) {
   return said ? `${o.owner} (${said})` : o.owner;
 }
 
-// Only a friend in another city has it: say so, and offer to look out for a copy they could pick up.
-function tooFar(lang, o, name, query, deps, state, guessed = false) {
-  const vars = { name, who: who(o, lang) };
-  const far = guessed ? say(lang, "📚 I think you mean {name}. {who} has it, but it's too far away to pick up.", vars) : say(lang, "📚 {who} has {name}, but it's too far away to pick up.", vars);
-  return {
-    kind: 'find_far',
-    far,
-    state: { ...state, offer: deps.addWish ? { ...wishOffer(query), ...(guessed && { guess: true }) } : null },
-    replies: [deps.addWish ? `${far} ${say(lang, 'Want me to tell you when someone closer has it?')}` : far],
-  };
-}
-
 // No such title: is it one of the books they could borrow, half remembered? Null when it isn't.
 async function guess(user, words, query, deps, state) {
   const { lang } = user;
   const found = await deps.matchBooks(user, words, query).catch((e) => { console.error('agent match', e.message); return []; });
-  const close = found.filter((o) => !o.far);
-  if (found.length && !close.length) return tooFar(lang, found[0], found[0].name, { title: found[0].name, author: found[0].author }, deps, state, true);
-  const free = close.filter((o) => o.status === 'available');
+  const free = found.filter((o) => o.status === 'available');
   const offer = (kind, options) => ({ ...state, offer: { kind, options, guess: true } });
   if (free.length > 1) {
     return { kind: 'find_free', state: offer('borrow', free), replies: [[say(lang, '📚 Could it be one of these?'),
       ...free.map((o, i) => `${i + 1}. ${o.name}${o.author ? ` ${say(lang, 'by')} ${o.author}` : ''} (${who(o, lang)})`),
       say(lang, "Reply with a number and I'll ask to borrow it.")].join('\n')] };
   }
-  const o = free[0] || (deps.watchBook && close[0]);
+  const o = free[0] || (deps.watchBook && found[0]);
   if (!o) return null;
   return free.length
     ? { kind: 'find_free', state: offer('borrow', [o]), replies: [say(lang, '📚 I think you mean {name}. {who} has it. Want me to ask to borrow it?', { name: o.name, who: who(o, lang) })] }
@@ -116,9 +102,8 @@ export async function handleFind(user, query, deps, state, words = '') {
   // Some catalogues run the subtitle on without a colon: then the part they named is enough.
   const full = mine[0]?.title || '';
   const name = query.title?.includes(' ') && full.toLowerCase().startsWith(`${query.title.toLowerCase()} `) ? full.slice(0, query.title.length) : full.split(':')[0] || query.title;
-  const close = mine.filter((o) => !o.far);
-  const free = close.filter((o) => o.status === 'available');
-  const out = close.filter((o) => o.status !== 'available');
+  const free = mine.filter((o) => o.status === 'available');
+  const out = mine.filter((o) => o.status !== 'available');
 
   if (free.length === 1) {
     const o = free[0];
@@ -146,7 +131,6 @@ export async function handleFind(user, query, deps, state, words = '') {
       replies: [[say(lang, "{who} has {name}, but it's lent out right now.", { who: who(o, lang), name }), deps.watchBook ? say(lang, "Want me to tell you when it's back?") : ''].filter(Boolean).join(' ')],
     };
   }
-  if (mine.length) return tooFar(lang, mine[0], name, { title: name, author: query.author || mine[0].author }, deps, state);
   const about = query.about || words || query.title;
   const maybe = deps.matchBooks && (query.about || !elsewhere) ? await guess(user, `${about} ${words}`, query, deps, state) : null;
   if (maybe) return maybe;

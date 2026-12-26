@@ -11,7 +11,7 @@
 //   myArea(user)          -> 'Baka, Jerusalem' or ''
 
 import { say, sayN } from './lang.js';
-import { nobodyYet } from './invite.js';
+import { join, nobodyYet } from './invite.js';
 import { reaction } from './react.js';
 import { NO } from './tasks.js';
 
@@ -67,7 +67,12 @@ export async function handleNearby(user, deps, state) {
 export async function handleArea(user, where, deps, state, ask = null) {
   const { lang } = user;
   const answer = (text, words, next = state) => ({ kind: 'area', state: next, words, replies: [text] });
-  if (where.no) return answer('👍', 'no');
+  // He asked because they used a friend's invite link: now they can be connected, or not.
+  const joining = ask?.then === 'join' ? async (first, words) => {
+    const r = await join(user, ask.code, false, deps, state, { asked: true });
+    return { ...r, kind: 'join', words, replies: [[first, r.replies[0]].filter(Boolean).join('\n\n'), ...r.replies.slice(1)] };
+  } : null;
+  if (where.no) return joining ? joining('', 'no') : answer('👍', 'no');
   if (!where.place && where.lat === undefined) {
     const area = await deps.myArea(user);
     return area
@@ -79,14 +84,17 @@ export async function handleArea(user, where, deps, state, ask = null) {
     r = await deps.setArea(user, where);
   } catch (e) {
     console.error('agent area', e.message);
+    if (joining) return joining('', '[place]');
     return answer(say(lang, 'Sorry, something went wrong on my end. Try that again in a minute.'), '[place]');
   }
+  if (joining && r.error && (ask.again || r.error === 'too_many')) return joining('', '[place]');
   if (r.error === 'too_many') return answer(say(lang, "That's a lot of moves for one day! Try again tomorrow."), '[place]');
   if (r.error) {
     // Asks once more, then lets it go.
-    const again = ask?.again ? state : { ...state, area_ask: { then: ask?.then || null, again: true } };
+    const again = ask?.again ? state : { ...state, area_ask: { then: null, ...ask, again: true } };
     return answer(say(lang, "I couldn't find that place. Try the neighborhood and the town, like Baka, Jerusalem."), '[place]', again);
   }
+  if (joining) return joining(say(lang, '✓ Got it, {area}. Your friends can see that.', { area: r.area }), r.area);
   const saved = say(lang, '✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you\'re near them.', { area: r.area });
   if (ask?.then !== 'nearby') return answer(saved, r.area);
   const list = await handleNearby(user, deps, state);

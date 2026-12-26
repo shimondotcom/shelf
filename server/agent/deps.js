@@ -105,7 +105,7 @@ async function lendable(user) {
   return (data?.books || []).map((b) => ({
     book_id: b.id, title: b.title, author: b.author || '', owner: b.ownerName || b.owner_name || 'A friend',
     source: b.source, group_name: b.group_name || '', group_id: b.group_id || '', status: b.status,
-    area: b.area || '', near: !!b.near, far: !!b.far, rank: b.near_rank ?? 0,
+    area: b.area || '', near: !!b.near, rank: b.near_rank ?? 0,
   })).sort((a, b) => a.rank - b.rank).map(({ rank, ...b }) => b);
 }
 
@@ -194,9 +194,7 @@ export const shelfDeps = {
   // The ones they may mean when nothing has that title (match.js): a copy that's free first.
   async matchBooks(user, words, q) {
     const books = await lendable(user);
-    // Copies of one book count once, so the one they could borrow soonest goes first.
-    const order = (b) => (b.far ? 2 : b.status === 'available' ? 0 : 1);
-    return matchBooks(words, q, books.sort((a, b) => order(a) - order(b)));
+    return matchBooks(words, q, [...books.filter((b) => b.status === 'available'), ...books.filter((b) => b.status !== 'available')]);
   },
 
   // Copies on friends' and groups' shelves (what getFriendBooks shows on the

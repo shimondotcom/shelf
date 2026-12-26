@@ -124,17 +124,57 @@ test('a friend link connects a new person and links to every book', async () => 
   assert.equal(db.Connection.rows.length, 0);
 });
 
-test('a friend in another city: their books, and that borrowing has to wait', async () => {
-  const { db, say } = world();
-  for (const b of db.Book.rows) b.library_id = b.owner_email;
-  db.Library.rows.push(
-    { id: 'sam@x.com', owner_email: 'sam@x.com', address: 'New York, NY', lat: 40.71, lng: -74.01 },
-    { id: 'mine', owner_email: '972541234567@phone.shelf.is', address: 'Jerusalem', lat: 31.77, lng: 35.21 },
-  );
-  const [r] = await say('dana', 'Join SAMSAM22');
-  assert.match(r, /📚 Here's what Sam has: https:\S+\n\nSam's books are in New York, NY, so borrowing has to wait until one of you visits\./);
-  assert.doesNotMatch(r, /you can borrow/);
-  assert.match((await say('dana', 'books'))[0], /all too far away to pick up/);
+// Dewey as he really is: asked where they are, people say it in words.
+function asking({ sam = true } = {}) {
+  const w = world();
+  if (sam) w.db.Library.rows.push({ id: 'sam', owner_email: 'sam@x.com', address: 'Jerusalem', lat: 31.77, lng: 35.21 });
+  const TOWNS = { 'Tel Aviv': [32.08, 34.78], Brooklyn: [40.68, -73.94] };
+  w.deps.setArea = async (user, { place }) => {
+    if (!TOWNS[place]) return { error: 'not_found' };
+    w.db.Library.rows.push({ id: 'mine', owner_email: user.email, address: place, lat: TOWNS[place][0], lng: TOWNS[place][1] });
+    return { area: place };
+  };
+  w.friends = () => w.db.Connection.rows.length;
+  w.told = () => w.db.Notification.rows.map((n) => n.type);
+  return w;
+}
+
+test('a friend link asks where they are first, and connects people near each other', async () => {
+  const { say, friends, told } = asking();
+  const hi = await say('dana', joinText('SAMSAM22', 'en', { from: 'Sam' }), { isNew: true });
+  assert.deepEqual(hi, ["Hi Dana, I'm Dewey 🤓, your Shelf librarian. Shelf is for borrowing books from people near you.\n\nWhat neighborhood or town are you in? I keep only that, never an address."]);
+  assert.equal(friends(), 0);
+  const [r] = await say('dana', 'Tel Aviv');
+  assert.match(r, /^✓ Got it, Tel Aviv\. Your friends can see that\.\n\nYou and Sam are now connected[^]*all 6 books you can borrow from Sam/);
+  assert.deepEqual([friends(), told()], [1, ['friend_joined']]);
+  assert.match((await say('dana', 'undo'))[0], /no longer connected/);
+});
+
+test('someone too far away joins Shelf but is not connected, and their friend hears it once', async () => {
+  const { db, say, friends, told } = asking();
+  await say('dana', 'Join SAMSAM22', { isNew: true });
+  const [r] = await say('dana', 'Brooklyn');
+  assert.match(r, /Sam is too far away to swap books with, so I haven't connected you two\./);
+  assert.doesNotMatch(r, /Jerusalem/);
+  await say('dana', 'Join SAMSAM22');
+  assert.deepEqual([friends(), told()], [0, ['friend_too_far']]);
+  assert.doesNotMatch(db.Notification.rows[0].message, /Brooklyn/);
+});
+
+test('whoever does not say where they are is connected as before', async () => {
+  for (const words of [['no'], ['who has Sam 5?'], ['Nowhere', 'Nowhere'], ['books']]) {
+    const w = asking();
+    w.deps.findBooks = async (_u, { title }) => ({ mine: w.friends() ? [{ book_id: 's5', title, owner: 'Sam', source: 'friend', status: 'available' }] : [], elsewhere: 0 });
+    await w.say('dana', 'Join SAMSAM22', { isNew: true });
+    let last;
+    for (const t of words) last = (await w.say('dana', t))[0];
+    assert.equal(w.friends(), 1, words[0]);
+    assert.match(last, /You and Sam are now connected/, words[0]);
+    if (words[0].startsWith('who')) assert.match(last, /^📚 Sam has Sam 5/);
+  }
+  const unknown = asking({ sam: false }); // Sam hasn't said either
+  await unknown.say('dana', 'Join SAMSAM22', { isNew: true });
+  assert.match((await unknown.say('dana', 'Brooklyn'))[0], /now connected/);
 });
 
 test('a friend with no books yet: no link', async () => {

@@ -1,4 +1,4 @@
-import { farLibraries } from "./area.js";
+import { apart, farLibraries } from "./area.js";
 import { tellAdminsJoined } from "./groupJoins.js";
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.js";
 import { userLang } from "./emailLanguage.js";
@@ -196,7 +196,14 @@ async function groupZone(entities, members) {
   const count = (z) => zones.filter((x) => x === z).length;
   return zones.find((z) => count(z) * 2 > zones.length) || null;
 }
-async function joinByCode(entities, user, code) {
+async function tellTooFar(entities, user, inviter) {
+  const name = publicName(user.full_name, "Someone");
+  const message = `${name} joined Shelf with your invite link. They're too far away to swap books, so you're not connected.`;
+  if ((await entities.Notification.filter({ recipient_email: inviter.email, type: "friend_too_far", message })).length) return;
+  await entities.Notification.create({ recipient_email: inviter.email, type: "friend_too_far", title: "Your friend is on Shelf", message, read: false }).catch((e) => console.error("friend_too_far notification", e.message));
+  await sendAlert({ asServiceRole: { entities } }, inviter.email, "invite_far", [name], { key: `invite_far:${inviter.id}:${user.id}` });
+}
+async function joinByCode(entities, user, code, { askArea = false } = {}) {
   const { inviter, group } = await findCode(entities, code);
   if (inviter && !inviter.disabled) {
     if (sameEmail(inviter.email, user.email)) return { kind: "self" };
@@ -206,8 +213,14 @@ async function joinByCode(entities, user, code) {
       await entities.User.update(user.id, { invited_code: code });
       return { kind: "no_invites", name };
     }
+    const { known, far } = await apart(entities, user.email, inviter.email);
     const existing = (await connectionsOf(entities, user.email)).find((c) => sameEmail(c.email, inviter.email));
+    if (far) {
+      if (existing?.status !== "accepted") await tellTooFar(entities, user, inviter);
+      return { kind: "far", name };
+    }
     if (existing?.status === "accepted") return { ...result, already: true };
+    if (askArea && !known) return { kind: "ask_area", name };
     const connection = existing ? await entities.Connection.update(existing.id, { status: "accepted" }) : await entities.Connection.create({
       requester_email: inviter.email,
       requester_name: inviter.full_name,
@@ -260,8 +273,6 @@ async function leaveGroup(entities, membership) {
 }
 async function availableBooks(entities, user, scope = {}) {
   const found = /* @__PURE__ */ new Map();
-  const friends = scope.friend ? [scope.friend] : (await connectionsOf(entities, user.email)).filter((c) => c.status === "accepted").map((c) => c.email).filter(Boolean);
-  const farAreas = friends.length ? await farLibraries(entities, user.email, friends) : /* @__PURE__ */ new Map();
   const add = (books2, extra) => {
     for (const b of books2) {
       if (b.status !== "available" || found.has(b.id) || sameEmail(b.owner_email, user.email)) continue;
@@ -274,22 +285,23 @@ async function availableBooks(entities, user, scope = {}) {
         owner: publicName(b.owner_name, "A member"),
         owner_key: normEmail(b.owner_email),
         at: b.created_date || "",
-        away: farAreas.get(b.library_id) || "",
         ...extra
       });
     }
   };
   let people = 0;
   if (!scope.group) {
-    people += friends.length;
-    const both = [...new Set(friends.flatMap((e) => [e, normEmail(e)]))];
+    const emails = scope.friend ? [scope.friend] : (await connectionsOf(entities, user.email)).filter((c) => c.status === "accepted").map((c) => c.email);
+    people += emails.length;
+    const both = [...new Set(emails.filter(Boolean).flatMap((e) => [e, normEmail(e)]))];
     if (both.length) {
       const [books2, users] = await Promise.all([
         entities.Book.filter({ owner_email: { $in: both }, status: "available" }),
         entities.User.filter({ email: { $in: both } })
       ]);
       const nameOf = new Map(users.map((u) => [normEmail(u.email), publicName(u.full_name, "")]));
-      add(books2.map((b) => ({ ...b, owner_name: nameOf.get(normEmail(b.owner_email)) || b.owner_name || "" })), { source: "friend" });
+      const far = await farLibraries(entities, user.email, both);
+      add(books2.filter((b) => !far.has(b.library_id)).map((b) => ({ ...b, owner_name: nameOf.get(normEmail(b.owner_email)) || b.owner_name || "" })), { source: "friend" });
     }
   }
   if (!scope.friend) {
@@ -299,25 +311,16 @@ async function availableBooks(entities, user, scope = {}) {
       add(await groupSharedBooks({ asServiceRole: { entities } }, g.id), { source: "group", group_id: g.id, group_name: g.name });
     }
   }
-  const all = [...found.values()];
-  const close = all.filter((b) => !b.away);
-  const listed = scope.friend || scope.group && !close.length ? all : close;
   const byOwner = /* @__PURE__ */ new Map();
-  for (const b of [...listed].sort((a, z) => String(z.at).localeCompare(String(a.at)))) {
+  for (const b of [...found.values()].sort((a, z) => String(z.at).localeCompare(String(a.at)))) {
     if (!byOwner.has(b.owner_key)) byOwner.set(b.owner_key, []);
     byOwner.get(b.owner_key).push(b);
   }
   const books = [];
-  for (let i = 0; books.length < listed.length; i++) {
+  for (let i = 0; books.length < found.size; i++) {
     for (const list of byOwner.values()) if (list[i]) books.push(list[i]);
   }
-  return {
-    total: books.length,
-    books: books.map(({ owner_key, at, away, ...b }) => b),
-    alone: people === 0,
-    far: all.length - close.length,
-    away: scope.friend && books.every((b) => b.away) && books[0]?.away || ""
-  };
+  return { total: books.length, books: books.map(({ owner_key, at, ...b }) => b), alone: people === 0 };
 }
 export {
   JOIN_WORDS,

@@ -15,7 +15,6 @@ import { getFeed } from "@/lib/preload";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { t, tn } from "@/i18n";
 
-const GRID = "gap-4 md:gap-x-5 md:gap-y-6";
 const statusDot = { available: "bg-green-400", checked_out: "bg-amber-400" };
 const statusLabel = { available: t("Available"), checked_out: t("Borrowed") };
 
@@ -28,7 +27,7 @@ const isNewBook = (book) => {
 
 export default function FriendsFeed() {
   const { user } = useAuth();
-  const [{ books, friendCount, groupCount, area, apart }, setFeed] = useRemembered("feed", { books: [], friendCount: 0, groupCount: 0 });
+  const [{ books, friendCount, groupCount, area }, setFeed] = useRemembered("feed", { books: [], friendCount: 0, groupCount: 0 });
   const [loading, setLoading] = useState(!isRemembered("feed"));
   const [borrowBook, setBorrowBook] = useState(null);
   const [detailBook, setDetailBook] = useState(null);
@@ -80,71 +79,7 @@ export default function FriendsFeed() {
   const askArea = nearOnly && !area;
   const filtered = applyBookFilters(nearOnly ? scoped.filter((b) => b.near) : scoped, { query, genre, sort });
 
-  const close = filtered.filter((b) => !b.far);
-  const far = filtered.filter((b) => b.far); // friends in another city: to look at, below the rest
   const filtering = query.trim() || genre !== "all" || friend !== "all" || nearOnly;
-
-  const card = (book) => (
-    <div key={book.id} className="flex flex-col">
-      <button
-        type="button"
-        onClick={() => setDetailBook(book)}
-        className="relative aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm text-start transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {book.cover_image ? (
-          <img src={book.cover_image} alt={book.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-3xl">📖</div>
-        )}
-        <div className={`absolute top-1.5 end-1.5 w-2.5 h-2.5 rounded-full border-2 border-white shadow-sm ${statusDot[book.status] || "bg-muted"}`} />
-        {isNewBook(book) && (
-          <span className="absolute top-1.5 start-1.5 bg-primary text-primary-foreground text-[10px] font-semibold px-1.5 py-0.5 rounded-full shadow-sm">
-            {t("New")}
-          </span>
-        )}
-      </button>
-      <div className="mt-2 flex-1">
-        <button
-          type="button"
-          onClick={() => setDetailBook(book)}
-          className="block text-start w-full hover:text-primary transition-colors"
-        >
-          <p className="text-sm font-medium leading-tight line-clamp-2"><bdi>{book.title}</bdi></p>
-        </button>
-        {book.author && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5"><bdi>{book.author}</bdi></p>}
-        <p className="text-xs text-muted-foreground mt-0.5 truncate">{t("{ownerName}'s shelf", { ownerName: book.ownerName })}</p>
-        {(book.area || book.near) && (
-          <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
-            <MapPin className="w-3 h-3 shrink-0" />
-            <span className="truncate">{book.area ? <bdi>{book.area}</bdi> : t("Near you")}</span>
-          </p>
-        )}
-        {book.source === "group" ? (
-          <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-primary/10 text-primary max-w-full">
-            <UsersRound className="w-2.5 h-2.5 shrink-0" />
-            <span className="truncate">{book.group_name}</span>
-          </span>
-        ) : (
-          <span className="inline-flex items-center mt-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
-            {t("Friend")}
-          </span>
-        )}
-      </div>
-      {book.far ? null : book.status === "available" ? (
-        <Button
-          size="sm"
-          className="mt-2 w-full bg-primary text-primary-foreground hover:bg-primary/90 text-xs h-8"
-          onClick={() => setBorrowBook(book)}
-        >
-          {t("Request")}
-        </Button>
-      ) : (
-        <p className="text-xs mt-2 font-medium text-muted-foreground text-center py-1">
-          {statusLabel[book.status] || book.status}
-        </p>
-      )}
-    </div>
-  );
 
   return (
     <>
@@ -195,15 +130,70 @@ export default function FriendsFeed() {
         <div className="text-center py-12 text-muted-foreground text-sm">{t("No books match your filters.")}</div>
       ) : (
       <>
-        {apart && !filtering && <AreaHint onSaved={load} />}
-        {close.length > 0 && <BookGrid books={close} className={GRID}>{card}</BookGrid>}
-        {far.length > 0 && (
-          <section className={close.length > 0 ? "mt-10 pt-6 border-t border-border" : ""}>
-            <h3 className="font-fraunces text-lg font-medium">{t("Farther away")}</h3>
-            <p className="text-sm text-muted-foreground mt-0.5 mb-4">{t("What your friends in other cities have. You can still ask, for when one of you visits.")}</p>
-            <BookGrid books={far} className={GRID}>{card}</BookGrid>
-          </section>
+      {!area && !filtering && <AreaHint onSaved={load} />}
+      <BookGrid books={filtered} className="gap-4 md:gap-x-5 md:gap-y-6">
+        {(book) => (
+          <div key={book.id} className="flex flex-col">
+            <button
+              type="button"
+              onClick={() => setDetailBook(book)}
+              className="relative aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm text-start transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {book.cover_image ? (
+                <img src={book.cover_image} alt={book.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-3xl">📖</div>
+              )}
+              <div className={`absolute top-1.5 end-1.5 w-2.5 h-2.5 rounded-full border-2 border-white shadow-sm ${statusDot[book.status] || "bg-muted"}`} />
+              {isNewBook(book) && (
+                <span className="absolute top-1.5 start-1.5 bg-primary text-primary-foreground text-[10px] font-semibold px-1.5 py-0.5 rounded-full shadow-sm">
+                  {t("New")}
+                </span>
+              )}
+            </button>
+            <div className="mt-2 flex-1">
+              <button
+                type="button"
+                onClick={() => setDetailBook(book)}
+                className="block text-start w-full hover:text-primary transition-colors"
+              >
+                <p className="text-sm font-medium leading-tight line-clamp-2"><bdi>{book.title}</bdi></p>
+              </button>
+              {book.author && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5"><bdi>{book.author}</bdi></p>}
+              <p className="text-xs text-muted-foreground mt-0.5 truncate">{t("{ownerName}'s shelf", { ownerName: book.ownerName })}</p>
+              {(book.area || book.near) && (
+                <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
+                  <MapPin className="w-3 h-3 shrink-0" />
+                  <span className="truncate">{book.area ? <bdi>{book.area}</bdi> : t("Near you")}</span>
+                </p>
+              )}
+              {book.source === "group" ? (
+                <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-primary/10 text-primary max-w-full">
+                  <UsersRound className="w-2.5 h-2.5 shrink-0" />
+                  <span className="truncate">{book.group_name}</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center mt-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
+                  {t("Friend")}
+                </span>
+              )}
+            </div>
+            {book.status === "available" ? (
+              <Button
+                size="sm"
+                className="mt-2 w-full bg-primary text-primary-foreground hover:bg-primary/90 text-xs h-8"
+                onClick={() => setBorrowBook(book)}
+              >
+                {t("Request")}
+              </Button>
+            ) : (
+              <p className="text-xs mt-2 font-medium text-muted-foreground text-center py-1">
+                {statusLabel[book.status] || book.status}
+              </p>
+            )}
+          </div>
         )}
+      </BookGrid>
       </>
       )}
         </PullToRefresh>
