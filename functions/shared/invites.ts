@@ -10,6 +10,7 @@
 // Codes live in the `extra` field dewey_code of users and lending_groups.
 //
 // `entities` is a service-role entity client.
+import { farLibraries } from "./area.ts";
 import { tellAdminsJoined } from "./groupJoins.ts";
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.ts";
 import { userLang } from "./emailLanguage.ts";
@@ -323,26 +324,31 @@ export async function leaveGroup(entities, membership) {
 // Books this person could borrow now, newest first but taking turns between owners, so
 // one big shelf doesn't hide everyone else's.
 // scope: { friend: email } | { group: { id, name } } | {} for all their friends and groups
-// -> { total, books: [{ book_id, title, author, cover, owner, source, group_name, group_id, status }], alone }
+// -> { total, books: [{ book_id, title, author, cover, owner, source, group_name, group_id, status }], alone, far, away }
+// A friend's books in another city aren't ones to borrow now, so they're left out and only
+// counted in `far`. Asked about that one friend, or about a group with nothing else in it, the
+// list has them. away: the friend's area, when the list is of a friend who is that far.
 export async function availableBooks(entities, user, scope = {}) {
   const found = new Map();
+  const friends = scope.friend
+    ? [scope.friend]
+    : (await connectionsOf(entities, user.email)).filter((c) => c.status === "accepted").map((c) => c.email).filter(Boolean);
+  const farAreas = friends.length ? await farLibraries(entities, user.email, friends) : new Map();
   const add = (books, extra) => {
     for (const b of books) {
       if (b.status !== "available" || found.has(b.id) || sameEmail(b.owner_email, user.email)) continue;
       found.set(b.id, {
         book_id: b.id, title: b.title, author: b.author || "", cover: b.cover_image || "", status: b.status,
-        owner: publicName(b.owner_name, "A member"), owner_key: normEmail(b.owner_email), at: b.created_date || "", ...extra,
+        owner: publicName(b.owner_name, "A member"), owner_key: normEmail(b.owner_email), at: b.created_date || "",
+        away: farAreas.get(b.library_id) || "", ...extra,
       });
     }
   };
 
   let people = 0;
   if (!scope.group) {
-    const emails = scope.friend
-      ? [scope.friend]
-      : (await connectionsOf(entities, user.email)).filter((c) => c.status === "accepted").map((c) => c.email);
-    people += emails.length;
-    const both = [...new Set(emails.filter(Boolean).flatMap((e) => [e, normEmail(e)]))];
+    people += friends.length;
+    const both = [...new Set(friends.flatMap((e) => [e, normEmail(e)]))];
     if (both.length) {
       const [books, users] = await Promise.all([
         entities.Book.filter({ owner_email: { $in: both }, status: "available" }),
@@ -364,14 +370,20 @@ export async function availableBooks(entities, user, scope = {}) {
     }
   }
 
+  const all = [...found.values()];
+  const close = all.filter((b) => !b.away);
+  const listed = scope.friend || (scope.group && !close.length) ? all : close;
   const byOwner = new Map();
-  for (const b of [...found.values()].sort((a, z) => String(z.at).localeCompare(String(a.at)))) {
+  for (const b of [...listed].sort((a, z) => String(z.at).localeCompare(String(a.at)))) {
     if (!byOwner.has(b.owner_key)) byOwner.set(b.owner_key, []);
     byOwner.get(b.owner_key).push(b);
   }
   const books = [];
-  for (let i = 0; books.length < found.size; i++) {
+  for (let i = 0; books.length < listed.length; i++) {
     for (const list of byOwner.values()) if (list[i]) books.push(list[i]);
   }
-  return { total: books.length, books: books.map(({ owner_key, at, ...b }) => b), alone: people === 0 };
+  return {
+    total: books.length, books: books.map(({ owner_key, at, away, ...b }) => b), alone: people === 0,
+    far: all.length - close.length, away: (scope.friend && books.every((b) => b.away) && books[0]?.away) || "",
+  };
 }

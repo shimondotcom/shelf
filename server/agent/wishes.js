@@ -18,8 +18,10 @@ export async function handleWish(user, { intent, title = '', author = '' }, deps
     if (!title) return only(say(lang, 'Which book? Tell me its title.'), { ...state, awaiting_title: true });
     // Someone may have it already.
     const found = await handleFind(user, { title, author }, deps, state);
-    if (found.kind !== 'find_none') return found;
+    if (!['find_none', 'find_far'].includes(found.kind)) return found;
     await deps.addWish(user, { title, author });
+    // A friend in another city has it, which is as good as nobody, but worth saying.
+    if (found.kind === 'find_far') return only(`${found.far} ${say(lang, "✓ I'll tell you when someone closer has it.")}`, { ...state, offer: null });
     return only(saved(lang, title), { ...state, offer: null });
   }
   const mine = await deps.wishes(user);

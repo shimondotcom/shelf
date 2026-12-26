@@ -21,6 +21,7 @@ const OUTCOME = {
   nearby: 'told them which friends have books near them',
   recommend_none: 'found no book that fits, and left it at that',
   find_free: 'said which of their friends has a book like that, and offered to ask for it',
+  find_far: 'said a friend has that book, but lives too far away to pick it up',
   find_lent: 'said a friend has that book, but it is lent out',
   find_none: "didn't find that book among their friends' books",
   explain: 'explained how Shelf works',

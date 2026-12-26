@@ -1,3 +1,4 @@
+import { placesFor } from "./area.ts";
 import { groupSharingOn, normEmail, publicName } from "./groups.ts";
 import { shouldSkipEmail } from "./emailUnsubscribe.ts";
 
@@ -39,7 +40,7 @@ export async function markTold(entities, events) {
 }
 
 // Looks up everything these events need at once. Returns booksFor(email): the new books that
-// person can borrow right now, taking turns between owners so one big shelf doesn't hide the
+// person can borrow right now (so not a friend's in another city), taking turns between owners so one big shelf doesn't hide the
 // others -> [{ book_id, title, author, cover, owner, owner_email, source, group_id, group_name }]
 export async function loadNews(entities, events) {
   const idsFor = new Map();
@@ -57,7 +58,11 @@ export async function loadNews(entities, events) {
   ]);
   const books = found.flat().sort((a, b) => String(b.created_date).localeCompare(String(a.created_date)));
   const emails = [...new Set(books.flatMap((b) => [b.owner_email, normEmail(b.owner_email)]))];
-  const owners = new Map((emails.length ? await entities.User.filter({ email: { $in: emails } }) : []).map((u) => [normEmail(u.email), u]));
+  const everyone = [...new Set([...emails, ...events.flatMap((e) => [e.recipient_email, normEmail(e.recipient_email)])])];
+  const [users, libraries] = emails.length
+    ? await Promise.all([entities.User.filter({ email: { $in: emails } }), entities.Library.filter({ owner_email: { $in: everyone } }, null, 5000)])
+    : [[], []];
+  const owners = new Map(users.map((u) => [normEmail(u.email), u]));
 
   const pair = (a, b) => [normEmail(a), normEmail(b)].sort().join(" ");
   const friends = new Set(connections.map((c) => pair(c.requester_email, c.recipient_email)));
@@ -66,11 +71,12 @@ export async function loadNews(entities, events) {
   return (recipient) => {
     const email = normEmail(recipient);
     const mine = groupsOf(email);
+    const { places } = placesFor(libraries, email, [...owners.keys()].filter((e) => friends.has(pair(e, email))));
     const byOwner = new Map();
     for (const b of books) {
       const from = normEmail(b.owner_email);
       const user = owners.get(from);
-      if (from === email || user?.disabled || !idsFor.get(email)?.has(b.id)) continue;
+      if (from === email || user?.disabled || !idsFor.get(email)?.has(b.id) || places.get(b.library_id)?.far) continue;
       const friend = friends.has(pair(from, email));
       const group = !friend && newBooksOn() && groupSharingOn(user) && mine.find((m) => groupsOf(from).some((o) => o.group_id === m.group_id));
       if (!friend && !group) continue;

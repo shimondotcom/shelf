@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { X, Bell } from "lucide-react";
+import { X, Bell, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 
@@ -46,6 +46,11 @@ export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClos
               <h3 className="font-playfair text-xl font-medium leading-tight"><bdi>{book.title}</bdi></h3>
               {book.author && <p className="text-sm text-muted-foreground mt-1"><bdi>{book.author}</bdi></p>}
               {book.ownerName && <p className="text-xs text-muted-foreground mt-2">{t("{ownerName}'s shelf", { ownerName: book.ownerName })}</p>}
+              {book.far && book.area && (
+                <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+                  <MapPin className="w-3 h-3 shrink-0" /><bdi>{book.area}</bdi>
+                </p>
+              )}
               <span className={`inline-block mt-3 text-xs font-medium px-2.5 py-1 rounded-full border ${statusStyle[book.status] || "bg-muted border-border text-muted-foreground"}`}>
                 {statusLabel[book.status] || book.status}
               </span>
@@ -88,10 +93,11 @@ export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClos
         {onBorrow && book.status === "available" && (
           <div className="px-4 py-3 border-t border-border shrink-0">
             <Button
-              className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+              variant={book.far ? "outline" : "default"}
+              className="w-full"
               onClick={() => onBorrow(book)}
             >
-              {t("Request to borrow")}
+              {book.far ? t("Ask for when one of you visits") : t("Request to borrow")}
             </Button>
           </div>
         )}

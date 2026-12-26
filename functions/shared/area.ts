@@ -11,6 +11,7 @@ import { normEmail } from "./groups.ts";
 // Nobody is ever shown a distance, coordinates or a map.
 
 const NEAR_KM = 10;
+const FAR_KM = 40; // another city: too far to pick up a book
 const DAILY_CHANGES = 10; // moving around a lot would show where people in your groups are
 
 const HOOD = ["neighborhood", "sublocality_level_1", "sublocality"];
@@ -101,9 +102,14 @@ function shortArea(area, mine) {
 }
 
 // What one person may know about where other libraries are.
-// -> { area, places: Map(library id -> { area, near, near_rank }) }
+// -> { area, apart, places: Map(library id -> { area, near, far, near_rank }) }
 // near_rank sorts copies of a book, nearest first. For people who only share a group it says
 // no more than `near` does.
+// far: a friend known to be in another city, so their books aren't ones to borrow today. Never
+// said about people who only share a group, because it would tell something about where they
+// live. When either area isn't known it's false, and the books count as they always did.
+// apart: this member hasn't said where they are, and some of their friends' places are in
+// different cities, so saying it would sort the books.
 export function placesFor(libraries, email, friendEmails) {
   const me = normEmail(email);
   const friends = new Set(friendEmails.map(normEmail));
@@ -111,14 +117,25 @@ export function placesFor(libraries, email, friendEmails) {
   const others = libraries.filter((l) => normEmail(l.owner_email) !== me)
     .map((lib) => ({ lib, friend: friends.has(normEmail(lib.owner_email)), away: mine && placed(lib) ? km(mine, lib) : null }))
     .sort((a, b) => (a.away ?? Infinity) - (b.away ?? Infinity) || 0);
+  const known = mine ? [] : others.filter((o) => o.friend && placed(o.lib)).map((o) => o.lib);
+  const apart = known.some((l) => km(known[0], l) > FAR_KM);
   const places = new Map();
   others.forEach(({ lib, friend, away }, i) => {
     const near = away !== null && away <= NEAR_KM;
     places.set(lib.id, {
       area: friend && placed(lib) ? shortArea(lib.address, mine?.address) : "",
       near,
+      far: friend && away !== null && away > FAR_KM,
       near_rank: near ? (friend ? i : 1000) : (friend && away !== null ? 2000 + i : 3000),
     });
   });
-  return { area: mine?.address || "", places };
+  return { area: mine?.address || "", apart, places };
+}
+
+// Which of these friends' libraries are too far from this member to pick a book up from.
+// -> Map(library id -> the area's name)
+export async function farLibraries(entities, email, friendEmails) {
+  const emails = [...new Set([email, ...friendEmails].filter(Boolean).flatMap((e) => [e, normEmail(e)]))];
+  const { places } = placesFor(await entities.Library.filter({ owner_email: { $in: emails } }), email, friendEmails);
+  return new Map([...places].filter(([, p]) => p.far).map(([id, p]) => [id, p.area]));
 }

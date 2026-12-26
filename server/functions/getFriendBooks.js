@@ -29,8 +29,8 @@ var stdin_default = (async (req) => {
       friendLibs.length > 0 ? api.asServiceRole.entities.Book.filter({ library_id: { $in: friendLibs.map((l) => l.id) } }) : [],
       Promise.all(memberships.map((m) => groupSharedBooks(api, m.group_id)))
     ]);
-    const { area, places } = placesFor(allLibs, userEmail, friendEmails);
-    const whereIs = (b) => places.get(b.library_id) || { area: "", near: false, near_rank: 3e3 };
+    const { area, apart, places } = placesFor(allLibs, userEmail, friendEmails);
+    const whereIs = (b) => places.get(b.library_id) || { area: "", near: false, far: false, near_rank: 3e3 };
     const books = [];
     const seen = /* @__PURE__ */ new Set();
     friendBooks.filter((b) => b.status !== "personal").forEach((b) => {
@@ -66,6 +66,7 @@ var stdin_default = (async (req) => {
       libraries: friendLibs.map(publicLibrary),
       books,
       area,
+      apart,
       friendCount: myConnections.length,
       groupCount: memberships.length
     });

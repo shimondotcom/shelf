@@ -48,7 +48,7 @@ function world() {
       { id: 'm1', group_id: 'g', group_name: 'Tuesday Club', user_email: 'sam@x.com', role: 'admin', status: 'active' },
       { id: 'm2', group_id: 'g', group_name: 'Tuesday Club', user_email: 'ari@x.com', role: 'member', status: 'active' },
     ]),
-    Connection: table(), Notification: table(), NotificationQueue: table(),
+    Connection: table(), Library: table(), Notification: table(), NotificationQueue: table(),
   };
   const states = {};
   const asked = [];
@@ -122,6 +122,19 @@ test('a friend link connects a new person and links to every book', async () => 
   assert.equal(db.Connection.rows.length, 1);
   assert.match((await say('dana', 'undo'))[0], /no longer connected/);
   assert.equal(db.Connection.rows.length, 0);
+});
+
+test('a friend in another city: their books, and that borrowing has to wait', async () => {
+  const { db, say } = world();
+  for (const b of db.Book.rows) b.library_id = b.owner_email;
+  db.Library.rows.push(
+    { id: 'sam@x.com', owner_email: 'sam@x.com', address: 'New York, NY', lat: 40.71, lng: -74.01 },
+    { id: 'mine', owner_email: '972541234567@phone.shelf.is', address: 'Jerusalem', lat: 31.77, lng: 35.21 },
+  );
+  const [r] = await say('dana', 'Join SAMSAM22');
+  assert.match(r, /📚 Here's what Sam has: https:\S+\n\nSam's books are in New York, NY, so borrowing has to wait until one of you visits\./);
+  assert.doesNotMatch(r, /you can borrow/);
+  assert.match((await say('dana', 'books'))[0], /all too far away to pick up/);
 });
 
 test('a friend with no books yet: no link', async () => {

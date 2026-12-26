@@ -50,8 +50,8 @@ Deno.serve(async (req) => {
     ]);
 
     // Where the books are, as far as this member may know (shared/area.ts).
-    const { area, places } = placesFor(allLibs, userEmail, friendEmails);
-    const whereIs = (b) => places.get(b.library_id) || { area: '', near: false, near_rank: 3000 };
+    const { area, apart, places } = placesFor(allLibs, userEmail, friendEmails);
+    const whereIs = (b) => places.get(b.library_id) || { area: '', near: false, far: false, near_rank: 3000 };
 
     const books = [];
     const seen = new Set();
@@ -95,6 +95,7 @@ Deno.serve(async (req) => {
       libraries: friendLibs.map(publicLibrary),
       books,
       area,
+      apart,
       friendCount: myConnections.length,
       groupCount: memberships.length,
     });

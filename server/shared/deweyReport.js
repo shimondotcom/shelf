@@ -18,7 +18,7 @@ function summarize(events) {
   return {
     messages: events.length,
     people: people(),
-    searches: of("find_free", "find_lent", "find_none").length,
+    searches: of("find_free", "find_lent", "find_far", "find_none").length,
     found: of("find_free", "find_lent").length,
     requests: of("borrow_request").length,
     lenders: people("added_books"),
