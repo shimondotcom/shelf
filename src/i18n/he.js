@@ -1191,6 +1191,8 @@ export const messages = {
   "{count} shelves": "{count} מדפים",
   "{count} available now": "{count} פנויים עכשיו",
   "See all {count} books": "לכל {count} הספרים",
+  "You and your friends are all at the middle of {town}.": "אתם והחברים שלכם נמצאים כולכם במרכז של {town}.",
+  "Add your neighborhood": "הוסיפו שכונה",
   "Put your own shelf on the map": "הוסיפו את המדף שלכם למפה",
   "Previous shelf": "המדף הקודם",
   "Next shelf": "המדף הבא",

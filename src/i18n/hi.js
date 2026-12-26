@@ -1047,6 +1047,8 @@ export const messages = {
   "{count} shelves": "{count} शेल्फ़",
   "{count} available now": "{count} अभी उपलब्ध",
   "See all {count} books": "सभी {count} किताबें देखें",
+  "You and your friends are all at the middle of {town}.": "आप और आपके दोस्त, सब {town} के बीच में दिख रहे हैं।",
+  "Add your neighborhood": "अपना मोहल्ला जोड़ें",
   "Put your own shelf on the map": "अपनी शेल्फ़ नक्शे पर लगाएँ",
   "Previous shelf": "पिछली शेल्फ़",
   "Next shelf": "अगली शेल्फ़",

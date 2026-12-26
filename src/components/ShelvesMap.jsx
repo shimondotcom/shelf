@@ -65,6 +65,7 @@ export default function ShelvesMap({ shelves, me, selected, onPick, className })
   const latest = useRef({});
   latest.current = { shelves, selected, onPick, theme: resolvedTheme };
   const drawPins = useRef(() => {});
+  const Marker = useRef(null);
 
   useEffect(() => {
     let current = true;
@@ -122,7 +123,7 @@ export default function ShelvesMap({ shelves, me, selected, onPick, className })
           }).setLngLat(lngLat(pin)).addTo(created));
         };
         created.on("zoomend", () => drawPins.current());
-        if (me) new mapboxgl.Marker({ element: youElement() }).setLngLat(lngLat(me)).addTo(created);
+        Marker.current = mapboxgl.Marker;
         setMap(created);
       } catch (e) {
         console.error("Failed to load the map", e);
@@ -137,6 +138,13 @@ export default function ShelvesMap({ shelves, me, selected, onPick, className })
   }, []);
 
   useEffect(() => { if (map) drawPins.current(); }, [map, shelves, selected]);
+
+  // Where I am, which changes when I say so beside the map.
+  useEffect(() => {
+    if (!map || !me) return;
+    const you = new Marker.current({ element: youElement() }).setLngLat(lngLat(me)).addTo(map);
+    return () => you.remove();
+  }, [map, me?.lat, me?.lng]);
 
   // Follow the shelf being looked at, but not before someone has moved to one.
   const first = useRef(selected);

@@ -1047,6 +1047,8 @@ export const messages = {
   "{count} shelves": {"two": "رفّان", "few": "{count} رفوف", "other": "{count} رفًّا"},
   "{count} available now": "المتاح الآن: {count}",
   "See all {count} books": "عرض كل الكتب ({count})",
+  "You and your friends are all at the middle of {town}.": "أنت وأصدقاؤك جميعًا في وسط {town}.",
+  "Add your neighborhood": "أضف حيّك",
   "Put your own shelf on the map": "أضف رفّك إلى الخريطة",
   "Previous shelf": "الرفّ السابق",
   "Next shelf": "الرفّ التالي",

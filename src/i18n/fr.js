@@ -1047,6 +1047,8 @@ export const messages = {
   "{count} shelves": "{count} étagères",
   "{count} available now": "{count} disponibles maintenant",
   "See all {count} books": "Voir les {count} livres",
+  "You and your friends are all at the middle of {town}.": "Vous et vos amis êtes tous au centre de {town}.",
+  "Add your neighborhood": "Ajoutez votre quartier",
   "Put your own shelf on the map": "Placer votre étagère sur la carte",
   "Previous shelf": "Étagère précédente",
   "Next shelf": "Étagère suivante",

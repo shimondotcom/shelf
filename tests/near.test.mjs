@@ -11,7 +11,7 @@ const { findArea, placesFor, saveArea, shelvesFor } = await import('../server/sh
 const { handleMessage } = await import('../server/agent/conversation.js');
 const { parseInbound } = await import('../server/agent/channels/twilio.js');
 const { NEAR_ME, readArea } = await import('../server/agent/near.js');
-const { groupPins, shelvesOf, startingPlaces } = await import('../src/lib/shelvesMap.js');
+const { groupPins, sharedTown, shelvesOf, startingPlaces } = await import('../src/lib/shelvesMap.js');
 
 const part = (long_name, ...types) => ({ long_name, short_name: long_name === 'United States' ? 'US' : long_name === 'New York State' ? 'NY' : long_name, types });
 const ISRAEL = part('Israel', 'country');
@@ -203,6 +203,8 @@ test('shelves view: whose shelves, in what order, and labels that would overlap'
   assert.deepEqual(groupPins([a, b, c], flat(1)).map((p) => [p.shelves.length, p.together]), [[3, false]]);
   assert.deepEqual(startingPlaces([a, b, c], null), [a]);
   assert.deepEqual(startingPlaces([b, c], a), [b, c, a]);
+  assert.deepEqual(['Tel Aviv-Yafo', 'Austin, TX', 'Baka, Jerusalem', 'Park Slope, New York, NY', ''].map((area) => sharedTown([b], a, area)), ['Tel Aviv-Yafo', 'Austin', '', '', '']);
+  assert.equal(sharedTown([c], a, 'Tel Aviv-Yafo') || sharedTown([b], null, 'Tel Aviv-Yafo'), '');
 });
 
 test('far: only a friend known to be too far to swap books, never someone from a group', () => {

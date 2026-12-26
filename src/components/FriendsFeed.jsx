@@ -139,6 +139,7 @@ export default function FriendsFeed() {
         <ShelvesView
           shelves={shelves}
           me={areaAt}
+          area={area}
           onOpen={setDetailBook}
           onSeeAll={(name) => { setFriend(name); setQuery(""); setGenre("all"); setDistance("all"); setView("books"); window.scrollTo(0, 0); }}
           onAreaSaved={load}
@@ -168,7 +169,7 @@ export default function FriendsFeed() {
         <div className="text-center py-12 text-muted-foreground text-sm">{t("No books match your filters.")}</div>
       ) : (
       <>
-      {!area && !filtering && <AreaHint onSaved={load} />}
+      {!area && !filtering && <div className="mb-4"><AreaHint onSaved={load} /></div>}
       <BookGrid books={filtered} className="gap-4 md:gap-x-5 md:gap-y-6">
         {(book) => (
           <div key={book.id} className="flex flex-col">

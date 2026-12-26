@@ -1047,6 +1047,8 @@ export const messages = {
   "{count} shelves": "{count} 个书架",
   "{count} available now": "{count} 本现在可借",
   "See all {count} books": "查看全部 {count} 本书",
+  "You and your friends are all at the middle of {town}.": "你和朋友们都显示在{town}的中心。",
+  "Add your neighborhood": "添加你所在的街区",
   "Put your own shelf on the map": "把你的书架放到地图上",
   "Previous shelf": "上一个书架",
   "Next shelf": "下一个书架",

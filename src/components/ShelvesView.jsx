@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { placedShelves } from "@/lib/shelvesMap";
+import { placedShelves, sharedTown } from "@/lib/shelvesMap";
+import AreaHint from "./AreaHint";
 import NearMePrompt from "./NearMePrompt";
 import ShelvesMap, { hasMap } from "./ShelvesMap";
 import { t, tn } from "@/i18n";
@@ -69,12 +70,13 @@ function Shelf({ shelf, arrows, onOpen, onSeeAll }) {
 
 // Friends' bookshelves, one at a time: swipe, use the arrows, or tap one on the map. The map is
 // there when a friend has said where their books are.
-export default function ShelvesView({ shelves, me, onOpen, onSeeAll, onAreaSaved }) {
+export default function ShelvesView({ shelves, me, area, onOpen, onSeeAll, onAreaSaved }) {
   const [selected, setSelected] = useState(shelves[0].id);
   const [askArea, setAskArea] = useState(false);
   const track = useRef(null);
   const settle = useRef(null);
   const onMap = placedShelves(shelves);
+  const town = sharedTown(onMap, me, area);
 
   useEffect(() => () => clearTimeout(settle.current), []);
 
@@ -111,6 +113,7 @@ export default function ShelvesView({ shelves, me, onOpen, onSeeAll, onAreaSaved
     <div className="space-y-4">
       {hasMap && onMap.length > 0 && (
         <>
+          {town && <AreaHint town={town} onSaved={onAreaSaved} />}
           <ShelvesMap shelves={onMap} me={me} selected={selected} onPick={go} className="h-56 md:h-96" />
           {!me && (askArea
             ? <NearMePrompt onSaved={async () => { await onAreaSaved(); setAskArea(false); }} />
