@@ -175,7 +175,6 @@ export const AR = {
   'That request was already answered, or the book is lent out.': 'تم الرد على هذا الطلب من قبل، أو أن الكتاب مُعار.',
   'I can\'t find that request anymore.': 'لم أعد أجد هذا الطلب.',
   'Sorry, that didn\'t work. Try again in a minute.': 'عذرًا، لم ينجح ذلك. حاول مرة أخرى بعد دقيقة.',
-  "Your shelf is still empty 📚 Lay a few books flat, front covers or backs showing, and send me a photo. I'll do the rest. This is the only time I'll remind you.": 'رفك ما زال فارغًا 📚 ضع بعض الكتب جنبًا إلى جنب بحيث تظهر الأغلفة الأمامية أو الظهور، وأرسل لي صورة، والباقي عليّ. هذه هي المرة الوحيدة التي سأذكّرك فيها.',
 
   // Deposits (deposit.js, alerts.js)
   "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.": '✓ طلبت من {name} حفظ بطاقة لتأمين قدره {amount} على {title}. سأخبرك عندما يصبح جاهزًا، فاحتفظ بالكتاب حتى ذلك الحين.',

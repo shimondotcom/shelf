@@ -175,7 +175,6 @@ export const HE = {
   'That request was already answered, or the book is lent out.': 'כבר ענו לבקשה הזאת, או שהספר מושאל.',
   'I can\'t find that request anymore.': 'הבקשה הזאת כבר לא קיימת.',
   'Sorry, that didn\'t work. Try again in a minute.': 'סליחה, זה לא עבד. נסו שוב בעוד דקה.',
-  "Your shelf is still empty 📚 Lay a few books flat, front covers or backs showing, and send me a photo. I'll do the rest. This is the only time I'll remind you.": 'המדף שלכם עדיין ריק 📚 הניחו כמה ספרים זה ליד זה, מקדימה או מאחור, ושלחו לי תמונה. אני אדאג לשאר. זו התזכורת היחידה שאשלח על זה.',
 
   // Deposits (deposit.js, alerts.js)
   "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.": '✓ ביקשתי מ-{name} לשמור כרטיס לפיקדון של {amount} על {title}. אעדכן אתכם כשזה מוכן, ועד אז אל תמסרו את הספר.',

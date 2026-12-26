@@ -175,7 +175,6 @@ export const HI = {
   'That request was already answered, or the book is lent out.': 'उस अनुरोध का जवाब दिया जा चुका है, या किताब उधार पर है।',
   'I can\'t find that request anymore.': 'वह अनुरोध अब नहीं मिल रहा।',
   'Sorry, that didn\'t work. Try again in a minute.': 'माफ़ कीजिए, यह नहीं हुआ। एक मिनट में फिर कोशिश करें।',
-  "Your shelf is still empty 📚 Lay a few books flat, front covers or backs showing, and send me a photo. I'll do the rest. This is the only time I'll remind you.": 'आपकी शेल्फ़ अभी खाली है 📚 कुछ किताबें साथ-साथ रखें, सामने का कवर या पीछे का हिस्सा दिखाते हुए, और मुझे फ़ोटो भेजें। बाकी मैं कर दूँगा। यह याद मैं बस एक ही बार दिला रहा हूँ।',
 
   // Deposits (deposit.js, alerts.js)
   "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.": '✓ मैंने {name} से {title} के लिए {amount} की जमानत का कार्ड सेव करने को कहा है। तैयार होने पर बताऊँगा, तब तक किताब अपने पास रखें।',

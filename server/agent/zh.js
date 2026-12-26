@@ -175,7 +175,6 @@ export const ZH = {
   'That request was already answered, or the book is lent out.': '这个申请已经答复过了，或者书已借出。',
   'I can\'t find that request anymore.': '我找不到这个申请了。',
   'Sorry, that didn\'t work. Try again in a minute.': '抱歉，没有成功。请过一分钟再试。',
-  "Your shelf is still empty 📚 Lay a few books flat, front covers or backs showing, and send me a photo. I'll do the rest. This is the only time I'll remind you.": '你的书架还是空的 📚 把几本书并排放好，封面或封底朝上，拍一张照片发给我，剩下的交给我。我只提醒这一次。',
 
   // Deposits (deposit.js, alerts.js)
   "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.": '✓ 我已请 {name} 为 {title} 绑定银行卡，押金 {amount}。准备好了我会告诉你，在那之前请先留着书。',
