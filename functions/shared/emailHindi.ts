@@ -123,7 +123,6 @@ export const messages = {
   "Good news: it’s a yes!": "खुशखबरी: जवाब हाँ है!",
   "{ownerName} approved your request to borrow this book.": "{ownerName} ने यह किताब उधार लेने का आपका अनुरोध मंज़ूर किया।",
   "Due {dueDate}": "{dueDate} तक लौटानी है",
-  "Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.": "किताब लेने का समय तय करने के लिए संपर्क करें। किताब आपके हाथ में आने पर इसे उधार दी हुई दर्ज किया जाएगा और उधार की अवधि शुरू होगी।",
 
   // Due-date reminders
   "Reminder: \"{title}\" is due back in 48 hours": "याद दिला दें: \"{title}\" 48 घंटे में लौटानी है",
@@ -344,4 +343,16 @@ export const messages = {
   "Open the group": "समूह खोलें",
   "Don't want to be in it? You can leave at any time under Members on the group's page.": "इसमें नहीं रहना चाहते? आप समूह के पेज पर सदस्यों वाले हिस्से से कभी भी इसे छोड़ सकते हैं।",
   "{name} added you to {groupName} on Shelf": "{name} ने आपको Shelf पर {groupName} में जोड़ा",
+  "\"{title}\" is ready for you to pick up": "\"{title}\" लेने के लिए तैयार है",
+  "{name} left {title} for you to pick up.": "{name} ने {title} आपके लिए रखी है।",
+  "Where to find it is on your Lending page. It's not in this email because it can include an address or a door code.": "वह कहाँ है, यह आपके लेन-देन पेज पर है। इस ईमेल में नहीं है क्योंकि उसमें पता या दरवाज़े का कोड हो सकता है।",
+  "See where to pick it up": "देखें कहाँ से लेनी है",
+  "A time and place to hand over \"{title}\"": "\"{title}\" देने-लेने का समय और जगह",
+  "{name} suggested a time and place to hand over {title}. Say whether it works for you, or suggest another.": "{name} ने {title} देने-लेने के लिए समय और जगह सुझाई है। बताएँ कि यह ठीक है, या कुछ और सुझाएँ।",
+  "See the suggestion": "सुझाव देखें",
+  "{name} said yes to your plan": "{name} को आपका सुझाव ठीक लगा",
+  "The time and place you suggested for handing over {title} work for {name}.": "{title} देने-लेने के लिए आपका सुझाया समय और जगह {name} के लिए ठीक है।",
+  "See the plan": "योजना देखें",
+  "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "जैसे ही वे बताएँगे कि किताब कहाँ से लेनी है, हम आपको बता देंगे। आप अपने लेन-देन पेज पर मिलने का समय और जगह भी सुझा सकते हैं।",
+  "Go to my Lending page": "मेरे लेन-देन पेज पर जाएँ",
 };

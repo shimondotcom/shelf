@@ -223,8 +223,9 @@ export async function firstNotice(contact, user, { entities = db } = {}) {
 export function withNotice(replies, notice) {
   if (!notice) return replies;
   // A message to forward (an invite link) goes out as it is; the one before it explains it.
+  // Neither does one with buttons, whose wording is fixed.
   const plain = (r) => typeof r === 'string' && !r.includes('/join/');
-  const at = replies.length - 1 - [...replies].reverse().findIndex((r) => plain(r) || r.text);
+  const at = replies.length - 1 - [...replies].reverse().findIndex((r) => plain(r) || (r.text && !r.template));
   const reply = replies[at];
   const put = (r) => replies.map((old, i) => (i === at ? r : old));
   if (typeof reply === 'string' && reply.length + notice.length < 1500) return put(`${reply}\n\n${notice}`);
@@ -329,10 +330,11 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
     const currency = currencyFor(user);
     return [say(contact.lang, '✓ I asked {name} to save a card for a {amount} deposit on {title}. I\'ll tell you when it\'s ready, so hold on to the book until then.', { name, title, amount: money(CURRENCIES[currency].suggested, currency) })];
   }
+  // How they'd like to hand it over: the buttons are answered in handover.js.
   // The approval already went through, so never let the follow-up look like a failure.
   const asked = await send(contact, 'handover', [name, title, requestId]).then(() => true, (e) => { console.error('agent handover', e.message); return false; });
   return [
     !asked && warm(contact.lang, say(contact.lang, '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.', { name }), 'approve'),
-    request.requester_phone && say(contact.lang, 'You can reach {name} at {phone}.', { name, phone: request.requester_phone }),
+    !asked && request.requester_phone && say(contact.lang, 'You can reach {name} at {phone}.', { name, phone: request.requester_phone }),
   ].filter(Boolean);
 }

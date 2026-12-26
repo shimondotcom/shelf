@@ -1,10 +1,12 @@
 import { createClientFromRequest } from '../server/client.js';
+import { say } from '../server/agent/lang.js';
 import { paragraph, strong, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 import { askForDeposit, depositForRequest, depositsEnabled, notifyDeposit } from "./shared/deposits.ts";
 import { personName, publicEmail } from "./shared/groups.ts";
 import { dueDateNow } from "./shared/borrowRequests.ts";
+import { canPickUp } from "./shared/handover.ts";
 
 // Owner responds to a borrow request. Two-step lending flow:
 //   'approve'  — pending -> approved. Informs the borrower it's approved, but the
@@ -12,7 +14,8 @@ import { dueDateNow } from "./shared/borrowRequests.ts";
 //                the borrower is asked to save a card first (see shared/deposits.ts).
 //   'handover' — approved -> lent. The owner physically hands the book over: marks
 //                it checked_out, creates LendingHistory, notifications, emails,
-//                and auto-connects the two as friends.
+//                and auto-connects the two as friends. When the owner left the book
+//                somewhere to be picked up, the borrower says they have it instead.
 //   'reject'   — pending or approved -> rejected. Borrower is notified.
 Deno.serve(async (req) => {
   try {
@@ -43,7 +46,8 @@ Deno.serve(async (req) => {
       ownerEmail = lib.owner_email;
       ownerName = lib.owner_name;
     }
-    if ((ownerEmail || '').toLowerCase() !== (user.email || '').toLowerCase() && user.role !== 'admin') {
+    const pickedUp = action === 'handover' && canPickUp(lr, user.email);
+    if ((ownerEmail || '').toLowerCase() !== (user.email || '').toLowerCase() && user.role !== 'admin' && !pickedUp) {
       return Response.json({ error: 'Only the book owner can respond to this request.' }, { status: 403 });
     }
 
@@ -57,7 +61,7 @@ Deno.serve(async (req) => {
         return Response.json({ error: 'This request has already been handled.' }, { status: 409 });
       }
       const rejectNote = (note || '').trim();
-      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'rejected' });
+      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'rejected', handover: null });
       if (depositsEnabled()) {
         const deposit = await depositForRequest(api.asServiceRole.entities, request_id);
         if (deposit) await api.asServiceRole.entities.Deposit.update(deposit.id, { status: 'cancelled' });
@@ -137,7 +141,10 @@ Deno.serve(async (req) => {
         read: false,
       });
 
-      const alerted = await sendAlert(api, lr.requester_email, 'request_approved', [ownerName || 'The owner', book.title], { key: `request_approved:${request_id}` });
+      const alerted = await sendAlert(api, lr.requester_email, 'request_approved', [ownerName || 'The owner', book.title], {
+        key: `request_approved:${request_id}`,
+        recentText: (lang) => say(lang, "📗 {name} said yes to {title}! I'll tell you how to get it as soon as I hear from them. Or tell me a time and place that suits you, and I'll pass it on.", { name: ownerName || 'The owner', title: book.title }),
+      });
 
       // Best-effort approval email to the borrower.
       const resendKey = Deno.env.get('RESEND_API_KEY');
@@ -163,7 +170,8 @@ Deno.serve(async (req) => {
                   cover: book.cover_image,
                   metaHtml: [dueDate ? t("Due {dueDate}", { dueDate: esc(formatDate(dueDate, { month: 'long', day: 'numeric', year: 'numeric' })) }) : ''],
                 }) +
-                paragraph(t("Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.")),
+                paragraph(t("We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.")),
+              cta: { label: t("Go to my Lending page"), url: `${Deno.env.get('APP_URL') || 'https://shelf.is'}/dashboard?tab=lending` },
               footerNote: channelNote(t, alerted),
             }),
           }),
@@ -202,7 +210,7 @@ Deno.serve(async (req) => {
       status_updated_at: new Date().toISOString(),
     });
 
-    await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'lent' });
+    await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'lent', handover: null });
     if (deposit) await api.asServiceRole.entities.Deposit.update(deposit.id, { status: 'active' });
 
     const activeHistory = await api.asServiceRole.entities.LendingHistory.filter({ book_id: lr.book_id, status: 'out' });
@@ -254,6 +262,8 @@ Deno.serve(async (req) => {
       due_date: dueDate,
     }).catch((e) => console.error('sendLoanConfirmations failed', e?.message));
 
+    if (pickedUp) await sendAlert(api, ownerEmail, 'picked_up', [borrowerName, book.title], { key: `picked_up:${request_id}` });
+
     // Auto-connect lender & borrower (idempotent). Not after a deposit: friends lend
     // without one, and one loan doesn't make a stranger a friend.
     if (!deposit && ownerEmail && lr.requester_email) {
@@ -280,7 +290,8 @@ Deno.serve(async (req) => {
       }
     }
 
-    return Response.json({ status: 'lent', book: updated });
+    // Someone who picked it up doesn't get the owner's whole record of the book.
+    return Response.json({ status: 'lent', ...(pickedUp ? { due_date: dueDate } : { book: updated }) });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

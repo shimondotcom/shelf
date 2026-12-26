@@ -3,6 +3,8 @@
 import { invokeFunction } from '../client.js';
 import { normEmail, publicName } from '../shared/groups.js';
 import { connectionsOf } from '../shared/invites.js';
+import { areFriends } from '../shared/deposits.js';
+import { roleIn } from '../shared/handover.js';
 
 const both = (email) => ({ $in: [...new Set([email, normEmail(email)])] });
 
@@ -56,6 +58,26 @@ export function taskDeps(db) {
       return rows.map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || '', name: publicName(r.borrower_name, 'A member'), due: r.requested_due_date || '' }));
     },
 
+    // Approved requests whose book hasn't changed hands yet, as lender or borrower (handover.js).
+    async openHandovers(user) {
+      const [me, ...mine] = await Promise.all([
+        db.User.get(user.id),
+        ...['owner_email', 'requester_email'].map((f) => db.LendingRequest.filter({ [f]: both(user.email), status: 'approved' }, '-created_date', 50)),
+      ]);
+      return Promise.all(mine.flat().map(async (r) => {
+        const role = roleIn(r, user.email);
+        return {
+          id: r.id, role, title: r.book_title || '', who: publicName(role === 'lender' ? r.requester_name : r.owner_name, 'A member'),
+          phone: role === 'lender' ? r.requester_phone || '' : '', plan: r.handover || null,
+          place: (role === 'lender' && me?.pickup_place?.text) || '',
+          stranger: role === 'lender' && !(await areFriends(db, r.owner_email, r.requester_email)),
+        };
+      }));
+    },
+    arrange: async (user, request_id, action, text = '', remember = false) => (await invokeFunction('arrangeHandover', { request_id, action, text, remember }, { actorEmail: user.email })).data,
+    forgetPlace: async (user) => (await invokeFunction('arrangeHandover', { action: 'forget' }, { actorEmail: user.email })).data,
+    pickedUp: async (user, request_id) => (await invokeFunction('respondLendingRequest', { request_id, action: 'handover' }, { actorEmail: user.email })).data,
+
     // Without email addresses: these end up in the saved conversation, and members never
     // get to see each other's (publicEmail).
     contacts: async (user) => (await people(user)).map(({ id, name }) => ({ id, name })),
@@ -83,8 +105,7 @@ export function taskDeps(db) {
             return {};
           }
           await call('respondLendingRequest', { request_id: book.request_id, action: kind === 'approve' ? 'approve' : 'reject' });
-          const request = kind === 'approve' ? await db.LendingRequest.get(book.request_id).catch(() => null) : null;
-          return { phone: request?.requester_phone || '' };
+          return {};
         }
         case 'got_back':
         case 'gave_back':
