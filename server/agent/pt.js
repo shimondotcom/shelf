@@ -302,7 +302,7 @@ export const PT = {
   "OK, I'm not looking out for {title} anymore.": "Certo, não estou mais procurando {title}.",
   "I'm looking out for:": "Estou procurando:",
   "Shelf is for borrowing books from people near you.": "O Shelf é para pegar livros emprestados de pessoas perto de você.",
-  "What neighborhood or town are you in? I keep only that, never an address.": "Em que bairro ou cidade você está? Guardo só isso, nunca um endereço.",
+  "What neighborhood or town are you in? Just the area, no street needed.": "Em que bairro ou cidade você está? Só a região, não precisa da rua.",
   "{name} is too far away to swap books with, so I haven't connected you two. Shelf works with friends nearby: text \"invite\" to bring them in, or send me a photo of your books to start your shelf.": "{name} está longe demais para trocar livros, então não conectei vocês. O Shelf funciona com amigos por perto: escreva \"convidar\" para chamá-los, ou me mande uma foto dos seus livros para começar sua estante.",
   "✓ Got it, {area}. Your friends can see that.": "✓ Anotado, {area}. Seus amigos podem ver isso.",
   "By the way, what neighborhood or town are you in? Then I can leave out books that are too far away.": "Aliás, em que bairro ou cidade você está? Assim posso deixar de fora os livros que estão longe demais.",
@@ -423,7 +423,7 @@ export const PT = {
   "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ Uma vez por semana vou contar o que há de novo entre seus amigos e grupos. Se não houver nada, não vou incomodar.",
 
   // Who has books nearby (near.js)
-  "What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.": "Em que bairro ou cidade você está? Escreva ou compartilhe sua localização aqui. Guardo só a região, nunca um endereço.",
+  "What neighborhood or town are you in? Type it, or share your location here. Just the area, no street needed.": "Em que bairro ou cidade você está? Escreva ou compartilhe sua localização aqui. Só a região, não precisa da rua.",
   "{count} other friend hasn't told me where their books are.": "{count} outra pessoa entre seus amigos não me disse onde estão os livros dela.",
   "{count} other friends haven't told me where their books are.": "{count} outros amigos não me disseram onde estão os livros deles.",
   "📍 Near you, in and around {area}:": "📍 Perto de você, em {area} e arredores:",

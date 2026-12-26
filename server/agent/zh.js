@@ -302,7 +302,7 @@ export const ZH = {
   "OK, I'm not looking out for {title} anymore.": "好的，我不再留意《{title}》了。",
   "I'm looking out for:": "我正在留意：",
   "Shelf is for borrowing books from people near you.": "Shelf 是用来向身边的人借书的。",
-  "What neighborhood or town are you in? I keep only that, never an address.": "你在哪个街区或城市？我只保存这个，从不保存地址。",
+  "What neighborhood or town are you in? Just the area, no street needed.": "你在哪个街区或城市？只要区域，不用写街道。",
   "{name} is too far away to swap books with, so I haven't connected you two. Shelf works with friends nearby: text \"invite\" to bring them in, or send me a photo of your books to start your shelf.": "{name} 离你太远，没法互相借书，所以我没有把你们联系起来。Shelf 适合和附近的朋友一起用：发“邀请”带他们进来，或者发一张你的书的照片，开始建立你的书架。",
   "✓ Got it, {area}. Your friends can see that.": "✓ 记下了，{area}。你的朋友可以看到。",
   "By the way, what neighborhood or town are you in? Then I can leave out books that are too far away.": "对了，你在哪个街区或城市？这样我就能略过太远的书。",
@@ -423,7 +423,7 @@ export const ZH = {
   "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ 每周一次，我会告诉你朋友和小组有什么新书。没有新书就不打扰你。",
 
   // Who has books nearby (near.js)
-  "What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.": "你在哪个街区或城市？可以打字告诉我，或在这里分享位置。我只保存区域，从不保存地址。",
+  "What neighborhood or town are you in? Type it, or share your location here. Just the area, no street needed.": "你在哪个街区或城市？可以打字告诉我，或在这里分享位置。只要区域，不用写街道。",
   "{count} other friend hasn't told me where their books are.": "还有 {count} 位朋友没告诉我书在哪里。",
   "{count} other friends haven't told me where their books are.": "还有 {count} 位朋友没告诉我书在哪里。",
   "📍 Near you, in and around {area}:": "📍 你附近（{area}一带）：",

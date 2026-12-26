@@ -168,7 +168,7 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
 const pageLink = async (user, scope, deps) =>
   (deps.bookPageLink ? deps.bookPageLink(user, scope).catch((e) => { console.error('agent bookPageLink', e.message); return null; }) : null);
 
-export const askTown = (lang) => say(lang, 'What neighborhood or town are you in? I keep only that, never an address.');
+export const askTown = (lang) => say(lang, 'What neighborhood or town are you in? Just the area, no street needed.');
 const canBorrow = (lang, n) => sayN(lang, n, '📚 {count} book you can borrow:', '📚 {count} books you can borrow:');
 export const nobodyYet = (lang) => say(lang, 'You\'re not connected to anyone yet. Text "invite" to bring in friends.');
 const groupHint = (lang) => say(lang, 'For a whole group chat, text me "start a group for" and its name.');

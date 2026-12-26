@@ -143,7 +143,7 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
               onChange={setArea}
               placeholder={t("e.g. Park Slope, Brooklyn")}
             />
-            <p className="text-xs text-muted-foreground mt-1">{t("Friends see this area. People in your groups only see whether you're near them. We never keep a street address.")}</p>
+            <p className="text-xs text-muted-foreground mt-1">{t("Friends see this area. People in your groups only see whether you're near them. No street needed.")}</p>
           </div>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </div>

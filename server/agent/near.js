@@ -34,7 +34,7 @@ export function readArea(said, ask) {
 const askArea = (lang, state, then) => ({
   kind: 'area_ask',
   state: { ...state, offer: null, browse: null, naming_group: false, area_ask: { then } },
-  replies: [say(lang, 'What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.')],
+  replies: [say(lang, 'What neighborhood or town are you in? Type it, or share your location here. Just the area, no street needed.')],
 });
 
 const whose = (lang, p) => (p.group_name ? `${say(lang, p.who)} (${p.group_name})` : p.area ? `${say(lang, p.who)} (${p.area})` : say(lang, p.who));

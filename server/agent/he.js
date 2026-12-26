@@ -302,7 +302,7 @@ export const HE = {
   "OK, I'm not looking out for {title} anymore.": "בסדר, אני כבר לא מחפש את {title}.",
   "I'm looking out for:": "אני מחפש בשבילכם:",
   "Shelf is for borrowing books from people near you.": "Shelf מיועד לשאילת ספרים מאנשים שקרובים אליכם.",
-  "What neighborhood or town are you in? I keep only that, never an address.": "באיזו שכונה או עיר אתם? אני שומר רק את זה, אף פעם לא כתובת.",
+  "What neighborhood or town are you in? Just the area, no street needed.": "באיזו שכונה או עיר אתם? רק האזור, לא צריך רחוב.",
   "{name} is too far away to swap books with, so I haven't connected you two. Shelf works with friends nearby: text \"invite\" to bring them in, or send me a photo of your books to start your shelf.": "המרחק בינכם לבין {name} גדול מדי להחלפת ספרים, אז לא חיברתי ביניכם. Shelf עובד עם חברים קרובים: כתבו \"הזמנה\" כדי לצרף אותם, או שלחו לי תמונה של הספרים שלכם כדי להתחיל את המדף.",
   "✓ Got it, {area}. Your friends can see that.": "✓ רשמתי, {area}. החברים שלכם יכולים לראות את זה.",
   "By the way, what neighborhood or town are you in? Then I can leave out books that are too far away.": "אגב, באיזו שכונה או עיר אתם? כך אוכל להשמיט ספרים שרחוקים מדי.",
@@ -423,7 +423,7 @@ export const HE = {
   "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ פעם בשבוע אספר לכם מה חדש אצל החברים ובקבוצות. אם אין חדש, לא אפריע.",
 
   // Who has books nearby (near.js)
-  "What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.": "באיזו שכונה או עיר אתם? כתבו לי, או שתפו כאן מיקום. אני שומר רק את האזור, אף פעם לא כתובת.",
+  "What neighborhood or town are you in? Type it, or share your location here. Just the area, no street needed.": "באיזו שכונה או עיר אתם? כתבו לי, או שתפו כאן מיקום. רק האזור, לא צריך רחוב.",
   "{count} other friend hasn't told me where their books are.": "עוד חבר אחד לא סיפר לי איפה הספרים שלו.",
   "{count} other friends haven't told me where their books are.": "עוד {count} חברים לא סיפרו לי איפה הספרים שלהם.",
   "📍 Near you, in and around {area}:": "📍 קרוב אליכם, באזור {area}:",

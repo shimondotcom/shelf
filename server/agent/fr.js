@@ -302,7 +302,7 @@ export const FR = {
   "OK, I'm not looking out for {title} anymore.": "D'accord, je ne guette plus {title}.",
   "I'm looking out for:": "Je guette pour vous :",
   "Shelf is for borrowing books from people near you.": "Shelf sert à emprunter des livres à des gens près de chez vous.",
-  "What neighborhood or town are you in? I keep only that, never an address.": "Dans quel quartier ou quelle ville êtes-vous ? Je ne garde que cela, jamais une adresse.",
+  "What neighborhood or town are you in? Just the area, no street needed.": "Dans quel quartier ou quelle ville êtes-vous ? Juste le secteur, pas besoin de la rue.",
   "{name} is too far away to swap books with, so I haven't connected you two. Shelf works with friends nearby: text \"invite\" to bring them in, or send me a photo of your books to start your shelf.": "{name} est trop loin pour échanger des livres avec vous, je ne vous ai donc pas mis en contact. Shelf fonctionne avec des amis proches : écrivez « inviter » pour les faire venir, ou envoyez-moi une photo de vos livres pour commencer votre étagère.",
   "✓ Got it, {area}. Your friends can see that.": "✓ C'est noté, {area}. Vos amis peuvent le voir.",
   "By the way, what neighborhood or town are you in? Then I can leave out books that are too far away.": "Au fait, dans quel quartier ou quelle ville êtes-vous ? Je pourrai ainsi laisser de côté les livres trop éloignés.",
@@ -423,7 +423,7 @@ export const FR = {
   "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ Une fois par semaine, je vous dirai ce qu'il y a de nouveau chez vos amis et dans vos groupes. S'il n'y a rien, je vous laisserai tranquille.",
 
   // Who has books nearby (near.js)
-  "What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.": "Dans quel quartier ou quelle ville êtes-vous ? Écrivez-le ou partagez votre position ici. Je ne garde que le secteur, jamais une adresse.",
+  "What neighborhood or town are you in? Type it, or share your location here. Just the area, no street needed.": "Dans quel quartier ou quelle ville êtes-vous ? Écrivez-le ou partagez votre position ici. Juste le secteur, pas besoin de la rue.",
   "{count} other friend hasn't told me where their books are.": "{count} autre personne parmi vos amis ne m'a pas dit où sont ses livres.",
   "{count} other friends haven't told me where their books are.": "{count} autres amis ne m'ont pas dit où sont leurs livres.",
   "📍 Near you, in and around {area}:": "📍 Près de vous, à {area} et aux alentours :",

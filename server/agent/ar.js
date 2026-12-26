@@ -302,7 +302,7 @@ export const AR = {
   "OK, I'm not looking out for {title} anymore.": "حسنًا، لم أعد أبحث عن {title}.",
   "I'm looking out for:": "أبحث لك عن:",
   "Shelf is for borrowing books from people near you.": "Shelf مخصص لاستعارة الكتب من أشخاص قريبين منك.",
-  "What neighborhood or town are you in? I keep only that, never an address.": "في أي حي أو مدينة أنت؟ أحتفظ بذلك فقط، ولا أحتفظ بأي عنوان أبدًا.",
+  "What neighborhood or town are you in? Just the area, no street needed.": "في أي حي أو مدينة أنت؟ المنطقة فقط، لا حاجة إلى اسم الشارع.",
   "{name} is too far away to swap books with, so I haven't connected you two. Shelf works with friends nearby: text \"invite\" to bring them in, or send me a photo of your books to start your shelf.": "المسافة بينك وبين {name} أبعد من أن تتبادلا الكتب، لذلك لم أصل بينكما. يعمل Shelf مع الأصدقاء القريبين: اكتب \"دعوة\" لإضافتهم، أو أرسل لي صورة لكتبك لتبدأ رفّك.",
   "✓ Got it, {area}. Your friends can see that.": "✓ حسنًا، {area}. يمكن لأصدقائك رؤية ذلك.",
   "By the way, what neighborhood or town are you in? Then I can leave out books that are too far away.": "بالمناسبة، في أي حي أو مدينة أنت؟ عندها أستطيع استبعاد الكتب البعيدة جدًا.",
@@ -423,7 +423,7 @@ export const AR = {
   "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ مرة في الأسبوع سأخبرك بالجديد لدى أصدقائك ومجموعاتك. وإن لم يكن هناك جديد فلن أزعجك.",
 
   // Who has books nearby (near.js)
-  "What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.": "في أي حي أو مدينة أنت؟ اكتبها لي أو شارك موقعك هنا. أحتفظ بالمنطقة فقط، ولا أحتفظ بأي عنوان أبدًا.",
+  "What neighborhood or town are you in? Type it, or share your location here. Just the area, no street needed.": "في أي حي أو مدينة أنت؟ اكتبها لي أو شارك موقعك هنا. المنطقة فقط، لا حاجة إلى اسم الشارع.",
   "{count} other friend hasn't told me where their books are.": "صديق واحد آخر لم يخبرني أين كتبه.",
   "{count} other friends haven't told me where their books are.": "أصدقاء آخرون لم يخبروني أين كتبهم: {count}.",
   "📍 Near you, in and around {area}:": "📍 بالقرب منك، في {area} وما حولها:",

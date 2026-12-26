@@ -302,7 +302,7 @@ export const HI = {
   "OK, I'm not looking out for {title} anymore.": "ठीक है, अब मैं {title} पर नज़र नहीं रख रहा।",
   "I'm looking out for:": "मैं इन पर नज़र रख रहा हूँ:",
   "Shelf is for borrowing books from people near you.": "Shelf आसपास के लोगों से किताबें उधार लेने के लिए है।",
-  "What neighborhood or town are you in? I keep only that, never an address.": "आप किस मोहल्ले या शहर में हैं? मैं सिर्फ़ यही रखता हूँ, पता कभी नहीं।",
+  "What neighborhood or town are you in? Just the area, no street needed.": "आप किस मोहल्ले या शहर में हैं? सिर्फ़ इलाका, गली बताने की ज़रूरत नहीं।",
   "{name} is too far away to swap books with, so I haven't connected you two. Shelf works with friends nearby: text \"invite\" to bring them in, or send me a photo of your books to start your shelf.": "{name} इतनी दूर हैं कि किताबें अदला-बदली नहीं हो सकतीं, इसलिए मैंने आप दोनों को नहीं जोड़ा। Shelf आसपास के दोस्तों के साथ काम करता है: उन्हें लाने के लिए \"बुलाएँ\" लिखें, या अपनी शेल्फ़ शुरू करने के लिए मुझे अपनी किताबों की फ़ोटो भेजें।",
   "✓ Got it, {area}. Your friends can see that.": "✓ ठीक है, {area}। आपके दोस्त इसे देख सकते हैं।",
   "By the way, what neighborhood or town are you in? Then I can leave out books that are too far away.": "वैसे, आप किस मोहल्ले या शहर में हैं? तब मैं बहुत दूर की किताबें छोड़ सकूँगा।",
@@ -423,7 +423,7 @@ export const HI = {
   "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ हफ़्ते में एक बार मैं बताऊँगा कि आपके दोस्तों और ग्रुप में नया क्या है। कुछ नया न हो, तो परेशान नहीं करूँगा।",
 
   // Who has books nearby (near.js)
-  "What neighborhood or town are you in? Type it, or share your location here. I keep only the area, never an address.": "आप किस मोहल्ले या शहर में हैं? लिख दें, या यहाँ अपनी लोकेशन भेजें। मैं सिर्फ़ इलाका रखता हूँ, पता कभी नहीं।",
+  "What neighborhood or town are you in? Type it, or share your location here. Just the area, no street needed.": "आप किस मोहल्ले या शहर में हैं? लिख दें, या यहाँ अपनी लोकेशन भेजें। सिर्फ़ इलाका, गली बताने की ज़रूरत नहीं।",
   "{count} other friend hasn't told me where their books are.": "{count} और दोस्त ने मुझे नहीं बताया कि उनकी किताबें कहाँ हैं।",
   "{count} other friends haven't told me where their books are.": "{count} और दोस्तों ने मुझे नहीं बताया कि उनकी किताबें कहाँ हैं।",
   "📍 Near you, in and around {area}:": "📍 आपके आसपास, {area} और उसके पास:",
