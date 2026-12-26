@@ -45,7 +45,7 @@ globalThis.fetch = async (input, init = {}) => {
 const { invokeFunction, setRegistry } = await import('../server/client.js');
 const { handlers } = await import('../server/registry.js');
 const { handleAlertReply } = await import('../server/agent/alerts.js');
-const { dayIn, firstCheckIn, nudgeDay, sureZone } = await import('../server/shared/nudges.js');
+const { dayIn, sureZone } = await import('../server/shared/nudges.js');
 setRegistry(handlers);
 
 const zone = 'Asia/Jerusalem';
@@ -146,28 +146,9 @@ test('a foreign number, and where someone probably is', async () => {
   assert.equal(zoneOf(guessed), IL);
   assert.equal(sureZone(guessed), null);
   assert.equal(sureZone({ phone_number: '+447700900000', zone_guess: IL }), null);
-  const first = firstCheckIn(guessed, morning);
-  assert.deepEqual([first.zone, first.guess], [IL, true]);
 });
 
-test('the check-in that starts by itself waits two days, and only goes where it is welcome', async () => {
-  const dana = { phone_number: '+972500000000' };
-  const first = firstCheckIn(dana, new Date('2026-12-21T10:00:00Z'));
-  const on = (day) => nudgeDay(first, '2026-12-21', new Date(`${day}T18:10:00Z`));
-  assert.deepEqual(['2026-12-21', '2026-12-22', '2026-12-23'].map(on), [null, null, '2026-12-23']);
-  // Several zones: a guess, so a time they choose later still asks which one. None: not at all.
-  assert.equal(firstCheckIn({ phone_number: '+12125550100' }).guess, true);
-  assert.equal(sureZone({ phone_number: '+12125550100', reading_nudge: firstCheckIn({ phone_number: '+12125550100' }) }), null);
-  assert.equal(firstCheckIn({ phone_number: '+99900000' }), null);
-  const auto = { daily: true, auto: true };
-  setUp({ nudge: auto });
-  assert.equal((await run()).sent, 0); // email only
-  tables.users[0].extra.alert_channel = 'both';
-  assert.equal((await run()).sent, 1);
-  setUp({ nudge: auto });
-  tables.users[0].extra.alert_channel = 'both';
-  tables.reading = [];
-  assert.equal((await run()).sent, 0); // no book now
+test('nothing goes to someone who said no', async () => {
   setUp({ nudge: { off: true, zone: undefined, at: undefined } });
   assert.equal((await run()).sent, 0);
 });

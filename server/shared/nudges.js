@@ -3,7 +3,6 @@ const DAY = 24 * 60;
 const MOST_MISSED = 2;
 const QUIET_DAYS = 3;
 const CHECK_IN_AT = 20 * 60;
-const FIRST_AFTER = 2;
 const NUDGE_OFF = { off: true };
 const ZONES = {
   1: ["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Phoenix", "America/Anchorage", "Pacific/Honolulu", "America/Halifax"],
@@ -51,7 +50,7 @@ function zonesFor(user) {
   return code ? ZONES[code] : [];
 }
 const zoneOf = (user) => user?.reading_nudge?.zone || user?.zone_guess || zonesFor(user)[0] || (user?.locale === "he" ? "Asia/Jerusalem" : "UTC");
-const sureZone = (user) => !user?.reading_nudge?.guess && user?.reading_nudge?.zone || (!user?.zone_guess && zonesFor(user).length === 1 ? zonesFor(user)[0] : null);
+const sureZone = (user) => user?.reading_nudge?.zone || (!user?.zone_guess && zonesFor(user).length === 1 ? zonesFor(user)[0] : null);
 function guessZone(user, near, { group = false } = {}, now = /* @__PURE__ */ new Date()) {
   const [own] = zonesFor(user);
   if (!near || !own || zonesFor(user).includes(near)) return null;
@@ -83,12 +82,6 @@ function readTime(text, bare = "evening") {
 }
 const saysDaily = (text) => /every ?(?:day|night|evening|morning)|daily|each day|(?:ב)?כל (?:יום|ערב|בוקר)|cada d[ií]a|todos los d[ií]as|todos os dias|chaque (?:jour|soir|matin)|tous les (?:jours|soirs|matins)|jeden (?:tag|abend|morgen)|t[äa]glich|كل (?:يوم|مساء|صباح|ليلة)|हर (?:दिन|रोज़|शाम|रात|सुबह)|रोज़|每天|每晚/i.test(String(text || ""));
 const newNudge = (at, zone, daily, now = /* @__PURE__ */ new Date()) => ({ at: toStep(at), zone, ...daily ? { daily: true } : { last: dayIn(zone, now) } });
-function firstCheckIn(user, now = /* @__PURE__ */ new Date()) {
-  const zone = zoneOf(user);
-  if (zone === "UTC") return null;
-  const last = dayIn(zone, new Date(now.getTime() + (FIRST_AFTER - 1) * 864e5));
-  return { at: CHECK_IN_AT, zone, daily: true, auto: true, ...!sureZone(user) && user?.locale !== "he" && { guess: true }, last };
-}
 const toStep = (at) => Math.round(at / STEP) * STEP % DAY;
 function zoneAt(clock, user, now = /* @__PURE__ */ new Date()) {
   const times = typeof clock === "number" ? [clock] : clock?.either || [];
@@ -125,7 +118,6 @@ export {
   MOST_MISSED,
   NUDGE_OFF,
   dayIn,
-  firstCheckIn,
   guessZone,
   minutesIn,
   missedSince,

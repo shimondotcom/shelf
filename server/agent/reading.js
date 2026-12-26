@@ -20,7 +20,7 @@ import { cheer, seeOff } from './cheer.js';
 import { findOnShelf, titlesAgree } from './conversation.js';
 import { untitled, whichBook } from './isbnTalk.js';
 import { validIsbn } from './isbn.js';
-import { CHECK_IN_AT, NUDGE_OFF, firstCheckIn, newNudge, readTime, saysDaily, sureZone, timeText, weekTime, zoneAt, zoneOf } from '../shared/nudges.js';
+import { CHECK_IN_AT, NUDGE_OFF, newNudge, readTime, saysDaily, sureZone, timeText, weekTime, zoneAt, zoneOf } from '../shared/nudges.js';
 import { say, sayN } from './lang.js';
 import { NO, YES, byTitle } from './tasks.js';
 import { weekLines } from './week.js';
@@ -280,11 +280,6 @@ export async function handleReading(user, asked, deps, before, last = null) {
       r.finished_this_year > 1 && say(lang, "That's {count} books this year.", { count: r.finished_this_year }), freed);
   }
 
-  // He asks how it's going from two days on, unless they ever said anything about being asked.
-  if (deps.nudge && !(await deps.nudge(user))) {
-    const first = firstCheckIn(user, deps.now?.());
-    if (first) await deps.setNudge(user, first);
-  }
   const marked = r.marked && say(lang, "It's marked as reading on your shelf, so nobody asks for it.");
   // From a photo of a book that isn't on Shelf: it may belong on their shelf.
   const edition = !item.book_id && (asked.edition || (last?.id === item.id && last.edition)) || undefined;

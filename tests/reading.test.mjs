@@ -273,12 +273,12 @@ test('cheers people on, in different words, only when they read further', async 
 const STOPPED = 'OK, I won\'t ask about your reading any more. If you change your mind, text "check in with me".';
 const OFF = { off: true };
 
-test('a daily check-in starts by itself, and is easy to turn off and on', async () => {
+test('a daily check-in never starts by itself, and is easy to turn on and off', async () => {
   const c = chat(SHELF(), 'en', { ...ME, nudges: true });
   await c.say('page 100');
   const first = await c.say('Sapiens');
   assert.doesNotMatch(first, /check in/);
-  assert.deepEqual(c.nudge(), { at: 1200, zone: 'Asia/Jerusalem', daily: true, auto: true, last: '2026-12-21' });
+  assert.equal(c.nudge(), null);
   assert.match(await c.say('check in with me'), /^✓ I'll check in every day at 8:00 PM, /);
   assert.deepEqual(c.nudge(), { at: 1200, zone: 'Asia/Jerusalem', daily: true });
   // A bare number is a page, not a time.

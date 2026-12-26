@@ -22,13 +22,12 @@ var stdin_default = (async (req) => {
         const { reading: [book], streak, last_day } = await listReading(db, user, now);
         const day = nudgeDay(nudge, last_day, now);
         const checkin = !!nudge.daily;
-        if (!day || !book && (!checkin || nudge.auto)) continue;
+        if (!day || !book && !checkin) continue;
         const title = book?.title.split(":")[0].trim();
         const kind = !checkin ? "reading_nudge" : book ? "reading_checkin" : "reading_checkin_new";
         const ok = await sendAlert(api, user.email, kind, book ? [title] : [], {
           key: `reading_nudge:${user.id}:${day}`,
-          asked: !nudge.auto,
-          // then only to people who take alerts on WhatsApp
+          asked: true,
           // English and Hebrew get the template, for its buttons.
           recentText: checkin ? (lang) => TEMPLATES[kind][lang] ? "" : [
             book ? say(lang, "\u{1F4D6} Did you read {title} today? If so, tell me what page you're on and I'll keep track of it for you.", { title }) : say(lang, "\u{1F4D6} Did you read today? If so, tell me the book and what page you're on, and I'll keep track of it for you."),
