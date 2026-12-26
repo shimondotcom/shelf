@@ -22,7 +22,7 @@ function story(d) {
   switch (d.status) {
     case "requested":
       return mine
-        ? t("{lender} said yes, and asked for a {amount} deposit because you aren't friends on Shelf yet.", v)
+        ? t("{lender} said yes, and asked for a {amount} deposit.", v)
         : t("Waiting for {borrower} to save a card. Hold on to the book until then.", v);
     case "saved":
       return mine

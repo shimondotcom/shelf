@@ -203,7 +203,7 @@ Don't want to be in it? Tap below to leave.`,
     en: "Hi, it's Dewey from Shelf. {{1}} joined through your invite link. They're too far away to swap books, so you're not connected.",
     he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05E6\u05D8\u05E8\u05E4\u05D5\u05EA \u05D7\u05D3\u05E9\u05D4 \u05D3\u05E8\u05DA \u05E7\u05D9\u05E9\u05D5\u05E8 \u05D4\u05D4\u05D6\u05DE\u05E0\u05D4 \u05E9\u05DC\u05DB\u05DD: {{1}}. \u05D4\u05DE\u05E8\u05D7\u05E7 \u05D1\u05D9\u05E0\u05D9\u05DB\u05DD \u05D2\u05D3\u05D5\u05DC \u05DE\u05D3\u05D9 \u05DC\u05D4\u05D7\u05DC\u05E4\u05EA \u05E1\u05E4\u05E8\u05D9\u05DD, \u05D0\u05D6 \u05DC\u05D0 \u05D7\u05D9\u05D1\u05E8\u05EA\u05D9 \u05D1\u05D9\u05E0\u05D9\u05DB\u05DD."
   },
-  // Deposits (functions/shared/deposits.ts): only between people who aren't friends.
+  // Deposits (functions/shared/deposits.ts): only from people who aren't friends, or whom the lender doesn't know.
   borrow_request_deposit: {
     version: 2,
     samples: ["Noa Levi", "Piranesi", "request"],
@@ -324,6 +324,65 @@ Don't want to be in it? Tap below to leave.`,
     hi: '\u2713 {{1}} \u0915\u094B \u0906\u092A\u0915\u0940 \u0939\u093E\u0901 \u092A\u0924\u093E \u0939\u0948\u0964 "{{2}}" \u0915\u0948\u0938\u0947 \u0926\u0947\u0902\u0917\u0947? \u0906\u092A \u0909\u0938\u0947 \u0915\u0939\u0940\u0902 \u0930\u0916 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902 \u0924\u093E\u0915\u093F \u0935\u0947 \u0932\u0947 \u091C\u093E\u090F\u0901, \u092F\u093E \u092E\u093F\u0932 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902, \u0914\u0930 \u092E\u0948\u0902 \u091C\u093E\u0928\u0915\u093E\u0930\u0940 \u092A\u0939\u0941\u0901\u091A\u093E \u0926\u0942\u0901\u0917\u093E\u0964',
     pt: '\u2713 {{1}} j\xE1 sabe que \xE9 sim. Como entregar "{{2}}"? Voc\xEA pode deixar em algum lugar para retirada, ou voc\xEAs podem se encontrar, e eu passo os detalhes.',
     zh: "\u2713 {{1}} \u77E5\u9053\u4F60\u540C\u610F\u4E86\u3002\u300A{{2}}\u300B\u600E\u4E48\u4EA4\u7ED9\u5BF9\u65B9\uFF1F\u53EF\u4EE5\u653E\u5728\u67D0\u5904\u7B49\u5BF9\u65B9\u6765\u53D6\uFF0C\u4E5F\u53EF\u4EE5\u89C1\u9762\uFF0C\u6211\u6765\u8F6C\u8FBE\u3002"
+  },
+  // Before a yes to someone who only came through the lender's invite link (server/agent/know.js).
+  know_them: {
+    version: 1,
+    sessionOnly: true,
+    samples: ["Noa Levi", "request"],
+    buttons: [
+      ["know:yes:{{2}}", { en: "Yes, I know them", he: "\u05DB\u05DF, \u05D9\u05E9 \u05D4\u05D9\u05DB\u05E8\u05D5\u05EA", ar: "\u0646\u0639\u0645\u060C \u0623\u0639\u0631\u0641\u0647", es: "S\xED, nos conocemos", fr: "Oui, on se conna\xEEt", de: "Ja", hi: "\u0939\u093E\u0901", pt: "Sim, conhe\xE7o", zh: "\u8BA4\u8BC6" }],
+      ["know:no:{{2}}", { en: "No, I don't", he: "\u05DC\u05D0", ar: "\u0644\u0627", es: "No", fr: "Non", de: "Nein", hi: "\u0928\u0939\u0940\u0902", pt: "N\xE3o", zh: "\u4E0D\u8BA4\u8BC6" }]
+    ],
+    en: "First, do you know {{1}}? They joined Shelf with your invite link. If not, you can ask for a deposit. Only you see your answer.",
+    he: "\u05E8\u05D2\u05E2 \u05DC\u05E4\u05E0\u05D9 \u05E9\u05D0\u05E0\u05D9 \u05E2\u05D5\u05E0\u05D4: \u05D0\u05EA\u05DD \u05DE\u05DB\u05D9\u05E8\u05D9\u05DD \u05D0\u05EA {{1}}? \u05D4\u05D4\u05E6\u05D8\u05E8\u05E4\u05D5\u05EA \u05DC-Shelf \u05D4\u05D9\u05D9\u05EA\u05D4 \u05D3\u05E8\u05DA \u05E7\u05D9\u05E9\u05D5\u05E8 \u05D4\u05D4\u05D6\u05DE\u05E0\u05D4 \u05E9\u05DC\u05DB\u05DD. \u05D0\u05DD \u05DC\u05D0, \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05E7\u05E9 \u05E4\u05D9\u05E7\u05D3\u05D5\u05DF. \u05E8\u05E7 \u05D0\u05EA\u05DD \u05E8\u05D5\u05D0\u05D9\u05DD \u05D0\u05EA \u05D4\u05EA\u05E9\u05D5\u05D1\u05D4.",
+    ar: "\u0623\u0648\u0644\u064B\u0627\u060C \u0647\u0644 \u062A\u0639\u0631\u0641 {{1}}\u061F \u0643\u0627\u0646 \u0627\u0644\u0627\u0646\u0636\u0645\u0627\u0645 \u0625\u0644\u0649 Shelf \u0639\u0628\u0631 \u0631\u0627\u0628\u0637 \u062F\u0639\u0648\u062A\u0643. \u0625\u0646 \u0644\u0645 \u062A\u0643\u0646 \u0628\u064A\u0646\u0643\u0645\u0627 \u0645\u0639\u0631\u0641\u0629\u060C \u064A\u0645\u0643\u0646\u0643 \u0637\u0644\u0628 \u062A\u0623\u0645\u064A\u0646. \u0623\u0646\u062A \u0648\u062D\u062F\u0643 \u062A\u0631\u0649 \u0625\u062C\u0627\u0628\u062A\u0643.",
+    es: "Antes, \xBFconoces a {{1}}? Se uni\xF3 a Shelf con tu enlace de invitaci\xF3n. Si no, puedes pedir un dep\xF3sito. Solo t\xFA ves tu respuesta.",
+    fr: "D'abord, connaissez-vous {{1}} ? Cette personne a rejoint Shelf avec votre lien d'invitation. Sinon, vous pouvez demander une caution. Vous seul voyez votre r\xE9ponse.",
+    de: "Vorher eine Frage: Kennst du {{1}}? Die Anmeldung bei Shelf kam \xFCber deinen Einladungslink. Falls nicht, kannst du um eine Kaution bitten. Nur du siehst deine Antwort.",
+    hi: "\u092A\u0939\u0932\u0947 \u092C\u0924\u093E\u090F\u0901, \u0915\u094D\u092F\u093E \u0906\u092A {{1}} \u0915\u094B \u091C\u093E\u0928\u0924\u0947 \u0939\u0948\u0902? \u0935\u0947 \u0906\u092A\u0915\u0947 \u0906\u092E\u0902\u0924\u094D\u0930\u0923 \u0932\u093F\u0902\u0915 \u0938\u0947 Shelf \u092A\u0930 \u0906\u090F\u0964 \u0905\u0917\u0930 \u0928\u0939\u0940\u0902, \u0924\u094B \u0906\u092A \u091C\u092E\u093E\u0928\u0924 \u092E\u093E\u0901\u0917 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964 \u0906\u092A\u0915\u093E \u091C\u0935\u093E\u092C \u0938\u093F\u0930\u094D\u092B\u093C \u0906\u092A\u0915\u094B \u0926\u093F\u0916\u0924\u093E \u0939\u0948\u0964",
+    pt: "Antes, voc\xEA conhece {{1}}? A pessoa entrou no Shelf com seu link de convite. Se n\xE3o, voc\xEA pode pedir uma cau\xE7\xE3o. S\xF3 voc\xEA v\xEA sua resposta.",
+    zh: "\u5148\u95EE\u4E00\u4E0B\uFF0C\u4F60\u8BA4\u8BC6 {{1}} \u5417\uFF1F\u5BF9\u65B9\u662F\u901A\u8FC7\u4F60\u7684\u9080\u8BF7\u94FE\u63A5\u52A0\u5165 Shelf \u7684\u3002\u5982\u679C\u4E0D\u8BA4\u8BC6\uFF0C\u53EF\u4EE5\u8981\u6C42\u62BC\u91D1\u3002\u53EA\u6709\u4F60\u80FD\u770B\u5230\u4F60\u7684\u56DE\u7B54\u3002"
+  },
+  // After a no.
+  lend_unknown: {
+    version: 1,
+    sessionOnly: true,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [
+      ["lend:deposit:{{3}}", { en: "Ask for a deposit", he: "\u05DC\u05D1\u05E7\u05E9 \u05E4\u05D9\u05E7\u05D3\u05D5\u05DF", ar: "\u0637\u0644\u0628 \u062A\u0623\u0645\u064A\u0646", es: "Pedir dep\xF3sito", fr: "Demander caution", de: "Kaution verlangen", hi: "\u091C\u092E\u093E\u0928\u0924 \u092E\u093E\u0901\u0917\u0947\u0902", pt: "Pedir cau\xE7\xE3o", zh: "\u8981\u6C42\u62BC\u91D1" }],
+      ["know:anyway:{{3}}", { en: "Lend without one", he: "\u05DC\u05D4\u05E9\u05D0\u05D9\u05DC \u05D1\u05DC\u05D9 \u05E4\u05D9\u05E7\u05D3\u05D5\u05DF", ar: "\u0625\u0639\u0627\u0631\u0629 \u062F\u0648\u0646 \u062A\u0623\u0645\u064A\u0646", es: "Prestar sin \xE9l", fr: "Pr\xEAter sans caution", de: "Ohne Kaution", hi: "\u092C\u093F\u0928\u093E \u091C\u092E\u093E\u0928\u0924 \u0926\u0947\u0902", pt: "Emprestar sem", zh: "\u4E0D\u6536\u62BC\u91D1" }],
+      ["lend:reject:{{3}}", { en: "Decline", he: "\u05DC\u05D3\u05D7\u05D5\u05EA", ar: "\u0631\u0641\u0636", es: "Rechazar", fr: "Refuser", de: "Ablehnen", hi: "\u092E\u0928\u093E \u0915\u0930\u0947\u0902", pt: "Recusar", zh: "\u62D2\u7EDD" }]
+    ],
+    en: `OK, that stays between us. You can ask {{1}} for a deposit on "{{2}}": they save a card, and it's charged only if the book never comes back. What should I do?`,
+    he: '\u05D8\u05D5\u05D1, \u05D6\u05D4 \u05E0\u05E9\u05D0\u05E8 \u05D1\u05D9\u05E0\u05D9\u05E0\u05D5. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05E7\u05E9 \u05E4\u05D9\u05E7\u05D3\u05D5\u05DF \u05DE-{{1}} \u05E2\u05DC "{{2}}": \u05E0\u05E9\u05DE\u05E8 \u05DB\u05E8\u05D8\u05D9\u05E1, \u05D5\u05D4\u05D5\u05D0 \u05DE\u05D7\u05D5\u05D9\u05D1 \u05E8\u05E7 \u05D0\u05DD \u05D4\u05E1\u05E4\u05E8 \u05DC\u05D0 \u05D7\u05D5\u05D6\u05E8. \u05DE\u05D4 \u05DC\u05E2\u05E9\u05D5\u05EA?',
+    ar: '\u062D\u0633\u0646\u064B\u0627\u060C \u064A\u0628\u0642\u0649 \u0647\u0630\u0627 \u0628\u064A\u0646\u0646\u0627. \u064A\u0645\u0643\u0646\u0643 \u0637\u0644\u0628 \u062A\u0623\u0645\u064A\u0646 \u0645\u0646 {{1}} \u0639\u0644\u0649 "{{2}}": \u062A\u064F\u062D\u0641\u0638 \u0628\u0637\u0627\u0642\u0629\u060C \u0648\u0644\u0627 \u064A\u064F\u062E\u0635\u0645 \u0645\u0646\u0647\u0627 \u0625\u0644\u0627 \u0625\u0630\u0627 \u0644\u0645 \u064A\u0639\u064F\u062F \u0627\u0644\u0643\u062A\u0627\u0628 \u0623\u0628\u062F\u064B\u0627. \u0645\u0627\u0630\u0627 \u0623\u0641\u0639\u0644\u061F',
+    es: 'De acuerdo, queda entre nosotros. Puedes pedirle a {{1}} un dep\xF3sito por "{{2}}": guarda una tarjeta y solo se le cobra si el libro nunca vuelve. \xBFQu\xE9 hago?',
+    fr: "D'accord, cela reste entre nous. Vous pouvez demander \xE0 {{1}} une caution pour \xAB {{2}} \xBB : une carte est enregistr\xE9e, et d\xE9bit\xE9e seulement si le livre ne revient jamais. Que dois-je faire ?",
+    de: "Gut, das bleibt unter uns. Du kannst {{1}} um eine Kaution f\xFCr \u201E{{2}}\u201C bitten: Es wird eine Karte hinterlegt und nur belastet, wenn das Buch nie zur\xFCckkommt. Was soll ich tun?",
+    hi: '\u0920\u0940\u0915 \u0939\u0948, \u092F\u0939 \u0939\u092E\u093E\u0930\u0947 \u092C\u0940\u091A \u0930\u0939\u0947\u0917\u093E\u0964 \u0906\u092A {{1}} \u0938\u0947 "{{2}}" \u0915\u0947 \u0932\u093F\u090F \u091C\u092E\u093E\u0928\u0924 \u092E\u093E\u0901\u0917 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902: \u0935\u0947 \u090F\u0915 \u0915\u093E\u0930\u094D\u0921 \u0938\u0947\u0935 \u0915\u0930\u0924\u0947 \u0939\u0948\u0902, \u0914\u0930 \u092A\u0948\u0938\u093E \u0924\u092D\u0940 \u0915\u091F\u0924\u093E \u0939\u0948 \u091C\u092C \u0915\u093F\u0924\u093E\u092C \u0915\u092D\u0940 \u0935\u093E\u092A\u0938 \u0928 \u0906\u090F\u0964 \u0915\u094D\u092F\u093E \u0915\u0930\u0942\u0901?',
+    pt: 'Certo, isso fica entre n\xF3s. Voc\xEA pode pedir a {{1}} uma cau\xE7\xE3o por "{{2}}": a pessoa salva um cart\xE3o, e ele s\xF3 \xE9 cobrado se o livro nunca voltar. O que eu fa\xE7o?',
+    zh: "\u597D\u7684\uFF0C\u8FD9\u4EF6\u4E8B\u53EA\u6709\u6211\u4EEC\u77E5\u9053\u3002\u4F60\u53EF\u4EE5\u5C31\u300A{{2}}\u300B\u5411 {{1}} \u8981\u6C42\u62BC\u91D1\uFF1A\u5BF9\u65B9\u4FDD\u5B58\u4E00\u5F20\u94F6\u884C\u5361\uFF0C\u53EA\u6709\u4E66\u4E00\u76F4\u6CA1\u8FD8\u624D\u4F1A\u6263\u6B3E\u3002\u8981\u600E\u4E48\u505A\uFF1F"
+  },
+  // The same as handover, for someone the lender doesn't know: meeting comes first.
+  handover_unknown: {
+    version: 1,
+    sessionOnly: true,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [
+      ["hand:meet:{{3}}", { en: "Meet up", he: "\u05DC\u05D4\u05D9\u05E4\u05D2\u05E9", ar: "\u0646\u0644\u062A\u0642\u064A", es: "Quedar", fr: "Se retrouver", de: "Treffen", hi: "\u092E\u093F\u0932\u0915\u0930", pt: "Encontrar", zh: "\u89C1\u9762" }],
+      ["hand:pickup:{{3}}", { en: "Leave for pickup", he: "\u05DC\u05D4\u05E9\u05D0\u05D9\u05E8 \u05DC\u05D0\u05D9\u05E1\u05D5\u05E3", ar: "\u0623\u062A\u0631\u0643\u0647 \u0644\u0644\u0627\u0633\u062A\u0644\u0627\u0645", es: "Dejarlo listo", fr: "Le d\xE9poser", de: "Zum Abholen", hi: "\u0915\u0939\u0940\u0902 \u0930\u0916 \u0926\u0942\u0901\u0917\u093E", pt: "Deixar para retirar", zh: "\u653E\u5728\u67D0\u5904\u81EA\u53D6" }],
+      ["lend:handover:{{3}}", { en: "I handed it over", he: "\u05DE\u05E1\u05E8\u05EA\u05D9 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8", ar: "\u0633\u0644\u0651\u0645\u062A \u0627\u0644\u0643\u062A\u0627\u0628", es: "Ya lo entregu\xE9", fr: "Je l'ai remis", de: "Buch \xFCbergeben", hi: "\u0915\u093F\u0924\u093E\u092C \u0926\u0947 \u0926\u0940", pt: "J\xE1 entreguei", zh: "\u4E66\u5DF2\u4EA4\u7ED9\u5BF9\u65B9" }]
+    ],
+    en: `\u2713 {{1}} knows it's a yes. How should they get "{{2}}"? You can meet, or leave it somewhere for them to pick up, and I'll pass on the details.`,
+    he: '\u2713 \u05D4\u05D5\u05D3\u05E2\u05EA\u05D9 \u05DC-{{1}} \u05E9\u05D0\u05D9\u05E9\u05E8\u05EA\u05DD. \u05D0\u05D9\u05DA \u05DC\u05DE\u05E1\u05D5\u05E8 \u05D0\u05EA "{{2}}"? \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D9\u05E4\u05D2\u05E9, \u05D0\u05D5 \u05DC\u05D4\u05E9\u05D0\u05D9\u05E8 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8 \u05D1\u05DE\u05E7\u05D5\u05DD \u05E9\u05E0\u05D5\u05D7 \u05DC\u05D0\u05E1\u05D5\u05E3 \u05DE\u05DE\u05E0\u05D5, \u05D5\u05D0\u05E0\u05D9 \u05D0\u05E2\u05D1\u05D9\u05E8 \u05D0\u05EA \u05D4\u05E4\u05E8\u05D8\u05D9\u05DD.',
+    ar: '\u2713 \u0623\u062E\u0628\u0631\u062A {{1}} \u0623\u0646\u0643 \u0648\u0627\u0641\u0642\u062A. \u0643\u064A\u0641 \u062A\u0631\u064A\u062F \u062A\u0633\u0644\u064A\u0645 "{{2}}"\u061F \u064A\u0645\u0643\u0646 \u0623\u0646 \u062A\u0644\u062A\u0642\u064A\u0627\u060C \u0623\u0648 \u0623\u0646 \u062A\u062A\u0631\u0643\u0647 \u0641\u064A \u0645\u0643\u0627\u0646 \u0645\u0627 \u0644\u0644\u0627\u0633\u062A\u0644\u0627\u0645\u060C \u0648\u0633\u0623\u0646\u0642\u0644 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644.',
+    es: '\u2713 {{1}} ya sabe que s\xED. \xBFC\xF3mo le das "{{2}}"? Pueden quedar, o puedes dejarlo en alg\xFAn sitio para que lo recoja, y yo le paso los detalles.',
+    fr: "\u2713 {{1}} sait que c'est oui. Comment lui remettre \xAB {{2}} \xBB ? Vous pouvez vous retrouver, ou le laisser quelque part, et je transmets les d\xE9tails.",
+    de: "\u2713 {{1}} wei\xDF, dass du einverstanden bist. Wie soll \u201E{{2}}\u201C \xFCbergeben werden? Ihr k\xF6nnt euch treffen, oder du hinterlegst es irgendwo zum Abholen, und ich gebe alles weiter.",
+    hi: '\u2713 {{1}} \u0915\u094B \u0906\u092A\u0915\u0940 \u0939\u093E\u0901 \u092A\u0924\u093E \u0939\u0948\u0964 "{{2}}" \u0915\u0948\u0938\u0947 \u0926\u0947\u0902\u0917\u0947? \u0906\u092A \u092E\u093F\u0932 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902, \u092F\u093E \u0909\u0938\u0947 \u0915\u0939\u0940\u0902 \u0930\u0916 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902 \u0924\u093E\u0915\u093F \u0935\u0947 \u0932\u0947 \u091C\u093E\u090F\u0901, \u0914\u0930 \u092E\u0948\u0902 \u091C\u093E\u0928\u0915\u093E\u0930\u0940 \u092A\u0939\u0941\u0901\u091A\u093E \u0926\u0942\u0901\u0917\u093E\u0964',
+    pt: '\u2713 {{1}} j\xE1 sabe que \xE9 sim. Como entregar "{{2}}"? Voc\xEAs podem se encontrar, ou voc\xEA pode deixar em algum lugar para retirada, e eu passo os detalhes.',
+    zh: "\u2713 {{1}} \u77E5\u9053\u4F60\u540C\u610F\u4E86\u3002\u300A{{2}}\u300B\u600E\u4E48\u4EA4\u7ED9\u5BF9\u65B9\uFF1F\u53EF\u4EE5\u89C1\u9762\uFF0C\u4E5F\u53EF\u4EE5\u653E\u5728\u67D0\u5904\u7B49\u5BF9\u65B9\u6765\u53D6\uFF0C\u6211\u6765\u8F6C\u8FBE\u3002"
   },
   // The same question when they have more than one book waiting, about the latest.
   handover_latest: {

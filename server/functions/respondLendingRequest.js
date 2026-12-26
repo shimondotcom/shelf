@@ -4,7 +4,7 @@ import { say } from "../agent/lang.js";
 import { paragraph, strong, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
-import { askForDeposit, depositForRequest, depositsEnabled, notifyDeposit } from "../shared/deposits.js";
+import { askForDeposit, depositForRequest, depositsEnabled, howKnown, notifyDeposit, sayKnown } from "../shared/deposits.js";
 import { personName, publicEmail } from "../shared/groups.js";
 import { dueDateNow } from "../shared/borrowRequests.js";
 import { arranged, canPickUp } from "../shared/handover.js";
@@ -13,8 +13,8 @@ var stdin_default = (async (req) => {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    const { request_id, action, note, deposit_amount } = await req.json();
-    if (!request_id || !["approve", "reject", "handover"].includes(action)) {
+    const { request_id, action, note, deposit_amount, knows } = await req.json();
+    if (!request_id || !["approve", "reject", "handover", "know"].includes(action) || action === "know" && typeof knows !== "boolean") {
       return Response.json({ error: "Missing or invalid request_id / action." }, { status: 400 });
     }
     const lr = await api.asServiceRole.entities.LendingRequest.get(request_id).catch(() => null);
@@ -35,6 +35,12 @@ var stdin_default = (async (req) => {
     const pickedUp = action === "handover" && canPickUp(lr, user.email);
     if ((ownerEmail || "").toLowerCase() !== (user.email || "").toLowerCase() && user.role !== "admin" && !pickedUp) {
       return Response.json({ error: "Only the book owner can respond to this request." }, { status: 403 });
+    }
+    if (action === "know") {
+      const { entities } = api.asServiceRole;
+      if ((ownerEmail || "").toLowerCase() !== user.email.toLowerCase()) return Response.json({ error: "Only the book owner can respond to this request." }, { status: 403 });
+      if (["unsure", "unknown", "friend"].includes(await howKnown(entities, ownerEmail, lr.requester_email))) await sayKnown(entities, ownerEmail, lr.requester_email, knows);
+      return Response.json({ known: await howKnown(entities, ownerEmail, lr.requester_email) });
     }
     const borrowerName = personName(lr.requester_name, lr.requester_email);
     let dueDate = dueDateNow(lr);

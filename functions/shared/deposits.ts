@@ -1,5 +1,6 @@
 // Deposits: a lender can ask for one when lending to someone who isn't a friend, such as
-// a stranger from the same group. Friends are never asked.
+// a stranger from the same group, or to a friend they don't know who only joined with their
+// invite link (howKnown). Other friends are never asked.
 //
 //   requested  the lender approved the loan and asked for a deposit
 //   saved      the borrower saved a card with Stripe (nothing is charged or held)
@@ -67,13 +68,34 @@ export function parseAmount(value: any, currency: string) {
   return { amount };
 }
 
-export async function areFriends(entities: any, a: string, b: string): Promise<boolean> {
-  const [x, y] = [lower(a), lower(b)];
+// How well a lender knows someone who asks for a book:
+//   'friend'    friends, so no deposit
+//   'unsure'    friends only because this person used the lender's invite link, and the lender
+//               hasn't said yet whether they know them. They're asked before they approve.
+//   'unknown'   the same, and the lender said no. Treated like someone who isn't a friend.
+//   'stranger'  not friends
+// The answer is the lender's alone: never let the borrower see it or the difference it makes.
+export async function howKnown(entities: any, lender: string, borrower: string): Promise<string> {
+  const [x, y] = [lower(lender), lower(borrower)];
   const [sent, received] = await Promise.all([
-    entities.Connection.filter({ requester_email: { $in: [x, a] }, status: 'accepted' }),
-    entities.Connection.filter({ recipient_email: { $in: [x, a] }, status: 'accepted' }),
+    entities.Connection.filter({ requester_email: { $in: [x, lender] }, status: 'accepted' }),
+    entities.Connection.filter({ recipient_email: { $in: [x, lender] }, status: 'accepted' }),
   ]);
-  return sent.some((c: any) => lower(c.recipient_email) === y) || received.some((c: any) => lower(c.requester_email) === y);
+  const between = [
+    ...sent.filter((c: any) => lower(c.recipient_email) === y).map((c: any) => c.via_link === 'requester'),
+    ...received.filter((c: any) => lower(c.requester_email) === y).map((c: any) => c.via_link === 'recipient'),
+  ];
+  if (!between.length) return 'stranger';
+  if (between.includes(false)) return 'friend';
+  const [said] = await entities.KnownPerson.filter({ lender_email: x, borrower_email: y }, '-updated_date', 1);
+  return !said ? 'unsure' : said.knows ? 'friend' : 'unknown';
+}
+
+// The lender's answer to "Do you know them?". They can change it.
+export async function sayKnown(entities: any, lender: string, borrower: string, knows: boolean) {
+  const pair = { lender_email: lower(lender), borrower_email: lower(borrower) };
+  const [said] = await entities.KnownPerson.filter(pair, '-updated_date', 1);
+  return said ? entities.KnownPerson.update(said.id, { knows }) : entities.KnownPerson.create({ ...pair, knows });
 }
 
 export async function depositForRequest(entities: any, requestId: string) {
@@ -240,8 +262,8 @@ async function tellAdmin(api: any, subject: string, d: any) {
 export async function askForDeposit(api: any, { request, book, lender, lenderEmail, lenderName, amount: typed }: any) {
   if (!depositsEnabled()) return { error: 'Deposits are not turned on here.', status: 400 };
   const entities = api.asServiceRole.entities;
-  if (await areFriends(entities, lenderEmail, request.requester_email)) {
-    return { error: 'Deposits are only for people who aren\'t your friends on Shelf.', status: 400 };
+  if (await howKnown(entities, lenderEmail, request.requester_email) === 'friend') {
+    return { error: 'Deposits are only for people you don\'t know.', status: 400 };
   }
   const currency = currencyFor(lender);
   const { amount, error } = parseAmount(typed, currency) as any;

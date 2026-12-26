@@ -470,4 +470,5 @@ export const DE = {
   "✓ I passed it on to {name}. I'll tell you what they say.": "✓ Ich habe es an {name} weitergegeben. Ich sage dir, was zurückkommt.",
   "✓ {name} said yes to your plan for {title}: {text}": "✓ {name} ist mit deinem Vorschlag für {title} einverstanden: {text}",
   "📗 {name} said yes to {title}! I'll tell you how to get it as soon as I hear from them. Or tell me a time and place that suits you, and I'll pass it on.": "📗 {name} leiht dir {title}! Ich sage dir, wie du es bekommst, sobald ich mehr weiß. Oder schreib mir Zeit und Ort, die dir passen, und ich gebe es weiter.",
+  "You told me you don't know {name}. If you'd rather not share your address, you can meet instead.": "Du hast mir gesagt, dass du {name} nicht kennst. Wenn du deine Adresse lieber nicht weitergibst, könnt ihr euch stattdessen treffen.",
 };

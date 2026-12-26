@@ -360,4 +360,6 @@ export const messages = {
   "If you've given {name} the book, mark it as lent on your Lending page, so you both know who has it and when it's due back.": "إذا أعطيت {name} الكتاب، فسجّله كمُعار في صفحة الإعارة، ليعرف كلاكما عند من هو ومتى يجب إرجاعه.",
   "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "إذا استلمت {title} من {name}، فأخبرنا بذلك في صفحة الإعارة، ليعرف كلاكما عند من الكتاب ومتى يجب إرجاعه.",
   "Not yet? Then there's nothing you need to do.": "ليس بعد؟ إذن لا حاجة إلى فعل أي شيء.",
+  "{borrowerName} joined Shelf through your invite link. If you don't know them, you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "كان انضمام {borrowerName} إلى Shelf عبر رابط دعوتك. إن لم تكن بينكما معرفة، يمكنك طلب مبلغ تأمين عند الموافقة. لا يُخصم من البطاقة إلا إذا لم يعُد الكتاب أبدًا.",
+  "You said you don't know {borrowerName}, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "قلت إنك لا تعرف {borrowerName}، لذلك يمكنك طلب مبلغ تأمين عند الموافقة. لا يُخصم من البطاقة إلا إذا لم يعُد الكتاب أبدًا.",
 };

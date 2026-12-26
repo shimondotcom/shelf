@@ -5,7 +5,7 @@ import { esc, paragraph } from "./shared/emailLayout.ts";
 import { emailKit, userLang } from "./shared/emailLanguage.ts";
 import { alsoEmail, channelNote, connectButton, sendAlert } from "./shared/whatsappAlerts.ts";
 import { textDewey } from "./shared/requestAnswers.ts";
-import { areFriends, depositsEnabled } from "./shared/deposits.ts";
+import { depositsEnabled, howKnown } from "./shared/deposits.ts";
 import { personName } from "./shared/groups.ts";
 import { waiting } from "./shared/inviteOnly.ts";
 import { remindersDue } from "./shared/borrowRequests.ts";
@@ -55,7 +55,7 @@ async function remind(api, user, requests, books) {
 
   // One request gets buttons to answer with. Someone who isn't a friend may be asked for a
   // deposit, which the Lending page explains, so that goes out like several requests do.
-  const buttons = requests.length === 1 && !(depositsEnabled() && !(await areFriends(api.asServiceRole.entities, user.email, first.requester_email)));
+  const buttons = requests.length === 1 && !(depositsEnabled() && await howKnown(api.asServiceRole.entities, user.email, first.requester_email) === 'stranger');
   const alerted = await sendAlert(api, user.email, buttons ? 'request_reminder' : 'requests_reminder',
     buttons ? [nameOf(first), titleOf(first), first.id]
       : (lang) => [newBooksList(requests.map((r) => ({ title: titleOf(r), owner: nameOf(r) })), lang), `${appUrl}/dashboard?tab=lending`],

@@ -213,7 +213,7 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. {{1}} joined through your invite link. They're too far away to swap books, so you're not connected.",
     he: "היי, כאן דיואי מ-Shelf. הצטרפות חדשה דרך קישור ההזמנה שלכם: {{1}}. המרחק ביניכם גדול מדי להחלפת ספרים, אז לא חיברתי ביניכם.",
   },
-  // Deposits (functions/shared/deposits.ts): only between people who aren't friends.
+  // Deposits (functions/shared/deposits.ts): only from people who aren't friends, or whom the lender doesn't know.
   borrow_request_deposit: {
     version: 2,
     samples: ["Noa Levi", "Piranesi", "request"],
@@ -334,6 +334,65 @@ export const TEMPLATES = {
     hi: "✓ {{1}} को आपकी हाँ पता है। \"{{2}}\" कैसे देंगे? आप उसे कहीं रख सकते हैं ताकि वे ले जाएँ, या मिल सकते हैं, और मैं जानकारी पहुँचा दूँगा।",
     pt: "✓ {{1}} já sabe que é sim. Como entregar \"{{2}}\"? Você pode deixar em algum lugar para retirada, ou vocês podem se encontrar, e eu passo os detalhes.",
     zh: "✓ {{1}} 知道你同意了。《{{2}}》怎么交给对方？可以放在某处等对方来取，也可以见面，我来转达。",
+  },
+  // Before a yes to someone who only came through the lender's invite link (server/agent/know.js).
+  know_them: {
+    version: 1,
+    sessionOnly: true,
+    samples: ["Noa Levi", "request"],
+    buttons: [
+      ["know:yes:{{2}}", { en: "Yes, I know them", he: "כן, יש היכרות", ar: "نعم، أعرفه", es: "Sí, nos conocemos", fr: "Oui, on se connaît", de: "Ja", hi: "हाँ", pt: "Sim, conheço", zh: "认识" }],
+      ["know:no:{{2}}", { en: "No, I don't", he: "לא", ar: "لا", es: "No", fr: "Non", de: "Nein", hi: "नहीं", pt: "Não", zh: "不认识" }],
+    ],
+    en: "First, do you know {{1}}? They joined Shelf with your invite link. If not, you can ask for a deposit. Only you see your answer.",
+    he: "רגע לפני שאני עונה: אתם מכירים את {{1}}? ההצטרפות ל-Shelf הייתה דרך קישור ההזמנה שלכם. אם לא, אפשר לבקש פיקדון. רק אתם רואים את התשובה.",
+    ar: "أولًا، هل تعرف {{1}}؟ كان الانضمام إلى Shelf عبر رابط دعوتك. إن لم تكن بينكما معرفة، يمكنك طلب تأمين. أنت وحدك ترى إجابتك.",
+    es: "Antes, ¿conoces a {{1}}? Se unió a Shelf con tu enlace de invitación. Si no, puedes pedir un depósito. Solo tú ves tu respuesta.",
+    fr: "D'abord, connaissez-vous {{1}} ? Cette personne a rejoint Shelf avec votre lien d'invitation. Sinon, vous pouvez demander une caution. Vous seul voyez votre réponse.",
+    de: "Vorher eine Frage: Kennst du {{1}}? Die Anmeldung bei Shelf kam über deinen Einladungslink. Falls nicht, kannst du um eine Kaution bitten. Nur du siehst deine Antwort.",
+    hi: "पहले बताएँ, क्या आप {{1}} को जानते हैं? वे आपके आमंत्रण लिंक से Shelf पर आए। अगर नहीं, तो आप जमानत माँग सकते हैं। आपका जवाब सिर्फ़ आपको दिखता है।",
+    pt: "Antes, você conhece {{1}}? A pessoa entrou no Shelf com seu link de convite. Se não, você pode pedir uma caução. Só você vê sua resposta.",
+    zh: "先问一下，你认识 {{1}} 吗？对方是通过你的邀请链接加入 Shelf 的。如果不认识，可以要求押金。只有你能看到你的回答。",
+  },
+  // After a no.
+  lend_unknown: {
+    version: 1,
+    sessionOnly: true,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [
+      ["lend:deposit:{{3}}", { en: "Ask for a deposit", he: "לבקש פיקדון", ar: "طلب تأمين", es: "Pedir depósito", fr: "Demander caution", de: "Kaution verlangen", hi: "जमानत माँगें", pt: "Pedir caução", zh: "要求押金" }],
+      ["know:anyway:{{3}}", { en: "Lend without one", he: "להשאיל בלי פיקדון", ar: "إعارة دون تأمين", es: "Prestar sin él", fr: "Prêter sans caution", de: "Ohne Kaution", hi: "बिना जमानत दें", pt: "Emprestar sem", zh: "不收押金" }],
+      ["lend:reject:{{3}}", { en: "Decline", he: "לדחות", ar: "رفض", es: "Rechazar", fr: "Refuser", de: "Ablehnen", hi: "मना करें", pt: "Recusar", zh: "拒绝" }],
+    ],
+    en: "OK, that stays between us. You can ask {{1}} for a deposit on \"{{2}}\": they save a card, and it's charged only if the book never comes back. What should I do?",
+    he: "טוב, זה נשאר בינינו. אפשר לבקש פיקדון מ-{{1}} על \"{{2}}\": נשמר כרטיס, והוא מחויב רק אם הספר לא חוזר. מה לעשות?",
+    ar: "حسنًا، يبقى هذا بيننا. يمكنك طلب تأمين من {{1}} على \"{{2}}\": تُحفظ بطاقة، ولا يُخصم منها إلا إذا لم يعُد الكتاب أبدًا. ماذا أفعل؟",
+    es: "De acuerdo, queda entre nosotros. Puedes pedirle a {{1}} un depósito por \"{{2}}\": guarda una tarjeta y solo se le cobra si el libro nunca vuelve. ¿Qué hago?",
+    fr: "D'accord, cela reste entre nous. Vous pouvez demander à {{1}} une caution pour « {{2}} » : une carte est enregistrée, et débitée seulement si le livre ne revient jamais. Que dois-je faire ?",
+    de: "Gut, das bleibt unter uns. Du kannst {{1}} um eine Kaution für „{{2}}“ bitten: Es wird eine Karte hinterlegt und nur belastet, wenn das Buch nie zurückkommt. Was soll ich tun?",
+    hi: "ठीक है, यह हमारे बीच रहेगा। आप {{1}} से \"{{2}}\" के लिए जमानत माँग सकते हैं: वे एक कार्ड सेव करते हैं, और पैसा तभी कटता है जब किताब कभी वापस न आए। क्या करूँ?",
+    pt: "Certo, isso fica entre nós. Você pode pedir a {{1}} uma caução por \"{{2}}\": a pessoa salva um cartão, e ele só é cobrado se o livro nunca voltar. O que eu faço?",
+    zh: "好的，这件事只有我们知道。你可以就《{{2}}》向 {{1}} 要求押金：对方保存一张银行卡，只有书一直没还才会扣款。要怎么做？",
+  },
+  // The same as handover, for someone the lender doesn't know: meeting comes first.
+  handover_unknown: {
+    version: 1,
+    sessionOnly: true,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [
+      ["hand:meet:{{3}}", { en: "Meet up", he: "להיפגש", ar: "نلتقي", es: "Quedar", fr: "Se retrouver", de: "Treffen", hi: "मिलकर", pt: "Encontrar", zh: "见面" }],
+      ["hand:pickup:{{3}}", { en: "Leave for pickup", he: "להשאיר לאיסוף", ar: "أتركه للاستلام", es: "Dejarlo listo", fr: "Le déposer", de: "Zum Abholen", hi: "कहीं रख दूँगा", pt: "Deixar para retirar", zh: "放在某处自取" }],
+      ["lend:handover:{{3}}", { en: "I handed it over", he: "מסרתי את הספר", ar: "سلّمت الكتاب", es: "Ya lo entregué", fr: "Je l'ai remis", de: "Buch übergeben", hi: "किताब दे दी", pt: "Já entreguei", zh: "书已交给对方" }],
+    ],
+    en: "✓ {{1}} knows it's a yes. How should they get \"{{2}}\"? You can meet, or leave it somewhere for them to pick up, and I'll pass on the details.",
+    he: "✓ הודעתי ל-{{1}} שאישרתם. איך למסור את \"{{2}}\"? אפשר להיפגש, או להשאיר את הספר במקום שנוח לאסוף ממנו, ואני אעביר את הפרטים.",
+    ar: "✓ أخبرت {{1}} أنك وافقت. كيف تريد تسليم \"{{2}}\"؟ يمكن أن تلتقيا، أو أن تتركه في مكان ما للاستلام، وسأنقل التفاصيل.",
+    es: "✓ {{1}} ya sabe que sí. ¿Cómo le das \"{{2}}\"? Pueden quedar, o puedes dejarlo en algún sitio para que lo recoja, y yo le paso los detalles.",
+    fr: "✓ {{1}} sait que c'est oui. Comment lui remettre « {{2}} » ? Vous pouvez vous retrouver, ou le laisser quelque part, et je transmets les détails.",
+    de: "✓ {{1}} weiß, dass du einverstanden bist. Wie soll „{{2}}“ übergeben werden? Ihr könnt euch treffen, oder du hinterlegst es irgendwo zum Abholen, und ich gebe alles weiter.",
+    hi: "✓ {{1}} को आपकी हाँ पता है। \"{{2}}\" कैसे देंगे? आप मिल सकते हैं, या उसे कहीं रख सकते हैं ताकि वे ले जाएँ, और मैं जानकारी पहुँचा दूँगा।",
+    pt: "✓ {{1}} já sabe que é sim. Como entregar \"{{2}}\"? Vocês podem se encontrar, ou você pode deixar em algum lugar para retirada, e eu passo os detalhes.",
+    zh: "✓ {{1}} 知道你同意了。《{{2}}》怎么交给对方？可以见面，也可以放在某处等对方来取，我来转达。",
   },
   // The same question when they have more than one book waiting, about the latest.
   handover_latest: {

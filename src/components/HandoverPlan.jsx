@@ -12,7 +12,9 @@ import { useAuth } from "@/lib/AuthContext";
 // The text can be an address, so it's only ever shown here and in their chat.
 //   role: "lender" | "borrower" (whoever is looking), name: the other person
 //   stranger: they only share a group, so think twice about an address
-export default function HandoverPlan({ request, role, name, stranger = false, onChange, onPickedUp }) {
+//   unknown: the lender said they don't know them (howKnown in functions/shared/deposits.ts), so
+//   meeting comes first. Only for the lender: the borrower must never see a difference.
+export default function HandoverPlan({ request, role, name, stranger = false, unknown = false, onChange, onPickedUp }) {
   const plan = request.handover;
   const [writing, setWriting] = useState(null); // "pickup" | "meet"
   const [text, setText] = useState("");
@@ -58,7 +60,8 @@ export default function HandoverPlan({ request, role, name, stranger = false, on
           placeholder={pickup ? t("The address, where you'll leave the book, and the door code if there is one") : t("For example: Sunday at 6, at the café on the corner")}
         />
         <p className="text-xs text-muted-foreground">
-          {pickup && stranger && `${t("You aren't friends with {name}, you only share a group. If you'd rather not give your address, you can meet instead.", { name })} `}
+          {pickup && unknown && `${t("You don't know {name}, so you may prefer to meet instead of giving your address.", { name })} `}
+          {pickup && stranger && !unknown && `${t("You aren't friends with {name}, you only share a group. If you'd rather not give your address, you can meet instead.", { name })} `}
           {pickup && !remember ? t("Only {name} sees this. We delete it once they have the book.", { name }) : t("Only {name} sees this.", { name })}
         </p>
         {pickup && (
@@ -102,7 +105,7 @@ export default function HandoverPlan({ request, role, name, stranger = false, on
           </Button>
         )}
         {role === "lender" && (
-          <Button size="sm" variant="outline" onClick={() => write("pickup")} disabled={busy} className="gap-1">
+          <Button size="sm" variant="outline" onClick={() => write("pickup")} disabled={busy} className={`gap-1 ${unknown ? "order-1" : ""}`}>
             <MapPin className="w-3.5 h-3.5" /> {plan?.how === "pickup" ? t("Change it") : t("Leave it for pickup")}
           </Button>
         )}

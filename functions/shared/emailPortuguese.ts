@@ -360,4 +360,6 @@ export const messages = {
   "If you've given {name} the book, mark it as lent on your Lending page, so you both know who has it and when it's due back.": "Se você já entregou o livro para {name}, marque como emprestado na sua página de Empréstimos, para vocês dois saberem com quem ele está e quando deve voltar.",
   "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "Se você já pegou {title} com {name}, avise na sua página de Empréstimos, para vocês dois saberem com quem ele está e quando deve voltar.",
   "Not yet? Then there's nothing you need to do.": "Ainda não? Então não precisa fazer nada.",
+  "{borrowerName} joined Shelf through your invite link. If you don't know them, you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "{borrowerName} entrou no Shelf com seu link de convite. Se vocês não se conhecem, você pode pedir uma caução ao aprovar. O cartão só é cobrado se o livro nunca voltar.",
+  "You said you don't know {borrowerName}, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "Você disse que não conhece {borrowerName}, então pode pedir uma caução ao aprovar. O cartão só é cobrado se o livro nunca voltar.",
 };

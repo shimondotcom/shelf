@@ -470,4 +470,5 @@ export const HE = {
   "✓ I passed it on to {name}. I'll tell you what they say.": "✓ העברתי ל{name}. אעדכן אתכם כשתהיה תשובה.",
   "✓ {name} said yes to your plan for {title}: {text}": "✓ ההצעה שלכם לגבי {title} מתאימה ל{name}: {text}",
   "📗 {name} said yes to {title}! I'll tell you how to get it as soon as I hear from them. Or tell me a time and place that suits you, and I'll pass it on.": "📗 הבקשה שלכם לשאול את {title} מ{name} אושרה! אכתוב לכם איך לקבל את הספר ברגע שיהיו לי פרטים. אפשר גם לכתוב לי זמן ומקום שנוחים לכם, ואעביר.",
+  "You told me you don't know {name}. If you'd rather not share your address, you can meet instead.": "אמרתם לי שאתם לא מכירים את {name}. אם אתם מעדיפים לא לתת את הכתובת שלכם, אפשר להיפגש במקום.",
 };

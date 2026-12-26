@@ -470,4 +470,5 @@ export const AR = {
   "✓ I passed it on to {name}. I'll tell you what they say.": "✓ نقلت ذلك إلى {name}. سأخبرك بالرد.",
   "✓ {name} said yes to your plan for {title}: {text}": "✓ وافق {name} على خطتك بشأن {title}: {text}",
   "📗 {name} said yes to {title}! I'll tell you how to get it as soon as I hear from them. Or tell me a time and place that suits you, and I'll pass it on.": "📗 وافق {name} على إعارتك {title}! سأخبرك كيف تستلمه فور أن يصلني الرد. أو اكتب لي وقتًا ومكانًا يناسبانك وسأنقلهما.",
+  "You told me you don't know {name}. If you'd rather not share your address, you can meet instead.": "قلت لي إنك لا تعرف {name}. إن كنت تفضّل عدم إعطاء عنوانك، يمكنكما أن تلتقيا بدلًا من ذلك.",
 };

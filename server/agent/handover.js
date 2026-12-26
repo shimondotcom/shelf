@@ -37,12 +37,13 @@ const out = (state, hand, ...replies) => ({
   replies,
 });
 const vars = (h, lang) => ({ title: short(h.title), name: say(lang, h.who) });
-const keep = ({ id, role, title, who, phone, stranger }) => ({ id, role, title, who, phone, stranger });
+const keep = ({ id, role, title, who, phone, stranger, unknown }) => ({ id, role, title, who, phone, stranger, unknown });
 
 // The choice between the two, with buttons.
-export const askHow = (lang, { id, who, title }) => templateReply('handover', lang, [say(lang, who), short(title), id]);
+// Someone they said they don't know: meeting comes first.
+export const askHow = (lang, { id, who, title, unknown = false }) => templateReply(unknown ? 'handover_unknown' : 'handover', lang, [say(lang, who), short(title), id]);
 
-const beCareful = (lang, h) => h.stranger && say(lang, "You and {name} aren't friends on Shelf, only in a group together. If you'd rather not share your address, you can meet instead.", vars(h, lang));
+const beCareful = (lang, h) => (h.unknown ? say(lang, "You told me you don't know {name}. If you'd rather not share your address, you can meet instead.", vars(h, lang)) : h.stranger && say(lang, "You and {name} aren't friends on Shelf, only in a group together. If you'd rather not share your address, you can meet instead.", vars(h, lang)));
 
 function askText(lang, state, h, how, first = '') {
   const v = vars(h, lang);

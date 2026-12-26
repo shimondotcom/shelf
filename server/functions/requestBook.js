@@ -5,10 +5,15 @@ import { callout, esc, paragraph, strong } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { alsoEmail, channelNote, connectButton, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 import { textDewey } from "../shared/requestAnswers.js";
-import { areFriends, depositsEnabled } from "../shared/deposits.js";
+import { depositsEnabled, howKnown } from "../shared/deposits.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
-async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, bookAuthor = "", bookCover = "", appUrl, phone, phoneType, canAskDeposit = false, alerted = false, whatsApp = null, byText = "", until = null, notes = "" }) {
+const DEPOSIT_LINE = {
+  stranger: (t, v) => t("You aren't friends with {borrowerName} on Shelf, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.", v),
+  unsure: (t, v) => t("{borrowerName} joined Shelf through your invite link. If you don't know them, you can ask for a deposit when you approve. Their card is charged only if the book never comes back.", v),
+  unknown: (t, v) => t("You said you don't know {borrowerName}, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.", v)
+};
+async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, bookAuthor = "", bookCover = "", appUrl, phone, phoneType, known = "friend", alerted = false, whatsApp = null, byText = "", until = null, notes = "" }) {
   const { t, subjectLine, formatDate, renderEmail, greeting, bookCard, quote } = emailKit(lang);
   const dashboardUrl = `${appUrl || "https://shelf.is"}/dashboard?tab=lending`;
   const phoneLine = phone ? paragraph(phoneType === "whatsapp" ? t("You can reach them at {phone} (WhatsApp).", { phone: strong(phone) }) : t("You can reach them at {phone}.", { phone: strong(phone) })) : "";
@@ -21,7 +26,7 @@ async function sendRequestEmail({ lang, to, ownerName, borrowerName, bookTitle, 
       author: bookAuthor,
       cover: bookCover,
       metaHtml: [until ? t("Requested until: <strong>{date}</strong>", { date: esc(formatDate(until, { month: "long", day: "numeric", year: "numeric" })) }) : ""]
-    }) + (notes ? quote(notes, borrowerName) : "") + phoneLine + (canAskDeposit ? callout(t("You aren't friends with {borrowerName} on Shelf, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.", { borrowerName: strong(borrowerName) })) : "") + paragraph(t("Approve or decline the request on your Lending page.")) + byText,
+    }) + (notes ? quote(notes, borrowerName) : "") + phoneLine + (DEPOSIT_LINE[known] ? callout(DEPOSIT_LINE[known](t, { borrowerName: strong(borrowerName) })) : "") + paragraph(t("Approve or decline the request on your Lending page.")) + byText,
     cta: { label: t("Review request"), url: dashboardUrl },
     secondaryCta: whatsApp,
     footerNote: channelNote(t, alerted)
@@ -115,8 +120,8 @@ var stdin_default = (async (req) => {
         book_title: book.title,
         read: false
       });
-      const stranger = depositsEnabled() && !await areFriends(api.asServiceRole.entities, ownerEmail, borrower_email);
-      const alerted = await sendAlert(api, ownerEmail, stranger ? "borrow_request_deposit" : "borrow_request", [borrowerName, book.title, request.id], { key: `borrow_request:${request.id}` });
+      const known = depositsEnabled() ? await howKnown(api.asServiceRole.entities, ownerEmail, borrower_email) : "friend";
+      const alerted = await sendAlert(api, ownerEmail, known === "stranger" ? "borrow_request_deposit" : "borrow_request", [borrowerName, book.title, request.id], { key: `borrow_request:${request.id}` });
       const ownerLang = await emailLang(api, ownerEmail);
       if (await alsoEmail(api, ownerEmail, alerted)) await sendRequestEmail({
         lang: ownerLang,
@@ -129,7 +134,7 @@ var stdin_default = (async (req) => {
         appUrl: Deno.env.get("APP_URL"),
         phone: user.phone_number,
         phoneType: user.phone_type,
-        canAskDeposit: stranger,
+        known,
         until: due_date,
         notes,
         alerted,

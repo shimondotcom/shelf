@@ -71,7 +71,7 @@ function fakeStripe({ decline = false, offline = false } = {}) {
 
 test('friends are never asked, strangers are, within the limits', async () => {
   const friends = memory({ Connection: [{ requester_email: 'sam@example.com', recipient_email: 'dana@example.com', status: 'accepted' }] });
-  assert.match((await ask(friends, 70)).error, /aren't your friends/);
+  assert.match((await ask(friends, 70)).error, /don't know/);
   const e = memory();
   assert.match((await ask(e, 5)).error, /₪20 and ₪350/);
   assert.match((await ask(e, 'x')).error, /between/);

@@ -3,7 +3,7 @@
 import { invokeFunction } from '../client.js';
 import { normEmail, publicName } from '../shared/groups.js';
 import { connectionsOf } from '../shared/invites.js';
-import { areFriends } from '../shared/deposits.js';
+import { depositsEnabled, howKnown } from '../shared/deposits.js';
 import { roleIn, stillWaiting } from '../shared/handover.js';
 
 const both = (email) => ({ $in: [...new Set([email, normEmail(email)])] });
@@ -68,14 +68,23 @@ export function taskDeps(db) {
       const loans = requests.length ? await db.LendingHistory.filter({ book_id: { $in: [...new Set(requests.map((r) => r.book_id))] } }, '-created_date', 500) : [];
       return Promise.all(requests.filter((r) => stillWaiting(r, loans)).map(async (r) => {
         const role = roleIn(r, user.email);
+        const known = role === 'lender' ? await howKnown(db, r.owner_email, r.requester_email) : 'friend';
         return {
           id: r.id, role, at: r.updated_date, title: r.book_title || '', who: publicName(role === 'lender' ? r.requester_name : r.owner_name, 'A member'),
           phone: role === 'lender' ? r.requester_phone || '' : '', plan: r.handover || null,
           place: (role === 'lender' && me?.pickup_place?.text) || '',
-          stranger: role === 'lender' && !(await areFriends(db, r.owner_email, r.requester_email)),
+          stranger: ['stranger', 'unknown'].includes(known), unknown: known === 'unknown',
         };
       }));
     },
+    // Someone waiting for a yes, and how well this lender knows them (know.js). Null when it isn't
+    // their request, or it was answered.
+    async asker(user, request_id) {
+      const [r] = await db.LendingRequest.filter({ id: request_id, owner_email: both(user.email), status: 'pending' });
+      if (!r) return null;
+      return { id: r.id, title: r.book_title || '', who: publicName(r.requester_name, 'A member'), known: depositsEnabled() ? await howKnown(db, r.owner_email, r.requester_email) : 'friend' };
+    },
+    sayKnown: async (user, request_id, knows) => (await invokeFunction('respondLendingRequest', { request_id, action: 'know', knows }, { actorEmail: user.email })).data,
     arrange: async (user, request_id, action, text = '', remember = false) => (await invokeFunction('arrangeHandover', { request_id, action, text, remember }, { actorEmail: user.email })).data,
     forgetPlace: async (user) => (await invokeFunction('arrangeHandover', { action: 'forget' }, { actorEmail: user.email })).data,
     pickedUp: async (user, request_id) => (await invokeFunction('respondLendingRequest', { request_id, action: 'handover' }, { actorEmail: user.email })).data,

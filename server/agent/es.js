@@ -470,4 +470,5 @@ export const ES = {
   "✓ I passed it on to {name}. I'll tell you what they say.": "✓ Se lo pasé a {name}. Te cuento lo que responda.",
   "✓ {name} said yes to your plan for {title}: {text}": "✓ {name} aceptó tu plan para {title}: {text}",
   "📗 {name} said yes to {title}! I'll tell you how to get it as soon as I hear from them. Or tell me a time and place that suits you, and I'll pass it on.": "📗 ¡{name} te presta {title}! Te diré cómo recibirlo en cuanto lo sepa. O dime una hora y un lugar que te vengan bien y se lo paso.",
+  "You told me you don't know {name}. If you'd rather not share your address, you can meet instead.": "Me dijiste que no conoces a {name}. Si prefieres no dar tu dirección, pueden quedar en otro sitio.",
 };

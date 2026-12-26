@@ -6,7 +6,7 @@ import { esc, paragraph } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
 import { alsoEmail, channelNote, connectButton, sendAlert } from "../shared/whatsappAlerts.js";
 import { textDewey } from "../shared/requestAnswers.js";
-import { areFriends, depositsEnabled } from "../shared/deposits.js";
+import { depositsEnabled, howKnown } from "../shared/deposits.js";
 import { personName } from "../shared/groups.js";
 import { waiting } from "../shared/inviteOnly.js";
 import { remindersDue } from "../shared/borrowRequests.js";
@@ -45,7 +45,7 @@ async function remind(api, user, requests, books) {
   const [first] = requests;
   const titleOf = (r) => r.book_title || books.get(r.book_id).title;
   const nameOf = (r, t2 = void 0) => personName(r.requester_name, r.requester_email, t2);
-  const buttons = requests.length === 1 && !(depositsEnabled() && !await areFriends(api.asServiceRole.entities, user.email, first.requester_email));
+  const buttons = requests.length === 1 && !(depositsEnabled() && await howKnown(api.asServiceRole.entities, user.email, first.requester_email) === "stranger");
   const alerted = await sendAlert(
     api,
     user.email,

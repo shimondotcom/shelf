@@ -345,7 +345,9 @@ const messages = {
   'Do you have "{title}" yet?': "Avez-vous d\xE9j\xE0 \xAB {title} \xBB ?",
   "If you've given {name} the book, mark it as lent on your Lending page, so you both know who has it and when it's due back.": "Si vous avez remis le livre \xE0 {name}, marquez-le comme pr\xEAt\xE9 sur votre page Pr\xEAts, pour que vous sachiez tous les deux qui l'a et quand il doit \xEAtre rendu.",
   "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "Si vous avez r\xE9cup\xE9r\xE9 {title} aupr\xE8s de {name}, indiquez-le sur votre page Pr\xEAts, pour que vous sachiez tous les deux qui l'a et quand il doit \xEAtre rendu.",
-  "Not yet? Then there's nothing you need to do.": "Pas encore ? Alors vous n'avez rien \xE0 faire."
+  "Not yet? Then there's nothing you need to do.": "Pas encore ? Alors vous n'avez rien \xE0 faire.",
+  "{borrowerName} joined Shelf through your invite link. If you don't know them, you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "{borrowerName} a rejoint Shelf avec votre lien d'invitation. Si vous ne vous connaissez pas, vous pouvez demander une caution en approuvant. Sa carte n'est d\xE9bit\xE9e que si le livre ne revient jamais.",
+  "You said you don't know {borrowerName}, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "Vous avez dit que vous ne connaissez pas {borrowerName} : vous pouvez donc demander une caution en approuvant. Sa carte n'est d\xE9bit\xE9e que si le livre ne revient jamais."
 };
 export {
   messages

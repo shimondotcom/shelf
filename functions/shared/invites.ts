@@ -225,7 +225,7 @@ export async function connectionsOf(entities, email) {
     .map((c) => {
       const mine = sameEmail(c.requester_email, email);
       return {
-        id: c.id, status: c.status,
+        id: c.id, status: c.status, requester_email: c.requester_email,
         email: mine ? c.recipient_email : c.requester_email,
         name: mine ? c.recipient_name : c.requester_name,
       };
@@ -284,14 +284,17 @@ export async function joinByCode(entities, user, code, { askArea = false } = {})
     }
     if (existing?.status === "accepted") return { ...result, already: true };
     if (askArea && !known) return { kind: "ask_area", name };
+    // via_link says whose link it was: they may not know the person who used it (howKnown in deposits.ts).
+    // Not when they had asked this person to be friends themselves.
     const connection = existing
-      ? await entities.Connection.update(existing.id, { status: "accepted" })
+      ? await entities.Connection.update(existing.id, { status: "accepted", ...(sameEmail(existing.requester_email, user.email) && { via_link: "recipient" }) })
       : await entities.Connection.create({
         requester_email: inviter.email,
         requester_name: inviter.full_name,
         recipient_email: user.email,
         recipient_name: user.full_name,
         status: "accepted",
+        via_link: "requester",
       });
     await entities.Notification.create({
       recipient_email: inviter.email,
