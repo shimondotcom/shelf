@@ -18,14 +18,6 @@ export const messages = {
   "the owner": "a pessoa dona do livro",
 
   // Reading check-in
-  "Finished \"{title}\"? Freeing it up lets your friends borrow it.": "Terminou \"{title}\"? Libere o livro para seus amigos poderem pegar emprestado.",
-  "Quick check-in": "Uma perguntinha",
-  "Still reading this one?": "Ainda está lendo este livro?",
-  "You marked this book as <strong>currently reading</strong> a little while ago. If you've finished, freeing it up lets your friends borrow it.": "Há algum tempo você marcou este livro como <strong>lendo agora</strong>. Se já terminou, libere o livro para seus amigos poderem pegar emprestado.",
-  "Make it available to borrow": "Deixar disponível para empréstimo",
-  "Still reading? No action needed. Just keep enjoying it.": "Ainda está lendo? Não precisa fazer nada. Aproveite.",
-  "A friendly check-in from Shelf to keep your library fresh.": "Um recadinho do Shelf para manter sua biblioteca em dia.",
-  "📚 Still reading \"{title}\"?": "📚 Ainda está lendo \"{title}\"?",
 
   // Loan extensions
   "New due date: <strong>{newDate}</strong>": "Nova data de devolução: <strong>{newDate}</strong>",
@@ -190,32 +182,6 @@ export const messages = {
   "Whenever you get a chance, please return it to {lenderName} or reach out to arrange a little more time. No rush, we just wanted to remind you.": "Quando puder, devolva a {lenderName} ou entre em contato para combinar mais um tempinho. Sem pressa, só queríamos lembrar.",
 
   // Friends
-  "You haven't connected with any friends on Shelf yet. Once you add a few, you'll see the books on their shelves and they'll see yours.": "Você ainda não tem amigos no Shelf. Quando adicionar alguns, você verá os livros das estantes deles e eles verão os seus.",
-  "You've got your first friend on Shelf. Nice start! Books get a lot more fun to share once you have a few more people in your circle.": "Você já tem sua primeira amizade no Shelf. Bom começo! Compartilhar livros fica bem mais divertido com mais algumas pessoas no seu círculo.",
-  "You're on your way! You have {friendCount} friends on Shelf. A handful more and there'll be plenty of books flowing both ways.": "Você está no caminho certo! Você tem {friendCount} amigos no Shelf. Com mais alguns, haverá muitos livros indo e vindo.",
-  "More friends means more books to borrow and share. Adding one takes seconds.": "Mais amigos, mais livros para pegar e compartilhar. Adicionar alguém leva segundos.",
-  "More friends, more books": "Mais amigos, mais livros",
-  "Add a few more friends": "Adicione mais alguns amigos",
-  "Adding a friend takes seconds:": "Adicionar alguém leva segundos:",
-  "Open your <strong>Friends</strong> page.": "Abra sua página de <strong>Amigos</strong>.",
-  "Under <strong>Invite on WhatsApp</strong>, get your invite message and send it to a friend. An email address works too.": "Em <strong>Convidar pelo WhatsApp</strong>, pegue sua mensagem de convite e envie a um amigo. Um endereço de e-mail também funciona.",
-  "They tap the link and press send, and you can see each other's books. No app or password needed.": "A pessoa toca no link, envia a mensagem e vocês já veem os livros um do outro. Sem aplicativo nem senha.",
-  "Add {count} more friend to reach {goal}, the sweet spot where there's almost always something good to borrow.": "Adicione mais {count} amigo para chegar a {goal}, o número ideal para quase sempre ter algo bom para pegar.",
-  "Add {count} more friends to reach {goal}, the sweet spot where there's almost always something good to borrow.": "Adicione mais {count} amigos para chegar a {goal}, o número ideal para quase sempre ter algo bom para pegar.",
-  "Add friends": "Adicionar amigos",
-  "You're receiving this because you have fewer than {goal} friends on Shelf.": "Você recebeu este e-mail porque tem menos de {goal} amigos no Shelf.",
-  "Add a friend on Shelf to start sharing books 📚": "Adicione um amigo no Shelf e comece a compartilhar livros 📚",
-  "You're {count} friend away from more books to borrow": "Falta {count} amigo para você ter mais livros para pegar",
-  "You're {count} friends away from more books to borrow": "Faltam {count} amigos para você ter mais livros para pegar",
-  "Shelf is better with friends! 📚": "O Shelf é melhor com amigos! 📚",
-  "Shelf comes to life when a few friends are connected. Adding one takes a moment.": "O Shelf ganha vida quando alguns amigos estão conectados. Adicionar alguém leva um instante.",
-  "Better with friends": "Melhor com amigos",
-  "Shelf is better with friends": "O Shelf é melhor com amigos",
-  "We've noticed you've been exploring your Shelf library, but it looks like you haven't connected with many friends yet.": "Vimos que você andou explorando sua biblioteca no Shelf, mas parece que ainda não se conectou com muitos amigos.",
-  "Shelf really comes to life when you can browse, borrow, and lend books within your own circle. Having just a few friends connected makes it much easier to find your next great read or share your own collection.": "O Shelf ganha vida de verdade quando você pode ver, pegar e emprestar livros no seu próprio círculo. Com só alguns amigos conectados, fica muito mais fácil achar sua próxima grande leitura ou compartilhar sua coleção.",
-  "Add your friends": "Adicionar seus amigos",
-  "The quickest way is WhatsApp: get your invite message on the Friends page and send it to 3 friends who love books. They tap the link and press send, and you're connected.": "O jeito mais rápido é o WhatsApp: pegue sua mensagem de convite na página Amigos e envie a 3 amigos que amam livros. Eles tocam no link, enviam a mensagem e pronto, vocês estão conectados.",
-  "You're receiving this because you recently joined Shelf.": "Você recebeu este e-mail porque entrou no Shelf há pouco tempo.",
 
   // New loans
   "{lender} lent you \"{bookTitle}\". Let them know it reached you, no account needed.": "{lender} emprestou \"{bookTitle}\" para você. Avise que o livro chegou, sem precisar de conta.",

@@ -18,14 +18,6 @@ export const messages = {
   "the owner": "le ou la propriétaire",
 
   // Reading check-in
-  "Finished \"{title}\"? Freeing it up lets your friends borrow it.": "Vous avez fini « {title} » ? Libérez-le pour que vos amis puissent l'emprunter.",
-  "Quick check-in": "Petite question",
-  "Still reading this one?": "Toujours plongé(e) dans ce livre ?",
-  "You marked this book as <strong>currently reading</strong> a little while ago. If you've finished, freeing it up lets your friends borrow it.": "Il y a quelque temps, vous avez indiqué que vous étiez <strong>en train de lire</strong> ce livre. Si vous l'avez terminé, libérez-le pour que vos amis puissent l'emprunter.",
-  "Make it available to borrow": "Le rendre disponible",
-  "Still reading? No action needed. Just keep enjoying it.": "Vous le lisez encore ? Rien à faire. Profitez-en bien.",
-  "A friendly check-in from Shelf to keep your library fresh.": "Un petit mot de Shelf pour garder votre bibliothèque à jour.",
-  "📚 Still reading \"{title}\"?": "📚 Vous lisez toujours « {title} » ?",
 
   // Loan extensions
   "New due date: <strong>{newDate}</strong>": "Nouvelle date de retour : <strong>{newDate}</strong>",
@@ -190,32 +182,6 @@ export const messages = {
   "Whenever you get a chance, please return it to {lenderName} or reach out to arrange a little more time. No rush, we just wanted to remind you.": "Quand vous pourrez, rendez-le à {lenderName} ou demandez un peu plus de temps. Rien ne presse, nous voulions juste vous le rappeler.",
 
   // Friends
-  "You haven't connected with any friends on Shelf yet. Once you add a few, you'll see the books on their shelves and they'll see yours.": "Vous n'avez pas encore d'amis sur Shelf. Ajoutez-en quelques-uns : vous verrez leurs livres et ils verront les vôtres.",
-  "You've got your first friend on Shelf. Nice start! Books get a lot more fun to share once you have a few more people in your circle.": "Vous avez votre premier contact sur Shelf. Beau début ! Partager des livres est bien plus amusant avec quelques personnes de plus dans votre cercle.",
-  "You're on your way! You have {friendCount} friends on Shelf. A handful more and there'll be plenty of books flowing both ways.": "Vous êtes sur la bonne voie ! Vous avez {friendCount} amis sur Shelf. Encore quelques-uns et les livres circuleront dans les deux sens.",
-  "More friends means more books to borrow and share. Adding one takes seconds.": "Plus d'amis, c'est plus de livres à emprunter et à partager. En ajouter un prend quelques secondes.",
-  "More friends, more books": "Plus d'amis, plus de livres",
-  "Add a few more friends": "Ajoutez encore quelques amis",
-  "Adding a friend takes seconds:": "Ajouter un ami prend quelques secondes :",
-  "Open your <strong>Friends</strong> page.": "Ouvrez votre page <strong>Amis</strong>.",
-  "Under <strong>Invite on WhatsApp</strong>, get your invite message and send it to a friend. An email address works too.": "Sous <strong>Inviter sur WhatsApp</strong>, récupérez votre message d'invitation et envoyez-le à un ami. Une adresse e-mail fonctionne aussi.",
-  "They tap the link and press send, and you can see each other's books. No app or password needed.": "Il suffit de toucher le lien et d'envoyer le message pour voir les livres l'un de l'autre. Sans application ni mot de passe.",
-  "Add {count} more friend to reach {goal}, the sweet spot where there's almost always something good to borrow.": "Ajoutez encore {count} ami pour arriver à {goal}, le nombre idéal pour avoir presque toujours un bon livre à emprunter.",
-  "Add {count} more friends to reach {goal}, the sweet spot where there's almost always something good to borrow.": "Ajoutez encore {count} amis pour arriver à {goal}, le nombre idéal pour avoir presque toujours un bon livre à emprunter.",
-  "Add friends": "Ajouter des amis",
-  "You're receiving this because you have fewer than {goal} friends on Shelf.": "Vous recevez cet e-mail parce que vous avez moins de {goal} amis sur Shelf.",
-  "Add a friend on Shelf to start sharing books 📚": "Ajoutez un ami sur Shelf et commencez à partager des livres 📚",
-  "You're {count} friend away from more books to borrow": "Plus que {count} ami pour avoir davantage de livres à emprunter",
-  "You're {count} friends away from more books to borrow": "Plus que {count} amis pour avoir davantage de livres à emprunter",
-  "Shelf is better with friends! 📚": "Shelf, c'est mieux entre amis ! 📚",
-  "Shelf comes to life when a few friends are connected. Adding one takes a moment.": "Shelf prend vie avec quelques amis. En ajouter un ne prend qu'un instant.",
-  "Better with friends": "Mieux entre amis",
-  "Shelf is better with friends": "Shelf, c'est mieux entre amis",
-  "We've noticed you've been exploring your Shelf library, but it looks like you haven't connected with many friends yet.": "Vous avez commencé à explorer votre bibliothèque sur Shelf, mais vous n'avez pas encore beaucoup d'amis connectés.",
-  "Shelf really comes to life when you can browse, borrow, and lend books within your own circle. Having just a few friends connected makes it much easier to find your next great read or share your own collection.": "Shelf prend vraiment vie quand vous pouvez parcourir, emprunter et prêter des livres dans votre propre cercle. Avec quelques amis seulement, il devient bien plus facile de trouver votre prochaine lecture ou de partager votre collection.",
-  "Add your friends": "Ajouter vos amis",
-  "The quickest way is WhatsApp: get your invite message on the Friends page and send it to 3 friends who love books. They tap the link and press send, and you're connected.": "Le plus rapide, c'est WhatsApp : récupérez votre message d'invitation sur la page Amis et envoyez-le à 3 amis qui aiment les livres. Ils touchent le lien, envoient le message, et vous êtes connectés.",
-  "You're receiving this because you recently joined Shelf.": "Vous recevez cet e-mail parce que vous avez récemment rejoint Shelf.",
 
   // New loans
   "{lender} lent you \"{bookTitle}\". Let them know it reached you, no account needed.": "{lender} vous a prêté « {bookTitle} ». Confirmez que vous l'avez bien reçu, sans créer de compte.",

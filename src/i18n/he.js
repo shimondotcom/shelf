@@ -460,8 +460,6 @@ export const messages = {
   "Sent to borrower and lender when a book is approaching or past due date.": "נשלח לשואל/ת ולמשאיל/ה כשתאריך ההחזרה מתקרב או עבר.",
   "Weekly Community Update": "עדכון קהילה שבועי",
   "Sent every Monday to all users with connected friends — shows new books added and books back on the shelf.": "נשלח בכל יום שני לכל מי שיש להם חברים מחוברים: ספרים חדשים וספרים שחזרו למדף.",
-  "Friends Onboarding Reminder": "תזכורת להוספת חברים",
-  "Sent about a week after sign-up to users with fewer than 3 friends (sendFriendsReminder).": "נשלח כשבוע אחרי ההרשמה למי שיש להם פחות מ-3 חברים (sendFriendsReminder).",
   "Sent to {emailsSent} users.": "נשלח ל-{emailsSent} משתמשים.",
   "Email Templates": "תבניות אימייל",
   "Edit subject lines and HTML bodies. Use <0>{{variable}}</0> placeholders — they're replaced at send time. Click \"Show Preview\" to see a live render.": "עריכת שורות הנושא וגוף ה-HTML. השתמשו בתגיות <0>{{variable}}</0>, שמוחלפות בזמן השליחה. לחצו על \"הצגת תצוגה מקדימה\" כדי לראות את התוצאה.",
