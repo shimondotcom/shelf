@@ -93,6 +93,7 @@ const INTENTS = {
   nearby: 'they ask which friends, people, shelves or books are near where they live, or who lives nearby, without naming a book. Not this: the book "closest" to a subject or to what they asked for, or "the closest available to me" when they were talking about a kind of book, which is "recommend"',
   set_area: 'they say which neighborhood, town or address they live in or keep their books at, say they moved, or ask what Dewey knows about where they are (see place)',
   forget_area: 'they want Dewey to forget or stop showing where they or their books are',
+  forget_address: 'they want Dewey to forget the address, door code or pickup place he remembers for handing over books',
   suggestion: 'they ask Dewey for something that none of the other intents does, or suggest how he or Shelf could be better, or say what he should have done differently',
   chat: 'an ordinary question or small talk that has nothing to do with their own books, their friends or Shelf: what the two of them talked about before, what he remembers about them, the date or time, general knowledge, news, "how are you", "who are you", or the wider book world (new releases, bestsellers, prizes, authors, what a book is about, whether it is any good)',
   forget_chats: 'they want Dewey to forget or delete what they have talked about, or what he remembers about them (not a book or a wish)',

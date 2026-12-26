@@ -4,11 +4,12 @@
 // The lender leaves the book somewhere, or either of them suggests a time and place. Dewey asks
 // what to pass on, shows it, and sends it only after a yes. It can be an address with a door
 // code, so messages here are recorded without their words (`hush`), and what they typed stays in
-// state.hand only until they answer.
+// state.hand only until they answer. The last place a lender gave is remembered (pickup_place in
+// functions/shared/handover.ts), and shown ready to send for the next book.
 //
 // deps (taskDeps.js):
-//   openHandovers(user) -> [{ id, role, title, who, phone, stranger, plan }] approved, from either side
-//   arrange(user, id, action, text), pickedUp(user, id)
+//   openHandovers(user) -> [{ id, role, title, who, phone, stranger, plan, place }] approved, from either side
+//   arrange(user, id, action, text, remember), pickedUp(user, id), forgetPlace(user)
 import { planText } from '../shared/handover.js';
 import { templateReply } from '../shared/whatsappTemplates.js';
 import { say } from './lang.js';
@@ -37,23 +38,34 @@ const keep = ({ id, role, title, who, phone, stranger }) => ({ id, role, title, 
 // The choice between the two, with buttons.
 export const askHow = (lang, { id, who, title }) => templateReply('handover', lang, [say(lang, who), short(title), id]);
 
+const beCareful = (lang, h) => h.stranger && say(lang, "You and {name} aren't friends on Shelf, only in a group together. If you'd rather not share your address, you can meet instead.", vars(h, lang));
+
 function askText(lang, state, h, how, first = '') {
   const v = vars(h, lang);
   const question = how === 'pickup'
     ? [say(lang, "Where can {name} pick up {title}? Tell me all they need: the address, where you'll leave it, and the door code if there is one. You'll see the message before I send it.", v),
-      h.stranger && say(lang, "You and {name} aren't friends on Shelf, only in a group together. If you'd rather not share your address, you can meet instead.", v)]
+      beCareful(lang, h)]
     : [say(lang, "What time and place suit you? For example: Sunday at 6, at the café on the corner. I'll pass it on to {name}.", v),
       h.phone && say(lang, 'You can also reach {name} at {phone}.', { ...v, phone: h.phone })];
-  return out(state, { step: 'text', how, ...keep(h) }, [first, ...question].filter(Boolean).join('\n\n'));
+  return out(state, { step: 'text', how, save: how === 'pickup' ? 'new' : '', ...keep(h) }, [first, ...question].filter(Boolean).join('\n\n'));
 }
 
-function preview(lang, state, h, how, text) {
+// Where the book can be picked up: the place they used last time, else he asks.
+const askWhere = (lang, state, h) => (h.place ? preview(lang, state, h, 'pickup', h.place, 'last') : askText(lang, state, h, 'pickup'));
+
+// save: 'new' remembers this place for their next book, 'last' is the one remembered already
+function preview(lang, state, h, how, text, save = '') {
   const v = vars(h, lang);
-  return out(state, { step: 'confirm', how, text, ...keep(h) }, [
+  const after = how !== 'pickup' ? ''
+    : save === 'new' ? say(lang, "Only {name} gets it, and I'll remember it for next time. Ask me to forget it any time.", v)
+      : save === 'last' ? say(lang, "It's the place you used last time, and only {name} gets it.", v)
+        : say(lang, "Only {name} gets it, and I'll delete my copy once they have the book.", v);
+  return out(state, { step: 'confirm', how, text, save, ...keep(h) }, [
     say(lang, 'Shall I send this to {name}, about {title}?', v),
     text,
-    [how === 'pickup' && say(lang, "Only {name} gets it, and I'll delete my copy once they have the book.", v), say(lang, 'Reply yes or no.')].filter(Boolean).join(' '),
-  ].join('\n\n'));
+    save === 'last' && beCareful(lang, h),
+    [after, say(lang, 'Reply yes or no.')].filter(Boolean).join(' '),
+  ].filter(Boolean).join('\n\n'));
 }
 
 function showPlan(lang, state, h) {
@@ -78,7 +90,7 @@ export async function handleHandButton(user, { act, id }, deps, state) {
   const { lang } = user;
   const h = (await deps.openHandovers(user)).find((r) => r.id === id);
   if (!h || (act === 'pickup' && h.role !== 'lender')) return out(state, null, say(lang, "That's already been taken care of."));
-  if (act === 'pickup') return askText(lang, state, h, 'pickup');
+  if (act === 'pickup') return askWhere(lang, state, h);
   if (act === 'meet' || act === 'other') return askText(lang, state, h, 'meet');
   if (act === 'where') return h.plan ? showPlan(lang, state, h) : askText(lang, state, h, 'meet', say(lang, "{name} hasn't told me yet how you'll get {title}.", vars(h, lang)));
   try {
@@ -109,7 +121,7 @@ export async function startHandover(user, asked, deps, state) {
   const { how = '', details = '' } = asked;
   if (open.length === 1) return withOne(lang, state, open[0], how, planText(details));
   const list = open.slice(0, PAGE);
-  return out(state, { step: 'pick', how, text: planText(details), list: list.map((h) => ({ ...keep(h), plan: h.plan })) },
+  return out(state, { step: 'pick', how, text: planText(details), list: list.map(keep) },
     [say(lang, 'Which one?'), ...list.map((h, i) => `${i + 1}. ${short(h.title)} (${say(lang, h.who)})`), say(lang, 'Reply with a number.')].join('\n'));
 }
 
@@ -119,8 +131,15 @@ function withOne(lang, state, h, how, text) {
     if (how !== 'meet' && h.plan) return showPlan(lang, state, h);
     return askText(lang, state, h, 'meet', h.plan ? '' : say(lang, "{name} hasn't told me yet how you'll get {title}.", vars(h, lang)));
   }
-  if (text) return preview(lang, state, h, how || 'meet', text);
+  // "It's by my door" isn't worth more than a full address they gave before.
+  if (text) return preview(lang, state, h, how || 'meet', text, how === 'pickup' && !h.place ? 'new' : '');
+  if (how === 'pickup') return askWhere(lang, state, h);
   return how ? askText(lang, state, h, how) : out(state, null, askHow(lang, h));
+}
+
+export async function forgetPlace(user, deps, state) {
+  await deps.forgetPlace(user);
+  return out(state, null, say(user.lang, "✓ I've forgotten your pickup address."));
 }
 
 export const nothingToHandOver = (lang, state) => out(state, null, say(lang, "I don't see a book that's waiting to change hands. Once a borrow request gets a yes, I can help you two arrange it."));
@@ -144,16 +163,19 @@ export function readHand({ said, written, location = null, elsewhere = false }, 
 export async function answerHand(user, answer, hand, deps, before) {
   const { lang } = user;
   const state = { ...before, hand: null };
-  if (answer.item) return withOne(lang, state, answer.item, hand.how, hand.text);
+  if (answer.item) {
+    const now = (await deps.openHandovers(user)).find((r) => r.id === answer.item.id);
+    return now ? withOne(lang, state, now, hand.how, hand.text) : out(state, null, say(lang, "That's already been taken care of."));
+  }
   if (answer.no) {
     return hand.step === 'confirm'
-      ? out(state, { ...hand, step: 'text', text: '' }, say(lang, "OK, I haven't sent it. What should it say instead?"))
+      ? out(state, { ...hand, step: 'text', text: '', save: hand.how === 'pickup' ? 'new' : '' }, say(lang, "OK, I haven't sent it. What should it say instead?"))
       : out(state, null, say(lang, "OK, I'll leave it as it is."));
   }
   // At the question, more words are added: "oh, and the code is 1234".
-  if (answer.text) return preview(lang, state, hand, hand.how, planText([hand.step === 'confirm' && hand.text, answer.text].filter(Boolean).join('\n')));
+  if (answer.text) return preview(lang, state, hand, hand.how, planText([hand.step === 'confirm' && hand.text, answer.text].filter(Boolean).join('\n')), hand.save);
   try {
-    await deps.arrange(user, hand.id, hand.how, hand.text);
+    await deps.arrange(user, hand.id, hand.how, hand.text, hand.save === 'new');
   } catch (e) {
     return failed(lang, state, e);
   }

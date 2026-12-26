@@ -7,6 +7,7 @@ import { LogoMark } from "@/components/brand/Logo";
 import { HeaderDewey } from "@/components/TextDeweyLink";
 import DeleteAccount from "@/components/profile/DeleteAccount";
 import ProfileDetails from "@/components/profile/ProfileDetails";
+import PickupPlaceRow from "@/components/profile/PickupPlaceRow";
 import ProfileHeader from "@/components/profile/ProfileHeader";
 import { SettingRow, SettingsCard } from "@/components/profile/SettingRow";
 import WhatsAppRows from "@/components/profile/WhatsAppRows";
@@ -47,6 +48,7 @@ export default function Profile() {
           <ProfileDetails />
           <SettingsCard>
             <WhatsAppRows />
+            <PickupPlaceRow />
             <GroupSharingRow />
             <LanguageRow />
             <PlanRow />

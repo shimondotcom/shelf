@@ -2,8 +2,10 @@ import { useState } from "react";
 import { CalendarClock, Check, Loader2, MapPin } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { t, tServer } from "@/i18n";
+import { useAuth } from "@/lib/AuthContext";
 
 // How an approved book gets from its owner to the person borrowing it: left somewhere to be
 // picked up, or a time and place to meet. Both sides see it; Dewey does the same on WhatsApp.
@@ -14,7 +16,9 @@ export default function HandoverPlan({ request, role, name, stranger = false, on
   const plan = request.handover;
   const [writing, setWriting] = useState(null); // "pickup" | "meet"
   const [text, setText] = useState("");
+  const [remember, setRemember] = useState(true); // the pickup place, for their next book
   const [busy, setBusy] = useState(false);
+  const { user, updateUser } = useAuth();
 
   const run = async (work) => {
     setBusy(true);
@@ -27,7 +31,8 @@ export default function HandoverPlan({ request, role, name, stranger = false, on
     }
   };
   const arrange = (action) => run(async () => {
-    const { data } = await api.functions.invoke("arrangeHandover", { request_id: request.id, action, text });
+    const { data } = await api.functions.invoke("arrangeHandover", { request_id: request.id, action, text, remember: action === "pickup" && remember });
+    if (data.pickup_place) updateUser({ pickup_place: data.pickup_place });
     setWriting(null);
     onChange(data.handover);
   });
@@ -35,7 +40,11 @@ export default function HandoverPlan({ request, role, name, stranger = false, on
     await api.functions.invoke("respondLendingRequest", { request_id: request.id, action: "handover" });
     onPickedUp();
   });
-  const write = (how) => { setText(plan?.by === role && plan.how === how ? plan.text : ""); setWriting(how); };
+  const write = (how) => {
+    const saved = how === "pickup" ? user?.pickup_place?.text : "";
+    setText((plan?.by === role && plan.how === how ? plan.text : saved) || "");
+    setWriting(how);
+  };
 
   if (writing) {
     const pickup = writing === "pickup";
@@ -50,8 +59,13 @@ export default function HandoverPlan({ request, role, name, stranger = false, on
         />
         <p className="text-xs text-muted-foreground">
           {pickup && stranger && `${t("You aren't friends with {name}, you only share a group. If you'd rather not give your address, you can meet instead.", { name })} `}
-          {pickup ? t("Only {name} sees this. We delete it once they have the book.", { name }) : t("Only {name} sees this.", { name })}
+          {pickup && !remember ? t("Only {name} sees this. We delete it once they have the book.", { name }) : t("Only {name} sees this.", { name })}
         </p>
+        {pickup && (
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox checked={remember} onCheckedChange={(on) => setRemember(on === true)} /> {t("Remember this for my next book")}
+          </label>
+        )}
         <div className="flex gap-2">
           <Button size="sm" type="submit" disabled={busy || !text.trim()}>
             {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t("Send to {name}", { name })}

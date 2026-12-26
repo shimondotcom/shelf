@@ -95,5 +95,6 @@ export async function handleArea(user, where, deps, state, ask = null) {
 
 export async function forgetArea(user, deps, state) {
   await deps.setArea(user, { place: '' });
+  await deps.forgetPlace?.(user); // the address they remember for handing over books is also where they are
   return { kind: 'area', state, replies: [say(user.lang, "✓ I've forgotten where your books are.")] };
 }
