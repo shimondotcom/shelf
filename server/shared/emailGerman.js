@@ -345,7 +345,9 @@ const messages = {
   'Do you have "{title}" yet?': "Hast du \u201E{title}\u201C schon?",
   "If you've given {name} the book, mark it as lent on your Lending page, so you both know who has it and when it's due back.": "Wenn du {name} das Buch gegeben hast, markiere es auf der Seite \u201EAusleihen\u201C als verliehen, damit ihr beide wisst, wer es hat und wann es zur\xFCck sein soll.",
   "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "Wenn du {title} von {name} bekommen hast, gib das auf der Seite \u201EAusleihen\u201C an, damit ihr beide wisst, wer es hat und wann es zur\xFCck sein soll.",
-  "Not yet? Then there's nothing you need to do.": "Noch nicht? Dann musst du nichts tun."
+  "Not yet? Then there's nothing you need to do.": "Noch nicht? Dann musst du nichts tun.",
+  "{borrowerName} joined Shelf through your invite link. If you don't know them, you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "{borrowerName} ist \xFCber deinen Einladungslink zu Shelf gekommen. Wenn ihr euch nicht kennt, kannst du bei der Zusage um eine Kaution bitten. Die Karte wird nur belastet, wenn das Buch nie zur\xFCckkommt.",
+  "You said you don't know {borrowerName}, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "Du hast gesagt, dass du {borrowerName} nicht kennst, und kannst deshalb bei der Zusage um eine Kaution bitten. Die Karte wird nur belastet, wenn das Buch nie zur\xFCckkommt."
 };
 export {
   messages

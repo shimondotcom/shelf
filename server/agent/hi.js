@@ -470,4 +470,5 @@ export const HI = {
   "✓ I passed it on to {name}. I'll tell you what they say.": "✓ मैंने {name} तक पहुँचा दिया। जवाब आने पर बताऊँगा।",
   "✓ {name} said yes to your plan for {title}: {text}": "✓ {title} के लिए आपका सुझाव {name} को ठीक लगा: {text}",
   "📗 {name} said yes to {title}! I'll tell you how to get it as soon as I hear from them. Or tell me a time and place that suits you, and I'll pass it on.": "📗 {name} ने {title} के लिए हाँ कह दी! जैसे ही पता चलेगा, मैं बताऊँगा कि किताब कैसे मिलेगी। या अपने लिए ठीक समय और जगह बताएँ, मैं पहुँचा दूँगा।",
+  "You told me you don't know {name}. If you'd rather not share your address, you can meet instead.": "आपने मुझे बताया था कि आप {name} को नहीं जानते। अगर आप अपना पता नहीं देना चाहते, तो इसके बजाय मिल सकते हैं।",
 };

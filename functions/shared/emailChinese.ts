@@ -360,4 +360,6 @@ export const messages = {
   "If you've given {name} the book, mark it as lent on your Lending page, so you both know who has it and when it's due back.": "如果你已经把书交给 {name}，请在“借阅”页面标记为已借出，这样你们俩都知道书在谁那里、什么时候该还。",
   "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "如果你已经从 {name} 那里拿到 {title}，请在“借阅”页面说一声，这样你们俩都知道书在谁那里、什么时候该还。",
   "Not yet? Then there's nothing you need to do.": "还没有？那就不用做什么。",
+  "{borrowerName} joined Shelf through your invite link. If you don't know them, you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "{borrowerName} 是通过你的邀请链接加入 Shelf 的。如果你不认识对方，同意时可以要求押金。只有书一直没有归还时，才会从对方的银行卡扣款。",
+  "You said you don't know {borrowerName}, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "你说过你不认识 {borrowerName}，所以同意时可以要求押金。只有书一直没有归还时，才会从对方的银行卡扣款。",
 };

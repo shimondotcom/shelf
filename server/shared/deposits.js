@@ -38,13 +38,25 @@ function parseAmount(value, currency) {
   }
   return { amount };
 }
-async function areFriends(entities, a, b) {
-  const [x, y] = [lower(a), lower(b)];
+async function howKnown(entities, lender, borrower) {
+  const [x, y] = [lower(lender), lower(borrower)];
   const [sent, received] = await Promise.all([
-    entities.Connection.filter({ requester_email: { $in: [x, a] }, status: "accepted" }),
-    entities.Connection.filter({ recipient_email: { $in: [x, a] }, status: "accepted" })
+    entities.Connection.filter({ requester_email: { $in: [x, lender] }, status: "accepted" }),
+    entities.Connection.filter({ recipient_email: { $in: [x, lender] }, status: "accepted" })
   ]);
-  return sent.some((c) => lower(c.recipient_email) === y) || received.some((c) => lower(c.requester_email) === y);
+  const between = [
+    ...sent.filter((c) => lower(c.recipient_email) === y).map((c) => c.via_link === "requester"),
+    ...received.filter((c) => lower(c.requester_email) === y).map((c) => c.via_link === "recipient")
+  ];
+  if (!between.length) return "stranger";
+  if (between.includes(false)) return "friend";
+  const [said] = await entities.KnownPerson.filter({ lender_email: x, borrower_email: y }, "-updated_date", 1);
+  return !said ? "unsure" : said.knows ? "friend" : "unknown";
+}
+async function sayKnown(entities, lender, borrower, knows) {
+  const pair = { lender_email: lower(lender), borrower_email: lower(borrower) };
+  const [said] = await entities.KnownPerson.filter(pair, "-updated_date", 1);
+  return said ? entities.KnownPerson.update(said.id, { knows }) : entities.KnownPerson.create({ ...pair, knows });
 }
 async function depositForRequest(entities, requestId) {
   const rows = await entities.Deposit.filter({ lending_request_id: requestId }, "-created_date", 1);
@@ -199,8 +211,8 @@ async function tellAdmin(api, subject, d) {
 async function askForDeposit(api, { request, book, lender, lenderEmail, lenderName, amount: typed }) {
   if (!depositsEnabled()) return { error: "Deposits are not turned on here.", status: 400 };
   const entities = api.asServiceRole.entities;
-  if (await areFriends(entities, lenderEmail, request.requester_email)) {
-    return { error: "Deposits are only for people who aren't your friends on Shelf.", status: 400 };
+  if (await howKnown(entities, lenderEmail, request.requester_email) === "friend") {
+    return { error: "Deposits are only for people you don't know.", status: 400 };
   }
   const currency = currencyFor(lender);
   const { amount, error } = parseAmount(typed, currency);
@@ -397,7 +409,6 @@ export {
   DEFAULT_LOAN_DAYS,
   OPEN,
   addDays,
-  areFriends,
   askForDeposit,
   charge,
   chargeDue,
@@ -409,6 +420,7 @@ export {
   depositUrl,
   depositsEnabled,
   finishCard,
+  howKnown,
   money,
   notifyDeposit,
   openDepositForBook,
@@ -416,6 +428,7 @@ export {
   releaseForBook,
   reportReturned,
   savedCard,
+  sayKnown,
   startCard,
   stillOut,
   useSavedCard,

@@ -25,7 +25,7 @@ import { loanHistory } from '../shared/history.js';
 import { learnRow, scrub } from './learn.js';
 import { REMEMBERED } from './memory.js';
 import { ownPlace, saveArea } from '../shared/area.js';
-import { areFriends, currencyFor, depositsEnabled, money } from '../shared/deposits.js';
+import { currencyFor, depositsEnabled, howKnown, money } from '../shared/deposits.js';
 
 setRegistry(handlers);
 const db = createEntities(admin);
@@ -246,10 +246,10 @@ export const shelfDeps = {
       db.Deposit.filter({ borrower_email: me, status: 'requested' }, '-created_date', 10),
       db.Deposit.filter({ lender_email: me, status: 'active' }, '-created_date', 10),
     ]);
-    const friends = await Promise.all(asked.map((r) => areFriends(db, me, r.requester_email)));
+    const known = await Promise.all(asked.map((r) => howKnown(db, me, r.requester_email)));
     return {
       currency: currencyFor(user),
-      requests: asked.filter((_, i) => !friends[i]).map((r) => ({ id: r.id, name: r.requester_name || 'the borrower', title: r.book_title })),
+      requests: asked.filter((_, i) => known[i] !== 'friend').map((r) => ({ id: r.id, name: r.requester_name || 'the borrower', title: r.book_title })),
       cards: cards.map((d) => ({ id: d.id, title: d.book_title, amount: money(d.amount, d.currency) })),
       out: out.map((d) => ({ id: d.id, title: d.book_title, name: d.borrower_name || 'the borrower' })),
     };

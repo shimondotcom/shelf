@@ -470,4 +470,5 @@ export const ZH = {
   "✓ I passed it on to {name}. I'll tell you what they say.": "✓ 我已转告 {name}。有答复我会告诉你。",
   "✓ {name} said yes to your plan for {title}: {text}": "✓ {name} 同意你关于《{title}》的安排：{text}",
   "📗 {name} said yes to {title}! I'll tell you how to get it as soon as I hear from them. Or tell me a time and place that suits you, and I'll pass it on.": "📗 {name} 同意借给你《{title}》！一有消息我就告诉你怎么拿书。你也可以告诉我方便的时间地点，我来转达。",
+  "You told me you don't know {name}. If you'd rather not share your address, you can meet instead.": "你告诉过我你不认识 {name}。如果不想透露地址，也可以改为见面。",
 };

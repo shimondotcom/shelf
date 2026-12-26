@@ -345,7 +345,9 @@ const messages = {
   'Do you have "{title}" yet?': 'Voc\xEA j\xE1 est\xE1 com "{title}"?',
   "If you've given {name} the book, mark it as lent on your Lending page, so you both know who has it and when it's due back.": "Se voc\xEA j\xE1 entregou o livro para {name}, marque como emprestado na sua p\xE1gina de Empr\xE9stimos, para voc\xEAs dois saberem com quem ele est\xE1 e quando deve voltar.",
   "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "Se voc\xEA j\xE1 pegou {title} com {name}, avise na sua p\xE1gina de Empr\xE9stimos, para voc\xEAs dois saberem com quem ele est\xE1 e quando deve voltar.",
-  "Not yet? Then there's nothing you need to do.": "Ainda n\xE3o? Ent\xE3o n\xE3o precisa fazer nada."
+  "Not yet? Then there's nothing you need to do.": "Ainda n\xE3o? Ent\xE3o n\xE3o precisa fazer nada.",
+  "{borrowerName} joined Shelf through your invite link. If you don't know them, you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "{borrowerName} entrou no Shelf com seu link de convite. Se voc\xEAs n\xE3o se conhecem, voc\xEA pode pedir uma cau\xE7\xE3o ao aprovar. O cart\xE3o s\xF3 \xE9 cobrado se o livro nunca voltar.",
+  "You said you don't know {borrowerName}, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "Voc\xEA disse que n\xE3o conhece {borrowerName}, ent\xE3o pode pedir uma cau\xE7\xE3o ao aprovar. O cart\xE3o s\xF3 \xE9 cobrado se o livro nunca voltar."
 };
 export {
   messages

@@ -27,6 +27,7 @@ import { titlesAgree } from './conversation.js';
 import { say } from './lang.js';
 import { warm } from './cheer.js';
 import { askHow } from './handover.js';
+import { firstAsk } from './know.js';
 
 export const TASKS = ['lend', 'got_back', 'gave_back', 'give_time', 'ask_time', 'remind', 'approve', 'decline', 'remove', 'hide', 'show'];
 
@@ -229,6 +230,9 @@ export async function answerTask(user, answer, deps, before) {
   const { asked: { kind }, book, to, date, vars } = task;
   let r;
   try {
+    // Someone who only came through their invite link: do they know them?
+    const first = kind === 'approve' && book.request_id ? await firstAsk(user, book.request_id, deps, state) : null;
+    if (first) return first;
     r = await deps.doTask(user, kind, { book, to, date }) || {};
   } catch (e) {
     console.error('agent task', kind, e.message);

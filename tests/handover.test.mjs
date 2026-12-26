@@ -46,7 +46,7 @@ const { forgetOldPlans, planText } = await import('../server/shared/handover.js'
 
 const ADDRESS = '5 Oak Street, by the door. The code is 1234#';
 const none = { intent: 'other', topic: '', title: '', author: '', person: '', how: '', details: '' };
-const REQUEST = { id: 'r1', role: 'lender', title: 'Six Days: A History', who: 'Adam Levi', phone: '+972500000000', stranger: false, plan: null };
+const REQUEST = { id: 'r1', role: 'lender', title: 'Six Days: A History', who: 'Ethan Levi', phone: '+972500000000', stranger: false, plan: null };
 
 function chat({ open = [REQUEST], pending = [], fails = 0 } = {}) {
   let state = {};
@@ -76,12 +76,12 @@ function chat({ open = [REQUEST], pending = [], fails = 0 } = {}) {
 
 test('leaving it for pickup: asked, shown, sent after a yes, and never kept', async () => {
   const c = chat();
-  assert.match(await c.tap('hand:pickup:r1'), /^Where can Adam Levi pick up Six Days\?/);
+  assert.match(await c.tap('hand:pickup:r1'), /^Where can Ethan Levi pick up Six Days\?/);
   const shown = await c.send(ADDRESS);
   assert.ok(shown.includes(`\n\n${ADDRESS}\n\n`), shown);
-  assert.match(shown, /^Shall I send this to Adam Levi, about Six Days\?/);
+  assert.match(shown, /^Shall I send this to Ethan Levi, about Six Days\?/);
   assert.deepEqual(c.done, []);
-  assert.match(await c.send('yes'), /^✓ I told Adam Levi where to pick up Six Days\./);
+  assert.match(await c.send('yes'), /^✓ I told Ethan Levi where to pick up Six Days\./);
   assert.deepEqual(c.done, [['r1', 'pickup', ADDRESS, true]]);
   assert.doesNotMatch(JSON.stringify([c.recorded, c.state(), c.read]), /Oak|1234/);
   assert.equal(c.recorded.length, 3);
@@ -116,7 +116,7 @@ test('the place they used last time is offered, and still needs a yes', async ()
   assert.match(await c.send('12 Elm Road'), /remember it for next time/);
   await c.send('yes');
   assert.deepEqual(c.done.pop(), ['r1', 'pickup', '12 Elm Road', true]);
-  assert.match(await c.send("tell Adam it's by my door", {}, { intent: 'handover', how: 'pickup', details: "It's by my door" }), /delete my copy/);
+  assert.match(await c.send("tell Ethan it's by my door", {}, { intent: 'handover', how: 'pickup', details: "It's by my door" }), /delete my copy/);
   await c.send('yes');
   assert.equal(c.done.pop()[3], false); // doesn't replace a full address
   assert.match(await c.send('forget my address', {}, { intent: 'forget_address' }), /forgotten your pickup address/);
@@ -144,11 +144,11 @@ test('a location shared as the answer is passed on, not saved as their area', as
 
 test('in their own words, and only to the person they named', async () => {
   const c = chat({ open: [REQUEST, { ...REQUEST, id: 'r2', who: 'Noa', title: 'Dune' }] });
-  assert.match(await c.send('tell Adam it is by my door', {}, { intent: 'handover', how: 'pickup', person: 'Adam', details: "It's by my door" }), /to Adam Levi, about Six Days/);
+  assert.match(await c.send('tell Ethan it is by my door', {}, { intent: 'handover', how: 'pickup', person: 'Ethan', details: "It's by my door" }), /to Ethan Levi, about Six Days/);
   await c.send('no');
   await c.send('no');
   assert.match(await c.send('tell Sam to come over', {}, { intent: 'handover', how: 'pickup', person: 'Sam', details: ADDRESS }), /don't see a book/);
-  assert.match(await c.send('help coordinate', {}, { intent: 'handover' }), /^Which one\?\n1\. Six Days \(Adam Levi\)\n2\. Dune \(Noa\)/);
+  assert.match(await c.send('help coordinate', {}, { intent: 'handover' }), /^Which one\?\n1\. Six Days \(Ethan Levi\)\n2\. Dune \(Noa\)/);
   const how = await c.send('2');
   assert.deepEqual(how.buttons.map((b) => b.id), ['hand:pickup:r2', 'hand:meet:r2', 'lend:handover:r2']);
   assert.doesNotMatch(JSON.stringify(c.recorded), /Oak/);
@@ -160,14 +160,14 @@ test('"can you arrange?" is about the book they just said yes to, and they can p
   const c = chat({ open: [old, { ...REQUEST, at: at(2) }] });
   const ask = () => c.send('can you arrange?', {}, { intent: 'handover' });
   const first = await ask();
-  assert.match(first.text, /^How should Adam Levi get "Six Days"\?[^]*another book, tell me which/);
+  assert.match(first.text, /^How should Ethan Levi get "Six Days"\?[^]*another book, tell me which/);
   assert.equal(first.buttons[0].id, 'hand:pickup:r1');
-  assert.match(await c.send('the other one'), /^Which one\?\n1\. Six Days \(Adam Levi\)\n2\. Dune \(Noa Bar\)/);
+  assert.match(await c.send('the other one'), /^Which one\?\n1\. Six Days \(Ethan Levi\)\n2\. Dune \(Noa Bar\)/);
   assert.match(await c.send('Dune'), /^Noa Bar hasn't told me yet/);
   await ask();
   assert.match(await c.send('Dune'), /^Noa Bar hasn't told me yet/);
   await ask();
-  assert.match(await c.tap('hand:pickup:r1'), /^Where can Adam Levi pick up Six Days/);
+  assert.match(await c.tap('hand:pickup:r1'), /^Where can Ethan Levi pick up Six Days/);
   const both = chat({ open: [{ ...old, at: at(1) }, { ...REQUEST, at: at(2) }] });
   assert.match(await both.send('can you arrange?', {}, { intent: 'handover' }), /^Which one\?/);
 });
@@ -177,17 +177,17 @@ test('a request whose book was already lent and returned is not offered', async 
   const { taskDeps } = await import('../server/agent/taskDeps.js');
   const { createClientFromRequest } = await import('../server/client.js');
   const deps = taskDeps(createClientFromRequest(new Request('https://shelf.is')).asServiceRole.entities);
-  const open = async () => (await deps.openHandovers({ id: 'u2', email: 'adam@example.com' })).length;
+  const open = async () => (await deps.openHandovers({ id: 'u2', email: 'ethan@example.com' })).length;
   assert.equal(await open(), 1);
-  tables.lending_history = [{ id: 'h0', book_id: 'b1', borrower_email: 'adam@example.com', created_date: '2020-01-01T00:00:00Z', status: 'returned' }];
+  tables.lending_history = [{ id: 'h0', book_id: 'b1', borrower_email: 'ethan@example.com', created_date: '2020-01-01T00:00:00Z', status: 'returned' }];
   assert.equal(await open(), 1); // an earlier loan of the same book
-  tables.lending_history.push({ id: 'h1', book_id: 'b1', borrower_email: 'Adam@example.com', created_date: new Date(Date.now() + 1000).toISOString(), status: 'returned_late' });
+  tables.lending_history.push({ id: 'h1', book_id: 'b1', borrower_email: 'Ethan@example.com', created_date: new Date(Date.now() + 1000).toISOString(), status: 'returned_late' });
   assert.equal(await open(), 0);
 });
 
 test('a request still waiting for a yes is answered first', async () => {
-  const c = chat({ open: [], pending: [{ id: 'r9', book_id: 'b9', title: 'Dune', name: 'Adam', status: 'pending', due: '' }] });
-  assert.match(await c.send('he can pick it up', {}, { intent: 'handover', how: 'pickup' }), /^Tell Adam yes/);
+  const c = chat({ open: [], pending: [{ id: 'r9', book_id: 'b9', title: 'Dune', name: 'Ethan', status: 'pending', due: '' }] });
+  assert.match(await c.send('he can pick it up', {}, { intent: 'handover', how: 'pickup' }), /^Tell Ethan yes/);
   assert.equal((await c.send('yes')).template.kind, 'handover');
   assert.deepEqual(c.done, [['approve', 'r9']]);
 });
@@ -233,21 +233,21 @@ const seed = () => {
   for (const k of Object.keys(tables)) delete tables[k];
   const user = (id, email, full_name) => ({ id, email, full_name, extra: {} });
   Object.assign(tables, {
-    users: [user('u1', 'lender@example.com', 'Shimon'), user('u2', 'adam@example.com', 'Adam Levi'), user('u3', 'other@example.com', 'Eve')],
+    users: [user('u1', 'lender@example.com', 'Shimon'), user('u2', 'ethan@example.com', 'Ethan Levi'), user('u3', 'other@example.com', 'Eve')],
     books: [{ id: 'b1', title: 'Six Days', status: 'available', owner_email: 'lender@example.com', owner_name: 'Shimon', extra: {} }],
-    lending_requests: [{ id: 'r1', book_id: 'b1', book_title: 'Six Days', owner_email: 'lender@example.com', owner_name: 'Shimon', requester_email: 'adam@example.com', requester_name: 'Adam Levi', status: 'approved', created_date: new Date().toISOString(), extra: {} }],
+    lending_requests: [{ id: 'r1', book_id: 'b1', book_title: 'Six Days', owner_email: 'lender@example.com', owner_name: 'Shimon', requester_email: 'ethan@example.com', requester_name: 'Ethan Levi', status: 'approved', created_date: new Date().toISOString(), extra: {} }],
     whatsapp_links: [{ id: 'l2', phone: '+972500000002', user_id: 'u2' }],
-    whatsapp_contacts: [{ id: 'c2', address: 'whatsapp:+972500000002', sender: 'whatsapp:+1', user_email: 'adam@example.com', last_inbound_at: new Date().toISOString() }],
+    whatsapp_contacts: [{ id: 'c2', address: 'whatsapp:+972500000002', sender: 'whatsapp:+1', user_email: 'ethan@example.com', last_inbound_at: new Date().toISOString() }],
   });
 };
 const as = (email) => (name, body) => invokeFunction(name, body, { actorEmail: email }).then((r) => r.data, (e) => e.status);
-const [lender, adam, eve] = ['lender@example.com', 'adam@example.com', 'other@example.com'].map(as);
+const [lender, ethan, eve] = ['lender@example.com', 'ethan@example.com', 'other@example.com'].map(as);
 const plan = () => tables.lending_requests[0].extra.handover;
 
 test('only the two people in the loan can arrange it, each on their own side', async () => {
   seed();
   assert.equal(await eve('arrangeHandover', { request_id: 'r1', action: 'meet', text: 'x' }), 404);
-  assert.equal(await adam('arrangeHandover', { request_id: 'r1', action: 'pickup', text: 'x' }), 404);
+  assert.equal(await ethan('arrangeHandover', { request_id: 'r1', action: 'pickup', text: 'x' }), 404);
   assert.equal(await lender('arrangeHandover', { request_id: 'r1', action: 'pickup', text: ' \n ' }), 400);
   assert.equal(plan(), undefined);
 });
@@ -262,15 +262,15 @@ test('the address reaches the borrower on WhatsApp only, and is deleted at picku
   assert.doesNotMatch(JSON.stringify([emails, tables.notifications, tables.whatsapp_alerts]), /Oak|1234/);
 
   assert.equal(await eve('respondLendingRequest', { request_id: 'r1', action: 'handover' }), 403);
-  assert.equal(await adam('respondLendingRequest', { request_id: 'r1', action: 'reject' }), 403);
-  const got = await adam('respondLendingRequest', { request_id: 'r1', action: 'handover' });
+  assert.equal(await ethan('respondLendingRequest', { request_id: 'r1', action: 'reject' }), 403);
+  const got = await ethan('respondLendingRequest', { request_id: 'r1', action: 'handover' });
   assert.equal(got.status, 'lent');
   assert.equal(got.book, undefined);
   assert.equal(tables.books[0].status, 'checked_out');
-  assert.equal(tables.books[0].borrower_email, 'adam@example.com');
+  assert.equal(tables.books[0].borrower_email, 'ethan@example.com');
   assert.equal(plan(), null);
   assert.doesNotMatch(JSON.stringify(tables), /Oak/);
-  assert.equal(await adam('respondLendingRequest', { request_id: 'r1', action: 'handover' }), 403);
+  assert.equal(await ethan('respondLendingRequest', { request_id: 'r1', action: 'handover' }), 403);
 });
 
 test('the pickup place is remembered for its owner only, when they want it, until they delete it', async () => {
@@ -283,9 +283,9 @@ test('the pickup place is remembered for its owner only, when they want it, unti
   const { createClientFromRequest } = await import('../server/client.js');
   const deps = taskDeps(createClientFromRequest(new Request('https://shelf.is')).asServiceRole.entities);
   assert.equal((await deps.openHandovers(tables.users[0]))[0].place, ADDRESS);
-  await adam('arrangeHandover', { request_id: 'r1', action: 'meet', text: 'Sunday', remember: true });
+  await ethan('arrangeHandover', { request_id: 'r1', action: 'meet', text: 'Sunday', remember: true });
   assert.equal(place(1), undefined);
-  await adam('arrangeHandover', { action: 'forget' });
+  await ethan('arrangeHandover', { action: 'forget' });
   assert.equal(place(0).text, ADDRESS);
   await lender('arrangeHandover', { action: 'forget' });
   assert.equal(place(0), null);
@@ -300,11 +300,11 @@ test('a day after their last message, WhatsApp gets a button instead of the addr
 
 test('meeting: one suggests, the other agrees, and cancelling deletes it', async () => {
   seed();
-  await adam('arrangeHandover', { request_id: 'r1', action: 'meet', text: 'Sunday at 6' });
-  assert.equal(await adam('arrangeHandover', { request_id: 'r1', action: 'agree' }), 409); // not to his own
+  await ethan('arrangeHandover', { request_id: 'r1', action: 'meet', text: 'Sunday at 6' });
+  assert.equal(await ethan('arrangeHandover', { request_id: 'r1', action: 'agree' }), 409); // not to his own
   assert.equal((await lender('arrangeHandover', { request_id: 'r1', action: 'agree' })).handover.agreed, true);
   assert.match(texts.at(-1).Body, /Shimon said yes to your plan for Six Days: Sunday at 6$/);
-  assert.ok((await adam('arrangeHandover', { request_id: 'r1', action: 'not_yet' })).handover);
+  assert.ok((await ethan('arrangeHandover', { request_id: 'r1', action: 'not_yet' })).handover);
   assert.ok(tables.lending_requests[0].extra.handover_checks.not_yet);
   await lender('respondLendingRequest', { request_id: 'r1', action: 'reject' });
   assert.equal(plan(), null);
@@ -314,15 +314,15 @@ test('nothing arranged: the borrower can still say they have it, but that makes 
   for (const arranged of [false, true]) {
     seed();
     if (arranged) await lender('arrangeHandover', { request_id: 'r1', action: 'pickup', text: ADDRESS });
-    assert.equal((await adam('respondLendingRequest', { request_id: 'r1', action: 'handover' })).status, 'lent');
+    assert.equal((await ethan('respondLendingRequest', { request_id: 'r1', action: 'handover' })).status, 'lent');
     assert.equal((tables.connections || []).length, arranged ? 1 : 0);
   }
 });
 
 test('it can go back and forth only so often', async () => {
   seed();
-  for (let i = 0; i < 12; i++) await adam('arrangeHandover', { request_id: 'r1', action: 'meet', text: `day ${i}` });
-  assert.equal(await adam('arrangeHandover', { request_id: 'r1', action: 'meet', text: 'again' }), 429);
+  for (let i = 0; i < 12; i++) await ethan('arrangeHandover', { request_id: 'r1', action: 'meet', text: `day ${i}` });
+  assert.equal(await ethan('arrangeHandover', { request_id: 'r1', action: 'meet', text: 'again' }), 429);
 });
 
 test('plans and drafts nobody finished are deleted', async () => {

@@ -47,7 +47,7 @@ export default function Terms() {
         </Section>
 
         <Section title={t("Deposits")}>
-          <p>{t("When you borrow from someone who isn't your friend on Shelf, they can ask for a deposit. You save a card with Stripe and nothing is charged at that point. The amount is shown before you save the card, and it is the most we can charge for that loan.")}</p>
+          <p>{t("When you borrow a book, the lender can ask for a deposit if you aren't friends on Shelf, or if you became friends through their invite link. You save a card with Stripe and nothing is charged at that point. The amount is shown before you save the card, and it is the most we can charge for that loan.")}</p>
           <p>{t("If the lender reports, at least 14 days after the due date, that the book never came back, we tell you and give you 7 days to return it or answer. If you say you returned it, a person at Shelf decides. Otherwise we charge the deposit and use it to order the lender a replacement copy. Lenders receive a copy, not money, and if we can't find one at that price we will agree on something else with them.")}</p>
         </Section>
 

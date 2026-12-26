@@ -43,7 +43,7 @@ const FAQ = [
 ];
 
 // Shown only where deposits are switched on (DEPOSITS_ENABLED).
-const DEPOSIT_FAQ = { q: t("Can I lend to people I don't know?"), a: t("Yes, to people in your lending groups. You can ask for a deposit when you approve the loan. They save a card, and nothing is charged unless the book never comes back. If that happens, we use the deposit to get you a replacement copy. Friends never pay a deposit.") };
+const DEPOSIT_FAQ = { q: t("Can I lend to people I don't know?"), a: t("Yes, to people in your lending groups and people who joined with your invite link. You can ask for a deposit when you approve the loan. They save a card, and nothing is charged unless the book never comes back. If that happens, we use the deposit to get you a replacement copy. Friends you know never pay a deposit.") };
 
 // Only while Shelf is invite-only (INVITE_ONLY_SINCE).
 const INVITE_FAQ = { q: t("How do I join?"), a: t("Shelf is invite-only for now. A friend's invite link, or the link of a lending group, lets you in right away. Without one, text Dewey or sign up here, and you're on the waitlist.") };

@@ -11,12 +11,12 @@ import { setWeeklyList, weeklyListCommand } from './newBooks.js';
 import { readLanguage } from './language.js';
 import { toEnglish } from './words.js';
 import { userLang } from '../shared/emailLanguage.js';
-import { CURRENCIES, currencyFor, money } from '../shared/deposits.js';
+import { CURRENCIES, currencyFor, depositsEnabled, howKnown, money } from '../shared/deposits.js';
 import { signInLink } from './identity.js';
 import { availableBooks, leaveGroup } from '../shared/invites.js';
 import { hasLeft, onlyAdmin } from './invite.js';
 import { askForBooks, booksToBorrow } from './groupBooks.js';
-import { publicName } from '../shared/groups.js';
+import { normEmail, publicName } from '../shared/groups.js';
 
 const STOP = /^(stop|stop all|stop alerts|unsubscribe|עצור|עצרו|הסר|הסירו|די)[.!]*$/i;
 const START = /^(start|start alerts|unstop|התחל|התחילו)[.!]*$/i;
@@ -309,6 +309,9 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
   const { action, requestId } = button;
   const request = await entities.LendingRequest.get(requestId).catch(() => null);
   if (!request) return [say(contact.lang, 'I can\'t find that request anymore.')];
+  // Someone who only came through their invite link: know.js asks about them first.
+  if (action === 'approve' && request.status === 'pending' && normEmail(request.owner_email) === normEmail(user.email) && depositsEnabled()
+    && ['unsure', 'unknown'].includes(await howKnown(entities, user.email, request.requester_email))) return null;
   try {
     // respondLendingRequest checks that this person owns the book.
     // "Ask for a deposit" is an approval with the usual amount.

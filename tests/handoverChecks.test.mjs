@@ -82,11 +82,11 @@ const seed = ({ whatsapp = true, handover = plan('pickup', '5 Oak Street, code 1
   for (const k of Object.keys(tables)) delete tables[k];
   const ago = new Date(Date.now() - DAY).toISOString();
   Object.assign(tables, {
-    users: [{ id: 'u1', email: 'lender@example.com', full_name: 'Shimon', extra: {} }, { id: 'u2', email: 'adam@example.com', full_name: 'Adam Levi', extra: {} }],
+    users: [{ id: 'u1', email: 'lender@example.com', full_name: 'Shimon', extra: {} }, { id: 'u2', email: 'ethan@example.com', full_name: 'Ethan Levi', extra: {} }],
     books: [{ id: 'b1', title: 'Six Days', status: 'available', owner_email: 'lender@example.com', extra: {} }],
-    lending_requests: [{ id: 'r1', book_id: 'b1', book_title: 'Six Days', owner_email: 'lender@example.com', owner_name: 'Shimon', requester_email: 'adam@example.com', requester_name: 'Adam Levi', status: 'approved', created_date: ago, updated_date: ago, extra: { approved_at: ago, handover: { ...handover, at: ago } } }],
+    lending_requests: [{ id: 'r1', book_id: 'b1', book_title: 'Six Days', owner_email: 'lender@example.com', owner_name: 'Shimon', requester_email: 'ethan@example.com', requester_name: 'Ethan Levi', status: 'approved', created_date: ago, updated_date: ago, extra: { approved_at: ago, handover: { ...handover, at: ago } } }],
     whatsapp_links: whatsapp ? [{ id: 'l2', phone: '+972500000002', user_id: 'u2' }] : [],
-    whatsapp_contacts: whatsapp ? [{ id: 'c2', address: 'whatsapp:+972500000002', sender: 'whatsapp:+1', user_email: 'adam@example.com', last_inbound_at: new Date().toISOString() }] : [],
+    whatsapp_contacts: whatsapp ? [{ id: 'c2', address: 'whatsapp:+972500000002', sender: 'whatsapp:+1', user_email: 'ethan@example.com', last_inbound_at: new Date().toISOString() }] : [],
   });
 };
 const run = () => invokeFunction('sendHandoverChecks', {}).then((r) => r.data);
@@ -106,7 +106,7 @@ test('asked on WhatsApp, not by email too, and only once', async () => {
 test('without WhatsApp it is an email, with no address in it', async () => {
   seed({ whatsapp: false });
   await run();
-  assert.deepEqual(emails.map((e) => e.to), ['adam@example.com']);
+  assert.deepEqual(emails.map((e) => e.to), ['ethan@example.com']);
   assert.match(emails[0].subject, /Do you have "Six Days" yet\?/);
   assert.doesNotMatch(JSON.stringify(emails), /Oak|1234/);
 });
@@ -116,7 +116,7 @@ test('nobody is asked about a book that is already lent', async () => {
   tables.books[0].status = 'checked_out';
   assert.equal((await run()).asked, 0);
   seed();
-  tables.lending_history = [{ id: 'h', book_id: 'b1', borrower_email: 'adam@example.com', created_date: new Date().toISOString(), status: 'returned' }];
+  tables.lending_history = [{ id: 'h', book_id: 'b1', borrower_email: 'ethan@example.com', created_date: new Date().toISOString(), status: 'returned' }];
   assert.equal((await run()).asked, 0);
   assert.equal(texts.length + emails.length, 0);
 });

@@ -8,7 +8,7 @@
 //
 // deps:
 //   depositState(user)                  -> { requests: [{ id, name, title }], cards: [{ id, title, amount }], out: [{ id, name, title }], currency }
-//                                          or null when deposits are off. requests: from people who aren't friends.
+//                                          or null when deposits are off. requests: from people they may not know (howKnown).
 //   askDeposit(user, requestId, amount) -> approves with a deposit
 //   signInLink(user, next)
 

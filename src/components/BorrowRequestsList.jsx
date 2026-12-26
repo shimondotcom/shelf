@@ -22,10 +22,13 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
   const [loading, setLoading] = useState(pendingCount > 0 && !isRemembered("borrow-requests"));
   const [actingId, setActingId] = useState(null);
   const [decliningRequest, setDecliningRequest] = useState(null);
-  // Deposits, for requests from people who aren't friends. null while loading or when off.
+  // Deposits, for requests from people the owner may not know. null while loading or when off.
+  // `known` says by request how well they know who is asking (howKnown in functions/shared/deposits.ts).
   const [deposits, setDeposits] = useState(null);
   // Everyone they're friends with, null while loading.
   const [friends, setFriends] = useState(null);
+  // Requests where they just said whether they know the person, so they can change it.
+  const [answered, setAnswered] = useState({});
   const [askingId, setAskingId] = useState(null);
   const [amount, setAmount] = useState("");
   // Rows opened or closed by hand on a phone, by request id.
@@ -50,7 +53,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
       if (!res.data.enabled) return;
       setDeposits({
         terms: res.data.terms,
-        friends: known,
+        known: res.data.known,
         byRequest: Object.fromEntries(res.data.deposits.filter((d) => d.role === "lender").map((d) => [d.lending_request_id, d])),
       });
     } catch (e) {
@@ -72,6 +75,24 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
       console.error("Failed to load borrow requests", e);
     } finally {
       setLoading(false);
+    }
+  };
+
+  // "Do you know them?", about someone who came through the owner's invite link.
+  const setKnown = (request, known) => setDeposits((d) => ({
+    ...d,
+    known: { ...d.known, ...Object.fromEntries(requests.filter((r) => (r.requester_email || "").toLowerCase() === (request.requester_email || "").toLowerCase()).map((r) => [r.id, known])) },
+  }));
+  const answerKnow = async (request, knows) => {
+    setActingId(request.id);
+    try {
+      const { data } = await api.functions.invoke("respondLendingRequest", { request_id: request.id, action: "know", knows });
+      setKnown(request, data.known);
+      setAnswered((all) => ({ ...all, [request.id]: true }));
+    } catch (e) {
+      alert(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
+    } finally {
+      setActingId(null);
     }
   };
 
@@ -129,7 +150,10 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
         const found = deposits?.byRequest[r.id];
         const deposit = found?.status === "cancelled" ? null : found;
         const waitingForCard = deposit?.status === "requested";
-        const canAsk = r.status === "pending" && deposits && !deposits.friends.has((r.requester_email || "").toLowerCase());
+        const known = deposits?.known[r.id];
+        const pending = r.status === "pending";
+        const askKnow = pending && known === "unsure";
+        const canAsk = pending && ["stranger", "unknown"].includes(known);
         const open = toggled[r.id] ?? (!title && r.status === "pending");
         const name = personName(r.requester_name, r.requester_email);
         return (
@@ -189,6 +213,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                 request={r}
                 role="lender"
                 name={name}
+                unknown={known === "unknown"}
                 stranger={!!friends && !friends.has((r.requester_email || "").toLowerCase())}
                 onChange={(handover) => setRequests((all) => all.map((x) => (x.id === r.id ? { ...x, handover } : x)))}
               />
@@ -199,8 +224,23 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
               </p>
             )}
             {r.notes && <p className="text-xs text-muted-foreground mt-1 italic">"{r.notes}"</p>}
+            {askKnow && (
+              <div className="mt-3 rounded-xl bg-muted/50 p-3 space-y-2">
+                <p className="text-sm">{t("Do you know {name}? They joined Shelf with your invite link. If not, you can ask for a deposit. Only you see your answer.", { name })}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" onClick={() => answerKnow(r, true)} disabled={actingId === r.id}>{t("Yes, I know them")}</Button>
+                  <Button size="sm" variant="outline" onClick={() => answerKnow(r, false)} disabled={actingId === r.id}>{t("No, I don't")}</Button>
+                </div>
+              </div>
+            )}
+            {pending && (known === "unknown" || (known === "friend" && answered[r.id])) && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                {known === "unknown" ? t("You said you don't know {name}. Only you see this.", { name }) : t("You said you know {name}.", { name })}{" "}
+                <button type="button" className="underline" onClick={() => setKnown(r, "unsure")}>{t("Change answer")}</button>
+              </p>
+            )}
             <div className="flex flex-wrap gap-2 mt-3">
-              {r.status === "pending" ? (
+              {askKnow ? null : pending ? (
                 <Button
                   size="sm"
                   onClick={() => respond(r, "approve")}
@@ -268,7 +308,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                 onSubmit={(e) => { e.preventDefault(); respond(r, "approve", { deposit: Number(amount) }); }}
               >
                 <p className="text-xs text-muted-foreground">
-                  {t("You aren't friends with {name} yet. They save a card before you hand the book over, and it's charged only if the book never comes back.", { name })}
+                  {t("{name} saves a card before you hand the book over, and it's charged only if the book never comes back.", { name })}
                 </p>
                 <div className="flex items-center gap-2">
                   <span className="text-sm">{deposits.terms.symbol}</span>

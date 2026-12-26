@@ -44,6 +44,7 @@ import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { readAnswer } from '../shared/requestAnswers.js';
 import { TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
 import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, nothingToHandOver, readHand, startHandover } from './handover.js';
+import { answerKnow, handleKnowButton, knowButton, readKnow } from './know.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
 import { readCommand, handleCommand, inviteNudge, waitlistReply } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
@@ -665,6 +666,19 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (handTap || handSaid) {
     const user = { ...who, lang: handSaid?.lang || spoke };
     const r = handTap ? await handleHandButton(user, handTap, deps, state) : await answerHand(user, handSaid, hand, deps, state);
+    await deps.saveState(who, { ...r.state, lang: user.lang, updated_at: new Date().toISOString() });
+    if (deps.record) await deps.record(user, { kind: r.kind, text: r.words, voice: !!audio });
+    return { replies: r.replies };
+  }
+  // "Do you know Sam?", before a yes to someone who came through their invite link (know.js).
+  const know = state.know;
+  state.know = null;
+  const knowTap = deps.asker ? knowButton(payload) : null;
+  const knowKnown = know && !payload && !images.length ? toEnglish(said, spoke) : null;
+  const knowSaid = knowTap || !know || !deps.asker || payload || images.length ? null : readKnow(knowKnown?.text || said, know);
+  if (knowTap || knowSaid) {
+    const user = { ...who, lang: knowKnown?.lang || spoke };
+    const r = knowTap ? await handleKnowButton(user, knowTap, deps, state) : await answerKnow(user, knowSaid, know, deps, state);
     await deps.saveState(who, { ...r.state, lang: user.lang, updated_at: new Date().toISOString() });
     if (deps.record) await deps.record(user, { kind: r.kind, text: r.words, voice: !!audio });
     return { replies: r.replies };

@@ -180,6 +180,7 @@ async function connectionsOf(entities, email) {
     return {
       id: c.id,
       status: c.status,
+      requester_email: c.requester_email,
       email: mine ? c.recipient_email : c.requester_email,
       name: mine ? c.recipient_name : c.requester_name
     };
@@ -221,12 +222,13 @@ async function joinByCode(entities, user, code, { askArea = false } = {}) {
     }
     if (existing?.status === "accepted") return { ...result, already: true };
     if (askArea && !known) return { kind: "ask_area", name };
-    const connection = existing ? await entities.Connection.update(existing.id, { status: "accepted" }) : await entities.Connection.create({
+    const connection = existing ? await entities.Connection.update(existing.id, { status: "accepted", ...sameEmail(existing.requester_email, user.email) && { via_link: "recipient" } }) : await entities.Connection.create({
       requester_email: inviter.email,
       requester_name: inviter.full_name,
       recipient_email: user.email,
       recipient_name: user.full_name,
-      status: "accepted"
+      status: "accepted",
+      via_link: "requester"
     });
     await entities.Notification.create({
       recipient_email: inviter.email,
