@@ -1006,6 +1006,8 @@ export const messages = {
   "Lending, borrowing and photo scans with Dewey are free. The free plan includes one lending group you run. Shelf Plus ($4 a month or $36 a year) lets you run as many groups as you like on shelf.is and pays for hosting it. These plans are only for the hosted site: if you run your own copy of the open source code, it is free and unlimited. We don't sell your data.": "Prestar, pedir prestado y escanear fotos con Dewey es gratis. El plan gratis incluye un grupo de préstamo que administres. Shelf Plus ($4 al mes o $36 al año) te permite administrar todos los grupos que quieras en shelf.is y paga su alojamiento. Estos planes son solo para el sitio alojado: si usas tu propia copia del código abierto, es gratis y sin límites. No vendemos tus datos.",
   "That's {limit} photos today, which is Shelf's daily limit. Try again tomorrow.": "Ya van {limit} fotos hoy, el límite diario de Shelf. Inténtalo de nuevo mañana.",
   "Reading now": "Leyendo ahora",
+  "Waiting for your answer": "Esperando tu respuesta",
+  "Approved, not lent yet": "Aprobado, sin entregar todavía",
   "Page you're on": "Página en la que vas",
   "Pages in the book": "Páginas del libro",
   "Stop keeping track": "Dejar de seguir",

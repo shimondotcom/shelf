@@ -1006,6 +1006,8 @@ export const messages = {
   "Lending, borrowing and photo scans with Dewey are free. The free plan includes one lending group you run. Shelf Plus ($4 a month or $36 a year) lets you run as many groups as you like on shelf.is and pays for hosting it. These plans are only for the hosted site: if you run your own copy of the open source code, it is free and unlimited. We don't sell your data.": "उधार देना, लेना और ड्यूई के साथ फ़ोटो स्कैन मुफ़्त है। मुफ़्त प्लान में आपका चलाया एक उधार समूह शामिल है। Shelf Plus ($4 प्रति माह या $36 प्रति वर्ष) से आप shelf.is पर जितने चाहें उतने समूह चला सकते हैं, और इससे होस्टिंग का खर्च निकलता है। ये प्लान सिर्फ़ होस्ट की गई साइट के लिए हैं: अगर आप ओपन सोर्स कोड की अपनी प्रति चलाते हैं, तो वह मुफ़्त और असीमित है। हम आपका डेटा नहीं बेचते।",
   "That's {limit} photos today, which is Shelf's daily limit. Try again tomorrow.": "आज {limit} फ़ोटो हो गईं, जो Shelf की रोज़ की सीमा है। कल फिर कोशिश करें।",
   "Reading now": "अभी पढ़ रहे हैं",
+  "Waiting for your answer": "आपके जवाब का इंतज़ार है",
+  "Approved, not lent yet": "मंज़ूर, अभी सौंपी नहीं गई",
   "Page you're on": "आप किस पेज पर हैं",
   "Pages in the book": "किताब के कुल पेज",
   "Stop keeping track": "हिसाब रखना बंद करें",

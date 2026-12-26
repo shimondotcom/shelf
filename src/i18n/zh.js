@@ -1006,6 +1006,8 @@ export const messages = {
   "Lending, borrowing and photo scans with Dewey are free. The free plan includes one lending group you run. Shelf Plus ($4 a month or $36 a year) lets you run as many groups as you like on shelf.is and pays for hosting it. These plans are only for the hosted site: if you run your own copy of the open source code, it is free and unlimited. We don't sell your data.": "借书、借出和用 Dewey 扫描照片都是免费的。免费版包含一个由你管理的借阅群组。Shelf Plus（每月 $4 或每年 $36）让你在 shelf.is 上管理任意数量的群组，并用于支付托管费用。这些方案只适用于托管网站：如果你自行部署开源代码，则免费且不限量。我们不出售你的数据。",
   "That's {limit} photos today, which is Shelf's daily limit. Try again tomorrow.": "今天已扫描 {limit} 张照片，达到 Shelf 的每日上限。请明天再试。",
   "Reading now": "正在读",
+  "Waiting for your answer": "等待你的答复",
+  "Approved, not lent yet": "已同意，尚未交接",
   "Page you're on": "当前页码",
   "Pages in the book": "全书页数",
   "Stop keeping track": "停止记录",
