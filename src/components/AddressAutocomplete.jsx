@@ -7,6 +7,7 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
   const [suggestions, setSuggestions] = useState([]);
   const [open, setOpen] = useState(false);
   const debounceRef = useRef(null);
+  const typed = useRef("");
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -22,11 +23,13 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
   const handleChange = (e) => {
     const val = e.target.value;
     onChange(val);
+    typed.current = val;
     clearTimeout(debounceRef.current);
     if (!val.trim()) { setSuggestions([]); setOpen(false); return; }
     debounceRef.current = setTimeout(async () => {
       try {
         const res = await api.functions.invoke("placesAutocomplete", { input: val });
+        if (typed.current !== val) return; // they typed on, or chose one
         const preds = res.data?.predictions || [];
         setSuggestions(preds);
         setOpen(preds.length > 0);
@@ -37,6 +40,7 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
   };
 
   const handleSelect = (description) => {
+    typed.current = description;
     onChange(description);
     onSelect?.(description);
     setSuggestions([]);

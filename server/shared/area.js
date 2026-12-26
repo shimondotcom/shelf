@@ -23,24 +23,21 @@ function namesOf(result) {
     }
     return "";
   };
-  const country = part(["country"]);
   const state = STATES.includes(part(["country"], "short_name")) ? part(["administrative_area_level_1"], "short_name") : "";
   const city = part(CITY);
-  return { hood: part(HOOD), city, state, country };
+  return { hood: part(HOOD), city, state };
 }
 const join = (...parts) => [...new Set(parts.filter(Boolean))].join(", ");
 async function findArea({ place = "", lat = null, lng = null }, lang = "en") {
   const found = place ? await google({ address: place }, lang) : await google({ latlng: `${Number(lat).toFixed(3)},${Number(lng).toFixed(3)}`, result_type: "neighborhood|sublocality|locality|postal_town|administrative_area_level_2" }, lang);
   if (!found) return null;
-  const { hood, city, state, country } = namesOf(found);
+  const { hood, city, state } = namesOf(found);
   if (!hood && !city) return null;
-  const area = (name, r) => ({ name, lat: round(r.geometry.location.lat), lng: round(r.geometry.location.lng) });
-  if (isArea(found)) return area(join(hood, city, state), found);
-  for (const [name, asked] of [[join(hood, city, state), hood && join(hood, city, state, country)], [join(city, state), city && join(city, state, country)]]) {
-    const r = asked && await google({ address: asked }, lang);
-    if (isArea(r)) return area(name, r);
-  }
-  return null;
+  const spot = place ? found.geometry.location : { lat: Number(lat), lng: Number(lng) };
+  const area = (name) => ({ name, lat: round(spot.lat), lng: round(spot.lng) });
+  if (hood || !place || isArea(found)) return area(join(hood, city, state));
+  const around = await google({ latlng: `${spot.lat.toFixed(3)},${spot.lng.toFixed(3)}`, result_type: "neighborhood" }, lang);
+  return area(join(around && namesOf(around).hood, city, state));
 }
 async function saveArea(entities, user, library, where, lang = "en", now = Date.now()) {
   if (where.place === "") {

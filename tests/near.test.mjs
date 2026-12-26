@@ -29,12 +29,17 @@ const google = (answers) => {
   return asked;
 };
 
-test('a street address becomes its neighborhood, with the neighborhood\'s centre', async () => {
-  const asked = google((q) => (q.get('address').startsWith('12 ')
-    ? result(['street_address'], [part('12', 'street_number'), part('Bethlehem Road', 'route'), BAKA, JERUSALEM, ISRAEL], 31.7561234, 35.2219876)
-    : result(['neighborhood', 'political'], [BAKA, JERUSALEM, ISRAEL], 31.7581, 35.2163)));
-  assert.deepEqual(await findArea({ place: '12 Bethlehem Road' }), { name: 'Baka, Jerusalem', lat: 31.76, lng: 35.22 });
-  assert.equal(asked[1], 'Baka, Jerusalem, Israel');
+test('a street address becomes its neighborhood and a rounded spot', async () => {
+  // Google often leaves the neighborhood out of an address, and knows it from the spot.
+  const street = (...more) => result(['street_address'], [part('12', 'street_number'), part('Bethlehem Road', 'route'), ...more, JERUSALEM, ISRAEL], 31.7561234, 35.2319876);
+  let asked = google((q) => (q.get('address') ? street() : result(['neighborhood', 'political'], [BAKA, JERUSALEM, ISRAEL], 31.7581, 35.2163)));
+  assert.deepEqual(await findArea({ place: '12 Bethlehem Road' }), { name: 'Baka, Jerusalem', lat: 31.76, lng: 35.23 });
+  assert.deepEqual(asked, ['12 Bethlehem Road', '31.756,35.232']);
+  asked = google(() => street(BAKA));
+  assert.deepEqual(await findArea({ place: '12 Bethlehem Road' }), { name: 'Baka, Jerusalem', lat: 31.76, lng: 35.23 });
+  assert.equal(asked.length, 1);
+  google((q) => (q.get('address') ? street() : null));
+  assert.deepEqual(await findArea({ place: '12 Bethlehem Road' }), { name: 'Jerusalem', lat: 31.76, lng: 35.23 });
 });
 
 test('a shared location is blurred before it is looked up', async () => {
