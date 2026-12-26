@@ -286,10 +286,15 @@ export const AR = {
   "How's {title} going?": 'كيف تسير قراءة {title}؟',
   'You were on page {page}.': 'كنت في الصفحة {page}.',
   "Got books to share? Send me a photo of them.": "هل لديك كتب تريد مشاركتها؟ أرسل لي صورة لها.",
+  "Send me one photo of 5 of your books and help the group grow.": "أرسل لي صورة واحدة لخمسة من كتبك وساعد المجموعة على النمو.",
+  "The group is just getting started. Send me one photo of 5 of your books and help it grow.": "المجموعة في بدايتها. أرسل لي صورة واحدة لخمسة من كتبك وساعدها على النمو.",
+  "Send me one photo of 5 of your books and get the group started.": "أرسل لي صورة واحدة لخمسة من كتبك لتبدأ المجموعة.",
+  "There's {count} book you can borrow. Text \"books\" to see it.": "هناك كتاب واحد يمكنك استعارته. اكتب \"كتب\" لتراه.",
+  "There are {count} books you can borrow. Text \"books\" to see them.": "هناك كتب يمكنك استعارتها (العدد {count}). اكتب \"كتب\" لتراها.",
+  "✓ You're in {name} now.": "✓ أنت الآن في {name}.",
   "No problem!": "لا مشكلة!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ أصبحت أنت و{name} صديقين، ويمكن لكل منكما رؤية كتب الآخر.',
   'OK, {name} won\'t see your books.': 'حسنًا، لن يرى {name} كتبك.',
-  "✓ You're in {name} now. Text \"books\" to see what you can borrow.": "✓ أنت الآن في {name}. اكتب \"كتب\" لترى ما يمكنك استعارته.",
   "OK, you won't join {name}.": "حسنًا، لن تنضم إلى {name}.",
 
   // wishes.js, recommend.js

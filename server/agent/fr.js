@@ -286,10 +286,15 @@ export const FR = {
   "How's {title} going?": 'Où en êtes-vous avec {title} ?',
   'You were on page {page}.': 'Vous étiez à la page {page}.',
   "Got books to share? Send me a photo of them.": "Vous avez des livres à partager ? Envoyez-m'en une photo.",
+  "Send me one photo of 5 of your books and help the group grow.": "Envoyez-moi une photo de 5 de vos livres et aidez le groupe à grandir.",
+  "The group is just getting started. Send me one photo of 5 of your books and help it grow.": "Le groupe débute à peine. Envoyez-moi une photo de 5 de vos livres et aidez-le à grandir.",
+  "Send me one photo of 5 of your books and get the group started.": "Envoyez-moi une photo de 5 de vos livres et lancez le groupe.",
+  "There's {count} book you can borrow. Text \"books\" to see it.": "Il y a {count} livre à emprunter. Écrivez « livres » pour le voir.",
+  "There are {count} books you can borrow. Text \"books\" to see them.": "Il y a {count} livres à emprunter. Écrivez « livres » pour les voir.",
+  "✓ You're in {name} now.": "✓ Vous êtes maintenant dans {name}.",
   "No problem!": "Pas de problème !",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ {name} et vous êtes maintenant amis et pouvez voir les livres l\'un de l\'autre.',
   'OK, {name} won\'t see your books.': 'D\'accord, {name} ne verra pas vos livres.',
-  "✓ You're in {name} now. Text \"books\" to see what you can borrow.": "✓ Vous êtes maintenant dans {name}. Écrivez « livres » pour voir ce que vous pouvez emprunter.",
   "OK, you won't join {name}.": "D'accord, vous ne rejoindrez pas {name}.",
 
   // wishes.js, recommend.js

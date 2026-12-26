@@ -86,11 +86,20 @@ test('a friend is in at once, and told once how to leave', async () => {
   assert.equal(emails[0].to, DANA);
   assert.match(emails[0].subject, /Noa added you to Book Club/);
   assert.match(emails[0].html, /You can leave at any time/);
+  assert.match(emails[0].html, /Nobody has added books yet[^]*Scan 5 of your books and get the group started/);
   assert.deepEqual(tables.notifications.map((n) => [n.recipient_email, n.type]), [[DANA, 'group_added']]);
   assert.equal(tables.group_invitations.length, 0);
   assert.deepEqual((await listed()).map((f) => f.name), ['Omer']);
   await assert.rejects(as(NOA, 'inviteToGroup', { connection_id: 'c1' }), { status: 409 });
   assert.equal(emails.length, 1);
+});
+
+test('the email says how many books there are, and asks only people with none of their own', async () => {
+  const book = (id, owner_email, status = 'available') => ({ id, title: id, owner_email, status });
+  tables.books = [book('b1', NOA), book('b2', NOA), book('b3', NOA, 'checked_out'), book('b4', DANA)];
+  await as(NOA, 'inviteToGroup', { connection_id: 'c1' });
+  assert.match(emails[0].html, /There are 2 books you can borrow\./);
+  assert.doesNotMatch(emails[0].html, /Scan 5/);
 });
 
 test('someone with an unanswered invitation can be added, but not after a no', async () => {
@@ -149,7 +158,7 @@ test('a friend from WhatsApp: the number stays private, and the buttons answer',
   const [invitation] = tables.group_invitations;
   const [, dana, omer] = tables.users;
   assert.match((await tap(dana, `group:accept:${invitation.id}`))[0], /can't find/);
-  assert.match((await tap(omer, `group:accept:${invitation.id}`))[0], /You're in Book Club now/);
+  assert.match((await tap(omer, `group:accept:${invitation.id}`))[0], /You're in Book Club now\. Nobody has added books yet[^]*\n\nSend me one photo of 5 of your books and get the group started\.$/);
   assert.equal(memberOf(PHONE).status, 'active');
   assert.match((await tap(omer, `group:decline:${invitation.id}`))[0], /already been taken care of/);
   assert.equal(invitation.status, 'accepted');

@@ -286,10 +286,15 @@ export const HE = {
   "How's {title} going?": 'איך הולך עם {title}?',
   'You were on page {page}.': 'הייתם בעמוד {page}.',
   "Got books to share? Send me a photo of them.": "יש לכם ספרים לשתף? שלחו לי תמונה שלהם.",
+  "Send me one photo of 5 of your books and help the group grow.": "שלחו לי תמונה אחת של 5 ספרים שלכם, ועזרו לקבוצה לגדול.",
+  "The group is just getting started. Send me one photo of 5 of your books and help it grow.": "הקבוצה רק בתחילת הדרך. שלחו לי תמונה אחת של 5 ספרים שלכם, ועזרו לה לגדול.",
+  "Send me one photo of 5 of your books and get the group started.": "שלחו לי תמונה אחת של 5 ספרים שלכם, והקבוצה יוצאת לדרך.",
+  "There's {count} book you can borrow. Text \"books\" to see it.": "יש ספר אחד שאפשר לקחת. כתבו \"ספרים\" כדי לראות אותו.",
+  "There are {count} books you can borrow. Text \"books\" to see them.": "יש {count} ספרים שאפשר לקחת. כתבו \"ספרים\" כדי לראות אותם.",
+  "✓ You're in {name} now.": "✓ הצטרפתם ל-{name}.",
   "No problem!": "אין בעיה!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ אתם ו-{name} חברים עכשיו, ואפשר לראות זה את הספרים של זה.',
   'OK, {name} won\'t see your books.': 'בסדר, הספרים שלכם לא יוצגו ל-{name}.',
-  "✓ You're in {name} now. Text \"books\" to see what you can borrow.": "✓ הצטרפתם ל-{name}. כתבו \"ספרים\" כדי לראות מה אפשר לקחת.",
   "OK, you won't join {name}.": "בסדר, לא תצטרפו ל-{name}.",
 
   // wishes.js, recommend.js

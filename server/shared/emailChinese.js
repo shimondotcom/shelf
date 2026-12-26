@@ -353,6 +353,11 @@ const messages = {
   "You're in {groupName}": "\u4F60\u5DF2\u5728 {groupName} \u4E2D",
   "{name} added you to {groupName}, a private lending group on Shelf.": "{name} \u628A\u4F60\u52A0\u5165\u4E86 {groupName}\uFF0C\u8FD9\u662F Shelf \u4E0A\u7684\u4E00\u4E2A\u79C1\u5BC6\u501F\u9605\u7FA4\u7EC4\u3002",
   "People in a group can see each other's books, so you can borrow theirs and they can ask for yours.": "\u7FA4\u7EC4\u6210\u5458\u53EF\u4EE5\u770B\u5230\u5F7C\u6B64\u7684\u4E66\uFF0C\u4F60\u53EF\u4EE5\u501F\u4ED6\u4EEC\u7684\uFF0C\u4ED6\u4EEC\u4E5F\u53EF\u4EE5\u5411\u4F60\u501F\u3002",
+  "There's {count} book you can borrow.": "\u6709 {count} \u672C\u4E66\u53EF\u4EE5\u501F\u3002",
+  "There are {count} books you can borrow.": "\u6709 {count} \u672C\u4E66\u53EF\u4EE5\u501F\u3002",
+  "Nobody has added books yet, so you can be the first.": "\u8FD8\u6CA1\u6709\u4EBA\u6DFB\u52A0\u4E66\uFF0C\u4F60\u53EF\u4EE5\u505A\u7B2C\u4E00\u4E2A\u3002",
+  "Scan 5 of your books and help the group grow.": "\u626B\u63CF\u4F60\u7684 5 \u672C\u4E66\uFF0C\u5E2E\u7FA4\u7EC4\u58EE\u5927\u8D77\u6765\u3002",
+  "Scan 5 of your books and get the group started.": "\u626B\u63CF\u4F60\u7684 5 \u672C\u4E66\uFF0C\u8BA9\u7FA4\u7EC4\u5F00\u4E2A\u597D\u5934\u3002",
   "Open the group": "\u6253\u5F00\u7FA4\u7EC4",
   "Don't want to be in it? You can leave at any time under Members on the group's page.": "\u4E0D\u60F3\u52A0\u5165\uFF1F\u4F60\u53EF\u4EE5\u968F\u65F6\u5728\u7FA4\u7EC4\u9875\u9762\u7684\u201C\u6210\u5458\u201D\u4E2D\u9000\u51FA\u3002",
   "{name} added you to {groupName} on Shelf": "{name} \u5728 Shelf \u4E0A\u628A\u4F60\u52A0\u5165\u4E86 {groupName}"

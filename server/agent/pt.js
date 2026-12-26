@@ -286,10 +286,15 @@ export const PT = {
   "How's {title} going?": 'Como vai a leitura de {title}?',
   'You were on page {page}.': 'Você estava na página {page}.',
   "Got books to share? Send me a photo of them.": "Tem livros para compartilhar? Me mande uma foto deles.",
+  "Send me one photo of 5 of your books and help the group grow.": "Me mande uma foto de 5 dos seus livros e ajude o grupo a crescer.",
+  "The group is just getting started. Send me one photo of 5 of your books and help it grow.": "O grupo está só começando. Me mande uma foto de 5 dos seus livros e ajude ele a crescer.",
+  "Send me one photo of 5 of your books and get the group started.": "Me mande uma foto de 5 dos seus livros e dê o pontapé inicial no grupo.",
+  "There's {count} book you can borrow. Text \"books\" to see it.": "Há {count} livro que você pode pegar emprestado. Escreva \"livros\" para ver.",
+  "There are {count} books you can borrow. Text \"books\" to see them.": "Há {count} livros que você pode pegar emprestados. Escreva \"livros\" para ver.",
+  "✓ You're in {name} now.": "✓ Você agora está em {name}.",
   "No problem!": "Sem problema!",
   '✓ You and {name} are friends now, and can see each other\'s books.': '✓ Você e {name} agora são amigos e podem ver os livros um do outro.',
   'OK, {name} won\'t see your books.': 'Tudo bem, {name} não verá seus livros.',
-  "✓ You're in {name} now. Text \"books\" to see what you can borrow.": "✓ Você agora está em {name}. Escreva \"livros\" para ver o que pode pegar emprestado.",
   "OK, you won't join {name}.": "Tudo bem, você não vai entrar em {name}.",
 
   // wishes.js, recommend.js

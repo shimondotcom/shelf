@@ -15,6 +15,7 @@ import { CURRENCIES, currencyFor, money } from '../shared/deposits.js';
 import { signInLink } from './identity.js';
 import { availableBooks, leaveGroup } from '../shared/invites.js';
 import { hasLeft, onlyAdmin } from './invite.js';
+import { askForBooks, booksToBorrow } from './groupBooks.js';
 import { publicName } from '../shared/groups.js';
 
 const STOP = /^(stop|stop all|stop alerts|unsubscribe|עצור|עצרו|הסר|הסירו|די)[.!]*$/i;
@@ -101,7 +102,13 @@ async function handleGroupButton({ user, contact }, { action, invitationId }, { 
     return [e.status === 404 ? say(contact.lang, 'I can\'t find that request anymore.') : say(contact.lang, 'Sorry, that didn\'t work. Try again in a minute.')];
   }
   const vars = { name: invitation.group_name };
-  return [action === 'accept' ? warm(contact.lang, say(contact.lang, '✓ You\'re in {name} now. Text "books" to see what you can borrow.', vars), 'friends') : say(contact.lang, 'OK, you won\'t join {name}.', vars)];
+  if (action !== 'accept') return [say(contact.lang, 'OK, you won\'t join {name}.', vars)];
+  const [{ books }, own] = await Promise.all([
+    availableBooks(entities, user, { group: { id: invitation.group_id, name: invitation.group_name } }),
+    entities.Book.filter({ owner_email: user.email }, null, 1),
+  ]);
+  const joined = warm(contact.lang, `${say(contact.lang, '✓ You\'re in {name} now.', vars)} ${booksToBorrow(contact.lang, books.length)}`, 'friends');
+  return [own.length ? joined : `${joined}\n\n${askForBooks(contact.lang, books.length)}`];
 }
 
 // A friend added them to a group, and they'd rather not be in it.
