@@ -3,9 +3,10 @@ import { normEmail } from "./groups.ts";
 // Where someone's books are: a neighborhood or town, never an address.
 //
 // Kept on the library: `address` is the area's name ("Baka, Jerusalem"), and lat/lng its
-// centre, not the person's home. Only saveArea writes them: the database ignores what the
+// centre. People may also give their address (Shimon, December 2026): that itself is never kept,
+// only the neighborhood it's in and the spot rounded to about a kilometer. Only saveArea writes them: the database ignores what the
 // browser sends (0016). Who sees what:
-//   - friends: the area's name, and its centre on the map in Browse
+//   - friends: the area's name, and that rough spot on the map in Browse
 //   - people who only share a group: just "near you", when it is
 //   - everyone else: nothing
 // Nobody is ever shown a distance, and people who only share a group are never on the map.
@@ -39,10 +40,9 @@ function namesOf(result) {
     }
     return "";
   };
-  const country = part(["country"]);
   const state = STATES.includes(part(["country"], "short_name")) ? part(["administrative_area_level_1"], "short_name") : "";
   const city = part(CITY);
-  return { hood: part(HOOD), city, state, country };
+  return { hood: part(HOOD), city, state };
 }
 const join = (...parts) => [...new Set(parts.filter(Boolean))].join(", ");
 
@@ -54,16 +54,16 @@ export async function findArea({ place = "", lat = null, lng = null }: any, lang
     ? await google({ address: place }, lang)
     : await google({ latlng: `${Number(lat).toFixed(3)},${Number(lng).toFixed(3)}`, result_type: "neighborhood|sublocality|locality|postal_town|administrative_area_level_2" }, lang);
   if (!found) return null;
-  const { hood, city, state, country } = namesOf(found);
+  const { hood, city, state } = namesOf(found);
   if (!hood && !city) return null; // a whole country, or the sea
-  const area = (name, r) => ({ name, lat: round(r.geometry.location.lat), lng: round(r.geometry.location.lng) });
-  if (isArea(found)) return area(join(hood, city, state), found);
-  // A street: look up the area it's in, for the centre of that instead.
-  for (const [name, asked] of [[join(hood, city, state), hood && join(hood, city, state, country)], [join(city, state), city && join(city, state, country)]]) {
-    const r = asked && await google({ address: asked }, lang);
-    if (isArea(r)) return area(name, r);
-  }
-  return null;
+  // An address or a shared location is at its own spot, so that friends in one city aren't all
+  // at its centre. Rounding is what keeps it rough.
+  const spot = place ? found.geometry.location : { lat: Number(lat), lng: Number(lng) };
+  const area = (name) => ({ name, lat: round(spot.lat), lng: round(spot.lng) });
+  if (hood || !place || isArea(found)) return area(join(hood, city, state));
+  // In many places, Israel included, Google knows an address's neighborhood only from its spot.
+  const around = await google({ latlng: `${spot.lat.toFixed(3)},${spot.lng.toFixed(3)}`, result_type: "neighborhood" }, lang);
+  return area(join(around && namesOf(around).hood, city, state));
 }
 
 // Saves where a library's books are. An empty place forgets it.

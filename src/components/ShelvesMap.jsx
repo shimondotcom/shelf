@@ -7,7 +7,7 @@ import { lang, t } from "@/i18n";
 const TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 export const hasMap = !!TOKEN;
 
-// Shelves are at the centre of a neighborhood or town, so there's no point in going closer.
+// Shelves are at the centre of their area or a rounded spot, so there's no point in going closer.
 const MAX_ZOOM = 14;
 const lngLat = (p) => [p.lng, p.lat];
 const light = (theme) => (theme === "dark" ? "night" : "day");
@@ -55,7 +55,7 @@ function youElement() {
   return el;
 }
 
-// Friends' shelves on a Mapbox map, each at the centre of its neighborhood or town.
+// Friends' shelves on a Mapbox map, each roughly where it is.
 // `shelves` are those with a place; `onPick` gets the id of the one tapped.
 export default function ShelvesMap({ shelves, me, selected, onPick, className }) {
   const box = useRef(null);

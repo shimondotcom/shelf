@@ -22,7 +22,7 @@ export default function AreaHint({ onSaved, town = "" }) {
       <p className="flex-1">
         {town ? t("You and your friends are all at the middle of {town}.", { town }) : t("Shelf is for books near you.")}{" "}
         <button type="button" onClick={() => setAsking(true)} className="font-medium text-primary hover:underline">
-          {town ? t("Add your neighborhood") : t("Add your neighborhood or town")}
+          {t("Add your address or neighborhood")}
         </button>
       </p>
       <button type="button" onClick={close} aria-label={t("Close")} className="p-0.5 text-muted-foreground hover:text-foreground">
