@@ -340,7 +340,12 @@ const messages = {
   "The time and place you suggested for handing over {title} work for {name}.": "Zeit und Ort, die du f\xFCr die \xDCbergabe von {title} vorgeschlagen hast, passen {name}.",
   "See the plan": "Absprache ansehen",
   "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "Wir sagen dir Bescheid, sobald feststeht, wo du es abholen kannst. Du kannst auf deiner Seite \u201EAusleihen\u201C auch Zeit und Ort f\xFCr ein Treffen vorschlagen.",
-  "Go to my Lending page": "Zu \u201EAusleihen\u201C"
+  "Go to my Lending page": "Zu \u201EAusleihen\u201C",
+  'Does {name} have "{title}" yet?': "Hat {name} \u201E{title}\u201C schon?",
+  'Do you have "{title}" yet?': "Hast du \u201E{title}\u201C schon?",
+  "If you've given {name} the book, mark it as lent on your Lending page, so you both know who has it and when it's due back.": "Wenn du {name} das Buch gegeben hast, markiere es auf der Seite \u201EAusleihen\u201C als verliehen, damit ihr beide wisst, wer es hat und wann es zur\xFCck sein soll.",
+  "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "Wenn du {title} von {name} bekommen hast, gib das auf der Seite \u201EAusleihen\u201C an, damit ihr beide wisst, wer es hat und wann es zur\xFCck sein soll.",
+  "Not yet? Then there's nothing you need to do.": "Noch nicht? Dann musst du nichts tun."
 };
 export {
   messages

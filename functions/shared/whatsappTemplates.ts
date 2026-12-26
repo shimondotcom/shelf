@@ -301,6 +301,21 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. {{1}} picked up your book \"{{2}}\", so it's marked as lent now.",
     he: "היי, כאן דיואי מ-Shelf. הספר שלכם \"{{2}}\" נאסף על ידי {{1}}, ולכן הוא מסומן עכשיו כמושאל.",
   },
+  // Has the book changed hands? (sendHandoverChecks), to the borrower and to the lender.
+  got_book_check: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["hand:got:{{3}}", { en: "Yes, I have it", he: "כן, הספר אצלי" }], ["hand:notyet:{{3}}", { en: "Not yet", he: "עוד לא" }]],
+    en: "Hi, it's Dewey from Shelf. Do you have \"{{2}}\" from {{1}} yet? If you do, I'll note that it's with you.",
+    he: "היי, כאן דיואי מ-Shelf. הספר \"{{2}}\" מ-{{1}} כבר אצלכם? אם כן, ארשום שהוא אצלכם.",
+  },
+  handed_over_check: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["lend:handover:{{3}}", { en: "Yes", he: "כן" }], ["hand:notyet:{{3}}", { en: "Not yet", he: "עוד לא" }]],
+    en: "Hi, it's Dewey from Shelf. Does {{1}} have your book \"{{2}}\" yet? If so, I'll mark it as lent for you.",
+    he: "היי, כאן דיואי מ-Shelf. הספר שלכם \"{{2}}\" כבר אצל {{1}}? אם כן, אסמן אותו כמושאל.",
+  },
   handover: {
     version: 2,
     sessionOnly: true,

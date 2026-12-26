@@ -1259,6 +1259,7 @@ export const messages = {
   "Only {name} sees this. We delete it once they have the book.": "רק {name} רואה את זה. נמחק את זה אחרי שהספר ייאסף.",
   "Only {name} sees this.": "רק {name} רואה את זה.",
   "Remember this for my next book": "לזכור את זה לספר הבא שלי",
+  "I have the book": "הספר אצלי",
   "Pickup address": "כתובת לאיסוף",
   "Only you see this. We offer it when you lend a book, and send it only when you say so.": "רק אתם רואים את זה. נציע את זה כשתשאילו ספר, ונשלח רק כשתאשרו.",
   "So you don't have to type it again, we remember the last pickup address you gave, with its door code, until you replace or delete it. Only you see it, and it goes to someone borrowing a book only when you send it to them. You can delete it on your Profile page or by asking Dewey.": "כדי שלא תצטרכו להקליד שוב, אנחנו זוכרים את כתובת האיסוף האחרונה שנתתם, עם קוד הכניסה, עד שתחליפו או תמחקו אותה. רק אתם רואים אותה, והיא נשלחת למי ששואל ספר רק כשאתם שולחים אותה. אפשר למחוק אותה בעמוד הפרופיל או לבקש מ-Dewey.",

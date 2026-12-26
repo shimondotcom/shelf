@@ -1098,6 +1098,7 @@ export const messages = {
   "Only {name} sees this. We delete it once they have the book.": "لا يرى هذا إلا {name}. نحذفه بعد استلام الكتاب.",
   "Only {name} sees this.": "لا يرى هذا إلا {name}.",
   "Remember this for my next book": "تذكّر هذا لكتابي القادم",
+  "I have the book": "الكتاب عندي",
   "Pickup address": "عنوان الاستلام",
   "Only you see this. We offer it when you lend a book, and send it only when you say so.": "لا يرى هذا إلا أنت. نقترحه عندما تعير كتابًا، ولا نرسله إلا بموافقتك.",
   "So you don't have to type it again, we remember the last pickup address you gave, with its door code, until you replace or delete it. Only you see it, and it goes to someone borrowing a book only when you send it to them. You can delete it on your Profile page or by asking Dewey.": "حتى لا تضطر إلى كتابته مرة أخرى، نتذكر آخر عنوان استلام أعطيته مع رمز الباب إلى أن تستبدله أو تحذفه. لا يراه إلا أنت، ولا يصل إلى من يستعير كتابًا إلا عندما ترسله إليه. يمكنك حذفه من صفحة ملفك الشخصي أو بأن تطلب ذلك من Dewey.",

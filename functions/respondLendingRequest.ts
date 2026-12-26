@@ -6,7 +6,7 @@ import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 import { askForDeposit, depositForRequest, depositsEnabled, notifyDeposit } from "./shared/deposits.ts";
 import { personName, publicEmail } from "./shared/groups.ts";
 import { dueDateNow } from "./shared/borrowRequests.ts";
-import { canPickUp } from "./shared/handover.ts";
+import { arranged, canPickUp } from "./shared/handover.ts";
 
 // Owner responds to a borrow request. Two-step lending flow:
 //   'approve'  — pending -> approved. Informs the borrower it's approved, but the
@@ -14,8 +14,8 @@ import { canPickUp } from "./shared/handover.ts";
 //                the borrower is asked to save a card first (see shared/deposits.ts).
 //   'handover' — approved -> lent. The owner physically hands the book over: marks
 //                it checked_out, creates LendingHistory, notifications, emails,
-//                and auto-connects the two as friends. When the owner left the book
-//                somewhere to be picked up, the borrower says they have it instead.
+//                and auto-connects the two as friends. The borrower can also say they
+//                have the book, and then the owner is told.
 //   'reject'   — pending or approved -> rejected. Borrower is notified.
 Deno.serve(async (req) => {
   try {
@@ -124,12 +124,12 @@ Deno.serve(async (req) => {
       if (deposit_amount) {
         const asked = await askForDeposit(api, { request: { ...lr, due_date: dueDate }, book, lender: user, lenderEmail: ownerEmail, lenderName: ownerName, amount: deposit_amount });
         if (asked.error) return Response.json({ error: asked.error }, { status: asked.status });
-        await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', due_date: dueDate });
+        await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', due_date: dueDate, approved_at: new Date().toISOString() });
         await notifyDeposit(api, 'card_needed', asked.deposit);
         return Response.json({ status: 'approved', deposit_id: asked.deposit.id });
       }
 
-      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', due_date: dueDate });
+      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', due_date: dueDate, approved_at: new Date().toISOString() });
 
       await api.asServiceRole.entities.Notification.create({
         recipient_email: lr.requester_email,
@@ -265,8 +265,9 @@ Deno.serve(async (req) => {
     if (pickedUp) await sendAlert(api, ownerEmail, 'picked_up', [borrowerName, book.title], { key: `picked_up:${request_id}` });
 
     // Auto-connect lender & borrower (idempotent). Not after a deposit: friends lend
-    // without one, and one loan doesn't make a stranger a friend.
-    if (!deposit && ownerEmail && lr.requester_email) {
+    // without one, and one loan doesn't make a stranger a friend. Nor because only the borrower
+    // says they have the book: friends see each other's shelves and area.
+    if (!deposit && (!pickedUp || arranged(lr)) && ownerEmail && lr.requester_email) {
       const lenderLower = ownerEmail.toLowerCase();
       const borrowerLower = lr.requester_email.toLowerCase();
       if (lenderLower !== borrowerLower) {

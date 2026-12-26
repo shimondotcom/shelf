@@ -355,4 +355,9 @@ export const messages = {
   "See the plan": "查看安排",
   "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "对方说明取书地点后，我们会马上告诉你。你也可以在“借阅”页面上建议见面的时间和地点。",
   "Go to my Lending page": "前往我的“借阅”页面",
+  "Does {name} have \"{title}\" yet?": "{name} 拿到《{title}》了吗？",
+  "Do you have \"{title}\" yet?": "你拿到《{title}》了吗？",
+  "If you've given {name} the book, mark it as lent on your Lending page, so you both know who has it and when it's due back.": "如果你已经把书交给 {name}，请在“借阅”页面标记为已借出，这样你们俩都知道书在谁那里、什么时候该还。",
+  "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "如果你已经从 {name} 那里拿到 {title}，请在“借阅”页面说一声，这样你们俩都知道书在谁那里、什么时候该还。",
+  "Not yet? Then there's nothing you need to do.": "还没有？那就不用做什么。",
 };

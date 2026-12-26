@@ -7,7 +7,7 @@ import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 import { askForDeposit, depositForRequest, depositsEnabled, notifyDeposit } from "../shared/deposits.js";
 import { personName, publicEmail } from "../shared/groups.js";
 import { dueDateNow } from "../shared/borrowRequests.js";
-import { canPickUp } from "../shared/handover.js";
+import { arranged, canPickUp } from "../shared/handover.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -99,11 +99,11 @@ var stdin_default = (async (req) => {
       if (deposit_amount) {
         const asked = await askForDeposit(api, { request: { ...lr, due_date: dueDate }, book, lender: user, lenderEmail: ownerEmail, lenderName: ownerName, amount: deposit_amount });
         if (asked.error) return Response.json({ error: asked.error }, { status: asked.status });
-        await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "approved", due_date: dueDate });
+        await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "approved", due_date: dueDate, approved_at: (/* @__PURE__ */ new Date()).toISOString() });
         await notifyDeposit(api, "card_needed", asked.deposit);
         return Response.json({ status: "approved", deposit_id: asked.deposit.id });
       }
-      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "approved", due_date: dueDate });
+      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "approved", due_date: dueDate, approved_at: (/* @__PURE__ */ new Date()).toISOString() });
       await api.asServiceRole.entities.Notification.create({
         recipient_email: lr.requester_email,
         type: "borrow_approved",
@@ -217,7 +217,7 @@ var stdin_default = (async (req) => {
       due_date: dueDate
     }).catch((e) => console.error("sendLoanConfirmations failed", e?.message));
     if (pickedUp) await sendAlert(api, ownerEmail, "picked_up", [borrowerName, book.title], { key: `picked_up:${request_id}` });
-    if (!deposit && ownerEmail && lr.requester_email) {
+    if (!deposit && (!pickedUp || arranged(lr)) && ownerEmail && lr.requester_email) {
       const lenderLower = ownerEmail.toLowerCase();
       const borrowerLower = lr.requester_email.toLowerCase();
       if (lenderLower !== borrowerLower) {

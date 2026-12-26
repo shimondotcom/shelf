@@ -1098,6 +1098,7 @@ export const messages = {
   "Only {name} sees this. We delete it once they have the book.": "只有 {name} 能看到。书被取走后我们会删除。",
   "Only {name} sees this.": "只有 {name} 能看到。",
   "Remember this for my next book": "记住，下次借书给别人时再用",
+  "I have the book": "书在我这里",
   "Pickup address": "取书地址",
   "Only you see this. We offer it when you lend a book, and send it only when you say so.": "只有你能看到。你借出书时我们会提供这个地址，经你同意才会发送。",
   "So you don't have to type it again, we remember the last pickup address you gave, with its door code, until you replace or delete it. Only you see it, and it goes to someone borrowing a book only when you send it to them. You can delete it on your Profile page or by asking Dewey.": "为了让你不必重复输入，我们会记住你上次提供的取书地址和门禁密码，直到你更换或删除。只有你能看到，只有在你发送时，借书的人才会收到。你可以在个人资料页删除，也可以让 Dewey 删除。",

@@ -340,7 +340,12 @@ const messages = {
   "The time and place you suggested for handing over {title} work for {name}.": "O hor\xE1rio e o lugar que voc\xEA sugeriu para a entrega de {title} funcionam para {name}.",
   "See the plan": "Ver o combinado",
   "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "Avisaremos assim que soubermos onde retirar. Voc\xEA tamb\xE9m pode sugerir um hor\xE1rio e lugar para se encontrarem, na sua p\xE1gina de Empr\xE9stimos.",
-  "Go to my Lending page": "Ir para minha p\xE1gina de Empr\xE9stimos"
+  "Go to my Lending page": "Ir para minha p\xE1gina de Empr\xE9stimos",
+  'Does {name} have "{title}" yet?': '{name} j\xE1 est\xE1 com "{title}"?',
+  'Do you have "{title}" yet?': 'Voc\xEA j\xE1 est\xE1 com "{title}"?',
+  "If you've given {name} the book, mark it as lent on your Lending page, so you both know who has it and when it's due back.": "Se voc\xEA j\xE1 entregou o livro para {name}, marque como emprestado na sua p\xE1gina de Empr\xE9stimos, para voc\xEAs dois saberem com quem ele est\xE1 e quando deve voltar.",
+  "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "Se voc\xEA j\xE1 pegou {title} com {name}, avise na sua p\xE1gina de Empr\xE9stimos, para voc\xEAs dois saberem com quem ele est\xE1 e quando deve voltar.",
+  "Not yet? Then there's nothing you need to do.": "Ainda n\xE3o? Ent\xE3o n\xE3o precisa fazer nada."
 };
 export {
   messages
