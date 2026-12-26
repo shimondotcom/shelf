@@ -294,7 +294,7 @@ test('tapping a button answers the borrow request', async () => {
   const deps = { entities, invoke: async (...a) => asked.push(a), send: async (...a) => sent.push(a) };
   const tap = (payload, d = deps) => handleAlertReply({ user: person, contact, text: 'Approve', payload }, d);
 
-  assert.match((await tap('lend:approve:req1'))[0], /Sam at \+1555/);
+  assert.deepEqual(await tap('lend:approve:req1'), []); // the question with buttons says it all
   assert.deepEqual(asked[0], ['respondLendingRequest', { request_id: 'req1', action: 'approve' }, { actorEmail: person.email }]);
   assert.equal(sent[0][1], 'handover');
   assert.match((await tap('lend:reject:req1'))[0], /can't lend/);

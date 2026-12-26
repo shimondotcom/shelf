@@ -123,7 +123,6 @@ export const messages = {
   "Good news: it’s a yes!": "خبر سار: الجواب نعم!",
   "{ownerName} approved your request to borrow this book.": "وافق {ownerName} على طلبك لاستعارة هذا الكتاب.",
   "Due {dueDate}": "موعد الإرجاع: {dueDate}",
-  "Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.": "تواصل معه للاتفاق على موعد الاستلام. عندما يصبح الكتاب بين يديك سيُسجَّل كمُعار، وتبدأ الإعارة رسميًا.",
 
   // Due-date reminders
   "Reminder: \"{title}\" is due back in 48 hours": "تذكير: موعد إرجاع \"{title}\" بعد 48 ساعة",
@@ -344,4 +343,16 @@ export const messages = {
   "Open the group": "فتح المجموعة",
   "Don't want to be in it? You can leave at any time under Members on the group's page.": "لا تريد البقاء فيها؟ يمكنك المغادرة في أي وقت من قسم الأعضاء في صفحة المجموعة.",
   "{name} added you to {groupName} on Shelf": "أضافك {name} إلى {groupName} على Shelf",
+  "\"{title}\" is ready for you to pick up": "\"{title}\" جاهز لتستلمه",
+  "{name} left {title} for you to pick up.": "ترك {name} كتاب {title} لتستلمه.",
+  "Where to find it is on your Lending page. It's not in this email because it can include an address or a door code.": "ستجد مكانه في صفحة الإعارة. لم نذكره في هذه الرسالة لأنه قد يتضمن عنوانًا أو رمز باب.",
+  "See where to pick it up": "عرض مكان الاستلام",
+  "A time and place to hand over \"{title}\"": "وقت ومكان لتسليم \"{title}\"",
+  "{name} suggested a time and place to hand over {title}. Say whether it works for you, or suggest another.": "اقترح {name} وقتًا ومكانًا لتسليم {title}. أخبره إن كان يناسبك أو اقترح غيره.",
+  "See the suggestion": "عرض الاقتراح",
+  "{name} said yes to your plan": "وافق {name} على خطتك",
+  "The time and place you suggested for handing over {title} work for {name}.": "الوقت والمكان اللذان اقترحتهما لتسليم {title} يناسبان {name}.",
+  "See the plan": "عرض الموعد",
+  "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "سنخبرك فور تحديد مكان الاستلام. يمكنك أيضًا اقتراح وقت ومكان للقاء في صفحة الإعارة.",
+  "Go to my Lending page": "إلى صفحة الإعارة",
 };

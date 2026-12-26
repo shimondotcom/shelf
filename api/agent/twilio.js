@@ -10,6 +10,7 @@ import { askAboutClaim, handleLinking, linkStore } from '../../server/agent/link
 import { answerSignIn, readSignIn } from '../../server/agent/signin.js';
 import { noteInbound, firstNotice, withNotice, handleAlertReply } from '../../server/agent/alerts.js';
 import { say, chooseLang, detectLang } from '../../server/agent/lang.js';
+import { sendTemplate } from '../../server/shared/whatsappAlerts.js';
 import { takeTurn } from '../../server/agent/turns.js';
 import { validSignature, parseInbound, downloadMedia, quotedMessage, sendMessage, sendTyping, twiml } from '../../server/agent/channels/twilio.js';
 
@@ -61,6 +62,11 @@ async function respond(inbound, user, isNew) {
     if (joined) return; // the message after this one answers both
     const notice = contact && !underage && !waitlisted && await firstNotice(contact, user).catch((e) => { console.error('agent notice', e.message); return null; });
     for (const r of withNotice(replies, notice)) {
+      // With buttons: a template, or just its words when that fails.
+      if (r.template && contact) {
+        const sent = await sendTemplate({ ...contact, lang: r.template.lang }, r.template.kind, r.template.values).catch((e) => { console.error('agent buttons', r.template.kind, e.message); return null; });
+        if (sent) continue;
+      }
       const msg = typeof r === 'string' ? { body: r } : { body: r.text, mediaUrl: r.image };
       await sendMessage({ to: inbound.from, from: inbound.to, ...msg });
     }

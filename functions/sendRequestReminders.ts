@@ -10,6 +10,7 @@ import { personName } from "./shared/groups.ts";
 import { waiting } from "./shared/inviteOnly.ts";
 import { remindersDue } from "./shared/borrowRequests.ts";
 import { onShabbat } from "./shared/shabbat.ts";
+import { forgetOldPlans } from "./shared/handover.ts";
 
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 
@@ -38,6 +39,8 @@ Deno.serve(async (req) => {
         console.error('request reminder', e.message);
       }
     }
+    // Addresses and door codes nobody needs anymore.
+    await forgetOldPlans(api.asServiceRole.entities).catch((e) => console.error('old handover plans', e.message));
     return Response.json({ reminded, pending: pending.length });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

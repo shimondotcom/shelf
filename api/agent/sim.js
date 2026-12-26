@@ -58,7 +58,7 @@ export async function POST(request) {
       await admin.storage.from('covers').remove([image_path]).catch(() => {});
     }
     await appendLog(user, [{ from: 'me', text: [images.length ? '📷 Photo' : '', audio?.data ? '🎤 Voice note' : '', text].filter(Boolean).join('\n') }]);
-    const { replies } = await handleMessage({ user, text, images, audio: audio?.data ? audio : null, payload: typeof payload === 'string' ? payload.slice(0, 40) : '', quote: typeof quote?.text === 'string' ? { text: quote.text.slice(0, 2000), mine: !!quote.mine } : null }, simDeps);
+    const { replies } = await handleMessage({ user, text, images, audio: audio?.data ? audio : null, payload: typeof payload === 'string' ? payload.slice(0, 80) : '', quote: typeof quote?.text === 'string' ? { text: quote.text.slice(0, 2000), mine: !!quote.mine } : null }, simDeps);
     await appendLog(user, replies.map((r) => (typeof r === 'string' ? { from: 'agent', text: r } : { from: 'agent', text: r.text, image: r.image, buttons: r.buttons })));
     return Response.json({ replies });
   } catch (e) {

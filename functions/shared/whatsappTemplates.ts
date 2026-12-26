@@ -9,6 +9,7 @@
 //
 //   samples: example values Meta's reviewers see
 //   buttons: [id, label]; the id comes back when it's tapped (server/agent/alerts.js)
+//   long: variables that may be longer than the usual 200 characters
 //   sessionOnly: only sent right after a message from the person, so needs no approval
 
 export const TEMPLATES = {
@@ -265,20 +266,89 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. There's room for you now, so you're off the waitlist and your shelf is ready. What book are you reading? Text me the title or a photo.",
     he: "היי, כאן דיואי מ-Shelf. התפנה לכם מקום, אז יצאתם מרשימת ההמתנה והמדף שלכם מוכן. איזה ספר אתם קוראים? כתבו לי את השם או שלחו תמונה.",
   },
-  handover: {
+  // How an approved book changes hands (functions/arrangeHandover.ts, server/agent/handover.js).
+  // An address or a door code is only ever sent in a chat, never inside approved wording: later
+  // than a day after someone's last message they get a button that shows it (`hand:where`).
+  pickup_ready: {
     version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["hand:where:{{3}}", { en: "Show me where", he: "איפה הספר?" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} left \"{{2}}\", which you asked to borrow, for you to pick up. Tap below and I'll tell you where it is.",
+    he: "היי, כאן דיואי מ-Shelf. הספר \"{{2}}\" שביקשתם לשאול מ-{{1}} מחכה לאיסוף. לחצו כאן ואכתוב לכם איפה הוא.",
+  },
+  meet_suggested: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["hand:where:{{3}}", { en: "Show me", he: "להציג" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} suggested a time and place to hand over \"{{2}}\". Tap below to see it and answer.",
+    he: "היי, כאן דיואי מ-Shelf. התקבלה הצעה מ-{{1}} לזמן ולמקום למסירת הספר \"{{2}}\". לחצו כאן כדי לראות אותה ולענות.",
+  },
+  meet_agreed: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi"],
+    en: "Hi, it's Dewey from Shelf. {{1}} said yes to the time and place you suggested for handing over \"{{2}}\", so your plan is set.",
+    he: "היי, כאן דיואי מ-Shelf. הזמן והמקום שהצעתם למסירת הספר \"{{2}}\" אושרו על ידי {{1}}, אז הכול מסודר.",
+  },
+  picked_up: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi"],
+    en: "Hi, it's Dewey from Shelf. {{1}} picked up your book \"{{2}}\", so it's marked as lent now.",
+    he: "היי, כאן דיואי מ-Shelf. הספר שלכם \"{{2}}\" נאסף על ידי {{1}}, ולכן הוא מסומן עכשיו כמושאל.",
+  },
+  handover: {
+    version: 2,
     sessionOnly: true,
     samples: ["Noa Levi", "Piranesi", "request"],
-    buttons: [["lend:handover:{{3}}", { en: "I handed it over", he: "מסרתי את הספר", ar: "سلّمت الكتاب", es: "Ya lo entregué", fr: "Je l'ai remis", de: "Buch übergeben", hi: "किताब दे दी", pt: "Já entreguei", zh: "书已交给对方" }]],
-    en: "✓ I told {{1}} it's a yes. Once you've given them \"{{2}}\", tap below and I'll mark it as lent.",
-    he: "✓ הודעתי ל-{{1}} שאישרתם. אחרי שהספר \"{{2}}\" יימסר, לחצו כאן ואסמן אותו כמושאל.",
-    ar: "✓ أخبرت {{1}} أنك وافقت. بعد تسليم \"{{2}}\"، اضغط أدناه وسأسجّله كمُعار.",
-    es: "✓ Le dije a {{1}} que sí. Cuando le entregues \"{{2}}\", toca abajo y lo marcaré como prestado.",
-    fr: "✓ J'ai dit oui à {{1}}. Une fois « {{2}} » remis, touchez ci-dessous et je le marquerai comme prêté.",
-    de: "✓ Ich habe {{1}} gesagt, dass du einverstanden bist. Sobald du „{{2}}“ übergeben hast, tipp unten, und ich markiere es als verliehen.",
-    hi: "✓ मैंने {{1}} को हाँ कह दी। \"{{2}}\" देने के बाद नीचे टैप करें और मैं इसे उधार दी हुई दर्ज कर दूँगा।",
-    pt: "✓ Eu disse a {{1}} que sim. Depois de entregar \"{{2}}\", toque abaixo e eu marco como emprestado.",
-    zh: "✓ 我已告诉 {{1}} 你同意了。把《{{2}}》交给对方后，点下面的按钮，我会标记为已借出。",
+    buttons: [
+      ["hand:pickup:{{3}}", { en: "Leave for pickup", he: "להשאיר לאיסוף", ar: "أتركه للاستلام", es: "Dejarlo listo", fr: "Le déposer", de: "Zum Abholen", hi: "कहीं रख दूँगा", pt: "Deixar para retirar", zh: "放在某处自取" }],
+      ["hand:meet:{{3}}", { en: "Meet up", he: "להיפגש", ar: "نلتقي", es: "Quedar", fr: "Se retrouver", de: "Treffen", hi: "मिलकर", pt: "Encontrar", zh: "见面" }],
+      ["lend:handover:{{3}}", { en: "I handed it over", he: "מסרתי את הספר", ar: "سلّمت الكتاب", es: "Ya lo entregué", fr: "Je l'ai remis", de: "Buch übergeben", hi: "किताब दे दी", pt: "Já entreguei", zh: "书已交给对方" }],
+    ],
+    en: "✓ {{1}} knows it's a yes. How should they get \"{{2}}\"? You can leave it somewhere for them to pick up, or meet, and I'll pass on the details.",
+    he: "✓ הודעתי ל-{{1}} שאישרתם. איך למסור את \"{{2}}\"? אפשר להשאיר את הספר במקום שנוח לאסוף ממנו, או להיפגש, ואני אעביר את הפרטים.",
+    ar: "✓ أخبرت {{1}} أنك وافقت. كيف تريد تسليم \"{{2}}\"؟ يمكنك تركه في مكان ما للاستلام، أو أن تلتقيا، وسأنقل التفاصيل.",
+    es: "✓ {{1}} ya sabe que sí. ¿Cómo le das \"{{2}}\"? Puedes dejarlo en algún sitio para que lo recoja, o pueden quedar, y yo le paso los detalles.",
+    fr: "✓ {{1}} sait que c'est oui. Comment lui remettre « {{2}} » ? Vous pouvez le laisser quelque part, ou vous retrouver, et je transmets les détails.",
+    de: "✓ {{1}} weiß, dass du einverstanden bist. Wie soll „{{2}}“ übergeben werden? Du kannst es irgendwo zum Abholen hinterlegen, oder ihr trefft euch, und ich gebe alles weiter.",
+    hi: "✓ {{1}} को आपकी हाँ पता है। \"{{2}}\" कैसे देंगे? आप उसे कहीं रख सकते हैं ताकि वे ले जाएँ, या मिल सकते हैं, और मैं जानकारी पहुँचा दूँगा।",
+    pt: "✓ {{1}} já sabe que é sim. Como entregar \"{{2}}\"? Você pode deixar em algum lugar para retirada, ou vocês podem se encontrar, e eu passo os detalhes.",
+    zh: "✓ {{1}} 知道你同意了。《{{2}}》怎么交给对方？可以放在某处等对方来取，也可以见面，我来转达。",
+  },
+  // {{3}} is what the other person wrote (functions/shared/handover.ts).
+  handover_pickup: {
+    version: 1,
+    sessionOnly: true,
+    long: [3],
+    samples: ["Noa Levi", "Piranesi", "12 Garden Street, on the shelf by the front door. The building code is 1234", "request"],
+    buttons: [["hand:got:{{4}}", { en: "I picked it up", he: "אספתי את הספר", ar: "استلمت الكتاب", es: "Ya lo recogí", fr: "Je l'ai récupéré", de: "Ich habe es", hi: "किताब ले ली", pt: "Já peguei", zh: "我取到了" }]],
+    en: "📚 {{1}} left \"{{2}}\" for you to pick up:\n\n{{3}}\n\nTap below once you have it.",
+    he: "📚 הספר \"{{2}}\" מ-{{1}} מחכה לכם לאיסוף:\n\n{{3}}\n\nאחרי שתאספו אותו, לחצו כאן.",
+    ar: "📚 ترك {{1}} كتاب \"{{2}}\" لتستلمه:\n\n{{3}}\n\nاضغط أدناه بعد استلامه.",
+    es: "📚 {{1}} dejó \"{{2}}\" para que lo recojas:\n\n{{3}}\n\nToca abajo cuando lo tengas.",
+    fr: "📚 {{1}} vous a laissé « {{2}} » :\n\n{{3}}\n\nTouchez ci-dessous une fois que vous l'avez.",
+    de: "📚 {{1}} hat „{{2}}“ für dich zum Abholen hinterlegt:\n\n{{3}}\n\nTipp unten, sobald du es hast.",
+    hi: "📚 {{1}} ने \"{{2}}\" आपके लिए रखी है:\n\n{{3}}\n\nकिताब मिल जाने पर नीचे टैप करें।",
+    pt: "📚 {{1}} deixou \"{{2}}\" para você retirar:\n\n{{3}}\n\nToque abaixo quando estiver com ele.",
+    zh: "📚 {{1}} 把《{{2}}》留给你自取：\n\n{{3}}\n\n拿到后请点下面的按钮。",
+  },
+  handover_meet: {
+    version: 1,
+    sessionOnly: true,
+    long: [3],
+    samples: ["Noa Levi", "Piranesi", "Sunday at 6, at the café on the corner", "request"],
+    buttons: [
+      ["hand:ok:{{4}}", { en: "That works", he: "מתאים לי", ar: "يناسبني", es: "Me va bien", fr: "Ça me va", de: "Passt mir", hi: "ठीक है", pt: "Para mim dá", zh: "可以" }],
+      ["hand:other:{{4}}", { en: "Suggest another", he: "להציע משהו אחר", ar: "اقتراح آخر", es: "Proponer otro", fr: "Proposer autre chose", de: "Anderer Vorschlag", hi: "कुछ और सुझाएँ", pt: "Sugerir outro", zh: "换个时间地点" }],
+    ],
+    en: "📚 {{1}} suggests this for handing over \"{{2}}\":\n\n{{3}}\n\nDoes that work for you?",
+    he: "📚 הצעה מ-{{1}} למסירת הספר \"{{2}}\":\n\n{{3}}\n\nמתאים לכם?",
+    ar: "📚 يقترح {{1}} هذا لتسليم \"{{2}}\":\n\n{{3}}\n\nهل يناسبك؟",
+    es: "📚 {{1}} propone esto para la entrega de \"{{2}}\":\n\n{{3}}\n\n¿Te va bien?",
+    fr: "📚 {{1}} propose ceci pour la remise de « {{2}} » :\n\n{{3}}\n\nCela vous convient ?",
+    de: "📚 {{1}} schlägt für die Übergabe von „{{2}}“ vor:\n\n{{3}}\n\nPasst dir das?",
+    hi: "📚 \"{{2}}\" देने-लेने के लिए {{1}} का सुझाव:\n\n{{3}}\n\nक्या यह आपके लिए ठीक है?",
+    pt: "📚 {{1}} sugere isto para a entrega de \"{{2}}\":\n\n{{3}}\n\nFunciona para você?",
+    zh: "📚 关于《{{2}}》的交接，{{1}} 建议：\n\n{{3}}\n\n这样可以吗？",
   },
 };
 
@@ -308,4 +378,13 @@ export function templateContent(kind, lang, { chat = false } = {}) {
       ? { "twilio/quick-reply": { body, actions: d.buttons.map(([id, title]) => ({ type: "QUICK_REPLY", title: title[lang], id })) } }
       : { "twilio/text": { body } },
   };
+}
+
+// A session-only message as one of Dewey's replies: { text, buttons, template }. /agent-sim shows
+// the text and buttons, WhatsApp gets the template (api/agent/twilio.js).
+export function templateReply(kind, lang, values) {
+  const d = TEMPLATES[kind];
+  const fill = (s) => s.replace(/\{\{(\d+)\}\}/g, (_, n) => String(values[n - 1] ?? ""));
+  const to = d[lang] ? lang : "en";
+  return { text: fill(d[to]), buttons: d.buttons.map(([id, title]) => ({ id: fill(id), title: title[to] })), template: { kind, values, lang: to } };
 }

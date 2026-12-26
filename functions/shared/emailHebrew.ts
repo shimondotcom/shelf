@@ -141,7 +141,6 @@ export const messages = {
   "Good news: it’s a yes!": "חדשות טובות: הבקשה אושרה!",
   "{ownerName} approved your request to borrow this book.": "הבקשה שלכם לשאול את הספר הזה אושרה על ידי {ownerName}.",
   "Due {dueDate}": "להחזרה עד {dueDate}",
-  "Reach out to arrange a time to pick it up. Once it's in your hands, they'll mark it as lent and your loan officially begins.": "צרו קשר כדי לתאם מתי לאסוף אותו. כשהספר יהיה אצלכם הוא יסומן כמושאל, וההשאלה תתחיל רשמית.",
 
   // Due-date reminders
   "Reminder: \"{title}\" is due back in 48 hours": "תזכורת: צריך להחזיר את \"{title}\" בעוד 48 שעות",
@@ -362,4 +361,16 @@ export const messages = {
   "Open the group": "לדף הקבוצה",
   "Don't want to be in it? You can leave at any time under Members on the group's page.": "לא רוצים להיות בה? אפשר לצאת בכל רגע, תחת ״חברים״ בדף הקבוצה.",
   "{name} added you to {groupName} on Shelf": "צורפתם אל {groupName} ב-Shelf על ידי {name}",
+  "\"{title}\" is ready for you to pick up": "\"{title}\" מחכה לכם לאיסוף",
+  "{name} left {title} for you to pick up.": "הספר {title} מ{name} מחכה לכם לאיסוף.",
+  "Where to find it is on your Lending page. It's not in this email because it can include an address or a door code.": "איפה למצוא אותו כתוב בעמוד \"בהשאלה\". זה לא מופיע באימייל הזה כי יכולים להיות שם כתובת או קוד כניסה.",
+  "See where to pick it up": "לראות מאיפה לאסוף",
+  "A time and place to hand over \"{title}\"": "זמן ומקום למסירת \"{title}\"",
+  "{name} suggested a time and place to hand over {title}. Say whether it works for you, or suggest another.": "התקבלה הצעה מ{name} לזמן ולמקום למסירת {title}. כתבו אם זה מתאים לכם, או הציעו משהו אחר.",
+  "See the suggestion": "לראות את ההצעה",
+  "{name} said yes to your plan": "ההצעה שלכם מתאימה ל{name}",
+  "The time and place you suggested for handing over {title} work for {name}.": "הזמן והמקום שהצעתם למסירת {title} מתאימים ל{name}.",
+  "See the plan": "לראות מה קבעתם",
+  "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "נעדכן אתכם ברגע שנדע מאיפה לאסוף את הספר. אפשר גם להציע זמן ומקום להיפגש, בעמוד \"בהשאלה\".",
+  "Go to my Lending page": "לעמוד \"בהשאלה\"",
 };
