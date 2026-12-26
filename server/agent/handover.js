@@ -19,7 +19,7 @@ import { NO, YES, byTitle, sameName } from './tasks.js';
 const HOUR = 3600000;
 const PAGE = 9;
 // To "do you have it yet?"
-const NOT_YET = /^(?:(?:no|nope|לא),? ?)?(?:not yet|עוד לא|עדיין לא|todavía no|aún no|pas encore|noch nicht|ainda não|ليس بعد|لسه|अभी नहीं|还没)|^(?:no|nope|לא)(?=[\s,.!]|$)/i;
+const NOT_YET = /^(?:(?:no|nope|לא),? ?)?(?:not yet|עוד לא|עדיין לא|todavía no|aún no|pas encore|noch nicht|ainda não|ليس بعد|لسه|अभी नहीं|还没)|^(?:no|nope|לא)(?=[\s,.!]|$)|^(?:sorry,? )?(?:i )?(?:have ?n['’]?t|did ?n['’]?t|have not|did not)(?=[\s,.!]|$)/i;
 const GOT_IT = /^(?:yes|yeah|yep|yup|done|i did|i do|(?:he|she|they) (?:did|does|do)|כן)(?=[\s,.!]|$)/i;
 const OTHER = /\b(?:other|another|different|wrong)\b|אחר|השני/i;
 
