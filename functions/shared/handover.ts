@@ -29,6 +29,12 @@ export const roleIn = (request, email) =>
 // Once the lender has left the book somewhere, the borrower can say they have it.
 export const canPickUp = (request, email) => request.handover?.how === "pickup" && normEmail(request.requester_email) === normEmail(email);
 
+// An approved request whose book did change hands stays "approved" when nobody said so on the
+// request itself (the book was lent another way, or before Shelf kept track). There's nothing
+// left to arrange once the book has been lent to that person since. loans: lending_history rows
+export const stillWaiting = (request, loans) => !loans.some((l) => l.book_id === request.book_id
+  && normEmail(l.borrower_email) === normEmail(request.requester_email) && new Date(l.created_date) >= new Date(request.created_date));
+
 const older = (at, hours, now) => !at || now - new Date(at).getTime() > hours * HOUR;
 
 // Run daily (sendRequestReminders): plans nobody finished, and drafts left in Dewey's chats.

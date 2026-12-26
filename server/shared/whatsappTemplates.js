@@ -310,6 +310,26 @@ Don't want to be in it? Tap below to leave.`,
     pt: '\u2713 {{1}} j\xE1 sabe que \xE9 sim. Como entregar "{{2}}"? Voc\xEA pode deixar em algum lugar para retirada, ou voc\xEAs podem se encontrar, e eu passo os detalhes.',
     zh: "\u2713 {{1}} \u77E5\u9053\u4F60\u540C\u610F\u4E86\u3002\u300A{{2}}\u300B\u600E\u4E48\u4EA4\u7ED9\u5BF9\u65B9\uFF1F\u53EF\u4EE5\u653E\u5728\u67D0\u5904\u7B49\u5BF9\u65B9\u6765\u53D6\uFF0C\u4E5F\u53EF\u4EE5\u89C1\u9762\uFF0C\u6211\u6765\u8F6C\u8FBE\u3002"
   },
+  // The same question when they have more than one book waiting, about the latest.
+  handover_latest: {
+    version: 1,
+    sessionOnly: true,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [
+      ["hand:pickup:{{3}}", { en: "Leave for pickup", he: "\u05DC\u05D4\u05E9\u05D0\u05D9\u05E8 \u05DC\u05D0\u05D9\u05E1\u05D5\u05E3", ar: "\u0623\u062A\u0631\u0643\u0647 \u0644\u0644\u0627\u0633\u062A\u0644\u0627\u0645", es: "Dejarlo listo", fr: "Le d\xE9poser", de: "Zum Abholen", hi: "\u0915\u0939\u0940\u0902 \u0930\u0916 \u0926\u0942\u0901\u0917\u093E", pt: "Deixar para retirar", zh: "\u653E\u5728\u67D0\u5904\u81EA\u53D6" }],
+      ["hand:meet:{{3}}", { en: "Meet up", he: "\u05DC\u05D4\u05D9\u05E4\u05D2\u05E9", ar: "\u0646\u0644\u062A\u0642\u064A", es: "Quedar", fr: "Se retrouver", de: "Treffen", hi: "\u092E\u093F\u0932\u0915\u0930", pt: "Encontrar", zh: "\u89C1\u9762" }],
+      ["lend:handover:{{3}}", { en: "I handed it over", he: "\u05DE\u05E1\u05E8\u05EA\u05D9 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8", ar: "\u0633\u0644\u0651\u0645\u062A \u0627\u0644\u0643\u062A\u0627\u0628", es: "Ya lo entregu\xE9", fr: "Je l'ai remis", de: "Buch \xFCbergeben", hi: "\u0915\u093F\u0924\u093E\u092C \u0926\u0947 \u0926\u0940", pt: "J\xE1 entreguei", zh: "\u4E66\u5DF2\u4EA4\u7ED9\u5BF9\u65B9" }]
+    ],
+    en: `How should {{1}} get "{{2}}"? You can leave it somewhere for them to pick up, or meet, and I'll pass on the details. If you meant another book, tell me which.`,
+    he: '\u05D0\u05D9\u05DA \u05DC\u05DE\u05E1\u05D5\u05E8 \u05DC-{{1}} \u05D0\u05EA "{{2}}"? \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E9\u05D0\u05D9\u05E8 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8 \u05D1\u05DE\u05E7\u05D5\u05DD \u05E9\u05E0\u05D5\u05D7 \u05DC\u05D0\u05E1\u05D5\u05E3 \u05DE\u05DE\u05E0\u05D5, \u05D0\u05D5 \u05DC\u05D4\u05D9\u05E4\u05D2\u05E9, \u05D5\u05D0\u05E0\u05D9 \u05D0\u05E2\u05D1\u05D9\u05E8 \u05D0\u05EA \u05D4\u05E4\u05E8\u05D8\u05D9\u05DD. \u05D4\u05EA\u05DB\u05D5\u05D5\u05E0\u05EA\u05DD \u05DC\u05E1\u05E4\u05E8 \u05D0\u05D7\u05E8? \u05DB\u05EA\u05D1\u05D5 \u05DC\u05D9 \u05D0\u05D9\u05D6\u05D4.',
+    ar: '\u0643\u064A\u0641 \u062A\u0631\u064A\u062F \u062A\u0633\u0644\u064A\u0645 "{{2}}" \u0625\u0644\u0649 {{1}}\u061F \u064A\u0645\u0643\u0646\u0643 \u062A\u0631\u0643\u0647 \u0641\u064A \u0645\u0643\u0627\u0646 \u0645\u0627 \u0644\u0644\u0627\u0633\u062A\u0644\u0627\u0645\u060C \u0623\u0648 \u0623\u0646 \u062A\u0644\u062A\u0642\u064A\u0627\u060C \u0648\u0633\u0623\u0646\u0642\u0644 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644. \u0625\u0646 \u0643\u0646\u062A \u062A\u0642\u0635\u062F \u0643\u062A\u0627\u0628\u064B\u0627 \u0622\u062E\u0631\u060C \u0641\u0623\u062E\u0628\u0631\u0646\u064A \u0623\u064A \u0643\u062A\u0627\u0628.',
+    es: '\xBFC\xF3mo le das "{{2}}" a {{1}}? Puedes dejarlo en alg\xFAn sitio para que lo recoja, o pueden quedar, y yo le paso los detalles. Si hablabas de otro libro, dime cu\xE1l.',
+    fr: "Comment remettre \xAB {{2}} \xBB \xE0 {{1}} ? Vous pouvez le laisser quelque part, ou vous retrouver, et je transmets les d\xE9tails. Si vous parliez d'un autre livre, dites-moi lequel.",
+    de: "Wie soll {{1}} \u201E{{2}}\u201C bekommen? Du kannst es irgendwo zum Abholen hinterlegen, oder ihr trefft euch, und ich gebe alles weiter. Falls du ein anderes Buch meinst, sag mir welches.",
+    hi: '{{1}} \u0915\u094B "{{2}}" \u0915\u0948\u0938\u0947 \u0926\u0947\u0902\u0917\u0947? \u0906\u092A \u0909\u0938\u0947 \u0915\u0939\u0940\u0902 \u0930\u0916 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902 \u0924\u093E\u0915\u093F \u0935\u0947 \u0932\u0947 \u091C\u093E\u090F\u0901, \u092F\u093E \u092E\u093F\u0932 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902, \u0914\u0930 \u092E\u0948\u0902 \u091C\u093E\u0928\u0915\u093E\u0930\u0940 \u092A\u0939\u0941\u0901\u091A\u093E \u0926\u0942\u0901\u0917\u093E\u0964 \u0905\u0917\u0930 \u0906\u092A \u0915\u093F\u0938\u0940 \u0914\u0930 \u0915\u093F\u0924\u093E\u092C \u0915\u0940 \u092C\u093E\u0924 \u0915\u0930 \u0930\u0939\u0947 \u0925\u0947, \u0924\u094B \u092C\u0924\u093E\u090F\u0901 \u0915\u094C\u0928 \u0938\u0940\u0964',
+    pt: 'Como entregar "{{2}}" para {{1}}? Voc\xEA pode deixar em algum lugar para retirada, ou voc\xEAs podem se encontrar, e eu passo os detalhes. Se for outro livro, me diga qual.',
+    zh: "\u300A{{2}}\u300B\u600E\u4E48\u4EA4\u7ED9 {{1}}\uFF1F\u53EF\u4EE5\u653E\u5728\u67D0\u5904\u7B49\u5BF9\u65B9\u6765\u53D6\uFF0C\u4E5F\u53EF\u4EE5\u89C1\u9762\uFF0C\u6211\u6765\u8F6C\u8FBE\u3002\u5982\u679C\u4F60\u8BF4\u7684\u662F\u53E6\u4E00\u672C\u4E66\uFF0C\u8BF7\u544A\u8BC9\u6211\u662F\u54EA\u672C\u3002"
+  },
   // {{3}} is what the other person wrote (functions/shared/handover.ts).
   handover_pickup: {
     version: 1,

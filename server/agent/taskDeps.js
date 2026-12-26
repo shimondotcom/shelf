@@ -4,7 +4,7 @@ import { invokeFunction } from '../client.js';
 import { normEmail, publicName } from '../shared/groups.js';
 import { connectionsOf } from '../shared/invites.js';
 import { areFriends } from '../shared/deposits.js';
-import { roleIn } from '../shared/handover.js';
+import { roleIn, stillWaiting } from '../shared/handover.js';
 
 const both = (email) => ({ $in: [...new Set([email, normEmail(email)])] });
 
@@ -64,10 +64,12 @@ export function taskDeps(db) {
         db.User.get(user.id),
         ...['owner_email', 'requester_email'].map((f) => db.LendingRequest.filter({ [f]: both(user.email), status: 'approved' }, '-created_date', 50)),
       ]);
-      return Promise.all(mine.flat().map(async (r) => {
+      const requests = mine.flat();
+      const loans = requests.length ? await db.LendingHistory.filter({ book_id: { $in: [...new Set(requests.map((r) => r.book_id))] } }, '-created_date', 500) : [];
+      return Promise.all(requests.filter((r) => stillWaiting(r, loans)).map(async (r) => {
         const role = roleIn(r, user.email);
         return {
-          id: r.id, role, title: r.book_title || '', who: publicName(role === 'lender' ? r.requester_name : r.owner_name, 'A member'),
+          id: r.id, role, at: r.updated_date, title: r.book_title || '', who: publicName(role === 'lender' ? r.requester_name : r.owner_name, 'A member'),
           phone: role === 'lender' ? r.requester_phone || '' : '', plan: r.handover || null,
           place: (role === 'lender' && me?.pickup_place?.text) || '',
           stranger: role === 'lender' && !(await areFriends(db, r.owner_email, r.requester_email)),
