@@ -104,7 +104,7 @@ async function placesOf(entities, email) {
   const home = ownPlace(await entities.Library.filter({ owner_email: address }));
   if (home) return [[home.lat, home.lng]];
   const { reading_nudge: nudge, reading_week: week } = user;
-  const known = PLACES[!nudge?.guess && nudge?.zone || !user.zone_guess && week?.zone];
+  const known = PLACES[nudge?.zone || !user.zone_guess && week?.zone];
   if (known) return [known, JERUSALEM];
   let zones = zonesFor(user);
   if (!zones.length && !isPhoneOnly(address)) {
