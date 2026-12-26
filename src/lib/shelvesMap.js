@@ -26,6 +26,14 @@ export function shelvesOf(libraries, books) {
     .sort((a, b) => a.near_rank - b.near_rank || b.books.length - a.books.length);
 }
 
+// The city someone gave without a neighborhood ("Tel Aviv-Yafo", "Austin, TX"), when a friend's
+// shelf is at its centre too. "" when they gave more, or nobody is there with them.
+export function sharedTown(shelves, me, area) {
+  const town = (area || "").replace(/, [A-Z]{2,3}$/, "");
+  if (!me || !town || town.includes(", ")) return "";
+  return shelves.some((s) => s.lat === me.lat && s.lng === me.lng) ? town : "";
+}
+
 // Where the map opens: around me and the shelves near me, or everyone's when none is near.
 export function startingPlaces(shelves, me) {
   const near = shelves.filter((s) => s.near);
