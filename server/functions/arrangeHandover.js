@@ -18,12 +18,16 @@ var stdin_default = (async (req) => {
       await api.asServiceRole.entities.User.update(user.id, { pickup_place: null });
       return Response.json({ pickup_place: null });
     }
-    if (!request_id || !["pickup", "meet", "agree"].includes(action)) return Response.json({ error: "Something went wrong. Please try again." }, { status: 400 });
+    if (!request_id || !["pickup", "meet", "agree", "not_yet"].includes(action)) return Response.json({ error: "Something went wrong. Please try again." }, { status: 400 });
     const { LendingRequest, Notification } = api.asServiceRole.entities;
     const lr = await LendingRequest.get(request_id).catch(() => null);
     const role = lr && roleIn(lr, user.email);
     if (!role || action === "pickup" && role !== "lender") return Response.json({ error: "Request not found." }, { status: 404 });
     if (lr.status !== "approved") return Response.json({ error: "This request has already been handled." }, { status: 409 });
+    if (action === "not_yet") {
+      await LendingRequest.update(request_id, { handover_checks: { ...lr.handover_checks, not_yet: (/* @__PURE__ */ new Date()).toISOString() } });
+      return Response.json({ handover: lr.handover || null });
+    }
     const before = lr.handover || null;
     const lender = lr.owner_name || "The owner";
     const borrower = personName(lr.requester_name, lr.requester_email);

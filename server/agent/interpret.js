@@ -63,6 +63,7 @@ const INTENTS = {
   start_group: 'they want to set up a lending group or book club for several people',
   question: 'they ask about their own books or loans, or how many books Shelf has (see topic)',
   lend: 'they say they gave or lent one of their books to someone, or want it recorded as lent',
+  picked_up: 'they say they now have a book they had asked to borrow: they picked it up, or its owner gave it to them',
   got_back: 'they say someone returned a book of theirs',
   gave_back: 'they say they themselves returned a book they had borrowed',
   give_time: 'they let someone keep a book of theirs for longer, or set a later due date for that person',

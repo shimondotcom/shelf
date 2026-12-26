@@ -340,7 +340,12 @@ const messages = {
   "The time and place you suggested for handing over {title} work for {name}.": "La hora y el lugar que propusiste para la entrega de {title} le van bien a {name}.",
   "See the plan": "Ver el plan",
   "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "Te avisaremos en cuanto diga d\xF3nde recogerlo. Tambi\xE9n puedes proponer una hora y un lugar para verse, en tu p\xE1gina de Pr\xE9stamos.",
-  "Go to my Lending page": "Ir a mi p\xE1gina de Pr\xE9stamos"
+  "Go to my Lending page": "Ir a mi p\xE1gina de Pr\xE9stamos",
+  'Does {name} have "{title}" yet?': '\xBF{name} ya tiene "{title}"?',
+  'Do you have "{title}" yet?': '\xBFYa tienes "{title}"?',
+  "If you've given {name} the book, mark it as lent on your Lending page, so you both know who has it and when it's due back.": "Si ya le diste el libro a {name}, m\xE1rcalo como prestado en tu p\xE1gina de Pr\xE9stamos, para que ambos sepan qui\xE9n lo tiene y cu\xE1ndo hay que devolverlo.",
+  "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "Si ya recogiste {title} de {name}, dilo en tu p\xE1gina de Pr\xE9stamos, para que ambos sepan qui\xE9n lo tiene y cu\xE1ndo hay que devolverlo.",
+  "Not yet? Then there's nothing you need to do.": "\xBFTodav\xEDa no? Entonces no tienes que hacer nada."
 };
 export {
   messages

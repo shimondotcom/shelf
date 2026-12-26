@@ -69,6 +69,7 @@ export const handlers = {
   sendDueTodayReminders: lazy(() => import('./functions/sendDueTodayReminders.js')),
   sendGroupJoins: lazy(() => import('./functions/sendGroupJoins.js')),
   sendGuestLoanInvite: lazy(() => import('./functions/sendGuestLoanInvite.js')),
+  sendHandoverChecks: lazy(() => import('./functions/sendHandoverChecks.js')),
   sendLateReminders: lazy(() => import('./functions/sendLateReminders.js')),
   sendLoanConfirmations: lazy(() => import('./functions/sendLoanConfirmations.js')),
   sendLoanReminder: lazy(() => import('./functions/sendLoanReminder.js')),

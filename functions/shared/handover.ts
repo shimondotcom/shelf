@@ -26,8 +26,10 @@ export const planText = (text) => String(text || "").split(/\s*\n\s*/).map((l) =
 export const roleIn = (request, email) =>
   normEmail(request.owner_email) === normEmail(email) ? "lender" : normEmail(request.requester_email) === normEmail(email) ? "borrower" : null;
 
-// Once the lender has left the book somewhere, the borrower can say they have it.
-export const canPickUp = (request, email) => request.handover?.how === "pickup" && normEmail(request.requester_email) === normEmail(email);
+// Once the lender has said yes, the borrower can say they have the book. The lender is told.
+export const canPickUp = (request, email) => request.status === "approved" && normEmail(request.requester_email) === normEmail(email);
+// Whether the lender arranged it with them, by leaving the book or agreeing to meet.
+export const arranged = (request) => request.handover?.how === "pickup" || !!request.handover?.agreed;
 
 // An approved request whose book did change hands stays "approved" when nobody said so on the
 // request itself (the book was lent another way, or before Shelf kept track). There's nothing

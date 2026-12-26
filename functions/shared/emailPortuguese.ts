@@ -355,4 +355,9 @@ export const messages = {
   "See the plan": "Ver o combinado",
   "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "Avisaremos assim que soubermos onde retirar. Você também pode sugerir um horário e lugar para se encontrarem, na sua página de Empréstimos.",
   "Go to my Lending page": "Ir para minha página de Empréstimos",
+  "Does {name} have \"{title}\" yet?": "{name} já está com \"{title}\"?",
+  "Do you have \"{title}\" yet?": "Você já está com \"{title}\"?",
+  "If you've given {name} the book, mark it as lent on your Lending page, so you both know who has it and when it's due back.": "Se você já entregou o livro para {name}, marque como emprestado na sua página de Empréstimos, para vocês dois saberem com quem ele está e quando deve voltar.",
+  "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "Se você já pegou {title} com {name}, avise na sua página de Empréstimos, para vocês dois saberem com quem ele está e quando deve voltar.",
+  "Not yet? Then there's nothing you need to do.": "Ainda não? Então não precisa fazer nada.",
 };

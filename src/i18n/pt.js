@@ -1098,6 +1098,7 @@ export const messages = {
   "Only {name} sees this. We delete it once they have the book.": "Só {name} vê isto. Apagamos quando o livro for retirado.",
   "Only {name} sees this.": "Só {name} vê isto.",
   "Remember this for my next book": "Lembrar disto para o meu próximo livro",
+  "I have the book": "Estou com o livro",
   "Pickup address": "Endereço de retirada",
   "Only you see this. We offer it when you lend a book, and send it only when you say so.": "Só você vê isto. Sugerimos quando você empresta um livro e só enviamos quando você confirma.",
   "So you don't have to type it again, we remember the last pickup address you gave, with its door code, until you replace or delete it. Only you see it, and it goes to someone borrowing a book only when you send it to them. You can delete it on your Profile page or by asking Dewey.": "Para você não precisar digitar de novo, lembramos o último endereço de retirada que você informou, com o código da porta, até você trocá-lo ou apagá-lo. Só você o vê, e quem pega um livro emprestado só o recebe quando você envia. Você pode apagá-lo na sua página de Perfil ou pedindo ao Dewey.",

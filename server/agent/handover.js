@@ -18,11 +18,14 @@ import { NO, YES, byTitle, sameName } from './tasks.js';
 
 const HOUR = 3600000;
 const PAGE = 9;
+// To "do you have it yet?"
+const NOT_YET = /^(?:(?:no|nope|לא),? ?)?(?:not yet|עוד לא|עדיין לא|todavía no|aún no|pas encore|noch nicht|ainda não|ليس بعد|لسه|अभी नहीं|还没)|^(?:no|nope|לא)(?=[\s,.!]|$)/i;
+const GOT_IT = /^(?:yes|yeah|yep|yup|done|i did|i do|(?:he|she|they) (?:did|does|do)|כן)(?=[\s,.!]|$)/i;
 const OTHER = /\b(?:other|another|different|wrong)\b|אחר|השני/i;
 
 // "hand:pickup:<request id>" -> { act, id }
 export function handButton(payload) {
-  const m = String(payload || '').match(/^hand:(pickup|meet|where|ok|other|got):([\w-]+)$/);
+  const m = String(payload || '').match(/^hand:(pickup|meet|where|ok|other|got|notyet):([\w-]+)$/);
   return m ? { act: m[1], id: m[2] } : null;
 }
 
@@ -86,6 +89,29 @@ const failed = (lang, state, e) => {
       : say(lang, "Sorry, that didn't work. Try again in a minute."));
 };
 
+// The book changed hands, said by either of them: it's marked as lent.
+async function handedOver(user, h, deps, state) {
+  const { lang } = user;
+  await deps.pickedUp(user, h.id);
+  return out(state, null, h.role === 'borrower' ? say(lang, '✓ Enjoy {title}! I told {name} you have it.', vars(h, lang))
+    : warm(lang, say(lang, '✓ "{title}" is marked as lent to {name}.', vars(h, lang)), 'lend'));
+}
+
+async function notYet(user, h, deps, state) {
+  await deps.arrange(user, h.id, 'not_yet');
+  return out(state, null, h.role === 'borrower' ? say(user.lang, "No problem. Tell me when you have {title}, and I'll let {name} know.", vars(h, user.lang))
+    : say(user.lang, "No problem. Tell me once {name} has {title}, and I'll mark it as lent.", vars(h, user.lang)));
+}
+
+// "I picked up the book", from the borrower, in their own words.
+export async function gotBook(user, asked, deps, state) {
+  let open = (await deps.openHandovers(user)).filter((h) => h.role === 'borrower');
+  if (asked.person) open = open.filter((h) => sameName(asked.person, h.who));
+  if (asked.title) open = byTitle(asked.title, open);
+  if (!open.length) return null;
+  return open.length === 1 ? withOne(user.lang, state, open[0], 'got', '') : pickOne(user.lang, state, open, 'got');
+}
+
 // A tap on one of the buttons.
 export async function handleHandButton(user, { act, id }, deps, state) {
   const { lang } = user;
@@ -95,10 +121,8 @@ export async function handleHandButton(user, { act, id }, deps, state) {
   if (act === 'meet' || act === 'other') return askText(lang, state, h, 'meet');
   if (act === 'where') return h.plan ? showPlan(lang, state, h) : askText(lang, state, h, 'meet', say(lang, "{name} hasn't told me yet how you'll get {title}.", vars(h, lang)));
   try {
-    if (act === 'got') {
-      await deps.pickedUp(user, id);
-      return out(state, null, say(lang, '✓ Enjoy {title}! I told {name} you have it.', vars(h, lang)));
-    }
+    if (act === 'got') return await handedOver(user, h, deps, state);
+    if (act === 'notyet') return await notYet(user, h, deps, state);
     await deps.arrange(user, id, 'agree');
   } catch (e) {
     return failed(lang, state, e);
@@ -139,6 +163,7 @@ function pickOne(lang, state, open, how = '', details = '') {
 }
 
 function withOne(lang, state, h, how, text) {
+  if (how === 'got') return out(state, { step: 'check', ...keep(h) }, say(lang, 'Shall I tell {name} that you have {title} now? Reply yes or no.', vars(h, lang)));
   if (h.role === 'borrower') {
     if (text) return preview(lang, state, h, 'meet', text);
     if (how !== 'meet' && h.plan) return showPlan(lang, state, h);
@@ -169,6 +194,11 @@ export function readHand({ said, written, location = null, elsewhere = false }, 
     if (hand.step === 'how') return said.split(/\s+/).length < 6 && OTHER.test(said) ? { other: true } : null;
     return NO.test(said) ? { no: true } : null;
   }
+  if (hand.step === 'check') {
+    const short = said.split(/\s+/).length < 12 && !elsewhere;
+    if (NOT_YET.test(said) || NOT_YET.test(written) || NO.test(said)) return short ? { notYet: true } : null;
+    return short && (YES.test(said) || GOT_IT.test(said)) ? { got: true } : null;
+  }
   // Shared because he asked where the book is, so here it is passed on.
   const text = location ? `https://maps.google.com/?q=${location.lat},${location.lng}` : planText(written);
   if (!text) return null;
@@ -180,6 +210,13 @@ export function readHand({ said, written, location = null, elsewhere = false }, 
 export async function answerHand(user, answer, hand, deps, before) {
   const { lang } = user;
   const state = { ...before, hand: null };
+  if (answer.got || answer.notYet) {
+    try {
+      return await (answer.got ? handedOver : notYet)(user, hand, deps, state);
+    } catch (e) {
+      return failed(lang, state, e);
+    }
+  }
   if (answer.other) return pickOne(lang, state, hand.list);
   if (answer.item) {
     const now = (await deps.openHandovers(user)).find((r) => r.id === answer.item.id);

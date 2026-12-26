@@ -81,7 +81,9 @@ export default function HandoverPlan({ request, role, name, stranger = false, on
     : plan.agreed ? t("You're meeting:")
       : plan.how === "pickup" ? (mine ? t("You told {name} where to pick it up:", { name }) : t("{name} left it for you here:", { name }))
         : mine ? t("You suggested this. Waiting for {name} to answer:", { name }) : t("{name} suggests meeting:", { name });
-  const canPickUp = role === "borrower" && plan?.how === "pickup";
+  const leftForMe = role === "borrower" && plan?.how === "pickup";
+  // After meeting, or when Dewey asked whether they have it (handoverChecks.ts).
+  const mayHaveIt = leftForMe || (role === "borrower" && (plan?.agreed || !!request.handover_checks?.borrower));
   const canAgree = plan?.how === "meet" && !mine && !plan.agreed;
 
   return (
@@ -89,9 +91,9 @@ export default function HandoverPlan({ request, role, name, stranger = false, on
       <p className="text-sm font-medium">{heading}</p>
       {plan && <p dir="auto" className="text-sm whitespace-pre-line break-words">{plan.text}</p>}
       <div className="flex flex-wrap gap-2">
-        {canPickUp && (
+        {mayHaveIt && (
           <Button size="sm" onClick={pickedUp} disabled={busy} className="gap-1">
-            {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />} {t("I picked it up")}
+            {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />} {leftForMe ? t("I picked it up") : t("I have the book")}
           </Button>
         )}
         {canAgree && (
@@ -104,7 +106,7 @@ export default function HandoverPlan({ request, role, name, stranger = false, on
             <MapPin className="w-3.5 h-3.5" /> {plan?.how === "pickup" ? t("Change it") : t("Leave it for pickup")}
           </Button>
         )}
-        {!canPickUp && (
+        {!leftForMe && (
           <Button size="sm" variant="outline" onClick={() => write("meet")} disabled={busy} className="gap-1">
             <CalendarClock className="w-3.5 h-3.5" /> {plan?.how === "meet" ? t("Suggest another time") : t("Suggest a time to meet")}
           </Button>

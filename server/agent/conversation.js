@@ -43,7 +43,7 @@ import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { readAnswer } from '../shared/requestAnswers.js';
 import { TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
-import { answerHand, forgetPlace, handButton, handleHandButton, nothingToHandOver, readHand, startHandover } from './handover.js';
+import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, nothingToHandOver, readHand, startHandover } from './handover.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
 import { readCommand, handleCommand, inviteNudge, waitlistReply } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
@@ -785,6 +785,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (task && deps.doTask && canRedate(task, c)) found.doing = () => redate(user, c, deps, { ...state, task });
     else if (deps.myBooks && c?.intent === 'question' && TOPICS.includes(c.topic)) found.doing = () => handleAbout(user, c, deps, state);
     else if (deps.forgetPlace && c?.intent === 'forget_address') found.doing = () => forgetPlace(user, deps, state);
+    else if (deps.openHandovers && c?.intent === 'picked_up') found.doing = async () => await gotBook(user, { title: c.title || '', person: c.person || '' }, deps, state) || nothingToHandOver(lang, state);
     else if (deps.openHandovers && c?.intent === 'handover') {
       found.doing = async () => {
         const asked = { how: c.how || '', details: c.details || '', title: c.title || '', person: c.person || '' };

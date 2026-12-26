@@ -340,7 +340,12 @@ const messages = {
   "The time and place you suggested for handing over {title} work for {name}.": "L'heure et l'endroit que vous avez propos\xE9s pour la remise de {title} conviennent \xE0 {name}.",
   "See the plan": "Voir le rendez-vous",
   "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "Nous vous pr\xE9viendrons d\xE8s que nous saurons o\xF9 le r\xE9cup\xE9rer. Vous pouvez aussi proposer une heure et un endroit, sur votre page Pr\xEAts.",
-  "Go to my Lending page": "Aller \xE0 ma page Pr\xEAts"
+  "Go to my Lending page": "Aller \xE0 ma page Pr\xEAts",
+  'Does {name} have "{title}" yet?': "{name} a d\xE9j\xE0 \xAB {title} \xBB ?",
+  'Do you have "{title}" yet?': "Avez-vous d\xE9j\xE0 \xAB {title} \xBB ?",
+  "If you've given {name} the book, mark it as lent on your Lending page, so you both know who has it and when it's due back.": "Si vous avez remis le livre \xE0 {name}, marquez-le comme pr\xEAt\xE9 sur votre page Pr\xEAts, pour que vous sachiez tous les deux qui l'a et quand il doit \xEAtre rendu.",
+  "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "Si vous avez r\xE9cup\xE9r\xE9 {title} aupr\xE8s de {name}, indiquez-le sur votre page Pr\xEAts, pour que vous sachiez tous les deux qui l'a et quand il doit \xEAtre rendu.",
+  "Not yet? Then there's nothing you need to do.": "Pas encore ? Alors vous n'avez rien \xE0 faire."
 };
 export {
   messages

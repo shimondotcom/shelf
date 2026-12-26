@@ -355,4 +355,9 @@ export const messages = {
   "See the plan": "عرض الموعد",
   "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "سنخبرك فور تحديد مكان الاستلام. يمكنك أيضًا اقتراح وقت ومكان للقاء في صفحة الإعارة.",
   "Go to my Lending page": "إلى صفحة الإعارة",
+  "Does {name} have \"{title}\" yet?": "هل أصبح \"{title}\" عند {name}؟",
+  "Do you have \"{title}\" yet?": "هل أصبح \"{title}\" عندك؟",
+  "If you've given {name} the book, mark it as lent on your Lending page, so you both know who has it and when it's due back.": "إذا أعطيت {name} الكتاب، فسجّله كمُعار في صفحة الإعارة، ليعرف كلاكما عند من هو ومتى يجب إرجاعه.",
+  "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "إذا استلمت {title} من {name}، فأخبرنا بذلك في صفحة الإعارة، ليعرف كلاكما عند من الكتاب ومتى يجب إرجاعه.",
+  "Not yet? Then there's nothing you need to do.": "ليس بعد؟ إذن لا حاجة إلى فعل أي شيء.",
 };

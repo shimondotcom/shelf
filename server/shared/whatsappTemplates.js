@@ -291,6 +291,21 @@ Don't want to be in it? Tap below to leave.`,
     en: `Hi, it's Dewey from Shelf. {{1}} picked up your book "{{2}}", so it's marked as lent now.`,
     he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05E1\u05E4\u05E8 \u05E9\u05DC\u05DB\u05DD "{{2}}" \u05E0\u05D0\u05E1\u05E3 \u05E2\u05DC \u05D9\u05D3\u05D9 {{1}}, \u05D5\u05DC\u05DB\u05DF \u05D4\u05D5\u05D0 \u05DE\u05E1\u05D5\u05DE\u05DF \u05E2\u05DB\u05E9\u05D9\u05D5 \u05DB\u05DE\u05D5\u05E9\u05D0\u05DC.'
   },
+  // Has the book changed hands? (sendHandoverChecks), to the borrower and to the lender.
+  got_book_check: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["hand:got:{{3}}", { en: "Yes, I have it", he: "\u05DB\u05DF, \u05D4\u05E1\u05E4\u05E8 \u05D0\u05E6\u05DC\u05D9" }], ["hand:notyet:{{3}}", { en: "Not yet", he: "\u05E2\u05D5\u05D3 \u05DC\u05D0" }]],
+    en: `Hi, it's Dewey from Shelf. Do you have "{{2}}" from {{1}} yet? If you do, I'll note that it's with you.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05E1\u05E4\u05E8 "{{2}}" \u05DE-{{1}} \u05DB\u05D1\u05E8 \u05D0\u05E6\u05DC\u05DB\u05DD? \u05D0\u05DD \u05DB\u05DF, \u05D0\u05E8\u05E9\u05D5\u05DD \u05E9\u05D4\u05D5\u05D0 \u05D0\u05E6\u05DC\u05DB\u05DD.'
+  },
+  handed_over_check: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["lend:handover:{{3}}", { en: "Yes", he: "\u05DB\u05DF" }], ["hand:notyet:{{3}}", { en: "Not yet", he: "\u05E2\u05D5\u05D3 \u05DC\u05D0" }]],
+    en: `Hi, it's Dewey from Shelf. Does {{1}} have your book "{{2}}" yet? If so, I'll mark it as lent for you.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05E1\u05E4\u05E8 \u05E9\u05DC\u05DB\u05DD "{{2}}" \u05DB\u05D1\u05E8 \u05D0\u05E6\u05DC {{1}}? \u05D0\u05DD \u05DB\u05DF, \u05D0\u05E1\u05DE\u05DF \u05D0\u05D5\u05EA\u05D5 \u05DB\u05DE\u05D5\u05E9\u05D0\u05DC.'
+  },
   handover: {
     version: 2,
     sessionOnly: true,

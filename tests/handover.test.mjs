@@ -248,7 +248,6 @@ test('only the two people in the loan can arrange it, each on their own side', a
   seed();
   assert.equal(await eve('arrangeHandover', { request_id: 'r1', action: 'meet', text: 'x' }), 404);
   assert.equal(await adam('arrangeHandover', { request_id: 'r1', action: 'pickup', text: 'x' }), 404);
-  assert.equal(await adam('respondLendingRequest', { request_id: 'r1', action: 'handover' }), 403); // nothing was left for him
   assert.equal(await lender('arrangeHandover', { request_id: 'r1', action: 'pickup', text: ' \n ' }), 400);
   assert.equal(plan(), undefined);
 });
@@ -305,9 +304,19 @@ test('meeting: one suggests, the other agrees, and cancelling deletes it', async
   assert.equal(await adam('arrangeHandover', { request_id: 'r1', action: 'agree' }), 409); // not to his own
   assert.equal((await lender('arrangeHandover', { request_id: 'r1', action: 'agree' })).handover.agreed, true);
   assert.match(texts.at(-1).Body, /Shimon said yes to your plan for Six Days: Sunday at 6$/);
-  assert.equal(await adam('respondLendingRequest', { request_id: 'r1', action: 'handover' }), 403); // meeting: the lender says so
+  assert.ok((await adam('arrangeHandover', { request_id: 'r1', action: 'not_yet' })).handover);
+  assert.ok(tables.lending_requests[0].extra.handover_checks.not_yet);
   await lender('respondLendingRequest', { request_id: 'r1', action: 'reject' });
   assert.equal(plan(), null);
+});
+
+test('nothing arranged: the borrower can still say they have it, but that makes nobody friends', async () => {
+  for (const arranged of [false, true]) {
+    seed();
+    if (arranged) await lender('arrangeHandover', { request_id: 'r1', action: 'pickup', text: ADDRESS });
+    assert.equal((await adam('respondLendingRequest', { request_id: 'r1', action: 'handover' })).status, 'lent');
+    assert.equal((tables.connections || []).length, arranged ? 1 : 0);
+  }
 });
 
 test('it can go back and forth only so often', async () => {

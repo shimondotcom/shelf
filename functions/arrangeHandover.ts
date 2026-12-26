@@ -13,6 +13,7 @@ const APP_URL = Deno.env.get("APP_URL") || "https://shelf.is";
 //   'pickup'  the lender says where the book is waiting
 //   'meet'    either of them suggests a time and place
 //   'agree'   the other one says that works
+//   'not_yet' the book hasn't changed hands (their answer to shared/handoverChecks.ts)
 //   'forget'  no request: delete the pickup place we remember for this person
 // remember: with 'pickup', keep this place to offer it again for their next book.
 // The other person hears about it. The text itself never goes into an email or a notification.
@@ -27,13 +28,18 @@ Deno.serve(async (req) => {
       await api.asServiceRole.entities.User.update(user.id, { pickup_place: null });
       return Response.json({ pickup_place: null });
     }
-    if (!request_id || !['pickup', 'meet', 'agree'].includes(action)) return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 400 });
+    if (!request_id || !['pickup', 'meet', 'agree', 'not_yet'].includes(action)) return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 400 });
 
     const { LendingRequest, Notification } = api.asServiceRole.entities;
     const lr = await LendingRequest.get(request_id).catch(() => null);
     const role = lr && roleIn(lr, user.email);
     if (!role || (action === 'pickup' && role !== 'lender')) return Response.json({ error: 'Request not found.' }, { status: 404 });
     if (lr.status !== 'approved') return Response.json({ error: 'This request has already been handled.' }, { status: 409 });
+
+    if (action === 'not_yet') {
+      await LendingRequest.update(request_id, { handover_checks: { ...lr.handover_checks, not_yet: new Date().toISOString() } });
+      return Response.json({ handover: lr.handover || null });
+    }
 
     const before = lr.handover || null;
     const lender = lr.owner_name || 'The owner';

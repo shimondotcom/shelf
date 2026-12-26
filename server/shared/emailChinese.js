@@ -340,7 +340,12 @@ const messages = {
   "The time and place you suggested for handing over {title} work for {name}.": "\u4F60\u5EFA\u8BAE\u7684\u4EA4\u63A5 {title} \u7684\u65F6\u95F4\u548C\u5730\u70B9\uFF0C{name} \u89C9\u5F97\u53EF\u4EE5\u3002",
   "See the plan": "\u67E5\u770B\u5B89\u6392",
   "We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.": "\u5BF9\u65B9\u8BF4\u660E\u53D6\u4E66\u5730\u70B9\u540E\uFF0C\u6211\u4EEC\u4F1A\u9A6C\u4E0A\u544A\u8BC9\u4F60\u3002\u4F60\u4E5F\u53EF\u4EE5\u5728\u201C\u501F\u9605\u201D\u9875\u9762\u4E0A\u5EFA\u8BAE\u89C1\u9762\u7684\u65F6\u95F4\u548C\u5730\u70B9\u3002",
-  "Go to my Lending page": "\u524D\u5F80\u6211\u7684\u201C\u501F\u9605\u201D\u9875\u9762"
+  "Go to my Lending page": "\u524D\u5F80\u6211\u7684\u201C\u501F\u9605\u201D\u9875\u9762",
+  'Does {name} have "{title}" yet?': "{name} \u62FF\u5230\u300A{title}\u300B\u4E86\u5417\uFF1F",
+  'Do you have "{title}" yet?': "\u4F60\u62FF\u5230\u300A{title}\u300B\u4E86\u5417\uFF1F",
+  "If you've given {name} the book, mark it as lent on your Lending page, so you both know who has it and when it's due back.": "\u5982\u679C\u4F60\u5DF2\u7ECF\u628A\u4E66\u4EA4\u7ED9 {name}\uFF0C\u8BF7\u5728\u201C\u501F\u9605\u201D\u9875\u9762\u6807\u8BB0\u4E3A\u5DF2\u501F\u51FA\uFF0C\u8FD9\u6837\u4F60\u4EEC\u4FE9\u90FD\u77E5\u9053\u4E66\u5728\u8C01\u90A3\u91CC\u3001\u4EC0\u4E48\u65F6\u5019\u8BE5\u8FD8\u3002",
+  "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "\u5982\u679C\u4F60\u5DF2\u7ECF\u4ECE {name} \u90A3\u91CC\u62FF\u5230 {title}\uFF0C\u8BF7\u5728\u201C\u501F\u9605\u201D\u9875\u9762\u8BF4\u4E00\u58F0\uFF0C\u8FD9\u6837\u4F60\u4EEC\u4FE9\u90FD\u77E5\u9053\u4E66\u5728\u8C01\u90A3\u91CC\u3001\u4EC0\u4E48\u65F6\u5019\u8BE5\u8FD8\u3002",
+  "Not yet? Then there's nothing you need to do.": "\u8FD8\u6CA1\u6709\uFF1F\u90A3\u5C31\u4E0D\u7528\u505A\u4EC0\u4E48\u3002"
 };
 export {
   messages
