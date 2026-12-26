@@ -154,6 +154,37 @@ test('in their own words, and only to the person they named', async () => {
   assert.doesNotMatch(JSON.stringify(c.recorded), /Oak/);
 });
 
+test('"can you arrange?" is about the book they just said yes to, and they can pick another', async () => {
+  const at = (hours) => new Date(Date.now() - hours * 3600000).toISOString();
+  const old = { ...REQUEST, id: 'r2', role: 'borrower', who: 'Noa Bar', title: 'Dune', at: at(24 * 40) };
+  const c = chat({ open: [old, { ...REQUEST, at: at(2) }] });
+  const ask = () => c.send('can you arrange?', {}, { intent: 'handover' });
+  const first = await ask();
+  assert.match(first.text, /^How should Adam Levi get "Six Days"\?[^]*another book, tell me which/);
+  assert.equal(first.buttons[0].id, 'hand:pickup:r1');
+  assert.match(await c.send('the other one'), /^Which one\?\n1\. Six Days \(Adam Levi\)\n2\. Dune \(Noa Bar\)/);
+  assert.match(await c.send('Dune'), /^Noa Bar hasn't told me yet/);
+  await ask();
+  assert.match(await c.send('Dune'), /^Noa Bar hasn't told me yet/);
+  await ask();
+  assert.match(await c.tap('hand:pickup:r1'), /^Where can Adam Levi pick up Six Days/);
+  const both = chat({ open: [{ ...old, at: at(1) }, { ...REQUEST, at: at(2) }] });
+  assert.match(await both.send('can you arrange?', {}, { intent: 'handover' }), /^Which one\?/);
+});
+
+test('a request whose book was already lent and returned is not offered', async () => {
+  seed();
+  const { taskDeps } = await import('../server/agent/taskDeps.js');
+  const { createClientFromRequest } = await import('../server/client.js');
+  const deps = taskDeps(createClientFromRequest(new Request('https://shelf.is')).asServiceRole.entities);
+  const open = async () => (await deps.openHandovers({ id: 'u2', email: 'adam@example.com' })).length;
+  assert.equal(await open(), 1);
+  tables.lending_history = [{ id: 'h0', book_id: 'b1', borrower_email: 'adam@example.com', created_date: '2020-01-01T00:00:00Z', status: 'returned' }];
+  assert.equal(await open(), 1); // an earlier loan of the same book
+  tables.lending_history.push({ id: 'h1', book_id: 'b1', borrower_email: 'Adam@example.com', created_date: new Date(Date.now() + 1000).toISOString(), status: 'returned_late' });
+  assert.equal(await open(), 0);
+});
+
 test('a request still waiting for a yes is answered first', async () => {
   const c = chat({ open: [], pending: [{ id: 'r9', book_id: 'b9', title: 'Dune', name: 'Adam', status: 'pending', due: '' }] });
   assert.match(await c.send('he can pick it up', {}, { intent: 'handover', how: 'pickup' }), /^Tell Adam yes/);

@@ -320,6 +320,26 @@ export const TEMPLATES = {
     pt: "✓ {{1}} já sabe que é sim. Como entregar \"{{2}}\"? Você pode deixar em algum lugar para retirada, ou vocês podem se encontrar, e eu passo os detalhes.",
     zh: "✓ {{1}} 知道你同意了。《{{2}}》怎么交给对方？可以放在某处等对方来取，也可以见面，我来转达。",
   },
+  // The same question when they have more than one book waiting, about the latest.
+  handover_latest: {
+    version: 1,
+    sessionOnly: true,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [
+      ["hand:pickup:{{3}}", { en: "Leave for pickup", he: "להשאיר לאיסוף", ar: "أتركه للاستلام", es: "Dejarlo listo", fr: "Le déposer", de: "Zum Abholen", hi: "कहीं रख दूँगा", pt: "Deixar para retirar", zh: "放在某处自取" }],
+      ["hand:meet:{{3}}", { en: "Meet up", he: "להיפגש", ar: "نلتقي", es: "Quedar", fr: "Se retrouver", de: "Treffen", hi: "मिलकर", pt: "Encontrar", zh: "见面" }],
+      ["lend:handover:{{3}}", { en: "I handed it over", he: "מסרתי את הספר", ar: "سلّمت الكتاب", es: "Ya lo entregué", fr: "Je l'ai remis", de: "Buch übergeben", hi: "किताब दे दी", pt: "Já entreguei", zh: "书已交给对方" }],
+    ],
+    en: "How should {{1}} get \"{{2}}\"? You can leave it somewhere for them to pick up, or meet, and I'll pass on the details. If you meant another book, tell me which.",
+    he: "איך למסור ל-{{1}} את \"{{2}}\"? אפשר להשאיר את הספר במקום שנוח לאסוף ממנו, או להיפגש, ואני אעביר את הפרטים. התכוונתם לספר אחר? כתבו לי איזה.",
+    ar: "كيف تريد تسليم \"{{2}}\" إلى {{1}}؟ يمكنك تركه في مكان ما للاستلام، أو أن تلتقيا، وسأنقل التفاصيل. إن كنت تقصد كتابًا آخر، فأخبرني أي كتاب.",
+    es: "¿Cómo le das \"{{2}}\" a {{1}}? Puedes dejarlo en algún sitio para que lo recoja, o pueden quedar, y yo le paso los detalles. Si hablabas de otro libro, dime cuál.",
+    fr: "Comment remettre « {{2}} » à {{1}} ? Vous pouvez le laisser quelque part, ou vous retrouver, et je transmets les détails. Si vous parliez d'un autre livre, dites-moi lequel.",
+    de: "Wie soll {{1}} „{{2}}“ bekommen? Du kannst es irgendwo zum Abholen hinterlegen, oder ihr trefft euch, und ich gebe alles weiter. Falls du ein anderes Buch meinst, sag mir welches.",
+    hi: "{{1}} को \"{{2}}\" कैसे देंगे? आप उसे कहीं रख सकते हैं ताकि वे ले जाएँ, या मिल सकते हैं, और मैं जानकारी पहुँचा दूँगा। अगर आप किसी और किताब की बात कर रहे थे, तो बताएँ कौन सी।",
+    pt: "Como entregar \"{{2}}\" para {{1}}? Você pode deixar em algum lugar para retirada, ou vocês podem se encontrar, e eu passo os detalhes. Se for outro livro, me diga qual.",
+    zh: "《{{2}}》怎么交给 {{1}}？可以放在某处等对方来取，也可以见面，我来转达。如果你说的是另一本书，请告诉我是哪本。",
+  },
   // {{3}} is what the other person wrote (functions/shared/handover.ts).
   handover_pickup: {
     version: 1,

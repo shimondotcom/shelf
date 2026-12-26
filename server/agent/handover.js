@@ -8,7 +8,7 @@
 // functions/shared/handover.ts), and shown ready to send for the next book.
 //
 // deps (taskDeps.js):
-//   openHandovers(user) -> [{ id, role, title, who, phone, stranger, plan, place }] approved, from either side
+//   openHandovers(user) -> [{ id, role, at, title, who, phone, stranger, plan, place }] approved, from either side
 //   arrange(user, id, action, text, remember), pickedUp(user, id), forgetPlace(user)
 import { planText } from '../shared/handover.js';
 import { templateReply } from '../shared/whatsappTemplates.js';
@@ -18,6 +18,7 @@ import { NO, YES, byTitle, sameName } from './tasks.js';
 
 const HOUR = 3600000;
 const PAGE = 9;
+const OTHER = /\b(?:other|another|different|wrong)\b|אחר|השני/i;
 
 // "hand:pickup:<request id>" -> { act, id }
 export function handButton(payload) {
@@ -120,6 +121,18 @@ export async function startHandover(user, asked, deps, state) {
   if (!open.length) return null;
   const { how = '', details = '' } = asked;
   if (open.length === 1) return withOne(lang, state, open[0], how, planText(details));
+  // What just happened is what they mean: the request they said yes to today, not one from last
+  // week. The question names the book, and they can still pick another.
+  open.sort((a, b) => new Date(b.at) - new Date(a.at));
+  const today = open.filter((h) => Date.now() - new Date(h.at) < 24 * HOUR);
+  if (today.length === 1 && !details) {
+    if (how || today[0].role === 'borrower') return withOne(lang, state, today[0], how, '');
+    return out(state, { step: 'how', list: open.slice(0, PAGE).map(keep) }, templateReply('handover_latest', lang, [say(lang, today[0].who), short(today[0].title), today[0].id]));
+  }
+  return pickOne(lang, state, open, how, details);
+}
+
+function pickOne(lang, state, open, how = '', details = '') {
   const list = open.slice(0, PAGE);
   return out(state, { step: 'pick', how, text: planText(details), list: list.map(keep) },
     [say(lang, 'Which one?'), ...list.map((h, i) => `${i + 1}. ${short(h.title)} (${say(lang, h.who)})`), say(lang, 'Reply with a number.')].join('\n'));
@@ -148,9 +161,13 @@ export const nothingToHandOver = (lang, state) => out(state, null, say(lang, "I 
 // when it's a yes or a no; written: their own words. elsewhere: it looks like another request.
 export function readHand({ said, written, location = null, elsewhere = false }, hand, now = Date.now()) {
   if (!hand || now - hand.at > 24 * HOUR) return null;
-  if (hand.step === 'pick') {
-    const item = hand.list[Number(said.match(/^#?(\d+)[.!]*$/)?.[1]) - 1];
-    return item ? { item } : NO.test(said) ? { no: true } : null;
+  // A number from the list, or the book or the person in words.
+  if (hand.step === 'pick' || hand.step === 'how') {
+    const named = [byTitle(said, hand.list), hand.list.filter((h) => sameName(said, h.who))].find((l) => l.length === 1);
+    const item = (hand.step === 'pick' && hand.list[Number(said.match(/^#?(\d+)[.!]*$/)?.[1]) - 1]) || named?.[0];
+    if (item) return { item };
+    if (hand.step === 'how') return said.split(/\s+/).length < 6 && OTHER.test(said) ? { other: true } : null;
+    return NO.test(said) ? { no: true } : null;
   }
   // Shared because he asked where the book is, so here it is passed on.
   const text = location ? `https://maps.google.com/?q=${location.lat},${location.lng}` : planText(written);
@@ -163,6 +180,7 @@ export function readHand({ said, written, location = null, elsewhere = false }, 
 export async function answerHand(user, answer, hand, deps, before) {
   const { lang } = user;
   const state = { ...before, hand: null };
+  if (answer.other) return pickOne(lang, state, hand.list);
   if (answer.item) {
     const now = (await deps.openHandovers(user)).find((r) => r.id === answer.item.id);
     return now ? withOne(lang, state, now, hand.how, hand.text) : out(state, null, say(lang, "That's already been taken care of."));
