@@ -455,7 +455,7 @@ export const HI = {
   "It's the place you used last time, and only {name} gets it.": "यह वही जगह है जो आपने पिछली बार दी थी, और यह सिर्फ़ {name} को मिलेगा।",
   "✓ I've forgotten your pickup address.": "✓ मैं आपका पिकअप का पता भूल गया।",
   "At my place.": "मेरे घर पर।",
-  "Shall I tell {name} that {title} is ready to pick up at your place? Reply yes or no. If there's anything they need to know, like where you'll leave it or a door code, write it and I'll add it.": "क्या मैं {name} को बता दूँ कि {title} आपके घर से ली जा सकती है? हाँ या नहीं में जवाब दें। अगर कुछ और बताना हो, जैसे किताब कहाँ रखेंगे या दरवाज़े का कोड, तो लिखें, मैं जोड़ दूँगा।",
+  "Does {name} know where you live? If yes, I'll say {title} is ready to pick up at your place. If not, write the address. You can also add a door code or where you'll leave it, and you'll see the message before I send it.": "क्या {name} को पता है कि आप कहाँ रहते हैं? अगर हाँ, तो मैं बता दूँगा कि {title} आपके घर से ली जा सकती है। अगर नहीं, तो पता लिखें। आप दरवाज़े का कोड या किताब कहाँ रखेंगे यह भी जोड़ सकते हैं, और भेजने से पहले आपको संदेश दिखेगा।",
   "No problem. Tell me when you have {title}, and I'll let {name} know.": "कोई बात नहीं। जब {title} आपके पास आ जाए तो मुझे बताएँ, मैं {name} को बता दूँगा।",
   "No problem. Tell me once {name} has {title}, and I'll mark it as lent.": "कोई बात नहीं। जब {title} {name} के पास पहुँच जाए तो मुझे बताएँ, मैं इसे उधार दी हुई दर्ज कर दूँगा।",
   "Shall I tell {name} that you have {title} now? Reply yes or no.": "क्या मैं {name} को बता दूँ कि {title} अब आपके पास है? हाँ या नहीं में जवाब दें।",

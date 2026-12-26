@@ -105,7 +105,7 @@ test('a forgotten door code is added, and no lets them write it again', async ()
 test('a friend knows where they live: a yes is enough, and anything they write is added', async () => {
   const c = chat({ open: [{ ...REQUEST, friend: true }] });
   const asked = await c.tap('hand:pickup:r1');
-  assert.match(asked, /^Shall I tell Ethan Levi that Six Days is ready to pick up at your place\?/);
+  assert.match(asked, /^Does Ethan Levi know where you live\?/);
   assert.deepEqual(c.done, []);
   assert.match(await c.send('yes'), /^✓ I told Ethan Levi/);
   assert.deepEqual(c.done, [['r1', 'pickup', 'At my place.', false]]);
@@ -116,6 +116,23 @@ test('a friend knows where they live: a yes is enough, and anything they write i
   assert.deepEqual(more.done, []);
   await more.send('yes');
   assert.deepEqual(more.done, [['r1', 'pickup', 'At my place. The code is 1234#', false]]);
+
+  // A friend on Shelf isn't always one in real life.
+  for (const [said, sent] of [['yes, she does', true], ['Yes, they know', true], ['כן', true], ['no', false], ["No, he doesn't", false], ["she doesn't know where I live", false], ['לא', false]]) {
+    const d = chat({ open: [{ ...REQUEST, friend: true }] });
+    await d.tap('hand:pickup:r1');
+    const reply = await d.send(said);
+    assert.equal(d.done.length, sent ? 1 : 0, said);
+    if (sent) continue;
+    if (/[a-z]/i.test(said)) assert.match(reply, /^Where can Ethan Levi pick up Six Days\? Tell me all they need: the address/, said);
+    await d.send(ADDRESS);
+    await d.send('yes');
+    assert.deepEqual(d.done, [['r1', 'pickup', ADDRESS, true]], said);
+  }
+  const typed = chat({ open: [{ ...REQUEST, friend: true }] });
+  await typed.tap('hand:pickup:r1');
+  assert.match(await typed.send(`No, ${ADDRESS}`), /At my place\. 5 Oak Street/);
+  assert.deepEqual(typed.done, []);
 
   const saved = chat({ open: [{ ...REQUEST, friend: true, place: ADDRESS }] });
   assert.match(await saved.tap('hand:pickup:r1'), /5 Oak Street/); // one they gave before is still offered

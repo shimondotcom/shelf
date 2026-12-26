@@ -1094,7 +1094,7 @@ export const messages = {
   "Only {name} sees this.": "لا يرى هذا إلا {name}.",
   "Remember this for my next book": "تذكّر هذا لكتابي القادم",
   "At my place.": "عندي في البيت.",
-  "You're friends, so you don't need to write your address. Add anything {name} should know, like where you'll leave it or a door code.": "أنتما صديقان، فلا حاجة إلى كتابة عنوانك. أضف ما يجب أن يعرفه {name}، مثل مكان الكتاب أو رمز الباب.",
+  "If {name} doesn't know where you live, add your address. You can also say where you'll leave the book or add a door code.": "إذا كان {name} لا يعرف أين تسكن، فأضف عنوانك. يمكنك أيضًا ذكر مكان الكتاب أو إضافة رمز الباب.",
   "I have the book": "الكتاب عندي",
   "Pickup address": "عنوان الاستلام",
   "Only you see this. We offer it when you lend a book, and send it only when you say so.": "لا يرى هذا إلا أنت. نقترحه عندما تعير كتابًا، ولا نرسله إلا بموافقتك.",

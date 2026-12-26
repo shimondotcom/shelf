@@ -21,6 +21,9 @@ const PAGE = 9;
 // To "do you have it yet?"
 const NOT_YET = /^(?:(?:no|nope|לא),? ?)?(?:not yet|עוד לא|עדיין לא|todavía no|aún no|pas encore|noch nicht|ainda não|ليس بعد|لسه|अभी नहीं|还没)|^(?:no|nope|לא)(?=[\s,.!]|$)|^(?:sorry,? )?(?:i )?(?:have ?n['’]?t|did ?n['’]?t|have not|did not)(?=[\s,.!]|$)/i;
 const GOT_IT = /^(?:yes|yeah|yep|yup|done|i did|i do|(?:he|she|they) (?:did|does|do)|כן)(?=[\s,.!]|$)/i;
+// To "does she know where you live?", with what follows a plain yes or no left out.
+const KNOWS = /^(?:yes|yeah|yep|yup|כן)[\s,.!]+(?:(?:he|she|they) (?:do|does|knows?)(?: where(?: i live)?)?|of course|sure|יודעת?|יודעים|בטח)[\s.!]*$|^(?:he|she|they) (?:do|does|knows?)(?: where i live)?[\s.!]*$/i;
+const KNOWS_NOT = /^(?:(?:no|nope|לא)[\s,.!]+)?(?:(?:he|she|they) (?:do ?n['’]?t|does ?n['’]?t|do not|does not)(?: know)?(?: where(?: i live)?)?|(?:i )?do ?n['’]?t think so|not sure|לא יודעת?|לא יודעים|לא בטוחה?)[\s.!]*$/i;
 const OTHER = /\b(?:other|another|different|wrong)\b|אחר|השני/i;
 
 // "hand:pickup:<request id>" -> { act, id }
@@ -56,13 +59,13 @@ function askText(lang, state, h, how, first = '') {
 }
 
 // Where the book can be picked up: the place they used last time, else he asks. Friends mostly
-// know where they live, so for them a yes is enough (Shimon, December 2026), and anything they
-// write is added to it.
+// know where they live, so for them a yes is enough, but friends on Shelf aren't always friends
+// in real life, so he asks (Shimon, December 2026). Anything they write is added to it (`home`).
 function askWhere(lang, state, h) {
   if (h.place) return preview(lang, state, h, 'pickup', h.place, 'last');
   if (!h.friend) return askText(lang, state, h, 'pickup');
-  return out(state, { step: 'confirm', how: 'pickup', text: say(lang, 'At my place.'), save: '', ...keep(h) },
-    say(lang, "Shall I tell {name} that {title} is ready to pick up at your place? Reply yes or no. If there's anything they need to know, like where you'll leave it or a door code, write it and I'll add it.", vars(h, lang)));
+  return out(state, { step: 'confirm', how: 'pickup', text: say(lang, 'At my place.'), save: '', home: true, ...keep(h) },
+    say(lang, "Does {name} know where you live? If yes, I'll say {title} is ready to pick up at your place. If not, write the address. You can also add a door code or where you'll leave it, and you'll see the message before I send it.", vars(h, lang)));
 }
 
 // save: 'new' remembers this place for their next book, 'last' is the one remembered already
@@ -210,6 +213,10 @@ export function readHand({ said, written, location = null, elsewhere = false }, 
   // Shared because he asked where the book is, so here it is passed on.
   const text = location ? `https://maps.google.com/?q=${location.lat},${location.lng}` : planText(written);
   if (!text) return null;
+  if (hand.home && !location) {
+    if (KNOWS.test(said) || KNOWS.test(written)) return { yes: true };
+    if (KNOWS_NOT.test(said) || KNOWS_NOT.test(written)) return { no: true };
+  }
   if (!location && NO.test(said)) return { no: true };
   if (!location && hand.step === 'confirm' && YES.test(said)) return { yes: true };
   return elsewhere || now - hand.at > 2 * HOUR ? null : { text };
@@ -230,13 +237,14 @@ export async function answerHand(user, answer, hand, deps, before) {
     const now = (await deps.openHandovers(user)).find((r) => r.id === answer.item.id);
     return now ? withOne(lang, state, now, hand.how, hand.text) : out(state, null, say(lang, "That's already been taken care of."));
   }
+  if (answer.no && hand.home) return askText(lang, state, hand, 'pickup');
   if (answer.no) {
     return hand.step === 'confirm'
       ? out(state, { ...hand, step: 'text', text: '', save: hand.how === 'pickup' ? 'new' : '' }, say(lang, "OK, I haven't sent it. What should it say instead?"))
       : out(state, null, say(lang, "OK, I'll leave it as it is."));
   }
   // At the question, more words are added: "oh, and the code is 1234".
-  if (answer.text) return preview(lang, state, hand, hand.how, planText([hand.step === 'confirm' && hand.text, answer.text].filter(Boolean).join('\n')), hand.save);
+  if (answer.text) return preview(lang, state, hand, hand.how, planText([hand.step === 'confirm' && hand.text, hand.home ? answer.text.replace(/^(?:yes|yeah|no|nope|כן|לא)[,.!]\s*/i, '') : answer.text].filter(Boolean).join('\n')), hand.save);
   try {
     await deps.arrange(user, hand.id, hand.how, hand.text, hand.save === 'new');
   } catch (e) {

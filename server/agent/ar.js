@@ -455,7 +455,7 @@ export const AR = {
   "It's the place you used last time, and only {name} gets it.": "هذا هو المكان الذي استخدمته في المرة الماضية، ولن يصل إلا إلى {name}.",
   "✓ I've forgotten your pickup address.": "✓ نسيت عنوان الاستلام الخاص بك.",
   "At my place.": "عندي في البيت.",
-  "Shall I tell {name} that {title} is ready to pick up at your place? Reply yes or no. If there's anything they need to know, like where you'll leave it or a door code, write it and I'll add it.": "هل أخبر {name} أن {title} جاهز للاستلام من بيتك؟ أجب بنعم أو لا. وإن كان هناك ما يجب معرفته، مثل مكان الكتاب أو رمز الباب، فاكتبه وسأضيفه.",
+  "Does {name} know where you live? If yes, I'll say {title} is ready to pick up at your place. If not, write the address. You can also add a door code or where you'll leave it, and you'll see the message before I send it.": "هل يعرف {name} أين تسكن؟ إن كان الجواب نعم، فسأقول إن {title} جاهز للاستلام من بيتك. وإن كان لا، فاكتب العنوان. يمكنك أيضًا إضافة رمز الباب أو مكان الكتاب، وسترى الرسالة قبل أن أرسلها.",
   "No problem. Tell me when you have {title}, and I'll let {name} know.": "لا مشكلة. أخبرني عندما يصبح {title} عندك وسأُعلم {name}.",
   "No problem. Tell me once {name} has {title}, and I'll mark it as lent.": "لا مشكلة. أخبرني عندما يصبح {title} عند {name} وسأسجّله كمُعار.",
   "Shall I tell {name} that you have {title} now? Reply yes or no.": "هل أخبر {name} أن {title} أصبح عندك الآن؟ أجب بنعم أو لا.",
