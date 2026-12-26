@@ -28,12 +28,15 @@ function pinElement(pin, selected, onClick) {
   );
   const label = document.createElement("span");
   label.className = cn(
-    "max-w-40 truncate rounded-full border px-3 py-1.5 text-xs font-semibold shadow-md",
+    "max-w-56 truncate rounded-full border px-3 py-1.5 text-xs font-semibold shadow-md",
     on ? "bg-primary text-primary-foreground border-primary" : "bg-card text-foreground border-border",
   );
-  label.textContent = pin.shelves.length === 1
-    ? `${pin.shelves[0].ownerName} · ${pin.shelves[0].books.length}`
-    : t("{count} shelves", { count: pin.shelves.length });
+  const [first] = pin.shelves;
+  const several = t("{count} shelves", { count: pin.shelves.length });
+  // Friends who gave only a town are all at its centre, so the label names the town: they aren't
+  // in one spot.
+  if (pin.shelves.length === 1) label.textContent = `${first.ownerName} · ${first.books.length}`;
+  else label.textContent = pin.together && first.area ? `${first.area} · ${several}` : several;
   label.dir = "auto";
   const stem = document.createElement("span");
   stem.className = cn("h-2 w-0.5", on ? "bg-primary" : "bg-foreground/50");
