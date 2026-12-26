@@ -1,5 +1,6 @@
 import { normEmail } from "./groups.js";
 const NEAR_KM = 10;
+const FAR_KM = 100;
 const DAILY_CHANGES = 10;
 const HOOD = ["neighborhood", "sublocality_level_1", "sublocality"];
 const CITY = ["locality", "postal_town", "administrative_area_level_3", "administrative_area_level_2", "administrative_area_level_1"];
@@ -66,6 +67,7 @@ function shortArea(area, mine) {
   const [parts, own] = [area, mine || ""].map((s) => s.split(", "));
   return parts.length > 1 && parts.slice(1).join() === own.slice(-(parts.length - 1)).join() ? parts[0] : area;
 }
+const isFar = (away) => away !== null && away > FAR_KM;
 function placesFor(libraries, email, friendEmails) {
   const me = normEmail(email);
   const friends = new Set(friendEmails.map(normEmail));
@@ -77,12 +79,25 @@ function placesFor(libraries, email, friendEmails) {
     places.set(lib.id, {
       area: friend && placed(lib) ? shortArea(lib.address, mine?.address) : "",
       near,
+      far: friend && isFar(away),
       near_rank: near ? friend ? i : 1e3 : friend && away !== null ? 2e3 + i : 3e3
     });
   });
   return { area: mine?.address || "", places };
 }
+const librariesOf = (entities, emails) => entities.Library.filter({ owner_email: { $in: [...new Set(emails.filter(Boolean).flatMap((e) => [e, normEmail(e)]))] } });
+async function farLibraries(entities, email, friendEmails) {
+  const { places } = placesFor(await librariesOf(entities, [email, ...friendEmails]), email, friendEmails);
+  return new Set([...places].filter(([, p]) => p.far).map(([id]) => id));
+}
+async function apart(entities, email, other) {
+  const libraries = await librariesOf(entities, [email, other]);
+  const [mine, theirs] = [email, other].map((e) => ownPlace(libraries.filter((l) => normEmail(l.owner_email) === normEmail(e))));
+  return { known: !!mine, far: !!mine && !!theirs && isFar(km(mine, theirs)) };
+}
 export {
+  apart,
+  farLibraries,
   findArea,
   ownPlace,
   placesFor,

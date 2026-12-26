@@ -94,15 +94,26 @@ async function browse(user, scope, deps, state, { shown = [] } = {}) {
 
 const forward = (state, first, message) => ({ state, replies: [first, message] });
 
-async function join(user, code, isNew, deps, state) {
+// Someone used an invite link. A friend's asks where they are first (near.js reads the answer and
+// comes back here with `asked`), because only people near each other are connected.
+export async function join(user, code, isNew, deps, state, { asked = false } = {}) {
   const { lang } = user;
-  const r = await deps.joinByCode(user, code);
+  const r = await deps.joinByCode(user, code, { askArea: !asked && !!deps.setArea });
   const name = say(lang, r.name || '');
   const hello = isNew ? say(lang, "Hi{name}, I'm Dewey 🤓, your Shelf librarian.", { name: firstName(user) }) : '';
   const parts = (...p) => p.filter(Boolean).join('\n\n');
   if (r.kind === 'self') return { state, replies: [say(lang, "That's your own invite link 🙂 Forward it to a friend, and you'll be connected when they press send.")] };
   if (r.kind === 'removed') return { state, replies: [parts(hello, say(lang, "You can't join {name} with this link. Ask one of its admins to add you.", { name }))] };
   if (r.kind === 'no_invites') return { state: { ...state, waitlisted: true }, replies: [parts(hello, say(lang, "{name}'s invites have run out for now, so you're on the waitlist. I'll text you here when there's room.", { name }))] };
+  if (r.kind === 'ask_area') {
+    return {
+      state: { ...state, reading: null, offer: null, browse: null, naming_group: false, area_ask: { then: 'join', code } },
+      replies: [parts([hello, say(lang, 'Shelf is for borrowing books from people near you.')].filter(Boolean).join(' '), askTown(lang))],
+    };
+  }
+  if (r.kind === 'far') {
+    return { state: { ...state, offered_lend: true }, replies: [parts(hello, say(lang, '{name} is too far away to swap books with, so I haven\'t connected you two. Shelf works with friends nearby: text "invite" to bring them in, or send me a photo of your books to start your shelf.', { name }))] };
+  }
   if (r.kind === 'invalid' && await deps.stillWaiting?.(user)) {
     return { state: { ...state, waitlisted: true }, replies: [parts(hello, say(lang, "That invite link doesn't work anymore. Ask for a new one."), waitlisted(lang))] };
   }
@@ -157,6 +168,7 @@ async function join(user, code, isNew, deps, state) {
 const pageLink = async (user, scope, deps) =>
   (deps.bookPageLink ? deps.bookPageLink(user, scope).catch((e) => { console.error('agent bookPageLink', e.message); return null; }) : null);
 
+export const askTown = (lang) => say(lang, 'What neighborhood or town are you in? Just the area, no street needed.');
 const canBorrow = (lang, n) => sayN(lang, n, '📚 {count} book you can borrow:', '📚 {count} books you can borrow:');
 export const nobodyYet = (lang) => say(lang, 'You\'re not connected to anyone yet. Text "invite" to bring in friends.');
 const groupHint = (lang) => say(lang, 'For a whole group chat, text me "start a group for" and its name.');
@@ -167,7 +179,7 @@ async function inviteFriends(user, deps, state, reset = false) {
   const { message, left } = await deps.friendInvite(user, { reset });
   return forward(state, [
     reset ? say(lang, 'Your old link no longer works.') : '',
-    say(lang, 'Forward this next message to your friends. When someone presses send, you two are connected.'),
+    say(lang, 'Forward this next message to your friends. When someone near you presses send, you two are connected.'),
     typeof left !== 'number' ? '' : left
       ? sayN(lang, left, 'You have {count} invite left.', 'You have {count} invites left.')
       : say(lang, "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist."),

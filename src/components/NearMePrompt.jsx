@@ -4,7 +4,7 @@ import AddressAutocomplete from "./AddressAutocomplete";
 import { Button } from "@/components/ui/button";
 import { t, tServer } from "@/i18n";
 
-// Asked the first time someone picks "Near me" on Browse: where they are.
+// Where they are, asked when they pick "Near me" on Browse or answer AreaHint.
 export default function NearMePrompt({ onSaved }) {
   const [place, setPlace] = useState("");
   const [saving, setSaving] = useState(false);
@@ -36,7 +36,7 @@ export default function NearMePrompt({ onSaved }) {
         <Button type="submit" disabled={saving || !place.trim()}>{t("Save")}</Button>
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <p className="text-xs text-muted-foreground">{t("Friends see this area. People in your groups only see whether you're near them. We never keep a street address.")}</p>
+      <p className="text-xs text-muted-foreground">{t("Friends see this area. People in your groups only see whether you're near them. No street needed.")}</p>
     </form>
   );
 }

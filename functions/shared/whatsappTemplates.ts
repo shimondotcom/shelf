@@ -207,6 +207,12 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. {{1}} joined through your invite link and can now see your books. To undo it, reply \"remove\" and their name.",
     he: "היי, כאן דיואי מ-Shelf. הצטרפות חדשה דרך קישור ההזמנה שלכם: {{1}}. מעכשיו הספרים שלכם גלויים שם. כדי לבטל, אפשר להשיב \"להסיר\" ואת השם.",
   },
+  invite_far: {
+    version: 1,
+    samples: ["Noa Levi"],
+    en: "Hi, it's Dewey from Shelf. {{1}} joined through your invite link. They're too far away to swap books, so you're not connected.",
+    he: "היי, כאן דיואי מ-Shelf. הצטרפות חדשה דרך קישור ההזמנה שלכם: {{1}}. המרחק ביניכם גדול מדי להחלפת ספרים, אז לא חיברתי ביניכם.",
+  },
   // Deposits (functions/shared/deposits.ts): only between people who aren't friends.
   borrow_request_deposit: {
     version: 2,

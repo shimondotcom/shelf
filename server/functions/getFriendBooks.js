@@ -20,7 +20,12 @@ var stdin_default = (async (req) => {
     const friendEmails = myConnections.map(
       (c) => normEmail(c.requester_email) === userEmail ? normEmail(c.recipient_email) : normEmail(c.requester_email)
     ).filter(Boolean);
-    const friendLibs = allLibs.filter((lib) => friendEmails.includes(normEmail(lib.owner_email)));
+    const { area, places } = placesFor(allLibs, userEmail, friendEmails);
+    const whereIs = (b) => {
+      const { far: _far, ...place } = places.get(b.library_id) || { area: "", near: false, near_rank: 3e3 };
+      return place;
+    };
+    const friendLibs = allLibs.filter((lib) => friendEmails.includes(normEmail(lib.owner_email)) && !places.get(lib.id)?.far);
     const ownerByLibrary = {};
     friendLibs.forEach((l) => {
       ownerByLibrary[l.id] = l.owner_name;
@@ -29,8 +34,6 @@ var stdin_default = (async (req) => {
       friendLibs.length > 0 ? api.asServiceRole.entities.Book.filter({ library_id: { $in: friendLibs.map((l) => l.id) } }) : [],
       Promise.all(memberships.map((m) => groupSharedBooks(api, m.group_id)))
     ]);
-    const { area, places } = placesFor(allLibs, userEmail, friendEmails);
-    const whereIs = (b) => places.get(b.library_id) || { area: "", near: false, near_rank: 3e3 };
     const books = [];
     const seen = /* @__PURE__ */ new Set();
     friendBooks.filter((b) => b.status !== "personal").forEach((b) => {
@@ -46,7 +49,7 @@ var stdin_default = (async (req) => {
     });
     memberships.forEach((membership, i) => {
       groupBookLists[i].forEach((b) => {
-        if (seen.has(b.id)) return;
+        if (seen.has(b.id) || places.get(b.library_id)?.far) return;
         if (normEmail(b.owner_email) === userEmail) return;
         seen.add(b.id);
         const { borrower_email: _be, borrower_name: _bn, created_by: _cb, ...book } = b;

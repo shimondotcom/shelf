@@ -11,6 +11,7 @@ import { normEmail } from "./groups.ts";
 // Nobody is ever shown a distance, coordinates or a map.
 
 const NEAR_KM = 10;
+const FAR_KM = 100; // too far to swap books in person. Tel Aviv and Jerusalem are 55 km apart
 const DAILY_CHANGES = 10; // moving around a lot would show where people in your groups are
 
 const HOOD = ["neighborhood", "sublocality_level_1", "sublocality"];
@@ -100,8 +101,13 @@ function shortArea(area, mine) {
   return parts.length > 1 && parts.slice(1).join() === own.slice(-(parts.length - 1)).join() ? parts[0] : area;
 }
 
+const isFar = (away) => away !== null && away > FAR_KM;
+
 // What one person may know about where other libraries are.
-// -> { area, places: Map(library id -> { area, near, near_rank }) }
+// -> { area, places: Map(library id -> { area, near, far, near_rank }) }
+// far: a friend known to be too far away to swap books, so their books aren't shown at all.
+// Only ever about friends: any difference for people who only share a group would tell
+// something about where they live. While either area isn't known it's false.
 // near_rank sorts copies of a book, nearest first. For people who only share a group it says
 // no more than `near` does.
 export function placesFor(libraries, email, friendEmails) {
@@ -117,8 +123,26 @@ export function placesFor(libraries, email, friendEmails) {
     places.set(lib.id, {
       area: friend && placed(lib) ? shortArea(lib.address, mine?.address) : "",
       near,
+      far: friend && isFar(away),
       near_rank: near ? (friend ? i : 1000) : (friend && away !== null ? 2000 + i : 3000),
     });
   });
   return { area: mine?.address || "", places };
+}
+
+const librariesOf = (entities, emails) =>
+  entities.Library.filter({ owner_email: { $in: [...new Set(emails.filter(Boolean).flatMap((e) => [e, normEmail(e)]))] } });
+
+// Which of these friends' libraries are too far away. -> Set of library ids
+export async function farLibraries(entities, email, friendEmails) {
+  const { places } = placesFor(await librariesOf(entities, [email, ...friendEmails]), email, friendEmails);
+  return new Set([...places].filter(([, p]) => p.far).map(([id]) => id));
+}
+
+// Someone used a friend's invite link: are they too far apart to swap books?
+// -> { known: did the first one say where they are, far }
+export async function apart(entities, email, other) {
+  const libraries = await librariesOf(entities, [email, other]);
+  const [mine, theirs] = [email, other].map((e) => ownPlace(libraries.filter((l) => normEmail(l.owner_email) === normEmail(e))));
+  return { known: !!mine, far: !!mine && !!theirs && isFar(km(mine, theirs)) };
 }

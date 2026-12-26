@@ -10,6 +10,7 @@
 // Codes live in the `extra` field dewey_code of users and lending_groups.
 //
 // `entities` is a service-role entity client.
+import { apart, farLibraries } from "./area.ts";
 import { tellAdminsJoined } from "./groupJoins.ts";
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.ts";
 import { userLang } from "./emailLanguage.ts";
@@ -234,6 +235,8 @@ export async function connectionsOf(entities, email) {
 // -> { kind: 'invalid' | 'self' | 'removed' }
 //  | { kind: 'no_invites', name }   while Shelf is invite-only: they stay on the waitlist
 //  | { kind: 'friend', already, id, name, email, undo }
+//  | { kind: 'ask_area', name }     only with askArea: say where you are first, then call again
+//  | { kind: 'far', name }          too far apart to swap books, so they aren't connected
 //  | { kind: 'group', already, id, name, members, undo }
 // Where they probably are, when their number is from somewhere else (guessZone).
 async function keepZone(entities, user, near, options = {}) {
@@ -250,7 +253,17 @@ async function groupZone(entities, members) {
   return zones.find((z) => count(z) * 2 > zones.length) || null;
 }
 
-export async function joinByCode(entities, user, code) {
+// Whoever invited them hears that they came, but aren't near. Once per person.
+async function tellTooFar(entities, user, inviter) {
+  const name = publicName(user.full_name, "Someone");
+  const message = `${name} joined Shelf with your invite link. They're too far away to swap books, so you're not connected.`;
+  if ((await entities.Notification.filter({ recipient_email: inviter.email, type: "friend_too_far", message })).length) return;
+  await entities.Notification.create({ recipient_email: inviter.email, type: "friend_too_far", title: "Your friend is on Shelf", message, read: false })
+    .catch((e) => console.error("friend_too_far notification", e.message));
+  await sendAlert({ asServiceRole: { entities } }, inviter.email, "invite_far", [name], { key: `invite_far:${inviter.id}:${user.id}` });
+}
+
+export async function joinByCode(entities, user, code, { askArea = false } = {}) {
   const { inviter, group } = await findCode(entities, code);
 
   if (inviter && !inviter.disabled) {
@@ -262,8 +275,15 @@ export async function joinByCode(entities, user, code) {
       await entities.User.update(user.id, { invited_code: code });
       return { kind: "no_invites", name };
     }
+    // Shelf is for people who can hand each other books (Shimon, December 2026).
+    const { known, far } = await apart(entities, user.email, inviter.email);
     const existing = (await connectionsOf(entities, user.email)).find((c) => sameEmail(c.email, inviter.email));
+    if (far) {
+      if (existing?.status !== "accepted") await tellTooFar(entities, user, inviter);
+      return { kind: "far", name };
+    }
     if (existing?.status === "accepted") return { ...result, already: true };
+    if (askArea && !known) return { kind: "ask_area", name };
     const connection = existing
       ? await entities.Connection.update(existing.id, { status: "accepted" })
       : await entities.Connection.create({
@@ -320,7 +340,7 @@ export async function leaveGroup(entities, membership) {
   return true;
 }
 
-// Books this person could borrow now, newest first but taking turns between owners, so
+// Books this person could borrow now (so not from friends too far away), newest first but taking turns between owners, so
 // one big shelf doesn't hide everyone else's.
 // scope: { friend: email } | { group: { id, name } } | {} for all their friends and groups
 // -> { total, books: [{ book_id, title, author, cover, owner, source, group_name, group_id, status }], alone }
@@ -350,7 +370,8 @@ export async function availableBooks(entities, user, scope = {}) {
       ]);
       // Books don't hold their owner's name, so it comes from the profile.
       const nameOf = new Map(users.map((u) => [normEmail(u.email), publicName(u.full_name, "")]));
-      add(books.map((b) => ({ ...b, owner_name: nameOf.get(normEmail(b.owner_email)) || b.owner_name || "" })), { source: "friend" });
+      const far = await farLibraries(entities, user.email, both);
+      add(books.filter((b) => !far.has(b.library_id)).map((b) => ({ ...b, owner_name: nameOf.get(normEmail(b.owner_email)) || b.owner_name || "" })), { source: "friend" });
     }
   }
   if (!scope.friend) {
