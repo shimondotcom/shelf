@@ -175,7 +175,6 @@ export const FR = {
   'That request was already answered, or the book is lent out.': 'Cette demande a déjà reçu une réponse, ou le livre est prêté.',
   'I can\'t find that request anymore.': 'Je ne trouve plus cette demande.',
   'Sorry, that didn\'t work. Try again in a minute.': 'Désolé, ça n\'a pas marché. Réessayez dans une minute.',
-  "Your shelf is still empty 📚 Lay a few books flat, front covers or backs showing, and send me a photo. I'll do the rest. This is the only time I'll remind you.": "Votre étagère est encore vide 📚 Posez quelques livres côte à côte, couverture ou dos visible, et envoyez-moi une photo. Je m'occupe du reste. Je ne vous le rappellerai pas d'autre fois.",
 
   // Deposits (deposit.js, alerts.js)
   "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.": '✓ J\'ai demandé à {name} d\'enregistrer une carte pour une caution de {amount} sur {title}. Je vous préviens quand c\'est prêt ; gardez le livre jusque-là.',

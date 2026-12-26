@@ -104,18 +104,14 @@ test('someone who wrote today gets no introduction, with or without buttons', as
   assert.equal(made.types['twilio/quick-reply'].actions[0].id, 'lend:approve:{{3}}');
 });
 
-test('the empty-shelf follow-up is plain text, sent once', async () => {
+test('plain words for someone who wrote today, sent once', async () => {
   calls = [];
-  const { REPLIES } = await import('../server/agent/lang.js');
-  const { readFileSync } = await import('node:fs');
-  const line = readFileSync('functions/sendDeweyFirstBooks.ts', 'utf8').match(/say\(lang, '((?:\\'|[^'])+)'\)/)[1].replace(/\\'/g, "'");
-  for (const lang in REPLIES) assert.ok(REPLIES[lang][line], lang);
-  const api = apiFor(memory({ WhatsappLink: [link], User: [person], WhatsappContact: [contactRow] }));
-  const opts = { key: 'first_books:x', text: () => 'Your shelf is still empty' };
-  assert.equal(await sendAlert(api, person.email, 'first_books', [], opts), true);
-  assert.equal(await sendAlert(api, person.email, 'first_books', [], opts), 'already');
+  const api = apiFor(memory({ WhatsappLink: [link], User: [person], WhatsappContact: [{ ...contactRow, last_inbound_at: new Date().toISOString() }] }));
+  const opts = { key: 'let_in:x', recentText: () => 'There is room for you now' };
+  assert.equal(await sendAlert(api, person.email, 'let_in', [], opts), true);
+  assert.equal(await sendAlert(api, person.email, 'let_in', [], opts), 'already');
   assert.equal(calls.length, 1);
-  assert.equal(new URLSearchParams(calls[0].body).get('Body'), 'Your shelf is still empty');
+  assert.equal(new URLSearchParams(calls[0].body).get('Body'), 'There is room for you now');
 });
 
 test('no alert without a matching, active WhatsApp number', async () => {

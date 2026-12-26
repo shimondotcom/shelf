@@ -150,7 +150,6 @@ test('where someone is comes from their area, then their phone', async () => {
   setUp('2026-12-28');
   tables.users.push({ id: 'u4', email: '12125550100@phone.shelf.is', phone_number: '+12125550100', extra: {} });
   const on = (email, time) => onShabbat(entities, email, new Date(time));
-  // Friday's early note to people without books (sendDeweyFirstBooks): Israel at 1 pm, America at the usual time.
   assert.deepEqual([await on('noa@example.com', '2026-12-25T11:00Z'), await on('noa@example.com', '2026-12-25T15:00Z')], [false, true]);
   // An American number may well be in Israel, so both count.
   const us = '12125550100@phone.shelf.is';

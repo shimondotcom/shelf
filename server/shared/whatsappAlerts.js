@@ -93,7 +93,7 @@ async function sendTemplate(contact, kind, values) {
   if (found?.approved && found.marketing && /^whatsapp:\+1/.test(contact.address)) throw new Error(`template ${name} is marketing, not delivered to +1 numbers`);
   return sendMessage({ ...to, contentSid: sid, contentVariables: variables(kind, list, lang) });
 }
-async function sendAlert(api, email, kind, values, { key, text = null, recentText = null, asked = false }) {
+async function sendAlert(api, email, kind, values, { key, recentText = null, asked = false }) {
   if (!twilioConfigured()) return false;
   const { WhatsappAlert } = api.asServiceRole.entities;
   let claimed = false;
@@ -107,7 +107,7 @@ async function sendAlert(api, email, kind, values, { key, text = null, recentTex
       throw e;
     }
     claimed = true;
-    const words = text || (contact.last_inbound_at && inSession(contact) ? recentText : null);
+    const words = contact.last_inbound_at && inSession(contact) ? recentText : null;
     const body = words?.(contact.lang);
     const msg = body ? await sendMessage({ to: contact.address, from: contact.sender, body }) : await sendTemplate(contact, kind, values);
     await WhatsappAlert.update(key, { message_sid: msg.sid }).catch(() => {
