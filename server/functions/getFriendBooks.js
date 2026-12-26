@@ -2,7 +2,7 @@
 import { createClientFromRequest } from "../client.js";
 import { normEmail, groupSharedBooks, publicEmail, publicName } from "../shared/groups.js";
 import { publicLibrary } from "../shared/publicShelf.js";
-import { placesFor, shelvesFor } from "../shared/area.js";
+import { placesFor } from "../shared/area.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -20,9 +20,7 @@ var stdin_default = (async (req) => {
     const friendEmails = myConnections.map(
       (c) => normEmail(c.requester_email) === userEmail ? normEmail(c.recipient_email) : normEmail(c.requester_email)
     ).filter(Boolean);
-    const where = placesFor(allLibs, userEmail, friendEmails);
-    const { area, places } = where;
-    const { area_at, shelves } = shelvesFor(allLibs, userEmail, friendEmails, where);
+    const { area, places } = placesFor(allLibs, userEmail, friendEmails);
     const whereIs = (b) => {
       const { far: _far, ...place } = places.get(b.library_id) || { area: "", near: false, near_rank: 3e3 };
       return place;
@@ -68,10 +66,9 @@ var stdin_default = (async (req) => {
       });
     });
     return Response.json({
-      libraries: friendLibs.map((l) => ({ ...publicLibrary(l), ...shelves.get(l.id) })),
+      libraries: friendLibs.map(publicLibrary),
       books,
       area,
-      area_at,
       friendCount: myConnections.length,
       groupCount: memberships.length
     });
