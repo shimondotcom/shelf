@@ -13,7 +13,11 @@ var stdin_default = (async (req) => {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    const { request_id, action, text } = await req.json();
+    const { request_id, action, text, remember } = await req.json();
+    if (action === "forget") {
+      await api.asServiceRole.entities.User.update(user.id, { pickup_place: null });
+      return Response.json({ pickup_place: null });
+    }
     if (!request_id || !["pickup", "meet", "agree"].includes(action)) return Response.json({ error: "Something went wrong. Please try again." }, { status: 400 });
     const { LendingRequest, Notification } = api.asServiceRole.entities;
     const lr = await LendingRequest.get(request_id).catch(() => null);
@@ -36,6 +40,8 @@ var stdin_default = (async (req) => {
       plan = { how: action, by: role, text: said, at: (/* @__PURE__ */ new Date()).toISOString(), agreed: false, count: (before?.count || 0) + 1 };
     }
     await LendingRequest.update(request_id, { handover: plan });
+    const pickup_place = action === "pickup" && remember === true ? { text: plan.text, at: plan.at } : void 0;
+    if (pickup_place) await api.asServiceRole.entities.User.update(user.id, { pickup_place }).catch((e) => console.error("pickup place", e?.message));
     const to = role === "lender" ? lr.requester_email : lr.owner_email;
     const from = role === "lender" ? lender : borrower;
     const title = lr.book_title || "the book";
@@ -53,7 +59,7 @@ var stdin_default = (async (req) => {
       recent: { kind: kind === "pickup" ? "handover_pickup" : "handover_meet", values: [from, title, plan.text, request_id] }
     });
     await email(api, { to, sender: user.email, name: role === "lender" ? lr.requester_name : lr.owner_name, from, title, kind, alerted }).catch((e) => console.error("handover email", e?.message));
-    return Response.json({ handover: plan });
+    return Response.json({ handover: plan, ...pickup_place && { pickup_place } });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

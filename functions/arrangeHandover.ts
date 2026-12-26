@@ -9,10 +9,12 @@ import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 
 const APP_URL = Deno.env.get("APP_URL") || "https://shelf.is";
 
-// How an approved book changes hands (shared/handover.ts): { request_id, action, text }
+// How an approved book changes hands (shared/handover.ts): { request_id, action, text, remember }
 //   'pickup'  the lender says where the book is waiting
 //   'meet'    either of them suggests a time and place
 //   'agree'   the other one says that works
+//   'forget'  no request: delete the pickup place we remember for this person
+// remember: with 'pickup', keep this place to offer it again for their next book.
 // The other person hears about it. The text itself never goes into an email or a notification.
 Deno.serve(async (req) => {
   try {
@@ -20,7 +22,11 @@ Deno.serve(async (req) => {
     const user = await api.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { request_id, action, text } = await req.json();
+    const { request_id, action, text, remember } = await req.json();
+    if (action === 'forget') {
+      await api.asServiceRole.entities.User.update(user.id, { pickup_place: null });
+      return Response.json({ pickup_place: null });
+    }
     if (!request_id || !['pickup', 'meet', 'agree'].includes(action)) return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 400 });
 
     const { LendingRequest, Notification } = api.asServiceRole.entities;
@@ -47,6 +53,8 @@ Deno.serve(async (req) => {
     await LendingRequest.update(request_id, { handover: plan });
 
     // From here on it's saved, so a message that fails must not look like a failure.
+    const pickup_place = action === 'pickup' && remember === true ? { text: plan.text, at: plan.at } : undefined;
+    if (pickup_place) await api.asServiceRole.entities.User.update(user.id, { pickup_place }).catch((e) => console.error('pickup place', e?.message));
     const to = role === 'lender' ? lr.requester_email : lr.owner_email;
     const from = role === 'lender' ? lender : borrower;
     const title = lr.book_title || 'the book';
@@ -71,7 +79,7 @@ Deno.serve(async (req) => {
     await email(api, { to, sender: user.email, name: role === 'lender' ? lr.requester_name : lr.owner_name, from, title, kind, alerted })
       .catch((e) => console.error('handover email', e?.message));
 
-    return Response.json({ handover: plan });
+    return Response.json({ handover: plan, ...(pickup_place && { pickup_place }) });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

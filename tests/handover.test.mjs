@@ -65,6 +65,7 @@ function chat({ open = [REQUEST], pending = [], fails = 0 } = {}) {
     setArea: async () => { done.push(['area']); return { area: 'x' }; },
     openHandovers: async () => open,
     arrange: async (_u, ...a) => { if (fails) throw Object.assign(new Error('x'), { status: fails }); done.push(a); },
+    forgetPlace: async () => { done.push(['forget']); },
     pickedUp: async (_u, id) => { done.push(['got', id]); },
     record: async (user, event) => { recorded.push(learnRow(user, event)); },
   };
@@ -81,7 +82,7 @@ test('leaving it for pickup: asked, shown, sent after a yes, and never kept', as
   assert.match(shown, /^Shall I send this to Adam Levi, about Six Days\?/);
   assert.deepEqual(c.done, []);
   assert.match(await c.send('yes'), /^✓ I told Adam Levi where to pick up Six Days\./);
-  assert.deepEqual(c.done, [['r1', 'pickup', ADDRESS]]);
+  assert.deepEqual(c.done, [['r1', 'pickup', ADDRESS, true]]);
   assert.doesNotMatch(JSON.stringify([c.recorded, c.state(), c.read]), /Oak|1234/);
   assert.equal(c.recorded.length, 3);
 });
@@ -94,11 +95,33 @@ test('a forgotten door code is added, and no lets them write it again', async ()
   assert.match(await c.send('no'), /haven't sent it/);
   assert.match(await c.send('12 Elm Road'), /\n\n12 Elm Road\n\n/);
   await c.send('ok');
-  assert.deepEqual(c.done, [['r1', 'pickup', '12 Elm Road']]);
+  assert.deepEqual(c.done, [['r1', 'pickup', '12 Elm Road', true]]);
   await c.tap('hand:pickup:r1');
   await c.send('never mind');
   await c.send('yes');
   assert.equal(c.done.length, 1);
+});
+
+test('the place they used last time is offered, and still needs a yes', async () => {
+  const c = chat({ open: [{ ...REQUEST, stranger: true, place: ADDRESS }] });
+  const shown = await c.tap('hand:pickup:r1');
+  assert.ok(shown.includes(ADDRESS));
+  assert.match(shown, /only in a group together[^]*the place you used last time/);
+  assert.deepEqual(c.done, []);
+  await c.send('it is with the neighbour today');
+  await c.send('yes');
+  assert.deepEqual(c.done.pop(), ['r1', 'pickup', `${ADDRESS}, it is with the neighbour today`, false]); // only this once
+  await c.tap('hand:pickup:r1');
+  await c.send('no');
+  assert.match(await c.send('12 Elm Road'), /remember it for next time/);
+  await c.send('yes');
+  assert.deepEqual(c.done.pop(), ['r1', 'pickup', '12 Elm Road', true]);
+  assert.match(await c.send("tell Adam it's by my door", {}, { intent: 'handover', how: 'pickup', details: "It's by my door" }), /delete my copy/);
+  await c.send('yes');
+  assert.equal(c.done.pop()[3], false); // doesn't replace a full address
+  assert.match(await c.send('forget my address', {}, { intent: 'forget_address' }), /forgotten your pickup address/);
+  assert.deepEqual(c.done, [['forget']]);
+  assert.doesNotMatch(JSON.stringify([c.recorded, c.state()]), /Oak|Elm|1234/);
 });
 
 test('something else entirely drops the question, so a later yes sends nothing', async () => {
@@ -116,7 +139,7 @@ test('a location shared as the answer is passed on, not saved as their area', as
   await c.tap('hand:pickup:r1');
   assert.match(await c.send('', { location: { lat: 31.7, lng: 35.2 } }), /maps\.google\.com\/\?q=31\.7,35\.2/);
   await c.send('yes');
-  assert.deepEqual(c.done, [['r1', 'pickup', 'https://maps.google.com/?q=31.7,35.2']]);
+  assert.deepEqual(c.done, [['r1', 'pickup', 'https://maps.google.com/?q=31.7,35.2', true]]);
 });
 
 test('in their own words, and only to the person they named', async () => {
@@ -159,7 +182,7 @@ test('the borrower sees where it is, says they have it, or suggests a time', asy
   assert.match(await m.tap('hand:other:r1'), /^What time and place suit you\?/);
   await m.send('Monday at 7');
   await m.send('yes');
-  assert.deepEqual(m.done, [['r1', 'agree'], ['r1', 'meet', 'Monday at 7']]);
+  assert.deepEqual(m.done, [['r1', 'agree'], ['r1', 'meet', 'Monday at 7', false]]);
 });
 
 test('door codes are taken out of anything that is recorded, page numbers are not', () => {
@@ -218,6 +241,24 @@ test('the address reaches the borrower on WhatsApp only, and is deleted at picku
   assert.equal(plan(), null);
   assert.doesNotMatch(JSON.stringify(tables), /Oak/);
   assert.equal(await adam('respondLendingRequest', { request_id: 'r1', action: 'handover' }), 403);
+});
+
+test('the pickup place is remembered for its owner only, when they want it, until they delete it', async () => {
+  seed();
+  const place = (i) => tables.users[i].extra.pickup_place;
+  await lender('arrangeHandover', { request_id: 'r1', action: 'pickup', text: ADDRESS });
+  assert.equal(place(0), undefined);
+  assert.equal((await lender('arrangeHandover', { request_id: 'r1', action: 'pickup', text: ADDRESS, remember: true })).pickup_place.text, ADDRESS);
+  const { taskDeps } = await import('../server/agent/taskDeps.js');
+  const { createClientFromRequest } = await import('../server/client.js');
+  const deps = taskDeps(createClientFromRequest(new Request('https://shelf.is')).asServiceRole.entities);
+  assert.equal((await deps.openHandovers(tables.users[0]))[0].place, ADDRESS);
+  await adam('arrangeHandover', { request_id: 'r1', action: 'meet', text: 'Sunday', remember: true });
+  assert.equal(place(1), undefined);
+  await adam('arrangeHandover', { action: 'forget' });
+  assert.equal(place(0).text, ADDRESS);
+  await lender('arrangeHandover', { action: 'forget' });
+  assert.equal(place(0), null);
 });
 
 test('a day after their last message, WhatsApp gets a button instead of the address', async () => {
