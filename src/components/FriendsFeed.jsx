@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { useOnReturn } from "@/hooks/useOnReturn";
 import { MapPin, Users, UsersRound } from "lucide-react";
@@ -9,11 +9,9 @@ import BookDetailModal from "./BookDetailModal";
 import BookFilterBar, { applyBookFilters, getGenres } from "./BookFilterBar";
 import BookGrid from "./BookGrid";
 import NearMePrompt from "./NearMePrompt";
-import ShelvesView from "./ShelvesView";
 import AreaHint from "./AreaHint";
 import PullToRefresh from "./PullToRefresh";
 import { getFeed } from "@/lib/preload";
-import { shelvesOf } from "@/lib/shelvesMap";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { t, tn } from "@/i18n";
 
@@ -29,7 +27,7 @@ const isNewBook = (book) => {
 
 export default function FriendsFeed() {
   const { user } = useAuth();
-  const [{ books, friendCount, groupCount, area, areaAt, libraries = [] }, setFeed] = useRemembered("feed", { books: [], friendCount: 0, groupCount: 0 });
+  const [{ books, friendCount, groupCount, area }, setFeed] = useRemembered("feed", { books: [], friendCount: 0, groupCount: 0 });
   const [loading, setLoading] = useState(!isRemembered("feed"));
   const [borrowBook, setBorrowBook] = useState(null);
   const [detailBook, setDetailBook] = useState(null);
@@ -38,7 +36,6 @@ export default function FriendsFeed() {
   const [sort, setSort] = useState("recent");
   const [friend, setFriend] = useState("all");
   const [distance, setDistance] = useState("all");
-  const [params, setParams] = useSearchParams();
 
   useEffect(() => {
     if (!user) return;
@@ -63,13 +60,6 @@ export default function FriendsFeed() {
     setBorrowBook(null);
   };
 
-  // Kept in the address, so "back" and links work.
-  const setView = (view) => setParams((prev) => {
-    if (view === "shelves") prev.set("view", view);
-    else prev.delete("view");
-    return prev;
-  });
-
   if (loading) {
     return (
       <div className="flex justify-center py-12">
@@ -88,9 +78,6 @@ export default function FriendsFeed() {
   const nearOnly = distance === "near";
   const askArea = nearOnly && !area;
   const filtered = applyBookFilters(nearOnly ? scoped.filter((b) => b.near) : scoped, { query, genre, sort });
-
-  const shelves = shelvesOf(libraries, books);
-  const showShelves = params.get("view") === "shelves" && shelves.length > 0;
 
   const filtering = query.trim() || genre !== "all" || friend !== "all" || nearOnly;
 
@@ -119,32 +106,6 @@ export default function FriendsFeed() {
           <p className="text-muted-foreground text-sm">{t("Check back soon — or invite more friends!")}</p>
         </div>
       ) : (
-        <>
-      {shelves.length > 0 && (
-        <div role="group" className="mb-3 flex w-fit gap-1 rounded-lg bg-muted p-1">
-          {[["books", t("Books")], ["shelves", t("Shelves")]].map(([view, label]) => (
-            <button
-              key={view}
-              type="button"
-              aria-pressed={showShelves === (view === "shelves")}
-              onClick={() => setView(view)}
-              className="min-touch rounded-md px-4 text-sm font-medium text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-      {showShelves ? (
-        <ShelvesView
-          shelves={shelves}
-          me={areaAt}
-          area={area}
-          onOpen={setDetailBook}
-          onSeeAll={(name) => { setFriend(name); setQuery(""); setGenre("all"); setDistance("all"); setView("books"); window.scrollTo(0, 0); }}
-          onAreaSaved={load}
-        />
-      ) : (
         <PullToRefresh onRefresh={load}>
       <BookFilterBar
         query={query}
@@ -169,7 +130,7 @@ export default function FriendsFeed() {
         <div className="text-center py-12 text-muted-foreground text-sm">{t("No books match your filters.")}</div>
       ) : (
       <>
-      {!area && !filtering && <div className="mb-4"><AreaHint onSaved={load} /></div>}
+      {!area && !filtering && <AreaHint onSaved={load} />}
       <BookGrid books={filtered} className="gap-4 md:gap-x-5 md:gap-y-6">
         {(book) => (
           <div key={book.id} className="flex flex-col">
@@ -236,8 +197,6 @@ export default function FriendsFeed() {
       </>
       )}
         </PullToRefresh>
-      )}
-        </>
       )}
 
       {detailBook && (
