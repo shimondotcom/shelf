@@ -4,7 +4,8 @@ const isPlaced = (s) => typeof s.lat === "number" && typeof s.lng === "number";
 export const placedShelves = (shelves) => shelves.filter(isPlaced);
 
 // Friends' libraries that have books to show, nearest first, with their books: the ones that
-// can be borrowed now, then the newest.
+// can be borrowed now, then the newest. Shelf is for people nearby (Shimon, December 2026), so
+// a shelf too far away to swap books (`far`, from placesFor) isn't here at all.
 export function shelvesOf(libraries, books) {
   const byLibrary = new Map();
   books.filter((b) => b.source === "friend").forEach((b) => {
@@ -13,7 +14,7 @@ export function shelvesOf(libraries, books) {
   });
   const owned = (lib) => byLibrary.get(lib.id)[0].ownerName;
   const free = (b) => (b.status === "available" ? 0 : 1);
-  const shown = libraries.filter((l) => byLibrary.has(l.id));
+  const shown = libraries.filter((l) => byLibrary.has(l.id) && !l.far);
   return shown
     .map((lib) => ({
       ...lib,

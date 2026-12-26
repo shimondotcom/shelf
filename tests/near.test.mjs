@@ -192,8 +192,8 @@ test('the map: friends at the centre of their area, never someone from a group',
 test('shelves view: whose shelves, in what order, and labels that would overlap', () => {
   const book = (id, library_id, more) => ({ id, library_id, source: 'friend', ownerName: library_id, status: 'available', ...more });
   const shelves = shelvesOf(
-    [{ id: 'far', near_rank: 2001 }, { id: 'near', near_rank: 0, near: true }, { id: 'empty', near_rank: 1 }],
-    [book('1', 'far'), book('2', 'near', { status: 'checked_out' }), book('3', 'near'), book('4', 'group', { source: 'group' })],
+    [{ id: 'far', near_rank: 2001 }, { id: 'near', near_rank: 0, near: true }, { id: 'empty', near_rank: 1 }, { id: 'abroad', near_rank: 2002, far: true }],
+    [book('5', 'abroad'), book('1', 'far'), book('2', 'near', { status: 'checked_out' }), book('3', 'near'), book('4', 'group', { source: 'group' })],
   );
   assert.deepEqual(shelves.map((s) => [s.id, s.books.map((b) => b.id)]), [['near', ['3', '2']], ['far', ['1']]]);
   const at = (id, lat, lng, near) => ({ id, lat, lng, near });
