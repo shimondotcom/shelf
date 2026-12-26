@@ -66,7 +66,7 @@ export default function WhatsAppInvite({ groupId }) {
       <p className="text-xs text-muted-foreground mb-3">
         {groupId
           ? t("Drop this in your group chat. People tap the link and press send, and they're in the group right away, without approval.")
-          : t("Send this to friends. They tap the link and press send, and you're connected. No app or password needed.")}
+          : t("Send this to friends who live near you. They tap the link and press send, and Dewey connects you. No app or password needed.")}
       </p>
 
       {message ? (

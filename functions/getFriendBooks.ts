@@ -36,7 +36,13 @@ Deno.serve(async (req) => {
         : normEmail(c.requester_email)
     ).filter(Boolean);
 
-    const friendLibs = allLibs.filter(lib => friendEmails.includes(normEmail(lib.owner_email)));
+    // Where the books are, as far as this member may know (shared/area.ts). Friends too far away
+    // to swap books with are left out.
+    const where = placesFor(allLibs, userEmail, friendEmails);
+    const { area, places } = where;
+    const { area_at, shelves } = shelvesFor(allLibs, userEmail, friendEmails, where);
+    const whereIs = (b) => { const { far: _far, ...place } = places.get(b.library_id) || { area: '', near: false, near_rank: 3000 }; return place; };
+    const friendLibs = allLibs.filter(lib => friendEmails.includes(normEmail(lib.owner_email)) && !places.get(lib.id)?.far);
 
     const ownerByLibrary = {};
     friendLibs.forEach((l) => { ownerByLibrary[l.id] = l.owner_name; });
@@ -48,12 +54,6 @@ Deno.serve(async (req) => {
         : [],
       Promise.all(memberships.map((m) => groupSharedBooks(api, m.group_id))),
     ]);
-
-    // Where the books are, as far as this member may know (shared/area.ts).
-    const where = placesFor(allLibs, userEmail, friendEmails);
-    const { area, places } = where;
-    const { area_at, shelves } = shelvesFor(allLibs, userEmail, friendEmails, where);
-    const whereIs = (b) => places.get(b.library_id) || { area: '', near: false, near_rank: 3000 };
 
     const books = [];
     const seen = new Set();
@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
     // book; group membership adds everything else.
     memberships.forEach((membership, i) => {
       groupBookLists[i].forEach((b) => {
-        if (seen.has(b.id)) return;
+        if (seen.has(b.id) || places.get(b.library_id)?.far) return;
         if (normEmail(b.owner_email) === userEmail) return;
         seen.add(b.id);
         const { borrower_email: _be, borrower_name: _bn, created_by: _cb, ...book } = b;

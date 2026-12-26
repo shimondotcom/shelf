@@ -53,7 +53,7 @@ function world() {
       { id: 'dana', email: 'wa-1@phone.shelf.is', full_name: 'Dana', created_date: NEW },
       { id: 'noa', email: 'noa@x.com', full_name: 'Noa', dewey_code: 'NANANA22', created_date: NEW },
     ]),
-    Book: table(), Connection: table(), Notification: table(), GroupInvitation: table(),
+    Book: table(), Connection: table(), Library: table(), Notification: table(), GroupInvitation: table(),
     LendingGroup: table([{ id: 'g', name: 'Club', owner_email: 'sam@x.com', join_link_active: true, dewey_code: 'GRPGRP33' }]),
     GroupMembership: table(),
   };

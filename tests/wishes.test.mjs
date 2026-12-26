@@ -136,6 +136,7 @@ test('the button asks for the book, only for the person who wished', async () =>
   const wish = { id: 'w1', user_email: 'dana@example.com', title: 'Dune', book_id: 'b1' };
   const entities = {
     BookWish: { get: async () => wish, update: async (_id, p) => Object.assign(wish, p) },
+    Library: { filter: async () => [] },
     Connection: Object.fromEntries(['filter', 'list'].map((k) => [k, async () => [{ status: 'accepted', requester_email: 'dana@example.com', recipient_email: 'noa@example.com' }]])),
     GroupMembership: { filter: async () => [] },
     User: { filter: async () => tables.users },

@@ -23,7 +23,7 @@ export function inviteDeps(db) {
 
   return {
     stillWaiting: (user) => stillWaiting(db, user),
-    joinByCode: (user, code) => invites.joinByCode(db, user, code),
+    joinByCode: (user, code, options) => invites.joinByCode(db, user, code, options),
     friendInvite: (user, options) => invites.friendInvite(db, user, options),
     availableBooks: (user, scope) => invites.availableBooks(db, user, scope),
     bookPageLink: (user, scope) => bookPageLink(db, user, scope),

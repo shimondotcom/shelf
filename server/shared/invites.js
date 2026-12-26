@@ -1,3 +1,4 @@
+import { apart, farLibraries } from "./area.js";
 import { tellAdminsJoined } from "./groupJoins.js";
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.js";
 import { userLang } from "./emailLanguage.js";
@@ -195,7 +196,14 @@ async function groupZone(entities, members) {
   const count = (z) => zones.filter((x) => x === z).length;
   return zones.find((z) => count(z) * 2 > zones.length) || null;
 }
-async function joinByCode(entities, user, code) {
+async function tellTooFar(entities, user, inviter) {
+  const name = publicName(user.full_name, "Someone");
+  const message = `${name} joined Shelf with your invite link. They're too far away to swap books, so you're not connected.`;
+  if ((await entities.Notification.filter({ recipient_email: inviter.email, type: "friend_too_far", message })).length) return;
+  await entities.Notification.create({ recipient_email: inviter.email, type: "friend_too_far", title: "Your friend is on Shelf", message, read: false }).catch((e) => console.error("friend_too_far notification", e.message));
+  await sendAlert({ asServiceRole: { entities } }, inviter.email, "invite_far", [name], { key: `invite_far:${inviter.id}:${user.id}` });
+}
+async function joinByCode(entities, user, code, { askArea = false } = {}) {
   const { inviter, group } = await findCode(entities, code);
   if (inviter && !inviter.disabled) {
     if (sameEmail(inviter.email, user.email)) return { kind: "self" };
@@ -205,8 +213,14 @@ async function joinByCode(entities, user, code) {
       await entities.User.update(user.id, { invited_code: code });
       return { kind: "no_invites", name };
     }
+    const { known, far } = await apart(entities, user.email, inviter.email);
     const existing = (await connectionsOf(entities, user.email)).find((c) => sameEmail(c.email, inviter.email));
+    if (far) {
+      if (existing?.status !== "accepted") await tellTooFar(entities, user, inviter);
+      return { kind: "far", name };
+    }
     if (existing?.status === "accepted") return { ...result, already: true };
+    if (askArea && !known) return { kind: "ask_area", name };
     const connection = existing ? await entities.Connection.update(existing.id, { status: "accepted" }) : await entities.Connection.create({
       requester_email: inviter.email,
       requester_name: inviter.full_name,
@@ -286,7 +300,8 @@ async function availableBooks(entities, user, scope = {}) {
         entities.User.filter({ email: { $in: both } })
       ]);
       const nameOf = new Map(users.map((u) => [normEmail(u.email), publicName(u.full_name, "")]));
-      add(books2.map((b) => ({ ...b, owner_name: nameOf.get(normEmail(b.owner_email)) || b.owner_name || "" })), { source: "friend" });
+      const far = await farLibraries(entities, user.email, both);
+      add(books2.filter((b) => !far.has(b.library_id)).map((b) => ({ ...b, owner_name: nameOf.get(normEmail(b.owner_email)) || b.owner_name || "" })), { source: "friend" });
     }
   }
   if (!scope.friend) {

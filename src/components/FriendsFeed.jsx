@@ -10,6 +10,7 @@ import BookFilterBar, { applyBookFilters, getGenres } from "./BookFilterBar";
 import BookGrid from "./BookGrid";
 import NearMePrompt from "./NearMePrompt";
 import ShelvesView from "./ShelvesView";
+import AreaHint from "./AreaHint";
 import PullToRefresh from "./PullToRefresh";
 import { getFeed } from "@/lib/preload";
 import { shelvesOf } from "@/lib/shelvesMap";
@@ -166,6 +167,8 @@ export default function FriendsFeed() {
       {askArea ? <NearMePrompt onSaved={load} /> : filtered.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground text-sm">{t("No books match your filters.")}</div>
       ) : (
+      <>
+      {!area && !filtering && <AreaHint onSaved={load} />}
       <BookGrid books={filtered} className="gap-4 md:gap-x-5 md:gap-y-6">
         {(book) => (
           <div key={book.id} className="flex flex-col">
@@ -229,6 +232,7 @@ export default function FriendsFeed() {
           </div>
         )}
       </BookGrid>
+      </>
       )}
         </PullToRefresh>
       )}

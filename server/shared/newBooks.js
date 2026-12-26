@@ -1,3 +1,4 @@
+import { placesFor } from "./area.js";
 import { groupSharingOn, normEmail, publicName } from "./groups.js";
 import { shouldSkipEmail } from "./emailUnsubscribe.js";
 const newBooksOn = () => Deno.env.get("NEW_BOOKS_ENABLED") === "true";
@@ -36,18 +37,21 @@ async function loadNews(entities, events) {
   ]);
   const books = found.flat().sort((a, b) => String(b.created_date).localeCompare(String(a.created_date)));
   const emails = [...new Set(books.flatMap((b) => [b.owner_email, normEmail(b.owner_email)]))];
-  const owners = new Map((emails.length ? await entities.User.filter({ email: { $in: emails } }) : []).map((u) => [normEmail(u.email), u]));
+  const everyone = [.../* @__PURE__ */ new Set([...emails, ...events.flatMap((e) => [e.recipient_email, normEmail(e.recipient_email)])])];
+  const [users, libraries] = emails.length ? await Promise.all([entities.User.filter({ email: { $in: emails } }), entities.Library.filter({ owner_email: { $in: everyone } }, null, 5e3)]) : [[], []];
+  const owners = new Map(users.map((u) => [normEmail(u.email), u]));
   const pair = (a, b) => [normEmail(a), normEmail(b)].sort().join(" ");
   const friends = new Set(connections.map((c) => pair(c.requester_email, c.recipient_email)));
   const groupsOf = (email) => memberships.filter((m) => normEmail(m.user_email) === email);
   return (recipient) => {
     const email = normEmail(recipient);
     const mine = groupsOf(email);
+    const { places } = placesFor(libraries, email, [...owners.keys()].filter((e) => friends.has(pair(e, email))));
     const byOwner = /* @__PURE__ */ new Map();
     for (const b of books) {
       const from = normEmail(b.owner_email);
       const user = owners.get(from);
-      if (from === email || user?.disabled || !idsFor.get(email)?.has(b.id)) continue;
+      if (from === email || user?.disabled || !idsFor.get(email)?.has(b.id) || places.get(b.library_id)?.far) continue;
       const friend = friends.has(pair(from, email));
       const group = !friend && newBooksOn() && groupSharingOn(user) && mine.find((m) => groupsOf(from).some((o) => o.group_id === m.group_id));
       if (!friend && !group) continue;
