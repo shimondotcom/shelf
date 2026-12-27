@@ -89,6 +89,7 @@ export function readReading(text, last, other = false, now = Date.now()) {
   if (STOP_NUDGE.test(t)) return { kind: 'stop_nudge' };
   if (STOP_WEEK.test(t)) return { kind: 'week_off' };
   if (last?.ask === 'week' && YES.test(t)) return { kind: 'week_on' };
+  if (last?.ask === 'week' && NO_MORE.test(t) && t.length <= 60) return { no: true }; // "nah I'm good"
   if (CHECK_IN.test(t)) return { kind: 'nudge', daily: true };
   const words = t.length <= 60 && !/\d/.test(t);
   // "Did you read today?": "no, thank you" ends the check-ins, "not today" doesn't.

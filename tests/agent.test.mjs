@@ -482,3 +482,21 @@ test('a printed copy in the language of the cover is picked over audiobooks, tra
   assert.equal(pickMatch({ title: 'Wildfire', author: 'Hannah Grace', language: 'eng' }, found).isbn13, 'right');
   assert.equal(pickMatch({ title: 'Wildfire', author: 'Hannah Grace', language: 'eng' }, hit(found.matches[2])).doubtful, true);
 });
+
+test('"which book couldn\'t you read?" is about the last photo', async () => {
+  const { deps } = fakeDeps({ books: [{ title: 'Piranesi', author: 'Susanna Clarke', visible_text: 'PIRANESI', confidence: 'high' }], unreadable_count: 1 });
+  let at = new Date('2026-12-20T12:00:00Z');
+  let chatted = 0;
+  deps.now = () => at;
+  deps.classify = async () => ({ intent: 'unread_book', title: '' });
+  deps.converse = async () => { chatted += 1; return 'Which photo?'; };
+  const user = { id: 'u', email: 'dana@example.com' };
+  const ask = async (text) => (await handleMessage({ user, text }, deps)).replies[0];
+
+  await handleMessage({ user, images: [{ url: 'x' }] }, deps);
+  assert.equal(await ask("which book can't you identify"), "In your last photo I couldn't read 1 book. Send me a closer photo of just that one. If it was only something in the background, never mind.");
+  assert.match(await ask('איזה ספר לא הצלחת לזהות'), /^בתמונה האחרונה לא הצלחתי לקרוא: ספר אחד\./);
+  assert.equal(chatted, 0);
+  at = new Date('2026-12-22T12:00:00Z'); // too long ago to mean that photo
+  assert.equal(await ask("which book can't you identify"), 'Which photo?');
+});

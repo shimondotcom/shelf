@@ -25,6 +25,8 @@ export const HE = {
   'the books marked * in the photo': 'הספרים שמסומנים ב-* בתמונה',
   "{books} (the ones marked * in the photo, and {count} I couldn't read at all)": '{books} (אלה שמסומנים ב-* בתמונה, ועוד {count} שלא הצלחתי לקרוא בכלל)',
   "Couldn't identify {which}. A closer photo of the back, sent in HD, would help.": 'לא הצלחתי לזהות: {which}. תמונה קרובה יותר של הגב, ב-HD, תעזור.',
+  "In your last photo I couldn't read {which}. Send me a closer photo of just that one. If it was only something in the background, never mind.": "בתמונה האחרונה לא הצלחתי לקרוא: {which}. שלחו לי תמונה קרובה יותר, רק של הספר הזה. אם זה היה רק משהו ברקע, לא משנה.",
+  "In your last photo I couldn't read {which}. Send me a closer photo of just those. If they were only in the background, never mind.": "בתמונה האחרונה לא הצלחתי לקרוא: {which}. שלחו לי תמונה קרובה יותר, רק של הספרים האלה. אם הם היו רק ברקע, לא משנה.",
   "Couldn't identify {which}. A closer photo of the backs, sent in HD, would help.": 'לא הצלחתי לזהות: {which}. תמונה קרובה יותר של הגבים, ב-HD, תעזור.',
   // conversation.js: replies to the question
   'Sorry, I didn\'t follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.': 'סליחה, לא הבנתי. אפשר לשאול אותי למי יש ספר מסוים, כמה ספרים יש לכם או אצל מי הספרים שלכם, או לשלוח לי תמונה של ספרים כדי להוסיף אותם.',
