@@ -19,8 +19,8 @@ import { hasLeft, onlyAdmin } from './invite.js';
 import { askForBooks, booksToBorrow } from './groupBooks.js';
 import { normEmail, publicName } from '../shared/groups.js';
 
-const STOP = /^(stop|stop all|stop alerts|unsubscribe|עצור|עצרו|הסר|הסירו|די)[.!]*$/i;
-const START = /^(start|start alerts|unstop|התחל|התחילו)[.!]*$/i;
+const STOP = /^(\/?stop|stop all|stop alerts|unsubscribe|עצור|עצרו|הסר|הסירו|די)[.!]*$/i;
+const START = /^(\/?start|start alerts|unstop|התחל|התחילו)[.!]*$/i;
 // Where to get alerts. A bare "both" could answer another question, so it isn't here.
 const WHATSAPP = '(?:whats ?app|ווא?טסאפ)';
 const EMAIL = '(?:e-?mails?|א?ימייל|מייל)';

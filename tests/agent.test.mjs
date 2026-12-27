@@ -186,6 +186,22 @@ test('a message to the old number only hears where Dewey is now', async () => {
   } finally { delete process.env.TWILIO_ACCOUNT_SID; delete process.env.TWILIO_AUTH_TOKEN; }
 });
 
+test('commands picked from WhatsApp\'s list work, in the language of the chat', async () => {
+  const { deps } = fakeDeps({ books: [], unreadable_count: 0 });
+  deps.signInLink = async () => 'https://shelf.is/auth/link?token_hash=abc';
+  const user = { id: 'u', full_name: 'Dana Levi' };
+  const ask = async (text) => (await handleMessage({ user, text }, deps)).replies[0];
+  assert.match(await ask('/link'), /token_hash=abc/);
+  for (const c of ['help', 'lend']) assert.deepEqual(await ask(`/${c}`), await ask(c));
+  await ask('היי דיואי');
+  assert.match(await ask('/help'), /^היי, אני דיואי/);
+  const { readCommand } = await import('../server/agent/invite.js');
+  assert.equal(readCommand('books', {}).type, 'books');
+  assert.equal(readCommand('invite', {}).type, 'invite');
+  const { alertCommand } = await import('../server/agent/alerts.js');
+  assert.equal(alertCommand('/stop'), 'stop');
+});
+
 test('bare numbers continue the previous command', () => {
   assert.deepEqual(parseConfirmation('skip 1, 3', 3).actions, [{ kind: 'reject', n: 1 }, { kind: 'reject', n: 3 }]);
 });
