@@ -219,6 +219,13 @@ test("Dewey tells people only about their own account, and answers only what's t
   // Never an address or a secret link of someone else.
   assert.doesNotMatch(JSON.stringify([owner, await deps.askedFor(at('borrower')), await deps.waitlists(at('owner'))]), /@|secret/);
 
+  // The book came back, so nobody is waiting for more time with it.
+  const out = tables.books.find((b) => b.id === 'out');
+  out.status = 'available';
+  assert.ok(!(await deps.waiting(at('owner'))).some((i) => i.type === 'more'));
+  assert.ok(!(await deps.askedFor(at('borrower'))).some((r) => r.more));
+  out.status = 'checked_out';
+
   // A member who isn't the admin doesn't see who wants to join.
   assert.deepEqual(await deps.waiting(at('borrower')), []);
   assert.deepEqual(await deps.waiting(at('stranger')), []);
