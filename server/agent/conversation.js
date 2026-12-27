@@ -396,12 +396,14 @@ export async function handlePhoto(user, images, deps, state) {
   else if (dupes.length === 1 && found.length === 1) lines.push(say(lang, '{title} is already on your shelf.', { title: short(dupes[0].title) }));
   else if (dupes.length) lines.push(say(lang, 'Skipped {count} already on your shelf.', { count: dupes.length }));
   const total = unknown.length + unreadable;
+  let unread = null;
   if (total) {
     const starred = marked ? unknown.filter((g) => g.box).length : 0;
     const seenAs = unknown.map((g) => describeBook(g, alone, lang)).filter(Boolean);
     const nBooks = sayN(lang, total, '{count} book', '{count} books');
     let which = seenAs.length === total && total <= 2 ? joinTwo(lang, seenAs) : nBooks;
     if (starred) which = starred === total ? say(lang, starred === 1 ? 'the book marked * in the photo' : 'the books marked * in the photo') : say(lang, "{books} (the ones marked * in the photo, and {count} I couldn't read at all)", { books: nBooks, count: total - starred });
+    unread = { count: total, which, lang, at: now(deps) };
     lines.push(say(lang, total === 1 ? "Couldn't identify {which}. A closer photo of the back, sent in HD, would help." : "Couldn't identify {which}. A closer photo of the backs, sent in HD, would help.", { which }));
   }
   // One question at a time: only ask for the title when nothing else is open.
@@ -413,7 +415,23 @@ export async function handlePhoto(user, images, deps, state) {
   if (added.length && !pending.length && owned) lines[0] += ` ${shelfCount(lang, owned)}`;
   const replies = compose([lines.join('\n')], pending, lang);
   if (marked) replies[0] = { text: replies[0], image: marked };
-  return { state: { ...(askBare ? whichBook(user, bare[0], state).state : state), pending, recent_dupes: dupes }, replies, added: added.length, owned };
+  return { state: { ...(askBare ? whichBook(user, bare[0], state).state : state), pending, recent_dupes: dupes, unread_photo: unread }, replies, added: added.length, owned };
+}
+
+// "Which book couldn't you read?", about their last photo. Null when there was none.
+const now = (deps) => (deps.now?.() || new Date()).getTime();
+function whichUnread(user, deps, state) {
+  const { lang } = user;
+  const u = state.unread_photo;
+  if (!u || now(deps) - u.at > 24 * 3600000) return null;
+  const which = u.lang === lang ? u.which : sayN(lang, u.count, '{count} book', '{count} books');
+  return {
+    kind: 'unread_book',
+    state,
+    replies: [say(lang, u.count === 1
+      ? "In your last photo I couldn't read {which}. Send me a closer photo of just that one. If it was only something in the background, never mind."
+      : "In your last photo I couldn't read {which}. Send me a closer photo of just those. If they were only in the background, never mind.", { which })],
+  };
 }
 
 // Free-form replies ("the second one is X", a voice note) go through the LLM when
@@ -831,6 +849,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.readIdea && c?.intent === 'suggestion') found.doing = () => handleIdea(user, words, deps, { ...state, reading: lastRead });
     else if (['complaint', 'suggestion'].includes(c?.intent)) found.doing = () => noteExpected(user, state);
     else if (deps.forgetChats && c?.intent === 'forget_chats') found.doing = () => askForget(lang, state);
+    else if (c?.intent === 'unread_book' && whichUnread(user, deps, state)) found.doing = () => whichUnread(user, deps, state);
     else if (c?.intent === 'adult') found.doing = () => ({ kind: 'adult', state, replies: [notHere(lang)] });
     else if (c?.intent === 'thanks') found.doing = () => ({ kind: 'thanks', state, replies: [thanksReaction(words)] });
     else if (c?.intent === 'language') {
@@ -855,7 +874,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.joinByCode && c?.intent === 'invite') found.command = { type: 'invite' };
     else if (deps.joinByCode && c?.intent === 'start_group') found.command = { type: 'start_group', name: String(c.group_name || '').trim().slice(0, 60) };
     // The answer to "What did you expect me to do?" is noted, not chatted about.
-    else if (c?.intent === 'chat' || c?.intent === 'continue' || (c?.intent === 'other' && !looked && !expecting)) await chat();
+    else if (['chat', 'continue', 'unread_book'].includes(c?.intent) || (c?.intent === 'other' && !looked && !expecting)) await chat();
     if (!found.doing && !found.wanted && !found.command) return false;
     ({ doing, wanted, command } = found);
     return true;

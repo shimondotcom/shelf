@@ -25,6 +25,8 @@ export const HI = {
   'the books marked * in the photo': 'फ़ोटो में * से दिखाई गई किताबें',
   "{books} (the ones marked * in the photo, and {count} I couldn't read at all)": '{books} (फ़ोटो में * वाली, और {count} जो बिल्कुल नहीं पढ़ पाया)',
   "Couldn't identify {which}. A closer photo of the back, sent in HD, would help.": 'पहचान नहीं पाया: {which}। पिछले कवर की पास से ली गई HD फ़ोटो से मदद मिलेगी।',
+  "In your last photo I couldn't read {which}. Send me a closer photo of just that one. If it was only something in the background, never mind.": "आपकी पिछली फ़ोटो में मैं यह नहीं पढ़ पाया: {which}। सिर्फ़ उसी की पास से ली गई फ़ोटो भेजें। अगर वह बस पीछे की कोई चीज़ थी, तो कोई बात नहीं।",
+  "In your last photo I couldn't read {which}. Send me a closer photo of just those. If they were only in the background, never mind.": "आपकी पिछली फ़ोटो में मैं ये नहीं पढ़ पाया: {which}। सिर्फ़ उन्हीं की पास से ली गई फ़ोटो भेजें। अगर वे बस पीछे थीं, तो कोई बात नहीं।",
   "Couldn't identify {which}. A closer photo of the backs, sent in HD, would help.": 'पहचान नहीं पाया: {which}। पिछले कवरों की पास से ली गई HD फ़ोटो से मदद मिलेगी।',
   // conversation.js: replies to the question
   'Sorry, I didn\'t follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.': 'माफ़ कीजिए, मैं समझा नहीं। आप मुझसे पूछ सकते हैं कि कोई किताब किसके पास है, आपके पास कितनी किताबें हैं या आपकी किताबें किसके पास हैं, या किताबें जोड़ने के लिए उनकी फ़ोटो भेजें।',

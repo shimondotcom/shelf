@@ -458,3 +458,12 @@ test('it is due for an hour on Sunday evening where they are', () => {
   for (const t of ['2026-12-20T15:59:00Z', '2026-12-20T17:00:00Z', '2026-12-21T16:00:00Z']) assert.equal(due(t), null, t);
   assert.equal(weekDay('America/Los_Angeles', new Date('2026-12-21T02:10:00Z')), '2026-12-20');
 });
+
+test('a friendly no to the weekly summary is a no', async () => {
+  const c = chat(SHELF(), 'en', { ...ME, nudges: true });
+  c.on(10);
+  await c.say('page 100 of Sapiens', { intent: 'reading', title: 'Sapiens', page: 100 });
+  assert.match(await c.say('how much did i read this week?', { intent: 'my_week' }), /Just say yes\.$/);
+  assert.equal(await c.say("Nah I\u2019m good", { intent: 'thanks' }), "OK, I'll leave it as it is.");
+  assert.ok(!c.week());
+});

@@ -25,6 +25,8 @@ export const DE = {
   'the books marked * in the photo': "die mit * markierten Bücher auf dem Foto",
   "{books} (the ones marked * in the photo, and {count} I couldn't read at all)": "{books} (die mit * markierten auf dem Foto und {count}, die ich gar nicht lesen konnte)",
   "Couldn't identify {which}. A closer photo of the back, sent in HD, would help.": "Nicht erkannt: {which}. Ein näheres Foto der Rückseite, in HD geschickt, würde helfen.",
+  "In your last photo I couldn't read {which}. Send me a closer photo of just that one. If it was only something in the background, never mind.": "Auf deinem letzten Foto konnte ich das nicht lesen: {which}. Schick mir ein näheres Foto nur davon. Falls es nur etwas im Hintergrund war, macht das nichts.",
+  "In your last photo I couldn't read {which}. Send me a closer photo of just those. If they were only in the background, never mind.": "Auf deinem letzten Foto konnte ich das nicht lesen: {which}. Schick mir ein näheres Foto nur von diesen Büchern. Falls sie nur im Hintergrund waren, macht das nichts.",
   "Couldn't identify {which}. A closer photo of the backs, sent in HD, would help.": "Nicht erkannt: {which}. Ein näheres Foto der Rückseiten, in HD geschickt, würde helfen.",
   // conversation.js: replies to the question
   'Sorry, I didn\'t follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.': 'Das habe ich leider nicht verstanden. Du kannst mich fragen, wer ein Buch hat, wie viele Bücher du hast oder wer deine hat, oder mir ein Foto deiner Bücher schicken, damit ich sie hinzufüge.',

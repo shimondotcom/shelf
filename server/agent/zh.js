@@ -25,6 +25,8 @@ export const ZH = {
   'the books marked * in the photo': '照片中标 * 的那些书',
   "{books} (the ones marked * in the photo, and {count} I couldn't read at all)": '{books}（照片中标 * 的，还有 {count} 本完全看不清）',
   "Couldn't identify {which}. A closer photo of the back, sent in HD, would help.": '没能认出{which}。请靠近封底再拍一张，用高清发送，会有帮助。',
+  "In your last photo I couldn't read {which}. Send me a closer photo of just that one. If it was only something in the background, never mind.": "你上一张照片里，我没能看清{which}。请靠近一点，只拍那一本再发给我。如果只是背景里的东西，就不用管了。",
+  "In your last photo I couldn't read {which}. Send me a closer photo of just those. If they were only in the background, never mind.": "你上一张照片里，我没能看清{which}。请靠近一点，只拍那几本再发给我。如果只是背景里的，就不用管了。",
   "Couldn't identify {which}. A closer photo of the backs, sent in HD, would help.": '没能认出{which}。请靠近封底再拍一张，用高清发送，会有帮助。',
   // conversation.js: replies to the question
   'Sorry, I didn\'t follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.': '抱歉，我没看懂。你可以问我谁有某本书、你有多少本书、你的书在谁那里，或者发一张书的照片给我来添加。',

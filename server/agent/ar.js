@@ -25,6 +25,8 @@ export const AR = {
   'the books marked * in the photo': 'الكتب المعلَّمة بـ * في الصورة',
   "{books} (the ones marked * in the photo, and {count} I couldn't read at all)": '{books} (المعلَّمة بـ * في الصورة، و{count} لم أتمكن من قراءتها إطلاقًا)',
   "Couldn't identify {which}. A closer photo of the back, sent in HD, would help.": 'لم أتعرف على {which}. ستساعدني صورة أقرب لظهر الكتاب، بجودة HD.',
+  "In your last photo I couldn't read {which}. Send me a closer photo of just that one. If it was only something in the background, never mind.": "في صورتك الأخيرة لم أتمكن من قراءة {which}. أرسل لي صورة أقرب لهذا الكتاب وحده. وإن كان مجرد شيء في الخلفية فلا بأس.",
+  "In your last photo I couldn't read {which}. Send me a closer photo of just those. If they were only in the background, never mind.": "في صورتك الأخيرة لم أتمكن من قراءة {which}. أرسل لي صورة أقرب لهذه الكتب وحدها. وإن كانت في الخلفية فقط فلا بأس.",
   "Couldn't identify {which}. A closer photo of the backs, sent in HD, would help.": 'لم أتعرف على {which}. ستساعدني صورة أقرب لظهور الكتب، بجودة HD.',
   // conversation.js: replies to the question
   'Sorry, I didn\'t follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.': 'عذرًا، لم أفهم. يمكنك أن تسألني لدى من يوجد كتاب ما، أو كم كتابًا لديك، أو من لديه كتبك، أو أرسل لي صورة لكتبك لأضيفها.',
