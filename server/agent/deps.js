@@ -26,6 +26,7 @@ import { loanHistory } from '../shared/history.js';
 import { learnRow, scrub } from './learn.js';
 import { REMEMBERED } from './memory.js';
 import { ownPlace, saveArea } from '../shared/area.js';
+import { homeShelf } from '../shared/homeShelf.js';
 import { currencyFor, depositsEnabled, howKnown, money } from '../shared/deposits.js';
 
 setRegistry(handlers);
@@ -51,22 +52,6 @@ export async function findUserByTypedPhone(raw) {
   if (rows.length !== 1) return null;
   const { extra, ...rest } = rows[0];
   return { ...(extra || {}), ...rest };
-}
-
-async function ensureLibrary(user) {
-  const libs = await db.Library.filter({ owner_email: user.email }, 'created_date', 1);
-  if (libs[0]) return libs[0];
-  const name = user.full_name || user.username || 'Reader';
-  return db.Library.create({
-    name: `${name}'s shelf`,
-    slug: user.username || name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 30),
-    owner_email: user.email,
-    owner_name: user.full_name,
-    owner_username: user.username,
-    is_public: false,
-    visibility: 'friends',
-    created_by: user.email,
-  });
 }
 
 function toBookData(libraryId, b) {
@@ -226,7 +211,7 @@ export const shelfDeps = {
     }
     return { area: data.area, alone: !data.friendCount && !data.groupCount, people: [...people.values()].sort((a, b) => a.rank - b.rank) };
   },
-  setArea: async (user, where) => saveArea(db, user, await ensureLibrary(user), where, user.lang),
+  setArea: async (user, where) => saveArea(db, user, await homeShelf(db, user), where, user.lang),
   myArea: async (user) => ownPlace(await db.Library.filter({ owner_email: user.email }))?.address || '',
 
   async requestBorrow(user, o) {
@@ -271,7 +256,7 @@ export const shelfDeps = {
   // notifyFriends: false adds the books without queuing "new on your friends' shelves"
   // notes for the weekly digest (the /agent-sim test page uses it).
   async addBooks(user, books, { notifyFriends = true } = {}) {
-    const lib = await ensureLibrary(user);
+    const lib = await homeShelf(db, user);
     const added = [];
     const failed = [];
     for (const b of books) {

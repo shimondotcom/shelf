@@ -1,7 +1,7 @@
 // Generated from functions/setArea.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { saveArea } from "../shared/area.js";
-import { normEmail } from "../shared/groups.js";
+import { homeShelf } from "../shared/homeShelf.js";
 import { userLang } from "../shared/emailLanguage.js";
 var stdin_default = (async (req) => {
   try {
@@ -12,8 +12,9 @@ var stdin_default = (async (req) => {
     if (typeof place !== "string") return Response.json({ error: "Something went wrong. Please try again." }, { status: 400 });
     const db = api.asServiceRole.entities;
     const mine = await db.Library.filter({ owner_email: user.email }, "created_date");
-    const library = library_id ? mine.find((l) => l.id === library_id) : mine[0];
-    if (!library || normEmail(library.owner_email) !== normEmail(user.email)) return Response.json({ error: "Something went wrong. Please try again." }, { status: 404 });
+    if (!library_id && !mine.length && !place.trim()) return Response.json({ area: "" });
+    const library = library_id ? mine.find((l) => l.id === library_id) : mine[0] || await homeShelf(db, user);
+    if (!library) return Response.json({ error: "Something went wrong. Please try again." }, { status: 404 });
     const { area, error } = await saveArea(db, user, library, { place: place.trim().slice(0, 200) }, userLang(user));
     if (error === "too_many") return Response.json({ error: "That's a lot of changes for one day. Try again tomorrow." }, { status: 429 });
     if (error) return Response.json({ error: "We couldn't find that place. Try the neighborhood and the town." }, { status: 400 });

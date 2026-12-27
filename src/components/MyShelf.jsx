@@ -21,23 +21,30 @@ export default function MyShelf({ libraries, libraryBooks, username, onAddBook, 
   const [genre, setGenre] = useState("all");
   const [sort, setSort] = useState("recent");
 
-  if (libraries.length === 0) {
+  const single = libraries.length === 1;
+  const allBooks = libraries.flatMap((lib) => libraryBooks[lib.id] || []);
+
+  // Nobody has to make a shelf first: without one, the first book goes on their shelf at home.
+  if (allBooks.length === 0 && libraries.length <= 1) {
+    const id = libraries[0]?.id;
     return (
       <div className="text-center px-4 py-10 border border-dashed border-border rounded-2xl">
-        <div className="text-5xl mb-4">🏡</div>
-        <h2 className="font-fraunces text-2xl mb-2">{t("Set up your library")}</h2>
+        <div className="text-5xl mb-4">📚</div>
+        <h2 className="font-fraunces text-2xl mb-2">{t("Add your books")}</h2>
         <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
           {t("Add your books and share them with friends. It only takes a minute.")}
         </p>
-        <Button className="gap-2" onClick={() => onSetup(null)}>
-          <Plus className="w-4 h-4" /> {t("Create My Library")}
-        </Button>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button className="gap-2" onClick={() => onScanShelf(id)}>
+            <Camera className="w-4 h-4" /> {t("Scan Shelf")}
+          </Button>
+          <Button variant="outline" className="gap-2" onClick={() => onAddBook(id)}>
+            <Plus className="w-4 h-4" /> {t("Add Book")}
+          </Button>
+        </div>
       </div>
     );
   }
-
-  const single = libraries.length === 1;
-  const allBooks = libraries.flatMap((lib) => libraryBooks[lib.id] || []);
 
   const counts = (books) => {
     const lent = books.filter((b) => b.status === "checked_out").length;

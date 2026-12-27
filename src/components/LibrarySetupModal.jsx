@@ -22,14 +22,15 @@ const locationCategories = [
   { value: "other", label: t("Other"), icon: MapPin, description: t("Custom location") },
 ];
 
-export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmail, ownerName, ownerUsername }) {
+// `single`: it's their only shelf, so nothing here speaks of locations.
+export default function LibrarySetupModal({ library, single, onSaved, onClose, ownerEmail, ownerName, ownerUsername }) {
   const [form, setForm] = useState({
     name: library?.name || "",
     description: library?.description || "",
     is_public: library?.is_public || false,
     visibility: library?.visibility || "friends_only",
   });
-  const [category, setCategory] = useState(library?.category || "home");
+  const [category, setCategory] = useState(library?.category || (library ? "home" : "other"));
   const [saving, setSaving] = useState(false);
   const [area, setArea] = useState(library?.address || "");
   const [error, setError] = useState("");
@@ -59,12 +60,12 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
     const existing = library || created;
 
     // Generate unique slug for each location (location name only, username is separate in URL)
-    const locationName = form.name || ownerName || t("My Shelf");
+    const locationName = form.name || (library ? ownerName : "") || t("My Shelf");
     // Hebrew names have no Latin letters to build a slug from, so fall back to the category.
     const locationSlug = generateSlug(locationName) || category;
     // For new libraries, create a unique slug; for existing, keep the same
     const slug = existing?.slug || locationSlug;
-    const payload = { ...form, slug, owner_email: ownerEmail, owner_name: ownerName, owner_username: ownerUsername || null, category };
+    const payload = { ...form, name: locationName, slug, owner_email: ownerEmail, owner_name: ownerName, owner_username: ownerUsername || null, category };
     try {
       let saved = existing?.id
         ? await api.entities.Library.update(existing.id, payload)
@@ -84,18 +85,18 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
   };
 
   const selectedCategory = locationCategories.find(c => c.value === category);
-  const IconComponent = selectedCategory?.icon || Home;
+  const onlyShelf = library && single;
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-card border border-border rounded-2xl w-full max-w-md shadow-xl">
         <div className="flex items-center justify-between p-5 border-b border-border">
-          <h2 className="font-fraunces text-xl font-medium">{library ? t("Edit Location") : t("Add New Location")}</h2>
+          <h2 className="font-fraunces text-xl font-medium">{!library ? t("Add New Location") : single ? t("Shelf settings") : t("Edit Location")}</h2>
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
         </div>
 
         <div className="p-5 space-y-4">
-          <div>
+          {!onlyShelf && <div>
             <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Location Type")}</Label>
             <Select value={category} onValueChange={handleCategoryChange}>
               <SelectTrigger className="w-full">
@@ -115,10 +116,10 @@ export default function LibrarySetupModal({ library, onSaved, onClose, ownerEmai
             {selectedCategory && (
               <p className="text-xs text-muted-foreground mt-1">{selectedCategory.description}</p>
             )}
-          </div>
+          </div>}
 
           <div>
-            <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Location Name")}</Label>
+            <Label className="text-xs text-muted-foreground mb-1.5 block">{onlyShelf ? t("Shelf name") : t("Location Name")}</Label>
             <input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
