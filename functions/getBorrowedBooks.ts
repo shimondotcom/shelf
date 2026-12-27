@@ -1,4 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
+import { publicName } from "./shared/groups.ts";
+import { borrowedBook } from "./shared/publicShelf.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -18,13 +20,13 @@ Deno.serve(async (req) => {
     const libraries = {};
     for (const id of libraryIds) {
       const lib = await api.asServiceRole.entities.Library.get(id).catch(() => null);
-      if (lib) libraries[id] = { name: lib.name, owner_name: lib.owner_name, owner_email: lib.owner_email };
+      if (lib) libraries[id] = { name: lib.name, owner_name: lib.owner_name };
     }
 
     const enriched = books.map((b) => ({
-      ...b,
+      ...borrowedBook(b, user),
       library_name: libraries[b.library_id]?.name || null,
-      owner_name: b.owner_name || libraries[b.library_id]?.owner_name || null,
+      owner_name: publicName(b.owner_name || libraries[b.library_id]?.owner_name, null),
     }));
 
     return Response.json({ books: enriched });

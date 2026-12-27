@@ -1,4 +1,4 @@
-import { activeMembership, normEmail, publicEmail, publicName } from "./groups.js";
+import { activeMembership, normEmail, publicName } from "./groups.js";
 import { WEEK, dayOf, daysBefore, readSince } from "./reading.js";
 const BOARD_ACTIONS = ["join", "leave", "show_book", "hide_book", "clap", "unclap"];
 const onBoard = (m) => !!m.board;
@@ -30,7 +30,6 @@ async function board(entities, mine, now) {
     return {
       id: m.id,
       name: publicName(user?.full_name || m.user_name, ""),
-      email: publicEmail(m.user_email, mine.user_email),
       isMe: m.id === mine.id,
       pages: read.pages,
       days: read.days,

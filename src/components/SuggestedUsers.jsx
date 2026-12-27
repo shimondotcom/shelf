@@ -97,7 +97,9 @@ export default function SuggestedUsers({ onAdded }) {
 
   if (!suggestions) return null;
 
-  const visible = suggestions.filter((u) => !added.has(u.id) && !noIds.has(u.id));
+  const visible = suggestions.filter((u) => !added.has(u.id) && !noIds.has(u.id))
+    // Someone who gave no name: never show their address instead.
+    .map((u) => ({ ...u, full_name: u.full_name || t("A member"), mutual_name: u.mutual_name || t("A friend") }));
   if (visible.length === 0) return null;
 
   return (

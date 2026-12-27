@@ -6,6 +6,7 @@ import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 import { personName } from "../shared/groups.js";
+import { borrowedBook } from "../shared/publicShelf.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -31,7 +32,7 @@ var stdin_default = (async (req) => {
       const deposit = await openDepositForBook(api.asServiceRole.entities, book);
       if (deposit && !isOwner && user.role !== "admin") {
         if (["active", "claimed"].includes(deposit.status)) await reportReturned(api, deposit);
-        return Response.json({ book, awaiting_owner: true });
+        return Response.json({ book: borrowedBook(book, user), awaiting_owner: true });
       }
       await releaseForBook(api.asServiceRole.entities, book_id);
     }
@@ -144,7 +145,7 @@ var stdin_default = (async (req) => {
     } catch (e) {
       console.error("Waitlist notification step failed:", e.message);
     }
-    return Response.json({ book: updated, waitlistNotified });
+    return Response.json({ book: borrowedBook(updated, user), waitlistNotified });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

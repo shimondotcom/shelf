@@ -6,6 +6,7 @@ import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { alsoEmail, channelNote, connectButton, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 import { textDewey } from "../shared/requestAnswers.js";
 import { depositsEnabled, howKnown } from "../shared/deposits.js";
+import { ownRequest } from "../shared/publicShelf.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const DEPOSIT_LINE = {
@@ -154,7 +155,7 @@ var stdin_default = (async (req) => {
         appUrl: Deno.env.get("APP_URL")
       }).catch((e) => console.error("Failed to send borrower confirmation email", e?.message));
     }
-    return Response.json({ request });
+    return Response.json({ request: ownRequest(request) });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

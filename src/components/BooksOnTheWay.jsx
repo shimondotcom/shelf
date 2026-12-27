@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 import { api } from "@/api/client";
 import HandoverPlan from "@/components/HandoverPlan";
-import { rich } from "@/i18n";
-import { personName } from "@/lib/personName";
+import { rich, t } from "@/i18n";
 import { useRemembered } from "@/lib/remembered";
 import { useOnReturn } from "@/hooks/useOnReturn";
 
@@ -16,8 +15,8 @@ export default function BooksOnTheWay({ email, onPickedUp }) {
 
   const load = async () => {
     try {
-      const rows = await api.entities.LendingRequest.filter({ requester_email: email, status: "approved" }, "-created_date", 50);
-      setRequests(rows.filter((r) => r.handover || Date.now() - new Date(r.updated_date).getTime() < RECENT));
+      const { data } = await api.functions.invoke("getMyRequests", {});
+      setRequests(data.requests.filter((r) => r.handover || Date.now() - new Date(r.updated_date).getTime() < RECENT));
     } catch (e) {
       console.error("Failed to load books on the way", e);
     }
@@ -29,7 +28,7 @@ export default function BooksOnTheWay({ email, onPickedUp }) {
   return (
     <div className="grid gap-3 xl:grid-cols-2">
       {requests.map((r) => {
-        const name = personName(r.owner_name, r.owner_email);
+        const name = r.owner_name || t("A member");
         return (
           <div key={r.id} className="p-4 border border-border rounded-xl bg-card">
             <p className="text-sm text-muted-foreground">

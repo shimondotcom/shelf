@@ -36,8 +36,8 @@ var stdin_default = (async (req) => {
       }
     }
     const patch = action === "promote" ? { role: "admin" } : action === "demote" ? { role: "member" } : { status: "removed" };
-    const updated = await api.asServiceRole.entities.GroupMembership.update(membership_id, patch);
-    return Response.json({ membership: updated });
+    await api.asServiceRole.entities.GroupMembership.update(membership_id, patch);
+    return Response.json({ status: action === "remove" ? "removed" : "active", role: patch.role || membership.role });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

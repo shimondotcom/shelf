@@ -48,7 +48,7 @@ var stdin_default = (async (req) => {
         { $set: { group_name: patch.name } }
       );
     }
-    return Response.json({ group });
+    return Response.json({ group: { id: group.id, name: group.name, photo_url: group.photo_url || null } });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

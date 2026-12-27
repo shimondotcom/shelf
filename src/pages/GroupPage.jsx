@@ -9,14 +9,12 @@ import GroupBooks from "@/components/groups/GroupBooks";
 import GroupReading from "@/components/groups/GroupReading";
 import GroupHeader from "@/components/groups/GroupHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useAuth } from "@/lib/AuthContext";
 import { shownEmail } from "@/lib/personName";
 import { useRemembered } from "@/lib/remembered";
 import { isRtl, rich, t } from "@/i18n";
 
 export default function GroupPage() {
   const { groupId } = useParams();
-  const { user } = useAuth();
   const [detail, setDetail] = useRemembered(`group:${groupId}`, null);
   const [loading, setLoading] = useState(!detail);
   const [error, setError] = useState(null);
@@ -85,7 +83,7 @@ export default function GroupPage() {
         </TabsList>
 
         <TabsContent value="books" className="mt-4">
-          <GroupBooks books={books} myEmail={user?.email} groupId={group.id} onBorrowed={load} />
+          <GroupBooks books={books} groupId={group.id} onBorrowed={load} />
           <p className="text-xs text-muted-foreground mt-6">
             {rich("Members' books show up here on their own. <0>Choose if yours do</0>", {}, [<Link to="/profile" className="text-primary underline underline-offset-4" />])}
           </p>

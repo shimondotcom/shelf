@@ -5,13 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useOnReturn } from "@/hooks/useOnReturn";
 import { t, tn } from "@/i18n";
-import { personName } from "@/lib/personName";
 
 const pagesText = (n) => tn(n, "{count} page", "{count} pages");
 const daysText = (n) => tn(n, "{count} day", "{count} days");
 
 function Person({ person, most, busy, onClap }) {
-  const name = personName(person.name, person.email) || t("A member");
+  const name = person.name || t("A member");
   return (
     <li className={`flex items-center gap-4 px-4 py-3.5 ${person.isMe ? "bg-primary/5" : ""}`}>
       <div className="min-w-0 flex-1">

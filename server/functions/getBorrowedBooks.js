@@ -1,5 +1,7 @@
 // Generated from functions/getBorrowedBooks.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
+import { publicName } from "../shared/groups.js";
+import { borrowedBook } from "../shared/publicShelf.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -13,12 +15,12 @@ var stdin_default = (async (req) => {
     const libraries = {};
     for (const id of libraryIds) {
       const lib = await api.asServiceRole.entities.Library.get(id).catch(() => null);
-      if (lib) libraries[id] = { name: lib.name, owner_name: lib.owner_name, owner_email: lib.owner_email };
+      if (lib) libraries[id] = { name: lib.name, owner_name: lib.owner_name };
     }
     const enriched = books.map((b) => ({
-      ...b,
+      ...borrowedBook(b, user),
       library_name: libraries[b.library_id]?.name || null,
-      owner_name: b.owner_name || libraries[b.library_id]?.owner_name || null
+      owner_name: publicName(b.owner_name || libraries[b.library_id]?.owner_name, null)
     }));
     return Response.json({ books: enriched });
   } catch (error) {

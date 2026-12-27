@@ -6,7 +6,7 @@
 // Kept on the membership row (group_memberships.extra), so it ends with the membership:
 //   board = { book }         they joined; `book` shows what they're reading
 //   claps = [{ from, day }]  from = the giver's membership id; each lasts 7 days
-import { activeMembership, normEmail, publicEmail, publicName } from "./groups.ts";
+import { activeMembership, normEmail, publicName } from "./groups.ts";
 import { WEEK, dayOf, daysBefore, readSince } from "./reading.ts";
 
 export const BOARD_ACTIONS = ["join", "leave", "show_book", "hide_book", "clap", "unclap"];
@@ -45,7 +45,6 @@ async function board(entities, mine, now) {
     return {
       id: m.id,
       name: publicName(user?.full_name || m.user_name, ""),
-      email: publicEmail(m.user_email, mine.user_email),
       isMe: m.id === mine.id,
       pages: read.pages,
       days: read.days,

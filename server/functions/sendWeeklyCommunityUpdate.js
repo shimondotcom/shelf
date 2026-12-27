@@ -4,7 +4,7 @@ import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscri
 import { paragraph, sectionTitle, coverGrid, esc, escUrl } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
 import { hasInbox } from "../shared/whatsappAlerts.js";
-import { personName } from "../shared/groups.js";
+import { publicName } from "../shared/groups.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -33,13 +33,12 @@ function sectionHtml({ heading, books, libraries, t }) {
   }
   let html = sectionTitle(heading);
   for (const { lib, books: ownerBooks } of Object.values(byOwner)) {
-    const username = lib.owner_username || lib.owner_email.split("@")[0];
-    const shelfUrl = `${appUrl}/shelf/${username}`;
+    const shelfUrl = lib.owner_username ? `${appUrl}/shelf/${lib.owner_username}` : `${appUrl}/dashboard?tab=browse`;
     const preview = ownerBooks.slice(0, 4);
     html += `
       <div style="margin:0 0 20px;">
         <div style="font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;color:#1F1A14;margin:0 0 2px;">
-          <a href="${escUrl(shelfUrl)}" style="color:#1F1A14;text-decoration:none;">${t("{sender}'s shelf", { sender: esc(personName(lib.owner_name, lib.owner_email, t).split("@")[0]) })}</a>
+          <a href="${escUrl(shelfUrl)}" style="color:#1F1A14;text-decoration:none;">${t("{sender}'s shelf", { sender: esc(publicName(lib.owner_name, t("A friend"))) })}</a>
         </div>
         ${coverGrid(preview.map((book) => ({ title: book.title, author: book.author, cover: book.cover_image, url: shelfUrl })))}
       </div>`;
@@ -93,7 +92,8 @@ var stdin_default = (async (req) => {
       }
       const friendLibraryIds = new Set(friendLibraries.map((l) => l.id));
       const newBooks = allBooks.filter(
-        (b) => friendLibraryIds.has(b.library_id) && b.created_date >= oneWeekAgoISO
+        (b) => friendLibraryIds.has(b.library_id) && b.status !== "personal" && // reading it, or keeping it to themselves
+        b.created_date >= oneWeekAgoISO
       );
       const availableAgain = allBooks.filter(
         (b) => friendLibraryIds.has(b.library_id) && b.status === "available" && b.status_updated_at && b.status_updated_at >= oneWeekAgoISO && // Exclude books that are also in newBooks (they were just added as available)

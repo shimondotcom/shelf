@@ -172,7 +172,8 @@ async function stdin_default(req) {
         console.error("Lender review email skipped:", e.message);
       }
     }
-    return Response.json({ review });
+    const { id, lending_history_id } = review;
+    return Response.json({ review: { id, lending_history_id, about, rating: review.rating, comment: review.comment } });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

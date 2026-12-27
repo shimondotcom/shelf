@@ -4,7 +4,7 @@ import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph, sectionTitle, coverGrid, esc, escUrl } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
 import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
-import { personName } from "../shared/groups.js";
+import { publicName } from "../shared/groups.js";
 import { markTold, loadNews, newBooksOn, pendingNews, wantsNews } from "../shared/newBooks.js";
 import { newBooksList, newBooksText } from "../agent/newBooks.js";
 import { reminderRun } from "../shared/shabbat.js";
@@ -54,7 +54,7 @@ function newBooksSection(books, events, t) {
       const url = `${appUrl}/groups/${b.group_id}`;
       (groups[b.group_id] ||= { label: b.group_name, url, books: [] }).books.push({ ...item, shelf_url: `${appUrl}/book/${b.book_id}` });
     } else {
-      const key = personName(p.sender_name, b.owner_email, t) || t("A friend");
+      const key = publicName(p.sender_name, t("A friend"));
       (friends[key] ||= { label: t("{sender}'s shelf", { sender: key }), url: p.shelf_url, books: [] }).books.push({ ...item, shelf_url: p.shelf_url });
     }
   }
@@ -104,7 +104,7 @@ var stdin_default = (async (req) => {
     const userByEmail = {};
     for (const u of allUsers) {
       if (!u.email) continue;
-      nameByEmail[u.email.toLowerCase()] = u.full_name?.split(" ")[0] || u.email.split("@")[0];
+      nameByEmail[u.email.toLowerCase()] = publicName(u.full_name, "").split(" ")[0];
       langByEmail[u.email.toLowerCase()] = userLang(u);
       userByEmail[u.email.toLowerCase()] = u;
     }
@@ -129,9 +129,9 @@ var stdin_default = (async (req) => {
       const owner = (b.owner_email || "").toLowerCase();
       if (!owner) continue;
       const lib = libById[b.library_id];
-      const shelfUrl = lib ? `${appUrl}/shelf/${lib.owner_username || owner.split("@")[0]}/${lib.slug}` : `${appUrl}/dashboard?tab=browse`;
+      const shelfUrl = lib?.owner_username ? `${appUrl}/shelf/${lib.owner_username}/${lib.slug}` : `${appUrl}/dashboard?tab=browse`;
       if (!readingByOwner[owner]) {
-        readingByOwner[owner] = { name: nameByEmail[owner] || owner.split("@")[0], shelf_url: shelfUrl, books: [] };
+        readingByOwner[owner] = { name: nameByEmail[owner] || "", shelf_url: shelfUrl, books: [] };
       }
       readingByOwner[owner].books.push({ title: b.title, author: b.author, cover_image: b.cover_image, shelf_url: shelfUrl });
     }
@@ -156,7 +156,7 @@ var stdin_default = (async (req) => {
       for (const friendEmail of friendsOf[email] || []) {
         const r = readingByOwner[friendEmail];
         if (r && r.books.length > 0) {
-          readingByFriend[r.name] = { shelf_url: r.shelf_url, books: r.books };
+          readingByFriend[r.name || emailKit(langByEmail[email]).t("A friend")] = { shelf_url: r.shelf_url, books: r.books };
         }
       }
       const kit = emailKit(langByEmail[email]);

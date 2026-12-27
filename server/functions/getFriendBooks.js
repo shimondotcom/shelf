@@ -1,7 +1,7 @@
 // Generated from functions/getFriendBooks.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { normEmail, groupSharedBooks, publicEmail, publicName } from "../shared/groups.js";
-import { publicLibrary } from "../shared/publicShelf.js";
+import { normEmail, groupSharedBooks, publicName } from "../shared/groups.js";
+import { publicBook, publicLibrary } from "../shared/publicShelf.js";
 import { placesFor } from "../shared/area.js";
 var stdin_default = (async (req) => {
   try {
@@ -38,12 +38,10 @@ var stdin_default = (async (req) => {
     const seen = /* @__PURE__ */ new Set();
     friendBooks.filter((b) => b.status !== "personal").forEach((b) => {
       seen.add(b.id);
-      const { borrower_email: _be, borrower_name: _bn, created_by: _cb, ...book } = b;
       books.push({
-        ...book,
-        owner_email: publicEmail(b.owner_email),
+        ...publicBook(b),
         source: "friend",
-        ownerName: ownerByLibrary[b.library_id] || b.owner_name || "A friend",
+        ownerName: publicName(ownerByLibrary[b.library_id] || b.owner_name, "A friend"),
         ...whereIs(b)
       });
     });
@@ -52,10 +50,8 @@ var stdin_default = (async (req) => {
         if (seen.has(b.id) || places.get(b.library_id)?.far) return;
         if (normEmail(b.owner_email) === userEmail) return;
         seen.add(b.id);
-        const { borrower_email: _be, borrower_name: _bn, created_by: _cb, ...book } = b;
         books.push({
-          ...book,
-          owner_email: publicEmail(b.owner_email),
+          ...publicBook(b),
           owner_name: publicName(b.owner_name, ""),
           source: "group",
           group_id: membership.group_id,

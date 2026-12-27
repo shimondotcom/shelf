@@ -15,13 +15,14 @@ Deno.serve(async (req) => {
 
     const books = await api.asServiceRole.entities.Book.filter({ id: book_id });
     const book = books[0];
-    if (!book) return Response.json({ error: 'Book not found' }, { status: 404 });
+    if (!book || book.status === 'personal') return Response.json({ error: 'Book not found' }, { status: 404 });
 
-    // Don't add duplicate waitlist entries for the same person + book.
+    // Don't add duplicate waitlist entries for the same person + book. The answer is the same
+    // either way: anyone can ask here, and who waits for a book is nobody else's business.
     const existing = await api.asServiceRole.entities.Waitlist.filter({ book_id });
     const already = existing.find(w => (w.email || '').toLowerCase() === cleanEmail && !w.notified);
     if (already) {
-      return Response.json({ success: true, alreadyOnList: true });
+      return Response.json({ success: true });
     }
 
     await api.asServiceRole.entities.Waitlist.create({
@@ -33,7 +34,7 @@ Deno.serve(async (req) => {
       notified: false,
     });
 
-    return Response.json({ success: true, position: existing.filter(w => !w.notified).length + 1 });
+    return Response.json({ success: true });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

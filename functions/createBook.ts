@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { publicName } from "./shared/groups.ts";
 import { readersOf } from "./shared/newBooks.ts";
 
 Deno.serve(async (req) => {
@@ -60,10 +61,9 @@ Deno.serve(async (req) => {
         const readers = await readersOf(api.asServiceRole.entities, lib.owner_email || user.email);
 
         if (readers.length > 0) {
-          const shelfUsername = lib.owner_username || (lib.owner_email || '').split('@')[0];
-          const shelfUrl = `${appUrl}/shelf/${shelfUsername}`;
+          const shelfUrl = lib.owner_username ? `${appUrl}/shelf/${lib.owner_username}` : `${appUrl}/dashboard?tab=browse`;
           const payload = {
-            sender_name: lib.owner_name || user.full_name || shelfUsername,
+            sender_name: publicName(lib.owner_name || user.full_name, ''),
             sender_email: lib.owner_email || user.email,
             shelf_url: shelfUrl,
             book_id: created.id,
