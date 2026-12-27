@@ -12,6 +12,7 @@ import { transcribeAudio } from '../llm.js';
 import { usePhotoScans } from '../shared/plans.js';
 import { inviteDeps } from './inviteDeps.js';
 import { taskDeps } from './taskDeps.js';
+import { accountDeps } from './accountDeps.js';
 import { readingDeps } from './readingDeps.js';
 import { explain } from './explain.js';
 import { readIdea } from './ideas.js';
@@ -112,6 +113,7 @@ async function lendable(user) {
 export const shelfDeps = {
   ...inviteDeps(db),
   ...taskDeps(db),
+  ...accountDeps(db),
   ...readingDeps,
 
   identify: (image) => identifyBooks(image),

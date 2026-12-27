@@ -34,7 +34,7 @@ export function taskDeps(db) {
   return {
     async myBooks(user) {
       const books = await db.Book.filter({ owner_email: both(user.email) }, null, 5000);
-      return books.map((b) => ({ id: b.id, title: b.title, author: b.author || '', status: b.status, who: publicName(b.borrower_name, 'A member'), due: b.due_date || '' }));
+      return books.map((b) => ({ id: b.id, title: b.title, author: b.author || '', status: b.status, who: publicName(b.borrower_name, 'A member'), due: b.due_date || '', hidden: !!b.only_me }));
     },
 
     async borrowedBooks(user) {

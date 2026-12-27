@@ -69,7 +69,7 @@ export function friendButton(payload) {
 }
 
 // Someone asked to be friends. respondFriendRequest checks who is answering.
-async function handleFriendButton({ user, contact }, { action, connectionId }, { entities, invoke }) {
+export async function handleFriendButton({ user, contact }, { action, connectionId }, { entities, invoke }) {
   const request = await entities.Connection.get(connectionId).catch(() => null);
   if (!request) return [say(contact.lang, 'I can\'t find that request anymore.')];
   try {
@@ -91,7 +91,7 @@ export function groupButton(payload) {
 
 // A friend invited them to a group. joinLendingGroup takes whoever has the token, so this
 // checks that the invitation is theirs.
-async function handleGroupButton({ user, contact }, { action, invitationId }, { entities, invoke }) {
+export async function handleGroupButton({ user, contact }, { action, invitationId }, { entities, invoke }) {
   const invitation = await entities.GroupInvitation.get(invitationId).catch(() => null);
   if (!invitation || invitation.invited_email !== user.email.toLowerCase()) return [say(contact.lang, 'I can\'t find that request anymore.')];
   if (invitation.status !== 'pending') return [say(contact.lang, 'That\'s already been taken care of.')];
