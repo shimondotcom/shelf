@@ -42,6 +42,29 @@ export function taskDeps(db) {
       return (data?.books || []).map((b) => ({ id: b.id, library_id: b.library_id, title: b.title, author: b.author || '', status: b.status, who: publicName(b.owner_name, 'A member'), due: b.due_date || '' }));
     },
 
+    // Their groups and friends, as the website shows them.
+    async myGroups(user) {
+      const { data } = await invokeFunction('getMyGroups', {}, { actorEmail: user.email });
+      return {
+        groups: data.groups.map((g) => ({ id: g.id, name: g.name, admin: g.role === 'admin', members: g.memberCount, books: g.bookCount })),
+        invited: data.invitations.map((i) => i.group_name).filter(Boolean),
+      };
+    },
+    async groupMembers(user, id) {
+      const { data } = await invokeFunction('getGroupDetail', { group_id: id }, { actorEmail: user.email });
+      return data.members.map((m) => ({ name: m.user_name, admin: m.role === 'admin', me: m.isMe }));
+    },
+    async myFriends(user) {
+      const { data } = await invokeFunction('getMyConnections', {}, { actorEmail: user.email });
+      const me = normEmail(user.email);
+      const asked = (c) => normEmail(c.requester_email) === me;
+      const name = (c) => publicName(asked(c) ? c.recipient_name : c.requester_name, '');
+      return {
+        friends: data.connections.filter((c) => c.status === 'accepted' && !c.not_joined).map(name),
+        asking: data.connections.filter((c) => c.status === 'pending' && !asked(c)).map(name).filter(Boolean),
+      };
+    },
+
     // The same numbers as the homepage.
     async shelfTotals() {
       const { data } = await invokeFunction('getPlatformStats', {});

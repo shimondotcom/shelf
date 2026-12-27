@@ -1,19 +1,24 @@
-// Questions about someone's own books, and about Shelf as a whole: "how many books do I
-// have?", "who has my Dune?", "what am I borrowing?", "how many books are on Shelf?".
+// Questions about someone's own books, groups and friends, and about Shelf as a whole: "how
+// many books do I have?", "who has my Dune?", "what groups am I in?", "who's in Book Club?".
 //
 // The model only works out which question it is (classifyMessage in interpret.js). The
 // numbers and names come from the database, and nobody's books are sent to the model.
-// Privacy: people hear about their own loans; about everyone else, only Shelf's totals.
+// Privacy: people hear about their own loans, and what the website shows them about their own
+// friends and groups; about everyone else, only Shelf's totals.
 //
 // deps:
 //   myBooks(user)       -> [{ id, title, author, status, who, due }]   everything on their shelf
 //   borrowedBooks(user) -> [{ id, title, who, due }]                   what they have from others
 //   loanHistory(user)   -> [{ book_id, title, who, date, role }]       every loan, newest first; role: lender | borrower
 //   shelfTotals()       -> { books, people }
+//   myGroups(user)      -> { groups: [{ id, name, admin, members, books }], invited: [group names] }
+//   groupMembers(user, id) -> [{ name, admin, me }]   name is '' when they never gave one
+//   myFriends(user)     -> { friends: [names], asking: [names] }   asking: waiting for this person's answer
 
 import { emailKit } from '../shared/emailLanguage.js';
 import { titlesAgree } from './conversation.js';
 import { say, sayN } from './lang.js';
+import { sameName } from './tasks.js';
 
 const MOST = 15;
 const FEW = 10; // past loans, when they mostly asked for the number
@@ -35,11 +40,77 @@ const MAYBE = new RegExp([
 ].join('|'), 'i');
 export const maybeAbout = (text) => MAYBE.test(String(text || ''));
 
-export const TOPICS = ['my_books', 'my_book', 'lent_out', 'borrowed', 'loans', 'lent_before', 'borrowed_before', 'shelf_total'];
+export const TOPICS = ['my_books', 'my_book', 'lent_out', 'borrowed', 'loans', 'lent_before', 'borrowed_before', 'shelf_total', 'my_groups', 'my_group', 'my_friends'];
 
 const short = (t) => String(t).split(':')[0].trim();
 
-export async function handleAbout(user, { topic, title = '', author = '', since = '', to = '' }, deps, state) {
+// "the TLV book swap group" is "TLV Book Swap": every word of one is in the other.
+const words = (s) => (String(s || '').toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter((w) => !['the', 'group', 'קבוצה', 'קבוצת'].includes(w));
+const within = (a, b) => a.length > 0 && a.every((w) => b.includes(w));
+export function groupNamed(name, groups) {
+  const said = words(name);
+  const exact = groups.filter((g) => words(g.name).join(' ') === said.join(' '));
+  return exact.length ? exact : groups.filter((g) => within(said, words(g.name)) || within(words(g.name), said));
+}
+
+// Names in a list, and how many more there are, or never gave a name.
+function nameLines(lang, people) {
+  const named = people.filter((p) => p.name);
+  const lines = named.slice(0, MOST).map((p) => `• ${p.name}${p.admin ? ` (${say(lang, 'admin')})` : ''}`);
+  if (named.length > MOST) lines.push(say(lang, 'And {count} more.', { count: named.length - MOST }));
+  const nameless = people.length - named.length;
+  if (nameless) lines.push(sayN(lang, nameless, '{count} person without a name on Shelf.', '{count} people without a name on Shelf.'));
+  return lines;
+}
+
+async function aboutFriends(lang, user, person, deps) {
+  const { friends, asking } = await deps.myFriends(user);
+  if (person) {
+    const hits = friends.filter((n) => sameName(person, n));
+    if (hits.length) return [say(lang, 'Yes, {name} is your friend on Shelf.', { name: hits.join(', ') })];
+    return [say(lang, "I don't see {name} among your friends on Shelf.", { name: person })];
+  }
+  return [
+    ...(friends.length
+      ? [sayN(lang, friends.length, '👥 You have {count} friend on Shelf:', '👥 You have {count} friends on Shelf:'), ...nameLines(lang, friends.map((name) => ({ name })))]
+      : [say(lang, 'No friends yet.'), say(lang, 'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.')]),
+    asking.length ? say(lang, 'Waiting for your yes or no to be friends: {names}.', { names: asking.join(', ') }) : '',
+  ];
+}
+
+async function aboutGroups(lang, user, { topic, group_name: named = '', person = '' }, deps) {
+  const { groups, invited } = await deps.myGroups(user);
+  const asked = topic === 'my_group' ? (named ? groupNamed(named, groups) : groups) : [];
+  if (asked.length === 1) {
+    const [g] = asked;
+    const members = await deps.groupMembers(user, g.id);
+    if (person) {
+      const hits = members.filter((m) => m.name && sameName(person, m.name));
+      return [hits.length ? say(lang, 'Yes, {name} is in {group}.', { name: hits.map((m) => m.name).join(', '), group: g.name })
+        : say(lang, "I don't see {name} in {group}.", { name: person, group: g.name })];
+    }
+    const others = members.filter((m) => !m.me).sort((a, b) => !!b.admin - !!a.admin);
+    return [
+      others.length ? sayN(lang, others.length, '👥 {group} has you and {count} other member:', '👥 {group} has you and {count} other members:', { group: g.name })
+        : say(lang, "👥 You're the only one in {group} so far.", { group: g.name }),
+      ...nameLines(lang, others),
+      say(lang, 'Books in the group: {count}.', { count: g.books }),
+    ];
+  }
+  const waiting = invited.length ? say(lang, "You're also invited to: {names}.", { names: invited.join(', ') }) : '';
+  const missing = named && !asked.length ? say(lang, "I don't see a group called {name} among yours.", { name: named }) : '';
+  if (!groups.length) return [say(lang, 'You\'re not in any groups yet. Text "start a group for" and a name to make one.'), waiting];
+  return [
+    missing,
+    sayN(lang, groups.length, "👥 You're in {count} group:", "👥 You're in {count} groups:"),
+    ...groups.slice(0, MOST).map((g) => `• ${g.name} (${[sayN(lang, g.members, '{count} member', '{count} members'), g.admin && say(lang, "you're an admin")].filter(Boolean).join(', ')})`),
+    groups.length > MOST ? say(lang, 'And {count} more.', { count: groups.length - MOST }) : '',
+    waiting,
+    topic === 'my_group' ? say(lang, "To see who's in one, ask me with its name.") : '',
+  ];
+}
+
+export async function handleAbout(user, { topic, title = '', author = '', since = '', to = '', group_name = '', person = '' }, deps, state) {
   const { lang } = user;
   const answer = (...lines) => ({ kind: 'about', state, replies: [lines.filter(Boolean).join('\n')] });
   const name = (b) => (b.who ? say(lang, b.who) : say(lang, 'A member'));
@@ -52,6 +123,9 @@ export async function handleAbout(user, { topic, title = '', author = '', since 
     if (books.length > MOST) lines.push(say(lang, 'And {count} more.', { count: books.length - MOST }));
     return lines;
   };
+
+  if (topic === 'my_friends') return answer(...await aboutFriends(lang, user, person, deps));
+  if (['my_groups', 'my_group'].includes(topic)) return answer(...await aboutGroups(lang, user, { topic, group_name, person }, deps));
 
   if (topic === 'shelf_total') {
     const { books, people } = await deps.shelfTotals();
