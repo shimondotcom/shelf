@@ -152,6 +152,14 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
     ...friendships.map((c) => ({ kind: "friends", at: c.created_date, name: nameOf(c.requester_email, c.requester_name), other: nameOf(c.recipient_email, c.recipient_name) })),
     ...groups.map((g) => ({ kind: "group", at: g.created_date, name: nameOf(g.owner_email, g.owner_name), title: g.name || "" }))
   ].sort(newestFirst).slice(0, LATEST);
+  const [peopleAt, booksAt] = [users, books].map((rows) => rows.map((r) => time(r.created_date)).filter(Boolean).sort((a, b) => a - b));
+  const starts = [peopleAt[0], booksAt[0]].filter(Boolean);
+  const weeks = starts.length ? Math.floor((now.getTime() - Math.min(...starts)) / (7 * DAY)) + 1 : 0;
+  const growth = starts.length ? Array.from({ length: weeks + 1 }, (_, i) => {
+    const end = now.getTime() - (weeks - i) * 7 * DAY;
+    const until = (times) => times.filter((x) => x <= end).length;
+    return { day: dayIn(zone, new Date(end)), people: until(peopleAt), books: until(booksAt) };
+  }) : [];
   const step = days > 28 ? 7 : 1;
   const perDay = (rows) => count(rows, (r) => dayOfRow(r.created_date));
   const [usersOn, booksOn, messagesOn] = [users, books, events].map(perDay);
@@ -171,6 +179,7 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
       loans: versus(loans, (l) => l.at)
     },
     chart,
+    growth,
     // What needs a look, whatever the period: the key of each thing, to clear it by.
     attention: {
       requests: keys("request", waiting.filter((r) => r.days >= WAITING_DAYS)),

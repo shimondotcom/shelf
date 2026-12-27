@@ -634,6 +634,8 @@ export const messages = {
   "Books lent": "ספרים שהושאלו",
   "Active means they added, asked for, lent, borrowed or read a book, made a friend, joined a group or texted Dewey. Only looking around isn't counted.": "פעילים הם מי שהוסיפו, ביקשו, השאילו, שאלו או קראו ספר, התחברו לחבר, הצטרפו לקבוצה או כתבו לדיואי. מי שרק הסתכלו לא נספרים.",
   "Messages to Dewey": "הודעות לדיואי",
+  "Growth": "צמיחה",
+  "Totals since the start, week by week": "סך הכול מההתחלה, שבוע אחרי שבוע",
   "How far people get": "עד לאן אנשים מגיעים",
   "Everyone who ever joined": "כל מי שהצטרפו אי פעם",
   "Have books on their shelf": "יש להם ספרים על המדף",
