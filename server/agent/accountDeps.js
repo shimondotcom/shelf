@@ -7,6 +7,7 @@ import { alertChannel, hasInbox } from '../shared/whatsappAlerts.js';
 import { depositsEnabled, howKnown } from '../shared/deposits.js';
 import { ownPlace } from '../shared/area.js';
 import { newBooksOn } from '../shared/newBooks.js';
+import { liveExtensions } from './taskDeps.js';
 import { handleFriendButton, handleGroupButton } from './alerts.js';
 import { say } from './lang.js';
 
@@ -22,7 +23,7 @@ export function accountDeps(db, invoke = invokeFunction) {
       const me = normEmail(user.email);
       const [borrow, more, friends, invited, admin] = await Promise.all([
         db.LendingRequest.filter({ owner_email: both(user.email), status: 'pending' }, '-created_date', 50),
-        db.ExtensionRequest.filter({ owner_email: both(user.email), status: 'pending' }, '-created_date', 50),
+        db.ExtensionRequest.filter({ owner_email: both(user.email), status: 'pending' }, '-created_date', 50).then((rows) => liveExtensions(db, rows)),
         db.Connection.filter({ recipient_email: both(user.email), status: 'pending' }, '-created_date', 50),
         db.GroupInvitation.filter({ invited_email: me, status: 'pending' }, '-created_date', 50),
         db.GroupMembership.filter({ user_email: me, status: 'active', role: 'admin' }),
@@ -52,7 +53,7 @@ export function accountDeps(db, invoke = invokeFunction) {
     async askedFor(user) {
       const [requests, more, open] = await Promise.all([
         db.LendingRequest.filter({ requester_email: both(user.email), status: { $in: ['pending', 'approved', 'rejected'] } }, '-created_date', 50),
-        db.ExtensionRequest.filter({ borrower_email: both(user.email), status: 'pending' }, '-created_date', 50),
+        db.ExtensionRequest.filter({ borrower_email: both(user.email), status: 'pending' }, '-created_date', 50).then((rows) => liveExtensions(db, rows)),
         this.openHandovers(user),
       ]);
       const lenders = more.length ? new Map(((await mine(user, 'getBorrowedBooks')).books || []).map((b) => [b.id, b.owner_name])) : new Map();

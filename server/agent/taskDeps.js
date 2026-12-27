@@ -8,6 +8,20 @@ import { roleIn, stillWaiting } from '../shared/handover.js';
 
 const both = (email) => ({ $in: [...new Set([email, normEmail(email)])] });
 
+// Requests for more time stay "pending" when the book simply comes back, so only those for a
+// loan that is still going count, the latest for each book.
+export async function liveExtensions(db, rows) {
+  if (!rows.length) return [];
+  const books = new Map((await db.Book.filter({ id: { $in: [...new Set(rows.map((r) => r.book_id))] } })).map((b) => [b.id, b]));
+  const seen = new Set();
+  return rows.filter((r) => {
+    const b = books.get(r.book_id);
+    if (b?.status !== 'checked_out' || normEmail(b.borrower_email) !== normEmail(r.borrower_email) || seen.has(r.book_id)) return false;
+    seen.add(r.book_id);
+    return true;
+  });
+}
+
 export function taskDeps(db) {
   const own = async (user, id) => {
     const book = (await db.Book.filter({ id }))[0];
@@ -83,7 +97,7 @@ export function taskDeps(db) {
     },
 
     async openExtensions(user) {
-      const rows = await db.ExtensionRequest.filter({ owner_email: both(user.email), status: 'pending' }, '-created_date', 50);
+      const rows = await liveExtensions(db, await db.ExtensionRequest.filter({ owner_email: both(user.email), status: 'pending' }, '-created_date', 50));
       return rows.map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || '', name: publicName(r.borrower_name, 'A member'), due: r.requested_due_date || '' }));
     },
 
