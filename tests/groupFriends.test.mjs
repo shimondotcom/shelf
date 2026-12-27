@@ -201,3 +201,17 @@ test('a friend who never made an account is listed apart, and invited once by em
   tables.users.push({ id: 'u7', email: 'nobody@example.com', disabled: true });
   assert.deepEqual(await notJoined(), []);
 });
+
+test('the QR code page gets the group\'s link, name and photo, admins only, and follows a new link', async () => {
+  Object.assign(tables.lending_groups[0], { join_link_active: true, extra: { photo_url: 'https://example.com/p.jpg' } });
+  const { url, group } = await as(NOA, 'getInviteLink');
+  assert.match(url, /\/join\/[A-Z2-9]{8}$/);
+  assert.deepEqual(group, { name: 'Book Club', photo_url: 'https://example.com/p.jpg' });
+  assert.equal((await as(NOA, 'getInviteLink')).url, url);
+  await assert.rejects(as('in@example.com', 'getInviteLink'), { status: 403 });
+
+  await as(NOA, 'updateLendingGroup', { regenerate_link: true });
+  assert.notEqual((await as(NOA, 'getInviteLink')).url, url);
+  await as(NOA, 'updateLendingGroup', { join_link_active: false });
+  await assert.rejects(as(NOA, 'getInviteLink'), { status: 409 });
+});

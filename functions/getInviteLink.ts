@@ -6,7 +6,7 @@ import { friendInvite, groupInvite } from "./shared/invites.ts";
 //   {}                 — your own link: whoever uses it becomes your friend
 //   { reset: true }    — replace your own link; the old one stops working
 //   { group_id }       — a group's link (admins only): whoever uses it joins right away
-// -> { url, message }
+// -> { url, message }, and for a group also its name and photo, for its QR code page
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -22,7 +22,10 @@ Deno.serve(async (req) => {
     }
     const group = await entities.LendingGroup.get(group_id);
     if (!group.join_link_active) return Response.json({ error: 'The join link is off.' }, { status: 409 });
-    return Response.json(await groupInvite(entities, group, user.locale));
+    return Response.json({
+      ...await groupInvite(entities, group, user.locale),
+      group: { name: group.name, photo_url: group.photo_url || null },
+    });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

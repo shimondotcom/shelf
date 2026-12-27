@@ -40,6 +40,7 @@ const GuestLoanResponse = lazy(() => import('./pages/GuestLoanResponse'));
 const loadGroups = () => import('./pages/Groups');
 const Groups = lazy(loadGroups);
 const GroupPage = lazy(() => import('./pages/GroupPage'));
+const GroupQr = lazy(() => import('./pages/GroupQr'));
 const GroupInvite = lazy(() => import('./pages/GroupInvite'));
 const Login = lazy(() => import('./pages/Login'));
 const Privacy = lazy(() => import('./pages/Privacy'));
@@ -148,6 +149,7 @@ const AnimatedRoutes = () => {
       <Route path="/deposit/:depositId" element={wrap(<Deposit />)} />
       <Route path="/groups" element={wrap(<Groups />)} />
       <Route path="/groups/:groupId" element={wrap(<GroupPage />)} />
+      <Route path="/groups/:groupId/qr" element={wrap(<GroupQr />)} />
       <Route path="/group-invite/:token" element={wrap(<GroupInvite />)} />
       <Route path="*" element={wrap(<PageNotFound />)} />
     </Routes>

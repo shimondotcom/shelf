@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ChevronDown, Copy, Check, Link2, RefreshCw, Loader2, Mail } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ChevronDown, Copy, Check, Link2, RefreshCw, Loader2, Mail, QrCode } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -81,6 +82,20 @@ export default function GroupInvitePanel({ group, onChanged }) {
       {/* Keyed by the join link, so replacing or turning that off clears the shown message */}
       {group.join_link_active && <WhatsAppInvite key={group.join_token} groupId={group.id} />}
 
+      {group.join_link_active && (
+        <div>
+          <p className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
+            <QrCode className="w-4 h-4 text-primary" /> {t("QR code")}
+          </p>
+          <p className="text-xs text-muted-foreground mb-3">
+            {t("Put it on a screen or print it. Anyone who scans it and presses send is in the group right away, without approval.")}
+          </p>
+          <Button type="button" variant="outline" className="gap-1.5" asChild>
+            <Link to={`/groups/${group.id}/qr`}><QrCode className="w-4 h-4" /> {t("Show the QR code")}</Link>
+          </Button>
+        </div>
+      )}
+
       {/* Invite by email */}
       <div>
         <p className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
@@ -111,7 +126,7 @@ export default function GroupInvitePanel({ group, onChanged }) {
           <ChevronDown className="w-4 h-4 ms-auto text-muted-foreground transition-transform group-open:rotate-180" />
         </summary>
         <p className="text-xs text-muted-foreground mt-2 mb-2">
-          {t("Anyone with this link can ask to join, and you approve each request. Turning it off or replacing it does the same to the WhatsApp link.")}
+          {t("Anyone with this link can ask to join, and you approve each request. Turning it off or replacing it does the same to the WhatsApp link and the QR code.")}
         </p>
 
         {group.join_link_active ? (

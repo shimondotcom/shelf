@@ -28,11 +28,12 @@ export const NAV_ITEMS = [
 
 const TAB_BAR_ROUTES = ["/dashboard", "/friends", "/groups", "/profile"];
 const SIDEBAR_ROUTES = [...TAB_BAR_ROUTES, "/admin"];
+const NO_MENU = /^\/groups\/[^/]+\/qr\/?$/; // a group's QR code has the whole screen
 
 const useSignedInOn = (routes) => {
   const { isAuthenticated } = useAuth();
   const { pathname } = useLocation();
-  return isAuthenticated && routes.some((r) => isUnder(r)(pathname));
+  return isAuthenticated && !NO_MENU.test(pathname) && routes.some((r) => isUnder(r)(pathname));
 };
 
 export const useShowsTabBar = () => useSignedInOn(TAB_BAR_ROUTES);
