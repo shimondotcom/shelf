@@ -79,6 +79,7 @@ export default function FriendsFeed() {
   const askArea = nearOnly && !area;
   const filtered = applyBookFilters(nearOnly ? scoped.filter((b) => b.near) : scoped, { query, genre, sort });
 
+  const lentOut = books.filter((b) => b.status === "checked_out").length;
   const filtering = query.trim() || genre !== "all" || friend !== "all" || nearOnly;
 
   return (
@@ -118,8 +119,13 @@ export default function FriendsFeed() {
         lender={friendNames.length > 1 ? { value: friend, onChange: setFriend, names: friendNames } : null}
         near={{ value: distance, onChange: setDistance }}
       />
-      {filtering && !askArea && <p className="text-xs text-muted-foreground mb-4">
-        {t(groupCount > 0 ? "{shown} of {books} from {friends} and {groups}" : "{shown} of {books} from {friends}", {
+      {!askArea && <p className="text-sm text-muted-foreground mb-4">
+        {!filtering ? (
+          <>
+            {tn(books.length, "{count} book", "{count} books")}
+            {lentOut > 0 && <> · {t("{count} lent out", { count: lentOut })}</>}
+          </>
+        ) : t(groupCount > 0 ? "{shown} of {books} from {friends} and {groups}" : "{shown} of {books} from {friends}", {
           shown: filtered.length,
           books: tn(books.length, "{count} book", "{count} books"),
           friends: tn(friendCount, "{count} friend", "{count} friends"),
