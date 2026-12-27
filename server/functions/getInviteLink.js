@@ -15,7 +15,10 @@ var stdin_default = (async (req) => {
     }
     const group = await entities.LendingGroup.get(group_id);
     if (!group.join_link_active) return Response.json({ error: "The join link is off." }, { status: 409 });
-    return Response.json(await groupInvite(entities, group, user.locale));
+    return Response.json({
+      ...await groupInvite(entities, group, user.locale),
+      group: { name: group.name, photo_url: group.photo_url || null }
+    });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
