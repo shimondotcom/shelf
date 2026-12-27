@@ -171,6 +171,8 @@ export default function Dashboard() {
 
   const handleBookAdded = (book) => {
     changes.current++;
+    // Their first book also makes their shelf, which is loaded here.
+    if (!libraries.some((l) => l.id === book.library_id)) loadLibraries();
     setLibraryBooks((prev) => ({
       ...prev,
       [book.library_id]: [...(prev[book.library_id] || []), book],
@@ -234,30 +236,9 @@ export default function Dashboard() {
     navigate(`/dashboard?tab=${tab}`, { replace: true });
   };
 
-  // The tour's last button goes straight to the photo step. New people have no shelf yet,
-  // so make the same one the setup form suggests; its settings can be changed later.
-  const addFirstBooks = async () => {
-    let lib = libraries[0];
-    try {
-      if (!lib) {
-        lib = await api.entities.Library.create({
-          name: t("Home"),
-          category: "home",
-          slug: "home",
-          visibility: "friends_only",
-          is_public: false,
-          owner_email: currentUser.email,
-          owner_name: currentUser.full_name,
-          owner_username: currentUser.username || null,
-        });
-        setLibraries([lib]);
-        setLibraryBooks({ [lib.id]: [] });
-      }
-      handleScanShelf(lib.id);
-    } catch (e) {
-      console.error("Could not create the first shelf", e);
-      setShowSetup(true);
-    }
+  // The tour's last button goes straight to the photo step.
+  const addFirstBooks = () => {
+    handleScanShelf(libraries[0]?.id);
     closeTour("my-library");
   };
 
@@ -423,6 +404,7 @@ export default function Dashboard() {
       {showSetup && (
         <LibrarySetupModal
           library={editLibrary}
+          single={libraries.length === 1}
           onSaved={handleLibrarySaved}
           onClose={() => {
             setShowSetup(false);
@@ -434,7 +416,7 @@ export default function Dashboard() {
         />
       )}
 
-      {showAddBook && addBookLibraryId && (
+      {showAddBook && (
         <AddBookModal
           libraryId={addBookLibraryId}
           onAdded={handleBookAdded}
@@ -445,7 +427,7 @@ export default function Dashboard() {
         />
       )}
 
-      {showScanShelf && addBookLibraryId && (
+      {showScanShelf && (
         <ShelfScanModal
           libraryId={addBookLibraryId}
           onImported={handleBooksImported}

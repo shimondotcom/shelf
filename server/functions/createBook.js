@@ -1,6 +1,7 @@
 // Generated from functions/createBook.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { publicName } from "../shared/groups.js";
+import { homeShelf } from "../shared/homeShelf.js";
 import { readersOf } from "../shared/newBooks.js";
 var stdin_default = (async (req) => {
   try {
@@ -9,11 +10,10 @@ var stdin_default = (async (req) => {
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const body = await req.json();
     const { bookData, allowDuplicate, notifyFriends = true } = body;
-    if (!bookData || !bookData.library_id || !bookData.title) {
-      return Response.json({ error: "Missing required fields: library_id and title" }, { status: 400 });
+    if (!bookData || !bookData.title) {
+      return Response.json({ error: "Missing required field: title" }, { status: 400 });
     }
-    const library = await api.asServiceRole.entities.Library.filter({ id: bookData.library_id });
-    const lib = library[0];
+    const lib = bookData.library_id ? (await api.asServiceRole.entities.Library.filter({ id: bookData.library_id }))[0] : await homeShelf(api.asServiceRole.entities, user);
     if (!lib) {
       return Response.json({ error: "Library not found" }, { status: 404 });
     }
@@ -23,7 +23,7 @@ var stdin_default = (async (req) => {
     }
     if (bookData.isbn && !allowDuplicate) {
       const existing = await api.asServiceRole.entities.Book.filter({
-        library_id: bookData.library_id,
+        library_id: lib.id,
         isbn: bookData.isbn
       });
       if (existing.length > 0) {
@@ -36,6 +36,7 @@ var stdin_default = (async (req) => {
     const { id: _id, borrower_email: _be, borrower_name: _bn, due_date: _dd, checked_out_date: _cd, ...details } = bookData;
     const created = await api.asServiceRole.entities.Book.create({
       ...details,
+      library_id: lib.id,
       status: bookData.status === "personal" ? "personal" : "available",
       owner_email: lib.owner_email || user.email,
       created_by: user.email,

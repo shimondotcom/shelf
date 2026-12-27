@@ -8,6 +8,7 @@ import BarcodeScanner from "./BarcodeScanner.jsx";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { rich, t } from "@/i18n";
 
+// Without a libraryId the book goes on their shelf at home (createBook).
 export default function AddBookModal({ libraryId, onAdded, onClose }) {
   useBackToClose(onClose);
   const [isbn, setIsbn] = useState("");
@@ -86,11 +87,6 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
     if (!form.title.trim()) {
       console.error('Cannot save: title is empty');
       alert(t("Please enter a book title."));
-      return;
-    }
-    if (!libraryId) {
-      console.error('Cannot save: libraryId is missing');
-      alert(t("No library selected. Please create a library first."));
       return;
     }
     console.log('=== DEBUG: Saving book ===');

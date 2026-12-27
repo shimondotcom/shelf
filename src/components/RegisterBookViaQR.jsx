@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { rich, t } from "@/i18n";
 
-export default function RegisterBookViaQR({ qrId, library, onRegistered }) {
+export default function RegisterBookViaQR({ qrId, libraryId, onRegistered }) {
   const [isbn, setIsbn] = useState("");
   const [lookingUp, setLookingUp] = useState(false);
   const [bookData, setBookData] = useState(null);
@@ -45,19 +45,29 @@ export default function RegisterBookViaQR({ qrId, library, onRegistered }) {
   const handleSave = async () => {
     if (!bookData?.title?.trim()) return;
     setSaving(true);
-    const newBook = await api.entities.Book.create({
-      library_id: library.id,
-      qr_code_id: qrId,
-      title: bookData.title,
-      author: bookData.author,
-      description: bookData.description,
-      cover_image: bookData.cover_image,
-      published_year: bookData.published_year,
-      isbn: bookData.isbn,
-      status: "available",
-    });
-    setSaving(false);
-    onRegistered(newBook);
+    setError("");
+    try {
+      const { data } = await api.functions.invoke("createBook", {
+        allowDuplicate: true,
+        bookData: {
+          library_id: libraryId,
+          qr_code_id: qrId,
+          title: bookData.title,
+          author: bookData.author,
+          description: bookData.description,
+          cover_image: bookData.cover_image,
+          published_year: bookData.published_year,
+          isbn: bookData.isbn,
+          status: "available",
+        },
+      });
+      onRegistered(data.book);
+    } catch (e) {
+      console.error("Failed to register the sticker", e);
+      setError(t("Something went wrong. Please try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -124,7 +134,7 @@ export default function RegisterBookViaQR({ qrId, library, onRegistered }) {
 
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
-                {rich("Will be added to <0>{name}</0> as available", { name: library.name }, [<strong className="text-foreground" />])}
+                {rich("Will be added to <0>{name}</0> as available", { name: t("My shelf") }, [<strong className="text-foreground" />])}
               </div>
 
               <Button

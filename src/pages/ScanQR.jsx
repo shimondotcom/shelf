@@ -27,7 +27,7 @@ export default function ScanQR() {
       setBook(found.book);
       setLibrary(found.library);
     } else if (user?.email) {
-      // QR not yet assigned — check if this user has a library (owner registration flow)
+      // QR not yet assigned — they may be registering their own book
       const ownerLibs = await api.entities.Library.filter({ owner_email: user.email });
       if (ownerLibs[0]) setOwnerLibrary(ownerLibs[0]);
     }
@@ -44,14 +44,14 @@ export default function ScanQR() {
 
   if (!book) {
     // Logged-in owner scanning an unregistered sticker → show registration flow
-    if (isAuthenticated && ownerLibrary) {
+    if (isAuthenticated) {
       return (
         <RegisterBookViaQR
           qrId={qrId}
-          library={ownerLibrary}
+          libraryId={ownerLibrary?.id}
           onRegistered={(newBook) => {
             setBook(newBook);
-            setLibrary(ownerLibrary);
+            setLibrary(ownerLibrary || { id: newBook.library_id, owner_email: user.email });
             setActivated(true);
           }}
         />

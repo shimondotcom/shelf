@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { publicName } from "./shared/groups.ts";
+import { homeShelf } from "./shared/homeShelf.ts";
 import { readersOf } from "./shared/newBooks.ts";
 
 Deno.serve(async (req) => {
@@ -11,13 +12,15 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const { bookData, allowDuplicate, notifyFriends = true } = body;
 
-    if (!bookData || !bookData.library_id || !bookData.title) {
-      return Response.json({ error: 'Missing required fields: library_id and title' }, { status: 400 });
+    if (!bookData || !bookData.title) {
+      return Response.json({ error: 'Missing required field: title' }, { status: 400 });
     }
 
-    // Verify the library belongs to this user (or user is admin) before creating the book.
-    const library = await api.asServiceRole.entities.Library.filter({ id: bookData.library_id });
-    const lib = library[0];
+    // Without a library it goes on their shelf at home. Otherwise verify the library belongs to
+    // this user (or user is admin) before creating the book.
+    const lib = bookData.library_id
+      ? (await api.asServiceRole.entities.Library.filter({ id: bookData.library_id }))[0]
+      : await homeShelf(api.asServiceRole.entities, user);
     if (!lib) {
       return Response.json({ error: 'Library not found' }, { status: 404 });
     }
@@ -30,7 +33,7 @@ Deno.serve(async (req) => {
     // explicitly confirmed it's a second copy (allowDuplicate), flag it.
     if (bookData.isbn && !allowDuplicate) {
       const existing = await api.asServiceRole.entities.Book.filter({
-        library_id: bookData.library_id,
+        library_id: lib.id,
         isbn: bookData.isbn,
       });
       if (existing.length > 0) {
@@ -46,6 +49,7 @@ Deno.serve(async (req) => {
     const { id: _id, borrower_email: _be, borrower_name: _bn, due_date: _dd, checked_out_date: _cd, ...details } = bookData;
     const created = await api.asServiceRole.entities.Book.create({
       ...details,
+      library_id: lib.id,
       status: bookData.status === 'personal' ? 'personal' : 'available',
       owner_email: lib.owner_email || user.email,
       created_by: user.email,

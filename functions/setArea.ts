@@ -1,10 +1,10 @@
 import { createClientFromRequest } from '../server/client.js';
 import { saveArea } from "./shared/area.ts";
-import { normEmail } from "./shared/groups.ts";
+import { homeShelf } from "./shared/homeShelf.ts";
 import { userLang } from "./shared/emailLanguage.ts";
 
 // Where the signed-in person's books are: a neighborhood or town (shared/area.ts).
-// { place, library_id? } -> { area }. Without a library, their first. An empty place forgets it.
+// { place, library_id? } -> { area }. Without a library, their shelf at home. An empty place forgets it.
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -15,8 +15,9 @@ Deno.serve(async (req) => {
 
     const db = api.asServiceRole.entities;
     const mine = await db.Library.filter({ owner_email: user.email }, 'created_date');
-    const library = library_id ? mine.find((l) => l.id === library_id) : mine[0];
-    if (!library || normEmail(library.owner_email) !== normEmail(user.email)) return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 404 });
+    if (!library_id && !mine.length && !place.trim()) return Response.json({ area: '' });
+    const library = library_id ? mine.find((l) => l.id === library_id) : mine[0] || await homeShelf(db, user);
+    if (!library) return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 404 });
 
     const { area, error } = await saveArea(db, user, library, { place: place.trim().slice(0, 200) }, userLang(user));
     if (error === 'too_many') return Response.json({ error: "That's a lot of changes for one day. Try again tomorrow." }, { status: 429 });
