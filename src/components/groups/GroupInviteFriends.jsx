@@ -9,7 +9,8 @@ import { t } from "@/i18n";
 const SEARCH_FROM = 7; // friends, before a search box is worth its space
 
 // The admin's own friends who are on Shelf and not in the group yet. They're added at once,
-// except people who were in it before, who are asked. Shows nothing when there are none.
+// except people who were in it before, who are asked, and friends without an
+// account, who get an email. Those show up in a search, or when the list is short.
 export default function GroupInviteFriends({ groupId, onInvited }) {
   const [friends, setFriends] = useRemembered(`group-friends:${groupId}`, null);
   const [query, setQuery] = useState("");
@@ -19,7 +20,7 @@ export default function GroupInviteFriends({ groupId, onInvited }) {
 
   useEffect(() => {
     api.functions.invoke("getFriendsToInvite", { group_id: groupId })
-      .then((res) => setFriends(res.data.friends))
+      .then((res) => setFriends([...res.data.friends, ...(res.data.not_joined || [])]))
       .catch((e) => {
         console.error("Failed to load friends to invite", e);
         setFriends((shown) => shown || []); // the other ways to invite still work
@@ -50,7 +51,8 @@ export default function GroupInviteFriends({ groupId, onInvited }) {
   if (!friends.length) return null;
 
   const wanted = query.trim().toLowerCase();
-  const shown = friends.filter((f) => nameOf(f).toLowerCase().includes(wanted));
+  const long = friends.length >= SEARCH_FROM;
+  const shown = friends.filter((f) => nameOf(f).toLowerCase().includes(wanted) && (wanted || !long || !f.not_joined));
 
   return (
     <div>
@@ -58,7 +60,7 @@ export default function GroupInviteFriends({ groupId, onInvited }) {
         <Users className="w-4 h-4 text-primary" /> {t("Your friends on Shelf")}
       </p>
       <p className="text-xs text-muted-foreground mb-3">{t("They're in the group right away. We tell them, and they can leave at any time.")}</p>
-      {friends.length >= SEARCH_FROM && (
+      {long && (
         <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Search by name")} aria-label={t("Search by name")} className="mb-2" />
       )}
       {shown.length > 0 ? (
@@ -74,6 +76,9 @@ export default function GroupInviteFriends({ groupId, onInvited }) {
               )}
               <div className="min-w-0 flex-1">
                 <p dir="auto" className="text-sm font-medium truncate text-start">{nameOf(f)}</p>
+                {f.not_joined && !f.invited && (
+                  <p className="text-xs text-muted-foreground">{t("Hasn't joined Shelf yet, so we'll email an invitation")}</p>
+                )}
                 {f.was_member && !f.invited && !f.added && (
                   <p className="text-xs text-muted-foreground">{t("Was in the group before, so we ask first")}</p>
                 )}
@@ -90,16 +95,16 @@ export default function GroupInviteFriends({ groupId, onInvited }) {
                   className="shrink-0 h-8 gap-1.5"
                   disabled={!!sending}
                   onClick={() => add(f)}
-                  aria-label={f.was_member ? t("Invite {name}", { name: nameOf(f) }) : t("Add {name}", { name: nameOf(f) })}
+                  aria-label={f.was_member || f.not_joined ? t("Invite {name}", { name: nameOf(f) }) : t("Add {name}", { name: nameOf(f) })}
                 >
                   {sending === f.id && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  {f.was_member ? t("Invite") : t("Add")}
+                  {f.was_member || f.not_joined ? t("Invite") : t("Add")}
                 </Button>
               )}
             </li>
           ))}
         </ul>
-      ) : (
+      ) : wanted && (
         <p className="text-sm text-muted-foreground">{t("No friends with that name.")}</p>
       )}
       {notice && <p role="status" className="text-xs text-muted-foreground mt-2">{notice}</p>}

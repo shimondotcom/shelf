@@ -1124,6 +1124,10 @@ export const messages = {
   "Change answer": "تغيير الإجابة",
   "You don't know {name}, so you may prefer to meet instead of giving your address.": "أنت لا تعرف {name}، لذا قد تفضّل اللقاء بدلًا من إعطاء عنوانك.",
   "If someone joins with your invite link and later asks to borrow a book, we may ask whether you know them. We keep your answer, and only you see it.": "إذا انضم شخص عبر رابط دعوتك ثم طلب استعارة كتاب، فقد نسألك إن كنت تعرفه. نحتفظ بإجابتك، وأنت وحدك تراها.",
+  "Hasn't joined Shelf yet, so we'll email an invitation": "لم ينضم إلى Shelf بعد، لذا سنرسل دعوة بالبريد الإلكتروني",
+  "{email} hasn't joined Shelf yet.": "{email} لم ينضم إلى Shelf بعد.",
+  "Not on Shelf yet": "ليس على Shelf بعد",
+  "We couldn't email them. Send them your link instead.": "تعذّر إرسال البريد الإلكتروني. أرسل رابطك بدلاً من ذلك.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.

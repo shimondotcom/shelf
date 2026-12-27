@@ -1,6 +1,6 @@
 // Generated from functions/getFriendsToInvite.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { adminMembership, normEmail, publicName } from "../shared/groups.js";
+import { adminMembership, normEmail, publicEmail, publicName } from "../shared/groups.js";
 import { friendsOf } from "../shared/friends.js";
 var stdin_default = (async (req) => {
   try {
@@ -25,7 +25,9 @@ var stdin_default = (async (req) => {
     const outside = friends.filter((f) => !inGroup.has(f.email));
     const users = outside.length ? await User.filter({ email: { $in: outside.map((f) => f.email) } }) : [];
     const byEmail = new Map(users.filter((u) => !u.disabled).map((u) => [normEmail(u.email), u]));
+    const accounts = new Set(users.map((u) => normEmail(u.email)));
     return Response.json({
+      not_joined: outside.filter((f) => f.asked && !accounts.has(f.email) && publicEmail(f.email)).map((f) => ({ id: f.id, name: f.email, invited: invited.has(f.email), not_joined: true })).sort((a, b) => a.name.localeCompare(b.name)),
       friends: outside.filter((f) => byEmail.has(f.email)).map((f) => ({
         id: f.id,
         name: publicName(byEmail.get(f.email).full_name, ""),

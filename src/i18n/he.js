@@ -1285,6 +1285,10 @@ export const messages = {
   "Change answer": "לשנות תשובה",
   "You don't know {name}, so you may prefer to meet instead of giving your address.": "אתם לא מכירים את {name}, אז אולי עדיף להיפגש במקום לתת את הכתובת שלכם.",
   "If someone joins with your invite link and later asks to borrow a book, we may ask whether you know them. We keep your answer, and only you see it.": "אם מישהו מצטרף דרך קישור ההזמנה שלכם ואחר כך מבקש לשאול ספר, ייתכן שנשאל אם אתם מכירים אותו. אנחנו שומרים את התשובה, ורק אתם רואים אותה.",
+  "Hasn't joined Shelf yet, so we'll email an invitation": "עדיין לא ב-Shelf, אז נשלח הזמנה באימייל",
+  "{email} hasn't joined Shelf yet.": "{email} עדיין לא ב-Shelf.",
+  "Not on Shelf yet": "עדיין לא ב-Shelf",
+  "We couldn't email them. Send them your link instead.": "לא הצלחנו לשלוח אימייל. אפשר לשלוח את הקישור שלכם במקום.",
 };
 
 // Sentences written by the server (notifications, errors), translated when shown.

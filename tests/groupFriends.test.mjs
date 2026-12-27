@@ -141,7 +141,7 @@ test('members leave by themselves, on the website or with the button, but never 
 });
 
 test('only the admin\'s own friends can be invited this way', async () => {
-  for (const connection_id of ['c4', 'c5', 'c6', 'nope']) {
+  for (const connection_id of ['c4', 'c6', 'nope']) {
     await assert.rejects(as(NOA, 'inviteToGroup', { connection_id }), { status: 404 }, connection_id);
   }
   await assert.rejects(as('in@example.com', 'inviteToGroup', { connection_id: 'c3' }), { status: 403 });
@@ -180,4 +180,20 @@ test('accepting late does not take away a role someone got meanwhile', async () 
   Object.assign(memberOf(DANA), { role: 'admin', status: 'active' });
   await as(DANA, 'joinLendingGroup', { action: 'accept_invite', token: tables.group_invitations[0].token });
   assert.equal(memberOf(DANA).role, 'admin');
+});
+
+test('a friend who never made an account is listed apart, and invited once by email', async () => {
+  const notJoined = async () => (await as(NOA, 'getFriendsToInvite')).not_joined.map((f) => [f.id, f.name, f.invited]);
+  tables.connections.push({ id: 'c7', requester_email: 'gone@example.com', recipient_email: NOA, status: 'accepted' });
+  assert.deepEqual(await notJoined(), [['c5', 'nobody@example.com', false]]);
+  assert.deepEqual(await as(NOA, 'inviteToGroup', { connection_id: 'c5' }), { status: 'invited', reached: true });
+  assert.deepEqual(emails.map((e) => e.to), ['nobody@example.com']);
+  assert.equal(memberOf('nobody@example.com'), undefined);
+  assert.deepEqual(await notJoined(), [['c5', 'nobody@example.com', true]]);
+  await as(NOA, 'inviteToGroup', { connection_id: 'c5' });
+  assert.equal(emails.length, 1);
+  await assert.rejects(as(NOA, 'inviteToGroup', { connection_id: 'c7' }), { status: 404 });
+  // A disabled account isn't someone who hasn't joined.
+  tables.users.push({ id: 'u7', email: 'nobody@example.com', disabled: true });
+  assert.deepEqual(await notJoined(), []);
 });

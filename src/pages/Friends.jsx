@@ -24,6 +24,7 @@ export default function Friends() {
   const [inviteEmail, setInviteEmail] = useState("");
   const [sending, setSending] = useState(false);
   const [sentMsg, setSentMsg] = useState("");
+  const [notJoined, setNotJoined] = useState(null);
   const [copied, setCopied] = useState(false);
 
   const shelfUrl = user?.username ? `${window.location.origin}/shelf/${user.username}` : "";
@@ -55,18 +56,25 @@ export default function Friends() {
   // After a change, an answer already on its way would be out of date.
   const reload = () => load({ fresh: true });
 
-  const sendRequest = async () => {
+  const sendRequest = async ({ invite = false } = {}) => {
     if (!inviteEmail.trim() || inviteEmail.trim() === user.email) return;
     setSending(true);
     setSentMsg("");
+    setNotJoined(null);
     try {
       // Route through a service-role backend function so case-mismatched emails and
       // RLS session edge cases can't silently block the connection from being created.
       const res = await api.functions.invoke("addConnection", {
         recipient_email: inviteEmail.trim(),
+        invite,
       });
       if (res?.data?.error) {
         setSentMsg(res.data.error);
+        setSending(false);
+        return;
+      }
+      if (res?.data?.not_joined) {
+        setNotJoined(res.data);
         setSending(false);
         return;
       }
@@ -168,16 +176,28 @@ export default function Friends() {
                   type="email"
                   placeholder="friend@example.com"
                   value={inviteEmail}
-                  onChange={(e) => { setInviteEmail(e.target.value); setSentMsg(""); }}
+                  onChange={(e) => { setInviteEmail(e.target.value); setSentMsg(""); setNotJoined(null); }}
                   onKeyDown={(e) => e.key === "Enter" && sendRequest()}
                   className="flex-1"
                 />
-                <Button onClick={sendRequest} variant="outline" disabled={sending || !inviteEmail.trim()} className="gap-1.5 shrink-0">
+                <Button onClick={() => sendRequest()} variant="outline" disabled={sending || !inviteEmail.trim()} className="gap-1.5 shrink-0">
                   {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
                   {t("Add")}
                 </Button>
               </div>
               {sentMsg && <p className="text-xs mt-2 text-muted-foreground">{sentMsg}</p>}
+              {notJoined && (
+                <div className="flex items-center justify-between gap-3 mt-3">
+                  <p className="text-sm min-w-0 break-words">
+                    {notJoined.invited ? t("Invitation sent to {email}.", { email: inviteEmail.trim() })
+                      : notJoined.failed ? t("We couldn't email them. Send them your link instead.")
+                        : t("{email} hasn't joined Shelf yet.", { email: inviteEmail.trim() })}
+                  </p>
+                  {!notJoined.invited && !notJoined.failed && (
+                    <Button size="sm" onClick={() => sendRequest({ invite: true })} className="shrink-0">{t("Send invite")}</Button>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="p-5">
@@ -230,7 +250,9 @@ export default function Friends() {
                 <Row key={c.id}
                   name={friendName(c)}
                   email={friendEmail(c)}
-                  badge={<span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">{t("Connected")}</span>}
+                  badge={c.not_joined
+                    ? <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">{t("Not on Shelf yet")}</span>
+                    : <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">{t("Connected")}</span>}
                   actions={
                     <Button size="sm" variant="ghost" onClick={() => remove(c)} className="h-8 text-muted-foreground hover:text-destructive">
                       {t("Remove")}

@@ -20,14 +20,14 @@ export async function acceptFriend(api, connection, user) {
   return accepted;
 }
 
-// The people someone is friends with now, as [{ id, email }]: the id is the connection's, so the
-// website can name a friend without knowing their address.
+// The people someone is friends with now, as [{ id, email, asked }]: the id is the connection's, so
+// the website can name a friend without knowing their address. asked: this person did the asking.
 export async function friendsOf(api, email) {
   const all = await api.asServiceRole.entities.Connection.list("-created_date", 5000);
   const seen = new Set([normEmail(email)]);
   return all
     .filter((c) => c.status === "accepted" && (same(c.requester_email, email) || same(c.recipient_email, email)))
-    .map((c) => ({ id: c.id, email: normEmail(same(c.requester_email, email) ? c.recipient_email : c.requester_email) }))
+    .map((c) => ({ id: c.id, email: normEmail(same(c.requester_email, email) ? c.recipient_email : c.requester_email), asked: same(c.requester_email, email) }))
     .filter((f) => f.email && !seen.has(f.email) && seen.add(f.email));
 }
 

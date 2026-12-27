@@ -134,3 +134,26 @@ test('someone with a foreign number who joins a local group is probably there', 
   const hour = new Date().getUTCHours();
   if (hour >= 5 && hour < 21) assert.equal(people[3].extra.zone_guess, 'Asia/Jerusalem');
 });
+
+test('a friend who never made an account can be invited, at most once a week', async () => {
+  const GONE = 'gone@example.com';
+  tables.connections.push({ id: 'c1', status: 'accepted', requester_email: NOA, recipient_email: GONE, extra: {} },
+    { id: 'c2', status: 'accepted', requester_email: NOA, recipient_email: DANA });
+  assert.deepEqual((await connections(NOA)).map((c) => [c.id, !!c.not_joined]), [['c1', true], ['c2', false]]);
+  const add = (body) => as(NOA, 'addConnection', { recipient_email: 'Gone@example.com', ...body });
+  assert.deepEqual(await add(), { status: 'accepted', alreadyExists: true, not_joined: true, invited: false });
+  assert.equal(emails.length, 0);
+  assert.equal((await add({ invite: true })).invited, true);
+  assert.deepEqual(emails.map((e) => e.to), [GONE]);
+  assert.equal((await add({ invite: true })).invited, true);
+  assert.equal(emails.length, 1);
+  assert.equal(tables.connections.length, 2);
+  // Someone who unsubscribed gets nothing, and the page says so.
+  tables.connections[0].extra = {};
+  tables.email_preferences = [{ id: 'p', email: GONE, marketing_unsubscribed: true }];
+  assert.equal((await add({ invite: true })).failed, true);
+  assert.equal(emails.length, 1);
+  // A friend with an account is simply connected.
+  assert.equal((await as(NOA, 'addConnection', { recipient_email: DANA, invite: true })).not_joined, undefined);
+  assert.equal(emails.length, 1);
+});
