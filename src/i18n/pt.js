@@ -454,7 +454,6 @@ export const messages = {
   "Give your group a name.": "Dê um nome ao seu grupo.",
   "Could not create the group.": "Não foi possível criar o grupo.",
   "Start a lending group": "Criar um grupo de empréstimo",
-  "You will be its first admin. Anyone who joins has to be invited or approved by an admin.": "Você será o primeiro administrador. Quem quiser entrar precisa de convite ou da aprovação de um administrador.",
   "Group name": "Nome do grupo",
   "Congregation Beth Shalom": "Leitores do bairro",
   "Description (optional)": "Descrição (opcional)",
@@ -464,7 +463,6 @@ export const messages = {
   "No books shared with this group yet": "Ainda não há livros compartilhados com este grupo",
   "Books members own appear here automatically as soon as they join — nothing to set up book by book.": "Os livros dos membros aparecem aqui automaticamente assim que eles entram, sem configurar livro por livro.",
   "Your book": "Seu livro",
-  "Only admins can invite people.": "Só administradores podem convidar.",
   "Anyone with this link can ask to join, and you approve each request. Turning it off or replacing it does the same to the WhatsApp link and the QR code.": "Qualquer pessoa com este link pode pedir para entrar, e você aprova cada pedido. Desativar ou trocar o link faz o mesmo com o link do WhatsApp e o código QR.",
   "QR code": "Código QR",
   "Put it on a screen or print it. Anyone who scans it and presses send is in the group right away, without approval.": "Mostre em uma tela ou imprima. Quem ler o código e enviar a mensagem entra no grupo na hora, sem aprovação.",
@@ -651,7 +649,6 @@ export const messages = {
   "Books": "Livros",
   "Members": "Membros",
   "Promote another admin before stepping back, so the group is never left without one.": "Escolha outro administrador antes de deixar a função, para o grupo nunca ficar sem um.",
-  "Admins manage who joins this group.": "Os administradores cuidam de quem entra neste grupo.",
   "Waiting to join": "Esperando para entrar",
   "People who used the join link or were invited.": "Pessoas que usaram o link ou foram convidadas.",
   "Invite people": "Convidar pessoas",
@@ -659,7 +656,6 @@ export const messages = {
   "Members' books show up here on their own. <0>Choose if yours do</0>": "Os livros dos membros aparecem aqui sozinhos. <0>Escolha se os seus também</0>",
   "Send an email invite, or share the group link.": "Envie um convite por e-mail ou compartilhe o link do grupo.",
   "Could not load your groups.": "Não foi possível carregar seus grupos.",
-  "Private communities you lend within. Books shared with a group are visible to its members, and admins decide who gets in.": "Comunidades privadas em que você empresta livros. Os livros compartilhados com um grupo são visíveis aos membros, e os administradores decidem quem entra.",
   "Create a group": "Criar um grupo",
   "Invitations for you": "Convites para você",
   "— invited by {invitedByName}": "— convite de {invitedByName}",
@@ -1139,6 +1135,11 @@ export const messages = {
   "We couldn't email them. Send them your link instead.": "Não conseguimos enviar o e-mail. Envie seu link em vez disso.",
   "Already in the group": "Já está no grupo",
   "None of your friends on Shelf has this email. You can invite them by email below.": "Nenhum dos seus amigos no Shelf tem este e-mail. Você pode convidar por e-mail abaixo.",
+  "Members can share the link and QR code": "Os membros podem compartilhar o link e o código QR",
+  "A link someone already has keeps working until you create a new one.": "Um link que alguém já tem continua funcionando até você criar um novo.",
+  "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "Os membros de um grupo podem compartilhar o link de convite, e quem o usa entra no grupo na hora. Um administrador pode limitar isso aos administradores.",
+  "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "Você será o primeiro administrador. As pessoas entram com um link de convite, que os membros também podem compartilhar, ou com a aprovação de um administrador.",
+  "Private communities you lend within. Books shared with a group are visible to its members.": "Comunidades privadas em que você empresta livros. Os livros compartilhados com um grupo são visíveis aos membros.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.

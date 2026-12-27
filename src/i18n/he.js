@@ -478,7 +478,6 @@ export const messages = {
   "Give your group a name.": "תנו שם לקבוצה.",
   "Could not create the group.": "לא הצלחנו ליצור את הקבוצה.",
   "Start a lending group": "פתיחת קבוצת השאלה",
-  "You will be its first admin. Anyone who joins has to be invited or approved by an admin.": "אתם תהיו המנהלים הראשונים. כל מי שמצטרף צריך הזמנה או אישור של מנהל/ת.",
   "Group name": "שם הקבוצה",
   "Congregation Beth Shalom": "קהילת בית שלום",
   "Description (optional)": "תיאור (לא חובה)",
@@ -488,7 +487,6 @@ export const messages = {
   "No books shared with this group yet": "עדיין אין ספרים משותפים בקבוצה",
   "Books members own appear here automatically as soon as they join — nothing to set up book by book.": "הספרים של חברי הקבוצה מופיעים כאן אוטומטית ברגע שהם מצטרפים. אין צורך להגדיר כל ספר בנפרד.",
   "Your book": "ספר שלכם",
-  "Only admins can invite people.": "רק מנהלים יכולים להזמין.",
   "Anyone with this link can ask to join, and you approve each request. Turning it off or replacing it does the same to the WhatsApp link and the QR code.": "כל מי שיש לו את הקישור יכול לבקש להצטרף, וכל בקשה מחכה לאישור שלך. כיבוי או החלפה של הקישור חלים גם על קישור הוואטסאפ ועל קוד ה-QR.",
   "QR code": "קוד QR",
   "Put it on a screen or print it. Anyone who scans it and presses send is in the group right away, without approval.": "אפשר להציג אותו על מסך או להדפיס. מי שסורקים אותו ושולחים את ההודעה מצטרפים לקבוצה מיד, בלי אישור.",
@@ -800,7 +798,6 @@ export const messages = {
   "{count} invitations still pending.": "{count} הזמנות עדיין ממתינות.",
   "Members": "חברי הקבוצה",
   "Promote another admin before stepping back, so the group is never left without one.": "מנו מנהל/ת נוספ/ת לפני שאתם פורשים, כדי שהקבוצה לא תישאר בלי הנהלה.",
-  "Admins manage who joins this group.": "המנהלים מחליטים מי מצטרף לקבוצה.",
   "Waiting to join": "ממתינים להצטרף",
   "People who used the join link or were invited.": "אנשים שהשתמשו בקישור ההצטרפות או הוזמנו.",
   "Invite people": "הזמנת אנשים",
@@ -808,7 +805,6 @@ export const messages = {
   "Members' books show up here on their own. <0>Choose if yours do</0>": "הספרים של חברי הקבוצה מופיעים כאן לבד. <0>לבחור אם גם שלכם</0>",
   "Send an email invite, or share the group link.": "שלחו הזמנה באימייל, או שתפו את הקישור לקבוצה.",
   "Could not load your groups.": "לא הצלחנו לטעון את הקבוצות שלכם.",
-  "Private communities you lend within. Books shared with a group are visible to its members, and admins decide who gets in.": "קהילות פרטיות שמשאילים בתוכן. ספרים שמשותפים עם קבוצה גלויים לחבריה, והמנהלים מחליטים מי נכנס.",
   "Create a group": "יצירת קבוצה",
   "Invitations for you": "הזמנות בשבילכם",
   "— invited by {invitedByName}": "— הזמנה מאת {invitedByName}",
@@ -1307,6 +1303,11 @@ export const messages = {
   "We couldn't email them. Send them your link instead.": "לא הצלחנו לשלוח אימייל. אפשר לשלוח את הקישור שלכם במקום.",
   "Already in the group": "כבר בקבוצה",
   "None of your friends on Shelf has this email. You can invite them by email below.": "לאף אחד מהחברים שלכם ב-Shelf אין את האימייל הזה. אפשר להזמין באימייל למטה.",
+  "Members can share the link and QR code": "חברי הקבוצה יכולים לשתף את הקישור ואת קוד ה-QR",
+  "A link someone already has keeps working until you create a new one.": "קישור שכבר נמצא אצל מישהו ימשיך לעבוד עד שתיצרו קישור חדש.",
+  "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "חברי קבוצה יכולים לשתף את קישור ההזמנה שלה, ומי שמשתמשים בו נכנסים לקבוצה מיד. מנהלי הקבוצה יכולים להגביל את זה למנהלים בלבד.",
+  "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "אתם תהיו המנהלים הראשונים. מצטרפים עם קישור הזמנה, שגם חברי הקבוצה יכולים לשתף, או באישור של מנהל/ת.",
+  "Private communities you lend within. Books shared with a group are visible to its members.": "קהילות פרטיות שמשאילים בתוכן. ספרים שמשותפים עם קבוצה גלויים לחבריה.",
 };
 
 // Sentences written by the server (notifications, errors), translated when shown.

@@ -7,7 +7,7 @@ var stdin_default = (async (req) => {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    const { group_id, name, description, photo_url, join_link_active, regenerate_link } = await req.json();
+    const { group_id, name, description, photo_url, join_link_active, members_share, regenerate_link } = await req.json();
     if (!group_id) return Response.json({ error: "Missing group_id" }, { status: 400 });
     const admin = await adminMembership(api, group_id, normEmail(user.email));
     if (!admin) {
@@ -17,6 +17,7 @@ var stdin_default = (async (req) => {
     if (typeof name === "string" && name.trim()) patch.name = name.trim();
     if (typeof description === "string") patch.description = description.trim();
     if (typeof join_link_active === "boolean") patch.join_link_active = join_link_active;
+    if (typeof members_share === "boolean") patch.members_share = members_share;
     if (regenerate_link) {
       patch.join_token = newToken();
       patch.join_token_created_at = (/* @__PURE__ */ new Date()).toISOString();

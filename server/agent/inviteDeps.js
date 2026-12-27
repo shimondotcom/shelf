@@ -30,15 +30,19 @@ export function inviteDeps(db) {
 
     async groupInvite(user, name) {
       const all = await memberships(user);
-      const mine = all.filter((m) => m.role === 'admin');
-      const hits = name ? pick(mine, name) : mine;
-      if (hits.length === 1) {
-        const group = await db.LendingGroup.get(hits[0].group_id);
-        if (!group.join_link_active) return { off: true, name: group.name };
+      const hits = (await Promise.all((name ? pick(all, name) : all)
+        .map(async (m) => ({ m, group: await db.LendingGroup.get(m.group_id).catch(() => null) })))).filter((h) => h.group);
+      if (!hits.length) return { none: true };
+      const theirs = hits.filter(({ m, group }) => invites.canShareGroup(group, m));
+      const open = theirs.filter(({ group }) => group.join_link_active);
+      if (open.length === 1) {
+        const [{ group }] = open;
         return { name: group.name, ...(await invites.groupInvite(db, group, user.lang || user.locale)) };
       }
-      if (hits.length) return { choose: hits.map((m) => m.name) };
-      return name && pick(all, name).length ? { notAdmin: true, name: pick(all, name)[0].name } : { none: true };
+      if (open.length) return { choose: open.map(({ group }) => group.name) };
+      // Only an admin can turn the link back on.
+      const off = theirs.find(({ m }) => m.role === 'admin');
+      return off ? { off: true, name: off.group.name } : { notAdmin: true, name: hits[0].group.name };
     },
 
     async startGroup(user, name) {

@@ -156,6 +156,7 @@ async function friendInvite(entities, user, { reset = false } = {}) {
   const locale = user.lang || user.locale;
   return { url: joinLink(code), message: friendMessage(code, locale), left: await invitesLeft(entities, user) };
 }
+const canShareGroup = (group, membership) => !!membership && (membership.role === "admin" || group.members_share !== false);
 async function groupInvite(entities, group, locale = "en") {
   let code = group.dewey_code;
   if (!code) {
@@ -327,6 +328,7 @@ async function availableBooks(entities, user, scope = {}) {
 export {
   JOIN_WORDS,
   availableBooks,
+  canShareGroup,
   connectionsOf,
   friendInvite,
   friendMessage,

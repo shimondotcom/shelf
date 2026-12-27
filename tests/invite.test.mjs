@@ -313,9 +313,25 @@ test('starting a group gives a message to forward, and its link works', async ()
   assert.ok(db.GroupMembership.rows.some((m) => m.group_name === 'Sunday Readers' && m.user_name === 'Dana Levi'));
 });
 
-test('only admins hand out the group link, and the only admin cannot leave', async () => {
-  const { say } = world();
+test('members hand out the group link too, unless an admin turned that off, and the only admin cannot leave', async () => {
+  const { db, deps, say } = world();
+  const [group] = db.LendingGroup.rows;
+  assert.match((await say('ari', 'invite to Tuesday Club'))[1], /join\/GRPGRP33/);
+  assert.match((await say('ari', 'group link'))[1], /join\/GRPGRP33/);
+  deps.classify = async () => ({ intent: 'invite', group_name: 'Tuesday Club' });
+  assert.match((await say('ari', 'I have someone for the Tuesday Club, how do they get in?'))[1], /join\/GRPGRP33/);
+  delete deps.classify;
+  assert.match((await say('dana', 'invite to Tuesday Club'))[0], /not in a group called Tuesday Club/);
+  group.members_share = false;
   assert.match((await say('ari', 'invite to Tuesday Club'))[0], /Only an admin/);
+  assert.match((await say('sam', 'invite to Tuesday Club'))[1], /join\/GRPGRP33/);
+  Object.assign(group, { members_share: true, join_link_active: false });
+  assert.match((await say('ari', 'invite to Tuesday Club'))[0], /Only an admin/);
+  assert.match((await say('sam', 'invite to Tuesday Club'))[0], /turned off/);
+  group.join_link_active = true;
+  db.LendingGroup.rows.push({ id: 'g2', name: 'Sunday Club', join_link_active: true });
+  db.GroupMembership.rows.push({ id: 'm3', group_id: 'g2', group_name: 'Sunday Club', user_email: 'ari@x.com', role: 'member', status: 'active' });
+  assert.match((await say('ari', 'group link'))[0], /Which group\?[^]*Tuesday Club[^]*Sunday Club/);
   assert.match((await say('sam', 'invite to Tuesday Club'))[1], /join\/GRPGRP33/);
   assert.match((await say('sam', 'leave Tuesday Club'))[0], /only admin/);
 });

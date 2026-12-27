@@ -52,6 +52,7 @@ Deno.serve(async (req) => {
         description: group.description || '',
         photo_url: group.photo_url || null,
         join_link_active: !!group.join_link_active,
+        members_share: group.members_share !== false,
         join_token: isAdmin ? group.join_token : null,
       },
       myRole: isAdmin ? 'admin' : 'member',

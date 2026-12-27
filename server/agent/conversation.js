@@ -888,7 +888,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.findBooks && !wanted && c?.intent === 'find_book' && (c.title || (deps.matchBooks && c.request?.trim()))) found.wanted = { title: c.title || '', author: c.author || '', about: c.request?.trim().slice(0, 500) || '' };
     else if (c?.intent === 'find_book' && !wanted && !c.title) await chat(); // "who has that?": he asks which
     else if (deps.joinByCode && c?.intent === 'browse') found.command = { type: 'books' };
-    else if (deps.joinByCode && c?.intent === 'invite') found.command = { type: 'invite' };
+    else if (deps.joinByCode && c?.intent === 'invite') {
+      const name = String(c.group_name || '').trim().slice(0, 60);
+      found.command = name ? { type: 'invite_group', name } : { type: 'invite' };
+    }
     else if (deps.joinByCode && c?.intent === 'start_group') found.command = { type: 'start_group', name: String(c.group_name || '').trim().slice(0, 60) };
     // The answer to "What were you hoping for?" is noted, not chatted about.
     else if (['chat', 'continue', 'unread_book'].includes(c?.intent) || (c?.intent === 'other' && !looked && !expecting)) await chat();
