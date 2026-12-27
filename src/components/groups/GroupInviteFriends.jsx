@@ -10,7 +10,8 @@ const SEARCH_FROM = 7; // friends, before a search box is worth its space
 
 // The admin's own friends who are on Shelf and not in the group yet. They're added at once,
 // except people who were in it before, who are asked, and friends without an
-// account, who get an email. Those show up in a search, or when the list is short.
+// account, who get an email. Those, and friends who are in it already, show up in a search,
+// or when the list is short.
 export default function GroupInviteFriends({ groupId, onInvited }) {
   const [friends, setFriends] = useRemembered(`group-friends:${groupId}`, null);
   const [query, setQuery] = useState("");
@@ -20,7 +21,7 @@ export default function GroupInviteFriends({ groupId, onInvited }) {
 
   useEffect(() => {
     api.functions.invoke("getFriendsToInvite", { group_id: groupId })
-      .then((res) => setFriends([...res.data.friends, ...(res.data.not_joined || [])]))
+      .then((res) => setFriends([...res.data.friends, ...(res.data.not_joined || []), ...(res.data.in_group || [])]))
       .catch((e) => {
         console.error("Failed to load friends to invite", e);
         setFriends((shown) => shown || []); // the other ways to invite still work
@@ -52,7 +53,8 @@ export default function GroupInviteFriends({ groupId, onInvited }) {
 
   const wanted = query.trim().toLowerCase();
   const long = friends.length >= SEARCH_FROM;
-  const shown = friends.filter((f) => nameOf(f).toLowerCase().includes(wanted) && (wanted || !long || !f.not_joined));
+  const shown = friends.filter((f) =>
+    [nameOf(f), f.email || ""].some((x) => x.toLowerCase().includes(wanted)) && (wanted || !long || !(f.not_joined || f.in_group)));
 
   return (
     <div>
@@ -83,7 +85,9 @@ export default function GroupInviteFriends({ groupId, onInvited }) {
                   <p className="text-xs text-muted-foreground">{t("Was in the group before, so we ask first")}</p>
                 )}
               </div>
-              {f.invited || f.added ? (
+              {f.in_group ? (
+                <span className="shrink-0 text-xs text-muted-foreground">{t("Already in the group")}</span>
+              ) : f.invited || f.added ? (
                 <span className="shrink-0 h-8 px-3 inline-flex items-center gap-1 text-xs text-muted-foreground">
                   <Check className="w-3.5 h-3.5" /> {f.added ? t("Added") : t("Invited")}
                 </span>
@@ -105,7 +109,9 @@ export default function GroupInviteFriends({ groupId, onInvited }) {
           ))}
         </ul>
       ) : wanted && (
-        <p className="text-sm text-muted-foreground">{t("No friends with that name.")}</p>
+        <p className="text-sm text-muted-foreground">
+          {wanted.includes("@") ? t("None of your friends on Shelf has this email. You can invite them by email below.") : t("No friends with that name.")}
+        </p>
       )}
       {notice && <p role="status" className="text-xs text-muted-foreground mt-2">{notice}</p>}
       {error && <p role="alert" className="text-xs text-destructive mt-2">{error}</p>}

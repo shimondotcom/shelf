@@ -16,6 +16,7 @@ export default function GroupInvitePanel({ group, onChanged }) {
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
+  const [emailError, setEmailError] = useState(null);
   const [notice, setNotice] = useState(null);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -40,7 +41,7 @@ export default function GroupInvitePanel({ group, onChanged }) {
   const sendInvite = async (e) => {
     e.preventDefault();
     setSending(true);
-    setError(null);
+    setEmailError(null);
     setNotice(null);
     try {
       await api.functions.invoke("inviteToGroup", { group_id: group.id, email: email.trim() });
@@ -48,7 +49,7 @@ export default function GroupInvitePanel({ group, onChanged }) {
       setEmail("");
       await onChanged?.();
     } catch (e2) {
-      setError(e2?.response?.data?.error || e2?.message || t("Could not send the invitation."));
+      setEmailError(e2?.response?.data?.error || e2?.message || t("Could not send the invitation."));
     } finally {
       setSending(false);
     }
@@ -89,7 +90,7 @@ export default function GroupInvitePanel({ group, onChanged }) {
           <Input
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => { setEmail(e.target.value); setEmailError(null); }}
             placeholder="name@example.com"
             aria-label={t("Email")}
             className="min-w-0"
@@ -100,6 +101,7 @@ export default function GroupInvitePanel({ group, onChanged }) {
           </Button>
         </form>
         {notice && <p className="text-xs text-green-700 dark:text-green-400 mt-2">{notice}</p>}
+        {emailError && <p role="alert" className="text-sm text-destructive mt-2">{emailError}</p>}
       </div>
 
       {/* Shareable link */}

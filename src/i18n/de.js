@@ -1128,6 +1128,8 @@ export const messages = {
   "{email} hasn't joined Shelf yet.": "{email} ist noch nicht auf Shelf.",
   "Not on Shelf yet": "Noch nicht auf Shelf",
   "We couldn't email them. Send them your link instead.": "Die E-Mail konnte nicht gesendet werden. Schick stattdessen deinen Link.",
+  "Already in the group": "Schon in der Gruppe",
+  "None of your friends on Shelf has this email. You can invite them by email below.": "Niemand unter deinen Freunden auf Shelf hat diese E-Mail. Du kannst unten per E-Mail einladen.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.

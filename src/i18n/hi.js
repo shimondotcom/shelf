@@ -1128,6 +1128,8 @@ export const messages = {
   "{email} hasn't joined Shelf yet.": "{email} अभी Shelf पर नहीं हैं।",
   "Not on Shelf yet": "अभी Shelf पर नहीं",
   "We couldn't email them. Send them your link instead.": "ईमेल नहीं भेजा जा सका। इसके बजाय अपना लिंक भेजें।",
+  "Already in the group": "पहले से ग्रुप में हैं",
+  "None of your friends on Shelf has this email. You can invite them by email below.": "Shelf पर आपके किसी दोस्त का यह ईमेल नहीं है। आप नीचे ईमेल से न्योता भेज सकते हैं।",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
