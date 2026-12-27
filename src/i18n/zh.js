@@ -1139,6 +1139,29 @@ export const messages = {
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "群组成员可以分享群组的邀请链接，使用链接的人会立即加入。管理员可以设为仅管理员能分享。",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "你将是第一位管理员。其他人可以通过邀请链接加入（成员也可以分享），或由管理员批准加入。",
   "Private communities you lend within. Books shared with a group are visible to its members.": "可以互相借书的私密社区。与群组共享的图书对成员可见。",
+
+  // The homepage video: its subtitles and its button.
+  "Ever lent a book to a friend?": "你借过书给朋友吗？",
+  "“I'll bring it right back,” they said.": "“很快就还你”，对方说。",
+  "And then they forgot.": "然后就忘了。",
+  "Buying another one adds up.": "再买一本，花费越来越多。",
+  "And some won't even ship to you.": "有些书甚至不能寄到你那里。",
+  "But your friends have shelves full of books you'd love.": "但朋友的书架上，满是你会喜欢的书。",
+  "That's why there's Shelf.": "所以有了 Shelf。",
+  "Lend and borrow books with your friends.": "和朋友互相借书。",
+  "Just text Dewey, our librarian.": "只要给我们的图书管理员 Dewey 发消息。",
+  "He's on WhatsApp, so there's no app to download.": "他就在 WhatsApp 上，无需下载应用。",
+  "Send him a photo, and your books are on your shelf.": "发一张照片给他，你的书就上架了。",
+  "Want something to read?": "想找本书看？",
+  "Dewey finds the friend who has it, and asks them for you.": "Dewey 会找到有这本书的朋友，并替你向对方借。",
+  "It's free.": "完全免费。",
+  "When a book is due, Dewey sends the reminder, so you don't have to.": "书到期时，由 Dewey 发送提醒，不用你开口。",
+  "And your book comes home.": "你的书就回家了。",
+  "Shelf. Your friends' books, one tap away.": "Shelf。朋友的书，一点即得。",
+  "Text Dewey, and say hi.": "给 Dewey 发消息，打个招呼吧。",
+  "Watch with sound": "打开声音观看",
+  "Video: how Shelf works": "视频：Shelf 使用方法",
+  "Subtitles": "字幕",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.

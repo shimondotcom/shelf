@@ -135,3 +135,16 @@ body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type=
     min-height: 44px;
   }
 }
+/* Subtitles on the homepage video: the browser's own size is too small to read on a phone. */
+.shelf-video::cue {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #fff;
+  background-color: rgb(26 24 22 / 0.88);
+}
+@media (min-width: 640px) {
+  .shelf-video::cue { font-size: 19px; }
+}
+.shelf-video:fullscreen::cue { font-size: 3.8vmin; }

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import DeweyShelf from "@/components/landing/DeweyShelf";
 import LandingHeader from "@/components/landing/LandingHeader";
+import ShelfVideo from "@/components/landing/ShelfVideo";
 import { TextDeweyButton } from "@/components/landing/TextDewey";
 import { Copyright, FooterLink } from "@/components/SiteFooter";
 import { signIn } from "@/lib/signIn";
@@ -15,8 +15,8 @@ export default function Home() {
       <LandingHeader />
 
       <main className="flex-1 safe-x py-6 flex flex-col items-center justify-center text-center">
-        <DeweyShelf />
-        <h1 className="mt-8 max-w-4xl font-fraunces text-[38px] min-[380px]:text-[42px] leading-[1.08] sm:text-6xl font-semibold tracking-[-0.02em] text-balance">
+        <ShelfVideo />
+        <h1 className="mt-10 max-w-4xl font-fraunces text-[38px] min-[380px]:text-[42px] leading-[1.08] sm:text-6xl font-semibold tracking-[-0.02em] text-balance">
           {rich("Your friends' books, <0>one tap away.</0>", {}, [<span className="text-primary" />])}
         </h1>
         <p className="mt-4 max-w-lg text-lg md:text-xl text-muted-foreground leading-relaxed text-balance">

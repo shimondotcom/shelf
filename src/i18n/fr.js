@@ -1139,6 +1139,29 @@ export const messages = {
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "Les membres d'un groupe peuvent partager son lien d'invitation, et toute personne qui l'utilise rejoint le groupe aussitôt. Un administrateur peut réserver cela aux administrateurs.",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "Vous en serez le premier administrateur. On rejoint le groupe avec un lien d'invitation, que les membres peuvent aussi partager, ou avec l'accord d'un administrateur.",
   "Private communities you lend within. Books shared with a group are visible to its members.": "Des communautés privées où vous prêtez vos livres. Les livres partagés avec un groupe sont visibles par ses membres.",
+
+  // The homepage video: its subtitles and its button.
+  "Ever lent a book to a friend?": "Avez-vous déjà prêté un livre à un ami ?",
+  "“I'll bring it right back,” they said.": "« Je te le rends tout de suite », disait-il.",
+  "And then they forgot.": "Et puis il a oublié.",
+  "Buying another one adds up.": "En racheter un, ça finit par coûter cher.",
+  "And some won't even ship to you.": "Et certains ne sont même pas livrés chez vous.",
+  "But your friends have shelves full of books you'd love.": "Mais vos amis ont des étagères pleines de livres qui vous plairaient.",
+  "That's why there's Shelf.": "C'est pour ça que Shelf existe.",
+  "Lend and borrow books with your friends.": "Prêtez et empruntez des livres entre amis.",
+  "Just text Dewey, our librarian.": "Écrivez simplement à Dewey, notre bibliothécaire.",
+  "He's on WhatsApp, so there's no app to download.": "Il est sur WhatsApp : aucune application à télécharger.",
+  "Send him a photo, and your books are on your shelf.": "Envoyez-lui une photo, et vos livres sont sur votre étagère.",
+  "Want something to read?": "Envie de lire quelque chose ?",
+  "Dewey finds the friend who has it, and asks them for you.": "Dewey trouve l'ami qui a le livre et le lui demande pour vous.",
+  "It's free.": "C'est gratuit.",
+  "When a book is due, Dewey sends the reminder, so you don't have to.": "Quand un livre doit être rendu, Dewey envoie le rappel à votre place.",
+  "And your book comes home.": "Et votre livre rentre à la maison.",
+  "Shelf. Your friends' books, one tap away.": "Shelf. Les livres de vos amis, à portée de main.",
+  "Text Dewey, and say hi.": "Écrivez à Dewey, dites-lui bonjour.",
+  "Watch with sound": "Regarder avec le son",
+  "Video: how Shelf works": "Vidéo : comment fonctionne Shelf",
+  "Subtitles": "Sous-titres",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
