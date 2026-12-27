@@ -62,7 +62,7 @@ const INTENTS = {
   forget_wish: 'they no longer want to be told about a book they asked Dewey to look out for',
   invite: 'they want to add or invite friends',
   start_group: 'they want to set up a lending group or book club for several people',
-  question: 'they ask about their own books or loans, which groups or friends they have, who is in a group, or how many books Shelf has (see topic)',
+  question: 'they ask about their own books or loans, groups, friends, requests, waitlists, invites, settings, ratings, plan or deposits, or how many books Shelf has (see topic)',
   lend: 'they say they gave or lent one of their books to someone, or want it recorded as lent',
   picked_up: 'they say they now have a book they had asked to borrow: they picked it up, or its owner gave it to them',
   add_book: 'they name one or more books of their own to put on their shelf or that others may borrow ("add Dune to my shelf", "I have Middlemarch", "you can lend my Sapiens"), or want to add books. Not this: a book they already gave to someone, which is "lend"',
@@ -143,16 +143,27 @@ It was sent on ${today.toLocaleDateString('en-US', { weekday: 'long', timeZone: 
 intent, the one that fits best:
 ${Object.entries(INTENTS).map(([k, v]) => `- "${k}": ${v}`).join('\n')}
 topic, for "question" only, else "":
-- "my_books": how many or which books they have, own, list or offer to lend, also by one author
+- "my_books": how many books they have, own, list or offer to lend; also which ones by one author
+- "my_titles": which books are on their shelf, a list of them
 - "my_book": one particular book of their own: whether they have it on their shelf, or who has their copy
-- "lent_out": which or how many of their books other people have now, who has them, when they are due back
-- "borrowed": which or how many books they are borrowing from others now, or when they must return them
-- "loans": books "on loan", when it isn't clear whether they mean lent out or borrowed
+- "lent_out": which or how many of their books other people have now, who has them, when they are due back or whether they are late
+- "borrowed": which or how many books they are borrowing from others now, when they must return them, or whether they are late
+- "loans": books "on loan", due or late, when it isn't clear whether they mean lent out or borrowed
 - "lent_before": how many or which books they have lent out over time, also ones that came back ("how many books did I lend this year?", "who have I lent to before?")
 - "borrowed_before": the same for books they borrowed from others
 - "my_groups": which or how many groups they are in or run ("what groups am I in?")
 - "my_group": one group they are in: who or how many people are in it, who runs it, how many books it has, or whether someone is in it
 - "my_friends": who or how many their friends on Shelf are, whether someone is their friend, or who asked to be
+- "requests": whether anyone has asked to borrow a book of theirs or to keep one longer, and who ("do I have any borrow requests?")
+- "waiting": what waits for their answer in general: requests, notifications, news, friend requests, invitations to a group, people who want to join their group ("anything I need to do?")
+- "asked_for": the borrow requests they sent themselves, and whether someone said yes yet ("did Sam answer?", "what have I asked to borrow?")
+- "not_lending": which of their books are hidden, private or not for lending
+- "waitlists": who is waiting for a book of theirs, or which waitlists they are on
+- "invites": how many invites they have left
+- "settings": their own account as it is now: name, username, shelf link, email address, language, where alerts go, reminders and lists, what they share with groups. Changing one of them isn't this
+- "ratings": how others rated them, their own score or reviews
+- "plan": whether they are on the free plan or Shelf Plus, or pay anything now
+- "deposits": deposits they gave or asked for
 - "shelf_total": how many books, or how many people sharing books, there are on Shelf altogether
 Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action. What to read in general is "recommend", which picks from books friends can lend; which books were published, sold or awarded lately is "chat". Already reading a book is "reading"; wanting to read one is "find_book". An action fits only if doing exactly that gives them what they ask for: "my_reading" only tells the book, the page, what is left and the days in a row, and "question" only covers its topics. If they want more than that, such as how much they read in a month or a year, a chart, an export, a schedule or another kind of thing, it is "suggestion", also when put as "can you...". Giving a book back is "gave_back" or "got_back", even if they also finished it.
 title and author: the book they mean, as they named it (fix obvious typos; give the real title if they describe a well-known book unambiguously), else "". Words like "it", "the book" or "my book" aren't a title.

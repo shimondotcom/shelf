@@ -13,12 +13,14 @@
 //   shelfTotals()       -> { books, people }
 //   myGroups(user)      -> { groups: [{ id, name, admin, members, books }], invited: [group names] }
 //   groupMembers(user, id) -> [{ name, admin, me }]   name is '' when they never gave one
+//   what account.js needs
 //   myFriends(user)     -> { friends: [names], asking: [names] }   asking: waiting for this person's answer
 
 import { emailKit } from '../shared/emailLanguage.js';
 import { titlesAgree } from './conversation.js';
 import { say, sayN } from './lang.js';
 import { sameName } from './tasks.js';
+import { ACCOUNT_TOPICS, handleAccount } from './account.js';
 
 const MOST = 15;
 const FEW = 10; // past loans, when they mostly asked for the number
@@ -29,6 +31,9 @@ const MAYBE = new RegExp([
   String.raw`\bhow many\b.*\bbooks?\b`,
   String.raw`\b(?:what|which) (?:of my )?books (?:do i (?:have|own|list|lend)|have i|am i|did i)\b`,
   String.raw`\bmy (?:copy|books?)\b`,
+  String.raw`\b(?:what|which|any) (?:of my )?books? (?:are |is |am i )?(?:late|overdue|due|hidden|private)\b`,
+  // One word is enough for these.
+  String.raw`^(?:my )?(?:borrow |friend )?(?:requests?|notifications?|settings|account|deposits|waitlists?)[?.! ]*$`, '^(?:בקשות(?: השאלה| חברות)?|התראות|הגדרות|פיקדונות|רשימת המתנה)[?.! ]*$',
   'כמה ספרים', String.raw`(?:איזה|אילו|מה) ספרים (?:יש לי|השאלתי|שאלתי|לקחתי)`, 'הספרים? שלי',
   'cu[aá]ntos libros', String.raw`\bmis? libros?\b`,
   'combien de livres', String.raw`\b(?:mes livres|mon livre)\b`,
@@ -40,7 +45,7 @@ const MAYBE = new RegExp([
 ].join('|'), 'i');
 export const maybeAbout = (text) => MAYBE.test(String(text || ''));
 
-export const TOPICS = ['my_books', 'my_book', 'lent_out', 'borrowed', 'loans', 'lent_before', 'borrowed_before', 'shelf_total', 'my_groups', 'my_group', 'my_friends'];
+export const TOPICS = ['my_books', 'my_book', 'lent_out', 'borrowed', 'loans', 'lent_before', 'borrowed_before', 'shelf_total', 'my_groups', 'my_group', 'my_friends', ...ACCOUNT_TOPICS];
 
 const short = (t) => String(t).split(':')[0].trim();
 
@@ -117,13 +122,15 @@ export async function handleAbout(user, { topic, title = '', author = '', since 
   // "• Dune (Sam, due Jan 12)"
   const list = (books) => {
     const lines = books.slice(0, MOST).map((b) => {
-      const due = b.due ? say(lang, 'due {date}', { date: emailKit(lang).formatDate(b.due, { day: 'numeric', month: 'short' }) }) : '';
+      const late = String(b.due || '').slice(0, 10) < new Date().toISOString().slice(0, 10);
+      const due = b.due ? say(lang, late ? 'overdue since {date}' : 'due {date}', { date: emailKit(lang).formatDate(b.due, { day: 'numeric', month: 'short' }) }) : '';
       return `• ${short(b.title)} (${[name(b), due].filter(Boolean).join(', ')})`;
     });
     if (books.length > MOST) lines.push(say(lang, 'And {count} more.', { count: books.length - MOST }));
     return lines;
   };
 
+  if (ACCOUNT_TOPICS.includes(topic)) return handleAccount(user, topic, deps, state);
   if (topic === 'my_friends') return answer(...await aboutFriends(lang, user, person, deps));
   if (['my_groups', 'my_group'].includes(topic)) return answer(...await aboutGroups(lang, user, { topic, group_name, person }, deps));
 

@@ -28,6 +28,7 @@ import { say } from './lang.js';
 import { warm } from './cheer.js';
 import { askHow } from './handover.js';
 import { firstAsk } from './know.js';
+import { askItem } from './account.js';
 
 export const TASKS = ['lend', 'got_back', 'gave_back', 'give_time', 'ask_time', 'remind', 'approve', 'decline', 'remove', 'hide', 'show'];
 
@@ -37,6 +38,7 @@ const MORE_DAYS = 14;
 
 export const YES = /^(?:y|yes|yep|yeah|yup|sure|ok|okay|please|correct|right|do it|go ahead|send it|yes,? (?:please|do it|go ahead|thanks|send it)|👍|כן|כן,? (?:בבקשה|תודה)|בטח|אוקיי|אוקי|סבבה|יאללה|נכון|בבקשה)[\s.!👍🙏]*$/i;
 export const NO = /^(?:n|no|nope|nah|none|cancel|stop|undo|never ?mind|forget it|don'?t|no,? (?:thanks|thank you|don'?t|cancel)|לא|לא,? תודה|ביטול|בטל|עזוב|עזבו|לא משנה)[\s.!]*$/i;
+const PLAIN_NO = /^(?:n|no|nope|nah|no,? (?:thanks|thank you)|לא|לא,? תודה)[\s.!]*$/i;
 const EMAIL = /[^\s@<>,;]+@[^\s@<>,;]+\.[a-z]{2,}/i;
 
 const short = (t) => String(t).split(':')[0].trim();
@@ -153,6 +155,7 @@ export async function startTask(user, asked, deps, state) {
 
 async function withBook(user, asked, book, deps, state, today = deps.today?.() || day(Date.now())) {
   const { lang } = user;
+  if (asked.kind === 'answer') return out(state, { step: 'answer', item: book }, askItem(lang, book));
   if ((asked.kind === 'remove' || asked.kind === 'hide') && book.status === 'checked_out') {
     return out(state, null, say(lang, "{title} is lent out right now. Tell me when it's back, and then I can do that.", { title: short(book.title) }));
   }
@@ -199,6 +202,8 @@ function confirm(user, asked, book, to, state, today) {
 export function readTask(text, task) {
   const t = String(text || '').trim();
   if (!task || !t) return null;
+  // Something that waits for them (account.js): a plain no is their answer, "never mind" isn't.
+  if (task.step === 'answer') return YES.test(t) ? { yes: true } : PLAIN_NO.test(t) ? { decline: true } : NO.test(t) ? { no: true } : null;
   if (NO.test(t)) return { no: true };
   if (task.step === 'confirm') return YES.test(t) ? { yes: true } : null;
   const n = Number(t.match(/^#?(\d+)[.!]*$/)?.[1]);
@@ -224,6 +229,7 @@ export async function answerTask(user, answer, deps, before) {
   const state = { ...before, task: null };
   if (answer.no) return out(state, null, say(lang, "OK, I'll leave it as it is."));
   if (answer.title) return startTask(user, { ...task.asked, title: answer.title }, deps, state);
+  if (task.step === 'answer') return answerItem(user, task.item, !!answer.yes, deps, state);
   if (task.step === 'pick') return withBook(user, task.asked, answer.item, deps, state);
   if (task.step === 'person') return confirm(user, task.asked, task.book, answer.item, state, deps.today?.() || day(Date.now()));
 
@@ -256,6 +262,21 @@ export async function answerTask(user, answer, deps, before) {
     show: () => say(lang, '✓ People can borrow {title} again.', vars),
   }[kind]();
   return out(state, null, done);
+}
+
+// Their yes or no to a borrow request, a friend request and the like. They were asked just now,
+// so it isn't asked again.
+async function answerItem(user, item, yes, deps, state) {
+  if (item.request_id || item.extension_id) {
+    const { task } = confirm(user, { kind: yes ? 'approve' : 'decline' }, item, null, state, deps.today?.() || day(Date.now())).state;
+    return answerTask(user, { yes: true }, deps, { ...state, task });
+  }
+  try {
+    return out(state, null, await deps.answerWaiting(user, item, yes));
+  } catch (e) {
+    console.error('agent answer', item.type, e.message);
+    return out(state, null, [403, 404, 409].includes(e.status) ? say(user.lang, 'That has already changed, so I left it alone.') : say(user.lang, "Sorry, that didn't work. Try again in a minute."));
+  }
 }
 
 // "Until March 3 instead", said to a question with a date in it.

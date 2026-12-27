@@ -7,7 +7,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
 process.env.RESEND_API_KEY ||= 'test';
 
-// A stand-in for Supabase that understands `column=eq.value`; the bearer token names the caller.
+// A stand-in for Supabase that understands `column=eq.value` and `column=in.(a,b)`; the bearer token names the caller.
 let tables, emails, writes;
 beforeEach(() => {
   emails = [];
@@ -42,7 +42,11 @@ globalThis.fetch = async (input, init = {}) => {
     rows = [JSON.parse(init.body)].flat().map((r, i) => ({ id: `new${i}`, ...r }));
     writes.push({ table, method, rows });
   } else {
-    for (const [k, v] of url.searchParams) if (v.startsWith('eq.')) rows = rows.filter((r) => String(r[k]) === v.slice(3));
+    for (const [k, v] of url.searchParams) {
+      if (v.startsWith('eq.')) rows = rows.filter((r) => String(r[k]) === v.slice(3));
+      const any = v.match(/^in\.\((.*)\)$/)?.[1].split(',').map((x) => x.replace(/^"|"$/g, ''));
+      if (any) rows = rows.filter((r) => any.includes(String(r[k])));
+    }
     if (method === 'PATCH') { writes.push({ table, method, rows: [JSON.parse(init.body)] }); rows = rows.map((r) => ({ ...r, ...JSON.parse(init.body) })); }
   }
   return one ? (rows[0] ? reply(rows[0]) : reply({ code: 'PGRST116', message: 'none' }, 406)) : reply(rows);
@@ -185,4 +189,46 @@ test("Dewey tells people only about their own groups and friends", async () => {
   assert.deepEqual(await deps.myGroups(at('stranger')), { groups: [], invited: [] });
   await assert.rejects(deps.groupMembers(at('stranger'), 'g'));
   assert.deepEqual(await deps.myFriends(at('stranger')), { friends: [], asking: [] });
+});
+
+test("Dewey tells people only about their own account, and answers only what's theirs", async () => {
+  const { accountDeps } = await import('../server/agent/accountDeps.js');
+  const { setRegistry, admin } = await import('../server/client.js');
+  const { createEntities } = await import('../lib/entities.js');
+  const { handlers } = await import('../server/registry.js');
+  setRegistry(handlers);
+  const base = accountDeps(createEntities(admin));
+  const deps = { ...base, openHandovers: async () => [] };
+  const at = (name) => ({ id: name, email: `${name}@example.com`, lang: 'en' });
+  const now = new Date().toISOString();
+  tables.lending_requests = [{ id: 'r', book_id: 'in', book_title: 'In', owner_email: 'owner@example.com', owner_name: 'Owner', requester_email: 'borrower@example.com', requester_name: 'borrower@example.com', status: 'pending', updated_date: now, extra: {} }];
+  tables.extension_requests = [{ id: 'e', book_id: 'out', book_title: 'Out', owner_email: 'owner@example.com', borrower_email: 'borrower@example.com', borrower_name: 'Bo Rower', status: 'pending', extra: {} }];
+  tables.connections = [{ id: 'c', requester_email: 'borrower@example.com', requester_name: 'Bo Rower', recipient_email: 'owner@example.com', status: 'pending', extra: {} }];
+  tables.group_memberships = [
+    { id: 'm1', group_id: 'g', user_email: 'owner@example.com', role: 'admin', status: 'active', extra: {} },
+    { id: 'm2', group_id: 'g', user_email: 'borrower@example.com', role: 'member', status: 'active', extra: {} },
+  ];
+  tables.group_join_requests = [{ id: 'j', group_id: 'g', group_name: 'Private group', requester_email: 'x@example.com', requester_name: 'Xan', status: 'pending', extra: {} }];
+  tables.group_invitations = [{ id: 'i', group_id: 'h', group_name: 'Other group', invited_email: 'owner@example.com', token: 'secret', status: 'pending', extra: {} }];
+  tables.waitlist = [{ id: 'w', book_id: 'out', book_title: 'Out', library_id: 'lib', email: 'borrower@example.com', name: 'borrower@example.com', notified: false, extra: {} }];
+
+  const owner = await deps.waiting(at('owner'));
+  assert.deepEqual(owner.map((i) => i.type), ['borrow', 'more', 'friend', 'invited', 'join']);
+  assert.equal((await deps.askedFor(at('borrower'))).length, 2);
+  assert.deepEqual(await deps.waitlists(at('owner')), { mine: [{ title: 'Out', names: ['A member'] }], on: [] });
+  // Never an address or a secret link of someone else.
+  assert.doesNotMatch(JSON.stringify([owner, await deps.askedFor(at('borrower')), await deps.waitlists(at('owner'))]), /@|secret/);
+
+  // A member who isn't the admin doesn't see who wants to join.
+  assert.deepEqual(await deps.waiting(at('borrower')), []);
+  assert.deepEqual(await deps.waiting(at('stranger')), []);
+  assert.deepEqual(await deps.askedFor(at('stranger')), []);
+  assert.deepEqual(await deps.waitlists(at('stranger')), { mine: [], on: [] });
+  assert.equal((await deps.settings(at('stranger'))).email, 'stranger@example.com');
+
+  writes = [];
+  for (const item of owner.filter((i) => ['friend', 'invited', 'join'].includes(i.type))) {
+    await deps.answerWaiting(at('stranger'), item, true).catch(() => {});
+  }
+  for (const t of ['connections', 'group_invitations', 'group_join_requests', 'group_memberships']) assert.deepEqual(written(t), [], t);
 });
