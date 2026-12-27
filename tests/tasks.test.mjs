@@ -84,6 +84,13 @@ test('a friend without a name is guessed from their address, and asked about fir
   assert.deepEqual(c.done, [['lend', 'b3', 'c3', '2027-01-31']]);
 });
 
+test('"never mind" to a guess drops the loan', async () => {
+  const c = chat({ contacts: FRIENDS });
+  await c.say('lend Sapiens to myron', { intent: 'lend', title: 'Sapiens', person: 'myron' });
+  assert.equal(await c.say('never mind'), "OK, I'll leave it as it is.");
+  assert.deepEqual(c.done, []);
+});
+
 test('no guess: he says so, and a guess is only ever a friend', async () => {
   const c = chat({ contacts: FRIENDS });
   assert.match(await c.say('lend Sapiens to Zebulon', { intent: 'lend', title: 'Sapiens', person: 'Zebulon' }), /^I don't see Zebulon among your friends on Shelf\.\nWho did you lend/);

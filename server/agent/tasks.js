@@ -245,6 +245,8 @@ export function readTask(text, task) {
   if (!task || !t) return null;
   // Something that waits for them (account.js): a plain no is their answer, "never mind" isn't.
   if (task.step === 'answer') return YES.test(t) ? { yes: true } : PLAIN_NO.test(t) ? { decline: true } : NO.test(t) ? { no: true } : null;
+  // "No" to "did you mean Myron?" is about the name; "never mind" is about the loan.
+  if (task.asked?.guessed && PLAIN_NO.test(t)) return { other: true };
   if (NO.test(t)) return { no: true };
   if (task.step === 'confirm') return YES.test(t) ? { yes: true } : null;
   const n = Number(t.match(/^#?(\d+)[.!]*$/)?.[1]);
@@ -271,8 +273,7 @@ export async function answerTask(user, answer, deps, before) {
   const { lang } = user;
   const { task } = before;
   const state = { ...before, task: null };
-  // "No" to "did you mean Myron?" is about the name, not the loan.
-  if (answer.no && task.asked?.guessed) return withBook(user, { ...task.asked, guessed: false, person: '' }, task.book, deps, state);
+  if (answer.other) return withBook(user, { ...task.asked, guessed: false, person: '' }, task.book, deps, state);
   if (answer.person) return withBook(user, { ...task.asked, person: answer.person }, task.book, deps, state);
   if (answer.no) return out(state, null, say(lang, "OK, I'll leave it as it is."));
   if (answer.title) return startTask(user, { ...task.asked, title: answer.title }, deps, state);
