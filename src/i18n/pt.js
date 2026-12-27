@@ -1124,6 +1124,10 @@ export const messages = {
   "Change answer": "Mudar resposta",
   "You don't know {name}, so you may prefer to meet instead of giving your address.": "Você não conhece {name}, então talvez prefira se encontrar em vez de dar seu endereço.",
   "If someone joins with your invite link and later asks to borrow a book, we may ask whether you know them. We keep your answer, and only you see it.": "Se alguém entra com seu link de convite e depois pede um livro, podemos perguntar se você conhece a pessoa. Guardamos sua resposta, e só você a vê.",
+  "Hasn't joined Shelf yet, so we'll email an invitation": "Ainda não está no Shelf, então enviaremos um convite por e-mail",
+  "{email} hasn't joined Shelf yet.": "{email} ainda não está no Shelf.",
+  "Not on Shelf yet": "Ainda não está no Shelf",
+  "We couldn't email them. Send them your link instead.": "Não conseguimos enviar o e-mail. Envie seu link em vez disso.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.

@@ -1,8 +1,10 @@
 import { createClientFromRequest } from '../server/client.js';
-import { adminMembership, normEmail, publicName } from "./shared/groups.ts";
+import { adminMembership, normEmail, publicEmail, publicName } from "./shared/groups.ts";
 import { friendsOf } from "./shared/friends.ts";
 
 // { group_id } -> the friends an admin can add to the group: on Shelf and not in it. Names only.
+// not_joined: friends from before requests needed a yes, who never made an account. They can only
+// get an invitation by email. They come with the address, which the admin typed themselves.
 // was_member: they left or were removed, so they're asked instead of added.
 // Someone who said no still shows as invited, so the admin isn't told.
 Deno.serve(async (req) => {
@@ -31,7 +33,12 @@ Deno.serve(async (req) => {
     const users = outside.length ? await User.filter({ email: { $in: outside.map((f) => f.email) } }) : [];
     const byEmail = new Map(users.filter((u) => !u.disabled).map((u) => [normEmail(u.email), u]));
 
+    const accounts = new Set(users.map((u) => normEmail(u.email)));
+
     return Response.json({
+      not_joined: outside.filter((f) => f.asked && !accounts.has(f.email) && publicEmail(f.email))
+        .map((f) => ({ id: f.id, name: f.email, invited: invited.has(f.email), not_joined: true }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
       friends: outside.filter((f) => byEmail.has(f.email)).map((f) => ({
         id: f.id,
         name: publicName(byEmail.get(f.email).full_name, ''),

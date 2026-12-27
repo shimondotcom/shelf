@@ -17,7 +17,7 @@ var stdin_default = (async (req) => {
     }
     const friend = connection_id ? (await friendsOf(api, email)).find((f) => f.id === connection_id) : null;
     const [friendUser] = friend ? await api.asServiceRole.entities.User.filter({ email: friend.email }) : [];
-    if (connection_id && (!friendUser || friendUser.disabled)) {
+    if (connection_id && (friendUser ? friendUser.disabled : !friend?.asked)) {
       return Response.json({ error: "You're not friends with this person on Shelf." }, { status: 404 });
     }
     const target = friend ? friend.email : normEmail(inviteEmail);
@@ -35,10 +35,10 @@ var stdin_default = (async (req) => {
         GroupInvitation.filter({ group_id, invited_email: target, status: { $in: ["pending", "declined"] } }),
         GroupMembership.filter({ group_id, user_email: target })
       ]);
-      if (asked.some((i) => i.status === "declined") || before && asked.length) {
+      if (asked.some((i) => i.status === "declined") || (before || !friendUser) && asked.length) {
         return Response.json({ status: "invited", reached: true });
       }
-      if (!before) {
+      if (!before && friendUser) {
         const added = await upsertActiveMember(api, { group, email: target, name: publicName(friendUser.full_name, ""), joinMethod: "friend", invitedBy: email });
         for (const i of asked) await GroupInvitation.update(i.id, { status: "accepted", accepted_at: (/* @__PURE__ */ new Date()).toISOString() });
         const [reached] = await Promise.all([
@@ -58,22 +58,22 @@ var stdin_default = (async (req) => {
         group_id,
         group_name: group.name,
         invited_email: target,
-        invited_name: friend ? publicName(friendUser.full_name, "") : (name || "").trim(),
+        invited_name: friend ? publicName(friendUser?.full_name, "") : (name || "").trim(),
         invited_by_email: email,
         invited_by_name: user.full_name || publicEmail(email),
         token: newToken(),
         status: "pending"
       });
     }
-    if (friend) return Response.json({ status: "invited", reached: await tellInvited(api, invitation, group, user) });
-    await sendGroupInviteEmail(api, {
+    if (friendUser) return Response.json({ status: "invited", reached: await tellInvited(api, invitation, group, user) });
+    const emailed = await sendGroupInviteEmail(api, {
       to: target,
       groupName: group.name,
       inviterName: personName(user.full_name, email),
       inviterEmail: email,
       token: invitation.token
     }).catch((e) => console.error("Group invite email failed", e?.message));
-    return Response.json({ invitation });
+    return Response.json(friend ? { status: "invited", reached: !!emailed?.sent } : { invitation });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

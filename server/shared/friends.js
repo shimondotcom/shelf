@@ -19,7 +19,7 @@ async function acceptFriend(api, connection, user) {
 async function friendsOf(api, email) {
   const all = await api.asServiceRole.entities.Connection.list("-created_date", 5e3);
   const seen = /* @__PURE__ */ new Set([normEmail(email)]);
-  return all.filter((c) => c.status === "accepted" && (same(c.requester_email, email) || same(c.recipient_email, email))).map((c) => ({ id: c.id, email: normEmail(same(c.requester_email, email) ? c.recipient_email : c.requester_email) })).filter((f) => f.email && !seen.has(f.email) && seen.add(f.email));
+  return all.filter((c) => c.status === "accepted" && (same(c.requester_email, email) || same(c.recipient_email, email))).map((c) => ({ id: c.id, email: normEmail(same(c.requester_email, email) ? c.recipient_email : c.requester_email), asked: same(c.requester_email, email) })).filter((f) => f.email && !seen.has(f.email) && seen.add(f.email));
 }
 async function requestFriend(api, from, to, { asked_by_email = false } = {}) {
   const { Connection } = api.asServiceRole.entities;

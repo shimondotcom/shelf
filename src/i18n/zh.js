@@ -1124,6 +1124,10 @@ export const messages = {
   "Change answer": "更改回答",
   "You don't know {name}, so you may prefer to meet instead of giving your address.": "你不认识 {name}，也许见面比提供地址更合适。",
   "If someone joins with your invite link and later asks to borrow a book, we may ask whether you know them. We keep your answer, and only you see it.": "如果有人通过你的邀请链接加入，之后向你借书，我们可能会问你是否认识对方。我们会保存你的回答，只有你能看到。",
+  "Hasn't joined Shelf yet, so we'll email an invitation": "还没加入 Shelf，我们会通过邮件发送邀请",
+  "{email} hasn't joined Shelf yet.": "{email} 还没加入 Shelf。",
+  "Not on Shelf yet": "还没加入 Shelf",
+  "We couldn't email them. Send them your link instead.": "邮件发送失败。请改为发送你的链接。",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
