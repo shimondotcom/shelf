@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Volume2 } from "lucide-react";
-import poster from "@/assets/video/shelf-poster.jpg";
-import english from "@/assets/video/shelf.mp4";
-import englishPreview from "@/assets/video/shelf-preview.mp4";
-import textless from "@/assets/video/shelf-textless.mp4";
-import textlessPreview from "@/assets/video/shelf-textless-preview.mp4";
 import { lang, t } from "@/i18n";
+
+// Only the addresses of the files are loaded here, not the files themselves.
+const FILES = import.meta.glob("@/assets/video/*", { eager: true, query: "?url", import: "default" });
+
+// Every language has its own picture, with the speech bubbles, Dewey's chat and the signs translated
+// (Hebrew and Arabic run from right to left). The voice and the music are the same in all of them.
+const inEnglish = lang === "en";
+const file = (end) => FILES[`/src/assets/video/shelf${inEnglish ? "" : `-${lang}`}${end}`];
 
 // What the voice says, and when (seconds). The voice is only in English, so everyone else reads this as
 // subtitles. If the video is made again, the times have to follow it.
@@ -17,7 +20,7 @@ const LINES = [
   [12.8, 15.1, t("And some won't even ship to you.")],
   [15.6, 19.7, t("But your friends have shelves full of books you'd love.")],
   [20.1, 22.5, t("That's why there's Shelf.")],
-  [22.8, 25.8, t("Lend and borrow books with your friends.")],
+  [22.8, 25.8, t("Lend and borrow books with your friends."), { inPicture: true }],
   [26.7, 28.8, t("Just text Dewey, our librarian.")],
   [28.9, 31.9, t("He's on WhatsApp, so there's no app to download.")],
   [32.0, 35.5, t("Send him a photo, and your books are on your shelf.")],
@@ -30,18 +33,13 @@ const LINES = [
   [57.75, 59.9, t("Text Dewey, and say hi.")],
 ];
 
-// The English video has short captions in the picture; subtitles would cover them, so other languages
-// get the same picture without them.
-const inEnglish = lang === "en";
-const full = inEnglish ? english : textless;
-const preview = inEnglish ? englishPreview : textlessPreview;
-
 const keepStill = () => navigator.connection?.saveData === true || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function addSubtitles(video) {
   if (video.textTracks.length || !window.VTTCue) return;
   const track = video.addTextTrack("subtitles", t("Subtitles"), lang);
-  for (const [from, to, text] of LINES) {
+  for (const [from, to, text, { inPicture } = {}] of LINES) {
+    if (inPicture && !inEnglish) continue; // the translated picture says the same words there, where the subtitle would cover them
     // They end at 80% of the picture's height, above the button and the player's controls.
     track.addCue(Object.assign(new VTTCue(from, to, text), { snapToLines: false, line: 80, lineAlign: "end" }));
   }
@@ -61,7 +59,7 @@ export default function ShelfVideo() {
 
   const watch = () => {
     const video = ref.current;
-    video.src = full;
+    video.src = file(".mp4");
     video.muted = false;
     video.loop = false;
     video.play().catch(() => {});
@@ -75,8 +73,8 @@ export default function ShelfVideo() {
       <video
         ref={ref}
         className="shelf-video block w-full aspect-video rounded-2xl bg-secondary shadow-xl shadow-primary/10"
-        src={preview}
-        poster={poster}
+        src={file("-preview.mp4")}
+        poster={file("-poster.jpg")}
         muted={!playing}
         loop={!playing}
         controls={playing}
