@@ -1139,6 +1139,29 @@ export const messages = {
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "समूह के सदस्य उसका न्योता लिंक साझा कर सकते हैं, और जो उसे इस्तेमाल करता है वह तुरंत समूह में आ जाता है। एडमिन इसे सिर्फ़ एडमिन तक सीमित कर सकते हैं।",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "आप इसके पहले एडमिन होंगे। लोग न्योता लिंक से जुड़ते हैं, जिसे सदस्य भी साझा कर सकते हैं, या एडमिन की मंज़ूरी से।",
   "Private communities you lend within. Books shared with a group are visible to its members.": "निजी समुदाय जिनमें आप किताबें उधार देते हैं। समूह के साथ साझा किताबें उसके सदस्यों को दिखती हैं।",
+
+  // The homepage video: its subtitles and its button.
+  "Ever lent a book to a friend?": "कभी किसी दोस्त को किताब उधार दी है?",
+  "“I'll bring it right back,” they said.": "“बस अभी लौटा दूँगा,” उसने कहा था।",
+  "And then they forgot.": "और फिर वह भूल गया।",
+  "Buying another one adds up.": "दूसरी खरीदो तो खर्च बढ़ता जाता है।",
+  "And some won't even ship to you.": "और कुछ किताबें तो आपके यहाँ पहुँचती ही नहीं।",
+  "But your friends have shelves full of books you'd love.": "लेकिन दोस्तों की शेल्फ़ें ऐसी किताबों से भरी हैं जो आपको पसंद आएँगी।",
+  "That's why there's Shelf.": "इसीलिए है Shelf।",
+  "Lend and borrow books with your friends.": "दोस्तों को किताबें उधार दें और उनसे लें।",
+  "Just text Dewey, our librarian.": "बस हमारे लाइब्रेरियन ड्यूई को मैसेज करें।",
+  "He's on WhatsApp, so there's no app to download.": "वह WhatsApp पर है, इसलिए कोई ऐप डाउनलोड नहीं करना।",
+  "Send him a photo, and your books are on your shelf.": "उसे एक फ़ोटो भेजें, और आपकी किताबें आपकी शेल्फ़ पर।",
+  "Want something to read?": "कुछ पढ़ना चाहते हैं?",
+  "Dewey finds the friend who has it, and asks them for you.": "ड्यूई उस दोस्त को ढूँढता है जिसके पास किताब है, और आपके लिए उससे माँगता है।",
+  "It's free.": "यह मुफ़्त है।",
+  "When a book is due, Dewey sends the reminder, so you don't have to.": "किताब लौटाने का समय आने पर ड्यूई याद दिलाता है, ताकि आपको न दिलाना पड़े।",
+  "And your book comes home.": "और आपकी किताब घर लौट आती है।",
+  "Shelf. Your friends' books, one tap away.": "Shelf। दोस्तों की किताबें, बस एक टैप दूर।",
+  "Text Dewey, and say hi.": "ड्यूई को मैसेज करें और हाय कहें।",
+  "Watch with sound": "आवाज़ के साथ देखें",
+  "Video: how Shelf works": "वीडियो: Shelf कैसे काम करता है",
+  "Subtitles": "सबटाइटल",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.

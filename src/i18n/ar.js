@@ -1139,6 +1139,29 @@ export const messages = {
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "يمكن لأعضاء المجموعة مشاركة رابط الدعوة، ومن يستخدمه ينضم إليها فورًا. ويمكن للمشرف قصر ذلك على المشرفين.",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "ستكون أول مشرف فيها. ينضم الناس برابط دعوة يمكن للأعضاء مشاركته أيضًا، أو بموافقة مشرف.",
   "Private communities you lend within. Books shared with a group are visible to its members.": "مجتمعات خاصة تتبادل الكتب داخلها. الكتب المشتركة مع المجموعة ظاهرة لأعضائها.",
+
+  // The homepage video: its subtitles and its button.
+  "Ever lent a book to a friend?": "هل أعرت صديقًا كتابًا من قبل؟",
+  "“I'll bring it right back,” they said.": "قال لك: «سأعيده قريبًا».",
+  "And then they forgot.": "ثم نسي.",
+  "Buying another one adds up.": "شراء نسخة أخرى مكلف.",
+  "And some won't even ship to you.": "وبعض الكتب لا تُشحن إليك أصلًا.",
+  "But your friends have shelves full of books you'd love.": "لكن رفوف أصدقائك مليئة بكتب ستحبها.",
+  "That's why there's Shelf.": "لهذا وُجد Shelf.",
+  "Lend and borrow books with your friends.": "أعِر الكتب واستعرها مع أصدقائك.",
+  "Just text Dewey, our librarian.": "ما عليك إلا مراسلة ديوي، أمين مكتبتنا.",
+  "He's on WhatsApp, so there's no app to download.": "هو على WhatsApp، فلا تطبيق لتنزيله.",
+  "Send him a photo, and your books are on your shelf.": "أرسل إليه صورة، وتصبح كتبك على رفك.",
+  "Want something to read?": "تبحث عن شيء تقرؤه؟",
+  "Dewey finds the friend who has it, and asks them for you.": "يجد ديوي الصديق الذي لديه الكتاب، ويطلبه منه نيابةً عنك.",
+  "It's free.": "إنه مجاني.",
+  "When a book is due, Dewey sends the reminder, so you don't have to.": "عندما يحين موعد إعادة الكتاب، يرسل ديوي التذكير بدلًا منك.",
+  "And your book comes home.": "ويعود كتابك إلى بيته.",
+  "Shelf. Your friends' books, one tap away.": "Shelf. كتب أصدقائك، على بُعد ضغطة.",
+  "Text Dewey, and say hi.": "راسل ديوي، وألقِ التحية.",
+  "Watch with sound": "المشاهدة مع الصوت",
+  "Video: how Shelf works": "فيديو: كيف يعمل Shelf",
+  "Subtitles": "الترجمة",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.

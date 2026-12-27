@@ -1,0 +1,96 @@
+import { useEffect, useRef, useState } from "react";
+import { Volume2 } from "lucide-react";
+import poster from "@/assets/video/shelf-poster.jpg";
+import english from "@/assets/video/shelf.mp4";
+import englishPreview from "@/assets/video/shelf-preview.mp4";
+import textless from "@/assets/video/shelf-textless.mp4";
+import textlessPreview from "@/assets/video/shelf-textless-preview.mp4";
+import { lang, t } from "@/i18n";
+
+// What the voice says, and when (seconds). The voice is only in English, so everyone else reads this as
+// subtitles. If the video is made again, the times have to follow it.
+const LINES = [
+  [0.7, 2.8, t("Ever lent a book to a friend?")],
+  [3.0, 5.4, t("“I'll bring it right back,” they said.")],
+  [6.6, 9.6, t("And then they forgot.")],
+  [10.5, 12.6, t("Buying another one adds up.")],
+  [12.8, 15.1, t("And some won't even ship to you.")],
+  [15.6, 19.7, t("But your friends have shelves full of books you'd love.")],
+  [20.1, 22.5, t("That's why there's Shelf.")],
+  [22.8, 25.8, t("Lend and borrow books with your friends.")],
+  [26.7, 28.8, t("Just text Dewey, our librarian.")],
+  [28.9, 31.9, t("He's on WhatsApp, so there's no app to download.")],
+  [32.0, 35.5, t("Send him a photo, and your books are on your shelf.")],
+  [36.6, 37.85, t("Want something to read?")],
+  [37.9, 43.3, t("Dewey finds the friend who has it, and asks them for you.")],
+  [43.5, 44.6, t("It's free.")],
+  [45.2, 49.2, t("When a book is due, Dewey sends the reminder, so you don't have to.")],
+  [49.5, 52.7, t("And your book comes home.")],
+  [54.2, 57.6, t("Shelf. Your friends' books, one tap away.")],
+  [57.75, 59.9, t("Text Dewey, and say hi.")],
+];
+
+// The English video has short captions in the picture; subtitles would cover them, so other languages
+// get the same picture without them.
+const inEnglish = lang === "en";
+const full = inEnglish ? english : textless;
+const preview = inEnglish ? englishPreview : textlessPreview;
+
+const keepStill = () => navigator.connection?.saveData === true || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function addSubtitles(video) {
+  if (video.textTracks.length || !window.VTTCue) return;
+  const track = video.addTextTrack("subtitles", t("Subtitles"), lang);
+  for (const [from, to, text] of LINES) {
+    // They end at 80% of the picture's height, above the button and the player's controls.
+    track.addCue(Object.assign(new VTTCue(from, to, text), { snapToLines: false, line: 80, lineAlign: "end" }));
+  }
+  track.mode = inEnglish ? "disabled" : "showing"; // in English they can be turned on in the player
+}
+
+// The homepage's picture: it plays silently until someone asks to hear it.
+export default function ShelfVideo() {
+  const ref = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const [still] = useState(keepStill);
+
+  useEffect(() => {
+    addSubtitles(ref.current);
+    if (!still) ref.current.play().catch(() => {});
+  }, [still]);
+
+  const watch = () => {
+    const video = ref.current;
+    video.src = full;
+    video.muted = false;
+    video.loop = false;
+    video.play().catch(() => {});
+    setPlaying(true);
+    video.focus({ preventScroll: true });
+  };
+
+  return (
+    // As wide as the screen's height allows, so the whole page still fits without scrolling.
+    <div className="relative w-full max-w-[min(38rem,68svh)] [@media(max-height:760px)]:max-w-[48svh]">
+      <video
+        ref={ref}
+        className="shelf-video block w-full aspect-video rounded-2xl bg-secondary shadow-xl shadow-primary/10"
+        src={preview}
+        poster={poster}
+        muted={!playing}
+        loop={!playing}
+        controls={playing}
+        preload={still ? "none" : "auto"}
+        playsInline
+        aria-label={t("Video: how Shelf works")}
+      />
+      {!playing && (
+        <button type="button" onClick={watch} className="group absolute inset-0 rounded-2xl">
+          <span className="absolute inset-x-0 -bottom-5 mx-auto w-fit inline-flex items-center gap-2 h-10 px-5 rounded-full border border-border bg-card text-sm font-medium whitespace-nowrap shadow-md transition-colors group-hover:bg-accent">
+            <Volume2 className="w-4 h-4 text-primary" /> {t("Watch with sound")}
+          </span>
+        </button>
+      )}
+    </div>
+  );
+}

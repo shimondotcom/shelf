@@ -1307,6 +1307,29 @@ export const messages = {
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "חברי קבוצה יכולים לשתף את קישור ההזמנה שלה, ומי שמשתמשים בו נכנסים לקבוצה מיד. מנהלי הקבוצה יכולים להגביל את זה למנהלים בלבד.",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "אתם תהיו המנהלים הראשונים. מצטרפים עם קישור הזמנה, שגם חברי הקבוצה יכולים לשתף, או באישור של מנהל/ת.",
   "Private communities you lend within. Books shared with a group are visible to its members.": "קהילות פרטיות שמשאילים בתוכן. ספרים שמשותפים עם קבוצה גלויים לחבריה.",
+
+  // The homepage video: its subtitles and its button.
+  "Ever lent a book to a friend?": "השאלתם פעם ספר לחבר?",
+  "“I'll bring it right back,” they said.": "„אני מחזיר מיד”, הבטיחו לכם.",
+  "And then they forgot.": "ואז שכחו.",
+  "Buying another one adds up.": "לקנות עוד אחד? זה מצטבר.",
+  "And some won't even ship to you.": "ויש ספרים שבכלל לא נשלחים אליכם.",
+  "But your friends have shelves full of books you'd love.": "אבל לחברים שלכם יש מדפים מלאים בספרים שתאהבו.",
+  "That's why there's Shelf.": "בשביל זה יש את Shelf.",
+  "Lend and borrow books with your friends.": "משאילים ושואלים ספרים עם חברים.",
+  "Just text Dewey, our librarian.": "פשוט כתבו לדיואי, הספרן שלנו.",
+  "He's on WhatsApp, so there's no app to download.": "הוא ב-WhatsApp, אז אין אפליקציה להוריד.",
+  "Send him a photo, and your books are on your shelf.": "שלחו לו תמונה, והספרים שלכם על המדף.",
+  "Want something to read?": "רוצים משהו לקרוא?",
+  "Dewey finds the friend who has it, and asks them for you.": "דיואי מוצא את החבר שיש לו את הספר, ומבקש ממנו בשבילכם.",
+  "It's free.": "זה בחינם.",
+  "When a book is due, Dewey sends the reminder, so you don't have to.": "כשמגיע הזמן להחזיר, דיואי שולח את התזכורת, כדי שאתם לא תצטרכו.",
+  "And your book comes home.": "והספר שלכם חוזר הביתה.",
+  "Shelf. Your friends' books, one tap away.": "Shelf. הספרים של החברים שלכם, במרחק נגיעה.",
+  "Text Dewey, and say hi.": "כתבו לדיואי, ותגידו היי.",
+  "Watch with sound": "לצפייה עם קול",
+  "Video: how Shelf works": "סרטון: איך Shelf עובד",
+  "Subtitles": "כתוביות",
 };
 
 // Sentences written by the server (notifications, errors), translated when shown.
