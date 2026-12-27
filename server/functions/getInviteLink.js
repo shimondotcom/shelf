@@ -1,7 +1,7 @@
 // Generated from functions/getInviteLink.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { adminMembership, normEmail } from "../shared/groups.js";
-import { friendInvite, groupInvite } from "../shared/invites.js";
+import { activeMembership, normEmail } from "../shared/groups.js";
+import { canShareGroup, friendInvite, groupInvite } from "../shared/invites.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -10,10 +10,11 @@ var stdin_default = (async (req) => {
     const { group_id, reset } = await req.json();
     const entities = api.asServiceRole.entities;
     if (!group_id) return Response.json(await friendInvite(entities, user, { reset: reset === true }));
-    if (!await adminMembership(api, group_id, normEmail(user.email))) {
+    const membership = await activeMembership(api, group_id, normEmail(user.email));
+    const group = membership && await entities.LendingGroup.get(group_id);
+    if (!group || !canShareGroup(group, membership)) {
       return Response.json({ error: "Only a group admin can invite people." }, { status: 403 });
     }
-    const group = await entities.LendingGroup.get(group_id);
     if (!group.join_link_active) return Response.json({ error: "The join link is off." }, { status: 409 });
     return Response.json({
       ...await groupInvite(entities, group, user.locale),

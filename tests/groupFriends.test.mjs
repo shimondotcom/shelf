@@ -202,13 +202,19 @@ test('a friend who never made an account is listed apart, and invited once by em
   assert.deepEqual(await notJoined(), []);
 });
 
-test('the QR code page gets the group\'s link, name and photo, admins only, and follows a new link', async () => {
+test('the QR code page gets the group\'s link, name and photo, for members too, and follows a new link', async () => {
   Object.assign(tables.lending_groups[0], { join_link_active: true, extra: { photo_url: 'https://example.com/p.jpg' } });
   const { url, group } = await as(NOA, 'getInviteLink');
   assert.match(url, /\/join\/[A-Z2-9]{8}$/);
   assert.deepEqual(group, { name: 'Book Club', photo_url: 'https://example.com/p.jpg' });
   assert.equal((await as(NOA, 'getInviteLink')).url, url);
+  assert.equal((await as('in@example.com', 'getInviteLink')).url, url);
+  await assert.rejects(as(DANA, 'getInviteLink'), { status: 403 });
+  await assert.rejects(as('in@example.com', 'updateLendingGroup', { members_share: true }), { status: 403 });
+  await as(NOA, 'updateLendingGroup', { members_share: false });
   await assert.rejects(as('in@example.com', 'getInviteLink'), { status: 403 });
+  assert.equal((await as('in@example.com', 'getGroupDetail')).group.members_share, false);
+  assert.equal((await as(NOA, 'getInviteLink')).url, url);
 
   await as(NOA, 'updateLendingGroup', { regenerate_link: true });
   assert.notEqual((await as(NOA, 'getInviteLink')).url, url);

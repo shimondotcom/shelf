@@ -454,7 +454,6 @@ export const messages = {
   "Give your group a name.": "给你的群组起个名字。",
   "Could not create the group.": "无法创建群组。",
   "Start a lending group": "创建借阅群组",
-  "You will be its first admin. Anyone who joins has to be invited or approved by an admin.": "你将是第一位管理员。其他人需要管理员邀请或批准才能加入。",
   "Group name": "群组名称",
   "Congregation Beth Shalom": "社区读书角",
   "Description (optional)": "简介（选填）",
@@ -464,7 +463,6 @@ export const messages = {
   "No books shared with this group yet": "这个群组还没有共享图书",
   "Books members own appear here automatically as soon as they join — nothing to set up book by book.": "成员加入后，他们的书会自动出现在这里，无需逐本设置。",
   "Your book": "你的书",
-  "Only admins can invite people.": "只有管理员可以邀请他人。",
   "Anyone with this link can ask to join, and you approve each request. Turning it off or replacing it does the same to the WhatsApp link and the QR code.": "任何有此链接的人都可以申请加入，由你逐一批准。关闭或更换此链接，WhatsApp 链接和二维码也会同样变化。",
   "QR code": "二维码",
   "Put it on a screen or print it. Anyone who scans it and presses send is in the group right away, without approval.": "可以放在屏幕上展示，也可以打印出来。任何人扫码并点发送，就能直接进群，无需批准。",
@@ -651,7 +649,6 @@ export const messages = {
   "Books": "图书",
   "Members": "成员",
   "Promote another admin before stepping back, so the group is never left without one.": "卸任前请先设置另一位管理员，确保群组始终有人管理。",
-  "Admins manage who joins this group.": "管理员负责管理谁能加入群组。",
   "Waiting to join": "等待加入",
   "People who used the join link or were invited.": "使用加入链接或收到邀请的人。",
   "Invite people": "邀请他人",
@@ -659,7 +656,6 @@ export const messages = {
   "Members' books show up here on their own. <0>Choose if yours do</0>": "成员的图书会自动显示在这里。<0>选择是否显示你的图书</0>",
   "Send an email invite, or share the group link.": "发送邮件邀请，或分享群组链接。",
   "Could not load your groups.": "无法加载你的群组。",
-  "Private communities you lend within. Books shared with a group are visible to its members, and admins decide who gets in.": "可以互相借书的私密社区。与群组共享的图书对成员可见，由管理员决定谁能加入。",
   "Create a group": "创建群组",
   "Invitations for you": "给你的邀请",
   "— invited by {invitedByName}": "— 由 {invitedByName} 邀请",
@@ -1139,6 +1135,11 @@ export const messages = {
   "We couldn't email them. Send them your link instead.": "邮件发送失败。请改为发送你的链接。",
   "Already in the group": "已在群组中",
   "None of your friends on Shelf has this email. You can invite them by email below.": "你在 Shelf 上的朋友都没有用这个邮箱。你可以在下面通过邮件邀请。",
+  "Members can share the link and QR code": "成员可以分享链接和二维码",
+  "A link someone already has keeps working until you create a new one.": "别人已有的链接会一直有效，直到你创建新链接。",
+  "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "群组成员可以分享群组的邀请链接，使用链接的人会立即加入。管理员可以设为仅管理员能分享。",
+  "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "你将是第一位管理员。其他人可以通过邀请链接加入（成员也可以分享），或由管理员批准加入。",
+  "Private communities you lend within. Books shared with a group are visible to its members.": "可以互相借书的私密社区。与群组共享的图书对成员可见。",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.

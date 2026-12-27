@@ -454,7 +454,6 @@ export const messages = {
   "Give your group a name.": "أعطِ مجموعتك اسمًا.",
   "Could not create the group.": "تعذّر إنشاء المجموعة.",
   "Start a lending group": "إنشاء مجموعة إعارة",
-  "You will be its first admin. Anyone who joins has to be invited or approved by an admin.": "ستكون أول مشرف فيها. لا ينضم أحد إلا بدعوة أو موافقة من مشرف.",
   "Group name": "اسم المجموعة",
   "Congregation Beth Shalom": "نادي قرّاء الحي",
   "Description (optional)": "الوصف (اختياري)",
@@ -464,7 +463,6 @@ export const messages = {
   "No books shared with this group yet": "لا توجد كتب مشتركة مع هذه المجموعة بعد",
   "Books members own appear here automatically as soon as they join — nothing to set up book by book.": "تظهر كتب الأعضاء هنا تلقائيًا فور انضمامهم، دون إعداد كل كتاب على حدة.",
   "Your book": "كتابك",
-  "Only admins can invite people.": "المشرفون فقط يمكنهم دعوة الآخرين.",
   "Anyone with this link can ask to join, and you approve each request. Turning it off or replacing it does the same to the WhatsApp link and the QR code.": "يمكن لأي شخص لديه هذا الرابط طلب الانضمام، وأنت توافق على كل طلب. إيقافه أو استبداله يطبَّق أيضًا على رابط WhatsApp ورمز QR.",
   "QR code": "رمز QR",
   "Put it on a screen or print it. Anyone who scans it and presses send is in the group right away, without approval.": "اعرضه على شاشة أو اطبعه. كل من يمسحه ويضغط إرسال ينضم إلى المجموعة فورًا دون موافقة.",
@@ -651,7 +649,6 @@ export const messages = {
   "Books": "الكتب",
   "Members": "الأعضاء",
   "Promote another admin before stepping back, so the group is never left without one.": "عيّن مشرفًا آخر قبل أن تتنحّى، كي لا تبقى المجموعة بلا مشرف.",
-  "Admins manage who joins this group.": "يدير المشرفون من ينضم إلى هذه المجموعة.",
   "Waiting to join": "بانتظار الانضمام",
   "People who used the join link or were invited.": "أشخاص استخدموا رابط الانضمام أو تمت دعوتهم.",
   "Invite people": "دعوة أشخاص",
@@ -659,7 +656,6 @@ export const messages = {
   "Members' books show up here on their own. <0>Choose if yours do</0>": "تظهر كتب الأعضاء هنا تلقائيًا. <0>اختر إن كانت كتبك تظهر أيضًا</0>",
   "Send an email invite, or share the group link.": "أرسل دعوة بالبريد الإلكتروني أو شارك رابط المجموعة.",
   "Could not load your groups.": "تعذّر تحميل مجموعاتك.",
-  "Private communities you lend within. Books shared with a group are visible to its members, and admins decide who gets in.": "مجتمعات خاصة تتبادل الكتب داخلها. الكتب المشتركة مع المجموعة ظاهرة لأعضائها، والمشرفون يقررون من ينضم.",
   "Create a group": "إنشاء مجموعة",
   "Invitations for you": "دعوات لك",
   "— invited by {invitedByName}": "— بدعوة من {invitedByName}",
@@ -1139,6 +1135,11 @@ export const messages = {
   "We couldn't email them. Send them your link instead.": "تعذّر إرسال البريد الإلكتروني. أرسل رابطك بدلاً من ذلك.",
   "Already in the group": "موجود في المجموعة بالفعل",
   "None of your friends on Shelf has this email. You can invite them by email below.": "لا أحد من أصدقائك على Shelf لديه هذا البريد. يمكنك دعوته بالبريد الإلكتروني أدناه.",
+  "Members can share the link and QR code": "يمكن للأعضاء مشاركة الرابط ورمز QR",
+  "A link someone already has keeps working until you create a new one.": "الرابط الموجود لدى أي شخص يبقى صالحًا حتى تنشئ رابطًا جديدًا.",
+  "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "يمكن لأعضاء المجموعة مشاركة رابط الدعوة، ومن يستخدمه ينضم إليها فورًا. ويمكن للمشرف قصر ذلك على المشرفين.",
+  "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "ستكون أول مشرف فيها. ينضم الناس برابط دعوة يمكن للأعضاء مشاركته أيضًا، أو بموافقة مشرف.",
+  "Private communities you lend within. Books shared with a group are visible to its members.": "مجتمعات خاصة تتبادل الكتب داخلها. الكتب المشتركة مع المجموعة ظاهرة لأعضائها.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.

@@ -454,7 +454,6 @@ export const messages = {
   "Give your group a name.": "अपने समूह को नाम दें।",
   "Could not create the group.": "समूह नहीं बन सका।",
   "Start a lending group": "उधार समूह बनाएँ",
-  "You will be its first admin. Anyone who joins has to be invited or approved by an admin.": "आप इसके पहले एडमिन होंगे। जुड़ने के लिए हर किसी को एडमिन का न्योता या मंज़ूरी चाहिए।",
   "Group name": "समूह का नाम",
   "Congregation Beth Shalom": "हमारी कॉलोनी का बुक क्लब",
   "Description (optional)": "विवरण (वैकल्पिक)",
@@ -464,7 +463,6 @@ export const messages = {
   "No books shared with this group yet": "इस समूह के साथ अभी कोई किताब साझा नहीं",
   "Books members own appear here automatically as soon as they join — nothing to set up book by book.": "सदस्यों के जुड़ते ही उनकी किताबें यहाँ अपने आप दिखने लगती हैं। हर किताब के लिए अलग से कुछ नहीं करना होता।",
   "Your book": "आपकी किताब",
-  "Only admins can invite people.": "सिर्फ़ एडमिन लोगों को बुला सकते हैं।",
   "Anyone with this link can ask to join, and you approve each request. Turning it off or replacing it does the same to the WhatsApp link and the QR code.": "इस लिंक से कोई भी जुड़ने का अनुरोध कर सकता है, और हर अनुरोध आप मंज़ूर करते हैं। इसे बंद करने या बदलने पर WhatsApp लिंक और QR कोड पर भी वही असर होता है।",
   "QR code": "QR कोड",
   "Put it on a screen or print it. Anyone who scans it and presses send is in the group right away, without approval.": "इसे किसी स्क्रीन पर दिखाएँ या प्रिंट करें। जो भी इसे स्कैन करके संदेश भेजेगा, वह बिना मंज़ूरी के तुरंत समूह में आ जाएगा।",
@@ -651,7 +649,6 @@ export const messages = {
   "Books": "किताबें",
   "Members": "सदस्य",
   "Promote another admin before stepping back, so the group is never left without one.": "पद छोड़ने से पहले किसी और को एडमिन बनाएँ, ताकि समूह में हमेशा एक एडमिन रहे।",
-  "Admins manage who joins this group.": "समूह में कौन शामिल होगा, यह एडमिन तय करते हैं।",
   "Waiting to join": "जुड़ने के इंतज़ार में",
   "People who used the join link or were invited.": "वे लोग जिन्होंने जुड़ने का लिंक इस्तेमाल किया या जिन्हें बुलाया गया।",
   "Invite people": "लोगों को बुलाएँ",
@@ -659,7 +656,6 @@ export const messages = {
   "Members' books show up here on their own. <0>Choose if yours do</0>": "सदस्यों की किताबें यहाँ अपने आप दिखती हैं। <0>चुनें कि आपकी भी दिखें या नहीं</0>",
   "Send an email invite, or share the group link.": "ईमेल से न्योता भेजें या समूह का लिंक साझा करें।",
   "Could not load your groups.": "आपके समूह लोड नहीं हो सके।",
-  "Private communities you lend within. Books shared with a group are visible to its members, and admins decide who gets in.": "निजी समुदाय जिनमें आप किताबें उधार देते हैं। समूह के साथ साझा किताबें उसके सदस्यों को दिखती हैं, और कौन शामिल होगा यह एडमिन तय करते हैं।",
   "Create a group": "समूह बनाएँ",
   "Invitations for you": "आपके लिए न्योते",
   "— invited by {invitedByName}": "— {invitedByName} ने बुलाया",
@@ -1139,6 +1135,11 @@ export const messages = {
   "We couldn't email them. Send them your link instead.": "ईमेल नहीं भेजा जा सका। इसके बजाय अपना लिंक भेजें।",
   "Already in the group": "पहले से ग्रुप में हैं",
   "None of your friends on Shelf has this email. You can invite them by email below.": "Shelf पर आपके किसी दोस्त का यह ईमेल नहीं है। आप नीचे ईमेल से न्योता भेज सकते हैं।",
+  "Members can share the link and QR code": "सदस्य लिंक और QR कोड साझा कर सकते हैं",
+  "A link someone already has keeps working until you create a new one.": "जिसके पास लिंक पहले से है, उसका लिंक तब तक चलेगा जब तक आप नया नहीं बनाते।",
+  "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "समूह के सदस्य उसका न्योता लिंक साझा कर सकते हैं, और जो उसे इस्तेमाल करता है वह तुरंत समूह में आ जाता है। एडमिन इसे सिर्फ़ एडमिन तक सीमित कर सकते हैं।",
+  "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "आप इसके पहले एडमिन होंगे। लोग न्योता लिंक से जुड़ते हैं, जिसे सदस्य भी साझा कर सकते हैं, या एडमिन की मंज़ूरी से।",
+  "Private communities you lend within. Books shared with a group are visible to its members.": "निजी समुदाय जिनमें आप किताबें उधार देते हैं। समूह के साथ साझा किताबें उसके सदस्यों को दिखती हैं।",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.

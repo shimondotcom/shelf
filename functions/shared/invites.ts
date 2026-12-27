@@ -195,7 +195,12 @@ export async function friendInvite(entities, user, { reset = false } = {}) {
   return { url: joinLink(code), message: friendMessage(code, locale), left: await invitesLeft(entities, user) };
 }
 
-// The caller has already checked that the person is an admin of this group.
+// Every member can hand out the group's WhatsApp link and QR code, unless an admin turned that
+// off (members_share). membership: the person's active one. The link itself may still be off.
+export const canShareGroup = (group, membership) =>
+  !!membership && (membership.role === "admin" || group.members_share !== false);
+
+// The caller has already checked canShareGroup.
 export async function groupInvite(entities, group, locale = "en") {
   let code = group.dewey_code;
   if (!code) {

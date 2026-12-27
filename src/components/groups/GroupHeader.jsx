@@ -16,14 +16,15 @@ import { t } from "@/i18n";
 
 const PHOTO = "w-16 h-16 sm:w-20 sm:h-20 rounded-2xl";
 
-// The top of a group's page. Admins also get the invite button and can change the photo,
-// which saves as soon as they pick one.
+// The top of a group's page. Admins can change the photo, which saves as soon as they
+// pick one. Members get the invite button too, unless an admin turned that off.
 export default function GroupHeader({ group, isAdmin, onChanged }) {
   const [inviting, setInviting] = useState(false);
   const { busy, error, pick, remove, input } = usePhotoPicker(async (file) => {
     await api.groups.savePhoto(group.id, file);
     await onChanged();
   });
+  const canInvite = isAdmin || (group.join_link_active && group.members_share);
   const label = group.photo_url ? t("Change photo") : t("Add a photo");
 
   return (
@@ -52,12 +53,12 @@ export default function GroupHeader({ group, isAdmin, onChanged }) {
           {group.description && <p className="text-muted-foreground text-sm max-w-2xl mt-1">{group.description}</p>}
         </div>
 
-        {isAdmin && (
+        {canInvite && (
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <Button className="gap-1.5 flex-1 sm:flex-none" onClick={() => setInviting(true)}>
               <UserPlus className="w-4 h-4" /> {t("Invite people")}
             </Button>
-            {group.photo_url && (
+            {isAdmin && group.photo_url && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" disabled={busy} aria-label={t("Options for {title}", { title: group.name })}>
@@ -86,7 +87,7 @@ export default function GroupHeader({ group, isAdmin, onChanged }) {
           <DialogHeader>
             <DialogTitle className="font-fraunces">{t("Invite people")}</DialogTitle>
           </DialogHeader>
-          <GroupInvitePanel group={group} onChanged={onChanged} />
+          <GroupInvitePanel group={group} isAdmin={isAdmin} onChanged={onChanged} />
         </DialogContent>
       </Dialog>
     </header>

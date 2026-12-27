@@ -48,7 +48,7 @@ export default function CreateGroupModal({ onCreated, onClose }) {
         <DialogHeader>
           <DialogTitle className="font-fraunces">{t("Start a lending group")}</DialogTitle>
           <DialogDescription>
-            {t("You will be its first admin. Anyone who joins has to be invited or approved by an admin.")}
+            {t("You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.")}
           </DialogDescription>
         </DialogHeader>
 

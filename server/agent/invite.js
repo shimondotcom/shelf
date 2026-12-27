@@ -224,8 +224,8 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
       if (r.notAdmin) return only(say(lang, 'Only an admin of {name} can invite people to it.', { name: r.name }));
       if (r.choose) return only([say(lang, 'Which group? Text "invite to" and its name:'), ...r.choose.map((n) => `• ${n}`)].join('\n'));
       return only(cmd.name
-        ? say(lang, 'You don\'t run a group called {name}. Text "start a group for" and a name to make one.', { name: cmd.name })
-        : say(lang, 'You don\'t run a group yet. Text "start a group for" and a name to make one.'));
+        ? say(lang, 'You\'re not in a group called {name}. Text "start a group for" and a name to make one.', { name: cmd.name })
+        : say(lang, 'You\'re not in a group yet. Text "start a group for" and a name to make one.'));
     }
 
     case 'start_group': {

@@ -42,7 +42,7 @@ export default function Groups() {
         <div>
           <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">{t("Lending groups")}</h1>
           <p className="text-muted-foreground text-sm max-w-lg">
-            {t("Private communities you lend within. Books shared with a group are visible to its members, and admins decide who gets in.")}
+            {t("Private communities you lend within. Books shared with a group are visible to its members.")}
           </p>
         </div>
         <Button className="gap-1.5 shrink-0" onClick={() => setShowCreate(true)}>

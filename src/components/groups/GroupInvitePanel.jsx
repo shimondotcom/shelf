@@ -4,15 +4,17 @@ import { ChevronDown, Copy, Check, Link2, RefreshCw, Loader2, Mail, QrCode } fro
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import GroupInviteFriends from "@/components/groups/GroupInviteFriends";
 import WhatsAppInvite from "@/components/WhatsAppInvite";
 import { t } from "@/i18n";
 
-// What the Invite button opens. Friends who are already on Shelf
+// What the Invite button opens. Members get the WhatsApp message and the QR code. Admins get
+// everything: friends who are already on Shelf
 // first, then WhatsApp and email. The web link, where an admin
 // approves each person, is folded away together with turning the links off.
-export default function GroupInvitePanel({ group, onChanged }) {
+export default function GroupInvitePanel({ group, isAdmin, onChanged }) {
   const confirm = useConfirm();
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
@@ -77,7 +79,7 @@ export default function GroupInvitePanel({ group, onChanged }) {
 
   return (
     <div className="space-y-6">
-      <GroupInviteFriends groupId={group.id} onInvited={onChanged} />
+      {isAdmin && <GroupInviteFriends groupId={group.id} onInvited={onChanged} />}
 
       {/* Keyed by the join link, so replacing or turning that off clears the shown message */}
       {group.join_link_active && <WhatsAppInvite key={group.join_token} groupId={group.id} />}
@@ -96,73 +98,89 @@ export default function GroupInvitePanel({ group, onChanged }) {
         </div>
       )}
 
-      {/* Invite by email */}
-      <div>
-        <p className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
-          <Mail className="w-4 h-4 text-primary" /> {t("Invite someone by email")}
-        </p>
-        <form onSubmit={sendInvite} className="flex gap-2">
-          <Input
-            type="email"
-            value={email}
-            onChange={(e) => { setEmail(e.target.value); setEmailError(null); }}
-            placeholder="name@example.com"
-            aria-label={t("Email")}
-            className="min-w-0"
-          />
-          <Button type="submit" disabled={sending || !email.trim()} className="gap-1.5 shrink-0">
-            {sending && <Loader2 className="w-4 h-4 animate-spin" />}
-            {t("Send invite")}
-          </Button>
-        </form>
-        {notice && <p className="text-xs text-green-700 dark:text-green-400 mt-2">{notice}</p>}
-        {emailError && <p role="alert" className="text-sm text-destructive mt-2">{emailError}</p>}
-      </div>
+      {isAdmin && group.join_link_active && (
+        <div>
+          <label className="flex items-center justify-between gap-3 text-sm font-medium">
+            {t("Members can share the link and QR code")}
+            <Switch checked={group.members_share} disabled={busy} onCheckedChange={(on) => updateGroup({ members_share: on })} />
+          </label>
+          {!group.members_share && (
+            <p className="text-xs text-muted-foreground mt-1.5">{t("A link someone already has keeps working until you create a new one.")}</p>
+          )}
+        </div>
+      )}
 
-      {/* Shareable link */}
-      <details open={!group.join_link_active || undefined} className="group border-t border-border pt-4">
-        <summary className="flex items-center gap-1.5 text-sm font-medium cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-          <Link2 className="w-4 h-4 text-muted-foreground" /> {t("Shareable join link")}
-          <ChevronDown className="w-4 h-4 ms-auto text-muted-foreground transition-transform group-open:rotate-180" />
-        </summary>
-        <p className="text-xs text-muted-foreground mt-2 mb-2">
-          {t("Anyone with this link can ask to join, and you approve each request. Turning it off or replacing it does the same to the WhatsApp link and the QR code.")}
-        </p>
-
-        {group.join_link_active ? (
-          <>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <Input readOnly value={joinUrl} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
-              <Button type="button" variant="outline" onClick={copyLink} className="gap-1.5 shrink-0">
-                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                {copied ? t("Copied") : t("Copy")}
+      {isAdmin && (
+        <>
+          {/* Invite by email */}
+          <div>
+            <p className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
+              <Mail className="w-4 h-4 text-primary" /> {t("Invite someone by email")}
+            </p>
+            <form onSubmit={sendInvite} className="flex gap-2">
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => { setEmail(e.target.value); setEmailError(null); }}
+                placeholder="name@example.com"
+                aria-label={t("Email")}
+                className="min-w-0"
+              />
+              <Button type="submit" disabled={sending || !email.trim()} className="gap-1.5 shrink-0">
+                {sending && <Loader2 className="w-4 h-4 animate-spin" />}
+                {t("Send invite")}
               </Button>
-            </div>
-            <div className="flex flex-wrap gap-2 mt-2">
-              <Button type="button" variant="ghost" size="sm" className="gap-1.5" disabled={busy} onClick={regenerate}>
-                <RefreshCw className="w-3.5 h-3.5" /> {t("Create new link")}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="text-destructive hover:text-destructive"
-                disabled={busy}
-                onClick={() => updateGroup({ join_link_active: false })}
-              >
-                {t("Turn off link")}
-              </Button>
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm text-muted-foreground">{t("The join link is off.")}</p>
-            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => updateGroup({ join_link_active: true })}>
-              {t("Turn link back on")}
-            </Button>
+            </form>
+            {notice && <p className="text-xs text-green-700 dark:text-green-400 mt-2">{notice}</p>}
+            {emailError && <p role="alert" className="text-sm text-destructive mt-2">{emailError}</p>}
           </div>
-        )}
-      </details>
+
+          {/* Shareable link */}
+          <details open={!group.join_link_active || undefined} className="group border-t border-border pt-4">
+            <summary className="flex items-center gap-1.5 text-sm font-medium cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+              <Link2 className="w-4 h-4 text-muted-foreground" /> {t("Shareable join link")}
+              <ChevronDown className="w-4 h-4 ms-auto text-muted-foreground transition-transform group-open:rotate-180" />
+            </summary>
+            <p className="text-xs text-muted-foreground mt-2 mb-2">
+              {t("Anyone with this link can ask to join, and you approve each request. Turning it off or replacing it does the same to the WhatsApp link and the QR code.")}
+            </p>
+
+            {group.join_link_active ? (
+              <>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <Input readOnly value={joinUrl} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
+                  <Button type="button" variant="outline" onClick={copyLink} className="gap-1.5 shrink-0">
+                    {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                    {copied ? t("Copied") : t("Copy")}
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  <Button type="button" variant="ghost" size="sm" className="gap-1.5" disabled={busy} onClick={regenerate}>
+                    <RefreshCw className="w-3.5 h-3.5" /> {t("Create new link")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive hover:text-destructive"
+                    disabled={busy}
+                    onClick={() => updateGroup({ join_link_active: false })}
+                  >
+                    {t("Turn off link")}
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm text-muted-foreground">{t("The join link is off.")}</p>
+                <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => updateGroup({ join_link_active: true })}>
+                  {t("Turn link back on")}
+                </Button>
+              </div>
+            )}
+          </details>
+        </>
+      )}
 
       {error && <p className="text-sm text-destructive">{error}</p>}
     </div>
