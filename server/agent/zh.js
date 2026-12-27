@@ -378,6 +378,7 @@ export const ZH = {
   'Hi{name}! 🤓': '你好{name}！🤓',
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "有什么可以帮你？可以借一本书、分享一本书，或者告诉我你读到第几页了。",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "有什么可以帮你？可以借一本书、分享一本书，或者告诉我你在读什么。",
+  "Want to use the website too? Text \"link\".": "也想用网站吗？发送\"链接\"。",
   "Got a book you'd lend? Text me its title.": "有愿意借出的书吗？把书名发给我。",
   "Text me the title of one book you'd lend and help the group grow.": "把一本你愿意借出的书的书名发给我，帮群组壮大起来。",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "群组刚刚起步。把一本你愿意借出的书的书名发给我，帮它壮大起来。",

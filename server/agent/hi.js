@@ -378,6 +378,7 @@ export const HI = {
   'Hi{name}! 🤓': 'नमस्ते{name}! 🤓',
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "मैं कैसे मदद करूँ? किताब उधार लीजिए, कोई किताब साझा कीजिए, या बताइए कि आप किस पेज पर हैं।",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "मैं कैसे मदद करूँ? किताब उधार लीजिए, कोई किताब साझा कीजिए, या बताइए कि आप क्या पढ़ रहे हैं।",
+  "Want to use the website too? Text \"link\".": "वेबसाइट भी इस्तेमाल करना चाहते हैं? \"लिंक\" लिखिए।",
   "Got a book you'd lend? Text me its title.": "क्या आपके पास कोई किताब है जो आप उधार देना चाहेंगे? मुझे उसका नाम लिखिए।",
   "Text me the title of one book you'd lend and help the group grow.": "मुझे एक ऐसी किताब का नाम लिखिए जो आप उधार देना चाहेंगे, और समूह को बढ़ने में मदद कीजिए।",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "समूह की अभी शुरुआत है। मुझे एक ऐसी किताब का नाम लिखिए जो आप उधार देना चाहेंगे, और इसे बढ़ने में मदद कीजिए।",

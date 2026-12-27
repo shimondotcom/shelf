@@ -1,8 +1,7 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import DeweyShelf from "@/components/landing/DeweyShelf";
 import LandingHeader from "@/components/landing/LandingHeader";
-import { SignInToo, TextDeweyButton } from "@/components/landing/TextDewey";
+import { TextDeweyButton } from "@/components/landing/TextDewey";
 import { Copyright, FooterLink } from "@/components/SiteFooter";
 import { signIn } from "@/lib/signIn";
 import { rich, t } from "@/i18n";
@@ -11,7 +10,6 @@ const SECOND_LINK = "min-touch inline-flex items-center px-2 text-foreground und
 
 // One screen: what Shelf is and one thing to do. Anything that needs explaining goes on /how.
 export default function Home() {
-  const [texted, setTexted] = useState(false);
   return (
     <div className="min-h-[100svh] bg-background flex flex-col">
       <LandingHeader />
@@ -24,11 +22,10 @@ export default function Home() {
         <p className="mt-4 max-w-lg text-lg md:text-xl text-muted-foreground leading-relaxed text-balance">
           {t("Lend and borrow with friends by texting Dewey, our librarian. No app to download.")}
         </p>
-        <TextDeweyButton className="mt-7 h-14 max-w-full px-6 min-[380px]:px-8 text-base min-[380px]:text-lg" onClick={() => setTexted(true)} />
-        {texted && <SignInToo className="mt-5" />}
+        <TextDeweyButton className="mt-7 h-14 max-w-full px-6 min-[380px]:px-8 text-base min-[380px]:text-lg" />
         <div className="mt-3 flex flex-wrap justify-center gap-x-3">
           <Link to="/how" className={SECOND_LINK}>{t("How it works")}</Link>
-          {!texted && <button onClick={signIn} className={SECOND_LINK}>{t("Sign up on the web")}</button>}
+          <button onClick={signIn} className={SECOND_LINK}>{t("Sign up on the web")}</button>
         </div>
       </main>
 

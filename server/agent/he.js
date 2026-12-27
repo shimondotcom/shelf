@@ -378,6 +378,7 @@ export const HE = {
   'Hi{name}! 🤓': 'היי{name}! 🤓',
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "איך אפשר לעזור? אפשר לשאול ספר, לשתף ספר, או לספר לי באיזה עמוד אתם.",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "איך אפשר לעזור? אפשר לשאול ספר, לשתף ספר, או לספר לי מה אתם קוראים.",
+  "Want to use the website too? Text \"link\".": "רוצים להשתמש גם באתר? כתבו \"קישור\".",
   "Got a book you'd lend? Text me its title.": "יש לכם ספר שתשמחו להשאיל? כתבו לי את שמו.",
   "Text me the title of one book you'd lend and help the group grow.": "כתבו לי שם של ספר אחד שתשמחו להשאיל, ועזרו לקבוצה לגדול.",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "הקבוצה רק בתחילת הדרך. כתבו לי שם של ספר אחד שתשמחו להשאיל, ועזרו לה לגדול.",

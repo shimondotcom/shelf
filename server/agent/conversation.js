@@ -46,6 +46,7 @@ import { NO, TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle,
 import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, nothingToHandOver, readHand, startHandover } from './handover.js';
 import { answerKnow, handleKnowButton, knowButton, readKnow } from './know.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
+import { SITE_GREETINGS } from '../../src/lib/dewey.js';
 import { readCommand, handleCommand, inviteNudge, waitlistReply } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
 import { AREA, NEAR_ME, forgetArea, handleArea, handleNearby, readArea } from './near.js';
@@ -536,7 +537,7 @@ async function handleImages(user, images, said, realDeps, state, lastRead, isbnA
   return handleReadingPhoto(user, asked, guess, match, deps, state, lastRead, seen.unreadable_count ? null : seen.image);
 }
 
-const WANTS_LINK = /^(link|web|website|site|login|log in|sign in|my shelf|shelf|open shelf)[.!?]*$/i;
+const WANTS_LINK = /^(קישור|לינק|link|web|website|site|login|log in|sign in|my shelf|shelf|open shelf)[.!?]*$/i;
 
 // "Hi Dewey" / "היי דיואי": a greeting, which gets the welcome rather than help.
 const HELP = /^(?:help|menu|\?+|what can you do|עזרה|תפריט|מה אתה יודע לעשות)[?.! ]*$/i;
@@ -607,6 +608,17 @@ const help = (lang, tasks) => [
 
 function scanLimitReply(user, limit) {
   return say(user.lang, "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.", { limit });
+}
+
+// The website's "Text Dewey" button types these, and only signed-out people see it. A member who
+// taps it may have wanted their shelf there, so he says how, at most once a week. Nobody new is
+// asked: it's one more thing to decide (Shimon, December 2026).
+const bare = (s) => String(s || '').replace(/[\s!.?🤓👋]+$/u, '').trim().toLowerCase();
+const FROM_SITE = new Set(SITE_GREETINGS.map(bare));
+const OFFER_EVERY = 7 * 24 * 60 * 60 * 1000;
+function offerWebsite(out, text, lang, at) {
+  if (!FROM_SITE.has(bare(text)) || at - (out.state.site_offered || 0) < OFFER_EVERY) return out;
+  return { ...out, state: { ...out.state, site_offered: at }, replies: addLine(out.replies, say(lang, 'Want to use the website too? Text "link".')) };
 }
 
 // After these he may ask, once, where someone is: nothing else is waiting for an answer.
@@ -934,7 +946,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (onReading) out = await handleReading(user, onReading, deps, state, lastRead);
   else if (doing) out = await doing();
   else if (command) out = await handleCommand(user, command, deps, state, { isNew });
-  else if (!isNew && state.updated_at && GREETING.test(said) && !state.pending?.length && !images.length && !wanted) out = await greetAgain(user, deps, state, longBreak(state.updated_at, deps.now?.().getTime()));
+  else if (!isNew && state.updated_at && GREETING.test(said) && !state.pending?.length && !images.length && !wanted) {
+    out = await greetAgain(user, deps, state, longBreak(state.updated_at, deps.now?.().getTime()));
+    if (deps.signInLink) out = offerWebsite(out, text, lang, now(deps));
+  }
   else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state: { ...state, reading: { ask: 'start' } }, kind: 'hello', replies: [welcome(lang)] };
   else if (images.length) {
     const quota = deps.usePhotoScans ? await deps.usePhotoScans(user, images.length) : { ok: true };

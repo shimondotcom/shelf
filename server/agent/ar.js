@@ -378,6 +378,7 @@ export const AR = {
   'Hi{name}! 🤓': 'مرحبًا{name}! 🤓',
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "كيف يمكنني المساعدة؟ استعر كتابًا، أو شارك كتابًا، أو أخبرني في أي صفحة أنت.",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "كيف يمكنني المساعدة؟ استعر كتابًا، أو شارك كتابًا، أو أخبرني ماذا تقرأ.",
+  "Want to use the website too? Text \"link\".": "هل تريد استخدام الموقع أيضًا؟ اكتب \"رابط\".",
   "Got a book you'd lend? Text me its title.": "هل لديك كتاب يمكنك إعارته؟ اكتب لي عنوانه.",
   "Text me the title of one book you'd lend and help the group grow.": "اكتب لي عنوان كتاب واحد يمكنك إعارته وساعد المجموعة على النمو.",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "المجموعة في بدايتها. اكتب لي عنوان كتاب واحد يمكنك إعارته وساعدها على النمو.",
