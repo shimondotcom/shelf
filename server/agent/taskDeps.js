@@ -1,7 +1,7 @@
 // Real implementations of what about.js and tasks.js need. Each change goes through the
 // function the website uses, as this person, so the same checks and messages apply.
 import { invokeFunction } from '../client.js';
-import { normEmail, publicName } from '../shared/groups.js';
+import { normEmail, publicEmail, publicName } from '../shared/groups.js';
 import { connectionsOf } from '../shared/invites.js';
 import { depositsEnabled, howKnown } from '../shared/deposits.js';
 import { roleIn, stillWaiting } from '../shared/handover.js';
@@ -31,18 +31,30 @@ export function taskDeps(db) {
     return book;
   };
 
-  // Friends and members of their groups, with addresses.
+  // Friends and members of their groups, with addresses. A friend added by address may have no
+  // name on the connection, but one on their account by now, or none at all. Friends see each
+  // other's address; a group member without a name is left out, so theirs is never shown.
   const people = async (user) => {
     const me = normEmail(user.email);
     const [friends, groups] = await Promise.all([connectionsOf(db, me), db.GroupMembership.filter({ user_email: me, status: 'active' })]);
     const members = groups.length ? await db.GroupMembership.filter({ group_id: { $in: groups.map((g) => g.group_id) }, status: 'active' }) : [];
+    const mine = friends.filter((c) => c.status === 'accepted');
+    const emails = [...new Set(mine.flatMap((c) => [c.email, normEmail(c.email)]))].filter(Boolean);
+    const accounts = new Map((emails.length ? await db.User.filter({ email: { $in: emails } }) : []).map((u) => [normEmail(u.email), publicName(u.full_name, '')]));
     const found = new Map();
-    for (const p of [...friends.filter((c) => c.status === 'accepted'), ...members.map((m) => ({ id: m.id, name: m.user_name, email: m.user_email }))]) {
-      const email = normEmail(p.email);
-      const name = publicName(p.name, '');
-      if (email && email !== me && name && !found.has(email)) found.set(email, { id: p.id, name, email });
+    for (const c of mine) {
+      const email = normEmail(c.email);
+      const name = publicName(c.name, '') || accounts.get(email) || '';
+      if (email && email !== me && !found.has(email)) found.set(email, { id: c.id, name, email, friend: true, joined: accounts.has(email) || !publicEmail(email) });
     }
-    return [...found.values()];
+    for (const m of members) {
+      const email = normEmail(m.user_email);
+      const name = publicName(m.user_name, '');
+      if (!email || email === me || !name) continue;
+      if (!found.has(email)) found.set(email, { id: m.id, name, email });
+      else if (!found.get(email).name) found.get(email).name = name;
+    }
+    return [...found.values()].filter((p) => p.name || publicEmail(p.email));
   };
 
   return {
@@ -134,7 +146,7 @@ export function taskDeps(db) {
 
     // Without email addresses: these end up in the saved conversation, and members never
     // get to see each other's (publicEmail).
-    contacts: async (user) => (await people(user)).map(({ id, name }) => ({ id, name })),
+    contacts: async (user) => (await people(user)).map(({ id, name, email, friend, joined }) => (friend ? { id, name, friend, joined, address: publicEmail(email) } : { id, name })),
 
     async doTask(user, kind, { book, to, date }) {
       const call = async (name, body) => (await invokeFunction(name, body, { actorEmail: user.email })).data || {};

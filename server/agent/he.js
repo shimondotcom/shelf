@@ -223,6 +223,9 @@ export const HE = {
   "{count} members": "{count} חברים",
   "you're an admin": "אתם מנהלים",
   "To see who's in one, ask me with its name.": "כדי לראות מי בקבוצה, שאלו אותי עם השם שלה.",
+  // tasks.js: a friend's name guessed
+  "Did you mean {name}?": "התכוונתם ל-{name}?",
+  "Mark {title} as lent to {name}, due back {date}? They're not on Shelf yet, so they'll get an email with an invitation.": "לסמן את {title} כמושאל ל-{name}, להחזרה עד {date}? אין שם עדיין חשבון ב-Shelf, אז יישלח מייל עם הזמנה.",
   // account.js
   "overdue since {date}": "באיחור מאז {date}",
   "{name} wants to borrow {title}.": "בקשה מ-{name}: להשאיל את {title}.",

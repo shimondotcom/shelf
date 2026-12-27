@@ -5,7 +5,7 @@ process.env.SUPABASE_URL ||= 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
 const { handleMessage } = await import('../server/agent/conversation.js');
-const { readTask, sameName } = await import('../server/agent/tasks.js');
+const { guessPeople, readTask, sameName } = await import('../server/agent/tasks.js');
 const { explain, facts } = await import('../server/agent/explain.js');
 const { extendButton, handleAlertReply } = await import('../server/agent/alerts.js');
 
@@ -19,7 +19,7 @@ const MINE = [
 const BORROWED = [{ id: 'x1', title: 'Ulysses', author: '', status: 'checked_out', who: 'Noa', due: '2027-01-05' }];
 const none = { intent: 'other', topic: '', title: '', author: '', group_name: '', person: '', until: '', days: 0 };
 
-function chat({ mine = MINE, borrowed = BORROWED, requests = [], extensions = [], result = {}, fails = null, state = {} } = {}) {
+function chat({ mine = MINE, borrowed = BORROWED, requests = [], extensions = [], result = {}, fails = null, state = {}, contacts = [{ id: 'c1', name: 'Dana Levi' }, { id: 'c2', name: 'Ari' }] } = {}) {
   let next = none;
   const done = [];
   const deps = {
@@ -39,7 +39,7 @@ function chat({ mine = MINE, borrowed = BORROWED, requests = [], extensions = []
     shelfTotals: async () => ({ books: 1, people: 1 }),
     openRequests: async () => requests,
     openExtensions: async () => extensions,
-    contacts: async () => [{ id: 'c1', name: 'Dana Levi' }, { id: 'c2', name: 'Ari' }],
+    contacts: async () => contacts,
     doTask: async (_u, kind, d) => { if (fails) throw Object.assign(new Error('x'), { status: fails }); done.push([kind, d.book.id, d.to?.id || d.to?.email || '', d.date || '']); return result; },
   };
   const say = async (text, meaning = none) => { next = meaning; return (await handleMessage({ user: { id: 'u', email: 'me@example.com' }, text }, deps)).replies[0]; };
@@ -63,6 +63,34 @@ test('lending asks for the book and the person when they are missing', async () 
   assert.match(await c.say('Tal tal@example.com'), /^Mark Homo Deus as lent to Tal, due back January 31\?/);
   await c.say('yes');
   assert.deepEqual(c.done, [['lend', 'b4', 'tal@example.com', '2027-01-31']]);
+});
+
+const FRIENDS = [
+  { id: 'c1', name: 'Dana Levi', friend: true, joined: true, address: 'dl@example.com' },
+  { id: 'c2', name: '', friend: true, joined: false, address: 'myron.s@example.com' },
+  { id: 'c3', name: 'Michael Stone', friend: true, joined: true, address: 'mstone@example.com' },
+  { id: 'c4', name: 'Miron Gal' }, // shares a group, so he's never a guess
+];
+
+test('a friend without a name is guessed from their address, and asked about first', async () => {
+  const c = chat({ contacts: FRIENDS });
+  assert.equal(await c.say('lend Sapiens to myron', { intent: 'lend', title: 'Sapiens', person: 'myron' }),
+    "Did you mean Myron (myron.s@example.com)?\nMark Sapiens as lent to Myron (myron.s@example.com), due back January 31? They're not on Shelf yet, so they'll get an email with an invitation.\nReply yes or no.");
+  assert.deepEqual(c.done, []);
+  // "No" is about the name, so he asks who.
+  assert.match(await c.say('no'), /^Who did you lend Sapiens to\?\n1\. Dana Levi\n2\. Michael Stone\n3\. Miron Gal\n4\. myron\.s@example\.com\n/);
+  assert.match(await c.say('Micheal'), /^Did you mean Michael Stone\?\nMark Sapiens .*I'll let them know\./);
+  await c.say('yes');
+  assert.deepEqual(c.done, [['lend', 'b3', 'c3', '2027-01-31']]);
+});
+
+test('no guess: he says so, and a guess is only ever a friend', async () => {
+  const c = chat({ contacts: FRIENDS });
+  assert.match(await c.say('lend Sapiens to Zebulon', { intent: 'lend', title: 'Sapiens', person: 'Zebulon' }), /^I don't see Zebulon among your friends on Shelf\.\nWho did you lend/);
+  assert.equal(await c.say('never mind'), "OK, I'll leave it as it is.");
+  const ids = (said) => guessPeople(said, FRIENDS).map((p) => p.id);
+  assert.deepEqual([ids('myron'), ids('Micheal'), ids('Stone'), ids('Dnaa Levi'), ids('Miron')], [['c2'], ['c3'], ['c3'], ['c1'], ['c2']]);
+  for (const t of ['Al', 'my', 'Sam', 'thanks', 'example']) assert.deepEqual(ids(t), [], t);
 });
 
 test('a borrow request says which book was handed over', async () => {

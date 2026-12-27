@@ -223,6 +223,9 @@ export const ES = {
   "{count} members": "{count} miembros",
   "you're an admin": "lo administras tú",
   "To see who's in one, ask me with its name.": "Para ver quién está en uno, pregúntame con su nombre.",
+  // tasks.js: a friend's name guessed
+  "Did you mean {name}?": "¿Te refieres a {name}?",
+  "Mark {title} as lent to {name}, due back {date}? They're not on Shelf yet, so they'll get an email with an invitation.": "¿Marco {title} como prestado a {name}, con devolución el {date}? Todavía no está en Shelf, así que recibirá un correo con una invitación.",
   // account.js
   "overdue since {date}": "con retraso desde el {date}",
   "{name} wants to borrow {title}.": "{name} quiere que le prestes {title}.",

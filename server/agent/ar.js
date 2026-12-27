@@ -223,6 +223,9 @@ export const AR = {
   "{count} members": "الأعضاء: {count}",
   "you're an admin": "أنت مشرف",
   "To see who's in one, ask me with its name.": "لمعرفة من في مجموعة، اسألني عنها باسمها.",
+  // tasks.js: a friend's name guessed
+  "Did you mean {name}?": "هل تقصد {name}؟",
+  "Mark {title} as lent to {name}, due back {date}? They're not on Shelf yet, so they'll get an email with an invitation.": "هل أسجّل {title} كمُعار إلى {name} حتى {date}؟ لا يوجد حساب على Shelf بعد، لذا ستصل رسالة بريد إلكتروني مع دعوة.",
   // account.js
   "overdue since {date}": "متأخر منذ {date}",
   "{name} wants to borrow {title}.": "طلب من {name}: استعارة {title}.",

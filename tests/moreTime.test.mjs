@@ -101,9 +101,9 @@ test('a reminder reaches the borrower', async () => {
   assert.deepEqual(await deps.doTask(owner, 'remind', { book: { id: 'b1' } }), { sent: false });
 });
 
-test("the people to choose from come without their addresses", async () => {
+test("the people to choose from never come with a WhatsApp-only address", async () => {
   seed();
-  assert.deepEqual(await deps.contacts(owner), [{ id: 'c1', name: 'Tal' }]);
+  assert.deepEqual(await deps.contacts(owner), [{ id: 'c1', name: 'Tal', friend: true, joined: true, address: '' }]);
   await deps.doTask(owner, 'lend', { book: { id: 'b2' }, to: { id: 'c1', name: 'Tal' }, date: '2027-02-01' });
   assert.equal(tables.books[1].borrower_email, 'wa-1@phone.shelf.is');
   assert.equal(tables.books[1].due_date, '2027-02-01');

@@ -223,6 +223,9 @@ export const ZH = {
   "{count} members": "{count} 位成员",
   "you're an admin": "你是管理员",
   "To see who's in one, ask me with its name.": "想知道某个群组里有谁，带上它的名字问我。",
+  // tasks.js: a friend's name guessed
+  "Did you mean {name}?": "你是指 {name} 吗？",
+  "Mark {title} as lent to {name}, due back {date}? They're not on Shelf yet, so they'll get an email with an invitation.": "把《{title}》标记为借给 {name}，{date}前归还，对吗？对方还没有加入 Shelf，会收到一封附有邀请的邮件。",
   // account.js
   "overdue since {date}": "自{date}起已逾期",
   "{name} wants to borrow {title}.": "{name}想借《{title}》。",

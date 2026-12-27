@@ -19,7 +19,8 @@
 //   myBooks(user), borrowedBooks(user)   as in about.js, with id, borrower / owner
 //   openRequests(user)  -> [{ id, book_id, title, name, status, due }] pending or approved, for my books
 //   openExtensions(user) -> [{ id, book_id, title, name, due }] people waiting for more time; due is the date they asked for
-//   contacts(user)      -> [{ name, email }] friends and members of my groups
+//   contacts(user)      -> [{ id, name, friend, joined, address }] friends and members of my groups;
+//                          only a friend has an address, and may have no name
 //   doTask(user, kind, { book, to, date }) -> { ok } or { sent: false } etc.; throws when it can't
 
 import { emailKit } from '../shared/emailLanguage.js';
@@ -52,6 +53,40 @@ export function sameName(said, name) {
   const [x, y] = [a.split(/\s+/), b.split(/\s+/)];
   return x[0] === y[0] && (x.length === 1 || y.length === 1 || y[1].startsWith(x[1]) || x[1].startsWith(y[1]));
 }
+
+// How many letters differ, counting two swapped ones as one.
+function letters(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+const nearly = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && letters(a, b) <= (Math.min(a.length, b.length) >= 7 ? 2 : 1));
+
+// Who they may mean when no name fits: a friend's address ("myron" is myron@…), last name, or a
+// misspelled name. Always asked first ("Did you mean Myron?"), and only ever a friend of theirs.
+export function guessPeople(said, people) {
+  const words = low(said).split(/\s+/).filter(Boolean);
+  const all = words.join('');
+  if (all.length < 3) return [];
+  const friends = people.filter((p) => p.friend);
+  const byAddress = friends.filter((p) => {
+    const local = low(p.address).split('@')[0].split('+')[0];
+    const parts = local.split(/[._\-\d]+/).filter(Boolean);
+    return words.every((w) => w.length > 1 && parts.some((x) => nearly(w, x))) || local.replace(/[._\-\d]/g, '').startsWith(all);
+  });
+  const named = friends.filter((p) => { const n = low(p.name).split(/\s+/).filter(Boolean); return n.length && words.every((w) => n.some((x) => nearly(w, x))); });
+  return [...new Set([...byAddress, ...named])];
+}
+// What a friend is called in a list, and once chosen: "Myron (myron@example.com)" when they have
+// no name, by what the person called them.
+const label = (p) => p.name || p.address || p.email;
+const called = (p, said) => (p.name || !p.address || !said || low(said).includes('@') ? p : { ...p, name: said.trim().replace(/^\p{Ll}/u, (c) => c.toUpperCase()), label: `${said.trim().replace(/^\p{Ll}/u, (c) => c.toUpperCase())} (${p.address})` });
 
 const sameTitle = (a, b) => low(a) === low(b) || low(short(a)) === low(short(b));
 export const byTitle = (title, books) => {
@@ -164,10 +199,14 @@ async function withBook(user, asked, book, deps, state, today = deps.today?.() |
   const people = await deps.contacts(user);
   const named = asked.person ? people.filter((p) => sameName(asked.person, p.name)) : [];
   if (named.length === 1) return confirm(user, asked, book, named[0], state, today);
-  const options = (named.length ? named : people).slice(0, PAGE);
-  return out(state, { step: 'person', asked, book, people: options }, lines(
+  const guesses = asked.person && !named.length ? guessPeople(asked.person, people) : [];
+  if (guesses.length === 1) return confirm(user, { ...asked, guessed: true }, book, called(guesses[0], asked.person), state, today);
+  // Friends without a name come last, so the list starts with people they'll recognise.
+  const options = (named.length ? named : guesses.length ? guesses : [...people.filter((p) => p.name), ...people.filter((p) => !p.name)]).slice(0, PAGE);
+  return out(state, { step: 'person', asked, book, people: options, others: people.filter((p) => !options.includes(p)) }, lines(
+    asked.person && !named.length && !guesses.length ? say(lang, "I don't see {name} among your friends on Shelf.", { name: asked.person }) : '',
     say(lang, 'Who did you lend {title} to?', { title: short(book.title) }),
-    options.length ? numbered(options.map((p) => p.name)) : '',
+    options.length ? numbered(options.map(label)) : '',
     options.length ? say(lang, "Reply with a number, or with their email address if they aren't on the list.") : say(lang, 'Reply with their email address.'),
   ));
 }
@@ -179,11 +218,13 @@ function confirm(user, asked, book, to, state, today) {
   const iso = more ? String(book.due).slice(0, 10) : DATED.has(kind) ? dateFor(kind, asked, book, today) : '';
   const vars = {
     title: short(book.title),
-    name: say(lang, (to ? to.name || to.email : book.who) || 'A member'),
+    name: say(lang, (to ? to.label || label(to) : book.who) || 'A member'),
     date: iso && emailKit(lang).formatDate(iso, { day: 'numeric', month: 'long', timeZone: 'UTC' }),
   };
   const question = {
-    lend: () => say(lang, "Mark {title} as lent to {name}, due back {date}? I'll let them know.", vars),
+    lend: () => `${asked.guessed ? `${say(lang, 'Did you mean {name}?', vars)}\n` : ''}${to?.friend && !to.joined
+      ? say(lang, "Mark {title} as lent to {name}, due back {date}? They're not on Shelf yet, so they'll get an email with an invitation.", vars)
+      : say(lang, "Mark {title} as lent to {name}, due back {date}? I'll let them know.", vars)}`,
     got_back: () => say(lang, 'Mark {title} as back from {name}?', vars),
     gave_back: () => say(lang, 'Mark {title} as returned to {name}?', vars),
     give_time: () => say(lang, "Give {name} until {date} to return {title}? I'll let them know.", vars),
@@ -212,8 +253,11 @@ export function readTask(text, task) {
   if (task.step === 'person') {
     const email = t.match(EMAIL)?.[0];
     if (email) return { item: { name: t.replace(email, '').replace(/[<>(),;:]/g, ' ').replace(/\s+/g, ' ').trim() || task.asked.person || '', email: email.toLowerCase() } };
-    const hits = listed.filter((p) => sameName(t, p.name));
-    return hits.length === 1 ? { item: hits[0] } : null;
+    const all = [...listed, ...(task.others || [])];
+    const hits = [listed, all].map((l) => l.filter((p) => sameName(t, p.name))).find((l) => l.length) || [];
+    if (hits.length === 1) return { item: hits[0] };
+    // Several, or a guess: asked again with what they said.
+    return hits.length || guessPeople(t, all).length ? { person: t } : null;
   }
   if (task.step === 'pick') {
     const titled = byTitle(t, listed);
@@ -227,6 +271,9 @@ export async function answerTask(user, answer, deps, before) {
   const { lang } = user;
   const { task } = before;
   const state = { ...before, task: null };
+  // "No" to "did you mean Myron?" is about the name, not the loan.
+  if (answer.no && task.asked?.guessed) return withBook(user, { ...task.asked, guessed: false, person: '' }, task.book, deps, state);
+  if (answer.person) return withBook(user, { ...task.asked, person: answer.person }, task.book, deps, state);
   if (answer.no) return out(state, null, say(lang, "OK, I'll leave it as it is."));
   if (answer.title) return startTask(user, { ...task.asked, title: answer.title }, deps, state);
   if (task.step === 'answer') return answerItem(user, task.item, !!answer.yes, deps, state);
