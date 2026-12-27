@@ -1,10 +1,14 @@
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import DeweyQr from "@/components/landing/DeweyQr";
 import { Button } from "@/components/ui/button";
 import { lang, t } from "@/i18n";
 import { DEWEY_PHONE, deweyChatUrl } from "@/lib/dewey";
+import { useAuth } from "@/lib/AuthContext";
 import { cn } from "@/lib/utils";
+import { rememberNext, signInUrl, signsInByLink } from "@/lib/whatsappSignIn";
 
 // Dewey's side is worded like his real replies (server/agent/), in every language.
 const CHAT = [
@@ -46,7 +50,34 @@ export function TextDeweyButton({ className, ...props }) {
   );
 }
 
+// Texting Dewey doesn't sign this browser in, and we can't tell a member from someone new,
+// so whoever comes back to the page after opening the chat is asked if they want that too.
+export function SignInToo({ className }) {
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const card = useRef(null);
+  // On a small phone it would open below the edge of the screen.
+  useEffect(() => { card.current?.scrollIntoView({ block: "nearest" }); }, []);
+  if (isAuthenticated) return null;
+
+  const start = (e) => {
+    if (signsInByLink()) rememberNext("/dashboard"); // the link itself opens WhatsApp
+    else e.preventDefault();
+    navigate("/login?with=whatsapp");
+  };
+
+  return (
+    <div ref={card} role="status" className={cn("scroll-mb-4 w-fit max-w-full rounded-2xl border border-border bg-card px-5 py-4 text-center", className)}>
+      <p className="font-medium">{t("Want to use Shelf on the website too?")}</p>
+      <Button variant="outline" className="mt-3 h-11 rounded-full px-5" asChild>
+        <a href={signInUrl()} target="_blank" rel="noopener noreferrer" onClick={start}>{t("Sign in with WhatsApp")}</a>
+      </Button>
+    </div>
+  );
+}
+
 export default function TextDewey() {
+  const [texted, setTexted] = useState(false);
   return (
     <section id="dewey" className="scroll-mt-20 max-w-6xl mx-auto safe-x py-20 md:py-28 grid grid-cols-[minmax(0,1fr)] md:grid-cols-2 gap-12 md:gap-16 items-center">
       <div>
@@ -64,8 +95,9 @@ export default function TextDewey() {
           <DeweyQr label={t("QR code that opens a WhatsApp chat with Dewey")} className="hidden lg:block w-32 h-32 shrink-0 rounded-xl border border-border" />
           <div>
             <p className="hidden lg:block mb-3 font-medium">{t("Scan with your phone, or")}</p>
-            <TextDeweyButton />
+            <TextDeweyButton onClick={() => setTexted(true)} />
             <p className="mt-3 text-sm text-muted-foreground"><bdi dir="ltr">{DEWEY_PHONE}</bdi></p>
+            {texted && <SignInToo className="mt-4" />}
           </div>
         </div>
       </div>

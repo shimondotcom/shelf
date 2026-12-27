@@ -9,8 +9,14 @@ const NEXT_MS = 30 * 60 * 1000;
 
 // Opens the chat with Dewey with the message typed in. Dewey reads it in every language
 // (server/agent/signin.js). With a request he answers with digits, without one with a link.
+// t() adds invisible characters to Hebrew, which would hide the words from him.
 export const signInUrl = (request) =>
-  `https://wa.me/${DEWEY_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent(t("Sign in to Shelf") + (request ? `: ${request}` : ""))}`;
+  `https://wa.me/${DEWEY_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent(t("Sign in to Shelf").replace(/[\u2060-\u2069]/g, "") + (request ? `: ${request}` : ""))}`;
+
+// Shelf added to an iPhone's home screen keeps its own sign-in, and a link from WhatsApp
+// opens in the browser instead, so there the code is the one that works.
+export const signsInByLink = () =>
+  window.matchMedia("(max-width: 767px)").matches && !window.matchMedia("(display-mode: standalone)").matches;
 
 // Kept for this tab, so going to WhatsApp and back doesn't start over.
 export async function currentRequest() {

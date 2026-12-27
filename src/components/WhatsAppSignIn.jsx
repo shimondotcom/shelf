@@ -13,11 +13,6 @@ import { t, tServer } from "@/i18n";
 
 const BIG = "w-full h-12 rounded-xl text-[15px]";
 
-// Shelf added to an iPhone's home screen keeps its own sign-in, and a link from WhatsApp
-// opens in the browser instead, so there the code is the one that works.
-export const signsInByLink = () =>
-  window.matchMedia("(max-width: 767px)").matches && !window.matchMedia("(display-mode: standalone)").matches;
-
 const Back = ({ onClick }) => (
   <button type="button" className="text-sm text-muted-foreground hover:text-foreground min-h-[44px]" onClick={onClick}>
     {t("← Other ways to sign in")}

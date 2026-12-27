@@ -727,6 +727,7 @@ export const messages = {
   "Lend and borrow with friends by texting Dewey, our librarian. No app to download.": "给我们的图书管理员 Dewey 发消息，就能和朋友互相借书。无需下载应用。",
   "Your friends' books, <0>one tap away.</0>": "朋友的书，<0>一点即得。</0>",
   "Sign up on the web": "在网站上注册",
+  "Want to use Shelf on the website too?": "也想在网站上使用 Shelf 吗？",
   "Good questions, short answers": "好问题，短回答",
   "Welcome to Shelf": "欢迎来到 Shelf",
   "Check your email": "查看你的邮箱",

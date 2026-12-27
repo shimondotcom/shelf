@@ -111,6 +111,25 @@ for (const lang of ['en', 'he', 'ar', 'es', 'fr', 'de', 'hi', 'pt', 'zh']) {
   });
 }
 
+test('a number that texted Dewey just before signing in still counts as new', async () => {
+  const signIn = { request: null, words: 'Sign in to Shelf' };
+  const user = (minutes, email = 'wa-1@phone.shelf.is') => ({ id: 'x', email, created_date: new Date(Date.now() - minutes * 60_000).toISOString() });
+  const recent = await answerSignIn({ user: user(5), isNew: false, signIn }, deps);
+  assert.match(recent, /connect-whatsapp\?again=1/);
+  assert.doesNotMatch(recent, /I'm Dewey/); // he already said hello
+  assert.doesNotMatch(await answerSignIn({ user: user(90), isNew: false, signIn }, deps), /connect-whatsapp/);
+  assert.doesNotMatch(await answerSignIn({ user: user(5, 'ann@example.com'), isNew: false, signIn }, deps), /connect-whatsapp/);
+
+  const asked = [];
+  const computer = { ...deps, answerRequest: async ({ isNew }) => { asked.push(isNew); return '123456'; } };
+  for (const minutes of [5, 90]) await answerSignIn({ user: user(minutes), isNew: false, signIn: { ...signIn, request: requestOf('a') } }, computer);
+  assert.deepEqual(asked, [true, false]);
+});
+
+test('the invisible characters the site puts in Hebrew do not hide the message', () => {
+  assert.deepEqual(readSignIn('התחברות ל-\u2060Shelf'), { request: null, words: 'התחברות ל-Shelf' });
+});
+
 test('ordinary messages are left to the conversation', () => {
   for (const text of ['link', 'hi dewey', 'anyone have Login?', '']) assert.equal(readSignIn(text), null);
 });

@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { Loader2, MailCheck, MessageCircle } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
-import { signsInByLink, WhatsAppCodeStep, WhatsAppLinkStep } from "@/components/WhatsAppSignIn";
+import { WhatsAppCodeStep, WhatsAppLinkStep } from "@/components/WhatsAppSignIn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/api/client";
 import { afterSignIn, connectUrl } from "@/lib/whatsappLink";
-import { rememberNext, signInUrl } from "@/lib/whatsappSignIn";
+import { rememberNext, signInUrl, signsInByLink } from "@/lib/whatsappSignIn";
 import { lang, rich, t, tServer } from "@/i18n";
 
 // Sign in: with WhatsApp (WhatsAppSignIn.jsx), with Google, or with a 6-digit code by email.
@@ -22,10 +22,16 @@ function safeNext() {
   }
 }
 
+// ?with=whatsapp: they already chose WhatsApp, on the page they came from (SignInToo).
+const firstStep = () => {
+  if (new URLSearchParams(window.location.search).get("with") !== "whatsapp") return "email";
+  return signsInByLink() ? "wa_link" : "wa_code";
+};
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [step, setStep] = useState("email"); // email | code | wa_link | wa_code
+  const [step, setStep] = useState(firstStep); // email | code | wa_link | wa_code
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const wanted = safeNext();
