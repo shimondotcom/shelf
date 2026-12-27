@@ -16,6 +16,7 @@ export const LANGUAGE = {
 export const facts = () => `
 - Shelf (shelf.is) helps friends and groups lend each other paper books. It isn't for e-books, and nobody pays to borrow.
 - Getting started: text Dewey on WhatsApp, and the number becomes the account. No app and no password. shelf.is works in a browser too; texting "link" gets a sign-in link, and the sign-in page has "Continue with WhatsApp" beside Google and email.
+- Signing out on another device (a shared or public computer, a lost phone): on the website, Profile, "Other devices", "Sign out" ends every sign-in except the one being used.
 - Adding books: lay up to 10 books flat, front covers or backs showing, and send Dewey a photo. Backs are the most exact, because the barcode says which edition it is. Or just text him a title, like "add Dune to my shelf". On the website people can also scan barcodes or search by title.
 - Your shelf: everyone has one, at home, from the start. There's nothing to create or set up: the first book goes straight on it. Someone who keeps books in a second place can add it on the website (My shelf, the three dots, "Add another location").
 - Who sees your books: people you're connected with as friends, and members of lending groups you're in. You can also share a link to a shelf. You can keep any book to yourself, and then nobody else sees it.

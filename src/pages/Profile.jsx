@@ -52,6 +52,7 @@ export default function Profile() {
             <GroupSharingRow />
             <LanguageRow />
             <PlanRow />
+            <OtherDevicesRow />
           </SettingsCard>
         </div>
         <DeleteAccount />
@@ -116,6 +117,43 @@ function LanguageRow() {
         options={LANGUAGES.map(({ code, name }) => ({ value: code, label: name }))}
         triggerClassName="w-auto gap-2 text-sm"
       />
+    </SettingRow>
+  );
+}
+
+// For someone who forgot to sign out on a computer that isn't theirs.
+function OtherDevicesRow() {
+  const [state, setState] = useState("idle"); // idle, working, done
+  const [error, setError] = useState("");
+
+  const signOutElsewhere = async () => {
+    setState("working");
+    setError("");
+    try {
+      await api.auth.signOutElsewhere();
+      setState("done");
+    } catch (e) {
+      console.error("Could not sign out the other devices", e);
+      setError(t("Something went wrong. Please try again."));
+      setState("idle");
+    }
+  };
+
+  return (
+    <SettingRow
+      title={t("Other devices")}
+      note={
+        <span role="status">
+          {state === "done"
+            ? t("Done. You're signed out everywhere except here. A page left open somewhere can stay visible for up to an hour.")
+            : t("Forgot to sign out on another computer? This signs you out everywhere except here.")}
+        </span>
+      }
+      error={error}
+    >
+      <Button variant="outline" size="sm" onClick={signOutElsewhere} disabled={state !== "idle"}>
+        {state === "done" ? t("Signed out") : t("Sign out")}
+      </Button>
     </SettingRow>
   );
 }
