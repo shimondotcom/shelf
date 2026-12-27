@@ -94,7 +94,11 @@ const as = async (actorEmail, name, body = {}) => (await invokeFunction(name, bo
 const PRIVATE = ['DOOR-CODE', 'PLACE-', 'PHONE-', '+97250', '+972509998877', '32.080', '34.780', 'HIDDEN-BOOK', 'READING-noa', '4242', '4.375', 'JOIN-SECRET', 'INVITE-SECRET', 'GUEST-SECRET',
   'REVIEW-TEXT', 'WAITER', 'NOTICE-', 'CHAT-', 'WISH-', 'CODEnoa', 'CODEdana', 'Borrower-Dana', 'AREA-'];
 const OTHERS = ['asker', 'invited', 'waiting', 'guest'].map((n) => `${n}@example.com`);
-const leaks = (answer, words) => words.filter((w) => JSON.stringify(answer ?? null).includes(w));
+// Without the times of day, or 12:00:34.780Z would look like Noa's longitude.
+const leaks = (answer, words) => {
+  const text = JSON.stringify(answer ?? null).replace(/T\d\d:\d\d:\d\d\.\d{3}Z/g, 'T');
+  return words.filter((w) => text.includes(w));
+};
 
 // Every id there is, under every name a function might take it by.
 const IDS = { book_id: 'b1', group_id: 'g1', membership_id: 'm1', member_id: 'm1', request_id: 'r1', lending_request_id: 'r1', library_id: 'l1', user_id: 'noa', connection_id: 'c1', deposit_id: 'd1', lending_history_id: 'h2', invitation_id: 'i1', notification_id: 'n1', waitlist_id: 'w1', guest_loan_id: 'gl', username: 'noa', slug: 'home', rating: 5, due_date: '2027-03-01', requested_due_date: '2027-03-01' };
