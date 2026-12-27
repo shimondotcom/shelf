@@ -1128,6 +1128,8 @@ export const messages = {
   "{email} hasn't joined Shelf yet.": "{email} 还没加入 Shelf。",
   "Not on Shelf yet": "还没加入 Shelf",
   "We couldn't email them. Send them your link instead.": "邮件发送失败。请改为发送你的链接。",
+  "Already in the group": "已在群组中",
+  "None of your friends on Shelf has this email. You can invite them by email below.": "你在 Shelf 上的朋友都没有用这个邮箱。你可以在下面通过邮件邀请。",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.

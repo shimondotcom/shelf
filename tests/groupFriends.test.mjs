@@ -68,10 +68,14 @@ beforeEach(() => {
   });
 });
 
-test('lists friends on Shelf who are not in the group, without addresses', async () => {
+test('lists friends on Shelf who are not in the group, never with a phone address', async () => {
   const friends = await listed();
   assert.deepEqual(friends.map((f) => [f.id, f.name, f.invited]), [['c1', 'Dana', false], ['c2', 'Omer', false]]);
-  assert.doesNotMatch(JSON.stringify(friends), /@/);
+  assert.deepEqual(friends.map((f) => f.email || ''), [DANA, '']);
+  const { in_group } = await as(NOA, 'getFriendsToInvite');
+  assert.deepEqual(in_group.map((f) => [f.id, f.name, f.email]), [['c3', 'Ina', 'in@example.com']]);
+  await assert.rejects(as(NOA, 'inviteToGroup', { email: 'In@example.com' }), { status: 409 });
+  assert.equal(emails.length, 0);
   await assert.rejects(as('in@example.com', 'getFriendsToInvite'), { status: 403 });
 });
 

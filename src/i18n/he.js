@@ -1289,6 +1289,8 @@ export const messages = {
   "{email} hasn't joined Shelf yet.": "{email} עדיין לא ב-Shelf.",
   "Not on Shelf yet": "עדיין לא ב-Shelf",
   "We couldn't email them. Send them your link instead.": "לא הצלחנו לשלוח אימייל. אפשר לשלוח את הקישור שלכם במקום.",
+  "Already in the group": "כבר בקבוצה",
+  "None of your friends on Shelf has this email. You can invite them by email below.": "לאף אחד מהחברים שלכם ב-Shelf אין את האימייל הזה. אפשר להזמין באימייל למטה.",
 };
 
 // Sentences written by the server (notifications, errors), translated when shown.
