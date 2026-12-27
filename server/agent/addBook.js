@@ -1,0 +1,76 @@
+// A book for their shelf, by its title: "Dune", after "Text me the title of one book you'd
+// lend", or "add Dune to my shelf" any time. New people are asked for one title instead of a
+// photo, because a title is less work (Shimon, December 2026).
+//
+//   state.lend_ask -> { until }: he asked, so a title on its own is a book of theirs
+//   state.more_tip -> once the first is in, he says a photo adds many at once
+import { cleanAuthor, compose, findOnShelf, norm, pickMatch, shelfCount, tidy } from './conversation.js';
+import { handleFind } from './find.js';
+import { warm } from './cheer.js';
+import { say } from './lang.js';
+
+const HOUR = 3600000;
+const WEEK = 7 * 24 * HOUR; // as long as the link to the books
+const MOST = 10;
+
+export const LEND_ASK = "Got a book you'd lend? Text me its title.";
+export const askForTitle = (lang) => say(lang, LEND_ASK);
+export const askingTitle = (now = Date.now()) => ({ lend_ask: { until: now + WEEK }, more_tip: true });
+// Answers that leave his question open. After a book they may send the next title.
+const OPEN = ['explain', 'chat', 'thanks', 'hello', 'area', 'language', 'help'];
+export const stillAsking = (ask, kind, now) => (OPEN.includes(kind) ? ask : ['add_book', 'confirm'].includes(kind) ? { until: now + HOUR } : null);
+
+const short = (t) => String(t).split(':')[0].trim();
+
+export const readTitle = (text) => {
+  const said = String(text || '').trim().replace(/[.!]+$/, '').replace(/^["“'‘״]+|["”'’״]+$/g, '').trim();
+  const by = said.match(/^(.+?)\s+(?:by|מאת)\s+(.+)$/i);
+  return by ? { title: by[1].trim(), author: by[2].trim() } : { title: said, author: '' };
+};
+
+// Only their title to go by: several books with it by different people means asking which.
+function unclear(asked, match, found) {
+  if (match.doubtful) return true;
+  const same = (t) => norm(t) === norm(asked.title);
+  if (!same(match.title)) return true;
+  if (asked.author) return false;
+  const writer = (b) => cleanAuthor(tidy(b).author).toLowerCase().split(' ').pop();
+  return [found, ...(found.matches || [])].some((b) => b.title && same(tidy(b).title) && writer(b) && match.author && writer(b) !== writer(match));
+}
+
+// books: [{ title, author }]. alone: only a title, so it could also be one they'd like to borrow.
+export async function handleAdd(user, books, deps, state, { alone = false } = {}) {
+  const { lang } = user;
+  const asked = books.filter((b) => b.title?.trim()).slice(0, MOST).map((b) => ({ title: b.title.trim().slice(0, 200), author: String(b.author || '').trim().slice(0, 200) }));
+  const [existing, theirs] = await Promise.all([
+    deps.existingBooks ? deps.existingBooks(user) : [],
+    alone && asked.length === 1 && deps.findBooks ? handleFind(user, asked[0], { findBooks: deps.findBooks }, state).catch((e) => { console.error('agent add', e.message); return null; }) : null,
+  ]);
+  // A friend has it, so they may have picked it from the list to borrow.
+  if (['find_free', 'find_lent'].includes(theirs?.kind) && !findOnShelf(asked[0], existing)) {
+    return { ...theirs, replies: [`${theirs.replies[0]}\n\n${say(lang, 'If you have your own copy to lend, text "add" and the title.')}`] };
+  }
+  const found = await deps.lookup(asked, user);
+  const sure = [];
+  const pending = [];
+  const dupes = [];
+  asked.forEach((b, i) => {
+    const hit = pickMatch(b, found[i]);
+    const match = hit && { ...hit, added_via: 'agent_text' };
+    const mine = findOnShelf(b, existing) || (match && findOnShelf(match, existing));
+    if (mine) dupes.push(mine);
+    else if (match && !unclear(b, match, found[i])) {
+      if (!findOnShelf(match, sure)) sure.push(match);
+    } else pending.push({ guess: b, match, typed: true }); // typed: a yes adds it even when no catalogue has it
+  });
+  if (deps.coverFor) await Promise.all(sure.filter((b) => !b.cover_image).map(async (b) => { b.cover_image = await deps.coverFor(user, b, null) || undefined; }));
+  const { added, failed } = sure.length ? await deps.addBooks(user, sure) : { added: [], failed: [] };
+
+  const parts = [];
+  if (added.length) parts.push(warm(lang, say(lang, '✓ Added {titles}.', { titles: added.map((b) => short(b.title)).join(', ') }), added.length > 1 ? 'added_many' : 'added', added[0].title));
+  for (const b of dupes) parts.push(say(lang, '{title} is already on your shelf.', { title: short(b.title) }));
+  if (failed.length) parts.push(say(lang, "Sorry, that didn't work. Try again in a minute."));
+  const owned = existing.length + added.length;
+  if (added.length && !pending.length) parts[0] += ` ${shelfCount(lang, owned)}`;
+  return { kind: 'add_book', state: { ...state, pending, recent_dupes: [] }, replies: compose([parts.join('\n')], pending, lang), added: added.length, owned };
+}

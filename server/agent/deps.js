@@ -85,7 +85,7 @@ function toBookData(libraryId, b) {
     isbn: b.isbn13 || b.isbn10 || undefined,
     status: 'available',
     qr_code_id: `shelf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    added_via: 'agent_photo',
+    added_via: b.added_via || 'agent_photo',
     needs_isbn: b.needs_isbn || undefined,
   };
   return data;

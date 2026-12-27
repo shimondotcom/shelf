@@ -110,7 +110,7 @@ test('a friend link connects a new person and links to every book', async () => 
   assert.match(r[0], /all 6 books you can borrow from Sam: https:\/\/shelf\.is\/s\/\w{12}\n/);
   assert.doesNotMatch(r[0], /1\. |more/);
   assert.equal(r.length, 1);
-  assert.match(r[0], /The link is just for you\.\n\nGot books to share\? Send me a photo of them\.$/);
+  assert.match(r[0], /Tap one to ask for it\. The link is just for you\.\n\nGot a book you'd lend\? Text me its title\.$/);
   assert.equal(db.Connection.rows.length, 1);
   assert.equal(db.Notification.rows[0].recipient_email, 'sam@x.com');
   assert.match((await say('dana', 'Sam 5'))[0], /Sam has Sam 5\. Want me to ask/); // a bare title
@@ -181,7 +181,7 @@ test('a friend with no books yet: no link', async () => {
   const { db, say } = world();
   db.Book.rows.length = 0;
   const r = await say('dana', 'Join SAMSAM22', { isNew: true });
-  assert.match(r[0], /Sam hasn't added any books yet[^]*\n\nGot books to share\?/);
+  assert.match(r[0], /Sam hasn't added any books yet[^]*\n\nGot a book you'd lend\?/);
   assert.doesNotMatch(r[0], /https?:/);
 });
 
@@ -247,7 +247,7 @@ test('the person whose link it was can remove whoever used it', async () => {
 test('a group link joins only the group, without making friends or showing phone numbers', async () => {
   const { db, say } = world();
   const r = await say('dana', 'Join GRPGRP33', { isNew: true });
-  assert.match(r[0], /\n\nThe group is just getting started\. Send me one photo of 5 of your books and help it grow\.$/);
+  assert.match(r[0], /\n\nThe group is just getting started\. Text me the title of one book you'd lend and help it grow\.$/);
   assert.match(r[0], /You're in Tuesday Club, with 3 members/);
   assert.match(r[0], /all 7 books you can borrow: https:/);
   assert.match((await say('dana', 'books'))[0], /1\. Sam 6 \(Sam, Tuesday Club\)\n2\. Ari 1 \(Ari, Tuesday Club\)/); // owners take turns
@@ -276,14 +276,14 @@ test('after an invite link, a photo is books to share, also after asking for one
 test('an empty group asks for their books too; someone with books is not asked', async () => {
   const { db, say, deps } = world();
   db.Book.rows.length = 0;
-  assert.match((await say('dana', 'Join GRPGRP33', { isNew: true }))[0], /you can be the first\.\n\nSend me one photo of 5 of your books and get the group started\.$/);
+  assert.match((await say('dana', 'Join GRPGRP33', { isNew: true }))[0], /you can be the first\.\n\nText me the title of one book you'd lend and get the group started\.$/);
   await say('dana', 'leave tuesday club');
   deps.existingBooks = async () => [{ title: 'Dune' }];
   assert.doesNotMatch((await say('dana', 'Join GRPGRP33'))[0], /5 of your books/);
   await say('dana', 'leave tuesday club');
   deps.existingBooks = async () => [];
   for (let i = 0; i < 12; i++) db.Book.rows.push({ id: `n${i}`, title: `New ${i}`, status: 'available', owner_email: 'sam@x.com', created_date: 'x' });
-  assert.match((await say('dana', 'Join GRPGRP33'))[0], /all 12 books you can borrow[^]*\n\nSend me one photo of 5 of your books and help the group grow\.$/);
+  assert.match((await say('dana', 'Join GRPGRP33'))[0], /all 12 books you can borrow[^]*\n\nText me the title of one book you'd lend and help the group grow\.$/);
 });
 
 test('links that must not work', async () => {

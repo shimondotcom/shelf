@@ -1,0 +1,114 @@
+// "Got a book you'd lend? Text me its title.": what new people answer (server/agent/addBook.js).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { handleMessage } from '../server/agent/conversation.js';
+import { askingTitle, LEND_ASK } from '../server/agent/addBook.js';
+import { classifyMessage } from '../server/agent/interpret.js';
+
+const CATALOGUE = [
+  { title: 'Dune', author: 'Frank Herbert' },
+  { title: 'Piranesi', author: 'Susanna Clarke' },
+  { title: 'Dreams', author: 'Jane Doe' }, { title: 'Dreams', author: 'Omer Levi' },
+  { title: 'Shared', author: 'Rina Katz' },
+];
+
+function chat({ intents = {}, theirs = ['Shared'], lang = 'en', asked = true } = {}) {
+  const shelf = [];
+  const seen = [];
+  const searched = [];
+  let state = { lang, updated_at: '2026-12-20T10:00:00Z', ...(asked && askingTitle()) };
+  const deps = {
+    lookup: async (qs) => qs.map((q) => {
+      const hits = CATALOGUE.filter((b) => b.title.toLowerCase() === q.title.toLowerCase());
+      return hits.length ? { found: true, ...hits[0], matches: hits } : { found: false, matches: [] };
+    }),
+    addBooks: async (_u, books) => { shelf.push(...books); return { added: books, failed: [] }; },
+    existingBooks: async () => [...shelf],
+    findBooks: async (_u, q) => {
+      searched.push(q.title);
+      return { mine: theirs.includes(q.title) ? [{ book_id: 'b', title: q.title, author: '', owner: 'Dana', status: 'available' }] : [], elsewhere: 0 };
+    },
+    classify: async (text, ask) => { seen.push(ask); return { intent: 'other', title: '', ...intents[text] }; },
+    loadState: async () => state, saveState: async (_u, s) => { state = s; },
+  };
+  const user = { id: 'u', email: 'noa@example.com' };
+  return { shelf, seen, searched, deps, state: () => state, say: async (text, extra) => (await handleMessage({ user, text, ...extra }, deps)).replies[0] };
+}
+
+test('a title on its own is added, once, with one tip', async () => {
+  const c = chat();
+  assert.match(await c.say('Dune'), /^✓ Added Dune\.[^]*You have 1 book on your shelf\.\n\nGot more\? Send me one photo of up to 10, covers or backs\.$/);
+  assert.equal(c.shelf[0].author, 'Frank Herbert');
+  assert.equal(c.seen[0], LEND_ASK);
+  // The next title counts too, without the tip again.
+  const second = await c.say('Piranesi');
+  assert.match(second, /^✓ Added Piranesi\./);
+  assert.doesNotMatch(second, /Got more/);
+  assert.equal(await c.say('dune'), 'Dune is already on your shelf.');
+  assert.equal(c.shelf.length, 2);
+});
+
+test('works when the model fails, and in a sentence with several books', async () => {
+  const c = chat();
+  c.deps.classify = async () => { throw new Error('down'); };
+  assert.match(await c.say('Dune by Frank Herbert'), /^✓ Added Dune\./);
+  const d = chat({ intents: { "I'd lend Dune and Piranesi": { intent: 'add_book', books: [{ title: 'Dune', author: '' }, { title: 'Piranesi', author: '' }] } } });
+  assert.match(await d.say("I'd lend Dune and Piranesi"), /^✓ Added Dune, Piranesi\./);
+});
+
+test('asks first when it could be another book, one to borrow, or no catalogue has it', async () => {
+  const c = chat({ intents: { 'add Shared': { intent: 'add_book', books: [{ title: 'Shared', author: '' }] } } });
+  assert.match(await c.say('Dreams'), /^Is this Dreams by Jane Doe\?\nReply yes to add it/);
+  assert.equal(c.shelf.length, 0);
+  assert.match(await c.say('yes'), /^✓ Added Dreams\.[^]*Got more\?/);
+  assert.match(await c.say('Shared'), /^📚 Dana has Shared\. Want me to ask to borrow it\?\n\nIf you have your own copy to lend, text "add" and the title\.$/);
+  await c.say('no');
+  assert.equal(c.shelf.length, 1);
+  assert.match(await c.say('add Shared'), /^✓ Added Shared\./);
+  c.shelf.pop();
+  c.state().lend_ask = { until: Date.now() + 1000 };
+  assert.match(await c.say('My Family Cookbook'), /^Is this My Family Cookbook\?/);
+  assert.match(await c.say('yes'), /^✓ Added My Family Cookbook\./);
+  assert.equal(c.shelf[1].needs_isbn, true);
+});
+
+test('anything else is still read as what it is', async () => {
+  const c = chat({ intents: { 'how does it work?': { intent: 'about_shelf' } } });
+  c.deps.explain = async () => 'You lend each other books.';
+  assert.equal(await c.say('how does it work?'), 'You lend each other books.');
+  assert.match(await c.say('who has Shared?'), /Dana has Shared/);
+  assert.equal(c.shelf.length, 0);
+  const d = chat({ intents: { 'how does it work?': { intent: 'about_shelf' } } });
+  d.deps.explain = c.deps.explain;
+  await d.say('how does it work?');
+  assert.match(await d.say('Dune'), /^✓ Added Dune\./); // his question was still open
+  const e = chat();
+  assert.equal(await e.say('no'), 'No problem!');
+  await e.say('thanks');
+  assert.equal(e.state().lend_ask, null);
+  const f = chat();
+  assert.equal(await f.say('thanks!'), '❤️');
+  assert.match(await f.say('Dune'), /^✓ Added Dune\./);
+});
+
+test('"add Dune to my shelf" works any time, and without a title he says how', async () => {
+  const c = chat({ asked: false, intents: { 'add Dune to my shelf': { intent: 'add_book', books: [{ title: 'Dune', author: '' }] }, 'i want to add my books': { intent: 'add_book', books: [] } } });
+  const r = await c.say('add Dune to my shelf');
+  assert.match(r, /^✓ Added Dune\./);
+  assert.doesNotMatch(r, /Got more/);
+  assert.match((await c.say('i want to add my books')).text, /^Lay up to 10 books flat/);
+});
+
+test('a title in another language keeps the language of the chat', async () => {
+  const c = chat({ lang: 'he' });
+  assert.match(await c.say('Dune'), /על המדף[^]*יש עוד\?/);
+});
+
+test('the model hears what he asked', async () => {
+  let prompt = '';
+  const llm = async (q) => { prompt = q.prompt; return {}; };
+  await classifyMessage('Dune', { llm, asked: LEND_ASK });
+  assert.match(prompt, /A title on its own, or several, is then "add_book"/);
+  await classifyMessage('Dune', { llm, asked: 'What book are you reading?' });
+  assert.match(prompt, /A title on its own is then the book they are reading/);
+});

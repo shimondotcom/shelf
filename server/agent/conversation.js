@@ -42,7 +42,7 @@ import { askedFor, handleFind, readOffer, handleOffer, rejectsGuess } from './fi
 import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { readAnswer } from '../shared/requestAnswers.js';
-import { TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
+import { NO, TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
 import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, nothingToHandOver, readHand, startHandover } from './handover.js';
 import { answerKnow, handleKnowButton, knowButton, readKnow } from './know.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
@@ -52,6 +52,7 @@ import { AREA, NEAR_ME, forgetArea, handleArea, handleNearby, readArea } from '.
 import { handleRecommend } from './recommend.js';
 import { reaction, thanksReaction } from './react.js';
 import { warm } from './cheer.js';
+import { LEND_ASK, handleAdd, readTitle, stillAsking } from './addBook.js';
 import { askExpected, askTaste, complains, noteExpected } from './feedback.js';
 import { handleIdea } from './ideas.js';
 import { WEEKLY_LIST } from './newBooks.js';
@@ -97,7 +98,7 @@ export function tidy(b) {
   return { ...b, title: decode(b.title), author: NO_AUTHOR.test(author) ? '' : author };
 }
 
-const norm = (s) => decode(s).toLowerCase().split(':')[0].replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
+export const norm = (s) => decode(s).toLowerCase().split(':')[0].replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
 
 // Does the catalogue match plausibly name the same book the model read?
 export function titlesAgree(a, b) {
@@ -251,7 +252,7 @@ function describePending(pending, lang) {
 }
 
 // Text parts, then the pending question: one message when it's all text.
-function compose(parts, pending, lang) {
+export function compose(parts, pending, lang) {
   const q = pending.length ? describePending(pending, lang) : [];
   const text = parts.filter(Boolean).join('\n\n');
   if (q.length && typeof q[0] === 'string') return [[text, q[0]].filter(Boolean).join('\n\n'), ...q.slice(1)];
@@ -491,8 +492,8 @@ export async function handleConfirmation(user, text, deps, state) {
   if (rest) {
     pending.forEach((p, i) => {
       if (decided.has(i)) return;
-      if (rest.kind === 'reject_rest' || !p.match) decided.set(i, { skip: true });
-      else decided.set(i, { add: p.match });
+      if (rest.kind === 'reject_rest' || (!p.match && !p.typed)) decided.set(i, { skip: true });
+      else decided.set(i, { add: p.match || { ...p.guess, needs_isbn: true } });
     });
   }
 
@@ -737,7 +738,12 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   let onReading = deps.reading && !images.length && !areaSaid && !isbnSaid && !onTask && !complaint && !state.naming_group ? readReading(said, lastRead, !!looksElse) : null;
   // "Finished", from someone who isn't reading anything, is about something else, such as their photos.
   if (onReading?.kind === 'finished' && !lastRead && !(await deps.reading(who)).reading.length) onReading = null;
-  const titleOnly = state.awaiting_title && !complaint && !known && !question && !asksAbout && !askedFor(said) && !GREETING.test(said) && !menuChoice(said) && !readCommand(said);
+  // He asked for the title of a book they'd lend (addBook.js).
+  const lendAsk = state.lend_ask?.until > now(deps) ? state.lend_ask : null;
+  state.lend_ask = null;
+  const lendTitle = !!lendAsk && !!said && !images.length && !payload && !state.pending?.length && !looksElse && !known && !onTask && !onReading && !areaSaid && !isbnSaid && !reaction(written);
+  const lendBare = lendTitle && said.length <= 120 && !NOT_A_TITLE.test(said) && !NOT_AN_ANSWER.test(said) && !VAGUE.test(said);
+  const titleOnly = lendBare && said.split(/\s+/).length <= 6 || state.awaiting_title && !complaint && !known && !question && !asksAbout && !askedFor(said) && !GREETING.test(said) && !menuChoice(said) && !readCommand(said);
   const isbnTitle = isbnAsk && !areaSaid && !images.length && said && !isbnSaid && !onTask && !onReading && !looksElse && !known && !NOT_A_TITLE.test(said) && !NOT_AN_ANSWER.test(said) && !reaction(written);
   // A title or a name says nothing about their language, but "yes please" does.
   const names = onTask?.title || onTask?.item || onReading?.title || onReading?.item || titleOnly || isbnTitle || areaSaid?.place;
@@ -762,6 +768,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (isbnTitle) doing = () => nameIsbn(user, written, isbnAsk, deps, state);
   if (forget) doing = () => answerForget(user, forget, deps, state);
   if (doing) command = null;
+  if (lendAsk && (lendTitle || known) && !doing && !command && NO.test(said)) doing = () => ({ kind: 'offer_no', state, replies: [say(lang, 'No problem!')] });
   // "Remove Sapiens" is a book, unless a friend has that name.
   if (command?.type === 'remove' && deps.doTask) {
     const [mine, { friends = [] } = {}] = await Promise.all([deps.myBooks(user), deps.people?.(user)]);
@@ -795,7 +802,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const understand = async (words, first = '') => { // first: what they really wrote, when words restates an earlier message
     const again = !!first;
     understood = true;
-    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : '', talkSoFar(state, deps.now?.().getTime()), again ? null : quoted, !!lastRead?.checkin).catch((e) => { console.error('agent classify', e.message); return null; });
+    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : lendTitle && !again ? LEND_ASK : '', talkSoFar(state, deps.now?.().getTime()), again ? null : quoted, !!lastRead?.checkin).catch((e) => { console.error('agent classify', e.message); return null; });
     // Said in a way age.js doesn't know.
     if (c?.intent === 'underage') {
       if (!known && LANGS.includes(c.written_in) && !detectLang(words)) lang = state.lang = user.lang = c.written_in;
@@ -808,6 +815,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     // "And?", "respond to this": what they had asked before, as if they had just written it.
     // After small talk ("So?") there is nothing to do again: he carries on with it (chat.js).
     if (c?.intent === 'continue' && c.request?.trim() && !again && !quoted?.a) return understand(c.request.trim().slice(0, 500), words);
+    // A title on its own that the model doesn't know is still a title.
+    if (lendBare && !again && (!c || c.intent === 'other')) return false;
     const found = { about: null, wanted: null, command: null, doing: null };
     // Everything else: small talk and questions about the world (chat.js).
     const chat = async () => {
@@ -827,6 +836,11 @@ export async function handleMessage({ user: who, text, images = [], audio = null
         const waiting = (await deps.openRequests?.(user) || []).filter((r) => r.status === 'pending' && (!c.person || sameName(c.person, r.name)) && (!c.title || byTitle(c.title, [r]).length));
         return waiting.length ? { ...await startTask(user, { kind: 'approve', title: asked.title, person: asked.person }, deps, state), hush: true, words: '[handover]' } : nothingToHandOver(lang, state);
       };
+    }
+    else if (c?.intent === 'add_book') {
+      const books = c.books?.length ? c.books : [{ title: c.title, author: c.author }];
+      found.doing = async () => (books.some((b) => b.title?.trim()) ? handleAdd(user, books, deps, state, { alone: lendBare })
+        : { kind: 'lend', state: { ...state, picked_lend: true }, replies: [lendTip(lang)] });
     }
     else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0 }, deps, state);
     else if (deps.reading && READING.includes(c?.intent)) found.doing = () => handleReading(user, { ...c, kind: c.intent }, deps, state, lastRead);
@@ -886,7 +900,9 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     && !complaint && !WANTS_LINK.test(said) && !GREETING.test(said) && !HELP.test(said) && !menuChoice(said, payload) && (!known || /^never returned it$/.test(said)) && severalWords;
   // If the model fails or can't tell, the message means what it already looked like.
   const emoji = free && !command && !offerAnswer && !wanted && !state.pending?.length ? reaction(written) || (known && reaction(known.text)) : null;
-  if (looked && !doing) { if (!await understand(written)) wanted = looked; } else if (!emoji && (checkAbout || unread)) await understand(checkAbout ? written : said === 'never returned it' ? written : said);
+  if (lendTitle && free && !command && !offerAnswer && !wanted) {
+    if (!(deps.classify && await understand(written)) && lendBare) doing = () => handleAdd(user, [readTitle(written)], deps, state, { alone: true });
+  } else if (looked && !doing) { if (!await understand(written)) wanted = looked; } else if (!emoji && (checkAbout || unread)) await understand(checkAbout ? written : said === 'never returned it' ? written : said);
 
   // A tap on the welcome buttons, or the same words typed.
   const choice = !images.length && !command && !onTask && !onReading && !doing ? menuChoice(said, payload) : null;
@@ -943,11 +959,13 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // They wrote more while he was thinking: the next message is answered together with this one (turns.js).
   if (next && !isNew && out.kind && await next(out.kind)) return { replies: [], joined: true };
   const added = !!out.added;
+  if (lendAsk && !out.state.lend_ask) out.state.lend_ask = stillAsking(lendAsk, kind, now(deps));
   // One tip at most, in the same message, and only while they're getting started.
   const starting = (out.owned ?? 0) <= FEW_BOOKS;
   if (out.added && starting && !out.state.pending?.length) {
     const nudge = await inviteNudge(user, deps, out.state).catch((e) => { console.error('agent inviteNudge', e.message); return null; });
-    if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };
+    if (out.state.more_tip && !images.length) out = { ...out, state: { ...out.state, more_tip: false }, replies: addLine(out.replies, say(lang, 'Got more? Send me one photo of up to 10, covers or backs.')) };
+    else if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };
     else if (out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: addLine(out.replies, offerFind(lang)) };
   }
   // They came to find a book and asked someone for one: now offer lending, once, unless
