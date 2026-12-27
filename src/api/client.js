@@ -101,6 +101,15 @@ export const api = {
       meCache = null;
       if (redirectTo) window.location.href = redirectTo;
     },
+    // Ends this person's sign-ins everywhere except in this browser.
+    async signOutElsewhere() {
+      // signOut reports success even when the server refuses this browser's own session and
+      // ends nothing, so make sure the session is good first.
+      const { error: noSession } = await supabase.auth.getUser();
+      if (noSession) throw noSession;
+      const { error } = await supabase.auth.signOut({ scope: 'others' });
+      if (error) throw error;
+    },
     async updateMe(data) {
       const u = await me();
       const { role, email, id, auth_user_id, ...safe } = data || {};
