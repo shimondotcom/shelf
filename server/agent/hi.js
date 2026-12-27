@@ -223,6 +223,9 @@ export const HI = {
   "{count} members": "{count} सदस्य",
   "you're an admin": "आप एडमिन हैं",
   "To see who's in one, ask me with its name.": "किसी समूह में कौन है, यह जानने के लिए उसके नाम के साथ पूछें।",
+  // tasks.js: a friend's name guessed
+  "Did you mean {name}?": "क्या आपका मतलब {name} से है?",
+  "Mark {title} as lent to {name}, due back {date}? They're not on Shelf yet, so they'll get an email with an invitation.": "क्या {title} को {name} को उधार दी हुई दर्ज करूँ, {date} तक लौटानी है? वे अभी Shelf पर नहीं हैं, इसलिए उन्हें न्योते के साथ ईमेल मिलेगा।",
   // account.js
   "overdue since {date}": "{date} से देर हो चुकी है",
   "{name} wants to borrow {title}.": "{name} आपसे {title} उधार लेना चाहते हैं।",

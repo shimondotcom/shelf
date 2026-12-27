@@ -186,6 +186,15 @@ test("Dewey tells people only about their own groups and friends", async () => {
   assert.deepEqual((await deps.myFriends(at('borrower'))).friends, ['Stan Ger', '']);
   tables.connections = before;
 
+  // Lending by name: a friend's address may be shown, a group member's never.
+  const accountless = { id: 'n', requester_email: 'stranger@example.com', requester_name: 'Stan', recipient_email: 'myron@example.com', recipient_name: '', status: 'accepted', extra: {} };
+  tables.connections = [...before, accountless];
+  const lister = taskDeps({ User: { filter: async () => [] }, Connection: { list: async () => tables.connections }, GroupMembership: { filter: async (q) => tables.group_memberships.filter((m) => !q.user_email || m.user_email === q.user_email) } });
+  assert.deepEqual(await lister.contacts(at('stranger')), [{ id: 'n', name: '', friend: true, joined: false, address: 'myron@example.com' }]);
+  tables.connections = [];
+  assert.deepEqual(await lister.contacts(at('owner')), []); // the borrower only shares a group and has no name
+  tables.connections = before;
+
   assert.deepEqual(await deps.myGroups(at('stranger')), { groups: [], invited: [] });
   await assert.rejects(deps.groupMembers(at('stranger'), 'g'));
   assert.deepEqual(await deps.myFriends(at('stranger')), { friends: [], asking: [] });
