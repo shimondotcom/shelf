@@ -114,3 +114,44 @@ test('counts past loans, for any time', async () => {
   assert.equal(await ask({ since: '2024-01-01', to: '2024-12-31' }), "I don't have any loans on record for that time.");
   assert.match(await ask({ topic: 'borrowed_before', since: 'nonsense' }), /You've borrowed 1 book:\n• Emma \(Ann\)/);
 });
+
+const GROUPS = [
+  { id: 'g1', name: 'TLV Book Swap', admin: true, members: 3, books: 40 },
+  { id: 'g2', name: 'Sci-Fi Club', admin: false, members: 1, books: 1 },
+];
+const people = ({ groups = GROUPS, invited = [], friends = ['Dana Levi', 'Sam', ''], asking = [] } = {}) => (answers) => async (text) => {
+  const deps = {
+    loadState: async () => ({}), saveState: async () => {}, shelfUrl: () => '', myBooks: async () => [],
+    classify: async () => ({ intent: 'question', title: '', group_name: '', person: '', ...answers }),
+    myGroups: async () => ({ groups, invited }),
+    groupMembers: async (_u, id) => (id === 'g1' ? [{ name: 'Sam', admin: false }, { name: 'Me', admin: true, me: true }, { name: 'Noa', admin: true }] : [{ name: 'Me', me: true }]),
+    myFriends: async () => ({ friends, asking }),
+  };
+  return (await handleMessage({ user: { id: 'u1', email: 'dana@example.com' }, text }, deps)).replies[0];
+};
+
+test('which groups they are in', async () => {
+  const text = 'what groups am i in?';
+  assert.equal(await people()({ topic: 'my_groups' })(text), "👥 You're in 2 groups:\n• TLV Book Swap (3 members, you're an admin)\n• Sci-Fi Club (1 member)");
+  assert.equal(await people({ groups: [], invited: ['Poets'] })({ topic: 'my_groups' })(text),
+    'You\'re not in any groups yet. Text "start a group for" and a name to make one.\nYou\'re also invited to: Poets.');
+});
+
+test("who is in a group, only for groups they're in", async () => {
+  const ask = (more, set) => people(set)({ topic: 'my_group', ...more })("who's in the group?");
+  assert.equal(await ask({ group_name: 'the TLV book swap group' }), '👥 TLV Book Swap has you and 2 other members:\n• Noa (admin)\n• Sam\nBooks in the group: 40.');
+  assert.equal(await ask({ group_name: 'Sci-Fi Club' }), "👥 You're the only one in Sci-Fi Club so far.\nBooks in the group: 1.");
+  assert.equal(await ask({ group_name: 'TLV Book Swap', person: 'noa' }), 'Yes, Noa is in TLV Book Swap.');
+  assert.equal(await ask({ person: 'Ann' }, { groups: GROUPS.slice(0, 1) }), "I don't see Ann in TLV Book Swap.");
+  assert.match(await ask({ group_name: 'Poets' }), /^I don't see a group called Poets among yours\.\n👥 You're in 2 groups:/);
+  assert.match(await ask({}), /ask me with its name\.$/);
+});
+
+test('who their friends are', async () => {
+  const text = 'who are my friends?';
+  assert.equal(await people({ asking: ['Ann'] })({ topic: 'my_friends' })(text),
+    '👥 You have 3 friends on Shelf:\n• Dana Levi\n• Sam\n1 person without a name on Shelf.\nWaiting for your yes or no to be friends: Ann.');
+  assert.equal(await people()({ topic: 'my_friends', person: 'Dana' })(text), 'Yes, Dana Levi is your friend on Shelf.');
+  assert.equal(await people()({ topic: 'my_friends', person: 'Ann' })(text), "I don't see Ann among your friends on Shelf.");
+  assert.match(await people({ friends: [] })({ topic: 'my_friends' })(text), /^No friends yet\./);
+});
