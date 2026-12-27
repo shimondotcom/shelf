@@ -153,6 +153,15 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. {{1}} joined your group \"{{2}}\". You can see all its members on the group's page on Shelf.",
     he: "היי, כאן דיואי מ-Shelf. הצטרפות חדשה לקבוצה שלכם \"{{2}}\": {{1}}. אפשר לראות את כל החברים בדף הקבוצה באתר.",
   },
+  // What's new on Shelf, for its admins only (sendAdminUpdates).
+  admin_update: {
+    version: 1,
+    samples: ["Noa Levi joined Shelf, added 3 books; Sam Cohen asked to borrow \"Dune\""],
+    long: [1],
+    buttons: [["updates:stop", { en: "Stop updates", he: "להפסיק עדכונים" }]],
+    en: "Hi, it's Dewey from Shelf with the admin update you asked for. New activity: {{1}}. The numbers are on your admin page.",
+    he: "היי, כאן דיואי מ-Shelf עם עדכון המנהלים שביקשתם. פעילות חדשה: {{1}}. המספרים מחכים בדף הניהול.",
+  },
   // The reading reminder someone asked for (sendReadingNudges).
   reading_nudge: {
     version: 1,

@@ -5,7 +5,7 @@ export const INTERNAL_ONLY = new Set([
   'sendGuestLoanInvite', 'sendLateReminders',
   'sendLoanConfirmations', 'sendNewBooksNotification', 'sendOverdueReminders', 'sendTemplatedEmail',
   'sendWeeklyDigest', 'sendDeweyReport', 'chargeDeposits', 'sendWishAlerts',
-  'sendReadingNudges', 'sendReadingWeek', 'sendAfterShabbat', 'sendRequestReminders', 'sendHandoverChecks', 'sendGroupJoins', 'sendShelfInviteEmail', 'notifyWaitlistNext', 'extractBooksFromShelf',
+  'sendReadingNudges', 'sendReadingWeek', 'sendAfterShabbat', 'sendRequestReminders', 'sendHandoverChecks', 'sendGroupJoins', 'sendAdminUpdates', 'sendShelfInviteEmail', 'notifyWaitlistNext', 'extractBooksFromShelf',
   '_entityHook',
 ]);
 
@@ -28,6 +28,7 @@ export const CRON_JOBS = {
   'request-reminders': 'sendRequestReminders',
   'handover-checks': 'sendHandoverChecks',
   'group-joins': 'sendGroupJoins',
+  'admin-updates': 'sendAdminUpdates',
   'reading-nudges': 'sendReadingNudges',
   'reading-week': 'sendReadingWeek',
   'after-shabbat': 'sendAfterShabbat',
