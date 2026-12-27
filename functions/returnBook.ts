@@ -5,6 +5,7 @@ import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 import { personName } from "./shared/groups.ts";
+import { borrowedBook } from "./shared/publicShelf.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -38,7 +39,7 @@ Deno.serve(async (req) => {
       const deposit = await openDepositForBook(api.asServiceRole.entities, book);
       if (deposit && !isOwner && user.role !== 'admin') {
         if (['active', 'claimed'].includes(deposit.status)) await reportReturned(api, deposit);
-        return Response.json({ book, awaiting_owner: true });
+        return Response.json({ book: borrowedBook(book, user), awaiting_owner: true });
       }
       await releaseForBook(api.asServiceRole.entities, book_id);
     }
@@ -171,7 +172,7 @@ Deno.serve(async (req) => {
       console.error('Waitlist notification step failed:', e.message);
     }
 
-    return Response.json({ book: updated, waitlistNotified });
+    return Response.json({ book: borrowedBook(updated, user), waitlistNotified });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

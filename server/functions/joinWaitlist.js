@@ -10,11 +10,11 @@ var stdin_default = (async (req) => {
     const cleanEmail = String(email).trim().toLowerCase();
     const books = await api.asServiceRole.entities.Book.filter({ id: book_id });
     const book = books[0];
-    if (!book) return Response.json({ error: "Book not found" }, { status: 404 });
+    if (!book || book.status === "personal") return Response.json({ error: "Book not found" }, { status: 404 });
     const existing = await api.asServiceRole.entities.Waitlist.filter({ book_id });
     const already = existing.find((w) => (w.email || "").toLowerCase() === cleanEmail && !w.notified);
     if (already) {
-      return Response.json({ success: true, alreadyOnList: true });
+      return Response.json({ success: true });
     }
     await api.asServiceRole.entities.Waitlist.create({
       book_id,
@@ -24,7 +24,7 @@ var stdin_default = (async (req) => {
       email: cleanEmail,
       notified: false
     });
-    return Response.json({ success: true, position: existing.filter((w) => !w.notified).length + 1 });
+    return Response.json({ success: true });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

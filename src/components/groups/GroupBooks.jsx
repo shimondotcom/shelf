@@ -11,7 +11,7 @@ import { t } from "@/i18n";
 const SEARCH_FROM = 12;
 
 // Books the group's members share. Any member can ask for one.
-export default function GroupBooks({ books, myEmail, groupId, onBorrowed }) {
+export default function GroupBooks({ books, groupId, onBorrowed }) {
   const [borrowBook, setBorrowBook] = useState(null);
   const [detailBook, setDetailBook] = useState(null);
   const [query, setQuery] = useState("");
@@ -27,8 +27,7 @@ export default function GroupBooks({ books, myEmail, groupId, onBorrowed }) {
     );
   }
 
-  const isMine = (book) => (book.owner_email || "").toLowerCase() === (myEmail || "").toLowerCase();
-  const named = books.map((b) => ({ ...b, mine: isMine(b), ownerName: b.owner_name || t("A member") }));
+  const named = books.map((b) => ({ ...b, ownerName: b.owner_name || t("A member") }));
   const lenders = [...new Set(named.map((b) => b.ownerName))].sort((a, b) => a.localeCompare(b));
   // Your own books are part of what the group sees, but you came for the others.
   const shown = applyBookFilters(lender === "all" ? named : named.filter((b) => b.ownerName === lender), { query, genre, sort })

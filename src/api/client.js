@@ -81,6 +81,7 @@ const loginUrl = (next) => `/login?next=${encodeURIComponent(next || window.loca
 
 export const api = {
   entities: createEntities(supabase, {
+    browser: true,
     getActor: async () => { try { const u = await me(); return { email: u.email, id: u.id }; } catch { return null; } },
   }),
 

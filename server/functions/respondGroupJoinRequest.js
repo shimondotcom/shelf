@@ -34,12 +34,13 @@ var stdin_default = (async (req) => {
       });
       await tellAdminsJoined(api.asServiceRole.entities, { group, membership, name: joinRequest.requester_name, by: email });
     }
-    const updated = await api.asServiceRole.entities.GroupJoinRequest.update(request_id, {
-      status: action === "approve" ? "approved" : "declined",
+    const status = action === "approve" ? "approved" : "declined";
+    await api.asServiceRole.entities.GroupJoinRequest.update(request_id, {
+      status,
       decided_by_email: email,
       decided_at: (/* @__PURE__ */ new Date()).toISOString()
     });
-    return Response.json({ request: updated });
+    return Response.json({ status });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

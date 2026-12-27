@@ -45,7 +45,7 @@ export default function DeleteAccount() {
     ]);
     setFound({
       lent: lent.value || [],
-      borrowed: (borrowed.value || []).filter((b) => b.owner_email !== user.email),
+      borrowed: (borrowed.value || []).filter((b) => !b.mine),
       paid: plan.value?.plan === "plus" && !!plan.value.subscription?.has_customer,
     });
   };

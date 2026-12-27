@@ -1,4 +1,4 @@
-import { publicName } from "./groups.js";
+import { normEmail, publicName } from "./groups.js";
 const publicLibrary = (lib) => ({
   id: lib.id,
   name: lib.name,
@@ -29,7 +29,33 @@ const BOOK_FIELDS = [
   "due_date"
 ];
 const publicBook = (book) => Object.fromEntries(BOOK_FIELDS.map((k) => [k, book[k] ?? null]));
+const borrowedBook = (book, user) => ({
+  ...publicBook(book),
+  checked_out_date: book.checked_out_date ?? null,
+  owner_name: publicName(book.owner_name, ""),
+  mine: normEmail(book.owner_email) === normEmail(user.email)
+});
+const REQUEST_FIELDS = [
+  "id",
+  "created_date",
+  "updated_date",
+  "book_id",
+  "book_title",
+  "library_id",
+  "status",
+  "requested_date",
+  "due_date",
+  "notes",
+  "handover",
+  "handover_checks"
+];
+const ownRequest = (request) => ({
+  ...Object.fromEntries(REQUEST_FIELDS.map((k) => [k, request[k] ?? null])),
+  owner_name: publicName(request.owner_name, "")
+});
 export {
+  borrowedBook,
+  ownRequest,
   publicBook,
   publicLibrary
 };

@@ -1,4 +1,4 @@
-import { publicName } from "./groups.ts";
+import { normEmail, publicName } from "./groups.ts";
 
 // What other people may see of a shelf and its books. Shelf pages are open to anyone, so
 // this lists what to show rather than what to hide: no emails, borrowers or where it is
@@ -20,3 +20,21 @@ const BOOK_FIELDS = [
   "publisher", "pages", "language", "subjects", "edition", "binding", "status", "due_date",
 ];
 export const publicBook = (book) => Object.fromEntries(BOOK_FIELDS.map((k) => [k, book[k] ?? null]));
+
+// A book as the person who borrowed it sees it.
+export const borrowedBook = (book, user) => ({
+  ...publicBook(book),
+  checked_out_date: book.checked_out_date ?? null,
+  owner_name: publicName(book.owner_name, ""),
+  mine: normEmail(book.owner_email) === normEmail(user.email),
+});
+
+// Their own request, or a yes they got, as the person who asked sees it: never the owner's address.
+const REQUEST_FIELDS = [
+  "id", "created_date", "updated_date", "book_id", "book_title", "library_id", "status", "requested_date", "due_date",
+  "notes", "handover", "handover_checks",
+];
+export const ownRequest = (request) => ({
+  ...Object.fromEntries(REQUEST_FIELDS.map((k) => [k, request[k] ?? null])),
+  owner_name: publicName(request.owner_name, ""),
+});

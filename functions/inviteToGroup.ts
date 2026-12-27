@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
       token: invitation.token,
     }).catch((e) => console.error('Group invite email failed', e?.message));
 
-    return Response.json(friend ? { status: 'invited', reached: !!emailed?.sent } : { invitation });
+    return Response.json({ status: 'invited', reached: !!emailed?.sent });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

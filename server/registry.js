@@ -36,6 +36,7 @@ export const handlers = {
   getMyPlan: lazy(() => import('./functions/getMyPlan.js')),
   getMyRatings: lazy(() => import('./functions/getMyRatings.js')),
   getMyReading: lazy(() => import('./functions/getMyReading.js')),
+  getMyRequests: lazy(() => import('./functions/getMyRequests.js')),
   getPlatformStats: lazy(() => import('./functions/getPlatformStats.js')),
   getPublicShelf: lazy(() => import('./functions/getPublicShelf.js')),
   getSuggestedUsers: lazy(() => import('./functions/getSuggestedUsers.js')),

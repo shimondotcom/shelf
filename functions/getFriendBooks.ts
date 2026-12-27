@@ -1,6 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
-import { normEmail, groupSharedBooks, publicEmail, publicName } from "./shared/groups.ts";
-import { publicLibrary } from "./shared/publicShelf.ts";
+import { normEmail, groupSharedBooks, publicName } from "./shared/groups.ts";
+import { publicBook, publicLibrary } from "./shared/publicShelf.ts";
 import { placesFor } from "./shared/area.ts";
 
 // Everything the signed-in member can borrow: books on friends' shelves plus
@@ -60,12 +60,10 @@ Deno.serve(async (req) => {
       .filter(b => b.status !== 'personal')
       .forEach((b) => {
         seen.add(b.id);
-        const { borrower_email: _be, borrower_name: _bn, created_by: _cb, ...book } = b;
         books.push({
-          ...book,
-          owner_email: publicEmail(b.owner_email),
+          ...publicBook(b),
           source: 'friend',
-          ownerName: ownerByLibrary[b.library_id] || b.owner_name || 'A friend',
+          ownerName: publicName(ownerByLibrary[b.library_id] || b.owner_name, 'A friend'),
           ...whereIs(b),
         });
       });
@@ -77,10 +75,8 @@ Deno.serve(async (req) => {
         if (seen.has(b.id) || places.get(b.library_id)?.far) return;
         if (normEmail(b.owner_email) === userEmail) return;
         seen.add(b.id);
-        const { borrower_email: _be, borrower_name: _bn, created_by: _cb, ...book } = b;
         books.push({
-          ...book,
-          owner_email: publicEmail(b.owner_email),
+          ...publicBook(b),
           owner_name: publicName(b.owner_name, ''),
           source: 'group',
           group_id: membership.group_id,
