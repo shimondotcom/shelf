@@ -93,6 +93,7 @@ const INTENTS = {
   about_shelf: 'they ask how Shelf or Dewey works: getting started, adding books, groups, cost, privacy, deposits, reminders, alerts, what he can do, or how he learns, is trained or can get better at understanding people',
   language: 'they want Dewey to write in another language, or ask why he writes in the one he does (see language)',
   complaint: 'they say Dewey got something wrong, misunderstood or was not helpful, without saying what they want instead; about books he suggested it is "bad_picks" (asking why he said something is "chat")',
+  new_subject: 'they say they are not asking about what Dewey brought up, or want to talk about something else, without saying what ("good, but I am not asking about that"). Nothing went wrong, so it is not a complaint; if they say what they do want, use the intent for that',
   nearby: 'they ask which friends, people, shelves or books are near where they live, or who lives nearby, without naming a book. Not this: the book "closest" to a subject or to what they asked for, or "the closest available to me" when they were talking about a kind of book, which is "recommend"',
   set_area: 'they say which neighborhood, town or address they live in or keep their books at, say they moved, or ask what Dewey knows about where they are (see place)',
   forget_area: 'they want Dewey to forget or stop showing where they or their books are',

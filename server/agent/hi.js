@@ -375,8 +375,6 @@ export const HI = {
   'Hi{name}! 🤓': 'नमस्ते{name}! 🤓',
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "मैं कैसे मदद करूँ? किताब उधार लीजिए, कोई किताब साझा कीजिए, या बताइए कि आप किस पेज पर हैं।",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "मैं कैसे मदद करूँ? किताब उधार लीजिए, कोई किताब साझा कीजिए, या बताइए कि आप क्या पढ़ रहे हैं।",
-  "How's {title} going?": '{title} कैसी चल रही है?',
-  'You were on page {page}.': 'आप पेज {page} पर थे।',
   "Got a book you'd lend? Text me its title.": "क्या आपके पास कोई किताब है जो आप उधार देना चाहेंगे? मुझे उसका नाम लिखिए।",
   "Text me the title of one book you'd lend and help the group grow.": "मुझे एक ऐसी किताब का नाम लिखिए जो आप उधार देना चाहेंगे, और समूह को बढ़ने में मदद कीजिए।",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "समूह की अभी शुरुआत है। मुझे एक ऐसी किताब का नाम लिखिए जो आप उधार देना चाहेंगे, और इसे बढ़ने में मदद कीजिए।",
@@ -479,7 +477,10 @@ export const HI = {
   "📚 You've borrowed {count} book{when}:": "📚 आपने {count} किताब उधार ली है{when}:",
   "📚 You've borrowed {count} books{when}:": "📚 आपने {count} किताबें उधार ली हैं{when}:",
   "I don't have any loans on record for that time.": "उस समय का कोई उधार मेरे पास दर्ज नहीं है।",
-  "Sorry about that. What did you expect me to do?": "माफ़ कीजिए। आप मुझसे क्या उम्मीद कर रहे थे?",
+  "Sorry about that! What were you hoping for?": "माफ़ कीजिए! आप क्या चाहते थे?",
+  "Glad to hear it! What can I help you with?": "सुनकर अच्छा लगा! मैं आपकी क्या मदद करूँ?",
+  "No problem! What can I help you with?": "कोई बात नहीं! मैं आपकी क्या मदद करूँ?",
+  "What can I help you with? Or tell me what page of {title} you're on.": "मैं आपकी क्या मदद करूँ? या बताएँ कि आप {title} के किस पेज पर हैं।",
   "Thanks for telling me. I've noted it, so I can do better.": "बताने के लिए धन्यवाद। मैंने इसे नोट कर लिया है, ताकि बेहतर हो सकूँ।",
 
   // Good news (cheer.js)

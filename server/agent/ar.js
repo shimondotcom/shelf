@@ -375,8 +375,6 @@ export const AR = {
   'Hi{name}! 🤓': 'مرحبًا{name}! 🤓',
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "كيف يمكنني المساعدة؟ استعر كتابًا، أو شارك كتابًا، أو أخبرني في أي صفحة أنت.",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "كيف يمكنني المساعدة؟ استعر كتابًا، أو شارك كتابًا، أو أخبرني ماذا تقرأ.",
-  "How's {title} going?": 'كيف تسير قراءة {title}؟',
-  'You were on page {page}.': 'كنت في الصفحة {page}.',
   "Got a book you'd lend? Text me its title.": "هل لديك كتاب يمكنك إعارته؟ اكتب لي عنوانه.",
   "Text me the title of one book you'd lend and help the group grow.": "اكتب لي عنوان كتاب واحد يمكنك إعارته وساعد المجموعة على النمو.",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "المجموعة في بدايتها. اكتب لي عنوان كتاب واحد يمكنك إعارته وساعدها على النمو.",
@@ -479,7 +477,10 @@ export const AR = {
   "📚 You've borrowed {count} book{when}:": "📚 استعرت كتابًا واحدًا{when}:",
   "📚 You've borrowed {count} books{when}:": "📚 عدد الكتب التي استعرتها{when}: {count}",
   "I don't have any loans on record for that time.": "لا توجد لدي إعارات مسجلة في تلك الفترة.",
-  "Sorry about that. What did you expect me to do?": "عذرًا على ذلك. ماذا كنت تتوقع مني؟",
+  "Sorry about that! What were you hoping for?": "عذرًا على ذلك! ما الذي كنت تبحث عنه؟",
+  "Glad to hear it! What can I help you with?": "يسعدني ذلك! بماذا يمكنني مساعدتك؟",
+  "No problem! What can I help you with?": "لا مشكلة! بماذا يمكنني مساعدتك؟",
+  "What can I help you with? Or tell me what page of {title} you're on.": "بماذا يمكنني مساعدتك؟ أو أخبرني في أي صفحة أنت من {title}.",
   "Thanks for telling me. I've noted it, so I can do better.": "شكرًا لإخباري. دوّنت ذلك كي أتحسّن.",
 
   // Good news (cheer.js)

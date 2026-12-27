@@ -165,9 +165,9 @@ test('he picks an earlier question back up', async () => {
     assert.deepEqual([seen[0].t, seen[0].quote, seen[1].t], [text, as, OCTO]);
   }
   assert.equal(picks.at(-1), OCTO);
-  // After "What did you expect me to do?" he does it, too.
+  // After "What were you hoping for?" he does it, too.
   next = { intent: 'complaint' };
-  assert.match(await c.say('hmm you keep missing it'), /What did you expect/);
+  assert.match(await c.say('hmm you keep missing it'), /What were you hoping for/);
   next = reply.again;
   assert.match(await c.say('answer my question'), /1\. Other Minds/);
   // Nothing to go back to: he answers from the conversation, and never loops.

@@ -76,7 +76,8 @@ export async function greetAgain(user, deps, state, fresh = false) {
     return { kind: 'hello', state: { ...state, reading: b ? { id: b.id, book_id: b.book_id, ask: 'page', at: Date.now() } : null }, replies: [`${hi} ${say(lang, help)}`] };
   }
   if (!b) return { kind: 'hello', state: { ...state, reading: { ask: 'start' } }, replies: [`${hi} ${say(lang, OPENER)}`] };
-  const words = [hi, say(lang, "How's {title} going?", { title: short(b.title) }), b.page ? say(lang, 'You were on page {page}.', { page: b.page }) : say(lang, 'What page are you on?')];
+  // Room for whatever they came for first (Shimon, December 2026), then their book.
+  const words = [hi, say(lang, "What can I help you with? Or tell me what page of {title} you're on.", { title: short(b.title) })];
   return { kind: 'hello', state: { ...state, reading: { id: b.id, book_id: b.book_id, ask: 'page', at: Date.now() } }, replies: [words.join(' ')] };
 }
 

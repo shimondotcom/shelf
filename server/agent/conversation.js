@@ -53,7 +53,7 @@ import { handleRecommend } from './recommend.js';
 import { reaction, thanksReaction } from './react.js';
 import { warm } from './cheer.js';
 import { LEND_ASK, handleAdd, readTitle, stillAsking } from './addBook.js';
-import { askExpected, askTaste, complains, noteExpected } from './feedback.js';
+import { askExpected, askTaste, changesSubject, complains, newSubject, noteExpected } from './feedback.js';
 import { handleIdea } from './ideas.js';
 import { WEEKLY_LIST } from './newBooks.js';
 import { handleChat } from './chat.js';
@@ -736,6 +736,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   state.isbn_ask = null;
   const isbnSaid = !images.length && !areaSaid && deps.lookupIsbn && !onTask && !complaint && !state.naming_group && !askedFor(said) && !(state.pending?.length > 1) ? readIsbn(written) : null;
   let onReading = deps.reading && !images.length && !areaSaid && !isbnSaid && !onTask && !complaint && !state.naming_group ? readReading(said, lastRead, !!looksElse) : null;
+  const elsewhere = !!lastRead && !onTask && !images.length && changesSubject(written);
+  if (elsewhere) onReading = null;
   // "Finished", from someone who isn't reading anything, is about something else, such as their photos.
   if (onReading?.kind === 'finished' && !lastRead && !(await deps.reading(who)).reading.length) onReading = null;
   // He asked for the title of a book they'd lend (addBook.js).
@@ -859,7 +861,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       if (reply) found.doing = () => ({ kind: 'explain', state, replies: [reply] });
       else if (idea) found.doing = () => idea;
       else await chat();
-    } else if (c?.intent === 'complaint' && !expecting) found.doing = () => askExpected(user, { ...state, reading: lastRead });
+    } else if (c?.intent === 'new_subject') found.doing = () => newSubject(user, state, words);
+    else if (c?.intent === 'complaint' && !expecting) found.doing = () => askExpected(user, { ...state, reading: lastRead });
     else if (deps.readIdea && c?.intent === 'suggestion') found.doing = () => handleIdea(user, words, deps, { ...state, reading: lastRead });
     else if (['complaint', 'suggestion'].includes(c?.intent)) found.doing = () => noteExpected(user, state);
     else if (deps.forgetChats && c?.intent === 'forget_chats') found.doing = () => askForget(lang, state);
@@ -887,12 +890,13 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.joinByCode && c?.intent === 'browse') found.command = { type: 'books' };
     else if (deps.joinByCode && c?.intent === 'invite') found.command = { type: 'invite' };
     else if (deps.joinByCode && c?.intent === 'start_group') found.command = { type: 'start_group', name: String(c.group_name || '').trim().slice(0, 60) };
-    // The answer to "What did you expect me to do?" is noted, not chatted about.
+    // The answer to "What were you hoping for?" is noted, not chatted about.
     else if (['chat', 'continue', 'unread_book'].includes(c?.intent) || (c?.intent === 'other' && !looked && !expecting)) await chat();
     if (!found.doing && !found.wanted && !found.command) return false;
     ({ doing, wanted, command } = found);
     return true;
   };
+  if (elsewhere) { doing = () => newSubject(user, state, written); wanted = null; }
   if (free && !command && !offerAnswer && !state.pending?.length && isAdult(said)) { doing = () => ({ kind: 'adult', state, replies: [notHere(lang)] }); wanted = null; }
   const checkAbout = !doing && asksAbout && free && !offerAnswer && (!command || command.type === 'books');
   const severalWords = said.split(/\s+/).length >= 2 || /\p{Script=Han}{4}/u.test(said);
@@ -950,7 +954,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (deps.record) await deps.record(user, { kind: 'underage' });
     return { replies: out.replies, underage: true };
   }
-  // Their answer to "What did you expect me to do?", when it isn't something he can do.
+  // Their answer to "What were you hoping for?", when it isn't something he can do.
   if (out.kind === 'unclear' && expecting) out = noteExpected(user, out.state, said);
   // What this message led to, for getting better (learn.js). handleFind, handleOffer
   // and handleConfirmation say so themselves.
