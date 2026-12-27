@@ -14,7 +14,8 @@
 // deps (inviteDeps.js): joinByCode, availableBooks, friendInvite, groupInvite, startGroup,
 //   undoJoin, removeFriend, leaveGroup, people, bookPageLink (all the covers on a web page),
 //   and signInLink for the plan page.
-import { askForBooks } from './groupBooks.js';
+import { askForTitle, askingTitle } from './addBook.js';
+import { askForOne } from './groupBooks.js';
 import { readJoinCode } from '../shared/invites.js';
 import { OPENER, firstName } from './reading.js';
 import { cleanAuthor } from './conversation.js';
@@ -124,6 +125,9 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
   // Reached a link instead of a list: a title they text next is searched for (awaiting_title).
   const scope = r.kind === 'friend' ? { friend: r.email, friend_id: r.id, name } : { group: { id: r.id, name: r.name } };
   const next = { ...state, naming_group: false, offer: null, browse: null, last_join: r.undo || state.last_join };
+  // With no books here yet, they're asked for one of theirs. A title on its own is then that
+  // one, so they aren't told to text a title to borrow too.
+  const start = !r.already && !(deps.existingBooks && (await deps.existingBooks(user)).length);
   const { total } = await deps.availableBooks(user, scope);
   const url = total ? await pageLink(user, scope, deps) : null;
   let intro, books;
@@ -141,12 +145,12 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
       ].join(' ');
   }
   if (url) {
-    after = { ...next, awaiting_title: 'maybe' };
+    after = { ...next, awaiting_title: start ? false : 'maybe' };
     books = [
       r.kind === 'friend'
         ? sayN(lang, total, "📚 Here's the book you can borrow from {name}: {url}", '📚 Here are all {count} books you can borrow from {name}: {url}', { name, url })
         : sayN(lang, total, "📚 Here's the book you can borrow: {url}", '📚 Here are all {count} books you can borrow: {url}', { url }),
-      say(lang, "Tap one to ask for it, or text me its title. The link is just for you."),
+      start ? say(lang, 'Tap one to ask for it. The link is just for you.') : say(lang, "Tap one to ask for it, or text me its title. The link is just for you."),
     ].join('\n\n');
   } else if (total) {
     const seen = await browse(user, scope, deps, next);
@@ -157,10 +161,8 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
       ? say(lang, '{name} hasn\'t added any books yet. Text me "books" any time to check again.', { name })
       : say(lang, 'Nobody has added books yet, so you can be the first.');
   }
-  // With no books here yet, they're asked for theirs, and nothing else that a photo could answer.
-  const start = !r.already && !(deps.existingBooks && (await deps.existingBooks(user)).length);
-  if (start) after = { ...after, reading: null, offered_lend: true };
-  const ask = start && (r.kind === 'friend' ? say(lang, 'Got books to share? Send me a photo of them.') : askForBooks(lang, total));
+  if (start) after = { ...after, reading: null, offered_lend: true, ...askingTitle() };
+  const ask = start && (r.kind === 'friend' ? askForTitle(lang) : askForOne(lang, total));
   return { state: after, replies: [parts([hello, intro].filter(Boolean).join(' '), books, ask)] };
 }
 
