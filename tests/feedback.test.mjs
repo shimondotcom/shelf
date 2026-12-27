@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handleMessage } from '../server/agent/conversation.js';
-import { complains } from '../server/agent/feedback.js';
+import { changesSubject, complains } from '../server/agent/feedback.js';
 
 process.env.SUPABASE_URL ||= 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
@@ -22,7 +22,7 @@ function chat(intent = {}, state = {}) {
   c.say = async (text) => (await handleMessage({ user: { id: 'u', email: 'd@x.com' }, text }, deps)).replies;
   return c;
 }
-const SORRY = 'Sorry about that. What did you expect me to do?';
+const SORRY = 'Sorry about that! What were you hoping for?';
 const NOTED = "Thanks for telling me. I've noted it, so I can do better.";
 
 test('which messages are complaints', () => {
@@ -40,6 +40,19 @@ test('he asks once, then notes what they say', async () => {
   assert.deepEqual(await c.say('still wrong'), [NOTED]); // never asks twice in a row
   await c.say('not helpful');
   assert.notEqual((await c.say('never mind'))[0], NOTED);
+});
+
+test('something else than the book he brought up is no complaint', async () => {
+  const c = chat();
+  c.next = { intent: 'complaint' };
+  await c.say('page 100');
+  assert.deepEqual(await c.say("Good but I’m not asking about that"), ['Glad to hear it! What can I help you with?']);
+  await c.say('page 100');
+  assert.deepEqual(await c.say("that's not what I'm asking about"), ['No problem! What can I help you with?']);
+  c.next = { intent: 'new_subject' };
+  assert.deepEqual(await c.say('let us leave the book for now'), ['No problem! What can I help you with?']);
+  for (const t of ["I'm not asking about that", 'I want to ask you something else', 'טוב, אבל לא על זה']) assert.ok(changesSubject(t), t);
+  for (const t of ["I'm not asking about that, who has Emma?", 'who has Something Else?', "that's not what I asked for"]) assert.ok(!changesSubject(t), t);
 });
 
 test('what they wanted is done when he can', async () => {

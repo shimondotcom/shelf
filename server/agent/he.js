@@ -375,8 +375,6 @@ export const HE = {
   'Hi{name}! 🤓': 'היי{name}! 🤓',
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "איך אפשר לעזור? אפשר לשאול ספר, לשתף ספר, או לספר לי באיזה עמוד אתם.",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "איך אפשר לעזור? אפשר לשאול ספר, לשתף ספר, או לספר לי מה אתם קוראים.",
-  "How's {title} going?": 'איך הולך עם {title}?',
-  'You were on page {page}.': 'הייתם בעמוד {page}.',
   "Got a book you'd lend? Text me its title.": "יש לכם ספר שתשמחו להשאיל? כתבו לי את שמו.",
   "Text me the title of one book you'd lend and help the group grow.": "כתבו לי שם של ספר אחד שתשמחו להשאיל, ועזרו לקבוצה לגדול.",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "הקבוצה רק בתחילת הדרך. כתבו לי שם של ספר אחד שתשמחו להשאיל, ועזרו לה לגדול.",
@@ -479,7 +477,10 @@ export const HE = {
   "📚 You've borrowed {count} book{when}:": "📚 שאלתם ספר אחד{when}:",
   "📚 You've borrowed {count} books{when}:": "📚 שאלתם {count} ספרים{when}:",
   "I don't have any loans on record for that time.": "לא רשומות אצלי השאלות בתקופה הזאת.",
-  "Sorry about that. What did you expect me to do?": "סליחה על זה. למה ציפיתם ממני?",
+  "Sorry about that! What were you hoping for?": "סליחה על זה! מה חיפשתם?",
+  "Glad to hear it! What can I help you with?": "איזה כיף! במה אפשר לעזור?",
+  "No problem! What can I help you with?": "אין בעיה! במה אפשר לעזור?",
+  "What can I help you with? Or tell me what page of {title} you're on.": "במה אפשר לעזור? ואפשר גם לספר לי באיזה עמוד אתם ב-{title}.",
   "Thanks for telling me. I've noted it, so I can do better.": "תודה שאמרתם לי. רשמתי את זה כדי להשתפר.",
 
   // Good news (cheer.js)

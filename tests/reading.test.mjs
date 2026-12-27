@@ -203,9 +203,9 @@ test('"hi" from someone Dewey knows: their name and their book, not who he is ag
   assert.match(await c.say('hi'), /^Hi, I'm Dewey/);
   assert.equal(await c.say('hi'), 'Hi Dana! 🤓 What book are you reading? Text me the title or a photo.');
   assert.match(await c.say('Dune'), /What page are you on\?$/);
-  assert.equal(await c.say('hey dewey'), "Hi Dana! 🤓 How's Dune going? What page are you on?");
+  assert.equal(await c.say('hey dewey'), "Hi Dana! 🤓 What can I help you with? Or tell me what page of Dune you're on.");
   await c.say('40');
-  assert.equal(await c.say('hi'), "Hi Dana! 🤓 How's Dune going? You were on page 40.");
+  assert.equal(await c.say('hi'), "Hi Dana! 🤓 What can I help you with? Or tell me what page of Dune you're on.");
   assert.equal(await c.say('good'), '👍');
   assert.match(await c.say('60'), /Dune: page 60 of 600/);
   for (const full_name of ['', null, '+972541234567', 'wa-1@phone.shelf.is', '🌸']) assert.equal(firstName({ full_name }), '');
@@ -222,7 +222,7 @@ test('hello after hours away: how he can help, not what they last talked about',
   assert.equal(await c.say('Good evening Dewey!'), "Hi Dana! 🤓 How can I help? Borrow a book, share one, or tell me what page you're on.");
   assert.match(await c.say('60'), /Dune: page 60 of 600/);
   later(0.1);
-  assert.match(await c.say('hi'), /How's Dune going/);
+  assert.match(await c.say('hi'), /what page of Dune/);
   later(3);
   await c.say('hi');
   assert.match((await c.say('share one')).text, /^Lay up to 10 books/);

@@ -375,8 +375,6 @@ export const DE = {
   'Hi{name}! 🤓': 'Hallo{name}! 🤓',
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "Wie kann ich helfen? Leih dir ein Buch aus, teile eins oder sag mir, auf welcher Seite du bist.",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "Wie kann ich helfen? Leih dir ein Buch aus, teile eins oder sag mir, was du gerade liest.",
-  "How's {title} going?": 'Wie läuft es mit {title}?',
-  'You were on page {page}.': 'Du warst auf Seite {page}.',
   "Got a book you'd lend? Text me its title.": "Hast du ein Buch, das du verleihen würdest? Schreib mir den Titel.",
   "Text me the title of one book you'd lend and help the group grow.": "Schreib mir den Titel eines Buchs, das du verleihen würdest, und hilf der Gruppe zu wachsen.",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "Die Gruppe fängt gerade erst an. Schreib mir den Titel eines Buchs, das du verleihen würdest, und hilf ihr zu wachsen.",
@@ -479,7 +477,10 @@ export const DE = {
   "📚 You've borrowed {count} book{when}:": "📚 Du hast {count} Buch ausgeliehen{when}:",
   "📚 You've borrowed {count} books{when}:": "📚 Du hast {count} Bücher ausgeliehen{when}:",
   "I don't have any loans on record for that time.": "Für diesen Zeitraum habe ich keine Ausleihen gespeichert.",
-  "Sorry about that. What did you expect me to do?": "Entschuldige. Was hattest du von mir erwartet?",
+  "Sorry about that! What were you hoping for?": "Entschuldige! Was hattest du dir gewünscht?",
+  "Glad to hear it! What can I help you with?": "Das freut mich! Wobei kann ich dir helfen?",
+  "No problem! What can I help you with?": "Kein Problem! Wobei kann ich dir helfen?",
+  "What can I help you with? Or tell me what page of {title} you're on.": "Wobei kann ich dir helfen? Oder sag mir, auf welcher Seite von {title} du bist.",
   "Thanks for telling me. I've noted it, so I can do better.": "Danke, dass du es mir sagst. Ich habe es notiert, um besser zu werden.",
 
   // Good news (cheer.js)

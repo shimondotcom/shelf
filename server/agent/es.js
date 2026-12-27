@@ -375,8 +375,6 @@ export const ES = {
   'Hi{name}! 🤓': '¡Hola{name}! 🤓',
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "¿En qué puedo ayudarte? Pide un libro prestado, comparte uno o dime por qué página vas.",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "¿En qué puedo ayudarte? Pide un libro prestado, comparte uno o dime qué estás leyendo.",
-  "How's {title} going?": '¿Qué tal va {title}?',
-  'You were on page {page}.': 'Ibas por la página {page}.',
   "Got a book you'd lend? Text me its title.": "¿Tienes un libro que prestarías? Escríbeme el título.",
   "Text me the title of one book you'd lend and help the group grow.": "Escríbeme el título de un libro que prestarías y ayuda al grupo a crecer.",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "El grupo recién empieza. Escríbeme el título de un libro que prestarías y ayúdalo a crecer.",
@@ -479,7 +477,10 @@ export const ES = {
   "📚 You've borrowed {count} book{when}:": "📚 Has tomado prestado {count} libro{when}:",
   "📚 You've borrowed {count} books{when}:": "📚 Has tomado prestados {count} libros{when}:",
   "I don't have any loans on record for that time.": "No tengo préstamos registrados en ese periodo.",
-  "Sorry about that. What did you expect me to do?": "Perdona. ¿Qué esperabas que hiciera?",
+  "Sorry about that! What were you hoping for?": "¡Perdona! ¿Qué buscabas?",
+  "Glad to hear it! What can I help you with?": "¡Me alegro! ¿En qué te ayudo?",
+  "No problem! What can I help you with?": "¡Sin problema! ¿En qué te ayudo?",
+  "What can I help you with? Or tell me what page of {title} you're on.": "¿En qué te ayudo? O dime por qué página vas de {title}.",
   "Thanks for telling me. I've noted it, so I can do better.": "Gracias por decírmelo. Lo he anotado para mejorar.",
 
   // Good news (cheer.js)

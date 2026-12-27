@@ -375,8 +375,6 @@ export const ZH = {
   'Hi{name}! 🤓': '你好{name}！🤓',
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "有什么可以帮你？可以借一本书、分享一本书，或者告诉我你读到第几页了。",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "有什么可以帮你？可以借一本书、分享一本书，或者告诉我你在读什么。",
-  "How's {title} going?": '《{title}》读得怎么样？',
-  'You were on page {page}.': '你上次读到第 {page} 页。',
   "Got a book you'd lend? Text me its title.": "有愿意借出的书吗？把书名发给我。",
   "Text me the title of one book you'd lend and help the group grow.": "把一本你愿意借出的书的书名发给我，帮群组壮大起来。",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "群组刚刚起步。把一本你愿意借出的书的书名发给我，帮它壮大起来。",
@@ -479,7 +477,10 @@ export const ZH = {
   "📚 You've borrowed {count} book{when}:": "📚 你借入过 {count} 本书{when}：",
   "📚 You've borrowed {count} books{when}:": "📚 你借入过 {count} 本书{when}：",
   "I don't have any loans on record for that time.": "那段时间没有借阅记录。",
-  "Sorry about that. What did you expect me to do?": "抱歉。你希望我怎么做？",
+  "Sorry about that! What were you hoping for?": "抱歉！你本来想要什么呢？",
+  "Glad to hear it! What can I help you with?": "太好了！有什么可以帮你？",
+  "No problem! What can I help you with?": "没问题！有什么可以帮你？",
+  "What can I help you with? Or tell me what page of {title} you're on.": "有什么可以帮你？也可以告诉我《{title}》读到第几页了。",
   "Thanks for telling me. I've noted it, so I can do better.": "谢谢你告诉我。我记下来了，好做得更好。",
 
   // Good news (cheer.js)
