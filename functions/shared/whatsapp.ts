@@ -15,5 +15,8 @@ export function readLinkCode(text: string): string | null {
 
 export const isPhoneOnly = (email: string) => String(email || '').toLowerCase().endsWith('@phone.shelf.is');
 
+// Dewey's own number, digits only. The website has it too, in src/lib/dewey.js.
+export const deweyNumber = () => (Deno.env.get('DEWEY_WHATSAPP_NUMBER') || '12165009420').replace(/\D/g, '');
+
 // Off on servers without Twilio: the website then hides everything about connecting.
 export const deweyEnabled = () => !!(Deno.env.get('TWILIO_ACCOUNT_SID') && Deno.env.get('TWILIO_AUTH_TOKEN'));

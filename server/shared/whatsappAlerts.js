@@ -1,5 +1,5 @@
 import { sendMessage, twilioContent, twilioConfigured } from "../agent/channels/twilio.js";
-import { deweyEnabled, isPhoneOnly } from "./whatsapp.js";
+import { deweyEnabled, deweyNumber, isPhoneOnly } from "./whatsapp.js";
 import { userLang } from "./emailLanguage.js";
 import { isRtl, translator } from "./emailText.js";
 import { link } from "./emailLayout.js";
@@ -44,6 +44,10 @@ async function findTemplate(name) {
   return known[name] || null;
 }
 const inSession = (contact) => !contact.last_inbound_at || Date.now() - new Date(contact.last_inbound_at).getTime() < 24 * 60 * 60 * 1e3;
+function onCurrentNumber(contact) {
+  const sender = `whatsapp:+${deweyNumber()}`;
+  return contact.sender === sender ? contact : { ...contact, sender, last_inbound_at: (/* @__PURE__ */ new Date(0)).toISOString() };
+}
 async function alertContact(api, email, { asked = false } = {}) {
   const { WhatsappLink, WhatsappContact } = api.asServiceRole.entities;
   const user = await findUser(api, email);
@@ -52,7 +56,7 @@ async function alertContact(api, email, { asked = false } = {}) {
   if (!link2) return null;
   const [contact] = await WhatsappContact.filter({ address: `whatsapp:${link2.phone}` }, null, 1);
   if (!contact || contact.stopped_at) return null;
-  return { ...contact, channel: alertChannel(user), lang: user.locale ? userLang(user) : contact.lang || "en" };
+  return { ...onCurrentNumber(contact), channel: alertChannel(user), lang: user.locale ? userLang(user) : contact.lang || "en" };
 }
 const templateLang = (kind, lang) => TEMPLATES[kind][lang] ? lang : "en";
 async function madeOnce(name, content) {

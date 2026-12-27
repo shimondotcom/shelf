@@ -6,7 +6,7 @@
 // only. An email for the same event goes out when alsoEmail() says so. An alert
 // never throws: a WhatsApp problem must not break a loan or the email that goes with it.
 import { sendMessage, twilioContent, twilioConfigured } from "../../server/agent/channels/twilio.js";
-import { deweyEnabled, isPhoneOnly } from "./whatsapp.ts";
+import { deweyEnabled, deweyNumber, isPhoneOnly } from "./whatsapp.ts";
 import { userLang } from "./emailLanguage.ts";
 import { isRtl, translator } from "./emailText.ts";
 import { link } from "./emailLayout.ts";
@@ -78,6 +78,13 @@ async function findTemplate(name) {
 // approved templates. Twilio accepts the rest and drops it later, so check before sending.
 const inSession = (contact) => !contact.last_inbound_at || Date.now() - new Date(contact.last_inbound_at).getTime() < 24 * 60 * 60 * 1000;
 
+// Someone who last wrote to a number Dewey had before is written to from the one he has now.
+// WhatsApp's 24 hours count per number, so there they haven't written yet.
+function onCurrentNumber(contact) {
+  const sender = `whatsapp:+${deweyNumber()}`;
+  return contact.sender === sender ? contact : { ...contact, sender, last_inbound_at: new Date(0).toISOString() };
+}
+
 // The number to alert this person on, or null. It has to be connected to their account
 // (whatsapp_links, proven by a message from that phone; the number on their profile can
 // be anyone's), and they haven't turned alerts off or asked for email only.
@@ -90,7 +97,7 @@ export async function alertContact(api, email, { asked = false } = {}) {
   if (!link) return null;
   const [contact] = await WhatsappContact.filter({ address: `whatsapp:${link.phone}` }, null, 1);
   if (!contact || contact.stopped_at) return null;
-  return { ...contact, channel: alertChannel(user), lang: user.locale ? userLang(user) : contact.lang || "en" };
+  return { ...onCurrentNumber(contact), channel: alertChannel(user), lang: user.locale ? userLang(user) : contact.lang || "en" };
 }
 
 // Meta approves templates one language at a time, so people whose language has none yet

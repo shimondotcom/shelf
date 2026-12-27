@@ -5,7 +5,7 @@ import { userLang } from "./emailLanguage.js";
 import { invitesLeft, letInByFriend, letInByGroup } from "./inviteOnly.js";
 import { sendAlert } from "./whatsappAlerts.js";
 import { guessZone, sureZone } from "./nudges.js";
-const DEWEY_NUMBER = () => (Deno.env.get("DEWEY_WHATSAPP_NUMBER") || "16206478408").replace(/\D/g, "");
+import { deweyNumber } from "./whatsapp.js";
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ";
 const DIGITS = "23456789";
 const CODE_LENGTH = 8;
@@ -118,7 +118,7 @@ async function joinPage(entities, rawCode) {
   const from = inviter && !inviter.disabled ? firstName(inviter) : "";
   const club = group?.join_link_active ? plain(group.name) : "";
   const text = encodeURIComponent(joinText(code, locale, { from, group: club }));
-  return { locale, from, group: club, photo: club && group.photo_url || null, chatUrl: `https://wa.me/${DEWEY_NUMBER()}?text=${text}` };
+  return { locale, from, group: club, photo: club && group.photo_url || null, chatUrl: `https://wa.me/${deweyNumber()}?text=${text}` };
 }
 const FRIEND = {
   en: "Let's borrow each other's books on Shelf. Tap this and press send, and we'll see each other's books. No app needed:",

@@ -8,10 +8,12 @@ function readLinkCode(text) {
   return m ? `SHELF-${m[1]}` : null;
 }
 const isPhoneOnly = (email) => String(email || "").toLowerCase().endsWith("@phone.shelf.is");
+const deweyNumber = () => (Deno.env.get("DEWEY_WHATSAPP_NUMBER") || "12165009420").replace(/\D/g, "");
 const deweyEnabled = () => !!(Deno.env.get("TWILIO_ACCOUNT_SID") && Deno.env.get("TWILIO_AUTH_TOKEN"));
 export {
   LINK_TTL_MS,
   deweyEnabled,
+  deweyNumber,
   isPhoneOnly,
   newLinkCode,
   readLinkCode

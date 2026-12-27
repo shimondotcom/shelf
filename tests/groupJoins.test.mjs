@@ -76,7 +76,7 @@ beforeEach(() => {
   sent.length = 0;
   for (const k of Object.keys(tables)) delete tables[k];
   const phone = (n, user) => ({ id: `l${n}`, user_id: user, phone: `+97254000000${n}` });
-  const contact = (n, email) => ({ id: `c${n}`, address: `whatsapp:+97254000000${n}`, sender: 'whatsapp:+1555', user_email: email, lang: 'en', last_inbound_at: '2027-01-01T00:00:00Z' });
+  const contact = (n, email) => ({ id: `c${n}`, address: `whatsapp:+97254000000${n}`, sender: 'whatsapp:+12165009420', user_email: email, lang: 'en', last_inbound_at: '2027-01-01T00:00:00Z' });
   Object.assign(tables, {
     users: [
       { id: 'u1', email: NOA, full_name: 'Noa' }, { id: 'u2', email: DANA, full_name: 'Dana', locale: 'he' },

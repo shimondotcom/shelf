@@ -60,7 +60,7 @@ function setUp({ hoursAgo = 2, log = [], stopped_at = null, nudge = {} } = {}) {
     reading: [{ id: 'r1', user_email: 'dana@example.com', title: 'Dune: Book One', page: 40, status: 'reading', log, read_at: '2026-12-20' }],
     books: [],
     whatsapp_links: [{ id: 'l1', user_id: 'u1', phone: '+972541234567' }],
-    whatsapp_contacts: [{ id: 'c1', address: 'whatsapp:+972541234567', sender: 'whatsapp:+1620', user_email: 'dana@example.com', lang: 'en', stopped_at, last_inbound_at: new Date(now - hoursAgo * 3600000).toISOString() }],
+    whatsapp_contacts: [{ id: 'c1', address: 'whatsapp:+972541234567', sender: 'whatsapp:+12165009420', user_email: 'dana@example.com', lang: 'en', stopped_at, last_inbound_at: new Date(now - hoursAgo * 3600000).toISOString() }],
     whatsapp_alerts: [],
   });
 }

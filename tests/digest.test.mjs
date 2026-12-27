@@ -77,7 +77,7 @@ function setUp({ on = true, hoursAgo = 2, dana = {}, noa = {} } = {}) {
     connections: [{ id: 'c1', status: 'accepted', requester_email: 'Noa@example.com', recipient_email: 'dana@example.com' }],
     group_memberships: ['noa', 'dana', 'sam'].map((n) => ({ id: `m-${n}`, group_id: 'g1', group_name: 'Book Club', user_email: `${n}@example.com`, status: 'active' })),
     whatsapp_links: [{ id: 'l1', user_id: 'dana', phone: '+972500000000' }],
-    whatsapp_contacts: [{ id: 'k1', address: 'whatsapp:+972500000000', sender: 'whatsapp:+1', user_email: 'dana@example.com', last_inbound_at: new Date(Date.now() - hoursAgo * HOUR).toISOString() }],
+    whatsapp_contacts: [{ id: 'k1', address: 'whatsapp:+972500000000', sender: 'whatsapp:+12165009420', user_email: 'dana@example.com', last_inbound_at: new Date(Date.now() - hoursAgo * HOUR).toISOString() }],
   };
 }
 const add = async (title, data = {}) => (await invokeFunction('createBook', { bookData: { library_id: 'lib', title, ...data } }, { actorEmail: 'noa@example.com' })).data.book;

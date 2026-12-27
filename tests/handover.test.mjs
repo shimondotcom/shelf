@@ -273,7 +273,7 @@ const seed = () => {
     books: [{ id: 'b1', title: 'Six Days', status: 'available', owner_email: 'lender@example.com', owner_name: 'Shimon', extra: {} }],
     lending_requests: [{ id: 'r1', book_id: 'b1', book_title: 'Six Days', owner_email: 'lender@example.com', owner_name: 'Shimon', requester_email: 'ethan@example.com', requester_name: 'Ethan Levi', status: 'approved', created_date: new Date().toISOString(), extra: {} }],
     whatsapp_links: [{ id: 'l2', phone: '+972500000002', user_id: 'u2' }],
-    whatsapp_contacts: [{ id: 'c2', address: 'whatsapp:+972500000002', sender: 'whatsapp:+1', user_email: 'ethan@example.com', last_inbound_at: new Date().toISOString() }],
+    whatsapp_contacts: [{ id: 'c2', address: 'whatsapp:+972500000002', sender: 'whatsapp:+12165009420', user_email: 'ethan@example.com', last_inbound_at: new Date().toISOString() }],
   });
 };
 const as = (email) => (name, body) => invokeFunction(name, body, { actorEmail: email }).then((r) => r.data, (e) => e.status);

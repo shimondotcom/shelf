@@ -4,9 +4,8 @@
 import { link, paragraph } from "./emailLayout.ts";
 import { EMAIL_LANGS, translator } from "./emailText.ts";
 import { publicName } from "./groups.ts";
-import { deweyEnabled } from "./whatsapp.ts";
+import { deweyEnabled, deweyNumber } from "./whatsapp.ts";
 
-const DEWEY_NUMBER = () => (Deno.env.get("DEWEY_WHATSAPP_NUMBER") || "16206478408").replace(/\D/g, "");
 const plain = (text) => String(text || "").replace(/[\u2060-\u2069\u200e\u200f]/g, ""); // marks for right-to-left text
 
 const words = (t, name) => ({ approve: plain(t("Tell {name} yes", { name })), decline: plain(t("Tell {name} no", { name })) });
@@ -35,7 +34,7 @@ export async function textDewey(api, email, t, name) {
     const [user] = await User.filter({ email: String(email || "").trim().toLowerCase() }, null, 1);
     if (!user || !(await WhatsappLink.filter({ user_id: user.id }, null, 1)).length) return "";
     const say = words(t, first);
-    const chat = (text) => link(text, `https://wa.me/${DEWEY_NUMBER()}?text=${encodeURIComponent(text)}`);
+    const chat = (text) => link(text, `https://wa.me/${deweyNumber()}?text=${encodeURIComponent(text)}`);
     return paragraph(t("Or text Dewey on WhatsApp: \"{yes}\" or \"{no}\".", { yes: chat(say.approve), no: chat(say.decline) }));
   } catch (e) {
     console.error("textDewey", e?.message);

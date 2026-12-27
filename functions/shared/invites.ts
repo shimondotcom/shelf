@@ -17,8 +17,7 @@ import { userLang } from "./emailLanguage.ts";
 import { invitesLeft, letInByFriend, letInByGroup } from "./inviteOnly.ts";
 import { sendAlert } from "./whatsappAlerts.ts";
 import { guessZone, sureZone } from "./nudges.ts";
-
-const DEWEY_NUMBER = () => (Deno.env.get("DEWEY_WHATSAPP_NUMBER") || "16206478408").replace(/\D/g, "");
+import { deweyNumber } from "./whatsapp.ts";
 
 // No 0/O, 1/I/L: people may type these by hand. Always at least one digit, so that
 // "join something" in an ordinary sentence is never taken for a code.
@@ -152,7 +151,7 @@ export async function joinPage(entities, rawCode) {
   const from = inviter && !inviter.disabled ? firstName(inviter) : "";
   const club = group?.join_link_active ? plain(group.name) : "";
   const text = encodeURIComponent(joinText(code, locale, { from, group: club }));
-  return { locale, from, group: club, photo: (club && group.photo_url) || null, chatUrl: `https://wa.me/${DEWEY_NUMBER()}?text=${text}` };
+  return { locale, from, group: club, photo: (club && group.photo_url) || null, chatUrl: `https://wa.me/${deweyNumber()}?text=${text}` };
 }
 
 // Forwarded to friends, so it's in the sender's own language (the chat's, or users.locale).

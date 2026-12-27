@@ -70,7 +70,7 @@ test('templates follow WhatsApp\'s rules', () => {
 
 const person = { id: 'u1', email: 'dana@example.com', phone_number: '054-123-4567' };
 const link = { id: 'l1', phone: '+972541234567', user_id: 'u1' };
-const contactRow = { id: 'c1', address: 'whatsapp:+972541234567', sender: 'whatsapp:+16206478408', user_email: person.email, last_inbound_at: '2026-12-01' };
+const contactRow = { id: 'c1', address: 'whatsapp:+972541234567', sender: 'whatsapp:+12165009420', user_email: person.email, last_inbound_at: '2026-12-01' };
 
 test('an alert goes out once, as a template, in the person\'s language', async () => {
   contents = everyTemplate; calls = [];
@@ -103,6 +103,17 @@ test('someone who wrote today gets no introduction, with or without buttons', as
   assert.equal(made.friendly_name, 'shelf_borrow_request_en_v1_chat');
   assert.match(made.types['twilio/quick-reply'].body, /^\{\{1\}\} asked to borrow/);
   assert.equal(made.types['twilio/quick-reply'].actions[0].id, 'lend:approve:{{3}}');
+});
+
+test('someone who last wrote to an older number of Dewey\'s hears from the current one, as a template', async () => {
+  contents = everyTemplate; calls = [];
+  const before = { ...contactRow, sender: 'whatsapp:+15550001111', last_inbound_at: new Date().toISOString() };
+  const e = memory({ WhatsappLink: [link], User: [{ ...person, locale: 'en' }], WhatsappContact: [before] });
+  assert.equal(await sendAlert(apiFor(e), person.email, 'borrow_request', ['Sam Lee', 'Piranesi', 'req1'], { key: 'k', recentText: () => 'plain words' }), true);
+  const sent = new URLSearchParams(calls.find((c) => c.url.includes('/Messages.json')).body);
+  assert.equal(sent.get('From'), 'whatsapp:+12165009420');
+  assert.equal(sent.get('ContentSid'), 'HX_borrow_request_en');
+  assert.equal(sent.get('Body'), null);
 });
 
 test('plain words for someone who wrote today, sent once', async () => {

@@ -1,8 +1,8 @@
 // Dewey, Shelf's librarian on WhatsApp (server/agent/). A first message from a new
 // WhatsApp number creates the account, so this link is a full way to sign up.
 // Running your own copy? Put your own number here and regenerate DeweyQr.jsx.
-export const DEWEY_PHONE = "+1 620 647 8408";
-export const DEWEY_URL = "https://wa.me/16206478408?text=Hi%20Dewey";
+export const DEWEY_PHONE = "+1 216 500 9420";
+export const DEWEY_URL = "https://wa.me/12165009420?text=Hi%20Dewey";
 
 // Opens the chat with a greeting typed in, in the visitor's language: Dewey answers in
 // the language people write to him in. DeweyQr.jsx holds the same links as QR codes.

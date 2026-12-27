@@ -367,7 +367,7 @@ test('a friend joining alerts the inviter on WhatsApp once; a group join waits f
   const { db, say } = world();
   const alerts = new Map();
   db.WhatsappLink = table([{ id: 'l', user_id: 'sam', phone: '+15550001111' }]);
-  db.WhatsappContact = table([{ id: 'c', address: 'whatsapp:+15550001111', sender: 'whatsapp:+15559990000', lang: 'en' }]);
+  db.WhatsappContact = table([{ id: 'c', address: 'whatsapp:+15550001111', sender: 'whatsapp:+12165009420', lang: 'en' }]);
   db.WhatsappAlert = {
     create: async (d) => { if (alerts.has(d.id)) throw new Error('duplicate key'); alerts.set(d.id, d); },
     update: async () => {}, delete: async (id) => { alerts.delete(id); },
