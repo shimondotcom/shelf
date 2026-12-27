@@ -133,6 +133,7 @@ export const ZH = {
   'your friend': '你的朋友',
   // api/agent/twilio.js
   'Sorry, something went wrong on my end. Try that again in a minute.': '抱歉，我这边出了点问题。请过一分钟再试。',
+  "I've moved to a new number 📚 Tap this and press send, and we'll carry on there: {link}": '我换了新号码 📚 点这里并发送消息，我们在那边继续：{link}',
   'Got it 🤓 reading your books…': '收到 🤓 正在读你的书…',
   "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Message me on WhatsApp to get started, or visit {url}.": '你好，我是 Shelf 的 Dewey 🤓！我还不认识这个号码。在 WhatsApp 上给我发消息就能开始，或者访问 {url}。',
   // link.js
