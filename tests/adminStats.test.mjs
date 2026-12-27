@@ -78,7 +78,7 @@ test('keeps what the Privacy page keeps: pages, hidden books, addresses and phon
 test('works on an empty Shelf', () => {
   const s = adminStats(Object.fromEntries(Object.keys(tables()).map((k) => [k, []])), { now });
   assert.equal(s.totals.people, 0);
-  assert.deepEqual(s.latest, []);
+  assert.deepEqual([s.latest, s.growth], [[], []]);
 });
 
 test('a cleared thing stays away until something new happens', () => {
@@ -111,4 +111,12 @@ test("Dewey's mistakes leave the list once they've been looked into", () => {
     { id: 'e1', said: "that's wrong", reviewed: true, note: 'Now asks first' },
     { id: 'e2', said: 'not helpful', reviewed: false, note: '' },
   ]);
+});
+
+test('growth runs from the first week to today, and ends on the totals', () => {
+  const { growth, totals } = adminStats(tables(), { days: 7, now });
+  assert.deepEqual(growth[0], { day: '2026-09-11', people: 0, books: 0 });
+  assert.deepEqual(growth[1], { day: '2026-09-18', people: 1, books: 0 });
+  assert.deepEqual(growth.at(-1), { day: '2026-12-25', people: totals.people, books: totals.books });
+  assert.ok(growth.every((w, i) => !i || (w.people >= growth[i - 1].people && w.books >= growth[i - 1].books)));
 });

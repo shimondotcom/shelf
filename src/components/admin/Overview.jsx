@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BarChart, Bar, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { AreaChart, Area, BarChart, Bar, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowRight, CircleCheck } from "lucide-react";
 import { api } from "@/api/client";
 import { isRtl, locale, rich, t, tn } from "@/i18n";
@@ -125,6 +125,33 @@ function Bars({ title, data, field, step }) {
   );
 }
 
+// The total over time. People and books each have their own chart, because there are so many
+// more books that the line for people would look flat next to them.
+function Growth({ title, data, field }) {
+  const total = data.at(-1)[field];
+  const Tip = ({ active, payload }) => active && payload?.length ? (
+    <div className="bg-popover border border-border rounded-lg px-3 py-2 text-xs shadow-sm">
+      <div className="text-muted-foreground">{day(payload[0].payload.day)}</div>
+      <div className="font-medium mt-0.5">{payload[0].value.toLocaleString(locale)}</div>
+    </div>
+  ) : null;
+  return (
+    <Panel className="p-4">
+      <div className="flex justify-between gap-3 text-sm font-medium"><span>{title}</span><span>{total.toLocaleString(locale)}</span></div>
+      <div className="h-44 mt-3" dir="ltr" role="img" aria-label={`${title}: ${total}`}>
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={data} margin={{ top: 6, right: 6, left: 6, bottom: 0 }}>
+            <XAxis dataKey="day" reversed={isRtl} tickFormatter={(d) => day(d)} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={{ stroke: "hsl(var(--border))" }} interval="preserveStartEnd" minTickGap={40} />
+            <YAxis orientation={isRtl ? "right" : "left"} width={34} tickCount={4} allowDecimals={false} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} />
+            <Tooltip content={<Tip />} cursor={{ stroke: "hsl(var(--muted-foreground))" }} />
+            <Area type="linear" dataKey={field} stroke="hsl(var(--primary))" strokeWidth={2} fill="hsl(var(--primary))" fillOpacity={0.1} activeDot={{ r: 4 }} isAnimationActive={false} />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </Panel>
+  );
+}
+
 function Step({ label, value, of }) {
   const percent = of ? Math.round((value / of) * 100) : 0;
   return (
@@ -172,6 +199,15 @@ export default function Overview({ stats, openTab, reload }) {
           <Bars title={t("Messages to Dewey")} data={stats.chart} field="messages" step={stats.step} />
         </div>
       </Section>
+
+      {stats.growth.length > 0 && (
+        <Section title={t("Growth")} note={t("Totals since the start, week by week")}>
+          <div className="grid md:grid-cols-2 gap-3">
+            <Growth title={t("People")} data={stats.growth} field="people" />
+            <Growth title={t("Books")} data={stats.growth} field="books" />
+          </div>
+        </Section>
+      )}
 
       <div className="grid lg:grid-cols-2 gap-8">
         <Section title={t("How far people get")} note={t("Everyone who ever joined")}>
