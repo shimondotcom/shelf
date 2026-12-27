@@ -164,6 +164,28 @@ test('twilio signature and inbound parsing', () => {
   assert.deepEqual(parseInbound(params).media, [{ url: 'https://api.twilio.com/m/1', mediaType: 'image/jpeg' }]);
 });
 
+test('a message to the old number only hears where Dewey is now', async () => {
+  Object.assign(process.env, { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'x' });
+  await import('../server/client.js'); // Deno.env
+  const { movedReply } = await import('../server/agent/moved.js');
+  const old = 'whatsapp:+16206478408';
+  assert.match(movedReply({ to: old, text: 'who has Dune?' }), /^I've moved to a new number 📚 .*https:\/\/wa\.me\/12165009420\?text=who%20has%20Dune%3F$/);
+  assert.match(movedReply({ to: old, text: 'היי דיואי' }), /^עברתי למספר חדש/);
+  assert.match(movedReply({ to: old, text: 'Approve', payload: 'lend:approve:r1' }), /text=Hi%20Dewey$/);
+  assert.match(movedReply({ to: old }), /text=Hi%20Dewey$/); // a photo
+  assert.equal(movedReply({ to: 'whatsapp:+12165009420', text: 'hi' }), null);
+  // Through the webhook, unsigned; the current number still needs a signature.
+  Object.assign(process.env, { TWILIO_ACCOUNT_SID: 'AC1', TWILIO_AUTH_TOKEN: 'secret' });
+  try {
+    const { POST } = await import('../api/agent/twilio.js');
+    const post = (To) => POST(new Request('https://shelf.is/api/agent/twilio', { method: 'POST', body: new URLSearchParams({ From: 'whatsapp:+15551234567', To, Body: 'hi' }) }));
+    const answer = await post(old);
+    assert.equal(answer.status, 200);
+    assert.match(await answer.text(), /<Message>I.*ve moved/);
+    assert.equal((await post('whatsapp:+12165009420')).status, 403);
+  } finally { delete process.env.TWILIO_ACCOUNT_SID; delete process.env.TWILIO_AUTH_TOKEN; }
+});
+
 test('bare numbers continue the previous command', () => {
   assert.deepEqual(parseConfirmation('skip 1, 3', 3).actions, [{ kind: 'reject', n: 1 }, { kind: 'reject', n: 3 }]);
 });

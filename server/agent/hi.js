@@ -133,6 +133,7 @@ export const HI = {
   'your friend': 'आपके दोस्त',
   // api/agent/twilio.js
   'Sorry, something went wrong on my end. Try that again in a minute.': 'माफ़ कीजिए, मेरी तरफ़ कुछ गड़बड़ हो गई। एक मिनट में फिर कोशिश करें।',
+  "I've moved to a new number 📚 Tap this and press send, and we'll carry on there: {link}": 'मेरा नंबर बदल गया है 📚 यहाँ टैप करके संदेश भेजें, और हम वहीं बात जारी रखेंगे: {link}',
   'Got it 🤓 reading your books…': 'मिल गई 🤓 आपकी किताबें पढ़ रहा हूँ…',
   "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Message me on WhatsApp to get started, or visit {url}.": 'नमस्ते, मैं Shelf से ड्यूई 🤓 हूँ! मैं यह नंबर अभी नहीं जानता। शुरू करने के लिए मुझे WhatsApp पर लिखें, या {url} पर जाएँ।',
   // link.js
