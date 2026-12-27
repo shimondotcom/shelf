@@ -133,6 +133,7 @@ export const PT = {
   'your friend': 'seu amigo',
   // api/agent/twilio.js
   'Sorry, something went wrong on my end. Try that again in a minute.': 'Desculpe, algo deu errado do meu lado. Tente de novo em um minuto.',
+  "I've moved to a new number 📚 Tap this and press send, and we'll carry on there: {link}": 'Mudei de número 📚 Toque aqui e envie a mensagem, e continuamos por lá: {link}',
   'Got it 🤓 reading your books…': 'Recebi 🤓 lendo seus livros…',
   "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Message me on WhatsApp to get started, or visit {url}.": 'Oi, eu sou o Dewey 🤓, do Shelf! Ainda não conheço este número. Me escreva no WhatsApp para começar, ou visite {url}.',
   // link.js

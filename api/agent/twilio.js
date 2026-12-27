@@ -11,6 +11,7 @@ import { answerSignIn, readSignIn } from '../../server/agent/signin.js';
 import { noteInbound, firstNotice, withNotice, handleAlertReply } from '../../server/agent/alerts.js';
 import { say, chooseLang, detectLang } from '../../server/agent/lang.js';
 import { sendTemplate } from '../../server/shared/whatsappAlerts.js';
+import { movedReply } from '../../server/agent/moved.js';
 import { takeTurn } from '../../server/agent/turns.js';
 import { validSignature, parseInbound, downloadMedia, quotedMessage, sendMessage, sendTyping, twiml } from '../../server/agent/channels/twilio.js';
 
@@ -102,6 +103,8 @@ export async function POST(request) {
   }
   const params = Object.fromEntries(new URLSearchParams(await request.text()));
   const url = process.env.TWILIO_WEBHOOK_URL || request.url;
+  const moved = movedReply(parseInbound(params));
+  if (moved) return twiml(moved);
   if (!validSignature(url, params, request.headers.get('x-twilio-signature'))) {
     return Response.json({ error: 'Bad signature' }, { status: 403 });
   }

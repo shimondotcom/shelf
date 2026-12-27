@@ -133,6 +133,7 @@ export const AR = {
   'your friend': 'صديقك',
   // api/agent/twilio.js
   'Sorry, something went wrong on my end. Try that again in a minute.': 'عذرًا، حدث خطأ من جهتي. حاول مرة أخرى بعد دقيقة.',
+  "I've moved to a new number 📚 Tap this and press send, and we'll carry on there: {link}": 'انتقلت إلى رقم جديد 📚 اضغط هنا ثم أرسل الرسالة، وسنكمل هناك: {link}',
   'Got it 🤓 reading your books…': 'وصلت 🤓 أقرأ كتبك…',
   "Hi, I'm Dewey 🤓 from Shelf! I don't know this number yet. Message me on WhatsApp to get started, or visit {url}.": 'مرحبًا، أنا ديوي 🤓 من Shelf! لا أعرف هذا الرقم بعد. راسلني على WhatsApp للبدء، أو زر {url}.',
   // link.js
