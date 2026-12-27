@@ -59,8 +59,14 @@ export function taskDeps(db) {
       const me = normEmail(user.email);
       const asked = (c) => normEmail(c.requester_email) === me;
       const name = (c) => publicName(asked(c) ? c.recipient_name : c.requester_name, '');
+      const email = (c) => normEmail(asked(c) ? c.recipient_email : c.requester_email);
+      const friends = data.connections.filter((c) => c.status === 'accepted' && !c.not_joined);
+      // Someone added by their address has no name on the connection, but may have one by now.
+      const nameless = friends.filter((c) => !name(c)).map(email);
+      const users = nameless.length ? await db.User.filter({ email: { $in: nameless } }) : [];
+      const now = new Map(users.map((u) => [normEmail(u.email), publicName(u.full_name, '')]));
       return {
-        friends: data.connections.filter((c) => c.status === 'accepted' && !c.not_joined).map(name),
+        friends: friends.map((c) => name(c) || now.get(email(c)) || ''),
         asking: data.connections.filter((c) => c.status === 'pending' && !asked(c)).map(name).filter(Boolean),
       };
     },

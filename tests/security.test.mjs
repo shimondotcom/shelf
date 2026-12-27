@@ -157,3 +157,32 @@ test('only admins clear things on the admin page, and only from their own list',
   assert.deepEqual(writes.map((w) => w.table), ['users']);
   assert.deepEqual(writes[0].rows[0].extra.admin_cleared, ['request:r1']);
 });
+
+test("Dewey tells people only about their own groups and friends", async () => {
+  const { taskDeps } = await import('../server/agent/taskDeps.js');
+  const { setRegistry } = await import('../server/client.js');
+  const { handlers } = await import('../server/registry.js');
+  setRegistry(handlers);
+  const deps = taskDeps({ User: { filter: async () => [{ email: 'Stranger@example.com', full_name: 'Stan Ger' }] } });
+  const at = (name) => ({ email: `${name}@example.com` });
+  tables.group_memberships = [
+    { id: 'm1', group_id: 'g', group_name: 'Private group', user_email: 'owner@example.com', user_name: 'Owner', role: 'admin', status: 'active', extra: {} },
+    { id: 'm2', group_id: 'g', group_name: 'Private group', user_email: 'borrower@example.com', user_name: 'nameless@example.com', role: 'member', status: 'active', extra: {} },
+  ];
+  tables.group_invitations = [];
+  tables.connections = [{ id: 'c', requester_email: 'owner@example.com', requester_name: 'Owner', recipient_email: 'borrower@example.com', recipient_name: 'Bo Rower', status: 'accepted', extra: {} }];
+
+  assert.deepEqual((await deps.myGroups(at('owner'))).groups.map((g) => g.name), ['Private group']);
+  assert.deepEqual((await deps.groupMembers(at('owner'), 'g')).map((m) => m.name), ['Owner', '']); // never an address
+  assert.deepEqual((await deps.myFriends(at('owner'))).friends, ['Bo Rower']);
+  // Added by address: the name comes from their account, and is never the address.
+  const added = (name) => ({ id: name, requester_email: 'borrower@example.com', requester_name: 'Bo Rower', recipient_email: `${name}@example.com`, recipient_name: '', status: 'accepted', extra: {} });
+  const before = tables.connections;
+  tables.connections = [added('stranger'), added('owner')];
+  assert.deepEqual((await deps.myFriends(at('borrower'))).friends, ['Stan Ger', '']);
+  tables.connections = before;
+
+  assert.deepEqual(await deps.myGroups(at('stranger')), { groups: [], invited: [] });
+  await assert.rejects(deps.groupMembers(at('stranger'), 'g'));
+  assert.deepEqual(await deps.myFriends(at('stranger')), { friends: [], asking: [] });
+});
