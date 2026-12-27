@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { t } from "@/i18n";
 import { Nothing, Tile, Panel, Section } from "./parts";
+import Templates from "./Templates";
 
 // [["the words", how many times], …]
 function Said({ title, note, rows }) {
@@ -60,6 +61,7 @@ export default function Dewey({ dewey: d, mistakes }) {
         <Said title={t("Messages he didn't understand")} rows={d.unclear} />
         <Said title={t("Books nobody had")} rows={d.missing} />
       </div>
+      <Templates />
     </div>
   );
 }

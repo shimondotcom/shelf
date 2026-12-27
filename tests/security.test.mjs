@@ -139,6 +139,8 @@ test('an unsigned unsubscribe link only turns marketing emails off', async () =>
 test('only admins get the numbers on the admin page', async () => {
   assert.equal((await call('getAdminStats')).status, 401);
   assert.equal((await call('getAdminStats', 'stranger')).status, 403);
+  assert.equal((await call('syncWhatsAppTemplates')).status, 401);
+  assert.equal((await call('syncWhatsAppTemplates', 'stranger')).status, 403);
   tables.users[0].role = 'admin';
   const { status, data } = await call('getAdminStats', 'owner', { days: 7, zone: 'Not/AZone' });
   assert.equal(status, 200);

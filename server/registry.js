@@ -89,6 +89,7 @@ export const handlers = {
   setProfilePhoto: lazy(() => import('./functions/setProfilePhoto.js')),
   startWhatsAppLink: lazy(() => import('./functions/startWhatsAppLink.js')),
   submitReview: lazy(() => import('./functions/submitReview.js')),
+  syncWhatsAppTemplates: lazy(() => import('./functions/syncWhatsAppTemplates.js')),
   updateGroupMember: lazy(() => import('./functions/updateGroupMember.js')),
   updateLendingGroup: lazy(() => import('./functions/updateLendingGroup.js')),
   updateReading: lazy(() => import('./functions/updateReading.js')),
