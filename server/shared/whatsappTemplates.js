@@ -143,6 +143,15 @@ Don't want to be in it? Tap below to leave.`,
     en: `Hi, it's Dewey from Shelf. {{1}} joined your group "{{2}}". You can see all its members on the group's page on Shelf.`,
     he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05E6\u05D8\u05E8\u05E4\u05D5\u05EA \u05D7\u05D3\u05E9\u05D4 \u05DC\u05E7\u05D1\u05D5\u05E6\u05D4 \u05E9\u05DC\u05DB\u05DD "{{2}}": {{1}}. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05DB\u05DC \u05D4\u05D7\u05D1\u05E8\u05D9\u05DD \u05D1\u05D3\u05E3 \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 \u05D1\u05D0\u05EA\u05E8.'
   },
+  // What's new on Shelf, for its admins only (sendAdminUpdates).
+  admin_update: {
+    version: 1,
+    samples: ['Noa Levi joined Shelf, added 3 books; Sam Cohen asked to borrow "Dune"'],
+    long: [1],
+    buttons: [["updates:stop", { en: "Stop updates", he: "\u05DC\u05D4\u05E4\u05E1\u05D9\u05E7 \u05E2\u05D3\u05DB\u05D5\u05E0\u05D9\u05DD" }]],
+    en: "Hi, it's Dewey from Shelf with the admin update you asked for. New activity: {{1}}. The numbers are on your admin page.",
+    he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf \u05E2\u05DD \u05E2\u05D3\u05DB\u05D5\u05DF \u05D4\u05DE\u05E0\u05D4\u05DC\u05D9\u05DD \u05E9\u05D1\u05D9\u05E7\u05E9\u05EA\u05DD. \u05E4\u05E2\u05D9\u05DC\u05D5\u05EA \u05D7\u05D3\u05E9\u05D4: {{1}}. \u05D4\u05DE\u05E1\u05E4\u05E8\u05D9\u05DD \u05DE\u05D7\u05DB\u05D9\u05DD \u05D1\u05D3\u05E3 \u05D4\u05E0\u05D9\u05D4\u05D5\u05DC."
+  },
   // The reading reminder someone asked for (sendReadingNudges).
   reading_nudge: {
     version: 1,
