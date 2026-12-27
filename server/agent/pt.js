@@ -378,6 +378,7 @@ export const PT = {
   'Hi{name}! 🤓': 'Oi{name}! 🤓',
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "Como posso ajudar? Pegue um livro emprestado, compartilhe um ou me diga em que página você está.",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "Como posso ajudar? Pegue um livro emprestado, compartilhe um ou me diga o que está lendo.",
+  "Want to use the website too? Text \"link\".": "Quer usar o site também? Escreva \"meu link\".",
   "Got a book you'd lend? Text me its title.": "Tem um livro que você emprestaria? Me escreva o título.",
   "Text me the title of one book you'd lend and help the group grow.": "Me escreva o título de um livro que você emprestaria e ajude o grupo a crescer.",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "O grupo está só começando. Me escreva o título de um livro que você emprestaria e ajude ele a crescer.",

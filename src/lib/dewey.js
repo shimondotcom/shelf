@@ -9,6 +9,9 @@ export const DEWEY_URL = "https://wa.me/12165009420?text=Hi%20Dewey";
 const GREETINGS = {
   he: "היי דיואי", ar: "مرحبا ديوي", es: "Hola Dewey", fr: "Bonjour Dewey", de: "Hallo Dewey", hi: "नमस्ते ड्यूई", pt: "Oi Dewey", zh: "你好 Dewey",
 };
+// Dewey offers people who already have an account the website after one of these (offerWebsite in
+// server/agent/conversation.js).
+export const SITE_GREETINGS = ["Hi Dewey", ...Object.values(GREETINGS)];
 export const deweyChatUrl = (lang) =>
   GREETINGS[lang] ? `${DEWEY_URL.split("?")[0]}?text=${encodeURIComponent(GREETINGS[lang])}` : DEWEY_URL;
 

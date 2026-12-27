@@ -13,11 +13,6 @@ const NEXT_MS = 30 * 60 * 1000;
 export const signInUrl = (request) =>
   `https://wa.me/${DEWEY_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent(t("Sign in to Shelf").replace(/[\u2060-\u2069]/g, "") + (request ? `: ${request}` : ""))}`;
 
-// Shelf added to an iPhone's home screen keeps its own sign-in, and a link from WhatsApp
-// opens in the browser instead, so there the code is the one that works.
-export const signsInByLink = () =>
-  window.matchMedia("(max-width: 767px)").matches && !window.matchMedia("(display-mode: standalone)").matches;
-
 // Kept for this tab, so going to WhatsApp and back doesn't start over.
 export async function currentRequest() {
   let secret = sessionStorage.getItem(SECRET_KEY);

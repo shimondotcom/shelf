@@ -138,3 +138,29 @@ test('a number typed on a web profile is asked about first, then told to send it
   const reply = await askAboutClaim({ from: 'whatsapp:+15550001111', text: 'Sign in to Shelf' }, bob, { holdNew: async () => {} });
   assert.match(reply, /Then send that again/);
 });
+
+test('a member who comes from the website is told how to sign in there, once a week, and nobody new is', async () => {
+  const { handleMessage } = await import('../server/agent/conversation.js');
+  const { SITE_GREETINGS } = await import('../src/lib/dewey.js');
+  const DAY = 24 * 60 * 60 * 1000;
+  let at = Date.parse('2026-12-28T09:00:00Z');
+  for (const greeting of SITE_GREETINGS) {
+    let state = {};
+    const deps = {
+      loadState: async () => state, saveState: async (_, s) => { state = s; }, now: () => new Date(at),
+      signInLink: async () => 'https://shelf.is/auth/link?token_hash=x',
+    };
+    const send = async (text, isNew = false) => (await handleMessage({ user: { id: 'u', email: 'ann@example.com', full_name: 'Ann' }, text, isNew }, deps)).replies;
+    const offer = (replies) => replies[0].match(/["”“]([^"”“]+)["”“][^"”“]*$/)?.[1];
+
+    assert.equal(offer(await send(greeting, true)), undefined, `${greeting}: new`);
+    const word = offer(await send(greeting));
+    assert.ok(word, `${greeting}: member`);
+    assert.match((await send(word))[0], /auth\/link/, `${greeting}: "${word}" gets the link`);
+    at += DAY;
+    assert.equal(offer(await send(greeting)), undefined, `${greeting}: again the next day`);
+    at += 7 * DAY;
+    assert.equal(offer(await send('hi')), undefined, 'typed by hand');
+    assert.ok(offer(await send(greeting)), `${greeting}: a week later`);
+  }
+});
