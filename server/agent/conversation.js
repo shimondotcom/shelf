@@ -73,7 +73,7 @@ function overlap(a, b) {
 }
 
 export { validIsbn };
-import { say, sayN, joinTwo, chooseLang, currentLang, detectLang } from './lang.js';
+import { say, sayN, joinTwo, chooseLang, currentLang, detectLang, SLASH } from './lang.js';
 import { toEnglish } from './words.js';
 import { LANGS, languageReply, readLanguage } from './language.js';
 import { handleBackPhoto, handleIsbn, nameIsbn, readIsbn, untitled, whichBook } from './isbnTalk.js';
@@ -647,6 +647,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // Answer in the language they wrote in (see lang.js).
   // Commands and questions in the newer languages become the English for them; `written`
   // keeps their own words. An invite link's text is read as it is.
+  // "/books", picked from the list WhatsApp shows when someone types "/": the plain word, which
+  // says nothing about their language.
+  const picked = said.match(SLASH)?.[1];
+  if (picked) said = picked;
   const written = said;
   const spoke = currentLang(state, who); // the language so far
   // "English please", "why are you writing Hebrew?" (language.js). Whatever he asked before still stands.
@@ -749,7 +753,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const isbnTitle = isbnAsk && !areaSaid && !images.length && said && !isbnSaid && !onTask && !onReading && !looksElse && !known && !NOT_A_TITLE.test(said) && !NOT_AN_ANSWER.test(said) && !reaction(written);
   // A title or a name says nothing about their language, but "yes please" does.
   const names = onTask?.title || onTask?.item || onReading?.title || onReading?.item || titleOnly || isbnTitle || areaSaid?.place;
-  let lang = speak?.lang || known?.lang || (names ? spoke : chooseLang(said, state, who));
+  let lang = speak?.lang || known?.lang || (names || picked ? spoke : chooseLang(said, state, who));
   state.lang = lang;
   const user = { ...who, lang };
 

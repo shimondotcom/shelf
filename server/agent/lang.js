@@ -44,8 +44,12 @@ const VOCABULARY = Object.fromEntries(Object.entries(EVERYDAY).map(([lang, words
 
 // The language a message is in, or null when it doesn't say ("ok", "Dune", a number).
 // `current` settles a tie, such as a word Spanish and Portuguese share.
+// "/books", from the list of commands set at Meta (CLAUDE.md).
+export const SLASH = /^\/([a-z]+)$/i;
+
 export function detectLang(text, current = null) {
   const t = String(text || '').replace(/’/g, "'");
+  if (SLASH.test(t.trim())) return null;
   // An invite link's text was written by the link, in the language of whoever shared it.
   const link = readJoinCode(t) ? inviteLang(t) : undefined;
   if (link !== undefined) return link;
