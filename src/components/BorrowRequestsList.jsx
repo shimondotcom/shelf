@@ -7,13 +7,13 @@ import EmptyNote from "@/components/EmptyNote";
 import { Input } from "@/components/ui/input";
 import DeclineRequestDialog from "@/components/DeclineRequestDialog";
 import HandoverPlan from "@/components/HandoverPlan";
-import { locale, rich, t } from "@/i18n";
+import { locale, t } from "@/i18n";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { personName, shownEmail } from "@/lib/personName";
 
 // Owner view of pending borrow requests — approve (checks the book out) or decline.
 // With `title` it brings its own heading, and shows nothing at all when no one is waiting.
-// On phones each request is one row that opens when tapped; on the Lending page, the ones
+// Each request is one row that opens when clicked; on the Lending page, the ones
 // waiting for an answer start open.
 export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount = 0, title }) {
   const [requests, setRequests] = useRemembered("borrow-requests", []);
@@ -31,7 +31,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
   const [answered, setAnswered] = useState({});
   const [askingId, setAskingId] = useState(null);
   const [amount, setAmount] = useState("");
-  // Rows opened or closed by hand on a phone, by request id.
+  // Rows opened or closed by hand, by request id.
   const [toggled, setToggled] = useState({});
 
   useEffect(() => {
@@ -145,7 +145,7 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
   }
 
   const list = (
-    <div className="grid gap-3 xl:grid-cols-2">
+    <div className="grid items-start gap-3 lg:grid-cols-2">
       {requests.map((r) => {
         const found = deposits?.byRequest[r.id];
         const deposit = found?.status === "cancelled" ? null : found;
@@ -154,35 +154,31 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
         const pending = r.status === "pending";
         const askKnow = pending && known === "unsure";
         const canAsk = pending && ["stranger", "unknown"].includes(known);
-        const open = toggled[r.id] ?? (!title && r.status === "pending");
+        const open = toggled[r.id] ?? (!title && pending);
         const name = personName(r.requester_name, r.requester_email);
         return (
-        <div key={r.id} className="min-w-0 border border-border rounded-xl bg-card md:flex md:items-start md:gap-3 md:p-4">
+        <div key={r.id} className="min-w-0 border border-border rounded-xl bg-card">
           <button
             type="button"
             aria-expanded={open}
             aria-controls={`request-${r.id}`}
             onClick={() => setToggled((all) => ({ ...all, [r.id]: !open }))}
-            className="md:hidden flex w-full items-center gap-3 rounded-xl px-4 py-3 text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Inbox className="w-5 h-5 shrink-0 text-primary" />
+            <Inbox className={`w-5 h-5 shrink-0 ${pending ? "text-clay" : "text-primary"}`} />
             <span className="flex-1 min-w-0">
               <span className="flex text-sm font-medium leading-snug"><bdi className={open ? "" : "truncate"}>{r.book_title}</bdi></span>
               <span className="block mt-0.5 text-xs text-muted-foreground">
-                <bdi>{name}</bdi> · {r.status === "pending"
+                <bdi>{name}</bdi> · {pending
                   ? <span className="font-medium text-clay">{t("Waiting for your answer")}</span>
                   : t("Approved, not lent yet")}
               </span>
             </span>
             <ChevronDown className={`w-4 h-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
           </button>
-          <div className="hidden md:flex w-9 h-9 rounded-full bg-purple-100 items-center justify-center shrink-0">
-            <Inbox className="w-4 h-4 text-purple-600" />
-          </div>
-          <div id={`request-${r.id}`} className={`${open ? "px-4 pb-4" : "hidden"} md:block md:p-0 md:flex-1 min-w-0`}>
-            {/* On phones the row above already says who and what, and the buttons below reach them. */}
+          <div id={`request-${r.id}`} className={open ? "px-4 pb-4" : "hidden"}>
+            {/* Phones only need the buttons below to reach them. */}
             <div className="hidden md:block">
-              <p className="text-sm font-medium leading-snug">{name}</p>
               {shownEmail(r.requester_email) && (
                 <p className="text-xs text-muted-foreground truncate">{r.requester_email}</p>
               )}
@@ -191,9 +187,6 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                   {r.requester_phone_type === "whatsapp" ? "💬 " : "📞 "}{r.requester_phone}
                 </p>
               )}
-              <p className="text-sm text-muted-foreground">
-                {rich("wants to borrow <0>\"{bookTitle}\"</0>", { bookTitle: r.book_title }, [<span className="font-medium text-foreground" />])}
-              </p>
             </div>
             {r.status === "approved" && deposit && (
               <Link to={`/deposit/${deposit.id}`} className="inline-flex items-center gap-1 mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
@@ -202,11 +195,6 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
                   ? t("{amount} deposit: waiting for a card", { amount: deposit.amount_text })
                   : t("{amount} deposit ready: you can hand it over", { amount: deposit.amount_text })}
               </Link>
-            )}
-            {r.status === "approved" && !deposit && (
-              <span className="hidden md:inline-block mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
-                {t("✓ Approved — mark as lent when you hand it over")}
-              </span>
             )}
             {r.status === "approved" && !waitingForCard && (
               <HandoverPlan
@@ -295,10 +283,10 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
               )}
               <Button
                 size="sm"
-                variant="outline"
+                variant="ghost"
                 onClick={() => setDecliningRequest(r)}
                 disabled={actingId === r.id}
-                className="gap-1 flex-1 sm:flex-none max-md:border-transparent max-md:bg-transparent max-md:text-muted-foreground"
+                className="gap-1 flex-1 sm:flex-none text-muted-foreground"
               >
                 <X className="w-3.5 h-3.5" /> {r.status === "approved" ? t("Cancel") : t("Decline")}
               </Button>
@@ -339,8 +327,8 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
 
   if (!title) return list;
   return (
-    <section className="mb-6 md:mb-10 md:space-y-3">
-      <h2 className="sr-only md:not-sr-only font-fraunces md:text-2xl md:font-medium">{title}</h2>
+    <section className="mb-6 md:mb-8">
+      <h2 className="sr-only">{title}</h2>
       {list}
     </section>
   );
