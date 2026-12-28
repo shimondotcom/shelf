@@ -73,6 +73,8 @@ export const messages = {
   "Go back": "返回",
   "Delete book?": "删除这本书？",
   "\"{title}\" will be permanently removed from your library.": "《{title}》将从你的书库中永久删除。",
+  "Waiting to borrow it: {names}. If you delete it, we'll let them know they can't.": "正在等待借阅：{names}。如果你删除这本书，我们会告诉对方借不了了。",
+  "Couldn't delete the book. Try again in a minute.": "无法删除这本书。请一分钟后再试。",
   "Delete": "删除",
   "Available": "可借",
   "Out on Loan": "已借出",

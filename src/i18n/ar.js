@@ -73,6 +73,8 @@ export const messages = {
   "Go back": "رجوع",
   "Delete book?": "حذف الكتاب؟",
   "\"{title}\" will be permanently removed from your library.": "سيُحذف \"{title}\" نهائيًا من مكتبتك.",
+  "Waiting to borrow it: {names}. If you delete it, we'll let them know they can't.": "في انتظار استعارته: {names}. إذا حذفته، فسنخبرهم أن ذلك غير ممكن.",
+  "Couldn't delete the book. Try again in a minute.": "تعذّر حذف الكتاب. حاول مرة أخرى بعد دقيقة.",
   "Delete": "حذف",
   "Available": "متاح",
   "Out on Loan": "مُعار",

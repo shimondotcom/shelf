@@ -15,6 +15,7 @@ export const handlers = {
   createBook: lazy(() => import('./functions/createBook.js')),
   createCheckout: lazy(() => import('./functions/createCheckout.js')),
   createLendingGroup: lazy(() => import('./functions/createLendingGroup.js')),
+  deleteBook: lazy(() => import('./functions/deleteBook.js')),
   depositAction: lazy(() => import('./functions/depositAction.js')),
   disconnectWhatsApp: lazy(() => import('./functions/disconnectWhatsApp.js')),
   ensureUsername: lazy(() => import('./functions/ensureUsername.js')),

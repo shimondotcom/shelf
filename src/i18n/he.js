@@ -75,6 +75,8 @@ export const messages = {
   "Go back": "חזרה",
   "Delete book?": "למחוק את הספר?",
   "\"{title}\" will be permanently removed from your library.": "\"{title}\" יוסר לצמיתות מהספרייה שלכם.",
+  "Waiting to borrow it: {names}. If you delete it, we'll let them know they can't.": "מחכים לשאול אותו: {names}. אם תמחקו אותו, נודיע שאי אפשר.",
+  "Couldn't delete the book. Try again in a minute.": "לא הצלחנו למחוק את הספר. נסו שוב בעוד דקה.",
   "Delete": "מחיקה",
   "Available": "פנוי",
   "Out on Loan": "מושאל",
