@@ -79,7 +79,7 @@ function slip(x, y) {
   return p.length === q.length && x.length >= 6 && distance(x, y) <= 2
     && p.every((w, i) => w === q[i] || (Math.min(w.length, q[i].length) > 2 && !/\d/.test(w + q[i])));
 }
-function distance(x, y) {
+export function distance(x, y) {
   let row = Array.from({ length: y.length + 1 }, (_, i) => i);
   for (let i = 1; i <= x.length; i++) {
     const next = [i];

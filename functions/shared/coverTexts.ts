@@ -2,11 +2,18 @@
 // photo of it (Shimon, December 2026). Each book is mentioned once, here or when it was added
 // (server/agent/coverAsk.js): books.extra.cover_asked says when.
 import { normEmail } from "./groups.ts";
+import { canSendNow, isShabbat } from "./shabbat.ts";
 
-const HOUR = 60 * 60 * 1000;
-// They may still be adding books, or talking to Dewey, who asks about new ones himself.
-export const SETTLED = HOUR;
-// However many books they add, one such text a week.
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+// Right after they add books (Shimon, December 2026: "it's not as much of a pain if it's ASAP"),
+// once nothing happened for a few minutes, so that all of them are in one text. Longer while
+// Dewey waits for an answer to something else.
+const SETTLED = 5 * MINUTE;
+const ANSWERING = HOUR;
+const JUST_NOW = HOUR; // they're awake, even at night
+const NEW = 24 * HOUR;
+// About books from before that, one text a week.
 const APART = 7 * 24 * HOUR;
 
 const before = (date, ms, now) => !date || now.getTime() - new Date(date).getTime() >= ms;
@@ -24,6 +31,12 @@ export async function bareBooks(entities) {
   return [...owners];
 }
 
-// contact: from alertContact.
-export const isTime = (user, books, contact, now = new Date()) =>
-  before(user.covers_texted, APART, now) && before(contact.last_inbound_at, SETTLED, now) && books.every((b) => before(b.created_date, SETTLED, now));
+const asking = ({ pending, isbn_ask, unread_photo, shelf, hand, task }: any) => !!(pending?.length || isbn_ask || unread_photo || shelf || hand || task);
+
+// contact: from alertContact. places: where they may be (placesOf).
+export function isTime(user, books, contact, places, now = new Date()) {
+  const added = (ms) => books.some((b) => !before(b.created_date, ms, now));
+  if (added(SETTLED) || !before(contact.last_inbound_at, asking(user.agent_state || {}) ? ANSWERING : SETTLED, now)) return false;
+  if (!added(NEW) && !before(user.covers_texted, APART, now)) return false;
+  return added(JUST_NOW) ? !isShabbat(places, now) : canSendNow(places, now);
+}

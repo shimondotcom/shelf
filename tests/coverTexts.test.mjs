@@ -83,8 +83,8 @@ test('one text about all of them, each book once, and only the owner hears of it
   assert.equal(sent[0].Body, "I couldn't find covers for Book 1, Book 2. Send me a photo of each front, one book at a time, and I'll add them.");
   assert.deepEqual(tables.users[0].extra.agent_state.cover_ask.books.map((b) => [b.id, b.told]), [['1', true], ['2', true]]);
   assert.equal(await run(), 0);
-  // Another one the next day waits until a week has passed since the last text.
-  book('8', a);
+  // An older one waits until a week has passed since the last text.
+  book('8', a, { created_date: ago(40) });
   assert.equal(await run(new Date(+NOON + 24 * 3600000)), 0);
   assert.equal(await run(new Date(+NOON + 7 * 24 * 3600000)), 1);
   assert.deepEqual([sent[1].ContentSid, JSON.parse(sent[1].ContentVariables)], ['cover_missing', { 1: 'Book 8' }]);
@@ -95,11 +95,15 @@ test('not at night, on Shabbat, while they are adding books or talking, or after
   book('1', a);
   assert.equal(await run(new Date('2026-12-30T00:30:00Z')), 0); // night
   assert.equal(await run(new Date('2027-01-02T10:00:00Z')), 0); // Shabbat
-  tables.books[0].created_date = ago(0.5);
+  tables.books[0].created_date = ago(0.05);
   assert.equal(await run(), 0);
   tables.books[0].created_date = ago(5);
-  tables.whatsapp_contacts[0].last_inbound_at = ago(0.2);
+  tables.whatsapp_contacts[0].last_inbound_at = ago(0.05);
   assert.equal(await run(), 0);
+  tables.whatsapp_contacts[0].last_inbound_at = ago(0.2);
+  tables.users[0].extra = { agent_state: { pending: [{}] } }; // he waits for an answer
+  assert.equal(await run(), 0);
+  tables.users[0].extra = {};
   tables.whatsapp_contacts[0].last_inbound_at = ago(30);
   tables.whatsapp_contacts[0].stopped_at = ago(1);
   assert.equal(await run(), 0);
@@ -112,6 +116,20 @@ test('not at night, on Shabbat, while they are adding books or talking, or after
   tables.users[0].extra = {};
   assert.equal(sent.length, 0);
   assert.equal(await run(), 1);
+});
+
+test('minutes after they add books, also late in the evening and again the next day, but not on Shabbat', async () => {
+  const late = new Date('2026-12-29T21:00:00Z'); // 11 pm in Israel
+  const a = person('a', '+972541111111', ago(0.2, late));
+  book('1', a, { created_date: ago(0.2, late) });
+  assert.equal(await run(late), 1);
+  assert.match(sent[0].Body, /^I couldn't find a cover for Book 1\./);
+  const next = new Date('2026-12-30T10:00:00Z');
+  book('2', a, { created_date: ago(0.2, next) });
+  assert.equal(await run(next), 1);
+  const shabbat = new Date('2027-01-02T10:00:00Z');
+  book('3', a, { created_date: ago(0.2, shabbat) });
+  assert.equal(await run(shabbat), 0);
 });
 
 test('a photo sent back lands on that book, also when he already waited for others', async () => {
@@ -127,4 +145,17 @@ test('a photo sent back lands on that book, also when he already waited for othe
   const out = await handleCoverPhoto({ lang: 'en' }, { data: 'x' }, { books: [{ title: 'Dune', author: 'Frank Herbert' }] }, deps, state);
   assert.deepEqual(set, [['2', 'https://x/c.jpg']]);
   assert.deepEqual(out.replies, ["✓ Dune was on your shelf without a cover, and I've added the cover now. Still without one: Walden."]);
+});
+
+test('a title spelled a little differently on the cover is still that book, but another by the same author is not', async () => {
+  const books = [{ id: '1', title: 'Pirkei Avot', author: 'Samson Raphael Hirsch' }, { id: '2', title: 'Reason to Believe', author: 'Dovid Gottlieb' }];
+  const photo = async (title, author) => {
+    const set = [];
+    const deps = { now: () => NOON, existingBooks: async () => books, photoCover: async () => 'https://x/c.jpg', setCover: async (id) => set.push(id) };
+    await handleCoverPhoto({ lang: 'en' }, { data: 'x' }, { books: [{ title, author }] }, deps, toldAbout({}, books, NOON.getTime()));
+    return set;
+  };
+  assert.deepEqual(await photo('The Hirsch Pirkei Avos', 'Rav Samson Raphael Hirsch'), ['1']);
+  assert.deepEqual(await photo('The Hirsch Chumash', 'Rav Samson Raphael Hirsch'), []);
+  assert.deepEqual(await photo('Pirkei Avos Treasury', 'Moshe Lieber'), []);
 });
