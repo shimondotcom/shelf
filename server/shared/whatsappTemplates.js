@@ -152,6 +152,14 @@ Don't want to be in it? Tap below to leave.`,
     en: "Hi, it's Dewey from Shelf with the admin update you asked for. New activity: {{1}}. The numbers are on your admin page.",
     he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf \u05E2\u05DD \u05E2\u05D3\u05DB\u05D5\u05DF \u05D4\u05DE\u05E0\u05D4\u05DC\u05D9\u05DD \u05E9\u05D1\u05D9\u05E7\u05E9\u05EA\u05DD. \u05E4\u05E2\u05D9\u05DC\u05D5\u05EA \u05D7\u05D3\u05E9\u05D4: {{1}}. \u05D4\u05DE\u05E1\u05E4\u05E8\u05D9\u05DD \u05DE\u05D7\u05DB\u05D9\u05DD \u05D1\u05D3\u05E3 \u05D4\u05E0\u05D9\u05D4\u05D5\u05DC."
   },
+  // Something Dewey can't do yet, for Shelf's admins only (sendIdeaAsks).
+  idea_ask: {
+    version: 1,
+    samples: ["Audiobooks", "a1b2c3"],
+    buttons: [["idea:yes:{{2}}", { en: "Yes, build it", he: "\u05DB\u05DF, \u05DC\u05D1\u05E0\u05D5\u05EA" }], ["idea:no:{{2}}", { en: "Not now", he: "\u05DC\u05D0 \u05E2\u05DB\u05E9\u05D9\u05D5" }]],
+    en: `Hi, it's Dewey from Shelf. Someone would like something I can't do yet: "{{1}}". Should we build it?`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D1\u05D9\u05E7\u05E9\u05D5 \u05DE\u05DE\u05E0\u05D9 \u05DE\u05E9\u05D4\u05D5 \u05E9\u05D0\u05E0\u05D9 \u05E2\u05D5\u05D3 \u05DC\u05D0 \u05D9\u05D5\u05D3\u05E2 \u05DC\u05E2\u05E9\u05D5\u05EA: "{{1}}". \u05DC\u05D1\u05E0\u05D5\u05EA \u05D0\u05EA \u05D6\u05D4?'
+  },
   // The reading reminder someone asked for (sendReadingNudges).
   reading_nudge: {
     version: 1,

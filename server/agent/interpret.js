@@ -49,6 +49,37 @@ They may refer to books by position ("the second one", "the last one") or by nam
   return llm({ prompt, response_json_schema: SCHEMA });
 }
 
+// Their answer to the numbered list of books read from a photo of their shelf (shelfPhoto.js),
+// when it isn't one of the set phrases: "all of them except the Harari and the last two".
+const SHELF_SCHEMA = {
+  type: 'object',
+  properties: {
+    answer: { type: 'string', enum: ['add', 'only', 'none', 'fix', 'other'] },
+    numbers: { type: 'array', items: { type: 'number' } },
+    fixes: { type: 'array', items: { type: 'object', properties: { n: { type: 'number' }, title: { type: 'string' }, author: { type: 'string' } }, required: ['n', 'title', 'author'] } },
+  },
+  required: ['answer', 'numbers', 'fixes'],
+};
+export async function interpretShelf(text, books, { llm = invokeLLM } = {}) {
+  const prompt = `Someone sent a photo of their bookshelf to add the books to their library. We listed what we read on the spines:
+${books.map((b, i) => `${i + 1}. ${b.title}${b.author ? `, ${b.author}` : ''}`).join('\n')}
+
+We asked whether to add them all, and otherwise which to leave out or correct. Nothing is added until they say so.
+
+Their message (typed or transcribed from a voice note, any language):
+"""${text}"""
+
+answer:
+- "add": they want the books added, all of them or all but some. numbers: the ones to leave out, [] if none
+- "only": they want just some of them added. numbers: those
+- "none": they want none of them added
+- "fix": they only correct what we read, without saying to add the books yet
+- "other": anything else: a question, thanks without a yes, a book that isn't on the list, or another subject
+They may mean a book by its number, its place ("the last one") or its name or author. numbers is [] for "none", "fix" and "other".
+fixes: for each listed book they say is really another one, its number with the title and author they gave (author "" if they didn't say), with every answer.`;
+  return llm({ prompt, response_json_schema: SHELF_SCHEMA });
+}
+
 // What does a message (typed, or a transcribed voice note) want? Ordinary sentences, in any
 // language: "hey dewey do any of my friends have that Kahneman book about thinking", "gave
 // dana the book yesterday". Only the message is sent, never anyone's books or names.
@@ -56,13 +87,14 @@ const INTENTS = {
   find_book: 'they want to find, borrow or read one specific book (who has it, does anyone have it, they want it), also when they only half remember or describe it ("the book about letters from the Rebbe or something"), or add what else they remember about it',
   browse: 'they want to see which books they could borrow, without naming one',
   recommend: 'they want a suggestion of what to read, by mood, subject, length, taste or likeness to another book ("something funny", "a book about whales", "what is closest to that subject", "what should I read next"), or want to get back to books after talking about something else',
+  popular: 'they ask which books are the most popular, most borrowed or most read on Shelf, or what the most popular book is without saying where. Not this: bestsellers of one kind, country or time, or any other question about them, which is "chat"',
   bad_picks: 'they do not like the books Dewey suggested ("your recommendations are not good", "none of these")',
   wish: 'they want to be told later, when someone they know has or adds a specific book',
   my_wishes: 'they ask which books Dewey is looking out for on their behalf',
   forget_wish: 'they no longer want to be told about a book they asked Dewey to look out for',
   invite: 'they want to add or invite friends, or people to a group they are in, or its link (then set group_name)',
   start_group: 'they want to set up a lending group or book club for several people',
-  question: 'they ask about their own books or loans, groups, friends, requests, waitlists, invites, settings, ratings, plan or deposits, or how many books Shelf has (see topic)',
+  question: 'they ask about their own books or loans, groups, friends, requests, waitlists, invites, settings, ratings, plan or deposits, or how many books or new people Shelf has (see topic)',
   lend: 'they say they gave or lent one of their books to someone, or want it recorded as lent',
   picked_up: 'they say they now have a book they had asked to borrow: they picked it up, or its owner gave it to them',
   add_book: 'they name one or more books of their own to put on their shelf or that others may borrow ("add Dune to my shelf", "I have Middlemarch", "you can lend my Sapiens"), or want to add books. Not this: a book they already gave to someone, which is "lend"',
@@ -74,7 +106,7 @@ const INTENTS = {
   handover: 'they want to arrange how a book gets from its owner to the person borrowing it, before it has changed hands: meet, leave it somewhere, let someone come and pick it up, pass on an address, a door code or a time, or help coordinating with the other person; or, as the borrower, where or how to get the book (see how and details). Also "it is here", "this is where it is" or "for them to pick up" when the conversation just before was about people waiting for a book of theirs. Not this: the book was already given, which is "lend"',
   approve: 'they say yes to someone who asked to borrow a book of theirs, or to keep one longer',
   decline: 'they say no to someone who asked to borrow a book of theirs, or to keep one longer',
-  remove: 'they want a book taken off their own shelf (sold, lost, given away, added by mistake)',
+  remove: 'they want a book taken off their own shelf (sold, lost, given away, added by mistake), or say a book Dewey has just added should not be there ("not that one", "I don\'t own the second one")',
   hide: 'they want to keep a book of theirs on their shelf but not lend it, or keep it private',
   show: 'they want a book they had kept to themselves to be available to borrow again',
   reading: 'they say which book they are reading now, or what page or how far they have got in it (also how many pages it has)',
@@ -119,19 +151,22 @@ const CLASSIFY_SCHEMA = {
     days: { type: 'number' }, page: { type: 'number' }, pages: { type: 'number' }, percent: { type: 'number' },
     add_to_shelf: { type: 'boolean' }, only_friends: { type: 'boolean' }, request: text,
     books: { type: 'array', items: { type: 'object', properties: { title: text, author: text }, required: ['title', 'author'] } },
+    which: { type: 'array', items: { type: 'number' } },
     how: { type: 'string', enum: ['pickup', 'meet', ''] }, details: text,
     written_in: { type: 'string', enum: [...LANGS, ''] }, language: { type: 'string', enum: [...LANGS, ''] },
   },
-  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'place', 'since', 'to', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'only_friends', 'request', 'books', 'how', 'details', 'written_in', 'language'],
+  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'place', 'since', 'to', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'only_friends', 'request', 'books', 'which', 'how', 'details', 'written_in', 'language'],
 };
 
-export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [], quote = null, checkin = false } = {}) {
+export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [], quote = null, checkin = false, added = 0 } = {}) {
   const prompt = `A message sent to Dewey, a librarian bot that helps friends lend each other books:
 """${message}"""
 ${asked && `
 It answers Dewey, who had just asked: "${asked}" ${asked === LEND_ASK ? 'A title on its own, or several, is then "add_book". Asking for a book, or whether someone has it, is still "find_book".' : 'A title on its own is then the book they are reading; if they are not reading anything, the intent is "other".'}
 `}${checkin ? `
 It probably answers Dewey's daily check-in: "Did you read today? If so, tell me your page." Not having read today is "no_reading", even when it begins with "no"; not wanting to be asked is "stop_nudge". A title on its own is the book they are reading.
+` : ''}${added ? `
+Dewey recently added ${added === 1 ? 'a book' : `${added} books`} of theirs to their shelf, from a photo or a title they sent, and listed ${added === 1 ? 'it' : 'them'} by title.
 ` : ''}${talk.length ? `
 The conversation just before it (his answers in brackets are only described):
 ${transcript(talk, 'Dewey')}
@@ -165,12 +200,13 @@ topic, for "question" only, else "":
 - "ratings": how others rated them, their own score or reviews
 - "plan": whether they are on the free plan or Shelf Plus, or pay anything now
 - "deposits": deposits they gave or asked for
+- "new_people": who or how many people signed up for or joined Shelf itself, today or lately ("any more signups today?"). Joining a group is "my_group"
 - "shelf_total": how many books, or how many people sharing books, there are on Shelf altogether
 Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action. What to read in general is "recommend", which picks from books friends can lend; which books were published, sold or awarded lately is "chat". Already reading a book is "reading"; wanting to read one is "find_book". An action fits only if doing exactly that gives them what they ask for: "my_reading" only tells the book, the page, what is left and the days in a row, and "question" only covers its topics. If they want more than that, such as how much they read in a month or a year, a chart, an export, a schedule or another kind of thing, it is "suggestion", also when put as "can you...". Giving a book back is "gave_back" or "got_back", even if they also finished it.
 title and author: the book they mean, as they named it (fix obvious typos; give the real title if they describe a well-known book unambiguously), else "". Words like "it", "the book" or "my book" aren't a title.
 person: the name of the other person, as they wrote it, else "". "She" or "my friend" isn't a name.
 place: for "set_area" only, the neighborhood, town or address they gave, as they wrote it, else "".
-since and to: for "lent_before" and "borrowed_before" only, the first and last day of the time they mean, as YYYY-MM-DD ("this year" starts on January 1 and ends today); "" where they set no limit, and for everything else.
+since and to: for "lent_before", "borrowed_before" and "new_people" only, the first and last day of the time they mean, as YYYY-MM-DD ("this year" starts on January 1 and ends today); "" where they set no limit, and for everything else.
 group_name: the name they gave the new group, or for "my_group" and "invite" the group they mean, else "". "My group" isn't a name.
 until: the date a loan should last until, as YYYY-MM-DD, if they named a day or date, else "".
 time: the time of day they want to be reminded to read, as HH:MM on a 24-hour clock (a plain "8" is 20:00), else "".
@@ -183,6 +219,7 @@ add_to_shelf: true only if they also ask to add that book to their own shelf or 
 only_friends: for "recommend" and "bad_picks", true if they want only books they can borrow from people they know ("available to me", "from my friends"), else false.
 request: for "recommend", what they want to read in one full sentence that makes sense on its own, in their language, with everything they said about it in the conversation: after a talk about octopus books, "the closest available to me?" is "The book closest to the subject of octopuses". A new kind of book replaces the old one, and going back to books after small talk ("back to books") is a fresh start, not about that small talk: "Something good to read". So is a request that comes hours after the conversation, unless it refers back to it. For "bad_picks", the same: the kind of book they had asked for and what was wrong with the ones he chose, but "" if they never said what kind. For "find_book", only when they describe the book rather than name it: everything they said about it, also earlier in the conversation, in one sentence in their language; title is then "", unless you are sure which book it is. For "continue", the earlier request in full, as they would write it if they asked again, in their language: the message they replied to, else the last thing they asked that wasn't really answered. Include anything they add now. "" if there is none, and for every other intent.
 books: for "add_book" only, every book they name, each with title and author by the same rules as above (author "" if they didn't say); [] for every other intent.
+which: for "remove" only, when they point at the books by their place instead of a title: "the second one" is [2], "the first and the last" is [1, -1], "all of them" is [0]; else [].
 how: for "handover" only, "pickup" if the book is to be left somewhere or collected, "meet" if they want to meet, "" if they didn't say, and for every other intent.
 details: for "handover" only, what the other person should be told, word for word as they wrote it: the address, place, door code or time ("tell him it's by my door at 5 Oak St, code 1234" is "It's by my door at 5 Oak St, code 1234"). "" if they gave none, and for every other intent. Never add anything.
 Their message can be several, sent one after another, a line each: they belong together, and a later line can explain or correct an earlier one. The intent is what they want in the end.

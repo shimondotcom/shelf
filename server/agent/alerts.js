@@ -8,7 +8,7 @@ import { alertChannel, hasInbox, sendTemplate } from '../shared/whatsappAlerts.j
 import { say, currentLang, detectLang } from './lang.js';
 import { warm } from './cheer.js';
 import { setWeeklyList, weeklyListCommand } from './newBooks.js';
-import { setUpdates, updatesCommand } from './adminUpdates.js';
+import { answerToIdea, setUpdates, updatesCommand } from './adminUpdates.js';
 import { readLanguage } from './language.js';
 import { toEnglish } from './words.js';
 import { userLang } from '../shared/emailLanguage.js';
@@ -274,6 +274,9 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
 
   const updates = updatesCommand(user, text, payload);
   if (updates) return [await setUpdates(user, contact.lang, updates, entities)];
+
+  const onIdea = await answerToIdea(user, contact.lang, text, payload, entities);
+  if (onIdea) return [onIdea];
 
   const onDeposit = depositButton(payload);
   if (onDeposit) return handleDepositButton({ user, contact }, onDeposit, { entities, invoke, link });

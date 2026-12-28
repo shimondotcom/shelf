@@ -455,7 +455,7 @@ test('"find" and "lend": find a book, lend my books, and then the other', async 
   const yes = await handleMessage({ user, text: 'yes' }, deps);
   assert.match(yes.replies[0], /Asked Sam for Dune/);
   assert.equal(yes.replies.length, 1);
-  assert.match(yes.replies[0], /Text "lend"/);
+  assert.match(yes.replies[0], /\n\nWhile you wait, what's one book you'd lend\? Just text me its title\.$/);
   const lend = await handleMessage({ user, text: 'lend' }, deps);
   assert.match(lend.replies[0].text, /front covers or backs/);
   assert.match(lend.replies[0].image, /\/dewey\/photo-example\.jpg$/);
@@ -474,6 +474,11 @@ test('of books that share a title, the one by the author on the cover is picked'
   assert.equal(m.title, 'Wildfire: A Novel');
   assert.equal(m.doubtful, false);
   assert.equal(pickMatch({ title: 'Wildfire', author: 'Hannah Grace' }, hit({ title: 'Wildfire', author: 'Ilona Andrews' })).doubtful, true);
+});
+
+test('a title with its subtitle is the book, not another one that starts with the same word', () => {
+  const by = { author: 'Susan Cain', cover_image: 'a.jpg' };
+  assert.match(pickMatch({ title: 'Quiet', author: 'Susan Cain' }, hit({ ...by, title: 'Quiet Journal' }, { ...by, title: "Quiet: The Power of Introverts in a World That Can't Stop Talking" })).title, /Introverts/);
 });
 
 test('another book of the same series is not taken for the one on the cover', () => {

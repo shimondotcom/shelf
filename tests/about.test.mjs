@@ -44,6 +44,24 @@ test('counts their books, even right after a photo with skipped books', async ()
     '📚 You have 3 books on your shelf.\nFree to lend: 1. Lent out: 1.\nNot for lending: 1.');
 });
 
+test('who joined Shelf is only for admins, and is not kept with the chats', async () => {
+  const saved = [];
+  let looked = 0;
+  const deps = {
+    loadState: async () => ({ updated_at: new Date().toISOString() }), saveState: async () => {}, shelfUrl: () => '', myBooks: async () => BOOKS,
+    joinByCode: async () => ({}), findBooks: async () => ({ mine: [], elsewhere: 0 }), interpret: async () => null,
+    classify: async () => ({ ...about('new_people'), since: '', to: '' }),
+    shelfTotals: async () => ({ books: 449, people: 10 }),
+    newPeople: async () => { looked++; return { zone: 'UTC', people: [{ name: 'Omer', at: new Date().toISOString() }] }; },
+    record: async (_u, e) => { saved.push(e); },
+  };
+  const say = async (role) => (await handleMessage({ user: { id: 'u1', email: 'dana@example.com', role }, text: 'any more signups today' }, deps)).replies[0];
+  assert.equal(await say('user'), '📚 Shelf has 449 books so far, from 10 people.');
+  assert.equal(looked, 0);
+  assert.equal(await say('admin'), '📚 1 person joined Shelf today:\n• Omer');
+  assert.deepEqual(saved.at(-1).replies, []);
+});
+
 test('answers while other books wait for a yes, and keeps them waiting', async () => {
   const pending = [{ guess: { title: 'Momo' }, match: { title: 'Momo' } }];
   const c = chat(about('my_books'), { state: { pending } });

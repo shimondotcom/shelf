@@ -7,7 +7,8 @@ const DAY = 24 * HOUR;
 const QUIET = 3 * MINUTE;
 const LONGEST = 30 * MINUTE;
 const MOST_A_DAY = 3;
-const BUSY = 3;
+const BUSY_PEOPLE = 3;
+const BUSY_DAYS = 4;
 const WEEK = 7 * DAY;
 const time = (date) => new Date(date).getTime();
 const dayOf = (date, zone) => dayIn(zone, new Date(time(date) + 4 * HOUR));
@@ -22,7 +23,12 @@ function happened({ users, books, requests, groups }, admin) {
   ].map((e) => ({ ...e, email: normEmail(e.email) })).filter((e) => e.email && e.email !== self).sort((a, b) => time(a.at) - time(b.at));
 }
 function isBusy(events, zone) {
-  return new Set(events.map((e) => `${dayOf(e.at, zone)} ${e.email}`)).size >= BUSY * 7;
+  const days = /* @__PURE__ */ new Map();
+  for (const e of events) {
+    const day = dayOf(e.at, zone);
+    days.set(day, (days.get(day) || /* @__PURE__ */ new Set()).add(e.email));
+  }
+  return [...days.values()].filter((people) => people.size >= BUSY_PEOPLE).length >= BUSY_DAYS;
 }
 function updateDue(fresh, { events, sent, zone, now = /* @__PURE__ */ new Date() }) {
   if (!fresh.length) return null;
@@ -66,7 +72,6 @@ async function saveState(entities, user, payload) {
   });
 }
 export {
-  BUSY,
   MOST_A_DAY,
   WEEK,
   byPerson,

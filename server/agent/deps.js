@@ -5,7 +5,7 @@ import { admin, invokeFunction, setRegistry } from '../client.js';
 import { handlers } from '../registry.js';
 import { randomUUID } from 'node:crypto';
 import { identifyBooks, crop, annotate } from './vision.js';
-import { interpretReply, classifyMessage } from './interpret.js';
+import { interpretReply, interpretShelf, classifyMessage } from './interpret.js';
 import { titlesAgree, isOnShelf } from './conversation.js';
 import { findCover, frontCover } from './covers.js';
 import { transcribeAudio } from '../llm.js';
@@ -18,6 +18,8 @@ import { explain } from './explain.js';
 import { readIdea } from './ideas.js';
 import { setWeeklyList } from './newBooks.js';
 import { converse } from './chat.js';
+import { searchBestsellers } from './popular.js';
+import { mostBorrowed } from '../shared/popular.js';
 import { pickBooks } from './recommend.js';
 import { matchBooks } from './match.js';
 import { inCatalogue, searchBeyond } from './beyond.js';
@@ -25,6 +27,7 @@ import { byTitle } from './tasks.js';
 import { loanHistory } from '../shared/history.js';
 import { learnRow, scrub } from './learn.js';
 import { REMEMBERED } from './memory.js';
+import { forgetMissed, missedNews } from '../shared/newBooks.js';
 import { ownPlace, saveArea } from '../shared/area.js';
 import { homeShelf } from '../shared/homeShelf.js';
 import { currencyFor, depositsEnabled, howKnown, money } from '../shared/deposits.js';
@@ -153,10 +156,13 @@ export const shelfDeps = {
   },
 
   interpret: (text, pending, dupes) => interpretReply(text, pending, dupes),
-  classify: (text, asked, talk, quote, checkin) => classifyMessage(text, { asked, talk, quote, checkin }),
+  readShelf: (text, books) => interpretShelf(text, books),
+  classify: (text, asked, talk, quote, checkin, added) => classifyMessage(text, { asked, talk, quote, checkin, added }),
   converse: (text, about) => converse(text, about),
   explain: (text, lang) => explain(text, lang),
   // "No more weekly list of new books" (newBooks.js).
+  missedBooks: (user) => missedNews({ asServiceRole: { entities: db } }, user),
+  toldMissed: (user) => forgetMissed(db, user),
   setWeeklyList: (user, kind) => setWeeklyList(user, kind, db),
   readIdea: (text, lang, known) => readIdea(text, lang, known),
   // What people have asked for before, so the same idea is counted as one (ideas.js).
@@ -166,6 +172,10 @@ export const shelfDeps = {
   },
   pickBooks: (text, books, lang, known) => pickBooks(text, books, lang, known),
   beyond: async (user, text, talk, memory) => inCatalogue(await searchBeyond(text, { lang: user.lang, talk, memory }), (queries) => shelfDeps.lookup(queries, user)),
+
+  // The most popular books, on Shelf and beyond it (popular.js).
+  mostBorrowed: () => mostBorrowed(db),
+  bestsellers: (lang, now) => searchBestsellers(lang, now),
 
   loanHistory: (user) => loanHistory(db, user.email),
 
@@ -259,14 +269,12 @@ export const shelfDeps = {
     const lib = await homeShelf(db, user);
     const added = [];
     const failed = [];
-    for (const b of books) {
-      try {
-        const { data } = await invokeFunction('createBook', { bookData: toBookData(lib.id, b), allowDuplicate: true, notifyFriends }, { actorEmail: user.email });
-        if (data?.book) added.push({ ...b, id: data.book.id }); else failed.push(b);
-      } catch (e) {
-        console.error('agent addBooks', b.title, e.message);
-        failed.push(b);
-      }
+    // A few at a time: a whole shelf one by one takes too long.
+    for (let i = 0; i < books.length; i += 5) {
+      const some = books.slice(i, i + 5);
+      const saved = await Promise.all(some.map((b) => invokeFunction('createBook', { bookData: toBookData(lib.id, b), allowDuplicate: true, notifyFriends }, { actorEmail: user.email })
+        .then(({ data }) => data?.book?.id).catch((e) => { console.error('agent addBooks', b.title, e.message); return null; })));
+      some.forEach((b, j) => (saved[j] ? added.push({ ...b, id: saved[j] }) : failed.push(b)));
     }
     return { added, failed };
   },

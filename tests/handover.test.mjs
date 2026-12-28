@@ -484,6 +484,7 @@ test('"both" never adds a second copy, and "no, delete" takes back what was just
   assert.deepEqual(c.added, []);
 
   const d = spot({ open: [], books: [{ title: 'Emma', author: '', isbn: '', confidence: 'high', box: null }] });
+  d.deps.myBooks = async () => [{ id: 'new0', title: 'Emma', author: '', status: 'available', who: 'A member', due: '' }];
   await d.photo();
   assert.match(await d.send('No delete'), /^Remove Emma from your shelf\?/);
   await d.send('yes');

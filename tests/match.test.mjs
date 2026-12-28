@@ -85,3 +85,18 @@ test('when the model fails: two telling words in common, not one, and not everyd
   assert.deepEqual(await ids('something about cooking I could borrow'), []);
   assert.deepEqual(await ids('who has Dune?', 'Dune'), []);
 });
+
+test('two books with one main title on the same shelf: the one they named, or both titles', async () => {
+  const { handleFind } = await import('../server/agent/find.js');
+  const book = (book_id, title, owner = 'Dana') => ({ book_id, title, owner, source: 'friend', area: 'Jaffa', status: 'available' });
+  const find = async (title, mine) => (await handleFind({ lang: 'en' }, { title, author: '' }, { findBooks: async () => ({ mine, elsewhere: 0 }) }, {}));
+  const both = [book('a', 'Good Tea A Short History'), book('b', 'Good Tea: Fifty Recipes')];
+  const one = await find('Good Tea Fifty Recipes', both);
+  assert.deepEqual(one.state.offer.options.map((o) => o.book_id), ['b']);
+  assert.match(one.replies[0], /^📚 Dana \(Jaffa\) has Good Tea\. Want me/);
+  const two = await find('Good Tea', both);
+  assert.equal(two.replies[0], "📚 1 person you know has Good Tea:\n1. Good Tea A Short History, Dana (Jaffa)\n2. Good Tea: Fifty Recipes, Dana (Jaffa)\nReply with a number and I'll ask to borrow it.");
+  // Two copies of the same book are one, and two people are still two.
+  assert.equal((await find('Emma', [book('a', 'Emma'), book('b', 'Emma')])).state.offer.options.length, 1);
+  assert.match((await find('Emma', [book('a', 'Emma'), book('b', 'Emma', 'Sam')])).replies[0], /2 people you know have Emma:\n1\. Dana \(Jaffa\)\n2\. Sam/);
+});

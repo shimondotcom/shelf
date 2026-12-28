@@ -93,6 +93,25 @@ test('people can only change their own books, and not while they are lent out', 
   assert.deepEqual(tables.books.map((b) => b.id), ['b1']);
 });
 
+test('removing a book someone asked for tells them no, but only if its owner knew', async () => {
+  seed();
+  const ask = (id, email, more = {}) => ({ id, book_id: 'b2', book_title: 'Emma', owner_email: owner.email, requester_email: email, requester_name: 'Dana', status: 'pending', created_date: '2026-12-20', ...more });
+  // Approved long ago, lent and back again: nobody waits any more.
+  tables.lending_requests = [ask('r1', dana.email), ask('r0', eve.email, { status: 'approved', created_date: '2026-06-01' })];
+  tables.lending_history.push({ id: 'h2', book_id: 'b2', borrower_email: eve.email, status: 'returned', created_date: '2026-06-03' });
+  assert.deepEqual(await deps.waitingFor(owner, ['b2']), [{ id: 'r1', book_id: 'b2', title: 'Emma', name: 'Dana' }]);
+  assert.deepEqual(await deps.waitingFor(eve, ['b2']), []);
+  await assert.rejects(deps.doTask(owner, 'remove', { book: { id: 'b2' } }), { status: 409 });
+  await assert.rejects(deps.doTask(eve, 'remove', { book: { id: 'b2', requests: ['r1'] } }), { status: 403 });
+  assert.equal(tables.lending_requests[0].status, 'pending');
+  await deps.doTask(owner, 'remove', { book: { id: 'b2', requests: ['r1'] } });
+  assert.deepEqual(tables.lending_requests.map((r) => r.status), ['rejected', 'approved']);
+  assert.deepEqual(tables.notifications.map((n) => n.recipient_email), [dana.email]);
+  assert.equal(emails.length, 1);
+  assert.equal(emails[0].to[0] || emails[0].to, dana.email);
+  assert.deepEqual(tables.books.map((b) => b.id), ['b1']);
+});
+
 test('a reminder reaches the borrower', async () => {
   seed();
   assert.deepEqual(await deps.doTask(owner, 'remind', { book: { id: 'b1' } }), { sent: true });
@@ -137,4 +156,24 @@ test('the email says what to text Dewey only when WhatsApp is connected', async 
   } finally {
     delete process.env.TWILIO_ACCOUNT_SID; delete process.env.TWILIO_AUTH_TOKEN; delete tables.whatsapp_links;
   }
+});
+
+test('deleting a book on the website shows who waits, and tells them only once its owner has seen it', async () => {
+  seed();
+  const ask = (id, who, name) => ({ id, book_id: 'b2', book_title: 'Emma', owner_email: owner.email, requester_email: who.email, requester_name: name, status: 'pending', created_date: '2026-12-20' });
+  tables.lending_requests = [ask('r1', dana, 'Dana')];
+  const as = async (who, body) => (await invokeFunction('deleteBook', { book_id: 'b2', ...body }, { actorEmail: who.email })).data;
+  await assert.rejects(as(eve, { check: true }), { status: 403 });
+  await assert.rejects(as(eve, { requests: ['r1'] }), { status: 403 });
+  assert.deepEqual(await as(owner, { check: true }), { deleted: false, waiting: [{ id: 'r1', name: 'Dana' }] });
+  tables.lending_requests.push(ask('r2', eve, 'Eve'));
+  assert.equal((await as(owner, { requests: ['r1'] })).waiting.length, 2);
+  assert.equal(tables.notifications.length, 0);
+  assert.deepEqual(await as(owner, { requests: ['r1', 'r2'] }), { deleted: true });
+  assert.deepEqual(tables.notifications.map((n) => n.recipient_email), [dana.email, eve.email]);
+  assert.deepEqual(tables.books.map((b) => b.id), ['b1']);
+  // A book nobody asked for just goes.
+  seed();
+  tables.lending_requests = [];
+  assert.deepEqual(await as(owner, {}), { deleted: true });
 });

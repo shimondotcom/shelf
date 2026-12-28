@@ -8,6 +8,7 @@
 //   - read clearly but not in the catalogue: added anyway, with a crop of the photo as
 //     its cover, flagged needs_isbn; a later photo of its back fills in the details
 //   - already on the shelf: skipped (or, if it was flagged needs_isbn, filled in)
+//   - on a photo of a whole shelf: nothing is added before they answer the list (shelfPhoto.js)
 //   - unsure: listed briefly for the person to sort out in their own words, typed or
 //     as a voice note ("yes", "skip 2", "the second one is Pirkei Avot by Steinsaltz")
 //
@@ -22,6 +23,7 @@
 //   updateBook(id, details, user)   -> optional; fill in a needs_isbn book
 //   existingBooks(user)             -> optional; [{ id, title, author, isbn, needs_isbn }] already on their shelf
 //   interpret(text, pending, dupes) -> optional; LLM reading of a free-form reply (see interpret.js)
+//   readShelf(text, books)          -> optional; LLM reading of an answer to the list of a whole shelf
 //   transcribe(audio)               -> optional; voice note -> text
 //   loadState(user) / saveState(user, state)
 //   shelfUrl(user)                  -> link to their shelf on the web
@@ -42,7 +44,9 @@ import { askedFor, handleFind, readOffer, handleOffer, rejectsGuess } from './fi
 import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { readAnswer } from '../shared/requestAnswers.js';
-import { NO, TASKS, askUndoAdd, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
+import { NO, TASKS, takeBack, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
+import { readTakeBack } from './takeBack.js';
+import { answerShelf, handleShelfPhoto, shelfAnswer } from './shelfPhoto.js';
 import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, isSpot, nothingToHandOver, readHand, remindPickup, saysAll, spotPhoto, startHandover, wantsSpot } from './handover.js';
 import { answerKnow, handleKnowButton, knowButton, readKnow } from './know.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
@@ -51,12 +55,13 @@ import { readCommand, handleCommand, inviteNudge, waitlistReply } from './invite
 import { WISHES, handleWish } from './wishes.js';
 import { AREA, NEAR_ME, forgetArea, handleArea, handleNearby, readArea } from './near.js';
 import { handleRecommend } from './recommend.js';
+import { handlePopular } from './popular.js';
 import { reaction, thanksReaction } from './react.js';
 import { warm } from './cheer.js';
-import { LEND_ASK, handleAdd, readTitle, stillAsking } from './addBook.js';
+import { LEND_ASK, askWhileWaiting, askingTitle, handleAdd, readTitle, stillAsking } from './addBook.js';
 import { askExpected, askTaste, changesSubject, complains, newSubject, noteExpected } from './feedback.js';
 import { handleIdea } from './ideas.js';
-import { WEEKLY_LIST } from './newBooks.js';
+import { WEEKLY_LIST, missedLine } from './newBooks.js';
 import { handleChat } from './chat.js';
 import { answerForget, askForget, readForget } from './memory.js';
 import { longBreak, noteTurn, readQuote, talkSoFar } from './talk.js';
@@ -135,7 +140,9 @@ export function pickMatch(guess, found) {
   const scored = [found, ...(found.matches || [])].map(tidy).filter((b) => titlesAgree(guess.title, b.title)).map((b) => {
     const theirs = plainWords(b.title);
     const read = mine.filter((w) => theirs.includes(w)).length / mine.length;
-    const extra = theirs.filter((w) => mine.includes(w)).length / theirs.length;
+    // "Quiet: The Power of Introverts" is Quiet, more than "Quiet Journal" is.
+    const whole = plainWords(String(b.title).split(':')[0]).join(' ') === mine.join(' ');
+    const extra = whole ? 1 : theirs.filter((w) => mine.includes(w)).length / theirs.length;
     const author = sameAuthor(guess.author, b.author);
     const [wanted, got] = [guess.language, b.language].map(languageCode);
     const set = SET.test(b.title) && !SET.test(guess.title);
@@ -269,6 +276,28 @@ function addLine(replies, line) {
   return [...replies.slice(0, -1), typeof last === 'string' ? `${last}\n\n${line}` : { ...last, text: `${last.text}\n\n${line}` }];
 }
 
+// New books the weekly message couldn't tell them about go under an answer that leaves room for
+// it: not a question, a complaint, a secret or a message with buttons. Else the next answer.
+const NO_ROOM = ['shelf_photo', 'complaint', 'expected', 'adult', 'forget', 'forgot', 'link', 'error'];
+async function addMissed(out, kind, user, deps) {
+  try {
+    const last = out.replies.at(-1);
+    const words = typeof last === 'string' ? last : last?.template ? '' : last?.text;
+    const asks = kind !== 'hello' && /[?？؟]/.test(words);
+    const waiting = ['pending', 'area_ask', 'lend_ask', 'task', 'forget', 'awaiting_title', 'isbn_ask', 'naming_group', 'deposit_pick'].some((k) => (Array.isArray(out.state[k]) ? out.state[k].length : out.state[k]));
+    if (kind !== 'books' && (!words || asks || waiting || out.hush || NO_ROOM.includes(kind) || words.includes('/join/') || words.length > 700)) return out.replies;
+    const books = await deps.missedBooks(user);
+    if (!books) return out.replies;
+    await deps.toldMissed(user);
+    if (kind === 'books') return out.replies; // they're looking at them
+    if (deps.record) await deps.record(user, { kind: 'missed_books' });
+    return addLine(out.replies, missedLine(books, user.lang));
+  } catch (e) {
+    console.error('agent missed books', e.message);
+    return out.replies;
+  }
+}
+
 export async function lookupAll(guesses, user, deps) {
   const results = new Array(guesses.length).fill(null);
   const byIsbn = deps.lookupIsbn ? guesses.map((g, i) => [i, validIsbn(g.isbn)]).filter(([, isbn]) => isbn) : [];
@@ -292,12 +321,15 @@ export async function handlePhoto(user, images, deps, state) {
   const found = [];
   let unreadable = 0;
   const prepared = [];
+  const seenAll = [];
   for (const [imageIndex, image] of images.entries()) {
     const r = await deps.identify(image);
+    seenAll.push(r);
     prepared[imageIndex] = r.image || image; // full-resolution JPEG, for cropping covers
     found.push(...r.books.map((b) => ({ ...b, imageIndex })));
     unreadable += r.unreadable_count;
   }
+  if (seenAll.some((r) => r.shelf)) return handleShelfPhoto(user, seenAll, deps, state);
   if (found.length === 0) {
     return {
       state,
@@ -417,7 +449,7 @@ export async function handlePhoto(user, images, deps, state) {
   if (added.length && !pending.length && owned) lines[0] += ` ${shelfCount(lang, owned)}`;
   const replies = compose([lines.join('\n')], pending, lang);
   if (marked) replies[0] = { text: replies[0], image: marked };
-  return { state: { ...(askBare ? whichBook(user, bare[0], state).state : state), pending, recent_dupes: dupes, unread_photo: unread, last_added: justAdded(added, deps) }, replies, added: added.length, owned };
+  return { state: { ...(askBare ? whichBook(user, bare[0], state).state : state), pending, recent_dupes: dupes, unread_photo: unread, last_added: justAdded([...addedFull, ...addedBare], deps) }, replies, added: added.length, owned };
 }
 
 // "Which book couldn't you read?", about their last photo. Null when there was none.
@@ -461,9 +493,10 @@ async function readReply(text, pending, dupes, deps) {
   return actions.length ? actions : null;
 }
 
-// "No, delete" and "undo" right after books were added are about those books (tasks.js asks first).
+const HOUR = 3600000;
+// "No, delete", "undo" and "not the second one" right after books were added are about those books
+// (takeBack.js). For a day, "remove the one I just added" still is.
 export const justAdded = (books, deps) => (books.some((b) => b.id) ? { at: now(deps), books: books.filter((b) => b.id).map(({ id, title }) => ({ id, title })) } : null);
-const UNDO_ADD = /^(?:(?:no+|nope|oops)[\s,.!]+)?(?:(?:please )?(?:undo|delete|remove)(?: (?:it|that|this|them|those|these|(?:that|the|this|the last) (?:one|book)))?|(?:don['’]?t|do not) add (?:it|that|this|them|those))(?: please)?[\s.!]*$|^(?:לא[\s,.!]+)?(?:תמחקי?|למחוק|תבטלי?|בטלי?|ביטול|תסירי?|להסיר)(?: (?:את )?(?:זה|אותו|אותם|הספר))?[\s.!]*$/iu;
 
 const notFollowed = (lang) => say(lang, "Sorry, I didn't follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.");
 
@@ -606,7 +639,6 @@ async function findIntro(user, deps, state) {
 const FEW_BOOKS = 12;
 
 // After one path, offer the other, once each.
-const offerLend = (lang) => say(lang, 'Have books of your own to lend? Text "lend" whenever you like.');
 const offerFind = (lang) => say(lang, 'Looking for something to read? Text "find" and a title, or "books" to see what you can borrow.');
 
 const help = (lang, tasks) => [
@@ -647,7 +679,7 @@ function readHandAnswer(said, location, hand, spoke) {
   return answer && { ...answer, lang: known && (answer.yes || answer.no) ? known.lang : null };
 }
 
-export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '', quote = null, location = null, next = null }, deps) {
+export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '', quote = null, location = null, video = false, next = null }, deps) {
   const state = (await deps.loadState(who)) || {};
   // Someone who said they're under 18 (age.js). Nothing they write or send is read any further, or kept.
   const minor = state.underage || (!images.length && !audio && saysUnderage(text, { inBook: !!state.reading?.id }));
@@ -693,6 +725,14 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (deps.record) await deps.record(user, { kind: 'waitlist' });
     return { replies, waitlisted: true };
   }
+  // A video of their shelves. Photos are sharper, and WhatsApp's videos are too small to read spines.
+  if (video && !images.length) {
+    const user = { ...who, lang: chooseLang(said, state, who) };
+    const replies = [say(user.lang, "I can't watch videos yet. Send me photos instead, one shelf at a time and close enough to read the spines, and I'll list the books.")];
+    await deps.saveState(who, { ...state, lang: user.lang, updated_at: new Date().toISOString() });
+    if (deps.record) await deps.record(user, { kind: 'video', text: said, replies });
+    return { replies };
+  }
   // "Tell Dana yes", typed in by a link in the email about her request.
   const answered = deps.doTask && !images.length ? readAnswer(said) : null;
   if (answered) {
@@ -702,6 +742,26 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (deps.record) await deps.record(user, { kind: r.kind, text: said, voice: !!audio, replies: r.replies });
     return { replies: r.replies };
   }
+  // Their answer to the list of books on a photo of their shelf (shelfPhoto.js).
+  if (state.shelf && !images.length && !payload) {
+    const known = toEnglish(said, spoke);
+    const plain = known?.text || said;
+    const elsewhere = !!readJoinCode(said) || GREETING.test(plain) || HELP.test(plain) || WANTS_LINK.test(plain) || !!askedFor(plain) || !!menuChoice(plain) || !!readCommand(plain, state);
+    const answer = await shelfAnswer(said, state, deps, elsewhere);
+    if (answer) {
+      // A number or a title says nothing about their language.
+      const user = { ...who, lang: answer.fixes?.length ? spoke : known?.lang || chooseLang(said, state, who) };
+      const r = await answerShelf(user, answer, deps, state);
+      r.state = noteTurn({ ...r.state, lang: user.lang }, written, r.kind, now(deps));
+      await deps.saveState(who, { ...r.state, updated_at: (deps.now?.() || new Date()).toISOString() });
+      if (deps.record) {
+        await deps.record(user, { kind: r.kind, text: written, voice: !!audio, replies: r.replies, shelf: r.shelf });
+        if (r.shelf.added) await deps.record(user, { kind: 'added_books' });
+      }
+      return { replies: r.replies };
+    }
+  }
+  if (state.shelf) state.shelf = { ...state.shelf, last: false };
   // How a book changes hands: a button, or what he asked to pass on (handover.js). Read before
   // anything else, because it can be an address, which nothing else should see or keep.
   const hand = state.hand;
@@ -765,7 +825,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const forget = state.forget && !images.length ? readForget(said) : null; // he asked whether to forget their chats
   state.forget = false;
   const looksElse = command0 || askedFor(said) || menuChoice(said, payload) || GREETING.test(said) || HELP.test(said) || WANTS_LINK.test(said) || asksAbout || complaint;
-  const onTask = task && !images.length && !(looksElse && ['title', 'person'].includes(task.step)) ? readTask(said, task) : null;
+  const onTask = task && !images.length && !(looksElse && ['title', 'person'].includes(task.step)) ? readTask(said, task, written) : null;
   // "Page 135", or an answer to what Dewey asked about the book they're reading (reading.js).
   const lastRead = state.reading;
   state.reading = null;
@@ -813,21 +873,30 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (isbnTitle) doing = () => nameIsbn(user, written, isbnAsk, deps, state);
   if (forget) doing = () => answerForget(user, forget, deps, state);
   if (doing) command = null;
-  const fresh = state.last_added && now(deps) - state.last_added.at < 60 * 60 * 1000 ? state.last_added.books : null;
-  if (fresh && !images.length && !deposit && !onTask && !onReading && !doing && (!command || command.type === 'remove') && !state.pending?.length && UNDO_ADD.test(said)) {
-    command = null;
-    doing = () => askUndoAdd(user, fresh, state);
+  const since = state.last_added ? now(deps) - state.last_added.at : Infinity;
+  const recent = since < 24 * HOUR ? state.last_added.books : null;
+  const fresh = since < HOUR && !state.last_added.later ? recent : null; // he has just said so
+  if (recent && deps.doTask && !images.length && !deposit && !onTask && !onReading && !doing && (!command || ['remove', 'undo'].includes(command.type))) {
+    const back = readTakeBack(said);
+    // Later that day "undo" can be about anything, but "remove both" can't.
+    if (back && (fresh || (command?.type === 'remove' && !back.one)) && (!state.pending?.length || back.clear)) {
+      command = null;
+      doing = () => takeBack(user, back, deps, state, recent);
+    }
   }
-  state.last_added = null;
+  state.last_added = recent && !images.length ? { ...state.last_added, later: true } : null;
   if (lendAsk && (lendTitle || known) && !doing && !command && NO.test(said)) doing = () => ({ kind: 'offer_no', state, replies: [say(lang, 'No problem!')] });
+  let unclearRemove = null;
   // "Remove Sapiens" is a book, unless a friend has that name.
   if (command?.type === 'remove' && deps.doTask) {
     const [mine, { friends = [] } = {}] = await Promise.all([deps.myBooks(user), deps.people?.(user)]);
     const { name } = command;
     if (byTitle(name, mine).length && !friends.some((f) => sameName(name, f) || f.toLowerCase().includes(name.toLowerCase()))) {
       command = null;
-      doing = () => startTask(user, { kind: 'remove', title: name }, deps, state);
+      doing = () => startTask(user, { kind: 'remove', title: name, recent }, deps, state);
     }
+    // "Remove the Harari one": neither a title nor a friend, the day they added books.
+    else if (recent && deps.classify && !friends.some((f) => sameName(name, f))) unclearRemove = command;
   }
 
   // A book they're looking for: "anyone have Piranesi?", or a voice note saying so.
@@ -853,7 +922,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const understand = async (words, first = '') => { // first: what they really wrote, when words restates an earlier message
     const again = !!first;
     understood = true;
-    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : lendTitle && !again ? LEND_ASK : '', talkSoFar(state, deps.now?.().getTime()), again ? null : quoted, !!lastRead?.checkin).catch((e) => { console.error('agent classify', e.message); return null; });
+    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : lendTitle && !again ? LEND_ASK : '', talkSoFar(state, deps.now?.().getTime()), again ? null : quoted, !!lastRead?.checkin, recent?.length || 0).catch((e) => { console.error('agent classify', e.message); return null; });
     // Said in a way age.js doesn't know.
     if (c?.intent === 'underage') {
       if (!known && LANGS.includes(c.written_in) && !detectLang(words)) lang = state.lang = user.lang = c.written_in;
@@ -895,7 +964,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     }
     else if (deps.doTask && c?.intent === 'remind' && deps.remindPickup) found.doing = async () => await remindPickup(user, { title: c.title || '', person: c.person || '' }, words, deps, state)
       || startTask(user, { kind: 'remind', title: c.title || '', person: c.person || '', until: '', days: 0 }, deps, state);
-    else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0 }, deps, state);
+    else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0, ...(c.intent === 'remove' && recent && { recent, said: c.which?.length ? c.which.includes(0) ? { all: true } : { which: c.which } : since < HOUR && null }) }, deps, state);
     else if (deps.reading && READING.includes(c?.intent)) found.doing = () => handleReading(user, { ...c, kind: c.intent }, deps, state, lastRead);
     else if (deps.setWeeklyList && WEEKLY_LIST.includes(c?.intent)) found.doing = async () => ({ kind: c.intent, state, replies: [await deps.setWeeklyList({ ...user, lang }, c.intent)] });
     else if (deps.nearby && AREA.includes(c?.intent)) {
@@ -925,6 +994,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       if (to) lang = state.lang = user.lang = to;
       found.doing = () => ({ kind: 'language', state, replies: [languageReply({ lang: to, sorry: !!to && to !== spoke && to === (detectLang(words) || c.written_in) }, lang)] });
     } else if (deps.addWish && WISHES.includes(c?.intent)) found.doing = () => handleWish(user, c, deps, state);
+    else if (deps.mostBorrowed && c?.intent === 'popular') found.doing = () => handlePopular(user, words, deps, state);
     else if (deps.pickBooks && c?.intent === 'recommend') found.doing = () => handleRecommend(user, words, deps, state, { request: c.request?.trim().slice(0, 500) || words, onlyFriends: !!c.only_friends });
     else if (deps.pickBooks && c?.intent === 'bad_picks') {
       // Better ones at once when he knows what they're after, else he asks.
@@ -958,7 +1028,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     && !complaint && !WANTS_LINK.test(said) && !GREETING.test(said) && !HELP.test(said) && !menuChoice(said, payload) && (!known || /^never returned it$/.test(said)) && severalWords;
   // If the model fails or can't tell, the message means what it already looked like.
   const emoji = free && !command && !offerAnswer && !wanted && !state.pending?.length ? reaction(written) || (known && reaction(known.text)) : null;
-  if (lendTitle && free && !command && !offerAnswer && !wanted) {
+  if (unclearRemove && free) await understand(written);
+  else if (lendTitle && free && !command && !offerAnswer && !wanted) {
     if (!(deps.classify && await understand(written)) && lendBare) doing = () => handleAdd(user, [readTitle(written)], deps, state, { alone: true });
   } else if (looked && !doing) { if (!await understand(written)) wanted = looked; } else if (!emoji && (checkAbout || unread)) await understand(checkAbout ? written : said === 'never returned it' ? written : said);
 
@@ -1031,6 +1102,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (next && !isNew && out.kind && await next(out.kind)) return { replies: [], joined: true };
   const added = !!out.added;
   if (lendAsk && !out.state.lend_ask) out.state.lend_ask = stillAsking(lendAsk, kind, now(deps));
+  const answer = out.replies;
   // One tip at most, in the same message, and only while they're getting started.
   const starting = (out.owned ?? 0) <= FEW_BOOKS;
   if (out.added && starting && !out.state.pending?.length) {
@@ -1039,13 +1111,13 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };
     else if (out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: addLine(out.replies, offerFind(lang)) };
   }
-  // They came to find a book and asked someone for one: now offer lending, once, unless
-  // they have books here already.
+  // They asked someone for a book: now he asks for one of theirs, once, unless they have
+  // books here already.
   let tipped = false;
-  if (out.asked && !out.state.picked_lend && !out.state.offered_lend) {
+  if (out.asked && !out.state.asked_waiting) {
     const books = deps.existingBooks ? await deps.existingBooks(user) : [];
     if (!books.length) {
-      out = { state: { ...out.state, offered_lend: true }, replies: addLine(out.replies, offerLend(lang)) };
+      out = { ...out, state: { ...out.state, asked_waiting: true, awaiting_title: false, ...askingTitle(now(deps)) }, replies: addLine(out.replies, askWhileWaiting(lang, out.from_group)) };
       tipped = true;
     }
   }
@@ -1058,9 +1130,12 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   out.state = noteTurn(out.state, out.words ?? written, kind, deps.now?.().getTime());
   await deps.saveState(user, { ...out.state, updated_at: (deps.now?.() || new Date()).toISOString() });
   if (deps.record && kind !== 'forgot') {
-    await deps.record(user, { kind: out.disliked ? 'complaint' : kind, text: out.words ?? written, wanted: out.idea || (kind === 'find_none' ? wanted?.title : ''), photos: images.length, voice: !!audio, replies: out.hush ? [] : out.replies });
+    await deps.record(user, { kind: out.disliked ? 'complaint' : kind, text: out.words ?? written, wanted: out.idea || (kind === 'find_none' ? wanted?.title : ''), photos: images.length, voice: !!audio, replies: out.hush ? [] : out.replies, ...(out.shelf && { shelf: out.shelf }) });
     if (added) await deps.record(user, { kind: 'added_books' });
   }
+  // After the record, so whose books they are stays out of what he remembers of small talk.
+  const roomy = out.replies === answer && !isNew && !link && out.state.site_offered === state.site_offered;
+  if (roomy && deps.missedBooks) out.replies = await addMissed(out, kind, user, deps);
   if (!heard) return { replies: out.replies };
   const [first, ...more] = out.replies;
   const prefix = say(lang, '(Heard: "{heard}")', { heard });

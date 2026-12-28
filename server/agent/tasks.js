@@ -7,7 +7,7 @@
 //   "can I keep it another week?"     ask_time     ask the owner for a later due date
 //   "remind Dana it's due"            remind       nudge my borrower
 //   "tell Dana yes" / "no"            approve / decline   answer a borrow request, or a request for more time
-//   "remove Sapiens"                  remove       take a book off my shelf
+//   "remove Sapiens"                  remove       take a book off my shelf (just added by mistake: takeBack.js)
 //   "don't lend this one"             hide         keep it to myself; show: lend it again
 //
 // The model (interpret.js) works out what they want, and any title, name and date. This
@@ -21,15 +21,17 @@
 //   openExtensions(user) -> [{ id, book_id, title, name, due }] people waiting for more time; due is the date they asked for
 //   contacts(user)      -> [{ id, name, friend, joined, address }] friends and members of my groups;
 //                          only a friend has an address, and may have no name
+//   waitingFor(user, ids) -> [{ id, book_id, title, name }] who still waits for these books of mine
 //   doTask(user, kind, { book, to, date }) -> { ok } or { sent: false } etc.; throws when it can't
 
 import { emailKit } from '../shared/emailLanguage.js';
 import { titlesAgree } from './conversation.js';
 import { say } from './lang.js';
 import { warm } from './cheer.js';
-import { askHow } from './handover.js';
+import { askHow, saysAll } from './handover.js';
 import { firstAsk } from './know.js';
 import { askItem } from './account.js';
+import { pickThese, readWhich } from './takeBack.js';
 
 export const TASKS = ['lend', 'got_back', 'gave_back', 'give_time', 'ask_time', 'remind', 'approve', 'decline', 'remove', 'hide', 'show'];
 
@@ -148,6 +150,15 @@ export async function startTask(user, asked, deps, state) {
   let { kind } = asked;
   const today = deps.today?.() || day(Date.now());
   let books = narrow(await pool(kind, user, deps), asked);
+  if (kind === 'remove' && asked.recent?.length) {
+    // "Not the second one": the books that were just added, in the order he listed them.
+    const recent = asked.recent.map((b) => books.find((x) => x.id === b.id)).filter(Boolean);
+    if (!asked.title) {
+      if (asked.said?.which) return takeBack(user, asked.said, deps, state, asked.recent);
+      if (recent.length && asked.said !== false) return takeBack(user, asked.said || { one: true }, deps, state, recent);
+      books = [];
+    } else if (recent.length) books = recent; // not another copy of the same book
+  }
 
   // "Dana can keep it longer", when she asked for a date and they don't name another.
   if (kind === 'give_time' && !asked.until && !asked.days) {
@@ -185,6 +196,7 @@ export async function startTask(user, asked, deps, state) {
     books = [books.find((b) => b.status !== 'checked_out' && !asked.includes(b.id)) || books.find((b) => b.status !== 'checked_out') || books[0]];
   }
   if (books.length > PAGE) return out(state, { step: 'title', asked: { ...asked, kind } }, say(lang, 'Which book? Tell me its title.'));
+  if (books.length > 1 && kind === 'remove') return whichToRemove(lang, { kind }, books, state);
   if (books.length > 1) {
     const rows = books.map((b) => (b.who && (b.request_id || b.status !== 'available') ? `${short(b.title)} (${say(lang, b.who)})` : short(b.title)));
     return out(state, { step: 'pick', asked: { ...asked, kind }, books }, lines(say(lang, 'Which one?'), numbered(rows), say(lang, 'Reply with a number.')));
@@ -193,18 +205,65 @@ export async function startTask(user, asked, deps, state) {
 }
 
 // "No, delete": the books that were added a moment ago, by their id, because they may have
-// another copy of the same one.
-export function askUndoAdd(user, added, state) {
+// another copy of the same one. `added` is in the order he named them.
+export async function takeBack(user, said, deps, state, added) {
   const { lang } = user;
-  const books = added.map((b) => ({ ...b, status: 'available' }));
-  if (books.length === 1) return confirm(user, { kind: 'remove' }, books[0], null, state, '');
-  return out(state, { step: 'pick', asked: { kind: 'remove' }, books: books.slice(0, PAGE) }, lines(say(lang, 'Which one?'), numbered(books.slice(0, PAGE).map((b) => short(b.title))), say(lang, 'Reply with a number.')));
+  const mine = new Map((await deps.myBooks(user)).map((b) => [b.id, b]));
+  const here = (list) => list.map((b) => mine.get(b.id)).filter(Boolean);
+  const these = pickThese(said, added);
+  if (these && here(these).length) return askRemove(user, here(these), deps, state);
+  const books = here(added).slice(0, PAGE);
+  if (!books.length) return out(state, { step: 'title', asked: { kind: 'remove' } }, say(lang, 'Which book? Tell me its title.'));
+  if (books.length === 1) return askRemove(user, books, deps, state);
+  return whichToRemove(lang, { kind: 'remove' }, books, state);
+}
+
+const whichToRemove = (lang, asked, books, state) => out(state, { step: 'pick', asked, books }, lines(
+  say(lang, 'Which one?'), numbered(books.map((b) => short(b.title))), say(lang, 'Reply with a number, or "all".'),
+));
+
+// One question for all of them. Whoever still waits for one of them hears that they can't have it.
+async function askRemove(user, books, deps, state) {
+  const { lang } = user;
+  const lent = books.filter((b) => b.status === 'checked_out').map((b) => say(lang, "{title} is lent out right now. Tell me when it's back, and then I can do that.", { title: short(b.title) }));
+  const free = books.filter((b) => b.status !== 'checked_out');
+  if (!free.length) return out(state, null, lines(...lent));
+  const waiting = deps.waitingFor ? await deps.waitingFor(user, free.map((b) => b.id)) : [];
+  const title = free.map((b) => short(b.title)).join(', ');
+  const task = {
+    step: 'confirm', asked: { kind: 'remove' }, book: free[0], date: '', vars: { title },
+    books: free.map((b) => ({ id: b.id, title: b.title, requests: waiting.filter((r) => r.book_id === b.id).map((r) => r.id) })),
+  };
+  return out(state, task, lines(
+    say(lang, "Remove {title} from your shelf? This can't be undone.", { title }),
+    ...waiting.map((r) => say(lang, "{name} asked to borrow {title}. If you remove it, I'll let them know they can't.", { name: say(lang, r.name), title: short(free.find((b) => b.id === r.book_id).title) })),
+    ...lent,
+    say(lang, 'Reply yes or no.'),
+  ));
+}
+
+async function removeAll(user, task, deps, state) {
+  const { lang } = user;
+  const gone = [];
+  let error = null;
+  const asked = task.books || [task.book];
+  for (const book of asked) {
+    try { await deps.doTask(user, 'remove', { book }); gone.push(book); } catch (e) { console.error('agent task remove', e.message); error = e; }
+  }
+  if (!gone.length) throw error;
+  const titles = (list) => list.map((b) => short(b.title)).join(', ');
+  const left = asked.filter((b) => !gone.includes(b));
+  return out(state, null, lines(
+    say(lang, gone.length === 1 ? '✓ {title} is off your shelf.' : '✓ {title} are off your shelf.', { title: titles(gone) }),
+    left.length ? say(lang, "I couldn't remove {title}.", { title: titles(left) }) : '',
+  ));
 }
 
 async function withBook(user, asked, book, deps, state, today = deps.today?.() || day(Date.now())) {
   const { lang } = user;
   if (asked.kind === 'answer') return out(state, { step: 'answer', item: book }, askItem(lang, book));
-  if ((asked.kind === 'remove' || asked.kind === 'hide') && book.status === 'checked_out') {
+  if (asked.kind === 'remove') return askRemove(user, [book], deps, state);
+  if (asked.kind === 'hide' && book.status === 'checked_out') {
     return out(state, null, say(lang, "{title} is lent out right now. Tell me when it's back, and then I can do that.", { title: short(book.title) }));
   }
   if (asked.kind !== 'lend' || book.request_id) return confirm(user, asked, book, null, state, today);
@@ -245,7 +304,6 @@ function confirm(user, asked, book, to, state, today) {
     remind: () => say(lang, 'Send {name} a reminder about {title}?', vars),
     approve: () => more ? say(lang, "Give {name} until {date} to return {title}? I'll let them know.", vars) : say(lang, 'Tell {name} yes, they can borrow {title}?', vars),
     decline: () => more ? say(lang, 'Tell {name} the due date for {title} stays the same?', vars) : say(lang, "Tell {name} you can't lend {title} right now?", vars),
-    remove: () => say(lang, "Remove {title} from your shelf? This can't be undone.", vars),
     hide: () => say(lang, "Keep {title} to yourself? It stays on your shelf, but nobody can see it or ask for it.", vars),
     show: () => say(lang, 'Let people borrow {title} again?', vars),
   }[kind]();
@@ -253,7 +311,7 @@ function confirm(user, asked, book, to, state, today) {
 }
 
 // A reply to what state.task asked, or null when it's about something else.
-export function readTask(text, task) {
+export function readTask(text, task, written = text) { // written: their own words, before they became English
   const t = String(text || '').trim();
   if (!task || !t) return null;
   // Something that waits for them (account.js): a plain no is their answer, "never mind" isn't.
@@ -262,6 +320,10 @@ export function readTask(text, task) {
   if (task.asked?.guessed && PLAIN_NO.test(t)) return { other: true };
   if (NO.test(t)) return { no: true };
   if (task.step === 'confirm') return YES.test(t) ? { yes: true } : null;
+  if (task.step === 'pick' && task.asked.kind === 'remove') {
+    const these = pickThese(saysAll(written) ? { all: true } : readWhich(t), task.books);
+    if (these) return { items: these };
+  }
   const n = Number(t.match(/^#?(\d+)[.!]*$/)?.[1]);
   const listed = task.step === 'pick' ? task.books : task.step === 'person' ? task.people : [];
   if (n) return listed[n - 1] ? { item: listed[n - 1] } : null;
@@ -291,6 +353,7 @@ export async function answerTask(user, answer, deps, before) {
   if (answer.no) return out(state, null, say(lang, "OK, I'll leave it as it is."));
   if (answer.title) return startTask(user, { ...task.asked, title: answer.title }, deps, state);
   if (task.step === 'answer') return answerItem(user, task.item, !!answer.yes, deps, state);
+  if (answer.items) return askRemove(user, answer.items, deps, state);
   if (task.step === 'pick') return withBook(user, task.asked, answer.item, deps, state);
   if (task.step === 'person') return confirm(user, task.asked, task.book, answer.item, state, deps.today?.() || day(Date.now()));
 
@@ -300,6 +363,7 @@ export async function answerTask(user, answer, deps, before) {
     // Someone who only came through their invite link: do they know them?
     const first = kind === 'approve' && book.request_id ? await firstAsk(user, book.request_id, deps, state) : null;
     if (first) return first;
+    if (kind === 'remove') return await removeAll(user, task, deps, state);
     r = await deps.doTask(user, kind, { book, to, date }) || {};
   } catch (e) {
     console.error('agent task', kind, e.message);
@@ -318,7 +382,6 @@ export async function answerTask(user, answer, deps, before) {
         : say(lang, '✓ I sent {name} a reminder.', vars)),
     approve: () => book.extension_id ? warm(lang, say(lang, '✓ {name} has until {date} now.', vars), 'kind') : askHow(lang, { id: book.request_id, who: vars.name, title: book.title }),
     decline: () => book.extension_id ? say(lang, 'OK, I let {name} know the due date for {title} stays the same.', vars) : say(lang, 'OK, I let {name} know you can\'t lend "{title}" right now.', vars),
-    remove: () => say(lang, '✓ {title} is off your shelf.', vars),
     hide: () => say(lang, '✓ {title} is only for you now. To lend it again, text me that people can borrow it.', vars),
     show: () => say(lang, '✓ People can borrow {title} again.', vars),
   }[kind]();

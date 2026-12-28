@@ -28,7 +28,7 @@ const waitlisted = (lang) => say(lang, "Shelf is invite-only for now, so you're 
 
 // What they get instead of a conversation.
 export function waitlistReply(user, state) {
-  if (state.waitlisted) return say(user.lang, "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.");
+  if (state.waitlisted) return `${say(user.lang, "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.")} ${say(user.lang, "Already have an account on the website? Connect this number to it: {page}", { page: 'shelf.is/connect-whatsapp?again=1' })}`;
   return `${say(user.lang, "Hi{name}, I'm Dewey 🤓, your Shelf librarian.", { name: firstName(user) })} ${waitlisted(user.lang)}`;
 }
 
@@ -113,7 +113,7 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
     };
   }
   if (r.kind === 'far') {
-    return { state: { ...state, offered_lend: true }, replies: [parts(hello, say(lang, '{name} is too far away to swap books with, so I haven\'t connected you two. Shelf works with friends nearby: text "invite" to bring them in, or send me a photo of your books to start your shelf.', { name }))] };
+    return { state, replies: [parts(hello, say(lang, '{name} is too far away to swap books with, so I haven\'t connected you two. Shelf works with friends nearby: text "invite" to bring them in, or send me a photo of your books to start your shelf.', { name }))] };
   }
   if (r.kind === 'invalid' && await deps.stillWaiting?.(user)) {
     return { state: { ...state, waitlisted: true }, replies: [parts(hello, say(lang, "That invite link doesn't work anymore. Ask for a new one."), waitlisted(lang))] };
@@ -161,7 +161,7 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
       ? say(lang, '{name} hasn\'t added any books yet. Text me "books" any time to check again.', { name })
       : say(lang, 'Nobody has added books yet, so you can be the first.');
   }
-  if (start) after = { ...after, reading: null, offered_lend: true, ...askingTitle() };
+  if (start) after = { ...after, reading: null, ...askingTitle() };
   const ask = start && (r.kind === 'friend' ? askForTitle(lang) : askForOne(lang, total));
   return { state: after, replies: [parts([hello, intro].filter(Boolean).join(' '), books, ask)] };
 }

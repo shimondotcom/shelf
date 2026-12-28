@@ -19,6 +19,31 @@ export function tally(rows) {
   return [...seen.values()].sort((a, b) => b[1] - a[1]).slice(0, MOST);
 }
 
+// Ideas marked by the read-through of Dewey's chats (extra.reviewed = { at, note }), each once,
+// newest first. One that someone has asked for again since is still open.
+function settled(rows) {
+  const words = (e) => (e.wanted || e.said || "").toLowerCase();
+  const open = new Set(rows.filter((e) => !e.reviewed).map(words));
+  const done = rows.filter((e) => e.reviewed && words(e) && !open.has(words(e))).sort((a, b) => String(b.created_date).localeCompare(String(a.created_date)));
+  return [...new Map(done.map((e) => [words(e), e]).reverse()).values()].reverse().slice(0, MOST)
+    .map((e) => ({ said: e.wanted || e.said, note: e.reviewed.note || "" }));
+}
+
+// Photos of whole shelves (server/agent/shelfPhoto.js): how many books he read, and what people made of
+// his lists. "left" can also be a book he read well that they'd rather not lend.
+function shelves(events) {
+  const sum = (kind, field) => events.reduce((n, e) => n + (e.kind === kind ? e.shelf?.[field] || 0 : 0), 0);
+  return {
+    photos: events.filter((e) => e.kind === "shelf_photo").length,
+    read: sum("shelf_photo", "read") + sum("shelf_photo", "owned"),
+    unread: sum("shelf_photo", "unread"),
+    added: sum("shelf_answer", "added"),
+    fixed: sum("shelf_answer", "fixed"),
+    left: sum("shelf_answer", "left_out"),
+    videos: events.filter((e) => e.kind === "video").length,
+  };
+}
+
 export function summarize(events) {
   const people = (...kinds) => new Set(events.filter((e) => !kinds.length || kinds.includes(e.kind)).map((e) => e.user_email)).size;
   const of = (...kinds) => events.filter((e) => kinds.includes(e.kind));
@@ -31,8 +56,10 @@ export function summarize(events) {
     lenders: people("added_books"),
     failed: of("error").length,
     feedback: tally(of("complaint", "expected")),
-    ideas: byPeople(of("suggestion")),
+    ideas: byPeople(of("suggestion").filter((e) => !e.reviewed)),
+    settled: settled(of("suggestion")),
     unclear: tally(of("unclear")),
+    shelves: shelves(events),
     missing: tally(of("find_none")),
   };
 }

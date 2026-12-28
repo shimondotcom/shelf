@@ -8,6 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useToast } from "@/components/ui/use-toast";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { t } from "@/i18n";
 import { personName } from "@/lib/personName";
@@ -16,6 +17,7 @@ import { personName } from "@/lib/personName";
 // the menu. Only books you can't lend right now say so.
 export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
   const confirm = useConfirm();
+  const { toast } = useToast();
   const [busy, setBusy] = useState(false);
   const lent = book.status === "checked_out";
   const reading = book.status === "personal";
@@ -34,16 +36,28 @@ export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
   };
 
   const remove = async () => {
-    const ok = await confirm({
-      title: t("Delete book?"),
-      description: t("\"{title}\" will be permanently removed from your library.", { title: book.title }),
-      confirmText: t("Delete"),
-    });
-    if (!ok) return;
+    const ask = async (body) => (await api.functions.invoke("deleteBook", { book_id: book.id, ...body })).data;
     setBusy(true);
     try {
-      await api.entities.Book.delete(book.id);
+      let { waiting } = await ask({ check: true });
+      for (;;) {
+        const names = [...new Set(waiting.map((r) => (r.name === "A member" ? t("A member") : r.name)))].join(", ");
+        const ok = await confirm({
+          title: t("Delete book?"),
+          description: [
+            t("\"{title}\" will be permanently removed from your library.", { title: book.title }),
+            names && t("Waiting to borrow it: {names}. If you delete it, we'll let them know they can't.", { names }),
+          ].filter(Boolean).join(" "),
+          confirmText: t("Delete"),
+        });
+        if (!ok) return;
+        const answer = await ask({ requests: waiting.map((r) => r.id) });
+        if (answer.deleted) break;
+        ({ waiting } = answer); // someone asked for it just now
+      }
       onDeleted(book.id);
+    } catch {
+      toast({ title: t("Couldn't delete the book. Try again in a minute."), variant: "destructive" });
     } finally {
       setBusy(false);
     }

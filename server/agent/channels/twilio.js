@@ -24,9 +24,11 @@ export function parseInbound(params) {
   const count = Number(params.NumMedia || 0);
   const media = [];
   const audio = [];
+  let video = false; // he can't watch one, but says so
   for (let i = 0; i < count; i++) {
     const type = params[`MediaContentType${i}`] || '';
     if (type.startsWith('image/')) media.push({ url: params[`MediaUrl${i}`], mediaType: type });
+    if (type.startsWith('video/')) video = true;
     if (type.startsWith('audio/')) audio.push({ url: params[`MediaUrl${i}`], mediaType: type });
   }
   // A location shared in the chat. Its text is the address, so it's left out (near.js keeps the area).
@@ -34,7 +36,7 @@ export function parseInbound(params) {
   const location = Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
   // payload: the id of the button they tapped on one of our templates, if any
   // replyTo: the message they swiped on to answer (WhatsApp, for messages up to 7 days old)
-  return { sid: params.MessageSid || '', from: params.From, to: params.To, text: location ? '' : params.Body || '', media, audio, location, payload: params.ButtonPayload || '', replyTo: params.OriginalRepliedMessageSid || '' };
+  return { sid: params.MessageSid || '', from: params.From, to: params.To, text: location ? '' : params.Body || '', media, audio, video, location, payload: params.ButtonPayload || '', replyTo: params.OriginalRepliedMessageSid || '' };
 }
 
 // Twilio media URLs need the account credentials, so download them ourselves

@@ -12,7 +12,7 @@
 // The lender's own pickup place is remembered for the next book (Shimon, December 2026), as
 // users.extra.pickup_place = { text, at }, until they replace it or ask us to forget it. Only
 // they see it: it goes to a borrower only when they send it for that book.
-import { normEmail } from "./groups.ts";
+import { normEmail, publicName } from "./groups.ts";
 import { sweepPhotos } from "./handoverPhoto.ts";
 
 const HOUR = 60 * 60 * 1000;
@@ -38,6 +38,16 @@ export const arranged = (request) => request.handover?.how === "pickup" || !!req
 // left to arrange once the book has been lent to that person since. loans: lending_history rows
 export const stillWaiting = (request, loans) => !loans.some((l) => l.book_id === request.book_id
   && normEmail(l.borrower_email) === normEmail(request.requester_email) && new Date(l.created_date) >= new Date(request.created_date));
+
+// Who asked for these books of theirs and hasn't had them yet.
+export async function waitingFor(entities, ownerEmail, ids) {
+  if (!ids.length) return [];
+  const owner = { $in: [...new Set([ownerEmail, normEmail(ownerEmail)])] };
+  const rows = await entities.LendingRequest.filter({ book_id: { $in: ids }, owner_email: owner, status: { $in: ["pending", "approved"] } }, "-created_date", 200);
+  const loans = rows.length ? await entities.LendingHistory.filter({ book_id: { $in: ids } }, "-created_date", 500) : [];
+  return rows.filter((r) => r.status === "pending" || stillWaiting(r, loans))
+    .map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || "", name: publicName(r.requester_name, "A member") }));
+}
 
 const older = (at, hours, now) => !at || now - new Date(at).getTime() > hours * HOUR;
 

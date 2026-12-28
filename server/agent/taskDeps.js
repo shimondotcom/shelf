@@ -4,7 +4,9 @@ import { admin, invokeFunction } from '../client.js';
 import { normEmail, publicEmail, publicName } from '../shared/groups.js';
 import { connectionsOf } from '../shared/invites.js';
 import { depositsEnabled, howKnown } from '../shared/deposits.js';
-import { roleIn, stillWaiting } from '../shared/handover.js';
+import { waiting } from '../shared/inviteOnly.js';
+import { zoneOf } from '../shared/nudges.js';
+import { roleIn, stillWaiting, waitingFor } from '../shared/handover.js';
 import { BUCKET, deletePhotos, draftFolder, newPhotoPath, ownDraft, photoLink, savePhoto } from '../shared/handoverPhoto.js';
 import { smallJpeg } from './vision.js';
 
@@ -107,10 +109,26 @@ export function taskDeps(db) {
       return { books: data.totalBooks, people: data.sharingMembers };
     },
 
+    // Everyone who joined Shelf in the last 90 days, newest first, for an admin's question.
+    async newPeople(user) {
+      if (user.role !== 'admin') return { zone: 'UTC', people: [] };
+      const [[link], rows] = await Promise.all([
+        db.WhatsappLink.filter({ user_id: user.id }, null, 1),
+        db.User.filter({ created_date: { $gte: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString() } }, '-created_date', 2000),
+      ]);
+      return {
+        zone: zoneOf(link ? { ...user, phone_number: link.phone } : user),
+        people: rows.filter((u) => !u.disabled && u.id !== user.id).map((u) => ({ name: u.full_name, waitlist: waiting(u), at: u.created_date })),
+      };
+    },
+
     async openRequests(user) {
       const rows = await db.LendingRequest.filter({ owner_email: both(user.email), status: { $in: ['pending', 'approved'] } }, '-created_date', 50);
       return rows.map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || '', name: publicName(r.requester_name, 'A member'), status: r.status, due: r.due_date || '' }));
     },
+
+    // Who asked for these books of theirs and hasn't had them yet (tasks.js, before a book goes).
+    waitingFor: (user, ids) => waitingFor(db, user.email, ids),
 
     async openExtensions(user) {
       const rows = await liveExtensions(db, await db.ExtensionRequest.filter({ owner_email: both(user.email), status: 'pending' }, '-created_date', 50));
@@ -198,9 +216,13 @@ export function taskDeps(db) {
           const r = await call('sendLoanReminder', { book_id: book.id });
           return { sent: r.skipped ? false : r.sent };
         }
-        case 'remove':
+        case 'remove': {
           await own(user, book.id);
-          return db.Book.delete(book.id);
+          // Someone asked since the question: the yes didn't cover telling them no.
+          const { deleted } = await call('deleteBook', { book_id: book.id, requests: book.requests });
+          if (!deleted) throw Object.assign(new Error('someone asked for it'), { status: 409 });
+          return {};
+        }
         case 'hide':
         case 'show':
           await own(user, book.id);
