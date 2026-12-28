@@ -614,8 +614,10 @@ const welcome = (lang) => [
 // A made-up example of the photo we want (public/dewey/photo-example.jpg): books face
 // down, barcodes showing, no words, so it works in every language.
 export const PHOTO_EXAMPLE = `${process.env.APP_URL || 'https://shelf.is'}/dewey/photo-example.jpg`;
-const lendTip = (lang) => ({ text: lendText(lang), image: PHOTO_EXAMPLE });
-const lendText = (lang) => say(lang, "Lay up to 10 books flat, front covers or backs showing, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.");
+// The three photos he can read, side by side: covers, barcodes on the backs, and a shelf.
+const PHOTO_WAYS = PHOTO_EXAMPLE.replace('photo-example', 'photo-ways');
+const lendTip = (lang) => ({ text: lendText(lang), image: PHOTO_WAYS });
+const lendText = (lang) => say(lang, "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase (up to about 30), spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.");
 
 // "Find a book": ask what they want, with a few books they could borrow right now.
 async function findIntro(user, deps, state) {
@@ -646,7 +648,7 @@ const help = (lang, tasks) => [
   say(lang, 'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").'),
   say(lang, 'Text "books" to see what you can borrow, "invite" to add friends, or "start a group for" and a name for a whole group chat.'),
   tasks && say(lang, 'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".'),
-  say(lang, 'Best photo: up to 10 books lying flat, front covers or backs showing, sent in HD.'),
+  say(lang, 'Best photo: up to 10 books lying flat, covers or barcodes showing, or one shelf with the spines showing (in beta), sent in HD.'),
 ].filter(Boolean).join('\n');
 
 function scanLimitReply(user, limit) {
@@ -1111,7 +1113,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const starting = (out.owned ?? 0) <= FEW_BOOKS;
   if (out.added && starting && !out.state.pending?.length) {
     const nudge = await inviteNudge(user, deps, out.state).catch((e) => { console.error('agent inviteNudge', e.message); return null; });
-    if (out.state.more_tip && !images.length) out = { ...out, state: { ...out.state, more_tip: false }, replies: addLine(out.replies, say(lang, 'Got more? Send me one photo of up to 10, covers or backs.')) };
+    if (out.state.more_tip && !images.length) out = { ...out, state: { ...out.state, more_tip: false }, replies: addLine(out.replies, say(lang, 'Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines (in beta).')) };
     else if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };
     else if (out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: addLine(out.replies, offerFind(lang)) };
   }

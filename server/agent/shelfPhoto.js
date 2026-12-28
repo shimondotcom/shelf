@@ -14,6 +14,7 @@
 import { findOnShelf, justAdded, pickMatch, shelfCount, tidy, cleanAuthor } from './conversation.js';
 import { findCover } from './covers.js';
 import { warm } from './cheer.js';
+import { same } from './spines.js';
 import { say, sayN } from './lang.js';
 import { nearly, takeBack } from './tasks.js';
 import { parseConfirmation } from './parse.js';
@@ -30,11 +31,25 @@ const short = (t) => {
   return main.length > 45 ? `${main.slice(0, 42).replace(/\s+\S*$/, '')}…` : main;
 };
 const plain = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-const numbers = (s) => (String(s).match(/\d+/g) || []).join();
+// Which volume of a set a title says it is: its numbers, "part two", "חלק ב".
+const volume = (s) => (String(s || '').replace(/(\d)[,.](?=\d{3})/g, '$1').toLowerCase()
+  .match(/\d+|(?<!\p{L})(?:vol(?:ume)?|part|tome|tomo|band|חלק|כרך)\.?\s+[\p{L}'"׳״]+/gu) || []).join();
+const subtitle = (s) => plain(String(s || '').split(':').slice(1).join(' ')).split(' ').filter((w) => w.length > 2);
+// Two books of one set or series: another volume, or "Talmud: Berachot" and "Talmud: Shabbat".
+const differ = (a, b) => {
+  const [x, y] = [subtitle(a.title), subtitle(b.title)];
+  return volume(a.title) !== volume(b.title) || (x.length > 0 && y.length > 0 && !x.some((w) => y.includes(w)));
+};
 const isbnOf = (b) => b.match?.isbn13 || b.match?.isbn10 || '';
-// The same book: the same words, or the same record unless they are two volumes of a set.
-const twin = (a, b) => (plain(a.title) === plain(b.title) && (!a.author || !b.author || plain(a.author) === plain(b.author)))
-  || (!!isbnOf(a) && isbnOf(a) === isbnOf(b) && numbers(a.title) === numbers(b.title));
+// The same book twice, as when two photos overlap: the same words, give or take a misread letter,
+// or the same record, unless they are two volumes of a set.
+export const twin = (a, b) => (plain(a.title) === plain(b.title) && (!a.author || !b.author || plain(a.author) === plain(b.author)))
+  || (!differ(a, b) && (same(a, b) || (!!isbnOf(a) && isbnOf(a) === isbnOf(b))));
+// Is it on their shelf already? b: { title, author, match }.
+export const owns = (b, existing) => [b, b.match].filter(Boolean).some((x) => {
+  const others = existing.filter((e) => !differ(e, x));
+  return !!findOnShelf(x, others) || others.some((e) => same(e, x));
+});
 
 export const waitingShelf = (state, at) => (state.shelf?.books?.length && at - state.shelf.at < WAITS ? state.shelf : null);
 
@@ -69,7 +84,9 @@ async function lookup(guesses, user, deps) {
     if (!hit || hit.doubtful) return null;
     const { doubtful, found: _f, ...match } = hit;
     const cover_image = match.cover_image || await findCover(user, match, async () => [tidy(found[i])]);
-    return { ...match, cover_image: cover_image || undefined };
+    // The catalogue often has one record for a whole set: keep which volume it is.
+    const title = volume(g.title) && volume(g.title) !== volume(match.title) ? g.title : match.title;
+    return { ...match, title, cover_image: cover_image || undefined };
   }));
 }
 
@@ -90,19 +107,21 @@ export async function handleShelfPhoto(user, seen, deps, state) {
   const before = waitingShelf(state, at)?.books || [];
   const books = [];
   let owned = 0;
+  let twice = 0;
   guesses.forEach((g, i) => {
     const b = { title: g.title, author: g.author, sure: g.confidence === 'high', match: matches[i] };
-    if ([...before, ...books].some((x) => twin(x, b))) return;
-    if (findOnShelf(b, existing) || (b.match && findOnShelf(b.match, existing))) owned += 1;
+    if ([...before, ...books].some((x) => twin(x, b))) twice += 1;
+    else if (owns(b, existing)) owned += 1;
     else books.push(b);
   });
   const left = Math.max(0, before.length + books.length - MOST);
   if (left) books.splice(books.length - left);
   const all = [...before, ...books];
-  const shelf = { read: books.length, sure: books.filter((b) => b.sure).length, unread, owned };
+  const shelf = { read: books.length, sure: books.filter((b) => b.sure).length, unread, owned, twice };
 
   const notes = [
     books.some((b) => !b.sure) && say(lang, "(?) means I'm not sure."),
+    twice > 0 && books.length > 0 && sayN(lang, twice, '{count} book showed up twice, so I listed it once.', '{count} books showed up twice, so I listed them once.'),
     owned && say(lang, 'Skipped {count} already on your shelf.', { count: owned }),
     unread && sayN(lang, unread, "I couldn't read {count} more book. Text me its title, or send a closer photo.", "I couldn't read {count} more books. Text me their titles, or send a closer photo."),
     (more || left > 0) && say(lang, "I didn't get to all of them. Send me the rest one shelf at a time."),
@@ -263,7 +282,7 @@ export async function answerShelf(user, { out = [], only = null, none = false, f
   const left = books.filter((b, i) => !wanted(b, i));
   // One they have added in the meantime, or before a try that stopped halfway.
   const existing = deps.existingBooks ? await deps.existingBooks(user) : [];
-  const toAdd = keep.filter((b) => !findOnShelf(b, existing) && !(b.match && findOnShelf(b.match, existing)));
+  const toAdd = keep.filter((b) => !owns(b, existing));
   const { added, failed } = toAdd.length
     ? await deps.addBooks(user, toAdd.map((b, list) => ({ ...(b.match || { title: b.title, author: b.author, needs_isbn: true }), added_via: 'agent_shelf', list })))
     : { added: [], failed: [] };
