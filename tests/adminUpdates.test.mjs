@@ -119,10 +119,10 @@ test('people, requests and groups, but not hidden books or what the admin does',
   assert.ok(message.startsWith('• Omer joined Shelf, added a book\n• Dana asked to borrow "Dune", started the group "Readers"\n\n'), message);
 });
 
-test('after three messages the rest waits for one summary at 8 pm', async () => {
-  for (const h of [11, 12, 13]) {
-    book(`2026-12-23T${h}:00:00Z`, 'dana');
-    assert.equal((await run(`2026-12-23T${h}:05:00Z`)).length, 1);
+test('after ten messages the rest waits for one summary at 8 pm', async () => {
+  for (let m = 0; m < 10; m++) {
+    book(`2026-12-23T1${m < 5 ? 1 : 2}:${m % 5}0:00Z`, 'dana');
+    assert.equal((await run(`2026-12-23T1${m < 5 ? 1 : 2}:${m % 5}5:00Z`)).length, 1);
   }
   book('2026-12-23T14:00:00Z', 'dana');
   person('2026-12-23T15:00:00Z', 'Omer');
@@ -132,8 +132,8 @@ test('after three messages the rest waits for one summary at 8 pm', async () => 
   assert.equal((await run('2026-12-24T09:05:00Z')).length, 1); // a new day
 });
 
-test('when several people a day are active, there is only the summary', async () => {
-  for (let d = 17; d < 24; d++) for (const who of ['a', 'b', 'c']) book(`2026-12-${d}T08:00:00Z`, who);
+test('when ten people a day are active, there is only the summary', async () => {
+  for (let d = 17; d < 24; d++) for (const who of 'abcdefghij') book(`2026-12-${d}T08:00:00Z`, who);
   book('2026-12-23T10:06:00Z', 'dana');
   assert.deepEqual(await run('2026-12-23T10:15:00Z'), []);
   assert.equal((await run('2026-12-23T18:00:00Z')).length, 1);
@@ -143,6 +143,17 @@ test('a whole group joining on one day does not make it busy', async () => {
   for (const d of [20, 22]) for (let i = 0; i < 12; i++) person(`2026-12-${d}T08:00:00Z`, `p${d}${i}`);
   person('2026-12-23T10:06:00Z', 'Omer');
   assert.match((await run('2026-12-23T10:15:00Z'))[0], /^📚 Omer joined Shelf/);
+});
+
+test('people adding things all evening are told until 11 pm, also with a few people every day', async () => {
+  for (let d = 18; d < 23; d++) for (const who of 'abc') book(`2026-12-${d}T08:00:00Z`, who);
+  for (const who of 'abc') person('2026-12-23T18:10:00Z', who);
+  assert.equal((await run('2026-12-23T18:15:00Z')).length, 1);
+  for (let i = 0; i < 22; i++) book('2026-12-23T20:50:00Z', 'dana');
+  assert.deepEqual(await run('2026-12-23T20:55:00Z'), ['📚 Dana added 22 books']);
+  book('2026-12-23T20:57:00Z', 'dana');
+  assert.deepEqual(await run('2026-12-23T21:05:00Z'), []);
+  assert.equal((await run('2026-12-24T05:00:00Z')).length, 1);
 });
 
 test('nothing at night or on Shabbat; it is told afterwards', async () => {

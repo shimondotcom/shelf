@@ -1,10 +1,10 @@
 // Generated from functions/sendAdminUpdates.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { updateLine, updateText } from "../agent/adminUpdates.js";
-import { WEEK, byPerson, happened, readState, saveState, sentAfter, updateDue } from "../shared/adminUpdates.js";
+import { WEEK, byPerson, canTell, happened, readState, saveState, sentAfter, updateDue } from "../shared/adminUpdates.js";
 import { normEmail } from "../shared/groups.js";
 import { zoneOf } from "../shared/nudges.js";
-import { canSendNow, placesOf } from "../shared/shabbat.js";
+import { placesOf } from "../shared/shabbat.js";
 import { alertContact, sendAlert } from "../shared/whatsappAlerts.js";
 var stdin_default = (async (req) => {
   try {
@@ -34,7 +34,7 @@ var stdin_default = (async (req) => {
         const fresh = events.filter((e) => new Date(e.at) > new Date(state.until));
         const zone = zoneOf({ ...admin, phone_number: contact.address.replace("whatsapp:", "") });
         const due = updateDue(fresh, { events, sent: state.sent, zone, now });
-        if (!due || !canSendNow(await placesOf(entities, admin.email), now)) continue;
+        if (!due || !canTell(await placesOf(entities, admin.email), zone, now)) continue;
         const users = await entities.User.filter({ email: { $in: [...new Set(fresh.map((e) => e.email))] } });
         const people = byPerson(fresh, (email) => users.find((u) => normEmail(u.email) === email)?.full_name);
         const until = new Date(new Date(fresh.at(-1).at).getTime() + 1).toISOString();

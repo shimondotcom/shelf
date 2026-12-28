@@ -5,7 +5,8 @@
 // at most MOST_A_DAY of them. Whatever comes after that waits for one summary at 8 pm, and when
 // Shelf is busy most days (isBusy) there is only the summary.
 import { normEmail, publicName } from "./groups.ts";
-import { dayIn } from "./nudges.ts";
+import { dayIn, minutesIn } from "./nudges.ts";
+import { isShabbat } from "./shabbat.ts";
 import { waiting } from "./inviteOnly.ts";
 
 const MINUTE = 60 * 1000;
@@ -13,16 +14,23 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const QUIET = 3 * MINUTE; // nothing else happened for this long
 const LONGEST = 30 * MINUTE; // or the first thing has waited this long
-export const MOST_A_DAY = 3;
+export const MOST_A_DAY = 10;
 // Busy: this many people did something on this many of the last 7 days. An average won't do: one
 // group joining together makes a busy day, not a busy week.
-const BUSY_PEOPLE = 3;
+const BUSY_PEOPLE = 10;
 const BUSY_DAYS = 4;
 export const WEEK = 7 * DAY;
 
 const time = (date) => new Date(date).getTime();
 // The day something is told on: it ends at 8 pm, when the summary goes out.
 const dayOf = (date, zone) => dayIn(zone, new Date(time(date) + 4 * HOUR));
+
+// Until 11 pm where the admin is: people use Shelf most in the evening. What happens later is told
+// at 7 in the morning, and on Shabbat when it's over.
+export const canTell = (places, zone, now = new Date()) => {
+  const hour = minutesIn(zone, now) / 60;
+  return hour >= 7 && hour < 23 && !isShabbat(places, now);
+};
 
 // What people did, from the rows of the last week, without the admin's own. Hidden books are left
 // out, and no book is named: whose shelf has what stays between them and their friends.
