@@ -75,7 +75,7 @@ const INTENTS = {
   handover: 'they want to arrange how a book gets from its owner to the person borrowing it, before it has changed hands: meet, leave it somewhere, let someone come and pick it up, pass on an address, a door code or a time, or help coordinating with the other person; or, as the borrower, where or how to get the book (see how and details). Also "it is here", "this is where it is" or "for them to pick up" when the conversation just before was about people waiting for a book of theirs. Not this: the book was already given, which is "lend"',
   approve: 'they say yes to someone who asked to borrow a book of theirs, or to keep one longer',
   decline: 'they say no to someone who asked to borrow a book of theirs, or to keep one longer',
-  remove: 'they want a book taken off their own shelf (sold, lost, given away, added by mistake)',
+  remove: 'they want a book taken off their own shelf (sold, lost, given away, added by mistake), or say a book Dewey has just added should not be there ("not that one", "I don\'t own the second one")',
   hide: 'they want to keep a book of theirs on their shelf but not lend it, or keep it private',
   show: 'they want a book they had kept to themselves to be available to borrow again',
   reading: 'they say which book they are reading now, or what page or how far they have got in it (also how many pages it has)',
@@ -120,19 +120,22 @@ const CLASSIFY_SCHEMA = {
     days: { type: 'number' }, page: { type: 'number' }, pages: { type: 'number' }, percent: { type: 'number' },
     add_to_shelf: { type: 'boolean' }, only_friends: { type: 'boolean' }, request: text,
     books: { type: 'array', items: { type: 'object', properties: { title: text, author: text }, required: ['title', 'author'] } },
+    which: { type: 'array', items: { type: 'number' } },
     how: { type: 'string', enum: ['pickup', 'meet', ''] }, details: text,
     written_in: { type: 'string', enum: [...LANGS, ''] }, language: { type: 'string', enum: [...LANGS, ''] },
   },
-  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'place', 'since', 'to', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'only_friends', 'request', 'books', 'how', 'details', 'written_in', 'language'],
+  required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'place', 'since', 'to', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'only_friends', 'request', 'books', 'which', 'how', 'details', 'written_in', 'language'],
 };
 
-export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [], quote = null, checkin = false } = {}) {
+export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [], quote = null, checkin = false, added = 0 } = {}) {
   const prompt = `A message sent to Dewey, a librarian bot that helps friends lend each other books:
 """${message}"""
 ${asked && `
 It answers Dewey, who had just asked: "${asked}" ${asked === LEND_ASK ? 'A title on its own, or several, is then "add_book". Asking for a book, or whether someone has it, is still "find_book".' : 'A title on its own is then the book they are reading; if they are not reading anything, the intent is "other".'}
 `}${checkin ? `
 It probably answers Dewey's daily check-in: "Did you read today? If so, tell me your page." Not having read today is "no_reading", even when it begins with "no"; not wanting to be asked is "stop_nudge". A title on its own is the book they are reading.
+` : ''}${added ? `
+Dewey had just added ${added === 1 ? 'a book' : `${added} books`} of theirs to their shelf, from a photo or a title they sent, and listed ${added === 1 ? 'it' : 'them'} by title.
 ` : ''}${talk.length ? `
 The conversation just before it (his answers in brackets are only described):
 ${transcript(talk, 'Dewey')}
@@ -185,6 +188,7 @@ add_to_shelf: true only if they also ask to add that book to their own shelf or 
 only_friends: for "recommend" and "bad_picks", true if they want only books they can borrow from people they know ("available to me", "from my friends"), else false.
 request: for "recommend", what they want to read in one full sentence that makes sense on its own, in their language, with everything they said about it in the conversation: after a talk about octopus books, "the closest available to me?" is "The book closest to the subject of octopuses". A new kind of book replaces the old one, and going back to books after small talk ("back to books") is a fresh start, not about that small talk: "Something good to read". So is a request that comes hours after the conversation, unless it refers back to it. For "bad_picks", the same: the kind of book they had asked for and what was wrong with the ones he chose, but "" if they never said what kind. For "find_book", only when they describe the book rather than name it: everything they said about it, also earlier in the conversation, in one sentence in their language; title is then "", unless you are sure which book it is. For "continue", the earlier request in full, as they would write it if they asked again, in their language: the message they replied to, else the last thing they asked that wasn't really answered. Include anything they add now. "" if there is none, and for every other intent.
 books: for "add_book" only, every book they name, each with title and author by the same rules as above (author "" if they didn't say); [] for every other intent.
+which: for "remove" only, when they point at the books by their place instead of a title: "the second one" is [2], "the first and the last" is [1, -1], "all of them" is [0]; else [].
 how: for "handover" only, "pickup" if the book is to be left somewhere or collected, "meet" if they want to meet, "" if they didn't say, and for every other intent.
 details: for "handover" only, what the other person should be told, word for word as they wrote it: the address, place, door code or time ("tell him it's by my door at 5 Oak St, code 1234" is "It's by my door at 5 Oak St, code 1234"). "" if they gave none, and for every other intent. Never add anything.
 Their message can be several, sent one after another, a line each: they belong together, and a later line can explain or correct an earlier one. The intent is what they want in the end.
