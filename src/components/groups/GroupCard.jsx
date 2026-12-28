@@ -31,7 +31,10 @@ export default function GroupCard({ group }) {
         </span>
         <span className="inline-flex items-center gap-1.5">
           <BookOpen className="w-3.5 h-3.5" />
-          {tn(group.bookCount, "{count} book", "{count} books")}
+          <span>
+            {tn(group.bookCount, "{count} book", "{count} books")}
+            {group.myBookCount > 0 && <> · {t("{count} yours", { count: group.myBookCount })}</>}
+          </span>
         </span>
         {group.pendingRequestCount > 0 && (
           <span className="inline-flex items-center gap-1.5 text-primary font-medium">
