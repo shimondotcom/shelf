@@ -42,7 +42,8 @@ import { askedFor, handleFind, readOffer, handleOffer, rejectsGuess } from './fi
 import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { readAnswer } from '../shared/requestAnswers.js';
-import { NO, TASKS, askUndoAdd, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
+import { NO, TASKS, takeBack, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
+import { readTakeBack } from './takeBack.js';
 import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, isSpot, nothingToHandOver, readHand, remindPickup, saysAll, spotPhoto, startHandover, wantsSpot } from './handover.js';
 import { answerKnow, handleKnowButton, knowButton, readKnow } from './know.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
@@ -440,7 +441,7 @@ export async function handlePhoto(user, images, deps, state) {
   if (added.length && !pending.length && owned) lines[0] += ` ${shelfCount(lang, owned)}`;
   const replies = compose([lines.join('\n')], pending, lang);
   if (marked) replies[0] = { text: replies[0], image: marked };
-  return { state: { ...(askBare ? whichBook(user, bare[0], state).state : state), pending, recent_dupes: dupes, unread_photo: unread, last_added: justAdded(added, deps) }, replies, added: added.length, owned };
+  return { state: { ...(askBare ? whichBook(user, bare[0], state).state : state), pending, recent_dupes: dupes, unread_photo: unread, last_added: justAdded([...addedFull, ...addedBare], deps) }, replies, added: added.length, owned };
 }
 
 // "Which book couldn't you read?", about their last photo. Null when there was none.
@@ -484,9 +485,10 @@ async function readReply(text, pending, dupes, deps) {
   return actions.length ? actions : null;
 }
 
-// "No, delete" and "undo" right after books were added are about those books (tasks.js asks first).
+const HOUR = 3600000;
+// "No, delete", "undo" and "not the second one" right after books were added are about those books
+// (takeBack.js). For a day, "remove the one I just added" still is.
 export const justAdded = (books, deps) => (books.some((b) => b.id) ? { at: now(deps), books: books.filter((b) => b.id).map(({ id, title }) => ({ id, title })) } : null);
-const UNDO_ADD = /^(?:(?:no+|nope|oops)[\s,.!]+)?(?:(?:please )?(?:undo|delete|remove)(?: (?:it|that|this|them|those|these|(?:that|the|this|the last) (?:one|book)))?|(?:don['’]?t|do not) add (?:it|that|this|them|those))(?: please)?[\s.!]*$|^(?:לא[\s,.!]+)?(?:תמחקי?|למחוק|תבטלי?|בטלי?|ביטול|תסירי?|להסיר)(?: (?:את )?(?:זה|אותו|אותם|הספר))?[\s.!]*$/iu;
 
 const notFollowed = (lang) => say(lang, "Sorry, I didn't follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.");
 
@@ -788,7 +790,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const forget = state.forget && !images.length ? readForget(said) : null; // he asked whether to forget their chats
   state.forget = false;
   const looksElse = command0 || askedFor(said) || menuChoice(said, payload) || GREETING.test(said) || HELP.test(said) || WANTS_LINK.test(said) || asksAbout || complaint;
-  const onTask = task && !images.length && !(looksElse && ['title', 'person'].includes(task.step)) ? readTask(said, task) : null;
+  const onTask = task && !images.length && !(looksElse && ['title', 'person'].includes(task.step)) ? readTask(said, task, written) : null;
   // "Page 135", or an answer to what Dewey asked about the book they're reading (reading.js).
   const lastRead = state.reading;
   state.reading = null;
@@ -836,21 +838,29 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (isbnTitle) doing = () => nameIsbn(user, written, isbnAsk, deps, state);
   if (forget) doing = () => answerForget(user, forget, deps, state);
   if (doing) command = null;
-  const fresh = state.last_added && now(deps) - state.last_added.at < 60 * 60 * 1000 ? state.last_added.books : null;
-  if (fresh && !images.length && !deposit && !onTask && !onReading && !doing && (!command || command.type === 'remove') && !state.pending?.length && UNDO_ADD.test(said)) {
-    command = null;
-    doing = () => askUndoAdd(user, fresh, state);
+  const since = state.last_added ? now(deps) - state.last_added.at : Infinity;
+  const recent = since < 24 * HOUR ? state.last_added.books : null;
+  const fresh = since < HOUR && !state.last_added.later ? recent : null; // he has just said so
+  if (recent && deps.doTask && !images.length && !deposit && !onTask && !onReading && !doing && (!command || ['remove', 'undo'].includes(command.type))) {
+    const back = fresh && readTakeBack(said);
+    if (back && (!state.pending?.length || back.clear)) {
+      command = null;
+      doing = () => takeBack(user, back, deps, state, fresh);
+    }
   }
-  state.last_added = null;
+  state.last_added = recent && !images.length ? { ...state.last_added, later: true } : null;
   if (lendAsk && (lendTitle || known) && !doing && !command && NO.test(said)) doing = () => ({ kind: 'offer_no', state, replies: [say(lang, 'No problem!')] });
+  let unclearRemove = null;
   // "Remove Sapiens" is a book, unless a friend has that name.
   if (command?.type === 'remove' && deps.doTask) {
     const [mine, { friends = [] } = {}] = await Promise.all([deps.myBooks(user), deps.people?.(user)]);
     const { name } = command;
     if (byTitle(name, mine).length && !friends.some((f) => sameName(name, f) || f.toLowerCase().includes(name.toLowerCase()))) {
       command = null;
-      doing = () => startTask(user, { kind: 'remove', title: name }, deps, state);
+      doing = () => startTask(user, { kind: 'remove', title: name, recent }, deps, state);
     }
+    // "Remove the Harari one": neither a title nor a friend, right after adding books.
+    else if (fresh && deps.classify && !friends.some((f) => sameName(name, f))) unclearRemove = command;
   }
 
   // A book they're looking for: "anyone have Piranesi?", or a voice note saying so.
@@ -876,7 +886,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const understand = async (words, first = '') => { // first: what they really wrote, when words restates an earlier message
     const again = !!first;
     understood = true;
-    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : lendTitle && !again ? LEND_ASK : '', talkSoFar(state, deps.now?.().getTime()), again ? null : quoted, !!lastRead?.checkin).catch((e) => { console.error('agent classify', e.message); return null; });
+    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : lendTitle && !again ? LEND_ASK : '', talkSoFar(state, deps.now?.().getTime()), again ? null : quoted, !!lastRead?.checkin, fresh?.length || 0).catch((e) => { console.error('agent classify', e.message); return null; });
     // Said in a way age.js doesn't know.
     if (c?.intent === 'underage') {
       if (!known && LANGS.includes(c.written_in) && !detectLang(words)) lang = state.lang = user.lang = c.written_in;
@@ -918,7 +928,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     }
     else if (deps.doTask && c?.intent === 'remind' && deps.remindPickup) found.doing = async () => await remindPickup(user, { title: c.title || '', person: c.person || '' }, words, deps, state)
       || startTask(user, { kind: 'remind', title: c.title || '', person: c.person || '', until: '', days: 0 }, deps, state);
-    else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0 }, deps, state);
+    else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0, ...(c.intent === 'remove' && recent && { recent, said: c.which?.length ? c.which.includes(0) ? { all: true } : { which: c.which } : since < HOUR && null }) }, deps, state);
     else if (deps.reading && READING.includes(c?.intent)) found.doing = () => handleReading(user, { ...c, kind: c.intent }, deps, state, lastRead);
     else if (deps.setWeeklyList && WEEKLY_LIST.includes(c?.intent)) found.doing = async () => ({ kind: c.intent, state, replies: [await deps.setWeeklyList({ ...user, lang }, c.intent)] });
     else if (deps.nearby && AREA.includes(c?.intent)) {
@@ -982,7 +992,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     && !complaint && !WANTS_LINK.test(said) && !GREETING.test(said) && !HELP.test(said) && !menuChoice(said, payload) && (!known || /^never returned it$/.test(said)) && severalWords;
   // If the model fails or can't tell, the message means what it already looked like.
   const emoji = free && !command && !offerAnswer && !wanted && !state.pending?.length ? reaction(written) || (known && reaction(known.text)) : null;
-  if (lendTitle && free && !command && !offerAnswer && !wanted) {
+  if (unclearRemove && free) await understand(written);
+  else if (lendTitle && free && !command && !offerAnswer && !wanted) {
     if (!(deps.classify && await understand(written)) && lendBare) doing = () => handleAdd(user, [readTitle(written)], deps, state, { alone: true });
   } else if (looked && !doing) { if (!await understand(written)) wanted = looked; } else if (!emoji && (checkAbout || unread)) await understand(checkAbout ? written : said === 'never returned it' ? written : said);
 

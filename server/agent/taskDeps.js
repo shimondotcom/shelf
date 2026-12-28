@@ -37,6 +37,12 @@ export function taskDeps(db) {
     return book;
   };
 
+  const waitingFor = async (user, ids) => {
+    const rows = ids.length ? await db.LendingRequest.filter({ book_id: { $in: ids }, owner_email: both(user.email), status: { $in: ['pending', 'approved'] } }, '-created_date', 200) : [];
+    const loans = rows.length ? await db.LendingHistory.filter({ book_id: { $in: ids } }, '-created_date', 500) : [];
+    return rows.filter((r) => r.status === 'pending' || stillWaiting(r, loans)).map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || '', name: publicName(r.requester_name, 'A member') }));
+  };
+
   // Friends and members of their groups, with addresses. A friend added by address may have no
   // name on the connection, but one on their account by now, or none at all. Friends see each
   // other's address; a group member without a name is left out, so theirs is never shown.
@@ -127,6 +133,9 @@ export function taskDeps(db) {
       return rows.map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || '', name: publicName(r.requester_name, 'A member'), status: r.status, due: r.due_date || '' }));
     },
 
+    // Who asked for these books of theirs and hasn't had them yet (tasks.js, before a book goes).
+    waitingFor,
+
     async openExtensions(user) {
       const rows = await liveExtensions(db, await db.ExtensionRequest.filter({ owner_email: both(user.email), status: 'pending' }, '-created_date', 50));
       return rows.map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || '', name: publicName(r.borrower_name, 'A member'), due: r.requested_due_date || '' }));
@@ -213,9 +222,14 @@ export function taskDeps(db) {
           const r = await call('sendLoanReminder', { book_id: book.id });
           return { sent: r.skipped ? false : r.sent };
         }
-        case 'remove':
+        case 'remove': {
           await own(user, book.id);
+          const waits = await waitingFor(user, [book.id]);
+          // Someone asked since the question: the yes didn't cover telling them no.
+          if (waits.some((r) => !book.requests?.includes(r.id))) throw Object.assign(new Error('someone asked for it'), { status: 409 });
+          for (const r of waits) await call('respondLendingRequest', { request_id: r.id, action: 'reject' });
           return db.Book.delete(book.id);
+        }
         case 'hide':
         case 'show':
           await own(user, book.id);

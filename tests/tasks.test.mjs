@@ -19,9 +19,10 @@ const MINE = [
 const BORROWED = [{ id: 'x1', title: 'Ulysses', author: '', status: 'checked_out', who: 'Noa', due: '2027-01-05' }];
 const none = { intent: 'other', topic: '', title: '', author: '', group_name: '', person: '', until: '', days: 0 };
 
-function chat({ mine = MINE, borrowed = BORROWED, requests = [], extensions = [], result = {}, fails = null, state = {}, contacts = [{ id: 'c1', name: 'Dana Levi' }, { id: 'c2', name: 'Ari' }] } = {}) {
+function chat({ mine = MINE, borrowed = BORROWED, requests = [], waiting = [], extensions = [], result = {}, fails = null, state = {}, contacts = [{ id: 'c1', name: 'Dana Levi' }, { id: 'c2', name: 'Ari' }] } = {}) {
   let next = none;
   const done = [];
+  const asked = []; // the requests a yes to removing a book also answers
   const deps = {
     today: () => '2027-01-01',
     loadState: async () => structuredClone(state),
@@ -38,12 +39,13 @@ function chat({ mine = MINE, borrowed = BORROWED, requests = [], extensions = []
     borrowedBooks: async () => borrowed,
     shelfTotals: async () => ({ books: 1, people: 1 }),
     openRequests: async () => requests,
+    waitingFor: async (_u, ids) => waiting.filter((r) => ids.includes(r.book_id)),
     openExtensions: async () => extensions,
     contacts: async () => contacts,
-    doTask: async (_u, kind, d) => { if (fails) throw Object.assign(new Error('x'), { status: fails }); done.push([kind, d.book.id, d.to?.id || d.to?.email || '', d.date || '']); return result; },
+    doTask: async (_u, kind, d) => { if (fails) throw Object.assign(new Error('x'), { status: fails }); if (kind === 'remove') asked.push(d.book.requests); done.push([kind, d.book.id, d.to?.id || d.to?.email || '', d.date || '']); return result; },
   };
   const say = async (text, meaning = none) => { next = meaning; return (await handleMessage({ user: { id: 'u', email: 'me@example.com' }, text }, deps)).replies[0]; };
-  return { say, done, state: () => state };
+  return { say, done, asked, state: () => state };
 }
 
 test('lending a book by text, after a yes', async () => {
@@ -236,4 +238,91 @@ test('a request for more time is answered by text too, with the date they asked 
   assert.match(await c.say('yes'), /^✓ Dana Levi has until January 20 now/);
   assert.deepEqual(c.done.map(([kind]) => kind), ['decline', 'approve']);
   assert.match(await c.say('Dana can have a week', { intent: 'give_time', person: 'Dana', days: 7 }), /until January 17/);
+});
+
+// Books just added by mistake (takeBack.js).
+const { readTakeBack } = await import('../server/agent/takeBack.js');
+const NEW = [['n1', 'Dune'], ['n2', 'Emma'], ['n3', 'Momo']].map(([id, title]) => ({ id, title, author: '', status: 'available', who: 'A member', due: '' }));
+const justAdded = (n = 3) => ({ last_added: { at: Date.now(), books: NEW.slice(0, n).map(({ id, title }) => ({ id, title })) } });
+
+test('what people write to take a book back', () => {
+  const one = { one: true };
+  for (const [text, meant] of [
+    ['undo', one], ['no, delete', one], ['not that one', one], ["I didn't mean to add that", one], ['oops, that was a mistake', one], ['take it off my shelf', one],
+    ["don't add it please", one], ["I don't want it on my shelf", one], ['added by mistake', one], ['לא, תמחק', one], ['לא התכוונתי להוסיף את זה', one], ['תורידי את הספר', one],
+    ['remove the second one', { which: [2] }], ['not the 2nd', { which: [2] }], ['delete the first and the third', { which: [1, 3] }], ['remove 1 and 3', { which: [1, 3] }],
+    ["I didn't mean to add the last one", { which: [-1] }], ['תמחק את השני', { which: [2] }], ['לא את האחרון', { which: [-1] }],
+    ['delete all of them', { all: true }], ['remove both', { all: true }], ['תמחקי את כולם', { all: true }], ["I didn't want to add those", { all: true }],
+  ]) {
+    const { clear, ...said } = readTakeBack(text) || {};
+    assert.deepEqual(said, meant, text);
+  }
+  for (const text of ['remove Dune', 'no', 'no thanks', 'not it', 'not yet', 'take care', 'who has the second one?', "I don't want reminders", 'delete my account', 'Emma', 'thanks', 'לא תודה', '2']) assert.equal(readTakeBack(text), null, text);
+});
+
+test('right after adding, one book, several or all go after one yes', async () => {
+  const single = chat({ mine: NEW, state: justAdded(1) });
+  assert.equal(await single.say("I didn't mean to add that"), "Remove Dune from your shelf? This can't be undone.\nReply yes or no.");
+  assert.deepEqual(single.done, []);
+  assert.equal(await single.say('yes'), '✓ Dune is off your shelf.');
+  assert.deepEqual(single.done, [['remove', 'n1', '', '']]);
+
+  const c = chat({ mine: NEW, state: justAdded() });
+  assert.match(await c.say('remove the second one'), /^Remove Emma from your shelf\?/);
+  assert.match(await c.say('no'), /leave it as it is/);
+  assert.deepEqual(c.done, []);
+
+  const two = chat({ mine: NEW, state: justAdded() });
+  assert.equal(await two.say('not that one'), 'Which one?\n1. Dune\n2. Emma\n3. Momo\nReply with a number, or "all".');
+  assert.match(await two.say('1 and 3'), /^Remove Dune, Momo from your shelf\?/);
+  assert.equal(await two.say('yes'), '✓ Dune, Momo are off your shelf.');
+  assert.deepEqual(two.done.map((d) => d[1]), ['n1', 'n3']);
+
+  const all = chat({ mine: NEW, state: justAdded() });
+  await all.say('undo');
+  assert.match(await all.say('all'), /^Remove Dune, Emma, Momo/);
+  const es = chat({ mine: NEW, state: { ...justAdded(), lang: 'es' } });
+  assert.match(await es.say('deshacer'), /Dune\n2\. Emma/);
+  assert.match(await es.say('todos'), /Dune, Emma, Momo/);
+  // A number that isn't there asks again.
+  const far = chat({ mine: NEW, state: justAdded() });
+  assert.match(await far.say('remove 7'), /^Which one\?/);
+});
+
+test('in other words, and a message later, the model says which', async () => {
+  const c = chat({ mine: NEW, state: justAdded() });
+  await c.say('who has Piranesi');
+  assert.match(await c.say('oh, the last book there was never mine', { intent: 'remove', which: [-1] }), /^Remove Momo from/);
+  await c.say('no');
+  assert.match(await c.say('some of those books are not mine', { intent: 'remove', which: [] }), /^Which one\?\n1\. Dune/);
+  // Their other copy of a book they had already isn't the one they mean.
+  const copies = chat({ mine: [{ ...NEW[0], id: 'old' }, ...NEW], state: justAdded() });
+  await copies.say('remove Dune');
+  await copies.say('yes');
+  assert.deepEqual(copies.done.map((d) => d[1]), ['n1']);
+  // "Undo" a while later isn't about the books.
+  const late = chat({ mine: NEW, state: justAdded() });
+  await late.say('who has Piranesi');
+  assert.doesNotMatch(await late.say('undo'), /Which one|Remove/);
+  // Hours later, a book without a title is any book.
+  const hours = chat({ mine: NEW, state: { last_added: { ...justAdded().last_added, at: Date.now() - 5 * 3600000 } } });
+  assert.equal(await hours.say('I want to remove a book', { intent: 'remove' }), 'Which book? Tell me its title.');
+});
+
+test('while photo guesses still wait, undo is about the added books and numbers are about the guesses', async () => {
+  const pending = [{ guess: { title: 'Lolly' }, match: { title: 'Lolly' } }];
+  const c = chat({ mine: NEW, state: { ...justAdded(1), pending } });
+  assert.match(await c.say('undo'), /^Remove Dune/);
+  const d = chat({ mine: NEW, state: { ...justAdded(), pending } });
+  assert.doesNotMatch(await d.say('skip 1'), /from your shelf/);
+  assert.equal(d.state().pending.length, 0);
+});
+
+test('a lent book stays, and someone waiting for one is mentioned first', async () => {
+  const mine = [{ ...NEW[0], status: 'checked_out' }, NEW[1]];
+  const c = chat({ mine, state: justAdded(2), waiting: [{ id: 'r1', book_id: 'n2', title: 'Emma', name: 'Dana Levi' }] });
+  assert.equal(await c.say('remove both'), "Remove Emma from your shelf? This can't be undone.\nDana Levi asked to borrow Emma. If you remove it, I'll let them know they can't.\nDune is lent out right now. Tell me when it's back, and then I can do that.\nReply yes or no.");
+  await c.say('yes');
+  assert.deepEqual(c.done.map((d) => d[1]), ['n2']);
+  assert.deepEqual(c.asked, [['r1']]);
 });
