@@ -1,9 +1,9 @@
 import { createClientFromRequest } from '../server/client.js';
 import { updateLine, updateText } from '../server/agent/adminUpdates.js';
-import { WEEK, byPerson, happened, readState, saveState, sentAfter, updateDue } from "./shared/adminUpdates.ts";
+import { WEEK, byPerson, canTell, happened, readState, saveState, sentAfter, updateDue } from "./shared/adminUpdates.ts";
 import { normEmail } from "./shared/groups.ts";
 import { zoneOf } from "./shared/nudges.ts";
-import { canSendNow, placesOf } from "./shared/shabbat.ts";
+import { placesOf } from "./shared/shabbat.ts";
 import { alertContact, sendAlert } from "./shared/whatsappAlerts.ts";
 
 // Every 5 minutes: Dewey tells admins on WhatsApp what's new on Shelf. When: shared/adminUpdates.ts.
@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
         const fresh = events.filter((e) => new Date(e.at) > new Date(state.until));
         const zone = zoneOf({ ...admin, phone_number: contact.address.replace('whatsapp:', '') });
         const due = updateDue(fresh, { events, sent: state.sent, zone, now });
-        if (!due || !canSendNow(await placesOf(entities, admin.email), now)) continue;
+        if (!due || !canTell(await placesOf(entities, admin.email), zone, now)) continue;
 
         const users = await entities.User.filter({ email: { $in: [...new Set(fresh.map((e) => e.email))] } });
         const people = byPerson(fresh, (email) => users.find((u) => normEmail(u.email) === email)?.full_name);
