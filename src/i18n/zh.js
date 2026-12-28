@@ -1162,6 +1162,14 @@ export const messages = {
   "Watch with sound": "打开声音观看",
   "Video: how Shelf works": "视频：Shelf 使用方法",
   "Subtitles": "字幕",
+  "Add a photo of where it is": "添加一张位置照片",
+  "Where the book is": "书放在哪里",
+  "That photo couldn't be opened. Please try another.": "无法打开这张照片，请换一张试试。",
+  "Remind {name}": "提醒 {name}",
+  "✓ Reminder sent to {name}": "✓ 已提醒 {name}",
+  "{name} already got a reminder today.": '{name} 今天已经收到过提醒了。',
+  "We can't reach {name} right now, so it's best to ask them yourself.": "我们现在联系不上 {name}，最好你自己问一下。",
+  "You can add a photo of where the book is. The same goes for the photo, and it can only be opened through links that stop working after an hour.": "你可以添加一张书所在位置的照片。照片也按同样的方式处理，并且只能通过一小时后失效的链接打开。",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1319,4 +1327,9 @@ export const serverMessages = {
   "{name} said yes to your time and place for \"{title}\".": "{name} 同意你为《{title}》定的时间和地点。",
   "Please write a message first.": "请先写一条消息。",
   "You have changed this plan many times. Please contact each other directly.": "你们已多次更改安排，请直接联系对方。",
+  "That photo couldn't be opened. Please try another.": "无法打开这张照片，请换一张试试。",
+  "A photo of where your book is": "你的书所在位置的照片",
+  "{name} added a photo of where \"{title}\" is. See it on your Lending page.": "{name} 添加了《{title}》所在位置的照片。请在“借阅”页面查看。",
+  "Your book is still waiting": "你的书还在等你",
+  "{name} is reminding you to pick up \"{title}\". See where on your Lending page.": "{name} 提醒你去取《{title}》。地点请在“借阅”页面查看。",
 };

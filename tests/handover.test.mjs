@@ -1,5 +1,6 @@
 // How an approved book changes hands: what Dewey asks and passes on, who may see it, and that
 // an address or a door code doesn't stay anywhere.
+import './weekday.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -11,6 +12,8 @@ process.env.TWILIO_ACCOUNT_SID = 'AC1';
 process.env.TWILIO_AUTH_TOKEN = 'x';
 
 const tables = {};
+const files = new Set(); // in the private bucket
+const PNG = (await (await import('sharp')).default({ create: { width: 8, height: 8, channels: 3, background: '#fff' } }).png().toBuffer()).toString('base64');
 let emails = [];
 let texts = [];
 let ids = 0;
@@ -26,6 +29,13 @@ globalThis.fetch = async (input, init = {}) => {
   const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json' } });
   if (url.host === 'api.twilio.com') { texts.push(Object.fromEntries(new URLSearchParams(String(init.body)))); return json({ sid: 'SM1' }); }
   if (url.host === 'content.twilio.com') return json(init.method === 'POST' ? { sid: `HX_${JSON.parse(init.body).friendly_name}` } : { contents: [] });
+  if (url.pathname.startsWith('/storage/v1/object')) {
+    const path = decodeURIComponent(url.pathname).replace(/^\/storage\/v1\/object\/(?:sign\/)?handover\/?/, '');
+    if (url.pathname.includes('/sign/')) return json({ signedURL: `/object/sign/handover/${path}?token=t` });
+    if (init.method === 'DELETE') { JSON.parse(init.body).prefixes.forEach((p) => files.delete(p)); return json([]); }
+    files.add(path);
+    return json({ Key: path });
+  }
   const body = init.body ? JSON.parse(init.body) : null;
   if (url.host === 'api.resend.com') { emails.push(body); return json({ id: 'e' }); }
   const rows = (tables[url.pathname.split('/').pop()] ||= []);
@@ -54,6 +64,7 @@ function chat({ open = [REQUEST], pending = [], fails = 0 } = {}) {
   const done = [];
   const recorded = [];
   const read = [];
+  const removed = [];
   const deps = {
     loadState: async () => structuredClone(state),
     saveState: async (_u, s) => { state = JSON.parse(JSON.stringify(s)); },
@@ -61,7 +72,7 @@ function chat({ open = [REQUEST], pending = [], fails = 0 } = {}) {
     classify: async (words) => { read.push(words); return { ...none, ...next }; },
     findBooks: async () => ({ mine: [], elsewhere: 0 }),
     myBooks: async () => [], borrowedBooks: async () => [], openRequests: async () => pending, openExtensions: async () => [], contacts: async () => [],
-    doTask: async (_u, kind, { book }) => { done.push([kind, book.request_id]); return {}; },
+    doTask: async (_u, kind, { book }) => { if (kind === 'remove') { removed.push(book.id); return {}; } done.push([kind, book.request_id]); return {}; },
     setArea: async () => { done.push(['area']); return { area: 'x' }; },
     openHandovers: async () => open,
     arrange: async (_u, ...a) => { if (fails) throw Object.assign(new Error('x'), { status: fails }); done.push(a); },
@@ -71,7 +82,7 @@ function chat({ open = [REQUEST], pending = [], fails = 0 } = {}) {
   };
   const send = async (text, extra = {}, meaning = none) => { next = meaning; return (await handleMessage({ user: { id: 'u', email: 'me@example.com' }, text, ...extra }, deps)).replies[0]; };
   const tap = (payload) => send('tapped', { payload });
-  return { send, tap, done, recorded, read, state: () => state };
+  return { send, tap, done, recorded, read, deps, removed, state: () => state };
 }
 
 test('leaving it for pickup: asked, shown, sent after a yes, and never kept', async () => {
@@ -371,4 +382,192 @@ test('plans and drafts nobody finished are deleted', async () => {
     User: entity([{ id: 'u', agent_state: { lang: 'he', hand: { at: old(2), text: ADDRESS } } }, { id: 'v', agent_state: { hand: { at: old(0) } } }]),
   }, now);
   assert.deepEqual(updated, [['a', { handover: null }], ['u', { agent_state: { lang: 'he', hand: null } }]]);
+});
+
+// Two people waiting for a book, and a photo of where both of them are (December 2026).
+const RON = { ...REQUEST, id: 'r2', title: 'Live Like a Founder', who: 'Ron' };
+const PLAN = { how: 'pickup', by: 'lender', text: ADDRESS };
+const IMAGE = [{ data: 'x', mediaType: 'image/jpeg' }];
+function spot({ open = [{ ...REQUEST, plan: PLAN }, { ...RON, plan: PLAN }], place = true, books = [{ title: 'Live Like a Founder', author: '', isbn: '', confidence: 'high', box: null }] } = {}) {
+  const c = chat({ open });
+  const added = [];
+  let shelf = [{ id: 'b2', title: 'Live Like a Founder', author: '', isbn: '' }];
+  let files = 0;
+  Object.assign(c.deps, {
+    identify: async () => ({ books, unreadable_count: 1, place, image: IMAGE[0] }),
+    existingBooks: async () => shelf,
+    lookup: async (q) => q.map(() => ({ found: false })),
+    addBooks: async (_u, list) => { const made = list.map((b) => ({ ...b, id: `new${added.length}` })); added.push(...made); shelf = [...shelf, ...made]; return { added: made, failed: [] }; },
+    keepPhoto: async () => `drafts/u/${++files}.jpg`,
+    openPhoto: async () => IMAGE[0],
+    dropPhoto: async (_u, path) => { c.done.push(['drop', path]); },
+    photoLink: async (path) => `https://files.example/${path}`,
+    remindPickup: async (_u, id) => { c.done.push(['remind', id]); return { sent: id === 'r1' ? true : 'already' }; },
+  });
+  return { ...c, added, photo: (text = '') => c.send(text, { images: IMAGE }) };
+}
+
+test('a photo of where the books are is offered to the people waiting, not added to the shelf', async () => {
+  const c = spot();
+  const asked = await c.photo();
+  assert.match(asked, /^Shall I send your photo to Ethan Levi and Ron, to show where to find Six Days and Live Like a Founder\?/);
+  assert.match(asked, /just one name/);
+  for (const said of ["It's here", 'Here', "I'm telling you where it is", 'For them to pick up', 'Both are ready to pickup this is the location for the person']) {
+    assert.match(await c.send(said), /^Shall I send your photo to Ethan Levi and Ron/, said);
+  }
+  assert.deepEqual(c.done, []);
+  assert.match(await c.send('yes'), /^✓ I sent your photo to Ethan Levi and Ron/);
+  assert.deepEqual(c.done, [['r1', 'photo', '', false, 'drafts/u/1.jpg'], ['r2', 'photo', '', false, 'drafts/u/1.jpg'], ['drop', 'drafts/u/1.jpg']]);
+  assert.deepEqual(c.added, []);
+  assert.doesNotMatch(JSON.stringify(c.recorded), /drafts|Oak/);
+
+  const one = spot();
+  await one.photo();
+  assert.match(await one.send('just Ron'), /^Shall I send your photo to Ron, .* Live Like a Founder/);
+  assert.match(await one.send('behind the shoes'), /\n\nbehind the shoes\n\n/);
+  await one.send('yes');
+  assert.deepEqual(one.done[0], ['r2', 'photo', 'behind the shoes', false, 'drafts/u/1.jpg']);
+});
+
+test('a photo that was of books after all goes on the shelf, after a no', async () => {
+  const c = spot({ books: [{ title: 'Emma', author: 'Jane Austen', isbn: '', confidence: 'high', box: null }] });
+  await c.photo();
+  assert.match(await c.send('no'), /haven't sent it\. Are these books/);
+  await c.send('yes');
+  assert.deepEqual(c.added.map((b) => b.title), ['Emma']);
+  assert.deepEqual(c.done, [['drop', 'drafts/u/1.jpg']]);
+
+  // Nothing about the spot in it, or nobody waiting: books for the shelf, as always.
+  for (const more of [{ place: false }, { open: [] }, { open: [{ ...REQUEST, role: 'borrower' }] }]) {
+    const d = spot({ books: [{ title: 'Emma', author: 'Jane Austen', isbn: '', confidence: 'high', box: null }], ...more });
+    await d.photo();
+    assert.deepEqual(d.added.map((b) => b.title), ['Emma'], JSON.stringify(more));
+  }
+});
+
+test('a photo sent when he asks where the book is goes with the address', async () => {
+  const c = spot({ open: [REQUEST] });
+  await c.tap('hand:pickup:r1');
+  assert.match(await c.photo(), /^Got your photo\. I'll send it along\.\n\nWhere can Ethan Levi pick up Six Days/);
+  assert.match(await c.send(ADDRESS), /With your photo/);
+  await c.send('yes');
+  assert.deepEqual(c.done[0], ['r1', 'pickup', ADDRESS, true, 'drafts/u/1.jpg']);
+
+  const friend = spot({ open: [{ ...REQUEST, friend: true }] });
+  await friend.tap('hand:pickup:r1');
+  assert.match(await friend.photo(), /^Got your photo[^]*know where you live\?/);
+  await friend.send('yes');
+  assert.deepEqual(friend.done[0], ['r1', 'pickup', 'At my place.', false, 'drafts/u/1.jpg']);
+});
+
+test('"both" to "which one?" is both of them', async () => {
+  for (const said of ['Both', 'both of them', 'שניהם', 'todos', 'beide']) {
+    const c = spot({ open: [REQUEST, RON] });
+    assert.match(await c.send('for them to pick up', {}, { intent: 'handover', how: 'pickup' }), /^Which one\?[^]*"both"/);
+    assert.ok(/Ethan Levi .{1,4}Ron/.test(await c.send(said)), said);
+    await c.send(ADDRESS);
+    await c.send('yes');
+    assert.deepEqual(c.done.map((d) => d.slice(0, 4)), [['r1', 'pickup', ADDRESS, true], ['r2', 'pickup', ADDRESS, true]], said);
+  }
+  const at = spot({ open: [REQUEST, RON] });
+  assert.match(await at.send('both are ready for pickup', {}, { intent: 'handover', how: 'pickup' }), /^Where can Ethan Levi and Ron pick up/);
+});
+
+test('"both" never adds a second copy, and "no, delete" takes back what was just added', async () => {
+  const c = spot({ open: [] });
+  c.deps.interpret = async () => ({ items: [], rest: 'leave', second_copies: ['Live Like a Founder'] });
+  assert.match(await c.photo(), /already on your shelf/);
+  await c.send('Both');
+  assert.deepEqual(c.added, []);
+
+  const d = spot({ open: [], books: [{ title: 'Emma', author: '', isbn: '', confidence: 'high', box: null }] });
+  await d.photo();
+  assert.match(await d.send('No delete'), /^Remove Emma from your shelf\?/);
+  await d.send('yes');
+  assert.deepEqual(d.removed, ['new0']);
+});
+
+test('"remind Ron to pick it up": asked first, only for a book that is waiting', async () => {
+  const c = spot();
+  const remind = { intent: 'remind' };
+  assert.match(await c.send('remind Ron to pick up the book', {}, { ...remind, person: 'Ron' }), /^Remind Ron to pick up Live Like a Founder/);
+  assert.deepEqual(c.done, []);
+  assert.match(await c.send('yes'), /^Ron already got a reminder today/);
+  assert.match(await c.send('remind them both to pick up', {}, remind), /^Remind Ethan Levi and Ron/);
+  assert.equal(await c.send('yes'), '✓ I sent Ethan Levi a reminder.\nRon already got a reminder today.');
+  assert.match(await c.send('remind them to come get the books', {}, remind), /^Which one\?/);
+  assert.match(await c.send('both'), /^Remind Ethan Levi and Ron/);
+  await c.send('no');
+  assert.equal(c.done.length, 3);
+
+  // One who has no idea where it is yet, and a book that is late.
+  const unplanned = spot({ open: [REQUEST] });
+  await unplanned.send('remind Ethan to pick it up', {}, { ...remind, person: 'Ethan' });
+  assert.equal(unplanned.done.length, 0);
+  const late = spot();
+  late.deps.myBooks = async () => [{ id: 'x', title: 'Dune', status: 'checked_out', who: 'Dana', due: '2026-01-01' }];
+  assert.match(await late.send('remind them', {}, remind), /reminder about Dune/);
+});
+
+test('the photo reaches the borrower only as a link that expires, and goes with the plan', async () => {
+  seed();
+  files.clear();
+  const photo = { data: PNG };
+  assert.equal(await lender('arrangeHandover', { request_id: 'r1', action: 'photo', photo }), 409); // no place yet
+  await lender('arrangeHandover', { request_id: 'r1', action: 'pickup', text: ADDRESS, photo });
+  const [first] = files;
+  assert.match(first, /^r1\//);
+  assert.equal(texts.length, 2); // the address with its button, then the photo
+  assert.match(texts[1].MediaUrl, /\/sign\/handover\/r1\/.*token=/);
+  assert.match(texts[1].Body, /This is where it is/);
+  assert.match((await ethan('arrangeHandover', { request_id: 'r1', action: 'view' })).photo_url, /token=/);
+  assert.equal(await eve('arrangeHandover', { request_id: 'r1', action: 'view' }), 404);
+
+  // Another photo replaces it, and says so in one message.
+  await lender('arrangeHandover', { request_id: 'r1', action: 'photo', text: 'behind the shoes', photo });
+  assert.equal(texts.length, 3);
+  assert.match(texts[2].Body, /^📷 Shimon sent a photo of where Six Days is waiting for you\.\n\nbehind the shoes$/);
+  assert.doesNotMatch(texts[2].Body, /Oak/);
+  assert.equal(plan().text, `${ADDRESS}, behind the shoes`);
+  assert.equal(files.size, 1);
+  assert.ok(!files.has(first));
+
+  assert.equal(await ethan('arrangeHandover', { request_id: 'r1', action: 'photo', photo }), 404);
+  assert.equal(await lender('arrangeHandover', { request_id: 'r1', action: 'photo', photo: 'drafts/u2/00000000-0000-4000-8000-000000000000.jpg' }), 400);
+  assert.equal(await lender('arrangeHandover', { request_id: 'r1', action: 'photo', photo: { data: 'bm8=' } }), 400);
+  await ethan('respondLendingRequest', { request_id: 'r1', action: 'handover' });
+  assert.equal(files.size, 0);
+});
+
+test('a reminder goes out at most once a day, and never for a book that is not waiting', async () => {
+  seed();
+  const remind = () => lender('arrangeHandover', { request_id: 'r1', action: 'remind' });
+  assert.equal((await remind()).sent, false);
+  await lender('arrangeHandover', { request_id: 'r1', action: 'pickup', text: ADDRESS });
+  assert.equal(await ethan('arrangeHandover', { request_id: 'r1', action: 'remind' }), 404);
+  emails = []; texts = [];
+  assert.equal((await remind()).sent, true);
+  assert.match(texts[0].ContentSid, /pickup_reminder/);
+  assert.equal(emails.length, 0); // WhatsApp or email, never both
+  assert.equal((await remind()).sent, 'already');
+  assert.equal(texts.length, 1);
+  assert.ok(tables.lending_requests[0].extra.handover_checks.borrower); // Dewey's own question isn't asked too
+
+  seed();
+  tables.whatsapp_links = [];
+  await lender('arrangeHandover', { request_id: 'r1', action: 'pickup', text: ADDRESS });
+  emails = [];
+  assert.equal((await remind()).sent, true);
+  assert.match(emails[0].subject, /still waiting for you/);
+  assert.doesNotMatch(JSON.stringify(emails), /Oak|1234/);
+});
+
+test('photos that belong to no plan are swept away', async () => {
+  const { sweepPhotos } = await import('../server/shared/handoverPhoto.js');
+  const old = new Date(Date.now() - 2 * 3600000).toISOString();
+  const tree = { '': ['r1', 'r9', 'drafts'], drafts: ['u'], r1: ['a.jpg', 'b.jpg'], r9: ['c.jpg'], 'drafts/u': ['d.jpg'] };
+  const gone = [];
+  const bucket = { list: async (f) => ({ data: tree[f].map((name) => ({ name, created_at: old })) }), remove: async (p) => { gone.push(...p); return {}; } };
+  await sweepPhotos(bucket, new Set(['r1/a.jpg']));
+  assert.deepEqual(gone.sort(), ['r1/b.jpg', 'r9/c.jpg']); // a draft has a day
 });

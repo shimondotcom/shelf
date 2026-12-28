@@ -262,7 +262,7 @@ export const shelfDeps = {
     for (const b of books) {
       try {
         const { data } = await invokeFunction('createBook', { bookData: toBookData(lib.id, b), allowDuplicate: true, notifyFriends }, { actorEmail: user.email });
-        if (data?.book) added.push(b); else failed.push(b);
+        if (data?.book) added.push({ ...b, id: data.book.id }); else failed.push(b);
       } catch (e) {
         console.error('agent addBooks', b.title, e.message);
         failed.push(b);

@@ -1,11 +1,13 @@
 // Generated from functions/arrangeHandover.ts by scripts/port-functions.mjs. Do not edit by hand.
-import { createClientFromRequest } from "../client.js";
+import { admin, createClientFromRequest } from "../client.js";
 import { say } from "../agent/lang.js";
 import { depositForRequest, depositsEnabled } from "../shared/deposits.js";
 import { paragraph, strong } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { personName } from "../shared/groups.js";
-import { MOST_PLANS, planText, roleIn } from "../shared/handover.js";
+import { MOST_PLANS, planText, remindedToday, roleIn } from "../shared/handover.js";
+import { BUCKET, deletePhotos, newPhotoPath, ownDraft, photoLink, savePhoto } from "../shared/handoverPhoto.js";
+import { keepReminder, onShabbat } from "../shared/shabbat.js";
 import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 const APP_URL = Deno.env.get("APP_URL") || "https://shelf.is";
 var stdin_default = (async (req) => {
@@ -13,37 +15,49 @@ var stdin_default = (async (req) => {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    const { request_id, action, text, remember } = await req.json();
+    const { request_id, action, text, remember, photo } = await req.json();
     if (action === "forget") {
       await api.asServiceRole.entities.User.update(user.id, { pickup_place: null });
       return Response.json({ pickup_place: null });
     }
-    if (!request_id || !["pickup", "meet", "agree", "not_yet"].includes(action)) return Response.json({ error: "Something went wrong. Please try again." }, { status: 400 });
+    if (!request_id || !["pickup", "meet", "agree", "photo", "remind", "view", "not_yet"].includes(action)) return Response.json({ error: "Something went wrong. Please try again." }, { status: 400 });
     const { LendingRequest, Notification } = api.asServiceRole.entities;
     const lr = await LendingRequest.get(request_id).catch(() => null);
     const role = lr && roleIn(lr, user.email);
-    if (!role || action === "pickup" && role !== "lender") return Response.json({ error: "Request not found." }, { status: 404 });
+    if (!role || ["pickup", "photo", "remind"].includes(action) && role !== "lender") return Response.json({ error: "Request not found." }, { status: 404 });
     if (lr.status !== "approved") return Response.json({ error: "This request has already been handled." }, { status: 409 });
     if (action === "not_yet") {
       await LendingRequest.update(request_id, { handover_checks: { ...lr.handover_checks, not_yet: (/* @__PURE__ */ new Date()).toISOString() } });
       return Response.json({ handover: lr.handover || null });
     }
+    const photos = admin.storage.from(BUCKET);
+    if (action === "view") return Response.json({ photo_url: await photoLink(photos, lr.handover?.photo) });
     const before = lr.handover || null;
     const lender = lr.owner_name || "The owner";
     const borrower = personName(lr.requester_name, lr.requester_email);
+    if (action === "remind") return Response.json(await remind(api, lr, { lender, user }));
     let plan;
     if (action === "agree") {
       if (before?.how !== "meet" || before.by === role || before.agreed) return Response.json({ error: "This request has already been handled." }, { status: 409 });
       plan = { ...before, agreed: true };
     } else {
-      const said = planText(text);
+      const adding = action === "photo";
+      if (adding && before?.how !== "pickup") return Response.json({ error: "This request has already been handled." }, { status: 409 });
+      const note = planText(text);
+      const said = adding ? planText([before.text, note].filter(Boolean).join("\n")) : note;
       if (!said) return Response.json({ error: "Please write a message first." }, { status: 400 });
       if ((before?.count || 0) >= MOST_PLANS) return Response.json({ error: "You have changed this plan many times. Please contact each other directly." }, { status: 429 });
       const deposit = depositsEnabled() ? await depositForRequest(api.asServiceRole.entities, request_id) : null;
       if (deposit?.status === "requested") return Response.json({ error: `${borrower} hasn't saved a card for the deposit yet.` }, { status: 409 });
-      plan = { how: action, by: role, text: said, at: (/* @__PURE__ */ new Date()).toISOString(), agreed: false, count: (before?.count || 0) + 1 };
+      const at = (/* @__PURE__ */ new Date()).toISOString();
+      const picture = action === "meet" || !photo ? null : photo === "keep" ? before?.photo || null : await storePhoto(photos, photo, user, request_id);
+      if (picture === void 0 || adding && !picture) return Response.json({ error: "That photo couldn't be opened. Please try another." }, { status: 400 });
+      const count = (before?.count || 0) + 1;
+      plan = adding ? { ...before, text: said, count } : { how: action, by: role, text: said, at, agreed: false, count };
+      if (picture) Object.assign(plan, { photo: picture, photo_at: photo === "keep" ? before.photo_at : at });
     }
     await LendingRequest.update(request_id, { handover: plan });
+    if (before?.photo && before.photo !== plan.photo) await deletePhotos(photos, [before.photo]);
     const pickup_place = action === "pickup" && remember === true ? { text: plan.text, at: plan.at } : void 0;
     if (pickup_place) await api.asServiceRole.entities.User.update(user.id, { pickup_place }).catch((e) => console.error("pickup place", e?.message));
     const to = role === "lender" ? lr.requester_email : lr.owner_email;
@@ -51,15 +65,22 @@ var stdin_default = (async (req) => {
     const title = lr.book_title || "the book";
     const kind = action === "agree" ? "agreed" : action;
     await Notification.create({ recipient_email: to, type: "handover", read: false, book_id: lr.book_id, book_title: title, ...notice(kind, from, title) }).catch((e) => console.error("handover notification", e?.message));
-    const key = `handover_${kind}:${request_id}:${plan.at}`;
+    const key = `handover_${kind}:${request_id}:${kind === "photo" ? plan.photo_at : plan.at}`;
+    const url = kind === "pickup" || kind === "photo" ? await photoLink(photos, plan.photo) : null;
+    const spot = url && { url, text: (lang) => say(lang, "\u{1F4F7} This is where it is.") };
     const alerted = kind === "agreed" ? await sendAlert(api, to, "meet_agreed", [from, title], {
       key,
       recentText: (lang) => [
         say(lang, "\u2713 {name} said yes to your plan for {title}: {text}", { name: from, title, text: plan.text }),
         role === "borrower" && say(lang, "Once you've given them the book, tell me and I'll mark it as lent.")
       ].filter(Boolean).join("\n\n")
+    }) : kind === "photo" ? await sendAlert(api, to, "pickup_ready", [from, title, request_id], {
+      key,
+      photo: spot,
+      recentText: (lang) => [say(lang, "\u{1F4F7} {name} sent a photo of where {title} is waiting for you.", { name: from, title }), planText(text)].filter(Boolean).join("\n\n")
     }) : await sendAlert(api, to, kind === "pickup" ? "pickup_ready" : "meet_suggested", [from, title, request_id], {
       key,
+      photo: spot,
       recent: { kind: kind === "pickup" ? "handover_pickup" : "handover_meet", values: [from, title, plan.text, request_id] }
     });
     await email(api, { to, sender: user.email, name: role === "lender" ? lr.requester_name : lr.owner_name, from, title, kind, alerted }).catch((e) => console.error("handover email", e?.message));
@@ -68,14 +89,53 @@ var stdin_default = (async (req) => {
     return Response.json({ error: error.message }, { status: 500 });
   }
 });
+async function storePhoto(photos, photo, user, request_id) {
+  const path = newPhotoPath(request_id);
+  try {
+    if (typeof photo === "string") {
+      if (!ownDraft(photo, user)) return void 0;
+      const { error } = await photos.copy(photo, path);
+      if (error) throw new Error(error.message);
+      return path;
+    }
+    const { smallJpeg } = await import("../agent/vision.js");
+    return await savePhoto(photos, path, await smallJpeg({ data: String(photo.data || "") }));
+  } catch (e) {
+    console.error("handover photo", e.message);
+    return void 0;
+  }
+}
+async function remind(api, lr, { lender, user }) {
+  const { LendingRequest, Notification } = api.asServiceRole.entities;
+  const [to, title] = [lr.requester_email, lr.book_title || "the book"];
+  const as = (sent, handover_checks2 = lr.handover_checks || null) => ({ sent, handover_checks: handover_checks2 });
+  if (lr.handover?.how !== "pickup") return as(false);
+  if (remindedToday(lr)) return as("already");
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  if (await onShabbat(api.asServiceRole.entities, to)) {
+    await keepReminder(api.asServiceRole.entities, to, "arrangeHandover", { at: now, lender: user.email, request_id: lr.id, action: "remind" });
+    return as("later");
+  }
+  const key = `pickup_reminder:${lr.id}:${now}`;
+  const values = [lender, title, lr.id];
+  const alerted = await sendAlert(api, to, "pickup_reminder", values, { key }) || await sendAlert(api, to, "pickup_ready", values, { key });
+  const emailed = !alerted && await email(api, { to, sender: user.email, name: lr.requester_name, from: lender, title, kind: "remind", alerted }).catch((e) => console.error("handover email", e?.message));
+  if (!alerted && !emailed) return as(false);
+  const handover_checks = { ...lr.handover_checks, borrower: lr.handover_checks?.borrower || now, reminded: now };
+  await LendingRequest.update(lr.id, { handover_checks });
+  await Notification.create({ recipient_email: to, type: "handover", read: false, book_id: lr.book_id, book_title: title, ...notice("remind", lender, title) }).catch((e) => console.error("handover notification", e?.message));
+  return as(true, handover_checks);
+}
 const notice = (kind, name, title) => ({
+  photo: { title: "A photo of where your book is", message: `${name} added a photo of where "${title}" is. See it on your Lending page.` },
+  remind: { title: "Your book is still waiting", message: `${name} is reminding you to pick up "${title}". See where on your Lending page.` },
   pickup: { title: "Your book is ready to pick up", message: `${name} left "${title}" for you to pick up. See where on your Lending page.` },
   meet: { title: "A time and place to meet", message: `${name} suggested a time and place to hand over "${title}". See it on your Lending page.` },
   agreed: { title: "Your plan works", message: `${name} said yes to your time and place for "${title}".` }
 })[kind];
 async function email(api, { to, sender, name, from, title, kind, alerted }) {
   const resendKey = Deno.env.get("RESEND_API_KEY");
-  if (!resendKey || !await alsoEmail(api, to, alerted)) return;
+  if (!resendKey || !await alsoEmail(api, to, alerted)) return false;
   const { t, subjectLine, renderEmail, greeting } = emailKit(await emailLang(api, to, sender));
   const who = from === "The owner" ? t("The owner") : from;
   const bold = { name: strong(who), title: strong(title) };
@@ -83,6 +143,16 @@ async function email(api, { to, sender, name, from, title, kind, alerted }) {
     pickup: {
       heading: t('"{title}" is ready for you to pick up', { title }),
       body: paragraph(t("{name} left {title} for you to pick up.", bold)) + paragraph(t("Where to find it is on your Lending page. It's not in this email because it can include an address or a door code."), { muted: true, small: true }),
+      cta: t("See where to pick it up")
+    },
+    photo: {
+      heading: t('A photo of where "{title}" is', { title }),
+      body: paragraph(t("{name} added a photo of where {title} is waiting for you. It's on your Lending page.", bold)),
+      cta: t("See where to pick it up")
+    },
+    remind: {
+      heading: t('"{title}" is still waiting for you', { title }),
+      body: paragraph(t("{name} asked us to remind you that {title} is waiting for you to pick up.", bold)),
       cta: t("See where to pick it up")
     },
     meet: {
@@ -107,6 +177,7 @@ async function email(api, { to, sender, name, from, title, kind, alerted }) {
     })
   });
   if (!res.ok) throw new Error(`Resend error: ${res.status}`);
+  return true;
 }
 export {
   stdin_default as default

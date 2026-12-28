@@ -1,4 +1,5 @@
 const SIZE = 512;
+const SPOT = 1600;
 
 // Crops the middle of a picture to a small square JPEG, so it loads fast everywhere. Drawing
 // it again also drops what phones store inside photos, such as where they were taken.
@@ -17,4 +18,16 @@ export async function squarePhoto(file) {
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
   if (!blob) throw new Error("Could not convert the picture");
   return new File([blob], "photo.jpg", { type: "image/jpeg" });
+}
+
+// A photo to pass on to someone, whole but no larger than it needs to be, as base64.
+export async function photoToSend(file) {
+  const image = await createImageBitmap(file);
+  const scale = Math.min(1, SPOT / Math.max(image.width, image.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(image.width * scale);
+  canvas.height = Math.round(image.height * scale);
+  canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+  image.close();
+  return canvas.toDataURL("image/jpeg", 0.85).split(",")[1];
 }

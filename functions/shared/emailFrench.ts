@@ -362,4 +362,8 @@ export const messages = {
   "Not yet? Then there's nothing you need to do.": "Pas encore ? Alors vous n'avez rien à faire.",
   "{borrowerName} joined Shelf through your invite link. If you don't know them, you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "{borrowerName} a rejoint Shelf avec votre lien d'invitation. Si vous ne vous connaissez pas, vous pouvez demander une caution en approuvant. Sa carte n'est débitée que si le livre ne revient jamais.",
   "You said you don't know {borrowerName}, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "Vous avez dit que vous ne connaissez pas {borrowerName} : vous pouvez donc demander une caution en approuvant. Sa carte n'est débitée que si le livre ne revient jamais.",
+  "A photo of where \"{title}\" is": "Une photo de l'endroit où se trouve « {title} »",
+  "{name} added a photo of where {title} is waiting for you. It's on your Lending page.": "{name} a ajouté une photo de l'endroit où {title} vous attend. Elle est sur votre page Prêts.",
+  "\"{title}\" is still waiting for you": "« {title} » vous attend toujours",
+  "{name} asked us to remind you that {title} is waiting for you to pick up.": "{name} nous a demandé de vous rappeler que {title} vous attend.",
 };

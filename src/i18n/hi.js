@@ -1162,6 +1162,14 @@ export const messages = {
   "Watch with sound": "आवाज़ के साथ देखें",
   "Video: how Shelf works": "वीडियो: Shelf कैसे काम करता है",
   "Subtitles": "सबटाइटल",
+  "Add a photo of where it is": "जगह की फ़ोटो जोड़ें",
+  "Where the book is": "किताब कहाँ है",
+  "That photo couldn't be opened. Please try another.": "यह फ़ोटो नहीं खुल सकी। कृपया कोई और आज़माएँ।",
+  "Remind {name}": "{name} को याद दिलाएँ",
+  "✓ Reminder sent to {name}": "✓ {name} को याद दिला दिया गया",
+  "{name} already got a reminder today.": '{name} को आज पहले ही याद दिलाया जा चुका है।',
+  "We can't reach {name} right now, so it's best to ask them yourself.": "हम अभी {name} तक नहीं पहुँच पा रहे, इसलिए बेहतर है कि आप खुद पूछ लें।",
+  "You can add a photo of where the book is. The same goes for the photo, and it can only be opened through links that stop working after an hour.": "आप किताब की जगह की फ़ोटो जोड़ सकते हैं। फ़ोटो पर भी यही बातें लागू हैं, और वह सिर्फ़ ऐसे लिंक से खुलती है जो एक घंटे बाद काम करना बंद कर देते हैं।",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1319,4 +1327,9 @@ export const serverMessages = {
   "{name} said yes to your time and place for \"{title}\".": "\"{title}\" के लिए आपका समय और जगह {name} को ठीक लगा।",
   "Please write a message first.": "पहले एक संदेश लिखें।",
   "You have changed this plan many times. Please contact each other directly.": "यह योजना कई बार बदली जा चुकी है। कृपया सीधे एक-दूसरे से बात करें।",
+  "That photo couldn't be opened. Please try another.": "यह फ़ोटो नहीं खुल सकी। कृपया कोई और आज़माएँ।",
+  "A photo of where your book is": "आपकी किताब की जगह की फ़ोटो",
+  "{name} added a photo of where \"{title}\" is. See it on your Lending page.": "{name} ने \"{title}\" की जगह की फ़ोटो जोड़ी है। अपने लेन-देन पेज पर देखें।",
+  "Your book is still waiting": "आपकी किताब अभी भी इंतज़ार कर रही है",
+  "{name} is reminding you to pick up \"{title}\". See where on your Lending page.": "{name} आपको \"{title}\" ले जाने की याद दिला रहे हैं। जगह अपने लेन-देन पेज पर देखें।",
 };

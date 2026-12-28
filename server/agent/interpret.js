@@ -44,7 +44,7 @@ Their reply (typed or transcribed from a voice note, any language):
 Work out what they want:
 - items: for each numbered book they mention, "add" (our guess is right), "skip" (leave it out), or "rename" (they told you what it really is: put the title and author they gave, in the book's own language)
 - rest: what to do with numbered books they didn't mention: "add" if they said yes to everything else, "skip" if they said no to everything else, otherwise "leave"
-- second_copies: titles from the skipped list that they say are a second copy to add anyway
+- second_copies: titles from the skipped list that they clearly say they own another copy of, to add anyway; "yes" or "both" doesn't say that
 They may refer to books by position ("the second one", "the last one") or by name. Use "" for unused title and author.`;
   return llm({ prompt, response_json_schema: SCHEMA });
 }
@@ -70,8 +70,8 @@ const INTENTS = {
   gave_back: 'they say they themselves returned a book they had borrowed',
   give_time: 'they let someone keep a book of theirs for longer, or set a later due date for that person',
   ask_time: 'they want to keep a book they borrowed for longer',
-  remind: 'they want Dewey to remind or chase someone who has a book of theirs, or complain that it was never returned',
-  handover: 'they want to arrange how a book gets from its owner to the person borrowing it, before it has changed hands: meet, leave it somewhere, let someone come and pick it up, pass on an address, a door code or a time, or help coordinating with the other person; or, as the borrower, where or how to get the book (see how and details). Not this: the book was already given, which is "lend"',
+  remind: 'they want Dewey to remind or chase someone who has a book of theirs, or who still has to come and pick one up, or complain that it was never returned',
+  handover: 'they want to arrange how a book gets from its owner to the person borrowing it, before it has changed hands: meet, leave it somewhere, let someone come and pick it up, pass on an address, a door code or a time, or help coordinating with the other person; or, as the borrower, where or how to get the book (see how and details). Also "it is here", "this is where it is" or "for them to pick up" when the conversation just before was about people waiting for a book of theirs. Not this: the book was already given, which is "lend"',
   approve: 'they say yes to someone who asked to borrow a book of theirs, or to keep one longer',
   decline: 'they say no to someone who asked to borrow a book of theirs, or to keep one longer',
   remove: 'they want a book taken off their own shelf (sold, lost, given away, added by mistake)',

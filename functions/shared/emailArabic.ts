@@ -362,4 +362,8 @@ export const messages = {
   "Not yet? Then there's nothing you need to do.": "ليس بعد؟ إذن لا حاجة إلى فعل أي شيء.",
   "{borrowerName} joined Shelf through your invite link. If you don't know them, you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "كان انضمام {borrowerName} إلى Shelf عبر رابط دعوتك. إن لم تكن بينكما معرفة، يمكنك طلب مبلغ تأمين عند الموافقة. لا يُخصم من البطاقة إلا إذا لم يعُد الكتاب أبدًا.",
   "You said you don't know {borrowerName}, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "قلت إنك لا تعرف {borrowerName}، لذلك يمكنك طلب مبلغ تأمين عند الموافقة. لا يُخصم من البطاقة إلا إذا لم يعُد الكتاب أبدًا.",
+  "A photo of where \"{title}\" is": "صورة لمكان \"{title}\"",
+  "{name} added a photo of where {title} is waiting for you. It's on your Lending page.": "أضاف {name} صورة للمكان الذي ينتظرك فيه {title}. ستجدها في صفحة الإعارة.",
+  "\"{title}\" is still waiting for you": "\"{title}\" ما زال بانتظارك",
+  "{name} asked us to remind you that {title} is waiting for you to pick up.": "طلب منا {name} أن نذكّرك بأن {title} بانتظار أن تستلمه.",
 };

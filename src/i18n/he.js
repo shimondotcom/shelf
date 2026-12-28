@@ -1330,6 +1330,14 @@ export const messages = {
   "Watch with sound": "לצפייה עם קול",
   "Video: how Shelf works": "סרטון: איך Shelf עובד",
   "Subtitles": "כתוביות",
+  "Add a photo of where it is": "הוספת תמונה של המקום",
+  "Where the book is": "איפה הספר נמצא",
+  "That photo couldn't be opened. Please try another.": "לא הצלחנו לפתוח את התמונה. נסו תמונה אחרת.",
+  "Remind {name}": "תזכורת ל{name}",
+  "✓ Reminder sent to {name}": "✓ נשלחה תזכורת ל{name}",
+  "{name} already got a reminder today.": 'כבר נשלחה היום תזכורת ל{name}.',
+  "We can't reach {name} right now, so it's best to ask them yourself.": "אנחנו לא מצליחים להגיע ל{name} כרגע, אז כדאי לפנות ישירות.",
+  "You can add a photo of where the book is. The same goes for the photo, and it can only be opened through links that stop working after an hour.": "אפשר להוסיף תמונה של המקום שבו הספר נמצא. כל זה נכון גם לגבי התמונה, ואפשר לפתוח אותה רק דרך קישורים שמפסיקים לעבוד אחרי שעה.",
 };
 
 // Sentences written by the server (notifications, errors), translated when shown.
@@ -1491,4 +1499,9 @@ export const serverMessages = {
   "{name} said yes to your time and place for \"{title}\".": "הזמן והמקום שהצעתם ל\"{title}\" מתאימים ל{name}.",
   "Please write a message first.": "כתבו קודם הודעה.",
   "You have changed this plan many times. Please contact each other directly.": "שיניתם את התוכנית הרבה פעמים. עדיף שתדברו ישירות.",
+  "That photo couldn't be opened. Please try another.": "לא הצלחנו לפתוח את התמונה. נסו תמונה אחרת.",
+  "A photo of where your book is": "תמונה של המקום שבו הספר מחכה",
+  "{name} added a photo of where \"{title}\" is. See it on your Lending page.": "נוספה תמונה מ{name} של המקום שבו \"{title}\" מחכה. היא בעמוד \"בהשאלה\".",
+  "Your book is still waiting": "הספר עדיין מחכה לכם",
+  "{name} is reminding you to pick up \"{title}\". See where on your Lending page.": "תזכורת מ{name} לאסוף את \"{title}\". איפה הוא נמצא כתוב בעמוד \"בהשאלה\".",
 };

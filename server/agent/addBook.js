@@ -4,7 +4,7 @@
 //
 //   state.lend_ask -> { until }: he asked, so a title on its own is a book of theirs
 //   state.more_tip -> once the first is in, he says a photo adds many at once
-import { cleanAuthor, compose, findOnShelf, norm, pickMatch, shelfCount, tidy } from './conversation.js';
+import { cleanAuthor, compose, findOnShelf, justAdded, norm, pickMatch, shelfCount, tidy } from './conversation.js';
 import { handleFind } from './find.js';
 import { warm } from './cheer.js';
 import { say } from './lang.js';
@@ -72,5 +72,5 @@ export async function handleAdd(user, books, deps, state, { alone = false } = {}
   if (failed.length) parts.push(say(lang, "Sorry, that didn't work. Try again in a minute."));
   const owned = existing.length + added.length;
   if (added.length && !pending.length) parts[0] += ` ${shelfCount(lang, owned)}`;
-  return { kind: 'add_book', state: { ...state, pending, recent_dupes: [] }, replies: compose([parts.join('\n')], pending, lang), added: added.length, owned };
+  return { kind: 'add_book', state: { ...state, pending, recent_dupes: [], last_added: justAdded(added, deps) }, replies: compose([parts.join('\n')], pending, lang), added: added.length, owned };
 }

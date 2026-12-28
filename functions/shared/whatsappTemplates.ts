@@ -291,6 +291,14 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. {{1}} left \"{{2}}\", which you asked to borrow, for you to pick up. Tap below and I'll tell you where it is.",
     he: "היי, כאן דיואי מ-Shelf. הספר \"{{2}}\" שביקשתם לשאול מ-{{1}} מחכה לאיסוף. לחצו כאן ואכתוב לכם איפה הוא.",
   },
+  // The lender asked to remind them (arrangeHandover, "remind").
+  pickup_reminder: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["hand:got:{{3}}", { en: "I picked it up", he: "אספתי את הספר" }], ["hand:where:{{3}}", { en: "Show me where", he: "איפה הספר?" }]],
+    en: "Hi, it's Dewey from Shelf. A reminder from {{1}}: \"{{2}}\" is still waiting for you to pick up. Do you have it already, or shall I show you where it is?",
+    he: "היי, כאן דיואי מ-Shelf. תזכורת מ-{{1}}: הספר \"{{2}}\" עדיין מחכה לכם לאיסוף. הוא כבר אצלכם, או שאכתוב לכם איפה הוא?",
+  },
   meet_suggested: {
     version: 1,
     samples: ["Noa Levi", "Piranesi", "request"],

@@ -97,7 +97,7 @@ async function sendTemplate(contact, kind, values) {
   if (found?.approved && found.marketing && /^whatsapp:\+1/.test(contact.address)) throw new Error(`template ${name} is marketing, not delivered to +1 numbers`);
   return sendMessage({ ...to, contentSid: sid, contentVariables: variables(kind, list, lang) });
 }
-async function sendAlert(api, email, kind, values, { key, recentText = null, recent = null, asked = false }) {
+async function sendAlert(api, email, kind, values, { key, recentText = null, recent = null, photo = null, asked = false }) {
   if (!twilioConfigured()) return false;
   const { WhatsappAlert } = api.asServiceRole.entities;
   let claimed = false;
@@ -114,7 +114,10 @@ async function sendAlert(api, email, kind, values, { key, recentText = null, rec
     const wroteToday = contact.last_inbound_at && inSession(contact);
     const body = wroteToday ? recentText?.(contact.lang) : null;
     const usual = () => sendTemplate(contact, kind, values);
-    const msg = body ? await sendMessage({ to: contact.address, from: contact.sender, body }) : wroteToday && recent ? await sendTemplate(contact, recent.kind, recent.values).catch((e) => (console.error("WhatsApp recent message", recent.kind, e?.message), usual())) : await usual();
+    const msg = body ? await sendMessage({ to: contact.address, from: contact.sender, body, mediaUrl: photo?.url }) : wroteToday && recent ? await sendTemplate(contact, recent.kind, recent.values).catch((e) => (console.error("WhatsApp recent message", recent.kind, e?.message), usual())) : await usual();
+    if (photo && wroteToday && !body) {
+      await sendMessage({ to: contact.address, from: contact.sender, body: photo.text?.(contact.lang), mediaUrl: photo.url }).catch((e) => console.error("WhatsApp photo", e?.message));
+    }
     await WhatsappAlert.update(key, { message_sid: msg.sid }).catch(() => {
     });
     return true;

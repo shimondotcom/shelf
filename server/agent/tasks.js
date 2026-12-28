@@ -179,13 +179,26 @@ export async function startTask(user, asked, deps, state) {
   }
   // Two copies of one book on their own shelf: either will do.
   const alike = ['lend', 'remove', 'hide', 'show'].includes(kind) && !books.some((b) => b.request_id) && books.every((b) => sameTitle(b.title, books[0].title));
-  if (alike) books = [books.find((b) => b.status !== 'checked_out') || books[0]];
+  if (alike && books.length > 1) {
+    // The one nobody is waiting for.
+    const asked = (await deps.openRequests(user)).map((r) => r.book_id);
+    books = [books.find((b) => b.status !== 'checked_out' && !asked.includes(b.id)) || books.find((b) => b.status !== 'checked_out') || books[0]];
+  }
   if (books.length > PAGE) return out(state, { step: 'title', asked: { ...asked, kind } }, say(lang, 'Which book? Tell me its title.'));
   if (books.length > 1) {
     const rows = books.map((b) => (b.who && (b.request_id || b.status !== 'available') ? `${short(b.title)} (${say(lang, b.who)})` : short(b.title)));
     return out(state, { step: 'pick', asked: { ...asked, kind }, books }, lines(say(lang, 'Which one?'), numbered(rows), say(lang, 'Reply with a number.')));
   }
   return withBook(user, { ...asked, kind }, books[0], deps, state, today);
+}
+
+// "No, delete": the books that were added a moment ago, by their id, because they may have
+// another copy of the same one.
+export function askUndoAdd(user, added, state) {
+  const { lang } = user;
+  const books = added.map((b) => ({ ...b, status: 'available' }));
+  if (books.length === 1) return confirm(user, { kind: 'remove' }, books[0], null, state, '');
+  return out(state, { step: 'pick', asked: { kind: 'remove' }, books: books.slice(0, PAGE) }, lines(say(lang, 'Which one?'), numbered(books.slice(0, PAGE).map((b) => short(b.title))), say(lang, 'Reply with a number.')));
 }
 
 async function withBook(user, asked, book, deps, state, today = deps.today?.() || day(Date.now())) {

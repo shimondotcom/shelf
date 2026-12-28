@@ -1162,6 +1162,14 @@ export const messages = {
   "Watch with sound": "Ver con sonido",
   "Video: how Shelf works": "Video: cómo funciona Shelf",
   "Subtitles": "Subtítulos",
+  "Add a photo of where it is": "Añadir una foto del lugar",
+  "Where the book is": "Dónde está el libro",
+  "That photo couldn't be opened. Please try another.": "No se pudo abrir esa foto. Prueba con otra.",
+  "Remind {name}": "Recordar a {name}",
+  "✓ Reminder sent to {name}": "✓ Recordatorio enviado a {name}",
+  "{name} already got a reminder today.": '{name} ya recibió un recordatorio hoy.',
+  "We can't reach {name} right now, so it's best to ask them yourself.": "Ahora mismo no podemos contactar con {name}, así que mejor pregúntale directamente.",
+  "You can add a photo of where the book is. The same goes for the photo, and it can only be opened through links that stop working after an hour.": "Puedes añadir una foto de dónde está el libro. Lo mismo vale para la foto, que solo se puede abrir con enlaces que dejan de funcionar al cabo de una hora.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1319,4 +1327,9 @@ export const serverMessages = {
   "{name} said yes to your time and place for \"{title}\".": "{name} aceptó tu hora y lugar para \"{title}\".",
   "Please write a message first.": "Escribe primero un mensaje.",
   "You have changed this plan many times. Please contact each other directly.": "Han cambiado este plan muchas veces. Mejor hablen directamente.",
+  "That photo couldn't be opened. Please try another.": "No se pudo abrir esa foto. Prueba con otra.",
+  "A photo of where your book is": "Una foto de dónde está tu libro",
+  "{name} added a photo of where \"{title}\" is. See it on your Lending page.": "{name} añadió una foto de dónde está \"{title}\". Mírala en tu página de Préstamos.",
+  "Your book is still waiting": "Tu libro sigue esperando",
+  "{name} is reminding you to pick up \"{title}\". See where on your Lending page.": "{name} te recuerda que recojas \"{title}\". Mira dónde en tu página de Préstamos.",
 };

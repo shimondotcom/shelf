@@ -34,6 +34,7 @@ const NUMS = String.raw`(\d+(?:\s*(?:,|、|，|y|et|und|e|و|और|和)\s*\d+)*
 // [what it means, how it's said]
 const WORDS = {
   es: [
+    ['both', String.raw`ambos|ambas|los dos|las dos`],
     ['check in with me', String.raw`(?:preguntame|pregunta) (?:cada dia|todos los dias)`],
     ['sign in to shelf', String.raw`iniciar sesion en shelf`],
     ['stop reminders', String.raw`(?:parar|para|detener|quitar|cancelar) (?:los |mis )?recordatorios(?: de lectura)?`],
@@ -83,6 +84,7 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.es}(?:quiero|quisiera|me gustaria|puedo) (?:leer|pedir prestad[oa]|pedir) (?:el libro )?(.+?)`],
   ],
   fr: [
+    ['both', String.raw`les deux|tous les deux|toutes les deux`],
     ['check in with me', String.raw`demande[sz]?[- ]moi (?:chaque jour|tous les jours)`],
     ['sign in to shelf', String.raw`me connecter a shelf`],
     ['stop reminders', String.raw`(?:arreter|arretez|arrete|stopper) les rappels(?: de lecture)?`],
@@ -133,6 +135,7 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.fr}(?:je veux|je voudrais|j'aimerais|puis-je|je peux) (?:lire|emprunter) (?:le livre )?(.+?)`],
   ],
   de: [
+    ['both', String.raw`beide|alle beide`],
     ['check in with me', String.raw`frag(?:e)? mich (?:jeden tag|taglich)`],
     ['sign in to shelf', String.raw`bei shelf anmelden`],
     ['stop reminders', String.raw`(?:lese)?erinnerungen (?:stoppen|beenden|abschalten|ausschalten)|(?:stopp|keine) (?:lese)?erinnerungen(?: mehr)?`],
@@ -190,6 +193,7 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.de}(.+?) suchen`],
   ],
   pt: [
+    ['both', String.raw`os dois|as duas|ambos|ambas`],
     ['check in with me', String.raw`(?:me pergunte|pergunte-me|me pergunta) (?:todos os dias|todo dia)`],
     ['sign in to shelf', String.raw`entrar no shelf`],
     ['stop reminders', String.raw`(?:parar|pare|cancelar) (?:os |meus )?lembretes(?: de leitura)?`],
@@ -241,6 +245,7 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.pt}(?:quero|queria|gostaria de|posso) (?:ler|pegar emprestado|pegar|pedir emprestado|pedir) (?:o livro )?(.+?)`],
   ],
   ar: [
+    ['both', String.raw`كلاهما|الاثنين|الاثنان`],
     ['check in with me', String.raw`(?:اسالني|اساليني) كل يوم`],
     ['sign in to shelf', String.raw`تسجيل الدخول الي shelf`],
     ['stop reminders', String.raw`(?:اوقف|ايقاف|الغاء) التذكيرات`],
@@ -293,6 +298,7 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.ar}(?:اريد|اود|هل يمكنني|ممكن) (?:ان )?(?:اقرا|قراءه|استعير|استعاره) (?:كتاب )?(.+?)`],
   ],
   hi: [
+    ['both', String.raw`दोनों`],
     ['check in with me', String.raw`मुझसे (?:हर दिन|रोज़|रोज) पूछ(?:ो|ें|िए|ना)`],
     ['sign in to shelf', String.raw`shelf में साइन इन करें`],
     ['stop reminders', String.raw`(?:रिमाइंडर|याद दिलाना) बंद (?:करें|करो|कर दो)`],
@@ -348,6 +354,7 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.hi}(?:खोजें|खोजो|ढूंढें) (.+?)`],
   ],
   zh: [
+    ['both', String.raw`两个都(?:是|要)?|两本都(?:是|要)?`],
     ['check in with me', String.raw`每天(?:都)?问我`],
     ['sign in to shelf', String.raw`登录\s*shelf`],
     ['stop reminders', String.raw`(?:停止|关闭|取消)(?:每天的?)?阅读提醒`],

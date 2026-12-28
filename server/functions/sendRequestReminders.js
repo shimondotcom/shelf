@@ -1,5 +1,5 @@
 // Generated from functions/sendRequestReminders.ts by scripts/port-functions.mjs. Do not edit by hand.
-import { createClientFromRequest } from "../client.js";
+import { admin, createClientFromRequest } from "../client.js";
 import { newBooksList } from "../agent/newBooks.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
 import { esc, paragraph } from "../shared/emailLayout.js";
@@ -12,6 +12,7 @@ import { waiting } from "../shared/inviteOnly.js";
 import { remindersDue } from "../shared/borrowRequests.js";
 import { onShabbat } from "../shared/shabbat.js";
 import { forgetOldPlans } from "../shared/handover.js";
+import { BUCKET } from "../shared/handoverPhoto.js";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 var stdin_default = (async (req) => {
   try {
@@ -35,7 +36,7 @@ var stdin_default = (async (req) => {
         console.error("request reminder", e.message);
       }
     }
-    await forgetOldPlans(api.asServiceRole.entities).catch((e) => console.error("old handover plans", e.message));
+    await forgetOldPlans(api.asServiceRole.entities, Date.now(), admin.storage.from(BUCKET)).catch((e) => console.error("old handover plans", e.message));
     return Response.json({ reminded, pending: pending.length });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

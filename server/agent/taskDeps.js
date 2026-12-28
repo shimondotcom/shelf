@@ -1,10 +1,14 @@
 // Real implementations of what about.js and tasks.js need. Each change goes through the
 // function the website uses, as this person, so the same checks and messages apply.
-import { invokeFunction } from '../client.js';
+import { admin, invokeFunction } from '../client.js';
 import { normEmail, publicEmail, publicName } from '../shared/groups.js';
 import { connectionsOf } from '../shared/invites.js';
 import { depositsEnabled, howKnown } from '../shared/deposits.js';
 import { roleIn, stillWaiting } from '../shared/handover.js';
+import { BUCKET, deletePhotos, draftFolder, newPhotoPath, ownDraft, photoLink, savePhoto } from '../shared/handoverPhoto.js';
+import { smallJpeg } from './vision.js';
+
+const photos = () => admin.storage.from(BUCKET);
 
 const both = (email) => ({ $in: [...new Set([email, normEmail(email)])] });
 
@@ -140,7 +144,17 @@ export function taskDeps(db) {
       return { id: r.id, title: r.book_title || '', who: publicName(r.requester_name, 'A member'), known: depositsEnabled() ? await howKnown(db, r.owner_email, r.requester_email) : 'friend' };
     },
     sayKnown: async (user, request_id, knows) => (await invokeFunction('respondLendingRequest', { request_id, action: 'know', knows }, { actorEmail: user.email })).data,
-    arrange: async (user, request_id, action, text = '', remember = false) => (await invokeFunction('arrangeHandover', { request_id, action, text, remember }, { actorEmail: user.email })).data,
+    arrange: async (user, request_id, action, text = '', remember = false, photo = null) => (await invokeFunction('arrangeHandover', { request_id, action, text, remember, photo }, { actorEmail: user.email })).data,
+    remindPickup: async (user, request_id) => (await invokeFunction('arrangeHandover', { request_id, action: 'remind' }, { actorEmail: user.email })).data,
+    // A photo of where a book is, kept until they say whether to send it (shared/handoverPhoto.ts).
+    keepPhoto: async (user, image) => savePhoto(photos(), newPhotoPath(draftFolder(user)), await smallJpeg(image)),
+    async openPhoto(user, path) {
+      const { data, error } = ownDraft(path, user) ? await photos().download(path) : { error: new Error('not their photo') };
+      if (error) throw error;
+      return { data: new Uint8Array(await data.arrayBuffer()), mediaType: 'image/jpeg' };
+    },
+    dropPhoto: async (user, path) => { if (ownDraft(path, user)) await deletePhotos(photos(), [path]); },
+    photoLink: (path) => photoLink(photos(), path),
     forgetPlace: async (user) => (await invokeFunction('arrangeHandover', { action: 'forget' }, { actorEmail: user.email })).data,
     pickedUp: async (user, request_id) => (await invokeFunction('respondLendingRequest', { request_id, action: 'handover' }, { actorEmail: user.email })).data,
 

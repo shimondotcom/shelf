@@ -159,8 +159,10 @@ export async function sendTemplate(contact, kind, values) {
 // the last 24 hours; WhatsApp drops it otherwise. It may return nothing for a language, and then
 // the template goes out.
 // recent: { kind, values }, a session-only template with buttons used instead for those people.
+// photo: { url, text }, a picture for people who wrote in the last 24 hours; later WhatsApp drops
+// it. It goes with recentText, or else in a message of its own after the one with the buttons.
 // Returns true when sent, "already" when an earlier run sent it, and false when it wasn't.
-export async function sendAlert(api, email, kind, values, { key, recentText = null, recent = null, asked = false }) {
+export async function sendAlert(api, email, kind, values, { key, recentText = null, recent = null, photo = null, asked = false }) {
   if (!twilioConfigured()) return false;
   const { WhatsappAlert } = api.asServiceRole.entities;
   let claimed = false;
@@ -178,10 +180,13 @@ export async function sendAlert(api, email, kind, values, { key, recentText = nu
     const body = wroteToday ? recentText?.(contact.lang) : null;
     const usual = () => sendTemplate(contact, kind, values);
     const msg = body
-      ? await sendMessage({ to: contact.address, from: contact.sender, body })
+      ? await sendMessage({ to: contact.address, from: contact.sender, body, mediaUrl: photo?.url })
       : wroteToday && recent
         ? await sendTemplate(contact, recent.kind, recent.values).catch((e) => (console.error("WhatsApp recent message", recent.kind, e?.message), usual()))
         : await usual();
+    if (photo && wroteToday && !body) {
+      await sendMessage({ to: contact.address, from: contact.sender, body: photo.text?.(contact.lang), mediaUrl: photo.url }).catch((e) => console.error("WhatsApp photo", e?.message));
+    }
     await WhatsappAlert.update(key, { message_sid: msg.sid }).catch(() => {});
     return true;
   } catch (e) {

@@ -1,4 +1,4 @@
-import { createClientFromRequest } from '../server/client.js';
+import { admin, createClientFromRequest } from '../server/client.js';
 import { say } from '../server/agent/lang.js';
 import { paragraph, strong, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
@@ -7,6 +7,7 @@ import { askForDeposit, depositForRequest, depositsEnabled, howKnown, notifyDepo
 import { personName, publicEmail } from "./shared/groups.ts";
 import { dueDateNow } from "./shared/borrowRequests.ts";
 import { arranged, canPickUp } from "./shared/handover.ts";
+import { BUCKET, deletePhotos } from "./shared/handoverPhoto.ts";
 
 // Owner responds to a borrow request. Two-step lending flow:
 //   'approve'  — pending -> approved. Informs the borrower it's approved, but the
@@ -71,6 +72,7 @@ Deno.serve(async (req) => {
       }
       const rejectNote = (note || '').trim();
       await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'rejected', handover: null });
+      await deletePhotos(admin.storage.from(BUCKET), [lr.handover?.photo]);
       if (depositsEnabled()) {
         const deposit = await depositForRequest(api.asServiceRole.entities, request_id);
         if (deposit) await api.asServiceRole.entities.Deposit.update(deposit.id, { status: 'cancelled' });
@@ -220,6 +222,7 @@ Deno.serve(async (req) => {
     });
 
     await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'lent', handover: null });
+    await deletePhotos(admin.storage.from(BUCKET), [lr.handover?.photo]);
     if (deposit) await api.asServiceRole.entities.Deposit.update(deposit.id, { status: 'active' });
 
     const activeHistory = await api.asServiceRole.entities.LendingHistory.filter({ book_id: lr.book_id, status: 'out' });

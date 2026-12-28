@@ -1162,6 +1162,14 @@ export const messages = {
   "Watch with sound": "Regarder avec le son",
   "Video: how Shelf works": "Vidéo : comment fonctionne Shelf",
   "Subtitles": "Sous-titres",
+  "Add a photo of where it is": "Ajouter une photo de l'endroit",
+  "Where the book is": "Où se trouve le livre",
+  "That photo couldn't be opened. Please try another.": "Impossible d'ouvrir cette photo. Essayez-en une autre.",
+  "Remind {name}": "Envoyer un rappel à {name}",
+  "✓ Reminder sent to {name}": "✓ Rappel envoyé à {name}",
+  "{name} already got a reminder today.": '{name} a déjà reçu un rappel aujourd\'hui.',
+  "We can't reach {name} right now, so it's best to ask them yourself.": "Nous n'arrivons pas à joindre {name} pour le moment, mieux vaut demander directement.",
+  "You can add a photo of where the book is. The same goes for the photo, and it can only be opened through links that stop working after an hour.": "Vous pouvez ajouter une photo de l'endroit où se trouve le livre. Il en va de même pour la photo, qui ne s'ouvre qu'avec des liens valables une heure.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1319,4 +1327,9 @@ export const serverMessages = {
   "{name} said yes to your time and place for \"{title}\".": "{name} accepte l'heure et l'endroit pour « {title} ».",
   "Please write a message first.": "Écrivez d'abord un message.",
   "You have changed this plan many times. Please contact each other directly.": "Vous avez souvent modifié ce rendez-vous. Contactez-vous directement.",
+  "That photo couldn't be opened. Please try another.": "Impossible d'ouvrir cette photo. Essayez-en une autre.",
+  "A photo of where your book is": "Une photo de l'endroit où est votre livre",
+  "{name} added a photo of where \"{title}\" is. See it on your Lending page.": "{name} a ajouté une photo de l'endroit où se trouve « {title} ». À voir sur votre page Prêts.",
+  "Your book is still waiting": "Votre livre vous attend toujours",
+  "{name} is reminding you to pick up \"{title}\". See where on your Lending page.": "{name} vous rappelle de récupérer « {title} ». L'endroit est indiqué sur votre page Prêts.",
 };
