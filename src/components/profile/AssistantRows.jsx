@@ -32,7 +32,7 @@ export default function AssistantRows() {
 
   return (
     <>
-      <SettingRow title={t("AI assistants")} note={t("Find your friends' books from Muse or Claude.")}>
+      <SettingRow title={t("Connect Muse or Claude")} note={t("Find your friends' books from Muse or Claude.")}>
         <Button asChild variant="outline" size="sm"><Link to="/assistants">{t("How to connect")}</Link></Button>
       </SettingRow>
       {assistants.map(({ id, name }) => (

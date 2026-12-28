@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Camera, ExternalLink, MapPin, MoreHorizontal, Plug, Plus, Settings } from "lucide-react";
+import { Camera, ExternalLink, MapPin, MoreHorizontal, Plus, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -83,9 +82,6 @@ export default function MyShelf({ libraries, libraryBooks, username, onAddBook, 
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => onSetup(null)}>
             <MapPin className="w-4 h-4 me-2" /> {t("Add another location")}
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link to="/assistants"><Plug className="w-4 h-4 me-2" /> {t("Connect Muse or Claude")}</Link>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

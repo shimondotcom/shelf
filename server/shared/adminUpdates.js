@@ -1,17 +1,22 @@
 import { normEmail, publicName } from "./groups.js";
-import { dayIn } from "./nudges.js";
+import { dayIn, minutesIn } from "./nudges.js";
+import { isShabbat } from "./shabbat.js";
 import { waiting } from "./inviteOnly.js";
 const MINUTE = 60 * 1e3;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const QUIET = 3 * MINUTE;
 const LONGEST = 30 * MINUTE;
-const MOST_A_DAY = 3;
-const BUSY_PEOPLE = 3;
+const MOST_A_DAY = 10;
+const BUSY_PEOPLE = 10;
 const BUSY_DAYS = 4;
 const WEEK = 7 * DAY;
 const time = (date) => new Date(date).getTime();
 const dayOf = (date, zone) => dayIn(zone, new Date(time(date) + 4 * HOUR));
+const canTell = (places, zone, now = /* @__PURE__ */ new Date()) => {
+  const hour = minutesIn(zone, now) / 60;
+  return hour >= 7 && hour < 23 && !isShabbat(places, now);
+};
 function happened({ users, books, requests, groups }, admin) {
   const self = normEmail(admin.email);
   return [
@@ -75,6 +80,7 @@ export {
   MOST_A_DAY,
   WEEK,
   byPerson,
+  canTell,
   happened,
   isBusy,
   readState,

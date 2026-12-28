@@ -19,7 +19,7 @@ const clearedAfter = (before, keys, undo) => {
 function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new Date(), cleared = [] } = {}) {
   const everyone = tables.users;
   const users = everyone.filter((u) => !onWaitlist(u));
-  const { books, libraries, history, connections, requests, groups, memberships, joinRequests, events, reading, links, subscriptions } = tables;
+  const { books, libraries, history, connections, requests, groups, memberships, joinRequests, events, reading, links, subscriptions, videos = [] } = tables;
   const today = dayIn(zone, now);
   const userOf = new Map(everyone.map((u) => [normEmail(u.email), u]));
   const nameOf = (email, name = "") => personName(userOf.get(normEmail(email))?.full_name || name, email);
@@ -230,6 +230,8 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
       })).sort((a, b) => b.members - a.members)
     },
     dewey,
+    // How many times the video Dewey links to was opened.
+    video: videos.filter((v) => inPeriod(v.created_date)).reduce((n, v) => n + (v.count || 0), 0),
     // What people told Dewey to do better, newest first, and what came of it.
     mistakes: events.filter((e) => ["complaint", "expected"].includes(e.kind) && e.said && inPeriod(e.created_date)).sort((a, b) => time(b.created_date) - time(a.created_date)).slice(0, 25).map((e) => ({ id: e.id, said: e.said, reviewed: !!e.reviewed, note: e.reviewed?.note || "" }))
   };

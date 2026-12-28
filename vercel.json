@@ -65,6 +65,10 @@
       "schedule": "*/5 * * * *"
     },
     {
+      "path": "/api/cron/video-link",
+      "schedule": "*/30 * * * *"
+    },
+    {
       "path": "/api/cron/reading-nudges",
       "schedule": "*/30 * * * *"
     },
@@ -89,6 +93,10 @@
     {
       "source": "/join/:code",
       "destination": "/api/join/:code"
+    },
+    {
+      "source": "/watch/:lang(en|he|ar|es|fr|de|hi|pt|zh)",
+      "destination": "/watch/:lang.html"
     },
     {
       "source": "/((?!api/|assets/).*)",

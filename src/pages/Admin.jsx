@@ -149,7 +149,7 @@ function AdminPage() {
                 {tab.id === "overview" && <Overview stats={stats} openTab={openTab} reload={load} />}
                 {tab.id === "people" && <People people={stats.people} waitlist={stats.waitlist} reload={load} />}
                 {tab.id === "lending" && <Lending lending={stats.lending} />}
-                {tab.id === "dewey" && <Dewey dewey={stats.dewey} mistakes={stats.mistakes} />}
+                {tab.id === "dewey" && <Dewey dewey={stats.dewey} mistakes={stats.mistakes} video={stats.video} />}
               </>
             )}
           </>

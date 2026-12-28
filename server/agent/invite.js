@@ -14,6 +14,7 @@
 // deps (inviteDeps.js): joinByCode, availableBooks, friendInvite, groupInvite, startGroup,
 //   undoJoin, removeFriend, leaveGroup, people, bookPageLink (all the covers on a web page),
 //   and signInLink for the plan page.
+import { watchUrl } from '../shared/video.js';
 import { askForTitle, askingTitle } from './addBook.js';
 import { askForOne } from './groupBooks.js';
 import { readJoinCode } from '../shared/invites.js';
@@ -103,6 +104,9 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
   const name = say(lang, r.name || '');
   const hello = isNew ? say(lang, "Hi{name}, I'm Dewey 🤓, your Shelf librarian.", { name: firstName(user) }) : '';
   const parts = (...p) => p.filter(Boolean).join('\n\n');
+  // Someone new gets the video of how Shelf works once they're in, which can be a message later:
+  // first he may ask where they are.
+  if (isNew) state = { ...state, new_here: true };
   if (r.kind === 'self') return { state, replies: [say(lang, "That's your own invite link 🙂 Forward it to a friend, and you'll be connected when they press send.")] };
   if (r.kind === 'removed') return { state, replies: [parts(hello, say(lang, "You can't join {name} with this link. Ask one of its admins to add you.", { name }))] };
   if (r.kind === 'no_invites') return { state: { ...state, waitlisted: true }, replies: [parts(hello, say(lang, "{name}'s invites have run out for now, so you're on the waitlist. I'll text you here when there's room.", { name }))] };
@@ -124,7 +128,7 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
 
   // Reached a link instead of a list: a title they text next is searched for (awaiting_title).
   const scope = r.kind === 'friend' ? { friend: r.email, friend_id: r.id, name } : { group: { id: r.id, name: r.name } };
-  const next = { ...state, naming_group: false, offer: null, browse: null, last_join: r.undo || state.last_join };
+  const next = { ...state, new_here: false, naming_group: false, offer: null, browse: null, last_join: r.undo || state.last_join };
   // With no books here yet, they're asked for one of theirs. A title on its own is then that
   // one, so they aren't told to text a title to borrow too.
   const start = !r.already && !(deps.existingBooks && (await deps.existingBooks(user)).length);
@@ -161,9 +165,10 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
       ? say(lang, '{name} hasn\'t added any books yet. Text me "books" any time to check again.', { name })
       : say(lang, 'Nobody has added books yet, so you can be the first.');
   }
+  const video = state.new_here && !r.already && say(lang, "▶️ Here's how it works. Watch our 1-minute video: {url}", { url: watchUrl(lang) });
   if (start) after = { ...after, reading: null, ...askingTitle() };
   const ask = start && (r.kind === 'friend' ? askForTitle(lang) : askForOne(lang, total));
-  return { state: after, replies: [parts([hello, intro].filter(Boolean).join(' '), books, ask)] };
+  return { state: after, replies: [parts([hello, intro].filter(Boolean).join(' '), video, books, ask)] };
 }
 
 // A private page with every book and its cover, or null: then the list in the chat will do.

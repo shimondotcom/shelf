@@ -1,13 +1,14 @@
 import { useState, useRef } from "react";
-import { X, Camera, Loader2, Check, AlertCircle, ScanLine, Pencil, Trash2 } from "lucide-react";
+import { X, Camera, Loader2, Check, AlertCircle, ScanLine, Pencil, Plus, Trash2 } from "lucide-react";
 import { api, supabase } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import PhotoWays, { BetaNote } from "./PhotoWays.jsx";
 import BarcodeScanner from "./BarcodeScanner.jsx";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { rich, t, tn } from "@/i18n";
 
-// Recommended sweet spot for a single shelf photo.
+// Recommended sweet spot for a photo of books lying flat. A whole shelf, read from its spines, can have more.
 const MAX_BOOKS = 20;
 
 // Steps: "capture" → "processing" → "review" → "importing" → "done"
@@ -16,6 +17,7 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
   const [step, setStep] = useState("capture");
   const [error, setError] = useState(null);
   const [tooMany, setTooMany] = useState(null); // number detected when over the limit
+  const [unread, setUnread] = useState(0); // on a photo of a whole shelf
   const [progressText, setProgressText] = useState("");
   const [items, setItems] = useState([]); // { id, status: 'verified'|'unverified', ...bookFields, matches: [] }
   const [scanningItemId, setScanningItemId] = useState(null);
@@ -58,7 +60,7 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
       if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
       const results = body.results || [];
 
-      if ((body.total || 0) > MAX_BOOKS) {
+      if (!body.shelf && (body.total || 0) > MAX_BOOKS) {
         setTooMany(body.total);
         setStep("capture");
         return;
@@ -88,7 +90,8 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
             binding: r.binding || "",
             isbn: r.isbn13 || r.isbn10 || "",
             matches: r.matches || [],
-            excluded: false,
+            owned: !!r.owned,
+            excluded: !!r.owned,
           };
         }
         return {
@@ -101,11 +104,13 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
           published_year: "",
           isbn: guess.isbn || "",
           matches: [],
-          excluded: false,
+          owned: !!r.owned,
+          excluded: !!r.owned,
         };
       });
 
       setItems(mapped);
+      setUnread(body.shelf ? body.unreadable_count || 0 : 0);
       setStep("review");
     } catch (err) {
       console.error("Shelf scan failed:", err);
@@ -228,18 +233,12 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
         <div className="flex-1 overflow-y-auto">
           {step === "capture" && (
             <div className="p-6 flex flex-col items-center text-center">
-              <img
-                src="/dewey/photo-example.jpg"
-                alt={t("Example: six books lying face down with their barcodes showing")}
-                className="w-full max-w-xs rounded-xl shadow-sm mb-4"
-              />
+              <PhotoWays className="w-full max-w-sm mb-4" />
               <h3 className="font-fraunces text-xl mb-2">{t("Snap a photo of your books")}</h3>
               <p className="text-sm text-muted-foreground mb-1 max-w-sm">
-                {t("Lay your books flat, showing the front covers or the backs, and take a clear photo. The barcodes on the backs tell us the exact edition.")}
+                {t("Lay up to 10 books flat, showing the covers or the barcodes on the backs. Or photograph one shelf of your bookcase (up to about 30 books), close enough to read the spines.")}
               </p>
-              <p className="text-sm text-muted-foreground mb-6 max-w-sm">
-                {rich("For best results, photograph <0>up to 10 books</0> at a time.", {}, [<strong />])}
-              </p>
+              <BetaNote className="mb-6 mt-1 max-w-sm" />
 
               {tooMany && (
                 <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-start">
@@ -287,6 +286,11 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
               <p className="text-xs text-muted-foreground">
                 {t("We verified the books below against ISBNdb. Review the highlighted ones, then import.")}
               </p>
+              {unread > 0 && (
+                <p className="text-xs text-muted-foreground">
+                  {tn(unread, "We couldn't read {count} more book. Add it by title, or with a closer photo.", "We couldn't read {count} more books. Add them by title, or with a closer photo.")}
+                </p>
+              )}
               {items.map((it) => (
                 <ReviewRow
                   key={it.id}
@@ -385,7 +389,11 @@ function ReviewRow({ item, onUpdate, onApplyMatch, onScan, onToggleExclude }) {
           )}
 
           <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-            {verified ? (
+            {item.owned ? (
+              <span className="inline-flex items-center gap-1 text-[11px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded-full">
+                <Check className="w-3 h-3" /> {t("Already on your shelf")}
+              </span>
+            ) : verified ? (
               <span className="inline-flex items-center gap-1 text-[11px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full">
                 <Check className="w-3 h-3" /> {t("Verified")}
               </span>
@@ -401,8 +409,8 @@ function ReviewRow({ item, onUpdate, onApplyMatch, onScan, onToggleExclude }) {
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setEditing((v) => !v)} aria-label={t("Edit")}>
             <Pencil className="w-3.5 h-3.5" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={onToggleExclude} aria-label={t("Remove")}>
-            <Trash2 className="w-3.5 h-3.5" />
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={onToggleExclude} aria-label={item.excluded ? t("Add") : t("Remove")}>
+            {item.excluded ? <Plus className="w-3.5 h-3.5" /> : <Trash2 className="w-3.5 h-3.5" />}
           </Button>
         </div>
       </div>

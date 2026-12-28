@@ -66,10 +66,10 @@ export default function ConnectAssistant() {
   }
 
   const { name, company } = assistant;
-  // An account made on WhatsApp has only its number.
-  const signedInAs = shownEmail(user.email) || `\u2066+${user.email.split("@")[0]}\u2069`;
+  // An account made on WhatsApp has only a made-up address, so its name has to do.
+  const signedInAs = shownEmail(user.email) || shownEmail(user.full_name);
   return (
-    <AuthLayout icon={Plug} title={t("Connect {name} to your Shelf?", { name })} subtitle={t("You're signed in as {email}.", { email: signedInAs })}>
+    <AuthLayout icon={Plug} title={t("Connect {name} to your Shelf?", { name })} subtitle={signedInAs && t("You're signed in as {email}.", { email: signedInAs })}>
       <ul className="space-y-3 text-[15px] list-disc ps-5">
         <li>{t("It can search the books your friends and groups lend, and see who has them. {company} gets those titles, authors and names.", { company })}</li>
         <li>{t("It can ask to borrow a book for you. It should always check with you first.")}</li>

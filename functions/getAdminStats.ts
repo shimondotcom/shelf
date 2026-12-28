@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { adminStats, PERIODS } from "./shared/adminStats.ts";
+import { VIDEO_OPENED } from "./shared/video.ts";
 
 const validZone = (zone) => {
   try { return new Intl.DateTimeFormat("en", { timeZone: zone }).resolvedOptions().timeZone; } catch { return "UTC"; }
@@ -20,8 +21,8 @@ Deno.serve(async (req) => {
       requests: 'LendingRequest', groups: 'LendingGroup', memberships: 'GroupMembership', joinRequests: 'GroupJoinRequest',
       events: 'DeweyEvent', reading: 'Reading', links: 'WhatsappLink', subscriptions: 'Subscription',
     };
-    const rows = await Promise.all(Object.values(names).map((name) => E[name].list()));
-    const tables = Object.fromEntries(Object.keys(names).map((key, i) => [key, rows[i]]));
+    const [videos, ...rows] = await Promise.all([E.UsageEvent.filter({ kind: VIDEO_OPENED }), ...Object.values(names).map((name) => E[name].list())]);
+    const tables = { videos, ...Object.fromEntries(Object.keys(names).map((key, i) => [key, rows[i]])) };
     return Response.json(adminStats(tables, { days: PERIODS.includes(days) ? days : PERIODS[0], zone: validZone(zone), cleared: user.admin_cleared }));
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

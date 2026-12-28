@@ -20,10 +20,13 @@
 //   cropCover(image, box, user)     -> optional; public URL of that book cut out of the photo
 //   coverFor(user, book, image)     -> optional; a cover for a book without one, or '' (covers.js). image: only a photo of just that book
 //   setCover(id, url)               -> optional; saves it for a book on their shelf
+//   photoCover(user, image)         -> optional; the front cover cut out of a photo of one book, or ''; he asks for one when there's none (coverAsk.js)
+//   blankCover(url)                 -> optional; is it the catalogue's "cover not available" picture
 //   updateBook(id, details, user)   -> optional; fill in a needs_isbn book
+//   fixBook(id, details)            -> optional; it was really another book (shelfPhoto.js)
 //   existingBooks(user)             -> optional; [{ id, title, author, isbn, needs_isbn }] already on their shelf
 //   interpret(text, pending, dupes) -> optional; LLM reading of a free-form reply (see interpret.js)
-//   readShelf(text, books)          -> optional; LLM reading of an answer to the list of a whole shelf
+//   readShelf(text, books, added)   -> optional; LLM reading of an answer to the list of a whole shelf
 //   transcribe(audio)               -> optional; voice note -> text
 //   loadState(user) / saveState(user, state)
 //   shelfUrl(user)                  -> link to their shelf on the web
@@ -46,7 +49,7 @@ import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { readAnswer } from '../shared/requestAnswers.js';
 import { NO, TASKS, takeBack, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
 import { readTakeBack } from './takeBack.js';
-import { answerShelf, handleShelfPhoto, shelfAnswer } from './shelfPhoto.js';
+import { answerShelf, changeAdded, handleShelfPhoto, shelfAfter, shelfAnswer, waitingShelf } from './shelfPhoto.js';
 import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, isSpot, nothingToHandOver, readHand, remindPickup, saysAll, spotPhoto, startHandover, wantsSpot } from './handover.js';
 import { answerKnow, handleKnowButton, knowButton, readKnow } from './know.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
@@ -67,6 +70,7 @@ import { answerForget, askForget, readForget } from './memory.js';
 import { longBreak, noteTurn, readQuote, talkSoFar } from './talk.js';
 import { forAdults, saysAdult, saysUnderage, sorryAdult } from './age.js';
 import { isAdult, notHere } from './persona.js';
+import { askForCovers, handleCoverPhoto, waitingCovers } from './coverAsk.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
 // Shared share of two [l, t, r, b] boxes, relative to the smaller one.
@@ -276,6 +280,8 @@ function addLine(replies, line) {
   return [...replies.slice(0, -1), typeof last === 'string' ? `${last}\n\n${line}` : { ...last, text: `${last.text}\n\n${line}` }];
 }
 
+const asksSomething = (last) => typeof last === 'object' && !!last?.template || /[?？؟]\s*$/.test(typeof last === 'string' ? last : last?.text || '');
+
 // New books the weekly message couldn't tell them about go under an answer that leaves room for
 // it: not a question, a complaint, a secret or a message with buttons. Else the next answer.
 const NO_ROOM = ['shelf_photo', 'complaint', 'expected', 'adult', 'forget', 'forgot', 'link', 'error'];
@@ -383,7 +389,7 @@ export async function handlePhoto(user, images, deps, state) {
   const only = found.length === 1 && images.length === 1 && !unreadable ? prepared[0] : null;
   const covered = [];
   if (deps.coverFor) {
-    await Promise.all([...sure, ...homemade].filter((b) => !b.cover_image).map(async (b) => { b.cover_image = await deps.coverFor(user, b, only) || undefined; }));
+    await Promise.all([...sure, ...homemade].map(async (b) => { if (!b.cover_image || await deps.blankCover?.(b.cover_image)) b.cover_image = await deps.coverFor(user, b, only) || undefined; }));
     const mine = only && dupes.length ? findOnShelf(dupes[0], existing) : null;
     if (mine && !mine.cover_image && deps.setCover) {
       const url = await deps.coverFor(user, mine, only);
@@ -616,8 +622,10 @@ const welcome = (lang) => [
 // A made-up example of the photo we want (public/dewey/photo-example.jpg): books face
 // down, barcodes showing, no words, so it works in every language.
 export const PHOTO_EXAMPLE = `${process.env.APP_URL || 'https://shelf.is'}/dewey/photo-example.jpg`;
-const lendTip = (lang) => ({ text: lendText(lang), image: PHOTO_EXAMPLE });
-const lendText = (lang) => say(lang, "Lay up to 10 books flat, front covers or backs showing, and send me a photo (in HD). I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.");
+// The three photos he can read, side by side: covers, barcodes on the backs, and a shelf.
+const PHOTO_WAYS = PHOTO_EXAMPLE.replace('photo-example', 'photo-ways');
+const lendTip = (lang) => ({ text: lendText(lang), image: PHOTO_WAYS });
+const lendText = (lang) => say(lang, "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase (up to about 30), spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.");
 
 // "Find a book": ask what they want, with a few books they could borrow right now.
 async function findIntro(user, deps, state) {
@@ -649,7 +657,7 @@ const help = (lang, tasks) => [
   say(lang, 'Text "books" to see what you can borrow, "invite" to add friends, or "start a group for" and a name for a whole group chat.'),
   tasks && say(lang, 'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".'),
   say(lang, 'Do you use Muse or Claude? Text "connect" to use it with Shelf.'),
-  say(lang, 'Best photo: up to 10 books lying flat, front covers or backs showing, sent in HD.'),
+  say(lang, 'Best photo: up to 10 books lying flat, covers or barcodes showing, or one shelf with the spines showing (in beta), sent in HD.'),
 ].filter(Boolean).join('\n');
 
 function scanLimitReply(user, limit) {
@@ -683,7 +691,10 @@ function readHandAnswer(said, location, hand, spoke) {
   return answer && { ...answer, lang: known && (answer.yes || answer.no) ? known.lang : null };
 }
 
-export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '', quote = null, location = null, video = false, next = null }, deps) {
+export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '', quote = null, location = null, video = false, next = null }, given) {
+  // Every book this message adds, whichever way, to ask for the covers that are missing (coverAsk.js).
+  const newBooks = [];
+  const deps = given.addBooks ? { ...given, addBooks: async (...a) => { const r = await given.addBooks(...a); newBooks.push(...r.added); return r; } } : given;
   const state = (await deps.loadState(who)) || {};
   // Someone who said they're under 18 (age.js). Nothing they write or send is read any further, or kept.
   const minor = state.underage || (!images.length && !audio && saysUnderage(text, { inBook: !!state.reading?.id }));
@@ -756,22 +767,28 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     return { replies: r.replies };
   }
   // Their answer to the list of books on a photo of their shelf (shelfPhoto.js).
-  if (state.shelf && !images.length && !payload) {
+  if ((state.shelf || state.last_added?.shelf) && !images.length && !payload) {
     const known = toEnglish(said, spoke);
     const plain = known?.text || said;
     const elsewhere = !!readJoinCode(said) || GREETING.test(plain) || HELP.test(plain) || WANTS_LINK.test(plain) || !!askedFor(plain) || !!menuChoice(plain) || !!readCommand(plain, state);
-    const answer = await shelfAnswer(said, state, deps, elsewhere);
-    if (answer) {
+    const answer = await shelfAnswer(said, state, deps, elsewhere, !!heard);
+    const change = answer ? null : await shelfAfter(said, state, deps, elsewhere, !!heard);
+    if (answer || change) {
       // A number or a title says nothing about their language.
-      const user = { ...who, lang: answer.fixes?.length ? spoke : known?.lang || chooseLang(said, state, who) };
-      const r = await answerShelf(user, answer, deps, state);
-      r.state = noteTurn({ ...r.state, lang: user.lang }, written, r.kind, now(deps));
-      await deps.saveState(who, { ...r.state, updated_at: (deps.now?.() || new Date()).toISOString() });
-      if (deps.record) {
-        await deps.record(user, { kind: r.kind, text: written, voice: !!audio, replies: r.replies, shelf: r.shelf });
-        if (r.shelf.added) await deps.record(user, { kind: 'added_books' });
+      const user = { ...who, lang: (answer || change).fixes?.length ? spoke : known?.lang || chooseLang(said, state, who) };
+      const r = answer ? await answerShelf(user, answer, deps, state) : await changeAdded(user, change, deps, state);
+      if (r) {
+        const covers = askForCovers(user, newBooks, deps, r.state, !!waitingShelf(r.state, now(deps)));
+        r.state = covers.state;
+        if (covers.line) r.replies = addLine(r.replies, covers.line);
+        r.state = noteTurn({ ...r.state, lang: user.lang }, written, r.kind, now(deps));
+        await deps.saveState(who, { ...r.state, updated_at: (deps.now?.() || new Date()).toISOString() });
+        if (deps.record) {
+          await deps.record(user, { kind: r.kind, text: written, voice: !!audio, replies: r.replies, shelf: r.shelf });
+          if (r.shelf.added) await deps.record(user, { kind: 'added_books' });
+        }
+        return { replies: r.replies };
       }
-      return { replies: r.replies };
     }
   }
   if (state.shelf) state.shelf = { ...state.shelf, last: false };
@@ -899,6 +916,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   }
   state.last_added = recent && !images.length ? { ...state.last_added, later: true } : null;
   if (lendAsk && (lendTitle || known) && !doing && !command && NO.test(said)) doing = () => ({ kind: 'offer_no', state, replies: [say(lang, 'No problem!')] });
+  // "No", right after he asked for a photo of a cover.
+  const coverAsk = waitingCovers(state, now(deps));
+  if (coverAsk) state.cover_ask = { ...coverAsk, last: false };
+  if (coverAsk?.last && !images.length && !doing && !command && !onTask && !onReading && !state.pending?.length && NO.test(said)) doing = () => ({ kind: 'offer_no', state: { ...state, cover_ask: null }, replies: [say(lang, 'No problem!')] });
   let unclearRemove = null;
   // "Remove Sapiens" is a book, unless a friend has that name.
   if (command?.type === 'remove' && deps.doTask) {
@@ -1079,12 +1100,19 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       if (images.length !== 1 || forShelf || isbnAsk || !deps.keepPhoto || !deps.openHandovers) return null;
       const open = await deps.openHandovers(user);
       if (!open.some((h) => h.role === 'lender')) return null;
-      const seen = await deps.identify(images[0]);
+      const seen = await seeing.identify(images[0]);
       seeing = { ...deps, identify: async () => seen };
       return isSpot(seen, said, open) ? spotPhoto(user, seen.image || images[0], said, null, open, deps, next).catch((e) => { console.error('agent spot', e.message); return null; }) : null;
     };
+    // The front cover he asked for.
+    const handleCover = async () => {
+      if (images.length !== 1 || !coverAsk || isbnAsk || /\d/.test(said) || !deps.photoCover) return null;
+      const seen = await deps.identify(images[0]);
+      seeing = { ...deps, identify: async () => seen };
+      return handleCoverPhoto(user, images[0], seen, deps, next);
+    };
     out = quota.ok
-      ? await handleSpot() || await handleImages(user, images, said, seeing, next, lastRead, isbnAsk)
+      ? await handleCover() || await handleSpot() || await handleImages(user, images, said, seeing, next, lastRead, isbnAsk)
       : { state, replies: [scanLimitReply(user, quota.limit)] };
   }
   else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);
@@ -1116,11 +1144,13 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const added = !!out.added;
   if (lendAsk && !out.state.lend_ask) out.state.lend_ask = stillAsking(lendAsk, kind, now(deps));
   const answer = out.replies;
+  const covers = askForCovers(user, newBooks, deps, out.state, !!out.state.pending?.length || !!out.state.isbn_ask || (!!images.length && !!out.state.unread_photo) || asksSomething(out.replies.at(-1)));
+  out = { ...out, state: covers.state, ...(covers.line && { replies: addLine(out.replies, covers.line) }) };
   // One tip at most, in the same message, and only while they're getting started.
   const starting = (out.owned ?? 0) <= FEW_BOOKS;
-  if (out.added && starting && !out.state.pending?.length) {
+  if (out.added && starting && !out.state.pending?.length && !covers.line) {
     const nudge = await inviteNudge(user, deps, out.state).catch((e) => { console.error('agent inviteNudge', e.message); return null; });
-    if (out.state.more_tip && !images.length) out = { ...out, state: { ...out.state, more_tip: false }, replies: addLine(out.replies, say(lang, 'Got more? Send me one photo of up to 10, covers or backs.')) };
+    if (out.state.more_tip && !images.length) out = { ...out, state: { ...out.state, more_tip: false }, replies: addLine(out.replies, say(lang, 'Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines (in beta).')) };
     else if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };
     else if (out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: addLine(out.replies, offerFind(lang)) };
   }

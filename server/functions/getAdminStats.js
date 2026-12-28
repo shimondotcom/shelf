@@ -1,6 +1,7 @@
 // Generated from functions/getAdminStats.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { adminStats, PERIODS } from "../shared/adminStats.js";
+import { VIDEO_OPENED } from "../shared/video.js";
 const validZone = (zone) => {
   try {
     return new Intl.DateTimeFormat("en", { timeZone: zone }).resolvedOptions().timeZone;
@@ -31,8 +32,8 @@ var stdin_default = (async (req) => {
       links: "WhatsappLink",
       subscriptions: "Subscription"
     };
-    const rows = await Promise.all(Object.values(names).map((name) => E[name].list()));
-    const tables = Object.fromEntries(Object.keys(names).map((key, i) => [key, rows[i]]));
+    const [videos, ...rows] = await Promise.all([E.UsageEvent.filter({ kind: VIDEO_OPENED }), ...Object.values(names).map((name) => E[name].list())]);
+    const tables = { videos, ...Object.fromEntries(Object.keys(names).map((key, i) => [key, rows[i]])) };
     return Response.json(adminStats(tables, { days: PERIODS.includes(days) ? days : PERIODS[0], zone: validZone(zone), cleared: user.admin_cleared }));
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

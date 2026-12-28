@@ -148,3 +148,24 @@ body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type=
   .shelf-video::cue { font-size: 19px; }
 }
 .shelf-video:fullscreen::cue { font-size: 3.8vmin; }
+
+/* The photos in PhotoWays.jsx: a light passes over the books, then each gets a tick. Without
+   motion they show the end of it. */
+.photo-scan {
+  left: -14%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .photo-scan { animation: photo-scan 4.8s ease-in-out infinite; }
+  .photo-tick { animation: photo-tick 4.8s calc(var(--i) * 0.11s) ease-out infinite both; }
+}
+@keyframes photo-scan {
+  0%, 6% { left: -14%; }
+  34%, 100% { left: 100%; }
+}
+@keyframes photo-tick {
+  0%, 30% { opacity: 0; transform: scale(0.3); }
+  35% { opacity: 1; transform: scale(1.2); }
+  38%, 82% { opacity: 1; transform: scale(1); }
+  87%, 100% { opacity: 0; transform: scale(1); }
+}

@@ -283,6 +283,13 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. The deposit for \"{{1}}\" was charged, and we'll order you a new copy. We'll write to you to arrange delivery.",
     he: "היי, כאן דיואי מ-Shelf. הפיקדון על \"{{1}}\" חויב, ונזמין עבורך עותק חדש. נכתוב לך כדי לתאם את המשלוח.",
   },
+  // The video, for people who joined before it was in the hello (sendVideoLink).
+  how_it_works: {
+    version: 1,
+    samples: [],
+    en: "Hi, it's Dewey from Shelf. When you joined, I forgot to show you how Shelf works. Watch our 1-minute video: https://shelf.is/watch/en",
+    he: "היי, כאן דיואי מ-Shelf. כשהצטרפתם שכחתי להראות לכם איך Shelf עובד. הנה סרטון של דקה: https://shelf.is/watch/he",
+  },
   let_in: {
     version: 1,
     samples: [],

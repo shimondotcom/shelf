@@ -33,6 +33,8 @@ Deno.serve(async (req) => {
         role: membership.role,
         memberCount: members.length,
         bookCount: books.length,
+        // Browse leaves these out, so the two counts differ.
+        myBookCount: books.filter((b) => normEmail(b.owner_email) === email).length,
         pendingRequestCount: pendingRequests.length,
       };
     }))).filter(Boolean);

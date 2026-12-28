@@ -52,9 +52,9 @@ export function readTakeBack(text) {
   return null;
 }
 
-// The books they mean, or null when they have to say which.
+// The books they mean, by their number on the list he sent (n, shelfPhoto.js) or their place, or null when they have to say which.
 export function pickThese(said, books) {
   if (said?.all || (said?.one && books.length === 1)) return books;
-  const chosen = (said?.which || []).map((n) => (n < 0 ? books.at(n) : books[n - 1]));
+  const chosen = (said?.which || []).map((n) => (n < 0 ? books.at(n) : books[0]?.n ? books.find((b) => b.n === n) : books[n - 1]));
   return chosen.length && chosen.every(Boolean) ? books.filter((b) => chosen.includes(b)) : null;
 }
