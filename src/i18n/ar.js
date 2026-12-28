@@ -462,6 +462,7 @@ export const messages = {
   "No books shared with this group yet": "لا توجد كتب مشتركة مع هذه المجموعة بعد",
   "Books members own appear here automatically as soon as they join — nothing to set up book by book.": "تظهر كتب الأعضاء هنا تلقائيًا فور انضمامهم، دون إعداد كل كتاب على حدة.",
   "Your book": "كتابك",
+  "{count} yours": "كتبك: {count}",
   "Anyone with this link can ask to join, and you approve each request. Turning it off or replacing it does the same to the WhatsApp link and the QR code.": "يمكن لأي شخص لديه هذا الرابط طلب الانضمام، وأنت توافق على كل طلب. إيقافه أو استبداله يطبَّق أيضًا على رابط WhatsApp ورمز QR.",
   "QR code": "رمز QR",
   "Put it on a screen or print it. Anyone who scans it and presses send is in the group right away, without approval.": "اعرضه على شاشة أو اطبعه. كل من يمسحه ويضغط إرسال ينضم إلى المجموعة فورًا دون موافقة.",

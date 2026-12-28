@@ -462,6 +462,7 @@ export const messages = {
   "No books shared with this group yet": "In dieser Gruppe wurden noch keine Bücher geteilt",
   "Books members own appear here automatically as soon as they join — nothing to set up book by book.": "Die Bücher der Mitglieder erscheinen hier automatisch, sobald sie beitreten. Niemand muss etwas einzeln einrichten.",
   "Your book": "Dein Buch",
+  "{count} yours": "{count} von dir",
   "Anyone with this link can ask to join, and you approve each request. Turning it off or replacing it does the same to the WhatsApp link and the QR code.": "Mit diesem Link kann jeder um Aufnahme bitten, und du nimmst jede Anfrage an oder lehnst sie ab. Wenn du ihn ausschaltest oder ersetzt, gilt das auch für den WhatsApp-Link und den QR-Code.",
   "QR code": "QR-Code",
   "Put it on a screen or print it. Anyone who scans it and presses send is in the group right away, without approval.": "Zeig ihn auf einem Bildschirm oder druck ihn aus. Wer ihn scannt und die Nachricht sendet, ist sofort in der Gruppe, ganz ohne Zustimmung.",

@@ -486,6 +486,7 @@ export const messages = {
   "No books shared with this group yet": "עדיין אין ספרים משותפים בקבוצה",
   "Books members own appear here automatically as soon as they join — nothing to set up book by book.": "הספרים של חברי הקבוצה מופיעים כאן אוטומטית ברגע שהם מצטרפים. אין צורך להגדיר כל ספר בנפרד.",
   "Your book": "ספר שלכם",
+  "{count} yours": "שלכם: {count}",
   "Anyone with this link can ask to join, and you approve each request. Turning it off or replacing it does the same to the WhatsApp link and the QR code.": "כל מי שיש לו את הקישור יכול לבקש להצטרף, וכל בקשה מחכה לאישור שלך. כיבוי או החלפה של הקישור חלים גם על קישור הוואטסאפ ועל קוד ה-QR.",
   "QR code": "קוד QR",
   "Put it on a screen or print it. Anyone who scans it and presses send is in the group right away, without approval.": "אפשר להציג אותו על מסך או להדפיס. מי שסורקים אותו ושולחים את ההודעה מצטרפים לקבוצה מיד, בלי אישור.",

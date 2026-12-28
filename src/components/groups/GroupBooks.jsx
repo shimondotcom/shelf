@@ -5,7 +5,7 @@ import BookFilterBar, { applyBookFilters, getGenres } from "@/components/BookFil
 import CheckoutModal from "@/components/CheckoutModal";
 import EmptyNote from "@/components/EmptyNote";
 import { Button } from "@/components/ui/button";
-import { t } from "@/i18n";
+import { t, tn } from "@/i18n";
 
 // Fewer books than this fit on a screen or two, so searching them would only be clutter.
 const SEARCH_FROM = 12;
@@ -33,6 +33,9 @@ export default function GroupBooks({ books, groupId, onBorrowed }) {
   const shown = applyBookFilters(lender === "all" ? named : named.filter((b) => b.ownerName === lender), { query, genre, sort })
     .sort((a, b) => a.mine - b.mine);
 
+  // Browse leaves your own books out, so say how many of these they are.
+  const mine = books.filter((b) => b.mine).length;
+
   return (
     <>
       {books.length >= SEARCH_FROM && (
@@ -46,6 +49,12 @@ export default function GroupBooks({ books, groupId, onBorrowed }) {
           genres={getGenres(books)}
           lender={lenders.length > 1 ? { value: lender, onChange: setLender, names: lenders } : null}
         />
+      )}
+
+      {mine > 0 && shown.length === books.length && (
+        <p className="text-sm text-muted-foreground mb-4">
+          {tn(books.length, "{count} book", "{count} books")} · {t("{count} yours", { count: mine })}
+        </p>
       )}
 
       {shown.length === 0 && (
