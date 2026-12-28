@@ -73,6 +73,8 @@ export const messages = {
   "Go back": "वापस जाएँ",
   "Delete book?": "किताब हटाएँ?",
   "\"{title}\" will be permanently removed from your library.": "\"{title}\" आपकी लाइब्रेरी से हमेशा के लिए हट जाएगी।",
+  "Waiting to borrow it: {names}. If you delete it, we'll let them know they can't.": "उधार लेने का इंतज़ार: {names}। अगर आप इसे हटाते हैं, तो हम उन्हें बता देंगे कि यह नहीं मिल सकती।",
+  "Couldn't delete the book. Try again in a minute.": "किताब हटाई नहीं जा सकी। एक मिनट बाद फिर कोशिश करें।",
   "Delete": "हटाएँ",
   "Available": "उपलब्ध",
   "Out on Loan": "उधार दी हुई",

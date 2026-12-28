@@ -107,6 +107,8 @@ test('removing a book someone asked for tells them no, but only if its owner kne
   await deps.doTask(owner, 'remove', { book: { id: 'b2', requests: ['r1'] } });
   assert.deepEqual(tables.lending_requests.map((r) => r.status), ['rejected', 'approved']);
   assert.deepEqual(tables.notifications.map((n) => n.recipient_email), [dana.email]);
+  assert.equal(emails.length, 1);
+  assert.equal(emails[0].to[0] || emails[0].to, dana.email);
   assert.deepEqual(tables.books.map((b) => b.id), ['b1']);
 });
 
@@ -154,4 +156,24 @@ test('the email says what to text Dewey only when WhatsApp is connected', async 
   } finally {
     delete process.env.TWILIO_ACCOUNT_SID; delete process.env.TWILIO_AUTH_TOKEN; delete tables.whatsapp_links;
   }
+});
+
+test('deleting a book on the website shows who waits, and tells them only once its owner has seen it', async () => {
+  seed();
+  const ask = (id, who, name) => ({ id, book_id: 'b2', book_title: 'Emma', owner_email: owner.email, requester_email: who.email, requester_name: name, status: 'pending', created_date: '2026-12-20' });
+  tables.lending_requests = [ask('r1', dana, 'Dana')];
+  const as = async (who, body) => (await invokeFunction('deleteBook', { book_id: 'b2', ...body }, { actorEmail: who.email })).data;
+  await assert.rejects(as(eve, { check: true }), { status: 403 });
+  await assert.rejects(as(eve, { requests: ['r1'] }), { status: 403 });
+  assert.deepEqual(await as(owner, { check: true }), { deleted: false, waiting: [{ id: 'r1', name: 'Dana' }] });
+  tables.lending_requests.push(ask('r2', eve, 'Eve'));
+  assert.equal((await as(owner, { requests: ['r1'] })).waiting.length, 2);
+  assert.equal(tables.notifications.length, 0);
+  assert.deepEqual(await as(owner, { requests: ['r1', 'r2'] }), { deleted: true });
+  assert.deepEqual(tables.notifications.map((n) => n.recipient_email), [dana.email, eve.email]);
+  assert.deepEqual(tables.books.map((b) => b.id), ['b1']);
+  // A book nobody asked for just goes.
+  seed();
+  tables.lending_requests = [];
+  assert.deepEqual(await as(owner, {}), { deleted: true });
 });

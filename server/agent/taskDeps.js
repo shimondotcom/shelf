@@ -6,7 +6,7 @@ import { connectionsOf } from '../shared/invites.js';
 import { depositsEnabled, howKnown } from '../shared/deposits.js';
 import { waiting } from '../shared/inviteOnly.js';
 import { zoneOf } from '../shared/nudges.js';
-import { roleIn, stillWaiting } from '../shared/handover.js';
+import { roleIn, stillWaiting, waitingFor } from '../shared/handover.js';
 import { BUCKET, deletePhotos, draftFolder, newPhotoPath, ownDraft, photoLink, savePhoto } from '../shared/handoverPhoto.js';
 import { smallJpeg } from './vision.js';
 
@@ -35,12 +35,6 @@ export function taskDeps(db) {
     if (status) throw Object.assign(new Error('not their book'), { status });
     if (book.status === 'checked_out') throw Object.assign(new Error('lent out'), { status: 409 });
     return book;
-  };
-
-  const waitingFor = async (user, ids) => {
-    const rows = ids.length ? await db.LendingRequest.filter({ book_id: { $in: ids }, owner_email: both(user.email), status: { $in: ['pending', 'approved'] } }, '-created_date', 200) : [];
-    const loans = rows.length ? await db.LendingHistory.filter({ book_id: { $in: ids } }, '-created_date', 500) : [];
-    return rows.filter((r) => r.status === 'pending' || stillWaiting(r, loans)).map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || '', name: publicName(r.requester_name, 'A member') }));
   };
 
   // Friends and members of their groups, with addresses. A friend added by address may have no
@@ -134,7 +128,7 @@ export function taskDeps(db) {
     },
 
     // Who asked for these books of theirs and hasn't had them yet (tasks.js, before a book goes).
-    waitingFor,
+    waitingFor: (user, ids) => waitingFor(db, user.email, ids),
 
     async openExtensions(user) {
       const rows = await liveExtensions(db, await db.ExtensionRequest.filter({ owner_email: both(user.email), status: 'pending' }, '-created_date', 50));
@@ -224,11 +218,10 @@ export function taskDeps(db) {
         }
         case 'remove': {
           await own(user, book.id);
-          const waits = await waitingFor(user, [book.id]);
           // Someone asked since the question: the yes didn't cover telling them no.
-          if (waits.some((r) => !book.requests?.includes(r.id))) throw Object.assign(new Error('someone asked for it'), { status: 409 });
-          for (const r of waits) await call('respondLendingRequest', { request_id: r.id, action: 'reject' });
-          return db.Book.delete(book.id);
+          const { deleted } = await call('deleteBook', { book_id: book.id, requests: book.requests });
+          if (!deleted) throw Object.assign(new Error('someone asked for it'), { status: 409 });
+          return {};
         }
         case 'hide':
         case 'show':
