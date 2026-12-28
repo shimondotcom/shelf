@@ -623,4 +623,9 @@ export const ZH = {
   "OK, I haven't added any of them.": "好的，我一本都没有添加。",
   "Left out: {titles}.": "没有添加：{titles}。",
   "I can't watch videos yet. Send me photos instead, one shelf at a time and close enough to read the spines, and I'll list the books.": "我还不能看视频。请改发照片，一次拍一层书架，近到能看清书脊，我会列出书单。",
+  "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.": "我没找到《{title}》的封面。发一张正面封面的照片给我，我来加上。",
+  "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.": "我没找到这些书的封面：{titles}。请把每本书的正面封面拍给我，一张照片一本书，我来加上。",
+  "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.": "我没能从那张照片里裁出封面。请只拍《{title}》的正面，封面要完整，不要反光。",
+  "✓ {title} has a cover now.": "✓《{title}》现在有封面了。",
+  "Still without one: {titles}.": "还没有封面的：{titles}。",
 };

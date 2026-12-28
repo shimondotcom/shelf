@@ -623,4 +623,9 @@ export const FR = {
   "OK, I haven't added any of them.": "D'accord, je n'en ai ajouté aucun.",
   "Left out: {titles}.": "Laissés de côté : {titles}.",
   "I can't watch videos yet. Send me photos instead, one shelf at a time and close enough to read the spines, and I'll list the books.": "Je ne peux pas encore regarder de vidéos. Envoyez-moi plutôt des photos, une étagère à la fois et d'assez près pour lire les tranches, et je ferai la liste des livres.",
+  "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.": "Je n'ai pas trouvé la couverture de {title}. Envoyez-moi une photo de l'avant du livre et je l'ajouterai.",
+  "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.": "Je n'ai pas trouvé les couvertures de {titles}. Envoyez-moi une photo de chacune, un livre par photo, et je les ajouterai.",
+  "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.": "Je n'ai pas réussi à découper la couverture sur cette photo. Envoyez-m'en une montrant seulement l'avant de {title}, en entier et sans reflets.",
+  "✓ {title} has a cover now.": "✓ {title} a maintenant une couverture.",
+  "Still without one: {titles}.": "Encore sans couverture : {titles}.",
 };

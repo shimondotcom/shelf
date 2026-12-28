@@ -623,4 +623,9 @@ export const AR = {
   "OK, I haven't added any of them.": "حسنًا، لم أضف أيًا منها.",
   "Left out: {titles}.": "استبعدت: {titles}.",
   "I can't watch videos yet. Send me photos instead, one shelf at a time and close enough to read the spines, and I'll list the books.": "لا أستطيع مشاهدة الفيديو بعد. أرسل لي صورًا بدلًا منه، رفًا واحدًا في كل مرة ومن مسافة تكفي لقراءة كعوب الكتب، وسأعد قائمة بها.",
+  "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.": "لم أجد صورة غلاف لكتاب {title}. أرسل لي صورة للغلاف الأمامي وسأضيفها.",
+  "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.": "لم أجد صور أغلفة لهذه الكتب: {titles}. أرسل لي صورة لكل غلاف أمامي، كتاب واحد في كل صورة، وسأضيفها.",
+  "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.": "لم أتمكن من قص الغلاف من تلك الصورة. أرسل لي صورة للغلاف الأمامي فقط لكتاب {title}، بحيث يظهر كاملًا ودون انعكاس للضوء.",
+  "✓ {title} has a cover now.": "✓ أصبح لكتاب {title} غلاف الآن.",
+  "Still without one: {titles}.": "ما زالت بلا غلاف: {titles}.",
 };

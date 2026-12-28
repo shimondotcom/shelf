@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { publicName } from "./shared/groups.ts";
+import { isBlankCover } from "./shared/blankCover.ts";
 import { homeShelf } from "./shared/homeShelf.ts";
 import { readersOf } from "./shared/newBooks.ts";
 
@@ -47,6 +48,7 @@ Deno.serve(async (req) => {
     // Create the book with service role so the create + read-back never trips client RLS.
     // The loan fields are set only by lending the book.
     const { id: _id, borrower_email: _be, borrower_name: _bn, due_date: _dd, checked_out_date: _cd, ...details } = bookData;
+    if (await isBlankCover(details.cover_image)) details.cover_image = undefined;
     const created = await api.asServiceRole.entities.Book.create({
       ...details,
       library_id: lib.id,

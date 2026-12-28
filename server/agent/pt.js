@@ -623,4 +623,9 @@ export const PT = {
   "OK, I haven't added any of them.": "Tudo bem, não adicionei nenhum.",
   "Left out: {titles}.": "Deixei de fora: {titles}.",
   "I can't watch videos yet. Send me photos instead, one shelf at a time and close enough to read the spines, and I'll list the books.": "Ainda não consigo assistir a vídeos. Envie fotos, uma prateleira de cada vez e perto o bastante para ler as lombadas, e eu faço a lista dos livros.",
+  "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.": "Não encontrei a capa de {title}. Me mande uma foto da frente do livro e eu adiciono.",
+  "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.": "Não encontrei as capas de {titles}. Me mande uma foto da frente de cada um, um livro por foto, e eu adiciono.",
+  "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.": "Não consegui recortar a capa dessa foto. Me mande uma só da frente de {title}, aparecendo inteira e sem reflexos.",
+  "✓ {title} has a cover now.": "✓ {title} agora tem capa.",
+  "Still without one: {titles}.": "Ainda sem capa: {titles}.",
 };

@@ -59,7 +59,7 @@ export async function POST(request) {
     });
     // No cover in the catalogue: another edition's, or the one in a photo of just this book.
     await Promise.all(results.map(async (r) => {
-      if (r.cover_image) return;
+      if (r.cover_image && !await shelfDeps.blankCover(r.cover_image)) return;
       const book = r.found ? r : r.query;
       r.cover_image = await shelfDeps.coverFor(user, book, total === 1 ? photo : null);
     }));

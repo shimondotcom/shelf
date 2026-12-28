@@ -1179,6 +1179,10 @@ export const messages = {
   "{name} already got a reminder today.": 'وصل إلى {name} تذكير اليوم بالفعل.',
   "We can't reach {name} right now, so it's best to ask them yourself.": "يتعذّر علينا الوصول إلى {name} الآن، لذا من الأفضل أن تتواصل مباشرة.",
   "You can add a photo of where the book is. The same goes for the photo, and it can only be opened through links that stop working after an hour.": "يمكنك إضافة صورة لمكان الكتاب. ينطبق الأمر نفسه على الصورة، ولا يمكن فتحها إلا عبر روابط تتوقف عن العمل بعد ساعة.",
+  "Add cover": "إضافة غلاف",
+  "Adding cover…": "جارٍ إضافة الغلاف…",
+  "Add a cover photo for {title}": "إضافة صورة غلاف لكتاب {title}",
+  "We couldn't see the cover well enough. Take the photo from straight above, with the whole front cover showing and no glare.": "لم نتمكن من رؤية الغلاف بوضوح. التقط الصورة من الأعلى مباشرة، بحيث يظهر الغلاف الأمامي كاملًا ودون انعكاس للضوء.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.

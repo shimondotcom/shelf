@@ -1179,6 +1179,10 @@ export const messages = {
   "{name} already got a reminder today.": '{name} hat heute schon eine Erinnerung bekommen.',
   "We can't reach {name} right now, so it's best to ask them yourself.": "Wir können {name} gerade nicht erreichen, frag also am besten selbst nach.",
   "You can add a photo of where the book is. The same goes for the photo, and it can only be opened through links that stop working after an hour.": "Du kannst ein Foto davon hinzufügen, wo das Buch liegt. Für das Foto gilt dasselbe, und es lässt sich nur über Links öffnen, die nach einer Stunde ablaufen.",
+  "Add cover": "Cover hinzufügen",
+  "Adding cover…": "Cover wird hinzugefügt…",
+  "Add a cover photo for {title}": "Coverfoto für {title} hinzufügen",
+  "We couldn't see the cover well enough. Take the photo from straight above, with the whole front cover showing and no glare.": "Wir konnten das Cover nicht gut genug erkennen. Fotografiere es gerade von oben, mit der ganzen Vorderseite im Bild und ohne Spiegelungen.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.

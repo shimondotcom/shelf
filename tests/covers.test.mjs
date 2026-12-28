@@ -104,3 +104,124 @@ test("the photo of a book they're reading is its cover, unless it already has on
     assert.equal(saved.cover_image || undefined, expected || cover_image || undefined);
   }
 });
+
+// --- Asking for the covers no catalogue has (coverAsk.js) ---
+
+const { addCover } = await import('../server/agent/coverAsk.js');
+const { isBlankCover, looksBlank } = await import('../server/shared/blankCover.js');
+
+// Dewey with a shelf that remembers, for several messages in a row.
+function asking({ found = {}, cut = 'https://x/cut.jpg', shelf = [] } = {}) {
+  let state = { lang: 'en' };
+  let photo = [];
+  let clock = new Date('2026-12-28T10:00:00Z');
+  const set = [], cuts = [];
+  const deps = {
+    now: () => clock,
+    identify: async () => ({ books: photo.map((b) => ({ confidence: 'high', author: '', ...b })), unreadable_count: 0, image: { data: 'full' } }),
+    lookup: async (qs) => qs.map((q) => (found[q.title] ? { found: true, title: q.title, matches: [], ...found[q.title] } : { found: false })),
+    addBooks: async (_u, books) => { const added = books.map((b) => ({ ...b, id: `b${shelf.length + 1}`, x: shelf.push({ id: `b${shelf.length + 1}`, title: b.title, author: b.author || '', cover_image: b.cover_image || '' }) })); return { added, failed: [] }; },
+    existingBooks: async () => shelf,
+    loadState: async () => state,
+    saveState: async (_u, s) => { state = structuredClone(s); },
+    shelfUrl: () => '',
+    coverFor: async () => '',
+    photoCover: async (_u, image) => { cuts.push(image.data); return cut; },
+    setCover: async (id, url) => { set.push([id, url]); shelf.find((b) => b.id === id).cover_image = url; },
+    blankCover: async (url) => url === 'https://x/blank.jpg',
+  };
+  return {
+    deps, set, cuts, shelf, state: () => state, later: (hours) => { clock = new Date(+clock + hours * 3600000); },
+    photo: async (books, text = '') => { photo = books; return (await handleMessage({ user, text, images: [{ data: 'x' }] }, deps)).replies; },
+    say: async (text) => (await handleMessage({ user, text }, deps)).replies,
+  };
+}
+const book = (title, author) => ({ title, author });
+const CHOSSON = book('The Chosson & Kallah Handbook', 'Aaron Goldschmidt');
+const WALDEN = book('Walden', 'Henry Thoreau');
+
+test('a book without a cover: he asks once, in the same message, and the photo becomes its cover', async () => {
+  const d = asking({ found: { [CHOSSON.title]: { author: CHOSSON.author, cover_image: 'https://x/blank.jpg' }, Walden: { author: 'Henry Thoreau', cover_image: 'https://x/real.jpg' } } });
+  const [first, ...more] = await d.photo([CHOSSON, WALDEN]);
+  assert.equal(more.length, 0);
+  assert.match(first, /✓ Added 2 books/);
+  assert.match(first, /I couldn't find a cover for The Chosson & Kallah Handbook\. Send me a photo of the front and I'll add it\.$/);
+  // Read a little differently from the cover, it's still that book and not a new one.
+  assert.deepEqual(await d.photo([book('Chosson and Kallah Handbook', 'A. Goldschmidt')]), ['✓ The Chosson & Kallah Handbook has a cover now.']);
+  assert.deepEqual([d.set, d.cuts, d.shelf.length, d.state().cover_ask], [[['b1', 'https://x/cut.jpg']], ['full'], 2, null]);
+});
+
+test('several without covers are one request, answered one photo at a time', async () => {
+  const d = asking();
+  const [ask] = await d.photo([CHOSSON, WALDEN]);
+  assert.match(ask, /I couldn't find covers for The Chosson & Kallah Handbook, Walden\. Send me a photo of each front, one book at a time/);
+  assert.deepEqual(await d.photo([WALDEN]), ['✓ Walden has a cover now. Still without one: The Chosson & Kallah Handbook.']);
+  d.later(48);
+  assert.deepEqual(await d.photo([CHOSSON]), ['✓ The Chosson & Kallah Handbook has a cover now.']);
+});
+
+test('another book is added as usual, and a cover that has one is left alone', async () => {
+  const d = asking({ found: { Walden: { author: 'Henry Thoreau', cover_image: 'https://x/real.jpg' } } });
+  await d.photo([CHOSSON, book('Dreams', 'Ana Levi')]);
+  assert.match((await d.photo([WALDEN]))[0], /^✓ Added Walden/);
+  assert.deepEqual(d.set, []);
+  d.shelf[0].cover_image = 'https://x/from-the-website.jpg';
+  await d.photo([CHOSSON]);
+  assert.deepEqual([d.set, d.shelf.length], [[], 3]);
+});
+
+test('right after he asked: a cover he cannot read, or one in other letters, is that book', async () => {
+  for (const seen of [[], [book('ספר החתן והכלה', 'אהרן גולדשמידט')]]) {
+    const d = asking();
+    await d.photo([CHOSSON]);
+    assert.match((await d.photo(seen))[0], /has a cover now/);
+    assert.equal(d.shelf.length, 1);
+    const late = asking();
+    await late.photo([CHOSSON]);
+    late.later(5);
+    await late.photo(seen);
+    assert.deepEqual(late.set, []);
+  }
+});
+
+test('a photo he cannot cut gets one clear request, and a no ends it', async () => {
+  const d = asking({ cut: '' });
+  await d.photo([CHOSSON]);
+  assert.match((await d.photo([CHOSSON]))[0], /^I couldn't cut the cover out of that photo\. Send me one of just the front of The Chosson & Kallah Handbook/);
+  assert.deepEqual(await d.say('no'), ['No problem!']);
+  assert.equal(d.state().cover_ask, null);
+});
+
+test('he does not ask on top of another question', async () => {
+  const d = asking({ found: { Dreams: { author: 'Ana Levi' } } });
+  const replies = await d.photo([CHOSSON, { ...book('Dreams', 'Ana Levi'), confidence: 'low' }]);
+  assert.doesNotMatch(JSON.stringify(replies), /couldn't find a cover/);
+  assert.match((await d.say('yes')).at(-1), /I couldn't find covers for The Chosson & Kallah Handbook, Dreams/);
+});
+
+test('the catalogue\'s "cover not available" picture is no cover', async () => {
+  // Drawn after the real one: grey, a white square and a grey book in it.
+  const blank = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="348" height="521"><defs><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#e8e8e8"/><stop offset=".7" stop-color="#d6d6d6"/><stop offset=".85" stop-color="#bababa"/><stop offset="1" stop-color="#a8a8a8"/></linearGradient></defs><rect width="348" height="521" fill="url(#g)"/><rect x="18" y="137" width="318" height="325" rx="14" fill="#fff"/><path d="M108 226 230 192 246 230V400L230 418 108 386Z" fill="#cacaca"/><path d="M68 35H286V58H68ZM58 78H298V100H58Z" fill="#c4c4c4"/></svg>`)).jpeg().toBuffer();
+  assert.equal(await looksBlank(blank), true);
+  const plain = await sharp({ create: { width: 300, height: 450, channels: 3, background: '#f4f4f4' } }).jpeg().toBuffer();
+  assert.equal(await looksBlank(plain), false);
+  assert.equal(await looksBlank(await photo()), false);
+  const calls = [];
+  const get = async (url) => { calls.push(url); if (url.endsWith('down.jpg')) throw new Error('down'); return new Response(blank); };
+  const at = 'https://images.isbndb.com/covers/';
+  assert.deepEqual([await isBlankCover(`${at}1.jpg`, get), await isBlankCover(`${at}1.jpg`, get), await isBlankCover(`${at}down.jpg`, get)], [true, true, false]);
+  assert.deepEqual([await isBlankCover('https://x/1.jpg', get), await isBlankCover('', get)], [false, false]);
+  assert.equal(calls.length, 2);
+});
+
+test('the website adds a cover only to your own book, and only when it has none', async () => {
+  const books = { mine: { id: 'mine', owner_email: 'D@x.com' }, theirs: { id: 'theirs', owner_email: 'e@x.com' }, has: { id: 'has', owner_email: 'd@x.com', cover_image: 'https://x/real.jpg' } };
+  const set = [];
+  const add = (book_id, cut = 'https://x/cut.jpg') => addCover(user, { book_id, photo: 'p' }, { book: async (id) => books[id], photoCover: async () => cut, setCover: async (...a) => set.push(a) });
+  assert.deepEqual(await add('mine'), { cover_image: 'https://x/cut.jpg' });
+  assert.equal((await add('theirs')).status, 404);
+  assert.equal((await add({ $ne: '' })).status, 404);
+  assert.equal((await add('mine', '')).status, 422);
+  assert.deepEqual(await add('has'), { cover_image: 'https://x/real.jpg' });
+  assert.deepEqual(set, [['mine', 'https://x/cut.jpg']]);
+});

@@ -1179,6 +1179,10 @@ export const messages = {
   "{name} already got a reminder today.": '{name} 今天已经收到过提醒了。',
   "We can't reach {name} right now, so it's best to ask them yourself.": "我们现在联系不上 {name}，最好你自己问一下。",
   "You can add a photo of where the book is. The same goes for the photo, and it can only be opened through links that stop working after an hour.": "你可以添加一张书所在位置的照片。照片也按同样的方式处理，并且只能通过一小时后失效的链接打开。",
+  "Add cover": "添加封面",
+  "Adding cover…": "正在添加封面…",
+  "Add a cover photo for {title}": "为《{title}》添加封面照片",
+  "We couldn't see the cover well enough. Take the photo from straight above, with the whole front cover showing and no glare.": "封面看不清楚。请从正上方拍摄，拍到完整的正面封面，避免反光。",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.

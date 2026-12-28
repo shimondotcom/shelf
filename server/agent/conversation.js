@@ -20,6 +20,8 @@
 //   cropCover(image, box, user)     -> optional; public URL of that book cut out of the photo
 //   coverFor(user, book, image)     -> optional; a cover for a book without one, or '' (covers.js). image: only a photo of just that book
 //   setCover(id, url)               -> optional; saves it for a book on their shelf
+//   photoCover(user, image)         -> optional; the front cover cut out of a photo of one book, or ''; he asks for one when there's none (coverAsk.js)
+//   blankCover(url)                 -> optional; is it the catalogue's "cover not available" picture
 //   updateBook(id, details, user)   -> optional; fill in a needs_isbn book
 //   fixBook(id, details)            -> optional; it was really another book (shelfPhoto.js)
 //   existingBooks(user)             -> optional; [{ id, title, author, isbn, needs_isbn }] already on their shelf
@@ -47,7 +49,7 @@ import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { readAnswer } from '../shared/requestAnswers.js';
 import { NO, TASKS, takeBack, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
 import { readTakeBack } from './takeBack.js';
-import { answerShelf, changeAdded, handleShelfPhoto, shelfAfter, shelfAnswer } from './shelfPhoto.js';
+import { answerShelf, changeAdded, handleShelfPhoto, shelfAfter, shelfAnswer, waitingShelf } from './shelfPhoto.js';
 import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, isSpot, nothingToHandOver, readHand, remindPickup, saysAll, spotPhoto, startHandover, wantsSpot } from './handover.js';
 import { answerKnow, handleKnowButton, knowButton, readKnow } from './know.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
@@ -68,6 +70,7 @@ import { answerForget, askForget, readForget } from './memory.js';
 import { longBreak, noteTurn, readQuote, talkSoFar } from './talk.js';
 import { forAdults, saysAdult, saysUnderage, sorryAdult } from './age.js';
 import { isAdult, notHere } from './persona.js';
+import { askForCovers, handleCoverPhoto, waitingCovers } from './coverAsk.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
 // Shared share of two [l, t, r, b] boxes, relative to the smaller one.
@@ -277,6 +280,8 @@ function addLine(replies, line) {
   return [...replies.slice(0, -1), typeof last === 'string' ? `${last}\n\n${line}` : { ...last, text: `${last.text}\n\n${line}` }];
 }
 
+const asksSomething = (last) => typeof last === 'object' && !!last?.template || /[?？؟]\s*$/.test(typeof last === 'string' ? last : last?.text || '');
+
 // New books the weekly message couldn't tell them about go under an answer that leaves room for
 // it: not a question, a complaint, a secret or a message with buttons. Else the next answer.
 const NO_ROOM = ['shelf_photo', 'complaint', 'expected', 'adult', 'forget', 'forgot', 'link', 'error'];
@@ -384,7 +389,7 @@ export async function handlePhoto(user, images, deps, state) {
   const only = found.length === 1 && images.length === 1 && !unreadable ? prepared[0] : null;
   const covered = [];
   if (deps.coverFor) {
-    await Promise.all([...sure, ...homemade].filter((b) => !b.cover_image).map(async (b) => { b.cover_image = await deps.coverFor(user, b, only) || undefined; }));
+    await Promise.all([...sure, ...homemade].map(async (b) => { if (!b.cover_image || await deps.blankCover?.(b.cover_image)) b.cover_image = await deps.coverFor(user, b, only) || undefined; }));
     const mine = only && dupes.length ? findOnShelf(dupes[0], existing) : null;
     if (mine && !mine.cover_image && deps.setCover) {
       const url = await deps.coverFor(user, mine, only);
@@ -680,7 +685,10 @@ function readHandAnswer(said, location, hand, spoke) {
   return answer && { ...answer, lang: known && (answer.yes || answer.no) ? known.lang : null };
 }
 
-export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '', quote = null, location = null, video = false, next = null }, deps) {
+export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '', quote = null, location = null, video = false, next = null }, given) {
+  // Every book this message adds, whichever way, to ask for the covers that are missing (coverAsk.js).
+  const newBooks = [];
+  const deps = given.addBooks ? { ...given, addBooks: async (...a) => { const r = await given.addBooks(...a); newBooks.push(...r.added); return r; } } : given;
   const state = (await deps.loadState(who)) || {};
   // Someone who said they're under 18 (age.js). Nothing they write or send is read any further, or kept.
   const minor = state.underage || (!images.length && !audio && saysUnderage(text, { inBook: !!state.reading?.id }));
@@ -755,6 +763,9 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       const user = { ...who, lang: (answer || change).fixes?.length ? spoke : known?.lang || chooseLang(said, state, who) };
       const r = answer ? await answerShelf(user, answer, deps, state) : await changeAdded(user, change, deps, state);
       if (r) {
+        const covers = askForCovers(user, newBooks, deps, r.state, !!waitingShelf(r.state, now(deps)));
+        r.state = covers.state;
+        if (covers.line) r.replies = addLine(r.replies, covers.line);
         r.state = noteTurn({ ...r.state, lang: user.lang }, written, r.kind, now(deps));
         await deps.saveState(who, { ...r.state, updated_at: (deps.now?.() || new Date()).toISOString() });
         if (deps.record) {
@@ -890,6 +901,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   }
   state.last_added = recent && !images.length ? { ...state.last_added, later: true } : null;
   if (lendAsk && (lendTitle || known) && !doing && !command && NO.test(said)) doing = () => ({ kind: 'offer_no', state, replies: [say(lang, 'No problem!')] });
+  // "No", right after he asked for a photo of a cover.
+  const coverAsk = waitingCovers(state, now(deps));
+  if (coverAsk) state.cover_ask = { ...coverAsk, last: false };
+  if (coverAsk?.last && !images.length && !doing && !command && !onTask && !onReading && !state.pending?.length && NO.test(said)) doing = () => ({ kind: 'offer_no', state: { ...state, cover_ask: null }, replies: [say(lang, 'No problem!')] });
   let unclearRemove = null;
   // "Remove Sapiens" is a book, unless a friend has that name.
   if (command?.type === 'remove' && deps.doTask) {
@@ -1070,12 +1085,19 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       if (images.length !== 1 || forShelf || isbnAsk || !deps.keepPhoto || !deps.openHandovers) return null;
       const open = await deps.openHandovers(user);
       if (!open.some((h) => h.role === 'lender')) return null;
-      const seen = await deps.identify(images[0]);
+      const seen = await seeing.identify(images[0]);
       seeing = { ...deps, identify: async () => seen };
       return isSpot(seen, said, open) ? spotPhoto(user, seen.image || images[0], said, null, open, deps, next).catch((e) => { console.error('agent spot', e.message); return null; }) : null;
     };
+    // The front cover he asked for.
+    const handleCover = async () => {
+      if (images.length !== 1 || !coverAsk || isbnAsk || /\d/.test(said) || !deps.photoCover) return null;
+      const seen = await deps.identify(images[0]);
+      seeing = { ...deps, identify: async () => seen };
+      return handleCoverPhoto(user, images[0], seen, deps, next);
+    };
     out = quota.ok
-      ? await handleSpot() || await handleImages(user, images, said, seeing, next, lastRead, isbnAsk)
+      ? await handleCover() || await handleSpot() || await handleImages(user, images, said, seeing, next, lastRead, isbnAsk)
       : { state, replies: [scanLimitReply(user, quota.limit)] };
   }
   else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);
@@ -1107,9 +1129,11 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const added = !!out.added;
   if (lendAsk && !out.state.lend_ask) out.state.lend_ask = stillAsking(lendAsk, kind, now(deps));
   const answer = out.replies;
+  const covers = askForCovers(user, newBooks, deps, out.state, !!out.state.pending?.length || !!out.state.isbn_ask || (!!images.length && !!out.state.unread_photo) || asksSomething(out.replies.at(-1)));
+  out = { ...out, state: covers.state, ...(covers.line && { replies: addLine(out.replies, covers.line) }) };
   // One tip at most, in the same message, and only while they're getting started.
   const starting = (out.owned ?? 0) <= FEW_BOOKS;
-  if (out.added && starting && !out.state.pending?.length) {
+  if (out.added && starting && !out.state.pending?.length && !covers.line) {
     const nudge = await inviteNudge(user, deps, out.state).catch((e) => { console.error('agent inviteNudge', e.message); return null; });
     if (out.state.more_tip && !images.length) out = { ...out, state: { ...out.state, more_tip: false }, replies: addLine(out.replies, say(lang, 'Got more? Send me one photo of up to 10, covers or backs.')) };
     else if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };

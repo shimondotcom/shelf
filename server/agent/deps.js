@@ -29,6 +29,7 @@ import { learnRow, scrub } from './learn.js';
 import { REMEMBERED } from './memory.js';
 import { forgetMissed, missedNews } from '../shared/newBooks.js';
 import { ownPlace, saveArea } from '../shared/area.js';
+import { isBlankCover } from '../shared/blankCover.js';
 import { homeShelf } from '../shared/homeShelf.js';
 import { currencyFor, depositsEnabled, howKnown, money } from '../shared/deposits.js';
 
@@ -126,15 +127,22 @@ export const shelfDeps = {
   // cover from their photo of it (`image`, only when it shows this one book). '' when neither.
   async coverFor(user, book, image) {
     try {
-      const found = await findCover(user, book, shelfDeps.lookup);
-      if (found || !image) return found;
-      const jpeg = await frontCover(image.data);
-      return jpeg ? await savePicture(user, jpeg) : '';
+      const found = await findCover(user, book, shelfDeps.lookup, isBlankCover);
+      return found || !image ? found : await shelfDeps.photoCover(user, image);
     } catch (e) {
       console.error('agent coverFor', e.message);
       return '';
     }
   },
+
+  // Only the front cover in this photo, cut out and saved, or '' when it can't be.
+  async photoCover(user, image) {
+    const jpeg = await frontCover(image.data);
+    return jpeg ? savePicture(user, jpeg) : '';
+  },
+
+  // The catalogue's "Book cover not available" picture.
+  blankCover: (url) => isBlankCover(url),
 
   setCover: (id, cover_image) => db.Book.update(id, { cover_image }),
 
@@ -150,6 +158,7 @@ export const shelfDeps = {
   // A book added from its photo alone, now matched in the catalogue: fill it in.
   async updateBook(id, b) {
     const data = toBookData(null, b);
+    if (await isBlankCover(data.cover_image)) delete data.cover_image;
     delete data.library_id; delete data.status; delete data.qr_code_id; delete data.added_via;
     for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];
     await db.Book.update(id, { ...data, needs_isbn: false });
@@ -158,6 +167,7 @@ export const shelfDeps = {
   // A book on their shelf that was read wrong: what was found for the wrong one goes too.
   async fixBook(id, b) {
     const { library_id: _l, status: _s, qr_code_id: _q, added_via: _a, ...data } = toBookData(null, b);
+    if (await isBlankCover(data.cover_image)) data.cover_image = undefined;
     for (const k of Object.keys(data)) if (data[k] === undefined) data[k] = null;
     await db.Book.update(id, { ...data, needs_isbn: !!b.needs_isbn });
   },
@@ -280,8 +290,15 @@ export const shelfDeps = {
     for (let i = 0; i < books.length; i += 5) {
       const some = books.slice(i, i + 5);
       const saved = await Promise.all(some.map((b) => invokeFunction('createBook', { bookData: toBookData(lib.id, b), allowDuplicate: true, notifyFriends }, { actorEmail: user.email })
-        .then(({ data }) => data?.book?.id).catch((e) => { console.error('agent addBooks', b.title, e.message); return null; })));
-      some.forEach((b, j) => (saved[j] ? added.push({ ...b, id: saved[j] }) : failed.push(b)));
+        .then(({ data }) => data?.book).catch((e) => { console.error('agent addBooks', b.title, e.message); return null; })));
+      // createBook leaves out the "cover not available" picture; another edition may have a real one.
+      const covers = await Promise.all(some.map(async (b, j) => {
+        if (!saved[j]?.id || saved[j].cover_image || !b.cover_image) return saved[j]?.cover_image;
+        const url = await shelfDeps.coverFor(user, b, null);
+        if (url) await db.Book.update(saved[j].id, { cover_image: url }).catch((e) => console.error('agent addBooks cover', e.message));
+        return url;
+      }));
+      some.forEach((b, j) => (saved[j]?.id ? added.push({ ...b, id: saved[j].id, cover_image: covers[j] || undefined }) : failed.push(b)));
     }
     return { added, failed };
   },
