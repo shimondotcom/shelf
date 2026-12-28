@@ -392,6 +392,7 @@ export const AR = {
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "المجموعة في بدايتها. اكتب لي عنوان كتاب واحد يمكنك إعارته وساعدها على النمو.",
   "Text me the title of one book you'd lend and get the group started.": "اكتب لي عنوان كتاب واحد يمكنك إعارته لتبدأ المجموعة.",
   "Tap one to ask for it. The link is just for you.": "اضغط على كتاب لطلبه. هذا الرابط لك وحدك.",
+  "Next time, a photo of the books is easiest: then I can check each one.": "في المرة القادمة، صورة للكتب هي الأسهل: هكذا أستطيع التحقق من كل كتاب.",
   "Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines (in beta).": "هل لديك المزيد؟ أرسل لي صورة واحدة: حتى 10 كتب من الأمام أو من الخلف، أو رفًا كاملًا تظهر كعوبه (تجريبي).",
   "If you have your own copy to lend, text \"add\" and the title.": "إن كانت لديك نسختك الخاصة للإعارة، فاكتب \"أضف\" ثم العنوان.",
   "Send me one photo of 5 of your books and help the group grow.": "أرسل لي صورة واحدة لخمسة من كتبك وساعد المجموعة على النمو.",

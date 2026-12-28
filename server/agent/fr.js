@@ -392,6 +392,7 @@ export const FR = {
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "Le groupe débute à peine. Écrivez-moi le titre d'un livre que vous prêteriez et aidez-le à grandir.",
   "Text me the title of one book you'd lend and get the group started.": "Écrivez-moi le titre d'un livre que vous prêteriez et lancez le groupe.",
   "Tap one to ask for it. The link is just for you.": "Touchez un livre pour le demander. Ce lien est réservé à vous.",
+  "Next time, a photo of the books is easiest: then I can check each one.": "La prochaine fois, le plus simple est une photo des livres : je peux alors vérifier chacun.",
   "Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines (in beta).": "Vous en avez d'autres ? Envoyez-moi une photo : 10 livres maximum, côté couverture ou dos, ou une étagère entière, tranches visibles (en bêta).",
   "If you have your own copy to lend, text \"add\" and the title.": "Si vous avez votre propre exemplaire à prêter, écrivez « ajouter » et le titre.",
   "Send me one photo of 5 of your books and help the group grow.": "Envoyez-moi une photo de 5 de vos livres et aidez le groupe à grandir.",

@@ -392,6 +392,7 @@ export const HE = {
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "הקבוצה רק בתחילת הדרך. כתבו לי שם של ספר אחד שתשמחו להשאיל, ועזרו לה לגדול.",
   "Text me the title of one book you'd lend and get the group started.": "כתבו לי שם של ספר אחד שתשמחו להשאיל, והקבוצה יוצאת לדרך.",
   "Tap one to ask for it. The link is just for you.": "לחצו על ספר כדי לבקש אותו. הקישור רק בשבילכם.",
+  "Next time, a photo of the books is easiest: then I can check each one.": "בפעם הבאה, הכי קל לשלוח תמונה של הספרים: ככה אוכל לבדוק כל אחד.",
   "Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines (in beta).": "יש עוד? שלחו לי תמונה אחת: עד 10 ספרים מקדימה או מאחור, או מדף שלם לפי השדרות (בטא).",
   "If you have your own copy to lend, text \"add\" and the title.": "אם יש לכם עותק משלכם להשאלה, כתבו \"להוסיף\" ואת שם הספר.",
   "Send me one photo of 5 of your books and help the group grow.": "שלחו לי תמונה אחת של 5 ספרים שלכם, ועזרו לקבוצה לגדול.",
