@@ -87,5 +87,5 @@ export async function handleAdd(user, books, deps, state, { alone = false } = {}
   const owned = existing.length + added.length;
   if (added.length && !pending.length) parts[0] += ` ${shelfCount(lang, owned)}`;
   if (tip && pending.length) parts.push(listTip(lang));
-  return { kind: 'add_book', list_tip: tip && !pending.length, state: { ...state, ...(tip && pending.length && saidListTip(deps)), pending, recent_dupes: [], last_added: justAdded(added, deps) }, replies: compose([parts.join('\n')], pending, lang), added: added.length, owned };
+  return { kind: 'add_book', list_tip: tip && !pending.length, photo_tip: tip && !!pending.length, state: { ...state, ...(tip && pending.length && saidListTip(deps)), pending, recent_dupes: [], last_added: justAdded(added, deps) }, replies: compose([parts.join('\n')], pending, lang), added: added.length, owned };
 }

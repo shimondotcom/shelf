@@ -16,6 +16,7 @@ function chat({ intents = {}, theirs = ['Shared'], lang = 'en', asked = true } =
   const shelf = [];
   const seen = [];
   const searched = [];
+  const pictures = []; // sent with an answer
   let state = { lang, updated_at: '2026-12-20T10:00:00Z', ...(asked && askingTitle()) };
   const deps = {
     lookup: async (qs) => qs.map((q) => {
@@ -32,7 +33,12 @@ function chat({ intents = {}, theirs = ['Shared'], lang = 'en', asked = true } =
     loadState: async () => state, saveState: async (_u, s) => { state = s; },
   };
   const user = { id: 'u', email: 'noa@example.com' };
-  return { shelf, seen, searched, deps, state: () => state, say: async (text, extra) => (await handleMessage({ user, text, ...extra }, deps)).replies[0] };
+  const say = async (text, extra) => {
+    const [r] = (await handleMessage({ user, text, ...extra }, deps)).replies;
+    if (r?.image) pictures.push(r.image);
+    return r?.text ?? r;
+  };
+  return { shelf, seen, searched, pictures, deps, state: () => state, say };
 }
 
 test('a title on its own is added, once, with one tip', async () => {
@@ -46,6 +52,34 @@ test('a title on its own is added, once, with one tip', async () => {
   assert.doesNotMatch(second, /Got more/);
   assert.equal(await c.say('dune'), 'Dune is already on your shelf.');
   assert.equal(c.shelf.length, 2);
+});
+
+test('the first message that asks for a photo brings the picture of the three ways, once', async () => {
+  const books = { intent: 'add_book', books: [{ title: 'Piranesi', author: '' }, { title: 'Dune', author: '' }] };
+  const c = chat({ intents: { 'add Piranesi and Dune': books } });
+  await c.say('thanks!');
+  assert.deepEqual(c.pictures, []);
+  await c.say('Dune');
+  assert.deepEqual(c.pictures, ['https://shelf.is/dewey/photo-ways.jpg']);
+  await c.say('Piranesi');
+  assert.match(await c.say('add Piranesi and Dune'), /a photo of the books is easiest/);
+  assert.equal(c.pictures.length, 1, 'the same picture never comes twice by itself');
+  await c.say('lend');
+  assert.equal(c.pictures.length, 2, 'unless they ask');
+
+  const list = chat({ intents: { 'add Piranesi and Dune': books } });
+  await list.say('add Piranesi and Dune');
+  assert.equal(list.pictures.length, 1, 'also for someone who starts with a list');
+  const asked = chat();
+  await asked.say('lend');
+  await asked.say('Dune');
+  assert.equal(asked.pictures.length, 1, 'they had it from "lend"');
+
+  const v = chat();
+  v.deps.transcribe = async () => 'Dune';
+  const { replies } = await handleMessage({ user: { id: 'u', email: 'noa@example.com' }, text: '', audio: { data: 'x' } }, v.deps);
+  assert.equal(replies.length, 1, 'one message, also after a voice note');
+  assert.match(replies[0].text, /^\(Heard: "Dune"\)\n\n✓ Added Dune/);
 });
 
 test('while they wait for a book, he asks for one of theirs, once, and only people with none', async () => {
@@ -114,7 +148,7 @@ test('"add Dune to my shelf" works any time, and without a title he says how', a
   const r = await c.say('add Dune to my shelf');
   assert.match(r, /^✓ Added Dune\./);
   assert.doesNotMatch(r, /Got more/);
-  assert.match((await c.say('i want to add my books')).text, /^Send me a photo of your books/);
+  assert.match(await c.say('i want to add my books'), /^Send me a photo of your books/);
 });
 
 test('a title in another language keeps the language of the chat', async () => {

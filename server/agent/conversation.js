@@ -647,6 +647,13 @@ export const PHOTO_EXAMPLE = `${process.env.APP_URL || 'https://shelf.is'}/dewey
 // The three photos he can read, side by side: covers, barcodes on the backs, and a shelf.
 const PHOTO_WAYS = PHOTO_EXAMPLE.replace('photo-example', 'photo-ways');
 const lendTip = (lang) => ({ text: lendText(lang), image: PHOTO_WAYS });
+// The first time he asks someone for a photo, that picture comes with it, once (Shimon, December
+// 2026). WhatsApp then keeps it among the photos of the chat. It takes at most 1,024 characters.
+function showWays(out) {
+  const last = out.replies.at(-1);
+  if (out.state.ways_shown || typeof last !== 'string' || last.length > 1000) return out;
+  return { ...out, state: { ...out.state, ways_shown: true }, replies: [...out.replies.slice(0, -1), { text: last, image: PHOTO_WAYS }] };
+}
 const lendText = (lang) => say(lang, "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase (up to about 30), spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.");
 
 // "Find a book": ask what they want, with a few books they could borrow right now.
@@ -1041,7 +1048,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (c?.intent === 'add_book') {
       const books = c.books?.length ? c.books : [{ title: c.title, author: c.author }];
       found.doing = async () => (books.some((b) => b.title?.trim()) ? handleAdd(user, books, deps, state, { alone: lendBare })
-        : { kind: 'lend', state: { ...state, picked_lend: true }, replies: [lendTip(lang)] });
+        : { kind: 'lend', state: { ...state, picked_lend: true, ways_shown: true }, replies: [lendTip(lang)] });
     }
     else if (deps.doTask && c?.intent === 'remind' && deps.remindPickup) found.doing = async () => await remindPickup(user, { title: c.title || '', person: c.person || '' }, words, deps, state)
       || startTask(user, { kind: 'remind', title: c.title || '', person: c.person || '', until: '', days: 0 }, deps, state);
@@ -1129,7 +1136,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (complaint && !onTask && !doing && rejectsGuess(user, state)) out = rejectsGuess(user, state);
   else if (complaint && !onTask && !doing) out = expecting ? noteExpected(user, state) : askExpected(user, { ...state, reading: lastRead });
   else if (choice === 'dewey:find') out = await findIntro(user, deps, { ...state, offer: null, picked_find: true });
-  else if (choice === 'dewey:lend') out = { state: { ...state, offer: null, picked_lend: true }, replies: [lendTip(lang)] };
+  else if (choice === 'dewey:lend') out = { state: { ...state, offer: null, picked_lend: true, ways_shown: true }, replies: [lendTip(lang)] };
   else if (onTask) out = await answerTask(user, onTask, deps, { ...state, task });
   else if (onReading) out = await handleReading(user, onReading, deps, state, lastRead);
   else if (doing) out = await doing();
@@ -1197,10 +1204,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (covers.line) await deps.coversAsked?.(covers.asked);
   // One tip at most, in the same message, and only while they're getting started.
   const starting = (out.owned ?? 0) <= FEW_BOOKS;
-  if (out.list_tip && !covers.line) out = { ...out, state: { ...out.state, ...saidListTip(deps) }, replies: addLine(out.replies, listTip(lang)) };
+  if (out.list_tip && !covers.line) out = { ...out, photo_tip: true, state: { ...out.state, ...saidListTip(deps) }, replies: addLine(out.replies, listTip(lang)) };
   else if (out.added && starting && !out.state.pending?.length && !covers.line) {
     const nudge = await inviteNudge(user, deps, out.state).catch((e) => { console.error('agent inviteNudge', e.message); return null; });
-    if (out.state.more_tip && !images.length) out = { ...out, state: { ...out.state, more_tip: false }, replies: addLine(out.replies, say(lang, 'Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines (in beta).')) };
+    if (out.state.more_tip && !images.length) out = { ...out, photo_tip: true, state: { ...out.state, more_tip: false }, replies: addLine(out.replies, say(lang, 'Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines (in beta).')) };
     else if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };
     else if (out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: addLine(out.replies, offerFind(lang)) };
   }
@@ -1224,6 +1231,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     out = await afterPhoto(user, out, deps, now(deps));
     if (out.ask) out.replies = addLine(out.replies, out.ask);
   }
+  if (out.photo_tip) out = showWays(out);
   out.state = noteTurn(out.state, out.words ?? written, kind, deps.now?.().getTime());
   await deps.saveState(user, { ...out.state, updated_at: (deps.now?.() || new Date()).toISOString() });
   if (deps.record && kind !== 'forgot') {
@@ -1236,5 +1244,6 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (!heard) return { replies: out.replies };
   const [first, ...more] = out.replies;
   const prefix = say(lang, '(Heard: "{heard}")', { heard });
+  if (first?.image && first.text && first.text.length + prefix.length < 1000) return { replies: [{ ...first, text: `${prefix}\n\n${first.text}` }, ...more] };
   return { replies: [typeof first === 'string' ? `${prefix}\n\n${first}` : prefix, ...(typeof first === 'string' ? [] : [first]), ...more] };
 }
