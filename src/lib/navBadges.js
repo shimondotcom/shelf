@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { api } from "@/api/client";
 import { daysUntilDue } from "@/lib/loanDates";
-import { isUnread, openRequests } from "@/lib/openRequests";
+import { openRequests } from "@/lib/openRequests";
 import { getBorrowed, getConnections } from "@/lib/preload";
 import { mayShow, shelfEmails } from "@/lib/sharedShelf";
 import { t, tn } from "@/i18n";
@@ -10,7 +10,7 @@ import { t, tn } from "@/i18n";
 // bar and phone header). AppShell loads them; pages update them as things change.
 //   requests: borrow requests that still need you (openRequests.js), null until known
 //   lateLent, lateBorrowed: loans past their due date, yours to others and theirs to you
-//   unread:  unread notifications, besides what is open in Lending
+//   unread:  notifications since they last opened the bell
 //   friends: number of friends, null until known
 let state = { requests: null, lateLent: 0, lateBorrowed: 0, unread: 0, friends: null };
 const listeners = new Set();
@@ -59,8 +59,35 @@ export const overdueText = (badges) => overdueCount(badges) > 0 && tn(overdueCou
 // What still needs you in Lending: open borrow requests and late loans.
 const openCount = (badges) => (badges.requests?.length || 0) + overdueCount(badges);
 
-// The number on the bell.
-export const bellCount = (badges) => badges.unread + openCount(badges);
+// The number on the bell: only what's new. What still needs them is listed under it, and counted
+// on Lending, so opening the bell always clears its number.
+export const bellCount = (badges) => badges.unread;
+
+// A count that started before the bell was opened, or while that is still being saved, would bring
+// the old number back, so it's left out.
+let looks = 0;
+let saving = 0;
+async function loadUnread(email) {
+  const before = saving ? -1 : looks;
+  const unread = await api.entities.Notification.filter({ recipient_email: email, read: false }, "-created_date", 50);
+  if (looks === before) setNavBadge("unread", unread.length);
+}
+
+// The latest notifications, for the open bell. Seeing them is reading them: all are saved as
+// read, and the ones returned still say which were new.
+export async function openNotifications(email) {
+  const [latest, unread] = await Promise.all([
+    api.entities.Notification.filter({ recipient_email: email }, "-created_date", 50),
+    api.entities.Notification.filter({ recipient_email: email, read: false }, "-created_date", 500),
+  ]);
+  looks++;
+  saving++;
+  setNavBadge("unread", 0);
+  Promise.all(unread.map((n) => api.entities.Notification.update(n.id, { read: true })))
+    .catch((e) => console.error("Failed to mark notifications as read", e))
+    .finally(() => { saving--; });
+  return latest;
+}
 
 // The Lending tab's number. It's red when someone waits for an answer or a loan is late.
 export function lendingBadge(badges, label) {
@@ -90,8 +117,7 @@ export async function loadNavBadges(user) {
     api.entities.Book.filter({ owner_email: shelf, status: "checked_out" }).then((books) => countLate(books.filter((b) => mayShow(user, b))))
       .catch((e) => console.error("Failed to load the late loans", e)),
     load("lateBorrowed", async () => late(await getBorrowed())),
-    load("unread", async () =>
-      (await api.entities.Notification.filter({ recipient_email: email, read: false }, "-created_date", 50)).filter(isUnread).length),
+    loadUnread(email).catch((e) => console.error("Failed to load the unread count", e)),
     // Service-role fetch so case-mismatched connection emails aren't hidden
     // by RLS — matches how the Friends page loads connections.
     load("friends", async () =>
