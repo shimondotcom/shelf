@@ -10,6 +10,7 @@ export const handlers = {
   checkInvite: lazy(() => import('./functions/checkInvite.js')),
   clearAttention: lazy(() => import('./functions/clearAttention.js')),
   confirmGuestLoan: lazy(() => import('./functions/confirmGuestLoan.js')),
+  connectAssistant: lazy(() => import('./functions/connectAssistant.js')),
   createBillingPortal: lazy(() => import('./functions/createBillingPortal.js')),
   createBook: lazy(() => import('./functions/createBook.js')),
   createCheckout: lazy(() => import('./functions/createCheckout.js')),

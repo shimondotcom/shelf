@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { api } from "@/api/client";
+import AssistantRows from "@/components/admin/AssistantRows";
 import PlanRow from "@/components/billing/PlanRow";
 import { LogoMark } from "@/components/brand/Logo";
 import { HeaderDewey } from "@/components/TextDeweyLink";
@@ -51,6 +52,7 @@ export default function Profile() {
             <PickupPlaceRow />
             <GroupSharingRow />
             <LanguageRow />
+            <AssistantRows />
             <PlanRow />
             <OtherDevicesRow />
           </SettingsCard>

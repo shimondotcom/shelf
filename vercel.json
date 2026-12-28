@@ -71,6 +71,18 @@
   ],
   "rewrites": [
     {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    },
+    {
+      "source": "/.well-known/:doc(oauth-authorization-server|oauth-protected-resource)/:path*",
+      "destination": "/api/oauth/:doc"
+    },
+    {
+      "source": "/oauth/:step(register|token)",
+      "destination": "/api/oauth/:step"
+    },
+    {
       "source": "/join/:code",
       "destination": "/api/join/:code"
     },

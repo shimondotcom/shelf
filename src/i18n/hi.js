@@ -800,6 +800,8 @@ export const messages = {
   "Last updated December 21, 2026": "आखिरी अपडेट: 21 दिसंबर 2026",
   "Last updated December 24, 2026": "आखिरी अपडेट: 24 दिसंबर 2026",
   "Last updated December 27, 2026": "आखिरी अपडेट: 27 दिसंबर 2026",
+  "Last updated December 28, 2026": "आखिरी अपडेट: 28 दिसंबर 2026",
+  "If one of your friends, or someone in your groups, connects an AI assistant such as Meta's Muse to their Shelf, the company behind it gets what they look up: the titles and authors of books they can borrow, your name if you have one of them, and whether it's free. It never gets your email address, your phone number or where you are. We keep which assistants you connected until you disconnect them.": "अगर आपका कोई दोस्त या आपके समूह का कोई सदस्य Meta के Muse जैसे किसी AI सहायक को अपने Shelf से जोड़ता है, तो उसे चलाने वाली कंपनी को वह मिलता है जो वे खोजते हैं: जो किताबें वे उधार ले सकते हैं उनके नाम और लेखक, उनमें से कोई आपके पास हो तो आपका नाम, और वह उपलब्ध है या नहीं। उसे आपका ईमेल पता, फ़ोन नंबर या आपकी जगह कभी नहीं मिलती। आपने कौन से सहायक जोड़े हैं, यह हम तब तक रखते हैं जब तक आप उन्हें हटा न दें।",
   "What Shelf is": "Shelf क्या है",
   "Shelf helps friends lend and borrow physical books. The hosted service at shelf.is is run by Ageless Industries, LLC (\"we\"). This policy explains what we store to make that work and who helps us run it.": "Shelf दोस्तों को कागज़ की किताबें उधार देने और लेने में मदद करता है। shelf.is पर होस्ट की गई सेवा Ageless Industries, LLC (\"हम\") चलाती है। यह नीति बताती है कि इसके लिए हम क्या सहेजते हैं और इसे चलाने में कौन हमारी मदद करता है।",
   "What we collect": "हम क्या इकट्ठा करते हैं",

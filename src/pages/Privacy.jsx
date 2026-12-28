@@ -21,7 +21,7 @@ export default function Privacy() {
       <main className="max-w-3xl mx-auto px-4 py-10 space-y-8">
         <header className="space-y-1">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">{t("Privacy Policy")}</h1>
-          <p className="text-sm text-muted-foreground">{t("Last updated December 27, 2026")}</p>
+          <p className="text-sm text-muted-foreground">{t("Last updated December 28, 2026")}</p>
         </header>
 
         <Section title={t("What Shelf is")}>
@@ -49,6 +49,7 @@ export default function Privacy() {
           <p>{t("If you tell us your neighborhood or town, your friends see it. People you only share a group with see just whether you're near them. If you answer with an address or share your location with Dewey, we look up the area with Google and keep only that. Twilio, which carries the messages, keeps what you sent. You can change or remove the area at any time.")}{" "}{t("While you type a place on the website, Google also gets what you've typed and very roughly where you are, to suggest places nearby.")}{" "}{t("If you use a friend's invite link and you two are too far apart to swap books, we tell both of you, but not where the other one is.")}</p>
           <p>{t("When a book changes hands, you can tell the other person where to pick it up, with a door code if there is one, or suggest a time and place to meet. Only the two of you see it. We keep it out of emails and of the Dewey conversations we save, and delete it when the book is handed over or the request is cancelled, or after 30 days if neither happens. It stays in your own WhatsApp chats, and Twilio, which carries the messages, keeps what was sent there.")}{" "}{t("You can add a photo of where the book is. The same goes for the photo, and it can only be opened through links that stop working after an hour.")}</p>
           <p>{t("So you don't have to type it again, we remember the last pickup address you gave, with its door code, until you replace or delete it. Only you see it, and it goes to someone borrowing a book only when you send it to them. You can delete it on your Profile page or by asking Dewey.")}</p>
+          <p>{t("If one of your friends, or someone in your groups, connects an AI assistant such as Meta's Muse to their Shelf, the company behind it gets what they look up: the titles and authors of books they can borrow, your name if you have one of them, and whether it's free. It never gets your email address, your phone number or where you are. We keep which assistants you connected until you disconnect them.")}</p>
           <p>{t("The page you're on is only for you. If you join a group's reading board, the others on it see your name, how many pages and days you read in the last 7 days, and how many 👏 you got. They see the books you're reading only if you turn that on. You can leave the board at any time.")}</p>
         </Section>
 

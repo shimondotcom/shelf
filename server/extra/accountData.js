@@ -114,6 +114,7 @@ export async function deleteAccountData(entities, userEmail) {
     ['DeweyTurn', 'user_email'],
     ['Reading', 'user_email'],
     ['BookWish', 'user_email'],
+    ['AssistantLink', 'user_email'],
     ['KnownPerson', 'lender_email', 'borrower_email'],
   ]) await deleteIds(entities[name], await mine(entities[name], fields, email));
   // The shelves last, so a retry after a failure still finds what was on them.

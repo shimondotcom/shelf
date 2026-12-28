@@ -800,6 +800,8 @@ export const messages = {
   "Last updated December 21, 2026": "Última actualización: 21 de diciembre de 2026",
   "Last updated December 24, 2026": "Última actualización: 24 de diciembre de 2026",
   "Last updated December 27, 2026": "Última actualización: 27 de diciembre de 2026",
+  "Last updated December 28, 2026": "Última actualización: 28 de diciembre de 2026",
+  "If one of your friends, or someone in your groups, connects an AI assistant such as Meta's Muse to their Shelf, the company behind it gets what they look up: the titles and authors of books they can borrow, your name if you have one of them, and whether it's free. It never gets your email address, your phone number or where you are. We keep which assistants you connected until you disconnect them.": "Si alguno de tus amigos, o alguien de tus grupos, conecta a su Shelf un asistente de IA como Muse, de Meta, la empresa que lo ofrece recibe lo que esa persona busca: los títulos y autores de los libros que puede pedir prestados, tu nombre si tienes alguno de ellos y si está disponible. Nunca recibe tu correo electrónico, tu número de teléfono ni dónde estás. Guardamos qué asistentes has conectado hasta que los desconectes.",
   "What Shelf is": "Qué es Shelf",
   "Shelf helps friends lend and borrow physical books. The hosted service at shelf.is is run by Ageless Industries, LLC (\"we\"). This policy explains what we store to make that work and who helps us run it.": "Shelf ayuda a los amigos a prestarse libros físicos. El servicio alojado en shelf.is lo opera Ageless Industries, LLC (\"nosotros\"). Esta política explica qué guardamos para que funcione y quién nos ayuda a operarlo.",
   "What we collect": "Qué recopilamos",
