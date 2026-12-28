@@ -422,6 +422,7 @@ export const ZH = {
   "Shelf is still new: that is out of {count} loans so far.": "Shelf 还很新：目前一共只有 {count} 次借阅。",
   "📚 Too few books have been lent on Shelf yet to say which is the most popular.": "📚 Shelf 上借出的书还太少，说不上哪本最受欢迎。",
   "🌍 Bestsellers everywhere ({source}):": "🌍 外面的畅销书（{source}）：",
+  "I can take {count} titles at a time. Send me the rest again, from {title} on.": "我一次最多能收 {count} 个书名。请把其余的再发一次，从《{title}》开始。",
   "Nobody you know has a good match yet, but these are worth a look:": "你认识的人还没有合适的书，不过这几本值得一看：",
   "Reply with a number and I'll tell you when someone you know has it.": "回复编号，等你认识的人有了这本书，我会告诉你。",
   "That's not something you'll find in my library. Ask me for a mystery, an adventure or a good laugh instead 🤓": "我的图书馆里没有这个。不如让我推荐一本悬疑、冒险或好笑的书 🤓",

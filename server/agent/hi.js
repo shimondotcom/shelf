@@ -422,6 +422,7 @@ export const HI = {
   "Shelf is still new: that is out of {count} loans so far.": "Shelf अभी नया है: यह अब तक के {count} उधारों में से है।",
   "📚 Too few books have been lent on Shelf yet to say which is the most popular.": "📚 Shelf पर अभी इतनी कम किताबें उधार दी गई हैं कि सबसे लोकप्रिय बताना मुश्किल है।",
   "🌍 Bestsellers everywhere ({source}):": "🌍 दुनिया की बेस्टसेलर किताबें ({source}):",
+  "I can take {count} titles at a time. Send me the rest again, from {title} on.": "मैं एक बार में {count} किताबों के नाम ले सकता हूँ। बाकी फिर से भेजें, {title} से आगे।",
   "Nobody you know has a good match yet, but these are worth a look:": "आपके परिचितों के पास अभी कोई सही मेल नहीं है, लेकिन ये देखने लायक हैं:",
   "Reply with a number and I'll tell you when someone you know has it.": "नंबर लिखें और जब आपके किसी परिचित के पास वह किताब होगी, मैं बता दूँगा।",
   "That's not something you'll find in my library. Ask me for a mystery, an adventure or a good laugh instead 🤓": "यह मेरी लाइब्रेरी में नहीं मिलेगा। मुझसे कोई रहस्य, रोमांच या हँसाने वाली किताब माँगें 🤓",

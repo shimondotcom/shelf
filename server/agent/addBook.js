@@ -11,7 +11,7 @@ import { say } from './lang.js';
 
 const HOUR = 3600000;
 const WEEK = 7 * 24 * HOUR; // as long as the link to the books
-const MOST = 10;
+const MOST = 15; // at a time, so his questions fit in one message; he says so when there are more
 
 export const LEND_ASK = "Got a book you'd lend? Text me its title.";
 export const askForTitle = (lang) => say(lang, LEND_ASK);
@@ -46,7 +46,8 @@ function unclear(asked, match, found) {
 // books: [{ title, author }]. alone: only a title, so it could also be one they'd like to borrow.
 export async function handleAdd(user, books, deps, state, { alone = false } = {}) {
   const { lang } = user;
-  const asked = books.filter((b) => b.title?.trim()).slice(0, MOST).map((b) => ({ title: b.title.trim().slice(0, 200), author: String(b.author || '').trim().slice(0, 200) }));
+  const all = books.filter((b) => b.title?.trim());
+  const asked = all.slice(0, MOST).map((b) => ({ title: b.title.trim().slice(0, 200), author: String(b.author || '').trim().slice(0, 200) }));
   const [existing, theirs] = await Promise.all([
     deps.existingBooks ? deps.existingBooks(user) : [],
     alone && asked.length === 1 && deps.findBooks ? handleFind(user, asked[0], { findBooks: deps.findBooks }, state).catch((e) => { console.error('agent add', e.message); return null; }) : null,
@@ -75,6 +76,7 @@ export async function handleAdd(user, books, deps, state, { alone = false } = {}
   if (added.length) parts.push(warm(lang, say(lang, '✓ Added {titles}.', { titles: added.map((b) => short(b.title)).join(', ') }), added.length > 1 ? 'added_many' : 'added', added[0].title));
   for (const b of dupes) parts.push(say(lang, '{title} is already on your shelf.', { title: short(b.title) }));
   if (failed.length) parts.push(say(lang, "Sorry, that didn't work. Try again in a minute."));
+  if (all.length > MOST) parts.push(say(lang, 'I can take {count} titles at a time. Send me the rest again, from {title} on.', { count: MOST, title: short(all[MOST].title) }));
   const owned = existing.length + added.length;
   if (added.length && !pending.length) parts[0] += ` ${shelfCount(lang, owned)}`;
   return { kind: 'add_book', state: { ...state, pending, recent_dupes: [], last_added: justAdded(added, deps) }, replies: compose([parts.join('\n')], pending, lang), added: added.length, owned };
