@@ -7,7 +7,7 @@
 // the website says so, and a photo of the back, or its ISBN, replaces it (updateBook in deps.js).
 //
 // The search gets the title, author, ISBN and cover, never whose book it is (Privacy page).
-import { pickMatch, sameAuthor, tidy, titlesAgree } from './conversation.js';
+import { cleanAuthor, pickMatch, sameAuthor, tidy, titlesAgree } from './conversation.js';
 import { toIsbn13 } from './isbn.js';
 
 // What belongs to one edition, not to the book as such.
@@ -24,13 +24,22 @@ const empty = (v) => v == null || (typeof v === 'string' ? !v.trim() : Array.isA
 const NOT_PAPER = /audio|cassette|\bcd\b|mp3|e-?book|kindle|digital/i;
 // "The Hirsch Pirkei Avos" is also "Pirke Avot: Chapters of the Fathers: The Hirsch Pirkei Avos".
 const sameBook = (a, b) => titlesAgree(a, b) || titlesAgree(a, String(b || '').replace(/:/g, ' '));
-const words = (s) => String(s || '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const words = (s) => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+// Every word of one's title, without its subtitle, is in the other's: "The Red Pony Activity Book"
+// is not "Where the Red Fern Grows Activity Book".
+const within = (a, b) => { const all = words(b); return words(String(a || '').split(':')[0]).every((w) => w.length < 3 || all.includes(w)); };
+// One volume's description doesn't fit another's, and their titles are often the same.
+const VOLUME = /\b(?:vol(?:ume)?s?|parts?)\b\.?\s*(?:\d|[ivx]+\b|one\b|two\b|three\b)/i;
+// ISBNdb has "TRN" as a description and 1 page for an audiobook.
+const junk = (k, v) => (k === 'description' && v.trim().length < 30) || (k === 'pages' && v < 10);
+// Most English books start like this. Others with an English record are often mistakes in the catalogue.
+const ENGLISH = /^(?:978[01]|9798)/;
 
 // The one of these records that surely is this book, or null.
 function sure(book, records) {
   if (!records.length) return null;
   const hit = pickMatch(book, { found: true, ...records[0], matches: records });
-  if (!hit || hit.doubtful) return null;
+  if (!hit || hit.doubtful || !(within(book.title, hit.title) || within(hit.title, book.title))) return null;
   // Many books share a short title, so without an author that agrees it has to be a long one.
   return sameAuthor(book.author, hit.author) || (!book.author && words(book.title).length >= 5) ? hit : null;
 }
@@ -45,10 +54,10 @@ Use only what you saw on pages about this very book. Leave a field empty when yo
 
 Answer with only this JSON:
 {"same_book": true or false, "title": "", "author": "", "isbn": "", "published_year": "", "publisher": "", "pages": 0, "language": "", "description": ""}
-- same_book: false when you didn't find this book.
+- same_book: false when you didn't find this book, or couldn't confirm that it is this one.
 - title, author: as printed on the book.
 - language: the two-letter code of the language this edition is in.
-- description: what the book is about, 2 to 4 sentences in your own words, in the language of the title, without praise, spoilers or links, and fit for all ages.`;
+- description: what the book is about, 2 to 4 sentences in your own words, in the language of the title, without praise, spoilers or links, and fit for all ages. Write only about the book, never about its cover, your search or what you couldn't find.`;
 
 const text = (v, max) => (typeof v === 'string' ? v.replace(/<[^>]*>/g, ' ').replace(/https?:\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, max) : '');
 
@@ -69,20 +78,21 @@ export async function askWeb(book, search) {
   return {
     title: text(r.title, 300), author: text(r.author, 200), isbn13: toIsbn13(r.isbn) || '', published_year: year, publisher: text(r.publisher, 200),
     pages: pages > 0 && pages < 10000 ? Math.round(pages) : null, language: /^[a-z]{2,3}$/i.test(r.language || '') ? r.language.toLowerCase() : '',
-    description: text(r.description, 1500),
+    description: /\bI (?:could|can|was|did)\b|\bcould(?: not|n't) (?:confirm|find|verify)/i.test(r.description || '') ? '' : text(r.description, 1500),
   };
 }
 
 // -> { fields to save } for this book, {} when nothing was found.
 // byIsbn(isbn) -> record or null, find(words) -> records, both in mapBook's shape; search: searchLLM;
 // isBlank: see blankCover.ts.
-export async function findDetails(book, { byIsbn, find, search, isBlank = async () => false }) {
+export async function findDetails(given, { byIsbn, find, search, isBlank = async () => false }) {
+  const book = { ...given, title: String(given.title).trim(), author: cleanAuthor(given.author) };
   const got = {};
   const missing = (k) => empty(book[k]) && empty(got[k]);
   const take = async (r, fields = FIELDS) => {
     for (const k of fields) {
       const v = k === 'isbn' ? toIsbn13(r.isbn13) || toIsbn13(r.isbn10) : r[k];
-      if (missing(k) && !empty(v) && !(k === 'cover_image' && await isBlank(v))) got[k] = v;
+      if (missing(k) && !empty(v) && !junk(k, v) && !(k === 'cover_image' && await isBlank(v))) got[k] = v;
     }
   };
   const ABOUT = FIELDS.filter((k) => !EDITION.includes(k));
@@ -98,11 +108,14 @@ export async function findDetails(book, { byIsbn, find, search, isBlank = async 
     if (!own && missing('isbn')) {
       const paper = records.filter((r) => !NOT_PAPER.test(r.binding || '') && (toIsbn13(r.isbn13) || toIsbn13(r.isbn10)));
       const year = String(book.published_year || '').slice(0, 4);
-      const hit = (year && sure(as, paper.filter((r) => r.published_year === year))) || sure(as, paper);
+      // The edition with the very cover it has, else of the year they gave, else a usual one.
+      const hit = (book.cover_image && sure(as, paper.filter((r) => r.cover_image === book.cover_image)))
+        || (year && sure(as, paper.filter((r) => r.published_year === year)))
+        || sure(as, paper.filter((r) => ENGLISH.test(toIsbn13(r.isbn13)))) || sure(as, paper);
       if (hit) await take(hit);
     }
     if (missing('description')) {
-      const told = sure(as, records.filter((r) => !empty(r.description)));
+      const told = sure(as, records.filter((r) => !empty(r.description) && !junk('description', r.description) && !VOLUME.test(`${r.title} ${r.description}`)));
       if (told) await take(told, ABOUT);
     }
   };

@@ -9,11 +9,13 @@ export const isGarbled = (s: string) => {
 
 export const cleanText = (raw: string) =>
   (raw || '')
+    .replace(/<(?:br|\/p|\/div|\/li)\b[^>]*>/gi, '\n')
     .replace(/<[^>]*>/g, '')
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
+    .replace(/\n{3,}/g, '\n\n')
     .trim();
 
 export const pickTitle = (book: any) => {
