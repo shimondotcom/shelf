@@ -373,4 +373,8 @@ export const messages = {
   "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "你们俩都能看到所有的书，也都可以添加、借出和移除。{name} 的好友和群组也会看到你的书、你的名字和你所在的区域。隐藏的书、你读到哪一页以及你和 Dewey 的聊天仍然是私密的。",
   "You can stop at any time, and each of you keeps the books you added.": "你们可以随时停止，各自保留自己添加的书。",
   "Answer on My shelf": "在“我的书架”回复",
+  "How many stars would you give {name}?": "你给 {name} 打几颗星？",
+  "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "{name} 把你的《{title}》还回来了。你可以在“借阅”页面的“以往的借阅”里给 {name} 打 1 到 5 星。",
+  "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "你把《{title}》还给了 {name}。你可以在“借阅”页面的“以往的借阅”里给 {name} 打 1 到 5 星。",
+  "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} 会看到你的评分。关于这次借阅，我们不会再问。",
 };

@@ -31,6 +31,7 @@ import { warm } from './cheer.js';
 import { askHow, saysAll } from './handover.js';
 import { firstAsk } from './know.js';
 import { askItem } from './account.js';
+import { rateQuestion } from './rate.js';
 import { SHARING, answerSharing } from './shareShelf.js';
 import { pickThese, readWhich } from './takeBack.js';
 
@@ -387,6 +388,7 @@ export async function answerTask(user, answer, deps, before) {
     hide: () => say(lang, '✓ {title} is only for you now. To lend it again, text me that people can borrow it.', vars),
     show: () => say(lang, '✓ People can borrow {title} again.', vars),
   }[kind]();
+  if (r.rate) return out({ ...state, rate: { ...r.rate, at: Date.now(), last: true } }, null, `${done}\n\n${rateQuestion(lang, r.rate)}`);
   return out(state, null, done);
 }
 

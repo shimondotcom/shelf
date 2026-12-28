@@ -9,6 +9,7 @@ import { zoneOf } from '../shared/nudges.js';
 import { openRequestsFor, partnerOf, readerOf, runsBook, shelfBooks } from '../shared/household.js';
 import { roleIn, stillWaiting, waitingFor } from '../shared/handover.js';
 import { BUCKET, deletePhotos, draftFolder, newPhotoPath, ownDraft, photoLink, savePhoto } from '../shared/handoverPhoto.js';
+import { askNow } from '../shared/ratingAsks.js';
 import { smallJpeg } from './vision.js';
 
 const photos = () => admin.storage.from(BUCKET);
@@ -70,6 +71,9 @@ export function taskDeps(db) {
   };
 
   return {
+    // Their stars for the other person in a loan (rate.js).
+    rate: (user, loanId, about, rating) => invokeFunction('submitReview', { lending_history_id: loanId, about, rating, in_chat: true }, { actorEmail: user.email }),
+
     async myBooks(user) {
       const me = normEmail(user.email);
       const books = await shelfBooks(db, user);
@@ -221,8 +225,11 @@ export function taskDeps(db) {
           return {};
         }
         case 'got_back':
-        case 'gave_back':
-          return { awaiting: !!(await call('returnBook', { book_id: book.id })).awaiting_owner };
+        case 'gave_back': {
+          const awaiting = !!(await call('returnBook', { book_id: book.id })).awaiting_owner;
+          // He asks for the rating in the same message, so the job doesn't write to them about it.
+          return { awaiting, rate: awaiting ? null : await askNow(db, user, book.id).catch((e) => { console.error('agent rating', e.message); return null; }) };
+        }
         case 'give_time':
           return call('extendLoan', { book_id: book.id, new_due_date: date });
         case 'ask_time':

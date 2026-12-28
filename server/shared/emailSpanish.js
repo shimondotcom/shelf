@@ -358,7 +358,11 @@ const messages = {
   "One shelf for both of you?": "\xBFUn estante para los dos?",
   "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "Los dos ver\xEDan todos sus libros, y cualquiera de los dos podr\xEDa agregarlos, prestarlos y quitarlos. Los amigos y grupos de {name} ver\xEDan tambi\xE9n tus libros, tu nombre y tu zona. Los libros ocultos, la p\xE1gina por la que vas y tus conversaciones con Dewey siguen siendo privados.",
   "You can stop at any time, and each of you keeps the books you added.": "Pueden dejar de compartirlo en cualquier momento, y cada quien se queda con los libros que agreg\xF3.",
-  "Answer on My shelf": "Responder en Mi estante"
+  "Answer on My shelf": "Responder en Mi estante",
+  "How many stars would you give {name}?": "\xBFCu\xE1ntas estrellas le das a {name}?",
+  "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "{name} devolvi\xF3 tu libro {title}. Puedes valorar a {name} de 1 a 5 estrellas en tu p\xE1gina de Pr\xE9stamos, en Pr\xE9stamos anteriores.",
+  "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "Devolviste {title} a {name}. Puedes valorar a {name} de 1 a 5 estrellas en tu p\xE1gina de Pr\xE9stamos, en Pr\xE9stamos anteriores.",
+  "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} ver\xE1 tu valoraci\xF3n. No volveremos a preguntarte por este pr\xE9stamo."
 };
 export {
   messages

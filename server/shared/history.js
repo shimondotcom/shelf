@@ -81,6 +81,14 @@ async function rateBook(entities, viewerEmail, loanId, rating) {
   await entities.LendingHistory.update(loan.id, { book_rating: rating });
   return { book_rating: rating };
 }
+async function sidesOf(entities, loan) {
+  const library = loan?.library_id ? await entities.Library.get(loan.library_id).catch(() => null) : null;
+  if (!library || !returned(loan)) return null;
+  const borrower = { email: loan.borrower_email, name: loan.borrower_name || "" };
+  const lender = { email: library.owner_email, name: library.owner_name || "" };
+  if (!normEmail(borrower.email) || !normEmail(lender.email) || normEmail(borrower.email) === normEmail(lender.email)) return null;
+  return { borrower, lender };
+}
 async function loanForReview(entities, reviewerEmail, { about, loanId, bookId, borrowerEmail }) {
   const me = normEmail(reviewerEmail);
   let loan = null;
@@ -90,11 +98,9 @@ async function loanForReview(entities, reviewerEmail, { about, loanId, bookId, b
     const day = (h) => h.returned_date || h.checked_out_date || "";
     [loan] = (await byIds(entities.LendingHistory, "book_id", [bookId])).filter((h) => returned(h) && normEmail(h.borrower_email) === normEmail(borrowerEmail)).sort((a, b) => day(b).localeCompare(day(a)));
   }
-  const library = loan?.library_id ? await entities.Library.get(loan.library_id).catch(() => null) : null;
-  if (!library || !returned(loan)) return null;
-  const borrower = { email: loan.borrower_email, name: loan.borrower_name || "" };
-  const lender = { email: library.owner_email, name: library.owner_name || "" };
-  if (normEmail(borrower.email) === normEmail(lender.email)) return null;
+  const sides = await sidesOf(entities, loan);
+  if (!sides) return null;
+  const { borrower, lender } = sides;
   const [reviewer, reviewee] = about === "lender" ? [borrower, lender] : [lender, borrower];
   return me && normEmail(reviewer.email) === me ? { loan, reviewer, reviewee } : null;
 }
@@ -118,5 +124,6 @@ export {
   pastLoans,
   rateBook,
   ratingsOf,
-  reviewAbout
+  reviewAbout,
+  sidesOf
 };

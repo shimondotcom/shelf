@@ -146,7 +146,7 @@ async function stdin_default(req) {
     } catch (e) {
       console.error("Borrower review email skipped:", e.message);
     }
-    if (reviewer_email && reviewer_email !== reviewee_email) {
+    if (reviewer_email && reviewer_email !== reviewee_email && !body.in_chat) {
       try {
         if (hasInbox(reviewer_email) && !await shouldSkipEmail(api, reviewer_email, "transactional")) {
           const kit = emailKit(await emailLang(api, reviewer_email));

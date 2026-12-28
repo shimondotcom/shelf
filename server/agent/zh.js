@@ -651,4 +651,9 @@ export const ZH = {
   "✓ You and {name} share one shelf now. Whatever either of you adds is on it.": "✓ 你和 {name} 现在共用一个书架。你们任何一人添加的书都会在上面。",
   "That didn't work, because one of you already shares a shelf with someone else.": "没有成功，因为你们其中一人已经和别人共用书架。",
   "OK, your shelves stay separate.": "好的，你们的书架仍然分开。",
+  "How many stars would you give {name} as a borrower? Reply with a number from 1 to 5. {name} will see your rating.": "作为借书人，你给 {name} 打几颗星？请回复 1 到 5 的数字。{name} 会看到你的评分。",
+  "How many stars would you give {name} as a lender? Reply with a number from 1 to 5. {name} will see your rating.": "作为出借人，你给 {name} 打几颗星？请回复 1 到 5 的数字。{name} 会看到你的评分。",
+  "{name} returned your book {title}.": "{name} 把你的《{title}》还回来了。",
+  "You returned {title} to {name}.": "你把《{title}》还给了 {name}。",
+  "✓ Saved: {rating} out of 5 for {name}. Thank you!": "✓ 已保存：给 {name} {rating} 分（满分 5 分）。谢谢！",
 };

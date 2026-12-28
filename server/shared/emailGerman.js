@@ -358,7 +358,11 @@ const messages = {
   "One shelf for both of you?": "Ein Regal f\xFCr euch beide?",
   "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "Ihr w\xFCrdet beide alle eure B\xFCcher sehen, und jeder von euch k\xF6nnte welche hinzuf\xFCgen, verleihen und entfernen. Freunde und Gruppen von {name} w\xFCrden auch deine B\xFCcher, deinen Namen und deine Gegend sehen. Verborgene B\xFCcher, die Seite, auf der du bist, und deine Chats mit Dewey bleiben privat.",
   "You can stop at any time, and each of you keeps the books you added.": "Ihr k\xF6nnt jederzeit aufh\xF6ren, und jeder beh\xE4lt die B\xFCcher, die er hinzugef\xFCgt hat.",
-  "Answer on My shelf": "Bei Mein Regal antworten"
+  "Answer on My shelf": "Bei Mein Regal antworten",
+  "How many stars would you give {name}?": "Wie viele Sterne gibst du {name}?",
+  "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "{name} hat dein Buch {title} zur\xFCckgegeben. Auf deiner Seite \u201EAusleihen\u201C kannst du {name} unter \u201EFr\xFChere Ausleihen\u201C mit 1 bis 5 Sternen bewerten.",
+  "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "Du hast {title} an {name} zur\xFCckgegeben. Auf deiner Seite \u201EAusleihen\u201C kannst du {name} unter \u201EFr\xFChere Ausleihen\u201C mit 1 bis 5 Sternen bewerten.",
+  "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} sieht deine Bewertung. Wir fragen zu dieser Ausleihe nicht noch einmal."
 };
 export {
   messages

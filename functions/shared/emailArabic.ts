@@ -373,4 +373,8 @@ export const messages = {
   "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "سيرى كل منكما جميع الكتب، ويمكن لأي منكما إضافتها وإعارتها وإزالتها. سيرى أصدقاء ومجموعات {name} كتبك واسمك ومنطقتك أيضًا. تبقى الكتب المخفية والصفحة التي وصلت إليها ومحادثاتك مع ديوي خاصة.",
   "You can stop at any time, and each of you keeps the books you added.": "يمكنكما التوقف في أي وقت، ويحتفظ كل منكما بالكتب التي أضافها.",
   "Answer on My shelf": "الرد في رفّي",
+  "How many stars would you give {name}?": "كم نجمة تعطي {name}؟",
+  "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "عاد كتابك {title} من {name}. يمكنك تقييم {name} من نجمة إلى 5 نجوم في صفحة الإعارة، تحت الإعارات السابقة.",
+  "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "أعدت {title} إلى {name}. يمكنك تقييم {name} من نجمة إلى 5 نجوم في صفحة الإعارة، تحت الإعارات السابقة.",
+  "{name} will see your rating. This is the only time we'll ask about this loan.": "سيظهر تقييمك لـ{name}. لن نسألك عن هذه الإعارة مرة أخرى.",
 };

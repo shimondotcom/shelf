@@ -651,4 +651,9 @@ export const ES = {
   "✓ You and {name} share one shelf now. Whatever either of you adds is on it.": "✓ Tú y {name} comparten un estante desde ahora. Todo lo que agregue cualquiera de los dos está ahí.",
   "That didn't work, because one of you already shares a shelf with someone else.": "No funcionó, porque uno de los dos ya comparte estante con otra persona.",
   "OK, your shelves stay separate.": "De acuerdo, cada quien sigue con su propio estante.",
+  "How many stars would you give {name} as a borrower? Reply with a number from 1 to 5. {name} will see your rating.": "¿Cuántas estrellas le das a {name} por cómo cuidó y devolvió el libro? Responde con un número del 1 al 5. {name} verá tu valoración.",
+  "How many stars would you give {name} as a lender? Reply with a number from 1 to 5. {name} will see your rating.": "¿Cuántas estrellas le das a {name} por el préstamo? Responde con un número del 1 al 5. {name} verá tu valoración.",
+  "{name} returned your book {title}.": "{name} devolvió tu libro {title}.",
+  "You returned {title} to {name}.": "Devolviste {title} a {name}.",
+  "✓ Saved: {rating} out of 5 for {name}. Thank you!": "✓ Guardado: {rating} de 5 para {name}. ¡Gracias!",
 };

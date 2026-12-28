@@ -53,6 +53,10 @@
       "schedule": "0 15 * * *"
     },
     {
+      "path": "/api/cron/rating-asks",
+      "schedule": "*/10 * * * *"
+    },
+    {
       "path": "/api/cron/group-joins",
       "schedule": "*/10 * * * *"
     },

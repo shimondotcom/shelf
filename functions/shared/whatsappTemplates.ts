@@ -381,6 +381,19 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. Does {{1}} have your book \"{{2}}\" yet? If so, I'll mark it as lent for you.",
     he: "היי, כאן דיואי מ-Shelf. הספר שלכם \"{{2}}\" כבר אצל {{1}}? אם כן, אסמן אותו כמושאל.",
   },
+  // A book is back (sendRatingAsks): one question to each of the two people. A bare number answers it.
+  rate_borrower: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi"],
+    en: "Hi, it's Dewey from Shelf. {{1}} returned your book \"{{2}}\". How many stars would you give {{1}} as a borrower? Reply with a number from 1 to 5. {{1}} will see your rating.",
+    he: "היי, כאן דיואי מ-Shelf. הספר שלכם \"{{2}}\" חזר מ-{{1}}. כמה כוכבים מגיעים ל-{{1}} על ההשאלה? השיבו במספר מ-1 עד 5. הדירוג יהיה גלוי ל-{{1}} ב-Shelf.",
+  },
+  rate_lender: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi"],
+    en: "Hi, it's Dewey from Shelf. You returned \"{{2}}\" to {{1}}. How many stars would you give {{1}} as a lender? Reply with a number from 1 to 5. {{1}} will see your rating.",
+    he: "היי, כאן דיואי מ-Shelf. החזרתם את הספר \"{{2}}\" ל-{{1}}. כמה כוכבים מגיעים ל-{{1}} על ההשאלה? השיבו במספר מ-1 עד 5. הדירוג יהיה גלוי ל-{{1}} ב-Shelf.",
+  },
   handover: {
     version: 2,
     sessionOnly: true,
