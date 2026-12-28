@@ -1,5 +1,6 @@
 // Generated from functions/markBookAvailable.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
+import { runsBook } from "../shared/household.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -9,8 +10,7 @@ var stdin_default = (async (req) => {
     if (!bookId) return Response.json({ error: "bookId is required" }, { status: 400 });
     const book = await api.asServiceRole.entities.Book.get(bookId);
     if (!book) return Response.json({ error: "Book not found" }, { status: 404 });
-    const isOwner = (book.owner_email || "").toLowerCase() === (user.email || "").toLowerCase();
-    if (!isOwner) return Response.json({ error: "Forbidden" }, { status: 403 });
+    if (!await runsBook(api.asServiceRole.entities, user, book)) return Response.json({ error: "Forbidden" }, { status: 403 });
     if (book.status !== "personal") {
       return Response.json({ success: true, alreadyAvailable: book.status === "available", title: book.title, status: book.status });
     }

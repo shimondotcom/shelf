@@ -1,5 +1,6 @@
 // Generated from functions/getMyGroups.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
+import { household } from "../shared/household.js";
 import { normEmail, groupSharedBooks } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
@@ -12,6 +13,7 @@ var stdin_default = (async (req) => {
       api.asServiceRole.entities.GroupInvitation.filter({ invited_email: email, status: "pending" }),
       api.asServiceRole.entities.GroupJoinRequest.filter({ requester_email: email, status: "pending" })
     ]);
+    const mine = await household(api.asServiceRole.entities, email);
     const groups = (await Promise.all(memberships.map(async (membership) => {
       const [group, members, books, pendingRequests] = await Promise.all([
         api.asServiceRole.entities.LendingGroup.get(membership.group_id).catch(() => null),
@@ -28,7 +30,7 @@ var stdin_default = (async (req) => {
         memberCount: members.length,
         bookCount: books.length,
         // Browse leaves these out, so the two counts differ.
-        myBookCount: books.filter((b) => normEmail(b.owner_email) === email).length,
+        myBookCount: books.filter((b) => mine.includes(normEmail(b.owner_email))).length,
         pendingRequestCount: pendingRequests.length
       };
     }))).filter(Boolean);

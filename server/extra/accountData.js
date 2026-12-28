@@ -3,6 +3,7 @@
 // ratings and deposits. So does their unsubscribe choice, which must outlive the account.
 import { depositsEnabled, releaseForBook } from '../shared/deposits.js';
 import { normEmail } from '../shared/groups.js';
+import { stopSharing } from '../shared/sharing.js';
 import { stripe as stripeApi } from '../shared/stripe.js';
 
 // Stripe statuses with nothing left to charge.
@@ -86,6 +87,10 @@ export async function deleteDeweyPictures(bucket, user) {
 export async function deleteAccountData(entities, userEmail) {
   const email = normEmail(userEmail);
   if (!email) throw new Error('No email on this account');
+  // A shared shelf first, so loans of the other person's books go back to them.
+  const [person] = await entities.User.filter({ email }, null, 1);
+  await stopSharing({ asServiceRole: { entities } }, person || { email });
+
   const libraries = await mine(entities.Library, ['owner_email'], email);
   const inLibraries = async (entity, query = {}) =>
     (libraries.length ? await entity.filter({ library_id: { $in: libraries }, ...query }) : []).map((r) => r.id);
@@ -115,6 +120,7 @@ export async function deleteAccountData(entities, userEmail) {
     ['Reading', 'user_email'],
     ['BookWish', 'user_email'],
     ['AssistantLink', 'user_email'],
+    ['ShelfPartner', 'inviter_email', 'invitee_email'],
     ['KnownPerson', 'lender_email', 'borrower_email'],
   ]) await deleteIds(entities[name], await mine(entities[name], fields, email));
   // The shelves last, so a retry after a failure still finds what was on them.

@@ -4,6 +4,7 @@ import { paragraph, link, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { alertDate, hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 import { textDewey } from "./shared/requestAnswers.ts";
+import { lenderOf, runsShelf } from "./shared/household.ts";
 import { normEmail, personName } from "./shared/groups.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -69,7 +70,7 @@ Deno.serve(async (req) => {
       const book_title = book.title;
       const library_id = book.library_id;
       const library = library_id ? await api.asServiceRole.entities.Library.get(library_id).catch(() => null) : null;
-      const ownerEmail = book.owner_email || library?.owner_email;
+      const ownerEmail = lenderOf(book, library);
       const fullName = personName(user.full_name || user.username, user.email);
 
       // Asking again replaces the earlier request, so the owner has one to answer.
@@ -151,7 +152,7 @@ Deno.serve(async (req) => {
       if (!oneClick) {
         const user = await api.auth.me();
         if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-        if (!same(extensionRequest.owner_email, user.email) && user.role !== 'admin') {
+        if (!same(extensionRequest.owner_email, user.email) && user.role !== 'admin' && !(await runsShelf(api.asServiceRole.entities, user, extensionRequest.owner_email))) {
           return Response.json({ error: 'Unauthorized' }, { status: 403 });
         }
       }

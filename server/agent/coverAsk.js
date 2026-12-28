@@ -1,13 +1,14 @@
 // Books he added that have no cover anywhere: he asks for a photo of the front, cuts the cover out
 // of it and puts it on the book (Shimon, December 2026). Asked once per book, as a line in the
 // message that says they were added. Books that got no such line (added on the website, or while he
-// was asking something else) are in one text later (functions/sendCoverAsks.ts).
+// was asking something else) are in one text minutes later (functions/sendCoverAsks.ts).
 //
 //   state.cover_ask -> { at, last, books: [{ id, title, author, told }] }. last: it was the last
 //     thing he said, so a "no" is about it. told: he has asked about this one.
-import { cleanAuthor, titlesAgree } from './conversation.js';
+import { cleanAuthor, norm, titlesAgree } from './conversation.js';
 import { say } from './lang.js';
 import { differ } from './shelfPhoto.js';
+import { distance } from './spines.js';
 
 const HOUR = 3600000;
 const WAITS = 30 * 24 * HOUR;
@@ -48,14 +49,24 @@ export function askForCovers({ lang }, added, deps, state, hold) {
   return { state: { ...state, cover_ask: { at, last: !!line, books: line ? books.map((b) => ({ ...b, told: true })) : books } }, line, asked: line ? books.filter((b) => !b.told).map((b) => b.id) : [] };
 }
 
+// By the same author, with every word of the title on the cover, give or take a letter: "The Hirsch
+// Pirkei Avos" is the "Pirkei Avot" by Hirsch he asked about.
+const surname = (a) => cleanAuthor(a || '').toLowerCase().split(' ').pop();
+function spelledAlike(cover, book) {
+  if (!surname(cover.author) || surname(cover.author) !== surname(book.author)) return false;
+  const words = (t) => norm(t).split(' ').filter((w) => w.length > 2 && w !== surname(book.author));
+  const [seen, wanted] = [words(cover.title), words(book.title)];
+  return wanted.some((w) => w.length > 3) && wanted.every((w) => seen.some((s) => s === w || (Math.min(s.length, w.length) > 3 && distance(s, w) <= 1)));
+}
+
 // Which of the books he asked about this photo shows. seen: what identify read.
 function shown(seen, ask, books, at) {
   if (seen.shelf || seen.books.length > 1) return null;
   const [guess] = seen.books;
   const read = guess && !/^ISBN [\dX]{10,13}$/.test(guess.title || '') ? guess.title : '';
-  const surname = (a) => cleanAuthor(a).toLowerCase().split(' ').pop();
   const same = read ? books.filter((b) => titlesAgree(read, b.title) && !differ(guess, b)) : [];
-  const hit = same.find((b) => surname(guess.author || '') && surname(guess.author || '') === surname(b.author || '')) || same[0];
+  const hit = same.find((b) => surname(guess.author) && surname(guess.author) === surname(b.author)) || same[0]
+    || (read && books.find((b) => spelledAlike(guess, b) && !differ(guess, b)));
   if (hit) return hit;
   // Right after he asked about one book: a cover he can't read, or whose title the catalogue has in other letters.
   const sole = books.length === 1 && at - ask.at < 2 * HOUR ? books[0] : null;
@@ -86,9 +97,10 @@ export async function handleCoverPhoto(user, image, seen, deps, state) {
 }
 
 // The website's "Add cover": the same, for the book they tapped.
-export async function addCover(user, { book_id, photo }, { book, photoCover, setCover }) {
+// runs(user, book): whether it's on the shelf they run (household.ts).
+export async function addCover(user, { book_id, photo }, { book, photoCover, setCover, runs = (u, b) => String(b.owner_email).toLowerCase() === u.email.toLowerCase() }) {
   const mine = typeof book_id === 'string' && await book(book_id);
-  if (!mine || String(mine.owner_email).toLowerCase() !== user.email.toLowerCase()) return { status: 404, error: 'Book not found' };
+  if (!mine || !(await runs(user, mine))) return { status: 404, error: 'Book not found' };
   if (mine.cover_image) return { cover_image: mine.cover_image };
   const cover_image = await photoCover(user, { data: photo });
   if (!cover_image) return { status: 422, error: 'no cover' };

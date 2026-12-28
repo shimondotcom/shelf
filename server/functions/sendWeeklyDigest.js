@@ -1,5 +1,6 @@
 // Generated from functions/sendWeeklyDigest.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
+import { readerOf } from "../shared/household.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph, sectionTitle, coverGrid, esc, escUrl } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
@@ -126,7 +127,7 @@ var stdin_default = (async (req) => {
     for (const l of libraries) libById[l.id] = l;
     const readingByOwner = {};
     for (const b of personalBooks) {
-      const owner = (b.owner_email || "").toLowerCase();
+      const owner = readerOf(b);
       if (!owner) continue;
       const lib = libById[b.library_id];
       const shelfUrl = lib?.owner_username ? `${appUrl}/shelf/${lib.owner_username}/${lib.slug}` : `${appUrl}/dashboard?tab=browse`;

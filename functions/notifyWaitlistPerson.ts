@@ -2,6 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
+import { runsBook } from "./shared/household.ts";
 import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 
 // Lets a book's owner tell ONE person on the waitlist that the book is free
@@ -25,7 +26,7 @@ Deno.serve(async (req) => {
 
     const book = entry.book_id ? await api.asServiceRole.entities.Book.get(entry.book_id) : null;
     if (!book) return Response.json({ error: 'Book not found' }, { status: 404 });
-    if (book.owner_email !== me.email && me.role !== 'admin') {
+    if (!(await runsBook(api.asServiceRole.entities, me, book)) && me.role !== 'admin') {
       return Response.json({ error: 'Only the book owner can notify the waitlist' }, { status: 403 });
     }
 

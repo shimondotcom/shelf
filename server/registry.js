@@ -96,6 +96,7 @@ export const handlers = {
   setAlertChannel: lazy(() => import('./functions/setAlertChannel.js')),
   setArea: lazy(() => import('./functions/setArea.js')),
   setProfilePhoto: lazy(() => import('./functions/setProfilePhoto.js')),
+  shelfPartner: lazy(() => import('./functions/shelfPartner.js')),
   startWhatsAppLink: lazy(() => import('./functions/startWhatsAppLink.js')),
   submitReview: lazy(() => import('./functions/submitReview.js')),
   syncWhatsAppTemplates: lazy(() => import('./functions/syncWhatsAppTemplates.js')),

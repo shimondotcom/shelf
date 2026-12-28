@@ -5,6 +5,7 @@ import { paragraph, link, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { alertDate, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 import { textDewey } from "../shared/requestAnswers.js";
+import { lenderOf, runsShelf } from "../shared/household.js";
 import { normEmail, personName } from "../shared/groups.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -56,7 +57,7 @@ var stdin_default = (async (req) => {
       const book_title = book.title;
       const library_id = book.library_id;
       const library = library_id ? await api.asServiceRole.entities.Library.get(library_id).catch(() => null) : null;
-      const ownerEmail = book.owner_email || library?.owner_email;
+      const ownerEmail = lenderOf(book, library);
       const fullName = personName(user.full_name || user.username, user.email);
       const earlier = await api.asServiceRole.entities.ExtensionRequest.filter({ book_id, borrower_email: user.email, status: "pending" });
       for (const r of earlier) await api.asServiceRole.entities.ExtensionRequest.update(r.id, { status: "replaced" });
@@ -119,7 +120,7 @@ var stdin_default = (async (req) => {
       if (!oneClick) {
         const user = await api.auth.me();
         if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-        if (!same(extensionRequest.owner_email, user.email) && user.role !== "admin") {
+        if (!same(extensionRequest.owner_email, user.email) && user.role !== "admin" && !await runsShelf(api.asServiceRole.entities, user, extensionRequest.owner_email)) {
           return Response.json({ error: "Unauthorized" }, { status: 403 });
         }
       }

@@ -3,23 +3,26 @@ import { createClientFromRequest } from "../client.js";
 import { normEmail, groupSharedBooks, publicName } from "../shared/groups.js";
 import { publicBook, publicLibrary } from "../shared/publicShelf.js";
 import { placesFor } from "../shared/area.js";
+import { allPartners, shelfName, withPartners } from "../shared/household.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const userEmail = normEmail(user.email);
-    const [allConnections, allLibs, memberships] = await Promise.all([
+    const [allConnections, allLibs, memberships, partners] = await Promise.all([
       api.asServiceRole.entities.Connection.list("-created_date", 500),
       api.asServiceRole.entities.Library.list("-created_date", 500),
-      api.asServiceRole.entities.GroupMembership.filter({ user_email: userEmail, status: "active" })
+      api.asServiceRole.entities.GroupMembership.filter({ user_email: userEmail, status: "active" }),
+      allPartners(api.asServiceRole.entities)
     ]);
     const myConnections = allConnections.filter(
       (c) => c.status === "accepted" && (normEmail(c.requester_email) === userEmail || normEmail(c.recipient_email) === userEmail)
     );
-    const friendEmails = myConnections.map(
+    const mine = withPartners(partners, [userEmail]);
+    const friendEmails = withPartners(partners, myConnections.map(
       (c) => normEmail(c.requester_email) === userEmail ? normEmail(c.recipient_email) : normEmail(c.requester_email)
-    ).filter(Boolean);
+    )).filter((e) => !mine.includes(e));
     const { area, places } = placesFor(allLibs, userEmail, friendEmails);
     const whereIs = (b) => {
       const { far: _far, ...place } = places.get(b.library_id) || { area: "", near: false, near_rank: 3e3 };
@@ -27,8 +30,9 @@ var stdin_default = (async (req) => {
     };
     const friendLibs = allLibs.filter((lib) => friendEmails.includes(normEmail(lib.owner_email)) && !places.get(lib.id)?.far);
     const ownerByLibrary = {};
+    const names = new Map(allLibs.map((l) => [normEmail(l.owner_email), l.owner_name]));
     friendLibs.forEach((l) => {
-      ownerByLibrary[l.id] = l.owner_name;
+      ownerByLibrary[l.id] = shelfName(partners, (e) => names.get(e), l.owner_email) || l.owner_name;
     });
     const [friendBooks, groupBookLists] = await Promise.all([
       friendLibs.length > 0 ? api.asServiceRole.entities.Book.filter({ library_id: { $in: friendLibs.map((l) => l.id) } }) : [],
@@ -48,7 +52,7 @@ var stdin_default = (async (req) => {
     memberships.forEach((membership, i) => {
       groupBookLists[i].forEach((b) => {
         if (seen.has(b.id) || places.get(b.library_id)?.far) return;
-        if (normEmail(b.owner_email) === userEmail) return;
+        if (mine.includes(normEmail(b.owner_email))) return;
         seen.add(b.id);
         books.push({
           ...publicBook(b),

@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { api } from "@/api/client";
 import { daysUntilDue } from "@/lib/loanDates";
 import { getBorrowed, getConnections } from "@/lib/preload";
+import { mayShow, shelfEmails } from "@/lib/sharedShelf";
 import { t, tn } from "@/i18n";
 
 // Tiny shared store for the counts shown in the navigation (side menu, phone tab
@@ -29,7 +30,7 @@ export function useNavBadges() {
 
 const late = (books) => books.filter((b) => b.due_date && daysUntilDue(b.due_date) < 0).length;
 
-// `books` are your own, whatever their status.
+// `books` are the ones on your shelf, whatever their status.
 export function countLent(books) {
   const lent = books.filter((b) => b.status === "checked_out");
   setNavBadge("lateLent", late(lent));
@@ -53,7 +54,9 @@ export function lendingBadge({ lending, lent, lateLent, lateBorrowed }, label) {
   };
 }
 
-export async function loadNavBadges(email) {
+export async function loadNavBadges(user) {
+  const email = user.email;
+  const shelf = { $in: shelfEmails(user) };
   const load = async (key, count) => {
     try {
       setNavBadge(key, await count());
@@ -63,8 +66,8 @@ export async function loadNavBadges(email) {
   };
   await Promise.all([
     load("lending", async () =>
-      (await api.entities.LendingRequest.filter({ owner_email: email, status: "pending" }, "-created_date", 100)).length),
-    api.entities.Book.filter({ owner_email: email, status: "checked_out" }).then(countLent)
+      (await api.entities.LendingRequest.filter({ owner_email: shelf, status: "pending" }, "-created_date", 100)).length),
+    api.entities.Book.filter({ owner_email: shelf, status: "checked_out" }).then((books) => countLent(books.filter((b) => mayShow(user, b))))
       .catch((e) => console.error("Failed to load the lent count", e)),
     load("lateBorrowed", async () => late(await getBorrowed())),
     load("unread", async () =>

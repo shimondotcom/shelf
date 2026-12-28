@@ -8,6 +8,7 @@ import { textDewey } from "./shared/requestAnswers.ts";
 import { depositsEnabled, howKnown } from "./shared/deposits.ts";
 import { personName } from "./shared/groups.ts";
 import { waiting } from "./shared/inviteOnly.ts";
+import { allPartners, withPartners } from "./shared/household.ts";
 import { remindersDue } from "./shared/borrowRequests.ts";
 import { onShabbat } from "./shared/shabbat.ts";
 import { forgetOldPlans } from "./shared/handover.ts";
@@ -25,13 +26,21 @@ Deno.serve(async (req) => {
     const ids = [...new Set(pending.map((r) => r.book_id).filter(Boolean))];
     const books = new Map((ids.length ? await Book.filter({ id: { $in: ids } }, null, 5000) : []).map((b) => [b.id, b]));
 
+    // Two people who share a shelf are reminded together, about everything waiting for either.
+    const partners = await allPartners(api.asServiceRole.entities);
+    const shelfOf = (r) => withPartners(partners, [r.owner_email || books.get(r.book_id)?.owner_email]).sort()[0];
+
     let reminded = 0;
-    for (const [email, requests] of remindersDue(pending, (id) => books.get(id))) {
+    for (const [shelf, requests] of remindersDue(pending.map((r) => ({ ...r, owner_email: shelfOf(r) })), (id) => books.get(id))) {
       try {
-        const [user] = await User.filter({ email }, null, 1);
-        if (!user || user.disabled || waiting(user)) continue;
-        if (await onShabbat(api.asServiceRole.entities, email)) continue; // tomorrow, then
-        if (!(await remind(api, user, requests, books))) continue;
+        let told = 0;
+        for (const email of withPartners(partners, [shelf])) {
+          const [user] = await User.filter({ email }, null, 1);
+          if (!user || user.disabled || waiting(user)) continue;
+          if (await onShabbat(api.asServiceRole.entities, email)) continue; // tomorrow, then
+          if (await remind(api, user, requests, books)) told++;
+        }
+        if (!told) continue;
         reminded++;
         for (const r of requests) {
           await LendingRequest.update(r.id, { reminders: (r.reminders || 0) + 1, reminded_at: new Date().toISOString() });
@@ -60,7 +69,7 @@ async function remind(api, user, requests, books) {
   const alerted = await sendAlert(api, user.email, buttons ? 'request_reminder' : 'requests_reminder',
     buttons ? [nameOf(first), titleOf(first), first.id]
       : (lang) => [newBooksList(requests.map((r) => ({ title: titleOf(r), owner: nameOf(r) })), lang), `${appUrl}/dashboard?tab=lending`],
-    { key: `request_reminder:${first.id}:${new Date().toISOString().slice(0, 10)}` });
+    { key: `request_reminder:${first.id}:${user.id}:${new Date().toISOString().slice(0, 10)}` });
 
   if (!(await alsoEmail(api, user.email, alerted)) || await shouldSkipEmail(api, user.email, "transactional")) return !!alerted;
   const kit = emailKit(userLang(user));

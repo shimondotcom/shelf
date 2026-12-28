@@ -7,6 +7,7 @@ import { paragraph, strong, esc, link } from "./emailLayout.ts";
 import { emailKit, emailLang } from "./emailLanguage.ts";
 import { askForBooks, booksToBorrow } from "../../server/agent/groupBooks.js";
 import { letInByGroup } from "./inviteOnly.ts";
+import { allPartners, shelfName, withPartners } from "./household.ts";
 import { alsoEmail, channelNote, sendAlert } from "./whatsappAlerts.ts";
 
 const APP_URL = () => (Deno.env.get("APP_URL") || "https://shelf.is").replace(/\/+$/, "");
@@ -93,16 +94,18 @@ export async function upsertActiveMember(api, { group, email, name, role = "memb
 // groups unless they switch it off once, in settings, for all groups at a time.
 export const groupSharingOn = (user) => (user?.share_books_with_groups ?? true) !== false;
 
-// Every book a group can see: owned by an active member, not marked "currently
-// reading", and the owner hasn't turned group sharing off. Books on loan are
+// Every book a group can see: owned by an active member or whoever they share a shelf with, not
+// marked "currently reading", and neither has turned group sharing off. Books on loan are
 // included (shown as unavailable) so members can see what's coming back.
 export async function groupSharedBooks(api, groupId) {
   const members = await api.asServiceRole.entities.GroupMembership.filter({
     group_id: groupId,
     status: "active",
   });
-  const emails = [...new Set(members.map((m) => normEmail(m.user_email)).filter(Boolean))];
-  if (emails.length === 0) return [];
+  const inGroup = new Set(members.map((m) => normEmail(m.user_email)).filter(Boolean));
+  if (inGroup.size === 0) return [];
+  const partners = await allPartners(api.asServiceRole.entities);
+  const emails = withPartners(partners, [...inGroup]);
 
   const [users, books] = await Promise.all([
     api.asServiceRole.entities.User.filter({ email: { $in: emails } }),
@@ -112,9 +115,13 @@ export async function groupSharedBooks(api, groupId) {
 
   // Books don't hold their owner's name, so it comes from the profile.
   const nameOf = new Map(users.map((u) => [normEmail(u.email), publicName(u.full_name, "")]));
+  // It's enough that one of two people sharing a shelf is in the group and shares with groups,
+  // but a book's owner can always keep their own out of groups.
+  const shared = (owner) => !optedOut.has(owner)
+    && [owner, partners.get(owner)].some((e) => inGroup.has(e) && !optedOut.has(e));
   return books
-    .map((b) => ({ ...b, owner_name: nameOf.get(normEmail(b.owner_email)) || b.owner_name || "" }))
-    .filter((b) => b.status !== "personal" && !optedOut.has(normEmail(b.owner_email)))
+    .map((b) => ({ ...b, owner_name: shelfName(partners, (e) => nameOf.get(e), b.owner_email) || b.owner_name || "" }))
+    .filter((b) => b.status !== "personal" && shared(normEmail(b.owner_email)))
     .sort((a, b) => {
       if (a.status !== b.status) return a.status === "available" ? -1 : 1;
       return (a.title || "").localeCompare(b.title || "");

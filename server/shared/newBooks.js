@@ -1,19 +1,21 @@
 import { placesFor } from "./area.js";
 import { groupSharingOn, normEmail, publicName } from "./groups.js";
+import { allPartners, household, shelfName, withPartners } from "./household.js";
 import { shouldSkipEmail } from "./emailUnsubscribe.js";
 import { alertContact } from "./whatsappAlerts.js";
 const newBooksOn = () => Deno.env.get("NEW_BOOKS_ENABLED") === "true";
 async function readersOf(entities, owner) {
-  const email = normEmail(owner);
-  const [connections, mine, [user]] = await Promise.all([
+  const emails = await household(entities, owner);
+  const [connections, mine, users] = await Promise.all([
     entities.Connection.filter({ status: "accepted" }),
-    entities.GroupMembership.filter({ user_email: email, status: "active" }),
-    entities.User.filter({ email }, null, 1)
+    entities.GroupMembership.filter({ user_email: { $in: emails }, status: "active" }),
+    entities.User.filter({ email: { $in: emails } }, null, 2)
   ]);
-  const friends = connections.filter((c) => [c.requester_email, c.recipient_email].some((e) => normEmail(e) === email)).map((c) => normEmail(c.requester_email) === email ? c.recipient_email : c.requester_email);
-  const groups = mine.map((m) => m.group_id);
-  const members = groups.length && groupSharingOn(user) ? await entities.GroupMembership.filter({ group_id: { $in: groups }, status: "active" }) : [];
-  return [...new Set([...friends, ...members.map((m) => m.user_email)].map(normEmail))].filter((e) => e && e !== email);
+  const friends = connections.filter((c) => [c.requester_email, c.recipient_email].some((e) => emails.includes(normEmail(e)))).flatMap((c) => [c.requester_email, c.recipient_email]);
+  const sharing = new Set(users.filter(groupSharingOn).map((u) => normEmail(u.email)));
+  const groups = [...new Set(mine.filter((m) => sharing.has(normEmail(m.user_email))).map((m) => m.group_id))];
+  const members = groups.length && sharing.has(emails[0]) ? await entities.GroupMembership.filter({ group_id: { $in: groups }, status: "active" }) : [];
+  return [...new Set([...friends, ...members.map((m) => m.user_email)].map(normEmail))].filter((e) => e && !emails.includes(e));
 }
 async function pendingNews(entities, query = {}) {
   return (await entities.NotificationQueue.filter({ ...query, status: "pending", category: "digestible" })).filter((e) => e.event_type === "new_book_added");
@@ -31,38 +33,41 @@ async function loadNews(entities, events) {
   }
   const ids = [...new Set(events.map((e) => e.payload?.book_id).filter(Boolean))];
   const chunks = Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, i * 100 + 100));
-  const [found, connections, memberships] = await Promise.all([
+  const [found, connections, memberships, partners] = await Promise.all([
     Promise.all(chunks.map((chunk) => entities.Book.filter({ id: { $in: chunk }, status: "available" }, null, 5e3))),
     entities.Connection.filter({ status: "accepted" }),
-    entities.GroupMembership.filter({ status: "active" })
+    entities.GroupMembership.filter({ status: "active" }),
+    allPartners(entities)
   ]);
   const books = found.flat().sort((a, b) => String(b.created_date).localeCompare(String(a.created_date)));
-  const emails = [...new Set(books.flatMap((b) => [b.owner_email, normEmail(b.owner_email)]))];
+  const emails = [.../* @__PURE__ */ new Set([...books.map((b) => b.owner_email), ...withPartners(partners, books.map((b) => b.owner_email))])];
   const everyone = [.../* @__PURE__ */ new Set([...emails, ...events.flatMap((e) => [e.recipient_email, normEmail(e.recipient_email)])])];
   const [users, libraries] = emails.length ? await Promise.all([entities.User.filter({ email: { $in: emails } }), entities.Library.filter({ owner_email: { $in: everyone } }, null, 5e3)]) : [[], []];
   const owners = new Map(users.map((u) => [normEmail(u.email), u]));
   const pair = (a, b) => [normEmail(a), normEmail(b)].sort().join(" ");
   const friends = new Set(connections.map((c) => pair(c.requester_email, c.recipient_email)));
   const groupsOf = (email) => memberships.filter((m) => normEmail(m.user_email) === email);
+  const friendly = (owner, email) => [owner, partners.get(owner)].some((e) => e && friends.has(pair(e, email)));
   return (recipient) => {
     const email = normEmail(recipient);
     const mine = groupsOf(email);
-    const { places } = placesFor(libraries, email, [...owners.keys()].filter((e) => friends.has(pair(e, email))));
+    const { places } = placesFor(libraries, email, [...owners.keys()].filter((e) => friendly(e, email)));
     const byOwner = /* @__PURE__ */ new Map();
     for (const b of books) {
       const from = normEmail(b.owner_email);
       const user = owners.get(from);
-      if (from === email || user?.disabled || !idsFor.get(email)?.has(b.id) || places.get(b.library_id)?.far) continue;
-      const friend = friends.has(pair(from, email));
-      const group = !friend && newBooksOn() && groupSharingOn(user) && mine.find((m) => groupsOf(from).some((o) => o.group_id === m.group_id));
+      if (withPartners(partners, [email]).includes(from) || user?.disabled || !idsFor.get(email)?.has(b.id) || places.get(b.library_id)?.far) continue;
+      const friend = friendly(from, email);
+      const group = !friend && newBooksOn() && groupSharingOn(user) && mine.find((m) => [from, partners.get(from)].some((e) => e && groupSharingOn(owners.get(e)) && groupsOf(e).some((o) => o.group_id === m.group_id)));
       if (!friend && !group) continue;
-      if (!byOwner.has(from)) byOwner.set(from, []);
-      byOwner.get(from).push({
+      const shelf = [from, partners.get(from) || ""].sort()[partners.has(from) ? 0 : 1];
+      if (!byOwner.has(shelf)) byOwner.set(shelf, []);
+      byOwner.get(shelf).push({
         book_id: b.id,
         title: b.title,
         author: b.author || "",
         cover: b.cover_image || "",
-        owner: publicName(user?.full_name || b.owner_name, "A member"),
+        owner: shelfName(partners, (e) => owners.get(e)?.full_name, from) || publicName(b.owner_name, "A member"),
         owner_email: from,
         ...friend ? { source: "friend" } : { source: "group", group_id: group.group_id, group_name: group.group_name }
       });

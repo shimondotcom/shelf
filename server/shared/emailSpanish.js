@@ -351,7 +351,14 @@ const messages = {
   'A photo of where "{title}" is': 'Una foto de d\xF3nde est\xE1 "{title}"',
   "{name} added a photo of where {title} is waiting for you. It's on your Lending page.": "{name} a\xF1adi\xF3 una foto de d\xF3nde te espera {title}. Est\xE1 en tu p\xE1gina de Pr\xE9stamos.",
   '"{title}" is still waiting for you': '"{title}" te sigue esperando',
-  "{name} asked us to remind you that {title} is waiting for you to pick up.": "{name} nos pidi\xF3 recordarte que {title} te espera para que lo recojas."
+  "{name} asked us to remind you that {title} is waiting for you to pick up.": "{name} nos pidi\xF3 recordarte que {title} te espera para que lo recojas.",
+  "{name} wants to share a shelf with you": "{name} quiere compartir un estante contigo",
+  "{name} would like the two of you to have one shelf on Shelf.": "A {name} le gustar\xEDa que los dos tuvieran un solo estante en Shelf.",
+  "Shared shelf": "Estante compartido",
+  "One shelf for both of you?": "\xBFUn estante para los dos?",
+  "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "Los dos ver\xEDan todos sus libros, y cualquiera de los dos podr\xEDa agregarlos, prestarlos y quitarlos. Los amigos y grupos de {name} ver\xEDan tambi\xE9n tus libros, tu nombre y tu zona. Los libros ocultos, la p\xE1gina por la que vas y tus conversaciones con Dewey siguen siendo privados.",
+  "You can stop at any time, and each of you keeps the books you added.": "Pueden dejar de compartirlo en cualquier momento, y cada quien se queda con los libros que agreg\xF3.",
+  "Answer on My shelf": "Responder en Mi estante"
 };
 export {
   messages

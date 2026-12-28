@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { runsBook } from "./shared/household.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -12,10 +13,8 @@ Deno.serve(async (req) => {
     const book = await api.asServiceRole.entities.Book.get(bookId);
     if (!book) return Response.json({ error: 'Book not found' }, { status: 404 });
 
-    // Only the owner may change their own book's status.
-    const isOwner =
-      (book.owner_email || '').toLowerCase() === (user.email || '').toLowerCase();
-    if (!isOwner) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    // Only the owner, or whoever shares their shelf, may change a book's status.
+    if (!(await runsBook(api.asServiceRole.entities, user, book))) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
     // Only meaningful for books currently marked as personal/reading.
     if (book.status !== 'personal') {

@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { household } from "./shared/household.ts";
 import { normEmail, groupSharedBooks } from "./shared/groups.ts";
 
 // The signed-in member's groups, plus invitations and requests awaiting them.
@@ -16,6 +17,7 @@ Deno.serve(async (req) => {
       api.asServiceRole.entities.GroupJoinRequest.filter({ requester_email: email, status: 'pending' }),
     ]);
 
+    const mine = await household(api.asServiceRole.entities, email);
     const groups = (await Promise.all(memberships.map(async (membership) => {
       const [group, members, books, pendingRequests] = await Promise.all([
         api.asServiceRole.entities.LendingGroup.get(membership.group_id).catch(() => null),
@@ -34,7 +36,7 @@ Deno.serve(async (req) => {
         memberCount: members.length,
         bookCount: books.length,
         // Browse leaves these out, so the two counts differ.
-        myBookCount: books.filter((b) => normEmail(b.owner_email) === email).length,
+        myBookCount: books.filter((b) => mine.includes(normEmail(b.owner_email))).length,
         pendingRequestCount: pendingRequests.length,
       };
     }))).filter(Boolean);

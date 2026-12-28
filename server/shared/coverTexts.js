@@ -1,6 +1,11 @@
 import { normEmail } from "./groups.js";
-const HOUR = 60 * 60 * 1e3;
-const SETTLED = HOUR;
+import { canSendNow, isShabbat } from "./shabbat.js";
+const MINUTE = 60 * 1e3;
+const HOUR = 60 * MINUTE;
+const SETTLED = 5 * MINUTE;
+const ANSWERING = HOUR;
+const JUST_NOW = HOUR;
+const NEW = 24 * HOUR;
 const APART = 7 * 24 * HOUR;
 const before = (date, ms, now) => !date || now.getTime() - new Date(date).getTime() >= ms;
 async function bareBooks(entities) {
@@ -13,9 +18,14 @@ async function bareBooks(entities) {
   }
   return [...owners];
 }
-const isTime = (user, books, contact, now = /* @__PURE__ */ new Date()) => before(user.covers_texted, APART, now) && before(contact.last_inbound_at, SETTLED, now) && books.every((b) => before(b.created_date, SETTLED, now));
+const asking = ({ pending, isbn_ask, unread_photo, shelf, hand, task }) => !!(pending?.length || isbn_ask || unread_photo || shelf || hand || task);
+function isTime(user, books, contact, places, now = /* @__PURE__ */ new Date()) {
+  const added = (ms) => books.some((b) => !before(b.created_date, ms, now));
+  if (added(SETTLED) || !before(contact.last_inbound_at, asking(user.agent_state || {}) ? ANSWERING : SETTLED, now)) return false;
+  if (!added(NEW) && !before(user.covers_texted, APART, now)) return false;
+  return added(JUST_NOW) ? !isShabbat(places, now) : canSendNow(places, now);
+}
 export {
-  SETTLED,
   bareBooks,
   isTime
 };

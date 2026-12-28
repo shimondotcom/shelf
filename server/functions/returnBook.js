@@ -6,6 +6,7 @@ import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 import { personName } from "../shared/groups.js";
+import { lenderOf, runsBook } from "../shared/household.js";
 import { borrowedBook } from "../shared/publicShelf.js";
 var stdin_default = (async (req) => {
   try {
@@ -21,14 +22,15 @@ var stdin_default = (async (req) => {
     if (!book) {
       return Response.json({ error: "Book not found" }, { status: 404 });
     }
-    if (book.borrower_email !== user.email && book.owner_email !== user.email && user.role !== "admin") {
+    const isOwner = await runsBook(api.asServiceRole.entities, user, book);
+    const lenderEmail = lenderOf(book);
+    if (book.borrower_email !== user.email && !isOwner && user.role !== "admin") {
       return Response.json({ error: "You are not the borrower of this book." }, { status: 403 });
     }
     if (book.status !== "checked_out") {
       return Response.json({ error: "This book is not currently checked out." }, { status: 409 });
     }
     if (depositsEnabled()) {
-      const isOwner = (book.owner_email || "").toLowerCase() === (user.email || "").toLowerCase();
       const deposit = await openDepositForBook(api.asServiceRole.entities, book);
       if (deposit && !isOwner && user.role !== "admin") {
         if (["active", "claimed"].includes(deposit.status)) await reportReturned(api, deposit);
@@ -84,9 +86,9 @@ var stdin_default = (async (req) => {
         read: false
       }
     ];
-    if (book.owner_email) {
+    if (lenderEmail) {
       notifications.push({
-        recipient_email: book.owner_email,
+        recipient_email: lenderEmail,
         type: "book_returned_lender",
         title: "Your book was returned",
         message: `${borrowerName} returned "${book.title}" to you.`,

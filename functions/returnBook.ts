@@ -5,6 +5,7 @@ import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 import { personName } from "./shared/groups.ts";
+import { lenderOf, runsBook } from "./shared/household.ts";
 import { borrowedBook } from "./shared/publicShelf.ts";
 
 Deno.serve(async (req) => {
@@ -24,8 +25,10 @@ Deno.serve(async (req) => {
     if (!book) {
       return Response.json({ error: 'Book not found' }, { status: 404 });
     }
-    // Only the current borrower (or the owner) may mark it returned.
-    if (book.borrower_email !== user.email && book.owner_email !== user.email && user.role !== 'admin') {
+    // Only the current borrower (or the owner, or whoever shares their shelf) may mark it returned.
+    const isOwner = await runsBook(api.asServiceRole.entities, user, book);
+    const lenderEmail = lenderOf(book);
+    if (book.borrower_email !== user.email && !isOwner && user.role !== 'admin') {
       return Response.json({ error: 'You are not the borrower of this book.' }, { status: 403 });
     }
     if (book.status !== 'checked_out') {
@@ -35,7 +38,6 @@ Deno.serve(async (req) => {
     // With a deposit at stake the borrower's word isn't enough: the owner confirms, and
     // the loan stays open until then.
     if (depositsEnabled()) {
-      const isOwner = (book.owner_email || '').toLowerCase() === (user.email || '').toLowerCase();
       const deposit = await openDepositForBook(api.asServiceRole.entities, book);
       if (deposit && !isOwner && user.role !== 'admin') {
         if (['active', 'claimed'].includes(deposit.status)) await reportReturned(api, deposit);
@@ -104,9 +106,9 @@ Deno.serve(async (req) => {
         read: false,
       },
     ];
-    if (book.owner_email) {
+    if (lenderEmail) {
       notifications.push({
-        recipient_email: book.owner_email,
+        recipient_email: lenderEmail,
         type: 'book_returned_lender',
         title: 'Your book was returned',
         message: `${borrowerName} returned "${book.title}" to you.`,

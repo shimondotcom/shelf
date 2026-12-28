@@ -3,7 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { coverNames, coverRequest, toldAbout } from "../agent/coverAsk.js";
 import { bareBooks, isTime } from "../shared/coverTexts.js";
 import { waiting } from "../shared/inviteOnly.js";
-import { canSendNow, placesOf } from "../shared/shabbat.js";
+import { placesOf } from "../shared/shabbat.js";
 import { alertContact, sendAlert } from "../shared/whatsappAlerts.js";
 var stdin_default = (async (req) => {
   try {
@@ -16,8 +16,7 @@ var stdin_default = (async (req) => {
         const [user] = await entities.User.filter({ email }, null, 1);
         if (!user || user.disabled || waiting(user) || user.agent_state?.underage) continue;
         const contact = await alertContact(api, email);
-        if (!contact || !isTime(user, books, contact, now)) continue;
-        if (!canSendNow(await placesOf(entities, email), now)) continue;
+        if (!contact || !isTime(user, books, contact, await placesOf(entities, email), now)) continue;
         const alerted = await sendAlert(api, email, books.length === 1 ? "cover_missing" : "covers_missing", (lang) => [coverNames(books, lang)], {
           key: `cover_missing:${user.id}:${books.at(-1).id}`,
           recentText: (lang) => coverRequest(books, lang)

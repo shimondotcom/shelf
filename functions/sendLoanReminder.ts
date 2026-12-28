@@ -4,6 +4,7 @@ import { paragraph, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { depositNote } from "./shared/deposits.ts";
 import { alertDate, alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
+import { runsBook } from "./shared/household.ts";
 import { keepReminder, onShabbat } from "./shared/shabbat.ts";
 
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -19,7 +20,7 @@ Deno.serve(async (req) => {
     const { book_id } = await req.json();
     const book = (await api.asServiceRole.entities.Book.filter({ id: book_id || '' }))[0];
     if (!book) return Response.json({ error: 'Book not found' }, { status: 404 });
-    if ((book.owner_email || '').toLowerCase() !== user.email.toLowerCase() && user.role !== 'admin') {
+    if (!(await runsBook(api.asServiceRole.entities, user, book)) && user.role !== 'admin') {
       return Response.json({ error: 'You can only email people who are borrowing your books' }, { status: 403 });
     }
     if (book.status !== 'checked_out' || !book.borrower_email) {

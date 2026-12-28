@@ -5,6 +5,7 @@
 import { createEntities } from '../../lib/entities.js';
 import { createClientFromRequest, admin } from '../../server/client.js';
 import { addCover } from '../../server/agent/coverAsk.js';
+import { runsBook } from '../../server/shared/household.js';
 import { shelfDeps } from '../../server/agent/deps.js';
 
 export const maxDuration = 120;
@@ -22,6 +23,7 @@ export async function POST(request) {
   try {
     const { status = 200, ...result } = await addCover(user, { book_id, photo: Buffer.from(photo, 'base64') }, {
       book: async (id) => (await db.Book.filter({ id }))[0], photoCover: shelfDeps.photoCover, setCover: shelfDeps.setCover,
+      runs: (u, b) => runsBook(db, u, b),
     });
     return Response.json(result, { status });
   } catch (e) {

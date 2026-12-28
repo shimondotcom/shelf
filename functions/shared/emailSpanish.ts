@@ -366,4 +366,11 @@ export const messages = {
   "{name} added a photo of where {title} is waiting for you. It's on your Lending page.": "{name} añadió una foto de dónde te espera {title}. Está en tu página de Préstamos.",
   "\"{title}\" is still waiting for you": "\"{title}\" te sigue esperando",
   "{name} asked us to remind you that {title} is waiting for you to pick up.": "{name} nos pidió recordarte que {title} te espera para que lo recojas.",
+  "{name} wants to share a shelf with you": "{name} quiere compartir un estante contigo",
+  "{name} would like the two of you to have one shelf on Shelf.": "A {name} le gustaría que los dos tuvieran un solo estante en Shelf.",
+  "Shared shelf": "Estante compartido",
+  "One shelf for both of you?": "¿Un estante para los dos?",
+  "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "Los dos verían todos sus libros, y cualquiera de los dos podría agregarlos, prestarlos y quitarlos. Los amigos y grupos de {name} verían también tus libros, tu nombre y tu zona. Los libros ocultos, la página por la que vas y tus conversaciones con Dewey siguen siendo privados.",
+  "You can stop at any time, and each of you keeps the books you added.": "Pueden dejar de compartirlo en cualquier momento, y cada quien se queda con los libros que agregó.",
+  "Answer on My shelf": "Responder en Mi estante",
 };

@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { personName, publicEmail } from "./shared/groups.ts";
+import { lendAs, runsBook } from "./shared/household.ts";
 import { requestFriend } from "./shared/friends.ts";
 
 // Owner-lend flow (mirrors borrowBook, but initiated by the book owner).
@@ -36,7 +37,7 @@ Deno.serve(async (req) => {
       ownerEmail = lib.owner_email;
       ownerName = lib.owner_name;
     }
-    if ((ownerEmail || '').toLowerCase() !== (user.email || '').toLowerCase() && user.role !== 'admin') {
+    if (!(await runsBook(api.asServiceRole.entities, user, book, ownerEmail)) && user.role !== 'admin') {
       return Response.json({ error: 'Only the book owner can lend this book.' }, { status: 403 });
     }
     if (book.status === 'checked_out') {
@@ -66,10 +67,12 @@ Deno.serve(async (req) => {
 
     // Backfill owner_email/owner_name onto the book if it was missing — this is what
     // previously broke notifications and the return flow.
+    // On a shared shelf the loan is with whoever lends the book.
+    const loan = await lendAs(api.asServiceRole.entities, user, book, { email: ownerEmail, name: ownerName });
+    [ownerEmail, ownerName] = [loan.email, loan.name];
     const updated = await api.asServiceRole.entities.Book.update(book_id, {
       status: 'checked_out',
-      owner_email: ownerEmail || book.owner_email,
-      owner_name: ownerName || book.owner_name,
+      ...loan.on_book,
       borrower_name: borrower_name || publicEmail(borrower_email),
       borrower_email: borrower_email,
       due_date: due_date || null,
@@ -83,7 +86,7 @@ Deno.serve(async (req) => {
       await api.asServiceRole.entities.LendingHistory.create({
         book_id,
         book_title: book.title,
-        library_id: book.library_id,
+        library_id: loan.library_id,
         borrower_name: borrower_name || publicEmail(borrower_email),
         borrower_email: borrower_email,
         checked_out_date: todayStr,
@@ -128,7 +131,7 @@ Deno.serve(async (req) => {
           book_id,
           book_title: book.title,
           book_author: book.author || null,
-          library_id: book.library_id,
+          library_id: loan.library_id,
           owner_email: ownerEmail,
           owner_name: ownerName,
           guest_name: borrowerName,
@@ -161,7 +164,7 @@ Deno.serve(async (req) => {
       borrower_email: borrowerTrimmed,
       lender_name: ownerName || 'your friend',
       lender_email: ownerEmail,
-      library_id: book.library_id,
+      library_id: loan.library_id,
       due_date: due_date || null,
       guest: isGuestLoan,
     }).catch((e) => console.error('sendLoanConfirmations failed', e?.message));

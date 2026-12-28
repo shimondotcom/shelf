@@ -3,6 +3,7 @@ import { paragraph, strong, esc, link } from "./emailLayout.js";
 import { emailKit, emailLang } from "./emailLanguage.js";
 import { askForBooks, booksToBorrow } from "../agent/groupBooks.js";
 import { letInByGroup } from "./inviteOnly.js";
+import { allPartners, shelfName, withPartners } from "./household.js";
 import { alsoEmail, channelNote, sendAlert } from "./whatsappAlerts.js";
 const APP_URL = () => (Deno.env.get("APP_URL") || "https://shelf.is").replace(/\/+$/, "");
 const normEmail = (email) => (email || "").trim().toLowerCase();
@@ -69,15 +70,18 @@ async function groupSharedBooks(api, groupId) {
     group_id: groupId,
     status: "active"
   });
-  const emails = [...new Set(members.map((m) => normEmail(m.user_email)).filter(Boolean))];
-  if (emails.length === 0) return [];
+  const inGroup = new Set(members.map((m) => normEmail(m.user_email)).filter(Boolean));
+  if (inGroup.size === 0) return [];
+  const partners = await allPartners(api.asServiceRole.entities);
+  const emails = withPartners(partners, [...inGroup]);
   const [users, books] = await Promise.all([
     api.asServiceRole.entities.User.filter({ email: { $in: emails } }),
     api.asServiceRole.entities.Book.filter({ owner_email: { $in: emails } })
   ]);
   const optedOut = new Set(users.filter((u) => !groupSharingOn(u)).map((u) => normEmail(u.email)));
   const nameOf = new Map(users.map((u) => [normEmail(u.email), publicName(u.full_name, "")]));
-  return books.map((b) => ({ ...b, owner_name: nameOf.get(normEmail(b.owner_email)) || b.owner_name || "" })).filter((b) => b.status !== "personal" && !optedOut.has(normEmail(b.owner_email))).sort((a, b) => {
+  const shared = (owner) => !optedOut.has(owner) && [owner, partners.get(owner)].some((e) => inGroup.has(e) && !optedOut.has(e));
+  return books.map((b) => ({ ...b, owner_name: shelfName(partners, (e) => nameOf.get(e), b.owner_email) || b.owner_name || "" })).filter((b) => b.status !== "personal" && shared(normEmail(b.owner_email))).sort((a, b) => {
     if (a.status !== b.status) return a.status === "available" ? -1 : 1;
     return (a.title || "").localeCompare(b.title || "");
   });

@@ -10,6 +10,7 @@ import BookDetailModal from "./BookDetailModal";
 import BookFilterBar, { applyBookFilters, getGenres } from "./BookFilterBar";
 import BookGrid from "./BookGrid";
 import NearMePrompt from "./NearMePrompt";
+import NewBadge from "./NewBadge";
 import AreaHint from "./AreaHint";
 import PullToRefresh from "./PullToRefresh";
 import { getFeed } from "@/lib/preload";
@@ -18,13 +19,6 @@ import { t, tn } from "@/i18n";
 
 const statusDot = { available: "bg-green-400", checked_out: "bg-amber-400" };
 const statusLabel = { available: t("Available"), checked_out: t("Borrowed") };
-
-// A book counts as "newly added" if it was created within the last 7 days.
-const isNewBook = (book) => {
-  if (!book.created_date) return false;
-  const daysSince = (Date.now() - new Date(book.created_date).getTime()) / (1000 * 60 * 60 * 24);
-  return daysSince <= 7;
-};
 
 export default function FriendsFeed() {
   const { user } = useAuth();
@@ -152,11 +146,7 @@ export default function FriendsFeed() {
                 <div className="w-full h-full flex items-center justify-center text-3xl">📖</div>
               )}
               <div className={`absolute top-1.5 end-1.5 w-2.5 h-2.5 rounded-full border-2 border-white shadow-sm ${statusDot[book.status] || "bg-muted"}`} />
-              {isNewBook(book) && (
-                <span className="absolute top-1.5 start-1.5 bg-primary text-primary-foreground text-[10px] font-semibold px-1.5 py-0.5 rounded-full shadow-sm">
-                  {t("New")}
-                </span>
-              )}
+              <NewBadge book={book} />
               <DetailsHint />
             </button>
             <div className="mt-2 flex-1">
