@@ -1189,6 +1189,10 @@ export const messages = {
   "{name} already got a reminder today.": '{name} को आज पहले ही याद दिलाया जा चुका है।',
   "We can't reach {name} right now, so it's best to ask them yourself.": "हम अभी {name} तक नहीं पहुँच पा रहे, इसलिए बेहतर है कि आप खुद पूछ लें।",
   "You can add a photo of where the book is. The same goes for the photo, and it can only be opened through links that stop working after an hour.": "आप किताब की जगह की फ़ोटो जोड़ सकते हैं। फ़ोटो पर भी यही बातें लागू हैं, और वह सिर्फ़ ऐसे लिंक से खुलती है जो एक घंटे बाद काम करना बंद कर देते हैं।",
+  "Add cover": "कवर जोड़ें",
+  "Adding cover…": "कवर जोड़ा जा रहा है…",
+  "Add a cover photo for {title}": "{title} के कवर की फ़ोटो जोड़ें",
+  "We couldn't see the cover well enough. Take the photo from straight above, with the whole front cover showing and no glare.": "कवर ठीक से नहीं दिखा। फ़ोटो सीधे ऊपर से लें, जिसमें सामने का पूरा कवर दिखे और चमक न हो।",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.

@@ -625,4 +625,9 @@ export const DE = {
   "OK, I haven't added any of them.": "Okay, ich habe keins davon hinzugefügt.",
   "Left out: {titles}.": "Weggelassen: {titles}.",
   "I can't watch videos yet. Send me photos instead, one shelf at a time and close enough to read the spines, and I'll list the books.": "Videos kann ich noch nicht ansehen. Schick mir stattdessen Fotos, immer ein Regalbrett und nah genug, um die Buchrücken zu lesen, dann mache ich dir eine Liste der Bücher.",
+  "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.": "Ich habe kein Cover für {title} gefunden. Schick mir ein Foto der Vorderseite, dann füge ich es hinzu.",
+  "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.": "Ich habe keine Cover für {titles} gefunden. Schick mir von jeder Vorderseite ein Foto, ein Buch pro Foto, dann füge ich sie hinzu.",
+  "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.": "Ich konnte das Cover aus dem Foto nicht ausschneiden. Schick mir eins nur von der Vorderseite von {title}, ganz zu sehen und ohne Spiegelungen.",
+  "✓ {title} has a cover now.": "✓ {title} hat jetzt ein Cover.",
+  "Still without one: {titles}.": "Noch ohne Cover: {titles}.",
 };

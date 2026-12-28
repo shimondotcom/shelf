@@ -625,4 +625,9 @@ export const HE = {
   "OK, I haven't added any of them.": "בסדר, לא הוספתי אף אחד מהם.",
   "Left out: {titles}.": "השארתי בחוץ: {titles}.",
   "I can't watch videos yet. Send me photos instead, one shelf at a time and close enough to read the spines, and I'll list the books.": "אני עוד לא יכול לצפות בסרטונים. שלחו לי במקום זה תמונות, מדף אחד בכל פעם ומספיק קרוב כדי לקרוא את השדרות, ואכין רשימה של הספרים.",
+  "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.": "לא מצאתי תמונת כריכה לספר {title}. שלחו לי תמונה של הכריכה הקדמית ואוסיף אותה.",
+  "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.": "לא מצאתי תמונות כריכה לספרים {titles}. שלחו לי תמונה של כל כריכה קדמית, ספר אחד בכל תמונה, ואוסיף אותן.",
+  "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.": "לא הצלחתי לגזור את הכריכה מהתמונה. שלחו לי תמונה רק של הכריכה הקדמית של {title}, כשרואים את כולה ובלי השתקפויות.",
+  "✓ {title} has a cover now.": "✓ לספר {title} יש עכשיו כריכה.",
+  "Still without one: {titles}.": "עדיין בלי כריכה: {titles}.",
 };

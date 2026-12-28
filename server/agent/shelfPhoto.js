@@ -36,7 +36,7 @@ const volume = (s) => (String(s || '').replace(/(\d)[,.](?=\d{3})/g, '$1').toLow
   .match(/\d+|(?<!\p{L})(?:vol(?:ume)?|part|tome|tomo|band|חלק|כרך)\.?\s+[\p{L}'"׳״]+/gu) || []).join();
 const subtitle = (s) => plain(String(s || '').split(':').slice(1).join(' ')).split(' ').filter((w) => w.length > 2);
 // Two books of one set or series: another volume, or "Talmud: Berachot" and "Talmud: Shabbat".
-const differ = (a, b) => {
+export const differ = (a, b) => {
   const [x, y] = [subtitle(a.title), subtitle(b.title)];
   return volume(a.title) !== volume(b.title) || (x.length > 0 && y.length > 0 && !x.some((w) => y.includes(w)));
 };
