@@ -4,6 +4,8 @@ import { admin, invokeFunction } from '../client.js';
 import { normEmail, publicEmail, publicName } from '../shared/groups.js';
 import { connectionsOf } from '../shared/invites.js';
 import { depositsEnabled, howKnown } from '../shared/deposits.js';
+import { waiting } from '../shared/inviteOnly.js';
+import { zoneOf } from '../shared/nudges.js';
 import { roleIn, stillWaiting } from '../shared/handover.js';
 import { BUCKET, deletePhotos, draftFolder, newPhotoPath, ownDraft, photoLink, savePhoto } from '../shared/handoverPhoto.js';
 import { smallJpeg } from './vision.js';
@@ -105,6 +107,19 @@ export function taskDeps(db) {
     async shelfTotals() {
       const { data } = await invokeFunction('getPlatformStats', {});
       return { books: data.totalBooks, people: data.sharingMembers };
+    },
+
+    // Everyone who joined Shelf in the last 90 days, newest first, for an admin's question.
+    async newPeople(user) {
+      if (user.role !== 'admin') return { zone: 'UTC', people: [] };
+      const [[link], rows] = await Promise.all([
+        db.WhatsappLink.filter({ user_id: user.id }, null, 1),
+        db.User.filter({ created_date: { $gte: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString() } }, '-created_date', 2000),
+      ]);
+      return {
+        zone: zoneOf(link ? { ...user, phone_number: link.phone } : user),
+        people: rows.filter((u) => !u.disabled && u.id !== user.id).map((u) => ({ name: u.full_name, waitlist: waiting(u), at: u.created_date })),
+      };
     },
 
     async openRequests(user) {

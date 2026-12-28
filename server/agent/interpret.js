@@ -62,7 +62,7 @@ const INTENTS = {
   forget_wish: 'they no longer want to be told about a book they asked Dewey to look out for',
   invite: 'they want to add or invite friends, or people to a group they are in, or its link (then set group_name)',
   start_group: 'they want to set up a lending group or book club for several people',
-  question: 'they ask about their own books or loans, groups, friends, requests, waitlists, invites, settings, ratings, plan or deposits, or how many books Shelf has (see topic)',
+  question: 'they ask about their own books or loans, groups, friends, requests, waitlists, invites, settings, ratings, plan or deposits, or how many books or new people Shelf has (see topic)',
   lend: 'they say they gave or lent one of their books to someone, or want it recorded as lent',
   picked_up: 'they say they now have a book they had asked to borrow: they picked it up, or its owner gave it to them',
   add_book: 'they name one or more books of their own to put on their shelf or that others may borrow ("add Dune to my shelf", "I have Middlemarch", "you can lend my Sapiens"), or want to add books. Not this: a book they already gave to someone, which is "lend"',
@@ -165,12 +165,13 @@ topic, for "question" only, else "":
 - "ratings": how others rated them, their own score or reviews
 - "plan": whether they are on the free plan or Shelf Plus, or pay anything now
 - "deposits": deposits they gave or asked for
+- "new_people": who or how many people signed up for or joined Shelf itself, today or lately ("any more signups today?"). Joining a group is "my_group"
 - "shelf_total": how many books, or how many people sharing books, there are on Shelf altogether
 Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action. What to read in general is "recommend", which picks from books friends can lend; which books were published, sold or awarded lately is "chat". Already reading a book is "reading"; wanting to read one is "find_book". An action fits only if doing exactly that gives them what they ask for: "my_reading" only tells the book, the page, what is left and the days in a row, and "question" only covers its topics. If they want more than that, such as how much they read in a month or a year, a chart, an export, a schedule or another kind of thing, it is "suggestion", also when put as "can you...". Giving a book back is "gave_back" or "got_back", even if they also finished it.
 title and author: the book they mean, as they named it (fix obvious typos; give the real title if they describe a well-known book unambiguously), else "". Words like "it", "the book" or "my book" aren't a title.
 person: the name of the other person, as they wrote it, else "". "She" or "my friend" isn't a name.
 place: for "set_area" only, the neighborhood, town or address they gave, as they wrote it, else "".
-since and to: for "lent_before" and "borrowed_before" only, the first and last day of the time they mean, as YYYY-MM-DD ("this year" starts on January 1 and ends today); "" where they set no limit, and for everything else.
+since and to: for "lent_before", "borrowed_before" and "new_people" only, the first and last day of the time they mean, as YYYY-MM-DD ("this year" starts on January 1 and ends today); "" where they set no limit, and for everything else.
 group_name: the name they gave the new group, or for "my_group" and "invite" the group they mean, else "". "My group" isn't a name.
 until: the date a loan should last until, as YYYY-MM-DD, if they named a day or date, else "".
 time: the time of day they want to be reminded to read, as HH:MM on a 24-hour clock (a plain "8" is 20:00), else "".

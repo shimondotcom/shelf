@@ -162,6 +162,14 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf with the admin update you asked for. New activity: {{1}}. The numbers are on your admin page.",
     he: "היי, כאן דיואי מ-Shelf עם עדכון המנהלים שביקשתם. פעילות חדשה: {{1}}. המספרים מחכים בדף הניהול.",
   },
+  // Something Dewey can't do yet, for Shelf's admins only (sendIdeaAsks).
+  idea_ask: {
+    version: 1,
+    samples: ["Audiobooks", "a1b2c3"],
+    buttons: [["idea:yes:{{2}}", { en: "Yes, build it", he: "כן, לבנות" }], ["idea:no:{{2}}", { en: "Not now", he: "לא עכשיו" }]],
+    en: "Hi, it's Dewey from Shelf. Someone would like something I can't do yet: \"{{1}}\". Should we build it?",
+    he: "היי, כאן דיואי מ-Shelf. ביקשו ממני משהו שאני עוד לא יודע לעשות: \"{{1}}\". לבנות את זה?",
+  },
   // The reading reminder someone asked for (sendReadingNudges).
   reading_nudge: {
     version: 1,

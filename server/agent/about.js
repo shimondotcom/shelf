@@ -11,6 +11,7 @@
 //   borrowedBooks(user) -> [{ id, title, who, due }]                   what they have from others
 //   loanHistory(user)   -> [{ book_id, title, who, date, role }]       every loan, newest first; role: lender | borrower
 //   shelfTotals()       -> { books, people }
+//   newPeople(user)     -> { zone, people: [{ name, waitlist, at }] }   for admins only
 //   myGroups(user)      -> { groups: [{ id, name, admin, members, books }], invited: [group names] }
 //   groupMembers(user, id) -> [{ name, admin, me }]   name is '' when they never gave one
 //   what account.js needs
@@ -21,6 +22,7 @@ import { titlesAgree } from './conversation.js';
 import { say, sayN } from './lang.js';
 import { sameName } from './tasks.js';
 import { ACCOUNT_TOPICS, handleAccount } from './account.js';
+import { signupsText } from './adminUpdates.js';
 
 const MOST = 15;
 const FEW = 10; // past loans, when they mostly asked for the number
@@ -45,7 +47,7 @@ const MAYBE = new RegExp([
 ].join('|'), 'i');
 export const maybeAbout = (text) => MAYBE.test(String(text || ''));
 
-export const TOPICS = ['my_books', 'my_book', 'lent_out', 'borrowed', 'loans', 'lent_before', 'borrowed_before', 'shelf_total', 'my_groups', 'my_group', 'my_friends', ...ACCOUNT_TOPICS];
+export const TOPICS = ['my_books', 'my_book', 'lent_out', 'borrowed', 'loans', 'lent_before', 'borrowed_before', 'shelf_total', 'my_groups', 'my_group', 'my_friends', 'new_people', ...ACCOUNT_TOPICS];
 
 const short = (t) => String(t).split(':')[0].trim();
 
@@ -134,7 +136,13 @@ export async function handleAbout(user, { topic, title = '', author = '', since 
   if (topic === 'my_friends') return answer(...await aboutFriends(lang, user, person, deps));
   if (['my_groups', 'my_group'].includes(topic)) return answer(...await aboutGroups(lang, user, { topic, group_name, person }, deps));
 
-  if (topic === 'shelf_total') {
+  // Who joined is only for Shelf's admins, who see it on the admin page. Others get the totals.
+  if (topic === 'new_people' && user.role === 'admin' && deps.newPeople) {
+    const { zone, people } = await deps.newPeople(user);
+    return { ...answer(signupsText(people, lang, { since, to, zone })), hush: true };
+  }
+
+  if (['shelf_total', 'new_people'].includes(topic)) {
     const { books, people } = await deps.shelfTotals();
     return answer(sayN(lang, books, '📚 Shelf has {count} book so far.', '📚 Shelf has {count} books so far, from {people} people.', { people }));
   }

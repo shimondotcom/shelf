@@ -2,6 +2,11 @@
 // functions/shared/adminUpdates.ts decides when; sendAdminUpdates sends it. Only admins see
 // this, so it's in English and Hebrew only, like the admin page.
 import { readState, saveState } from '../shared/adminUpdates.js';
+import { answerIdea, ideaButton, openIdea } from '../shared/ideas.js';
+import { dayIn } from '../shared/nudges.js';
+import { emailKit } from '../shared/emailLanguage.js';
+import { publicName } from '../shared/groups.js';
+import { NO, YES } from './tasks.js';
 
 const WORDS = {
   en: {
@@ -21,6 +26,18 @@ const WORDS = {
     hint: 'I\'ll tell you when people join, add books, ask to borrow or start a group. To stop, text "stop updates".',
     off: 'OK, no more updates about what\'s new on Shelf. To get them again, text "start updates".',
     on: '✓ I\'ll tell you what\'s new on Shelf. On busy days it\'s one summary in the evening.',
+    idea: {
+      yes: '✓ Got it, we\'ll build it. You\'ll hear in the project when it\'s live.',
+      no: 'OK, not now. I\'ve noted it.',
+      done: 'That one is already taken care of.',
+      gone: 'I can\'t find that idea anymore.',
+    },
+    today: 'today',
+    since: (from) => `since ${from}`,
+    between: (from, to) => (from === to ? `on ${from}` : `from ${from} to ${to}`),
+    nobody: (when) => `Nobody new joined Shelf ${when}.`,
+    signedUp: (n, when) => `📚 ${n === 1 ? '1 person' : `${n} people`} joined Shelf ${when}:`,
+    waits: 'on the waitlist',
   },
   // Written around the name, so that it fits everyone.
   he: {
@@ -40,6 +57,18 @@ const WORDS = {
     hint: 'אעדכן אתכם כשמצטרפים, מוסיפים ספרים, מבקשים לשאול או פותחים קבוצה. כדי להפסיק, כתבו לי "להפסיק עדכונים".',
     off: 'בסדר, לא אשלח יותר עדכונים על מה שחדש ב-Shelf. כדי לקבל אותם שוב, כתבו לי "להפעיל עדכונים".',
     on: '✓ אעדכן אתכם מה חדש ב-Shelf. בימים עמוסים זה יהיה סיכום אחד בערב.',
+    idea: {
+      yes: '✓ מעולה, נבנה את זה. העדכון יגיע בפרויקט כשזה יעלה לאוויר.',
+      no: 'בסדר, לא עכשיו. רשמתי.',
+      done: 'הרעיון הזה כבר טופל.',
+      gone: 'אני לא מוצא את הרעיון הזה יותר.',
+    },
+    today: 'היום',
+    since: (from) => `מאז ${from}`,
+    between: (from, to) => (from === to ? `ב-${from}` : `בין ${from} ל-${to}`),
+    nobody: (when) => `אין מצטרפים חדשים ל-Shelf ${when}.`,
+    signedUp: (n, when) => `📚 ${n === 1 ? 'מצטרף אחד' : `${n} מצטרפים`} ל-Shelf ${when}:`,
+    waits: 'ברשימת ההמתנה',
   },
 };
 const words = (lang) => WORDS[lang] || WORDS.en;
@@ -98,4 +127,37 @@ export async function setUpdates(user, lang, command, entities) {
     ? { ...(await readState(entities, user)), off: true }
     : { until: new Date().toISOString(), hinted: true });
   return words(lang)[command];
+}
+
+// "Yes" or "no" to an idea he asked about: a tap, or typed right after it. Null for anything else.
+const BUILD = /^(?:yes,? |ok,? )?(?:please )?(?:build it|let'?s build it|לבנות|תבנו)[\s.!]*$/i;
+export async function answerToIdea(user, lang, text, payload, entities) {
+  if (user?.role !== 'admin') return null;
+  const tapped = ideaButton(payload);
+  const t = String(text || '').trim();
+  const answer = tapped?.answer || (payload ? null : YES.test(t) || BUILD.test(t) ? 'yes' : NO.test(t) ? 'no' : null);
+  if (!answer) return null;
+  const id = tapped?.id || await openIdea(entities, user);
+  return id ? words(lang).idea[await answerIdea(entities, user, { answer, id })] : null;
+}
+
+// "Any more signups today?", for admins. people: [{ name, waitlist, at }], everyone new lately;
+// since and to: days as YYYY-MM-DD, or '' (then today).
+const DAYS = /^\d{4}-\d\d-\d\d$/;
+export function signupsText(people, lang, { since = '', to = '', zone, now = new Date() }) {
+  const w = words(lang);
+  const today = dayIn(zone, now);
+  // The model only knows the date in UTC, which can be a day off around midnight.
+  const utc = now.toISOString().slice(0, 10);
+  const day = (d) => (!DAYS.test(d) || d >= utc || d >= today ? today : d);
+  const [from, until] = [day(since), day(to)];
+  const shown = people.filter((p) => { const d = dayIn(zone, new Date(p.at)); return d >= from && d <= until; });
+  const date = (d) => emailKit(lang === 'he' ? 'he' : 'en').formatDate(d, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const when = from >= today ? w.today : until === today ? w.since(date(from)) : w.between(date(from), date(until));
+  if (!shown.length) return w.nobody(when);
+  return [
+    w.signedUp(shown.length, when),
+    ...shown.slice(0, 20).map((p) => `• ${short(publicName(p.name, '') || w.someone, 40)}${p.waitlist ? ` (${w.waits})` : ''}`),
+    shown.length > 20 && w.more(shown.length - 20),
+  ].filter(Boolean).join('\n');
 }
