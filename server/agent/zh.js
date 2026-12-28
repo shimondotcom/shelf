@@ -350,6 +350,8 @@ export const ZH = {
   "Shelf doesn't send reminders on Shabbat or Jewish holidays, so {name} gets it afterwards.": "Shelf 在安息日和犹太节日不发送提醒，{name} 会在之后收到。",
   'I can\'t reach {name} right now, so it\'s best to ask them yourself.': '我现在联系不上 {name}，最好你直接问对方。',
   '✓ I sent {name} a reminder.': '✓ 我已提醒 {name}。',
+  "Shall I still add {titles}?": "还要添加《{titles}》吗？",
+  "Shall I still take {title} off your shelf?": "还要把《{title}》从你的书架上移除吗？",
   '✓ {title} is off your shelf.': '✓ 《{title}》已从你的书架上移除。',
   "Reply with a number, or \"all\".": "回复编号，或\"全部\"。",
   "✓ {title} are off your shelf.": "✓ 已从你的书架上移除：{title}。",

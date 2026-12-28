@@ -69,6 +69,7 @@ export const handlers = {
   returnBook: lazy(() => import('./functions/returnBook.js')),
   sendAdminUpdates: lazy(() => import('./functions/sendAdminUpdates.js')),
   sendAfterShabbat: lazy(() => import('./functions/sendAfterShabbat.js')),
+  sendBookFix: lazy(() => import('./functions/sendBookFix.js')),
   sendCoverAsks: lazy(() => import('./functions/sendCoverAsks.js')),
   sendDeweyReport: lazy(() => import('./functions/sendDeweyReport.js')),
   sendDueSoonReminders: lazy(() => import('./functions/sendDueSoonReminders.js')),

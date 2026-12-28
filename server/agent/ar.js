@@ -350,6 +350,8 @@ export const AR = {
   "Shelf doesn't send reminders on Shabbat or Jewish holidays, so {name} gets it afterwards.": "لا يرسل Shelf تذكيرات يوم السبت اليهودي (شابات) وفي الأعياد اليهودية، لذا سيصل التذكير إلى {name} بعد ذلك.",
   'I can\'t reach {name} right now, so it\'s best to ask them yourself.': 'لا أستطيع الوصول إلى {name} الآن، فمن الأفضل أن تتواصل معه مباشرة.',
   '✓ I sent {name} a reminder.': '✓ أرسلت تذكيرًا إلى {name}.',
+  "Shall I still add {titles}?": "هل أضيف أيضًا {titles}؟",
+  "Shall I still take {title} off your shelf?": "هل أزيل {title} من رفك؟",
   '✓ {title} is off your shelf.': '✓ لم يعد {title} على رفك.',
   "Reply with a number, or \"all\".": "أجب برقم، أو \"الكل\".",
   "✓ {title} are off your shelf.": "✓ لم تعد هذه الكتب على رفك: {title}.",

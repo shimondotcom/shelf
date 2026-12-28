@@ -350,6 +350,8 @@ export const DE = {
   "Shelf doesn't send reminders on Shabbat or Jewish holidays, so {name} gets it afterwards.": "Shelf verschickt am Schabbat und an jüdischen Feiertagen keine Erinnerungen. {name} bekommt sie danach.",
   'I can\'t reach {name} right now, so it\'s best to ask them yourself.': 'Ich kann {name} gerade nicht erreichen, frag also am besten selbst nach.',
   '✓ I sent {name} a reminder.': '✓ Ich habe {name} eine Erinnerung geschickt.',
+  "Shall I still add {titles}?": "Soll ich noch {titles} hinzufügen?",
+  "Shall I still take {title} off your shelf?": "Soll ich {title} noch aus deinem Regal nehmen?",
   '✓ {title} is off your shelf.': '✓ {title} steht nicht mehr in deinem Regal.',
   "Reply with a number, or \"all\".": "Antworte mit einer Nummer oder „alle“.",
   "✓ {title} are off your shelf.": "✓ {title} stehen nicht mehr in deinem Regal.",

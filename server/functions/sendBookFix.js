@@ -1,0 +1,38 @@
+// Generated from functions/sendBookFix.ts by scripts/port-functions.mjs. Do not edit by hand.
+import { createClientFromRequest } from "../client.js";
+import { askFix } from "../agent/bookFix.js";
+import { alertContact, sendAlert } from "../shared/whatsappAlerts.js";
+var stdin_default = (async (req) => {
+  try {
+    const api = createClientFromRequest(req);
+    const { entities } = api.asServiceRole;
+    let sent = 0;
+    for (const user of await entities.User.filter({ book_fix: { $ne: null } })) {
+      try {
+        const fix = user.book_fix;
+        if (user.disabled || new Date(fix.due) > /* @__PURE__ */ new Date()) continue;
+        const contact = await alertContact(api, user.email);
+        const wrote = new Date(contact?.last_inbound_at || 0).getTime();
+        const books = await entities.Book.filter({ owner_email: user.email });
+        const changed = wrote > new Date(fix.checked).getTime() || !books.some((b) => b.id === fix.remove.id) || books.some((b) => new Date(b.created_date) > new Date(fix.checked));
+        if (!contact || changed || Date.now() - wrote > 23 * 60 * 60 * 1e3) {
+          console.error("book fix: not sent, something changed", user.id);
+          continue;
+        }
+        const alerted = await sendAlert(api, user.email, "book_fix", [], { key: `book_fix:${user.id}`, recentText: () => fix.text });
+        if (!alerted) continue;
+        const { agent_state } = await entities.User.get(user.id);
+        await entities.User.update(user.id, { book_fix: null, agent_state: { ...agent_state, book_fix: askFix(fix, Date.now()) } });
+        if (alerted === true) sent++;
+      } catch (e) {
+        console.error("book fix", e.message);
+      }
+    }
+    return Response.json({ sent });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+});
+export {
+  stdin_default as default
+};
