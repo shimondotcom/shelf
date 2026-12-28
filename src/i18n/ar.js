@@ -201,7 +201,7 @@ export const messages = {
   "Borrow from people you know": "استعر ممن تعرفهم",
   "Browse shows the books your friends and groups have. Found one you like? Send a request, and the owner gets a message.": "يعرض \"تصفّح\" كتب أصدقائك ومجموعاتك. أعجبك كتاب؟ أرسل طلبًا فتصل رسالة إلى صاحبه.",
   "Lend and get your books back": "أعِر كتبك واستعِدها",
-  "Requests for your books wait on My shelf. Say yes and Shelf keeps track of who has the book and reminds them when it's due.": "تنتظرك طلبات كتبك في \"رفّي\". وافق، ويتابع Shelf من لديه الكتاب ويذكّره بموعد الإرجاع.",
+  "Requests for your books wait in Lending. Say yes and Shelf keeps track of who has the book and reminds them when it's due.": "تنتظرك طلبات كتبك في \"الإعارة\". وافق، ويتابع Shelf من لديه الكتاب ويذكّره بموعد الإرجاع.",
   "How Shelf works · {step} of {count}": "كيف يعمل Shelf · {step} من {count}",
   "See books to borrow": "عرض كتب للاستعارة",
   "Add my first books": "إضافة كتبي الأولى",

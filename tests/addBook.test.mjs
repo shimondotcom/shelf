@@ -130,3 +130,38 @@ test('the model hears what he asked', async () => {
   await classifyMessage('Dune', { llm, asked: 'What book are you reading?' });
   assert.match(prompt, /A title on its own is then the book they are reading/);
 });
+
+test('a long list loses nothing, and he says when there were too many', async () => {
+  const titles = Array.from({ length: 28 }, (_, i) => `Volume ${String.fromCharCode(65 + i % 26)}${i}`);
+  const list = (n) => ({ intent: 'add_book', books: titles.slice(0, n).map((title) => ({ title, author: '' })) });
+  const c = chat({ intents: { 'my first fourteen books': list(14), 'all of my many books': list(28) } });
+  await c.say('my first fourteen books');
+  assert.equal(c.state().pending.length, 14);
+  const d = chat({ intents: { 'all of my many books': list(28) } });
+  assert.match(await d.say('all of my many books'), /I can take 15 titles at a time\. Send me the rest again, from Volume P15 on\./);
+  assert.equal(d.state().pending.length, 15);
+});
+
+test('an answer with their own numbers and authors gets the right books', async () => {
+  const c = chat();
+  const guess = (title, match) => ({ guess: { title }, match: match || null, typed: true });
+  c.state().pending = [guess('Emma'), guess('Selected Letters'), guess('Foundations'), guess('Dreams', { title: 'Dreams', author: 'Jane Doe' })];
+  // Their 2 and 3 are our 3 and 4: they left out Selected Letters.
+  c.deps.interpret = async () => ({ items: [
+    { n: 1, action: 'add', title: '', author: '' },
+    { n: 2, action: 'rename', title: 'Foundations', author: 'Ann Lee' },
+    { n: 3, action: 'rename', title: 'Dreams', author: 'Rabbi Cohen' },
+  ], rest: 'leave', second_copies: [] });
+  const reply = await c.say('1. yes\n2. Foundations by Ann Lee\n3. Dreams by Rabbi Cohen');
+  assert.deepEqual(c.shelf.map((b) => [b.title, b.author || '']), [['Emma', ''], ['Foundations', 'Ann Lee'], ['Dreams', 'Rabbi Cohen']]);
+  assert.match(reply, /Is this Selected Letters\?/);
+});
+
+test('a correction takes the edition by the author they named', async () => {
+  const c = chat();
+  c.state().pending = [{ guess: { title: 'Dreams' }, match: { title: 'Dreams', author: 'Jane Doe' } }];
+  c.deps.interpret = async () => ({ items: [{ n: 1, action: 'rename', title: 'Dreams', author: 'Omer Levi' }], rest: 'leave', second_copies: [] });
+  await c.say('no, it is Dreams by Omer Levi');
+  assert.equal(c.shelf[0].author, 'Omer Levi');
+  assert.ok(!c.shelf[0].needs_isbn);
+});

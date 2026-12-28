@@ -203,7 +203,7 @@ export const messages = {
   "Borrow from people you know": "לוקחים ספרים ממי שמכירים",
   "Browse shows the books your friends and groups have. Found one you like? Send a request, and the owner gets a message.": "ב\"ספרים\" רואים מה יש לחברים ולקבוצות שלכם. מצאתם משהו? שלחו בקשה, ובעלי הספר יקבלו הודעה.",
   "Lend and get your books back": "משאילים, והספרים חוזרים",
-  "Requests for your books wait on My shelf. Say yes and Shelf keeps track of who has the book and reminds them when it's due.": "בקשות לספרים שלכם מחכות ב\"מדף שלי\". אשרו, ו-Shelf יעקוב אחרי מי שהספר אצלו ויזכיר לו מתי להחזיר.",
+  "Requests for your books wait in Lending. Say yes and Shelf keeps track of who has the book and reminds them when it's due.": "בקשות לספרים שלכם מחכות ב\"בהשאלה\". אשרו, ו-Shelf יעקוב אחרי מי שהספר אצלו ויזכיר לו מתי להחזיר.",
   "How Shelf works · {step} of {count}": "איך Shelf עובד · {step} מתוך {count}",
   "See books to borrow": "לספרים של החברים",
   "Add my first books": "להוספת ספרים",

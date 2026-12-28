@@ -422,6 +422,7 @@ export const PT = {
   "Shelf is still new: that is out of {count} loans so far.": "O Shelf ainda é novo: isso vem de {count} empréstimos até agora.",
   "📚 Too few books have been lent on Shelf yet to say which is the most popular.": "📚 Ainda foram emprestados poucos livros no Shelf para dizer qual é o mais popular.",
   "🌍 Bestsellers everywhere ({source}):": "🌍 Os mais vendidos no mundo ({source}):",
+  "I can take {count} titles at a time. Send me the rest again, from {title} on.": "Consigo receber {count} títulos por vez. Me mande o resto de novo, a partir de {title}.",
   "Nobody you know has a good match yet, but these are worth a look:": "Ninguém que você conhece tem algo que combine ainda, mas estes valem a pena:",
   "Reply with a number and I'll tell you when someone you know has it.": "Responda com um número e eu aviso quando alguém que você conhece tiver o livro.",
   "That's not something you'll find in my library. Ask me for a mystery, an adventure or a good laugh instead 🤓": "Isso você não vai encontrar na minha biblioteca. Peça um mistério, uma aventura ou algo para rir 🤓",

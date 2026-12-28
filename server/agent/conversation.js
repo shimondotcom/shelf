@@ -51,6 +51,7 @@ import { readAnswer } from '../shared/requestAnswers.js';
 import { SHARING, startSharing } from './shareShelf.js';
 import { NO, TASKS, takeBack, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
 import { readTakeBack } from './takeBack.js';
+import { distance } from './spines.js';
 import { answerShelf, changeAdded, handleShelfPhoto, shelfAfter, shelfAnswer, waitingShelf } from './shelfPhoto.js';
 import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, isSpot, nothingToHandOver, readHand, remindPickup, saysAll, spotPhoto, startHandover, wantsSpot } from './handover.js';
 import { answerKnow, handleKnowButton, knowButton, readKnow } from './know.js';
@@ -179,13 +180,24 @@ function sameTitle(a, b) {
   return prefix(fullNorm(a), fullNorm(b)) || prefix(norm(a), fullNorm(b)) || prefix(fullNorm(a), norm(b));
 }
 
+// "The Hirsch Pirkei Avos" is "Pirkei Avot" by Hirsch: the same words by the same author, give or
+// take a letter in the longer ones, the author's name and "the". Numbers must be the same.
+function respelled(a, b) {
+  const name = lastName(a.author);
+  if (!name || name !== lastName(b.author)) return false;
+  const words = (t) => norm(t).split(' ').filter((w) => w && w !== name && !/^(the|an?)$/.test(w));
+  const [x, y] = [words(a.title), words(b.title)];
+  return x.length > 0 && x.length === y.length
+    && x.every((w, i) => w === y[i] || (Math.min(w.length, y[i].length) > 3 && !/\d/.test(w + y[i]) && distance(w, y[i]) === 1));
+}
+
 // The book on the person's shelf that this one is, if any: same ISBN, or the same
-// title (ignoring subtitles) with no conflicting author.
+// title (ignoring subtitles, and spelled a little differently) with no conflicting author.
 export function findOnShelf(book, existing) {
   const isbns = [book.isbn13, book.isbn10, book.isbn].map(toIsbn13).filter(Boolean);
   return existing.find((e) => {
     if (isbns.length && isbns.includes(toIsbn13(e.isbn))) return true;
-    if (!sameTitle(e.title, book.title)) return false;
+    if (!sameTitle(e.title, book.title)) return respelled(e, book);
     return !e.author || !book.author || lastName(e.author) === lastName(book.author);
   }) || null;
 }
@@ -480,11 +492,13 @@ function whichUnread(user, deps, state) {
 // the simple parser doesn't understand them.
 async function readReply(text, pending, dupes, deps) {
   const simple = parseConfirmation(text, pending.length);
-  if (simple.understood) return simple.actions;
+  // "3. Emma by Jane Austen" and "1. yes" need more reading than "1 is Emma".
+  const tricky = deps.interpret && simple.actions.some((x) => x.kind === 'correct' && /\sby\s|\sמאת\s|^(?:yes|no|כן|לא)(?![\p{L}\p{N}])/iu.test(x.text));
+  if (simple.understood && !tricky) return simple.actions;
   // "Both" or "all" with nothing to say yes to isn't about books we skipped.
   if (!deps.interpret || (!pending.length && text.trim().split(/\s+/).length < 3 && saysAll(text))) return null;
-  const r = await deps.interpret(text, pending, dupes);
-  if (!r) return null;
+  const r = await deps.interpret(text, pending, dupes).catch((e) => { if (!simple.understood) throw e; return null; });
+  if (!r) return simple.understood ? simple.actions : null;
   const actions = [];
   for (const it of r.items || []) {
     if (!(it.n >= 1 && it.n <= pending.length)) continue;
@@ -526,13 +540,19 @@ export async function handleConfirmation(user, text, deps, state) {
       decided.set(a.n - 1, p.match ? { add: p.match } : { add: { title: p.guess.title, author: p.guess.author, needs_isbn: true } });
     }
   }
-  const corrections = actions.filter((a) => a.kind === 'correct');
+  // People number their answer their own way ("3. Emma" for our 4), so a title goes to the book it names.
+  const names = (p, title) => [p.guess?.title, p.match?.title].some((t) => t && titlesAgree(title, t));
+  const taken = new Set(decided.keys());
+  const corrections = actions.filter((a) => a.kind === 'correct').map((c) => {
+    const other = names(pending[c.n - 1], c.text) ? -1 : pending.findIndex((p, i) => !taken.has(i) && names(p, c.text));
+    return other < 0 ? c : { ...c, n: other + 1 };
+  });
   if (corrections.length) {
     const looked = await deps.lookup(corrections.map((c) => ({ title: c.text, author: c.author || '' })), user);
     corrections.forEach((c, i) => {
-      const r = looked[i]?.found ? tidy(looked[i]) : null;
-      // They told us what it is: use the catalogue entry if it agrees, else their words.
-      decided.set(c.n - 1, { add: r && titlesAgree(c.text, r.title) ? r : { title: c.text, author: c.author || '', needs_isbn: true } });
+      const r = pickMatch({ title: c.text, author: c.author }, looked[i]);
+      // They told us what it is: use the catalogue entry if it agrees, author too, else their words.
+      decided.set(c.n - 1, { add: r && sameAuthor(c.author, r.author) !== false ? r : { title: c.text, author: c.author || '', needs_isbn: true } });
     });
   }
   const rest = actions.find((a) => a.kind === 'accept_rest' || a.kind === 'reject_rest');

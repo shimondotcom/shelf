@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import NotificationFeed from "@/components/NotificationFeed";
 import { useAuth } from "@/lib/AuthContext";
@@ -9,8 +11,12 @@ const setUnread = (count) => setNavBadge("unread", count);
 // `children` is the button that opens it.
 export default function NotificationsPopover({ children, ...position }) {
   const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  // Following one of its links closes it.
+  const { key } = useLocation();
+  useEffect(() => setOpen(false), [key]);
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent {...position} className="w-80 sm:w-96 max-h-[70vh] overflow-y-auto p-0">
         <div className="p-4 border-b border-border">

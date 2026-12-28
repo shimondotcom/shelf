@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Inbox, Loader2, Check, X, Mail, Phone, MessageCircle, BookCheck, ChevronDown, ShieldCheck } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
@@ -8,20 +8,17 @@ import { Input } from "@/components/ui/input";
 import DeclineRequestDialog from "@/components/DeclineRequestDialog";
 import HandoverPlan from "@/components/HandoverPlan";
 import { locale, t } from "@/i18n";
-import { isRemembered, useRemembered } from "@/lib/remembered";
-import { isMine, shelfEmails } from "@/lib/sharedShelf";
+import { loadRequests, setRequests, useNavBadges } from "@/lib/navBadges";
 import { personName, shownEmail } from "@/lib/personName";
 
 // `user` is whose shelf it is, together with whoever shares it.
-// Owner view of pending borrow requests — approve (checks the book out) or decline.
-// With `title` it brings its own heading, and shows nothing at all when no one is waiting.
-// Each request is one row that opens when clicked; on the Lending page, the ones
-// waiting for an answer start open.
-export default function BorrowRequestsList({ user, onChange, pendingCount = 0, title }) {
-  const [requests, setRequests] = useRemembered("borrow-requests", []);
-  // Only show the spinner when the dashboard already knows there are pending
-  // requests to fetch. If the count is 0, render the empty state immediately.
-  const [loading, setLoading] = useState(pendingCount > 0 && !isRemembered("borrow-requests"));
+// The borrow requests that still need them, on the Lending page: say yes or no, then hand the book
+// over. Each is one row that opens when clicked; the ones waiting for an answer start open.
+// `?request=<id>` in the address opens that one. `onHandedOver` runs when a book was lent here.
+export default function BorrowRequestsList({ user, onHandedOver }) {
+  const { requests: known } = useNavBadges();
+  const requests = known || [];
+  const loading = !known;
   const [actingId, setActingId] = useState(null);
   const [decliningRequest, setDecliningRequest] = useState(null);
   // Deposits, for requests from people the owner may not know. null while loading or when off.
@@ -37,12 +34,23 @@ export default function BorrowRequestsList({ user, onChange, pendingCount = 0, t
   const [toggled, setToggled] = useState({});
 
   useEffect(() => {
-    if (user?.email) {
-      load();
-    } else {
-      setLoading(false);
-    }
+    if (user?.email) loadRequests(user);
   }, [user?.email, user?.shelf_partner]);
+
+  // Deposits and "Do you know them?" only matter once there's a request.
+  const ids = requests.map((r) => r.id).join();
+  useEffect(() => {
+    if (ids) loadDeposits();
+  }, [ids]);
+
+  const { search, key } = useLocation();
+  const wanted = new URLSearchParams(search).get("request");
+  const found = requests.some((r) => r.id === wanted);
+  useEffect(() => {
+    if (!found) return;
+    setToggled((all) => ({ ...all, [wanted]: true }));
+    document.getElementById(`request-${wanted}`)?.parentElement.scrollIntoView({ block: "center" });
+  }, [found, wanted, key]);
 
   const loadDeposits = async () => {
     try {
@@ -60,24 +68,6 @@ export default function BorrowRequestsList({ user, onChange, pendingCount = 0, t
       });
     } catch (e) {
       console.error("Failed to load deposits", e);
-    }
-  };
-
-  const load = async () => {
-    try {
-      // On a shared shelf either can answer, and whoever says yes hands the book over.
-      const items = (await api.entities.LendingRequest.filter(
-        { owner_email: { $in: shelfEmails(user) }, status: { $in: ["pending", "approved"] } },
-        "-created_date",
-        100
-      )).filter((r) => r.status === "pending" || isMine(user, r.owner_email));
-      setRequests(items);
-      if (items.length) loadDeposits();
-      onChange?.(items.length);
-    } catch (e) {
-      console.error("Failed to load borrow requests", e);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -115,11 +105,10 @@ export default function BorrowRequestsList({ user, onChange, pendingCount = 0, t
         // Arranging the handover comes next, so the row stays open.
         setToggled((all) => ({ ...all, [request.id]: true }));
         // Approved requests stay in the list, awaiting handover.
-        setRequests(requests.map((r) => (r.id === request.id ? { ...r, status: "approved" } : r)));
+        setRequests((all) => all.map((r) => (r.id === request.id ? { ...r, status: "approved", owner_email: user.email } : r)));
       } else {
-        const remaining = requests.filter((r) => r.id !== request.id);
-        setRequests(remaining);
-        onChange?.(remaining.length);
+        setRequests((all) => all.filter((r) => r.id !== request.id));
+        if (action === "handover") onHandedOver?.();
       }
     } catch (e) {
       alert(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
@@ -128,8 +117,6 @@ export default function BorrowRequestsList({ user, onChange, pendingCount = 0, t
       setDecliningRequest(null);
     }
   };
-
-  if (title && requests.length === 0) return null;
 
   if (loading) {
     return (
@@ -147,7 +134,7 @@ export default function BorrowRequestsList({ user, onChange, pendingCount = 0, t
     );
   }
 
-  const list = (
+  return (
     <div className="grid items-start gap-3 lg:grid-cols-2">
       {requests.map((r) => {
         const found = deposits?.byRequest[r.id];
@@ -157,7 +144,7 @@ export default function BorrowRequestsList({ user, onChange, pendingCount = 0, t
         const pending = r.status === "pending";
         const askKnow = pending && known === "unsure";
         const canAsk = pending && ["stranger", "unknown"].includes(known);
-        const open = toggled[r.id] ?? (!title && pending);
+        const open = toggled[r.id] ?? pending;
         const name = personName(r.requester_name, r.requester_email);
         return (
         <div key={r.id} className="min-w-0 border border-border rounded-xl bg-card">
@@ -326,13 +313,5 @@ export default function BorrowRequestsList({ user, onChange, pendingCount = 0, t
         onConfirm={(note) => respond(decliningRequest, "reject", { note })}
       />
     </div>
-  );
-
-  if (!title) return list;
-  return (
-    <section className="mb-6 md:mb-8">
-      <h2 className="sr-only">{title}</h2>
-      {list}
-    </section>
   );
 }

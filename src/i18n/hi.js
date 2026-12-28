@@ -201,7 +201,7 @@ export const messages = {
   "Borrow from people you know": "जान-पहचान वालों से उधार लें",
   "Browse shows the books your friends and groups have. Found one you like? Send a request, and the owner gets a message.": "'खोजें' में आपके दोस्तों और समूहों की किताबें दिखती हैं। कोई पसंद आई? अनुरोध भेजें, मालिक को संदेश मिल जाएगा।",
   "Lend and get your books back": "उधार दें और किताबें वापस पाएँ",
-  "Requests for your books wait on My shelf. Say yes and Shelf keeps track of who has the book and reminds them when it's due.": "आपकी किताबों के अनुरोध 'मेरी शेल्फ़' में मिलेंगे। हाँ कहें, और Shelf याद रखेगा कि किताब किसके पास है और समय आने पर उन्हें याद दिलाएगा।",
+  "Requests for your books wait in Lending. Say yes and Shelf keeps track of who has the book and reminds them when it's due.": "आपकी किताबों के अनुरोध 'लेन-देन' में मिलेंगे। हाँ कहें, और Shelf याद रखेगा कि किताब किसके पास है और समय आने पर उन्हें याद दिलाएगा।",
   "How Shelf works · {step} of {count}": "Shelf कैसे काम करता है · {count} में से {step}",
   "See books to borrow": "उधार लेने के लिए किताबें देखें",
   "Add my first books": "मेरी पहली किताबें जोड़ें",
