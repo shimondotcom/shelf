@@ -12,6 +12,12 @@ function tally(rows) {
   }
   return [...seen.values()].sort((a, b) => b[1] - a[1]).slice(0, MOST);
 }
+function settled(rows) {
+  const words = (e) => (e.wanted || e.said || "").toLowerCase();
+  const open = new Set(rows.filter((e) => !e.reviewed).map(words));
+  const done = rows.filter((e) => e.reviewed && words(e) && !open.has(words(e))).sort((a, b) => String(b.created_date).localeCompare(String(a.created_date)));
+  return [...new Map(done.map((e) => [words(e), e]).reverse()).values()].reverse().slice(0, MOST).map((e) => ({ said: e.wanted || e.said, note: e.reviewed.note || "" }));
+}
 function summarize(events) {
   const people = (...kinds) => new Set(events.filter((e) => !kinds.length || kinds.includes(e.kind)).map((e) => e.user_email)).size;
   const of = (...kinds) => events.filter((e) => kinds.includes(e.kind));
@@ -24,7 +30,8 @@ function summarize(events) {
     lenders: people("added_books"),
     failed: of("error").length,
     feedback: tally(of("complaint", "expected")),
-    ideas: byPeople(of("suggestion")),
+    ideas: byPeople(of("suggestion").filter((e) => !e.reviewed)),
+    settled: settled(of("suggestion")),
     unclear: tally(of("unclear")),
     missing: tally(of("find_none"))
   };
