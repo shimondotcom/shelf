@@ -6,6 +6,7 @@ import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { alsoEmail, channelNote, connectButton, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 import { textDewey } from "../shared/requestAnswers.js";
 import { depositsEnabled, howKnown } from "../shared/deposits.js";
+import { household, runsShelf, shelfNameOf } from "../shared/household.js";
 import { ownRequest } from "../shared/publicShelf.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -86,6 +87,12 @@ var stdin_default = (async (req) => {
         ownerName = ownerName || lib.owner_name;
       }
     }
+    if (await runsShelf(api.asServiceRole.entities, user, ownerEmail)) {
+      return Response.json({ error: "This book is already on your shelf." }, { status: 409 });
+    }
+    const owners = ownerEmail ? await household(api.asServiceRole.entities, ownerEmail) : [];
+    const shared = owners.length > 1;
+    if (shared) ownerName = await shelfNameOf(api.asServiceRole.entities, ownerEmail) || ownerName;
     const borrowerName = personName(borrower_name || user.full_name, borrower_email);
     const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
     const existing = await api.asServiceRole.entities.LendingRequest.filter({
@@ -111,9 +118,9 @@ var stdin_default = (async (req) => {
       due_date: due_date || null,
       notes: notes || null
     });
-    if (ownerEmail) {
+    for (const ownerEmail2 of owners) {
       await api.asServiceRole.entities.Notification.create({
-        recipient_email: ownerEmail,
+        recipient_email: ownerEmail2,
         type: "borrow_requested",
         title: "New borrow request",
         message: `${borrowerName} requested to borrow "${book.title}". Approve or decline it on your Lending page.`,
@@ -121,13 +128,13 @@ var stdin_default = (async (req) => {
         book_title: book.title,
         read: false
       });
-      const known = depositsEnabled() ? await howKnown(api.asServiceRole.entities, ownerEmail, borrower_email) : "friend";
-      const alerted = await sendAlert(api, ownerEmail, known === "stranger" ? "borrow_request_deposit" : "borrow_request", [borrowerName, book.title, request.id], { key: `borrow_request:${request.id}` });
-      const ownerLang = await emailLang(api, ownerEmail);
-      if (await alsoEmail(api, ownerEmail, alerted)) await sendRequestEmail({
+      const known = depositsEnabled() ? await howKnown(api.asServiceRole.entities, ownerEmail2, borrower_email) : "friend";
+      const alerted = await sendAlert(api, ownerEmail2, known === "stranger" ? "borrow_request_deposit" : "borrow_request", [borrowerName, book.title, request.id], { key: `borrow_request:${request.id}${ownerEmail2 === owners[0] ? "" : ":partner"}` });
+      const ownerLang = await emailLang(api, ownerEmail2);
+      if (await alsoEmail(api, ownerEmail2, alerted)) await sendRequestEmail({
         lang: ownerLang,
-        to: ownerEmail,
-        ownerName,
+        to: ownerEmail2,
+        ownerName: shared ? (await api.asServiceRole.entities.User.filter({ email: ownerEmail2 }, null, 1))[0]?.full_name : ownerName,
         borrowerName,
         bookTitle: book.title,
         bookAuthor: book.author,
@@ -139,8 +146,8 @@ var stdin_default = (async (req) => {
         until: due_date,
         notes,
         alerted,
-        byText: await textDewey(api, ownerEmail, emailKit(ownerLang).t, borrowerName),
-        whatsApp: await connectButton(api, ownerEmail, emailKit(ownerLang).t, "/dashboard?tab=lending")
+        byText: await textDewey(api, ownerEmail2, emailKit(ownerLang).t, borrowerName),
+        whatsApp: await connectButton(api, ownerEmail2, emailKit(ownerLang).t, "/dashboard?tab=lending")
       }).catch((e) => console.error("Failed to send borrow request email", e?.message));
     }
     if (hasInbox(borrower_email)) {

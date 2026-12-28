@@ -351,7 +351,14 @@ const messages = {
   'A photo of where "{title}" is': "Une photo de l'endroit o\xF9 se trouve \xAB {title} \xBB",
   "{name} added a photo of where {title} is waiting for you. It's on your Lending page.": "{name} a ajout\xE9 une photo de l'endroit o\xF9 {title} vous attend. Elle est sur votre page Pr\xEAts.",
   '"{title}" is still waiting for you': "\xAB {title} \xBB vous attend toujours",
-  "{name} asked us to remind you that {title} is waiting for you to pick up.": "{name} nous a demand\xE9 de vous rappeler que {title} vous attend."
+  "{name} asked us to remind you that {title} is waiting for you to pick up.": "{name} nous a demand\xE9 de vous rappeler que {title} vous attend.",
+  "{name} wants to share a shelf with you": "{name} souhaite partager une \xE9tag\xE8re avec vous",
+  "{name} would like the two of you to have one shelf on Shelf.": "{name} aimerait que vous ayez une seule \xE9tag\xE8re \xE0 deux sur Shelf.",
+  "Shared shelf": "\xC9tag\xE8re partag\xE9e",
+  "One shelf for both of you?": "Une \xE9tag\xE8re pour vous deux ?",
+  "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "Vous verriez tous les deux l'ensemble de vos livres, et chacun pourrait en ajouter, en pr\xEAter et en retirer. Les amis et les groupes de {name} verraient aussi vos livres, votre nom et votre quartier. Les livres masqu\xE9s, la page o\xF9 vous en \xEAtes et vos conversations avec Dewey restent priv\xE9s.",
+  "You can stop at any time, and each of you keeps the books you added.": "Vous pouvez arr\xEAter \xE0 tout moment, et chacun garde les livres qu'il a ajout\xE9s.",
+  "Answer on My shelf": "R\xE9pondre sur Mon \xE9tag\xE8re"
 };
 export {
   messages

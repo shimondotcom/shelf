@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { openRequestsFor } from './shared/household.ts';
 import { CURRENCIES, currencyFor, depositsEnabled, howKnown, savedCard, view } from './shared/deposits.ts';
 
 // The person's deposits, as lender or borrower. Body: { deposit_id? } for just one
@@ -30,7 +31,7 @@ Deno.serve(async (req) => {
     const [lent, borrowed, asked] = await Promise.all([
       entities.Deposit.filter({ lender_email: email }, '-created_date', 200),
       entities.Deposit.filter({ borrower_email: email }, '-created_date', 200),
-      entities.LendingRequest.filter({ owner_email: { $in: [email, user.email] }, status: { $in: ['pending', 'approved'] } }, '-created_date', 100),
+      openRequestsFor(entities, user),
     ]);
     const known = await Promise.all(asked.map(async (r) => [r.id, await howKnown(entities, email, r.requester_email)]));
     const currency = currencyFor(user);

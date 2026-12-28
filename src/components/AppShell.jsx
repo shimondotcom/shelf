@@ -18,8 +18,8 @@ export default function AppShell({ children }) {
   const showsSidebar = useShowsSidebar();
 
   useEffect(() => {
-    if (showsSidebar && user?.email) loadNavBadges(user.email);
-  }, [showsSidebar, user?.email, pathname]);
+    if (showsSidebar && user?.email) loadNavBadges(user);
+  }, [showsSidebar, user?.email, user?.shelf_partner, pathname]);
 
   useEffect(() => {
     if (showsSidebar && user?.email) loadWhatsAppLink();
@@ -27,7 +27,7 @@ export default function AppShell({ children }) {
 
   useOnReturn(() => {
     if (!showsSidebar || !user?.email) return;
-    loadNavBadges(user.email);
+    loadNavBadges(user);
     loadWhatsAppLink();
   });
 

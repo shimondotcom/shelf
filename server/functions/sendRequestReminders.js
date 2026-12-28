@@ -9,6 +9,7 @@ import { textDewey } from "../shared/requestAnswers.js";
 import { depositsEnabled, howKnown } from "../shared/deposits.js";
 import { personName } from "../shared/groups.js";
 import { waiting } from "../shared/inviteOnly.js";
+import { allPartners, withPartners } from "../shared/household.js";
 import { remindersDue } from "../shared/borrowRequests.js";
 import { onShabbat } from "../shared/shabbat.js";
 import { forgetOldPlans } from "../shared/handover.js";
@@ -21,13 +22,19 @@ var stdin_default = (async (req) => {
     const pending = await LendingRequest.filter({ status: "pending" }, "created_date", 5e3);
     const ids = [...new Set(pending.map((r) => r.book_id).filter(Boolean))];
     const books = new Map((ids.length ? await Book.filter({ id: { $in: ids } }, null, 5e3) : []).map((b) => [b.id, b]));
+    const partners = await allPartners(api.asServiceRole.entities);
+    const shelfOf = (r) => withPartners(partners, [r.owner_email || books.get(r.book_id)?.owner_email]).sort()[0];
     let reminded = 0;
-    for (const [email, requests] of remindersDue(pending, (id) => books.get(id))) {
+    for (const [shelf, requests] of remindersDue(pending.map((r) => ({ ...r, owner_email: shelfOf(r) })), (id) => books.get(id))) {
       try {
-        const [user] = await User.filter({ email }, null, 1);
-        if (!user || user.disabled || waiting(user)) continue;
-        if (await onShabbat(api.asServiceRole.entities, email)) continue;
-        if (!await remind(api, user, requests, books)) continue;
+        let told = 0;
+        for (const email of withPartners(partners, [shelf])) {
+          const [user] = await User.filter({ email }, null, 1);
+          if (!user || user.disabled || waiting(user)) continue;
+          if (await onShabbat(api.asServiceRole.entities, email)) continue;
+          if (await remind(api, user, requests, books)) told++;
+        }
+        if (!told) continue;
         reminded++;
         for (const r of requests) {
           await LendingRequest.update(r.id, { reminders: (r.reminders || 0) + 1, reminded_at: (/* @__PURE__ */ new Date()).toISOString() });
@@ -52,7 +59,7 @@ async function remind(api, user, requests, books) {
     user.email,
     buttons ? "request_reminder" : "requests_reminder",
     buttons ? [nameOf(first), titleOf(first), first.id] : (lang) => [newBooksList(requests.map((r) => ({ title: titleOf(r), owner: nameOf(r) })), lang), `${appUrl}/dashboard?tab=lending`],
-    { key: `request_reminder:${first.id}:${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}` }
+    { key: `request_reminder:${first.id}:${user.id}:${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}` }
   );
   if (!await alsoEmail(api, user.email, alerted) || await shouldSkipEmail(api, user.email, "transactional")) return !!alerted;
   const kit = emailKit(userLang(user));

@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
-import { publicName } from "./shared/groups.ts";
+import { normEmail, publicName } from "./shared/groups.ts";
+import { partnerOf, shelfName } from "./shared/household.ts";
 import { publicBook, publicLibrary } from "./shared/publicShelf.ts";
 
 Deno.serve(async (req) => {
@@ -45,13 +46,20 @@ Deno.serve(async (req) => {
       return Response.json({ owner: shownOwner, library: null, books: [] });
     }
 
-    const books = await api.asServiceRole.entities.Book.filter({ library_id: library.id });
+    // A shared shelf (shared/household.ts): the main one shows the books of both, under both names.
+    const partner = library === libraries[0] ? await partnerOf(api.asServiceRole.entities, owner.email) : null;
+    const theirs = partner ? await api.asServiceRole.entities.Library.filter({ owner_email: partner }) : [];
+    if (partner) {
+      const people = await api.asServiceRole.entities.User.filter({ email: { $in: [normEmail(owner.email), partner] } });
+      shownOwner.full_name = shelfName(new Map([[normEmail(owner.email), partner]]), (e) => people.find((u) => normEmail(u.email) === e)?.full_name || '', owner.email) || shownOwner.full_name;
+    }
+    const books = await api.asServiceRole.entities.Book.filter({ library_id: { $in: [library.id, ...theirs.map((l) => l.id)] } });
     // Only show shareable books (hide personal-only ones).
     const visible = books.filter((b) => b.status !== 'personal');
 
     return Response.json({
       owner: shownOwner,
-      library: publicLibrary(library),
+      library: { ...publicLibrary(library), ...(partner && { owner_name: shownOwner.full_name }) },
       books: visible.map(publicBook),
     });
   } catch (error) {

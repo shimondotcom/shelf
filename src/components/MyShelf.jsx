@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Camera, ExternalLink, MapPin, MoreHorizontal, Plus, Settings } from "lucide-react";
+import { Camera, ExternalLink, MapPin, MoreHorizontal, Plus, Settings, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -12,21 +12,44 @@ import BookFilterBar, { applyBookFilters, getGenres } from "@/components/BookFil
 import BookGrid from "@/components/BookGrid";
 import EmptyNote from "@/components/EmptyNote";
 import MyBookCard from "@/components/MyBookCard";
+import { useConfirm } from "@/components/ConfirmDialogProvider";
+import { ShareShelfDialog, SharedWith } from "@/components/SharedShelf";
+import { useToast } from "@/components/ui/use-toast";
+import { deleteBook } from "@/lib/deleteBook";
 import { t, tn } from "@/i18n";
 
 // The dashboard's "My shelf". Most people have one location, so its actions sit beside the
-// page title; with more, each location gets its own heading.
-export default function MyShelf({ libraries, libraryBooks, username, onAddBook, onScanShelf, onSetup, onLend, onBookUpdated, onBookDeleted }) {
+// page title; with more, each location gets its own heading. `sections` are the locations
+// (src/lib/sharedShelf.js), a partner's too; `sharing` and `act` come from useSharing.
+export default function MyShelf({ sections, sharing, act, username, onAddBook, onScanShelf, onSetup, onLend, onBookUpdated, onBookDeleted }) {
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState("all");
   const [sort, setSort] = useState("recent");
 
-  const single = libraries.length === 1;
-  const allBooks = libraries.flatMap((lib) => libraryBooks[lib.id] || []);
+  const [showSharing, setShowSharing] = useState(false);
+  const confirm = useConfirm();
+  const { toast } = useToast();
+
+  const single = sections.length === 1;
+  const own = sections.filter((s) => s.mine).map((s) => s.lib);
+  const allBooks = sections.flatMap((s) => s.books);
+
+  const removeCopy = async (book) => {
+    try {
+      if (!(await deleteBook(book, confirm))) return false;
+      onBookDeleted(book.id, sections.flatMap((s) => s.books).find((b) => b.id === book.id)?.library_id);
+      return true;
+    } catch {
+      toast({ title: t("Couldn't delete the book. Try again in a minute."), variant: "destructive" });
+      return false;
+    }
+  };
+  const dialog = showSharing && <ShareShelfDialog sharing={sharing} act={act} onRemoveBook={removeCopy} onClose={() => setShowSharing(false)} />;
+  const sharedWith = sharing.partner && <SharedWith name={sharing.partner.name} onOpen={() => setShowSharing(true)} />;
 
   // Nobody has to make a shelf first: without one, the first book goes on their shelf at home.
-  if (allBooks.length === 0 && libraries.length <= 1) {
-    const id = libraries[0]?.id;
+  if (allBooks.length === 0 && sections.length <= 1) {
+    const id = own[0]?.id;
     return (
       <div className="text-center px-4 py-10 border border-dashed border-border rounded-2xl">
         <div className="text-5xl mb-4">📚</div>
@@ -42,6 +65,8 @@ export default function MyShelf({ libraries, libraryBooks, username, onAddBook, 
             <Plus className="w-4 h-4" /> {t("Add Book")}
           </Button>
         </div>
+        {sharedWith && <div className="mt-4">{sharedWith}</div>}
+        {dialog}
       </div>
     );
   }
@@ -75,13 +100,16 @@ export default function MyShelf({ libraries, libraryBooks, username, onAddBook, 
             <Settings className="w-4 h-4 me-2" /> {t("Shelf settings")}
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <a href={single || !lib.slug ? `/shelf/${username}` : `/shelf/${username}/${lib.slug}`} target="_blank" rel="noopener noreferrer">
+            <a href={own.length === 1 || !lib.slug ? `/shelf/${username}` : `/shelf/${username}/${lib.slug}`} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="w-4 h-4 me-2" /> {t("Public View")}
             </a>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => onSetup(null)}>
             <MapPin className="w-4 h-4 me-2" /> {t("Add another location")}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setShowSharing(true)}>
+            <Users className="w-4 h-4 me-2" /> {sharing.partner ? t("Shared with {name}", { name: sharing.partner.name }) : t("Share this shelf")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -94,8 +122,9 @@ export default function MyShelf({ libraries, libraryBooks, username, onAddBook, 
         <div className="min-w-0">
           <h2 className="font-fraunces text-2xl font-medium">{t("My shelf")}</h2>
           {counts(allBooks)}
+          {sharedWith}
         </div>
-        {single && actions(libraries[0])}
+        {single && own[0] && actions(own[0])}
       </div>
 
       {allBooks.length > 0 && (
@@ -111,18 +140,17 @@ export default function MyShelf({ libraries, libraryBooks, username, onAddBook, 
       )}
 
       <div className="mt-5 space-y-10">
-        {libraries.map((lib) => {
-          const books = libraryBooks[lib.id] || [];
+        {sections.map(({ lib, books, mine }) => {
           const visible = applyBookFilters(books, { query, genre, sort });
           return (
             <section key={lib.id}>
               {!single && (
                 <div className="flex items-center justify-between gap-3 mb-4">
                   <div className="min-w-0">
-                    <h3 className="font-fraunces text-lg font-medium truncate"><bdi>{lib.name}</bdi></h3>
+                    <h3 className="font-fraunces text-lg font-medium truncate"><bdi>{lib.name}</bdi>{!mine && sharing.partner && <span className="text-muted-foreground"> · <bdi>{sharing.partner.name}</bdi></span>}</h3>
                     {counts(books)}
                   </div>
-                  {actions(lib)}
+                  {mine && actions(lib)}
                 </div>
               )}
               {books.length === 0 ? (
@@ -137,7 +165,7 @@ export default function MyShelf({ libraries, libraryBooks, username, onAddBook, 
                       book={book}
                       onLend={() => onLend(book)}
                       onUpdated={onBookUpdated}
-                      onDeleted={(id) => onBookDeleted(id, lib.id)}
+                      onDeleted={(id) => onBookDeleted(id, book.library_id)}
                     />
                   )}
                 </BookGrid>
@@ -146,6 +174,7 @@ export default function MyShelf({ libraries, libraryBooks, username, onAddBook, 
           );
         })}
       </div>
+      {dialog}
     </div>
   );
 }

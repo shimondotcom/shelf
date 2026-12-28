@@ -6,6 +6,7 @@ import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 import { askForDeposit, depositForRequest, depositsEnabled, howKnown, notifyDeposit, sayKnown } from "./shared/deposits.ts";
 import { personName, publicEmail } from "./shared/groups.ts";
 import { dueDateNow } from "./shared/borrowRequests.ts";
+import { loanFor, runsBook } from "./shared/household.ts";
 import { arranged, canPickUp } from "./shared/handover.ts";
 import { BUCKET, deletePhotos } from "./shared/handoverPhoto.ts";
 
@@ -50,8 +51,16 @@ Deno.serve(async (req) => {
       ownerName = lib.owner_name;
     }
     const pickedUp = action === 'handover' && canPickUp(lr, user.email);
-    if ((ownerEmail || '').toLowerCase() !== (user.email || '').toLowerCase() && user.role !== 'admin' && !pickedUp) {
+    const theirs = await runsBook(api.asServiceRole.entities, user, book, ownerEmail);
+    if (!theirs && user.role !== 'admin' && !pickedUp) {
       return Response.json({ error: 'Only the book owner can respond to this request.' }, { status: 403 });
+    }
+
+    // On a shared shelf, whoever says yes takes over the loan (shared/household.ts).
+    const takesOver = lr.status === 'pending' && theirs && (ownerEmail || '').toLowerCase() !== user.email.toLowerCase();
+    if (takesOver && ['approve', 'know'].includes(action)) {
+      ownerEmail = user.email;
+      ownerName = user.full_name || ownerName;
     }
 
     if (action === 'know') {
@@ -135,12 +144,12 @@ Deno.serve(async (req) => {
       if (deposit_amount) {
         const asked = await askForDeposit(api, { request: { ...lr, due_date: dueDate }, book, lender: user, lenderEmail: ownerEmail, lenderName: ownerName, amount: deposit_amount });
         if (asked.error) return Response.json({ error: asked.error }, { status: asked.status });
-        await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', due_date: dueDate, approved_at: new Date().toISOString() });
+        await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', ...(takesOver && { owner_email: ownerEmail, owner_name: ownerName }), due_date: dueDate, approved_at: new Date().toISOString() });
         await notifyDeposit(api, 'card_needed', asked.deposit);
         return Response.json({ status: 'approved', deposit_id: asked.deposit.id });
       }
 
-      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', due_date: dueDate, approved_at: new Date().toISOString() });
+      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', ...(takesOver && { owner_email: ownerEmail, owner_name: ownerName }), due_date: dueDate, approved_at: new Date().toISOString() });
 
       await api.asServiceRole.entities.Notification.create({
         recipient_email: lr.requester_email,
@@ -210,10 +219,10 @@ Deno.serve(async (req) => {
 
     const todayStr = new Date().toISOString().split('T')[0];
 
+    const loan = await loanFor(api.asServiceRole.entities, book, { email: ownerEmail, name: ownerName });
     const updated = await api.asServiceRole.entities.Book.update(lr.book_id, {
       status: 'checked_out',
-      owner_email: ownerEmail || book.owner_email,
-      owner_name: ownerName || book.owner_name,
+      ...loan.on_book,
       borrower_name: lr.requester_name || publicEmail(lr.requester_email),
       borrower_email: lr.requester_email,
       due_date: dueDate,
@@ -230,7 +239,7 @@ Deno.serve(async (req) => {
       await api.asServiceRole.entities.LendingHistory.create({
         book_id: lr.book_id,
         book_title: book.title,
-        library_id: book.library_id,
+        library_id: loan.library_id,
         borrower_name: lr.requester_name || publicEmail(lr.requester_email),
         borrower_email: lr.requester_email,
         checked_out_date: todayStr,
@@ -270,7 +279,7 @@ Deno.serve(async (req) => {
       borrower_email: lr.requester_email,
       lender_name: ownerName || 'your friend',
       lender_email: ownerEmail,
-      library_id: book.library_id,
+      library_id: loan.library_id,
       due_date: dueDate,
     }).catch((e) => console.error('sendLoanConfirmations failed', e?.message));
 

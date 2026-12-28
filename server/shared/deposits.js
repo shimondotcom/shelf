@@ -1,3 +1,4 @@
+import { partnerOf } from "./household.js";
 import { billingEnabled } from "./plans.js";
 import { stripe as stripeApi } from "./stripe.js";
 import { callout, esc, link, paragraph, renderEmail } from "./emailLayout.js";
@@ -39,6 +40,12 @@ function parseAmount(value, currency) {
   return { amount };
 }
 async function howKnown(entities, lender, borrower) {
+  const known = await knownBy(entities, lender, borrower);
+  if (known === "friend") return known;
+  const partner = await partnerOf(entities, lender);
+  return partner && await knownBy(entities, partner, borrower) === "friend" ? "friend" : known;
+}
+async function knownBy(entities, lender, borrower) {
   const [x, y] = [lower(lender), lower(borrower)];
   const [sent, received] = await Promise.all([
     entities.Connection.filter({ requester_email: { $in: [x, lender] }, status: "accepted" }),

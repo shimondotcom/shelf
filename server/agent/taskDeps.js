@@ -6,6 +6,7 @@ import { connectionsOf } from '../shared/invites.js';
 import { depositsEnabled, howKnown } from '../shared/deposits.js';
 import { waiting } from '../shared/inviteOnly.js';
 import { zoneOf } from '../shared/nudges.js';
+import { openRequestsFor, partnerOf, readerOf, runsBook, shelfBooks } from '../shared/household.js';
 import { roleIn, stillWaiting, waitingFor } from '../shared/handover.js';
 import { BUCKET, deletePhotos, draftFolder, newPhotoPath, ownDraft, photoLink, savePhoto } from '../shared/handoverPhoto.js';
 import { smallJpeg } from './vision.js';
@@ -29,9 +30,14 @@ export async function liveExtensions(db, rows) {
 }
 
 export function taskDeps(db) {
+  // Theirs, and whoever they share a shelf with (shared/household.ts).
+  const bothOf = async (user) => {
+    const partner = await partnerOf(db, user.email);
+    return { $in: [...both(user.email).$in, ...(partner ? [partner] : [])] };
+  };
   const own = async (user, id) => {
     const book = (await db.Book.filter({ id }))[0];
-    const status = !book ? 404 : normEmail(book.owner_email) !== normEmail(user.email) ? 403 : 0;
+    const status = !book ? 404 : !(await runsBook(db, user, book)) ? 403 : 0;
     if (status) throw Object.assign(new Error('not their book'), { status });
     if (book.status === 'checked_out') throw Object.assign(new Error('lent out'), { status: 409 });
     return book;
@@ -65,8 +71,11 @@ export function taskDeps(db) {
 
   return {
     async myBooks(user) {
-      const books = await db.Book.filter({ owner_email: both(user.email) }, null, 5000);
-      return books.map((b) => ({ id: b.id, title: b.title, author: b.author || '', status: b.status, who: publicName(b.borrower_name, 'A member'), due: b.due_date || '', hidden: !!b.only_me }));
+      const me = normEmail(user.email);
+      const books = await shelfBooks(db, user);
+      // theirs: it belongs to whoever they share the shelf with, so only that person can hide it.
+      // taken: the other one is reading it.
+      return books.map((b) => ({ ...(normEmail(b.owner_email) !== me && { theirs: true }), ...(b.status === 'personal' && readerOf(b) !== me && { taken: true }), id: b.id, title: b.title, author: b.author || '', status: b.status, who: publicName(b.borrower_name, 'A member'), due: b.due_date || '', hidden: !!b.only_me }));
     },
 
     async borrowedBooks(user) {
@@ -123,7 +132,7 @@ export function taskDeps(db) {
     },
 
     async openRequests(user) {
-      const rows = await db.LendingRequest.filter({ owner_email: both(user.email), status: { $in: ['pending', 'approved'] } }, '-created_date', 50);
+      const rows = await openRequestsFor(db, user);
       return rows.map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || '', name: publicName(r.requester_name, 'A member'), status: r.status, due: r.due_date || '' }));
     },
 
@@ -131,7 +140,7 @@ export function taskDeps(db) {
     waitingFor: (user, ids) => waitingFor(db, user.email, ids),
 
     async openExtensions(user) {
-      const rows = await liveExtensions(db, await db.ExtensionRequest.filter({ owner_email: both(user.email), status: 'pending' }, '-created_date', 50));
+      const rows = await liveExtensions(db, await db.ExtensionRequest.filter({ owner_email: await bothOf(user), status: 'pending' }, '-created_date', 50));
       return rows.map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || '', name: publicName(r.borrower_name, 'A member'), due: r.requested_due_date || '' }));
     },
 
@@ -154,12 +163,16 @@ export function taskDeps(db) {
         };
       }));
     },
+    // Sharing one shelf with someone (shareShelf.js).
+    shelfSharing: async (user) => (await invokeFunction('shelfPartner', {}, { actorEmail: user.email })).data,
+    changeSharing: async (user, action, id) => (await invokeFunction('shelfPartner', { action, id }, { actorEmail: user.email })).data,
+
     // Someone waiting for a yes, and how well this lender knows them (know.js). Null when it isn't
     // their request, or it was answered.
     async asker(user, request_id) {
-      const [r] = await db.LendingRequest.filter({ id: request_id, owner_email: both(user.email), status: 'pending' });
+      const [r] = await db.LendingRequest.filter({ id: request_id, owner_email: await bothOf(user), status: 'pending' });
       if (!r) return null;
-      return { id: r.id, title: r.book_title || '', who: publicName(r.requester_name, 'A member'), known: depositsEnabled() ? await howKnown(db, r.owner_email, r.requester_email) : 'friend' };
+      return { id: r.id, title: r.book_title || '', who: publicName(r.requester_name, 'A member'), known: depositsEnabled() ? await howKnown(db, user.email, r.requester_email) : 'friend' };
     },
     sayKnown: async (user, request_id, knows) => (await invokeFunction('respondLendingRequest', { request_id, action: 'know', knows }, { actorEmail: user.email })).data,
     arrange: async (user, request_id, action, text = '', remember = false, photo = null) => (await invokeFunction('arrangeHandover', { request_id, action, text, remember, photo }, { actorEmail: user.email })).data,
@@ -189,10 +202,12 @@ export function taskDeps(db) {
             if (!email) throw Object.assign(new Error('no longer connected'), { status: 409 });
             return call('lendBook', { book_id: book.id, borrower_name: to.name || '', borrower_email: email, due_date: date });
           }
-          const [request] = await db.LendingRequest.filter({ id: book.request_id, owner_email: both(user.email) });
+          const [request] = await db.LendingRequest.filter({ id: book.request_id, owner_email: await bothOf(user) });
           if (!request || !['pending', 'approved'].includes(request.status)) throw Object.assign(new Error('request closed'), { status: 409 });
-          // Handing the book over is a yes, if they hadn't said it yet.
-          await db.LendingRequest.update(request.id, { status: 'approved', due_date: date });
+          // Handing the book over is a yes, if they hadn't said it yet. On a shared shelf the
+          // loan is then theirs, whoever owns the book.
+          const takesOver = request.status === 'pending' && normEmail(request.owner_email) !== normEmail(user.email);
+          await db.LendingRequest.update(request.id, { status: 'approved', due_date: date, ...(takesOver && { owner_email: user.email, owner_name: user.full_name || request.owner_name }) });
           return call('respondLendingRequest', { request_id: request.id, action: 'handover' });
         }
         case 'approve':
@@ -224,14 +239,17 @@ export function taskDeps(db) {
           return {};
         }
         case 'hide':
-        case 'show':
-          await own(user, book.id);
+        case 'show': {
+          // Hiding a book is for its owner: hidden from whoever they share with, too.
+          const { owner_email, only_me } = await own(user, book.id);
+          if (normEmail(owner_email) !== normEmail(user.email) && (kind === 'hide' || only_me)) throw Object.assign(new Error('not their book'), { status: 403 });
           return db.Book.update(book.id, {
             status: kind === 'hide' ? 'personal' : 'available',
             // The website's "currently reading" is also status personal; only_me tells them apart.
             only_me: kind === 'hide',
             status_updated_at: new Date().toISOString(),
           });
+        }
       }
       throw new Error(`unknown task ${kind}`);
     },

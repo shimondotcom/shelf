@@ -14,6 +14,7 @@ import JoinWaitlistModal from "../components/JoinWaitlistModal";
 import WaitlistList from "../components/WaitlistList";
 import LanguageToggle from "@/components/LanguageToggle";
 import { locale, rich, t, tn } from "@/i18n";
+import { isOnMyShelf } from "@/lib/sharedShelf";
 import { personName } from "@/lib/personName";
 
 export default function BookPage() {
@@ -28,7 +29,7 @@ export default function BookPage() {
   const [showWaitlist, setShowWaitlist] = useState(false);
   const [waitlistCount, setWaitlistCount] = useState(0);
 
-  const isOwner = user?.email && library?.owner_email === user.email;
+  const isOwner = user?.email && isOnMyShelf(user, library?.owner_email);
 
   useEffect(() => {
     loadBook();

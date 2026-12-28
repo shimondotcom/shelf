@@ -1,6 +1,7 @@
 // Generated from functions/lendBook.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { personName, publicEmail } from "../shared/groups.js";
+import { lendAs, runsBook } from "../shared/household.js";
 import { requestFriend } from "../shared/friends.js";
 var stdin_default = (async (req) => {
   try {
@@ -24,7 +25,7 @@ var stdin_default = (async (req) => {
       ownerEmail = lib.owner_email;
       ownerName = lib.owner_name;
     }
-    if ((ownerEmail || "").toLowerCase() !== (user.email || "").toLowerCase() && user.role !== "admin") {
+    if (!await runsBook(api.asServiceRole.entities, user, book, ownerEmail) && user.role !== "admin") {
       return Response.json({ error: "Only the book owner can lend this book." }, { status: 403 });
     }
     if (book.status === "checked_out") {
@@ -44,10 +45,11 @@ var stdin_default = (async (req) => {
     }
     const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
     const borrowerName = personName(borrower_name, borrower_email);
+    const loan = await lendAs(api.asServiceRole.entities, user, book, { email: ownerEmail, name: ownerName });
+    [ownerEmail, ownerName] = [loan.email, loan.name];
     const updated = await api.asServiceRole.entities.Book.update(book_id, {
       status: "checked_out",
-      owner_email: ownerEmail || book.owner_email,
-      owner_name: ownerName || book.owner_name,
+      ...loan.on_book,
       borrower_name: borrower_name || publicEmail(borrower_email),
       borrower_email,
       due_date: due_date || null,
@@ -59,7 +61,7 @@ var stdin_default = (async (req) => {
       await api.asServiceRole.entities.LendingHistory.create({
         book_id,
         book_title: book.title,
-        library_id: book.library_id,
+        library_id: loan.library_id,
         borrower_name: borrower_name || publicEmail(borrower_email),
         borrower_email,
         checked_out_date: todayStr,
@@ -98,7 +100,7 @@ var stdin_default = (async (req) => {
           book_id,
           book_title: book.title,
           book_author: book.author || null,
-          library_id: book.library_id,
+          library_id: loan.library_id,
           owner_email: ownerEmail,
           owner_name: ownerName,
           guest_name: borrowerName,
@@ -128,7 +130,7 @@ var stdin_default = (async (req) => {
       borrower_email: borrowerTrimmed,
       lender_name: ownerName || "your friend",
       lender_email: ownerEmail,
-      library_id: book.library_id,
+      library_id: loan.library_id,
       due_date: due_date || null,
       guest: isGuestLoan
     }).catch((e) => console.error("sendLoanConfirmations failed", e?.message));

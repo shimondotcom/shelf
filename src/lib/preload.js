@@ -22,6 +22,7 @@ function shared(name) {
 export const getConnections = shared("getMyConnections");
 const getFriendBooks = shared("getFriendBooks");
 export const getReading = shared("getMyReading");
+export const getSharing = shared("shelfPartner");
 const getBorrowedBooks = shared("getBorrowedBooks");
 export const getBorrowed = async (options) => (await getBorrowedBooks(options)).books || [];
 

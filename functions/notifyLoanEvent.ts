@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { lenderOf, runsBook } from "./shared/household.ts";
 import { personName } from "./shared/groups.ts";
 
 // Creates in-app notifications for borrow/lend or return events for both parties.
@@ -18,14 +19,17 @@ Deno.serve(async (req) => {
     // Only the owner, about someone who really borrowed this book; the rest comes from the records.
     const norm = (email) => (email || '').trim().toLowerCase();
     const book = await api.asServiceRole.entities.Book.get(book_id).catch(() => null);
-    if (!book || norm(book.owner_email) !== norm(user.email)) {
+    if (!(await runsBook(api.asServiceRole.entities, user, book))) {
       return Response.json({ error: 'Only the book owner can do this.' }, { status: 403 });
     }
     const loan = (await api.asServiceRole.entities.LendingHistory.filter({ book_id }))
       .find((h) => norm(h.borrower_email) === norm(borrower));
     if (!loan) return Response.json({ error: 'Loan not found' }, { status: 404 });
     const { borrower_name, borrower_email, due_date } = loan;
-    const { title: book_title, owner_email } = book;
+    const { title: book_title } = book;
+    // A returned book doesn't say who lent it anymore, but the loan is kept with their shelf.
+    const shelf = event === 'returned' ? await api.asServiceRole.entities.Library.get(loan.library_id).catch(() => null) : null;
+    const owner_email = shelf && await runsBook(api.asServiceRole.entities, user, book, shelf.owner_email) ? shelf.owner_email : lenderOf(book);
     const owner_name = user.full_name;
 
     const dueText = due_date ? ` Due ${new Date(due_date).toLocaleDateString()}.` : '';

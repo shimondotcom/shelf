@@ -12,6 +12,7 @@
 // The lender's own pickup place is remembered for the next book (Shimon, December 2026), as
 // users.extra.pickup_place = { text, at }, until they replace it or ask us to forget it. Only
 // they see it: it goes to a borrower only when they send it for that book.
+import { household } from "./household.ts";
 import { normEmail, publicName } from "./groups.ts";
 import { sweepPhotos } from "./handoverPhoto.ts";
 
@@ -42,7 +43,7 @@ export const stillWaiting = (request, loans) => !loans.some((l) => l.book_id ===
 // Who asked for these books of theirs and hasn't had them yet.
 export async function waitingFor(entities, ownerEmail, ids) {
   if (!ids.length) return [];
-  const owner = { $in: [...new Set([ownerEmail, normEmail(ownerEmail)])] };
+  const owner = { $in: [...new Set([ownerEmail, ...await household(entities, ownerEmail)])] };
   const rows = await entities.LendingRequest.filter({ book_id: { $in: ids }, owner_email: owner, status: { $in: ["pending", "approved"] } }, "-created_date", 200);
   const loans = rows.length ? await entities.LendingHistory.filter({ book_id: { $in: ids } }, "-created_date", 500) : [];
   return rows.filter((r) => r.status === "pending" || stillWaiting(r, loans))

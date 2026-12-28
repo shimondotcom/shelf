@@ -366,4 +366,11 @@ export const messages = {
   "{name} added a photo of where {title} is waiting for you. It's on your Lending page.": "{name} 添加了 {title} 所在位置的照片，在你的“借阅”页面可以看到。",
   "\"{title}\" is still waiting for you": "《{title}》还在等你",
   "{name} asked us to remind you that {title} is waiting for you to pick up.": "{name} 请我们提醒你，{title} 正等着你去取。",
+  "{name} wants to share a shelf with you": "{name} 想和你共用书架",
+  "{name} would like the two of you to have one shelf on Shelf.": "{name} 希望你们俩在 Shelf 上共用一个书架。",
+  "Shared shelf": "共用书架",
+  "One shelf for both of you?": "你们俩共用一个书架？",
+  "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "你们俩都能看到所有的书，也都可以添加、借出和移除。{name} 的好友和群组也会看到你的书、你的名字和你所在的区域。隐藏的书、你读到哪一页以及你和 Dewey 的聊天仍然是私密的。",
+  "You can stop at any time, and each of you keeps the books you added.": "你们可以随时停止，各自保留自己添加的书。",
+  "Answer on My shelf": "在“我的书架”回复",
 };

@@ -351,7 +351,14 @@ const messages = {
   'A photo of where "{title}" is': "Ein Foto davon, wo \u201E{title}\u201C liegt",
   "{name} added a photo of where {title} is waiting for you. It's on your Lending page.": "{name} hat ein Foto davon hinzugef\xFCgt, wo {title} auf dich wartet. Du findest es auf deiner Seite \u201EAusleihen\u201C.",
   '"{title}" is still waiting for you': "\u201E{title}\u201C wartet noch auf dich",
-  "{name} asked us to remind you that {title} is waiting for you to pick up.": "{name} hat uns gebeten, dich daran zu erinnern, dass {title} zum Abholen bereitliegt."
+  "{name} asked us to remind you that {title} is waiting for you to pick up.": "{name} hat uns gebeten, dich daran zu erinnern, dass {title} zum Abholen bereitliegt.",
+  "{name} wants to share a shelf with you": "{name} m\xF6chte ein Regal mit dir teilen",
+  "{name} would like the two of you to have one shelf on Shelf.": "{name} h\xE4tte gern ein gemeinsames Regal f\xFCr euch beide auf Shelf.",
+  "Shared shelf": "Gemeinsames Regal",
+  "One shelf for both of you?": "Ein Regal f\xFCr euch beide?",
+  "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "Ihr w\xFCrdet beide alle eure B\xFCcher sehen, und jeder von euch k\xF6nnte welche hinzuf\xFCgen, verleihen und entfernen. Freunde und Gruppen von {name} w\xFCrden auch deine B\xFCcher, deinen Namen und deine Gegend sehen. Verborgene B\xFCcher, die Seite, auf der du bist, und deine Chats mit Dewey bleiben privat.",
+  "You can stop at any time, and each of you keeps the books you added.": "Ihr k\xF6nnt jederzeit aufh\xF6ren, und jeder beh\xE4lt die B\xFCcher, die er hinzugef\xFCgt hat.",
+  "Answer on My shelf": "Bei Mein Regal antworten"
 };
 export {
   messages

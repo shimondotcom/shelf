@@ -14,6 +14,8 @@ for (const k of ['TWILIO_ACCOUNT_SID', 'DEPOSITS_ENABLED', 'INVITE_ONLY_SINCE'])
 let tables = {};
 let ids = 0;
 const matches = (row, params) => [...params].every(([k, v]) => {
+  // or=(a.eq."x",b.eq."x"), as the lookup of a shared shelf asks
+  if (k === 'or') return [...v.matchAll(/(\w+)\.eq\."?([^",()]+)"?/g)].some(([, col, value]) => row[col] === value);
   if (['select', 'order', 'limit', 'offset', 'columns', 'on_conflict'].includes(k)) return true;
   const have = String((k.startsWith('extra->>') ? row.extra?.[k.slice(8)] : row[k]) ?? '');
   if (v.startsWith('eq.')) return have === v.slice(3);
@@ -48,7 +50,7 @@ setRegistry(handlers);
 // Noa lends to Dana, a friend, and runs a group Eve is in too. Zoe knows nobody.
 const [NOA, DANA, EVE, ZOE] = ['noa', 'dana', 'eve', 'zoe'].map((n) => `${n}@example.com`);
 const DAY = 86400000;
-const seed = () => {
+let seed = () => {
   const now = new Date().toISOString();
   const today = now.slice(0, 10);
   const row = (r) => ({ created_date: now, updated_date: now, extra: {}, ...r });
@@ -87,7 +89,7 @@ const seed = () => {
     whatsapp_contacts: [], dewey_events: [row({ id: 'de', user_email: NOA, text: 'CHAT-noa', reply: 'CHAT-noa' })], book_wishes: [row({ id: 'bw', user_email: NOA, title: 'WISH-noa' })],
   }));
 };
-beforeEach(seed);
+beforeEach(() => seed());
 
 const as = async (actorEmail, name, body = {}) => (await invokeFunction(name, body, { actorEmail })).data;
 // What nobody but the people involved may get.
@@ -149,6 +151,25 @@ test('someone in the same group sees names and books, nothing else', async () =>
   assert.deepEqual(group.books.map((b) => [b.title, b.owner_name, b.mine]), [['Dune', 'Noa', false], ['Emma', 'Noa', false]]);
   const { books } = await as(EVE, 'getFriendBooks');
   assert.deepEqual(books.map((b) => [b.title, b.ownerName, 'owner_email' in b]), [['Dune', 'Noa', false], ['Emma', 'Noa', false]]);
+});
+
+test('someone who shares a shelf sees the books and who has them, but nothing the other hid or keeps private', async () => {
+  const seedAlone = seed;
+  const couple = () => { seedAlone(); tables.shelf_partners = [{ id: 'sp', inviter_email: NOA, invitee_email: EVE, status: 'accepted', extra: {} }]; };
+  seed = couple;
+  try {
+    // Eve runs these books too, so who has or wants one, and the stars on it, aren't private to
+    // her; the rest is.
+    const own = PRIVATE.filter((w) => !['AREA-', 'PLACE-', '+97250', 'PHONE-', 'WAITER', 'Borrower-Dana', 'DOOR-CODE', '32.080', '34.780', 'GUEST-SECRET', 'REVIEW-TEXT', '4.375'].includes(w));
+    await everyAnswer(EVE, (name, body, answer) => {
+      assert.deepEqual(leaks(answer, [...own, 'PLACE-noa', 'GUEST-SECRET', 'DOOR-CODE', 'REVIEW-TEXT', 'PLACE-dana', 'AREA-dana']), [], `${name} ${JSON.stringify(body)}`);
+    });
+    // For everyone else nothing changes, except whose books they are.
+    await everyAnswer(ZOE, (name, body, answer) => {
+      const typed = JSON.stringify(body).includes(NOA) ? [] : [NOA];
+      assert.deepEqual(leaks(answer, [...PRIVATE, ...OTHERS, ...typed, DANA, EVE]), [], `${name} ${JSON.stringify(body)}`);
+    });
+  } finally { seed = seedAlone; }
 });
 
 test('whoever asks for a book never gets the address of its owner', async () => {

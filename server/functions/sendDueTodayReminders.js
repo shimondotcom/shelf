@@ -1,5 +1,6 @@
 // Generated from functions/sendDueTodayReminders.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
+import { lenderLibrary, lenderOf } from "../shared/household.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
@@ -37,12 +38,10 @@ var stdin_default = (async (req) => {
       (b) => b.status === "checked_out" && b.due_date === todayStr && b.borrower_email
     );
     const allLibraries = await api.asServiceRole.entities.Library.list();
-    const libraryMap = {};
-    for (const lib of allLibraries) libraryMap[lib.id] = lib;
     let sent = 0;
     for (const book of dueToday) {
-      const lib = libraryMap[book.library_id];
-      const lenderEmail = book.owner_email || lib?.owner_email;
+      const lib = lenderLibrary(allLibraries, book);
+      const lenderEmail = lenderOf(book, lib);
       const tellBorrower = !await run.skip(book.borrower_email);
       const alerted = tellBorrower && await sendAlert(
         api,

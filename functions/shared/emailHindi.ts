@@ -366,4 +366,11 @@ export const messages = {
   "{name} added a photo of where {title} is waiting for you. It's on your Lending page.": "{name} ने उस जगह की फ़ोटो जोड़ी है जहाँ {title} आपका इंतज़ार कर रही है। वह आपके लेन-देन पेज पर है।",
   "\"{title}\" is still waiting for you": "\"{title}\" अभी भी आपका इंतज़ार कर रही है",
   "{name} asked us to remind you that {title} is waiting for you to pick up.": "{name} ने हमसे आपको याद दिलाने को कहा है कि {title} आपके लेने के लिए रखी है।",
+  "{name} wants to share a shelf with you": "{name} आपके साथ शेल्फ़ साझा करना चाहते हैं",
+  "{name} would like the two of you to have one shelf on Shelf.": "{name} चाहते हैं कि Shelf पर आप दोनों की एक ही शेल्फ़ हो।",
+  "Shared shelf": "साझा शेल्फ़",
+  "One shelf for both of you?": "आप दोनों के लिए एक शेल्फ़?",
+  "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "आप दोनों सारी किताबें देखेंगे, और दोनों में से कोई भी उन्हें जोड़, उधार दे और हटा सकेगा। {name} के दोस्त और समूह भी आपकी किताबें, आपका नाम और आपका इलाका देखेंगे। छिपी किताबें, आप किस पेज पर हैं और ड्यूई से आपकी बातचीत निजी रहती हैं।",
+  "You can stop at any time, and each of you keeps the books you added.": "आप कभी भी इसे बंद कर सकते हैं, और हर एक के पास अपनी जोड़ी हुई किताबें रहती हैं।",
+  "Answer on My shelf": "मेरी शेल्फ़ पर जवाब दें",
 };

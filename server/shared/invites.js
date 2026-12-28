@@ -1,6 +1,7 @@
 import { apart, farLibraries } from "./area.js";
 import { tellAdminsJoined } from "./groupJoins.js";
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.js";
+import { allPartners, shelfName, withPartners } from "./household.js";
 import { userLang } from "./emailLanguage.js";
 import { invitesLeft, letInByFriend, letInByGroup } from "./inviteOnly.js";
 import { sendAlert } from "./whatsappAlerts.js";
@@ -276,9 +277,11 @@ async function leaveGroup(entities, membership) {
 }
 async function availableBooks(entities, user, scope = {}) {
   const found = /* @__PURE__ */ new Map();
+  const partners = await allPartners(entities);
+  const own = withPartners(partners, [user.email]);
   const add = (books2, extra) => {
     for (const b of books2) {
-      if (b.status !== "available" || found.has(b.id) || sameEmail(b.owner_email, user.email)) continue;
+      if (b.status !== "available" || found.has(b.id) || own.includes(normEmail(b.owner_email))) continue;
       found.set(b.id, {
         book_id: b.id,
         title: b.title,
@@ -286,7 +289,7 @@ async function availableBooks(entities, user, scope = {}) {
         cover: b.cover_image || "",
         status: b.status,
         owner: publicName(b.owner_name, "A member"),
-        owner_key: normEmail(b.owner_email),
+        owner_key: [normEmail(b.owner_email), partners.get(normEmail(b.owner_email)) || ""].sort().join(" "),
         at: b.created_date || "",
         ...extra
       });
@@ -296,7 +299,7 @@ async function availableBooks(entities, user, scope = {}) {
   if (!scope.group) {
     const emails = scope.friend ? [scope.friend] : (await connectionsOf(entities, user.email)).filter((c) => c.status === "accepted").map((c) => c.email);
     people += emails.length;
-    const both = [...new Set(emails.filter(Boolean).flatMap((e) => [e, normEmail(e)]))];
+    const both = [.../* @__PURE__ */ new Set([...emails.filter(Boolean), ...withPartners(partners, emails)])].filter((e) => !own.includes(normEmail(e)));
     if (both.length) {
       const [books2, users] = await Promise.all([
         entities.Book.filter({ owner_email: { $in: both }, status: "available" }),
@@ -304,7 +307,7 @@ async function availableBooks(entities, user, scope = {}) {
       ]);
       const nameOf = new Map(users.map((u) => [normEmail(u.email), publicName(u.full_name, "")]));
       const far = await farLibraries(entities, user.email, both);
-      add(books2.filter((b) => !far.has(b.library_id)).map((b) => ({ ...b, owner_name: nameOf.get(normEmail(b.owner_email)) || b.owner_name || "" })), { source: "friend" });
+      add(books2.filter((b) => !far.has(b.library_id)).map((b) => ({ ...b, owner_name: shelfName(partners, (e) => nameOf.get(e), b.owner_email) || b.owner_name || "" })), { source: "friend" });
     }
   }
   if (!scope.friend) {

@@ -1,6 +1,6 @@
 // Generated from functions/deleteBook.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { normEmail } from "../shared/groups.js";
+import { runsBook } from "../shared/household.js";
 import { waitingFor } from "../shared/handover.js";
 var stdin_default = (async (req) => {
   try {
@@ -12,7 +12,7 @@ var stdin_default = (async (req) => {
     const { entities } = api.asServiceRole;
     const [book] = await entities.Book.filter({ id: book_id });
     if (!book) return Response.json({ error: "Book not found" }, { status: 404 });
-    if (normEmail(book.owner_email) !== normEmail(user.email)) return Response.json({ error: "Forbidden" }, { status: 403 });
+    if (!await runsBook(entities, user, book)) return Response.json({ error: "Forbidden" }, { status: 403 });
     const waiting = await waitingFor(entities, user.email, [book_id]);
     const shown = Array.isArray(requests) ? requests : [];
     if (check || waiting.some((r) => !shown.includes(r.id))) {

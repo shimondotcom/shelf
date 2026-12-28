@@ -5,6 +5,7 @@ import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { alsoEmail, channelNote, connectButton, hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 import { textDewey } from "./shared/requestAnswers.ts";
 import { depositsEnabled, howKnown } from "./shared/deposits.ts";
+import { household, runsShelf, shelfNameOf } from "./shared/household.ts";
 import { ownRequest } from "./shared/publicShelf.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -116,6 +117,14 @@ Deno.serve(async (req) => {
       }
     }
 
+    if (await runsShelf(api.asServiceRole.entities, user, ownerEmail)) {
+      return Response.json({ error: 'This book is already on your shelf.' }, { status: 409 });
+    }
+    // A shared shelf: both of them hear about it, and either can answer.
+    const owners = ownerEmail ? await household(api.asServiceRole.entities, ownerEmail) : [];
+    const shared = owners.length > 1;
+    if (shared) ownerName = await shelfNameOf(api.asServiceRole.entities, ownerEmail) || ownerName;
+
     const borrowerName = personName(borrower_name || user.full_name, borrower_email);
     const todayStr = new Date().toISOString().split('T')[0];
 
@@ -146,7 +155,7 @@ Deno.serve(async (req) => {
     });
 
     // Notify the owner that someone REQUESTED to borrow (not that it was lent).
-    if (ownerEmail) {
+    for (const ownerEmail of owners) {
       await api.asServiceRole.entities.Notification.create({
         recipient_email: ownerEmail,
         type: 'borrow_requested',
@@ -160,14 +169,14 @@ Deno.serve(async (req) => {
       // Someone who isn't a friend: the owner can also ask for a deposit. When a friend only came through
       // their link, Dewey asks once they tap Approve (server/agent/know.js).
       const known = depositsEnabled() ? await howKnown(api.asServiceRole.entities, ownerEmail, borrower_email) : 'friend';
-      const alerted = await sendAlert(api, ownerEmail, known === 'stranger' ? 'borrow_request_deposit' : 'borrow_request', [borrowerName, book.title, request.id], { key: `borrow_request:${request.id}` });
+      const alerted = await sendAlert(api, ownerEmail, known === 'stranger' ? 'borrow_request_deposit' : 'borrow_request', [borrowerName, book.title, request.id], { key: `borrow_request:${request.id}${ownerEmail === owners[0] ? '' : ':partner'}` });
 
       // Also email the owner so they don't have to be in the app to see it.
       const ownerLang = await emailLang(api, ownerEmail);
       if (await alsoEmail(api, ownerEmail, alerted)) await sendRequestEmail({
         lang: ownerLang,
         to: ownerEmail,
-        ownerName,
+        ownerName: shared ? (await api.asServiceRole.entities.User.filter({ email: ownerEmail }, null, 1))[0]?.full_name : ownerName,
         borrowerName,
         bookTitle: book.title,
         bookAuthor: book.author,

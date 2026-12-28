@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { lenderLibrary } from "./shared/household.ts";
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
@@ -45,14 +46,12 @@ Deno.serve(async (req) => {
     );
 
     const allLibraries = await api.asServiceRole.entities.Library.list();
-    const libraryMap = {};
-    for (const lib of allLibraries) libraryMap[lib.id] = lib;
 
     let sent = 0;
 
     for (const book of overdue) {
       if (await run.skip(book.borrower_email)) continue;
-      const lib = libraryMap[book.library_id];
+      const lib = lenderLibrary(allLibraries, book);
       const alerted = await sendAlert(api, book.borrower_email, 'overdue', (lang) => [book.title, lib?.owner_name || 'a friend', alertDate(book.due_date, lang)],
         { key: `overdue:${book.id}:${book.due_date}` });
       if (!(await alsoEmail(api, book.borrower_email, alerted))) continue;

@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { identifyBooks, crop, annotate } from './vision.js';
 import { interpretReply, interpretShelf, classifyMessage } from './interpret.js';
 import { titlesAgree, isOnShelf } from './conversation.js';
+import { household, openRequestsFor, shelfBooks } from '../shared/household.js';
 import { findCover, frontCover } from './covers.js';
 import { transcribeAudio } from '../llm.js';
 import { usePhotoScans } from '../shared/plans.js';
@@ -224,9 +225,9 @@ export const shelfDeps = {
     const { data: rows } = await admin.from('books').select('id,title,author,status,owner_email')
       .ilike('title', `%${word}%`).neq('status', 'personal').limit(300);
     const known = new Set(mine.map((m) => m.book_id));
-    const me = String(user.email).toLowerCase();
+    const own = await household(db, user.email);
     const owners = new Set((rows || [])
-      .filter((b) => !known.has(b.id) && String(b.owner_email || '').toLowerCase() !== me && same(b))
+      .filter((b) => !known.has(b.id) && !own.includes(String(b.owner_email || '').toLowerCase()) && same(b))
       .map((b) => String(b.owner_email).toLowerCase()));
     return { mine, elsewhere: owners.size };
   },
@@ -260,7 +261,7 @@ export const shelfDeps = {
     if (!depositsEnabled()) return null;
     const me = user.email.toLowerCase();
     const [asked, cards, out] = await Promise.all([
-      db.LendingRequest.filter({ owner_email: { $in: [me, user.email] }, status: 'pending' }, '-created_date', 20),
+      openRequestsFor(db, user).then((all) => all.filter((r) => r.status === 'pending')),
       db.Deposit.filter({ borrower_email: me, status: 'requested' }, '-created_date', 10),
       db.Deposit.filter({ lender_email: me, status: 'active' }, '-created_date', 10),
     ]);
@@ -308,7 +309,7 @@ export const shelfDeps = {
   },
 
   async existingBooks(user) {
-    const books = await db.Book.filter({ owner_email: user.email }, null, 5000);
+    const books = await shelfBooks(db, user); // with those of whoever they share a shelf with
     return books.map((b) => ({ id: b.id, title: b.title, author: b.author, isbn: b.isbn, cover_image: b.cover_image || '', needs_isbn: !!b.needs_isbn }));
   },
 

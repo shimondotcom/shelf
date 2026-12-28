@@ -39,12 +39,16 @@ supabase.auth.onAuthStateChange((event) => {
 async function loadMe() {
   const s = await session();
   if (!s) throw new EntityError('Not authenticated', 401);
-  const { data, error } = await supabase.from('users').select('*').eq('auth_user_id', s.user.id).maybeSingle();
+  const [{ data, error }, partner] = await Promise.all([
+    supabase.from('users').select('*').eq('auth_user_id', s.user.id).maybeSingle(),
+    supabase.rpc('shelf_partner'), // whoever shares their shelf (src/lib/sharedShelf.js)
+  ]);
   if (error) throw new EntityError(error.message, 500);
   if (!data) throw new EntityError('User not registered', 403);
   if (data.disabled) throw new EntityError('Account disabled', 403);
   const { extra, ...rest } = data;
-  return { ...(extra || {}), ...rest };
+  if (partner.error) console.error('Could not check for a shared shelf', partner.error.message);
+  return { ...(extra || {}), ...rest, shelf_partner: partner.data || null };
 }
 
 const me = () => (meCache ||= loadMe().catch((e) => { meCache = null; throw e; }));
@@ -110,10 +114,13 @@ export const api = {
       const { error } = await supabase.auth.signOut({ scope: 'others' });
       if (error) throw error;
     },
+    // Reads the account again, after something else than updateMe changed it.
+    refreshMe() { meCache = null; return me(); },
     async updateMe(data) {
       const u = await me();
-      const { role, email, id, auth_user_id, ...safe } = data || {};
-      const updated = await api.entities.User.update(u.id, safe);
+      const { role, email, id, auth_user_id, shelf_partner: _, ...safe } = data || {};
+      const { shelf_partner } = u;
+      const updated = { ...(await api.entities.User.update(u.id, safe)), shelf_partner };
       meCache = Promise.resolve(updated);
       return updated;
     },

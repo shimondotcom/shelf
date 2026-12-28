@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { readerOf } from "./shared/household.ts";
 import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
 import { paragraph, sectionTitle, coverGrid, esc, escUrl } from "./shared/emailLayout.ts";
 import { emailKit, userLang } from "./shared/emailLanguage.ts";
@@ -161,7 +162,7 @@ Deno.serve(async (req) => {
 
     const readingByOwner = {}; // owner email(lower) -> { name, shelf_url, books[] }
     for (const b of personalBooks) {
-      const owner = (b.owner_email || '').toLowerCase();
+      const owner = readerOf(b); // on a shared shelf it can be the other one
       if (!owner) continue;
       const lib = libById[b.library_id];
       const shelfUrl = lib?.owner_username

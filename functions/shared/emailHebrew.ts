@@ -384,4 +384,11 @@ export const messages = {
   "{name} added a photo of where {title} is waiting for you. It's on your Lending page.": "נוספה תמונה מ{name} של המקום שבו {title} מחכה לכם. היא בעמוד \"בהשאלה\".",
   "\"{title}\" is still waiting for you": "\"{title}\" עדיין מחכה לכם",
   "{name} asked us to remind you that {title} is waiting for you to pick up.": "ביקשו מאיתנו להזכיר לכם: הספר {title} מ{name} מחכה לכם לאיסוף.",
+  "{name} wants to share a shelf with you": "הזמנה למדף משותף מ{name}",
+  "{name} would like the two of you to have one shelf on Shelf.": "התקבלה בקשה מ{name} שיהיה לשניכם מדף אחד ב-Shelf.",
+  "Shared shelf": "מדף משותף",
+  "One shelf for both of you?": "מדף אחד לשניכם?",
+  "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "שניכם תראו את כל הספרים, וכל אחד מכם יוכל להוסיף, להשאיל ולהסיר אותם. החברים והקבוצות של {name} יראו גם את הספרים שלכם, את השם ואת האזור שלכם. ספרים מוסתרים, העמוד שבו אתם נמצאים והשיחות שלכם עם דיואי נשארים פרטיים.",
+  "You can stop at any time, and each of you keeps the books you added.": "אפשר להפסיק בכל רגע, וכל אחד שומר את הספרים שהוסיף.",
+  "Answer on My shelf": "לענות ב\"המדף שלי\"",
 };

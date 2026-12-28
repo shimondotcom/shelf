@@ -13,11 +13,13 @@ import { readLanguage } from './language.js';
 import { toEnglish } from './words.js';
 import { userLang } from '../shared/emailLanguage.js';
 import { CURRENCIES, currencyFor, depositsEnabled, howKnown, money } from '../shared/deposits.js';
+import { runsShelf } from '../shared/household.js';
+import { handleShelfButton, shelfButton } from './shareShelf.js';
 import { signInLink } from './identity.js';
 import { availableBooks, leaveGroup } from '../shared/invites.js';
 import { hasLeft, onlyAdmin } from './invite.js';
 import { askForBooks, booksToBorrow } from './groupBooks.js';
-import { normEmail, publicName } from '../shared/groups.js';
+import { publicName } from '../shared/groups.js';
 
 const STOP = /^(\/?stop|stop all|stop alerts|unsubscribe|עצור|עצרו|הסר|הסירו|די)[.!]*$/i;
 const START = /^(\/?start|start alerts|unstop|התחל|התחילו)[.!]*$/i;
@@ -284,6 +286,9 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
   const onFriend = friendButton(payload);
   if (onFriend) return handleFriendButton({ user, contact }, onFriend, { entities, invoke });
 
+  const onShelf = shelfButton(payload);
+  if (onShelf) return handleShelfButton({ user, contact }, onShelf, { invoke });
+
   const onGroup = groupButton(payload);
   if (onGroup) return handleGroupButton({ user, contact }, onGroup, { entities, invoke });
 
@@ -317,7 +322,7 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
   const request = await entities.LendingRequest.get(requestId).catch(() => null);
   if (!request) return [say(contact.lang, 'I can\'t find that request anymore.')];
   // Someone who only came through their invite link: know.js asks about them first.
-  if (action === 'approve' && request.status === 'pending' && normEmail(request.owner_email) === normEmail(user.email) && depositsEnabled()
+  if (action === 'approve' && request.status === 'pending' && depositsEnabled() && await runsShelf(entities, user, request.owner_email)
     && ['unsure', 'unknown'].includes(await howKnown(entities, user.email, request.requester_email))) return null;
   try {
     // respondLendingRequest checks that this person owns the book.

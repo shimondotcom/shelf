@@ -121,6 +121,26 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. You have an invitation from {{1}} to the group \"{{2}}\", waiting for your answer. People in a group can see each other's books. Would you like to accept or decline?",
     he: "היי, כאן דיואי מ-Shelf. הזמנה מ-{{1}} לקבוצה \"{{2}}\" ממתינה לתשובה שלכם. חברי הקבוצה יכולים לראות זה את הספרים של זה. לאשר או לדחות?",
   },
+  // Someone wants to share one shelf with them (sharing.ts). It says what a yes shows to whom.
+  shelf_invite: {
+    version: 1,
+    samples: ["Dana Levi", "invitation"],
+    buttons: [["shelf:accept:{{2}}", { en: "Share a shelf", he: "מדף משותף" }], ["shelf:decline:{{2}}", { en: "No, thanks", he: "לא, תודה" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} would like the two of you to share one shelf. You'd both see all your books, and either of you could add, lend and remove them. Friends and groups of either of you would see the books of both, with your names and area. You can stop at any time and keep the books you added. Would you like to?",
+    he: "היי, כאן דיואי מ-Shelf. התקבלה בקשה מ-{{1}} שיהיה לשניכם מדף אחד משותף. שניכם תראו את כל הספרים, וכל אחד מכם יוכל להוסיף, להשאיל ולהסיר אותם. החברים והקבוצות של כל אחד מכם יראו את הספרים של שניכם, עם השמות והאזור שלכם. אפשר להפסיק בכל רגע, וכל אחד שומר את הספרים שהוסיף. מתאים לכם?",
+  },
+  shelf_joined: {
+    version: 1,
+    samples: ["Dana Levi"],
+    en: "Hi, it's Dewey from Shelf. {{1}} said yes, so the two of you share one shelf now. Whatever either of you adds is on it.",
+    he: "היי, כאן דיואי מ-Shelf. התקבלה תשובה חיובית מ-{{1}}, ומעכשיו יש לשניכם מדף אחד משותף. כל ספר שאחד מכם מוסיף נמצא עליו.",
+  },
+  shelf_ended: {
+    version: 1,
+    samples: ["Dana Levi"],
+    en: "Hi, it's Dewey from Shelf. You and {{1}} no longer share one shelf. The books you added are still on yours.",
+    he: "היי, כאן דיואי מ-Shelf. המדף שלכם ושל {{1}} כבר לא משותף. הספרים שהוספתם נשארו על המדף שלכם.",
+  },
   // A friend who runs a group added them to it (tellAdded in functions/shared/groups.ts).
   group_added: {
     version: 1,

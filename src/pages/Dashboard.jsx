@@ -24,6 +24,7 @@ import ShelfTour from "../components/ShelfTour";
 import PullToRefresh from "../components/PullToRefresh";
 import WhatsAppBanner from "@/components/WhatsAppBanner";
 import FriendRequests from "../components/FriendRequests";
+import { ShelfInvitation, useSharing } from "../components/SharedShelf";
 import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
 import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
@@ -31,6 +32,7 @@ import { countLent, loadNavBadges, setNavBadge, useNavBadges } from "@/lib/navBa
 import { useOnReturn } from "@/hooks/useOnReturn";
 import { warmDashboard, warmShelf } from "@/lib/preload";
 import { isRemembered, useRemembered } from "@/lib/remembered";
+import { isReadByMe, mayShow, shelfEmails, shelfSections } from "@/lib/sharedShelf";
 import { dashboardTab } from "@/lib/navigation";
 import { HeaderDewey } from "@/components/TextDeweyLink";
 import { t } from "@/i18n";
@@ -75,9 +77,15 @@ export default function Dashboard() {
   const [checkoutBook, setCheckoutBook] = useState(null);
   const [addBookLibraryId, setAddBookLibraryId] = useState(null);
   // Lent books grouped by location, locations with nothing out dropped.
-  const lentByLibrary = libraries
-    .map((lib) => ({ lib, books: (libraryBooks[lib.id] || []).filter((b) => b.status === "checked_out") }))
+  const sections = shelfSections(currentUser, libraries, libraryBooks);
+  const lentByLibrary = sections
+    .map(({ lib, books }) => ({ lib, books: books.filter((b) => b.status === "checked_out") }))
     .filter((entry) => entry.books.length > 0);
+  // Where new books go, on a shelf shared with someone too.
+  const ownLibraries = sections.filter((s) => s.mine).map((s) => s.lib);
+  // What this person can read or is reading: not the ones their partner is.
+  const readable = Object.values(libraryBooks).flat().filter((b) => b.status !== "personal" || isReadByMe(currentUser, b));
+  const { sharing, act } = useSharing();
   // Goes up when a book comes back, so the history below picks it up.
   const [returnCount, setReturnCount] = useState(0);
   // Goes up when they pick up a book, so it shows among the ones they've borrowed.
@@ -101,7 +109,7 @@ export default function Dashboard() {
         setShowTour(true);
       }
     }
-  }, [currentUser?.email, isLoadingAuth, isAuthenticated]);
+  }, [currentUser?.email, currentUser?.shelf_partner, isLoadingAuth, isAuthenticated]);
 
   useEffect(() => {
     if (loading) return;
@@ -145,8 +153,8 @@ export default function Dashboard() {
   const loadLibraries = async () => {
     const before = changes.current;
     try {
-      const libs = await api.entities.Library.filter({ owner_email: currentUser.email });
-      const books = await Promise.all(libs.map((lib) => api.entities.Book.filter({ library_id: lib.id })));
+      const libs = await api.entities.Library.filter({ owner_email: { $in: shelfEmails(currentUser) } });
+      const books = await Promise.all(libs.map(async (lib) => (await api.entities.Book.filter({ library_id: lib.id })).filter((b) => mayShow(currentUser, b))));
       if (changes.current !== before) return loadLibraries();
       setLibraries(libs);
       setLibraryBooks(Object.fromEntries(libs.map((lib, i) => [lib.id, books[i]])));
@@ -238,7 +246,7 @@ export default function Dashboard() {
 
   // The tour's last button goes straight to the photo step.
   const addFirstBooks = () => {
-    handleScanShelf(libraries[0]?.id);
+    handleScanShelf(ownLibraries[0]?.id);
     closeTour("my-library");
   };
 
@@ -258,7 +266,7 @@ export default function Dashboard() {
   };
 
   const handleRefresh = async () => {
-    await Promise.all([loadLibraries(), loadNavBadges(currentUser.email)]);
+    await Promise.all([loadLibraries(), loadNavBadges(currentUser)]);
   };
 
   return (
@@ -304,9 +312,10 @@ export default function Dashboard() {
       <div className="max-w-[1400px] mx-auto px-4 lg:px-8 py-6">
         <WhatsAppBanner user={currentUser} />
         <FriendRequests className="mb-6" />
+        <ShelfInvitation sharing={sharing} act={act} />
 
         {/* "Still reading?" check-in prompt for books sitting in reading status too long */}
-        <ReadingCheckinBanner books={Object.values(libraryBooks).flat()} onUpdated={handleBookUpdated} />
+        <ReadingCheckinBanner books={readable} onUpdated={handleBookUpdated} />
 
         {/* Browse has its own books to load, so it doesn't wait for this. */}
         {loading && activeTab !== "browse" && (
@@ -323,7 +332,7 @@ export default function Dashboard() {
             <section className="space-y-3">
               <h2 className="font-fraunces text-xl font-medium">{t("Borrow requests")}</h2>
               <BorrowRequestsList
-                ownerEmail={currentUser.email}
+                user={currentUser}
                 pendingCount={badges.lending}
                 onChange={handleRequestsChanged}
               />
@@ -339,7 +348,7 @@ export default function Dashboard() {
                     const Icon = categoryIcons[getCategoryFromName(lib.name)] || MapPin;
                     return (
                       <div key={lib.id} className="space-y-3">
-                        {libraries.length > 1 && (
+                        {sections.length > 1 && (
                           <div className="flex items-center gap-2">
                             <Icon className="w-4 h-4 text-muted-foreground" />
                             <h3 className="font-medium">{lib.name}</h3>
@@ -358,8 +367,8 @@ export default function Dashboard() {
 
             <section className="space-y-3 border-t border-border pt-6">
               <h2 className="font-fraunces text-xl font-medium">{t("Books you've borrowed")}</h2>
-              <BooksOnTheWay email={currentUser.email} onPickedUp={() => { setPickedUp((n) => n + 1); loadNavBadges(currentUser.email); }} />
-              <BorrowedBooksList key={pickedUp} onReturned={() => { setReturnCount((n) => n + 1); loadNavBadges(currentUser.email); }} />
+              <BooksOnTheWay email={currentUser.email} onPickedUp={() => { setPickedUp((n) => n + 1); loadNavBadges(currentUser); }} />
+              <BorrowedBooksList key={pickedUp} onReturned={() => { setReturnCount((n) => n + 1); loadNavBadges(currentUser); }} />
             </section>
 
             <section className="space-y-3 border-t border-border pt-6">
@@ -378,15 +387,16 @@ export default function Dashboard() {
         )}
 
         {!loading && activeTab === "my-library" && (
-          <BorrowRequestsList title={t("Borrow requests")} ownerEmail={currentUser.email} onChange={handleRequestsChanged} />
+          <BorrowRequestsList title={t("Borrow requests")} user={currentUser} onChange={handleRequestsChanged} />
         )}
         {!loading && activeTab === "my-library" && libraries.length > 0 && (
-          <ReadingNow books={Object.values(libraryBooks).flat()} onShelfChanged={loadLibraries} />
+          <ReadingNow books={readable} onShelfChanged={loadLibraries} />
         )}
         {!loading && activeTab === "my-library" && (
           <MyShelf
-            libraries={libraries}
-            libraryBooks={libraryBooks}
+            sections={sections}
+            sharing={sharing}
+            act={act}
             username={currentUser?.username}
             onAddBook={handleAddBook}
             onScanShelf={handleScanShelf}
@@ -404,7 +414,7 @@ export default function Dashboard() {
       {showSetup && (
         <LibrarySetupModal
           library={editLibrary}
-          single={libraries.length === 1}
+          single={ownLibraries.length === 1}
           onSaved={handleLibrarySaved}
           onClose={() => {
             setShowSetup(false);
