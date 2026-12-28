@@ -543,6 +543,7 @@ export const HI = {
   "near you": "आपके आसपास",
   "Shelf is invite-only for now, so you're on the waitlist. I'll text you here when there's room. If a friend is on Shelf, their invite link lets you in right away.": "फ़िलहाल Shelf में सिर्फ़ आमंत्रण से ही आ सकते हैं, इसलिए आप प्रतीक्षा सूची में हैं। जगह होते ही मैं आपको यहीं लिखूँगा। अगर आपका कोई दोस्त Shelf पर है, तो उसके आमंत्रण लिंक से आप तुरंत आ सकते हैं।",
   "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.": "आप अभी भी प्रतीक्षा सूची में हैं। जगह होते ही मैं आपको यहीं लिखूँगा, या किसी दोस्त के आमंत्रण लिंक से आप तुरंत आ सकते हैं।",
+  "Already have an account on the website? Connect this number to it: {page}": "वेबसाइट पर आपका खाता पहले से है? इस नंबर को उससे जोड़ें: {page}",
   "{name}'s invites have run out for now, so you're on the waitlist. I'll text you here when there's room.": "{name} के आमंत्रण फ़िलहाल ख़त्म हो गए हैं, इसलिए आप प्रतीक्षा सूची में हैं। जगह होते ही मैं आपको यहीं लिखूँगा।",
   "You have {count} invite left.": "आपके पास {count} आमंत्रण बचा है।",
   "You have {count} invites left.": "आपके पास {count} आमंत्रण बचे हैं।",

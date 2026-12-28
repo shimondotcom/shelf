@@ -28,7 +28,7 @@ const waitlisted = (lang) => say(lang, "Shelf is invite-only for now, so you're 
 
 // What they get instead of a conversation.
 export function waitlistReply(user, state) {
-  if (state.waitlisted) return say(user.lang, "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.");
+  if (state.waitlisted) return `${say(user.lang, "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.")} ${say(user.lang, "Already have an account on the website? Connect this number to it: {page}", { page: 'shelf.is/connect-whatsapp?again=1' })}`;
   return `${say(user.lang, "Hi{name}, I'm Dewey 🤓, your Shelf librarian.", { name: firstName(user) })} ${waitlisted(user.lang)}`;
 }
 

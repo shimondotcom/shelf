@@ -64,6 +64,20 @@ function who(o, lang) {
   return said ? `${o.owner} (${said})` : o.owner;
 }
 
+const plain = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const holder = (o) => [o.owner, o.group_id || o.group_name, o.area].join('|');
+
+// Two different books can share a main title ("The Power of …"), also on one person's shelf:
+// the one they named in full, if there is one, and never the same book of the same person twice.
+function distinct(options, title) {
+  const exact = options.filter((o) => plain(o.title) === plain(title));
+  const seen = new Set();
+  return (exact.length ? exact : options).filter((o) => {
+    const k = `${holder(o)}|${plain(o.title)}`;
+    return !seen.has(k) && seen.add(k);
+  });
+}
+
 // No such title: is it one of the books they could borrow, half remembered? Null when it isn't.
 async function guess(user, words, query, deps, state) {
   const { lang } = user;
@@ -99,11 +113,11 @@ export async function handleFind(user, query, deps, state, words = '') {
     const r = await deps.findBooks(user, shorter);
     if (r.mine?.length || r.elsewhere) [query, mine, elsewhere] = [shorter, r.mine || [], r.elsewhere || 0];
   }
-  // Some catalogues run the subtitle on without a colon: then the part they named is enough.
-  const full = mine[0]?.title || '';
-  const name = query.title?.includes(' ') && full.toLowerCase().startsWith(`${query.title.toLowerCase()} `) ? full.slice(0, query.title.length) : full.split(':')[0] || query.title;
-  const free = mine.filter((o) => o.status === 'available');
+  const free = distinct(mine.filter((o) => o.status === 'available'), query.title);
   const out = mine.filter((o) => o.status !== 'available');
+  // Some catalogues run the subtitle on without a colon: then the part they named is enough.
+  const full = (free[0] || mine[0])?.title || '';
+  const name = query.title?.includes(' ') && full.toLowerCase().startsWith(`${query.title.toLowerCase()} `) ? full.slice(0, query.title.length) : full.split(':')[0] || query.title;
 
   if (free.length === 1) {
     const o = free[0];
@@ -115,11 +129,14 @@ export async function handleFind(user, query, deps, state, words = '') {
   }
   if (free.length > 1) {
     const shown = free.slice(0, 5);
+    const people = new Set(free.map(holder)).size;
+    // One person with several: which is which is in the titles.
+    const which = (o) => (people < free.length ? `${o.title}, ${who(o, lang)}` : who(o, lang));
     return {
       kind: 'find_free',
       state: { ...state, offer: { kind: 'borrow', options: shown } },
-      replies: [[sayN(lang, free.length, '📚 {count} person you know has {name}:', '📚 {count} people you know have {name}:', { name }),
-        ...shown.map((o, i) => `${i + 1}. ${who(o, lang)}`),
+      replies: [[sayN(lang, people, '📚 {count} person you know has {name}:', '📚 {count} people you know have {name}:', { name }),
+        ...shown.map((o, i) => `${i + 1}. ${which(o)}`),
         say(lang, "Reply with a number and I'll ask to borrow it.")].join('\n')],
     };
   }

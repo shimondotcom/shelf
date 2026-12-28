@@ -543,6 +543,7 @@ export const PT = {
   "near you": "perto de você",
   "Shelf is invite-only for now, so you're on the waitlist. I'll text you here when there's room. If a friend is on Shelf, their invite link lets you in right away.": "Por enquanto só se entra no Shelf com convite, então você está na lista de espera. Eu escrevo aqui quando houver lugar. Se você tem amigos no Shelf, o link de convite deles libera sua entrada na hora.",
   "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.": "Você ainda está na lista de espera. Eu escrevo aqui quando houver lugar, ou o link de convite de um amigo libera sua entrada na hora.",
+  "Already have an account on the website? Connect this number to it: {page}": "Já tem uma conta no site? Conecte este número a ela: {page}",
   "{name}'s invites have run out for now, so you're on the waitlist. I'll text you here when there's room.": "Os convites de {name} acabaram por enquanto, então você está na lista de espera. Eu escrevo aqui quando houver lugar.",
   "You have {count} invite left.": "Você ainda tem {count} convite.",
   "You have {count} invites left.": "Você ainda tem {count} convites.",

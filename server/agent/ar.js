@@ -543,6 +543,7 @@ export const AR = {
   "near you": "قريب منك",
   "Shelf is invite-only for now, so you're on the waitlist. I'll text you here when there's room. If a friend is on Shelf, their invite link lets you in right away.": "الانضمام إلى Shelf بالدعوات فقط حاليًا، لذا أنت على قائمة الانتظار. سأراسلك هنا عندما يتوفر مكان. إذا كان لديك صديق على Shelf، فرابط دعوته يدخلك فورًا.",
   "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.": "ما زلت على قائمة الانتظار. سأراسلك هنا عندما يتوفر مكان، أو يدخلك رابط دعوة من صديق فورًا.",
+  "Already have an account on the website? Connect this number to it: {page}": "لديك حساب على الموقع بالفعل؟ اربط هذا الرقم به: {page}",
   "{name}'s invites have run out for now, so you're on the waitlist. I'll text you here when there's room.": "نفدت دعوات {name} في الوقت الحالي، لذا أنت على قائمة الانتظار. سأراسلك هنا عندما يتوفر مكان.",
   "You have {count} invite left.": "بقيت لديك دعوة واحدة.",
   "You have {count} invites left.": "عدد الدعوات المتبقية لديك: {count}.",
