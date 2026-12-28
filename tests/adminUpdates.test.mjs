@@ -139,6 +139,12 @@ test('when several people a day are active, there is only the summary', async ()
   assert.equal((await run('2026-12-23T18:00:00Z')).length, 1);
 });
 
+test('a whole group joining on one day does not make it busy', async () => {
+  for (const d of [20, 22]) for (let i = 0; i < 12; i++) person(`2026-12-${d}T08:00:00Z`, `p${d}${i}`);
+  person('2026-12-23T10:06:00Z', 'Omer');
+  assert.match((await run('2026-12-23T10:15:00Z'))[0], /^📚 Omer joined Shelf/);
+});
+
 test('nothing at night or on Shabbat; it is told afterwards', async () => {
   book('2026-12-23T23:00:00Z', 'dana');
   assert.deepEqual(await run('2026-12-23T23:10:00Z'), []);
