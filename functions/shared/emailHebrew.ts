@@ -380,4 +380,8 @@ export const messages = {
   "Not yet? Then there's nothing you need to do.": "עוד לא? אז אין צורך לעשות כלום.",
   "{borrowerName} joined Shelf through your invite link. If you don't know them, you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "ההצטרפות של {borrowerName} ל-Shelf הייתה דרך קישור ההזמנה שלכם. אם אין ביניכם היכרות, אפשר לבקש פיקדון כשמאשרים. הכרטיס מחויב רק אם הספר לא חוזר.",
   "You said you don't know {borrowerName}, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "אמרתם שאתם לא מכירים את {borrowerName}, ולכן אפשר לבקש פיקדון כשמאשרים. הכרטיס מחויב רק אם הספר לא חוזר.",
+  "A photo of where \"{title}\" is": "תמונה של המקום שבו \"{title}\" מחכה",
+  "{name} added a photo of where {title} is waiting for you. It's on your Lending page.": "נוספה תמונה מ{name} של המקום שבו {title} מחכה לכם. היא בעמוד \"בהשאלה\".",
+  "\"{title}\" is still waiting for you": "\"{title}\" עדיין מחכה לכם",
+  "{name} asked us to remind you that {title} is waiting for you to pick up.": "ביקשו מאיתנו להזכיר לכם: הספר {title} מ{name} מחכה לכם לאיסוף.",
 };

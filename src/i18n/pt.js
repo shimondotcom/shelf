@@ -1162,6 +1162,14 @@ export const messages = {
   "Watch with sound": "Assistir com som",
   "Video: how Shelf works": "Vídeo: como funciona o Shelf",
   "Subtitles": "Legendas",
+  "Add a photo of where it is": "Adicionar uma foto do lugar",
+  "Where the book is": "Onde o livro está",
+  "That photo couldn't be opened. Please try another.": "Não foi possível abrir essa foto. Tente outra.",
+  "Remind {name}": "Lembrar {name}",
+  "✓ Reminder sent to {name}": "✓ Lembrete enviado para {name}",
+  "{name} already got a reminder today.": '{name} já recebeu um lembrete hoje.',
+  "We can't reach {name} right now, so it's best to ask them yourself.": "Não conseguimos falar com {name} agora, então é melhor perguntar diretamente.",
+  "You can add a photo of where the book is. The same goes for the photo, and it can only be opened through links that stop working after an hour.": "Você pode adicionar uma foto de onde o livro está. O mesmo vale para a foto, que só pode ser aberta por links que param de funcionar depois de uma hora.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1319,4 +1327,9 @@ export const serverMessages = {
   "{name} said yes to your time and place for \"{title}\".": "{name} aceitou seu horário e lugar para \"{title}\".",
   "Please write a message first.": "Escreva uma mensagem primeiro.",
   "You have changed this plan many times. Please contact each other directly.": "Vocês já mudaram este plano muitas vezes. Falem diretamente um com o outro.",
+  "That photo couldn't be opened. Please try another.": "Não foi possível abrir essa foto. Tente outra.",
+  "A photo of where your book is": "Uma foto de onde está o seu livro",
+  "{name} added a photo of where \"{title}\" is. See it on your Lending page.": "{name} adicionou uma foto de onde \"{title}\" está. Veja na sua página de Empréstimos.",
+  "Your book is still waiting": "Seu livro ainda está esperando",
+  "{name} is reminding you to pick up \"{title}\". See where on your Lending page.": "{name} está lembrando você de retirar \"{title}\". Veja onde na sua página de Empréstimos.",
 };

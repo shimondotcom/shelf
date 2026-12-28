@@ -1,5 +1,5 @@
 // Generated from functions/respondLendingRequest.ts by scripts/port-functions.mjs. Do not edit by hand.
-import { createClientFromRequest } from "../client.js";
+import { admin, createClientFromRequest } from "../client.js";
 import { say } from "../agent/lang.js";
 import { paragraph, strong, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
@@ -8,6 +8,7 @@ import { askForDeposit, depositForRequest, depositsEnabled, howKnown, notifyDepo
 import { personName, publicEmail } from "../shared/groups.js";
 import { dueDateNow } from "../shared/borrowRequests.js";
 import { arranged, canPickUp } from "../shared/handover.js";
+import { BUCKET, deletePhotos } from "../shared/handoverPhoto.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -51,6 +52,7 @@ var stdin_default = (async (req) => {
       }
       const rejectNote = (note || "").trim();
       await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "rejected", handover: null });
+      await deletePhotos(admin.storage.from(BUCKET), [lr.handover?.photo]);
       if (depositsEnabled()) {
         const deposit2 = await depositForRequest(api.asServiceRole.entities, request_id);
         if (deposit2) await api.asServiceRole.entities.Deposit.update(deposit2.id, { status: "cancelled" });
@@ -175,6 +177,7 @@ var stdin_default = (async (req) => {
       status_updated_at: (/* @__PURE__ */ new Date()).toISOString()
     });
     await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "lent", handover: null });
+    await deletePhotos(admin.storage.from(BUCKET), [lr.handover?.photo]);
     if (deposit) await api.asServiceRole.entities.Deposit.update(deposit.id, { status: "active" });
     const activeHistory = await api.asServiceRole.entities.LendingHistory.filter({ book_id: lr.book_id, status: "out" });
     if (activeHistory.length === 0) {

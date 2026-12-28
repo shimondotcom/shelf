@@ -1162,6 +1162,14 @@ export const messages = {
   "Watch with sound": "المشاهدة مع الصوت",
   "Video: how Shelf works": "فيديو: كيف يعمل Shelf",
   "Subtitles": "الترجمة",
+  "Add a photo of where it is": "أضف صورة للمكان",
+  "Where the book is": "مكان الكتاب",
+  "That photo couldn't be opened. Please try another.": "تعذّر فتح هذه الصورة. جرّب صورة أخرى.",
+  "Remind {name}": "تذكير {name}",
+  "✓ Reminder sent to {name}": "✓ أُرسل التذكير إلى {name}",
+  "{name} already got a reminder today.": 'وصل إلى {name} تذكير اليوم بالفعل.',
+  "We can't reach {name} right now, so it's best to ask them yourself.": "يتعذّر علينا الوصول إلى {name} الآن، لذا من الأفضل أن تتواصل مباشرة.",
+  "You can add a photo of where the book is. The same goes for the photo, and it can only be opened through links that stop working after an hour.": "يمكنك إضافة صورة لمكان الكتاب. ينطبق الأمر نفسه على الصورة، ولا يمكن فتحها إلا عبر روابط تتوقف عن العمل بعد ساعة.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1319,4 +1327,9 @@ export const serverMessages = {
   "{name} said yes to your time and place for \"{title}\".": "وافق {name} على الوقت والمكان لـ\"{title}\".",
   "Please write a message first.": "اكتب رسالة أولًا.",
   "You have changed this plan many times. Please contact each other directly.": "غيّرت هذه الخطة مرات كثيرة. يُرجى التواصل مباشرة.",
+  "That photo couldn't be opened. Please try another.": "تعذّر فتح هذه الصورة. جرّب صورة أخرى.",
+  "A photo of where your book is": "صورة لمكان كتابك",
+  "{name} added a photo of where \"{title}\" is. See it on your Lending page.": "أضاف {name} صورة لمكان \"{title}\". ستجدها في صفحة الإعارة.",
+  "Your book is still waiting": "كتابك ما زال بانتظارك",
+  "{name} is reminding you to pick up \"{title}\". See where on your Lending page.": "يذكّرك {name} باستلام \"{title}\". المكان موجود في صفحة الإعارة.",
 };

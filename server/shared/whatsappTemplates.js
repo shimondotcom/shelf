@@ -281,6 +281,14 @@ Don't want to be in it? Tap below to leave.`,
     en: `Hi, it's Dewey from Shelf. {{1}} left "{{2}}", which you asked to borrow, for you to pick up. Tap below and I'll tell you where it is.`,
     he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05E1\u05E4\u05E8 "{{2}}" \u05E9\u05D1\u05D9\u05E7\u05E9\u05EA\u05DD \u05DC\u05E9\u05D0\u05D5\u05DC \u05DE-{{1}} \u05DE\u05D7\u05DB\u05D4 \u05DC\u05D0\u05D9\u05E1\u05D5\u05E3. \u05DC\u05D7\u05E6\u05D5 \u05DB\u05D0\u05DF \u05D5\u05D0\u05DB\u05EA\u05D5\u05D1 \u05DC\u05DB\u05DD \u05D0\u05D9\u05E4\u05D4 \u05D4\u05D5\u05D0.'
   },
+  // The lender asked to remind them (arrangeHandover, "remind").
+  pickup_reminder: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["hand:got:{{3}}", { en: "I picked it up", he: "\u05D0\u05E1\u05E4\u05EA\u05D9 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8" }], ["hand:where:{{3}}", { en: "Show me where", he: "\u05D0\u05D9\u05E4\u05D4 \u05D4\u05E1\u05E4\u05E8?" }]],
+    en: `Hi, it's Dewey from Shelf. A reminder from {{1}}: "{{2}}" is still waiting for you to pick up. Do you have it already, or shall I show you where it is?`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05EA\u05D6\u05DB\u05D5\u05E8\u05EA \u05DE-{{1}}: \u05D4\u05E1\u05E4\u05E8 "{{2}}" \u05E2\u05D3\u05D9\u05D9\u05DF \u05DE\u05D7\u05DB\u05D4 \u05DC\u05DB\u05DD \u05DC\u05D0\u05D9\u05E1\u05D5\u05E3. \u05D4\u05D5\u05D0 \u05DB\u05D1\u05E8 \u05D0\u05E6\u05DC\u05DB\u05DD, \u05D0\u05D5 \u05E9\u05D0\u05DB\u05EA\u05D5\u05D1 \u05DC\u05DB\u05DD \u05D0\u05D9\u05E4\u05D4 \u05D4\u05D5\u05D0?'
+  },
   meet_suggested: {
     version: 1,
     samples: ["Noa Levi", "Piranesi", "request"],

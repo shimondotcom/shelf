@@ -1,6 +1,7 @@
 // Replacement for api.auth.deleteMe(): removes the caller's data, login and profile row.
 // If a step fails the login still works, so the person can simply try again.
 import { createClientFromRequest, admin } from '../client.js';
+import { BUCKET, deleteDrafts, deletePhotos } from '../shared/handoverPhoto.js';
 import { deletePhotoFile } from '../shared/profilePhoto.js';
 import { deleteAccountData, deleteDeweyPictures, endSubscription } from './accountData.js';
 
@@ -15,7 +16,11 @@ export default async (req) => {
     console.error('deleteMe: could not end the subscription', e.message);
     return Response.json({ error: "We couldn't cancel your Shelf Plus plan, so nothing was deleted. Try again, or cancel it on your plan page first." }, { status: 502 });
   }
+  const photos = admin.storage.from(BUCKET);
+  const plans = (await Promise.all(['owner_email', 'requester_email'].map((f) => entities.LendingRequest.filter({ [f]: me.email, status: 'approved' })))).flat();
   await deleteAccountData(entities, me.email);
+  await deletePhotos(photos, plans.map((r) => r.handover?.photo));
+  await deleteDrafts(photos, me);
   await deleteDeweyPictures(admin.storage.from('covers'), me);
   await deletePhotoFile(admin.storage.from('covers'), me);
   if (me.auth_user_id) {

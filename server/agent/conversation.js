@@ -42,8 +42,8 @@ import { askedFor, handleFind, readOffer, handleOffer, rejectsGuess } from './fi
 import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { readAnswer } from '../shared/requestAnswers.js';
-import { NO, TASKS, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
-import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, nothingToHandOver, readHand, startHandover } from './handover.js';
+import { NO, TASKS, askUndoAdd, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
+import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, isSpot, nothingToHandOver, readHand, remindPickup, saysAll, spotPhoto, startHandover, wantsSpot } from './handover.js';
 import { answerKnow, handleKnowButton, knowButton, readKnow } from './know.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
 import { SITE_GREETINGS } from '../../src/lib/dewey.js';
@@ -417,7 +417,7 @@ export async function handlePhoto(user, images, deps, state) {
   if (added.length && !pending.length && owned) lines[0] += ` ${shelfCount(lang, owned)}`;
   const replies = compose([lines.join('\n')], pending, lang);
   if (marked) replies[0] = { text: replies[0], image: marked };
-  return { state: { ...(askBare ? whichBook(user, bare[0], state).state : state), pending, recent_dupes: dupes, unread_photo: unread }, replies, added: added.length, owned };
+  return { state: { ...(askBare ? whichBook(user, bare[0], state).state : state), pending, recent_dupes: dupes, unread_photo: unread, last_added: justAdded(added, deps) }, replies, added: added.length, owned };
 }
 
 // "Which book couldn't you read?", about their last photo. Null when there was none.
@@ -441,7 +441,8 @@ function whichUnread(user, deps, state) {
 async function readReply(text, pending, dupes, deps) {
   const simple = parseConfirmation(text, pending.length);
   if (simple.understood) return simple.actions;
-  if (!deps.interpret) return null;
+  // "Both" or "all" with nothing to say yes to isn't about books we skipped.
+  if (!deps.interpret || (!pending.length && text.trim().split(/\s+/).length < 3 && saysAll(text))) return null;
   const r = await deps.interpret(text, pending, dupes);
   if (!r) return null;
   const actions = [];
@@ -459,6 +460,10 @@ async function readReply(text, pending, dupes, deps) {
   }
   return actions.length ? actions : null;
 }
+
+// "No, delete" and "undo" right after books were added are about those books (tasks.js asks first).
+export const justAdded = (books, deps) => (books.some((b) => b.id) ? { at: now(deps), books: books.filter((b) => b.id).map(({ id, title }) => ({ id, title })) } : null);
+const UNDO_ADD = /^(?:(?:no+|nope|oops)[\s,.!]+)?(?:(?:please )?(?:undo|delete|remove)(?: (?:it|that|this|them|those|these|(?:that|the|this|the last) (?:one|book)))?|(?:don['’]?t|do not) add (?:it|that|this|them|those))(?: please)?[\s.!]*$|^(?:לא[\s,.!]+)?(?:תמחקי?|למחוק|תבטלי?|בטלי?|ביטול|תסירי?|להסיר)(?: (?:את )?(?:זה|אותו|אותם|הספר))?[\s.!]*$/iu;
 
 const notFollowed = (lang) => say(lang, "Sorry, I didn't follow. You can ask me who has a book, how many books you have or who has yours, or send me a photo of your books to add them.");
 
@@ -500,7 +505,11 @@ export async function handleConfirmation(user, text, deps, state) {
 
   const ordered = [...decided.entries()].sort((a, b) => a[0] - b[0]).map(([, d]) => d);
   const copies = actions.filter((a) => a.kind === 'second_copy').map((a) => a.book);
-  const toAdd = [...ordered.filter((d) => d.add).map((d) => d.add), ...copies];
+  // One they have by now isn't added again, unless they said it's a second copy.
+  const wanted = ordered.filter((d) => d.add).map((d) => d.add);
+  const shelf = wanted.length && deps.existingBooks ? await deps.existingBooks(user) : [];
+  const have = wanted.filter((b) => findOnShelf(b, shelf));
+  const toAdd = [...wanted.filter((b) => !have.includes(b)), ...copies];
   const skipped = ordered.filter((d) => d.skip).length;
   const { added, failed } = toAdd.length ? await deps.addBooks(user, toAdd) : { added: [], failed: [] };
   const stillPending = pending.filter((_, i) => !decided.has(i));
@@ -508,12 +517,13 @@ export async function handleConfirmation(user, text, deps, state) {
 
   const parts = [];
   if (added.length) parts.push(warm(lang, say(lang, '✓ Added {titles}.', { titles: added.map((b) => short(b.title)).join(', ') }), added.length > 1 ? 'added_many' : 'added', added[0].title));
-  if (skipped && !added.length) parts.push(say(lang, skipped === 1 ? 'Skipped that one.' : 'Skipped those.'));
+  for (const b of have) parts.push(say(lang, '{title} is already on your shelf.', { title: short(b.title) }));
+  if (skipped && !added.length && !have.length) parts.push(say(lang, skipped === 1 ? 'Skipped that one.' : 'Skipped those.'));
   if (failed.length) parts.push(say(lang, failed.length === 1 ? "I couldn't save {titles}. I'll keep it on the list." : "I couldn't save {titles}. I'll keep them on the list.", { titles: list(failed, lang) }));
   const owned = added.length && deps.existingBooks ? (await deps.existingBooks(user)).length : null;
   if (owned && !leftover.length) parts[0] += ` ${shelfCount(lang, owned)}`;
 
-  return { state: { ...state, pending: leftover, recent_dupes: dupes.filter((d) => !copies.includes(d)) }, replies: compose(parts, leftover, lang), added: added.length, owned };
+  return { state: { ...state, pending: leftover, recent_dupes: dupes.filter((d) => !copies.includes(d)), last_added: justAdded(added, deps) }, replies: compose(parts, leftover, lang), added: added.length, owned };
 }
 
 // One photo of the book they're reading (reading.js), or books for their shelf.
@@ -696,9 +706,26 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // anything else, because it can be an address, which nothing else should see or keep.
   const hand = state.hand;
   state.hand = null;
+  // A photo while he's asking where the book is.
+  if (images.length === 1 && deps.keepPhoto && wantsSpot(hand, now(deps))) {
+    const user = { ...who, lang: said ? chooseLang(said, state, who) : spoke };
+    const r = await spotPhoto(user, images[0], said, hand, await deps.openHandovers(user), deps, state).catch((e) => { console.error('agent spot', e.message); return null; });
+    if (r) {
+      await deps.saveState(who, { ...r.state, lang: user.lang, updated_at: new Date().toISOString() });
+      if (deps.record) await deps.record(user, { kind: r.kind, text: r.words, photos: 1 });
+      return { replies: r.replies };
+    }
+  }
   const handTap = deps.openHandovers ? handButton(payload) : null;
   const handSaid = handTap || !hand || !deps.openHandovers || payload || images.length ? null : readHandAnswer(said, location, hand, spoke);
-  if (handTap || handSaid) {
+  // The photo was of books for their shelf after all.
+  let forShelf = false;
+  if (handSaid?.add) {
+    images = [await deps.openPhoto(who, hand.photo)];
+    await deps.dropPhoto(who, hand.photo);
+    said = '';
+    forShelf = true;
+  } else if (handTap || handSaid) {
     const user = { ...who, lang: handSaid?.lang || spoke };
     const r = handTap ? await handleHandButton(user, handTap, deps, state) : await answerHand(user, handSaid, hand, deps, state);
     await deps.saveState(who, { ...r.state, lang: user.lang, updated_at: new Date().toISOString() });
@@ -786,6 +813,12 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (isbnTitle) doing = () => nameIsbn(user, written, isbnAsk, deps, state);
   if (forget) doing = () => answerForget(user, forget, deps, state);
   if (doing) command = null;
+  const fresh = state.last_added && now(deps) - state.last_added.at < 60 * 60 * 1000 ? state.last_added.books : null;
+  if (fresh && !images.length && !deposit && !onTask && !onReading && !doing && (!command || command.type === 'remove') && !state.pending?.length && UNDO_ADD.test(said)) {
+    command = null;
+    doing = () => askUndoAdd(user, fresh, state);
+  }
+  state.last_added = null;
   if (lendAsk && (lendTitle || known) && !doing && !command && NO.test(said)) doing = () => ({ kind: 'offer_no', state, replies: [say(lang, 'No problem!')] });
   // "Remove Sapiens" is a book, unless a friend has that name.
   if (command?.type === 'remove' && deps.doTask) {
@@ -847,7 +880,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.openHandovers && c?.intent === 'picked_up') found.doing = async () => await gotBook(user, { title: c.title || '', person: c.person || '' }, deps, state) || nothingToHandOver(lang, state);
     else if (deps.openHandovers && c?.intent === 'handover') {
       found.doing = async () => {
-        const asked = { how: c.how || '', details: c.details || '', title: c.title || '', person: c.person || '' };
+        const asked = { how: c.how || '', details: c.details || '', title: c.title || '', person: c.person || '', all: !c.person && !c.title && saysAll(words) };
         const plan = await startHandover(user, asked, deps, state);
         if (plan) return plan;
         // Not approved yet: that comes first.
@@ -860,6 +893,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       found.doing = async () => (books.some((b) => b.title?.trim()) ? handleAdd(user, books, deps, state, { alone: lendBare })
         : { kind: 'lend', state: { ...state, picked_lend: true }, replies: [lendTip(lang)] });
     }
+    else if (deps.doTask && c?.intent === 'remind' && deps.remindPickup) found.doing = async () => await remindPickup(user, { title: c.title || '', person: c.person || '' }, words, deps, state)
+      || startTask(user, { kind: 'remind', title: c.title || '', person: c.person || '', until: '', days: 0 }, deps, state);
     else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0 }, deps, state);
     else if (deps.reading && READING.includes(c?.intent)) found.doing = () => handleReading(user, { ...c, kind: c.intent }, deps, state, lastRead);
     else if (deps.setWeeklyList && WEEKLY_LIST.includes(c?.intent)) found.doing = async () => ({ kind: c.intent, state, replies: [await deps.setWeeklyList({ ...user, lang }, c.intent)] });
@@ -954,8 +989,18 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (images.length) {
     const quota = deps.usePhotoScans ? await deps.usePhotoScans(user, images.length) : { ok: true };
     const next = { ...state, offer: null, browse: null, naming_group: false };
+    // One photo from someone whose book is waiting to be picked up may show where it is.
+    let seeing = deps;
+    const handleSpot = async () => {
+      if (images.length !== 1 || forShelf || isbnAsk || !deps.keepPhoto || !deps.openHandovers) return null;
+      const open = await deps.openHandovers(user);
+      if (!open.some((h) => h.role === 'lender')) return null;
+      const seen = await deps.identify(images[0]);
+      seeing = { ...deps, identify: async () => seen };
+      return isSpot(seen, said, open) ? spotPhoto(user, seen.image || images[0], said, null, open, deps, next).catch((e) => { console.error('agent spot', e.message); return null; }) : null;
+    };
     out = quota.ok
-      ? await handleImages(user, images, said, deps, next, lastRead, isbnAsk)
+      ? await handleSpot() || await handleImages(user, images, said, seeing, next, lastRead, isbnAsk)
       : { state, replies: [scanLimitReply(user, quota.limit)] };
   }
   else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);

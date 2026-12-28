@@ -53,7 +53,9 @@ export function checkDue(request, now = new Date()) {
 
   const pickup = plan?.how === "pickup";
   const meeting = plan?.how === "meet" && plan.agreed ? meetingDay(plan.text, plan.at) : null;
-  const from = pickup ? dayNumber(plan.at) + 1 : meeting !== null ? meeting + 1 : (plan ? dayNumber(plan.at) : approved) + WAIT_DAYS;
+  // A photo of the spot, sent later, is news too.
+  const left = pickup ? dayNumber(plan.photo_at > plan.at ? plan.photo_at : plan.at) : 0;
+  const from = pickup ? left + 1 : meeting !== null ? meeting + 1 : (plan ? dayNumber(plan.at) : approved) + WAIT_DAYS;
   if (today < from) return null;
 
   const [first, second] = pickup ? ["borrower", "lender"] : ["lender", "borrower"];

@@ -28,7 +28,9 @@ Identify every distinct physical book, once each (a back cover's title, blurb an
 Rules:
 - Do not invent books. Include every book you can see at least partly, even the back of a book with only a barcode.
 - Also count the books you can see but cannot read at all (unreadable_count).
-- Order books as they appear: left to right, top to bottom.`;
+- Order books as they appear: left to right, top to bottom.
+
+place: true only when the photo is of a spot where books were left for someone to find, with the surroundings clearly part of the picture: a doorstep, a front door, a hallway, a stairwell, a mailbox, a bag on a door handle. false for a photo taken to show the books themselves, also when they lie on a table, a bed, a shelf or the floor.`;
 
 const OVERVIEW_SCHEMA = {
   type: 'object',
@@ -52,8 +54,9 @@ const OVERVIEW_SCHEMA = {
       },
     },
     unreadable_count: { type: 'number' },
+    place: { type: 'boolean' },
   },
-  required: ['books', 'unreadable_count'],
+  required: ['books', 'unreadable_count', 'place'],
 };
 
 const CLOSEUP = `Each image is a close-up of one book from a photo, in order (image 1, image 2, ...). For each image, read:
@@ -87,6 +90,9 @@ export async function toJpeg(image) {
   }
   return sharp(buf).rotate().jpeg({ quality: 90 }).toBuffer();
 }
+
+// A photo to pass on to someone: big enough to see the details, small enough to load on a phone.
+export const smallJpeg = async (image) => sharp(await toJpeg(image)).resize(1600, 1600, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
 
 const clamp = (v) => Math.min(1, Math.max(0, Number(v) || 0));
 export function cropBox(box, pad = 0.02) {
@@ -126,7 +132,7 @@ export function onePerBook(books) {
   return books.filter((b) => kept.includes(b));
 }
 
-// image: { data, mediaType } -> { books, unreadable_count, image: { data: jpeg, mediaType } }
+// image: { data, mediaType } -> { books, unreadable_count, place, image: { data: jpeg, mediaType } }
 export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsbnBarcodes } = {}) {
   const jpeg = await toJpeg(image);
   const preview = await sharp(jpeg).resize(1568, 1568, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
@@ -204,6 +210,7 @@ export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsb
   return {
     books: books.map((b) => ({ ...b, title: b.title || (b.isbn ? `ISBN ${b.isbn}` : b.visible_text) })),
     unreadable_count: Math.max(0, Math.round(overview?.unreadable_count || 0)),
+    place: overview?.place === true,
     image: { data: jpeg, mediaType: 'image/jpeg' },
   };
 }

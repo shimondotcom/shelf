@@ -347,7 +347,11 @@ const messages = {
   "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "Wenn du {title} von {name} bekommen hast, gib das auf der Seite \u201EAusleihen\u201C an, damit ihr beide wisst, wer es hat und wann es zur\xFCck sein soll.",
   "Not yet? Then there's nothing you need to do.": "Noch nicht? Dann musst du nichts tun.",
   "{borrowerName} joined Shelf through your invite link. If you don't know them, you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "{borrowerName} ist \xFCber deinen Einladungslink zu Shelf gekommen. Wenn ihr euch nicht kennt, kannst du bei der Zusage um eine Kaution bitten. Die Karte wird nur belastet, wenn das Buch nie zur\xFCckkommt.",
-  "You said you don't know {borrowerName}, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "Du hast gesagt, dass du {borrowerName} nicht kennst, und kannst deshalb bei der Zusage um eine Kaution bitten. Die Karte wird nur belastet, wenn das Buch nie zur\xFCckkommt."
+  "You said you don't know {borrowerName}, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "Du hast gesagt, dass du {borrowerName} nicht kennst, und kannst deshalb bei der Zusage um eine Kaution bitten. Die Karte wird nur belastet, wenn das Buch nie zur\xFCckkommt.",
+  'A photo of where "{title}" is': "Ein Foto davon, wo \u201E{title}\u201C liegt",
+  "{name} added a photo of where {title} is waiting for you. It's on your Lending page.": "{name} hat ein Foto davon hinzugef\xFCgt, wo {title} auf dich wartet. Du findest es auf deiner Seite \u201EAusleihen\u201C.",
+  '"{title}" is still waiting for you': "\u201E{title}\u201C wartet noch auf dich",
+  "{name} asked us to remind you that {title} is waiting for you to pick up.": "{name} hat uns gebeten, dich daran zu erinnern, dass {title} zum Abholen bereitliegt."
 };
 export {
   messages

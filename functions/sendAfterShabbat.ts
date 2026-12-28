@@ -14,16 +14,16 @@ Deno.serve(async (req) => {
     let waiting = 0;
     for (const row of await keptReminders(entities)) {
       try {
-        const { at, lender, book_id } = row.payload;
+        const { at, lender, ...body } = row.payload;
         const old = now.getTime() - new Date(at).getTime() > 5 * 24 * 60 * 60 * 1000;
         if (!old && !canSendNow(await placesOf(entities, row.recipient_email), now)) { waiting++; continue; }
         // Marked first: better one lost than the same one every half hour.
         await entities.NotificationQueue.update(row.id, { status: 'processed', processed_at: now.toISOString() });
-        const key = [row.recipient_email, row.event_type, book_id || at.slice(0, 10)].join();
+        const key = [row.recipient_email, row.event_type, body.book_id || body.request_id || at.slice(0, 10)].join();
         if (old || done.has(key)) continue;
         done.add(key);
         // The "Send Reminder" button runs as the lender who pressed it.
-        if (lender) await invokeFunction(row.event_type, { book_id }, { actorEmail: lender });
+        if (lender) await invokeFunction(row.event_type, body, { actorEmail: lender });
         else await invokeFunction(row.event_type, { only: row.recipient_email, at });
         sent++;
       } catch (e) {

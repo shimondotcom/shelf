@@ -362,4 +362,8 @@ export const messages = {
   "Not yet? Then there's nothing you need to do.": "还没有？那就不用做什么。",
   "{borrowerName} joined Shelf through your invite link. If you don't know them, you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "{borrowerName} 是通过你的邀请链接加入 Shelf 的。如果你不认识对方，同意时可以要求押金。只有书一直没有归还时，才会从对方的银行卡扣款。",
   "You said you don't know {borrowerName}, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "你说过你不认识 {borrowerName}，所以同意时可以要求押金。只有书一直没有归还时，才会从对方的银行卡扣款。",
+  "A photo of where \"{title}\" is": "《{title}》所在位置的照片",
+  "{name} added a photo of where {title} is waiting for you. It's on your Lending page.": "{name} 添加了 {title} 所在位置的照片，在你的“借阅”页面可以看到。",
+  "\"{title}\" is still waiting for you": "《{title}》还在等你",
+  "{name} asked us to remind you that {title} is waiting for you to pick up.": "{name} 请我们提醒你，{title} 正等着你去取。",
 };

@@ -347,7 +347,11 @@ const messages = {
   "If you've picked up {title} from {name}, say so on your Lending page, so you both know who has it and when it's due back.": "Si vous avez r\xE9cup\xE9r\xE9 {title} aupr\xE8s de {name}, indiquez-le sur votre page Pr\xEAts, pour que vous sachiez tous les deux qui l'a et quand il doit \xEAtre rendu.",
   "Not yet? Then there's nothing you need to do.": "Pas encore ? Alors vous n'avez rien \xE0 faire.",
   "{borrowerName} joined Shelf through your invite link. If you don't know them, you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "{borrowerName} a rejoint Shelf avec votre lien d'invitation. Si vous ne vous connaissez pas, vous pouvez demander une caution en approuvant. Sa carte n'est d\xE9bit\xE9e que si le livre ne revient jamais.",
-  "You said you don't know {borrowerName}, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "Vous avez dit que vous ne connaissez pas {borrowerName} : vous pouvez donc demander une caution en approuvant. Sa carte n'est d\xE9bit\xE9e que si le livre ne revient jamais."
+  "You said you don't know {borrowerName}, so you can ask for a deposit when you approve. Their card is charged only if the book never comes back.": "Vous avez dit que vous ne connaissez pas {borrowerName} : vous pouvez donc demander une caution en approuvant. Sa carte n'est d\xE9bit\xE9e que si le livre ne revient jamais.",
+  'A photo of where "{title}" is': "Une photo de l'endroit o\xF9 se trouve \xAB {title} \xBB",
+  "{name} added a photo of where {title} is waiting for you. It's on your Lending page.": "{name} a ajout\xE9 une photo de l'endroit o\xF9 {title} vous attend. Elle est sur votre page Pr\xEAts.",
+  '"{title}" is still waiting for you': "\xAB {title} \xBB vous attend toujours",
+  "{name} asked us to remind you that {title} is waiting for you to pick up.": "{name} nous a demand\xE9 de vous rappeler que {title} vous attend."
 };
 export {
   messages

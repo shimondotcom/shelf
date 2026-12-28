@@ -1162,6 +1162,14 @@ export const messages = {
   "Watch with sound": "Mit Ton ansehen",
   "Video: how Shelf works": "Video: So funktioniert Shelf",
   "Subtitles": "Untertitel",
+  "Add a photo of where it is": "Foto vom Ort hinzufügen",
+  "Where the book is": "Wo das Buch liegt",
+  "That photo couldn't be opened. Please try another.": "Dieses Foto ließ sich nicht öffnen. Bitte versuch es mit einem anderen.",
+  "Remind {name}": "{name} erinnern",
+  "✓ Reminder sent to {name}": "✓ Erinnerung an {name} geschickt",
+  "{name} already got a reminder today.": '{name} hat heute schon eine Erinnerung bekommen.',
+  "We can't reach {name} right now, so it's best to ask them yourself.": "Wir können {name} gerade nicht erreichen, frag also am besten selbst nach.",
+  "You can add a photo of where the book is. The same goes for the photo, and it can only be opened through links that stop working after an hour.": "Du kannst ein Foto davon hinzufügen, wo das Buch liegt. Für das Foto gilt dasselbe, und es lässt sich nur über Links öffnen, die nach einer Stunde ablaufen.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1319,4 +1327,9 @@ export const serverMessages = {
   "{name} said yes to your time and place for \"{title}\".": "{name} ist mit Zeit und Ort für „{title}“ einverstanden.",
   "Please write a message first.": "Schreib bitte zuerst eine Nachricht.",
   "You have changed this plan many times. Please contact each other directly.": "Ihr habt das schon oft geändert. Bitte sprecht direkt miteinander.",
+  "That photo couldn't be opened. Please try another.": "Dieses Foto ließ sich nicht öffnen. Bitte versuch es mit einem anderen.",
+  "A photo of where your book is": "Ein Foto davon, wo dein Buch liegt",
+  "{name} added a photo of where \"{title}\" is. See it on your Lending page.": "{name} hat ein Foto davon hinzugefügt, wo „{title}“ liegt. Du findest es auf deiner Seite „Ausleihen“.",
+  "Your book is still waiting": "Dein Buch wartet noch",
+  "{name} is reminding you to pick up \"{title}\". See where on your Lending page.": "{name} erinnert dich daran, „{title}“ abzuholen. Wo es liegt, steht auf deiner Seite „Ausleihen“.",
 };
