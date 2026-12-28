@@ -6,6 +6,8 @@ import { useParams } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
+import BookFilterBar, { SEARCH_FROM, applyBookFilters, getGenres } from "@/components/BookFilterBar";
+import BookGrid from "@/components/BookGrid";
 import { LogoMark } from "@/components/brand/Logo";
 import LanguageToggle from "@/components/LanguageToggle";
 import { askToBorrow, DEWEY_PHONE, listBooks } from "@/lib/dewey";
@@ -27,13 +29,16 @@ const chatUrl = (text) => `https://wa.me/${DEWEY_PHONE.replace(/\D/g, "")}?text=
 export default function Borrow() {
   const { id } = useParams();
   const [page, setPage] = useState(null);
+  const [query, setQuery] = useState("");
+  const [genre, setGenre] = useState("all");
+  const [lender, setLender] = useState("all");
 
   useEffect(() => {
     let current = true;
     (async () => {
       try {
         const { data } = await api.functions.invoke("getBookPage", { id, device: deviceSecret() });
-        if (current) setPage(data);
+        if (current) setPage({ ...data, books: data.books?.map((b, key) => ({ ...b, key })) });
       } catch (e) {
         console.error("Failed to load the books", e);
         if (current) setPage({ status: "error" });
@@ -43,6 +48,12 @@ export default function Borrow() {
   }, [id]);
 
   const books = page?.books || [];
+  const lenders = [...new Set(books.map((b) => b.owner))].sort((a, b) => a.localeCompare(b));
+  const filtering = query.trim() || genre !== "all" || lender !== "all";
+  // The function mixes the lenders, so one person's books don't fill the top: keep its order.
+  const shown = filtering
+    ? applyBookFilters(lender === "all" ? books : books.filter((b) => b.owner === lender), { query, genre })
+    : books;
   const problem = page && page.status !== "ok" && {
     expired: t("This link has expired. Text Dewey \"books\" for a new one."),
     other_device: t("This link already opened on another device. Text Dewey \"books\" for your own."),
@@ -80,9 +91,22 @@ export default function Borrow() {
             <p className="text-muted-foreground text-sm mb-6">
               {tn(books.length, "{count} book is free to borrow. Tap it and press send, and Dewey will ask for you.", "{count} books are free to borrow. Tap one and press send, and Dewey will ask for you.")}
             </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4 md:gap-x-5 md:gap-y-6">
-              {books.map((book, i) => (
-                <a key={i} href={chatUrl(askToBorrow(book, lang))} className="flex flex-col group">
+            {books.length >= SEARCH_FROM && (
+              <BookFilterBar
+                query={query}
+                onQueryChange={setQuery}
+                genre={genre}
+                onGenreChange={setGenre}
+                genres={getGenres(books)}
+                lender={lenders.length > 1 ? { value: lender, onChange: setLender, names: lenders } : null}
+              />
+            )}
+            {filtering && (shown.length > 0
+              ? <p className="text-sm text-muted-foreground mb-4">{tn(shown.length, "{count} book", "{count} books")}</p>
+              : <p className="text-center py-12 text-muted-foreground text-sm">{t("No books match your filters.")}</p>)}
+            <BookGrid books={shown} className="gap-4 md:gap-x-5 md:gap-y-6">
+              {(book) => (
+                <a key={book.key} href={chatUrl(askToBorrow(book, lang))} className="flex flex-col group">
                   <div className="aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm">
                     {book.cover
                       ? <img src={book.cover} alt="" loading="lazy" className="w-full h-full object-cover" />
@@ -95,8 +119,8 @@ export default function Borrow() {
                     <span className="flex items-center justify-center h-8 rounded-md bg-primary text-primary-foreground text-xs font-medium group-hover:bg-primary/90">{t("Ask to borrow")}</span>
                   </span>
                 </a>
-              ))}
-            </div>
+              )}
+            </BookGrid>
           </>
         )}
       </main>

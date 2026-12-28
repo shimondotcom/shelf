@@ -1,15 +1,12 @@
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
 import BookDetailModal from "@/components/BookDetailModal";
-import BookFilterBar, { applyBookFilters, getGenres } from "@/components/BookFilterBar";
+import BookFilterBar, { SEARCH_FROM, applyBookFilters, getGenres } from "@/components/BookFilterBar";
 import CheckoutModal from "@/components/CheckoutModal";
 import DetailsHint from "@/components/DetailsHint";
 import EmptyNote from "@/components/EmptyNote";
 import { Button } from "@/components/ui/button";
 import { t, tn } from "@/i18n";
-
-// Fewer books than this fit on a screen or two, so searching them would only be clutter.
-const SEARCH_FROM = 12;
 
 // Books the group's members share. Any member can ask for one.
 export default function GroupBooks({ books, groupId, onBorrowed }) {

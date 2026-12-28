@@ -23,6 +23,9 @@ export const SORT_OPTIONS = [
   { value: "year_old", label: t("Oldest published") },
 ];
 
+// Fewer books than this fit on a screen or two, so searching them would only be clutter.
+export const SEARCH_FROM = 12;
+
 // Derive a unique, sorted list of genres from a book list
 export function getGenres(books) {
   const set = new Set();
@@ -177,13 +180,14 @@ function FilterDrawer({ filters }) {
 }
 
 // `lender` ({ value, onChange, names }) adds a filter by owner, and `near` ({ value, onChange }) one
-// for what's nearby, for lists of other people's books.
+// for what's nearby, for lists of other people's books. Without `onSortChange` the list keeps its
+// own order.
 export default function BookFilterBar({ query, onQueryChange, genre, onGenreChange, sort, onSortChange, genres, lender, near }) {
   const isMobile = useIsMobile();
   const top = useRef(null);
 
   const filters = [
-    {
+    genres.length > 0 && {
       name: t("Genre"),
       label: t("Filter by genre"),
       narrows: true,
@@ -191,7 +195,7 @@ export default function BookFilterBar({ query, onQueryChange, genre, onGenreChan
       onChange: onGenreChange,
       options: [{ value: "all", label: t("All genres") }, ...genres.map((g) => ({ value: g, label: g }))],
     },
-    { name: t("Sort by"), label: t("Sort by"), value: sort, onChange: onSortChange, options: SORT_OPTIONS },
+    onSortChange && { name: t("Sort by"), label: t("Sort by"), value: sort, onChange: onSortChange, options: SORT_OPTIONS },
     lender && {
       name: t("Lender"),
       label: t("Filter by lender"),
@@ -222,7 +226,7 @@ export default function BookFilterBar({ query, onQueryChange, genre, onGenreChan
       {/* Sits right under the phone header (h-14). */}
       <div className="sticky top-14 z-30 -mx-4 px-4 py-2 mb-2 bg-background flex gap-2 md:flex-wrap md:static md:mx-0 md:p-0 md:mb-4">
         <SearchBox query={query} onQueryChange={search} />
-        {isMobile ? <FilterDrawer filters={filters} /> : filters.map((f) => (
+        {isMobile ? filters.length > 0 && <FilterDrawer filters={filters} /> : filters.map((f) => (
           <ResponsiveSelect
             key={f.name}
             value={f.value}

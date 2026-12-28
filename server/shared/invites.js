@@ -275,7 +275,7 @@ async function leaveGroup(entities, membership) {
   await entities.GroupMembership.update(membership.id, { status: "left", role: "member" });
   return true;
 }
-async function availableBooks(entities, user, scope = {}) {
+async function availableBooks(entities, user, scope = {}, { genres = false } = {}) {
   const found = /* @__PURE__ */ new Map();
   const partners = await allPartners(entities);
   const own = withPartners(partners, [user.email]);
@@ -291,6 +291,7 @@ async function availableBooks(entities, user, scope = {}) {
         owner: publicName(b.owner_name, "A member"),
         owner_key: [normEmail(b.owner_email), partners.get(normEmail(b.owner_email)) || ""].sort().join(" "),
         at: b.created_date || "",
+        ...genres ? { subjects: b.subjects || [] } : {},
         ...extra
       });
     }
