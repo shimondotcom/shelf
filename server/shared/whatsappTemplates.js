@@ -280,6 +280,19 @@ Don't want to be in it? Tap below to leave.`,
     en: "Hi, it's Dewey from Shelf. When you joined, I forgot to show you how Shelf works. Watch our 1-minute video: https://shelf.is/watch/en",
     he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05DB\u05E9\u05D4\u05E6\u05D8\u05E8\u05E4\u05EA\u05DD \u05E9\u05DB\u05D7\u05EA\u05D9 \u05DC\u05D4\u05E8\u05D0\u05D5\u05EA \u05DC\u05DB\u05DD \u05D0\u05D9\u05DA Shelf \u05E2\u05D5\u05D1\u05D3. \u05D4\u05E0\u05D4 \u05E1\u05E8\u05D8\u05D5\u05DF \u05E9\u05DC \u05D3\u05E7\u05D4: https://shelf.is/watch/he"
   },
+  // Books of theirs that no catalogue has a cover for (sendCoverAsks).
+  cover_missing: {
+    version: 1,
+    samples: ["Piranesi"],
+    en: `Hi, it's Dewey from Shelf. Your book "{{1}}" has no cover on your shelf, because I couldn't find one. Send me a photo of the front and I'll add it.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05DC\u05E1\u05E4\u05E8 \u05E9\u05DC\u05DB\u05DD "{{1}}" \u05D0\u05D9\u05DF \u05EA\u05DE\u05D5\u05E0\u05EA \u05DB\u05E8\u05D9\u05DB\u05D4 \u05E2\u05DC \u05D4\u05DE\u05D3\u05E3, \u05DB\u05D9 \u05DC\u05D0 \u05DE\u05E6\u05D0\u05EA\u05D9 \u05D0\u05D7\u05EA. \u05E9\u05DC\u05D7\u05D5 \u05DC\u05D9 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC \u05D4\u05DB\u05E8\u05D9\u05DB\u05D4 \u05D4\u05E7\u05D3\u05DE\u05D9\u05EA \u05D5\u05D0\u05D5\u05E1\u05D9\u05E3 \u05D0\u05D5\u05EA\u05D4.'
+  },
+  covers_missing: {
+    version: 1,
+    samples: ["Piranesi, Dune, Walden and 2 more"],
+    en: "Hi, it's Dewey from Shelf. Some of your books have no cover on your shelf, because I couldn't find one: {{1}}. Send me a photo of each front, one book at a time, and I'll add them.",
+    he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05DC\u05DB\u05DE\u05D4 \u05DE\u05D4\u05E1\u05E4\u05E8\u05D9\u05DD \u05E9\u05DC\u05DB\u05DD \u05D0\u05D9\u05DF \u05EA\u05DE\u05D5\u05E0\u05EA \u05DB\u05E8\u05D9\u05DB\u05D4 \u05E2\u05DC \u05D4\u05DE\u05D3\u05E3, \u05DB\u05D9 \u05DC\u05D0 \u05DE\u05E6\u05D0\u05EA\u05D9: {{1}}. \u05E9\u05DC\u05D7\u05D5 \u05DC\u05D9 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05E9\u05DC \u05DB\u05DC \u05DB\u05E8\u05D9\u05DB\u05D4 \u05E7\u05D3\u05DE\u05D9\u05EA, \u05E1\u05E4\u05E8 \u05D0\u05D7\u05D3 \u05D1\u05DB\u05DC \u05EA\u05DE\u05D5\u05E0\u05D4, \u05D5\u05D0\u05D5\u05E1\u05D9\u05E3 \u05D0\u05D5\u05EA\u05DF."
+  },
   let_in: {
     version: 1,
     samples: [],

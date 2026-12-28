@@ -146,6 +146,10 @@ export const shelfDeps = {
 
   setCover: (id, cover_image) => db.Book.update(id, { cover_image }),
 
+  // So that sendCoverAsks doesn't ask about them again.
+  coversAsked: (ids) => Promise.all(ids.map((id) => db.Book.update(id, { cover_asked: new Date().toISOString() })))
+    .catch((e) => console.error('agent coversAsked', e.message)),
+
   // Their photo with the books we're asking about marked, as a public URL.
   async markPhoto(image, marks, user) {
     const jpeg = await annotate(image.data, marks);

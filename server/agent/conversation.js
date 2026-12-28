@@ -21,6 +21,7 @@
 //   coverFor(user, book, image)     -> optional; a cover for a book without one, or '' (covers.js). image: only a photo of just that book
 //   setCover(id, url)               -> optional; saves it for a book on their shelf
 //   photoCover(user, image)         -> optional; the front cover cut out of a photo of one book, or ''; he asks for one when there's none (coverAsk.js)
+//   coversAsked(ids)                -> optional; notes that he asked for the covers of these books
 //   blankCover(url)                 -> optional; is it the catalogue's "cover not available" picture
 //   updateBook(id, details, user)   -> optional; fill in a needs_isbn book
 //   fixBook(id, details)            -> optional; it was really another book (shelfPhoto.js)
@@ -767,7 +768,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       if (r) {
         const covers = askForCovers(user, newBooks, deps, r.state, !!waitingShelf(r.state, now(deps)));
         r.state = covers.state;
-        if (covers.line) r.replies = addLine(r.replies, covers.line);
+        if (covers.line) {
+          r.replies = addLine(r.replies, covers.line);
+          await deps.coversAsked?.(covers.asked);
+        }
         r.state = noteTurn({ ...r.state, lang: user.lang }, written, r.kind, now(deps));
         await deps.saveState(who, { ...r.state, updated_at: (deps.now?.() || new Date()).toISOString() });
         if (deps.record) {
@@ -1133,6 +1137,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const answer = out.replies;
   const covers = askForCovers(user, newBooks, deps, out.state, !!out.state.pending?.length || !!out.state.isbn_ask || (!!images.length && !!out.state.unread_photo) || asksSomething(out.replies.at(-1)));
   out = { ...out, state: covers.state, ...(covers.line && { replies: addLine(out.replies, covers.line) }) };
+  if (covers.line) await deps.coversAsked?.(covers.asked);
   // One tip at most, in the same message, and only while they're getting started.
   const starting = (out.owned ?? 0) <= FEW_BOOKS;
   if (out.added && starting && !out.state.pending?.length && !covers.line) {

@@ -1,6 +1,7 @@
 // Books he added that have no cover anywhere: he asks for a photo of the front, cuts the cover out
 // of it and puts it on the book (Shimon, December 2026). Asked once per book, as a line in the
-// message that says they were added, never in one of its own.
+// message that says they were added. Books that got no such line (added on the website, or while he
+// was asking something else) are in one text later (functions/sendCoverAsks.ts).
 //
 //   state.cover_ask -> { at, last, books: [{ id, title, author, told }] }. last: it was the last
 //     thing he said, so a "no" is about it. told: he has asked about this one.
@@ -18,23 +19,33 @@ const latin = (s) => /\p{Script=Latin}/u.test(s || '');
 
 export const waitingCovers = (state, at) => (state.cover_ask?.books?.length && at - state.cover_ask.at < WAITS ? state.cover_ask : null);
 
-const names = (books, lang) => {
+export const coverNames = (books, lang) => {
   const titles = books.slice(0, NAMED).map((b) => short(b.title)).join(', ');
   return books.length > NAMED ? say(lang, '{titles} and {count} more', { titles, count: books.length - NAMED }) : titles;
 };
-const request = (books, lang) => (books.length === 1
+export const coverRequest = (books, lang) => (books.length === 1
   ? say(lang, "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.", { title: short(books[0].title) })
-  : say(lang, "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.", { titles: names(books, lang) }));
+  : say(lang, "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.", { titles: coverNames(books, lang) }));
 
-// added: books just saved. -> { state, line }: line is what to add to the answer, if anything.
+const entry = (b) => ({ id: b.id, title: b.title, author: b.author || '' });
+const together = (state, books, at) => {
+  const ids = new Set(books.map((b) => b.id));
+  return [...(waitingCovers(state, at)?.books || []).filter((b) => !ids.has(b.id)), ...books.map(entry)].slice(-MOST);
+};
+
+// The state after he texted them about these books.
+export const toldAbout = (state, books, at) => ({ ...state, cover_ask: { at, last: true, books: together(state, books, at).map((b) => ({ ...b, told: true })) } });
+
+// added: books just saved. -> { state, line, asked }: line is what to add to the answer, if
+// anything, and asked the ids of the books it's about.
 // hold: the answer already asks for something, so these wait for the next time he adds books.
 export function askForCovers({ lang }, added, deps, state, hold) {
   const bare = deps.photoCover ? added.filter((b) => b.id && !b.cover_image) : [];
-  if (!bare.length) return { state, line: '' };
+  if (!bare.length) return { state, line: '', asked: [] };
   const at = now(deps);
-  const books = [...(waitingCovers(state, at)?.books || []), ...bare.map((b) => ({ id: b.id, title: b.title, author: b.author || '' }))].slice(-MOST);
-  const line = hold ? '' : request(books.filter((b) => !b.told), lang);
-  return { state: { ...state, cover_ask: { at, last: !!line, books: line ? books.map((b) => ({ ...b, told: true })) : books } }, line };
+  const books = together(state, bare, at);
+  const line = hold ? '' : coverRequest(books.filter((b) => !b.told), lang);
+  return { state: { ...state, cover_ask: { at, last: !!line, books: line ? books.map((b) => ({ ...b, told: true })) : books } }, line, asked: line ? books.filter((b) => !b.told).map((b) => b.id) : [] };
 }
 
 // Which of the books he asked about this photo shows. seen: what identify read.
@@ -71,7 +82,7 @@ export async function handleCoverPhoto(user, image, seen, deps, state) {
   await deps.setCover(book.id, url);
   const left = books.filter((b) => b.id !== book.id);
   const told = left.filter((b) => b.told);
-  return reply([say(lang, "✓ {title} was on your shelf without a cover, and I've added the cover now.", { title: short(book.title) }), told.length && say(lang, 'Still without one: {titles}.', { titles: names(told, lang) })].filter(Boolean).join(' '), left, false);
+  return reply([say(lang, "✓ {title} was on your shelf without a cover, and I've added the cover now.", { title: short(book.title) }), told.length && say(lang, 'Still without one: {titles}.', { titles: coverNames(told, lang) })].filter(Boolean).join(' '), left, false);
 }
 
 // The website's "Add cover": the same, for the book they tapped.

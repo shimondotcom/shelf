@@ -69,6 +69,10 @@
       "schedule": "*/30 * * * *"
     },
     {
+      "path": "/api/cron/cover-asks",
+      "schedule": "*/30 * * * *"
+    },
+    {
       "path": "/api/cron/reading-nudges",
       "schedule": "*/30 * * * *"
     },
