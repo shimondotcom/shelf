@@ -818,6 +818,7 @@ export const messages = {
   "AI assistants": "AI 助手",
   "Find your friends' books from Muse or Claude.": "在 Muse 或 Claude 里查找朋友的书。",
   "How to connect": "如何连接",
+  "Connect Muse or Claude": "连接 Muse 或 Claude",
   "Shelf in Muse and Claude": "在 Muse 和 Claude 中使用 Shelf",
   "Connect Meta's Muse or Claude to your Shelf. Then you can ask it which of your friends has a book, and have it ask them to lend it to you.": "把 Meta 的 Muse 或 Claude 连接到你的 Shelf。之后你可以问它哪位朋友有某本书，并让它替你向对方借。",
   "Open the Muse app and send it this message:": "打开 Muse 应用，把这条消息发给它：",

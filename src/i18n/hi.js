@@ -818,6 +818,7 @@ export const messages = {
   "AI assistants": "AI सहायक",
   "Find your friends' books from Muse or Claude.": "Muse या Claude से अपने दोस्तों की किताबें खोजें।",
   "How to connect": "कैसे जोड़ें",
+  "Connect Muse or Claude": "Muse या Claude जोड़ें",
   "Shelf in Muse and Claude": "Muse और Claude में Shelf",
   "Connect Meta's Muse or Claude to your Shelf. Then you can ask it which of your friends has a book, and have it ask them to lend it to you.": "Meta के Muse या Claude को अपने Shelf से जोड़ें। फिर आप उससे पूछ सकते हैं कि कोई किताब आपके किस दोस्त के पास है, और उससे वह किताब उधार मँगवा सकते हैं।",
   "Open the Muse app and send it this message:": "Muse ऐप खोलें और उसे यह संदेश भेजें:",

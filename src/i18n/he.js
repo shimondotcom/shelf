@@ -976,6 +976,7 @@ export const messages = {
   "AI assistants": "עוזרי בינה מלאכותית",
   "Find your friends' books from Muse or Claude.": "למצוא ספרים של חברים דרך Muse או Claude.",
   "How to connect": "איך מחברים",
+  "Connect Muse or Claude": "חיבור Muse או Claude",
   "Shelf in Muse and Claude": "Shelf בתוך Muse ו-Claude",
   "Connect Meta's Muse or Claude to your Shelf. Then you can ask it which of your friends has a book, and have it ask them to lend it to you.": "חברו את Muse של Meta או את Claude ל-Shelf שלכם. אחר כך אפשר לשאול אותו אצל מי מהחברים יש ספר, ולבקש שישאל אותם אם ישאילו לכם.",
   "Open the Muse app and send it this message:": "פתחו את אפליקציית Muse ושלחו לו את ההודעה הזאת:",

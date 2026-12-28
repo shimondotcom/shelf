@@ -582,8 +582,11 @@ async function handleImages(user, images, said, realDeps, state, lastRead, isbnA
 
 const WANTS_LINK = /^(קישור|לינק|link|web|website|site|login|log in|sign in|my shelf|shelf|open shelf)[.!?]*$/i;
 
-// "Hi Dewey" / "היי דיואי": a greeting, which gets the welcome rather than help.
+// "connect", which Dewey's WhatsApp profile tells people to text: how to use Shelf from Muse or Claude.
+const CONNECT = /^(?:how (?:do i|to) )?(?:connect|חיבור|לחבר|איך מחברים)(?: (?:to |את |ל-?)?(?:meta's )?(?:muse|claude|ai)(?: (?:or|and|או|ו-?) ?(?:muse|claude))?)?[?.! ]*$/i;
+const CONNECT_PAGE = `${(process.env.APP_URL || 'https://shelf.is').replace(/^https?:\/\//, '')}/assistants`; // no https://, so WhatsApp doesn't add a card
 const HELP = /^(?:help|menu|\?+|what can you do|עזרה|תפריט|מה אתה יודע לעשות)[?.! ]*$/i;
+// "Hi Dewey" / "היי דיואי": a greeting, which gets the welcome rather than help.
 const GREETING = /^(hi|hey|hello|hiya|shalom|(?:good )?(?:morning|afternoon|evening)|היי|הי|שלום|אהלן|הלו|בוקר טוב|צהריים טובים|ערב טוב)(,?\s+(dewey|there|again|דיואי))?[\s!.?🤓👋☀️☕]*$/iu;
 
 // "find" and "lend", offered to someone who isn't reading anything (reading.js). The ids
@@ -645,6 +648,7 @@ const help = (lang, tasks) => [
   say(lang, 'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").'),
   say(lang, 'Text "books" to see what you can borrow, "invite" to add friends, or "start a group for" and a name for a whole group chat.'),
   tasks && say(lang, 'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".'),
+  say(lang, 'Do you use Muse or Claude? Text "connect" to use it with Shelf.'),
   say(lang, 'Best photo: up to 10 books lying flat, front covers or backs showing, sent in HD.'),
 ].filter(Boolean).join('\n');
 
@@ -724,6 +728,15 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     await deps.saveState(who, { ...state, lang: user.lang, waitlisted: true, updated_at: new Date().toISOString() });
     if (deps.record) await deps.record(user, { kind: 'waitlist' });
     return { replies, waitlisted: true };
+  }
+  // Whatever he asked before still stands.
+  const known0 = toEnglish(said, spoke);
+  if (!images.length && CONNECT.test(known0?.text || said)) {
+    const user = { ...who, lang: known0?.lang || chooseLang(said, state, who) };
+    const replies = [say(user.lang, 'You can connect Muse or Claude to your Shelf, then ask it which of your friends has a book. Here\'s how: {page}', { page: CONNECT_PAGE })];
+    await deps.saveState(who, { ...state, lang: user.lang, updated_at: new Date().toISOString() });
+    if (deps.record) await deps.record(user, { kind: 'connect', text: said, voice: !!audio, replies });
+    return { replies };
   }
   // A video of their shelves. Photos are sharper, and WhatsApp's videos are too small to read spines.
   if (video && !images.length) {
