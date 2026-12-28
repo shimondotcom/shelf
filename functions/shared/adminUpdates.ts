@@ -3,7 +3,7 @@
 //
 // On a quiet day each one is told within minutes, as one message for what happens close together,
 // at most MOST_A_DAY of them. Whatever comes after that waits for one summary at 8 pm, and when
-// Shelf is busy (BUSY) there is only the summary.
+// Shelf is busy most days (isBusy) there is only the summary.
 import { normEmail, publicName } from "./groups.ts";
 import { dayIn } from "./nudges.ts";
 import { waiting } from "./inviteOnly.ts";
@@ -14,7 +14,10 @@ const DAY = 24 * HOUR;
 const QUIET = 3 * MINUTE; // nothing else happened for this long
 const LONGEST = 30 * MINUTE; // or the first thing has waited this long
 export const MOST_A_DAY = 3;
-export const BUSY = 3; // people a day who did something, on average over the last week
+// Busy: this many people did something on this many of the last 7 days. An average won't do: one
+// group joining together makes a busy day, not a busy week.
+const BUSY_PEOPLE = 3;
+const BUSY_DAYS = 4;
 export const WEEK = 7 * DAY;
 
 const time = (date) => new Date(date).getTime();
@@ -38,7 +41,12 @@ export function happened({ users, books, requests, groups }, admin) {
 }
 
 export function isBusy(events, zone) {
-  return new Set(events.map((e) => `${dayOf(e.at, zone)} ${e.email}`)).size >= BUSY * 7;
+  const days = new Map();
+  for (const e of events) {
+    const day = dayOf(e.at, zone);
+    days.set(day, (days.get(day) || new Set()).add(e.email));
+  }
+  return [...days.values()].filter((people) => people.size >= BUSY_PEOPLE).length >= BUSY_DAYS;
 }
 
 // What to send now: "now", "summary" or null. `fresh`: what the admin hasn't heard about, oldest
