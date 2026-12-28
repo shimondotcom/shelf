@@ -60,23 +60,23 @@ const SHELF_SCHEMA = {
   },
   required: ['answer', 'numbers', 'fixes'],
 };
-export async function interpretShelf(text, books, { llm = invokeLLM } = {}) {
+export async function interpretShelf(text, books, { added = false, llm = invokeLLM } = {}) {
   const prompt = `Someone sent a photo of their bookshelf to add the books to their library. We listed what we read on the spines:
-${books.map((b, i) => `${i + 1}. ${b.title}${b.author ? `, ${b.author}` : ''}`).join('\n')}
+${books.map((b, i) => `${b.n || i + 1}. ${b.title}${b.author ? `, ${b.author}` : ''}`).join('\n')}
 
-We asked whether to add them all, and otherwise which to leave out or correct. Nothing is added until they say so.
+${added ? 'They said yes, and these books are on their shelf now. They can still correct one or have it taken off.' : 'We asked them to say yes to add them all, or to tell us only what is wrong, and then the others are added.'}
 
 Their message (typed or transcribed from a voice note, any language):
 """${text}"""
 
 answer:
-- "add": they want the books added, all of them or all but some. numbers: the ones to leave out, [] if none
+${added ? '- "add": they correct one or more of these books, or want some of them off their shelf. numbers: the ones to take off, [] if none' : '- "add": they want the books added, all of them or all but some, or they only say what is wrong with some. numbers: the ones to leave out, [] if none'}
 - "only": they want just some of them added. numbers: those
 - "none": they want none of them added
-- "fix": they only correct what we read, without saying to add the books yet
+- "fix": they correct something and also ask to wait with adding the others
 - "other": anything else: a question, thanks without a yes, a book that isn't on the list, or another subject
 They may mean a book by its number, its place ("the last one") or its name or author. numbers is [] for "none", "fix" and "other".
-fixes: for each listed book they say is really another one, its number with the title and author they gave (author "" if they didn't say), with every answer.`;
+fixes: for each listed book they say is really another one, its number with the title and author they gave (author "" if they didn't say), with every answer. When only the author was wrong, keep the title from the list. A book they call wrong without saying what it is goes in numbers, not here.`;
   return llm({ prompt, response_json_schema: SHELF_SCHEMA });
 }
 

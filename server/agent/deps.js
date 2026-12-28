@@ -155,8 +155,15 @@ export const shelfDeps = {
     await db.Book.update(id, { ...data, needs_isbn: false });
   },
 
+  // A book on their shelf that was read wrong: what was found for the wrong one goes too.
+  async fixBook(id, b) {
+    const { library_id: _l, status: _s, qr_code_id: _q, added_via: _a, ...data } = toBookData(null, b);
+    for (const k of Object.keys(data)) if (data[k] === undefined) data[k] = null;
+    await db.Book.update(id, { ...data, needs_isbn: !!b.needs_isbn });
+  },
+
   interpret: (text, pending, dupes) => interpretReply(text, pending, dupes),
-  readShelf: (text, books) => interpretShelf(text, books),
+  readShelf: (text, books, added) => interpretShelf(text, books, { added }),
   classify: (text, asked, talk, quote, checkin, added) => classifyMessage(text, { asked, talk, quote, checkin, added }),
   converse: (text, about) => converse(text, about),
   explain: (text, lang) => explain(text, lang),

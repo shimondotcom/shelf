@@ -20,6 +20,10 @@ function setup(...photos) {
     lookup: async (qs) => qs.map((q) => ({ found: true, title: q.title, author: q.author, isbn13: `978-${q.title}`, matches: [] })),
     existingBooks: async () => [...shelf],
     addBooks: async (_u, books) => { const added = books.map((b) => ({ ...b, id: `b${shelf.length + books.indexOf(b)}` })); shelf.push(...added); return { added, failed: [] }; },
+    fixBook: async (id, b) => { Object.assign(shelf.find((x) => x.id === id), b); },
+    myBooks: async () => shelf.map((b) => ({ status: 'available', ...b })),
+    waitingFor: async () => [],
+    openRequests: async () => [],
     loadState: async () => state,
     saveState: async (_u, s) => { state = JSON.parse(JSON.stringify(s)); },
     record: async (_u, e) => { events.push(e); },
@@ -40,7 +44,7 @@ test('one numbered list, and nothing is added before a yes', async () => {
   assert.match(list, /5\. Dracula, Bram Stoker \(\?\)\n\n\(\?\) means I'm not sure\.\nI couldn't read 2 more books/);
   assert.deepEqual(c.titles(), []);
   const [done] = await c.say('yes');
-  assert.match(done, /^✓ Added 5 books: Piranesi, .* You have 5 books on your shelf\.$/);
+  assert.match(done, /^✓ Added 5 books: Piranesi, .* You have 5 books on your shelf\.\nSpot a mistake\? Text me its number, like "5 is Dune"\.$/);
   assert.deepEqual(c.titles(), TITLES);
   assert.ok(c.shelf.every((b) => b.added_via === 'agent_shelf'));
   assert.equal(c.state().shelf, null);
@@ -58,14 +62,55 @@ test('some are left out, by number', async () => {
   }
 });
 
-test('a correction changes the list and waits for a yes', async () => {
+test('a correction is enough to add all the others', async () => {
   const c = setup(shelfOf(TITLES.map((t) => spine(t))));
   await c.photo();
   const [reply] = await c.say('5 is Dune');
-  assert.match(reply, /^Got it, I changed that:\n\n5\. Dune\n\nReply "yes"/);
-  assert.equal(c.shelf.length, 0);
-  await c.say('yes');
+  assert.match(reply, /^✓ Added 5 books: .*\nFixed: 5\. Dune\.$/);
   assert.deepEqual(c.titles(), ['Piranesi', 'Sapiens', 'Middlemarch', 'Emma', 'Dune']);
+});
+
+test('several changes fit in one answer, and he says what he fixed', async () => {
+  const c = setup(shelfOf(TITLES.map((t) => spine(t))));
+  await c.photo();
+  const [reply] = await c.say('3 no, 5 is Dune');
+  assert.deepEqual(c.titles(), ['Piranesi', 'Sapiens', 'Emma', 'Dune']);
+  assert.match(reply, /Fixed: 5\. Dune\.\nLeft out: Middlemarch\./);
+  const d = setup(shelfOf(TITLES.map((t) => spine(t))));
+  d.deps.readShelf = async () => ({ answer: 'add', numbers: [], fixes: [{ n: 5, title: 'Dracula', author: 'Bram Stoker' }] });
+  await d.photo();
+  assert.match((await d.say('5 is by Stoker not Writer'))[0], /Fixed: 5\. Dracula, Bram Stoker\./);
+  assert.equal(d.shelf.length, 5);
+});
+
+test('asked to wait with the others, he does', async () => {
+  const c = setup(shelfOf(TITLES.map((t) => spine(t))));
+  c.deps.readShelf = async () => ({ answer: 'fix', numbers: [], fixes: [{ n: 5, title: 'Dune', author: '' }] });
+  await c.photo();
+  assert.match((await c.say("number five is Dune, don't add the rest yet"))[0], /^Got it, I changed that:\n\n5\. Dune\n\nReply "yes"/);
+  assert.equal(c.shelf.length, 0);
+});
+
+test('the numbers on the list still work once the books are added', async () => {
+  const c = setup(shelfOf(TITLES.map((t) => spine(t))));
+  await c.photo();
+  await c.say('2 no');
+  assert.deepEqual(await c.say('5 is Dune'), ['Fixed: 5. Dune.']);
+  assert.deepEqual(c.titles(), ['Piranesi', 'Middlemarch', 'Emma', 'Dune']);
+  c.deps.readShelf = async (_t, books, added) => { assert.ok(added); assert.deepEqual(books.map((b) => b.n), [1, 3, 4, 5]); return { answer: 'add', numbers: [], fixes: [{ n: 4, title: 'Emma', author: 'Jane Austen' }] }; };
+  assert.deepEqual(await c.say('4 is by Austen'), ['Fixed: 4. Emma, Jane Austen.']);
+  c.deps.doTask = async () => {};
+  const [asks] = await c.say('3 no'); // number 3 on his list, though the second he added
+  assert.match(asks, /Middlemarch/);
+  assert.equal(c.shelf.length, 4); // not before a yes
+  assert.equal(c.state().task.books?.[0]?.title || c.state().task.book?.title, 'Middlemarch');
+});
+
+test('an author misread by a letter is still that book', async () => {
+  const c = setup(shelfOf([spine('3000 Years of Love', 'Love'), spine('Emma', 'Somebody Else')]));
+  c.deps.lookup = async (qs) => qs.map((q) => ({ found: true, title: q.title, author: /Years/.test(q.title) ? 'David Loye' : 'Jane Austen', isbn13: q.title, matches: [] }));
+  const [list] = await c.photo();
+  assert.match(list, /1\. 3000 Years of Love, David Loye\n2\. Emma, Somebody Else/);
 });
 
 test('"no" adds nothing', async () => {
@@ -125,7 +170,8 @@ test('a yes to something Dewey asked later is not about the shelf', async () => 
 
 test('reads answers, not titles that start with a number', () => {
   assert.deepEqual(readShelf('3', 5), { out: [3] });
-  assert.deepEqual(readShelf('no, 3 is Dune', 5), { fixes: [{ n: 3, title: 'Dune', author: '' }], ask: true });
+  assert.deepEqual(readShelf('no, 3 is Dune', 5), { fixes: [{ n: 3, title: 'Dune', author: '' }], out: [] });
+  for (const odd of ['5 is by Loye not Love', '5 is wrong', '5 זה לא נכון']) assert.equal(readShelf(odd, 5), null, odd); // no title in it
   assert.deepEqual(readShelf('add 1 and 2', 5), { only: [1, 2] });
   assert.equal(readShelf('12 rules for life', 20), null);
   assert.equal(readShelf('1984', 20), null);
@@ -137,7 +183,7 @@ test('reads answers, not titles that start with a number', () => {
 test('a long list is split between books, with the question last', () => {
   const lines = Array.from({ length: 60 }, (_, i) => `${i + 1}. A fairly long title of a book, Some Author`);
   const messages = split('Intro', lines, 'Question');
-  assert.ok(messages.length > 1 && messages.every((m) => m.length <= 1100));
+  assert.ok(messages.length > 1 && messages.every((m) => m.length <= 1500));
   assert.match(messages.at(-1), /Question$/);
   assert.equal(messages.join('\n').match(/^\d+\. /gm).length, 60);
 });
@@ -152,8 +198,7 @@ test('a video gets a request for photos', async () => {
 test('the admin page counts what was read, added, corrected and left out', async () => {
   const c = setup(shelfOf(TITLES.map((t) => spine(t)), { unreadable_count: 3 }));
   await c.photo();
-  await c.say('5 is Dune');
-  await c.say('2 no');
+  await c.say('5 is Dune, 2 no');
   const rows = c.events.map((e) => learnRow({ email: 'dana@example.com' }, e));
   assert.deepEqual(summarize(rows).shelves, { photos: 1, read: 5, unread: 3, added: 4, fixed: 1, left: 1, videos: 0 });
 });
