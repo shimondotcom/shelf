@@ -750,8 +750,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     const known = toEnglish(said, spoke);
     const plain = known?.text || said;
     const elsewhere = !!readJoinCode(said) || GREETING.test(plain) || HELP.test(plain) || WANTS_LINK.test(plain) || !!askedFor(plain) || !!menuChoice(plain) || !!readCommand(plain, state);
-    const answer = await shelfAnswer(said, state, deps, elsewhere);
-    const change = answer ? null : await shelfAfter(said, state, deps, elsewhere);
+    const answer = await shelfAnswer(said, state, deps, elsewhere, !!heard);
+    const change = answer ? null : await shelfAfter(said, state, deps, elsewhere, !!heard);
     if (answer || change) {
       // A number or a title says nothing about their language.
       const user = { ...who, lang: (answer || change).fixes?.length ? spoke : known?.lang || chooseLang(said, state, who) };

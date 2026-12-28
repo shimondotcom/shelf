@@ -17,6 +17,8 @@ import { warm } from './cheer.js';
 import { same } from './spines.js';
 import { say, sayN } from './lang.js';
 import { nearly, takeBack } from './tasks.js';
+import { reaction } from './react.js';
+import { readTakeBack } from './takeBack.js';
 import { parseConfirmation } from './parse.js';
 import { toEnglish } from './words.js';
 
@@ -69,7 +71,7 @@ export function split(intro, lines, outro) {
 }
 
 const question = (lang, count) => (count === 1 ? say(lang, 'Reply "yes" to add it, "no" to skip it, or tell me the right title (like "1 is Dune").')
-  : say(lang, 'Reply "yes" to add them all. If some are wrong, text me just those (like "3 no" or "5 is Dune") and I\'ll add the rest.'));
+  : say(lang, 'Say "yes" and I\'ll add them all. If you see mistakes, you can still say yes and fix them afterwards: just tell me, in a text or a voice message, like "5 is Dune" or "3 no".'));
 
 async function lookup(guesses, user, deps) {
   if (!guesses.length) return [];
@@ -143,7 +145,7 @@ const EXCEPT = /^(?:(?:yes|ok|add|כן|תוסיפו?|הוסיפו?)[\s,]+)?(?:(?
 const ONLY = /^(?:add |yes,? |כן,? )?(?:only|just|רק)\s*(?:add |the |numbers? |את )*([\d\s,&]*(?:(?:and|ו-?)\s*[\d\s,&]+)*)$/i;
 const LEAVE = /^(?:leave out|without|exclude|take out|delete|תשאירו? בחוץ|תוציאו?|להוציא|תורידו?)\s*(?:the |numbers? |את |מספר )*([\d\s,&]*(?:(?:and|ו-?)\s*[\d\s,&]+)*)$/i;
 const BARE = /^(?:#?\d{1,2}(?:\s*(?:,|&|and|ו-?|\s)\s*)?)+$/i;
-const FIX = /^#?\d{1,2}\s*(?:[:.)=-]|->|(?:is|should be|es|est|ist|é|זה|הוא|היא|צריך להיות|هو|है)(?=\s)|是)/i;
+const FIX = /^(?:(?:the )?(?:number|book|no\.?)\s+|(?:ה?ספר |מספר ))?#?\d{1,2}\s*(?:[:.)=-]|->|(?:is|should be|es|est|ist|é|זה|הוא|היא|צריך להיות|هو|है)(?=\s)|是)/i;
 // "5 is by Loye, not Love" and "5 is wrong" don't give a title: the model reads those.
 const NO_TITLE = /(?<!\p{L})(?:by|not|isn['’]?t|author|wrong|incorrect|right|correct|מאת|לא|טעות|נכון|הסופרת?|המחברת?)(?!\p{L})|^(?:von|de|par|por|da|do|di|من|作者)(?=\s|$)/iu;
 const digits = (s, count) => [...new Set((s.match(/\d+/g) || []).map(Number))].filter((n) => n >= 1 && n <= count);
@@ -184,6 +186,7 @@ const OTHERS = ['hand', 'know', 'task', 'offer', 'reading', 'area_ask', 'lend_as
 async function ask(said, books, added, deps) {
   const r = await deps.readShelf?.(said, books, added).catch((e) => { console.error('agent shelf answer', e.message); return null; });
   if (!r || r.answer === 'other') return null;
+  if (r.answer === 'which') return { unclear: true };
   const listed = (n) => books.some((b) => b.n === n);
   const text = (s) => (s || '').trim().slice(0, 200);
   return {
@@ -195,27 +198,37 @@ async function ask(said, books, added, deps) {
 
 // The same once the books are on their shelf: { fixes, out }, or null. A plain number or a yes is
 // about something else by then, and so is "3 no" after another subject.
-export async function shelfAfter(said, state, deps, elsewhere) {
+export async function shelfAfter(said, state, deps, elsewhere, voice = false) {
   const added = state.last_added;
   const at = now(deps);
   if (!added?.shelf || !said || waitingShelf(state, at) || at - added.at > 24 * HOUR || !deps.fixBook || state.pending?.length || OTHERS.some((k) => state[k])) return null;
   const { books } = added;
   const has = (n) => books.some((b) => b.n === n);
-  const known = readShelf(said, Math.max(...books.map((b) => b.n)));
+  const known = byRules(said, Math.max(...books.map((b) => b.n)), voice);
   if (known) {
     const fixes = (known.fixes || []).filter((f) => has(f.n));
     const out = added.later || BARE.test(said.trim()) ? [] : (known.out || []).filter(has);
     return fixes.length || out.length ? { fixes, out } : null;
   }
-  if (elsewhere || !/\d/.test(said) || (added.later && !FIX.test(said.trim()))) return null;
+  // Right after the yes any sentence can be a correction ("the one by Love is by Loye"), later only one with a number.
+  if (elsewhere || reaction(said) || readTakeBack(said) || (added.later && !FIX.test(said.trim()))) return null;
   const r = await ask(said, books, true, deps);
+  if (r?.unclear) return r;
   if (!r || !['add', 'fix'].includes(r.answer)) return null;
   return r.fixes.length || r.numbered.length ? { fixes: r.fixes, out: r.numbered } : null;
 }
 
+// The set phrases. A correction in a voice note goes to the model: it's a sentence, with full stops
+// where a text has commas.
+function byRules(said, count, voice) {
+  const answer = readShelf(said, count);
+  return voice && answer?.fixes?.length ? null : answer;
+}
+
 // Null when none of those books is still theirs. Taking a book off the shelf asks first, as always.
-export async function changeAdded(user, { fixes, out }, deps, state) {
+export async function changeAdded(user, { fixes, out, unclear }, deps, state) {
   const { lang } = user;
+  if (unclear) return askWhich(lang, state);
   const { books } = state.last_added;
   const mine = new Set((await deps.existingBooks(user)).map((b) => b.id));
   const listed = (n) => books.find((b) => b.n === n && mine.has(b.id));
@@ -237,15 +250,18 @@ export async function changeAdded(user, { fixes, out }, deps, state) {
   return { kind: 'shelf_answer', shelf, state: r.state, replies: text ? [text, ...r.replies] : r.replies };
 }
 
+// "There are mistakes", without saying which.
+const askWhich = (lang, state) => ({ kind: 'shelf_answer', shelf: { fixed: 0 }, state,
+  replies: [say(lang, 'Which ones? Tell me the number and the right title, in a text or a voice message, like "5 is Dune".')] });
 const fixedLine = (lang, lines) => say(lang, 'Fixed: {titles}.', { titles: lines.join('; ') });
 
 // -> their answer to the list, or null when the message is about something else. elsewhere: it's a
 // command, a greeting or another set phrase.
-export async function shelfAnswer(said, state, deps, elsewhere) {
+export async function shelfAnswer(said, state, deps, elsewhere, voice = false) {
   const at = now(deps);
   const shelf = waitingShelf(state, at);
   if (!shelf || !said || state.pending?.length || OTHERS.some((k) => state[k])) return null;
-  const answer = readShelf(said, shelf.books.length);
+  const answer = byRules(said, shelf.books.length, voice);
   if (answer) {
     // Later on, "ok" can be about anything.
     const meant = shelf.last || CLEAR.test(said) || (at - shelf.at < 2 * HOUR && YES.test(toEnglish(said)?.text || said));
@@ -254,6 +270,7 @@ export async function shelfAnswer(said, state, deps, elsewhere) {
   if ((!shelf.last && !FIX.test(said.trim())) || elsewhere) return null;
   const r = await ask(said, shelf.books.map((b, i) => ({ n: i + 1, title: b.match?.title || b.title, author: b.match?.author || b.author })), false, deps);
   if (!r) return null;
+  if (r.unclear) return r;
   const { numbered, fixes } = r;
   if (r.answer === 'none') return { none: true };
   if (r.answer === 'only') return numbered.length ? { only: numbered, fixes } : null;
@@ -261,8 +278,9 @@ export async function shelfAnswer(said, state, deps, elsewhere) {
   return fixes.length ? { fixes, ask: true } : null; // they asked him to wait with the rest
 }
 
-export async function answerShelf(user, { out = [], only = null, none = false, fixes = [], ask = false }, deps, state) {
+export async function answerShelf(user, { out = [], only = null, none = false, fixes = [], ask = false, unclear = false }, deps, state) {
   const { lang } = user;
+  if (unclear) return askWhich(lang, state);
   const at = now(deps);
   const books = [...waitingShelf(state, at).books];
   const fixed = fixes.filter((f) => !out.includes(f.n));
@@ -299,7 +317,7 @@ export async function answerShelf(user, { out = [], only = null, none = false, f
   if (left.length) parts.push(say(lang, 'Left out: {titles}.', { titles: names(left) }));
   const again = failed.map((f) => toAdd[f.list]);
   if (again.length) parts.push(`${say(lang, again.length === 1 ? "I couldn't save {titles}. I'll keep it on the list." : "I couldn't save {titles}. I'll keep them on the list.", { titles: names(again) })} ${question(lang, again.length)}`);
-  else if (added.length > 1 && !corrected.length) parts.push(say(lang, 'Spot a mistake? Text me its number, like "5 is Dune".'));
+  else if (added.length > 1 && !corrected.length) parts.push(say(lang, 'If you see any mistakes, tell me in a text or a voice message, like "5 is Dune" or "3 no", and I\'ll fix them.'));
   const saved = justAdded(added, deps);
   // In the order of the list, with their numbers there.
   const last_added = saved && { ...saved, shelf: true, books: added.filter((b) => b.id)
