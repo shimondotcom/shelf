@@ -543,6 +543,7 @@ export const ZH = {
   "near you": "你附近",
   "Shelf is invite-only for now, so you're on the waitlist. I'll text you here when there's room. If a friend is on Shelf, their invite link lets you in right away.": "Shelf 目前仅限受邀加入，所以你在等候名单上。有名额时我会在这里告诉你。如果你有朋友在 Shelf 上，用 TA 的邀请链接可以马上加入。",
   "You're still on the waitlist. I'll text you here when there's room, or a friend's invite link lets you in right away.": "你还在等候名单上。有名额时我会在这里告诉你，用朋友的邀请链接也可以马上加入。",
+  "Already have an account on the website? Connect this number to it: {page}": "已经有网站账号了？把这个号码连接到它：{page}",
   "{name}'s invites have run out for now, so you're on the waitlist. I'll text you here when there's room.": "{name} 的邀请名额暂时用完了，所以你在等候名单上。有名额时我会在这里告诉你。",
   "You have {count} invite left.": "你还剩 {count} 个邀请名额。",
   "You have {count} invites left.": "你还剩 {count} 个邀请名额。",

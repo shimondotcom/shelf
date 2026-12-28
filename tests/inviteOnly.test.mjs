@@ -98,7 +98,7 @@ test('without an invite Dewey only says they are on the waitlist, and keeps no w
   assert.match((await say('dana', 'who has Dune?', { isNew: true }))[0], /^Hi Dana, I'm Dewey[^]*on the waitlist[^]*invite link/);
   assert.match((await say('dana', 'Join ZZZZZZ99'))[0], /doesn't work anymore[^]*on the waitlist/);
   kept.length = 0;
-  assert.match((await say('dana', 'books'))[0], /^You're still on the waitlist/);
+  assert.match((await say('dana', 'books'))[0], /^You're still on the waitlist.* Already have an account on the website\? Connect this number to it: shelf\.is\/connect-whatsapp\?again=1$/);
   assert.deepEqual(await say('dana', 'thanks'), ['❤️']);
   assert.match((await say('dana', 'Join SAMSAM22', { images: [{}] }))[0], /still on the waitlist/); // no photo is read
   assert.match((await say('dana', 'יש למישהו ספר?'))[0], /רשימת ההמתנה/);
