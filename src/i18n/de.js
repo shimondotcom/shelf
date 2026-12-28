@@ -73,6 +73,8 @@ export const messages = {
   "Go back": "Zurück",
   "Delete book?": "Buch löschen?",
   "\"{title}\" will be permanently removed from your library.": "„{title}“ wird endgültig aus deiner Bibliothek entfernt.",
+  "Waiting to borrow it: {names}. If you delete it, we'll let them know they can't.": "Möchte es ausleihen: {names}. Wenn du es löschst, sagen wir Bescheid, dass es nicht geht.",
+  "Couldn't delete the book. Try again in a minute.": "Das Buch konnte nicht gelöscht werden. Versuch es in einer Minute noch einmal.",
   "Delete": "Löschen",
   "Available": "Verfügbar",
   "Out on Loan": "Verliehen",
