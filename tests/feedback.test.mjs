@@ -132,3 +132,15 @@ test('the report counts how many people want the same idea', async () => {
   const e = (user_email, wanted) => ({ kind: 'suggestion', user_email, wanted, said: 'anything' });
   assert.deepEqual(summarize([e('a', 'Audiobooks'), e('a', 'Audiobooks'), e('b', 'Audiobooks'), e('a', 'Dark mode')]).ideas, [['Audiobooks', 2], ['Dark mode', 1]]);
 });
+
+test('an idea that was built leaves the open ones, until someone asks again', async () => {
+  const { summarize } = await import('../server/shared/deweyReport.js');
+  const e = (wanted, day, note) => ({ kind: 'suggestion', user_email: 'a', wanted, created_date: `2026-12-${day}`, ...(note && { reviewed: { note } }) });
+  const rows = [e('Audiobooks', 20, 'Built.'), e('audiobooks', 21, 'Built.'), e('Dark mode', 22), e('Maps', 23, 'Not planned.')];
+  const s = summarize(rows);
+  assert.deepEqual(s.ideas, [['Dark mode', 1]]);
+  assert.deepEqual(s.settled, [{ said: 'Maps', note: 'Not planned.' }, { said: 'audiobooks', note: 'Built.' }]);
+  const again = summarize([...rows, e('Audiobooks', 24)]);
+  assert.deepEqual(again.ideas, [['Dark mode', 1], ['Audiobooks', 1]]);
+  assert.deepEqual(again.settled.map((i) => i.said), ['Maps']);
+});

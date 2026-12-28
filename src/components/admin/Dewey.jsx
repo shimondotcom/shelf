@@ -21,6 +21,33 @@ function Said({ title, note, rows }) {
   );
 }
 
+// Ideas still open, then those that were built or answered.
+function Ideas({ open, settled }) {
+  return (
+    <Section title={t("Ideas")} note={t("Things people want that he can't do yet")}>
+      {open.length + settled.length === 0 ? <Nothing>{t("None in this period.")}</Nothing> : (
+        <Panel className="divide-y divide-border">
+          {open.map(([words, n]) => (
+            <div key={words} className="flex justify-between gap-4 px-4 py-2.5 text-sm">
+              <span dir="auto" className="min-w-0 break-words line-clamp-4">{words}</span>
+              {n > 1 && <span className="text-muted-foreground">×{n}</span>}
+            </div>
+          ))}
+          {settled.map(({ said, note }) => (
+            <div key={said} className="px-4 py-2.5 text-sm text-muted-foreground">
+              <div dir="auto" className="break-words line-clamp-4">{said}</div>
+              <div className="flex items-start gap-1.5 mt-1 text-xs">
+                <Check className="w-3.5 h-3.5 mt-px text-primary shrink-0" />
+                <span dir="auto">{note || t("Looked into")}</span>
+              </div>
+            </div>
+          ))}
+        </Panel>
+      )}
+    </Section>
+  );
+}
+
 // What people told him to do better, and what the read-through of his chats did about it.
 function Mistakes({ rows }) {
   return (
@@ -57,7 +84,7 @@ export default function Dewey({ dewey: d, mistakes }) {
       </div>
       <div className="grid lg:grid-cols-2 gap-8">
         <Mistakes rows={mistakes} />
-        <Said title={t("Ideas")} note={t("Things people want that he can't do yet")} rows={d.ideas} />
+        <Ideas open={d.ideas} settled={d.settled} />
         <Said title={t("Messages he didn't understand")} rows={d.unclear} />
         <Said title={t("Books nobody had")} rows={d.missing} />
       </div>
