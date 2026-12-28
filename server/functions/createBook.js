@@ -1,6 +1,7 @@
 // Generated from functions/createBook.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { publicName } from "../shared/groups.js";
+import { isBlankCover } from "../shared/blankCover.js";
 import { homeShelf } from "../shared/homeShelf.js";
 import { readersOf } from "../shared/newBooks.js";
 var stdin_default = (async (req) => {
@@ -34,6 +35,7 @@ var stdin_default = (async (req) => {
       }
     }
     const { id: _id, borrower_email: _be, borrower_name: _bn, due_date: _dd, checked_out_date: _cd, ...details } = bookData;
+    if (await isBlankCover(details.cover_image)) details.cover_image = void 0;
     const created = await api.asServiceRole.entities.Book.create({
       ...details,
       library_id: lib.id,

@@ -626,4 +626,9 @@ export const HI = {
   "OK, I haven't added any of them.": "ठीक है, मैंने इनमें से कोई नहीं जोड़ी।",
   "Left out: {titles}.": "छोड़ी गईं: {titles}।",
   "I can't watch videos yet. Send me photos instead, one shelf at a time and close enough to read the spines, and I'll list the books.": "मैं अभी वीडियो नहीं देख सकता। इसकी जगह फ़ोटो भेजें, एक बार में एक शेल्फ़ और इतने पास से कि किताबों की पीठ पढ़ी जा सके, और मैं किताबों की सूची बना दूँगा।",
+  "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.": "मुझे {title} का कवर नहीं मिला। सामने के कवर की फ़ोटो भेजें, मैं उसे जोड़ दूँगा।",
+  "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.": "मुझे इन किताबों के कवर नहीं मिले: {titles}। हर किताब के सामने के कवर की फ़ोटो भेजें, एक फ़ोटो में एक किताब, मैं उन्हें जोड़ दूँगा।",
+  "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.": "मैं उस फ़ोटो से कवर नहीं काट पाया। सिर्फ़ {title} के सामने के कवर की फ़ोटो भेजें, जिसमें वह पूरा दिखे और चमक न हो।",
+  "✓ {title} has a cover now.": "✓ {title} का अब कवर है।",
+  "Still without one: {titles}.": "अब भी बिना कवर के: {titles}।",
 };

@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { isBlankCover } from './shared/blankCover.ts';
 import { mapBook, searchBooks, bookByIsbn } from './shared/isbndb.ts';
 
 Deno.serve(async (req) => {
@@ -23,7 +24,9 @@ Deno.serve(async (req) => {
       }
       if (!book) return Response.json({ found: false });
 
-      return Response.json({ found: true, ...mapBook(book) });
+      const found = mapBook(book);
+      if (await isBlankCover(found.cover_image)) found.cover_image = '';
+      return Response.json({ found: true, ...found });
     }
 
     // --- Title/author full-metadata lookup (fuzzy) ---
@@ -32,6 +35,8 @@ Deno.serve(async (req) => {
       if (books.length === 0) return Response.json({ found: false });
 
       // Prefer the first result that has a cover image; fall back to the first result.
+      const blank = await Promise.all(books.map((b) => isBlankCover(b.image)));
+      books.forEach((b, i) => { if (blank[i]) b.image = ''; });
       const best = books.find((b) => b.image) || books[0];
       return Response.json({
         found: true,

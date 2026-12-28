@@ -1378,6 +1378,10 @@ export const messages = {
   "{name} already got a reminder today.": 'כבר נשלחה היום תזכורת ל{name}.',
   "We can't reach {name} right now, so it's best to ask them yourself.": "אנחנו לא מצליחים להגיע ל{name} כרגע, אז כדאי לפנות ישירות.",
   "You can add a photo of where the book is. The same goes for the photo, and it can only be opened through links that stop working after an hour.": "אפשר להוסיף תמונה של המקום שבו הספר נמצא. כל זה נכון גם לגבי התמונה, ואפשר לפתוח אותה רק דרך קישורים שמפסיקים לעבוד אחרי שעה.",
+  "Add cover": "הוספת כריכה",
+  "Adding cover…": "מוסיפים כריכה…",
+  "Add a cover photo for {title}": "הוספת תמונת כריכה לספר {title}",
+  "We couldn't see the cover well enough. Take the photo from straight above, with the whole front cover showing and no glare.": "לא הצלחנו לראות את הכריכה מספיק טוב. צלמו ישר מלמעלה, כך שרואים את כל הכריכה הקדמית ובלי השתקפויות.",
 };
 
 // Sentences written by the server (notifications, errors), translated when shown.

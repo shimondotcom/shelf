@@ -626,4 +626,9 @@ export const ES = {
   "OK, I haven't added any of them.": "De acuerdo, no agregué ninguno.",
   "Left out: {titles}.": "Dejé fuera: {titles}.",
   "I can't watch videos yet. Send me photos instead, one shelf at a time and close enough to read the spines, and I'll list the books.": "Todavía no puedo ver videos. Envíame fotos, un estante a la vez y lo bastante cerca para leer los lomos, y te hago la lista de los libros.",
+  "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.": "No encontré la portada de {title}. Mándame una foto de la portada y la añado.",
+  "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.": "No encontré las portadas de {titles}. Mándame una foto de cada una, un libro por foto, y las añado.",
+  "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.": "No pude recortar la portada de esa foto. Mándame una solo de la portada de {title}, que se vea entera y sin reflejos.",
+  "✓ {title} has a cover now.": "✓ {title} ya tiene portada.",
+  "Still without one: {titles}.": "Siguen sin portada: {titles}.",
 };

@@ -9,13 +9,15 @@ import { titlesAgree } from './conversation.js';
 const words = (s) => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2);
 
 // A cover from another record of the same book, or ''. The author must agree: many books
-// share a title. lookup(queries, user) as in conversation.js.
-export async function findCover(user, { title, author }, lookup) {
+// share a title. lookup(queries, user) as in conversation.js. isBlank: see blankCover.ts.
+export async function findCover(user, { title, author }, lookup, isBlank = async () => false) {
   const name = words(author);
   if (!title || !name.length) return '';
   const [r] = await lookup([{ title, author }], user);
   const found = r?.found ? [r, ...(r.matches || [])] : [];
-  return found.find((b) => b.cover_image && titlesAgree(title, b.title) && words(b.author).includes(name.at(-1)))?.cover_image || '';
+  const covers = found.filter((b) => b.cover_image && titlesAgree(title, b.title) && words(b.author).includes(name.at(-1))).map((b) => b.cover_image);
+  for (const url of new Set(covers)) if (!await isBlank(url)) return url;
+  return '';
 }
 
 const PROMPT = `This photo should show one book. Find its front cover, so it can be cut out exactly.
