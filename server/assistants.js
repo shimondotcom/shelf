@@ -1,6 +1,6 @@
 // Connecting an AI assistant (Meta's Muse, Claude) to someone's Shelf, with OAuth, so no key is
 // ever typed or pasted. The assistant opens shelf.is/oauth/authorize, where the person signs in
-// and taps Allow (src/components/admin/ConnectAssistant.jsx). It gets a one-time code, trades it
+// and taps Allow (src/pages/ConnectAssistant.jsx). It gets a one-time code, trades it
 // for a token (api/oauth/[step].js), and uses that at shelf.is/mcp (server/mcp.js).
 //
 //   - Only the assistants listed here, sent back only to their own address.
@@ -11,6 +11,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createEntities } from '../lib/entities.js';
 import { admin } from './client.js';
+import { waiting } from './shared/inviteOnly.js';
 
 const db = createEntities(admin);
 const APP_URL = (process.env.APP_URL || 'https://shelf.is').replace(/\/$/, '');
@@ -26,8 +27,8 @@ export const ASSISTANTS = {
   claude: { name: 'Claude', company: 'Anthropic', redirects: ['https://claude.ai/api/mcp/auth_callback', 'https://claude.com/api/mcp/auth_callback'] },
 };
 
-// While it's being tried out, only for admins. Checked again on every call, not just at the start.
-export const canConnect = (user) => !!user && !user.disabled && user.role === 'admin';
+// Everyone who can use Shelf. Checked again on every call, not just at the start.
+export const canConnect = (user) => !!user && !user.disabled && !waiting(user);
 
 const secret = () => randomBytes(32).toString('base64url');
 const hash = (s) => createHash('sha256').update(String(s)).digest('base64url');

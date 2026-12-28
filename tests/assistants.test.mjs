@@ -49,10 +49,10 @@ const [NOA, DANA, EVE, ZOE] = ['noa', 'dana', 'eve', 'zoe'].map((n) => `${n}@exa
 const row = (r) => ({ created_date: '2026-12-01T00:00:00Z', extra: {}, ...r });
 beforeEach(() => {
   emails = [];
-  const person = (id, email, full_name, role = 'user') => row({ id, email, full_name, role, phone_number: 'PHONE' });
+  const person = (id, email, full_name) => row({ id, email, full_name, role: 'user', phone_number: 'PHONE' });
   const home = (id, owner_email, owner_name) => row({ id, owner_email, owner_name, name: 'Home', address: 'AREA', lat: 32.0801, lng: 34.7801 });
   tables = {
-    users: [person('noa', NOA, 'Noa', 'admin'), person('dana', DANA, 'Dana'), person('eve', EVE, 'Eve'), person('zoe', ZOE, 'Zoe')],
+    users: [person('noa', NOA, 'Noa'), person('dana', DANA, 'Dana'), person('eve', EVE, 'Eve'), person('zoe', ZOE, 'Zoe')],
     libraries: [home('l1', DANA, 'Dana'), home('l2', EVE, 'Eve'), home('l3', ZOE, 'Zoe')],
     books: [
       row({ id: 'b1', title: 'Sapiens', author: 'Yuval Noah Harari', status: 'available', library_id: 'l1', owner_email: DANA }),
@@ -135,15 +135,29 @@ test('only known assistants, sent back only to their own address', async () => {
   assert.equal(tables.assistant_links, undefined);
 });
 
-test('only for admins, also after connecting', async () => {
-  await assert.rejects(as(DANA, { action: 'allow', ask: ASK }), /Not available/);
+test('not for signed-out, disabled or waitlisted people, also after connecting', async () => {
   await assert.rejects(as('', { action: 'allow', ask: ASK }), /Unauthorized/);
   const bearer = await connect();
-  assert.equal((await rpc(bearer, 'tools/list')).status, 200);
-  tables.users[0].role = 'user';
-  assert.equal((await rpc(bearer, 'tools/list')).status, 401);
-  Object.assign(tables.users[0], { role: 'admin', disabled: true });
-  assert.equal((await rpc(bearer, 'tools/list')).status, 401);
+  const status = async () => (await rpc(bearer, 'tools/list')).status;
+  assert.equal(await status(), 200);
+  tables.users[0].disabled = true;
+  assert.equal(await status(), 401);
+  tables.users[0].disabled = false;
+  process.env.INVITE_ONLY_SINCE = '2026-11-01T00:00:00Z';
+  try {
+    assert.equal(await status(), 401);
+    await assert.rejects(as(NOA, { action: 'allow', ask: ASK }));
+  } finally { delete process.env.INVITE_ONLY_SINCE; }
+  assert.equal(await status(), 200);
+});
+
+test('each person finds only what they can borrow themselves', async () => {
+  const connectAs = async (email) => (await trade(new URL((await as(email, { action: 'allow', ask: ASK })).url).searchParams.get('code'))).access_token;
+  const books = async (email) => (await call(await connectAs(email), 'search_books')).books.map((b) => b.title);
+  assert.deepEqual(await books(ZOE), []);
+  assert.deepEqual(await books(DANA), []);
+  assert.deepEqual((await books(NOA)).sort(), ['Dune', 'Les Misérables', 'Sapiens']);
+  assert.ok((await call(await connectAs(ZOE), 'prepare_borrow_request', { book_id: 'b1' })).error);
 });
 
 test('a code works once, soon, and only for whoever started', async () => {
@@ -167,7 +181,6 @@ test('disconnecting ends it at once, and so do 90 days and connecting again', as
   assert.equal((await rpc(first, 'tools/list')).status, 401);
   const { assistants } = await as(NOA, { action: 'list' });
   assert.deepEqual(assistants.map((a) => a.name), ['Muse']);
-  tables.users[1].role = 'admin';
   await as(DANA, { action: 'disconnect', id: assistants[0].id });
   assert.equal((await rpc(second, 'tools/list')).status, 200, 'nobody else can end it');
   assert.deepEqual((await as(NOA, { action: 'disconnect', id: assistants[0].id })).assistants, []);

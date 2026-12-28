@@ -15,6 +15,7 @@ import { createMcpHandler, fromJsonSchema, McpServer } from '@modelcontextprotoc
 import { createEntities } from '../lib/entities.js';
 import { remember } from './assistants.js';
 import { admin, invokeFunction } from './client.js';
+import { publicEmail } from './shared/groups.js';
 
 const db = createEntities(admin);
 const MOST = 30;
@@ -55,7 +56,7 @@ export async function prepareAsk(user, link, { book_id }) {
   return text(JSON.stringify({
     request_id: id,
     nothing_sent_yet: true,
-    show_the_person: `Ask ${book.ownerName} to lend you "${book.title}"${book.author ? ` by ${book.author}` : ''}? They'll see your name, email address and phone number, if you added one.`,
+    show_the_person: `Ask ${book.ownerName} to lend you "${book.title}"${book.author ? ` by ${book.author}` : ''}? They'll see your name${publicEmail(user.email) ? ', email address' : ''} and phone number, if you added one.`,
     next: 'Show this and wait. Call send_borrow_request only after the person answers yes in a new message.',
   }));
 }
