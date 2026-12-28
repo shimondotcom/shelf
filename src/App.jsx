@@ -45,6 +45,7 @@ const GroupInvite = lazy(() => import('./pages/GroupInvite'));
 const Login = lazy(() => import('./pages/Login'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const HowItWorks = lazy(() => import('./pages/HowItWorks'));
+const Watch = lazy(() => import('./pages/Watch'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Plan = lazy(() => import('./pages/Plan'));
 const Deposit = lazy(() => import('./pages/Deposit'));
@@ -52,7 +53,7 @@ const ConnectAssistant = lazy(() => import('./components/admin/ConnectAssistant'
 const Waitlist = lazy(() => import('./pages/Waitlist'));
 
 // The pages someone on the waitlist can still open. Everything else shows the waitlist.
-const OPEN_TO_ALL = /^\/(?:how|privacy|terms|plan|pricing|login|auth|connect-whatsapp|unsubscribe|guest-loan|group-invite|shelf|s)(?:\/|$)/;
+const OPEN_TO_ALL = /^\/(?:how|watch|privacy|terms|plan|pricing|login|auth|connect-whatsapp|unsubscribe|guest-loan|group-invite|shelf|s)(?:\/|$)/;
 
 const PageLoader = () => (
   <div className="fixed inset-0 flex items-center justify-center">
@@ -123,6 +124,7 @@ const AnimatedRoutes = () => {
             : wrap(<Home />)
       } />
       <Route path="/how" element={wrap(<HowItWorks />)} />
+      <Route path="/watch/:lang?" element={wrap(<Watch />)} />
       <Route path="/login" element={wrap(<Login />)} />
       <Route path="/privacy" element={wrap(<Privacy />)} />
       <Route path="/terms" element={wrap(<Terms />)} />

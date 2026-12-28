@@ -50,7 +50,7 @@ export const AuthProvider = ({ children }) => {
       setUser(currentUser);
       setIsAuthenticated(true);
       // The login page is about to move on; the page it opens does this instead.
-      if (window.location.pathname !== '/login') syncLanguage(currentUser);
+      if (!/^\/(login|watch)(\/|$)/.test(window.location.pathname)) syncLanguage(currentUser);
     } catch (error) {
       if (replaced()) return;
       console.error('User auth check failed:', error);

@@ -384,6 +384,8 @@ export const HE = {
   "Want to use the website too? Text \"link\".": "רוצים להשתמש גם באתר? כתבו \"קישור\".",
   "While you wait, what's one book you'd lend the group? Just text me its title.": "בינתיים, איזה ספר אחד הייתם משאילים לקבוצה? פשוט כתבו לי את שמו.",
   "While you wait, what's one book you'd lend? Just text me its title.": "בינתיים, איזה ספר אחד הייתם משאילים? פשוט כתבו לי את שמו.",
+  "▶️ Here's how it works. Watch our 1-minute video: {url}": "▶️ ככה זה עובד. סרטון של דקה: {url}",
+  "When you joined, I forgot to show you how Shelf works. Watch our 1-minute video: {url}": "כשהצטרפתם שכחתי להראות לכם איך Shelf עובד. הנה סרטון של דקה: {url}",
   "Got a book you'd lend? Text me its title.": "יש לכם ספר שתשמחו להשאיל? כתבו לי את שמו.",
   "Text me the title of one book you'd lend and help the group grow.": "כתבו לי שם של ספר אחד שתשמחו להשאיל, ועזרו לקבוצה לגדול.",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "הקבוצה רק בתחילת הדרך. כתבו לי שם של ספר אחד שתשמחו להשאיל, ועזרו לה לגדול.",

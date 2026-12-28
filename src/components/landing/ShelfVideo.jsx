@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Volume2 } from "lucide-react";
+import { Play, Volume2 } from "lucide-react";
 import { lang, t } from "@/i18n";
 
 // Only the addresses of the files are loaded here, not the files themselves.
@@ -46,20 +46,22 @@ function addSubtitles(video) {
   track.mode = inEnglish ? "disabled" : "showing"; // in English they can be turned on in the player
 }
 
-// The homepage's picture: it plays silently until someone asks to hear it.
-export default function ShelfVideo() {
+// The homepage's picture: it plays silently until someone asks to hear it. withSound is for people
+// who came to watch it (/watch): it starts with sound, or waits for a tap where the browser wants one.
+export default function ShelfVideo({ withSound = false }) {
   const ref = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [still] = useState(keepStill);
 
   useEffect(() => {
     addSubtitles(ref.current);
-    if (!still) ref.current.play().catch(() => {});
-  }, [still]);
+    if (withSound) ref.current.play().then(() => setPlaying(true), () => {});
+    else if (!still) ref.current.play().catch(() => {});
+  }, [still, withSound]);
 
   const watch = () => {
     const video = ref.current;
-    video.src = file(".mp4");
+    if (!withSound) video.src = file(".mp4");
     video.muted = false;
     video.loop = false;
     video.play().catch(() => {});
@@ -73,16 +75,23 @@ export default function ShelfVideo() {
       <video
         ref={ref}
         className="shelf-video block w-full aspect-video rounded-2xl bg-secondary shadow-xl shadow-primary/10"
-        src={file("-preview.mp4")}
+        src={file(withSound ? ".mp4" : "-preview.mp4")}
         poster={file("-poster.jpg")}
-        muted={!playing}
-        loop={!playing}
+        muted={!playing && !withSound}
+        loop={!playing && !withSound}
         controls={playing}
-        preload={still ? "none" : "auto"}
+        preload={withSound ? "metadata" : still ? "none" : "auto"}
         playsInline
         aria-label={t("Video: how Shelf works")}
       />
-      {!playing && (
+      {!playing && withSound && (
+        <button type="button" onClick={watch} aria-label={t("Play")} className="absolute inset-0 rounded-2xl flex items-center justify-center">
+          <span className="w-20 h-20 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg">
+            <Play className="w-9 h-9 translate-x-0.5 fill-current" />
+          </span>
+        </button>
+      )}
+      {!playing && !withSound && (
         <button type="button" onClick={watch} className="group absolute inset-0 rounded-2xl">
           <span className="absolute inset-x-0 -bottom-5 mx-auto w-fit inline-flex items-center gap-2 h-10 px-5 rounded-full border border-border bg-card text-sm font-medium whitespace-nowrap shadow-md transition-colors group-hover:bg-accent">
             <Volume2 className="w-4 h-4 text-primary" /> {t("Watch with sound")}

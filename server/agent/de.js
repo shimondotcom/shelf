@@ -384,6 +384,8 @@ export const DE = {
   "Want to use the website too? Text \"link\".": "Möchtest du auch die Website nutzen? Schreib \"Mein Link\".",
   "While you wait, what's one book you'd lend the group? Just text me its title.": "Welches Buch würdest du in der Zwischenzeit der Gruppe leihen? Schreib mir einfach den Titel.",
   "While you wait, what's one book you'd lend? Just text me its title.": "Welches Buch würdest du in der Zwischenzeit verleihen? Schreib mir einfach den Titel.",
+  "▶️ Here's how it works. Watch our 1-minute video: {url}": "▶️ So funktioniert's. Schau dir unser 1-Minuten-Video an: {url}",
+  "When you joined, I forgot to show you how Shelf works. Watch our 1-minute video: {url}": "Als du dazugekommen bist, habe ich vergessen, dir zu zeigen, wie Shelf funktioniert. Schau dir unser 1-Minuten-Video an: {url}",
   "Got a book you'd lend? Text me its title.": "Hast du ein Buch, das du verleihen würdest? Schreib mir den Titel.",
   "Text me the title of one book you'd lend and help the group grow.": "Schreib mir den Titel eines Buchs, das du verleihen würdest, und hilf der Gruppe zu wachsen.",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "Die Gruppe fängt gerade erst an. Schreib mir den Titel eines Buchs, das du verleihen würdest, und hilf ihr zu wachsen.",
