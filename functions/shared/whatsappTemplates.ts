@@ -290,6 +290,19 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. When you joined, I forgot to show you how Shelf works. Watch our 1-minute video: https://shelf.is/watch/en",
     he: "היי, כאן דיואי מ-Shelf. כשהצטרפתם שכחתי להראות לכם איך Shelf עובד. הנה סרטון של דקה: https://shelf.is/watch/he",
   },
+  // Books of theirs that no catalogue has a cover for (sendCoverAsks).
+  cover_missing: {
+    version: 1,
+    samples: ["Piranesi"],
+    en: "Hi, it's Dewey from Shelf. Your book \"{{1}}\" has no cover on your shelf, because I couldn't find one. Send me a photo of the front and I'll add it.",
+    he: "היי, כאן דיואי מ-Shelf. לספר שלכם \"{{1}}\" אין תמונת כריכה על המדף, כי לא מצאתי אחת. שלחו לי תמונה של הכריכה הקדמית ואוסיף אותה.",
+  },
+  covers_missing: {
+    version: 1,
+    samples: ["Piranesi, Dune, Walden and 2 more"],
+    en: "Hi, it's Dewey from Shelf. Some of your books have no cover on your shelf, because I couldn't find one: {{1}}. Send me a photo of each front, one book at a time, and I'll add them.",
+    he: "היי, כאן דיואי מ-Shelf. לכמה מהספרים שלכם אין תמונת כריכה על המדף, כי לא מצאתי: {{1}}. שלחו לי תמונה של כל כריכה קדמית, ספר אחד בכל תמונה, ואוסיף אותן.",
+  },
   let_in: {
     version: 1,
     samples: [],
