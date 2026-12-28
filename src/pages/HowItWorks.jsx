@@ -40,7 +40,7 @@ const FAQ = [
   { q: t("Can I lend to someone who isn't on Shelf?"), a: t("Yes. Enter their email when you lend the book. They get a short note to confirm, and the same reminders, without needing an account.") },
   { q: t("Is Shelf open source?"), a: t("Yes. All of Shelf's code is public on GitHub (github.com/shimondotcom/shelf) under the AGPL license. You can read it, suggest changes, or run your own copy.") },
   { q: t("Is this for e-books?"), a: t("No. Shelf is for the paper books on your shelves.") },
-  { q: t("How do I add a lot of books quickly?"), a: t("Leave them on the bookcase and photograph the spines, one shelf at a time (this is in beta), or lay up to 10 books flat and photograph the covers or the backs. Send the photo to Dewey on WhatsApp or add it on the website, where you can also scan barcodes or search by title.") },
+  { q: t("How do I add a lot of books quickly?"), a: t("Leave them on the bookcase and photograph the spines (this is in beta): one shelf per photo, up to about 30 books, and as many photos as you need. A book that's in two photos is added once. Or lay up to 10 books flat and photograph the covers or the backs. Send the photos to Dewey on WhatsApp or add them on the website, where you can also scan barcodes or search by title.") },
 ];
 
 // Shown only where deposits are switched on (DEPOSITS_ENABLED).

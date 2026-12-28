@@ -460,7 +460,7 @@ test('"find" and "lend": find a book, lend my books, and then the other', async 
   assert.match(lend.replies[0].text, /covers or barcodes showing/);
   assert.match(lend.replies[0].image, /\/dewey\/photo-ways\.jpg$/);
   const typedHe = await handleMessage({ user, text: 'להשאיל ספרים' }, deps);
-  assert.match(typedHe.replies[0].text, /הכריכה הקדמית או האחורית/);
+  assert.match(typedHe.replies[0].text, /הכריכה או הברקוד/);
 });
 
 // Front covers: no ISBN to go by, so the catalogue's answer has to be the right book.

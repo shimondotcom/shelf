@@ -42,7 +42,7 @@ export const HI = {
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "नमस्ते, मैं ड्यूई 🤓 हूँ, Shelf का लाइब्रेरियन। मैं याद रखता हूँ कि आप हर किताब में किस पेज पर हैं, और दोस्तों व समूहों को एक-दूसरे की किताबें उधार लेने में मदद करता हूँ।",
   'Reply "find" to look for a book, or "lend" to share yours.': 'किताब ढूँढने के लिए "खोजें" लिखें, या अपनी किताबें देने के लिए "उधार दें"।',
-  "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase, spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": "मुझे अपनी किताबों की फ़ोटो (HD में) भेजें: 10 तक किताबें साथ-साथ, सामने का कवर या बारकोड दिखाते हुए, या अलमारी की एक शेल्फ़, जिसमें किताबों की पीठ दिखे। शेल्फ़ की फ़ोटो अभी बीटा में है, इसलिए काम न करे तो मुझे बताएँ। मैं उन्हें आपकी शेल्फ़ में जोड़ दूँगा, और आपके दोस्त और ग्रुप उन्हें उधार माँग सकेंगे। हर बार हाँ या ना आप कहेंगे।",
+  "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase (up to about 30), spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": "मुझे अपनी किताबों की फ़ोटो (HD में) भेजें: 10 तक किताबें साथ-साथ, सामने का कवर या बारकोड दिखाते हुए, या अलमारी की एक शेल्फ़ (लगभग 30 तक), जिसमें किताबों की पीठ दिखे। शेल्फ़ की फ़ोटो अभी बीटा में है, इसलिए काम न करे तो मुझे बताएँ। मैं उन्हें आपकी शेल्फ़ में जोड़ दूँगा, और आपके दोस्त और ग्रुप उन्हें उधार माँग सकेंगे। हर बार हाँ या ना आप कहेंगे।",
   "Tell me a title or an author, and I'll see who has it.": 'किताब या लेखक का नाम बताइए, मैं देखता हूँ किसके पास है।',
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": 'आप अभी किसी से जुड़े नहीं हैं, इसलिए मैं बताऊँगा कि Shelf पर कितने लोगों के पास है।',
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': 'दोस्तों से किताबें लेने के लिए "बुलाएँ" लिखें और मेरा संदेश उन्हें भेजें। उनके जुड़ते ही उनकी किताबें यहाँ दिखेंगी।',
@@ -619,6 +619,8 @@ export const HI = {
   "Reply \"yes\" to add them all. If some are wrong, text me just those (like \"3 no\" or \"5 is Dune\") and I'll add the rest.": "सब जोड़ने के लिए \"हाँ\" लिखें। अगर कुछ गलत है, तो बस वही लिखें (जैसे \"3 नहीं\" या \"5 गोदान है\") और मैं बाकी सब जोड़ दूँगा।",
   "Fixed: {titles}.": "ठीक किया: {titles}।",
   "Spot a mistake? Text me its number, like \"5 is Dune\".": "कोई गलती दिखी? उसका नंबर लिखें, जैसे \"5 गोदान है\"।",
+  "{count} book showed up twice, so I listed it once.": "{count} किताब दो बार दिखी, इसलिए मैंने उसे एक ही बार लिखा।",
+  "{count} books showed up twice, so I listed them once.": "{count} किताबें दो बार दिखीं, इसलिए मैंने उन्हें एक ही बार लिखा।",
   "Got it, I changed that:": "ठीक है, मैंने इसे बदल दिया:",
   "OK, I haven't added any of them.": "ठीक है, मैंने इनमें से कोई नहीं जोड़ी।",
   "Left out: {titles}.": "छोड़ी गईं: {titles}।",

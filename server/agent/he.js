@@ -42,7 +42,7 @@ export const HE = {
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "היי, אני דיואי 🤓, הספרן של Shelf. אני זוכר באיזה עמוד אתם בכל ספר, ועוזר לחברים ולקבוצות לשאול ספרים זה מזה.",
   'Reply "find" to look for a book, or "lend" to share yours.': 'ענו "למצוא ספר" כדי לחפש ספר, או "להשאיל ספרים" כדי לשתף את שלכם.',
-  "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase, spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": "שלחו לי תמונה של הספרים (ב-HD): עד 10 ספרים זה ליד זה, עם הכריכה או הברקוד כלפי מעלה, או מדף אחד בארון עם השדרות כלפי חוץ. צילום של מדף הוא בגרסת בטא, אז ספרו לי אם זה לא עובד. אוסיף אותם למדף שלכם, וחברים וקבוצות יוכלו לבקש לשאול אותם. בכל פעם אתם מחליטים אם לאשר.",
+  "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase (up to about 30), spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": "שלחו לי תמונה של הספרים (ב-HD): עד 10 ספרים זה ליד זה, עם הכריכה או הברקוד כלפי מעלה, או מדף אחד בארון (עד 30 בערך) עם השדרות כלפי חוץ. צילום של מדף הוא בגרסת בטא, אז ספרו לי אם זה לא עובד. אוסיף אותם למדף שלכם, וחברים וקבוצות יוכלו לבקש לשאול אותם. בכל פעם אתם מחליטים אם לאשר.",
   "Tell me a title or an author, and I'll see who has it.": 'כתבו לי שם של ספר או של סופר, ואבדוק למי יש אותו.',
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": 'אתם עוד לא מחוברים לאף אחד, אז אגיד לכם לכמה אנשים ב-Shelf יש אותו.',
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': 'כדי לקחת ספרים מחברים, כתבו "להזמין" והעבירו להם את ההודעה שלי. הספרים שלהם יופיעו כאן כשהם מצטרפים.',
@@ -619,6 +619,8 @@ export const HE = {
   "Reply \"yes\" to add them all. If some are wrong, text me just those (like \"3 no\" or \"5 is Dune\") and I'll add the rest.": "ענו \"כן\" כדי להוסיף את כולם. אם יש טעויות, כתבו לי רק אותן (למשל \"3 לא\" או \"5 זה חולית\") ואוסיף את כל השאר.",
   "Fixed: {titles}.": "תיקנתי: {titles}.",
   "Spot a mistake? Text me its number, like \"5 is Dune\".": "מצאתם טעות? כתבו לי את המספר, למשל \"5 זה חולית\".",
+  "{count} book showed up twice, so I listed it once.": "ספר {count} הופיע פעמיים, אז רשמתי אותו פעם אחת.",
+  "{count} books showed up twice, so I listed them once.": "{count} ספרים הופיעו פעמיים, אז רשמתי אותם פעם אחת.",
   "Got it, I changed that:": "הבנתי, תיקנתי:",
   "OK, I haven't added any of them.": "בסדר, לא הוספתי אף אחד מהם.",
   "Left out: {titles}.": "השארתי בחוץ: {titles}.",

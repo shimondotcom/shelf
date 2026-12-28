@@ -42,7 +42,7 @@ export const ZH = {
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "你好，我是 Dewey 🤓，Shelf 的图书管理员。我会记住你每本书读到第几页，也帮朋友和群组互相借书。",
   'Reply "find" to look for a book, or "lend" to share yours.': '回复“找书”来找一本书，或回复“借出”来分享你的书。',
-  "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase, spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": "把书的照片（高清）发给我：最多 10 本并排放好，露出封面或条形码；或者书柜的一层，露出书脊。书架照片还是测试版，如果不好用请告诉我。我会把它们加到你的书架上，你的朋友和群组可以向你借。每次借不借都由你决定。",
+  "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase (up to about 30), spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": "把书的照片（高清）发给我：最多 10 本并排放好，露出封面或条形码；或者书柜的一层（最多约 30 本），露出书脊。书架照片还是测试版，如果不好用请告诉我。我会把它们加到你的书架上，你的朋友和群组可以向你借。每次借不借都由你决定。",
   "Tell me a title or an author, and I'll see who has it.": '告诉我书名或作者，我来看看谁有。',
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": '你还没有联系任何人，所以我会告诉你 Shelf 上有多少人有这本书。',
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': '想向朋友借书，发“邀请”，再把我的消息转发给他们。他们加入后，书就会显示在这里。',
@@ -619,6 +619,8 @@ export const ZH = {
   "Reply \"yes\" to add them all. If some are wrong, text me just those (like \"3 no\" or \"5 is Dune\") and I'll add the rest.": "回复“是”全部添加。如果有错的，只告诉我那几本（比如“3 不”或“5 是活着”），其余的我都会添加。",
   "Fixed: {titles}.": "已更正：{titles}。",
   "Spot a mistake? Text me its number, like \"5 is Dune\".": "发现错误？把编号发给我，比如“5 是活着”。",
+  "{count} book showed up twice, so I listed it once.": "有 {count} 本书出现了两次，我只列了一次。",
+  "{count} books showed up twice, so I listed them once.": "有 {count} 本书出现了两次，我只列了一次。",
   "Got it, I changed that:": "好的，已经改了：",
   "OK, I haven't added any of them.": "好的，我一本都没有添加。",
   "Left out: {titles}.": "没有添加：{titles}。",

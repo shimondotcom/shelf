@@ -42,7 +42,7 @@ export const AR = {
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "مرحبًا، أنا ديوي 🤓، أمين مكتبة Shelf. أتذكر صفحتك في كل كتاب، وأساعد الأصدقاء والمجموعات على استعارة الكتب بعضهم من بعض.",
   'Reply "find" to look for a book, or "lend" to share yours.': 'أجب "بحث" للبحث عن كتاب، أو "إعارة" لمشاركة كتبك.',
-  "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase, spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": "أرسل لي صورة لكتبك (بجودة HD): حتى 10 كتب جنبًا إلى جنب تظهر أغلفتها أو الباركود، أو رفًا واحدًا من مكتبتك تظهر فيه كعوب الكتب. تصوير الرف ميزة تجريبية، فأخبرني إذا لم يعمل. سأضيفها إلى رفك، ويمكن لأصدقائك ومجموعاتك طلب استعارتها. وأنت من يوافق أو يرفض في كل مرة.",
+  "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase (up to about 30), spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": "أرسل لي صورة لكتبك (بجودة HD): حتى 10 كتب جنبًا إلى جنب تظهر أغلفتها أو الباركود، أو رفًا واحدًا من مكتبتك (حتى نحو 30 كتابًا) تظهر فيه كعوب الكتب. تصوير الرف ميزة تجريبية، فأخبرني إذا لم يعمل. سأضيفها إلى رفك، ويمكن لأصدقائك ومجموعاتك طلب استعارتها. وأنت من يوافق أو يرفض في كل مرة.",
   "Tell me a title or an author, and I'll see who has it.": 'اكتب لي عنوانًا أو اسم مؤلف، وسأرى لدى من هو.',
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": 'لست متصلًا بأحد بعد، لذلك سأخبرك كم شخصًا على Shelf لديه الكتاب.',
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': 'للاستعارة من أصدقائك، اكتب "دعوة" وأعد توجيه رسالتي إليهم. ستظهر كتبهم هنا عند انضمامهم.',
@@ -619,6 +619,8 @@ export const AR = {
   "Reply \"yes\" to add them all. If some are wrong, text me just those (like \"3 no\" or \"5 is Dune\") and I'll add the rest.": "أجب \"نعم\" لإضافتها كلها. إن كان بعضها خطأ، فأرسل لي ذلك فقط (مثلًا \"3 لا\" أو \"5 هو الأيام\") وسأضيف الباقي.",
   "Fixed: {titles}.": "صححت: {titles}.",
   "Spot a mistake? Text me its number, like \"5 is Dune\".": "وجدت خطأ؟ أرسل لي رقمه، مثلًا \"5 هو الأيام\".",
+  "{count} book showed up twice, so I listed it once.": "ظهر {count} كتاب مرتين، فأدرجته مرة واحدة.",
+  "{count} books showed up twice, so I listed them once.": "ظهرت {count} كتب مرتين، فأدرجتها مرة واحدة.",
   "Got it, I changed that:": "حسنًا، صححت ذلك:",
   "OK, I haven't added any of them.": "حسنًا، لم أضف أيًا منها.",
   "Left out: {titles}.": "استبعدت: {titles}.",

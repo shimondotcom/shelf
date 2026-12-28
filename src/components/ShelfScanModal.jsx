@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { X, Camera, Loader2, Check, AlertCircle, ScanLine, Pencil, Trash2 } from "lucide-react";
+import { X, Camera, Loader2, Check, AlertCircle, ScanLine, Pencil, Plus, Trash2 } from "lucide-react";
 import { api, supabase } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -90,7 +90,8 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
             binding: r.binding || "",
             isbn: r.isbn13 || r.isbn10 || "",
             matches: r.matches || [],
-            excluded: false,
+            owned: !!r.owned,
+            excluded: !!r.owned,
           };
         }
         return {
@@ -103,7 +104,8 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
           published_year: "",
           isbn: guess.isbn || "",
           matches: [],
-          excluded: false,
+          owned: !!r.owned,
+          excluded: !!r.owned,
         };
       });
 
@@ -234,7 +236,7 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
               <PhotoWays className="w-full max-w-sm mb-4" />
               <h3 className="font-fraunces text-xl mb-2">{t("Snap a photo of your books")}</h3>
               <p className="text-sm text-muted-foreground mb-1 max-w-sm">
-                {t("Lay up to 10 books flat, showing the covers or the barcodes on the backs. Or photograph one shelf of your bookcase, close enough to read the spines.")}
+                {t("Lay up to 10 books flat, showing the covers or the barcodes on the backs. Or photograph one shelf of your bookcase (up to about 30 books), close enough to read the spines.")}
               </p>
               <BetaNote className="mb-6 mt-1 max-w-sm" />
 
@@ -387,7 +389,11 @@ function ReviewRow({ item, onUpdate, onApplyMatch, onScan, onToggleExclude }) {
           )}
 
           <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-            {verified ? (
+            {item.owned ? (
+              <span className="inline-flex items-center gap-1 text-[11px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded-full">
+                <Check className="w-3 h-3" /> {t("Already on your shelf")}
+              </span>
+            ) : verified ? (
               <span className="inline-flex items-center gap-1 text-[11px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full">
                 <Check className="w-3 h-3" /> {t("Verified")}
               </span>
@@ -403,8 +409,8 @@ function ReviewRow({ item, onUpdate, onApplyMatch, onScan, onToggleExclude }) {
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setEditing((v) => !v)} aria-label={t("Edit")}>
             <Pencil className="w-3.5 h-3.5" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={onToggleExclude} aria-label={t("Remove")}>
-            <Trash2 className="w-3.5 h-3.5" />
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={onToggleExclude} aria-label={item.excluded ? t("Add") : t("Remove")}>
+            {item.excluded ? <Plus className="w-3.5 h-3.5" /> : <Trash2 className="w-3.5 h-3.5" />}
           </Button>
         </div>
       </div>

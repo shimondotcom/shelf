@@ -11,7 +11,7 @@ import { rich, t } from "@/i18n";
 export const WAYS = [
   { id: "covers", title: t("Front covers"), text: t("Lay up to 10 books flat with the covers showing.") },
   { id: "backs", title: t("Barcodes on the back"), text: t("Turn up to 10 books over. The barcode tells us the exact edition.") },
-  { id: "shelf", title: t("A whole shelf"), text: t("Leave the books where they are and photograph the spines, one shelf at a time."), beta: true },
+  { id: "shelf", title: t("A whole shelf"), text: t("Leave the books where they are and photograph the spines. One shelf per photo, up to about 30 books. If photos overlap, we skip the repeats."), beta: true },
 ];
 
 const GREEN = "#1F4C38", CLAY = "#C4532F", NAVY = "#2E3A4B", GOLD = "#E0A544", SAGE = "#8A9A7B", PLUM = "#7A4968", TAN = "#B98B5E", CREAM = "#EFE4CF";

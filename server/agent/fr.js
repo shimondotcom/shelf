@@ -42,7 +42,7 @@ export const FR = {
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "Bonjour, je suis Dewey 🤓, le bibliothécaire de Shelf. Je retiens votre page dans chaque livre et j'aide amis et groupes à se prêter leurs livres.",
   'Reply "find" to look for a book, or "lend" to share yours.': 'Répondez « chercher » pour trouver un livre, ou « prêter » pour partager les vôtres.',
-  "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase, spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": "Envoyez-moi une photo de vos livres (en HD) : jusqu'à 10 côte à côte, couverture ou code-barres visible, ou une étagère de votre bibliothèque, tranches visibles. La photo d'étagère est en bêta, alors dites-moi si ça ne marche pas. Je les ajoute à votre étagère, et vos amis et groupes pourront vous les emprunter. À chaque fois, c'est vous qui dites oui ou non.",
+  "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase (up to about 30), spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.": "Envoyez-moi une photo de vos livres (en HD) : jusqu'à 10 côte à côte, couverture ou code-barres visible, ou une étagère de votre bibliothèque (jusqu'à 30 environ), tranches visibles. La photo d'étagère est en bêta, alors dites-moi si ça ne marche pas. Je les ajoute à votre étagère, et vos amis et groupes pourront vous les emprunter. À chaque fois, c'est vous qui dites oui ou non.",
   "Tell me a title or an author, and I'll see who has it.": 'Donnez-moi un titre ou un auteur, et je regarde qui l\'a.',
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": 'Vous n\'êtes encore en contact avec personne, je vous dirai donc combien de personnes sur Shelf l\'ont.',
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': 'Pour emprunter à vos amis, écrivez « inviter » et transférez-leur mon message. Leurs livres apparaîtront ici dès leur arrivée.',
@@ -619,6 +619,8 @@ export const FR = {
   "Reply \"yes\" to add them all. If some are wrong, text me just those (like \"3 no\" or \"5 is Dune\") and I'll add the rest.": "Répondez « oui » pour tous les ajouter. S'il y a des erreurs, écrivez-moi seulement celles-là (par exemple « 3 non » ou « 5 est L'Étranger ») et j'ajouterai le reste.",
   "Fixed: {titles}.": "Corrigé : {titles}.",
   "Spot a mistake? Text me its number, like \"5 is Dune\".": "Une erreur ? Écrivez-moi son numéro, par exemple « 5 est L'Étranger ».",
+  "{count} book showed up twice, so I listed it once.": "{count} livre apparaissait deux fois, je ne l'ai mis qu'une fois.",
+  "{count} books showed up twice, so I listed them once.": "{count} livres apparaissaient deux fois, je ne les ai mis qu'une fois.",
   "Got it, I changed that:": "C'est noté, j'ai corrigé :",
   "OK, I haven't added any of them.": "D'accord, je n'en ai ajouté aucun.",
   "Left out: {titles}.": "Laissés de côté : {titles}.",

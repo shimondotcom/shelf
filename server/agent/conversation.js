@@ -617,7 +617,7 @@ export const PHOTO_EXAMPLE = `${process.env.APP_URL || 'https://shelf.is'}/dewey
 // The three photos he can read, side by side: covers, barcodes on the backs, and a shelf.
 const PHOTO_WAYS = PHOTO_EXAMPLE.replace('photo-example', 'photo-ways');
 const lendTip = (lang) => ({ text: lendText(lang), image: PHOTO_WAYS });
-const lendText = (lang) => say(lang, "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase, spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.");
+const lendText = (lang) => say(lang, "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase (up to about 30), spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.");
 
 // "Find a book": ask what they want, with a few books they could borrow right now.
 async function findIntro(user, deps, state) {
