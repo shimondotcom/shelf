@@ -307,6 +307,10 @@ test('in other words, and a message later, the model says which', async () => {
   // Hours later, a book without a title is any book.
   const hours = chat({ mine: NEW, state: { last_added: { ...justAdded().last_added, at: Date.now() - 5 * 3600000 } } });
   assert.equal(await hours.say('I want to remove a book', { intent: 'remove' }), 'Which book? Tell me its title.');
+  await hours.say('never mind');
+  assert.match(await hours.say('remove all of them'), /^Remove Dune, Emma, Momo/);
+  await hours.say('no');
+  assert.match(await hours.say('remove the Austen one', { intent: 'remove', title: 'Emma' }), /^Remove Emma from/);
 });
 
 test('while photo guesses still wait, undo is about the added books and numbers are about the guesses', async () => {
