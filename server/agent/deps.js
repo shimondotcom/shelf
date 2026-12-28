@@ -5,7 +5,7 @@ import { admin, invokeFunction, setRegistry } from '../client.js';
 import { handlers } from '../registry.js';
 import { randomUUID } from 'node:crypto';
 import { identifyBooks, crop, annotate } from './vision.js';
-import { interpretReply, classifyMessage } from './interpret.js';
+import { interpretReply, interpretShelf, classifyMessage } from './interpret.js';
 import { titlesAgree, isOnShelf } from './conversation.js';
 import { findCover, frontCover } from './covers.js';
 import { transcribeAudio } from '../llm.js';
@@ -156,6 +156,7 @@ export const shelfDeps = {
   },
 
   interpret: (text, pending, dupes) => interpretReply(text, pending, dupes),
+  readShelf: (text, books) => interpretShelf(text, books),
   classify: (text, asked, talk, quote, checkin, added) => classifyMessage(text, { asked, talk, quote, checkin, added }),
   converse: (text, about) => converse(text, about),
   explain: (text, lang) => explain(text, lang),
@@ -268,14 +269,12 @@ export const shelfDeps = {
     const lib = await homeShelf(db, user);
     const added = [];
     const failed = [];
-    for (const b of books) {
-      try {
-        const { data } = await invokeFunction('createBook', { bookData: toBookData(lib.id, b), allowDuplicate: true, notifyFriends }, { actorEmail: user.email });
-        if (data?.book) added.push({ ...b, id: data.book.id }); else failed.push(b);
-      } catch (e) {
-        console.error('agent addBooks', b.title, e.message);
-        failed.push(b);
-      }
+    // A few at a time: a whole shelf one by one takes too long.
+    for (let i = 0; i < books.length; i += 5) {
+      const some = books.slice(i, i + 5);
+      const saved = await Promise.all(some.map((b) => invokeFunction('createBook', { bookData: toBookData(lib.id, b), allowDuplicate: true, notifyFriends }, { actorEmail: user.email })
+        .then(({ data }) => data?.book?.id).catch((e) => { console.error('agent addBooks', b.title, e.message); return null; })));
+      some.forEach((b, j) => (saved[j] ? added.push({ ...b, id: saved[j] }) : failed.push(b)));
     }
     return { added, failed };
   },

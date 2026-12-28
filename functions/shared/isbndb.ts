@@ -98,9 +98,16 @@ async function openLibraryByIsbn(isbn: string) {
 // Throws only when ISBNdb itself fails, so callers can report the error.
 export async function searchBooks(apiKey: string | undefined, query: string, size = 5) {
   if (!apiKey) return openLibrarySearch(query, size);
-  const res = await fetch(`https://api2.isbndb.com/books/${encodeURIComponent(query)}?page=1&pageSize=${size}`, {
+  const search = () => fetch(`https://api2.isbndb.com/books/${encodeURIComponent(query)}?page=1&pageSize=${size}`, {
     headers: { 'Authorization': apiKey, 'Content-Type': 'application/json' },
   });
+  let res = await search();
+  // Only a few requests a second are allowed, and a photo of a shelf has many books.
+  for (let i = 1; res.status === 429 && i <= 4; i++) {
+    await new Promise((r) => { setTimeout(r, i * 1000 + Math.random() * 1500); });
+    res = await search();
+  }
+  if (res.status === 429) return openLibrarySearch(query, size).catch(() => []);
   if (!res.ok) return [];
   const data = await res.json();
   return data.books || [];

@@ -8,6 +8,7 @@
 //   - read clearly but not in the catalogue: added anyway, with a crop of the photo as
 //     its cover, flagged needs_isbn; a later photo of its back fills in the details
 //   - already on the shelf: skipped (or, if it was flagged needs_isbn, filled in)
+//   - on a photo of a whole shelf: nothing is added before they answer the list (shelfPhoto.js)
 //   - unsure: listed briefly for the person to sort out in their own words, typed or
 //     as a voice note ("yes", "skip 2", "the second one is Pirkei Avot by Steinsaltz")
 //
@@ -22,6 +23,7 @@
 //   updateBook(id, details, user)   -> optional; fill in a needs_isbn book
 //   existingBooks(user)             -> optional; [{ id, title, author, isbn, needs_isbn }] already on their shelf
 //   interpret(text, pending, dupes) -> optional; LLM reading of a free-form reply (see interpret.js)
+//   readShelf(text, books)          -> optional; LLM reading of an answer to the list of a whole shelf
 //   transcribe(audio)               -> optional; voice note -> text
 //   loadState(user) / saveState(user, state)
 //   shelfUrl(user)                  -> link to their shelf on the web
@@ -44,6 +46,7 @@ import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { readAnswer } from '../shared/requestAnswers.js';
 import { NO, TASKS, takeBack, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
 import { readTakeBack } from './takeBack.js';
+import { answerShelf, handleShelfPhoto, shelfAnswer } from './shelfPhoto.js';
 import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, isSpot, nothingToHandOver, readHand, remindPickup, saysAll, spotPhoto, startHandover, wantsSpot } from './handover.js';
 import { answerKnow, handleKnowButton, knowButton, readKnow } from './know.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
@@ -273,7 +276,7 @@ function addLine(replies, line) {
 
 // New books the weekly message couldn't tell them about go under an answer that leaves room for
 // it: not a question, a complaint, a secret or a message with buttons. Else the next answer.
-const NO_ROOM = ['complaint', 'expected', 'adult', 'forget', 'forgot', 'link', 'error'];
+const NO_ROOM = ['shelf_photo', 'complaint', 'expected', 'adult', 'forget', 'forgot', 'link', 'error'];
 async function addMissed(out, kind, user, deps) {
   try {
     const last = out.replies.at(-1);
@@ -316,12 +319,15 @@ export async function handlePhoto(user, images, deps, state) {
   const found = [];
   let unreadable = 0;
   const prepared = [];
+  const seenAll = [];
   for (const [imageIndex, image] of images.entries()) {
     const r = await deps.identify(image);
+    seenAll.push(r);
     prepared[imageIndex] = r.image || image; // full-resolution JPEG, for cropping covers
     found.push(...r.books.map((b) => ({ ...b, imageIndex })));
     unreadable += r.unreadable_count;
   }
+  if (seenAll.some((r) => r.shelf)) return handleShelfPhoto(user, seenAll, deps, state);
   if (found.length === 0) {
     return {
       state,
@@ -672,7 +678,7 @@ function readHandAnswer(said, location, hand, spoke) {
   return answer && { ...answer, lang: known && (answer.yes || answer.no) ? known.lang : null };
 }
 
-export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '', quote = null, location = null, next = null }, deps) {
+export async function handleMessage({ user: who, text, images = [], audio = null, isNew = false, payload = '', quote = null, location = null, video = false, next = null }, deps) {
   const state = (await deps.loadState(who)) || {};
   // Someone who said they're under 18 (age.js). Nothing they write or send is read any further, or kept.
   const minor = state.underage || (!images.length && !audio && saysUnderage(text, { inBook: !!state.reading?.id }));
@@ -718,6 +724,14 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (deps.record) await deps.record(user, { kind: 'waitlist' });
     return { replies, waitlisted: true };
   }
+  // A video of their shelves. Photos are sharper, and WhatsApp's videos are too small to read spines.
+  if (video && !images.length) {
+    const user = { ...who, lang: chooseLang(said, state, who) };
+    const replies = [say(user.lang, "I can't watch videos yet. Send me photos instead, one shelf at a time and close enough to read the spines, and I'll list the books.")];
+    await deps.saveState(who, { ...state, lang: user.lang, updated_at: new Date().toISOString() });
+    if (deps.record) await deps.record(user, { kind: 'video', text: said, replies });
+    return { replies };
+  }
   // "Tell Dana yes", typed in by a link in the email about her request.
   const answered = deps.doTask && !images.length ? readAnswer(said) : null;
   if (answered) {
@@ -727,6 +741,26 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (deps.record) await deps.record(user, { kind: r.kind, text: said, voice: !!audio, replies: r.replies });
     return { replies: r.replies };
   }
+  // Their answer to the list of books on a photo of their shelf (shelfPhoto.js).
+  if (state.shelf && !images.length && !payload) {
+    const known = toEnglish(said, spoke);
+    const plain = known?.text || said;
+    const elsewhere = !!readJoinCode(said) || GREETING.test(plain) || HELP.test(plain) || WANTS_LINK.test(plain) || !!askedFor(plain) || !!menuChoice(plain) || !!readCommand(plain, state);
+    const answer = await shelfAnswer(said, state, deps, elsewhere);
+    if (answer) {
+      // A number or a title says nothing about their language.
+      const user = { ...who, lang: answer.fixes?.length ? spoke : known?.lang || chooseLang(said, state, who) };
+      const r = await answerShelf(user, answer, deps, state);
+      r.state = noteTurn({ ...r.state, lang: user.lang }, written, r.kind, now(deps));
+      await deps.saveState(who, { ...r.state, updated_at: (deps.now?.() || new Date()).toISOString() });
+      if (deps.record) {
+        await deps.record(user, { kind: r.kind, text: written, voice: !!audio, replies: r.replies, shelf: r.shelf });
+        if (r.shelf.added) await deps.record(user, { kind: 'added_books' });
+      }
+      return { replies: r.replies };
+    }
+  }
+  if (state.shelf) state.shelf = { ...state.shelf, last: false };
   // How a book changes hands: a button, or what he asked to pass on (handover.js). Read before
   // anything else, because it can be an address, which nothing else should see or keep.
   const hand = state.hand;
@@ -1095,7 +1129,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   out.state = noteTurn(out.state, out.words ?? written, kind, deps.now?.().getTime());
   await deps.saveState(user, { ...out.state, updated_at: (deps.now?.() || new Date()).toISOString() });
   if (deps.record && kind !== 'forgot') {
-    await deps.record(user, { kind: out.disliked ? 'complaint' : kind, text: out.words ?? written, wanted: out.idea || (kind === 'find_none' ? wanted?.title : ''), photos: images.length, voice: !!audio, replies: out.hush ? [] : out.replies });
+    await deps.record(user, { kind: out.disliked ? 'complaint' : kind, text: out.words ?? written, wanted: out.idea || (kind === 'find_none' ? wanted?.title : ''), photos: images.length, voice: !!audio, replies: out.hush ? [] : out.replies, ...(out.shelf && { shelf: out.shelf }) });
     if (added) await deps.record(user, { kind: 'added_books' });
   }
   // After the record, so whose books they are stays out of what he remembers of small talk.

@@ -69,6 +69,24 @@ function Mistakes({ rows }) {
   );
 }
 
+// How well he reads photos of whole shelves, from the spines.
+function Shelves({ s }) {
+  return (
+    <Section title={t("Photos of whole shelves")} note={t("Read from the spines, and added only after a yes")}>
+      {!s.photos && !s.videos ? <Nothing>{t("None in this period.")}</Nothing> : (
+        <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
+          <Tile label={t("Photos")} value={s.photos} note={s.videos ? t("and {n} videos he can't read", { n: s.videos }) : undefined} />
+          <Tile label={t("Books he read")} value={s.read} />
+          <Tile label={t("Couldn't read")} value={s.unread} />
+          <Tile label={t("Put on shelves")} value={s.added} />
+          <Tile label={t("Corrected")} value={s.fixed} />
+          <Tile label={t("Left out")} value={s.left} />
+        </div>
+      )}
+    </Section>
+  );
+}
+
 export default function Dewey({ dewey: d, mistakes }) {
   return (
     <div className="space-y-8">
@@ -82,6 +100,7 @@ export default function Dewey({ dewey: d, mistakes }) {
         </div>
         <p className="text-xs text-muted-foreground mt-2">{t("Counted the same way as Monday's email. Nobody is named.")}</p>
       </div>
+      {d.shelves && <Shelves s={d.shelves} />}
       <div className="grid lg:grid-cols-2 gap-8">
         <Mistakes rows={mistakes} />
         <Ideas open={d.ideas} settled={d.settled} />

@@ -15,7 +15,8 @@ import { movedReply } from '../../server/agent/moved.js';
 import { takeTurn } from '../../server/agent/turns.js';
 import { validSignature, parseInbound, downloadMedia, quotedMessage, sendMessage, sendTyping, twiml } from '../../server/agent/channels/twilio.js';
 
-export const maxDuration = 120;
+// A photo of a whole shelf takes the longest, and several can come at once (turns.js).
+export const maxDuration = 300;
 const APP_URL = process.env.APP_URL || 'https://shelf.is';
 
 // Most photos are read while WhatsApp shows "typing…". Say something only when it takes longer.
@@ -57,7 +58,7 @@ async function respond(inbound, user, isNew) {
     const audio = inbound.audio[0] ? await downloadMedia(inbound.audio[0]) : null;
     // The number tells which country they're in, so what day and time it is for them.
     const located = String(user.phone_number || '').startsWith('+') ? user : { ...user, phone_number: e164(inbound.from) };
-    const { replies, underage, waitlisted, joined } = await handleMessage({ user: located, text: turn.text, next: turn.next, images, audio, isNew, payload: inbound.payload, quote, location: inbound.location }, shelfDeps);
+    const { replies, underage, waitlisted, joined } = await handleMessage({ user: located, text: turn.text, next: turn.next, images, audio, isNew, payload: inbound.payload, quote, location: inbound.location, video: inbound.video }, shelfDeps);
     clearTimeout(slow);
     await waiting; // keeps "reading…" ahead of the answer
     if (joined) return; // the message after this one answers both

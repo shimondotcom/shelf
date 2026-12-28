@@ -71,9 +71,17 @@ async function openLibraryByIsbn(isbn) {
 }
 async function searchBooks(apiKey, query, size = 5) {
   if (!apiKey) return openLibrarySearch(query, size);
-  const res = await fetch(`https://api2.isbndb.com/books/${encodeURIComponent(query)}?page=1&pageSize=${size}`, {
+  const search = () => fetch(`https://api2.isbndb.com/books/${encodeURIComponent(query)}?page=1&pageSize=${size}`, {
     headers: { "Authorization": apiKey, "Content-Type": "application/json" }
   });
+  let res = await search();
+  for (let i = 1; res.status === 429 && i <= 4; i++) {
+    await new Promise((r) => {
+      setTimeout(r, i * 1e3 + Math.random() * 1500);
+    });
+    res = await search();
+  }
+  if (res.status === 429) return openLibrarySearch(query, size).catch(() => []);
   if (!res.ok) return [];
   const data = await res.json();
   return data.books || [];
