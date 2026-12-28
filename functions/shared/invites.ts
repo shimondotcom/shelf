@@ -352,7 +352,7 @@ export async function leaveGroup(entities, membership) {
 // one big shelf doesn't hide everyone else's.
 // scope: { friend: email } | { group: { id, name } } | {} for all their friends and groups
 // -> { total, books: [{ book_id, title, author, cover, owner, source, group_name, group_id, status }], alone }
-export async function availableBooks(entities, user, scope = {}) {
+export async function availableBooks(entities, user, scope = {}, { genres = false } = {}) {
   const found = new Map();
   const partners = await allPartners(entities);
   const own = withPartners(partners, [user.email]);
@@ -361,7 +361,8 @@ export async function availableBooks(entities, user, scope = {}) {
       if (b.status !== "available" || found.has(b.id) || own.includes(normEmail(b.owner_email))) continue;
       found.set(b.id, {
         book_id: b.id, title: b.title, author: b.author || "", cover: b.cover_image || "", status: b.status,
-        owner: publicName(b.owner_name, "A member"), owner_key: [normEmail(b.owner_email), partners.get(normEmail(b.owner_email)) || ""].sort().join(" "), at: b.created_date || "", ...extra,
+        owner: publicName(b.owner_name, "A member"), owner_key: [normEmail(b.owner_email), partners.get(normEmail(b.owner_email)) || ""].sort().join(" "), at: b.created_date || "",
+        ...(genres ? { subjects: b.subjects || [] } : {}), ...extra,
       });
     }
   };
