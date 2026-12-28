@@ -100,6 +100,8 @@ export const messages = {
   "Edition": "Ausgabe",
   "Binding": "Einband",
   "{ownerName}'s shelf": "Regal von {ownerName}",
+  "The edition is our best guess, so this copy may differ a little.": "Die Ausgabe ist unsere beste Vermutung, dieses Exemplar kann also etwas abweichen.",
+  "<0>Book details:</0> when a book on Shelf is missing its description, ISBN or other details, we look them up in book catalogues and, through Anthropic's Claude, on the web. We use its title, author and cover for that, and never say whose book it is.": "<0>Buchdetails:</0> Wenn bei einem Buch auf Shelf die Beschreibung, die ISBN oder andere Angaben fehlen, suchen wir sie in Buchkatalogen und über Claude von Anthropic im Web. Dafür verwenden wir Titel, Autor und Cover und sagen nie, wem das Buch gehört.",
   "Details": "Details",
   "Subjects": "Themen",
   "Request to borrow": "Ausleihe anfragen",

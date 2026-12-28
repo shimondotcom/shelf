@@ -1,13 +1,19 @@
 import { createPortal } from "react-dom";
 import { X, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { t } from "@/i18n";
+import { locale, t } from "@/i18n";
 
 const statusLabel = { available: t("Available"), checked_out: t("Borrowed"), personal: t("Personal") };
 const statusStyle = {
   available: "bg-green-50 border-green-300 text-green-700",
   checked_out: "bg-amber-50 border-amber-300 text-amber-700",
   personal: "bg-primary/10 border-primary/30 text-primary",
+};
+
+// The catalogue has "eng", "en" or "English".
+const languageName = (code) => {
+  if (!/^[a-z]{2,3}([-_][a-z]+)?$/i.test(code || "")) return code;
+  try { return new Intl.DisplayNames([locale || "en"], { type: "language" }).of(code.replace("_", "-")); } catch { return code; }
 };
 
 export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClose }) {
@@ -18,11 +24,14 @@ export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClos
     [t("Published"), book.published_year],
     [t("Publisher"), book.publisher],
     [t("Pages"), book.pages],
-    [t("Language"), book.language],
+    [t("Language"), languageName(book.language)],
     [t("Edition"), book.edition],
     [t("Binding"), book.binding],
     ["ISBN", book.isbn],
   ].filter(([, v]) => v !== undefined && v !== null && v !== "");
+
+  // Nobody has seen this copy's ISBN, so which edition it is was worked out from the title and cover.
+  const guessed = book.edition_guess && !!(book.isbn || book.publisher || book.published_year);
 
   return createPortal(
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
@@ -66,10 +75,11 @@ export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClos
                 {meta.map(([label, value]) => (
                   <div key={label} className="min-w-0">
                     <dt className="text-xs text-muted-foreground">{label}</dt>
-                    <dd className="text-sm truncate">{value}</dd>
+                    <dd className="text-sm break-words"><bdi>{value}</bdi></dd>
                   </div>
                 ))}
               </dl>
+              {guessed && <p className="mt-2 text-xs text-muted-foreground">{t("The edition is our best guess, so this copy may differ a little.")}</p>}
             </div>
           )}
 

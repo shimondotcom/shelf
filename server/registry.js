@@ -22,6 +22,7 @@ export const handlers = {
   ensureUsername: lazy(() => import('./functions/ensureUsername.js')),
   extendLoan: lazy(() => import('./functions/extendLoan.js')),
   extractBooksFromShelf: lazy(() => import('./functions/extractBooksFromShelf.js')),
+  fillBookDetails: lazy(() => import('./functions/fillBookDetails.js')),
   finishWhatsAppSignIn: lazy(() => import('./functions/finishWhatsAppSignIn.js')),
   getAdminStats: lazy(() => import('./functions/getAdminStats.js')),
   getBook: lazy(() => import('./functions/getBook.js')),

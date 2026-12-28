@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookMarked, BookOpen, BookOpenCheck, Camera, HandHelping, Loader2, MoreHorizontal, Trash2, Undo2 } from "lucide-react";
+import { BookMarked, BookOpen, BookOpenCheck, Camera, HandHelping, Info, Loader2, MoreHorizontal, Trash2, Undo2 } from "lucide-react";
 import { api, supabase } from "@/api/client";
 import {
   DropdownMenu,
@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/components/ui/use-toast";
+import BookDetailModal from "@/components/BookDetailModal";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import NewBadge, { isNewBook } from "@/components/NewBadge";
 import { t } from "@/i18n";
@@ -26,6 +27,7 @@ export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
   const [addingCover, setAddingCover] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
   const lent = book.status === "checked_out";
   const reading = book.status === "personal";
 
@@ -140,6 +142,9 @@ export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
                 {reading ? t("Done reading") : t("Mark as Reading")}
               </DropdownMenuItem>
             )}
+            <DropdownMenuItem onClick={() => setShowDetails(true)}>
+              <Info className="w-4 h-4 me-2" /> {t("Details")}
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={remove} className="text-destructive focus:text-destructive">
               <Trash2 className="w-4 h-4 me-2" /> {t("Delete")}
@@ -147,6 +152,7 @@ export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+      {showDetails && <BookDetailModal book={{ ...book, edition_guess: book.needs_isbn }} onClose={() => setShowDetails(false)} />}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { useOnReturn } from "@/hooks/useOnReturn";
 import { MapPin, Users, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CheckoutModal from "./CheckoutModal";
+import DetailsHint from "./DetailsHint";
 import BookDetailModal from "./BookDetailModal";
 import BookFilterBar, { applyBookFilters, getGenres } from "./BookFilterBar";
 import BookGrid from "./BookGrid";
@@ -146,6 +147,7 @@ export default function FriendsFeed() {
               )}
               <div className={`absolute top-1.5 end-1.5 w-2.5 h-2.5 rounded-full border-2 border-white shadow-sm ${statusDot[book.status] || "bg-muted"}`} />
               <NewBadge book={book} />
+              <DetailsHint />
             </button>
             <div className="mt-2 flex-1">
               <button

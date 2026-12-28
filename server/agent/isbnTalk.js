@@ -39,13 +39,13 @@ export function readIsbn(text) {
   return numbers.length ? { misread: true } : { about: true };
 }
 
-// The book they were just talking about, when it still has no ISBN: one that isn't on
-// Shelf, or one on their shelf added from its cover.
+// The book they were just talking about, when it still has no ISBN or only a guessed one
+// (needs_isbn, bookDetails.js): one that isn't on Shelf, or one on their shelf added from its cover.
 async function lacksIsbn(user, last, deps) {
   if (!last?.id || !(Date.now() - last.at < HOUR)) return null;
   if (last.edition) return validIsbn(last.edition.isbn13) ? null : { edition: last.edition, title: last.edition.title };
   const mine = last.book_id && deps.existingBooks ? (await deps.existingBooks(user)).find((b) => b.id === last.book_id) : null;
-  return mine && !mine.isbn && deps.updateBook ? { mine, title: mine.title } : null;
+  return mine && (!mine.isbn || mine.needs_isbn) && deps.updateBook ? { mine, title: mine.title } : null;
 }
 
 async function giveIsbn(user, last, book, isbn, match, told, deps, state) {
@@ -120,7 +120,7 @@ export async function nameIsbn(user, words, { isbn }, deps, state) {
   const title = short(mine?.title || book.title);
   const last_isbn = { isbn, title, at: Date.now() };
   if (mine) {
-    if (!mine.isbn && deps.updateBook) {
+    if ((!mine.isbn || mine.needs_isbn) && deps.updateBook) {
       await deps.updateBook(mine.id, { title: mine.title, isbn13: isbn }, user);
       return { kind: 'isbn', state: { ...state, last_isbn }, replies: [say(lang, "✓ Got it, that's the ISBN of {title}.", { title })] };
     }

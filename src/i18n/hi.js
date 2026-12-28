@@ -100,6 +100,8 @@ export const messages = {
   "Edition": "संस्करण",
   "Binding": "बाइंडिंग",
   "{ownerName}'s shelf": "{ownerName} की शेल्फ़",
+  "The edition is our best guess, so this copy may differ a little.": "यह संस्करण हमारा सबसे अच्छा अनुमान है, इसलिए यह प्रति थोड़ी अलग हो सकती है।",
+  "<0>Book details:</0> when a book on Shelf is missing its description, ISBN or other details, we look them up in book catalogues and, through Anthropic's Claude, on the web. We use its title, author and cover for that, and never say whose book it is.": "<0>किताबों का विवरण:</0> जब Shelf पर किसी किताब का विवरण, ISBN या दूसरी जानकारी नहीं होती, तो हम उसे किताबों के कैटलॉग में और Anthropic के Claude के ज़रिए वेब पर खोजते हैं। इसके लिए हम उसका शीर्षक, लेखक और कवर इस्तेमाल करते हैं, और कभी नहीं बताते कि किताब किसकी है।",
   "Details": "जानकारी",
   "Subjects": "विषय",
   "Request to borrow": "उधार माँगें",
