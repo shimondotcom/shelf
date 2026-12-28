@@ -56,6 +56,7 @@ const INTENTS = {
   find_book: 'they want to find, borrow or read one specific book (who has it, does anyone have it, they want it), also when they only half remember or describe it ("the book about letters from the Rebbe or something"), or add what else they remember about it',
   browse: 'they want to see which books they could borrow, without naming one',
   recommend: 'they want a suggestion of what to read, by mood, subject, length, taste or likeness to another book ("something funny", "a book about whales", "what is closest to that subject", "what should I read next"), or want to get back to books after talking about something else',
+  popular: 'they ask which books are the most popular, most borrowed or most read on Shelf, or what the most popular book is without saying where. Not this: bestsellers of one kind, country or time, or any other question about them, which is "chat"',
   bad_picks: 'they do not like the books Dewey suggested ("your recommendations are not good", "none of these")',
   wish: 'they want to be told later, when someone they know has or adds a specific book',
   my_wishes: 'they ask which books Dewey is looking out for on their behalf',

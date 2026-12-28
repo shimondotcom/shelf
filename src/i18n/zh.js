@@ -801,6 +801,7 @@ export const messages = {
   "Last updated December 24, 2026": "最后更新：2026 年 12 月 24 日",
   "Last updated December 27, 2026": "最后更新：2026 年 12 月 27 日",
   "Last updated December 28, 2026": "最后更新：2026 年 12 月 28 日",
+  "When at least two people have borrowed a book, Dewey can tell anyone on Shelf that it's one of the most borrowed: its title, its author and how many people borrowed it. He never says whose it is or who borrowed it.": "当至少两个人借过同一本书时，Dewey 可以告诉 Shelf 上的任何人它是借阅最多的书之一：书名、作者和借过的人数。他绝不会说这本书是谁的，或者谁借过。",
   "If one of your friends, or someone in your groups, connects an AI assistant such as Meta's Muse to their Shelf, the company behind it gets what they look up: the titles and authors of books they can borrow, your name if you have one of them, and whether it's free. It never gets your email address, your phone number or where you are. We keep which assistants you connected until you disconnect them.": "如果您的朋友或群组成员把 Meta 的 Muse 之类的 AI 助手连接到自己的 Shelf，提供该助手的公司会收到他们查询的内容：可以借阅的书名和作者、您的名字（如果其中有您的书），以及这本书是否可借。它绝不会收到您的电子邮箱、电话号码或所在位置。我们会保留您连接了哪些助手的记录，直到您断开连接。",
   "What Shelf is": "Shelf 是什么",
   "Shelf helps friends lend and borrow physical books. The hosted service at shelf.is is run by Ageless Industries, LLC (\"we\"). This policy explains what we store to make that work and who helps us run it.": "Shelf 帮助朋友之间互借纸质书。shelf.is 上的托管服务由 Ageless Industries, LLC（“我们”）运营。本政策说明我们为提供服务保存哪些信息，以及谁在协助我们运营。",

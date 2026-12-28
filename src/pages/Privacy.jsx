@@ -42,7 +42,7 @@ export default function Privacy() {
         </Section>
 
         <Section title={t("Who sees your information")}>
-          <p>{t("Your shelf is private to the friends and groups you connect with unless you make it public. People you lend to or borrow from see the details needed for that loan, such as your name and the book.")}</p>
+          <p>{t("Your shelf is private to the friends and groups you connect with unless you make it public. People you lend to or borrow from see the details needed for that loan, such as your name and the book.")}{" "}{t("When at least two people have borrowed a book, Dewey can tell anyone on Shelf that it's one of the most borrowed: its title, its author and how many people borrowed it. He never says whose it is or who borrowed it.")}</p>
           <p>{t("Your friends, and anyone you send a friend request to, can see your email address. When you ask for a book, its owner sees your email address, and your phone number if you added one. The owner of a book you join the waitlist for, and the admins of a group you ask to join, see your email address too. Other people in your groups see your name, never your email address or phone number.")}</p>
           <p>{t("An admin of a lending group can add their friends on Shelf to it. We tell you when that happens, and you can leave at any time.")}{" "}{t("Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.")}</p>
           <p>{t("If someone joins with your invite link and later asks to borrow a book, we may ask whether you know them. We keep your answer, and only you see it.")}</p>

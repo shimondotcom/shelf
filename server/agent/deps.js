@@ -18,6 +18,8 @@ import { explain } from './explain.js';
 import { readIdea } from './ideas.js';
 import { setWeeklyList } from './newBooks.js';
 import { converse } from './chat.js';
+import { searchBestsellers } from './popular.js';
+import { mostBorrowed } from '../shared/popular.js';
 import { pickBooks } from './recommend.js';
 import { matchBooks } from './match.js';
 import { inCatalogue, searchBeyond } from './beyond.js';
@@ -166,6 +168,10 @@ export const shelfDeps = {
   },
   pickBooks: (text, books, lang, known) => pickBooks(text, books, lang, known),
   beyond: async (user, text, talk, memory) => inCatalogue(await searchBeyond(text, { lang: user.lang, talk, memory }), (queries) => shelfDeps.lookup(queries, user)),
+
+  // The most popular books, on Shelf and beyond it (popular.js).
+  mostBorrowed: () => mostBorrowed(db),
+  bestsellers: (lang, now) => searchBestsellers(lang, now),
 
   loanHistory: (user) => loanHistory(db, user.email),
 
