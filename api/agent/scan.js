@@ -3,14 +3,15 @@
 // the daily fair-use cap on photo scans, like Dewey does. Nothing is added here: the page
 // shows what was found for review, then adds what they keep.
 // Body: { image_path } — a photo the page uploaded to covers/uploads/<auth user id>/.
-// Returns { results: [bulkLookupBooks-shaped result per book], total, unreadable_count }.
+// Returns { results: [bulkLookupBooks-shaped result per book], total, unreadable_count, shelf }.
 import { createClientFromRequest, admin } from '../../server/client.js';
 import { shelfDeps } from '../../server/agent/deps.js';
 import { identifyBooks } from '../../server/agent/vision.js';
 import { pickMatch, tidy } from '../../server/agent/conversation.js';
 
-export const maxDuration = 120;
+export const maxDuration = 300;
 const MAX_BOOKS = 25;
+const MAX_ON_SHELF = 80; // read from the spines, as in shelfPhoto.js
 
 export async function POST(request) {
   const user = await createClientFromRequest(request).auth.me();
@@ -30,7 +31,7 @@ export async function POST(request) {
     const image = { data: new Uint8Array(await data.arrayBuffer()), mediaType: data.type };
     await admin.storage.from('covers').remove([image_path]).catch(() => {});
 
-    const { books, unreadable_count, image: photo } = await identifyBooks(image);
+    const { books, unreadable_count, shelf, image: photo } = await identifyBooks(image);
     const seen = new Set();
     const unique = books.filter((b) => {
       const k = b.isbn || `${b.title}|${b.author}`.toLowerCase();
@@ -39,7 +40,7 @@ export async function POST(request) {
       return true;
     });
     const total = unique.length + unreadable_count;
-    const keep = unique.slice(0, MAX_BOOKS);
+    const keep = unique.slice(0, shelf ? MAX_ON_SHELF : MAX_BOOKS);
 
     const byIsbn = keep.filter((b) => b.isbn);
     const isbnHits = byIsbn.length ? await shelfDeps.lookupIsbn(byIsbn.map((b) => b.isbn), user) : [];
@@ -63,7 +64,7 @@ export async function POST(request) {
       const book = r.found ? r : r.query;
       r.cover_image = await shelfDeps.coverFor(user, book, total === 1 ? photo : null);
     }));
-    return Response.json({ results, total, unreadable_count });
+    return Response.json({ results, total, unreadable_count, shelf: !!shelf });
   } catch (e) {
     console.error('agent scan', e);
     return Response.json({ error: e.message }, { status: 500 });

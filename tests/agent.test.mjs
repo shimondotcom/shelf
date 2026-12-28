@@ -457,8 +457,8 @@ test('"find" and "lend": find a book, lend my books, and then the other', async 
   assert.equal(yes.replies.length, 1);
   assert.match(yes.replies[0], /\n\nWhile you wait, what's one book you'd lend\? Just text me its title\.$/);
   const lend = await handleMessage({ user, text: 'lend' }, deps);
-  assert.match(lend.replies[0].text, /front covers or backs/);
-  assert.match(lend.replies[0].image, /\/dewey\/photo-example\.jpg$/);
+  assert.match(lend.replies[0].text, /covers or barcodes showing/);
+  assert.match(lend.replies[0].image, /\/dewey\/photo-ways\.jpg$/);
   const typedHe = await handleMessage({ user, text: 'להשאיל ספרים' }, deps);
   assert.match(typedHe.replies[0].text, /הכריכה הקדמית או האחורית/);
 });

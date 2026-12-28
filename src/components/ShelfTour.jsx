@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Bell, Camera, Check, ChevronRight, Loader2 } from "lucide-react";
+import PhotoWays from "@/components/PhotoWays";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -12,32 +13,6 @@ const Frame = ({ className, children }) => (
   <div aria-hidden="true" className={cn("h-44 rounded-xl bg-secondary border border-border overflow-hidden flex items-center justify-center p-4", className)}>
     {children}
   </div>
-);
-
-const COVERS = ["bg-primary", "bg-marigold", "bg-clay", "bg-[#2E3A4B]", "bg-[#8A9A7B]", "bg-[#B98B5E]"];
-
-const BARCODE = "repeating-linear-gradient(90deg, #1c1a17 0 1px, transparent 1px 3px, #1c1a17 3px 5px, transparent 5px 6px)";
-
-const AddPicture = () => (
-  <Frame>
-    <div className="relative p-3">
-      {["top-0 start-0 border-t-2 border-s-2", "top-0 end-0 border-t-2 border-e-2", "bottom-0 start-0 border-b-2 border-s-2", "bottom-0 end-0 border-b-2 border-e-2"].map((corner) => (
-        <span key={corner} className={cn("absolute w-4 h-4 border-foreground/50", corner)} />
-      ))}
-      <div className="grid grid-cols-6 gap-2">
-        {COVERS.map((color) => (
-          <div key={color} className={cn("w-9 h-14 rounded-sm shadow-sm flex items-end justify-end p-1", color)}>
-            <span className="w-5 h-3.5 rounded-[1px] bg-white p-0.5"><span className="block w-full h-full" style={{ background: BARCODE }} /></span>
-          </div>
-        ))}
-      </div>
-      <div className="mt-3 flex justify-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-card border border-border px-3 py-1 text-xs font-medium">
-          <Check className="w-3.5 h-3.5 text-primary" /> {t("6 books found")}
-        </span>
-      </div>
-    </div>
-  </Frame>
 );
 
 const InvitePicture = () => (
@@ -87,9 +62,9 @@ const LendPicture = () => (
 
 const STEPS = [
   {
-    picture: AddPicture,
+    picture: PhotoWays,
     title: t("Add your books with one photo"),
-    text: t("Lay up to 10 books flat and photograph the front covers or the backs. Shelf fills in the rest. You can also text the photo to Dewey, our librarian, on WhatsApp."),
+    text: t("Photograph the covers, the barcodes on the backs, or a whole shelf with the spines showing. Shelf fills in the rest. You can also text the photo to Dewey, our librarian, on WhatsApp."),
   },
   {
     picture: InvitePicture,

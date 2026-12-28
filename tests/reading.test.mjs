@@ -225,7 +225,7 @@ test('hello after hours away: how he can help, not what they last talked about',
   assert.match(await c.say('hi'), /what page of Dune/);
   later(3);
   await c.say('hi');
-  assert.match((await c.say('share one')).text, /^Lay up to 10 books/);
+  assert.match((await c.say('share one')).text, /^Send me a photo of your books/);
 });
 
 test('answering the opening question in words', async () => {
