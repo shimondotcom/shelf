@@ -22,6 +22,8 @@ export const forgetGuess = (book) => (book.needs_isbn
 
 const empty = (v) => v == null || (typeof v === 'string' ? !v.trim() : Array.isArray(v) ? !v.length : v === 0);
 const NOT_PAPER = /audio|cassette|\bcd\b|mp3|e-?book|kindle|digital/i;
+// "The Hirsch Pirkei Avos" is also "Pirke Avot: Chapters of the Fathers: The Hirsch Pirkei Avos".
+const sameBook = (a, b) => titlesAgree(a, b) || titlesAgree(a, String(b || '').replace(/:/g, ' '));
 const words = (s) => String(s || '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
 // The one of these records that surely is this book, or null.
@@ -89,7 +91,7 @@ export async function findDetails(book, { byIsbn, find, search, isBlank = async 
   if (own) {
     const r = tidy(await byIsbn(book.isbn));
     // They may have put right a title the catalogue has wrong; then its record isn't about this book.
-    if (r && titlesAgree(book.title, r.title)) await take(r);
+    if (r && sameBook(book.title, r.title)) await take(r);
   }
   const look = async (as) => {
     const records = (await find(`${as.title} ${as.author || ''}`.trim())).map(tidy);
@@ -111,7 +113,7 @@ export async function findDetails(book, { byIsbn, find, search, isBlank = async 
     if (web) {
       if (missing('isbn') && web.isbn13) {
         const r = tidy(await byIsbn(web.isbn13).catch(() => null));
-        if (r && !titlesAgree(web.title || book.title, r.title) && !titlesAgree(book.title, r.title)) web.isbn13 = '';
+        if (r && !sameBook(web.title || book.title, r.title) && !sameBook(book.title, r.title)) web.isbn13 = '';
         else if (r) await take(r);
       }
       // The catalogue may know it by the name on its cover.

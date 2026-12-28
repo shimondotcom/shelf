@@ -89,3 +89,9 @@ test('the real ISBN replaces a guessed edition', () => {
   assert.deepEqual(forgetGuess({ needs_isbn: true, ...filled }), { isbn: null, pages: null });
   assert.deepEqual(forgetGuess({ needs_isbn: false, ...filled }), {});
 });
+
+test("the catalogue's title may have the book's own name after a colon", async () => {
+  const web = { same_book: true, title: 'The Hirsch Pirkei Avos', author: 'Samson Raphael Hirsch', isbn: ISBN, description: 'Why.' };
+  const isbns = { [ISBN]: record({ title: 'Pirke Avot: Chapters of the Fathers : The Hirsch Pirkei Avos' }) };
+  assert.equal((await findDetails({ title: 'The Hirsch Pirkei Avos', author: 'Rav Hirsch' }, sources({ web, isbns }))).isbn, ISBN);
+});

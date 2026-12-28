@@ -69,19 +69,23 @@ async function openLibraryByIsbn(isbn) {
     isbn13: ids.isbn_13?.[0] || (isbn.length === 13 ? isbn : "")
   };
 }
-async function searchBooks(apiKey, query, size = 5) {
-  if (!apiKey) return openLibrarySearch(query, size);
-  const search = () => fetch(`https://api2.isbndb.com/books/${encodeURIComponent(query)}?page=1&pageSize=${size}`, {
+async function askIsbndb(apiKey, path) {
+  const ask = () => fetch(`https://api2.isbndb.com/${path}`, {
     headers: { "Authorization": apiKey, "Content-Type": "application/json" },
     signal: AbortSignal.timeout(1e4)
   });
-  let res = await search();
+  let res = await ask();
   for (let i = 1; res.status === 429 && i <= 4; i++) {
     await new Promise((r) => {
       setTimeout(r, i * 1e3 + Math.random() * 1500);
     });
-    res = await search();
+    res = await ask();
   }
+  return res;
+}
+async function searchBooks(apiKey, query, size = 5) {
+  if (!apiKey) return openLibrarySearch(query, size);
+  const res = await askIsbndb(apiKey, `books/${encodeURIComponent(query)}?page=1&pageSize=${size}`);
   if (res.status === 429) return openLibrarySearch(query, size).catch(() => []);
   if (!res.ok) return [];
   const data = await res.json();
@@ -89,9 +93,7 @@ async function searchBooks(apiKey, query, size = 5) {
 }
 async function bookByIsbn(apiKey, isbn) {
   if (!apiKey) return openLibraryByIsbn(isbn);
-  const res = await fetch(`https://api2.isbndb.com/book/${isbn}`, {
-    headers: { "Authorization": apiKey, "Content-Type": "application/json" }
-  });
+  const res = await askIsbndb(apiKey, `book/${isbn}`);
   const book = res.ok ? (await res.json()).book : null;
   if (book) return book;
   const other = await openLibraryByIsbn(isbn).catch((e) => {

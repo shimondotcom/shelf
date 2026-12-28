@@ -94,19 +94,24 @@ async function openLibraryByIsbn(isbn: string) {
   };
 }
 
+// Only a few requests a second are allowed, and a photo of a shelf has many books.
+async function askIsbndb(apiKey: string, path: string) {
+  const ask = () => fetch(`https://api2.isbndb.com/${path}`, {
+    headers: { 'Authorization': apiKey, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
+  });
+  let res = await ask();
+  for (let i = 1; res.status === 429 && i <= 4; i++) {
+    await new Promise((r) => { setTimeout(r, i * 1000 + Math.random() * 1500); });
+    res = await ask();
+  }
+  return res;
+}
+
 // Search by "title author". Returns up to `size` raw records; [] when nothing matched.
 // Throws only when ISBNdb itself fails, so callers can report the error.
 export async function searchBooks(apiKey: string | undefined, query: string, size = 5) {
   if (!apiKey) return openLibrarySearch(query, size);
-  const search = () => fetch(`https://api2.isbndb.com/books/${encodeURIComponent(query)}?page=1&pageSize=${size}`, {
-    headers: { 'Authorization': apiKey, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
-  });
-  let res = await search();
-  // Only a few requests a second are allowed, and a photo of a shelf has many books.
-  for (let i = 1; res.status === 429 && i <= 4; i++) {
-    await new Promise((r) => { setTimeout(r, i * 1000 + Math.random() * 1500); });
-    res = await search();
-  }
+  const res = await askIsbndb(apiKey, `books/${encodeURIComponent(query)}?page=1&pageSize=${size}`);
   if (res.status === 429) return openLibrarySearch(query, size).catch(() => []);
   if (!res.ok) return [];
   const data = await res.json();
@@ -116,9 +121,7 @@ export async function searchBooks(apiKey: string | undefined, query: string, siz
 // Exact lookup by ISBN. Returns a raw record, or null when not found.
 export async function bookByIsbn(apiKey: string | undefined, isbn: string) {
   if (!apiKey) return openLibraryByIsbn(isbn);
-  const res = await fetch(`https://api2.isbndb.com/book/${isbn}`, {
-    headers: { 'Authorization': apiKey, 'Content-Type': 'application/json' },
-  });
+  const res = await askIsbndb(apiKey, `book/${isbn}`);
   const book = res.ok ? (await res.json()).book : null;
   if (book) return book;
   const other = await openLibraryByIsbn(isbn).catch((e) => { console.error('open library', e.message); return null; });
