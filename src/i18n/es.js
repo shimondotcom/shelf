@@ -199,7 +199,7 @@ export const messages = {
   "Borrow from people you know": "Pide prestado a gente que conoces",
   "Browse shows the books your friends and groups have. Found one you like? Send a request, and the owner gets a message.": "Explorar muestra los libros de tus amigos y grupos. ¿Te gustó uno? Envía una solicitud y el dueño recibirá un mensaje.",
   "Lend and get your books back": "Presta y recupera tus libros",
-  "Requests for your books wait on My shelf. Say yes and Shelf keeps track of who has the book and reminds them when it's due.": "Las solicitudes de tus libros te esperan en Mi estante. Di que sí y Shelf anota quién tiene el libro y le recuerda cuándo devolverlo.",
+  "Requests for your books wait in Lending. Say yes and Shelf keeps track of who has the book and reminds them when it's due.": "Las solicitudes de tus libros te esperan en Préstamos. Di que sí y Shelf anota quién tiene el libro y le recuerda cuándo devolverlo.",
   "How Shelf works · {step} of {count}": "Cómo funciona Shelf · {step} de {count}",
   "See books to borrow": "Ver libros para pedir",
   "Add my first books": "Agregar mis primeros libros",

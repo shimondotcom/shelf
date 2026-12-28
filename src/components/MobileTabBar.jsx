@@ -23,7 +23,7 @@ export default function MobileTabBar() {
         <ul className="grid grid-cols-5">
           {NAV_ITEMS.map(({ to, label, icon: Icon, match, badge }) => {
             const active = match(pathname, tab);
-            const { count = 0, urgent, dot, label: spoken } = badge === "lending" ? lendingBadge(badges, label) : {};
+            const { count = 0, urgent, label: spoken } = badge === "lending" ? lendingBadge(badges, label) : {};
             return (
               <li key={to}>
                 <Link
@@ -42,7 +42,6 @@ export default function MobileTabBar() {
                         {count > 9 ? "9+" : count}
                       </span>
                     )}
-                    {dot && <span className="absolute top-0.5 end-2 w-2 h-2 rounded-full bg-clay ring-2 ring-card" aria-hidden="true" />}
                     {/* no friends yet: a nudge to add the first one */}
                     {to === "/friends" && badges.friends === 0 && (
                       <span className="absolute top-0.5 end-2 w-2 h-2 rounded-full bg-red-500 ring-2 ring-card" aria-hidden="true" />

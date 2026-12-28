@@ -62,7 +62,7 @@ export default function AppSidebar() {
             count={lending.count}
             urgent={lending.urgent}
             spoken={lending.label}
-            dot={lending.dot || (to === "/friends" && badges.friends === 0)}
+            dot={to === "/friends" && badges.friends === 0}
           />
           );
         })}
