@@ -842,10 +842,11 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const recent = since < 24 * HOUR ? state.last_added.books : null;
   const fresh = since < HOUR && !state.last_added.later ? recent : null; // he has just said so
   if (recent && deps.doTask && !images.length && !deposit && !onTask && !onReading && !doing && (!command || ['remove', 'undo'].includes(command.type))) {
-    const back = fresh && readTakeBack(said);
-    if (back && (!state.pending?.length || back.clear)) {
+    const back = readTakeBack(said);
+    // Later that day "undo" can be about anything, but "remove both" can't.
+    if (back && (fresh || (command?.type === 'remove' && !back.one)) && (!state.pending?.length || back.clear)) {
       command = null;
-      doing = () => takeBack(user, back, deps, state, fresh);
+      doing = () => takeBack(user, back, deps, state, recent);
     }
   }
   state.last_added = recent && !images.length ? { ...state.last_added, later: true } : null;
@@ -859,8 +860,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       command = null;
       doing = () => startTask(user, { kind: 'remove', title: name, recent }, deps, state);
     }
-    // "Remove the Harari one": neither a title nor a friend, right after adding books.
-    else if (fresh && deps.classify && !friends.some((f) => sameName(name, f))) unclearRemove = command;
+    // "Remove the Harari one": neither a title nor a friend, the day they added books.
+    else if (recent && deps.classify && !friends.some((f) => sameName(name, f))) unclearRemove = command;
   }
 
   // A book they're looking for: "anyone have Piranesi?", or a voice note saying so.
@@ -886,7 +887,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const understand = async (words, first = '') => { // first: what they really wrote, when words restates an earlier message
     const again = !!first;
     understood = true;
-    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : lendTitle && !again ? LEND_ASK : '', talkSoFar(state, deps.now?.().getTime()), again ? null : quoted, !!lastRead?.checkin, fresh?.length || 0).catch((e) => { console.error('agent classify', e.message); return null; });
+    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : lendTitle && !again ? LEND_ASK : '', talkSoFar(state, deps.now?.().getTime()), again ? null : quoted, !!lastRead?.checkin, recent?.length || 0).catch((e) => { console.error('agent classify', e.message); return null; });
     // Said in a way age.js doesn't know.
     if (c?.intent === 'underage') {
       if (!known && LANGS.includes(c.written_in) && !detectLang(words)) lang = state.lang = user.lang = c.written_in;

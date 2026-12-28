@@ -135,7 +135,7 @@ It answers Dewey, who had just asked: "${asked}" ${asked === LEND_ASK ? 'A title
 `}${checkin ? `
 It probably answers Dewey's daily check-in: "Did you read today? If so, tell me your page." Not having read today is "no_reading", even when it begins with "no"; not wanting to be asked is "stop_nudge". A title on its own is the book they are reading.
 ` : ''}${added ? `
-Dewey had just added ${added === 1 ? 'a book' : `${added} books`} of theirs to their shelf, from a photo or a title they sent, and listed ${added === 1 ? 'it' : 'them'} by title.
+Dewey recently added ${added === 1 ? 'a book' : `${added} books`} of theirs to their shelf, from a photo or a title they sent, and listed ${added === 1 ? 'it' : 'them'} by title.
 ` : ''}${talk.length ? `
 The conversation just before it (his answers in brackets are only described):
 ${transcript(talk, 'Dewey')}
