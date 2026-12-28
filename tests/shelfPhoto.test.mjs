@@ -165,6 +165,9 @@ test('a row is cut into overlapping pieces, and a book in both is counted once',
   assert.equal(pieces([]).length, 3); // no idea where: the whole photo
   const b = (...t) => t.map((title) => ({ title }));
   assert.deepEqual(join(b('Dune', 'Emma'), b('Emma', 'Dracula')).map((x) => x.title), ['Dune', 'Emma', 'Dracula']);
+  const by = (...t) => t.map((title) => ({ title, author: 'מאיר שלו' }));
+  assert.equal(join(by('כימים אחדים'), by('ימים אחרים')).length, 1); // cut off or misread at the edge
+  assert.equal(join(by('משנה ברורה, חלק א'), by('משנה ברורה, חלק ב')).length, 2);
   assert.deepEqual(join(b('Emma', 'Dune'), b('Dune Messiah')).map((x) => x.title), ['Emma', 'Dune', 'Dune Messiah']);
 });
 

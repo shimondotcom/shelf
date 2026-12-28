@@ -1,7 +1,9 @@
 // Reads the spines on a photo of a whole shelf (Shimon, December 2026: people have many books and
 // don't want to take them all out). vision.js has seen that it's a shelf and where its rows are.
 // Spine text is small, so each row is cut into pieces of a few books, and the pieces are read
-// side by side, enlarged, from the full-resolution photo.
+// side by side, enlarged, from the full-resolution photo. Each piece is also shown turned to both
+// sides: English spines read downwards and Hebrew ones upwards, and without that he misread and
+// skipped Hebrew titles (checked December 2026).
 import sharp from 'sharp';
 import { invokeLLM } from '../llm.js';
 
@@ -58,7 +60,7 @@ export function pieces(rows) {
     for (let i = 0; i < n; i++) {
       const a = Math.max(from, from + i * size - (i ? size * OVERLAP : 0));
       const z = Math.min(to, from + (i + 1) * size + (i < n - 1 ? size * OVERLAP : 0));
-      cuts.push({ row, box: stack ? [l, a, r, z] : [a, t, z, b] });
+      cuts.push({ row, stack: !!stack, box: stack ? [l, a, r, z] : [a, t, z, b] });
     }
   }
   return cuts;
@@ -98,19 +100,19 @@ export function join(a, b) {
 
 // jpeg: the full-resolution photo -> { books, unreadable_count, more }. more: there were more
 // rows than he reads at once. Books he'd be guessing at count as unreadable.
-export async function readSpines(jpeg, rows, { llm = invokeLLM, turn = process.env.TURN } = {}) {
+export async function readSpines(jpeg, rows, { llm = invokeLLM } = {}) {
   const { width: W, height: H } = await sharp(jpeg).metadata();
   const all = pieces(rows);
   const cuts = all.slice(0, MOST_PIECES);
-  const seen = await Promise.all(cuts.map(async ({ box: [l, t, r, b] }) => {
+  const seen = await Promise.all(cuts.map(async ({ box: [l, t, r, b], stack }) => {
     const region = { left: Math.floor(l * W), top: Math.floor(t * H) };
     region.width = Math.max(1, Math.min(W - region.left, Math.round((r - l) * W)));
     region.height = Math.max(1, Math.min(H - region.top, Math.round((b - t) * H)));
     // Enlarging helps with small print, up to a point.
     const side = Math.min(LONG_SIDE, 3 * Math.max(region.width, region.height));
     const data = await sharp(jpeg).extract(region).resize(side, side, { fit: 'inside', kernel: 'lanczos3' }).jpeg({ quality: 90 }).toBuffer();
-    const extra = turn ? await Promise.all([90, 270].map((d) => sharp(data).rotate(d).jpeg({ quality: 90 }).toBuffer())) : [];
-    return llm({ prompt: turn ? PROMPT + TURNED : PROMPT, images: [data, ...extra].map((x) => ({ data: x, mediaType: 'image/jpeg' })), response_json_schema: SCHEMA })
+    const turned = !stack ? await Promise.all([90, 270].map((d) => sharp(data).rotate(d).jpeg({ quality: 90 }).toBuffer())) : [];
+    return llm({ prompt: stack ? PROMPT : PROMPT + TURNED, images: [data, ...turned].map((x) => ({ data: x, mediaType: 'image/jpeg' })), response_json_schema: SCHEMA })
       .catch((e) => { console.error('agent spines', e.message); return null; });
   }));
   if (seen.every((s) => !s)) throw new Error('no piece of the shelf could be read');
