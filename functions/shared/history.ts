@@ -108,6 +108,16 @@ export async function rateBook(entities, viewerEmail, loanId, rating) {
   return { book_rating: rating };
 }
 
+// The two people in a returned loan, or null when there aren't two.
+export async function sidesOf(entities, loan) {
+  const library = loan?.library_id ? await entities.Library.get(loan.library_id).catch(() => null) : null;
+  if (!library || !returned(loan)) return null;
+  const borrower = { email: loan.borrower_email, name: loan.borrower_name || "" };
+  const lender = { email: library.owner_email, name: library.owner_name || "" };
+  if (!normEmail(borrower.email) || !normEmail(lender.email) || normEmail(borrower.email) === normEmail(lender.email)) return null;
+  return { borrower, lender };
+}
+
 // The returned loan a review is about, with both sides' details, or null unless `reviewerEmail`
 // was the other side of it. A review always hangs off a real loan, so nobody can rate a
 // stranger or count twice. The "book returned" notification knows the book and the borrower
@@ -123,11 +133,9 @@ export async function loanForReview(entities, reviewerEmail, { about, loanId, bo
       .filter((h) => returned(h) && normEmail(h.borrower_email) === normEmail(borrowerEmail))
       .sort((a, b) => day(b).localeCompare(day(a)));
   }
-  const library = loan?.library_id ? await entities.Library.get(loan.library_id).catch(() => null) : null;
-  if (!library || !returned(loan)) return null;
-  const borrower = { email: loan.borrower_email, name: loan.borrower_name || "" };
-  const lender = { email: library.owner_email, name: library.owner_name || "" };
-  if (normEmail(borrower.email) === normEmail(lender.email)) return null;
+  const sides = await sidesOf(entities, loan);
+  if (!sides) return null;
+  const { borrower, lender } = sides;
   const [reviewer, reviewee] = about === "lender" ? [borrower, lender] : [lender, borrower];
   return me && normEmail(reviewer.email) === me ? { loan, reviewer, reviewee } : null;
 }

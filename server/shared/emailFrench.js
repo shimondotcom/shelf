@@ -358,7 +358,11 @@ const messages = {
   "One shelf for both of you?": "Une \xE9tag\xE8re pour vous deux ?",
   "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "Vous verriez tous les deux l'ensemble de vos livres, et chacun pourrait en ajouter, en pr\xEAter et en retirer. Les amis et les groupes de {name} verraient aussi vos livres, votre nom et votre quartier. Les livres masqu\xE9s, la page o\xF9 vous en \xEAtes et vos conversations avec Dewey restent priv\xE9s.",
   "You can stop at any time, and each of you keeps the books you added.": "Vous pouvez arr\xEAter \xE0 tout moment, et chacun garde les livres qu'il a ajout\xE9s.",
-  "Answer on My shelf": "R\xE9pondre sur Mon \xE9tag\xE8re"
+  "Answer on My shelf": "R\xE9pondre sur Mon \xE9tag\xE8re",
+  "How many stars would you give {name}?": "Combien d'\xE9toiles donnez-vous \xE0 {name} ?",
+  "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "{name} a rendu votre livre {title}. Vous pouvez noter {name} de 1 \xE0 5 \xE9toiles sur votre page Pr\xEAts, sous Anciens pr\xEAts.",
+  "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "Vous avez rendu {title} \xE0 {name}. Vous pouvez noter {name} de 1 \xE0 5 \xE9toiles sur votre page Pr\xEAts, sous Anciens pr\xEAts.",
+  "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} verra votre note. Nous ne vous poserons plus la question pour ce pr\xEAt."
 };
 export {
   messages

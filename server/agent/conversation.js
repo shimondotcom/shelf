@@ -54,6 +54,7 @@ import { NO, TASKS, takeBack, startTask, readTask, answerTask, canRedate, redate
 import { readTakeBack } from './takeBack.js';
 import { distance } from './spines.js';
 import { answerShelf, changeAdded, handleShelfPhoto, shelfAfter, shelfAnswer, waitingShelf } from './shelfPhoto.js';
+import { answerRate, readRate } from './rate.js';
 import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, isSpot, nothingToHandOver, readHand, remindPickup, saysAll, spotPhoto, startHandover, wantsSpot } from './handover.js';
 import { answerKnow, handleKnowButton, knowButton, readKnow } from './know.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
@@ -776,6 +777,18 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     await deps.saveState(who, { ...r.state, updated_at: new Date().toISOString() });
     if (deps.record) await deps.record(user, { kind: r.kind, text: said, voice: !!audio, replies: r.replies });
     return { replies: r.replies };
+  }
+  // Stars for whoever they lent to or borrowed from (rate.js).
+  if (state.rate && deps.rate) {
+    const stars = images.length || payload ? null : readRate(said, state, now(deps));
+    if (stars) {
+      const user = { ...who, lang: spoke };
+      const r = await answerRate(user, stars, deps, state);
+      await deps.saveState(who, { ...r.state, updated_at: new Date().toISOString() });
+      if (deps.record) await deps.record(user, { kind: r.kind, text: written, voice: !!audio, replies: r.replies });
+      return { replies: r.replies };
+    }
+    if (!reaction(said)) state.rate = { ...state.rate, last: false };
   }
   // Their answer to the list of books on a photo of their shelf (shelfPhoto.js).
   if ((state.shelf || state.last_added?.shelf) && !images.length && !payload) {

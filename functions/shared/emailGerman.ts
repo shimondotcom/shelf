@@ -373,4 +373,8 @@ export const messages = {
   "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "Ihr würdet beide alle eure Bücher sehen, und jeder von euch könnte welche hinzufügen, verleihen und entfernen. Freunde und Gruppen von {name} würden auch deine Bücher, deinen Namen und deine Gegend sehen. Verborgene Bücher, die Seite, auf der du bist, und deine Chats mit Dewey bleiben privat.",
   "You can stop at any time, and each of you keeps the books you added.": "Ihr könnt jederzeit aufhören, und jeder behält die Bücher, die er hinzugefügt hat.",
   "Answer on My shelf": "Bei Mein Regal antworten",
+  "How many stars would you give {name}?": "Wie viele Sterne gibst du {name}?",
+  "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "{name} hat dein Buch {title} zurückgegeben. Auf deiner Seite „Ausleihen“ kannst du {name} unter „Frühere Ausleihen“ mit 1 bis 5 Sternen bewerten.",
+  "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "Du hast {title} an {name} zurückgegeben. Auf deiner Seite „Ausleihen“ kannst du {name} unter „Frühere Ausleihen“ mit 1 bis 5 Sternen bewerten.",
+  "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} sieht deine Bewertung. Wir fragen zu dieser Ausleihe nicht noch einmal.",
 };

@@ -358,7 +358,11 @@ const messages = {
   "One shelf for both of you?": "\u4F60\u4EEC\u4FE9\u5171\u7528\u4E00\u4E2A\u4E66\u67B6\uFF1F",
   "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "\u4F60\u4EEC\u4FE9\u90FD\u80FD\u770B\u5230\u6240\u6709\u7684\u4E66\uFF0C\u4E5F\u90FD\u53EF\u4EE5\u6DFB\u52A0\u3001\u501F\u51FA\u548C\u79FB\u9664\u3002{name} \u7684\u597D\u53CB\u548C\u7FA4\u7EC4\u4E5F\u4F1A\u770B\u5230\u4F60\u7684\u4E66\u3001\u4F60\u7684\u540D\u5B57\u548C\u4F60\u6240\u5728\u7684\u533A\u57DF\u3002\u9690\u85CF\u7684\u4E66\u3001\u4F60\u8BFB\u5230\u54EA\u4E00\u9875\u4EE5\u53CA\u4F60\u548C Dewey \u7684\u804A\u5929\u4ECD\u7136\u662F\u79C1\u5BC6\u7684\u3002",
   "You can stop at any time, and each of you keeps the books you added.": "\u4F60\u4EEC\u53EF\u4EE5\u968F\u65F6\u505C\u6B62\uFF0C\u5404\u81EA\u4FDD\u7559\u81EA\u5DF1\u6DFB\u52A0\u7684\u4E66\u3002",
-  "Answer on My shelf": "\u5728\u201C\u6211\u7684\u4E66\u67B6\u201D\u56DE\u590D"
+  "Answer on My shelf": "\u5728\u201C\u6211\u7684\u4E66\u67B6\u201D\u56DE\u590D",
+  "How many stars would you give {name}?": "\u4F60\u7ED9 {name} \u6253\u51E0\u9897\u661F\uFF1F",
+  "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "{name} \u628A\u4F60\u7684\u300A{title}\u300B\u8FD8\u56DE\u6765\u4E86\u3002\u4F60\u53EF\u4EE5\u5728\u201C\u501F\u9605\u201D\u9875\u9762\u7684\u201C\u4EE5\u5F80\u7684\u501F\u9605\u201D\u91CC\u7ED9 {name} \u6253 1 \u5230 5 \u661F\u3002",
+  "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "\u4F60\u628A\u300A{title}\u300B\u8FD8\u7ED9\u4E86 {name}\u3002\u4F60\u53EF\u4EE5\u5728\u201C\u501F\u9605\u201D\u9875\u9762\u7684\u201C\u4EE5\u5F80\u7684\u501F\u9605\u201D\u91CC\u7ED9 {name} \u6253 1 \u5230 5 \u661F\u3002",
+  "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} \u4F1A\u770B\u5230\u4F60\u7684\u8BC4\u5206\u3002\u5173\u4E8E\u8FD9\u6B21\u501F\u9605\uFF0C\u6211\u4EEC\u4E0D\u4F1A\u518D\u95EE\u3002"
 };
 export {
   messages

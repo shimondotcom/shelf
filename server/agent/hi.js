@@ -651,4 +651,9 @@ export const HI = {
   "✓ You and {name} share one shelf now. Whatever either of you adds is on it.": "✓ अब आपकी और {name} की एक साझा शेल्फ़ है। दोनों में से कोई भी जो जोड़े, वह इसी पर रहेगा।",
   "That didn't work, because one of you already shares a shelf with someone else.": "यह नहीं हो पाया, क्योंकि आप में से एक की पहले से किसी और के साथ साझा शेल्फ़ है।",
   "OK, your shelves stay separate.": "ठीक है, आपकी शेल्फ़ अलग-अलग रहेंगी।",
+  "How many stars would you give {name} as a borrower? Reply with a number from 1 to 5. {name} will see your rating.": "किताब उधार लेने और लौटाने के लिए आप {name} को कितने सितारे देंगे? 1 से 5 तक की संख्या में जवाब दें। {name} को आपकी रेटिंग दिखेगी।",
+  "How many stars would you give {name} as a lender? Reply with a number from 1 to 5. {name} will see your rating.": "किताब उधार देने के लिए आप {name} को कितने सितारे देंगे? 1 से 5 तक की संख्या में जवाब दें। {name} को आपकी रेटिंग दिखेगी।",
+  "{name} returned your book {title}.": "{name} ने आपकी किताब {title} लौटा दी।",
+  "You returned {title} to {name}.": "आपने {title} {name} को लौटा दी।",
+  "✓ Saved: {rating} out of 5 for {name}. Thank you!": "✓ दर्ज हो गया: {name} को 5 में से {rating}। धन्यवाद!",
 };

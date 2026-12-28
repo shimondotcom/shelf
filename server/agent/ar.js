@@ -651,4 +651,9 @@ export const AR = {
   "✓ You and {name} share one shelf now. Whatever either of you adds is on it.": "✓ لديك الآن رف واحد مشترك مع {name}. كل ما يضيفه أي منكما يظهر عليه.",
   "That didn't work, because one of you already shares a shelf with someone else.": "لم ينجح ذلك، لأن أحدكما لديه رف مشترك مع شخص آخر.",
   "OK, your shelves stay separate.": "حسنًا، يبقى رف كل منكما منفصلًا.",
+  "How many stars would you give {name} as a borrower? Reply with a number from 1 to 5. {name} will see your rating.": "كم نجمة تعطي {name} على استعارة الكتاب؟ أجب برقم من 1 إلى 5. سيظهر تقييمك لـ{name}.",
+  "How many stars would you give {name} as a lender? Reply with a number from 1 to 5. {name} will see your rating.": "كم نجمة تعطي {name} على إعارة الكتاب؟ أجب برقم من 1 إلى 5. سيظهر تقييمك لـ{name}.",
+  "{name} returned your book {title}.": "عاد كتابك {title} من {name}.",
+  "You returned {title} to {name}.": "أعدت {title} إلى {name}.",
+  "✓ Saved: {rating} out of 5 for {name}. Thank you!": "✓ حفظت التقييم: {rating} من 5 لـ{name}. شكرًا!",
 };

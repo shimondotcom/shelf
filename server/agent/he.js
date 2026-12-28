@@ -651,4 +651,9 @@ export const HE = {
   "✓ You and {name} share one shelf now. Whatever either of you adds is on it.": "✓ מעכשיו יש לכם ול{name} מדף אחד משותף. כל ספר שאחד מכם מוסיף נמצא עליו.",
   "That didn't work, because one of you already shares a shelf with someone else.": "זה לא הצליח, כי לאחד מכם כבר יש מדף משותף עם מישהו אחר.",
   "OK, your shelves stay separate.": "בסדר, המדפים שלכם נשארים נפרדים.",
+  "How many stars would you give {name} as a borrower? Reply with a number from 1 to 5. {name} will see your rating.": "כמה כוכבים מגיעים ל{name} על ההשאלה? השיבו במספר מ-1 עד 5. הדירוג יהיה גלוי ל{name}.",
+  "How many stars would you give {name} as a lender? Reply with a number from 1 to 5. {name} will see your rating.": "כמה כוכבים מגיעים ל{name} על ההשאלה? השיבו במספר מ-1 עד 5. הדירוג יהיה גלוי ל{name}.",
+  "{name} returned your book {title}.": "הספר שלכם {title} חזר מ{name}.",
+  "You returned {title} to {name}.": "החזרתם את {title} ל{name}.",
+  "✓ Saved: {rating} out of 5 for {name}. Thank you!": "✓ שמרתי: {rating} מתוך 5 ל{name}. תודה!",
 };

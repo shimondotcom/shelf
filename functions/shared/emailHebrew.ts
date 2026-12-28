@@ -391,4 +391,8 @@ export const messages = {
   "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "שניכם תראו את כל הספרים, וכל אחד מכם יוכל להוסיף, להשאיל ולהסיר אותם. החברים והקבוצות של {name} יראו גם את הספרים שלכם, את השם ואת האזור שלכם. ספרים מוסתרים, העמוד שבו אתם נמצאים והשיחות שלכם עם דיואי נשארים פרטיים.",
   "You can stop at any time, and each of you keeps the books you added.": "אפשר להפסיק בכל רגע, וכל אחד שומר את הספרים שהוסיף.",
   "Answer on My shelf": "לענות ב\"המדף שלי\"",
+  "How many stars would you give {name}?": "כמה כוכבים מגיעים ל{name}?",
+  "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "הספר שלכם {title} חזר מ{name}. אפשר לתת ל{name} דירוג של 1 עד 5 כוכבים בעמוד \"בהשאלה\", תחת \"השאלות קודמות\".",
+  "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "החזרתם את {title} ל{name}. אפשר לתת ל{name} דירוג של 1 עד 5 כוכבים בעמוד \"בהשאלה\", תחת \"השאלות קודמות\".",
+  "{name} will see your rating. This is the only time we'll ask about this loan.": "הדירוג יהיה גלוי ל{name}. לא נשאל שוב על ההשאלה הזאת.",
 };
