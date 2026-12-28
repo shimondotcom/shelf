@@ -6,6 +6,7 @@
 //     thing he said, so a "no" is about it. told: he has asked about this one.
 import { cleanAuthor, titlesAgree } from './conversation.js';
 import { say } from './lang.js';
+import { differ } from './shelfPhoto.js';
 
 const HOUR = 3600000;
 const WAITS = 30 * 24 * HOUR;
@@ -42,7 +43,7 @@ function shown(seen, ask, books, at) {
   const [guess] = seen.books;
   const read = guess && !/^ISBN [\dX]{10,13}$/.test(guess.title || '') ? guess.title : '';
   const surname = (a) => cleanAuthor(a).toLowerCase().split(' ').pop();
-  const same = read ? books.filter((b) => titlesAgree(read, b.title)) : [];
+  const same = read ? books.filter((b) => titlesAgree(read, b.title) && !differ(guess, b)) : [];
   const hit = same.find((b) => surname(guess.author || '') && surname(guess.author || '') === surname(b.author || '')) || same[0];
   if (hit) return hit;
   // Right after he asked about one book: a cover he can't read, or whose title the catalogue has in other letters.

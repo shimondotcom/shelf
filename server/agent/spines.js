@@ -68,7 +68,7 @@ export function pieces(rows) {
 
 const plain = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 // The same spine read twice: the same title, or one a longer version of the other.
-function same(a, b) {
+export function same(a, b) {
   const [x, y] = [plain(a.title), plain(b.title)].sort((m, n) => m.length - n.length);
   return !!x && (x === y || (x.split(' ').length >= 3 && y.startsWith(`${x} `)) || (!!plain(a.author) && plain(a.author) === plain(b.author) && slip(x, y)));
 }

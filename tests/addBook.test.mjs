@@ -37,7 +37,7 @@ function chat({ intents = {}, theirs = ['Shared'], lang = 'en', asked = true } =
 
 test('a title on its own is added, once, with one tip', async () => {
   const c = chat();
-  assert.match(await c.say('Dune'), /^✓ Added Dune\.[^]*You have 1 book on your shelf\.\n\nGot more\? Send me one photo of up to 10, covers or backs\.$/);
+  assert.match(await c.say('Dune'), /^✓ Added Dune\.[^]*You have 1 book on your shelf\.\n\nGot more\? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines \(in beta\)\.$/);
   assert.equal(c.shelf[0].author, 'Frank Herbert');
   assert.equal(c.seen[0], LEND_ASK);
   // The next title counts too, without the tip again.
@@ -114,7 +114,7 @@ test('"add Dune to my shelf" works any time, and without a title he says how', a
   const r = await c.say('add Dune to my shelf');
   assert.match(r, /^✓ Added Dune\./);
   assert.doesNotMatch(r, /Got more/);
-  assert.match((await c.say('i want to add my books')).text, /^Lay up to 10 books flat/);
+  assert.match((await c.say('i want to add my books')).text, /^Send me a photo of your books/);
 });
 
 test('a title in another language keeps the language of the chat', async () => {

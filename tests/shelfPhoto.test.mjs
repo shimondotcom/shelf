@@ -231,3 +231,33 @@ test('the photo reader hands a shelf over to the spine reader, and guesses count
   assert.deepEqual(r.books.map((b) => b.title), ['Emma']);
   assert.equal(r.unreadable_count, 2);
 });
+
+test('overlapping photos: a repeat is left out even when it is read a little differently, and he says so', async () => {
+  const c = setup(shelfOf([spine('Chaos and Nonlinear Psychology'), spine('Middlemarch')]), shelfOf([spine('Chaos and Nonlinar Psychology'), spine('Emma')]));
+  c.deps.lookup = async (qs) => qs.map(() => ({ found: false }));
+  await c.photo();
+  assert.match((await c.photo())[0], /I found 1 book on your shelf:\n\n3\. Emma, A\. Writer\n\n1 book showed up twice, so I listed it once\./);
+});
+
+test('a photo sent after the first books were added skips those', async () => {
+  const c = setup(shelfOf([spine('3000 Years of Love', 'Loye'), spine('Emma')]), shelfOf([spine('3000 Years of Love', 'Loye'), spine('Dracula')]));
+  c.deps.lookup = async (qs) => qs.map((q) => (/Years/.test(q.title) ? { found: true, title: '3,000 Years of Love', author: 'David Loye', isbn13: '1', matches: [] } : { found: false }));
+  await c.photo();
+  await c.say('yes');
+  assert.match((await c.photo())[0], /I found 1 book[^]*Dracula[^]*Skipped 1 already on your shelf/);
+});
+
+test('another volume of a set they have is not a repeat', async () => {
+  for (const [first, second] of [['Mishnah Berurah, volume 1', 'Mishnah Berurah, volume 2'], ['משנה ברורה חלק א', 'משנה ברורה חלק ב'], ['Talmud: Berachot', 'Talmud: Shabbat']]) {
+    const c = setup(shelfOf([spine(first)]), shelfOf([spine(first), spine(second)]));
+    // One record for the whole set, as catalogues often have.
+    c.deps.lookup = async (qs) => qs.map((q) => ({ found: true, title: q.title.split(/,| חלק/)[0], author: q.author, isbn13: 'one', matches: [] }));
+    await c.photo();
+    await c.say('yes');
+    const [list] = await c.photo();
+    assert.ok(list.includes(second) || /1\. Talmud/.test(list), list);
+    assert.match(list, /I found 1 book/);
+    await c.say('yes');
+    assert.equal(c.shelf.length, 2, second);
+  }
+});

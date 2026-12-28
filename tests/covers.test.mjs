@@ -111,8 +111,8 @@ const { addCover } = await import('../server/agent/coverAsk.js');
 const { isBlankCover, looksBlank } = await import('../server/shared/blankCover.js');
 
 // Dewey with a shelf that remembers, for several messages in a row.
-function asking({ found = {}, cut = 'https://x/cut.jpg', shelf = [] } = {}) {
-  let state = { lang: 'en' };
+function asking({ found = {}, cut = 'https://x/cut.jpg', shelf = [], cover_ask = null } = {}) {
+  let state = { lang: 'en', cover_ask };
   let photo = [];
   let clock = new Date('2026-12-28T10:00:00Z');
   const set = [], cuts = [];
@@ -190,6 +190,13 @@ test('a photo he cannot cut gets one clear request, and a no ends it', async () 
   assert.match((await d.photo([CHOSSON]))[0], /^I couldn't cut the cover out of that photo\. Send me one of just the front of The Chosson & Kallah Handbook/);
   assert.deepEqual(await d.say('no'), ['No problem!']);
   assert.equal(d.state().cover_ask, null);
+});
+
+test('the cover of another volume of the set is not put on this one', async () => {
+  const set = ['Berachot', 'Shabbat'].map((v) => ({ id: v, title: `Talmud: ${v}`, author: 'Steinsaltz', told: true }));
+  const d = asking({ shelf: set.map((b) => ({ ...b, cover_image: '' })), cover_ask: { at: Date.parse('2026-12-28T09:00:00Z'), last: true, books: set } });
+  await d.photo([book('Talmud: Shabbat', 'Steinsaltz')]);
+  assert.deepEqual(d.set.map(([id]) => id), ['Shabbat']);
 });
 
 test('he does not ask on top of another question', async () => {
