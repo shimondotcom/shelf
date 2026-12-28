@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/components/ui/use-toast";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import NewBadge, { isNewBook } from "@/components/NewBadge";
 import { t } from "@/i18n";
 import { deleteBook } from "@/lib/deleteBook";
 import { personName } from "@/lib/personName";
@@ -93,6 +94,7 @@ export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
         {book.cover_image
           ? <img src={book.cover_image} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
           : <span className="w-full h-full flex items-center justify-center text-3xl">📖</span>}
+        <NewBadge book={book} />
         {reading && !book.only_me && (
           <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-primary px-2 py-1.5 text-xs font-medium text-primary-foreground">
             <BookOpen className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{t("Reading now")}</span>
@@ -100,7 +102,7 @@ export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
         )}
       </button>
       {!book.cover_image && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[2/3] items-start justify-center p-2">
+        <div className={`pointer-events-none absolute inset-x-0 top-0 flex aspect-[2/3] items-start justify-center p-2 ${isNewBook(book) ? "pt-8" : ""}`}>
           <label className="pointer-events-auto flex max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3 py-2 text-xs font-medium shadow-sm hover:bg-secondary focus-within:ring-2 focus-within:ring-ring">
             {addingCover ? <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" /> : <Camera className="w-3.5 h-3.5 shrink-0" />}
             <span className="truncate">{addingCover ? t("Adding cover…") : t("Add cover")}</span>
