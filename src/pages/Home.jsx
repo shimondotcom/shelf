@@ -31,6 +31,7 @@ export default function Home() {
 
       <footer className="safe-x safe-bottom shrink-0 text-center text-sm text-muted-foreground">
         <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+          <FooterLink href="/assistants">{t("Connect Muse or Claude")}</FooterLink>
           <FooterLink href="/plan">{t("Pricing")}</FooterLink>
           <FooterLink href="/privacy">{t("Privacy")}</FooterLink>
           <FooterLink href="/terms">{t("Terms")}</FooterLink>

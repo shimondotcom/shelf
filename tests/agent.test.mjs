@@ -543,3 +543,21 @@ test('"which book couldn\'t you read?" is about the last photo', async () => {
   at = new Date('2026-12-22T12:00:00Z'); // too long ago to mean that photo
   assert.equal(await ask("which book can't you identify"), 'Which photo?');
 });
+
+test('"connect" gets the page about Muse and Claude, in their language, and nothing else changes', async () => {
+  const waiting = { pending: [{ title: 'Dune' }], lang: 'en' };
+  let state = waiting;
+  const deps = { loadState: async () => state, saveState: async (_u, s) => { state = s; } };
+  const ask = async (text, lang = 'en') => {
+    state = { ...waiting, lang };
+    const { replies } = await handleMessage({ user: { id: 'u', email: 'd@x' }, text }, deps);
+    assert.deepEqual(state.pending, waiting.pending, text);
+    assert.match(replies.join(), /shelf\.is\/assistants/, text);
+    return replies[0];
+  };
+  for (const text of ['connect', '/connect', 'Connect Muse', 'how to connect to Claude?', 'connect Muse or Claude']) assert.match(await ask(text), /^You can connect/);
+  assert.match(await ask('/connect', 'he'), /^אפשר לחבר/);
+  for (const text of ['חיבור', 'לחבר את Muse', 'איך מחברים?', 'איך מחברים ל-Claude']) assert.match(await ask(text), /^אפשר לחבר/, text);
+  assert.match(await ask('conectar', 'es'), /^Puedes conectar/);
+  assert.match(await ask('verbinden'), /^Du kannst/);
+});

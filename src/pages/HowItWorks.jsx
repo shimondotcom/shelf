@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { ChevronDown, Handshake, Plus, Undo2, Users } from "lucide-react";
 import LandingHeader from "@/components/landing/LandingHeader";
 import { Beta, BetaNote, PhotoWay, WAYS } from "@/components/PhotoWays";
@@ -6,7 +7,7 @@ import TextDewey from "@/components/landing/TextDewey";
 import SiteFooter from "@/components/SiteFooter";
 import { api } from "@/api/client";
 import { cn } from "@/lib/utils";
-import { t } from "@/i18n";
+import { rich, t } from "@/i18n";
 import { inviteOnly } from "@/lib/waitlist";
 
 const STEPS = [
@@ -41,6 +42,7 @@ const FAQ = [
   { q: t("Is Shelf open source?"), a: t("Yes. All of Shelf's code is public on GitHub (github.com/shimondotcom/shelf) under the AGPL license. You can read it, suggest changes, or run your own copy.") },
   { q: t("Is this for e-books?"), a: t("No. Shelf is for the paper books on your shelves.") },
   { q: t("How do I add a lot of books quickly?"), a: t("Leave them on the bookcase and photograph the spines (this is in beta): one shelf per photo, up to about 30 books, and as many photos as you need. A book that's in two photos is added once. Or lay up to 10 books flat and photograph the covers or the backs. Send the photos to Dewey on WhatsApp or add them on the website, where you can also scan barcodes or search by title.") },
+  { q: t("Can I use Shelf from Muse or Claude?"), a: rich("Yes. Connect either one and ask it which of your friends has a book, or to ask them to lend it to you. <0>How to connect</0>", {}, [<Link to="/assistants" className="text-primary underline underline-offset-4" />]) },
 ];
 
 // Shown only where deposits are switched on (DEPOSITS_ENABLED).
@@ -61,7 +63,7 @@ function FaqItem({ q, a }) {
         <span className="font-fraunces text-lg md:text-xl font-medium">{q}</span>
         <ChevronDown className={cn("w-5 h-5 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
-      <div className={cn("grid transition-all duration-300", open ? "grid-rows-[1fr] opacity-100 pb-5" : "grid-rows-[0fr] opacity-0")}>
+      <div className={cn("grid transition-all duration-300", open ? "grid-rows-[1fr] opacity-100 pb-5" : "grid-rows-[0fr] opacity-0 invisible")}>
         <p className="overflow-hidden text-muted-foreground leading-relaxed">{a}</p>
       </div>
     </div>

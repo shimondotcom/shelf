@@ -316,6 +316,8 @@ export const HI = {
   '✓ {name} can keep {title} longer. I let them know.': '✓ {name} अब {title} ज़्यादा समय तक रख सकते हैं। मैंने उन्हें बता दिया।',
   'OK, I let {name} know the due date for {title} stays the same.': 'ठीक है, मैंने {name} को बता दिया कि {title} लौटाने की तारीख वही रहेगी।',
   'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".': 'आप मुझे सीधे भी बता सकते हैं, जैसे "मैंने दाना को किताब दे दी", "सैम को याद दिलाओ" या "सेपियन्स मेरी शेल्फ़ से हटा दो"।',
+  "You can connect Muse or Claude to your Shelf, then ask it which of your friends has a book. Here's how: {page}": 'आप Muse या Claude को अपने Shelf से जोड़ सकते हैं, फिर उससे पूछ सकते हैं कि कोई किताब आपके किस दोस्त के पास है। तरीका यहाँ है: {page}',
+  'Do you use Muse or Claude? Text "connect" to use it with Shelf.': 'क्या आप Muse या Claude इस्तेमाल करते हैं? उसे Shelf के साथ इस्तेमाल करने के लिए "कनेक्ट" लिखें।',
   'No borrow requests are waiting for your answer right now.': 'अभी उधार का कोई अनुरोध आपके जवाब का इंतज़ार नहीं कर रहा।',
   'I don\'t see {title} among the books you\'re borrowing.': 'मुझे {title} आपकी उधार ली हुई किताबों में नहीं दिख रही।',
   'I don\'t see {title} among the books you\'ve lent out.': 'मुझे {title} आपकी उधार दी हुई किताबों में नहीं दिख रही।',

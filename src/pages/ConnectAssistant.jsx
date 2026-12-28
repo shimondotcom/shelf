@@ -1,11 +1,12 @@
 // /oauth/authorize?client_id=…: where an AI assistant such as Muse sends someone who is
-// connecting it to their Shelf (server/assistants.js). Only admins for now, so it's here.
+// connecting it to their Shelf (server/assistants.js).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Plug } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
+import { shownEmail } from "@/lib/personName";
 import { t } from "@/i18n";
 
 const invoke = async (body) => (await api.functions.invoke("connectAssistant", body)).data;
@@ -14,7 +15,7 @@ export default function ConnectAssistant() {
   const { user, isAuthenticated, isLoadingAuth } = useAuth();
   const [ask] = useState(() => Object.fromEntries(new URLSearchParams(window.location.search)));
   const [assistant, setAssistant] = useState(null); // { name, company }
-  const [problem, setProblem] = useState(""); // "", "account", "link" or "error"
+  const [problem, setProblem] = useState(""); // "", "link" or "error"
   const [busy, setBusy] = useState(false);
   const started = useRef(false);
 
@@ -24,7 +25,7 @@ export default function ConnectAssistant() {
       setAssistant(await invoke({ action: "check", ask }));
     } catch (e) {
       console.error("Could not check the assistant", e);
-      setProblem({ 403: "account", 400: "link" }[e.status] || "error");
+      setProblem(e.status === 400 ? "link" : "error");
     }
   }, [ask]);
 
@@ -50,11 +51,7 @@ export default function ConnectAssistant() {
   if (!assistant && problem) {
     return (
       <AuthLayout icon={Plug} title={t("Can't connect")}
-        subtitle={{
-          account: t("Connecting an AI assistant isn't open to this account yet."),
-          link: t("This link isn't right. Start again from the assistant."),
-          error: t("Something went wrong. Please try again."),
-        }[problem]}>
+        subtitle={problem === "link" ? t("This link isn't right. Start again from the assistant.") : t("Something went wrong. Please try again.")}>
         {problem === "error" && <Button className="w-full h-12 rounded-xl text-[15px]" onClick={check}>{t("Try again")}</Button>}
       </AuthLayout>
     );
@@ -69,8 +66,10 @@ export default function ConnectAssistant() {
   }
 
   const { name, company } = assistant;
+  // An account made on WhatsApp has only a made-up address, so its name has to do.
+  const signedInAs = shownEmail(user.email) || shownEmail(user.full_name);
   return (
-    <AuthLayout icon={Plug} title={t("Connect {name} to your Shelf?", { name })} subtitle={t("You're signed in as {email}.", { email: user.email })}>
+    <AuthLayout icon={Plug} title={t("Connect {name} to your Shelf?", { name })} subtitle={signedInAs && t("You're signed in as {email}.", { email: signedInAs })}>
       <ul className="space-y-3 text-[15px] list-disc ps-5">
         <li>{t("It can search the books your friends and groups lend, and see who has them. {company} gets those titles, authors and names.", { company })}</li>
         <li>{t("It can ask to borrow a book for you. It should always check with you first.")}</li>

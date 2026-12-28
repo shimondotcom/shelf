@@ -316,6 +316,8 @@ export const AR = {
   '✓ {name} can keep {title} longer. I let them know.': '✓ تم منح {name} وقتًا إضافيًا مع {title}، وأرسلت إشعارًا بذلك.',
   'OK, I let {name} know the due date for {title} stays the same.': 'حسنًا، أخبرت {name} أن موعد إرجاع {title} لم يتغير.',
   'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".': 'يمكنك أيضًا أن تخبرني بالأمور ببساطة، مثل "أعطيت دانا الكتاب" أو "ذكّر سام" أو "احذف كتاب العاقل من رفي".',
+  "You can connect Muse or Claude to your Shelf, then ask it which of your friends has a book. Here's how: {page}": 'يمكنك ربط Muse أو Claude بحسابك على Shelf، ثم تسأله من مِن أصدقائك لديه كتاب ما. إليك الطريقة: {page}',
+  'Do you use Muse or Claude? Text "connect" to use it with Shelf.': 'هل تستخدم Muse أو Claude؟ اكتب "ربط" لاستخدامه مع Shelf.',
   'No borrow requests are waiting for your answer right now.': 'لا توجد طلبات استعارة تنتظر ردك الآن.',
   'I don\'t see {title} among the books you\'re borrowing.': 'لا أرى {title} بين الكتب التي استعرتها.',
   'I don\'t see {title} among the books you\'ve lent out.': 'لا أرى {title} بين الكتب التي أعرتها.',

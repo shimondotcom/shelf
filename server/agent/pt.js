@@ -316,6 +316,8 @@ export const PT = {
   '✓ {name} can keep {title} longer. I let them know.': '✓ {name} pode ficar mais tempo com {title}. Já avisei.',
   'OK, I let {name} know the due date for {title} stays the same.': 'Certo, avisei {name} que a data de devolução de {title} não muda.',
   'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".': 'Você também pode só me contar as coisas, como "dei o livro para a Dana", "lembra o Sam" ou "tira Sapiens da minha estante".',
+  "You can connect Muse or Claude to your Shelf, then ask it which of your friends has a book. Here's how: {page}": 'Você pode conectar o Muse ou o Claude ao seu Shelf e perguntar qual dos seus amigos tem um livro. Veja como: {page}',
+  'Do you use Muse or Claude? Text "connect" to use it with Shelf.': 'Você usa o Muse ou o Claude? Escreva "conectar" para usar com o Shelf.',
   'No borrow requests are waiting for your answer right now.': 'Nenhum pedido de empréstimo está esperando sua resposta agora.',
   'I don\'t see {title} among the books you\'re borrowing.': 'Não vejo {title} entre os livros que você pegou emprestado.',
   'I don\'t see {title} among the books you\'ve lent out.': 'Não vejo {title} entre os livros que você emprestou.',

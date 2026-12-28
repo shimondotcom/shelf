@@ -29,6 +29,7 @@ export default function SiteFooter({ width = "max-w-6xl" }) {
         <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
           <FooterLink href="/how">{t("How it works")}</FooterLink>
           <FooterLink href="/how#faq">{t("FAQ")}</FooterLink>
+          <FooterLink href="/assistants">{t("Connect Muse or Claude")}</FooterLink>
           <FooterLink href="/plan">{t("Pricing")}</FooterLink>
           <FooterLink href="/privacy">{t("Privacy")}</FooterLink>
           <FooterLink href="/terms">{t("Terms")}</FooterLink>

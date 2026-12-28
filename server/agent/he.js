@@ -316,6 +316,8 @@ export const HE = {
   '✓ {name} can keep {title} longer. I let them know.': '✓ אישרתי עוד זמן עם {title}, והודעתי ל{name}.',
   'OK, I let {name} know the due date for {title} stays the same.': 'בסדר, הודעתי ל{name} שמועד ההחזרה של {title} לא משתנה.',
   'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".': 'אפשר גם פשוט לספר לי דברים, כמו "נתתי לדנה את הספר", "תזכיר לסם" או "תוריד את ספיינס מהמדף".',
+  "You can connect Muse or Claude to your Shelf, then ask it which of your friends has a book. Here's how: {page}": 'אפשר לחבר את Muse או Claude ל-Shelf שלכם, ואז לשאול אותו אצל מי מהחברים יש ספר. ככה עושים את זה: {page}',
+  'Do you use Muse or Claude? Text "connect" to use it with Shelf.': 'משתמשים ב-Muse או Claude? כתבו "חיבור" כדי להשתמש בו עם Shelf.',
   'No borrow requests are waiting for your answer right now.': 'אין כרגע בקשות השאלה שמחכות לתשובה שלכם.',
   'I don\'t see {title} among the books you\'re borrowing.': 'אני לא רואה את {title} בין הספרים ששאלתם.',
   'I don\'t see {title} among the books you\'ve lent out.': 'אני לא רואה את {title} בין הספרים שהשאלתם.',

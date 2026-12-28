@@ -316,6 +316,8 @@ export const ZH = {
   '✓ {name} can keep {title} longer. I let them know.': '✓ {name} 可以多借《{title}》一段时间，我已经通知对方了。',
   'OK, I let {name} know the due date for {title} stays the same.': '好的，我已告诉 {name}，《{title}》的归还日期不变。',
   'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".': '你也可以直接告诉我，比如“我把书给了小丹”、“提醒小山”或“把《人类简史》从我的书架上拿掉”。',
+  "You can connect Muse or Claude to your Shelf, then ask it which of your friends has a book. Here's how: {page}": '你可以把 Muse 或 Claude 连接到你的 Shelf，然后问它哪位朋友有某本书。方法在这里：{page}',
+  'Do you use Muse or Claude? Text "connect" to use it with Shelf.': '你在用 Muse 或 Claude 吗？发送“连接”，就能把它和 Shelf 一起用。',
   'No borrow requests are waiting for your answer right now.': '目前没有等你答复的借书请求。',
   'I don\'t see {title} among the books you\'re borrowing.': '你借的书里没有《{title}》。',
   'I don\'t see {title} among the books you\'ve lent out.': '你借出的书里没有《{title}》。',
