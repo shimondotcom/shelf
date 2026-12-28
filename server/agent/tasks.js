@@ -68,7 +68,7 @@ function letters(a, b) {
   }
   return d[a.length][b.length];
 }
-const nearly = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && letters(a, b) <= (Math.min(a.length, b.length) >= 7 ? 2 : 1));
+export const nearly = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && letters(a, b) <= (Math.min(a.length, b.length) >= 7 ? 2 : 1));
 
 // Who they may mean when no name fits: a friend's address ("myron" is myron@…), last name, or a
 // misspelled name. Always asked first ("Did you mean Myron?"), and only ever a friend of theirs.

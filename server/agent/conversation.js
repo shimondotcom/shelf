@@ -21,9 +21,10 @@
 //   coverFor(user, book, image)     -> optional; a cover for a book without one, or '' (covers.js). image: only a photo of just that book
 //   setCover(id, url)               -> optional; saves it for a book on their shelf
 //   updateBook(id, details, user)   -> optional; fill in a needs_isbn book
+//   fixBook(id, details)            -> optional; it was really another book (shelfPhoto.js)
 //   existingBooks(user)             -> optional; [{ id, title, author, isbn, needs_isbn }] already on their shelf
 //   interpret(text, pending, dupes) -> optional; LLM reading of a free-form reply (see interpret.js)
-//   readShelf(text, books)          -> optional; LLM reading of an answer to the list of a whole shelf
+//   readShelf(text, books, added)   -> optional; LLM reading of an answer to the list of a whole shelf
 //   transcribe(audio)               -> optional; voice note -> text
 //   loadState(user) / saveState(user, state)
 //   shelfUrl(user)                  -> link to their shelf on the web
@@ -46,7 +47,7 @@ import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { readAnswer } from '../shared/requestAnswers.js';
 import { NO, TASKS, takeBack, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
 import { readTakeBack } from './takeBack.js';
-import { answerShelf, handleShelfPhoto, shelfAnswer } from './shelfPhoto.js';
+import { answerShelf, changeAdded, handleShelfPhoto, shelfAfter, shelfAnswer } from './shelfPhoto.js';
 import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, isSpot, nothingToHandOver, readHand, remindPickup, saysAll, spotPhoto, startHandover, wantsSpot } from './handover.js';
 import { answerKnow, handleKnowButton, knowButton, readKnow } from './know.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
@@ -743,22 +744,25 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     return { replies: r.replies };
   }
   // Their answer to the list of books on a photo of their shelf (shelfPhoto.js).
-  if (state.shelf && !images.length && !payload) {
+  if ((state.shelf || state.last_added?.shelf) && !images.length && !payload) {
     const known = toEnglish(said, spoke);
     const plain = known?.text || said;
     const elsewhere = !!readJoinCode(said) || GREETING.test(plain) || HELP.test(plain) || WANTS_LINK.test(plain) || !!askedFor(plain) || !!menuChoice(plain) || !!readCommand(plain, state);
     const answer = await shelfAnswer(said, state, deps, elsewhere);
-    if (answer) {
+    const change = answer ? null : await shelfAfter(said, state, deps, elsewhere);
+    if (answer || change) {
       // A number or a title says nothing about their language.
-      const user = { ...who, lang: answer.fixes?.length ? spoke : known?.lang || chooseLang(said, state, who) };
-      const r = await answerShelf(user, answer, deps, state);
-      r.state = noteTurn({ ...r.state, lang: user.lang }, written, r.kind, now(deps));
-      await deps.saveState(who, { ...r.state, updated_at: (deps.now?.() || new Date()).toISOString() });
-      if (deps.record) {
-        await deps.record(user, { kind: r.kind, text: written, voice: !!audio, replies: r.replies, shelf: r.shelf });
-        if (r.shelf.added) await deps.record(user, { kind: 'added_books' });
+      const user = { ...who, lang: (answer || change).fixes?.length ? spoke : known?.lang || chooseLang(said, state, who) };
+      const r = answer ? await answerShelf(user, answer, deps, state) : await changeAdded(user, change, deps, state);
+      if (r) {
+        r.state = noteTurn({ ...r.state, lang: user.lang }, written, r.kind, now(deps));
+        await deps.saveState(who, { ...r.state, updated_at: (deps.now?.() || new Date()).toISOString() });
+        if (deps.record) {
+          await deps.record(user, { kind: r.kind, text: written, voice: !!audio, replies: r.replies, shelf: r.shelf });
+          if (r.shelf.added) await deps.record(user, { kind: 'added_books' });
+        }
+        return { replies: r.replies };
       }
-      return { replies: r.replies };
     }
   }
   if (state.shelf) state.shelf = { ...state.shelf, last: false };
