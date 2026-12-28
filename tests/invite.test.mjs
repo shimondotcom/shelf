@@ -154,8 +154,9 @@ test('someone too far away joins Shelf but is not connected, and their friend he
   const { db, say, friends, told } = asking();
   await say('dana', 'Join SAMSAM22', { isNew: true });
   const [r] = await say('dana', 'Brooklyn');
-  assert.match(r, /Sam is too far away to swap books with, so I haven't connected you two\./);
-  assert.doesNotMatch(r, /Jerusalem/);
+  assert.match(r.text, /Sam is too far away to swap books with, so I haven't connected you two\./);
+  assert.match(r.image, /photo-ways/); // he asks for a photo of their books, so it shows how
+  assert.doesNotMatch(r.text, /Jerusalem/);
   await say('dana', 'Join SAMSAM22');
   assert.deepEqual([friends(), told()], [0, ['friend_too_far']]);
   assert.doesNotMatch(db.Notification.rows[0].message, /Brooklyn/);

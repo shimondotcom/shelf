@@ -117,7 +117,7 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
     };
   }
   if (r.kind === 'far') {
-    return { state, replies: [parts(hello, say(lang, '{name} is too far away to swap books with, so I haven\'t connected you two. Shelf works with friends nearby: text "invite" to bring them in, or send me a photo of your books to start your shelf.', { name }))] };
+    return { state, photo_tip: true, replies: [parts(hello, say(lang, '{name} is too far away to swap books with, so I haven\'t connected you two. Shelf works with friends nearby: text "invite" to bring them in, or send me a photo of your books to start your shelf.', { name }))] };
   }
   if (r.kind === 'invalid' && await deps.stillWaiting?.(user)) {
     return { state: { ...state, waitlisted: true }, replies: [parts(hello, say(lang, "That invite link doesn't work anymore. Ask for a new one."), waitlisted(lang))] };
