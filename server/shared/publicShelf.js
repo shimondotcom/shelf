@@ -28,7 +28,11 @@ const BOOK_FIELDS = [
   "status",
   "due_date"
 ];
-const publicBook = (book) => Object.fromEntries(BOOK_FIELDS.map((k) => [k, book[k] ?? null]));
+const publicBook = (book) => ({
+  ...Object.fromEntries(BOOK_FIELDS.map((k) => [k, book[k] ?? null])),
+  edition_guess: !!book.needs_isbn
+  // nobody has seen its ISBN (server/agent/bookDetails.js)
+});
 const borrowedBook = (book, user) => ({
   ...publicBook(book),
   checked_out_date: book.checked_out_date ?? null,

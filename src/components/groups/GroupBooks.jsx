@@ -3,6 +3,7 @@ import { BookOpen } from "lucide-react";
 import BookDetailModal from "@/components/BookDetailModal";
 import BookFilterBar, { applyBookFilters, getGenres } from "@/components/BookFilterBar";
 import CheckoutModal from "@/components/CheckoutModal";
+import DetailsHint from "@/components/DetailsHint";
 import EmptyNote from "@/components/EmptyNote";
 import { Button } from "@/components/ui/button";
 import { t, tn } from "@/i18n";
@@ -66,7 +67,7 @@ export default function GroupBooks({ books, groupId, onBorrowed }) {
             <button
               type="button"
               onClick={() => setDetailBook(book)}
-              aria-label={book.title}
+              aria-label={`${t("Details")}: ${book.title}`}
               className="relative aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {book.cover_image ? (
@@ -74,10 +75,13 @@ export default function GroupBooks({ books, groupId, onBorrowed }) {
               ) : (
                 <span className="w-full h-full flex items-center justify-center text-3xl">📖</span>
               )}
+              <DetailsHint />
             </button>
 
             <div className="mt-2 flex-1">
-              <p className="text-sm font-medium leading-tight line-clamp-2"><bdi>{book.title}</bdi></p>
+              <button type="button" onClick={() => setDetailBook(book)} className="block w-full text-start hover:text-primary transition-colors">
+                <p className="text-sm font-medium leading-tight line-clamp-2"><bdi>{book.title}</bdi></p>
+              </button>
               {book.author && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5"><bdi>{book.author}</bdi></p>}
               <p className="text-xs text-muted-foreground mt-0.5 truncate">
                 {book.mine ? t("Your book") : t("{ownerName}'s shelf", { ownerName: book.ownerName })}

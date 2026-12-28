@@ -102,6 +102,8 @@ export const messages = {
   "Edition": "מהדורה",
   "Binding": "כריכה",
   "{ownerName}'s shelf": "המדף של {ownerName}",
+  "The edition is our best guess, so this copy may differ a little.": "המהדורה היא הניחוש הטוב ביותר שלנו, אז ייתכנו הבדלים קטנים בעותק הזה.",
+  "<0>Book details:</0> when a book on Shelf is missing its description, ISBN or other details, we look them up in book catalogues and, through Anthropic's Claude, on the web. We use its title, author and cover for that, and never say whose book it is.": "<0>פרטי ספרים:</0> כשלספר ב-Shelf חסרים תיאור, ISBN או פרטים אחרים, אנחנו מחפשים אותם בקטלוגים של ספרים, וגם ברשת בעזרת Claude של Anthropic. לשם כך אנחנו משתמשים בשם הספר, במחבר ובכריכה, ואף פעם לא אומרים של מי הספר.",
   "Details": "פרטים",
   "Subjects": "נושאים",
   "Request to borrow": "לבקש את הספר",

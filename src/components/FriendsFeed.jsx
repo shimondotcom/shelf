@@ -5,6 +5,7 @@ import { useOnReturn } from "@/hooks/useOnReturn";
 import { MapPin, Users, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CheckoutModal from "./CheckoutModal";
+import DetailsHint from "./DetailsHint";
 import BookDetailModal from "./BookDetailModal";
 import BookFilterBar, { applyBookFilters, getGenres } from "./BookFilterBar";
 import BookGrid from "./BookGrid";
@@ -156,6 +157,7 @@ export default function FriendsFeed() {
                   {t("New")}
                 </span>
               )}
+              <DetailsHint />
             </button>
             <div className="mt-2 flex-1">
               <button

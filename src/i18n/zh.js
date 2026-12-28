@@ -100,6 +100,8 @@ export const messages = {
   "Edition": "版本",
   "Binding": "装帧",
   "{ownerName}'s shelf": "{ownerName} 的书架",
+  "The edition is our best guess, so this copy may differ a little.": "版本是我们的最佳推测，这本书可能略有不同。",
+  "<0>Book details:</0> when a book on Shelf is missing its description, ISBN or other details, we look them up in book catalogues and, through Anthropic's Claude, on the web. We use its title, author and cover for that, and never say whose book it is.": "<0>图书详情：</0>如果 Shelf 上的某本书缺少简介、ISBN 或其他信息，我们会在图书目录中查找，并通过 Anthropic 的 Claude 在网上搜索。为此我们会使用书名、作者和封面，绝不会透露这本书是谁的。",
   "Details": "详情",
   "Subjects": "主题",
   "Request to borrow": "申请借阅",

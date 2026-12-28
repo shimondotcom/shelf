@@ -8,6 +8,7 @@ import { identifyBooks, crop, annotate } from './vision.js';
 import { interpretReply, interpretShelf, classifyMessage } from './interpret.js';
 import { titlesAgree, isOnShelf } from './conversation.js';
 import { findCover, frontCover } from './covers.js';
+import { LOOK_AGAIN, forgetGuess } from './bookDetails.js';
 import { transcribeAudio } from '../llm.js';
 import { usePhotoScans } from '../shared/plans.js';
 import { inviteDeps } from './inviteDeps.js';
@@ -165,7 +166,9 @@ export const shelfDeps = {
     if (await isBlankCover(data.cover_image)) delete data.cover_image;
     delete data.library_id; delete data.status; delete data.qr_code_id; delete data.added_via;
     for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];
-    await db.Book.update(id, { ...data, needs_isbn: false });
+    // What was guessed about the edition goes (bookDetails.js); what's still missing is looked up again.
+    const guessed = forgetGuess(await db.Book.get(id));
+    await db.Book.update(id, { ...guessed, ...data, needs_isbn: false, ...LOOK_AGAIN });
   },
 
   // A book on their shelf that was read wrong: what was found for the wrong one goes too.
@@ -173,7 +176,7 @@ export const shelfDeps = {
     const { library_id: _l, status: _s, qr_code_id: _q, added_via: _a, ...data } = toBookData(null, b);
     if (await isBlankCover(data.cover_image)) data.cover_image = undefined;
     for (const k of Object.keys(data)) if (data[k] === undefined) data[k] = null;
-    await db.Book.update(id, { ...data, needs_isbn: !!b.needs_isbn });
+    await db.Book.update(id, { ...data, needs_isbn: !!b.needs_isbn, ...LOOK_AGAIN });
   },
 
   interpret: (text, pending, dupes) => interpretReply(text, pending, dupes),

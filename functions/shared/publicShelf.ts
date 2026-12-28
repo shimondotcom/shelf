@@ -19,7 +19,10 @@ const BOOK_FIELDS = [
   "id", "created_date", "library_id", "isbn", "title", "author", "description", "cover_image", "published_year",
   "publisher", "pages", "language", "subjects", "edition", "binding", "status", "due_date",
 ];
-export const publicBook = (book) => Object.fromEntries(BOOK_FIELDS.map((k) => [k, book[k] ?? null]));
+export const publicBook = (book) => ({
+  ...Object.fromEntries(BOOK_FIELDS.map((k) => [k, book[k] ?? null])),
+  edition_guess: !!book.needs_isbn, // nobody has seen its ISBN (server/agent/bookDetails.js)
+});
 
 // A book as the person who borrowed it sees it.
 export const borrowedBook = (book, user) => ({

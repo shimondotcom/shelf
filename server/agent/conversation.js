@@ -129,7 +129,7 @@ export function titlesAgree(a, b) {
 // one with a cover. `doubtful` when it could still be another book. Null when none has the title. found: { title, author, ..., matches } in the bulkLookupBooks shape.
 const plainWords = (s) => fullNorm(String(s || '').normalize('NFKD').replace(/\p{M}/gu, '')).split(' ').filter(Boolean);
 const latin = (s) => /\p{Script=Latin}/u.test(s || '');
-function sameAuthor(a, b) {
+export function sameAuthor(a, b) {
   const theirs = plainWords(cleanAuthor(b));
   const names = String(a || '').split(/[,;&]|\band\b/i).map((n) => plainWords(n).at(-1)).filter(Boolean);
   if (!names.length || !theirs.length || latin(a) !== latin(b)) return null; // can't tell
