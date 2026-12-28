@@ -350,6 +350,8 @@ export function readHand({ said, written, location = null, elsewhere = false }, 
   // Shared because he asked where the book is, so here it is passed on.
   const text = location ? `https://maps.google.com/?q=${location.lat},${location.lng}` : planText(written);
   if (!text) return null;
+  // "Shall I send your photo to both of them?" is answered by "it's here" and "both" too.
+  if (hand.how === 'photo' && !location && !/^no\b/i.test(said) && (HERE.test(said) || saysAll(said) || saysAll(written))) return { yes: true };
   if (hand.photo && !location && HERE.test(said)) return { again: true };
   if (hand.how === 'photo' && hand.all && !location) {
     const only = hand.all.filter((h) => sameName(said.replace(/^(?:just|only|רק ל?)\s*/i, '').replace(/[.!]+$/, ''), h.who));

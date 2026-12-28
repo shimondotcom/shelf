@@ -408,18 +408,21 @@ function spot({ open = [{ ...REQUEST, plan: PLAN }, { ...RON, plan: PLAN }], pla
 }
 
 test('a photo of where the books are is offered to the people waiting, not added to the shelf', async () => {
-  const c = spot();
-  const asked = await c.photo();
-  assert.match(asked, /^Shall I send your photo to Ethan Levi and Ron, to show where to find Six Days and Live Like a Founder\?/);
-  assert.match(asked, /just one name/);
-  for (const said of ["It's here", 'Here', "I'm telling you where it is", 'For them to pick up', 'Both are ready to pickup this is the location for the person']) {
-    assert.match(await c.send(said), /^Shall I send your photo to Ethan Levi and Ron/, said);
+  for (const said of ['yes', "It's here", 'Both', 'For them to pick up', 'Both are ready to pickup this is the location for the person']) {
+    const c = spot();
+    const asked = await c.photo();
+    assert.match(asked, /^Shall I send your photo to Ethan Levi and Ron, to show where to find Six Days and Live Like a Founder\?/);
+    assert.match(asked, /just one name/);
+    assert.deepEqual(c.done, []);
+    assert.match(await c.send(said), /^✓ I sent your photo to Ethan Levi and Ron/, said);
+    assert.deepEqual(c.done, [['r1', 'photo', '', false, 'drafts/u/1.jpg'], ['r2', 'photo', '', false, 'drafts/u/1.jpg'], ['drop', 'drafts/u/1.jpg']]);
+    assert.deepEqual(c.added, []);
+    assert.doesNotMatch(JSON.stringify(c.recorded), /drafts|Oak/);
   }
+  const c = spot();
+  await c.photo();
+  assert.match(await c.send("No, I'm telling you where it is"), /^Shall I send your photo/);
   assert.deepEqual(c.done, []);
-  assert.match(await c.send('yes'), /^✓ I sent your photo to Ethan Levi and Ron/);
-  assert.deepEqual(c.done, [['r1', 'photo', '', false, 'drafts/u/1.jpg'], ['r2', 'photo', '', false, 'drafts/u/1.jpg'], ['drop', 'drafts/u/1.jpg']]);
-  assert.deepEqual(c.added, []);
-  assert.doesNotMatch(JSON.stringify(c.recorded), /drafts|Oak/);
 
   const one = spot();
   await one.photo();
