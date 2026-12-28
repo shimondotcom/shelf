@@ -61,6 +61,10 @@
       "schedule": "*/5 * * * *"
     },
     {
+      "path": "/api/cron/idea-asks",
+      "schedule": "*/5 * * * *"
+    },
+    {
       "path": "/api/cron/reading-nudges",
       "schedule": "*/30 * * * *"
     },

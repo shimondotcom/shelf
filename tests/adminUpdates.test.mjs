@@ -33,7 +33,7 @@ globalThis.fetch = async (input, init = {}) => {
   const url = new URL(String(input?.url || input));
   const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json' } });
   if (url.host.endsWith('twilio.com')) {
-    if (!url.pathname.includes('Messages')) return json({ contents: [] });
+    if (!url.pathname.includes('Messages')) return json(init.method === 'POST' ? { sid: 'HX1' } : { contents: [] });
     if (failing) return json({ message: 'nope' }, 400);
     sent.push(Object.fromEntries(new URLSearchParams(String(init.body))));
     return json({ sid: 'SM1', status: 'queued' }, 201);
@@ -59,7 +59,7 @@ setRegistry((await import('../server/registry.js')).handlers);
 const { handleAlertReply } = await import('../server/agent/alerts.js');
 const { createEntities } = await import('../lib/entities.js');
 const { admin } = await import('../server/client.js');
-const { updateLine, updateText } = await import('../server/agent/adminUpdates.js');
+const { signupsText, updateLine, updateText } = await import('../server/agent/adminUpdates.js');
 
 const ADMIN = 'noa@example.com';
 const run = async (iso) => {
@@ -168,6 +168,77 @@ test('"stop updates" and "start updates", for admins only', async () => {
   assert.match((await say(tables.users[0], '', 'updates:stop'))[0], /no more updates/);
   assert.equal(state().off, true);
   assert.equal(await say(tables.users[1], 'stop updates'), null);
+});
+
+const idea = (iso, wanted, row = {}) => add('dewey_events', iso, { kind: 'suggestion', user_email: 'dana@example.com', said: 'dana says', wanted, ...row });
+const ask = async (iso) => {
+  at(iso);
+  const before = sent.length;
+  await invokeFunction('sendIdeaAsks', {});
+  return sent.slice(before);
+};
+const reply = (user, text, payload) => handleAlertReply({ user, contact: { ...tables.whatsapp_contacts[0] }, text, payload }, { entities: createEntities(admin) });
+
+test('a new idea is asked about once, without who had it', async () => {
+  idea('2026-12-23T10:06:00Z', 'Audiobooks');
+  idea('2026-12-23T10:07:00Z', 'audiobooks.');
+  idea('2026-12-23T10:07:00Z', 'Old idea', { extra: { reviewed: { note: 'Built.' } } });
+  idea('2026-12-23T10:08:00Z', 'Old idea');
+  idea('2026-12-10T10:08:00Z', 'Long ago');
+  const [m, ...more] = await ask('2026-12-23T10:10:00Z');
+  assert.equal(more.length, 0);
+  const said = JSON.stringify(m);
+  assert.match(said, /Audiobooks/);
+  assert.doesNotMatch(said, /dana/i);
+  assert.equal(tables.dewey_events[0].extra.idea.asked_at, '2026-12-23T10:10:00.000Z');
+  assert.deepEqual(await ask('2026-12-23T10:15:00Z'), []);
+});
+
+test('an idea waits for the morning, for Shabbat to end, and for a message that failed', async () => {
+  idea('2026-12-24T23:00:00Z', 'Audiobooks');
+  assert.deepEqual(await ask('2026-12-24T23:05:00Z'), []);
+  assert.deepEqual(await ask('2026-12-25T18:00:00Z'), []);
+  failing = true;
+  assert.deepEqual(await ask('2026-12-26T16:30:00Z'), []);
+  assert.equal(tables.dewey_events[0].extra?.idea, undefined);
+  failing = false;
+  assert.equal((await ask('2026-12-26T16:35:00Z')).length, 1);
+});
+
+test('the answer to an idea: a tap, or a yes typed right after it, from an admin only', async () => {
+  const [noa, dana] = tables.users;
+  const one = idea('2026-12-23T10:06:00Z', 'Audiobooks') && tables.dewey_events[0];
+  assert.equal(await reply(noa, 'yes'), null); // nothing was asked
+  await ask('2026-12-23T10:10:00Z');
+  assert.equal(await reply(dana, '', `idea:yes:${one.id}`), null);
+  assert.equal(await reply(dana, 'yes'), null);
+  assert.equal(await reply(noa, 'what books are there?'), null);
+  assert.match((await reply(noa, 'Yes!'))[0], /^✓ Got it/);
+  assert.deepEqual([one.extra.idea.answer, one.extra.idea.by, one.extra.idea.asked_at], ['yes', ADMIN, '2026-12-23T10:10:00.000Z']);
+  assert.match((await reply(noa, 'Not now', `idea:no:${one.id}`))[0], /^OK, not now/);
+  assert.equal(one.extra.idea.answer, 'no');
+  add('dewey_events', '2026-12-23T10:20:00Z', { kind: 'chat', user_email: ADMIN });
+  assert.equal(await reply(noa, 'yes'), null); // they have talked about something else since
+  one.extra.reviewed = { note: 'Built.' };
+  assert.match((await reply(noa, '', `idea:yes:${one.id}`))[0], /already/);
+  assert.match((await reply(noa, '', 'idea:yes:nope'))[0], /can't find/);
+});
+
+test('no ideas after "stop updates"', async () => {
+  await reply(tables.users[0], 'stop updates');
+  idea('2026-12-23T10:06:00Z', 'Audiobooks');
+  assert.deepEqual(await ask('2026-12-23T10:10:00Z'), []);
+});
+
+test('who joined today, or since a day', () => {
+  const people = [{ name: 'Omer', at: '2026-12-22T22:30:00Z' }, { name: 'x@example.com', waitlist: true, at: '2026-12-23T08:00:00Z' }, { name: 'Dan', at: '2026-12-20T08:00:00Z' }];
+  const q = { zone: 'Asia/Jerusalem', now: new Date('2026-12-23T10:00:00Z') };
+  assert.equal(signupsText(people, 'en', q), '📚 2 people joined Shelf today:\n• Omer\n• Someone without a name (on the waitlist)');
+  assert.equal(signupsText(people, 'en', { ...q, since: '2026-12-20', to: '2026-12-23' }).split('\n').length, 4);
+  assert.match(signupsText(people, 'en', { ...q, since: '2026-12-20', to: '2026-12-20' }), /^📚 1 person joined Shelf on Dec 20:\n• Dan$/);
+  assert.equal(signupsText([], 'en', q), 'Nobody new joined Shelf today.');
+  // Just after midnight in Israel, "today" by the model's clock is still yesterday.
+  assert.match(signupsText(people.slice(0, 1), 'he', { ...q, now: new Date('2026-12-22T22:45:00Z'), since: '2026-12-22' }), /היום:\n• Omer$/);
 });
 
 test('only admins get it, never an email address, and it fits the template', async () => {
