@@ -48,6 +48,7 @@ const HowItWorks = lazy(() => import('./pages/HowItWorks'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Plan = lazy(() => import('./pages/Plan'));
 const Deposit = lazy(() => import('./pages/Deposit'));
+const ConnectAssistant = lazy(() => import('./components/admin/ConnectAssistant'));
 const Waitlist = lazy(() => import('./pages/Waitlist'));
 
 // The pages someone on the waitlist can still open. Everything else shows the waitlist.
@@ -141,6 +142,7 @@ const AnimatedRoutes = () => {
       <Route path="/agent-sim" element={wrap(<AgentSim />)} />
       <Route path="/s/:id" element={wrap(<Borrow />)} />
       <Route path="/auth/link" element={wrap(<AuthLink />)} />
+      <Route path="/oauth/authorize" element={wrap(<ConnectAssistant />)} />
       <Route path="/connect-whatsapp" element={wrap(<ConnectWhatsApp />)} />
       <Route path="/extension/:extensionId/:action" element={wrap(<ExtensionResponse />)} />
       <Route path="/make-available/:bookId" element={wrap(<MakeAvailable />)} />
