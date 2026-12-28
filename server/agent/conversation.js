@@ -51,6 +51,7 @@ import { readAnswer } from '../shared/requestAnswers.js';
 import { SHARING, startSharing } from './shareShelf.js';
 import { NO, TASKS, takeBack, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
 import { readTakeBack } from './takeBack.js';
+import { distance } from './spines.js';
 import { answerShelf, changeAdded, handleShelfPhoto, shelfAfter, shelfAnswer, waitingShelf } from './shelfPhoto.js';
 import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, isSpot, nothingToHandOver, readHand, remindPickup, saysAll, spotPhoto, startHandover, wantsSpot } from './handover.js';
 import { answerKnow, handleKnowButton, knowButton, readKnow } from './know.js';
@@ -179,13 +180,24 @@ function sameTitle(a, b) {
   return prefix(fullNorm(a), fullNorm(b)) || prefix(norm(a), fullNorm(b)) || prefix(fullNorm(a), norm(b));
 }
 
+// "The Hirsch Pirkei Avos" is "Pirkei Avot" by Hirsch: the same words by the same author, give or
+// take a letter in the longer ones, the author's name and "the". Numbers must be the same.
+function respelled(a, b) {
+  const name = lastName(a.author);
+  if (!name || name !== lastName(b.author)) return false;
+  const words = (t) => norm(t).split(' ').filter((w) => w && w !== name && !/^(the|an?)$/.test(w));
+  const [x, y] = [words(a.title), words(b.title)];
+  return x.length > 0 && x.length === y.length
+    && x.every((w, i) => w === y[i] || (Math.min(w.length, y[i].length) > 3 && !/\d/.test(w + y[i]) && distance(w, y[i]) === 1));
+}
+
 // The book on the person's shelf that this one is, if any: same ISBN, or the same
-// title (ignoring subtitles) with no conflicting author.
+// title (ignoring subtitles, and spelled a little differently) with no conflicting author.
 export function findOnShelf(book, existing) {
   const isbns = [book.isbn13, book.isbn10, book.isbn].map(toIsbn13).filter(Boolean);
   return existing.find((e) => {
     if (isbns.length && isbns.includes(toIsbn13(e.isbn))) return true;
-    if (!sameTitle(e.title, book.title)) return false;
+    if (!sameTitle(e.title, book.title)) return respelled(e, book);
     return !e.author || !book.author || lastName(e.author) === lastName(book.author);
   }) || null;
 }
