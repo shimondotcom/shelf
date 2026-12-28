@@ -38,7 +38,6 @@ export const ES = {
   "I couldn't save {titles}. I'll keep them on the list.": 'No pude guardar {titles}. Los dejo en la lista.',
   '{titles} and {count} more': '{titles} y {count} más',
   '{title} is already on your shelf.': "{title} ya está en tu estante.",
-  '{title} is already on your shelf, and now it has a cover too.': "{title} ya está en tu estante, y ahora también tiene portada.",
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "Hola, soy Dewey 🤓, el bibliotecario de Shelf. Recuerdo en qué página vas de cada libro y ayudo a amigos y grupos a prestarse libros.",
   'Reply "find" to look for a book, or "lend" to share yours.': 'Responde "buscar" para encontrar un libro, o "prestar" para compartir los tuyos.',
@@ -629,6 +628,6 @@ export const ES = {
   "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.": "No encontré la portada de {title}. Mándame una foto de la portada y la añado.",
   "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.": "No encontré las portadas de {titles}. Mándame una foto de cada una, un libro por foto, y las añado.",
   "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.": "No pude recortar la portada de esa foto. Mándame una solo de la portada de {title}, que se vea entera y sin reflejos.",
-  "✓ {title} has a cover now.": "✓ {title} ya tiene portada.",
+  "✓ {title} was on your shelf without a cover, and I've added the cover now.": "✓ {title} estaba en tu estante sin portada. Ya la he añadido.",
   "Still without one: {titles}.": "Siguen sin portada: {titles}.",
 };

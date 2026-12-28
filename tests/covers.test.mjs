@@ -86,7 +86,7 @@ test('a book added from its own photo gets a cover; a photo of several is never 
 
 test('a photo of a book on the shelf gives it a cover only when it has none', async () => {
   const bare = dewey([{ title: 'Dreams' }], [{ id: 'b1', title: 'Dreams', author: 'Ana Levi', cover_image: '' }]);
-  assert.match((await bare.send()).replies[0], /^Dreams is already on your shelf, and now it has a cover too\./);
+  assert.match((await bare.send()).replies[0], /^✓ Dreams was on your shelf without a cover, and I've added the cover now\./);
   assert.deepEqual(bare.set, [['b1', 'https://x/crop.jpg']]);
   const fine = dewey([{ title: 'Dreams' }], [{ id: 'b1', title: 'Dreams', author: 'Ana Levi', cover_image: 'https://x/real.jpg' }]);
   await fine.send();
@@ -147,7 +147,7 @@ test('a book without a cover: he asks once, in the same message, and the photo b
   assert.match(first, /✓ Added 2 books/);
   assert.match(first, /I couldn't find a cover for The Chosson & Kallah Handbook\. Send me a photo of the front and I'll add it\.$/);
   // Read a little differently from the cover, it's still that book and not a new one.
-  assert.deepEqual(await d.photo([book('Chosson and Kallah Handbook', 'A. Goldschmidt')]), ['✓ The Chosson & Kallah Handbook has a cover now.']);
+  assert.deepEqual(await d.photo([book('Chosson and Kallah Handbook', 'A. Goldschmidt')]), ["✓ The Chosson & Kallah Handbook was on your shelf without a cover, and I've added the cover now."]);
   assert.deepEqual([d.set, d.cuts, d.shelf.length, d.state().cover_ask], [[['b1', 'https://x/cut.jpg']], ['full'], 2, null]);
 });
 
@@ -155,9 +155,9 @@ test('several without covers are one request, answered one photo at a time', asy
   const d = asking();
   const [ask] = await d.photo([CHOSSON, WALDEN]);
   assert.match(ask, /I couldn't find covers for The Chosson & Kallah Handbook, Walden\. Send me a photo of each front, one book at a time/);
-  assert.deepEqual(await d.photo([WALDEN]), ['✓ Walden has a cover now. Still without one: The Chosson & Kallah Handbook.']);
+  assert.deepEqual(await d.photo([WALDEN]), ["✓ Walden was on your shelf without a cover, and I've added the cover now. Still without one: The Chosson & Kallah Handbook."]);
   d.later(48);
-  assert.deepEqual(await d.photo([CHOSSON]), ['✓ The Chosson & Kallah Handbook has a cover now.']);
+  assert.deepEqual(await d.photo([CHOSSON]), ["✓ The Chosson & Kallah Handbook was on your shelf without a cover, and I've added the cover now."]);
 });
 
 test('another book is added as usual, and a cover that has one is left alone', async () => {
@@ -174,7 +174,7 @@ test('right after he asked: a cover he cannot read, or one in other letters, is 
   for (const seen of [[], [book('ספר החתן והכלה', 'אהרן גולדשמידט')]]) {
     const d = asking();
     await d.photo([CHOSSON]);
-    assert.match((await d.photo(seen))[0], /has a cover now/);
+    assert.match((await d.photo(seen))[0], /I've added the cover now/);
     assert.equal(d.shelf.length, 1);
     const late = asking();
     await late.photo([CHOSSON]);

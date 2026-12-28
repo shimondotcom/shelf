@@ -38,7 +38,6 @@ export const ZH = {
   "I couldn't save {titles}. I'll keep them on the list.": '没能保存 {titles}，我先留在列表里。',
   '{titles} and {count} more': '{titles}，还有 {count} 本',
   '{title} is already on your shelf.': "{title} 已经在你的书架上了。",
-  '{title} is already on your shelf, and now it has a cover too.': "{title} 已经在你的书架上了，现在也有封面了。",
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "你好，我是 Dewey 🤓，Shelf 的图书管理员。我会记住你每本书读到第几页，也帮朋友和群组互相借书。",
   'Reply "find" to look for a book, or "lend" to share yours.': '回复“找书”来找一本书，或回复“借出”来分享你的书。',
@@ -629,6 +628,6 @@ export const ZH = {
   "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.": "我没找到《{title}》的封面。发一张正面封面的照片给我，我来加上。",
   "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.": "我没找到这些书的封面：{titles}。请把每本书的正面封面拍给我，一张照片一本书，我来加上。",
   "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.": "我没能从那张照片里裁出封面。请只拍《{title}》的正面，封面要完整，不要反光。",
-  "✓ {title} has a cover now.": "✓《{title}》现在有封面了。",
+  "✓ {title} was on your shelf without a cover, and I've added the cover now.": "✓《{title}》在你的书架上一直没有封面，我现在加上了。",
   "Still without one: {titles}.": "还没有封面的：{titles}。",
 };

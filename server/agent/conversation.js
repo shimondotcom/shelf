@@ -432,7 +432,7 @@ export async function handlePhoto(user, images, deps, state) {
   else if (addedFull.length) lines.push(warm(lang, sayN(lang, addedFull.length, '✓ Added {count} book: {titles}.', '✓ Added {count} books: {titles}.', { titles: titles(addedFull) }), 'added_many', titles(addedFull)));
   if (addedBare.length) lines.push(say(lang, '✓ Added {titles} from the photo (no catalogue details yet; a photo of the back fills them in).', { titles: titles(addedBare) }));
   if (filled.length) lines.push(say(lang, '✓ Filled in details for {titles}.', { titles: titles(filled) }));
-  if (covered.length) lines.push(say(lang, '{title} is already on your shelf, and now it has a cover too.', { title: short(covered[0].title) }));
+  if (covered.length) lines.push(say(lang, "✓ {title} was on your shelf without a cover, and I've added the cover now.", { title: short(covered[0].title) }));
   else if (dupes.length === 1 && found.length === 1) lines.push(say(lang, '{title} is already on your shelf.', { title: short(dupes[0].title) }));
   else if (dupes.length) lines.push(say(lang, 'Skipped {count} already on your shelf.', { count: dupes.length }));
   const total = unknown.length + unreadable;

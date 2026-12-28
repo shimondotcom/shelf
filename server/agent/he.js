@@ -38,7 +38,6 @@ export const HE = {
   "I couldn't save {titles}. I'll keep them on the list.": 'לא הצלחתי לשמור את {titles}. אשאיר אותם ברשימה.',
   '{titles} and {count} more': '{titles} ועוד {count}',
   '{title} is already on your shelf.': "{title} כבר נמצא על המדף שלכם.",
-  '{title} is already on your shelf, and now it has a cover too.': "{title} כבר נמצא על המדף שלכם, ועכשיו יש לו גם כריכה.",
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "היי, אני דיואי 🤓, הספרן של Shelf. אני זוכר באיזה עמוד אתם בכל ספר, ועוזר לחברים ולקבוצות לשאול ספרים זה מזה.",
   'Reply "find" to look for a book, or "lend" to share yours.': 'ענו "למצוא ספר" כדי לחפש ספר, או "להשאיל ספרים" כדי לשתף את שלכם.',
@@ -629,6 +628,6 @@ export const HE = {
   "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.": "לא מצאתי תמונת כריכה לספר {title}. שלחו לי תמונה של הכריכה הקדמית ואוסיף אותה.",
   "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.": "לא מצאתי תמונות כריכה לספרים {titles}. שלחו לי תמונה של כל כריכה קדמית, ספר אחד בכל תמונה, ואוסיף אותן.",
   "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.": "לא הצלחתי לגזור את הכריכה מהתמונה. שלחו לי תמונה רק של הכריכה הקדמית של {title}, כשרואים את כולה ובלי השתקפויות.",
-  "✓ {title} has a cover now.": "✓ לספר {title} יש עכשיו כריכה.",
+  "✓ {title} was on your shelf without a cover, and I've added the cover now.": "✓ הספר {title} היה על המדף שלכם בלי כריכה. עכשיו הוספתי אותה.",
   "Still without one: {titles}.": "עדיין בלי כריכה: {titles}.",
 };
