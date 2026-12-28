@@ -67,7 +67,7 @@ const fromOpenLibraryDoc = (d: any) => ({
 
 async function openLibrarySearch(query: string, size: number) {
   const fields = 'title,author_name,first_publish_year,isbn,cover_i,publisher,number_of_pages_median,subject,language';
-  const res = await fetch(`${OL}/search.json?q=${encodeURIComponent(query)}&limit=${size}&fields=${fields}`, { headers: OL_HEADERS });
+  const res = await fetch(`${OL}/search.json?q=${encodeURIComponent(query)}&limit=${size}&fields=${fields}`, { headers: OL_HEADERS, signal: AbortSignal.timeout(10000) });
   if (!res.ok) return [];
   const data = await res.json();
   return (data.docs || []).map(fromOpenLibraryDoc);
@@ -98,9 +98,16 @@ async function openLibraryByIsbn(isbn: string) {
 // Throws only when ISBNdb itself fails, so callers can report the error.
 export async function searchBooks(apiKey: string | undefined, query: string, size = 5) {
   if (!apiKey) return openLibrarySearch(query, size);
-  const res = await fetch(`https://api2.isbndb.com/books/${encodeURIComponent(query)}?page=1&pageSize=${size}`, {
-    headers: { 'Authorization': apiKey, 'Content-Type': 'application/json' },
+  const search = () => fetch(`https://api2.isbndb.com/books/${encodeURIComponent(query)}?page=1&pageSize=${size}`, {
+    headers: { 'Authorization': apiKey, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
   });
+  let res = await search();
+  // Only a few requests a second are allowed, and a photo of a shelf has many books.
+  for (let i = 1; res.status === 429 && i <= 4; i++) {
+    await new Promise((r) => { setTimeout(r, i * 1000 + Math.random() * 1500); });
+    res = await search();
+  }
+  if (res.status === 429) return openLibrarySearch(query, size).catch(() => []);
   if (!res.ok) return [];
   const data = await res.json();
   return data.books || [];

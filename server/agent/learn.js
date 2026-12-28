@@ -27,7 +27,7 @@ export function scrub(text) {
 
 const words = (r) => (typeof r === 'string' ? r : [r?.image && '[picture]', r?.text || r?.fallback].filter(Boolean).join(' '));
 
-export function learnRow(user, { kind, text, wanted, photos = 0, voice = false, replies = [] }) {
+export function learnRow(user, { kind, text, wanted, photos = 0, voice = false, replies = [], shelf = null }) {
   const said = [photos && `[${photos === 1 ? 'photo' : `${photos} photos`}]`, voice && '[voice note]', scrub(text)].filter(Boolean).join(' ');
   // Scrubbed one by one: a code is only recognised in a message of its own.
   const reply = replies.map(words).map(scrub).filter(Boolean).join('\n').slice(0, 2 * MOST);
@@ -38,5 +38,6 @@ export function learnRow(user, { kind, text, wanted, photos = 0, voice = false, 
     ...(said && { said }),
     ...(wanted && { wanted: scrub(wanted) }),
     ...(reply && { reply }),
+    ...(shelf && { shelf }), // how many books on a photo of a shelf were read, added and left out (shelfPhoto.js)
   };
 }

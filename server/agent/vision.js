@@ -7,10 +7,14 @@
 // 3. Close-ups: books still without an ISBN are cut out of the full-resolution photo
 //    and shown to the model one by one, so it can read small print like the ISBN
 //    under a barcode it couldn't decode. Front covers that were read are done by then.
+//
+// A photo of a whole shelf is read differently: the overview only says where the rows of
+// spines are, and spines.js reads them.
 import sharp from 'sharp';
 import { invokeLLM } from '../llm.js';
 import { findIsbnBarcodes } from './barcodes.js';
 import { toIsbn13 } from './isbn.js';
+import { readSpines } from './spines.js';
 
 const OVERVIEW = `You are looking at a photo someone sent of their books. It may show spines on a shelf, a stack, front covers, or the backs of books laid out side by side.
 
@@ -30,7 +34,14 @@ Rules:
 - Also count the books you can see but cannot read at all (unreadable_count).
 - Order books as they appear: left to right, top to bottom.
 
-place: true only when the photo is of a spot where books were left for someone to find, with the surroundings clearly part of the picture: a doorstep, a front door, a hallway, a stairwell, a mailbox, a bag on a door handle. false for a photo taken to show the books themselves, also when they lie on a table, a bed, a shelf or the floor.`;
+place: true only when the photo is of a spot where books were left for someone to find, with the surroundings clearly part of the picture: a doorstep, a front door, a hallway, a stairwell, a mailbox, a bag on a door handle. false for a photo taken to show the books themselves, also when they lie on a table, a bed, a shelf or the floor.
+
+shelf: true only when the photo mostly shows 5 or more books by their spines, standing in a row or lying in a stack, as on a bookshelf. false when front covers or backs are showing. When it is true, return books as [] and unreadable_count as 0 (the spines are read later, from close up), and fill in rows, else [].
+rows: each shelf of standing books, or each stack, top to bottom then left to right:
+- box: where those books are, from the first to the last and as tall as they are, as [left, top, right, bottom] fractions of the image (0 to 1)
+- count: about how many books are in it
+- stack: true if they lie flat on top of each other, false if they stand side by side
+Leave out rows in the far background.`;
 
 const OVERVIEW_SCHEMA = {
   type: 'object',
@@ -55,8 +66,17 @@ const OVERVIEW_SCHEMA = {
     },
     unreadable_count: { type: 'number' },
     place: { type: 'boolean' },
+    shelf: { type: 'boolean' },
+    rows: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { box: { type: 'array', items: { type: 'number' } }, count: { type: 'number' }, stack: { type: 'boolean' } },
+        required: ['box', 'count', 'stack'],
+      },
+    },
   },
-  required: ['books', 'unreadable_count', 'place'],
+  required: ['books', 'unreadable_count', 'place', 'shelf', 'rows'],
 };
 
 const CLOSEUP = `Each image is a close-up of one book from a photo, in order (image 1, image 2, ...). For each image, read:
@@ -132,7 +152,8 @@ export function onePerBook(books) {
   return books.filter((b) => kept.includes(b));
 }
 
-// image: { data, mediaType } -> { books, unreadable_count, place, image: { data: jpeg, mediaType } }
+// image: { data, mediaType } -> { books, unreadable_count, place, image: { data: jpeg, mediaType } },
+// and for a photo of a shelf, shelf: true and more (spines.js).
 export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsbnBarcodes } = {}) {
   const jpeg = await toJpeg(image);
   const preview = await sharp(jpeg).resize(1568, 1568, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
@@ -141,6 +162,12 @@ export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsb
     llm({ prompt: OVERVIEW, images: [{ data: preview, mediaType: 'image/jpeg' }], response_json_schema: OVERVIEW_SCHEMA }),
     barcodes({ data: jpeg }).catch((e) => { console.error('barcodes', e.message); return []; }),
   ]);
+
+  if (overview?.shelf) {
+    const read = await readSpines(jpeg, overview.rows, { llm });
+    console.log('agent shelf', JSON.stringify({ rows: overview.rows, read: read.books.length, unread: read.unreadable_count }));
+    return { ...read, shelf: true, place: false, image: { data: jpeg, mediaType: 'image/jpeg' } };
+  }
 
   const listed = (overview?.books || [])
     .map((b) => ({

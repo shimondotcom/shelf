@@ -19,7 +19,8 @@ export const JOINS = ['chat', 'chat_find', 'recommend', 'recommend_none', 'recom
 
 const EVERY = 500;
 const LONGEST = 60_000; // then he answers anyway
-const STALE = 180_000; // left behind by a request that died
+const LONGEST_PHOTO = 200_000; // photos of several shelves make one list, so they wait for each other
+const STALE = 290_000; // left behind by a request that died
 const MOST_LINES = 4;
 
 // Ordinary words, typed: not a photo, a button, a swipe, a number, a command or a title he can look up as it is.
@@ -53,7 +54,7 @@ export async function takeTurn(user, inbound, { entities = db, wait = (ms) => ne
       const fresh = rows.slice(0, Math.max(mine, 0)).filter((r) => now() - Date.parse(r.created_date) < STALE);
       await Promise.all(rows.slice(0, Math.max(mine, 0)).filter((r) => !fresh.includes(r)).map((r) => turns.delete(r.id)));
       mine = rows[mine];
-      if (!fresh.length || now() - since > LONGEST) break;
+      if (!fresh.length || now() - since > (inbound.media?.length ? LONGEST_PHOTO : LONGEST)) break;
       await wait(EVERY);
     }
     const text = joins && mine?.text ? mine.text : inbound.text; // with what they wrote just before

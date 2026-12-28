@@ -49,6 +49,37 @@ They may refer to books by position ("the second one", "the last one") or by nam
   return llm({ prompt, response_json_schema: SCHEMA });
 }
 
+// Their answer to the numbered list of books read from a photo of their shelf (shelfPhoto.js),
+// when it isn't one of the set phrases: "all of them except the Harari and the last two".
+const SHELF_SCHEMA = {
+  type: 'object',
+  properties: {
+    answer: { type: 'string', enum: ['add', 'only', 'none', 'fix', 'other'] },
+    numbers: { type: 'array', items: { type: 'number' } },
+    fixes: { type: 'array', items: { type: 'object', properties: { n: { type: 'number' }, title: { type: 'string' }, author: { type: 'string' } }, required: ['n', 'title', 'author'] } },
+  },
+  required: ['answer', 'numbers', 'fixes'],
+};
+export async function interpretShelf(text, books, { llm = invokeLLM } = {}) {
+  const prompt = `Someone sent a photo of their bookshelf to add the books to their library. We listed what we read on the spines:
+${books.map((b, i) => `${i + 1}. ${b.title}${b.author ? `, ${b.author}` : ''}`).join('\n')}
+
+We asked whether to add them all, and otherwise which to leave out or correct. Nothing is added until they say so.
+
+Their message (typed or transcribed from a voice note, any language):
+"""${text}"""
+
+answer:
+- "add": they want the books added, all of them or all but some. numbers: the ones to leave out, [] if none
+- "only": they want just some of them added. numbers: those
+- "none": they want none of them added
+- "fix": they only correct what we read, without saying to add the books yet
+- "other": anything else: a question, thanks without a yes, a book that isn't on the list, or another subject
+They may mean a book by its number, its place ("the last one") or its name or author. numbers is [] for "none", "fix" and "other".
+fixes: for each listed book they say is really another one, its number with the title and author they gave (author "" if they didn't say), with every answer.`;
+  return llm({ prompt, response_json_schema: SHELF_SCHEMA });
+}
+
 // What does a message (typed, or a transcribed voice note) want? Ordinary sentences, in any
 // language: "hey dewey do any of my friends have that Kahneman book about thinking", "gave
 // dana the book yesterday". Only the message is sent, never anyone's books or names.
