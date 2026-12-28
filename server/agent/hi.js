@@ -38,7 +38,6 @@ export const HI = {
   "I couldn't save {titles}. I'll keep them on the list.": '{titles} को सेव नहीं कर पाया। इन्हें सूची में रखूँगा।',
   '{titles} and {count} more': '{titles} और {count} और',
   '{title} is already on your shelf.': "{title} पहले से आपकी शेल्फ़ पर है।",
-  '{title} is already on your shelf, and now it has a cover too.': "{title} पहले से आपकी शेल्फ़ पर है, और अब उसका कवर भी है।",
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "नमस्ते, मैं ड्यूई 🤓 हूँ, Shelf का लाइब्रेरियन। मैं याद रखता हूँ कि आप हर किताब में किस पेज पर हैं, और दोस्तों व समूहों को एक-दूसरे की किताबें उधार लेने में मदद करता हूँ।",
   'Reply "find" to look for a book, or "lend" to share yours.': 'किताब ढूँढने के लिए "खोजें" लिखें, या अपनी किताबें देने के लिए "उधार दें"।',
@@ -628,6 +627,6 @@ export const HI = {
   "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.": "मुझे {title} का कवर नहीं मिला। सामने के कवर की फ़ोटो भेजें, मैं उसे जोड़ दूँगा।",
   "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.": "मुझे इन किताबों के कवर नहीं मिले: {titles}। हर किताब के सामने के कवर की फ़ोटो भेजें, एक फ़ोटो में एक किताब, मैं उन्हें जोड़ दूँगा।",
   "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.": "मैं उस फ़ोटो से कवर नहीं काट पाया। सिर्फ़ {title} के सामने के कवर की फ़ोटो भेजें, जिसमें वह पूरा दिखे और चमक न हो।",
-  "✓ {title} has a cover now.": "✓ {title} का अब कवर है।",
+  "✓ {title} was on your shelf without a cover, and I've added the cover now.": "✓ {title} आपकी शेल्फ़ पर बिना कवर के थी। मैंने अब कवर जोड़ दिया है।",
   "Still without one: {titles}.": "अब भी बिना कवर के: {titles}।",
 };

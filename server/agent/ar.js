@@ -38,7 +38,6 @@ export const AR = {
   "I couldn't save {titles}. I'll keep them on the list.": 'لم أتمكن من حفظ {titles}. سأبقيها في القائمة.',
   '{titles} and {count} more': '{titles} و{count} غيرها',
   '{title} is already on your shelf.': "{title} موجود على رفك بالفعل.",
-  '{title} is already on your shelf, and now it has a cover too.': "{title} موجود على رفك بالفعل، وأصبح له غلاف الآن.",
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "مرحبًا، أنا ديوي 🤓، أمين مكتبة Shelf. أتذكر صفحتك في كل كتاب، وأساعد الأصدقاء والمجموعات على استعارة الكتب بعضهم من بعض.",
   'Reply "find" to look for a book, or "lend" to share yours.': 'أجب "بحث" للبحث عن كتاب، أو "إعارة" لمشاركة كتبك.',
@@ -628,6 +627,6 @@ export const AR = {
   "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.": "لم أجد صورة غلاف لكتاب {title}. أرسل لي صورة للغلاف الأمامي وسأضيفها.",
   "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.": "لم أجد صور أغلفة لهذه الكتب: {titles}. أرسل لي صورة لكل غلاف أمامي، كتاب واحد في كل صورة، وسأضيفها.",
   "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.": "لم أتمكن من قص الغلاف من تلك الصورة. أرسل لي صورة للغلاف الأمامي فقط لكتاب {title}، بحيث يظهر كاملًا ودون انعكاس للضوء.",
-  "✓ {title} has a cover now.": "✓ أصبح لكتاب {title} غلاف الآن.",
+  "✓ {title} was on your shelf without a cover, and I've added the cover now.": "✓ كان كتاب {title} على رفك بلا غلاف، وقد أضفته الآن.",
   "Still without one: {titles}.": "ما زالت بلا غلاف: {titles}.",
 };

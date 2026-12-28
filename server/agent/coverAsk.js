@@ -71,7 +71,7 @@ export async function handleCoverPhoto(user, image, seen, deps, state) {
   await deps.setCover(book.id, url);
   const left = books.filter((b) => b.id !== book.id);
   const told = left.filter((b) => b.told);
-  return reply([say(lang, '✓ {title} has a cover now.', { title: short(book.title) }), told.length && say(lang, 'Still without one: {titles}.', { titles: names(told, lang) })].filter(Boolean).join(' '), left, false);
+  return reply([say(lang, "✓ {title} was on your shelf without a cover, and I've added the cover now.", { title: short(book.title) }), told.length && say(lang, 'Still without one: {titles}.', { titles: names(told, lang) })].filter(Boolean).join(' '), left, false);
 }
 
 // The website's "Add cover": the same, for the book they tapped.

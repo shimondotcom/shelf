@@ -38,7 +38,6 @@ export const FR = {
   "I couldn't save {titles}. I'll keep them on the list.": 'Je n\'ai pas pu enregistrer {titles}. Je les garde sur la liste.',
   '{titles} and {count} more': '{titles} et {count} de plus',
   '{title} is already on your shelf.': "{title} est déjà sur votre étagère.",
-  '{title} is already on your shelf, and now it has a cover too.': "{title} est déjà sur votre étagère, et a maintenant une couverture.",
   // conversation.js: welcome, "find" and "lend"
   "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books.": "Bonjour, je suis Dewey 🤓, le bibliothécaire de Shelf. Je retiens votre page dans chaque livre et j'aide amis et groupes à se prêter leurs livres.",
   'Reply "find" to look for a book, or "lend" to share yours.': 'Répondez « chercher » pour trouver un livre, ou « prêter » pour partager les vôtres.',
@@ -628,6 +627,6 @@ export const FR = {
   "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.": "Je n'ai pas trouvé la couverture de {title}. Envoyez-moi une photo de l'avant du livre et je l'ajouterai.",
   "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.": "Je n'ai pas trouvé les couvertures de {titles}. Envoyez-moi une photo de chacune, un livre par photo, et je les ajouterai.",
   "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.": "Je n'ai pas réussi à découper la couverture sur cette photo. Envoyez-m'en une montrant seulement l'avant de {title}, en entier et sans reflets.",
-  "✓ {title} has a cover now.": "✓ {title} a maintenant une couverture.",
+  "✓ {title} was on your shelf without a cover, and I've added the cover now.": "✓ {title} était sur votre étagère sans couverture. Je viens de l'ajouter.",
   "Still without one: {titles}.": "Encore sans couverture : {titles}.",
 };
