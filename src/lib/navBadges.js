@@ -1,18 +1,18 @@
 import { useSyncExternalStore } from "react";
 import { api } from "@/api/client";
 import { daysUntilDue } from "@/lib/loanDates";
+import { isUnread, openRequests } from "@/lib/openRequests";
 import { getBorrowed, getConnections } from "@/lib/preload";
 import { mayShow, shelfEmails } from "@/lib/sharedShelf";
 import { t, tn } from "@/i18n";
 
 // Tiny shared store for the counts shown in the navigation (side menu, phone tab
 // bar and phone header). AppShell loads them; pages update them as things change.
-//   lending: borrow requests waiting for an answer
-//   lent:    your books that are out on loan
+//   requests: borrow requests that still need you (openRequests.js), null until known
 //   lateLent, lateBorrowed: loans past their due date, yours to others and theirs to you
-//   unread:  unread notifications
+//   unread:  unread notifications, besides what is open in Lending
 //   friends: number of friends, null until known
-let state = { lending: 0, lent: 0, lateLent: 0, lateBorrowed: 0, unread: 0, friends: null };
+let state = { requests: null, lateLent: 0, lateBorrowed: 0, unread: 0, friends: null };
 const listeners = new Set();
 
 export function setNavBadge(key, value) {
@@ -31,25 +31,46 @@ export function useNavBadges() {
 const late = (books) => books.filter((b) => b.due_date && daysUntilDue(b.due_date) < 0).length;
 
 // `books` are the ones on your shelf, whatever their status.
-export function countLent(books) {
-  const lent = books.filter((b) => b.status === "checked_out");
-  setNavBadge("lateLent", late(lent));
-  setNavBadge("lent", lent.length);
+export const countLate = (books) => setNavBadge("lateLent", late(books.filter((b) => b.status === "checked_out")));
+
+// Goes up when an answer changes the requests here, so a load that started before it doesn't undo it.
+let answers = 0;
+export function setRequests(change) {
+  answers++;
+  setNavBadge("requests", change(state.requests || []));
 }
 
-// The Lending tab's number is the books you've lent out. It's red when a borrow request waits
-// or a loan is late, with a plain dot when there's no number to turn red.
-export function lendingBadge({ lending, lent, lateLent, lateBorrowed }, label) {
-  const overdue = lateLent + lateBorrowed;
-  const urgent = lending > 0 || overdue > 0;
+export async function loadRequests(user) {
+  const before = answers;
+  try {
+    const rows = await api.entities.LendingRequest.filter({ owner_email: { $in: shelfEmails(user) }, status: { $in: ["pending", "approved"] } }, "-created_date", 100);
+    const books = rows.filter((r) => r.status === "approved").map((r) => r.book_id);
+    const loans = books.length ? await api.entities.LendingHistory.filter({ book_id: { $in: books } }, "-created_date", 200) : [];
+    if (answers === before) setNavBadge("requests", openRequests(rows, loans, user.email));
+  } catch (e) {
+    console.error("Failed to load borrow requests", e);
+    if (!state.requests) setNavBadge("requests", []);
+  }
+}
+
+const overdueCount = ({ lateLent, lateBorrowed }) => lateLent + lateBorrowed;
+export const overdueText = (badges) => overdueCount(badges) > 0 && tn(overdueCount(badges), "{count} book overdue", "{count} books overdue");
+
+// What still needs you in Lending: open borrow requests and late loans.
+const openCount = (badges) => (badges.requests?.length || 0) + overdueCount(badges);
+
+// The number on the bell.
+export const bellCount = (badges) => badges.unread + openCount(badges);
+
+// The Lending tab's number. It's red when someone waits for an answer or a loan is late.
+export function lendingBadge(badges, label) {
+  const requests = badges.requests || [];
   return {
-    count: lent,
-    urgent,
-    dot: urgent && lent === 0,
+    count: openCount(badges),
+    urgent: overdueCount(badges) > 0 || requests.some((r) => r.status === "pending"),
     label: [
-      lending > 0 ? t("{label} ({count} pending)", { label, count: lending }) : label,
-      lent > 0 && t("{count} lent out", { count: lent }),
-      overdue > 0 && tn(overdue, "{count} book overdue", "{count} books overdue"),
+      requests.length > 0 ? t("{label} ({count} pending)", { label, count: requests.length }) : label,
+      overdueText(badges),
     ].filter(Boolean).join(" · "),
   };
 }
@@ -65,13 +86,12 @@ export async function loadNavBadges(user) {
     }
   };
   await Promise.all([
-    load("lending", async () =>
-      (await api.entities.LendingRequest.filter({ owner_email: shelf, status: "pending" }, "-created_date", 100)).length),
-    api.entities.Book.filter({ owner_email: shelf, status: "checked_out" }).then((books) => countLent(books.filter((b) => mayShow(user, b))))
-      .catch((e) => console.error("Failed to load the lent count", e)),
+    loadRequests(user),
+    api.entities.Book.filter({ owner_email: shelf, status: "checked_out" }).then((books) => countLate(books.filter((b) => mayShow(user, b))))
+      .catch((e) => console.error("Failed to load the late loans", e)),
     load("lateBorrowed", async () => late(await getBorrowed())),
     load("unread", async () =>
-      (await api.entities.Notification.filter({ recipient_email: email, read: false }, "-created_date", 50)).length),
+      (await api.entities.Notification.filter({ recipient_email: email, read: false }, "-created_date", 50)).filter(isUnread).length),
     // Service-role fetch so case-mismatched connection emails aren't hidden
     // by RLS — matches how the Friends page loads connections.
     load("friends", async () =>

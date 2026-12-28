@@ -28,7 +28,7 @@ import { ShelfInvitation, useSharing } from "../components/SharedShelf";
 import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
 import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
-import { countLent, loadNavBadges, setNavBadge, useNavBadges } from "@/lib/navBadges";
+import { bellCount, countLate, loadNavBadges, loadRequests, useNavBadges } from "@/lib/navBadges";
 import { useOnReturn } from "@/hooks/useOnReturn";
 import { warmDashboard, warmShelf } from "@/lib/preload";
 import { isRemembered, useRemembered } from "@/lib/remembered";
@@ -207,6 +207,7 @@ export default function Dashboard() {
 
   const handleBookUpdated = (updated) => {
     changes.current++;
+    loadRequests(currentUser); // lending it here can settle someone's request
     setLibraryBooks((prev) => ({
       ...prev,
       [updated.library_id]: prev[updated.library_id].map((b) => (b.id === updated.id ? updated : b)),
@@ -250,20 +251,12 @@ export default function Dashboard() {
     closeTour("my-library");
   };
 
-  // Lending or getting back a book here changes the Lending tab's number at once.
+  // Lending or getting back a book here can change the Lending tab's number at once.
   useEffect(() => {
-    if (isRemembered("library-books")) countLent(Object.values(libraryBooks).flat());
+    if (isRemembered("library-books")) countLate(Object.values(libraryBooks).flat());
   }, [libraryBooks]);
 
   useOnReturn(() => { if (currentUser?.email) loadLibraries(); });
-
-  // Lending a book changes the shelf too. Opening the list only counts who's waiting.
-  const waiting = useRef(null);
-  const handleRequestsChanged = (count) => {
-    setNavBadge("lending", count);
-    if (waiting.current !== null && waiting.current !== count) loadLibraries();
-    waiting.current = count;
-  };
 
   const handleRefresh = async () => {
     await Promise.all([loadLibraries(), loadNavBadges(currentUser)]);
@@ -291,9 +284,9 @@ export default function Dashboard() {
             <NotificationsPopover align="end">
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground relative" aria-label={t("Notifications")}>
                 <Bell className="w-4 h-4" />
-                {badges.unread > 0 && (
+                {bellCount(badges) > 0 && (
                   <span className="absolute -top-1 -end-1 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-medium rounded-full flex items-center justify-center">
-                    {badges.unread}
+                    {bellCount(badges) > 9 ? "9+" : bellCount(badges)}
                   </span>
                 )}
               </Button>
@@ -331,11 +324,7 @@ export default function Dashboard() {
 
             <section className="space-y-3">
               <h2 className="font-fraunces text-xl font-medium">{t("Borrow requests")}</h2>
-              <BorrowRequestsList
-                user={currentUser}
-                pendingCount={badges.lending}
-                onChange={handleRequestsChanged}
-              />
+              <BorrowRequestsList user={currentUser} onHandedOver={loadLibraries} />
             </section>
 
             <section className="space-y-3 border-t border-border pt-6">
@@ -386,9 +375,6 @@ export default function Dashboard() {
           </div>
         )}
 
-        {!loading && activeTab === "my-library" && (
-          <BorrowRequestsList title={t("Borrow requests")} user={currentUser} onChange={handleRequestsChanged} />
-        )}
         {!loading && activeTab === "my-library" && libraries.length > 0 && (
           <ReadingNow books={readable} onShelfChanged={loadLibraries} />
         )}
