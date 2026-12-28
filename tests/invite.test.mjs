@@ -106,7 +106,7 @@ test('a friend link connects a new person and links to every book', async () => 
   deps.findBooks = async (_u, { title }) => ({ mine: [{ book_id: 's5', title, owner: 'Sam', source: 'friend', status: 'available' }], elsewhere: 0 });
   const r = await say('dana', joinText('SAMSAM22', 'en', { from: 'Sam' }), { isNew: true });
   assert.match(r[0], /^Hi Dana, I'm Dewey/);
-  assert.match(r[0], /You and Sam are now connected/);
+  assert.match(r[0], /You and Sam are now connected[^\n]*\n\n▶️ Here's how it works\. Watch our 1-minute video: https:\/\/shelf\.is\/watch\/en\n\n📚/);
   assert.match(r[0], /all 6 books you can borrow from Sam: https:\/\/shelf\.is\/s\/\w{12}\n/);
   assert.doesNotMatch(r[0], /1\. |more/);
   assert.equal(r.length, 1);
@@ -145,7 +145,7 @@ test('a friend link asks where they are first, and connects people near each oth
   assert.deepEqual(hi, ["Hi Dana, I'm Dewey 🤓, your Shelf librarian. Shelf is for borrowing books from people near you.\n\nWhat neighborhood or town are you in? Just the area, no street needed."]);
   assert.equal(friends(), 0);
   const [r] = await say('dana', 'Tel Aviv');
-  assert.match(r, /^✓ Got it, Tel Aviv\. Your friends can see that\.\n\nYou and Sam are now connected[^]*all 6 books you can borrow from Sam/);
+  assert.match(r, /^✓ Got it, Tel Aviv\. Your friends can see that\.\n\nYou and Sam are now connected[^]*\/watch\/en\n[^]*all 6 books you can borrow from Sam/);
   assert.deepEqual([friends(), told()], [1, ['friend_joined']]);
   assert.match((await say('dana', 'undo'))[0], /no longer connected/);
 });
@@ -182,7 +182,7 @@ test('a friend with no books yet: no link', async () => {
   db.Book.rows.length = 0;
   const r = await say('dana', 'Join SAMSAM22', { isNew: true });
   assert.match(r[0], /Sam hasn't added any books yet[^]*\n\nGot a book you'd lend\?/);
-  assert.doesNotMatch(r[0], /https?:/);
+  assert.doesNotMatch(r[0], /\/s\//);
 });
 
 test('"books" lists a few in the chat, takes several requests, and links to the rest', async () => {
@@ -255,7 +255,10 @@ test('a group link joins only the group, without making friends or showing phone
   assert.equal(publicEmail('972541234567@phone.shelf.is', 'sam@x.com'), '');
   assert.equal(publicEmail('972541234567@phone.shelf.is', '972541234567@phone.shelf.is'), '972541234567@phone.shelf.is');
   assert.match((await say('dana', 'leave tuesday club'))[0], /You've left Tuesday Club/);
-  assert.match((await say('dana', 'Join GRPGRP33'))[0], /You're in Tuesday Club/);
+  const back = (await say('dana', 'Join GRPGRP33'))[0];
+  assert.match(back, /You're in Tuesday Club/);
+  assert.match(r[0], /\/watch\/en/);
+  assert.doesNotMatch(back, /\/watch/); // once, and only while they're new
 });
 
 test('after an invite link, a photo is books to share, also after asking for one', async () => {

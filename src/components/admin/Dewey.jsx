@@ -87,16 +87,17 @@ function Shelves({ s }) {
   );
 }
 
-export default function Dewey({ dewey: d, mistakes }) {
+export default function Dewey({ dewey: d, mistakes, video }) {
   return (
     <div className="space-y-8">
       <div>
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
           <Tile label={t("People")} value={d.people} />
           <Tile label={t("Messages")} value={d.messages} />
           <Tile label={t("Books looked for")} value={d.searches} note={t("{n} found", { n: d.found })} />
           <Tile label={t("Asked to borrow")} value={d.requests} />
           <Tile label={t("Errors")} value={d.failed} />
+          <Tile label={t("Video opened")} value={video} />
         </div>
         <p className="text-xs text-muted-foreground mt-2">{t("Counted the same way as Monday's email. Nobody is named.")}</p>
       </div>

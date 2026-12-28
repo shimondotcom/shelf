@@ -273,6 +273,13 @@ Don't want to be in it? Tap below to leave.`,
     en: `Hi, it's Dewey from Shelf. The deposit for "{{1}}" was charged, and we'll order you a new copy. We'll write to you to arrange delivery.`,
     he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05E4\u05D9\u05E7\u05D3\u05D5\u05DF \u05E2\u05DC "{{1}}" \u05D7\u05D5\u05D9\u05D1, \u05D5\u05E0\u05D6\u05DE\u05D9\u05DF \u05E2\u05D1\u05D5\u05E8\u05DA \u05E2\u05D5\u05EA\u05E7 \u05D7\u05D3\u05E9. \u05E0\u05DB\u05EA\u05D5\u05D1 \u05DC\u05DA \u05DB\u05D3\u05D9 \u05DC\u05EA\u05D0\u05DD \u05D0\u05EA \u05D4\u05DE\u05E9\u05DC\u05D5\u05D7.'
   },
+  // The video, for people who joined before it was in the hello (sendVideoLink).
+  how_it_works: {
+    version: 1,
+    samples: [],
+    en: "Hi, it's Dewey from Shelf. When you joined, I forgot to show you how Shelf works. Watch our 1-minute video: https://shelf.is/watch/en",
+    he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05DB\u05E9\u05D4\u05E6\u05D8\u05E8\u05E4\u05EA\u05DD \u05E9\u05DB\u05D7\u05EA\u05D9 \u05DC\u05D4\u05E8\u05D0\u05D5\u05EA \u05DC\u05DB\u05DD \u05D0\u05D9\u05DA Shelf \u05E2\u05D5\u05D1\u05D3. \u05D4\u05E0\u05D4 \u05E1\u05E8\u05D8\u05D5\u05DF \u05E9\u05DC \u05D3\u05E7\u05D4: https://shelf.is/watch/he"
+  },
   let_in: {
     version: 1,
     samples: [],

@@ -384,6 +384,8 @@ export const HI = {
   "Want to use the website too? Text \"link\".": "वेबसाइट भी इस्तेमाल करना चाहते हैं? \"लिंक\" लिखिए।",
   "While you wait, what's one book you'd lend the group? Just text me its title.": "तब तक, आप समूह को कौन सी एक किताब उधार देना चाहेंगे? बस मुझे उसका नाम लिखिए।",
   "While you wait, what's one book you'd lend? Just text me its title.": "तब तक, आप कौन सी एक किताब उधार देना चाहेंगे? बस मुझे उसका नाम लिखिए।",
+  "▶️ Here's how it works. Watch our 1-minute video: {url}": "▶️ यह ऐसे काम करता है। हमारा 1 मिनट का वीडियो देखिए: {url}",
+  "When you joined, I forgot to show you how Shelf works. Watch our 1-minute video: {url}": "जब आप जुड़े, तो मैं यह दिखाना भूल गया कि Shelf कैसे काम करता है। हमारा 1 मिनट का वीडियो देखिए: {url}",
   "Got a book you'd lend? Text me its title.": "क्या आपके पास कोई किताब है जो आप उधार देना चाहेंगे? मुझे उसका नाम लिखिए।",
   "Text me the title of one book you'd lend and help the group grow.": "मुझे एक ऐसी किताब का नाम लिखिए जो आप उधार देना चाहेंगे, और समूह को बढ़ने में मदद कीजिए।",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "समूह की अभी शुरुआत है। मुझे एक ऐसी किताब का नाम लिखिए जो आप उधार देना चाहेंगे, और इसे बढ़ने में मदद कीजिए।",

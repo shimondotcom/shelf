@@ -384,6 +384,8 @@ export const ZH = {
   "Want to use the website too? Text \"link\".": "也想用网站吗？发送\"链接\"。",
   "While you wait, what's one book you'd lend the group? Just text me its title.": "等待的时候，你愿意借给群组哪一本书？把书名发给我就行。",
   "While you wait, what's one book you'd lend? Just text me its title.": "等待的时候，你愿意借出哪一本书？把书名发给我就行。",
+  "▶️ Here's how it works. Watch our 1-minute video: {url}": "▶️ 看看怎么用，只要 1 分钟：{url}",
+  "When you joined, I forgot to show you how Shelf works. Watch our 1-minute video: {url}": "你加入时，我忘了告诉你 Shelf 怎么用。看看这个 1 分钟的视频：{url}",
   "Got a book you'd lend? Text me its title.": "有愿意借出的书吗？把书名发给我。",
   "Text me the title of one book you'd lend and help the group grow.": "把一本你愿意借出的书的书名发给我，帮群组壮大起来。",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "群组刚刚起步。把一本你愿意借出的书的书名发给我，帮它壮大起来。",

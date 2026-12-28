@@ -384,6 +384,8 @@ export const AR = {
   "Want to use the website too? Text \"link\".": "هل تريد استخدام الموقع أيضًا؟ اكتب \"رابط\".",
   "While you wait, what's one book you'd lend the group? Just text me its title.": "في هذه الأثناء، ما الكتاب الذي يمكنك إعارته للمجموعة؟ فقط اكتب لي عنوانه.",
   "While you wait, what's one book you'd lend? Just text me its title.": "في هذه الأثناء، ما الكتاب الذي يمكنك إعارته؟ فقط اكتب لي عنوانه.",
+  "▶️ Here's how it works. Watch our 1-minute video: {url}": "▶️ هكذا يعمل Shelf. شاهد الفيديو، مدته دقيقة واحدة: {url}",
+  "When you joined, I forgot to show you how Shelf works. Watch our 1-minute video: {url}": "عندما انضممت، نسيت أن أريك كيف يعمل Shelf. شاهد الفيديو، مدته دقيقة واحدة: {url}",
   "Got a book you'd lend? Text me its title.": "هل لديك كتاب يمكنك إعارته؟ اكتب لي عنوانه.",
   "Text me the title of one book you'd lend and help the group grow.": "اكتب لي عنوان كتاب واحد يمكنك إعارته وساعد المجموعة على النمو.",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "المجموعة في بدايتها. اكتب لي عنوان كتاب واحد يمكنك إعارته وساعدها على النمو.",

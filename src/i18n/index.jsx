@@ -78,12 +78,17 @@ const SETTINGS = {
 
 function detectLanguage() {
   const fromUrl = new URLSearchParams(window.location.search).get("lang");
+  const watching = window.location.pathname.match(/^\/watch\/(\w+)\/?$/)?.[1];
   try {
     if (isLanguage(fromUrl)) localStorage.setItem(STORAGE_KEY, fromUrl);
+    // The video Dewey links to (/watch/he) is in the language of the chat. It isn't a choice for
+    // the rest of the site, so it isn't saved.
+    else if (isLanguage(watching)) return watching;
     const saved = localStorage.getItem(STORAGE_KEY);
     if (isLanguage(saved)) return saved;
   } catch { /* storage blocked: fall through */ }
   if (isLanguage(fromUrl)) return fromUrl;
+  if (isLanguage(watching)) return watching;
   // The first of the browser's languages that we have. "iw" is the older code for Hebrew.
   const preferred = navigator.languages?.length ? navigator.languages : [navigator.language || ""];
   return preferred
