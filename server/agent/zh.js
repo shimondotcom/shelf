@@ -522,6 +522,7 @@ export const ZH = {
   "📚 New books you can borrow this week, from your friends and groups:": "📚 本周可以向朋友和小组借的新书：",
   "…and {count} more": "……还有 {count} 本",
   "and {count} more": "还有 {count} 本",
+  "📚 By the way, there are new books you can borrow: {books}. To see them all, text \"books\".": "📚 对了，有新书可以借：{books}。想查看全部，请发送“书”。",
   "To see them, text \"books\". Don't want this weekly list? Text \"stop weekly list\".": "想查看，请发送“书”。不想要这份每周书单？请发送“停止每周书单”。",
   "OK, no more weekly list of new books. To get it again, text \"start weekly list\".": "好的，不再发送每周新书书单。想重新接收，请发送“开启每周书单”。",
   "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ 每周一次，我会告诉你朋友和小组有什么新书。没有新书就不打扰你。",

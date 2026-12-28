@@ -522,6 +522,7 @@ export const HE = {
   "📚 New books you can borrow this week, from your friends and groups:": "📚 ספרים חדשים שאפשר לשאול השבוע, מהחברים ומהקבוצות שלכם:",
   "…and {count} more": "…ועוד {count}",
   "and {count} more": "ועוד {count}",
+  "📚 By the way, there are new books you can borrow: {books}. To see them all, text \"books\".": "📚 דרך אגב, יש ספרים חדשים שאפשר לשאול: {books}. כדי לראות את כולם, כתבו \"ספרים\".",
   "To see them, text \"books\". Don't want this weekly list? Text \"stop weekly list\".": "כדי לראות אותם, כתבו \"ספרים\". לא רוצים את הרשימה השבועית? כתבו \"להפסיק רשימה שבועית\".",
   "OK, no more weekly list of new books. To get it again, text \"start weekly list\".": "בסדר, בלי רשימה שבועית של ספרים חדשים. כדי לקבל אותה שוב, כתבו \"להפעיל רשימה שבועית\".",
   "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ פעם בשבוע אספר לכם מה חדש אצל החברים ובקבוצות. אם אין חדש, לא אפריע.",

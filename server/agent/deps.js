@@ -25,6 +25,7 @@ import { byTitle } from './tasks.js';
 import { loanHistory } from '../shared/history.js';
 import { learnRow, scrub } from './learn.js';
 import { REMEMBERED } from './memory.js';
+import { forgetMissed, missedNews } from '../shared/newBooks.js';
 import { ownPlace, saveArea } from '../shared/area.js';
 import { homeShelf } from '../shared/homeShelf.js';
 import { currencyFor, depositsEnabled, howKnown, money } from '../shared/deposits.js';
@@ -157,6 +158,8 @@ export const shelfDeps = {
   converse: (text, about) => converse(text, about),
   explain: (text, lang) => explain(text, lang),
   // "No more weekly list of new books" (newBooks.js).
+  missedBooks: (user) => missedNews({ asServiceRole: { entities: db } }, user),
+  toldMissed: (user) => forgetMissed(db, user),
   setWeeklyList: (user, kind) => setWeeklyList(user, kind, db),
   readIdea: (text, lang, known) => readIdea(text, lang, known),
   // What people have asked for before, so the same idea is counted as one (ideas.js).

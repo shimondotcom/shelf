@@ -1,6 +1,7 @@
 import { placesFor } from "./area.js";
 import { groupSharingOn, normEmail, publicName } from "./groups.js";
 import { shouldSkipEmail } from "./emailUnsubscribe.js";
+import { alertContact } from "./whatsappAlerts.js";
 const newBooksOn = () => Deno.env.get("NEW_BOOKS_ENABLED") === "true";
 async function readersOf(entities, owner) {
   const email = normEmail(owner);
@@ -71,11 +72,28 @@ async function loadNews(entities, events) {
   };
 }
 const wantsNews = async (api, email, user = null) => !user?.disabled && !user?.new_books_off && !await shouldSkipEmail(api, email, "marketing");
+const MISSED_FOR = 7 * 24 * 60 * 60 * 1e3;
+const rememberMissed = (entities, user, books) => entities.User.update(user.id, { books_missed: { at: (/* @__PURE__ */ new Date()).toISOString(), ids: books.slice(0, 50).map((b) => b.book_id) } });
+const forgetMissed = (entities, user) => entities.User.update(user.id, { books_missed: null });
+async function missedNews(api, user, now = Date.now()) {
+  const { entities } = api.asServiceRole;
+  if (!user.books_missed || !newBooksOn()) return null;
+  const fresh = await entities.User.get(user.id);
+  const { at, ids } = fresh?.books_missed || {};
+  if (!ids?.length || now - new Date(at).getTime() > MISSED_FOR) return null;
+  if (!await wantsNews(api, fresh.email, fresh) || !await alertContact(api, fresh.email)) return null;
+  const events = ids.map((book_id) => ({ recipient_email: fresh.email, payload: { book_id } }));
+  const books = (await loadNews(entities, events))(fresh.email);
+  return books.length ? books : null;
+}
 export {
+  forgetMissed,
   loadNews,
   markTold,
+  missedNews,
   newBooksOn,
   pendingNews,
   readersOf,
+  rememberMissed,
   wantsNews
 };

@@ -56,7 +56,7 @@ import { warm } from './cheer.js';
 import { LEND_ASK, handleAdd, readTitle, stillAsking } from './addBook.js';
 import { askExpected, askTaste, changesSubject, complains, newSubject, noteExpected } from './feedback.js';
 import { handleIdea } from './ideas.js';
-import { WEEKLY_LIST } from './newBooks.js';
+import { WEEKLY_LIST, missedLine } from './newBooks.js';
 import { handleChat } from './chat.js';
 import { answerForget, askForget, readForget } from './memory.js';
 import { longBreak, noteTurn, readQuote, talkSoFar } from './talk.js';
@@ -267,6 +267,28 @@ export const shelfCount = (lang, count) => sayN(lang, count, '📚 You have {cou
 function addLine(replies, line) {
   const last = replies.at(-1);
   return [...replies.slice(0, -1), typeof last === 'string' ? `${last}\n\n${line}` : { ...last, text: `${last.text}\n\n${line}` }];
+}
+
+// New books the weekly message couldn't tell them about go under an answer that leaves room for
+// it: not a question, a complaint, a secret or a message with buttons. Else the next answer.
+const NO_ROOM = ['complaint', 'expected', 'adult', 'forget', 'forgot', 'link', 'error'];
+async function addMissed(out, kind, user, deps) {
+  try {
+    const last = out.replies.at(-1);
+    const words = typeof last === 'string' ? last : last?.template ? '' : last?.text;
+    const asks = kind !== 'hello' && /[?？؟]/.test(words);
+    const waiting = ['pending', 'area_ask', 'lend_ask', 'task', 'forget', 'awaiting_title', 'isbn_ask', 'naming_group', 'deposit_pick'].some((k) => (Array.isArray(out.state[k]) ? out.state[k].length : out.state[k]));
+    if (kind !== 'books' && (!words || asks || waiting || out.hush || NO_ROOM.includes(kind) || words.includes('/join/') || words.length > 700)) return out.replies;
+    const books = await deps.missedBooks(user);
+    if (!books) return out.replies;
+    await deps.toldMissed(user);
+    if (kind === 'books') return out.replies; // they're looking at them
+    if (deps.record) await deps.record(user, { kind: 'missed_books' });
+    return addLine(out.replies, missedLine(books, user.lang));
+  } catch (e) {
+    console.error('agent missed books', e.message);
+    return out.replies;
+  }
 }
 
 export async function lookupAll(guesses, user, deps) {
@@ -1031,6 +1053,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (next && !isNew && out.kind && await next(out.kind)) return { replies: [], joined: true };
   const added = !!out.added;
   if (lendAsk && !out.state.lend_ask) out.state.lend_ask = stillAsking(lendAsk, kind, now(deps));
+  const answer = out.replies;
   // One tip at most, in the same message, and only while they're getting started.
   const starting = (out.owned ?? 0) <= FEW_BOOKS;
   if (out.added && starting && !out.state.pending?.length) {
@@ -1061,6 +1084,9 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     await deps.record(user, { kind: out.disliked ? 'complaint' : kind, text: out.words ?? written, wanted: out.idea || (kind === 'find_none' ? wanted?.title : ''), photos: images.length, voice: !!audio, replies: out.hush ? [] : out.replies });
     if (added) await deps.record(user, { kind: 'added_books' });
   }
+  // After the record, so whose books they are stays out of what he remembers of small talk.
+  const roomy = out.replies === answer && !isNew && !link && out.state.site_offered === state.site_offered;
+  if (roomy && deps.missedBooks) out.replies = await addMissed(out, kind, user, deps);
   if (!heard) return { replies: out.replies };
   const [first, ...more] = out.replies;
   const prefix = say(lang, '(Heard: "{heard}")', { heard });

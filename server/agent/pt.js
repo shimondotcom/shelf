@@ -522,6 +522,7 @@ export const PT = {
   "📚 New books you can borrow this week, from your friends and groups:": "📚 Livros novos que você pode pegar emprestados nesta semana, dos seus amigos e grupos:",
   "…and {count} more": "…e mais {count}",
   "and {count} more": "e mais {count}",
+  "📚 By the way, there are new books you can borrow: {books}. To see them all, text \"books\".": "📚 Aliás, há livros novos que você pode pegar emprestados: {books}. Para ver todos, escreva \"livros\".",
   "To see them, text \"books\". Don't want this weekly list? Text \"stop weekly list\".": "Para ver, escreva \"livros\". Não quer esta lista semanal? Escreva \"parar lista semanal\".",
   "OK, no more weekly list of new books. To get it again, text \"start weekly list\".": "Certo, sem lista semanal de livros novos. Para receber de novo, escreva \"ativar lista semanal\".",
   "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ Uma vez por semana vou contar o que há de novo entre seus amigos e grupos. Se não houver nada, não vou incomodar.",

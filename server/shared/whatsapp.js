@@ -9,12 +9,18 @@ function readLinkCode(text) {
 }
 const isPhoneOnly = (email) => String(email || "").toLowerCase().endsWith("@phone.shelf.is");
 const deweyNumber = () => (Deno.env.get("DEWEY_WHATSAPP_NUMBER") || "12165009420").replace(/\D/g, "");
+const CANADA = new Set("204 226 236 249 250 257 263 273 289 306 343 354 365 367 368 382 403 416 418 428 431 437 438 450 468 474 506 514 519 548 568 579 581 584 587 604 613 639 647 672 683 705 709 742 753 778 780 782 807 819 825 851 867 873 879 902 905 942".split(" "));
+const isUsNumber = (address) => {
+  const m = String(address || "").match(/^(?:whatsapp:)?\+1(\d{3})/);
+  return !!m && !CANADA.has(m[1]);
+};
 const deweyEnabled = () => !!(Deno.env.get("TWILIO_ACCOUNT_SID") && Deno.env.get("TWILIO_AUTH_TOKEN"));
 export {
   LINK_TTL_MS,
   deweyEnabled,
   deweyNumber,
   isPhoneOnly,
+  isUsNumber,
   newLinkCode,
   readLinkCode
 };
