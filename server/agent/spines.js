@@ -22,6 +22,10 @@ unreadable_count: how many more books have their whole spine in this piece but c
 
 Never invent a book, and never list one because it often stands next to the others. Leave out, and don't count, a book that the left or right edge of the picture cuts off (in a stack, the top or bottom edge): it is in the next piece. Things that aren't books don't count.`;
 
+const TURNED = `
+
+The second and third pictures are the same piece turned a quarter to each side, so that sideways text is upright in one of them. Read the text there, and take the order from the first picture. List each book once.`;
+
 const text = { type: 'string' };
 const SCHEMA = {
   type: 'object',
@@ -64,7 +68,23 @@ const plain = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/[^
 // The same spine read twice: the same title, or one a longer version of the other.
 function same(a, b) {
   const [x, y] = [plain(a.title), plain(b.title)].sort((m, n) => m.length - n.length);
-  return !!x && (x === y || (x.split(' ').length >= 3 && y.startsWith(`${x} `)));
+  return !!x && (x === y || (x.split(' ').length >= 3 && y.startsWith(`${x} `)) || (!!plain(a.author) && plain(a.author) === plain(b.author) && slip(x, y)));
+}
+// A letter or two misread or cut off, but not another volume: words of one or two letters, and
+// numbers, must be the same.
+function slip(x, y) {
+  const [p, q] = [x.split(' '), y.split(' ')];
+  return p.length === q.length && x.length >= 6 && distance(x, y) <= 2
+    && p.every((w, i) => w === q[i] || (Math.min(w.length, q[i].length) > 2 && !/\d/.test(w + q[i])));
+}
+function distance(x, y) {
+  let row = Array.from({ length: y.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= x.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= y.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[y.length];
 }
 
 // Two neighbouring pieces share a strip: the end of the first is the start of the second.
@@ -78,7 +98,7 @@ export function join(a, b) {
 
 // jpeg: the full-resolution photo -> { books, unreadable_count, more }. more: there were more
 // rows than he reads at once. Books he'd be guessing at count as unreadable.
-export async function readSpines(jpeg, rows, { llm = invokeLLM } = {}) {
+export async function readSpines(jpeg, rows, { llm = invokeLLM, turn = process.env.TURN } = {}) {
   const { width: W, height: H } = await sharp(jpeg).metadata();
   const all = pieces(rows);
   const cuts = all.slice(0, MOST_PIECES);
@@ -89,7 +109,8 @@ export async function readSpines(jpeg, rows, { llm = invokeLLM } = {}) {
     // Enlarging helps with small print, up to a point.
     const side = Math.min(LONG_SIDE, 3 * Math.max(region.width, region.height));
     const data = await sharp(jpeg).extract(region).resize(side, side, { fit: 'inside', kernel: 'lanczos3' }).jpeg({ quality: 90 }).toBuffer();
-    return llm({ prompt: PROMPT, images: [{ data, mediaType: 'image/jpeg' }], response_json_schema: SCHEMA })
+    const extra = turn ? await Promise.all([90, 270].map((d) => sharp(data).rotate(d).jpeg({ quality: 90 }).toBuffer())) : [];
+    return llm({ prompt: turn ? PROMPT + TURNED : PROMPT, images: [data, ...extra].map((x) => ({ data: x, mediaType: 'image/jpeg' })), response_json_schema: SCHEMA })
       .catch((e) => { console.error('agent spines', e.message); return null; });
   }));
   if (seen.every((s) => !s)) throw new Error('no piece of the shelf could be read');

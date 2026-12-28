@@ -140,7 +140,8 @@ export function pickMatch(guess, found) {
   const scored = [found, ...(found.matches || [])].map(tidy).filter((b) => titlesAgree(guess.title, b.title)).map((b) => {
     const theirs = plainWords(b.title);
     const read = mine.filter((w) => theirs.includes(w)).length / mine.length;
-    const extra = theirs.filter((w) => mine.includes(w)).length / theirs.length;
+    const main = plainWords(String(b.title).split(':')[0]); // "Quiet: The Power of Introverts" is Quiet, more than "Quiet Journal" is
+    const extra = Math.max(...[theirs, main].map((t) => (t.length ? t.filter((w) => mine.includes(w)).length / t.length : 0)));
     const author = sameAuthor(guess.author, b.author);
     const [wanted, got] = [guess.language, b.language].map(languageCode);
     const set = SET.test(b.title) && !SET.test(guess.title);
