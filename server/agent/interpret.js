@@ -45,6 +45,7 @@ Work out what they want:
 - items: for each numbered book they mention, "add" (our guess is right), "skip" (leave it out), or "rename" (they told you what it really is: put the title and author they gave, in the book's own language)
 - rest: what to do with numbered books they didn't mention: "add" if they said yes to everything else, "skip" if they said no to everything else, otherwise "leave"
 - second_copies: titles from the skipped list that they clearly say they own another copy of, to add anyway; "yes" or "both" doesn't say that
+They may number their answer their own way, or leave one out: when they name a book, n is our number for that book, whatever number they put.
 They may refer to books by position ("the second one", "the last one") or by name. Use "" for unused title and author.`;
   return llm({ prompt, response_json_schema: SCHEMA });
 }

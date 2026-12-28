@@ -422,6 +422,7 @@ export const AR = {
   "Shelf is still new: that is out of {count} loans so far.": "ما زال Shelf جديدًا: عدد الإعارات حتى الآن {count} فقط.",
   "📚 Too few books have been lent on Shelf yet to say which is the most popular.": "📚 عدد الكتب المُعارة على Shelf ما زال قليلًا جدًا لمعرفة الأكثر شعبية.",
   "🌍 Bestsellers everywhere ({source}):": "🌍 الأكثر مبيعًا في العالم ({source}):",
+  "I can take {count} titles at a time. Send me the rest again, from {title} on.": "أستطيع استلام {count} عنوانًا في كل مرة. أرسل لي الباقي مرة أخرى، بدءًا من {title}.",
   "Nobody you know has a good match yet, but these are worth a look:": "لا أحد تعرفه لديه كتاب مناسب بعد، لكن هذه تستحق نظرة:",
   "Reply with a number and I'll tell you when someone you know has it.": "أجب برقم وسأخبرك عندما يكون الكتاب لدى أحد تعرفه.",
   "That's not something you'll find in my library. Ask me for a mystery, an adventure or a good laugh instead 🤓": "هذا لن تجده في مكتبتي. اطلب مني قصة غموض أو مغامرة أو كتابًا مضحكًا 🤓",

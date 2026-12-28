@@ -422,6 +422,7 @@ export const HE = {
   "Shelf is still new: that is out of {count} loans so far.": "Shelf עוד חדש: זה מתוך {count} השאלות עד עכשיו.",
   "📚 Too few books have been lent on Shelf yet to say which is the most popular.": "📚 עדיין השאילו ב-Shelf מעט מדי ספרים כדי לומר מי הכי פופולרי.",
   "🌍 Bestsellers everywhere ({source}):": "🌍 רבי-המכר בעולם ({source}):",
+  "I can take {count} titles at a time. Send me the rest again, from {title} on.": "אני יכול לקבל {count} שמות ספרים בכל פעם. שלחו לי שוב את השאר, החל מ-{title}.",
   "Nobody you know has a good match yet, but these are worth a look:": "לאף אחד שאתם מכירים אין עדיין משהו מתאים, אבל כדאי להציץ באלה:",
   "Reply with a number and I'll tell you when someone you know has it.": "ענו עם מספר ואגיד לכם כשלמישהו שאתם מכירים יהיה הספר.",
   "That's not something you'll find in my library. Ask me for a mystery, an adventure or a good laugh instead 🤓": "את זה לא תמצאו בספרייה שלי. בקשו ממני ספר מתח, הרפתקה או משהו מצחיק 🤓",

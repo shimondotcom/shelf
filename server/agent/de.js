@@ -422,6 +422,7 @@ export const DE = {
   "Shelf is still new: that is out of {count} loans so far.": "Shelf ist noch neu: Das sind bisher {count} Ausleihen.",
   "📚 Too few books have been lent on Shelf yet to say which is the most popular.": "📚 Auf Shelf wurden noch zu wenige Bücher verliehen, um zu sagen, welches am beliebtesten ist.",
   "🌍 Bestsellers everywhere ({source}):": "🌍 Bestseller weltweit ({source}):",
+  "I can take {count} titles at a time. Send me the rest again, from {title} on.": "Ich kann {count} Titel auf einmal aufnehmen. Schick mir den Rest noch einmal, ab {title}.",
   "Nobody you know has a good match yet, but these are worth a look:": "Noch hat niemand, den du kennst, etwas Passendes, aber diese hier lohnen sich:",
   "Reply with a number and I'll tell you when someone you know has it.": "Antworte mit einer Nummer, und ich sage dir Bescheid, sobald jemand, den du kennst, das Buch hat.",
   "That's not something you'll find in my library. Ask me for a mystery, an adventure or a good laugh instead 🤓": "Das findest du in meiner Bibliothek nicht. Frag mich lieber nach einem Krimi, einem Abenteuer oder etwas zum Lachen 🤓",
