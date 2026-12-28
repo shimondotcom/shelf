@@ -28,10 +28,10 @@ export async function invokeLLM({ prompt, file_urls, images, response_json_schem
 
 // Text only, with web search when the model decides it needs it. Searching is done by
 // Anthropic ($10 per 1,000 searches), so no other company sees the question.
-// without: sites the search leaves out.
-export async function searchLLM({ prompt, searches = 3, without }) {
+// without: sites the search leaves out. file_urls: public image URLs to look at as well.
+export async function searchLLM({ prompt, searches = 3, without, file_urls = [] }) {
   const { content } = await generateText({
-    model: MODEL, prompt, tools: { web_search: anthropic.tools.webSearch_20250305({ maxUses: searches, ...(without && { blockedDomains: without }) }) }, abortSignal: AbortSignal.timeout(75000),
+    model: MODEL, messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, ...file_urls.map((url) => ({ type: 'image', image: new URL(url) }))] }], tools: { web_search: anthropic.tools.webSearch_20250305({ maxUses: searches, ...(without && { blockedDomains: without }) }) }, abortSignal: AbortSignal.timeout(75000),
   });
   // What it wrote before searching ("Let me look that up") isn't the answer.
   const from = content.findLastIndex((p) => p.type === 'tool-call' || p.type === 'tool-result') + 1;

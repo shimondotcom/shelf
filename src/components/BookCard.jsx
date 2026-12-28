@@ -1,5 +1,6 @@
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import DetailsHint from "@/components/DetailsHint";
 import { t } from "@/i18n";
 
 // A book on someone else's shelf. Your own books use MyBookCard.
@@ -14,9 +15,11 @@ export default function BookCard({ book, onCheckout, onClick, onJoinWaitlist }) 
   return (
     <div className="group relative bg-card border border-border rounded-xl overflow-hidden hover:shadow-md transition-shadow flex flex-col h-full">
       {/* Cover */}
-      <div
-        className="aspect-[2/3] bg-accent cursor-pointer relative overflow-hidden"
-        onClick={onClick || onCheckout}
+      <button
+        type="button"
+        className="block w-full aspect-[2/3] bg-accent relative overflow-hidden"
+        onClick={onClick}
+        aria-label={`${t("Details")}: ${book.title}`}
       >
         {book.cover_image ? (
           <img src={book.cover_image} alt={book.title} className="w-full h-full object-cover" />
@@ -28,12 +31,15 @@ export default function BookCard({ book, onCheckout, onClick, onJoinWaitlist }) 
 
         {/* Overlay on hover */}
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
-      </div>
+        <DetailsHint />
+      </button>
 
       {/* Info */}
       <div className="p-2.5 flex flex-col flex-1">
         {/* Fixed-height title block so cards with shorter titles still align their buttons */}
-        <p className="text-xs font-medium leading-tight line-clamp-2 text-foreground min-h-[2rem]"><bdi>{book.title}</bdi></p>
+        <button type="button" onClick={onClick} className="block w-full text-start text-foreground hover:text-primary transition-colors">
+          <p className="text-xs font-medium leading-tight line-clamp-2 min-h-[2rem]"><bdi>{book.title}</bdi></p>
+        </button>
         {book.author && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1"><bdi>{book.author}</bdi></p>}
         <span className={`inline-block mt-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded border ${status.pill} self-start`}>
           {status.label}

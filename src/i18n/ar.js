@@ -100,6 +100,8 @@ export const messages = {
   "Edition": "الطبعة",
   "Binding": "التجليد",
   "{ownerName}'s shelf": "رفّ {ownerName}",
+  "The edition is our best guess, so this copy may differ a little.": "هذه الطبعة هي أفضل تخمين لدينا، لذا قد تختلف هذه النسخة قليلًا.",
+  "<0>Book details:</0> when a book on Shelf is missing its description, ISBN or other details, we look them up in book catalogues and, through Anthropic's Claude, on the web. We use its title, author and cover for that, and never say whose book it is.": "<0>تفاصيل الكتب:</0> عندما ينقص كتابًا على Shelf وصفه أو رقم ISBN أو تفاصيل أخرى، نبحث عنها في فهارس الكتب، وعلى الويب من خلال Claude من Anthropic. نستخدم لذلك عنوان الكتاب ومؤلفه وغلافه، ولا نذكر أبدًا لمن الكتاب.",
   "Details": "التفاصيل",
   "Subjects": "المواضيع",
   "Request to borrow": "طلب استعارة",
