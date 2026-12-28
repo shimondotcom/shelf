@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { besidesOpen, isUnread, openRequests } from "../src/lib/openRequests.js";
+import { besidesOpen, openRequests } from "../src/lib/openRequests.js";
 
 const request = (id, more = {}) => ({ id, book_id: `book-${id}`, status: "approved", owner_email: "Maya@example.com", requester_email: "noam@example.com", created_date: "2026-12-20T10:00:00Z", ...more });
 const ids = (rows) => rows.map((r) => r.id);
@@ -23,10 +23,9 @@ test("on a shared shelf both see a new request, and only whoever said yes sees t
   assert.deepEqual(ids(openRequests(rows, [], "partner@example.com")), ["a"]);
 });
 
-test("a borrow request isn't counted twice under the bell", () => {
+test("a borrow request isn't listed twice under the bell", () => {
   const asked = { type: "borrow_requested", book_id: "book-a", read: false };
   const other = { type: "group_joined", read: false };
-  assert.deepEqual([asked, other].filter(isUnread), [other]);
   assert.deepEqual(besidesOpen([asked, other], [request("a")]), [other]);
   assert.deepEqual(besidesOpen([asked, other], []), [asked, other]);
 });

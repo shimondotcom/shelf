@@ -322,7 +322,6 @@ export const messages = {
   "{label} ({count} pending)": "{label} ({count} offen)",
   "No notifications yet": "Noch keine Mitteilungen",
   "You'll be notified here when you borrow, lend, or return books.": "Hier erfährst du, wenn du etwas ausleihst, verleihst oder zurückgibst.",
-  "Mark all as read": "Alle als gelesen markieren",
   "Review": "Bewertung",
   "Rate": "Bewerten",
   "View": "Ansehen",

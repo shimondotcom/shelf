@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { AlarmClock, ArrowDownLeft, ArrowUpRight, CheckCircle, Check, Inbox, MapPin, ShieldCheck, XCircle, Star, UserPlus, Users } from "lucide-react";
+import { AlarmClock, ArrowDownLeft, ArrowUpRight, CheckCircle, Inbox, MapPin, ShieldCheck, XCircle, Star, UserPlus, Users } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import RateBorrowerModal from "@/components/RateBorrowerModal";
 import { locale, t, tServer } from "@/i18n";
-import { overdueText, useNavBadges } from "@/lib/navBadges";
-import { besidesOpen, isUnread } from "@/lib/openRequests";
+import { openNotifications, overdueText, useNavBadges } from "@/lib/navBadges";
+import { besidesOpen } from "@/lib/openRequests";
 import { personName } from "@/lib/personName";
 
 const typeConfig = {
@@ -46,7 +46,7 @@ function OpenItem({ icon: Icon, title, children, to, action }) {
   );
 }
 
-export default function NotificationFeed({ userEmail, onUnreadChange }) {
+export default function NotificationFeed({ userEmail }) {
   const [all, setNotifications] = useState([]);
   const badges = useNavBadges();
   const open = badges.requests || [];
@@ -69,21 +69,12 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
   const load = async () => {
     setLoading(true);
     try {
-      const items = await api.entities.Notification.filter({ recipient_email: userEmail }, "-created_date", 50);
-      setNotifications(items);
-      onUnreadChange?.(items.filter(isUnread).length);
+      setNotifications(await openNotifications(userEmail));
     } catch (e) {
       console.error("Failed to load notifications", e);
     } finally {
       setLoading(false);
     }
-  };
-
-  const markAllRead = async () => {
-    const unread = all.filter((n) => !n.read);
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-    onUnreadChange?.(0);
-    await Promise.all(unread.map((n) => api.entities.Notification.update(n.id, { read: true }))).catch(() => {});
   };
 
   if (loading) {
@@ -106,8 +97,6 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
     );
   }
 
-  const hasUnread = notifications.some(isUnread);
-
   return (
     <div className="space-y-3">
       {open.map((r) => (
@@ -116,13 +105,6 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
         </OpenItem>
       ))}
       {overdue && <OpenItem icon={AlarmClock} title={overdue} to="/dashboard?tab=lending" action={t("View")} />}
-      {hasUnread && (
-        <div className="flex justify-end">
-          <Button variant="ghost" size="sm" onClick={markAllRead} className="gap-1.5 text-muted-foreground">
-            <Check className="w-3.5 h-3.5" /> {t("Mark all as read")}
-          </Button>
-        </div>
-      )}
       {notifications.map((item) => {
         const config = typeConfig[item.type] || (item.deposit_id && depositConfig) || typeConfig.book_borrowed;
         const Icon = config.icon;
@@ -130,7 +112,7 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
           <div
             key={item.id}
             className={`flex items-start gap-3 p-3 border rounded-xl ${
-              isUnread(item) ? "bg-accent/40 border-primary/20" : "bg-card border-border"
+              !item.read ? "bg-accent/40 border-primary/20" : "bg-card border-border"
             }`}
           >
             <div className={`w-8 h-8 rounded-full ${config.bg} flex items-center justify-center shrink-0`}>

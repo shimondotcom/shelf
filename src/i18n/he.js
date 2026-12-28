@@ -324,7 +324,6 @@ export const messages = {
   "{label} ({count} pending)": "{label} ({count} ממתינים)",
   "No notifications yet": "עדיין אין התראות",
   "You'll be notified here when you borrow, lend, or return books.": "כאן תראו עדכונים על ספרים שהשאלתם, לקחתם או החזרתם.",
-  "Mark all as read": "סימון הכול כנקרא",
   "Review": "לצפייה",
   "Rate": "דירוג",
   "View": "לצפייה",

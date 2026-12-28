@@ -322,7 +322,6 @@ export const messages = {
   "{label} ({count} pending)": "{label} ({count} en attente)",
   "No notifications yet": "Aucune notification pour l'instant",
   "You'll be notified here when you borrow, lend, or return books.": "Vous serez prévenu ici quand vous empruntez, prêtez ou rendez des livres.",
-  "Mark all as read": "Tout marquer comme lu",
   "Review": "Avis",
   "Rate": "Noter",
   "View": "Voir",

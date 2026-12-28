@@ -322,7 +322,6 @@ export const messages = {
   "{label} ({count} pending)": "{label}（{count} 个待处理）",
   "No notifications yet": "还没有通知",
   "You'll be notified here when you borrow, lend, or return books.": "你借入、借出或归还图书时，会在这里收到通知。",
-  "Mark all as read": "全部标为已读",
   "Review": "评价",
   "Rate": "评分",
   "View": "查看",

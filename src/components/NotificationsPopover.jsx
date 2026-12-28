@@ -3,10 +3,7 @@ import { useLocation } from "react-router-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import NotificationFeed from "@/components/NotificationFeed";
 import { useAuth } from "@/lib/AuthContext";
-import { setNavBadge } from "@/lib/navBadges";
 import { t } from "@/i18n";
-
-const setUnread = (count) => setNavBadge("unread", count);
 
 // `children` is the button that opens it.
 export default function NotificationsPopover({ children, ...position }) {
@@ -24,7 +21,7 @@ export default function NotificationsPopover({ children, ...position }) {
           <p className="text-xs text-muted-foreground">{t("Your borrowing and lending activity.")}</p>
         </div>
         <div className="p-3">
-          <NotificationFeed userEmail={user?.email} onUnreadChange={setUnread} />
+          <NotificationFeed userEmail={user?.email} />
         </div>
       </PopoverContent>
     </Popover>
