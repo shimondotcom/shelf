@@ -51,6 +51,7 @@ import { readCommand, handleCommand, inviteNudge, waitlistReply } from './invite
 import { WISHES, handleWish } from './wishes.js';
 import { AREA, NEAR_ME, forgetArea, handleArea, handleNearby, readArea } from './near.js';
 import { handleRecommend } from './recommend.js';
+import { handlePopular } from './popular.js';
 import { reaction, thanksReaction } from './react.js';
 import { warm } from './cheer.js';
 import { LEND_ASK, handleAdd, readTitle, stillAsking } from './addBook.js';
@@ -925,6 +926,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       if (to) lang = state.lang = user.lang = to;
       found.doing = () => ({ kind: 'language', state, replies: [languageReply({ lang: to, sorry: !!to && to !== spoke && to === (detectLang(words) || c.written_in) }, lang)] });
     } else if (deps.addWish && WISHES.includes(c?.intent)) found.doing = () => handleWish(user, c, deps, state);
+    else if (deps.mostBorrowed && c?.intent === 'popular') found.doing = () => handlePopular(user, words, deps, state);
     else if (deps.pickBooks && c?.intent === 'recommend') found.doing = () => handleRecommend(user, words, deps, state, { request: c.request?.trim().slice(0, 500) || words, onlyFriends: !!c.only_friends });
     else if (deps.pickBooks && c?.intent === 'bad_picks') {
       // Better ones at once when he knows what they're after, else he asks.

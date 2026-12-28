@@ -950,6 +950,7 @@ export const messages = {
   "Last updated December 24, 2026": "עודכן לאחרונה ב-24 בדצמבר 2026",
   "Last updated December 27, 2026": "עודכן לאחרונה ב-27 בדצמבר 2026",
   "Last updated December 28, 2026": "עודכן לאחרונה ב-28 בדצמבר 2026",
+  "When at least two people have borrowed a book, Dewey can tell anyone on Shelf that it's one of the most borrowed: its title, its author and how many people borrowed it. He never says whose it is or who borrowed it.": "כשלפחות שני אנשים שאלו ספר, דיואי יכול לספר לכל מי שב-Shelf שהוא מהספרים המושאלים ביותר: השם, המחבר וכמה אנשים שאלו אותו. הוא אף פעם לא אומר של מי הספר או מי שאל אותו.",
   "If one of your friends, or someone in your groups, connects an AI assistant such as Meta's Muse to their Shelf, the company behind it gets what they look up: the titles and authors of books they can borrow, your name if you have one of them, and whether it's free. It never gets your email address, your phone number or where you are. We keep which assistants you connected until you disconnect them.": "אם אחד החברים שלכם, או מישהו מהקבוצות שלכם, מחבר ל-Shelf שלו עוזר בינה מלאכותית כמו Muse של Meta, החברה שמפעילה אותו מקבלת את מה שמחפשים דרכו: שמות הספרים שאפשר לשאול והמחברים שלהם, השם שלכם אם אחד מהם אצלכם, ואם הספר פנוי. היא אף פעם לא מקבלת את כתובת המייל שלכם, את מספר הטלפון או איפה אתם נמצאים. אנחנו שומרים אילו עוזרים חיברתם עד שתנתקו אותם.",
   "Can't connect": "אי אפשר לחבר",
   "Connecting an AI assistant isn't open to this account yet.": "חיבור של עוזר בינה מלאכותית עדיין לא פתוח לחשבון הזה.",

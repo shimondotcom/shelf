@@ -23,6 +23,7 @@ const OUTCOME = {
   find_free: 'said which of their friends has a book like that, and offered to ask for it',
   find_lent: 'said a friend has that book, but it is lent out',
   find_none: "didn't find that book among their friends' books",
+  popular: 'told them which books are borrowed most on Shelf',
   explain: 'explained how Shelf works',
   complaint: 'said sorry and asked what they had expected',
   expected: 'only thanked them for the feedback, so what they asked for is still open',
