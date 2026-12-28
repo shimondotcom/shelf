@@ -457,6 +457,7 @@ export const messages = {
   "No books shared with this group yet": "这个群组还没有共享图书",
   "Books members own appear here automatically as soon as they join — nothing to set up book by book.": "成员加入后，他们的书会自动出现在这里，无需逐本设置。",
   "Your book": "你的书",
+  "{count} yours": "其中 {count} 本是你的",
   "Anyone with this link can ask to join, and you approve each request. Turning it off or replacing it does the same to the WhatsApp link and the QR code.": "任何有此链接的人都可以申请加入，由你逐一批准。关闭或更换此链接，WhatsApp 链接和二维码也会同样变化。",
   "QR code": "二维码",
   "Put it on a screen or print it. Anyone who scans it and presses send is in the group right away, without approval.": "可以放在屏幕上展示，也可以打印出来。任何人扫码并点发送，就能直接进群，无需批准。",
