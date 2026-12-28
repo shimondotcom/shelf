@@ -40,7 +40,7 @@ export async function bookPageLink(entities, user, scope: any = {}, now = Date.n
 
 // device: a random secret the browser made and keeps.
 // -> { status: "expired" | "other_device" | "gone" }
-//  | { status: "ok", name, books: [{ title, author, owner, cover }] }   name: friend or group, or null
+//  | { status: "ok", name, books: [{ title, author, owner, cover, subjects }] }   name: friend or group, or null
 export async function openBookPage(entities, { id, device }, now = Date.now()) {
   if (typeof id !== "string" || !/^[A-Za-z0-9]{12}$/.test(id)) return { status: "expired" };
   const [user] = await entities.User.filter({ books_key: id.slice(0, PART) }, null, 1);
@@ -68,6 +68,6 @@ export async function openBookPage(entities, { id, device }, now = Date.now()) {
   if (!page.device) {
     await entities.User.update(user.id, { book_pages: user.book_pages.map((p) => (p === page ? { ...p, device: hash(device) } : p)) });
   }
-  const { books } = await availableBooks(entities, user, scope);
-  return { status: "ok", name, books: books.map(({ title, author, owner, cover }) => ({ title, author, owner, cover })) };
+  const { books } = await availableBooks(entities, user, scope, { genres: true });
+  return { status: "ok", name, books: books.map(({ title, author, owner, cover, subjects }) => ({ title, author, owner, cover, subjects })) };
 }

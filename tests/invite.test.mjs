@@ -206,7 +206,7 @@ test('the page of books opens on one device, only while they are connected, and 
   assert.equal(page.status, 'ok');
   assert.equal(page.name, 'Sam');
   assert.equal(page.books.length, 6);
-  assert.deepEqual(Object.keys(page.books[0]), ['title', 'author', 'owner', 'cover']);
+  assert.deepEqual(Object.keys(page.books[0]), ['title', 'author', 'owner', 'cover', 'subjects']);
   assert.doesNotMatch(JSON.stringify(page), /@|Lent|Private/);
 
   assert.deepEqual(await openBookPage(db, { id, device: other }), { status: 'other_device' });
