@@ -527,6 +527,7 @@ export const HI = {
   "📚 New books you can borrow this week, from your friends and groups:": "📚 इस हफ़्ते की नई किताबें, जो आप अपने दोस्तों और ग्रुप से ले सकते हैं:",
   "…and {count} more": "…और {count} किताबें",
   "and {count} more": "और {count} किताबें",
+  "📚 By the way, there are new books you can borrow: {books}. To see them all, text \"books\".": "📚 वैसे, कुछ नई किताबें हैं जो आप ले सकते हैं: {books}। सभी देखने के लिए \"किताबें\" लिखें।",
   "To see them, text \"books\". Don't want this weekly list? Text \"stop weekly list\".": "इन्हें देखने के लिए \"किताबें\" लिखें। यह साप्ताहिक सूची नहीं चाहिए? \"साप्ताहिक सूची बंद करें\" लिखें।",
   "OK, no more weekly list of new books. To get it again, text \"start weekly list\".": "ठीक है, नई किताबों की साप्ताहिक सूची अब नहीं भेजूँगा। फिर से पाने के लिए \"साप्ताहिक सूची चालू करें\" लिखें।",
   "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ हफ़्ते में एक बार मैं बताऊँगा कि आपके दोस्तों और ग्रुप में नया क्या है। कुछ नया न हो, तो परेशान नहीं करूँगा।",

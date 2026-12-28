@@ -6,7 +6,7 @@
 // only. An email for the same event goes out when alsoEmail() says so. An alert
 // never throws: a WhatsApp problem must not break a loan or the email that goes with it.
 import { sendMessage, twilioContent, twilioConfigured } from "../../server/agent/channels/twilio.js";
-import { deweyEnabled, deweyNumber, isPhoneOnly } from "./whatsapp.ts";
+import { deweyEnabled, deweyNumber, isPhoneOnly, isUsNumber } from "./whatsapp.ts";
 import { userLang } from "./emailLanguage.ts";
 import { isRtl, translator } from "./emailText.ts";
 import { link } from "./emailLayout.ts";
@@ -149,7 +149,7 @@ export async function sendTemplate(contact, kind, values) {
   if (!found?.approved && !inSession(contact)) throw new Error(`template ${name} isn't approved yet`);
   // WhatsApp doesn't deliver marketing templates to US numbers, and Twilio says so only later.
   // Meta decides what counts as marketing. Failing here lets the email go out instead.
-  if (found?.approved && found.marketing && /^whatsapp:\+1/.test(contact.address)) throw new Error(`template ${name} is marketing, not delivered to +1 numbers`);
+  if (found?.approved && found.marketing && isUsNumber(contact.address)) throw new Error(`template ${name} is marketing, not delivered to US numbers`);
   return sendMessage({ ...to, contentSid: sid, contentVariables: variables(kind, list, lang) });
 }
 

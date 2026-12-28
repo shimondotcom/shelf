@@ -2,9 +2,9 @@ import { createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
 import { paragraph, sectionTitle, coverGrid, esc, escUrl } from "./shared/emailLayout.ts";
 import { emailKit, userLang } from "./shared/emailLanguage.ts";
-import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
+import { alertContact, hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 import { publicName } from "./shared/groups.ts";
-import { markTold, loadNews, newBooksOn, pendingNews, wantsNews } from "./shared/newBooks.ts";
+import { markTold, loadNews, newBooksOn, pendingNews, rememberMissed, wantsNews } from "./shared/newBooks.ts";
 import { newBooksList, newBooksText } from '../server/agent/newBooks.js';
 import { reminderRun } from "./shared/shabbat.ts";
 
@@ -191,6 +191,9 @@ Deno.serve(async (req) => {
         recentText: (lang) => newBooksText(books, lang),
       });
       if (texted === true) messagesSent++;
+
+      // Neither way works: Dewey mentions them when they next write to him.
+      if (books.length && newBooksOn() && user && !texted && !hasInbox(email) && await alertContact(api, email)) await rememberMissed(entities, user, books);
 
       if (!books.length || texted || !hasInbox(email)) {
         await markTold(entities, events);

@@ -1,6 +1,7 @@
 import { placesFor } from "./area.ts";
 import { groupSharingOn, normEmail, publicName } from "./groups.ts";
 import { shouldSkipEmail } from "./emailUnsubscribe.ts";
+import { alertContact } from "./whatsappAlerts.ts";
 
 // "New books this week": what friends and groups added, told once a week, on WhatsApp or by
 // email but never both (sendWeeklyDigest, and sendReadingWeek for those who get that).
@@ -95,3 +96,27 @@ export async function loadNews(entities, events) {
 // False for people who told Dewey to stop, or unsubscribed from emails like this one.
 export const wantsNews = async (api, email, user = null) =>
   !user?.disabled && !user?.new_books_off && !(await shouldSkipEmail(api, email, "marketing"));
+
+// Someone WhatsApp couldn't bring the weekly message to (a US number, where Meta doesn't deliver
+// marketing) and who has no email on Shelf: Dewey tells them in his next answer, once
+// (Shimon, December 2026). Kept on the user as books_missed until then, a week at most.
+const MISSED_FOR = 7 * 24 * 60 * 60 * 1000;
+
+export const rememberMissed = (entities, user, books) =>
+  entities.User.update(user.id, { books_missed: { at: new Date().toISOString(), ids: books.slice(0, 50).map((b) => b.book_id) } });
+
+export const forgetMissed = (entities, user) => entities.User.update(user.id, { books_missed: null });
+
+// The books they can still borrow, or null when there's nothing to tell. Read again here,
+// because an answer a moment ago may have told them.
+export async function missedNews(api, user, now = Date.now()) {
+  const { entities } = api.asServiceRole;
+  if (!user.books_missed || !newBooksOn()) return null;
+  const fresh = await entities.User.get(user.id);
+  const { at, ids } = fresh?.books_missed || {};
+  if (!ids?.length || now - new Date(at).getTime() > MISSED_FOR) return null;
+  if (!(await wantsNews(api, fresh.email, fresh)) || !(await alertContact(api, fresh.email))) return null;
+  const events = ids.map((book_id) => ({ recipient_email: fresh.email, payload: { book_id } }));
+  const books = (await loadNews(entities, events))(fresh.email);
+  return books.length ? books : null;
+}

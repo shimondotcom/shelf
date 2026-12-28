@@ -527,6 +527,7 @@ export const AR = {
   "📚 New books you can borrow this week, from your friends and groups:": "📚 كتب جديدة يمكنك استعارتها هذا الأسبوع من أصدقائك ومجموعاتك:",
   "…and {count} more": "…و{count} غيرها",
   "and {count} more": "و{count} غيرها",
+  "📚 By the way, there are new books you can borrow: {books}. To see them all, text \"books\".": "📚 بالمناسبة، هناك كتب جديدة يمكنك استعارتها: {books}. لرؤيتها كلها، اكتب \"الكتب\".",
   "To see them, text \"books\". Don't want this weekly list? Text \"stop weekly list\".": "لرؤيتها، اكتب \"الكتب\". لا تريد هذه القائمة الأسبوعية؟ اكتب \"إيقاف القائمة الأسبوعية\".",
   "OK, no more weekly list of new books. To get it again, text \"start weekly list\".": "حسنًا، لن أرسل قائمة الكتب الجديدة الأسبوعية. لتصلك من جديد، اكتب \"تشغيل القائمة الأسبوعية\".",
   "✓ Once a week I'll tell you what's new from your friends and groups. If nothing is, I'll leave you alone.": "✓ مرة في الأسبوع سأخبرك بالجديد لدى أصدقائك ومجموعاتك. وإن لم يكن هناك جديد فلن أزعجك.",

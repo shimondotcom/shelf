@@ -1,5 +1,5 @@
 import { sendMessage, twilioContent, twilioConfigured } from "../agent/channels/twilio.js";
-import { deweyEnabled, deweyNumber, isPhoneOnly } from "./whatsapp.js";
+import { deweyEnabled, deweyNumber, isPhoneOnly, isUsNumber } from "./whatsapp.js";
 import { userLang } from "./emailLanguage.js";
 import { isRtl, translator } from "./emailText.js";
 import { link } from "./emailLayout.js";
@@ -94,7 +94,7 @@ async function sendTemplate(contact, kind, values) {
   const sid = TEMPLATES[kind].sessionOnly ? await madeOnce(name, templateContent(kind, lang)) : found?.sid;
   if (!sid) throw new Error(`template ${name} isn't set up in Twilio`);
   if (!found?.approved && !inSession(contact)) throw new Error(`template ${name} isn't approved yet`);
-  if (found?.approved && found.marketing && /^whatsapp:\+1/.test(contact.address)) throw new Error(`template ${name} is marketing, not delivered to +1 numbers`);
+  if (found?.approved && found.marketing && isUsNumber(contact.address)) throw new Error(`template ${name} is marketing, not delivered to US numbers`);
   return sendMessage({ ...to, contentSid: sid, contentVariables: variables(kind, list, lang) });
 }
 async function sendAlert(api, email, kind, values, { key, recentText = null, recent = null, photo = null, asked = false }) {

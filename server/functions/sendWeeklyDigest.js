@@ -3,9 +3,9 @@ import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph, sectionTitle, coverGrid, esc, escUrl } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
-import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
+import { alertContact, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 import { publicName } from "../shared/groups.js";
-import { markTold, loadNews, newBooksOn, pendingNews, wantsNews } from "../shared/newBooks.js";
+import { markTold, loadNews, newBooksOn, pendingNews, rememberMissed, wantsNews } from "../shared/newBooks.js";
 import { newBooksList, newBooksText } from "../agent/newBooks.js";
 import { reminderRun } from "../shared/shabbat.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -147,6 +147,7 @@ var stdin_default = (async (req) => {
         recentText: (lang) => newBooksText(books, lang)
       });
       if (texted === true) messagesSent++;
+      if (books.length && newBooksOn() && user && !texted && !hasInbox(email) && await alertContact(api, email)) await rememberMissed(entities, user, books);
       if (!books.length || texted || !hasInbox(email)) {
         await markTold(entities, events);
         eventsProcessed += events.length;

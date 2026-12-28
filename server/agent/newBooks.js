@@ -43,6 +43,9 @@ export function newBooksList(books, lang) {
   ].filter(Boolean).join(' ');
 }
 
+// For someone the weekly message couldn't reach, under the answer to whatever they wrote.
+export const missedLine = (books, lang) => say(lang, '📚 By the way, there are new books you can borrow: {books}. To see them all, text "books".', { books: newBooksList(books, lang) });
+
 // kind: 'books_off' or 'books_on'. user.lang is the language to answer in.
 export async function setWeeklyList(user, kind, entities) {
   await entities.User.update(user.id, { new_books_off: kind === 'books_off' ? true : null });

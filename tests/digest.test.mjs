@@ -52,7 +52,11 @@ globalThis.fetch = async (input, init = {}) => {
   return reply(hits);
 };
 
-const { invokeFunction, setRegistry } = await import('../server/client.js');
+const { admin, invokeFunction, setRegistry } = await import('../server/client.js');
+const { createEntities } = await import('../lib/entities.js');
+const { handleMessage } = await import('../server/agent/conversation.js');
+const { forgetMissed, missedNews } = await import('../server/shared/newBooks.js');
+const { isUsNumber } = await import('../server/shared/whatsapp.js');
 const { handlers } = await import('../server/registry.js');
 const { alertCommand, handleAlertReply } = await import('../server/agent/alerts.js');
 const { newBooksList, newBooksText, weeklyListCommand } = await import('../server/agent/newBooks.js');
@@ -150,6 +154,56 @@ test('a US number gets the email, because WhatsApp drops marketing messages ther
   await add('Piranesi');
   await send();
   assert.deepEqual([texts.length, emails.map((e) => e.to).sort()], [0, ['dana@example.com', 'sam@example.com']]);
+});
+
+const DANA = '12025550100@phone.shelf.is';
+// Dana joined on WhatsApp with this number, and has no email on Shelf.
+function phoneOnly(phone) {
+  setUp({ hoursAgo: 48 });
+  tables.users[1].email = DANA;
+  tables.connections[0].recipient_email = DANA;
+  tables.group_memberships[1].user_email = DANA;
+  Object.assign(tables.whatsapp_links[0], { phone });
+  Object.assign(tables.whatsapp_contacts[0], { address: `whatsapp:${phone}`, user_email: DANA });
+}
+
+test('a Canadian number gets it on WhatsApp', async () => {
+  phoneOnly('+16475550100');
+  await add('Piranesi');
+  await send();
+  assert.equal(texts[0].ContentSid, 'HX_new_books');
+  assert.equal(tables.users[1].extra.books_missed, undefined);
+  for (const [n, us] of [['whatsapp:+12025550100', true], ['+16475550100', false], ['whatsapp:+972541234567', false], ['+18765550100', true]]) assert.equal(isUsNumber(n), us, n);
+});
+
+test('a US number without an email hears from Dewey the next time they write, once', async () => {
+  const api = { asServiceRole: { entities: createEntities(admin) } };
+  const { entities } = api.asServiceRole;
+  const state = { updated_at: new Date().toISOString() };
+  const kinds = [];
+  const deps = {
+    loadState: async () => structuredClone(state), saveState: async () => {}, shelfUrl: () => '', joinByCode: async () => null,
+    missedBooks: (u) => missedNews(api, u), toldMissed: (u) => forgetMissed(entities, u),
+    record: async (_u, e) => { kinds.push(e); },
+  };
+  const write = async (text) => (await handleMessage({ user: await entities.User.get('dana'), text }, deps)).replies.join('\n');
+  const missed = async () => { phoneOnly('+12025550100'); await add('Piranesi'); await send(); };
+
+  await missed();
+  assert.deepEqual([texts.length, emails.map((e) => e.to)], [0, ['sam@example.com']]);
+  assert.match(await write('hi'), /Hi Dana[\s\S]*new books you can borrow: "Piranesi" \(Noa Levi\)\. To see them all, text "books"/);
+  assert.doesNotMatch(JSON.stringify(kinds), /Noa Levi/, 'whose book it is stays out of the record');
+  assert.doesNotMatch(await write('hi'), /new books/);
+
+  await missed();
+  assert.doesNotMatch(await write('that is wrong'), /new books/, 'not under an apology');
+  assert.match(await write('thanks'), /new books/);
+
+  const quiet = async (change) => { await missed(); change(); assert.doesNotMatch(await write('hi'), /new books/); };
+  await quiet(() => { tables.whatsapp_contacts[0].stopped_at = new Date().toISOString(); });
+  await quiet(() => { tables.users[1].extra.new_books_off = true; });
+  await quiet(() => { tables.books[0].status = 'checked_out'; });
+  await quiet(() => { tables.users[1].extra.books_missed.at = new Date(Date.now() - 8 * 24 * HOUR).toISOString(); });
 });
 
 test('stopping it stops both, and unsubscribing from emails counts', async () => {
