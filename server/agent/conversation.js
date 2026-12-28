@@ -65,7 +65,7 @@ import { handleRecommend } from './recommend.js';
 import { handlePopular } from './popular.js';
 import { reaction, thanksReaction } from './react.js';
 import { warm } from './cheer.js';
-import { LEND_ASK, askWhileWaiting, askingTitle, handleAdd, readTitle, stillAsking } from './addBook.js';
+import { LEND_ASK, askWhileWaiting, askingTitle, handleAdd, listTip, readTitle, stillAsking, saidListTip } from './addBook.js';
 import { askExpected, askTaste, changesSubject, complains, newSubject, noteExpected } from './feedback.js';
 import { handleIdea } from './ideas.js';
 import { WEEKLY_LIST, missedLine } from './newBooks.js';
@@ -1184,7 +1184,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (covers.line) await deps.coversAsked?.(covers.asked);
   // One tip at most, in the same message, and only while they're getting started.
   const starting = (out.owned ?? 0) <= FEW_BOOKS;
-  if (out.added && starting && !out.state.pending?.length && !covers.line) {
+  if (out.list_tip && !covers.line) out = { ...out, state: { ...out.state, ...saidListTip(deps) }, replies: addLine(out.replies, listTip(lang)) };
+  else if (out.added && starting && !out.state.pending?.length && !covers.line) {
     const nudge = await inviteNudge(user, deps, out.state).catch((e) => { console.error('agent inviteNudge', e.message); return null; });
     if (out.state.more_tip && !images.length) out = { ...out, state: { ...out.state, more_tip: false }, replies: addLine(out.replies, say(lang, 'Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines (in beta).')) };
     else if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };

@@ -392,6 +392,7 @@ export const HI = {
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "समूह की अभी शुरुआत है। मुझे एक ऐसी किताब का नाम लिखिए जो आप उधार देना चाहेंगे, और इसे बढ़ने में मदद कीजिए।",
   "Text me the title of one book you'd lend and get the group started.": "मुझे एक ऐसी किताब का नाम लिखिए जो आप उधार देना चाहेंगे, और समूह की शुरुआत कीजिए।",
   "Tap one to ask for it. The link is just for you.": "किसी किताब को माँगने के लिए उस पर टैप करें। यह लिंक सिर्फ़ आपके लिए है।",
+  "Next time, a photo of the books is easiest: then I can check each one.": "अगली बार किताबों की फ़ोटो भेजना सबसे आसान है: तब मैं हर किताब जाँच सकता हूँ।",
   "Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines (in beta).": "और किताबें हैं? मुझे एक फ़ोटो भेजिए: 10 तक किताबें सामने या पीछे से, या पूरी शेल्फ़ जिसमें किताबों की पीठ दिखे (बीटा)।",
   "If you have your own copy to lend, text \"add\" and the title.": "अगर उधार देने के लिए आपके पास अपनी प्रति है, तो \"जोड़ें\" और किताब का नाम लिखिए।",
   "Send me one photo of 5 of your books and help the group grow.": "मुझे अपनी 5 किताबों की एक फ़ोटो भेजिए और समूह को बढ़ने में मदद कीजिए।",

@@ -165,3 +165,20 @@ test('a correction takes the edition by the author they named', async () => {
   assert.equal(c.shelf[0].author, 'Omer Levi');
   assert.ok(!c.shelf[0].needs_isbn);
 });
+
+test('someone who types a list hears once that a photo is easiest', async () => {
+  const add = (...titles) => ({ intent: 'add_book', books: titles.map((title) => ({ title, author: '' })) });
+  const c = chat({ intents: { 'add Dune and Dreams': add('Dune', 'Dreams'), 'add Piranesi and Dune': add('Piranesi', 'Dune'), 'add Piranesi please': add('Piranesi') } });
+  const TIP = /Next time, a photo of the books is easiest: then I can check each one\./;
+  const first = await c.say('add Dune and Dreams'); // Dreams is unclear, and the question stays last
+  assert.match(first, /✓ Added Dune[^]*Next time, a photo[^]*Reply yes/);
+  assert.doesNotMatch(first, /Got more/);
+  await c.say('no');
+  assert.doesNotMatch(await c.say('add Piranesi and Dune'), TIP);
+  const d = chat({ intents: { 'add Piranesi and Dune': add('Piranesi', 'Dune'), 'add Piranesi please': add('Piranesi') } });
+  assert.doesNotMatch(await d.say('add Piranesi please'), TIP);
+  const e = chat({ intents: { 'add Piranesi and Dune': add('Piranesi', 'Dune') } });
+  const both = await e.say('add Piranesi and Dune');
+  assert.match(both, TIP);
+  assert.doesNotMatch(both, /Got more/);
+});

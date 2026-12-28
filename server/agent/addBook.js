@@ -3,6 +3,7 @@
 // photo, because a title is less work (Shimon, December 2026).
 //
 //   state.lend_ask -> { until }: he asked, so a title on its own is a book of theirs
+//   state.list_tip -> when he last said, to someone who typed a list, that a photo is easiest
 //   state.more_tip -> once the first is in, he says a photo adds many at once
 import { cleanAuthor, compose, findOnShelf, justAdded, norm, pickMatch, shelfCount, tidy } from './conversation.js';
 import { handleFind } from './find.js';
@@ -24,6 +25,11 @@ export const askingTitle = (now = Date.now()) => ({ lend_ask: { until: now + WEE
 // Answers that leave his question open. After a book they may send the next title.
 const OPEN = ['explain', 'chat', 'thanks', 'hello', 'area', 'language', 'help'];
 export const stillAsking = (ask, kind, now) => (OPEN.includes(kind) ? ask : ['add_book', 'confirm'].includes(kind) ? { until: now + HOUR } : null);
+
+// Typing works, but titles alone are easy to mix up; a photo shows which book it really is (Shimon,
+// December 2026). At most once a week, in the answer he gives anyway.
+export const saidListTip = (deps) => ({ list_tip: (deps.now?.() || new Date()).getTime(), more_tip: false });
+export const listTip = (lang) => say(lang, 'Next time, a photo of the books is easiest: then I can check each one.');
 
 const short = (t) => String(t).split(':')[0].trim();
 
@@ -72,6 +78,7 @@ export async function handleAdd(user, books, deps, state, { alone = false } = {}
   if (deps.coverFor) await Promise.all(sure.filter((b) => !b.cover_image).map(async (b) => { b.cover_image = await deps.coverFor(user, b, null) || undefined; }));
   const { added, failed } = sure.length ? await deps.addBooks(user, sure) : { added: [], failed: [] };
 
+  const tip = asked.length > 1 && !((deps.now?.() || new Date()).getTime() - state.list_tip < WEEK);
   const parts = [];
   if (added.length) parts.push(warm(lang, say(lang, '✓ Added {titles}.', { titles: added.map((b) => short(b.title)).join(', ') }), added.length > 1 ? 'added_many' : 'added', added[0].title));
   for (const b of dupes) parts.push(say(lang, '{title} is already on your shelf.', { title: short(b.title) }));
@@ -79,5 +86,6 @@ export async function handleAdd(user, books, deps, state, { alone = false } = {}
   if (all.length > MOST) parts.push(say(lang, 'I can take {count} titles at a time. Send me the rest again, from {title} on.', { count: MOST, title: short(all[MOST].title) }));
   const owned = existing.length + added.length;
   if (added.length && !pending.length) parts[0] += ` ${shelfCount(lang, owned)}`;
-  return { kind: 'add_book', state: { ...state, pending, recent_dupes: [], last_added: justAdded(added, deps) }, replies: compose([parts.join('\n')], pending, lang), added: added.length, owned };
+  if (tip && pending.length) parts.push(listTip(lang));
+  return { kind: 'add_book', list_tip: tip && !pending.length, state: { ...state, ...(tip && pending.length && saidListTip(deps)), pending, recent_dupes: [], last_added: justAdded(added, deps) }, replies: compose([parts.join('\n')], pending, lang), added: added.length, owned };
 }

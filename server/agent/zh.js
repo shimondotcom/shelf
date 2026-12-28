@@ -392,6 +392,7 @@ export const ZH = {
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "群组刚刚起步。把一本你愿意借出的书的书名发给我，帮它壮大起来。",
   "Text me the title of one book you'd lend and get the group started.": "把一本你愿意借出的书的书名发给我，让群组开个好头。",
   "Tap one to ask for it. The link is just for you.": "点一本就能借。这个链接只给你用。",
+  "Next time, a photo of the books is easiest: then I can check each one.": "下次发一张书的照片最方便：这样我可以逐本核对。",
   "Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines (in beta).": "还有吗？给我发一张照片：最多 10 本书的封面或封底，或者露出书脊的整层书架（测试版）。",
   "If you have your own copy to lend, text \"add\" and the title.": "如果你自己也有一本可以借出，请发“添加”和书名。",
   "Send me one photo of 5 of your books and help the group grow.": "给你的 5 本书拍一张照片发给我，帮群组壮大起来。",
