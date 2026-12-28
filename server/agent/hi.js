@@ -350,6 +350,8 @@ export const HI = {
   "Shelf doesn't send reminders on Shabbat or Jewish holidays, so {name} gets it afterwards.": "Shelf शब्बात और यहूदी त्योहारों पर रिमाइंडर नहीं भेजता, इसलिए {name} को यह उसके बाद मिलेगा।",
   'I can\'t reach {name} right now, so it\'s best to ask them yourself.': 'अभी मैं {name} तक नहीं पहुँच पा रहा, इसलिए बेहतर है कि आप खुद पूछ लें।',
   '✓ I sent {name} a reminder.': '✓ मैंने {name} को याद दिला दिया।',
+  "Shall I still add {titles}?": "क्या मैं {titles} भी जोड़ दूँ?",
+  "Shall I still take {title} off your shelf?": "क्या मैं {title} को आपकी शेल्फ़ से हटा दूँ?",
   '✓ {title} is off your shelf.': '✓ {title} अब आपकी शेल्फ़ पर नहीं है।',
   "Reply with a number, or \"all\".": "कोई नंबर लिखें, या \"सभी\"।",
   "✓ {title} are off your shelf.": "✓ {title} अब आपकी शेल्फ़ पर नहीं हैं।",

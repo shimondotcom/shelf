@@ -28,6 +28,7 @@
 //   existingBooks(user)             -> optional; [{ id, title, author, isbn, needs_isbn }] already on their shelf
 //   interpret(text, pending, dupes) -> optional; LLM reading of a free-form reply (see interpret.js)
 //   readShelf(text, books, added)   -> optional; LLM reading of an answer to the list of a whole shelf
+//   readFix(text, fix)              -> optional; LLM reading of an answer about books he got wrong (bookFix.js)
 //   transcribe(audio)               -> optional; voice note -> text
 //   loadState(user) / saveState(user, state)
 //   shelfUrl(user)                  -> link to their shelf on the web
@@ -73,6 +74,7 @@ import { answerForget, askForget, readForget } from './memory.js';
 import { longBreak, noteTurn, readQuote, talkSoFar } from './talk.js';
 import { forAdults, saysAdult, saysUnderage, sorryAdult } from './age.js';
 import { isAdult, notHere } from './persona.js';
+import { afterPhoto, answerFix, readFix, waitingFix } from './bookFix.js';
 import { askForCovers, handleCoverPhoto, waitingCovers } from './coverAsk.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
@@ -804,6 +806,26 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     }
   }
   if (state.shelf) state.shelf = { ...state.shelf, last: false };
+  // Their answer to a message about books he got wrong (bookFix.js).
+  const fix = waitingFix(state, now(deps));
+  if (fix && !images.length && !payload && said && !state.pending?.length && deps.doTask) {
+    const known = toEnglish(said, spoke);
+    const plain = known?.text || said;
+    const elsewhere = !!readJoinCode(said) || GREETING.test(plain) || HELP.test(plain) || WANTS_LINK.test(plain) || !!askedFor(plain) || !!menuChoice(plain) || !!readCommand(plain, state);
+    const answer = elsewhere ? null : await readFix(plain, fix, deps);
+    if (answer) {
+      const user = { ...who, lang: answer.books.length ? spoke : known?.lang || chooseLang(said, state, who) };
+      const r = await answerFix(user, answer, fix, deps, { ...state, task: null, offer: null }, now(deps));
+      r.state = noteTurn({ ...r.state, lang: user.lang }, written, r.kind, now(deps));
+      await deps.saveState(who, { ...r.state, updated_at: (deps.now?.() || new Date()).toISOString() });
+      if (deps.record) {
+        await deps.record(user, { kind: r.kind, text: written, voice: !!audio, replies: r.replies });
+        if (r.added) await deps.record(user, { kind: 'added_books' });
+      }
+      return { replies: r.replies };
+    }
+  }
+  state.book_fix = fix && { ...fix, last: false };
   // How a book changes hands: a button, or what he asked to pass on (handover.js). Read before
   // anything else, because it can be an address, which nothing else should see or keep.
   const hand = state.hand;
@@ -1183,6 +1205,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   } else if (deps.myArea && !tipped && !out.state.area_asked && !out.state.area_ask && ASK_TOWN.includes(kind) && !(await deps.myArea(user))) {
     // Once, to people who joined before he asked everyone.
     out = { ...out, state: { ...out.state, area_asked: true, area_ask: { then: null } }, replies: [`${typeof out.replies[0] === 'string' ? out.replies[0] : ''}\n\n${say(lang, 'By the way, what neighborhood or town are you in? Then I can leave out books that are too far away.')}`, ...out.replies.slice(1)] };
+  }
+  if (fix && (images.length || state.pending?.length)) {
+    out = await afterPhoto(user, out, deps, now(deps));
+    if (out.ask) out.replies = addLine(out.replies, out.ask);
   }
   out.state = noteTurn(out.state, out.words ?? written, kind, deps.now?.().getTime());
   await deps.saveState(user, { ...out.state, updated_at: (deps.now?.() || new Date()).toISOString() });

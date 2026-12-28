@@ -350,6 +350,8 @@ export const HE = {
   "Shelf doesn't send reminders on Shabbat or Jewish holidays, so {name} gets it afterwards.": "Shelf לא שולח תזכורות בשבת ובחג, אז התזכורת תגיע אל {name} אחר כך.",
   'I can\'t reach {name} right now, so it\'s best to ask them yourself.': 'אני לא מצליח להגיע ל{name} כרגע, אז כדאי לפנות ישירות.',
   '✓ I sent {name} a reminder.': '✓ שלחתי ל{name} תזכורת.',
+  "Shall I still add {titles}?": "להוסיף גם את {titles}?",
+  "Shall I still take {title} off your shelf?": "להוריד מהמדף שלכם את {title}?",
   '✓ {title} is off your shelf.': '✓ {title} כבר לא על המדף שלכם.',
   "Reply with a number, or \"all\".": "השיבו עם מספר, או \"כולם\".",
   "✓ {title} are off your shelf.": "✓ {title} כבר לא על המדף שלכם.",

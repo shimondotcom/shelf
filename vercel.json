@@ -73,6 +73,10 @@
       "schedule": "*/5 * * * *"
     },
     {
+      "path": "/api/cron/book-fix",
+      "schedule": "*/5 * * * *"
+    },
+    {
       "path": "/api/cron/book-details",
       "schedule": "*/10 * * * *"
     },

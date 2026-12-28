@@ -9,8 +9,9 @@ import { interpretReply, interpretShelf, classifyMessage } from './interpret.js'
 import { titlesAgree, isOnShelf } from './conversation.js';
 import { household, openRequestsFor, shelfBooks } from '../shared/household.js';
 import { findCover, frontCover } from './covers.js';
+import { invokeLLM, transcribeAudio } from '../llm.js';
+import { interpretFix } from './bookFix.js';
 import { LOOK_AGAIN, forgetGuess } from './bookDetails.js';
-import { transcribeAudio } from '../llm.js';
 import { usePhotoScans } from '../shared/plans.js';
 import { inviteDeps } from './inviteDeps.js';
 import { taskDeps } from './taskDeps.js';
@@ -180,6 +181,7 @@ export const shelfDeps = {
     await db.Book.update(id, { ...data, needs_isbn: !!b.needs_isbn, ...LOOK_AGAIN });
   },
 
+  readFix: (text, fix) => interpretFix(text, fix, { llm: invokeLLM }),
   interpret: (text, pending, dupes) => interpretReply(text, pending, dupes),
   readShelf: (text, books, added) => interpretShelf(text, books, { added }),
   classify: (text, asked, talk, quote, checkin, added) => classifyMessage(text, { asked, talk, quote, checkin, added }),
