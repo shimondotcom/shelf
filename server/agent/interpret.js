@@ -54,7 +54,7 @@ They may refer to books by position ("the second one", "the last one") or by nam
 const SHELF_SCHEMA = {
   type: 'object',
   properties: {
-    answer: { type: 'string', enum: ['add', 'only', 'none', 'fix', 'other'] },
+    answer: { type: 'string', enum: ['add', 'only', 'none', 'fix', 'which', 'other'] },
     numbers: { type: 'array', items: { type: 'number' } },
     fixes: { type: 'array', items: { type: 'object', properties: { n: { type: 'number' }, title: { type: 'string' }, author: { type: 'string' } }, required: ['n', 'title', 'author'] } },
   },
@@ -64,7 +64,7 @@ export async function interpretShelf(text, books, { added = false, llm = invokeL
   const prompt = `Someone sent a photo of their bookshelf to add the books to their library. We listed what we read on the spines:
 ${books.map((b, i) => `${b.n || i + 1}. ${b.title}${b.author ? `, ${b.author}` : ''}`).join('\n')}
 
-${added ? 'They said yes, and these books are on their shelf now. They can still correct one or have it taken off.' : 'We asked them to say yes to add them all, or to tell us only what is wrong, and then the others are added.'}
+${added ? 'They said yes, and these books are on their shelf now. They can still correct one or have it taken off.' : 'We asked them to say yes to add them all, and told them they can correct mistakes now or afterwards. When they only say what is wrong, the others are added too.'}
 
 Their message (typed or transcribed from a voice note, any language):
 """${text}"""
@@ -74,8 +74,9 @@ ${added ? '- "add": they correct one or more of these books, or want some of the
 - "only": they want just some of them added. numbers: those
 - "none": they want none of them added
 - "fix": they correct something and also ask to wait with adding the others
-- "other": anything else: a question, thanks without a yes, a book that isn't on the list, or another subject
-They may mean a book by its number, its place ("the last one") or its name or author. numbers is [] for "none", "fix" and "other".
+- "which": they say there are mistakes, or that they want to fix something, but not which books${added ? '' : ', and they do not say yes'}
+- "other": anything else: a question, thanks without a yes, a book that isn't on the list, something they do with a listed book (they lent it to someone, are reading it, got it back), or another subject
+They may mean a book by its number, its place ("the last one") or its name or author. numbers is [] for "none", "fix", "which" and "other".
 fixes: for each listed book they say is really another one, its number with the title and author they gave (author "" if they didn't say), with every answer. When only the author was wrong, keep the title from the list. A book they call wrong without saying what it is goes in numbers, not here.`;
   return llm({ prompt, response_json_schema: SHELF_SCHEMA });
 }

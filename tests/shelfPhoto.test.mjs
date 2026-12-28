@@ -42,9 +42,10 @@ test('one numbered list, and nothing is added before a yes', async () => {
   assert.equal(others.length, 0);
   assert.match(list, /^📚 I found 5 books on your shelf:\n\n1\. Piranesi, A\. Writer\n2\. Sapiens/);
   assert.match(list, /5\. Dracula, Bram Stoker \(\?\)\n\n\(\?\) means I'm not sure\.\nI couldn't read 2 more books/);
+  assert.match(list, /you can still say yes and fix them afterwards: just tell me, in a text or a voice message/);
   assert.deepEqual(c.titles(), []);
   const [done] = await c.say('yes');
-  assert.match(done, /^✓ Added 5 books: Piranesi, .* You have 5 books on your shelf\.\nSpot a mistake\? Text me its number, like "5 is Dune"\.$/);
+  assert.match(done, /^✓ Added 5 books: Piranesi, .* You have 5 books on your shelf\.\nIf you see any mistakes, tell me in a text or a voice message, like "5 is Dune" or "3 no", and I'll fix them\.$/);
   assert.deepEqual(c.titles(), TITLES);
   assert.ok(c.shelf.every((b) => b.added_via === 'agent_shelf'));
   assert.equal(c.state().shelf, null);
@@ -87,7 +88,7 @@ test('asked to wait with the others, he does', async () => {
   const c = setup(shelfOf(TITLES.map((t) => spine(t))));
   c.deps.readShelf = async () => ({ answer: 'fix', numbers: [], fixes: [{ n: 5, title: 'Dune', author: '' }] });
   await c.photo();
-  assert.match((await c.say("number five is Dune, don't add the rest yet"))[0], /^Got it, I changed that:\n\n5\. Dune\n\nReply "yes"/);
+  assert.match((await c.say("number five is Dune, don't add the rest yet"))[0], /^Got it, I changed that:\n\n5\. Dune\n\nSay "yes"/);
   assert.equal(c.shelf.length, 0);
 });
 
@@ -104,6 +105,38 @@ test('the numbers on the list still work once the books are added', async () => 
   assert.match(asks, /Middlemarch/);
   assert.equal(c.shelf.length, 4); // not before a yes
   assert.equal(c.state().task.books?.[0]?.title || c.state().task.book?.title, 'Middlemarch');
+});
+
+test('yes first, and the mistakes afterwards in a voice message', async () => {
+  const c = setup(shelfOf(TITLES.map((t) => spine(t))));
+  const user = { id: 'u1', email: 'dana@example.com' };
+  let heard = '';
+  c.deps.transcribe = async () => heard;
+  const speak = async (words) => { heard = words; return (await handleMessage({ user, audio: {} }, c.deps)).replies; };
+  await c.photo();
+  await speak('Yes.');
+  assert.deepEqual(c.titles(), TITLES);
+  const asked = [];
+  c.deps.readShelf = async (text, _b, added) => {
+    asked.push([text, added]);
+    return /mistakes/.test(text) ? { answer: 'which', numbers: [], fixes: [] } : { answer: 'add', numbers: [], fixes: [{ n: 5, title: 'Dune', author: '' }, { n: 4, title: 'Persuasion', author: '' }] };
+  };
+  assert.match((await speak('There are some mistakes.'))[0], /^Which ones\? Tell me the number/);
+  assert.deepEqual(await speak('5 is Dune. And the one after Middlemarch is Persuasion.'), ['Fixed: 5. Dune; 4. Persuasion.']);
+  assert.deepEqual(c.titles(), ['Piranesi', 'Sapiens', 'Middlemarch', 'Persuasion', 'Dune']);
+  assert.ok(asked.length === 2 && asked.every(([, added]) => added));
+  await c.say('thanks'); // not about the list, so the model isn't asked
+  assert.equal(asked.length, 2);
+});
+
+test('mistakes without saying which, before the yes, keep the list waiting', async () => {
+  const c = setup(shelfOf(TITLES.map((t) => spine(t))));
+  c.deps.readShelf = async () => ({ answer: 'which', numbers: [], fixes: [] });
+  await c.photo();
+  assert.match((await c.say('some of these are wrong'))[0], /^Which ones\?/);
+  assert.equal(c.shelf.length, 0);
+  await c.say('yes');
+  assert.equal(c.shelf.length, 5);
 });
 
 test('an author misread by a letter is still that book', async () => {
