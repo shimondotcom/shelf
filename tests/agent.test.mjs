@@ -370,6 +370,15 @@ test('a catalogue subtitle without a colon still counts as the same book on the 
   assert.ok(!isOnShelf({ title: 'The Garden', author: '' }, shelf));
 });
 
+test('a title spelled a little differently, by the same author, is the book on the shelf', () => {
+  const shelf = [{ title: 'Pirkei Avot', author: 'Samson Raphael Hirsch' }, { title: 'Jewish Holidays Volume 1', author: 'Ana Levi' }];
+  assert.ok(isOnShelf({ title: 'The Hirsch Pirkei Avos', author: 'Rav Samson Raphael Hirsch' }, shelf));
+  for (const other of [
+    { title: 'Pirkei Avos', author: 'Moshe Lieber' }, { title: 'The Hirsch Chumash', author: 'Samson Raphael Hirsch' },
+    { title: 'Jewish Holidays Volume 2', author: 'Ana Levi' }, { title: 'Pirkei Avot Treasury', author: 'Samson Raphael Hirsch' },
+  ]) assert.ok(!isOnShelf(other, shelf), other.title);
+});
+
 test('who has a book: friends by name, asks to borrow on yes', async () => {
   const { deps } = fakeDeps({ books: [], unreadable_count: 0 });
   const asked = [];
