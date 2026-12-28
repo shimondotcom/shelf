@@ -2,12 +2,12 @@ import { createClientFromRequest } from '../server/client.js';
 import { coverNames, coverRequest, toldAbout } from '../server/agent/coverAsk.js';
 import { bareBooks, isTime } from "./shared/coverTexts.ts";
 import { waiting } from "./shared/inviteOnly.ts";
-import { canSendNow, placesOf } from "./shared/shabbat.ts";
+import { placesOf } from "./shared/shabbat.ts";
 import { alertContact, sendAlert } from "./shared/whatsappAlerts.ts";
 
-// Every half hour: Dewey tells people which of their books have no cover and asks for a photo
-// (functions/shared/coverTexts.ts). One text for all of them, on WhatsApp only, not at night or
-// on Shabbat. A photo they send back is handled in server/agent/coverAsk.js.
+// Every five minutes: Dewey tells people which of their books have no cover and asks for a photo
+// (functions/shared/coverTexts.ts). One text for all of them, on WhatsApp only, never on
+// Shabbat. A photo they send back is handled in server/agent/coverAsk.js.
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -19,8 +19,7 @@ Deno.serve(async (req) => {
         const [user] = await entities.User.filter({ email }, null, 1);
         if (!user || user.disabled || waiting(user) || user.agent_state?.underage) continue;
         const contact = await alertContact(api, email);
-        if (!contact || !isTime(user, books, contact, now)) continue;
-        if (!canSendNow(await placesOf(entities, email), now)) continue;
+        if (!contact || !isTime(user, books, contact, await placesOf(entities, email), now)) continue;
         const alerted = await sendAlert(api, email, books.length === 1 ? 'cover_missing' : 'covers_missing', (lang) => [coverNames(books, lang)], {
           key: `cover_missing:${user.id}:${books.at(-1).id}`,
           recentText: (lang) => coverRequest(books, lang),
