@@ -48,6 +48,24 @@ test('a title on its own is added, once, with one tip', async () => {
   assert.equal(c.shelf.length, 2);
 });
 
+test('while they wait for a book, he asks for one of theirs, once, and only people with none', async () => {
+  for (const [source, ask] of [['group', /While you wait, what's one book you'd lend the group\? Just text me its title\.$/], ['friend', /While you wait, what's one book you'd lend\? Just text me its title\.$/]]) {
+    const c = chat({ asked: false });
+    const asked = [];
+    c.deps.requestBorrow = async (_u, o) => { asked.push(o.title); };
+    c.deps.findBooks = async (_u, q) => ({ mine: q.title === 'Shared' ? [{ book_id: 'b', title: 'Shared', author: '', owner: 'Dana', source, status: 'available' }] : [], elsewhere: 0 });
+    const borrow = async () => { await c.say('who has Shared?'); return c.say('yes'); };
+    assert.match(await borrow(), ask);
+    assert.doesNotMatch(await borrow(), /While you wait/); // never twice
+    c.state().asked_waiting = null;
+    await borrow();
+    assert.match(await c.say('Dune'), /^✓ Added Dune\./); // the title they text back
+    c.state().asked_waiting = null;
+    assert.doesNotMatch(await borrow(), /While you wait/); // they have one now
+    assert.equal(asked.length, 4);
+  }
+});
+
 test('works when the model fails, and in a sentence with several books', async () => {
   const c = chat();
   c.deps.classify = async () => { throw new Error('down'); };

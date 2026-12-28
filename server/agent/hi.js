@@ -47,7 +47,6 @@ export const HI = {
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": 'आप अभी किसी से जुड़े नहीं हैं, इसलिए मैं बताऊँगा कि Shelf पर कितने लोगों के पास है।',
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': 'दोस्तों से किताबें लेने के लिए "बुलाएँ" लिखें और मेरा संदेश उन्हें भेजें। उनके जुड़ते ही उनकी किताबें यहाँ दिखेंगी।',
   'Or pick one of these:': 'या इनमें से चुनें:',
-  'Have books of your own to lend? Text "lend" whenever you like.': 'आपके पास देने के लिए किताबें हैं? जब चाहें "उधार दें" लिखें।',
   'Looking for something to read? Text "find" and a title, or "books" to see what you can borrow.': 'कुछ पढ़ने के लिए चाहिए? "खोजें" और किताब का नाम लिखें, या "किताबें" लिखकर देखें कि क्या ले सकते हैं।',
   // conversation.js: hello, help, limits
   "Hi{name}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.": 'नमस्ते{name}, मैं ड्यूई 🤓 हूँ, Shelf पर आपका लाइब्रेरियन। आपका नंबर ही आपका खाता है, न ऐप चाहिए न पासवर्ड।',
@@ -383,6 +382,8 @@ export const HI = {
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "मैं कैसे मदद करूँ? किताब उधार लीजिए, कोई किताब साझा कीजिए, या बताइए कि आप किस पेज पर हैं।",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "मैं कैसे मदद करूँ? किताब उधार लीजिए, कोई किताब साझा कीजिए, या बताइए कि आप क्या पढ़ रहे हैं।",
   "Want to use the website too? Text \"link\".": "वेबसाइट भी इस्तेमाल करना चाहते हैं? \"लिंक\" लिखिए।",
+  "While you wait, what's one book you'd lend the group? Just text me its title.": "तब तक, आप समूह को कौन सी एक किताब उधार देना चाहेंगे? बस मुझे उसका नाम लिखिए।",
+  "While you wait, what's one book you'd lend? Just text me its title.": "तब तक, आप कौन सी एक किताब उधार देना चाहेंगे? बस मुझे उसका नाम लिखिए।",
   "Got a book you'd lend? Text me its title.": "क्या आपके पास कोई किताब है जो आप उधार देना चाहेंगे? मुझे उसका नाम लिखिए।",
   "Text me the title of one book you'd lend and help the group grow.": "मुझे एक ऐसी किताब का नाम लिखिए जो आप उधार देना चाहेंगे, और समूह को बढ़ने में मदद कीजिए।",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "समूह की अभी शुरुआत है। मुझे एक ऐसी किताब का नाम लिखिए जो आप उधार देना चाहेंगे, और इसे बढ़ने में मदद कीजिए।",

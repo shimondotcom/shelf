@@ -47,7 +47,6 @@ export const FR = {
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": 'Vous n\'êtes encore en contact avec personne, je vous dirai donc combien de personnes sur Shelf l\'ont.',
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': 'Pour emprunter à vos amis, écrivez « inviter » et transférez-leur mon message. Leurs livres apparaîtront ici dès leur arrivée.',
   'Or pick one of these:': 'Ou choisissez l\'un de ceux-ci :',
-  'Have books of your own to lend? Text "lend" whenever you like.': 'Vous avez des livres à prêter ? Écrivez « prêter » quand vous voulez.',
   'Looking for something to read? Text "find" and a title, or "books" to see what you can borrow.': 'Vous cherchez de la lecture ? Écrivez « chercher » et un titre, ou « livres » pour voir ce que vous pouvez emprunter.',
   // conversation.js: hello, help, limits
   "Hi{name}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.": 'Bonjour{name}, je suis Dewey 🤓, votre bibliothécaire Shelf. Votre numéro est votre compte : ni application, ni mot de passe.',
@@ -383,6 +382,8 @@ export const FR = {
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "Comment puis-je vous aider ? Empruntez un livre, partagez-en un ou dites-moi à quelle page vous en êtes.",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "Comment puis-je vous aider ? Empruntez un livre, partagez-en un ou dites-moi ce que vous lisez.",
   "Want to use the website too? Text \"link\".": "Vous voulez aussi utiliser le site ? Écrivez \"lien\".",
+  "While you wait, what's one book you'd lend the group? Just text me its title.": "En attendant, quel livre prêteriez-vous au groupe ? Écrivez-moi juste son titre.",
+  "While you wait, what's one book you'd lend? Just text me its title.": "En attendant, quel livre prêteriez-vous ? Écrivez-moi juste son titre.",
   "Got a book you'd lend? Text me its title.": "Vous avez un livre à prêter ? Écrivez-moi son titre.",
   "Text me the title of one book you'd lend and help the group grow.": "Écrivez-moi le titre d'un livre que vous prêteriez et aidez le groupe à grandir.",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "Le groupe débute à peine. Écrivez-moi le titre d'un livre que vous prêteriez et aidez-le à grandir.",

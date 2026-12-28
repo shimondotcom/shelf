@@ -196,7 +196,7 @@ export async function handleOffer(user, answer, deps, state) {
       return { kind: 'watch', state: next, replies: [say(lang, "✓ I'll tell you when {title} is back.", { title: o.title.split(':')[0] })] };
     }
     await deps.requestBorrow(user, o);
-    return { asked: true, kind: 'borrow_request', state: next, replies: [warm(lang, say(lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: o.owner, title: o.title.split(':')[0] }), 'asked')] };
+    return { asked: true, from_group: o.source === 'group', kind: 'borrow_request', state: next, replies: [warm(lang, say(lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: o.owner, title: o.title.split(':')[0] }), 'asked')] };
   } catch (e) {
     console.error('agent offer', e.message);
     return { kind: 'error', state: next, replies: [say(lang, "Sorry, I couldn't send that: {error}", { error: e.message })] };
