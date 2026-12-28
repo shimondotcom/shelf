@@ -58,7 +58,7 @@ import { handleRecommend } from './recommend.js';
 import { handlePopular } from './popular.js';
 import { reaction, thanksReaction } from './react.js';
 import { warm } from './cheer.js';
-import { LEND_ASK, handleAdd, readTitle, stillAsking } from './addBook.js';
+import { LEND_ASK, askWhileWaiting, askingTitle, handleAdd, readTitle, stillAsking } from './addBook.js';
 import { askExpected, askTaste, changesSubject, complains, newSubject, noteExpected } from './feedback.js';
 import { handleIdea } from './ideas.js';
 import { WEEKLY_LIST, missedLine } from './newBooks.js';
@@ -639,7 +639,6 @@ async function findIntro(user, deps, state) {
 const FEW_BOOKS = 12;
 
 // After one path, offer the other, once each.
-const offerLend = (lang) => say(lang, 'Have books of your own to lend? Text "lend" whenever you like.');
 const offerFind = (lang) => say(lang, 'Looking for something to read? Text "find" and a title, or "books" to see what you can borrow.');
 
 const help = (lang, tasks) => [
@@ -1112,13 +1111,13 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };
     else if (out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: addLine(out.replies, offerFind(lang)) };
   }
-  // They came to find a book and asked someone for one: now offer lending, once, unless
-  // they have books here already.
+  // They asked someone for a book: now he asks for one of theirs, once, unless they have
+  // books here already.
   let tipped = false;
-  if (out.asked && !out.state.picked_lend && !out.state.offered_lend) {
+  if (out.asked && !out.state.asked_waiting) {
     const books = deps.existingBooks ? await deps.existingBooks(user) : [];
     if (!books.length) {
-      out = { state: { ...out.state, offered_lend: true }, replies: addLine(out.replies, offerLend(lang)) };
+      out = { ...out, state: { ...out.state, asked_waiting: true, awaiting_title: false, ...askingTitle(now(deps)) }, replies: addLine(out.replies, askWhileWaiting(lang, out.from_group)) };
       tipped = true;
     }
   }

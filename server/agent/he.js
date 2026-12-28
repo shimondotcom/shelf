@@ -47,7 +47,6 @@ export const HE = {
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": 'אתם עוד לא מחוברים לאף אחד, אז אגיד לכם לכמה אנשים ב-Shelf יש אותו.',
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': 'כדי לקחת ספרים מחברים, כתבו "להזמין" והעבירו להם את ההודעה שלי. הספרים שלהם יופיעו כאן כשהם מצטרפים.',
   'Or pick one of these:': 'או בחרו אחד מאלה:',
-  'Have books of your own to lend? Text "lend" whenever you like.': 'יש לכם ספרים להשאיל? כתבו "להשאיל ספרים" מתי שתרצו.',
   'Looking for something to read? Text "find" and a title, or "books" to see what you can borrow.': 'מחפשים משהו לקרוא? כתבו "למצוא" ושם של ספר, או "ספרים" כדי לראות מה אפשר לקחת.',
   // conversation.js: hello, help, limits
   "Hi{name}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.": 'היי{name}, אני דיואי 🤓, הספרן של Shelf. המספר שלכם הוא החשבון, בלי אפליקציה ובלי סיסמה.',
@@ -383,6 +382,8 @@ export const HE = {
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "איך אפשר לעזור? אפשר לשאול ספר, לשתף ספר, או לספר לי באיזה עמוד אתם.",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "איך אפשר לעזור? אפשר לשאול ספר, לשתף ספר, או לספר לי מה אתם קוראים.",
   "Want to use the website too? Text \"link\".": "רוצים להשתמש גם באתר? כתבו \"קישור\".",
+  "While you wait, what's one book you'd lend the group? Just text me its title.": "בינתיים, איזה ספר אחד הייתם משאילים לקבוצה? פשוט כתבו לי את שמו.",
+  "While you wait, what's one book you'd lend? Just text me its title.": "בינתיים, איזה ספר אחד הייתם משאילים? פשוט כתבו לי את שמו.",
   "Got a book you'd lend? Text me its title.": "יש לכם ספר שתשמחו להשאיל? כתבו לי את שמו.",
   "Text me the title of one book you'd lend and help the group grow.": "כתבו לי שם של ספר אחד שתשמחו להשאיל, ועזרו לקבוצה לגדול.",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "הקבוצה רק בתחילת הדרך. כתבו לי שם של ספר אחד שתשמחו להשאיל, ועזרו לה לגדול.",

@@ -47,7 +47,6 @@ export const ES = {
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": 'Todavía no tienes contactos aquí, así que te diré cuántas personas en Shelf lo tienen.',
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': 'Para pedir libros a tus amigos, escribe "invitar" y reenvíales mi mensaje. Sus libros aparecerán aquí cuando se unan.',
   'Or pick one of these:': 'O elige uno de estos:',
-  'Have books of your own to lend? Text "lend" whenever you like.': '¿Tienes libros para prestar? Escribe "prestar" cuando quieras.',
   'Looking for something to read? Text "find" and a title, or "books" to see what you can borrow.': '¿Buscas algo para leer? Escribe "buscar" y un título, o "libros" para ver qué puedes pedir prestado.',
   // conversation.js: hello, help, limits
   "Hi{name}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.": 'Hola{name}, soy Dewey 🤓, tu bibliotecario de Shelf. Tu número es tu cuenta: no necesitas app ni contraseña.',
@@ -383,6 +382,8 @@ export const ES = {
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "¿En qué puedo ayudarte? Pide un libro prestado, comparte uno o dime por qué página vas.",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "¿En qué puedo ayudarte? Pide un libro prestado, comparte uno o dime qué estás leyendo.",
   "Want to use the website too? Text \"link\".": "¿Quieres usar también el sitio web? Escribe \"enlace\".",
+  "While you wait, what's one book you'd lend the group? Just text me its title.": "Mientras esperas, ¿qué libro le prestarías al grupo? Solo escríbeme el título.",
+  "While you wait, what's one book you'd lend? Just text me its title.": "Mientras esperas, ¿qué libro prestarías? Solo escríbeme el título.",
   "Got a book you'd lend? Text me its title.": "¿Tienes un libro que prestarías? Escríbeme el título.",
   "Text me the title of one book you'd lend and help the group grow.": "Escríbeme el título de un libro que prestarías y ayuda al grupo a crecer.",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "El grupo recién empieza. Escríbeme el título de un libro que prestarías y ayúdalo a crecer.",

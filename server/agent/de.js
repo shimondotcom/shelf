@@ -47,7 +47,6 @@ export const DE = {
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": "Du bist noch mit niemandem verbunden, deshalb sage ich dir, wie viele Leute auf Shelf es haben.",
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': "Um von Freunden auszuleihen, schreib „einladen“ und leite ihnen meine Nachricht weiter. Sobald sie dabei sind, siehst du hier ihre Bücher.",
   'Or pick one of these:': "Oder such dir eins davon aus:",
-  'Have books of your own to lend? Text "lend" whenever you like.': "Hast du selbst Bücher zum Verleihen? Schreib einfach „verleihen“, wann immer du magst.",
   'Looking for something to read? Text "find" and a title, or "books" to see what you can borrow.': "Suchst du etwas zu lesen? Schreib „suchen“ und einen Titel, oder „Bücher“, um zu sehen, was du ausleihen kannst.",
   // conversation.js: hello, help, limits
   "Hi{name}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.": "Hallo{name}, ich bin Dewey 🤓, dein Bibliothekar bei Shelf. Deine Nummer ist dein Konto, ganz ohne App oder Passwort.",
@@ -383,6 +382,8 @@ export const DE = {
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "Wie kann ich helfen? Leih dir ein Buch aus, teile eins oder sag mir, auf welcher Seite du bist.",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "Wie kann ich helfen? Leih dir ein Buch aus, teile eins oder sag mir, was du gerade liest.",
   "Want to use the website too? Text \"link\".": "Möchtest du auch die Website nutzen? Schreib \"Mein Link\".",
+  "While you wait, what's one book you'd lend the group? Just text me its title.": "Welches Buch würdest du in der Zwischenzeit der Gruppe leihen? Schreib mir einfach den Titel.",
+  "While you wait, what's one book you'd lend? Just text me its title.": "Welches Buch würdest du in der Zwischenzeit verleihen? Schreib mir einfach den Titel.",
   "Got a book you'd lend? Text me its title.": "Hast du ein Buch, das du verleihen würdest? Schreib mir den Titel.",
   "Text me the title of one book you'd lend and help the group grow.": "Schreib mir den Titel eines Buchs, das du verleihen würdest, und hilf der Gruppe zu wachsen.",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "Die Gruppe fängt gerade erst an. Schreib mir den Titel eines Buchs, das du verleihen würdest, und hilf ihr zu wachsen.",

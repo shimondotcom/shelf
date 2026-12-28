@@ -47,7 +47,6 @@ export const AR = {
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": 'لست متصلًا بأحد بعد، لذلك سأخبرك كم شخصًا على Shelf لديه الكتاب.',
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': 'للاستعارة من أصدقائك، اكتب "دعوة" وأعد توجيه رسالتي إليهم. ستظهر كتبهم هنا عند انضمامهم.',
   'Or pick one of these:': 'أو اختر واحدًا من هذه:',
-  'Have books of your own to lend? Text "lend" whenever you like.': 'لديك كتب للإعارة؟ اكتب "إعارة" متى شئت.',
   'Looking for something to read? Text "find" and a title, or "books" to see what you can borrow.': 'تبحث عن شيء تقرؤه؟ اكتب "بحث" وعنوانًا، أو "كتب" لترى ما يمكنك استعارته.',
   // conversation.js: hello, help, limits
   "Hi{name}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.": 'مرحبًا{name}، أنا ديوي 🤓، أمين مكتبتك في Shelf. رقمك هو حسابك، بلا تطبيق ولا كلمة مرور.',
@@ -383,6 +382,8 @@ export const AR = {
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "كيف يمكنني المساعدة؟ استعر كتابًا، أو شارك كتابًا، أو أخبرني في أي صفحة أنت.",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "كيف يمكنني المساعدة؟ استعر كتابًا، أو شارك كتابًا، أو أخبرني ماذا تقرأ.",
   "Want to use the website too? Text \"link\".": "هل تريد استخدام الموقع أيضًا؟ اكتب \"رابط\".",
+  "While you wait, what's one book you'd lend the group? Just text me its title.": "في هذه الأثناء، ما الكتاب الذي يمكنك إعارته للمجموعة؟ فقط اكتب لي عنوانه.",
+  "While you wait, what's one book you'd lend? Just text me its title.": "في هذه الأثناء، ما الكتاب الذي يمكنك إعارته؟ فقط اكتب لي عنوانه.",
   "Got a book you'd lend? Text me its title.": "هل لديك كتاب يمكنك إعارته؟ اكتب لي عنوانه.",
   "Text me the title of one book you'd lend and help the group grow.": "اكتب لي عنوان كتاب واحد يمكنك إعارته وساعد المجموعة على النمو.",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "المجموعة في بدايتها. اكتب لي عنوان كتاب واحد يمكنك إعارته وساعدها على النمو.",

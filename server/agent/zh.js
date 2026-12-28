@@ -47,7 +47,6 @@ export const ZH = {
   "You're not connected to anyone yet, so I'll tell you how many people on Shelf have it.": '你还没有联系任何人，所以我会告诉你 Shelf 上有多少人有这本书。',
   'To borrow from friends, text "invite" and forward my message to them. Their books show up here as they join.': '想向朋友借书，发“邀请”，再把我的消息转发给他们。他们加入后，书就会显示在这里。',
   'Or pick one of these:': '或者从这些里选一本：',
-  'Have books of your own to lend? Text "lend" whenever you like.': '你有书可以借出吗？随时发“借出”。',
   'Looking for something to read? Text "find" and a title, or "books" to see what you can borrow.': '想找点东西读？发“找书”加书名，或发“书”看看可以借什么。',
   // conversation.js: hello, help, limits
   "Hi{name}, I'm Dewey 🤓, your Shelf librarian. Your number is your account, no app or password needed.": '你好{name}，我是 Dewey 🤓，你的 Shelf 图书管理员。你的号码就是你的账号，不需要应用，也不需要密码。',
@@ -383,6 +382,8 @@ export const ZH = {
   "How can I help? Borrow a book, share one, or tell me what page you're on.": "有什么可以帮你？可以借一本书、分享一本书，或者告诉我你读到第几页了。",
   "How can I help? Borrow a book, share one, or tell me what you're reading.": "有什么可以帮你？可以借一本书、分享一本书，或者告诉我你在读什么。",
   "Want to use the website too? Text \"link\".": "也想用网站吗？发送\"链接\"。",
+  "While you wait, what's one book you'd lend the group? Just text me its title.": "等待的时候，你愿意借给群组哪一本书？把书名发给我就行。",
+  "While you wait, what's one book you'd lend? Just text me its title.": "等待的时候，你愿意借出哪一本书？把书名发给我就行。",
   "Got a book you'd lend? Text me its title.": "有愿意借出的书吗？把书名发给我。",
   "Text me the title of one book you'd lend and help the group grow.": "把一本你愿意借出的书的书名发给我，帮群组壮大起来。",
   "The group is just getting started. Text me the title of one book you'd lend and help it grow.": "群组刚刚起步。把一本你愿意借出的书的书名发给我，帮它壮大起来。",

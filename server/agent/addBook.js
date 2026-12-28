@@ -15,6 +15,11 @@ const MOST = 10;
 
 export const LEND_ASK = "Got a book you'd lend? Text me its title.";
 export const askForTitle = (lang) => say(lang, LEND_ASK);
+// Asked once, in the answer to someone with no books who has just asked for one (Shimon,
+// December 2026). It's only a question: borrowing never depends on it.
+export const askWhileWaiting = (lang, group) => (group
+  ? say(lang, "While you wait, what's one book you'd lend the group? Just text me its title.")
+  : say(lang, "While you wait, what's one book you'd lend? Just text me its title."));
 export const askingTitle = (now = Date.now()) => ({ lend_ask: { until: now + WEEK }, more_tip: true });
 // Answers that leave his question open. After a book they may send the next title.
 const OPEN = ['explain', 'chat', 'thanks', 'hello', 'area', 'language', 'help'];
