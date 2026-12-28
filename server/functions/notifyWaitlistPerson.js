@@ -3,6 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
+import { runsBook } from "../shared/household.js";
 import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -18,7 +19,7 @@ var stdin_default = (async (req) => {
     if (!entry) return Response.json({ error: "Waitlist entry not found" }, { status: 404 });
     const book = entry.book_id ? await api.asServiceRole.entities.Book.get(entry.book_id) : null;
     if (!book) return Response.json({ error: "Book not found" }, { status: 404 });
-    if (book.owner_email !== me.email && me.role !== "admin") {
+    if (!await runsBook(api.asServiceRole.entities, me, book) && me.role !== "admin") {
       return Response.json({ error: "Only the book owner can notify the waitlist" }, { status: 403 });
     }
     const title = book.title || entry.book_title || "A book";

@@ -1,5 +1,6 @@
 // Generated from functions/sendLateReminders.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
+import { lenderLibrary } from "../shared/household.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
@@ -45,11 +46,9 @@ var stdin_default = (async (req) => {
     const allBooks = await api.asServiceRole.entities.Book.list();
     const checkedOut = allBooks.filter((b) => b.status === "checked_out" && b.due_date && b.borrower_email);
     const allLibraries = await api.asServiceRole.entities.Library.list();
-    const libraryMap = {};
-    for (const lib of allLibraries) libraryMap[lib.id] = lib;
     let sent = 0;
     for (const book of checkedOut) {
-      const lib = libraryMap[book.library_id];
+      const lib = lenderLibrary(allLibraries, book);
       const lenderEmail = lib?.owner_email;
       const daysLate = (day) => Math.floor((day.getTime() - new Date(book.due_date).getTime()) / (1e3 * 60 * 60 * 24));
       if (book.due_date !== soonStr && !lateEmailDue(daysLate(today))) continue;

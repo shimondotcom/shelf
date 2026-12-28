@@ -86,9 +86,10 @@ export async function handleCoverPhoto(user, image, seen, deps, state) {
 }
 
 // The website's "Add cover": the same, for the book they tapped.
-export async function addCover(user, { book_id, photo }, { book, photoCover, setCover }) {
+// runs(user, book): whether it's on the shelf they run (household.ts).
+export async function addCover(user, { book_id, photo }, { book, photoCover, setCover, runs = (u, b) => String(b.owner_email).toLowerCase() === u.email.toLowerCase() }) {
   const mine = typeof book_id === 'string' && await book(book_id);
-  if (!mine || String(mine.owner_email).toLowerCase() !== user.email.toLowerCase()) return { status: 404, error: 'Book not found' };
+  if (!mine || !(await runs(user, mine))) return { status: 404, error: 'Book not found' };
   if (mine.cover_image) return { cover_image: mine.cover_image };
   const cover_image = await photoCover(user, { data: photo });
   if (!cover_image) return { status: 422, error: 'no cover' };

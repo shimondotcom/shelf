@@ -31,6 +31,7 @@ import { warm } from './cheer.js';
 import { askHow, saysAll } from './handover.js';
 import { firstAsk } from './know.js';
 import { askItem } from './account.js';
+import { SHARING, answerSharing } from './shareShelf.js';
 import { pickThese, readWhich } from './takeBack.js';
 
 export const TASKS = ['lend', 'got_back', 'gave_back', 'give_time', 'ask_time', 'remind', 'approve', 'decline', 'remove', 'hide', 'show'];
@@ -119,8 +120,8 @@ async function pool(kind, user, deps) {
   }
   const mine = await deps.myBooks(user);
   if (['got_back', 'give_time', 'remind'].includes(kind)) return mine.filter((b) => b.status === 'checked_out');
-  if (kind === 'hide') return mine.filter((b) => b.status !== 'personal');
-  if (kind === 'show') return mine.filter((b) => b.status === 'personal');
+  if (kind === 'hide') return mine.filter((b) => b.status !== 'personal' && !b.theirs);
+  if (kind === 'show') return mine.filter((b) => b.status === 'personal' && !b.taken);
   return mine;
 }
 const asRequest = (r) => ({ id: r.book_id, request_id: r.id, title: r.title, who: r.name, due: r.due || '', requested: r.status });
@@ -348,6 +349,7 @@ export async function answerTask(user, answer, deps, before) {
   const { lang } = user;
   const { task } = before;
   const state = { ...before, task: null };
+  if (SHARING.includes(task.asked?.kind)) return answerSharing(user, answer, deps, state, task);
   if (answer.other) return withBook(user, { ...task.asked, guessed: false, person: '' }, task.book, deps, state);
   if (answer.person) return withBook(user, { ...task.asked, person: answer.person }, task.book, deps, state);
   if (answer.no) return out(state, null, say(lang, "OK, I'll leave it as it is."));

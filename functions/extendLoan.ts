@@ -2,6 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { paragraph, strong, esc } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { alertDate, hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
+import { lenderOf, runsBook } from "./shared/household.ts";
 import { personName } from "./shared/groups.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -28,7 +29,7 @@ Deno.serve(async (req) => {
     }
 
     // Only the owner (or an admin) can extend the loan.
-    let ownerEmail = book.owner_email;
+    let ownerEmail = lenderOf(book);
     let ownerName = book.owner_name;
     if ((!ownerEmail || !ownerName) && book.library_id) {
       const lib = await api.asServiceRole.entities.Library.get(book.library_id).catch(() => null);
@@ -37,7 +38,7 @@ Deno.serve(async (req) => {
         ownerName = ownerName || lib.owner_name;
       }
     }
-    if (ownerEmail !== user.email && user.role !== 'admin') {
+    if (!(await runsBook(api.asServiceRole.entities, user, book, book.owner_email || ownerEmail)) && user.role !== 'admin') {
       return Response.json({ error: 'Only the book owner can extend this loan.' }, { status: 403 });
     }
 

@@ -1,4 +1,5 @@
 import { normEmail } from "./groups.js";
+import { readerOf, runsBook, shelfBooks } from "./household.js";
 import { dayIn, zoneOf } from "./nudges.js";
 const ACTIONS = ["update", "finish", "stop"];
 const MAX_PAGE = 2e4;
@@ -55,7 +56,7 @@ const isReading = (b) => b.status === "personal" && !b.only_me;
 async function load(db, user, now) {
   const me = normEmail(user.email);
   const rows = await db.Reading.filter({ user_email: me }, "-read_at", 2e3);
-  const mine = await db.Book.filter({ owner_email: { $in: [.../* @__PURE__ */ new Set([me, user.email])] }, status: "personal" }, null, 500);
+  const mine = (await shelfBooks(db, user, { status: "personal" }, 500)).filter((b) => readerOf(b) === me);
   const held = rows.filter((r) => r.status === "reading" && r.held && !mine.some((b) => b.id === r.book_id));
   const books = held.length ? await db.Book.filter({ id: { $in: held.map((r) => r.book_id) } }, null, held.length) : [];
   for (const r of held) {
@@ -83,7 +84,8 @@ async function saveReading(db, user, ask, now = /* @__PURE__ */ new Date()) {
   if (ask.id && !row) return { status: 404, error: "Something went wrong. Please try again." };
   const bookId = row?.book_id || ask.book_id;
   const found = bookId ? (await db.Book.filter({ id: bookId }, null, 1))[0] : null;
-  const own = !!found && normEmail(found.owner_email) === me;
+  const own = !!found && await runsBook(db, user, found) && (found.status !== "personal" || readerOf(found) === me);
+  const reader = own && normEmail(found.owner_email) !== me ? { read_by_email: me } : {};
   const book = own || found && normEmail(found.borrower_email) === me ? found : null;
   const started = !row;
   if (!row) {
@@ -114,7 +116,7 @@ async function saveReading(db, user, ask, now = /* @__PURE__ */ new Date()) {
   patch.log = log.slice(-LOG_DAYS);
   let marked = false;
   let freed = false;
-  const shelf = (status) => db.Book.update(book.id, { status, status_updated_at: at });
+  const shelf = (status) => db.Book.update(book.id, { status, status_updated_at: at, ...status === "personal" && reader });
   if (action === "update") {
     if (own && book.status === "available") {
       await shelf("personal");

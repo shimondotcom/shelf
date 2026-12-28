@@ -7,8 +7,10 @@
 //   - a book marked on the website is one you're reading, even before you say a page
 //   - finishing or stopping frees the copy again, if reading is what held it
 //   - freeing or lending the copy anywhere else ends the reading here
-// A book kept private for another reason (only_me) isn't one you're reading.
+// A book kept private for another reason (only_me) isn't one you're reading. On a shared shelf
+// (household.ts) either may read any book; read_by_email says who, when it isn't the owner.
 import { normEmail } from "./groups.ts";
+import { readerOf, runsBook, shelfBooks } from "./household.ts";
 import { dayIn, zoneOf } from "./nudges.ts";
 
 export const ACTIONS = ["update", "finish", "stop"];
@@ -77,7 +79,7 @@ const isReading = (b) => b.status === "personal" && !b.only_me;
 async function load(db, user, now) {
   const me = normEmail(user.email);
   const rows = await db.Reading.filter({ user_email: me }, "-read_at", 2000);
-  const mine = await db.Book.filter({ owner_email: { $in: [...new Set([me, user.email])] }, status: "personal" }, null, 500);
+  const mine = (await shelfBooks(db, user, { status: "personal" }, 500)).filter((b) => readerOf(b) === me);
   const held = rows.filter((r) => r.status === "reading" && r.held && !mine.some((b) => b.id === r.book_id));
   const books = held.length ? await db.Book.filter({ id: { $in: held.map((r) => r.book_id) } }, null, held.length) : [];
   for (const r of held) {
@@ -114,7 +116,9 @@ export async function saveReading(db, user, ask, now = new Date()) {
   // Their own copy, or one they have on loan. Anyone else's is just a title.
   const bookId = row?.book_id || ask.book_id;
   const found = bookId ? (await db.Book.filter({ id: bookId }, null, 1))[0] : null;
-  const own = !!found && normEmail(found.owner_email) === me;
+  // Also a book of whoever they share a shelf with, unless that person is reading it.
+  const own = !!found && await runsBook(db, user, found) && (found.status !== "personal" || readerOf(found) === me);
+  const reader = own && normEmail(found.owner_email) !== me ? { read_by_email: me } : {};
   const book = own || (found && normEmail(found.borrower_email) === me) ? found : null;
   const started = !row;
   if (!row) {
@@ -153,7 +157,7 @@ export async function saveReading(db, user, ask, now = new Date()) {
 
   let marked = false;
   let freed = false;
-  const shelf = (status) => db.Book.update(book.id, { status, status_updated_at: at });
+  const shelf = (status) => db.Book.update(book.id, { status, status_updated_at: at, ...(status === "personal" && reader) });
   if (action === "update") {
     if (own && book.status === "available") {
       await shelf("personal");

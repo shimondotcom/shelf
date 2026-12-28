@@ -9,13 +9,15 @@ import DeclineRequestDialog from "@/components/DeclineRequestDialog";
 import HandoverPlan from "@/components/HandoverPlan";
 import { locale, t } from "@/i18n";
 import { isRemembered, useRemembered } from "@/lib/remembered";
+import { isMine, shelfEmails } from "@/lib/sharedShelf";
 import { personName, shownEmail } from "@/lib/personName";
 
+// `user` is whose shelf it is, together with whoever shares it.
 // Owner view of pending borrow requests — approve (checks the book out) or decline.
 // With `title` it brings its own heading, and shows nothing at all when no one is waiting.
 // Each request is one row that opens when clicked; on the Lending page, the ones
 // waiting for an answer start open.
-export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount = 0, title }) {
+export default function BorrowRequestsList({ user, onChange, pendingCount = 0, title }) {
   const [requests, setRequests] = useRemembered("borrow-requests", []);
   // Only show the spinner when the dashboard already knows there are pending
   // requests to fetch. If the count is 0, render the empty state immediately.
@@ -35,12 +37,12 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
   const [toggled, setToggled] = useState({});
 
   useEffect(() => {
-    if (ownerEmail) {
+    if (user?.email) {
       load();
     } else {
       setLoading(false);
     }
-  }, [ownerEmail]);
+  }, [user?.email, user?.shelf_partner]);
 
   const loadDeposits = async () => {
     try {
@@ -63,11 +65,12 @@ export default function BorrowRequestsList({ ownerEmail, onChange, pendingCount 
 
   const load = async () => {
     try {
-      const items = await api.entities.LendingRequest.filter(
-        { owner_email: ownerEmail, status: { $in: ["pending", "approved"] } },
+      // On a shared shelf either can answer, and whoever says yes hands the book over.
+      const items = (await api.entities.LendingRequest.filter(
+        { owner_email: { $in: shelfEmails(user) }, status: { $in: ["pending", "approved"] } },
         "-created_date",
         100
-      );
+      )).filter((r) => r.status === "pending" || isMine(user, r.owner_email));
       setRequests(items);
       if (items.length) loadDeposits();
       onChange?.(items.length);

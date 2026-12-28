@@ -13,6 +13,7 @@
 import { apart, farLibraries } from "./area.ts";
 import { tellAdminsJoined } from "./groupJoins.ts";
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.ts";
+import { allPartners, shelfName, withPartners } from "./household.ts";
 import { userLang } from "./emailLanguage.ts";
 import { invitesLeft, letInByFriend, letInByGroup } from "./inviteOnly.ts";
 import { sendAlert } from "./whatsappAlerts.ts";
@@ -353,12 +354,14 @@ export async function leaveGroup(entities, membership) {
 // -> { total, books: [{ book_id, title, author, cover, owner, source, group_name, group_id, status }], alone }
 export async function availableBooks(entities, user, scope = {}) {
   const found = new Map();
+  const partners = await allPartners(entities);
+  const own = withPartners(partners, [user.email]);
   const add = (books, extra) => {
     for (const b of books) {
-      if (b.status !== "available" || found.has(b.id) || sameEmail(b.owner_email, user.email)) continue;
+      if (b.status !== "available" || found.has(b.id) || own.includes(normEmail(b.owner_email))) continue;
       found.set(b.id, {
         book_id: b.id, title: b.title, author: b.author || "", cover: b.cover_image || "", status: b.status,
-        owner: publicName(b.owner_name, "A member"), owner_key: normEmail(b.owner_email), at: b.created_date || "", ...extra,
+        owner: publicName(b.owner_name, "A member"), owner_key: [normEmail(b.owner_email), partners.get(normEmail(b.owner_email)) || ""].sort().join(" "), at: b.created_date || "", ...extra,
       });
     }
   };
@@ -369,7 +372,7 @@ export async function availableBooks(entities, user, scope = {}) {
       ? [scope.friend]
       : (await connectionsOf(entities, user.email)).filter((c) => c.status === "accepted").map((c) => c.email);
     people += emails.length;
-    const both = [...new Set(emails.filter(Boolean).flatMap((e) => [e, normEmail(e)]))];
+    const both = [...new Set([...emails.filter(Boolean), ...withPartners(partners, emails)])].filter((e) => !own.includes(normEmail(e)));
     if (both.length) {
       const [books, users] = await Promise.all([
         entities.Book.filter({ owner_email: { $in: both }, status: "available" }),
@@ -378,7 +381,7 @@ export async function availableBooks(entities, user, scope = {}) {
       // Books don't hold their owner's name, so it comes from the profile.
       const nameOf = new Map(users.map((u) => [normEmail(u.email), publicName(u.full_name, "")]));
       const far = await farLibraries(entities, user.email, both);
-      add(books.filter((b) => !far.has(b.library_id)).map((b) => ({ ...b, owner_name: nameOf.get(normEmail(b.owner_email)) || b.owner_name || "" })), { source: "friend" });
+      add(books.filter((b) => !far.has(b.library_id)).map((b) => ({ ...b, owner_name: shelfName(partners, (e) => nameOf.get(e), b.owner_email) || b.owner_name || "" })), { source: "friend" });
     }
   }
   if (!scope.friend) {

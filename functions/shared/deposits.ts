@@ -14,6 +14,7 @@
 //
 // A card is saved rather than held because card holds expire long before a loan ends.
 // Off unless DEPOSITS_ENABLED=true and Stripe is set up.
+import { partnerOf } from "./household.ts";
 import { billingEnabled } from './plans.ts';
 import { stripe as stripeApi } from './stripe.ts';
 import { callout, esc, link, paragraph, renderEmail } from './emailLayout.ts';
@@ -75,7 +76,15 @@ export function parseAmount(value: any, currency: string) {
 //   'unknown'   the same, and the lender said no. Treated like someone who isn't a friend.
 //   'stranger'  not friends
 // The answer is the lender's alone: never let the borrower see it or the difference it makes.
+// Two people who share a shelf lend together, so a friend of one of them is a friend.
 export async function howKnown(entities: any, lender: string, borrower: string): Promise<string> {
+  const known = await knownBy(entities, lender, borrower);
+  if (known === 'friend') return known;
+  const partner = await partnerOf(entities, lender);
+  return partner && await knownBy(entities, partner, borrower) === 'friend' ? 'friend' : known;
+}
+
+async function knownBy(entities: any, lender: string, borrower: string): Promise<string> {
   const [x, y] = [lower(lender), lower(borrower)];
   const [sent, received] = await Promise.all([
     entities.Connection.filter({ requester_email: { $in: [x, lender] }, status: 'accepted' }),

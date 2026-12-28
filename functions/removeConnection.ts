@@ -1,4 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
+import { partnerOf } from "./shared/household.ts";
+import { stopSharing } from "./shared/sharing.ts";
 
 Deno.serve(async (req) => {
   try {
@@ -23,6 +25,10 @@ Deno.serve(async (req) => {
 
     // Cancelling a request that was turned down keeps the no, so it can't be sent again.
     if (conn.status === 'declined' && conn.requester_email?.toLowerCase() === userEmail) return Response.json({ success: true });
+
+    // Two people who aren't friends any more don't share a shelf either.
+    const other = conn.requester_email?.toLowerCase() === userEmail ? conn.recipient_email : conn.requester_email;
+    if (conn.status === 'accepted' && other && (await partnerOf(api.asServiceRole.entities, userEmail)) === other.toLowerCase()) await stopSharing(api, user);
 
     await api.asServiceRole.entities.Connection.delete(connectionId);
     return Response.json({ success: true });

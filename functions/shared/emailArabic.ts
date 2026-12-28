@@ -366,4 +366,11 @@ export const messages = {
   "{name} added a photo of where {title} is waiting for you. It's on your Lending page.": "أضاف {name} صورة للمكان الذي ينتظرك فيه {title}. ستجدها في صفحة الإعارة.",
   "\"{title}\" is still waiting for you": "\"{title}\" ما زال بانتظارك",
   "{name} asked us to remind you that {title} is waiting for you to pick up.": "طلب منا {name} أن نذكّرك بأن {title} بانتظار أن تستلمه.",
+  "{name} wants to share a shelf with you": "دعوة من {name} إلى رف مشترك",
+  "{name} would like the two of you to have one shelf on Shelf.": "وصلك طلب من {name} ليكون لكما رف واحد على Shelf.",
+  "Shared shelf": "رف مشترك",
+  "One shelf for both of you?": "رف واحد لكما معًا؟",
+  "You'd both see all your books, and either of you could add, lend and remove them. {name}'s friends and groups would see your books, your name and your area too. Hidden books, the page you're on and your chats with Dewey stay private.": "سيرى كل منكما جميع الكتب، ويمكن لأي منكما إضافتها وإعارتها وإزالتها. سيرى أصدقاء ومجموعات {name} كتبك واسمك ومنطقتك أيضًا. تبقى الكتب المخفية والصفحة التي وصلت إليها ومحادثاتك مع ديوي خاصة.",
+  "You can stop at any time, and each of you keeps the books you added.": "يمكنكما التوقف في أي وقت، ويحتفظ كل منكما بالكتب التي أضافها.",
+  "Answer on My shelf": "الرد في رفّي",
 };

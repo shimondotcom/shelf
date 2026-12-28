@@ -11,13 +11,17 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { t } from "@/i18n";
+import { deleteBook } from "@/lib/deleteBook";
 import { personName } from "@/lib/personName";
+import { isReadByMe } from "@/lib/sharedShelf";
+import { useAuth } from "@/lib/AuthContext";
 import { photoToSend } from "@/lib/squarePhoto";
 
 // A book on your own shelf. Tapping the cover lends it or takes it back; the rest is in
 // the menu. Only books you can't lend right now say so. A book without a cover offers to take one.
 export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
   const confirm = useConfirm();
+  const { user } = useAuth();
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
   const [addingCover, setAddingCover] = useState(false);
@@ -66,26 +70,9 @@ export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
   };
 
   const remove = async () => {
-    const ask = async (body) => (await api.functions.invoke("deleteBook", { book_id: book.id, ...body })).data;
     setBusy(true);
     try {
-      let { waiting } = await ask({ check: true });
-      for (;;) {
-        const names = [...new Set(waiting.map((r) => (r.name === "A member" ? t("A member") : r.name)))].join(", ");
-        const ok = await confirm({
-          title: t("Delete book?"),
-          description: [
-            t("\"{title}\" will be permanently removed from your library.", { title: book.title }),
-            names && t("Waiting to borrow it: {names}. If you delete it, we'll let them know they can't.", { names }),
-          ].filter(Boolean).join(" "),
-          confirmText: t("Delete"),
-        });
-        if (!ok) return;
-        const answer = await ask({ requests: waiting.map((r) => r.id) });
-        if (answer.deleted) break;
-        ({ waiting } = answer); // someone asked for it just now
-      }
-      onDeleted(book.id);
+      if (await deleteBook(book, confirm)) onDeleted(book.id);
     } catch {
       toast({ title: t("Couldn't delete the book. Try again in a minute."), variant: "destructive" });
     } finally {
@@ -145,7 +132,7 @@ export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
               {lent ? <Undo2 className="w-4 h-4 me-2" /> : <HandHelping className="w-4 h-4 me-2" />}
               {lent ? t("Return / Manage") : t("Lend Book")}
             </DropdownMenuItem>
-            {!lent && (
+            {!lent && (!reading || isReadByMe(user, book)) && (
               <DropdownMenuItem onClick={toggleReading}>
                 {reading ? <BookOpenCheck className="w-4 h-4 me-2" /> : <BookMarked className="w-4 h-4 me-2" />}
                 {reading ? t("Done reading") : t("Mark as Reading")}

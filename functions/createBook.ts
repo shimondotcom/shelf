@@ -1,6 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
-import { publicName } from "./shared/groups.ts";
+import { normEmail, publicName } from "./shared/groups.ts";
 import { isBlankCover } from "./shared/blankCover.ts";
+import { shelfBooks } from "./shared/household.ts";
 import { homeShelf } from "./shared/homeShelf.ts";
 import { readersOf } from "./shared/newBooks.ts";
 
@@ -30,13 +31,11 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'You do not have permission to add books to this library' }, { status: 403 });
     }
 
-    // Duplicate check: same ISBN already in this library. Unless the user has
+    // Duplicate check: same ISBN already in this library, or on the shelf of whoever they share with. Unless the user has
     // explicitly confirmed it's a second copy (allowDuplicate), flag it.
     if (bookData.isbn && !allowDuplicate) {
-      const existing = await api.asServiceRole.entities.Book.filter({
-        library_id: lib.id,
-        isbn: bookData.isbn,
-      });
+      const existing = (await shelfBooks(api.asServiceRole.entities, ownsLibrary ? user : { email: lib.owner_email }, { isbn: bookData.isbn }))
+        .filter((b) => b.library_id === lib.id || normEmail(b.owner_email) !== normEmail(lib.owner_email));
       if (existing.length > 0) {
         return Response.json(
           { error: 'duplicate', duplicate: true, existingTitle: existing[0].title },
@@ -47,7 +46,7 @@ Deno.serve(async (req) => {
 
     // Create the book with service role so the create + read-back never trips client RLS.
     // The loan fields are set only by lending the book.
-    const { id: _id, borrower_email: _be, borrower_name: _bn, due_date: _dd, checked_out_date: _cd, ...details } = bookData;
+    const { id: _id, borrower_email: _be, borrower_name: _bn, due_date: _dd, checked_out_date: _cd, lent_by_email: _lb, read_by_email: _rb, ...details } = bookData;
     if (await isBlankCover(details.cover_image)) details.cover_image = undefined;
     const created = await api.asServiceRole.entities.Book.create({
       ...details,

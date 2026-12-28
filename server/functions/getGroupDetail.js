@@ -1,5 +1,6 @@
 // Generated from functions/getGroupDetail.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
+import { household } from "../shared/household.js";
 import { activeMembership, normEmail, groupSharedBooks, publicEmail, publicName } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
@@ -16,11 +17,12 @@ var stdin_default = (async (req) => {
     const group = await api.asServiceRole.entities.LendingGroup.get(group_id).catch(() => null);
     if (!group) return Response.json({ error: "Group not found." }, { status: 404 });
     const isAdmin = membership?.role === "admin" || user.role === "admin";
-    const [members, requests, invitations, books] = await Promise.all([
+    const [members, requests, invitations, books, mine] = await Promise.all([
       api.asServiceRole.entities.GroupMembership.filter({ group_id, status: "active" }),
       isAdmin ? api.asServiceRole.entities.GroupJoinRequest.filter({ group_id, status: "pending" }) : [],
       isAdmin ? api.asServiceRole.entities.GroupInvitation.filter({ group_id, status: "pending" }) : [],
-      groupSharedBooks(api, group_id)
+      groupSharedBooks(api, group_id),
+      household(api.asServiceRole.entities, email)
     ]);
     const readable = books.map((b) => ({
       id: b.id,
@@ -29,7 +31,7 @@ var stdin_default = (async (req) => {
       cover_image: b.cover_image,
       status: b.status,
       due_date: b.due_date,
-      mine: normEmail(b.owner_email) === email,
+      mine: mine.includes(normEmail(b.owner_email)),
       owner_name: publicName(b.owner_name, ""),
       library_id: b.library_id,
       isbn: b.isbn,

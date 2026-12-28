@@ -1,3 +1,4 @@
+import { household } from "./household.js";
 import { normEmail, publicName } from "./groups.js";
 import { sweepPhotos } from "./handoverPhoto.js";
 const HOUR = 60 * 60 * 1e3;
@@ -12,7 +13,7 @@ const arranged = (request) => request.handover?.how === "pickup" || !!request.ha
 const stillWaiting = (request, loans) => !loans.some((l) => l.book_id === request.book_id && normEmail(l.borrower_email) === normEmail(request.requester_email) && new Date(l.created_date) >= new Date(request.created_date));
 async function waitingFor(entities, ownerEmail, ids) {
   if (!ids.length) return [];
-  const owner = { $in: [.../* @__PURE__ */ new Set([ownerEmail, normEmail(ownerEmail)])] };
+  const owner = { $in: [.../* @__PURE__ */ new Set([ownerEmail, ...await household(entities, ownerEmail)])] };
   const rows = await entities.LendingRequest.filter({ book_id: { $in: ids }, owner_email: owner, status: { $in: ["pending", "approved"] } }, "-created_date", 200);
   const loans = rows.length ? await entities.LendingHistory.filter({ book_id: { $in: ids } }, "-created_date", 500) : [];
   return rows.filter((r) => r.status === "pending" || stillWaiting(r, loans)).map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || "", name: publicName(r.requester_name, "A member") }));

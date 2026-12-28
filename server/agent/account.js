@@ -8,13 +8,13 @@
 // Privacy: each of these reads only what belongs to the person asking, as their own pages do.
 //
 // deps (accountDeps.js):
-//   waiting(user)      -> [{ type, id, title, who, due, group, ... }]   type: borrow | more | friend | invited | join
-//   answerWaiting(user, item, yes) -> text      for friend, invited and join; the others go through doTask
+//   waiting(user)      -> [{ type, id, title, who, due, group, ... }]   type: borrow | more | friend | shelf | invited | join
+//   answerWaiting(user, item, yes) -> text      for friend, shelf, invited and join; the others go through doTask
 //   openHandovers(user), as in handover.js
 //   askedFor(user)     -> [{ title, who, status, more }]     requests they sent; status: pending | approved | rejected
 //   waitlists(user)    -> { mine: [{ title, names }], on: [titles] }
 //   invitesLeft(user)  -> a number, or null when there's no limit
-//   settings(user)     -> { name, username, email, channel, language, area, sharing, reminders, summary, newBooks, pickup }
+//   settings(user)     -> { name, username, email, channel, language, area, sharing, reminders, summary, newBooks, pickup, partner }
 //   ratings(user)      -> { count, average, always_on_time }
 //   plan(user)         -> { billing, plan, groups, limit }
 //   deposits(user)     -> [{ title, amount, who, status }]
@@ -31,6 +31,7 @@ const TEXT = {
   borrow: '{name} wants to borrow {title}.',
   more: '{name} wants to keep {title} until {date}.',
   friend: '{name} wants to be your friend on Shelf.',
+  shelf: "{name} wants to share one shelf with you. You'd both see all your books, and either of you could add, lend and remove them. Friends and groups of either of you would see the books of both, with your names and area.",
   invited: "You're invited to join {group}.",
   join: '{name} wants to join {group}.',
 };
@@ -97,7 +98,7 @@ export async function handleAccount(user, topic, deps, state) {
     return answer(
       topic === 'my_titles' ? sayN(lang, books.length, '📚 You have {count} book on your shelf.', '📚 You have {count} books on your shelf.') : say(lang, "On your shelf, but not for lending:"),
       rowsOf(lang, books.map((b) => {
-        const note = b.status === 'checked_out' ? say(lang, b.who || 'A member') : b.hidden ? say(lang, 'only you see it') : b.status === 'personal' ? say(lang, "you're reading it") : '';
+        const note = b.status === 'checked_out' ? say(lang, b.who || 'A member') : b.hidden ? say(lang, 'only you see it') : b.taken ? say(lang, 'being read') : b.status === 'personal' ? say(lang, "you're reading it") : '';
         return `• ${short(b.title)}${note ? ` (${note})` : ''}`;
       })));
   }
@@ -132,6 +133,7 @@ export async function handleAccount(user, topic, deps, state) {
       say(lang, 'Borrow requests and due dates: {value}', { value: say(lang, CHANNEL[s.channel]) }),
       say(lang, 'Language of the website and emails: {value}', { value: s.language || none }),
       say(lang, 'Sharing your books with your groups: {value}', { value: on(s.sharing) }),
+      s.partner ? say(lang, 'You share one shelf with {name}.', { name: s.partner }) : '',
       say(lang, 'Reading reminders: {value}', { value: on(s.reminders) }),
       say(lang, 'Weekly reading summary: {value}', { value: on(s.summary) }),
       say(lang, 'Weekly list of new books: {value}', { value: on(s.newBooks) }),

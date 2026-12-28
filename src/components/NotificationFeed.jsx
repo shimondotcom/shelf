@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownLeft, ArrowUpRight, CheckCircle, Check, Inbox, MapPin, ShieldCheck, XCircle, Star, UserPlus } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CheckCircle, Check, Inbox, MapPin, ShieldCheck, XCircle, Star, UserPlus, Users } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import RateBorrowerModal from "@/components/RateBorrowerModal";
@@ -17,6 +17,9 @@ const typeConfig = {
   friend_request: { icon: UserPlus, bg: "bg-purple-100", color: "text-purple-600" },
   friend_too_far: { icon: UserPlus, bg: "bg-muted", color: "text-muted-foreground" },
   friend_joined: { icon: UserPlus, bg: "bg-green-100", color: "text-green-600" },
+  shelf_invite: { icon: Users, bg: "bg-purple-100", color: "text-purple-600" },
+  shelf_joined: { icon: Users, bg: "bg-green-100", color: "text-green-600" },
+  shelf_ended: { icon: Users, bg: "bg-muted", color: "text-muted-foreground" },
   group_admin: { icon: ShieldCheck, bg: "bg-green-100", color: "text-green-600" },
   group_invite: { icon: UserPlus, bg: "bg-purple-100", color: "text-purple-600" },
   group_added: { icon: UserPlus, bg: "bg-green-100", color: "text-green-600" },
@@ -118,6 +121,10 @@ export default function NotificationFeed({ userEmail, onUnreadChange }) {
             ) : item.type === "friend_request" ? (
               <Link to="/friends">
                 <Button variant="ghost" size="sm">{t("Review")}</Button>
+              </Link>
+            ) : item.type === "shelf_invite" || item.type === "shelf_joined" ? (
+              <Link to="/dashboard">
+                <Button variant="ghost" size="sm">{item.type === "shelf_invite" ? t("Review") : t("View")}</Button>
               </Link>
             ) : item.type === "group_added" && item.group_id ? (
               <Link to={`/groups/${item.group_id}`}>

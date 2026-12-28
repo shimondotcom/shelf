@@ -3,6 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { paragraph, strong, esc } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { alertDate, hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
+import { lenderOf, runsBook } from "../shared/household.js";
 import { personName } from "../shared/groups.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -21,7 +22,7 @@ var stdin_default = (async (req) => {
     if (book.status !== "checked_out") {
       return Response.json({ error: "This book is not currently lent out." }, { status: 409 });
     }
-    let ownerEmail = book.owner_email;
+    let ownerEmail = lenderOf(book);
     let ownerName = book.owner_name;
     if ((!ownerEmail || !ownerName) && book.library_id) {
       const lib = await api.asServiceRole.entities.Library.get(book.library_id).catch(() => null);
@@ -30,7 +31,7 @@ var stdin_default = (async (req) => {
         ownerName = ownerName || lib.owner_name;
       }
     }
-    if (ownerEmail !== user.email && user.role !== "admin") {
+    if (!await runsBook(api.asServiceRole.entities, user, book, book.owner_email || ownerEmail) && user.role !== "admin") {
       return Response.json({ error: "Only the book owner can extend this loan." }, { status: 403 });
     }
     const oldDueDate = book.due_date;

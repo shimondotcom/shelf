@@ -2,6 +2,7 @@ import { createClientFromRequest } from '../server/client.js';
 import { normEmail, groupSharedBooks, publicName } from "./shared/groups.ts";
 import { publicBook, publicLibrary } from "./shared/publicShelf.ts";
 import { placesFor } from "./shared/area.ts";
+import { allPartners, shelfName, withPartners } from "./shared/household.ts";
 
 // Everything the signed-in member can borrow: books on friends' shelves plus
 // books their lending groups share. Each book says where it comes from, so a
@@ -16,10 +17,11 @@ Deno.serve(async (req) => {
 
     // Everything here that doesn't depend on something else is fetched at the same time:
     // people wait for this list when they open Shelf.
-    const [allConnections, allLibs, memberships] = await Promise.all([
+    const [allConnections, allLibs, memberships, partners] = await Promise.all([
       api.asServiceRole.entities.Connection.list('-created_date', 500),
       api.asServiceRole.entities.Library.list('-created_date', 500),
       api.asServiceRole.entities.GroupMembership.filter({ user_email: userEmail, status: 'active' }),
+      allPartners(api.asServiceRole.entities),
     ]);
 
     // Accepted connections, both directions.
@@ -30,11 +32,13 @@ Deno.serve(async (req) => {
       )
     );
 
-    const friendEmails = myConnections.map(c =>
+    // A friend's shelf can be shared, and so can this member's: those books are their own.
+    const mine = withPartners(partners, [userEmail]);
+    const friendEmails = withPartners(partners, myConnections.map(c =>
       normEmail(c.requester_email) === userEmail
         ? normEmail(c.recipient_email)
         : normEmail(c.requester_email)
-    ).filter(Boolean);
+    )).filter((e) => !mine.includes(e));
 
     // Where the books are, as far as this member may know (shared/area.ts). Friends too far away
     // to swap books with are left out.
@@ -43,7 +47,8 @@ Deno.serve(async (req) => {
     const friendLibs = allLibs.filter(lib => friendEmails.includes(normEmail(lib.owner_email)) && !places.get(lib.id)?.far);
 
     const ownerByLibrary = {};
-    friendLibs.forEach((l) => { ownerByLibrary[l.id] = l.owner_name; });
+    const names = new Map(allLibs.map((l) => [normEmail(l.owner_email), l.owner_name]));
+    friendLibs.forEach((l) => { ownerByLibrary[l.id] = shelfName(partners, (e) => names.get(e), l.owner_email) || l.owner_name; });
 
     // No limit: Browse searches this list, so a missing book can't be found.
     const [friendBooks, groupBookLists] = await Promise.all([
@@ -73,7 +78,7 @@ Deno.serve(async (req) => {
     memberships.forEach((membership, i) => {
       groupBookLists[i].forEach((b) => {
         if (seen.has(b.id) || places.get(b.library_id)?.far) return;
-        if (normEmail(b.owner_email) === userEmail) return;
+        if (mine.includes(normEmail(b.owner_email))) return;
         seen.add(b.id);
         books.push({
           ...publicBook(b),
