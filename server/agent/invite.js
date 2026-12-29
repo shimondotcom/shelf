@@ -8,7 +8,8 @@
 //   invite to <group>           that group's message again
 //   readers near me             what to do when they know nobody (strangers.js)
 //   what groups are there       the ones people can find
-//   make <group> public         let people find it and ask to join, or hide it again (private)
+//   let people find <group>     so they can ask to join; "hide the group <group>" ends it. "Make it
+//                               public" and "private" work too, but Dewey never says "public"
 //   friends / remove <name> / leave <group> / undo
 //
 // Each works in Hebrew too: קוד ההזמנה שלי: <code>, ספרים / עוד, להזמין, לפתוח קבוצה בשם <name>,
@@ -50,6 +51,8 @@ const INVITE = /^(?:(?:(?:how (?:do|can) i|i want to|can i)\s+)?(?:invite|add (?
 
 const first = (text, patterns) => { for (const re of patterns) { const m = text.match(re); if (m) return m; } return null; };
 
+const ownGroup = (name) => (/^(?:it|my group|the group|this group|הקבוצה(?: שלי)?|אותה)$/i.test(name) ? '' : cleanName(name));
+
 export function readCommand(text, state = {}) {
   const t = String(text || '').trim();
   if (!t) return null;
@@ -59,7 +62,10 @@ export function readCommand(text, state = {}) {
   if (state.naming_group && /^(?:no|nope|no thanks|cancel|undo|never ?mind|stop|לא|ביטול|בטל|עזוב|עזבו)[.! ]*$/i.test(t)) return { type: 'cancel_group' };
   let m;
   if (/^(?:(?:show me |find |list )?(?:the )?(?:public|open) groups|(?:what|which) groups (?:are there|can i join)|קבוצות (?:ציבוריות|פתוחות)|אילו קבוצות יש)[?.! ]*$/i.test(t)) return { type: 'find_groups' };
-  if ((m = t.match(/^make (.+?) (public|private)[.! ]*$/i))) return { type: 'findable', name: /^(?:it|my group|the group|this group)$/i.test(m[1]) ? '' : cleanName(m[1]), on: /^public$/i.test(m[2]) };
+  if ((m = t.match(/^(?:please )?(let|allow|don['’]?t let|do not let|stop letting) (?:people|others|anyone|everyone) (?:to )?find (.+?)[.! ]*$/i))) return { type: 'findable', name: ownGroup(m[2]), on: /^(?:let|allow)$/i.test(m[1]) };
+  if ((m = t.match(/^hide (?:the |my )group(?: (.+?))?[.! ]*$/i))) return { type: 'findable', name: cleanName(m[1]), on: false };
+  if ((m = t.match(/^(לאפשר|לא לאפשר) (?:לאנשים )?למצוא את (.+?)[.! ]*$/))) return { type: 'findable', name: ownGroup(m[2]), on: m[1] === 'לאפשר' };
+  if ((m = t.match(/^make (.+?) (public|private)[.! ]*$/i))) return { type: 'findable', name: ownGroup(m[1]), on: /^public$/i.test(m[2]) };
   if ((m = first(t, START_GROUP))) return { type: 'start_group', name: cleanName(m[1]) };
   if (BOOKS.test(t)) return { type: 'books' };
   if (/^(?:more|next|show more|more books|עוד|עוד ספרים|הבא)[.! ]*$/i.test(t) && state.browse) return { type: 'more' };

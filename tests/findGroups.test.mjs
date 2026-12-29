@@ -52,6 +52,7 @@ const { admin, invokeFunction, setRegistry } = await import('../server/client.js
 const { createEntities } = await import('../lib/entities.js');
 const { handlers } = await import('../server/registry.js');
 const { handleAlertReply } = await import('../server/agent/alerts.js');
+const { readCommand } = await import('../server/agent/invite.js');
 const { inviteDeps } = await import('../server/agent/inviteDeps.js');
 const { handleMessage } = await import('../server/agent/conversation.js');
 const { cityOf, cleanWords } = await import('../server/shared/findGroups.js');
@@ -202,10 +203,18 @@ test('they can change their mind, or turn to something else', async () => {
   assert.equal(tables.group_join_requests.length, 0);
 });
 
-test('"make it public": only after a yes, and only by an admin', async () => {
+test('"let people find it", and what else means that', () => {
+  const read = (t) => { const c = readCommand(t); return c?.type === 'findable' ? [c.name, c.on] : c?.type ?? null; };
+  for (const t of ['let people find TLV Book Swap', 'Let anyone find TLV Book Swap.', 'make TLV Book Swap public', 'לאפשר למצוא את TLV Book Swap']) assert.deepEqual(read(t), ['TLV Book Swap', true], t);
+  for (const t of ["don't let people find TLV Book Swap", 'hide the group TLV Book Swap', 'make TLV Book Swap private']) assert.deepEqual(read(t), ['TLV Book Swap', false], t);
+  for (const t of ['let people find my group', 'make it public', 'לאפשר למצוא את הקבוצה שלי']) assert.deepEqual(read(t), ['', true], t);
+  assert.equal(read('hide Dune'), null); // a book
+});
+
+test('"let people find it": only after a yes, and only by an admin', async () => {
   const sam = chat('sam');
   tables.group_memberships.find((m) => m.group_id === 'hidden').group_name = 'Hidden Club';
-  assert.match(await sam.say('make Hidden Club public'), /^Let people find Hidden Club\?.*city \(Jerusalem\)/);
+  assert.match(await sam.say('let people find Hidden Club'), /^Let people find Hidden Club\?.*city \(Jerusalem\)/);
   assert.equal(tables.lending_groups[3].extra.city ?? null, null);
   assert.match(await sam.say('yes'), /^✓ People can now find Hidden Club/);
   assert.equal(tables.lending_groups[3].extra.city.name, 'Jerusalem');
