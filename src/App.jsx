@@ -46,6 +46,7 @@ const Login = lazy(() => import('./pages/Login'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const HowItWorks = lazy(() => import('./pages/HowItWorks'));
 const Watch = lazy(() => import('./pages/Watch'));
+const Bookcases = lazy(() => import('./pages/Bookcases'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Plan = lazy(() => import('./pages/Plan'));
 const Deposit = lazy(() => import('./pages/Deposit'));
@@ -53,7 +54,7 @@ const ConnectAssistant = lazy(() => import('./components/admin/ConnectAssistant'
 const Waitlist = lazy(() => import('./pages/Waitlist'));
 
 // The pages someone on the waitlist can still open. Everything else shows the waitlist.
-const OPEN_TO_ALL = /^\/(?:how|watch|privacy|terms|plan|pricing|login|auth|connect-whatsapp|unsubscribe|guest-loan|group-invite|shelf|s)(?:\/|$)/;
+const OPEN_TO_ALL = /^\/(?:how|watch|bookcases|privacy|terms|plan|pricing|login|auth|connect-whatsapp|unsubscribe|guest-loan|group-invite|shelf|s)(?:\/|$)/i;
 
 const PageLoader = () => (
   <div className="fixed inset-0 flex items-center justify-center">
@@ -116,7 +117,7 @@ const AnimatedRoutes = () => {
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   return (
-    <Routes location={location} key={location.pathname}>
+    <Routes location={location} key={/^\/bookcases(\/|$)/i.test(location.pathname) ? "/bookcases" : location.pathname}>
       {/* Signed-in people go straight to their books, without the landing page showing first. */}
       <Route path="/" element={
         MOVED_SECTIONS[location.hash] ? <Navigate to={MOVED_SECTIONS[location.hash]} replace />
@@ -125,6 +126,9 @@ const AnimatedRoutes = () => {
       } />
       <Route path="/how" element={wrap(<HowItWorks />)} />
       <Route path="/watch/:lang?" element={wrap(<Watch />)} />
+      {/* Printed on signs at the bookcases, so this address can't change. One element for both, so the
+          map stays when someone opens a bookcase. */}
+      <Route path="/bookcases/:id?" element={wrap(<Bookcases />)} />
       <Route path="/login" element={wrap(<Login />)} />
       <Route path="/privacy" element={wrap(<Privacy />)} />
       <Route path="/terms" element={wrap(<Terms />)} />

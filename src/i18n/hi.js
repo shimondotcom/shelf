@@ -3,6 +3,20 @@
 export { hi as dateLocale } from "date-fns/locale/hi";
 
 export const messages = {
+  "Street bookcases": "सड़क की किताब अलमारियाँ",
+  "Street bookcase": "सड़क की किताब अलमारी",
+  "Map of street bookcases": "सड़क की किताब अलमारियों का नक्शा",
+  "Take a book, leave a book. Free for everyone, all over Israel.": "एक किताब लें, एक किताब छोड़ें। सबके लिए मुफ़्त, पूरे इज़राइल में।",
+  "City or street": "शहर या सड़क",
+  "Directions": "रास्ता",
+  "Website": "वेबसाइट",
+  "Photo: {credit}": "फ़ोटो: {credit}",
+  "We couldn't get your location. Search for your city or street instead.": "आपकी लोकेशन नहीं मिल सकी। इसकी जगह अपना शहर या सड़क खोजें।",
+  "The bookcases didn't load.": "अलमारियाँ लोड नहीं हुईं।",
+  "No street bookcase found there.": "वहाँ कोई सड़क की किताब अलमारी नहीं मिली।",
+  "Have books at home too? <0>Lend them to friends with Shelf</0>.": "घर पर भी किताबें हैं? <0>उन्हें Shelf से दोस्तों को उधार दें</0>।",
+  "The list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit. Is one missing or gone? <1>Tell them here</1>.": "यह सूची <0>OpenStreetMap के योगदानकर्ताओं</0> से आती है, एक मुफ़्त नक्शा जिसे कोई भी बदल सकता है। कोई अलमारी छूट गई या अब नहीं है? <1>उन्हें यहाँ बताएँ</1>।",
+  "Mapbox draws the map of street bookcases, so it receives the internet address of whoever opens that map and which part of it they look at. If you tap “Near me” there, your location stays in your browser and we don't receive it.": "सड़क की किताब अलमारियों का नक्शा Mapbox बनाता है, इसलिए उसे नक्शा खोलने वाले का इंटरनेट पता और नक्शे का देखा जा रहा हिस्सा मिलता है। वहाँ “मेरे पास” दबाने पर आपकी लोकेशन आपके ब्राउज़र में ही रहती है और हमें नहीं मिलती।",
   "Shelf: lend and borrow books with friends": "Shelf: दोस्तों को किताबें उधार दें और लें",
   "Dewey": "ड्यूई",
   "Request failed ({status})": "अनुरोध विफल रहा ({status})",

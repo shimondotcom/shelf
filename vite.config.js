@@ -41,10 +41,18 @@ const watchPages = () => {
   };
 };
 
+// A secret Mapbox token (sk....) must never reach the page.
+const publicToken = (token = '') => (token.startsWith('pk.') ? token : '');
+
 export default defineConfig(({ mode }) => ({
   logLevel: 'error',
   plugins: [react(), preloadApp(), watchPages()],
   resolve: { alias: { '@': path.resolve(__dirname, './src') } },
-  // One setting for the server and the browser (src/lib/inviteOnly.js).
-  define: { 'import.meta.env.VITE_INVITE_ONLY_SINCE': JSON.stringify(loadEnv(mode, __dirname, '').INVITE_ONLY_SINCE || '') },
+  define: {
+    // One setting for the server and the browser (src/lib/inviteOnly.js).
+    'import.meta.env.VITE_INVITE_ONLY_SINCE': JSON.stringify(loadEnv(mode, __dirname, '').INVITE_ONLY_SINCE || ''),
+    // Named without VITE_, which Vercel doesn't accept for a secret. It still ends up in the page:
+    // a public token, limited to the site's addresses (src/components/BookcaseMap.jsx).
+    'import.meta.env.VITE_MAPBOX_TOKEN': JSON.stringify(publicToken(loadEnv(mode, __dirname, '').MAPBOX_TOKEN)),
+  },
 }));
