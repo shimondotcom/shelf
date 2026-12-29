@@ -391,7 +391,7 @@ test('who has a book: friends by name, asks to borrow on yes', async () => {
   const r = await handleMessage({ user, text: 'anyone have Piranesi?' }, deps);
   assert.match(r.replies[0], /Sam has Piranesi\. Want me to ask to borrow it\?/);
   const y = await handleMessage({ user, text: 'yes please' }, deps);
-  assert.match(y.replies[0], /Asked Sam for Piranesi/);
+  assert.match(y.replies[0].text, /Asked Sam for Piranesi/);
   assert.deepEqual(asked, ['b1']);
   const d = await handleMessage({ user, text: 'who has Dune' }, deps);
   assert.match(d.replies[0], /None of your friends or groups has Dune yet\. 2 other people on Shelf have it/);
@@ -437,7 +437,7 @@ test('Dewey answers in the language of the message', async () => {
   const f = await handleMessage({ user, text: 'למישהו יש את פירנזי?' }, deps);
   assert.equal(f.replies[0], '📚 למאיה יש את פירנזי. לבקש אותו בשבילכם?');
   const y = await handleMessage({ user, text: 'כן' }, deps);
-  assert.match(y.replies[0], /^✓ ביקשתי ממאיה את פירנזי/);
+  assert.match(y.replies[0].text, /^✓ ביקשתי ממאיה את פירנזי/);
   const en = await handleMessage({ user, text: 'anyone have Piranesi?' }, deps);
   assert.match(en.replies[0], /has Piranesi\. Want me to ask/);
   const hello = await handleMessage({ user: { ...user, locale: 'he' }, text: 'Hi Dewey' }, deps);
@@ -462,9 +462,9 @@ test('"find" and "lend": find a book, lend my books, and then the other', async 
   const bare = await handleMessage({ user, text: 'Dune' }, deps); // the answer to "tell me a title"
   assert.match(bare.replies[0], /Sam has Dune/);
   const yes = await handleMessage({ user, text: 'yes' }, deps);
-  assert.match(yes.replies[0], /Asked Sam for Dune/);
+  assert.match(yes.replies[0].text, /Asked Sam for Dune/);
   assert.equal(yes.replies.length, 1);
-  assert.match(yes.replies[0], /\n\nWhile you wait, what's one book you'd lend\? Just text me its title\.$/);
+  assert.match(yes.replies[0].text, /\n\nWhile you wait, got any books you'd lend\? Send me one photo of a few of them\.$/);
   const lend = await handleMessage({ user, text: 'lend' }, deps);
   assert.match(lend.replies[0].text, /covers or barcodes showing/);
   assert.match(lend.replies[0].image, /\/dewey\/photo-ways\.jpg$/);
