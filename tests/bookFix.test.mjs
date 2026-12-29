@@ -101,6 +101,7 @@ beforeEach(() => {
     }));
     const one = String(new Headers(init.headers).get('accept')).includes('vnd.pgrst.object');
     const body = init.body ? JSON.parse(init.body) : null;
+    if (init.method === 'POST' && [body].flat().some((b) => b.id && rows.some((r) => r.id === b.id))) return json({ code: '23505', message: 'duplicate key value violates unique constraint' }, 409);
     if (init.method === 'POST') rows.push(...[body].flat());
     if (init.method === 'PATCH') hits.forEach((r) => Object.assign(r, body));
     return json(one ? hits[0] : init.method === 'POST' ? [body].flat() : hits);
@@ -134,4 +135,17 @@ test('a message without books in it is only sent, once, and he waits for nothing
   assert.equal(sent[0].Body, 'Sorry about earlier!');
   assert.deepEqual([tables.users[0].extra.book_fix ?? null, tables.users[0].extra.agent_state], [null, { lang: 'en' }]);
   assert.equal(await run(), 0);
+});
+
+test('someone who got one before can get another, also only once', async () => {
+  tables.books = [];
+  tables.users[0].extra.book_fix = { due: ago(0), checked: ago(1), text: 'The first' };
+  assert.equal(await run(), 1);
+  tables.users[0].extra.book_fix = { due: ago(0), checked: ago(0.9), text: 'The second' };
+  const second = tables.users[0].extra.book_fix;
+  assert.equal(await run(), 1);
+  assert.equal(sent[1].Body, 'The second');
+  tables.users[0].extra.book_fix = second;
+  assert.equal(await run(), 0);
+  assert.equal(sent.length, 2);
 });
