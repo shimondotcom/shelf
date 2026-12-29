@@ -1,6 +1,6 @@
 import { t } from "@/i18n";
 
-// A book counts as new for 7 days after it was added, on Browse and on your own shelf.
+// A book counts as new for 7 days after it was added, on Browse, a group's page and your own shelf.
 export const isNewBook = (book) => !!book.created_date && Date.now() - new Date(book.created_date).getTime() <= 7 * 24 * 60 * 60 * 1000;
 
 // "New", in the corner of a cover. Its parent needs to be `relative`.
