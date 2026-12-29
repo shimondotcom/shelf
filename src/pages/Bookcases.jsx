@@ -66,7 +66,10 @@ function Row({ bookcase, open, onToggle, onChanged }) {
           <span className="block font-medium truncate" dir="auto">{bookcaseName(bookcase, lang) || t("Street bookcase")}</span>
           {place && <span className="block text-sm text-muted-foreground truncate" dir="auto">{place}</span>}
         </span>
-        {bookcase.meters !== undefined && <span className="shrink-0 text-sm text-muted-foreground">{distance(bookcase.meters)}</span>}
+        <span className="shrink-0 flex items-center gap-3">
+          {bookcase.meters !== undefined && <span className="text-sm text-muted-foreground">{distance(bookcase.meters)}</span>}
+          {bookcase.photo && !open && <img src={bookcase.photo} alt="" loading="lazy" className="w-12 h-12 -my-1 object-cover rounded-lg bg-muted" />}
+        </span>
       </button>
       {open && <Details bookcase={bookcase} onChanged={onChanged} />}
     </li>
@@ -176,6 +179,19 @@ export default function Bookcases() {
     }, failed, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   };
 
+  // It opens around whoever has let the site use their location before, without asking anyone else.
+  const busy = useRef(false);
+  busy.current = !!id || !!query || adding || !!me;
+  useEffect(() => {
+    if (busy.current || params.get("add")) return;
+    navigator.permissions?.query({ name: "geolocation" }).then(({ state: allowed }) => {
+      if (allowed !== "granted") return;
+      navigator.geolocation.getCurrentPosition(({ coords }) => {
+        if (!busy.current) setMe({ lat: coords.latitude, lng: coords.longitude });
+      }, () => {}, { timeout: 15000, maximumAge: 600000 });
+    }).catch(() => {});
+  }, []);
+
   const onScroll = ({ currentTarget: el }) => {
     if (el.scrollHeight - el.scrollTop - el.clientHeight < 600 && limit < shown.length) setLimit((n) => n + STEP);
   };
@@ -203,13 +219,17 @@ export default function Bookcases() {
       {inApp ? <PhoneHeader /> : <LandingHeader wide />}
       {inApp && (
         <BrowseHeader side="shelves" className="w-full max-w-[1400px] mx-auto px-4 lg:px-8 pt-3 md:pt-6 pb-3 md:pb-4"
-          title={<div className="hidden md:block"><h1 className="font-fraunces text-2xl font-medium">{t("Street bookcases")}</h1>{about}</div>} />
+          title={<div className="hidden md:flex items-baseline gap-3"><h1 className="font-fraunces text-2xl font-medium">{t("Street bookcases")}</h1>{about}</div>} />
       )}
       <div className={cn("flex-1 min-h-0 flex flex-col", inApp && "w-full max-w-[1400px] mx-auto md:px-4 lg:px-8 md:pb-6")}>
       <main className={cn("flex-1 min-h-0 flex flex-col border-t border-border", showMap && "md:flex-row-reverse", inApp && "md:border md:rounded-2xl md:overflow-hidden md:bg-card")}>
         {showMap && (
           <BookcaseMap shown={shown} picked={picked} me={me} go={go} adding={adding} onPick={(next) => { if (!adding) pick(next); }} onView={setView} onFail={() => { setMapWorks(false); setView(null); }} className="h-[45%] shrink-0 md:h-auto md:shrink md:flex-1">
-            {!adding && <Button onClick={add} dir="auto" className="absolute top-2.5 left-2.5 gap-1.5 rounded-full shadow-md"><Plus className="w-4 h-4" />{t("Add a bookshelf")}</Button>}
+            {!adding && (
+              <Button onClick={add} dir="auto" className="absolute top-2.5 left-2.5 gap-1.5 rounded-full shadow-md md:top-auto md:left-auto md:bottom-9 md:right-3 md:h-14 md:px-5 md:gap-2 md:text-base md:shadow-lg">
+                <Plus className="md:!w-6 md:!h-6" />{t("Add a bookshelf")}
+              </Button>
+            )}
           </BookcaseMap>
         )}
         <section className={cn("flex-1 min-h-0 flex flex-col", showMap ? "md:flex-none md:w-[340px] lg:w-[380px] md:border-e border-border" : "w-full max-w-2xl mx-auto")}>

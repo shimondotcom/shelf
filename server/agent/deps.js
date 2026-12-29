@@ -4,7 +4,9 @@ import { createEntities } from '../../lib/entities.js';
 import { admin, invokeFunction, setRegistry } from '../client.js';
 import { handlers } from '../registry.js';
 import { randomUUID } from 'node:crypto';
-import { identifyBooks, crop, annotate } from './vision.js';
+import { findIsbnBarcodes, findQrCodes } from './barcodes.js';
+import { readSticker } from './street.js';
+import { identifyBooks, crop, annotate, toJpeg } from './vision.js';
 import { interpretReply, interpretShelf, classifyMessage } from './interpret.js';
 import { titlesAgree, isOnShelf } from './conversation.js';
 import { household, openRequestsFor, shelfBooks } from '../shared/household.js';
@@ -32,8 +34,9 @@ import { learnRow, scrub } from './learn.js';
 import { REMEMBERED } from './memory.js';
 import { forgetMissed, missedNews } from '../shared/newBooks.js';
 import { ownPlace, saveArea } from '../shared/area.js';
+import { bookByIsbn, mapBook } from '../shared/isbndb.js';
 import { allBookcases } from '../shared/bookcases.js';
-import { findSticker, left, StickerError, taken } from '../shared/stickers.js';
+import { findSticker, left, putIn, StickerError, taken } from '../shared/stickers.js';
 import { tellWishers } from '../shared/streetWishes.js';
 import { isBlankCover } from '../shared/blankCover.js';
 import { homeShelf } from '../shared/homeShelf.js';
@@ -223,6 +226,29 @@ export const shelfDeps = {
       return !!place;
     },
     all: () => allBookcases({ asServiceRole: { entities: db } }),
+    // The codes of the stickers in these photos, and the ISBNs of the barcodes.
+    codesIn: async (images) => [...new Set((await Promise.all(images.map(async (i) => findQrCodes({ data: await toJpeg(i) })))).flat().map(readSticker).filter(Boolean))],
+    isbnsIn: async (images) => [...new Set((await Promise.all(images.map(async (i) => findIsbnBarcodes({ data: await toJpeg(i) })))).flat().map((c) => c.isbn))],
+    // Which book a sticker is in. A home sticker's book is then theirs (functions/shared/homeStickers.ts).
+    async put(user, code, book) {
+      const s = await findSticker(db, code);
+      const key = process.env.ISBN_DB_API_KEY;
+      if (s.kind !== 'home') return enough(() => putIn(db, s, book, key));
+      let found = book;
+      if (book.isbn && !book.title) {
+        const raw = await bookByIsbn(key, book.isbn);
+        if (!raw) return { status: 'no_book' };
+        const b = mapBook(raw);
+        found = { title: b.title, author: b.author, isbn: book.isbn, cover_image: b.cover_image };
+      }
+      try {
+        const { data } = await invokeFunction('homeSticker', { action: 'claim', code, ...found }, { actorEmail: user.email });
+        return { status: 'mine', title: data.sticker.book?.title || found.title, added: data.added };
+      } catch (e) {
+        if (e.status === 409) return { status: 'theirs' };
+        throw e;
+      }
+    },
   },
 
   // Books they asked Dewey to look out for (wishes.js).

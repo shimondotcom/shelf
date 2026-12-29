@@ -61,7 +61,7 @@ import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, 
 import { SITE_GREETINGS } from '../../src/lib/dewey.js';
 import { readCommand, handleCommand, inviteNudge, waitlistReply } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
-import { handleStreet, readSticker, readStreet, waitingStreet } from './street.js';
+import { handleStickerPhoto, handleStreet, readSticker, readStreet, waitingStreet } from './street.js';
 import { AREA, NEAR_ME, forgetArea, handleArea, handleNearby, readArea } from './near.js';
 import { handleRecommend } from './recommend.js';
 import { handlePopular } from './popular.js';
@@ -810,7 +810,9 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     const known = toEnglish(said, spoke);
     const plain = known?.text || said;
     const elsewhere = !!readJoinCode(said) || GREETING.test(plain) || HELP.test(plain) || WANTS_LINK.test(plain) || !!askedFor(plain) || !!menuChoice(plain) || !!readCommand(plain, state);
-    const answer = (known && !readSticker(said) && readStreet(plain, street, { elsewhere })) || readStreet(said, street, { location, elsewhere });
+    const naming = street?.ask === 'title' && street.last;
+    const notTitle = naming && (NOT_AN_ANSWER.test(plain) || NOT_A_TITLE.test(plain));
+    const answer = !notTitle && ((known && !readSticker(said) && readStreet(plain, street, { elsewhere })) || readStreet(said, street, { location, elsewhere }));
     if (answer) {
       const user = { ...who, lang: known?.lang || (answer.pick || answer.place || answer.lat !== undefined ? spoke : chooseLang(said, state, who)) };
       const r = await handleStreet(user, answer, deps, state, at, { isNew });
@@ -818,7 +820,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       if (deps.record) await deps.record(user, { kind: r.kind, text: r.words, voice: !!audio, replies: r.replies });
       return { replies: r.replies };
     }
-    if (street?.last) state.street = { ...street, last: false };
+    if (street?.last) state.street = { ...street, last: false, ...(naming && NOT_AN_ANSWER.test(plain) && { put: null }) };
   }
   // Stars for whoever they lent to or borrowed from (rate.js).
   if (state.rate && deps.rate) {
@@ -987,7 +989,9 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // Joining by invite link, browsing, inviting and groups (invite.js).
   let command = !images.length && !deposit && !onTask && !onReading && deps.joinByCode ? readCommand(said, state) : null;
   let doing = null; // () => what they asked for in their own words
-  if (areaSaid) doing = () => handleArea(user, areaSaid, deps, state, areaAsk);
+  // A location nobody asked for is the quickest way to ask for the nearest street bookcase.
+  if (location && areaSaid && !areaAsk && deps.street) doing = () => handleStreet(user, location, deps, state, now(deps));
+  else if (areaSaid) doing = () => handleArea(user, areaSaid, deps, state, areaAsk);
   else if (isbnSaid) doing = () => handleIsbn(user, isbnSaid, deps, state, lastRead);
   else if (isbnTitle) doing = () => nameIsbn(user, written, isbnAsk, deps, state);
   if (forget) doing = () => answerForget(user, forget, deps, state);
@@ -1198,12 +1202,19 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     // The front cover he asked for.
     const handleCover = async () => {
       if (images.length !== 1 || !coverAsk || isbnAsk || /\d/.test(said) || !deps.photoCover) return null;
-      const seen = await deps.identify(images[0]);
+      const seen = await seeing.identify(images[0]);
       seeing = { ...deps, identify: async () => seen };
       return handleCoverPhoto(user, images[0], seen, deps, next);
     };
+    // The sticker in a book, or the book for the sticker they sent before.
+    const handleSticker = async () => {
+      if (!deps.street?.codesIn || isbnAsk) return null;
+      const memo = new Map();
+      seeing = { ...deps, identify: (image) => { if (!memo.has(image)) memo.set(image, deps.identify(image)); return memo.get(image); } };
+      return handleStickerPhoto(user, images, seeing, next, now(deps));
+    };
     out = quota.ok
-      ? await handleCover() || await handleSpot() || await handleImages(user, images, said, seeing, next, lastRead, isbnAsk)
+      ? await handleSticker() || await handleCover() || await handleSpot() || await handleImages(user, images, said, seeing, next, lastRead, isbnAsk)
       : { state, replies: [scanLimitReply(user, quota.limit)] };
   }
   else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);
