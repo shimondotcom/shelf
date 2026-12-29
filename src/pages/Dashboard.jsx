@@ -12,6 +12,7 @@ import AddBookModal from "../components/AddBookModal";
 import ShelfScanModal from "../components/ShelfScanModal";
 import LibrarySetupModal from "../components/LibrarySetupModal";
 import CheckoutModal from "../components/CheckoutModal";
+import BookcasesLink from "../components/BookcasesLink";
 import FriendsFeed from "../components/FriendsFeed";
 import LentBooksList from "../components/LentBooksList";
 import BorrowRequestsList from "../components/BorrowRequestsList";
@@ -371,6 +372,7 @@ export default function Dashboard() {
         {activeTab === "browse" && (
           <div>
             <h2 className="font-fraunces text-xl md:text-2xl font-medium mb-2 md:mb-4">{t("Books shared with me")}</h2>
+            <BookcasesLink />
             <FriendsFeed />
           </div>
         )}
