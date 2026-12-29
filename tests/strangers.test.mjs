@@ -1,5 +1,5 @@
-// What Dewey says to people who don't know anyone on Shelf, or ask about public groups
-// (server/agent/strangers.js). Books are shared only with friends and in private groups.
+// What Dewey says to people who don't know anyone on Shelf, when there are no groups they can find
+// (server/agent/strangers.js). tests/findGroups.test.mjs has the groups.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -38,10 +38,8 @@ test('readers nearby: the same, also in Hebrew and without knowing where they ar
   assert.match((await chat({ lang: 'he' }).say('קוראים לידי'))[0], /קבוצות פרטיות[^]*"לפתוח קבוצה בשם"/);
 });
 
-test('there are no public groups to find, and none can be made', async () => {
-  for (const said of ['what groups are there?', 'make my group public', 'make Book Club public', 'can people find my group?']) {
-    assert.match((await chat({ intent: 'public_groups' }).say(said))[0], /^Every group on Shelf is private/, said);
-  }
+test('no groups to find', async () => {
+  assert.match((await chat().say('what groups are there?'))[0], /^There's no group you can find by yourself/);
 });
 
 test('reading what they write', () => {

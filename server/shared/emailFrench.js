@@ -1,4 +1,6 @@
 const messages = {
+  "{name} asked to join {groupName}": "{name} a demand\xE9 \xE0 rejoindre {groupName}",
+  "You can accept or decline on the group's page.": "Vous pouvez accepter ou refuser sur la page du groupe.",
   // Layout
   "Hi {name},": "Bonjour {name},",
   "there": "\xE0 vous",

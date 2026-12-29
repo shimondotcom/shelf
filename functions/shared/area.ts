@@ -11,7 +11,7 @@ import { normEmail } from "./groups.ts";
 // Nobody is ever shown a distance, coordinates or a map.
 
 const NEAR_KM = 10;
-const FAR_KM = 100; // too far to swap books in person. Tel Aviv and Jerusalem are 55 km apart
+export const FAR_KM = 100; // too far to swap books in person. Tel Aviv and Jerusalem are 55 km apart
 const DAILY_CHANGES = 10; // moving around a lot would show where people in your groups are
 
 const HOOD = ["neighborhood", "sublocality_level_1", "sublocality"];
@@ -100,6 +100,8 @@ function km(a, b) {
   const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(h));
 }
+
+export const metersApart = (a, b) => km(a, b) * 1000;
 
 // "Baka, Jerusalem" is just "Baka" to someone in Jerusalem.
 function shortArea(area, mine) {

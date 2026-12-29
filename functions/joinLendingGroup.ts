@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
-import { activeMembership, normEmail, publicEmail, upsertActiveMember } from "./shared/groups.ts";
+import { activeMembership, normEmail, upsertActiveMember } from "./shared/groups.ts";
+import { askToJoin } from "./shared/findGroups.ts";
 import { tellAdminsJoined } from "./shared/groupJoins.ts";
 
 // Entry point for anyone arriving from a group link or an invitation email.
@@ -88,20 +89,9 @@ Deno.serve(async (req) => {
       if (!group.join_link_active) {
         return Response.json({ error: 'This group is not accepting new members right now.' }, { status: 403 });
       }
-      if (pendingRequest) {
-        return Response.json({ status: 'pending', group: { id: group.id, name: group.name } });
-      }
-
-      await api.asServiceRole.entities.GroupJoinRequest.create({
-        group_id: group.id,
-        group_name: group.name,
-        requester_email: email,
-        requester_name: user.full_name || publicEmail(email),
-        message: (message || '').trim(),
-        status: 'pending',
-      });
-
-      return Response.json({ status: 'pending', group: { id: group.id, name: group.name } });
+      const { status } = await askToJoin(api, user, group, message);
+      if (status === 'too_many') return Response.json({ error: "You've asked to join a lot of groups today. Please try again tomorrow." }, { status: 429 });
+      return Response.json({ status, group: { id: group.id, name: group.name } });
     }
 
     return Response.json({ error: 'Unknown action.' }, { status: 400 });

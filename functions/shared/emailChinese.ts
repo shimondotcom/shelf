@@ -1,6 +1,8 @@
 // Chinese for every email except the admins' report, keyed by the English text.
 // See emailLanguage.ts. Simplified Chinese, like the website.
 export const messages = {
+  "{name} asked to join {groupName}": "{name} 申请加入 {groupName}",
+  "You can accept or decline on the group's page.": "你可以在群组页面上同意或拒绝。",
   // Layout
   "Hi {name},": "{name}，你好！",
   "there": "书友",

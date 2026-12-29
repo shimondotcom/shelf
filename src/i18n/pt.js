@@ -3,6 +3,20 @@
 export { ptBR as dateLocale } from "date-fns/locale/pt-BR";
 
 export const messages = {
+  "Who can find this group": "Quem pode encontrar este grupo",
+  "Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.": "Qualquer pessoa no Shelf pode encontrar este grupo na região de {city} e pedir para entrar. Um administrador aceita ou recusa cada pessoa.",
+  "Only people with an invitation. If you let people find it, anyone on Shelf sees its name, photo and city and how many members and books it has, and can ask to join. You say yes or no to each person.": "Só quem tem um convite. Se você deixar que encontrem o grupo, qualquer pessoa no Shelf vê o nome, a foto, a cidade e quantos membros e livros ele tem, e pode pedir para entrar. Você aceita ou recusa cada pessoa.",
+  "Hide this group": "Ocultar este grupo",
+  "Which city?": "Qual cidade?",
+  "Let people find it": "Deixar que encontrem",
+  "Groups you can ask to join": "Grupos em que você pode pedir para entrar",
+  "An admin says yes or no to each person.": "Um administrador aceita ou recusa cada pessoa.",
+  "Ask to join": "Pedir para entrar",
+  "Ask to join {name}": "Pedir para entrar em {name}",
+  "The admins see your name, your email address and what you write. If they say yes, you and the members see each other's names and books.": "Os administradores veem seu nome, seu e-mail e o que você escrever. Se aceitarem, você e os membros veem os nomes e livros uns dos outros.",
+  "A line about you": "Uma linha sobre você",
+  "A line about you, like where you live or who you know in the group": "Uma linha sobre você, como onde mora ou quem conhece no grupo",
+  "An admin can let people find their group. Then anyone on Shelf can see its name, photo and city and how many members and books it has, but not who is in it or which books, and ask to join. The group's page says so. Its admins see your name, your email address and what you write about yourself, on the website and in a WhatsApp message from Dewey, and say yes or no. We delete what you wrote once they've answered.": "Um administrador pode deixar que as pessoas encontrem o grupo. Então qualquer pessoa no Shelf pode ver o nome, a foto, a cidade e quantos membros e livros ele tem, mas não quem está nele nem quais livros, e pedir para entrar. A página do grupo informa isso. Os administradores veem seu nome, seu e-mail e o que você escreve sobre si, no site e em uma mensagem de WhatsApp do Dewey, e aceitam ou recusam. Apagamos o que você escreveu assim que eles respondem.",
   "Want to read": "Quero ler",
   "Add to Want to read": "Adicionar a Quero ler",
   "Remove from Want to read": "Remover de Quero ler",
@@ -1391,6 +1405,12 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "Someone wants to join your group": "Alguém quer entrar no seu grupo",
+  "{name} asked to join {group}.": "{name} pediu para entrar em {group}.",
+  "Which city is the group in?": "Em que cidade fica o grupo?",
+  "We couldn't find that city.": "Não encontramos essa cidade.",
+  "Write a line about yourself, so the admins know who you are.": "Escreva uma linha sobre você, para os administradores saberem quem você é.",
+  "You've asked to join a lot of groups today. Please try again tomorrow.": "Você pediu para entrar em muitos grupos hoje. Tente de novo amanhã.",
   "Please say where it is.": "Diga onde ela fica.",
   "That's a lot for one day, thank you! Please continue tomorrow.": "É bastante para um dia só, obrigado! Continue amanhã.",
   "You're now a group admin": "Agora você administra um grupo",

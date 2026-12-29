@@ -3,6 +3,20 @@
 export { zhCN as dateLocale } from "date-fns/locale/zh-CN";
 
 export const messages = {
+  "Who can find this group": "谁可以找到这个群组",
+  "Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.": "Shelf 上的任何人都可以在 {city} 一带找到这个群组并申请加入。每个人都由管理员决定是否同意。",
+  "Only people with an invitation. If you let people find it, anyone on Shelf sees its name, photo and city and how many members and books it has, and can ask to join. You say yes or no to each person.": "只有收到邀请的人。如果允许别人找到它，Shelf 上的任何人都会看到它的名称、照片、城市以及成员和图书的数量，并可以申请加入。每个人都由你决定是否同意。",
+  "Hide this group": "隐藏这个群组",
+  "Which city?": "哪个城市？",
+  "Let people find it": "允许别人找到",
+  "Groups you can ask to join": "可以申请加入的群组",
+  "An admin says yes or no to each person.": "每个人都由管理员决定是否同意。",
+  "Ask to join": "申请加入",
+  "Ask to join {name}": "申请加入 {name}",
+  "The admins see your name, your email address and what you write. If they say yes, you and the members see each other's names and books.": "管理员会看到你的名字、邮箱和你写的内容。如果他们同意，你和成员就能看到彼此的名字和图书。",
+  "A line about you": "简单介绍一下自己",
+  "A line about you, like where you live or who you know in the group": "简单介绍一下自己，比如你住在哪里，或认识群组里的谁",
+  "An admin can let people find their group. Then anyone on Shelf can see its name, photo and city and how many members and books it has, but not who is in it or which books, and ask to join. The group's page says so. Its admins see your name, your email address and what you write about yourself, on the website and in a WhatsApp message from Dewey, and say yes or no. We delete what you wrote once they've answered.": "管理员可以允许别人找到自己的群组。这样，Shelf 上的任何人都可以看到它的名称、照片、城市以及成员和图书的数量，但看不到里面有谁或有哪些书，并可以申请加入。群组页面上会写明这一点。管理员会在网站上和 Dewey 发的 WhatsApp 消息里看到你的名字、邮箱和你对自己的介绍，然后决定是否同意。他们答复后，我们会删除你写的内容。",
   "Want to read": "想读",
   "Add to Want to read": "加入“想读”",
   "Remove from Want to read": "从“想读”中移除",
@@ -1391,6 +1405,12 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "Someone wants to join your group": "有人想加入你的群组",
+  "{name} asked to join {group}.": "{name} 申请加入 {group}。",
+  "Which city is the group in?": "群组在哪个城市？",
+  "We couldn't find that city.": "我们没有找到这个城市。",
+  "Write a line about yourself, so the admins know who you are.": "请简单介绍一下自己，让管理员知道你是谁。",
+  "You've asked to join a lot of groups today. Please try again tomorrow.": "你今天已经申请了很多群组。请明天再试。",
   "Please say where it is.": "请写明它在哪里。",
   "That's a lot for one day, thank you! Please continue tomorrow.": "一天之内已经很多了，谢谢！请明天继续。",
   "You're now a group admin": "你现在是小组管理员",

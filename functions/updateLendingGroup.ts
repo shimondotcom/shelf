@@ -1,10 +1,13 @@
 import { admin as service, createClientFromRequest } from '../server/client.js';
 import { adminMembership, newToken, normEmail } from "./shared/groups.ts";
+import { setFindable } from "./shared/findGroups.ts";
+import { userLang } from "./shared/emailLanguage.ts";
 import { deleteGroupPhoto, takeGroupPhoto } from "./shared/groupPhoto.ts";
 
 // Admin-only group settings: rename, re-describe, set the photo (photo_url: a file the admin
 // uploaded, or null to remove it), manage the join link, and say
-// whether members can share it (members_share).
+// whether members can share it (members_share). city: lets people around it find the group and ask
+// to join, null hides it.
 // Regenerating the link invalidates the previous one immediately.
 Deno.serve(async (req) => {
   try {
@@ -12,12 +15,21 @@ Deno.serve(async (req) => {
     const user = await api.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { group_id, name, description, photo_url, join_link_active, members_share, regenerate_link } = await req.json();
+    const { group_id, name, description, photo_url, join_link_active, members_share, regenerate_link, city } = await req.json();
     if (!group_id) return Response.json({ error: 'Missing group_id' }, { status: 400 });
 
     const admin = await adminMembership(api, group_id, normEmail(user.email));
     if (!admin) {
       return Response.json({ error: 'Only a group admin can change these settings.' }, { status: 403 });
+    }
+
+    if (city !== undefined) {
+      const place = typeof city === 'string' ? city.trim().slice(0, 100) : null;
+      if (city !== null && !place) return Response.json({ error: 'Which city is the group in?' }, { status: 400 });
+      const { entities } = api.asServiceRole;
+      const r = await setFindable(entities, await entities.LendingGroup.get(group_id), place, userLang(user));
+      if (r.error) return Response.json({ error: "We couldn't find that city." }, { status: 404 });
+      return Response.json(r);
     }
 
     const patch = {};

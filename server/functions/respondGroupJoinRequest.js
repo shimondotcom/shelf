@@ -1,6 +1,6 @@
 // Generated from functions/respondGroupJoinRequest.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { adminMembership, normEmail, upsertActiveMember } from "../shared/groups.js";
+import { activeMembership, adminMembership, normEmail, tellAdded, upsertActiveMember } from "../shared/groups.js";
 import { tellAdminsJoined } from "../shared/groupJoins.js";
 var stdin_default = (async (req) => {
   try {
@@ -21,7 +21,8 @@ var stdin_default = (async (req) => {
     if (joinRequest.status !== "pending") {
       return Response.json({ error: "This request has already been handled." }, { status: 409 });
     }
-    if (action === "approve") {
+    let added = null;
+    if (action === "approve" && !await activeMembership(api, joinRequest.group_id, joinRequest.requester_email)) {
       const group = await api.asServiceRole.entities.LendingGroup.get(joinRequest.group_id).catch(() => null);
       if (!group) return Response.json({ error: "Group not found." }, { status: 404 });
       const membership = await upsertActiveMember(api, {
@@ -33,13 +34,17 @@ var stdin_default = (async (req) => {
         invitedBy: email
       });
       await tellAdminsJoined(api.asServiceRole.entities, { group, membership, name: joinRequest.requester_name, by: email });
+      added = { membership, group };
     }
     const status = action === "approve" ? "approved" : "declined";
     await api.asServiceRole.entities.GroupJoinRequest.update(request_id, {
       status,
+      message: "",
+      // what they wrote was only for this
       decided_by_email: email,
       decided_at: (/* @__PURE__ */ new Date()).toISOString()
     });
+    if (added) await tellAdded(api, added.membership, added.group, user).catch((e) => console.error("group request told", e.message));
     return Response.json({ status });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

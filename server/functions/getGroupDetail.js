@@ -48,6 +48,8 @@ var stdin_default = (async (req) => {
         photo_url: group.photo_url || null,
         join_link_active: !!group.join_link_active,
         members_share: group.members_share !== false,
+        city: group.city?.name || "",
+        // people can find it (findGroups.ts)
         join_token: isAdmin ? group.join_token : null
       },
       myRole: isAdmin ? "admin" : "member",

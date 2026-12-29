@@ -63,7 +63,7 @@ const openCount = (badges) => (badges.requests?.length || 0) + overdueCount(badg
 // on Lending, so opening the bell always clears its number.
 export const bellCount = (badges) => badges.unread;
 
-// Groups can't be public any more, so what people were told about it in December 2026 isn't true.
+// People were told in December 2026 that anyone could join their group. That isn't true any more.
 const current = (list) => list.filter((n) => n.type !== "group_public");
 
 // A count that started before the bell was opened, or while that is still being saved, would bring

@@ -103,7 +103,7 @@ async function aboutGroups(lang, user, { topic, group_name: named = '', person =
       ...nameLines(lang, others),
       g.admin ? say(lang, "You're an admin, and I tell you when someone joins.") : '',
       say(lang, 'Books in the group: {count}.', { count: g.books }),
-      say(lang, "It's private: only people with an invitation can join."),
+      g.city ? say(lang, 'People can find it and ask to join. An admin says yes or no.') : say(lang, "It's private: only people with an invitation can join."),
     ];
   }
   const waiting = invited.length ? say(lang, "You're also invited to: {names}.", { names: invited.join(', ') }) : '';

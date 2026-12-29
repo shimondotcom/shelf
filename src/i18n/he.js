@@ -4,6 +4,20 @@
 export { he as dateLocale } from "date-fns/locale/he";
 
 export const messages = {
+  "Who can find this group": "מי יכול למצוא את הקבוצה",
+  "Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.": "כל אחד ב-Shelf יכול למצוא את הקבוצה באזור {city} ולבקש להצטרף. מנהלי הקבוצה מאשרים או דוחים כל בקשה.",
+  "Only people with an invitation. If you let people find it, anyone on Shelf sees its name, photo and city and how many members and books it has, and can ask to join. You say yes or no to each person.": "רק מי שקיבל הזמנה. אם תאפשרו למצוא אותה, כל אחד ב-Shelf יראה את השם, התמונה והעיר שלה וכמה חברים וספרים יש בה, ויוכל לבקש להצטרף. אתם מאשרים או דוחים כל בקשה.",
+  "Hide this group": "להסתיר את הקבוצה",
+  "Which city?": "באיזו עיר?",
+  "Let people find it": "לאפשר למצוא אותה",
+  "Groups you can ask to join": "קבוצות שאפשר לבקש להצטרף אליהן",
+  "An admin says yes or no to each person.": "מנהלי הקבוצה מאשרים או דוחים כל בקשה.",
+  "Ask to join": "בקשה להצטרף",
+  "Ask to join {name}": "בקשה להצטרף ל{name}",
+  "The admins see your name, your email address and what you write. If they say yes, you and the members see each other's names and books.": "מנהלי הקבוצה רואים את השם שלכם, את כתובת המייל ואת מה שתכתבו. אם יאשרו, אתם וחברי הקבוצה תראו את השמות והספרים אחד של השני.",
+  "A line about you": "כמה מילים עליכם",
+  "A line about you, like where you live or who you know in the group": "כמה מילים עליכם, למשל איפה אתם גרים או את מי אתם מכירים בקבוצה",
+  "An admin can let people find their group. Then anyone on Shelf can see its name, photo and city and how many members and books it has, but not who is in it or which books, and ask to join. The group's page says so. Its admins see your name, your email address and what you write about yourself, on the website and in a WhatsApp message from Dewey, and say yes or no. We delete what you wrote once they've answered.": "מנהלי קבוצה יכולים לאפשר לאנשים למצוא אותה. אז כל אחד ב-Shelf יכול לראות את השם, התמונה והעיר שלה וכמה חברים וספרים יש בה, אבל לא מי נמצא בה או אילו ספרים, ולבקש להצטרף. זה כתוב בדף הקבוצה. המנהלים רואים את השם שלכם, את כתובת המייל ואת מה שכתבתם על עצמכם, באתר ובהודעת וואטסאפ מדיואי, ומאשרים או דוחים. אחרי שענו, אנחנו מוחקים את מה שכתבתם.",
   "Want to read": "רוצים לקרוא",
   "Add to Want to read": "הוספה לרשימת \"רוצים לקרוא\"",
   "Remove from Want to read": "הסרה מרשימת \"רוצים לקרוא\"",
@@ -1656,6 +1670,12 @@ export const messages = {
 // Order matters: put a longer sentence before a shorter one that starts the same way.
 // {due} is a date and is reformatted.
 export const serverMessages = {
+  "Someone wants to join your group": "מישהו רוצה להצטרף לקבוצה שלכם",
+  "{name} asked to join {group}.": "{name}: התקבלה בקשה להצטרף ל{group}.",
+  "Which city is the group in?": "באיזו עיר הקבוצה?",
+  "We couldn't find that city.": "לא מצאנו את העיר הזאת.",
+  "Write a line about yourself, so the admins know who you are.": "כתבו כמה מילים על עצמכם, כדי שמנהלי הקבוצה יידעו מי אתם.",
+  "You've asked to join a lot of groups today. Please try again tomorrow.": "ביקשתם להצטרף להרבה קבוצות היום. נסו שוב מחר.",
   "Please say where it is.": "צריך לכתוב איפה היא.",
   "That's a lot for one day, thank you! Please continue tomorrow.": "זה המון ליום אחד, תודה! אפשר להמשיך מחר.",
   "You're now a group admin": "מעכשיו הקבוצה בניהולכם",

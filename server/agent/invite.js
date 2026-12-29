@@ -7,6 +7,8 @@
 //   start a group for <name>    a lending group, and a message to drop in the group chat
 //   invite to <group>           that group's message again
 //   readers near me             what to do when they know nobody (strangers.js)
+//   what groups are there       the ones people can find
+//   make <group> public         let people find it and ask to join, or hide it again (private)
 //   friends / remove <name> / leave <group> / undo
 //
 // Each works in Hebrew too: קוד ההזמנה שלי: <code>, ספרים / עוד, להזמין, לפתוח קבוצה בשם <name>,
@@ -21,7 +23,7 @@ import { askForBooks } from './groupBooks.js';
 import { readJoinCode } from '../shared/invites.js';
 import { OPENER, firstName } from './reading.js';
 import { cleanAuthor } from './conversation.js';
-import { groupsArePrivate, knowsNobody } from './strangers.js';
+import { changeFindable, knowsNobody, listGroups } from './strangers.js';
 import { say, sayN } from './lang.js';
 
 const PAGE = 5;
@@ -56,7 +58,8 @@ export function readCommand(text, state = {}) {
   // The answer to "What should the group be called?"
   if (state.naming_group && /^(?:no|nope|no thanks|cancel|undo|never ?mind|stop|לא|ביטול|בטל|עזוב|עזבו)[.! ]*$/i.test(t)) return { type: 'cancel_group' };
   let m;
-  if (/^(?:make .+ (?:public|private)|(?:show me |find |list )?(?:the )?public groups|(?:what|which) groups (?:are there|can i join)|קבוצות ציבוריות|אילו קבוצות יש)[?.! ]*$/i.test(t)) return { type: 'public_groups' };
+  if (/^(?:(?:show me |find |list )?(?:the )?(?:public|open) groups|(?:what|which) groups (?:are there|can i join)|קבוצות (?:ציבוריות|פתוחות)|אילו קבוצות יש)[?.! ]*$/i.test(t)) return { type: 'find_groups' };
+  if ((m = t.match(/^make (.+?) (public|private)[.! ]*$/i))) return { type: 'findable', name: /^(?:it|my group|the group|this group)$/i.test(m[1]) ? '' : cleanName(m[1]), on: /^public$/i.test(m[2]) };
   if ((m = first(t, START_GROUP))) return { type: 'start_group', name: cleanName(m[1]) };
   if (BOOKS.test(t)) return { type: 'books' };
   if (/^(?:more|next|show more|more books|עוד|עוד ספרים|הבא)[.! ]*$/i.test(t) && state.browse) return { type: 'more' };
@@ -269,8 +272,11 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
     case 'readers':
       return knowsNobody(user, deps, state);
 
-    case 'public_groups':
-      return groupsArePrivate(user, state);
+    case 'find_groups':
+      return listGroups(user, deps, state);
+
+    case 'findable':
+      return changeFindable(user, cmd, deps, state);
 
     case 'start_group': {
       if (!cmd.name) return only(say(lang, 'What should the group be called?'), { ...state, naming_group: true });

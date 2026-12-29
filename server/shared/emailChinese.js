@@ -1,4 +1,6 @@
 const messages = {
+  "{name} asked to join {groupName}": "{name} \u7533\u8BF7\u52A0\u5165 {groupName}",
+  "You can accept or decline on the group's page.": "\u4F60\u53EF\u4EE5\u5728\u7FA4\u7EC4\u9875\u9762\u4E0A\u540C\u610F\u6216\u62D2\u7EDD\u3002",
   // Layout
   "Hi {name},": "{name}\uFF0C\u4F60\u597D\uFF01",
   "there": "\u4E66\u53CB",

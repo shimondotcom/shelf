@@ -33,6 +33,7 @@ Deno.serve(async (req) => {
         description: group.description || '',
         photo_url: group.photo_url || null,
         role: membership.role,
+        city: group.city?.name || '', // people can find it (findGroups.ts)
         memberCount: members.length,
         bookCount: books.length,
         // Browse leaves these out, so the two counts differ.

@@ -5,6 +5,7 @@ import { invokeFunction } from '../client.js';
 import { normEmail } from '../shared/groups.js';
 import * as invites from '../shared/invites.js';
 import { ownPlace } from '../shared/area.js';
+import { askToJoin, cityOf, groupsToFind, setFindable } from '../shared/findGroups.js';
 import { stillWaiting } from '../shared/inviteOnly.js';
 import { bookPageLink } from '../shared/bookPage.js';
 
@@ -23,6 +24,8 @@ export function inviteDeps(db) {
     (await db.GroupMembership.filter({ user_email: normEmail(user.email), status: 'active' })).map((m) => ({ ...m, name: m.group_name }));
   const friends = async (user) =>
     (await invites.connectionsOf(db, user.email)).filter((c) => c.status === 'accepted');
+
+  const myPlace = async (user) => ownPlace(await db.Library.filter({ owner_email: { $in: [...new Set([user.email, normEmail(user.email)])] } }));
 
   return {
     stillWaiting: (user) => stillWaiting(db, user),
@@ -49,7 +52,31 @@ export function inviteDeps(db) {
       return off ? { off: true, name: off.group.name } : { notAdmin: true, name: hits[0].group.name };
     },
 
-    myPlace: async (user) => ownPlace(await db.Library.filter({ owner_email: { $in: [...new Set([user.email, normEmail(user.email)])] } })),
+    myPlace,
+
+    groupsToFind: (user) => groupsToFind(db, user),
+    async askToJoin(user, id, words) {
+      const group = await db.LendingGroup.get(id).catch(() => null);
+      return group ? askToJoin({ asServiceRole: { entities: db } }, user, group, words, { found: true }) : { status: 'closed' };
+    },
+
+    // The group they name, or the newest one they run. near: the city they live in.
+    async myGroup(user, name) {
+      const all = await memberships(user);
+      const hits = name ? pick(all, name) : all.filter((m) => m.role === 'admin').sort((a, b) => String(b.joined_at).localeCompare(String(a.joined_at)));
+      if (!hits.length || (name && hits.length > 1)) return null;
+      const [m] = hits;
+      const [group, place] = await Promise.all([db.LendingGroup.get(m.group_id), myPlace(user)]);
+      return { id: group.id, name: group.name, admin: m.role === 'admin', city: group.city?.name || '', near: cityOf(place?.address) };
+    },
+
+    // The conversation has checked that they're an admin; here it's checked again.
+    async setFindable(user, id, on) {
+      if (!(await memberships(user)).some((m) => m.group_id === id && m.role === 'admin')) return { error: 'not_admin' };
+      const place = on ? cityOf((await myPlace(user))?.address) : null;
+      if (on && !place) return { error: 'not_found' };
+      return setFindable(db, await db.LendingGroup.get(id), place, user.lang);
+    },
 
     async startGroup(user, name) {
       try {

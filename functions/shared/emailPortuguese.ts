@@ -1,6 +1,8 @@
 // Portuguese for every email except the admins' report, keyed by the English text.
 // See emailLanguage.ts. Brazilian Portuguese, like the website.
 export const messages = {
+  "{name} asked to join {groupName}": "{name} pediu para entrar em {groupName}",
+  "You can accept or decline on the group's page.": "Você pode aceitar ou recusar na página do grupo.",
   // Layout
   "Hi {name},": "Olá, {name}!",
   "there": "amante dos livros",

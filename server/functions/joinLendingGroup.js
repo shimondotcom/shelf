@@ -1,6 +1,7 @@
 // Generated from functions/joinLendingGroup.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { activeMembership, normEmail, publicEmail, upsertActiveMember } from "../shared/groups.js";
+import { activeMembership, normEmail, upsertActiveMember } from "../shared/groups.js";
+import { askToJoin } from "../shared/findGroups.js";
 import { tellAdminsJoined } from "../shared/groupJoins.js";
 var stdin_default = (async (req) => {
   try {
@@ -69,18 +70,9 @@ var stdin_default = (async (req) => {
       if (!group.join_link_active) {
         return Response.json({ error: "This group is not accepting new members right now." }, { status: 403 });
       }
-      if (pendingRequest) {
-        return Response.json({ status: "pending", group: { id: group.id, name: group.name } });
-      }
-      await api.asServiceRole.entities.GroupJoinRequest.create({
-        group_id: group.id,
-        group_name: group.name,
-        requester_email: email,
-        requester_name: user.full_name || publicEmail(email),
-        message: (message || "").trim(),
-        status: "pending"
-      });
-      return Response.json({ status: "pending", group: { id: group.id, name: group.name } });
+      const { status } = await askToJoin(api, user, group, message);
+      if (status === "too_many") return Response.json({ error: "You've asked to join a lot of groups today. Please try again tomorrow." }, { status: 429 });
+      return Response.json({ status, group: { id: group.id, name: group.name } });
     }
     return Response.json({ error: "Unknown action." }, { status: 400 });
   } catch (error) {
