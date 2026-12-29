@@ -34,6 +34,9 @@ const NUMS = String.raw`(\d+(?:\s*(?:,|、|，|y|et|und|e|و|और|和)\s*\d+)*
 // [what it means, how it's said]
 const WORDS = {
   es: [
+    ['I left it at $1', String.raw`(?:ya )?lo (?:deje|devolvi) en (.+?)`],
+    ['I took it', String.raw`(?:ya )?(?:me )?lo (?:lleve|tome|cogi)|me llev[eo] (?:el|este) libro|me lo llevo`],
+    ['I left it', String.raw`(?:ya )?lo (?:deje|devolvi)|deje el libro`],
     ['both', String.raw`ambos|ambas|los dos|las dos`],
     ['check in with me', String.raw`(?:preguntame|pregunta) (?:cada dia|todos los dias)`],
     ['sign in to shelf', String.raw`iniciar sesion en shelf`],
@@ -84,6 +87,9 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.es}(?:quiero|quisiera|me gustaria|puedo) (?:leer|pedir prestad[oa]|pedir) (?:el libro )?(.+?)`],
   ],
   fr: [
+    ['I left it at $1', String.raw`je l'ai (?:laisse|depose|remis) (?:a la|a l'|au|a|dans la|dans|sur la|sur) ?(.+?)`],
+    ['I took it', String.raw`je l'ai pris|j'ai pris (?:le|ce) livre|je le prends`],
+    ['I left it', String.raw`je l'ai (?:laisse|depose|remis)|j'ai (?:laisse|depose) le livre`],
     ['both', String.raw`les deux|tous les deux|toutes les deux`],
     ['check in with me', String.raw`demande[sz]?[- ]moi (?:chaque jour|tous les jours)`],
     ['sign in to shelf', String.raw`me connecter a shelf`],
@@ -135,6 +141,9 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.fr}(?:je veux|je voudrais|j'aimerais|puis-je|je peux) (?:lire|emprunter) (?:le livre )?(.+?)`],
   ],
   de: [
+    ['I left it at $1', String.raw`(?:ich )?(?:habe? )?(?:es|das buch)? ?(?:am|an der|in der|im|in|bei) (.+?) (?:da)?gelassen`],
+    ['I took it', String.raw`(?:ich habe? )?(?:es |das buch |dieses buch )?mitgenommen|ich nehme es mit`],
+    ['I left it', String.raw`(?:ich habe? )?(?:es |das buch |dieses buch )?(?:da)?gelassen|(?:ich habe? )?(?:es |das buch )?zuruckgestellt`],
     ['both', String.raw`beide|alle beide`],
     ['check in with me', String.raw`frag(?:e)? mich (?:jeden tag|taglich)`],
     ['sign in to shelf', String.raw`bei shelf anmelden`],
@@ -193,6 +202,9 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.de}(.+?) suchen`],
   ],
   pt: [
+    ['I left it at $1', String.raw`(?:eu )?(?:o )?(?:deixei|devolvi)(?: ele| o livro)? (?:na|no|em) (.+?)`],
+    ['I took it', String.raw`(?:eu )?(?:o )?(?:levei|peguei)(?: ele| o livro| este livro)?|vou levar`],
+    ['I left it', String.raw`(?:eu )?(?:o )?(?:deixei|devolvi)(?: ele| o livro)?`],
     ['both', String.raw`os dois|as duas|ambos|ambas`],
     ['check in with me', String.raw`(?:me pergunte|pergunte-me|me pergunta) (?:todos os dias|todo dia)`],
     ['sign in to shelf', String.raw`entrar no shelf`],
@@ -245,6 +257,9 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.pt}(?:quero|queria|gostaria de|posso) (?:ler|pegar emprestado|pegar|pedir emprestado|pedir) (?:o livro )?(.+?)`],
   ],
   ar: [
+    ['I left it at $1', String.raw`(?:لقد )?(?:تركته|ارجعته|وضعته) (?:في|عند) (.+?)`],
+    ['I took it', String.raw`(?:لقد )?(?:اخذته|اخذت (?:هذا )?الكتاب)|ساخذه`],
+    ['I left it', String.raw`(?:لقد )?(?:تركته|ارجعته|وضعته|تركت الكتاب)`],
     ['both', String.raw`كلاهما|الاثنين|الاثنان`],
     ['check in with me', String.raw`(?:اسالني|اساليني) كل يوم`],
     ['sign in to shelf', String.raw`تسجيل الدخول الي shelf`],
@@ -298,6 +313,9 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.ar}(?:اريد|اود|هل يمكنني|ممكن) (?:ان )?(?:اقرا|قراءه|استعير|استعاره) (?:كتاب )?(.+?)`],
   ],
   hi: [
+    ['I left it at $1', String.raw`(?:मैंने )?(?:इसे |किताब )?(.+?) (?:में|पर) छोड़ (?:दिया|दी)(?: है)?`],
+    ['I took it', String.raw`(?:मैंने )?(?:इसे |किताब |यह किताब )?ले (?:लिया|ली)(?: है)?`],
+    ['I left it', String.raw`(?:मैंने )?(?:इसे |किताब |यह किताब )?छोड़ (?:दिया|दी)(?: है)?`],
     ['both', String.raw`दोनों`],
     ['check in with me', String.raw`मुझसे (?:हर दिन|रोज़|रोज) पूछ(?:ो|ें|िए|ना)`],
     ['sign in to shelf', String.raw`shelf में साइन इन करें`],
@@ -354,6 +372,9 @@ const WORDS = {
     ['anyone have $1', String.raw`${HI.hi}(?:खोजें|खोजो|ढूंढें) (.+?)`],
   ],
   zh: [
+    ['I left it at $1', String.raw`我?(?:把(?:它|书))?(?:放|留)在(?:了)?\s*(.+?)(?:了)?`],
+    ['I took it', String.raw`我?(?:把(?:它|书|这本书))?(?:拿走|带走)(?:它|书|这本书)?了?`],
+    ['I left it', String.raw`我?(?:把(?:它|书|这本书))?(?:放回|放下|留下)(?:去|来)?了`],
     ['both', String.raw`两个都(?:是|要)?|两本都(?:是|要)?`],
     ['check in with me', String.raw`每天(?:都)?问我`],
     ['sign in to shelf', String.raw`登录\s*shelf`],

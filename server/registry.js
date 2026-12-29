@@ -2,9 +2,11 @@
 // Each function is loaded when it is first called: loading all of them made every cold start slow.
 const lazy = (load) => async (req) => (await load()).default(req);
 export const handlers = {
+  activateSticker: lazy(() => import('./functions/activateSticker.js')),
   addConnection: lazy(() => import('./functions/addConnection.js')),
   addSuggestedFriend: lazy(() => import('./functions/addSuggestedFriend.js')),
   arrangeHandover: lazy(() => import('./functions/arrangeHandover.js')),
+  bookSticker: lazy(() => import('./functions/bookSticker.js')),
   bulkLookupBooks: lazy(() => import('./functions/bulkLookupBooks.js')),
   chargeDeposits: lazy(() => import('./functions/chargeDeposits.js')),
   checkInvite: lazy(() => import('./functions/checkInvite.js')),

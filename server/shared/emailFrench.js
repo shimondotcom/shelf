@@ -362,7 +362,12 @@ const messages = {
   "How many stars would you give {name}?": "Combien d'\xE9toiles donnez-vous \xE0 {name} ?",
   "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "{name} a rendu votre livre {title}. Vous pouvez noter {name} de 1 \xE0 5 \xE9toiles sur votre page Pr\xEAts, sous Anciens pr\xEAts.",
   "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "Vous avez rendu {title} \xE0 {name}. Vous pouvez noter {name} de 1 \xE0 5 \xE9toiles sur votre page Pr\xEAts, sous Anciens pr\xEAts.",
-  "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} verra votre note. Nous ne vous poserons plus la question pour ce pr\xEAt."
+  "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} verra votre note. Nous ne vous poserons plus la question pour ce pr\xEAt.",
+  'Someone left "{title}" at a street bookcase.': "Quelqu'un a laiss\xE9 \xAB {title} \xBB dans une bo\xEEte \xE0 livres.",
+  "The book you wanted turned up": "Le livre que vous cherchiez a \xE9t\xE9 rep\xE9r\xE9",
+  "You asked Dewey to look out for this book, and someone just left a copy at a street bookcase. It's free, but someone else may get there first.": "Vous avez demand\xE9 \xE0 Dewey de guetter ce livre, et quelqu'un vient d'en laisser un exemplaire dans une bo\xEEte \xE0 livres. Il est gratuit, mais quelqu'un d'autre pourrait passer avant vous.",
+  "Where it is: {place}": "O\xF9 il est : {place}",
+  "Show it on the map": "Voir sur la carte"
 };
 export {
   messages

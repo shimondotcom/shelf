@@ -7,6 +7,7 @@ import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { availableBooks } from "../shared/invites.js";
 import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 import { onShabbat } from "../shared/shabbat.js";
+import { tellAgain } from "../shared/streetWishes.js";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 var stdin_default = (async (req) => {
   try {
@@ -31,7 +32,11 @@ var stdin_default = (async (req) => {
         console.error("wish alerts", e.message);
       }
     }
-    return Response.json({ told, waiting: [...byPerson.values()].flat().length });
+    const street = await tellAgain(api).catch((e) => {
+      console.error("street wishes", e.message);
+      return 0;
+    });
+    return Response.json({ told, street, waiting: [...byPerson.values()].flat().length });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

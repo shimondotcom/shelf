@@ -31,7 +31,7 @@ export function adminStats(tables, { days = 7, zone = "UTC", now = new Date(), c
   // People on the waitlist are listed apart, and counted nowhere else.
   const everyone = tables.users;
   const users = everyone.filter((u) => !onWaitlist(u));
-  const { books, libraries, history, connections, requests, groups, memberships, joinRequests, events, reading, links, subscriptions, videos = [] } = tables;
+  const { books, libraries, history, connections, requests, groups, memberships, joinRequests, events, reading, links, subscriptions, videos = [], stickers = [], stickerEvents = [] } = tables;
   const today = dayIn(zone, now);
 
   const userOf = new Map(everyone.map((u) => [normEmail(u.email), u]));
@@ -223,6 +223,11 @@ export function adminStats(tables, { days = 7, zone = "UTC", now = new Date(), c
     dewey,
     // How many times the video Dewey links to was opened.
     video: videos.filter((v) => inPeriod(v.created_date)).reduce((n, v) => n + (v.count || 0), 0),
+    // QR stickers in books at street bookcases, since the start. Nobody knows who scanned them.
+    stickers: {
+      printed: stickers.length, scanned: stickers.filter((s) => s.scans).length, named: stickers.filter((s) => s.title).length,
+      taken: stickerEvents.filter((e) => e.kind === "taken").length, left: stickerEvents.filter((e) => e.kind === "left").length,
+    },
     // What people told Dewey to do better, newest first, and what came of it.
     mistakes: events.filter((e) => ["complaint", "expected"].includes(e.kind) && e.said && inPeriod(e.created_date))
       .sort((a, b) => time(b.created_date) - time(a.created_date)).slice(0, 25)
