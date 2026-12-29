@@ -8,10 +8,7 @@ export const hasMap = !!TOKEN;
 
 const GREEN = "#1f4c38";
 const MARIGOLD = "#e3a33b";
-// Mapbox's newer Standard style needs map data our token isn't given (403), so not that one.
-const styleFor = (theme) => `mapbox://styles/mapbox/${theme === "dark" ? "dark" : "light"}-v11`;
-// Names in the language of the site. Mapbox has none in Hebrew or Hindi: the local name is the Hebrew one.
-const NAME = { he: ["name"], hi: ["name_en", "name"], zh: ["name_zh-Hans", "name_en", "name"] }[lang] || [`name_${lang}`, "name_en", "name"];
+const light = (theme) => (theme === "dark" ? "night" : "day");
 const geojson = (rows) => ({
   type: "FeatureCollection",
   features: rows.map((r) => ({ type: "Feature", properties: { id: r.id }, geometry: { type: "Point", coordinates: [r.lng, r.lat] } })),
@@ -23,39 +20,43 @@ function boundsOf(places) {
   return [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]];
 }
 
-// Shelf's own colours and language on Mapbox's plain map.
-function dress(map, theme) {
-  const colors = theme === "dark"
-    ? { land: "#141a17", landuse: "#1b2a22", "national-park": "#1b2a22", water: "#1d3038" }
-    : { land: "#f7f3ea", landuse: "#dfeadb", "national-park": "#dfeadb", water: "#c3dbe2" };
-  for (const { id, type, source, layout } of map.getStyle().layers) {
-    if (colors[id]) map.setPaintProperty(id, `${type}-color`, colors[id]);
-    if (type === "symbol" && source === "composite" && JSON.stringify(layout?.["text-field"] || "").includes("name")) {
-      map.setLayoutProperty(id, "text-field", ["coalesce", ...NAME.map((key) => ["get", key])]);
-    }
-  }
+// A small open book for the pins.
+const BOOK = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>')}`;
+
+function addBooks(map) {
+  const image = new Image(48, 48);
+  image.onload = () => {
+    if (!map.getSource("bookcases")) return;
+    map.addImage("book", image, { pixelRatio: 3 });
+    const book = { type: "symbol", layout: { "icon-image": "book", "icon-allow-overlap": true }, paint: { "icon-emissive-strength": 1 } };
+    map.addLayer({ id: "books", source: "bookcases", filter: ["!", ["has", "point_count"]], ...book });
+    map.addLayer({ id: "picked-book", source: "picked", ...book });
+  };
+  map.once("remove", () => { image.onload = null; });
+  image.src = BOOK;
 }
 
-// Again after every change of style, which drops everything added to the map.
+// Without a slot they're above everything on the map, names included.
 function addLayers(map, rows) {
   map.addSource("bookcases", { type: "geojson", data: geojson(rows), cluster: true, clusterRadius: 44, clusterMaxZoom: 14 });
+  // Emissive, or the pins go dark with the rest of the map at night.
   map.addLayer({
     id: "clusters", type: "circle", source: "bookcases", filter: ["has", "point_count"],
-    paint: { "circle-color": GREEN, "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 50, 26], "circle-stroke-width": 2, "circle-stroke-color": "#fff" },
+    paint: { "circle-color": GREEN, "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 50, 26], "circle-stroke-width": 2, "circle-stroke-color": "#fff", "circle-emissive-strength": 1 },
   });
   map.addLayer({
     id: "counts", type: "symbol", source: "bookcases", filter: ["has", "point_count"],
-    layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["DIN Pro Bold", "Arial Unicode MS Bold"], "text-size": 13, "text-allow-overlap": true },
-    paint: { "text-color": "#fff" },
+    layout: { "text-field": ["get", "point_count_abbreviated"], "text-size": 13, "text-allow-overlap": true },
+    paint: { "text-color": "#fff", "text-emissive-strength": 1 },
   });
   map.addLayer({
     id: "points", type: "circle", source: "bookcases", filter: ["!", ["has", "point_count"]],
-    paint: { "circle-color": GREEN, "circle-radius": 9, "circle-stroke-width": 2.5, "circle-stroke-color": "#fff" },
+    paint: { "circle-color": GREEN, "circle-radius": 13, "circle-stroke-width": 2.5, "circle-stroke-color": "#fff", "circle-emissive-strength": 1 },
   });
   map.addSource("picked", { type: "geojson", data: geojson([]) });
   map.addLayer({
     id: "picked", type: "circle", source: "picked",
-    paint: { "circle-color": MARIGOLD, "circle-radius": 13, "circle-stroke-width": 3, "circle-stroke-color": "#fff" },
+    paint: { "circle-color": MARIGOLD, "circle-radius": 17, "circle-stroke-width": 3, "circle-stroke-color": "#fff", "circle-emissive-strength": 1 },
   });
 }
 
@@ -71,10 +72,8 @@ function youElement() {
 export default function BookcaseMap({ shown, picked, me, onPick, onFail, className }) {
   const box = useRef(null);
   const [map, setMap] = useState(null);
-  const [drawn, setDrawn] = useState(0); // how many times a style has loaded
   const Marker = useRef(null);
   const { resolvedTheme } = useTheme();
-  const style = useRef(null);
   const latest = useRef({});
   latest.current = { onPick, onFail, theme: resolvedTheme };
 
@@ -91,7 +90,9 @@ export default function BookcaseMap({ shown, picked, me, onPick, onFail, classNa
         created = new mapboxgl.Map({
           accessToken: TOKEN,
           container: box.current,
-          style: styleFor(latest.current.theme),
+          style: "mapbox://styles/mapbox/standard",
+          config: { basemap: { theme: "faded", lightPreset: light(latest.current.theme), show3dObjects: false } },
+          language: lang === "zh" ? "zh-Hans" : lang,
           ...(picked ? { center: [picked.lng, picked.lat], zoom: 15 } : { bounds: boundsOf(shown), fitBoundsOptions: { padding: 40 } }),
           maxZoom: 18,
           dragRotate: false,
@@ -104,15 +105,10 @@ export default function BookcaseMap({ shown, picked, me, onPick, onFail, classNa
           console.error("Map error", error);
           if ([401, 403].includes(error?.status)) fail();
         });
-        style.current = styleFor(latest.current.theme);
-        created.on("style.load", () => {
+        created.on("load", () => {
           if (!current) return;
-          dress(created, latest.current.theme);
           addLayers(created, []);
-          setDrawn((n) => n + 1);
-        });
-        created.once("style.load", () => {
-          if (!current) return;
+          addBooks(created);
           created.on("click", (e) => {
             const [hit] = created.queryRenderedFeatures(
               [[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: ["points", "clusters"] });
@@ -141,22 +137,19 @@ export default function BookcaseMap({ shown, picked, me, onPick, onFail, classNa
     };
   }, []);
 
-  useEffect(() => {
-    if (!drawn) return;
-    map?.getSource("bookcases")?.setData(geojson(shown));
-    map?.getSource("picked")?.setData(geojson(picked ? [picked] : []));
-  }, [map, drawn, shown, picked]);
-
   // What the search found, brought into view. Not the first time: the map opened on it.
   const opened = useRef(false);
   useEffect(() => {
     if (!map) return;
+    map.getSource("bookcases").setData(geojson(shown));
     if (opened.current && shown.length && !me) map.fitBounds(boundsOf(shown), { padding: 50, maxZoom: 15 });
     opened.current = true;
   }, [map, shown]);
 
   useEffect(() => {
-    if (map && picked) map.easeTo({ center: [picked.lng, picked.lat], zoom: Math.max(map.getZoom(), 15) });
+    if (!map) return;
+    map.getSource("picked").setData(geojson(picked ? [picked] : []));
+    if (picked) map.easeTo({ center: [picked.lng, picked.lat], zoom: Math.max(map.getZoom(), 15) });
   }, [map, picked]);
 
   // Around the person, wide enough to have the nearest few bookcases in it.
@@ -168,9 +161,7 @@ export default function BookcaseMap({ shown, picked, me, onPick, onFail, classNa
   }, [map, me]);
 
   useEffect(() => {
-    if (!map || style.current === styleFor(resolvedTheme)) return;
-    style.current = styleFor(resolvedTheme);
-    map.setStyle(style.current, { diff: false });
+    if (map) map.setConfigProperty("basemap", "lightPreset", light(resolvedTheme));
   }, [map, resolvedTheme]);
 
   return (
