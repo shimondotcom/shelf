@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { Clock, ExternalLink, LocateFixed, Navigation, Search, X } from "lucide-react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Clock, ExternalLink, LocateFixed, MapPin, Navigation, Plus, Search, X } from "lucide-react";
 import { api } from "@/api/client";
 import BrowseHeader from "@/components/BrowseHeader";
 import PhoneHeader from "@/components/PhoneHeader";
-import BookcaseMap, { hasMap } from "@/components/BookcaseMap";
+import BookcaseMap, { findPlace, hasMap } from "@/components/BookcaseMap";
+import { AddBookshelf, BookcaseTools, startAdding } from "@/components/BookcaseTools";
 import LandingHeader from "@/components/landing/LandingHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { bookcaseName, bookcasePlace, directionsUrl, searchBookcases, sortBookcases } from "@/lib/bookcases";
+import { useAuth } from "@/lib/AuthContext";
 import { useShowsSidebar } from "@/lib/navigation";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { cn } from "@/lib/utils";
@@ -16,6 +18,7 @@ import { lang, locale, rich, t } from "@/i18n";
 
 // More than this are drawn while scrolling.
 const STEP = 60;
+const FAR = 50000; // metres
 
 const distance = (meters) => {
   const near = meters < 950;
@@ -26,7 +29,7 @@ const distance = (meters) => {
 // Links on OpenStreetMap are typed by anyone, so only ordinary web addresses open.
 const isWebAddress = (url) => /^https?:\/\//i.test(url || "");
 
-function Details({ bookcase }) {
+function Details({ bookcase, onChanged }) {
   return (
     <div className="px-4 pb-4 space-y-3 text-sm">
       {bookcase.photo && (
@@ -46,12 +49,13 @@ function Details({ bookcase }) {
         {isWebAddress(bookcase.website) && (
           <Button asChild variant="outline" className="gap-2"><a href={bookcase.website} target="_blank" rel="noopener noreferrer"><ExternalLink className="w-4 h-4" />{t("Website")}</a></Button>
         )}
+        <BookcaseTools bookcase={bookcase} onChanged={onChanged} />
       </div>
     </div>
   );
 }
 
-function Row({ bookcase, open, onToggle }) {
+function Row({ bookcase, open, onToggle, onChanged }) {
   const el = useRef(null);
   useEffect(() => { if (open) el.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [open]);
   const place = bookcasePlace(bookcase, lang);
@@ -64,12 +68,12 @@ function Row({ bookcase, open, onToggle }) {
         </span>
         {bookcase.meters !== undefined && <span className="shrink-0 text-sm text-muted-foreground">{distance(bookcase.meters)}</span>}
       </button>
-      {open && <Details bookcase={bookcase} />}
+      {open && <Details bookcase={bookcase} onChanged={onChanged} />}
     </li>
   );
 }
 
-// /bookcases: the public street bookcases of Israel on a map, for anyone. Signs at the bookcases
+// /bookcases: public street bookcases on a map, for anyone, anywhere. Signs at the bookcases
 // have this address printed on them, and stickers in books open /bookcases/<id>.
 export default function Bookcases() {
   const { id } = useParams();
@@ -84,6 +88,13 @@ export default function Bookcases() {
   const [noLocation, setNoLocation] = useState(false);
   const [mapWorks, setMapWorks] = useState(hasMap);
   const [limit, setLimit] = useState(STEP);
+  const { user } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const [adding, setAdding] = useState(false);
+  const [view, setView] = useState(null); // the middle of the map
+  const [go, setGo] = useState(null);
+  const [lookingUp, setLookingUp] = useState(false);
+  const [unknown, setUnknown] = useState(""); // what the map couldn't find either
 
   const load = useCallback(async () => {
     try {
@@ -103,6 +114,13 @@ export default function Bookcases() {
     return () => { document.title = before; };
   }, []);
 
+  // Back from signing in, to add one.
+  useEffect(() => {
+    if (!user || !params.get("add")) return;
+    setAdding(true);
+    setParams({}, { replace: true });
+  }, [user, params, setParams]);
+
   const picked = useMemo(() => all.find((b) => b.id === id?.toLowerCase()) || null, [all, id]);
   const shown = useMemo(() => sortBookcases(searchBookcases(all, query), me, lang), [all, query, me]);
   // The open one is on top when the list is too long for it to be drawn yet.
@@ -114,6 +132,33 @@ export default function Bookcases() {
     setQuery(text);
     setLimit(STEP);
     if (id) pick(null);
+  };
+
+  const add = () => startAdding(user, () => { if (id) pick(null); setAdding(true); });
+  // A bookcase as it is now, after someone added or changed it.
+  const changed = (b) => {
+    setAll((before) => {
+      const others = before.filter((x) => x.id !== b.id);
+      return b.gone ? others : [...others, b];
+    });
+    if (b.gone) pick(null);
+  };
+  const added = (b) => {
+    setAdding(false);
+    setQuery("");
+    changed(b);
+    pick(b.id);
+  };
+  const find = async (place) => {
+    const found = await findPlace(place);
+    if (found) setGo(found);
+    return !!found;
+  };
+  // Nothing in the list: the map can still show the place.
+  const lookUp = async () => {
+    setLookingUp(true);
+    if (await find(query)) { setQuery(""); setMe(null); } else setUnknown(query);
+    setLookingUp(false);
   };
 
   // Used in this browser only: it's never sent to Shelf.
@@ -163,12 +208,16 @@ export default function Bookcases() {
       <div className={cn("flex-1 min-h-0 flex flex-col", inApp && "w-full max-w-[1400px] mx-auto md:px-4 lg:px-8 md:pb-6")}>
       <main className={cn("flex-1 min-h-0 flex flex-col border-t border-border", showMap && "md:flex-row-reverse", inApp && "md:border md:rounded-2xl md:overflow-hidden md:bg-card")}>
         {showMap && (
-          <BookcaseMap shown={shown} picked={picked} me={me} onPick={pick} onFail={() => setMapWorks(false)} className="h-[45%] shrink-0 md:h-auto md:shrink md:flex-1" />
+          <BookcaseMap shown={shown} picked={picked} me={me} go={go} adding={adding} onPick={(next) => { if (!adding) pick(next); }} onView={setView} onFail={() => { setMapWorks(false); setView(null); }} className="h-[45%] shrink-0 md:h-auto md:shrink md:flex-1">
+            {!adding && <Button onClick={add} dir="auto" className="absolute top-2.5 left-2.5 gap-1.5 rounded-full shadow-md"><Plus className="w-4 h-4" />{t("Add a bookshelf")}</Button>}
+          </BookcaseMap>
         )}
         <section className={cn("flex-1 min-h-0 flex flex-col", showMap ? "md:flex-none md:w-[340px] lg:w-[380px] md:border-e border-border" : "w-full max-w-2xl mx-auto")}>
+          {adding ? <AddBookshelf view={showMap ? view || { zoom: 0 } : null} onGo={setGo} onFind={find} onClose={() => setAdding(false)} onAdded={added} /> : <>
           <div className="px-4 py-3 md:p-4 border-b border-border space-y-3">
             {!inApp && <div><h1 className="text-xl md:text-2xl font-semibold">{t("Street bookcases")}</h1>{about}</div>}
             {searchBox}
+            {!showMap && state === "ready" && <Button onClick={add} className="gap-1.5"><Plus className="w-4 h-4" />{t("Add a bookshelf")}</Button>}
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto" onScroll={onScroll}>
@@ -181,22 +230,29 @@ export default function Bookcases() {
             )}
             {state === "ready" && (
               <>
-                {!shown.length && <p className="py-10 px-4 text-center text-muted-foreground">{t("No street bookcase found there.")}</p>}
+                {!shown.length && (
+                  <div className="py-10 px-4 text-center space-y-4">
+                    <p className="text-muted-foreground">{t("No street bookcase found there.")}</p>
+                    {showMap && unknown !== query && <Button variant="outline" className="gap-2 max-w-full" onClick={lookUp} disabled={lookingUp}><MapPin className="w-4 h-4 shrink-0" /><span className="truncate">{t("Show {place} on the map", { place: query.trim() })}</span></Button>}
+                    {unknown === query && query && <p className="text-sm text-muted-foreground">{t("We couldn't find that place.")}</p>}
+                  </div>
+                )}
+                {me && shown[0]?.meters > FAR && <p className="p-4 text-sm border-b border-border">{t("There are no bookshelves near you on the map yet. Add the first one!")}</p>}
                 <ul>
-                  {listed.map((b) => <Row key={b.id} bookcase={b} open={b.id === picked?.id} onToggle={() => pick(b.id === picked?.id ? null : b.id)} />)}
+                  {listed.map((b) => <Row key={b.id} bookcase={b} open={b.id === picked?.id} onToggle={() => pick(b.id === picked?.id ? null : b.id)} onChanged={changed} />)}
                 </ul>
                 <div className="p-4 space-y-3 text-sm text-muted-foreground safe-bottom">
                   {!inApp && <p>{rich("Have books at home too? <0>Lend them to friends with Shelf</0>.", {}, [<Link to="/" className="text-primary font-medium hover:underline" />])}</p>}
                   <p className="text-xs">
-                    {rich("Part of the list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit. Is one missing or gone? <1>Tell them here</1>.", {}, [
+                    {rich("Part of the list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit.", {}, [
                       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline" />,
-                      <a href={`https://www.openstreetmap.org/note/new${picked || me ? `#map=18/${(picked || me).lat}/${(picked || me).lng}` : "#map=8/31.9/34.9"}`} target="_blank" rel="noopener noreferrer" className="underline" />,
                     ])}
                   </p>
                 </div>
               </>
             )}
           </div>
+          </>}
         </section>
       </main>
       </div>

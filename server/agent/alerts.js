@@ -8,6 +8,7 @@ import { alertChannel, hasInbox, sendTemplate } from '../shared/whatsappAlerts.j
 import { say, currentLang, detectLang } from './lang.js';
 import { warm } from './cheer.js';
 import { setWeeklyList, weeklyListCommand } from './newBooks.js';
+import { answerToBookcase } from './bookcaseAsk.js';
 import { answerToIdea, setUpdates, updatesCommand } from './adminUpdates.js';
 import { readLanguage } from './language.js';
 import { toEnglish } from './words.js';
@@ -289,7 +290,7 @@ async function changeAlerts({ user, contact }, command, entities) {
 
 // Handles STOP, START, the choice of channel and taps on alert buttons. Returns the texts to send back, or
 // null when the message is for the usual conversation.
-export async function handleAlertReply({ user, contact, text, payload }, { entities = db, invoke = invokeFunction, send = sendTemplate, link = signInLink } = {}) {
+export async function handleAlertReply({ user, contact, text, payload }, { entities = db, invoke = invokeFunction, send = sendTemplate, link = signInLink, storage = admin.storage } = {}) {
   const command = alertCommand(text);
   if (command) return [(await changeAlerts({ user, contact }, command, entities)).filter(Boolean).join(' ')];
 
@@ -301,6 +302,9 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
 
   const onIdea = await answerToIdea(user, contact.lang, text, payload, entities);
   if (onIdea) return [onIdea];
+
+  const onBookcase = await answerToBookcase(user, contact.lang, text, payload, entities, storage);
+  if (onBookcase) return [onBookcase];
 
   const onDeposit = depositButton(payload);
   if (onDeposit) return handleDepositButton({ user, contact }, onDeposit, { entities, invoke, link });

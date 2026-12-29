@@ -11,6 +11,7 @@ import Overview from "@/components/admin/Overview";
 import People from "@/components/admin/People";
 import Lending from "@/components/admin/Lending";
 import Dewey from "@/components/admin/Dewey";
+import Bookcases from "@/components/admin/Bookcases";
 import EmailTemplateEditor from "@/components/admin/EmailTemplateEditor";
 import { t } from "@/i18n";
 
@@ -19,6 +20,7 @@ const TABS = [
   { id: "people", label: t("People") },
   { id: "lending", label: t("Lending") },
   { id: "dewey", label: "Dewey", byPeriod: true },
+  { id: "bookcases", label: t("Bookcases") },
   { id: "emails", label: t("Emails") },
 ];
 const PERIODS = [
@@ -149,6 +151,7 @@ function AdminPage() {
                 {tab.id === "overview" && <Overview stats={stats} openTab={openTab} reload={load} />}
                 {tab.id === "people" && <People people={stats.people} waitlist={stats.waitlist} reload={load} />}
                 {tab.id === "lending" && <Lending lending={stats.lending} />}
+                {tab.id === "bookcases" && <Bookcases reload={load} />}
                 {tab.id === "dewey" && <Dewey dewey={stats.dewey} mistakes={stats.mistakes} video={stats.video} />}
               </>
             )}

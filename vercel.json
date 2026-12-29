@@ -69,6 +69,10 @@
       "schedule": "*/5 * * * *"
     },
     {
+      "path": "/api/cron/bookcase-asks",
+      "schedule": "*/5 * * * *"
+    },
+    {
       "path": "/api/cron/video-link",
       "schedule": "*/30 * * * *"
     },

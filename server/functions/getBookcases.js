@@ -3,7 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { allBookcases } from "../shared/bookcases.js";
 let cached = null;
 let cachedAt = 0;
-const TTL_MS = 10 * 60 * 1e3;
+const TTL_MS = 60 * 1e3;
 var stdin_default = (async (req) => {
   try {
     if (!cached || Date.now() - cachedAt > TTL_MS) {

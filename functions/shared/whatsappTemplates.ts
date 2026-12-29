@@ -218,6 +218,15 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. Someone would like something I can't do yet: \"{{1}}\". Should we build it?",
     he: "היי, כאן דיואי מ-Shelf. ביקשו ממני משהו שאני עוד לא יודע לעשות: \"{{1}}\". לבנות את זה?",
   },
+  // Something about a street bookcase that needs a person, for Shelf's admins only (sendBookcaseAsks).
+  bookcase_ask: {
+    version: 1,
+    samples: ["Someone says the bookcase at Rothschild 12, Tel Aviv is gone: \"The city took it away\". Remove it from the map?", "a1b2c3"],
+    long: [1],
+    buttons: [["bookcase:yes:{{2}}", { en: "Yes", he: "כן" }], ["bookcase:no:{{2}}", { en: "No", he: "לא" }]],
+    en: "Hi, it's Dewey from Shelf. A street bookcase needs your decision. {{1}} The details are on your admin page, under Bookcases.",
+    he: "היי, כאן דיואי מ-Shelf. צריך החלטה שלכם על ספריית רחוב. {{1}} הפרטים בדף הניהול, תחת ספריות רחוב.",
+  },
   // The reading reminder someone asked for (sendReadingNudges).
   reading_nudge: {
     version: 1,
