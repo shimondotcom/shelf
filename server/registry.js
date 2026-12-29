@@ -67,7 +67,6 @@ export const handlers = {
   notifyWaitlistNext: lazy(() => import('./functions/notifyWaitlistNext.js')),
   notifyWaitlistPerson: lazy(() => import('./functions/notifyWaitlistPerson.js')),
   placesAutocomplete: lazy(() => import('./functions/placesAutocomplete.js')),
-  publicGroups: lazy(() => import('./functions/publicGroups.js')),
   rateBook: lazy(() => import('./functions/rateBook.js')),
   removeConnection: lazy(() => import('./functions/removeConnection.js')),
   reportBookcase: lazy(() => import('./functions/reportBookcase.js')),

@@ -51,13 +51,6 @@ export default function GroupHeader({ group, isAdmin, onChanged }) {
         <div className="min-w-0 flex-1">
           <h1 className="font-fraunces text-2xl sm:text-3xl font-medium break-words">{group.name}</h1>
           {group.description && <p className="text-muted-foreground text-sm max-w-2xl mt-1">{group.description}</p>}
-          {group.city && (group.city_open || isAdmin) && (
-            <p className="text-muted-foreground text-sm max-w-2xl mt-1">
-              {group.city_open
-                ? t("Public group: anyone around {city} can find it and join.", { city: group.city })
-                : t("This group becomes public in the next 3 days. Then anyone around {city} can find it, join it and see the members' names and books.", { city: group.city })}
-            </p>
-          )}
         </div>
 
         {canInvite && (

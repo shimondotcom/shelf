@@ -1222,21 +1222,7 @@ export const messages = {
   "A link someone already has keeps working until you create a new one.": "别人已有的链接会一直有效，直到你创建新链接。",
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "群组成员可以分享群组的邀请链接，使用链接的人会立即加入。管理员可以设为仅管理员能分享。",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "你将是第一位管理员。其他人可以通过邀请链接加入（成员也可以分享），或由管理员批准加入。",
-  "Public group: anyone around {city} can find it and join.": "公开群组：{city} 一带的人都可以找到并加入。",
-  "This group becomes public in the next 3 days. Then anyone around {city} can find it, join it and see the members' names and books.": "这个群组将在 3 天内公开。届时 {city} 一带的人都可以找到并加入它，还能看到成员的名字和书。",
-  "Public groups": "公开群组",
-  "Open to anyone who lives nearby.": "向住在附近的所有人开放。",
-  "Join group": "加入群组",
-  "Join {name}?": "加入 {name}？",
-  "The members will see your name and the books you lend, and you'll see theirs. You can leave at any time.": "成员会看到你的名字和你可以出借的书，你也能看到他们的。你可以随时退出。",
-  "Could not join the group.": "无法加入群组。",
-  "Who can find this group": "谁能找到这个群组",
-  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books.": "它是私密的：只有受邀的人才能加入。设为公开后，附近的人都可以找到并加入它，还能看到成员的名字和书。",
-  "Make public": "设为公开",
-  "Make private": "设为私密",
-  "Which city?": "哪个城市？",
-  "Groups are private unless one of their admins makes one public. Anyone on Shelf can find a public group, see its name, photo, description and city and how many members and books it has, and join it. Only then do they see the members' names and books. We don't message the members when a group becomes public. The group's page says so, and you can leave at any time.": "群组默认是私密的，除非管理员把它设为公开。Shelf 上的任何人都可以找到公开群组，看到它的名称、照片、简介、城市以及有多少成员和书，并加入。加入后才能看到成员的名字和书。群组变为公开时，我们不会给成员发消息。群组页面上会注明，你可以随时退出。",
-  "Communities you lend within. Books shared with a group are visible to its members.": "可以互相借书的社区。与群组共享的图书对成员可见。",
+  "Private communities you lend within. Books shared with a group are visible to its members.": "可以互相借书的私密社区。与群组共享的图书对成员可见。",
 
   // The homepage video: its subtitles and its button.
   "Ever lent a book to a friend?": "你借过书给朋友吗？",
@@ -1405,11 +1391,6 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
-  "Your group is becoming public": "你的群组即将公开",
-  "In 3 days, anyone around {city} can find and join {group}, and see its members' names and books.": "3 天后，{city} 一带的人都可以找到并加入 {group}，还能看到成员的名字和书。",
-  "More readers, more books: in 3 days, anyone around {city} can find and join {group}. Members see each other's names and books.": "更多读者，更多书：3 天后，{city} 一带的人都可以找到并加入 {group}。成员可以看到彼此的名字和书。",
-  "Which city is the group in?": "群组在哪个城市？",
-  "We couldn't find that city.": "我们找不到这个城市。",
   "Please say where it is.": "请写明它在哪里。",
   "That's a lot for one day, thank you! Please continue tomorrow.": "一天之内已经很多了，谢谢！请明天继续。",
   "You're now a group admin": "你现在是小组管理员",

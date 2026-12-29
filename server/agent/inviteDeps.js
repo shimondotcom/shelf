@@ -4,7 +4,7 @@ import { rejoin } from './leaveGroup.js';
 import { invokeFunction } from '../client.js';
 import { normEmail } from '../shared/groups.js';
 import * as invites from '../shared/invites.js';
-import { cityGroupFor, cityOf, publicGroupCode, publicGroups, setPublic } from '../shared/publicGroups.js';
+import { ownPlace } from '../shared/area.js';
 import { stillWaiting } from '../shared/inviteOnly.js';
 import { bookPageLink } from '../shared/bookPage.js';
 
@@ -49,28 +49,7 @@ export function inviteDeps(db) {
       return off ? { off: true, name: off.group.name } : { notAdmin: true, name: hits[0].group.name };
     },
 
-    cityGroup: (user) => cityGroupFor(db, user),
-    publicGroups: (user) => publicGroups(db, user),
-    publicGroupCode: (id) => publicGroupCode(db, id),
-
-    // The group they name, or the newest one they run.
-    async myGroup(user, name) {
-      const all = await memberships(user);
-      const hits = name ? pick(all, name) : all.filter((m) => m.role === 'admin').sort((a, b) => String(b.joined_at).localeCompare(String(a.joined_at)));
-      if (!hits.length || (name && hits.length > 1)) return null;
-      const [m] = hits;
-      const group = await db.LendingGroup.get(m.group_id);
-      return { id: group.id, name: group.name, admin: m.role === 'admin', city: group.city || null };
-    },
-
-    // The conversation has checked that they're an admin; here it's checked again.
-    async setPublic(user, id, on) {
-      const m = (await memberships(user)).find((x) => x.group_id === id && x.role === 'admin');
-      if (!m) return { error: 'not_admin' };
-      const place = on ? cityOf((await cityGroupFor(db, user)).area) : null;
-      if (on && !place) return { error: 'not_found' };
-      return setPublic({ asServiceRole: { entities: db } }, await db.LendingGroup.get(id), user, place, user.lang);
-    },
+    myPlace: async (user) => ownPlace(await db.Library.filter({ owner_email: { $in: [...new Set([user.email, normEmail(user.email)])] } })),
 
     async startGroup(user, name) {
       try {

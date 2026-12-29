@@ -103,9 +103,7 @@ async function aboutGroups(lang, user, { topic, group_name: named = '', person =
       ...nameLines(lang, others),
       g.admin ? say(lang, "You're an admin, and I tell you when someone joins.") : '',
       say(lang, 'Books in the group: {count}.', { count: g.books }),
-      g.open === 'now' ? say(lang, "It's public: anyone nearby can find and join it.")
-        : g.open === 'soon' ? say(lang, "It's about to be public: soon anyone nearby can find and join it.")
-          : say(lang, "It's private: only people with an invitation can join."),
+      say(lang, "It's private: only people with an invitation can join."),
     ];
   }
   const waiting = invited.length ? say(lang, "You're also invited to: {names}.", { names: invited.join(', ') }) : '';
@@ -114,7 +112,7 @@ async function aboutGroups(lang, user, { topic, group_name: named = '', person =
   return [
     missing,
     sayN(lang, groups.length, "👥 You're in {count} group:", "👥 You're in {count} groups:"),
-    ...groups.slice(0, MOST).map((g) => `• ${g.name} (${[sayN(lang, g.members, '{count} member', '{count} members'), g.admin && say(lang, "you're an admin"), g.open === 'now' && say(lang, 'public')].filter(Boolean).join(', ')})`),
+    ...groups.slice(0, MOST).map((g) => `• ${g.name} (${[sayN(lang, g.members, '{count} member', '{count} members'), g.admin && say(lang, "you're an admin")].filter(Boolean).join(', ')})`),
     groups.length > MOST ? say(lang, 'And {count} more.', { count: groups.length - MOST }) : '',
     waiting,
     topic === 'my_group' ? say(lang, "To see who's in one, ask me with its name.") : '',

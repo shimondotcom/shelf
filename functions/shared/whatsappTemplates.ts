@@ -10,7 +10,6 @@
 //   samples: example values Meta's reviewers see
 //   buttons: [id, label]; the id comes back when it's tapped (server/agent/alerts.js)
 //   long: variables that may be longer than the usual 200 characters
-//   later: not in use yet, so "Send missing ones for approval" leaves it out
 //   sessionOnly: only sent right after a message from the person, so needs no approval
 
 export const TEMPLATES = {
@@ -208,24 +207,6 @@ export const TEMPLATES = {
     hi: "{{1}} ने आपको समूह \"{{2}}\" में जोड़ा है, जहाँ सब एक-दूसरे की किताबें देख सकते हैं।\n\n{{4}}\n\nइसमें नहीं रहना चाहते? छोड़ने के लिए नीचे टैप करें।",
     pt: "{{1}} adicionou você ao grupo \"{{2}}\", onde todos veem os livros uns dos outros.\n\n{{4}}\n\nNão quer participar? Toque abaixo para sair.",
     zh: "{{1}} 把你加入了群组“{{2}}”，成员可以看到彼此的书。\n\n{{4}}\n\n不想加入？点下面的按钮退出。",
-  },
-  // Told to the members when an admin makes their group public (publicGroups.ts). {{2}} is the city.
-  // Members hear that their group is becoming public, more books first (Shimon, December 2026).
-  // Cheerful, so Meta may call it marketing: group_public below goes to whoever that can't reach.
-  // Both are off for now (PUBLIC_GROUP_NOTICE), so this one isn't sent to Meta yet.
-  group_public_books: {
-    version: 1,
-    later: true,
-    samples: ["Tuesday Book Club", "Jerusalem", "Friday, January 1"],
-    en: "Good news: \"{{1}}\" is opening up to readers around {{2}}, so there will be more books to borrow 📚 From {{3}}, anyone nearby can find the group and join. Members see each other's names and books, yours too. Rather not be part of it? Just text me \"leave {{1}}\" any time.",
-    he: "חדשות טובות: הקבוצה \"{{1}}\" נפתחת לקוראים מאזור {{2}}, אז יהיו יותר ספרים לשאול 📚 החל מ{{3}}, כל מי שבסביבה יוכל למצוא את הקבוצה ולהצטרף. חברי הקבוצה רואים את השמות והספרים אחד של השני, גם שלכם. מעדיפים לא להיות בה? כתבו לי \"לצאת מהקבוצה {{1}}\" בכל רגע.",
-  },
-  group_public: {
-    version: 1,
-    samples: ["Tuesday Book Club", "Jerusalem", "membership"],
-    buttons: [["group:leave:{{3}}", { en: "Leave the group", he: "לצאת מהקבוצה" }]],
-    en: "Hi, it's Dewey from Shelf. An admin of your group \"{{1}}\" is making it public. In 3 days, anyone around {{2}} can find and join it, and see the members' names and books, yours too. If you don't want that, tap below to leave.",
-    he: "היי, כאן דיואי מ-Shelf. הקבוצה שלכם \"{{1}}\" הופכת לציבורית, לפי החלטה של מנהל הקבוצה. בעוד 3 ימים כל מי שבאזור {{2}} יוכל למצוא אותה ולהצטרף, ולראות את השמות והספרים של החברים, גם שלכם. אם אתם לא רוצים בכך, לחצו כאן כדי לצאת.",
   },
   // Told to a group's admins (sendGroupJoins). {{1}} is one name or several.
   group_joined: {

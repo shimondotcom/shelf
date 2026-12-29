@@ -133,7 +133,6 @@ async function syncTemplates({ submit = false } = {}) {
   const existing = Object.fromEntries(contents.map((c) => [c.friendly_name, c]));
   const out = [];
   for (const kind of Object.keys(TEMPLATES)) {
-    if (TEMPLATES[kind].later) continue;
     for (const lang of LANGS) {
       const name = templateName(kind, lang);
       const approval = existing[name]?.approval_requests;

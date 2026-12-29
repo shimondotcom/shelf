@@ -1222,21 +1222,7 @@ export const messages = {
   "A link someone already has keeps working until you create a new one.": "Ein Link, den jemand schon hat, funktioniert weiter, bis du einen neuen erstellst.",
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "Mitglieder einer Gruppe können ihren Einladungslink teilen, und wer ihn nutzt, ist sofort in der Gruppe. Ein Admin kann das auf Admins beschränken.",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "Du bist der erste Admin der Gruppe. Man kommt mit einem Einladungslink dazu, den auch Mitglieder teilen können, oder mit der Zustimmung eines Admins.",
-  "Public group: anyone around {city} can find it and join.": "Öffentliche Gruppe: Alle rund um {city} können sie finden und mitmachen.",
-  "This group becomes public in the next 3 days. Then anyone around {city} can find it, join it and see the members' names and books.": "Diese Gruppe wird in den nächsten 3 Tagen öffentlich. Dann können alle rund um {city} sie finden, mitmachen und die Namen und Bücher der Mitglieder sehen.",
-  "Public groups": "Öffentliche Gruppen",
-  "Open to anyone who lives nearby.": "Offen für alle, die in der Nähe wohnen.",
-  "Join group": "Gruppe beitreten",
-  "Join {name}?": "{name} beitreten?",
-  "The members will see your name and the books you lend, and you'll see theirs. You can leave at any time.": "Die Mitglieder sehen deinen Namen und die Bücher, die du verleihst, und du siehst ihre. Du kannst jederzeit austreten.",
-  "Could not join the group.": "Der Beitritt hat nicht geklappt.",
-  "Who can find this group": "Wer diese Gruppe finden kann",
-  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books.": "Sie ist privat: Nur wer eingeladen ist, kann mitmachen. Wenn du sie öffentlich machst, können alle in der Nähe sie finden, mitmachen und die Namen und Bücher der Mitglieder sehen.",
-  "Make public": "Öffentlich machen",
-  "Make private": "Privat machen",
-  "Which city?": "In welcher Stadt?",
-  "Groups are private unless one of their admins makes one public. Anyone on Shelf can find a public group, see its name, photo, description and city and how many members and books it has, and join it. Only then do they see the members' names and books. We don't message the members when a group becomes public. The group's page says so, and you can leave at any time.": "Gruppen sind privat, solange kein Admin sie öffentlich macht. Alle auf Shelf können eine öffentliche Gruppe finden, ihren Namen, ihr Foto, ihre Beschreibung, ihre Stadt und die Zahl der Mitglieder und Bücher sehen und mitmachen. Erst dann sehen sie die Namen und Bücher der Mitglieder. Wir schreiben den Mitgliedern nicht, wenn eine Gruppe öffentlich wird. Es steht auf der Seite der Gruppe, und du kannst jederzeit austreten.",
-  "Communities you lend within. Books shared with a group are visible to its members.": "Gemeinschaften, in denen ihr euch Bücher leiht. Die Bücher einer Gruppe sehen nur ihre Mitglieder.",
+  "Private communities you lend within. Books shared with a group are visible to its members.": "Private Gemeinschaften, in denen ihr euch Bücher leiht. Die Bücher einer Gruppe sehen nur ihre Mitglieder.",
 
   // The homepage video: its subtitles and its button.
   "Ever lent a book to a friend?": "Schon mal einem Freund ein Buch geliehen?",
@@ -1405,11 +1391,6 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
-  "Your group is becoming public": "Deine Gruppe wird öffentlich",
-  "In 3 days, anyone around {city} can find and join {group}, and see its members' names and books.": "In 3 Tagen können alle rund um {city} {group} finden, mitmachen und die Namen und Bücher der Mitglieder sehen.",
-  "More readers, more books: in 3 days, anyone around {city} can find and join {group}. Members see each other's names and books.": "Mehr Leser, mehr Bücher: In 3 Tagen können alle rund um {city} {group} finden und mitmachen. Mitglieder sehen gegenseitig ihre Namen und Bücher.",
-  "Which city is the group in?": "In welcher Stadt ist die Gruppe?",
-  "We couldn't find that city.": "Diese Stadt haben wir nicht gefunden.",
   "Please say where it is.": "Bitte gib an, wo es ist.",
   "That's a lot for one day, thank you! Please continue tomorrow.": "Das ist viel für einen Tag, danke! Bitte mach morgen weiter.",
   "You're now a group admin": "Du bist jetzt Gruppen-Admin",

@@ -1452,21 +1452,7 @@ export const messages = {
   "A link someone already has keeps working until you create a new one.": "קישור שכבר נמצא אצל מישהו ימשיך לעבוד עד שתיצרו קישור חדש.",
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "חברי קבוצה יכולים לשתף את קישור ההזמנה שלה, ומי שמשתמשים בו נכנסים לקבוצה מיד. מנהלי הקבוצה יכולים להגביל את זה למנהלים בלבד.",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "אתם תהיו המנהלים הראשונים. מצטרפים עם קישור הזמנה, שגם חברי הקבוצה יכולים לשתף, או באישור של מנהל/ת.",
-  "Public group: anyone around {city} can find it and join.": "קבוצה ציבורית: כל מי שבאזור {city} יכול למצוא אותה ולהצטרף.",
-  "This group becomes public in the next 3 days. Then anyone around {city} can find it, join it and see the members' names and books.": "הקבוצה הופכת לציבורית ב-3 הימים הקרובים. אז כל מי שבאזור {city} יוכל למצוא אותה, להצטרף ולראות את השמות והספרים של החברים.",
-  "Public groups": "קבוצות ציבוריות",
-  "Open to anyone who lives nearby.": "פתוחות לכל מי שגר בסביבה.",
-  "Join group": "הצטרפות לקבוצה",
-  "Join {name}?": "להצטרף ל{name}?",
-  "The members will see your name and the books you lend, and you'll see theirs. You can leave at any time.": "חברי הקבוצה יראו את השם שלכם ואת הספרים שאתם משאילים, ואתם תראו את שלהם. אפשר לצאת בכל רגע.",
-  "Could not join the group.": "לא הצלחנו לצרף אתכם לקבוצה.",
-  "Who can find this group": "מי יכול למצוא את הקבוצה",
-  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books.": "היא פרטית: רק מי שקיבל הזמנה יכול להצטרף. אם תהפכו אותה לציבורית, כל מי שבסביבה יוכל למצוא אותה, להצטרף ולראות את השמות והספרים של החברים.",
-  "Make public": "להפוך לציבורית",
-  "Make private": "להפוך לפרטית",
-  "Which city?": "באיזו עיר?",
-  "Groups are private unless one of their admins makes one public. Anyone on Shelf can find a public group, see its name, photo, description and city and how many members and books it has, and join it. Only then do they see the members' names and books. We don't message the members when a group becomes public. The group's page says so, and you can leave at any time.": "קבוצות הן פרטיות, אלא אם אחד המנהלים הופך קבוצה לציבורית. כל אחד ב-Shelf יכול למצוא קבוצה ציבורית, לראות את השם, התמונה, התיאור והעיר שלה וכמה חברים וספרים יש בה, ולהצטרף אליה. רק אז רואים את השמות והספרים של החברים. איננו שולחים הודעה לחברים כשקבוצה הופכת לציבורית. זה כתוב בדף הקבוצה, ואפשר לצאת ממנה בכל רגע.",
-  "Communities you lend within. Books shared with a group are visible to its members.": "קהילות שמשאילים בתוכן. ספרים שמשותפים עם קבוצה גלויים לחבריה.",
+  "Private communities you lend within. Books shared with a group are visible to its members.": "קהילות פרטיות שמשאילים בתוכן. ספרים שמשותפים עם קבוצה גלויים לחבריה.",
 
   // The homepage video: its subtitles and its button.
   "Ever lent a book to a friend?": "השאלתם פעם ספר לחבר?",
@@ -1670,11 +1656,6 @@ export const messages = {
 // Order matters: put a longer sentence before a shorter one that starts the same way.
 // {due} is a date and is reformatted.
 export const serverMessages = {
-  "Your group is becoming public": "הקבוצה שלכם הופכת לציבורית",
-  "In 3 days, anyone around {city} can find and join {group}, and see its members' names and books.": "בעוד 3 ימים כל מי שבאזור {city} יוכל למצוא את {group} ולהצטרף, ולראות את השמות והספרים של החברים.",
-  "More readers, more books: in 3 days, anyone around {city} can find and join {group}. Members see each other's names and books.": "יותר קוראים, יותר ספרים: בעוד 3 ימים כל מי שבאזור {city} יוכל למצוא את {group} ולהצטרף. חברי הקבוצה רואים את השמות והספרים אחד של השני.",
-  "Which city is the group in?": "באיזו עיר הקבוצה?",
-  "We couldn't find that city.": "לא מצאנו את העיר הזאת.",
   "Please say where it is.": "צריך לכתוב איפה היא.",
   "That's a lot for one day, thank you! Please continue tomorrow.": "זה המון ליום אחד, תודה! אפשר להמשיך מחר.",
   "You're now a group admin": "מעכשיו הקבוצה בניהולכם",

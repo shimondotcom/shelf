@@ -5,7 +5,6 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import GroupShell from "@/components/groups/GroupShell";
 import GroupCard from "@/components/groups/GroupCard";
-import PublicGroups from "@/components/groups/PublicGroups";
 import CreateGroupModal from "@/components/groups/CreateGroupModal";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { t } from "@/i18n";
@@ -43,7 +42,7 @@ export default function Groups() {
         <div>
           <h1 className="font-fraunces text-2xl sm:text-3xl font-medium mb-1">{t("Lending groups")}</h1>
           <p className="text-muted-foreground text-sm max-w-lg">
-            {t("Communities you lend within. Books shared with a group are visible to its members.")}
+            {t("Private communities you lend within. Books shared with a group are visible to its members.")}
           </p>
         </div>
         <Button className="gap-1.5 shrink-0" onClick={() => setShowCreate(true)}>
@@ -123,8 +122,6 @@ export default function Groups() {
               ))}
             </div>
           )}
-
-          <PublicGroups />
         </div>
       )}
 

@@ -156,7 +156,7 @@ export async function sendGroupInviteEmail(api, { to, groupName, inviterName, in
   return sendGroupEmail(apiKey, to, subjectLine(t("You're invited to join {groupName} on Shelf", { groupName })), html);
 }
 
-export async function sendGroupEmail(apiKey, to, subject, html) {
+async function sendGroupEmail(apiKey, to, subject, html) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
