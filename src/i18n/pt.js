@@ -6,7 +6,7 @@ export const messages = {
   "Street bookcases": "Estantes de rua",
   "Street bookcase": "Estante de rua",
   "Map of street bookcases": "Mapa dos estantes de rua",
-  "Take a book, leave a book. Free for everyone, all over Israel.": "Leve um livro, deixe um livro. Grátis para todos, em todo Israel.",
+  "Take a book, leave a book. Free for everyone.": "Leve um livro, deixe um livro. Grátis para todos.",
   "City or street": "Cidade ou rua",
   "Directions": "Como chegar",
   "Website": "Site",

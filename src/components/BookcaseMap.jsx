@@ -20,6 +20,13 @@ function boundsOf(places) {
   return [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]];
 }
 
+// What the map opens on: Israel for people there, now that anyone can add a bookshelf elsewhere.
+const inIsrael = (b) => b.lat > 29.4 && b.lat < 33.4 && b.lng > 34.2 && b.lng < 35.9;
+function opening(places) {
+  const near = /Jerusalem|Tel_Aviv/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? places.filter(inIsrael) : [];
+  return boundsOf(near.length ? near : places);
+}
+
 // A small open book for the pins.
 const BOOK = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>')}`;
 
@@ -93,7 +100,7 @@ export default function BookcaseMap({ shown, picked, me, onPick, onFail, classNa
           style: "mapbox://styles/mapbox/standard",
           config: { basemap: { theme: "faded", lightPreset: light(latest.current.theme), show3dObjects: false } },
           language: lang === "zh" ? "zh-Hans" : lang,
-          ...(picked ? { center: [picked.lng, picked.lat], zoom: 15 } : { bounds: boundsOf(shown), fitBoundsOptions: { padding: 40 } }),
+          ...(picked ? { center: [picked.lng, picked.lat], zoom: 15 } : { bounds: opening(shown), fitBoundsOptions: { padding: 40 } }),
           maxZoom: 18,
           dragRotate: false,
           pitchWithRotate: false,

@@ -3,14 +3,16 @@ import Logo from "@/components/brand/Logo";
 import LanguageToggle from "@/components/LanguageToggle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
+import { cn } from "@/lib/utils";
 import { signIn } from "@/lib/signIn";
 import { t } from "@/i18n";
 
-// The top of the pages that explain Shelf to someone new: the homepage and /how.
-export default function LandingHeader() {
+// The top of the pages for someone new: the homepage, /how and the map of bookcases, which is
+// `wide` because the map goes from side to side.
+export default function LandingHeader({ wide = false }) {
   const { isAuthenticated } = useAuth();
   return (
-    <header className="w-full max-w-6xl mx-auto safe-x h-16 md:h-20 shrink-0 flex items-center justify-between gap-4">
+    <header className={cn("w-full mx-auto safe-x h-16 shrink-0 flex items-center justify-between gap-4", !wide && "max-w-6xl md:h-20")}>
       <Logo />
       <div className="flex items-center gap-1">
         <LanguageToggle />
