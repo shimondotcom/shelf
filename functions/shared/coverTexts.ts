@@ -38,5 +38,9 @@ export function isTime(user, books, contact, places, now = new Date()) {
   const added = (ms) => books.some((b) => !before(b.created_date, ms, now));
   if (added(SETTLED) || !before(contact.last_inbound_at, asking(user.agent_state || {}) ? ANSWERING : SETTLED, now)) return false;
   if (!added(NEW) && !before(user.covers_texted, APART, now)) return false;
-  return added(JUST_NOW) ? !isShabbat(places, now) : canSendNow(places, now);
+  if (added(JUST_NOW)) return !isShabbat(places, now);
+  // canSendNow goes by the sun and starts at 7, which was 6:40 for the first person who got this. An
+  // hour later is better, unless they may be in several places and that leaves hardly any time.
+  const sure = new Set(places.map(String)).size === 1;
+  return canSendNow(places, now) && (!sure || canSendNow(places, new Date(now.getTime() - HOUR)));
 }

@@ -95,6 +95,7 @@ test('not at night, on Shabbat, while they are adding books or talking, or after
   book('1', a);
   assert.equal(await run(new Date('2026-12-30T00:30:00Z')), 0); // night
   assert.equal(await run(new Date('2027-01-02T10:00:00Z')), 0); // Shabbat
+  assert.equal(await run(new Date('2026-12-30T04:45:00Z')), 0); // 6:45 in the morning
   tables.books[0].created_date = ago(0.05);
   assert.equal(await run(), 0);
   tables.books[0].created_date = ago(5);
