@@ -1,7 +1,8 @@
 // Street bookcases, in the chat. The page of a book sticker (src/pages/StickerPage.jsx) types a
 // message with the sticker's code in it ("… #7K3M9QX"). From there he tells people the nearest
 // bookcases, and hears "I took it" and "I left it". "Where's the nearest street bookcase?" works
-// without a sticker too.
+// without a sticker too, and so does a location sent on its own (Shimon, December 2026), unless he
+// had just asked for their neighborhood or town (near.js).
 //
 // A location shared for this isn't kept, unlike the one for near.js, and what they typed isn't
 // recorded, because it can be a street.
@@ -27,6 +28,7 @@ const APP_URL = process.env.APP_URL || 'https://shelf.is';
 const DAY = 24 * 60 * 60 * 1000;
 const KEEP = 60 * DAY; // the time to read a book
 const SHOWN = 3;
+const FAR = 50000; // metres, as on the map's page
 const PUT = 60 * 60 * 1000; // how long a new sticker waits for the photo of its book
 const SAME_PLACE = 30 * 60 * 1000; // someone doing several books at one bookcase says where once
 
@@ -126,7 +128,8 @@ export async function handleStreet(user, answer, deps, state, now, { isNew = fal
       ? done('street', [say(lang, 'Which one? Reply with a number.'), ...listOf(some, lang)], { ask: 'where', last: true, options: some.map((b) => b.id) })
       : done('street', say(lang, "I couldn't find a bookcase there. Share your location, or type another street or town. The map has them all: {url}", { url: mapUrl() }), { ask: 'where', last: true });
   }
-  const some = found.slice(0, SHOWN);
+  const some = found.filter((b) => !near || b.meters <= FAR).slice(0, SHOWN);
+  if (near && !some.length) return done('street_near', say(lang, 'There are no bookshelves near you on the map yet. Add the first one! {url}', { url: mapUrl() }));
   return some.length
     ? done('street_near', [say(lang, near ? '📍 The nearest street bookcases:' : '📍 Street bookcases there:'), ...listOf(some, lang), '', say(lang, 'All of them on a map: {url}', { url: mapUrl() })])
     : done('street_near', say(lang, "I couldn't find a bookcase there. Share your location, or type another street or town. The map has them all: {url}", { url: mapUrl() }), { ask: 'near', last: true });

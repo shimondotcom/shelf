@@ -989,7 +989,9 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // Joining by invite link, browsing, inviting and groups (invite.js).
   let command = !images.length && !deposit && !onTask && !onReading && deps.joinByCode ? readCommand(said, state) : null;
   let doing = null; // () => what they asked for in their own words
-  if (areaSaid) doing = () => handleArea(user, areaSaid, deps, state, areaAsk);
+  // A location nobody asked for is the quickest way to ask for the nearest street bookcase.
+  if (location && areaSaid && !areaAsk && deps.street) doing = () => handleStreet(user, location, deps, state, now(deps));
+  else if (areaSaid) doing = () => handleArea(user, areaSaid, deps, state, areaAsk);
   else if (isbnSaid) doing = () => handleIsbn(user, isbnSaid, deps, state, lastRead);
   else if (isbnTitle) doing = () => nameIsbn(user, written, isbnAsk, deps, state);
   if (forget) doing = () => answerForget(user, forget, deps, state);

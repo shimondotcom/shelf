@@ -676,6 +676,7 @@ export const HE = {
   "Which bookcase? Share your location here, or type the street and the town.": "באיזו ספריית רחוב? שתפו כאן מיקום, או כתבו את הרחוב והעיר.",
   "Share your location here and I'll tell you the nearest street bookcases. I don't keep it.": "שתפו כאן מיקום ואגיד לכם איפה ספריות הרחוב הקרובות. אני לא שומר אותו.",
   "Which one? Reply with a number.": "איזו מהן? ענו עם מספר.",
+  "There are no bookshelves near you on the map yet. Add the first one! {url}": "עדיין אין במפה ספריות רחוב לידכם. הוסיפו את הראשונה! {url}",
   "I couldn't find a bookcase there. Share your location, or type another street or town. The map has them all: {url}": "לא מצאתי שם ספריית רחוב. שתפו מיקום, או כתבו רחוב או עיר אחרים. כולן מופיעות במפה: {url}",
   "📍 The nearest street bookcases:": "📍 ספריות הרחוב הקרובות:",
   "📍 Street bookcases there:": "📍 ספריות רחוב שם:",

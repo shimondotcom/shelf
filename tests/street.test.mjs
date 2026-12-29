@@ -96,6 +96,13 @@ test('the nearest bookcases, when they share where they are', async () => {
   assert.equal(c.did.length, 0);
 });
 
+test('a location on its own gets the nearest bookcases, and is never saved', async () => {
+  const c = chat();
+  assert.match(await c.send('', { location: { lat: 32.073, lng: 34.774 } }), /The nearest street bookcases:\n1\. Meir Garden/);
+  assert.match(await c.send('', { location: { lat: 40.73, lng: -73.99 } }), /no bookshelves near you on the map yet/);
+  assert.doesNotMatch(JSON.stringify([c.state(), c.recorded]), /32\.07|40\.73/);
+});
+
 test('a title after the sticker is a book they want', async () => {
   const c = chat();
   await c.send('Hi #7K3M9QX');
