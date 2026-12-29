@@ -10,6 +10,7 @@
 //   samples: example values Meta's reviewers see
 //   buttons: [id, label]; the id comes back when it's tapped (server/agent/alerts.js)
 //   long: variables that may be longer than the usual 200 characters
+//   later: not in use yet, so "Send missing ones for approval" leaves it out
 //   sessionOnly: only sent right after a message from the person, so needs no approval
 
 export const TEMPLATES = {
@@ -211,8 +212,10 @@ export const TEMPLATES = {
   // Told to the members when an admin makes their group public (publicGroups.ts). {{2}} is the city.
   // Members hear that their group is becoming public, more books first (Shimon, December 2026).
   // Cheerful, so Meta may call it marketing: group_public below goes to whoever that can't reach.
+  // Both are off for now (PUBLIC_GROUP_NOTICE), so this one isn't sent to Meta yet.
   group_public_books: {
     version: 1,
+    later: true,
     samples: ["Tuesday Book Club", "Jerusalem", "Friday, January 1"],
     en: "Good news: \"{{1}}\" is opening up to readers around {{2}}, so there will be more books to borrow 📚 From {{3}}, anyone nearby can find the group and join. Members see each other's names and books, yours too. Rather not be part of it? Just text me \"leave {{1}}\" any time.",
     he: "חדשות טובות: הקבוצה \"{{1}}\" נפתחת לקוראים מאזור {{2}}, אז יהיו יותר ספרים לשאול 📚 החל מ{{3}}, כל מי שבסביבה יוכל למצוא את הקבוצה ולהצטרף. חברי הקבוצה רואים את השמות והספרים אחד של השני, גם שלכם. מעדיפים לא להיות בה? כתבו לי \"לצאת מהקבוצה {{1}}\" בכל רגע.",

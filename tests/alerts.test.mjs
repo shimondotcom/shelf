@@ -90,6 +90,7 @@ test('an alert goes out once, as a template, in the person\'s language', async (
 
 test('members hear a group is becoming public in the plain words when the cheerful ones can\'t reach them', async () => {
   const kinds = [];
+  process.env.PUBLIC_GROUP_NOTICE = 'true'; // off for now
   for (const approval_requests of [{ status: 'approved' }, { status: 'approved', category: 'MARKETING' }, { status: 'pending' }]) {
     contents = everyTemplate.map((c) => (c.friendly_name.startsWith('shelf_group_public_books') ? { ...c, approval_requests } : c));
     await syncTemplates({ submit: true }); calls = []; // forgets the list it remembered
@@ -101,6 +102,7 @@ test('members hear a group is becoming public in the plain words when the cheerf
     await setPublic(apiFor(e), { ...group, city: null }, { email: 'admin@example.com' }, 'Jerusalem', 'en');
     kinds.push(calls.filter((c) => c.url.includes('/Messages.json')).map((c) => new URLSearchParams(c.body).get('ContentSid')));
   }
+  delete process.env.PUBLIC_GROUP_NOTICE;
   assert.deepEqual(kinds, [['HX_group_public_books_en'], ['HX_group_public_en'], ['HX_group_public_en']]);
 });
 
@@ -200,7 +202,8 @@ test('submitting templates creates and submits only what is missing', async () =
   contents = everyTemplate.slice(1).map((c) => ({ ...c, approval_requests: { status: 'approved' } }));
   calls = [];
   const rows = await syncTemplates({ submit: true });
-  assert.equal(rows.length, everyTemplate.length);
+  assert.equal(rows.length, everyTemplate.length - LANGS.length * Object.values(TEMPLATES).filter((d) => d.later).length);
+  assert.ok(!rows.some((r) => r.name.startsWith('shelf_group_public_books'))); // not in use yet
   assert.equal(calls.filter((c) => c.method === 'POST').length, 2); // create + submit
   assert.equal(rows[0].status, 'received');
   assert.equal(rows.find((r) => r.name.includes('handover')).status, 'no approval needed');

@@ -109,13 +109,13 @@ export async function changePublic(user, { name = '', on }, deps, before) {
   if (!area) return askArea(lang, state, 'open', { name: group.name });
   return only([
     say(lang, "Make {name} public? Anyone around {city} can then find it, join it and see the members' names and books.", { name: group.name, city }),
-    group.others ? say(lang, "I'll tell the members first, and open it 3 days later, so anyone who doesn't want that can leave.") : '',
+    group.others ? say(lang, "It opens 3 days later.") : '',
     say(lang, 'Reply yes or no.'),
   ].filter(Boolean).join(' '), { ...state, city_ask: { open: { id: group.id, name: group.name } } });
 }
 
-const opened = (lang, { city, told }, name) => (told
-  ? say(lang, "✓ I'm telling the members, and in 3 days {name} opens to anyone around {city}.", { name, city: city.name })
+const opened = (lang, { city, waits }, name) => (waits
+  ? say(lang, "✓ In 3 days {name} opens to anyone around {city}.", { name, city: city.name })
   : say(lang, "✓ {name} is public. I'll offer it to people around {city} who are looking for readers.", { name, city: city.name }));
 
 export async function answerCity(user, answer, ask, deps, state) {

@@ -8,6 +8,7 @@ import { alertDate, alsoEmail, channelNote, sendAlert } from "./whatsappAlerts.j
 const AROUND = 2e4;
 const DAY = 24 * 60 * 60 * 1e3;
 const NOTICE = 3 * DAY;
+const tellsMembers = () => Deno.env.get("PUBLIC_GROUP_NOTICE") === "true";
 const TOLD = 30 * DAY;
 const MOST = 50;
 const APP_URL = () => (Deno.env.get("APP_URL") || "https://shelf.is").replace(/\/+$/, "");
@@ -88,18 +89,18 @@ async function setPublic(api, group, admin, place, lang = "en", now = Date.now()
   if (group.city) {
     const city2 = { ...group.city, name, lat: at.lat, lng: at.lng };
     await entities.LendingGroup.update(group.id, { city: city2 });
-    return { city: city2, told: 0 };
+    return { city: city2, waits: !isOpen({ ...group, city: city2 }, now) };
   }
   const others = (await entities.GroupMembership.filter({ group_id: group.id, status: "active" })).filter((m) => normEmail(m.user_email) !== normEmail(admin.email));
   const from = new Date(others.length ? now + NOTICE : now).toISOString();
   const city = { name, lat: at.lat, lng: at.lng, from };
   await entities.LendingGroup.update(group.id, { city });
-  for (const m of others) {
+  for (const m of tellsMembers() ? others : []) {
     if (m.public_told && now - new Date(m.public_told).getTime() < TOLD) continue;
     await tellPublic(api, m, { ...group, city }).catch((e) => console.error("group_public", e?.message));
     await entities.GroupMembership.update(m.id, { public_told: new Date(now).toISOString() });
   }
-  return { city, told: others.length };
+  return { city, waits: others.length > 0 };
 }
 async function tellPublic(api, membership, group) {
   const to = membership.user_email;

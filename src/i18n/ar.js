@@ -1225,11 +1225,11 @@ export const messages = {
   "The members will see your name and the books you lend, and you'll see theirs. You can leave at any time.": "سيرى الأعضاء اسمك والكتب التي تعيرها، وسترى أسماءهم وكتبهم. يمكنك المغادرة في أي وقت.",
   "Could not join the group.": "تعذر الانضمام إلى المجموعة.",
   "Who can find this group": "من يمكنه العثور على هذه المجموعة",
-  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books. Current members are told first, and it opens 3 days later.": "إنها خاصة: لا ينضم إليها إلا من تلقى دعوة. إذا جعلتها عامة، يمكن لكل من يسكن بالقرب العثور عليها والانضمام ورؤية أسماء الأعضاء وكتبهم. نخبر الأعضاء الحاليين أولًا، وتُفتح بعد 3 أيام.",
+  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books. It opens 3 days later if it already has members.": "إنها خاصة: لا ينضم إليها إلا من تلقى دعوة. إذا جعلتها عامة، يمكن لكل من يسكن بالقرب العثور عليها والانضمام ورؤية أسماء الأعضاء وكتبهم. إذا كان فيها أعضاء، تُفتح بعد 3 أيام.",
   "Make public": "جعلها عامة",
   "Make private": "جعلها خاصة",
   "Which city?": "في أي مدينة؟",
-  "Groups are private unless one of their admins makes one public. Anyone on Shelf can find a public group, see its name, photo, description and city and how many members and books it has, and join it. Only then do they see the members' names and books. People who are already in a group are told 3 days before it opens, so they can leave.": "المجموعات خاصة ما لم يجعلها أحد مشرفيها عامة. يمكن لأي شخص على Shelf العثور على مجموعة عامة ورؤية اسمها وصورتها ووصفها ومدينتها وعدد أعضائها وكتبها والانضمام إليها. وعندها فقط يرى أسماء الأعضاء وكتبهم. نخبر من هم في المجموعة قبل 3 أيام من فتحها ليتمكنوا من المغادرة.",
+  "Groups are private unless one of their admins makes one public. Anyone on Shelf can find a public group, see its name, photo, description and city and how many members and books it has, and join it. Only then do they see the members' names and books. We don't message the members when a group becomes public. The group's page says so, and you can leave at any time.": "المجموعات خاصة ما لم يجعلها أحد مشرفيها عامة. يمكن لأي شخص على Shelf العثور على مجموعة عامة ورؤية اسمها وصورتها ووصفها ومدينتها وعدد أعضائها وكتبها والانضمام إليها. وعندها فقط يرى أسماء الأعضاء وكتبهم. لا نرسل رسالة إلى الأعضاء عندما تصبح المجموعة عامة. صفحة المجموعة توضح ذلك، ويمكنك المغادرة في أي وقت.",
   "Communities you lend within. Books shared with a group are visible to its members.": "مجتمعات تتبادل الكتب داخلها. الكتب المشتركة مع المجموعة ظاهرة لأعضائها.",
 
   // The homepage video: its subtitles and its button.

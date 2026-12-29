@@ -20,7 +20,7 @@ var stdin_default = (async (req) => {
       if (city !== null && !place) return Response.json({ error: "Which city is the group in?" }, { status: 400 });
       const r = await setPublic(api, await api.asServiceRole.entities.LendingGroup.get(group_id), user, place, userLang(user));
       if (r.error) return Response.json({ error: "We couldn't find that city." }, { status: 404 });
-      return Response.json({ city: r.city?.name || "", told: r.told || 0 });
+      return Response.json({ city: r.city?.name || "" });
     }
     const patch = {};
     if (typeof name === "string" && name.trim()) patch.name = name.trim();
