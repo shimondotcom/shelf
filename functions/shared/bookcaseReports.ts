@@ -41,6 +41,7 @@ export function judge(look, meters) {
   if (look.bookcase !== "yes") return { status: "waiting", why: "unsure" };
   if (look.copied) return { status: "waiting", why: "copied" };
   if (look.words_ok === false) return { status: "waiting", why: "words" };
+  if (look.same === "no") return { status: "waiting", why: "another" };
   if (look.same === "yes" || (meters !== null && meters <= CLOSE)) return { status: "approved", why: "" };
   return { status: "waiting", why: meters === null ? "no_location" : "far" };
 }

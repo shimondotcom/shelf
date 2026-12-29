@@ -42,7 +42,7 @@ test('the AI decides what is clear, and leaves the rest to an admin', () => {
   for (const [look, meters, status, why] of [
     [{ bookcase: 'no' }, 0, 'declined', 'not_bookcase'], [{ clear: false }, 0, 'declined', 'unclear'], [{ faces_left: true }, 0, 'waiting', 'faces'], [{ family_friendly: false }, 0, 'declined', 'unsuitable'],
     [{ bookcase: 'unsure' }, 0, 'waiting', 'unsure'], [{ copied: true }, 0, 'waiting', 'copied'], [{ words_ok: false }, 0, 'waiting', 'words'],
-    [{}, null, 'waiting', 'no_location'], [{}, 5000, 'waiting', 'far'],
+    [{ same: 'no' }, 10, 'waiting', 'another'], [{}, null, 'waiting', 'no_location'], [{}, 5000, 'waiting', 'far'],
   ]) assert.deepEqual(judge({ ...FINE, ...look }, meters), { status, why });
   assert.equal(judge(null, 0).status, 'waiting');
   assert.equal(judge({ ...FINE, same: 'yes' }, null).status, 'approved'); // a sign or the earlier photo confirms it

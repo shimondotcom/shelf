@@ -55,6 +55,7 @@ export const messages = {
   "Doesn't look like a photo taken on the spot": "לא נראה כמו תמונה שצולמה במקום",
   "What they typed doesn't look like a place": "מה שנכתב לא נראה כמו מקום",
   "Nobody knows where the photo was taken": "לא ידוע איפה התמונה צולמה",
+  "Looks like a different bookcase": "נראית כמו ספרייה אחרת",
   "The photo was taken somewhere else": "התמונה צולמה במקום אחר",
   "No photo": "אין תמונה",
   "A face may not be blurred": "ייתכן שיש פנים שלא טושטשו",

@@ -11,7 +11,7 @@ const WHAT = { photo: t("A photo"), new: t("A new bookshelf"), gone: t("A report
 const REASON = { gone: t("It's gone"), wrong_place: t("It's in the wrong place on the map"), not_public: t("It isn't open to everyone"), other: t("Something else") };
 const RESULT = {
   no_answer: t("The AI couldn't look at it"), unsure: t("Not sure it's a street bookcase"), copied: t("Doesn't look like a photo taken on the spot"), words: t("What they typed doesn't look like a place"),
-  no_location: t("Nobody knows where the photo was taken"), far: t("The photo was taken somewhere else"), no_photo: t("No photo"), faces: t("A face may not be blurred"),
+  no_location: t("Nobody knows where the photo was taken"), far: t("The photo was taken somewhere else"), another: t("Looks like a different bookcase"), no_photo: t("No photo"), faces: t("A face may not be blurred"),
   not_bookcase: t("Not a street bookcase"), unclear: t("Too blurry or dark"), unsuitable: t("Not suitable for all ages, so the photo wasn't kept"),
 };
 const ADVICE = { remove: t("The AI would remove it"), keep: t("The AI would keep it"), unsure: t("The AI can't tell") };

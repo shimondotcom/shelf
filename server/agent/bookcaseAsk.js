@@ -16,7 +16,7 @@ const WORDS = {
     add: 'Put it on the map?',
     why: {
       no_answer: "I couldn't look at the photo.", unsure: "I can't tell whether it shows a street bookcase.", copied: "It doesn't look like a photo taken on the spot.",
-      words: "What they typed doesn't look like a place.", no_location: "I don't know where the photo was taken.", far: 'The photo was taken somewhere else.', no_photo: 'There is no photo.', faces: 'I blurred the faces in the photo, but I may have missed one.',
+      words: "What they typed doesn't look like a place.", no_location: "I don't know where the photo was taken.", far: 'The photo was taken somewhere else.', another: 'It looks like a different bookcase.', no_photo: 'There is no photo.', faces: 'I blurred the faces in the photo, but I may have missed one.',
     },
     done: { approved: { gone: '✓ It\'s off the map.', photo: '✓ The photo is on the map.', new: '✓ It\'s on the map.' }, declined: 'OK, I left the map as it was.' },
     already: 'That one is already decided. You can change it on the admin page.',
@@ -34,7 +34,7 @@ const WORDS = {
     add: 'להוסיף אותה למפה?',
     why: {
       no_answer: 'לא הצלחתי לבדוק את התמונה.', unsure: 'אני לא בטוח שרואים בה ספריית רחוב.', copied: 'זה לא נראה כמו תמונה שצולמה במקום.',
-      words: 'מה שנכתב לא נראה כמו מקום.', no_location: 'אני לא יודע איפה התמונה צולמה.', far: 'התמונה צולמה במקום אחר.', no_photo: 'אין תמונה.', faces: 'טשטשתי את הפנים בתמונה, אבל אולי פספסתי מישהו.',
+      words: 'מה שנכתב לא נראה כמו מקום.', no_location: 'אני לא יודע איפה התמונה צולמה.', far: 'התמונה צולמה במקום אחר.', another: 'זאת נראית ספרייה אחרת.', no_photo: 'אין תמונה.', faces: 'טשטשתי את הפנים בתמונה, אבל אולי פספסתי מישהו.',
     },
     done: { approved: { gone: '✓ היא ירדה מהמפה.', photo: '✓ התמונה במפה.', new: '✓ היא במפה.' }, declined: 'בסדר, השארתי את המפה כמו שהיא.' },
     already: 'כבר יש החלטה על זה. אפשר לשנות אותה בדף הניהול.',
