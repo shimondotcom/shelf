@@ -3,7 +3,8 @@ import { askFix } from '../server/agent/bookFix.js';
 import { alertContact, sendAlert } from "./shared/whatsappAlerts.ts";
 
 // Every five minutes: a message written by hand to someone whose books Dewey got wrong
-// (users.extra.book_fix, server/agent/bookFix.js), once. It says what is and isn't on their shelf,
+// (users.extra.book_fix, server/agent/bookFix.js), or something else he owed them (`text` alone, with
+// no books in it), once. It says what is and isn't on their shelf,
 // so it only goes out when nothing there has changed since it was written. Only within the 24
 // hours after their last message.
 Deno.serve(async (req) => {
@@ -18,7 +19,7 @@ Deno.serve(async (req) => {
         const contact = await alertContact(api, user.email);
         const wrote = new Date(contact?.last_inbound_at || 0).getTime();
         const books = await entities.Book.filter({ owner_email: user.email });
-        const changed = wrote > new Date(fix.checked).getTime() || !books.some((b) => b.id === fix.remove.id) || books.some((b) => new Date(b.created_date) > new Date(fix.checked));
+        const changed = wrote > new Date(fix.checked).getTime() || (fix.remove && !books.some((b) => b.id === fix.remove.id)) || books.some((b) => new Date(b.created_date) > new Date(fix.checked));
         if (!contact || changed || Date.now() - wrote > 23 * 60 * 60 * 1000) {
           console.error('book fix: not sent, something changed', user.id);
           continue;
@@ -26,7 +27,8 @@ Deno.serve(async (req) => {
         const alerted = await sendAlert(api, user.email, 'book_fix', [], { key: `book_fix:${user.id}`, recentText: () => fix.text });
         if (!alerted) continue;
         const { agent_state } = await entities.User.get(user.id); // they may have written meanwhile
-        await entities.User.update(user.id, { book_fix: null, agent_state: { ...agent_state, book_fix: askFix(fix, Date.now()) } });
+        const asks = fix.remove || fix.add?.length;
+        await entities.User.update(user.id, { book_fix: null, ...(asks && { agent_state: { ...agent_state, book_fix: askFix(fix, Date.now()) } }) });
         if (alerted === true) sent++;
       } catch (e) {
         console.error('book fix', e.message);
