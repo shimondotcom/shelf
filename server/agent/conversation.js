@@ -63,7 +63,7 @@ import { SITE_GREETINGS } from '../../src/lib/dewey.js';
 import { readCommand, readGroupInvite, handleCommand, inviteNudge, waitlistReply } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
 import { handleStickerPhoto, handleStreet, readSticker, readStreet, waitingStreet } from './street.js';
-import { KNOWS_NOBODY, groupsArePrivate, knowsNobody } from './strangers.js';
+import { KNOWS_NOBODY, answerGroupAsk, changeFindable, knowsNobody, listGroups, readGroupAsk } from './strangers.js';
 import { AREA, NEAR_ME, forgetArea, handleArea, handleNearby, readArea } from './near.js';
 import { handleRecommend } from './recommend.js';
 import { handlePopular } from './popular.js';
@@ -327,7 +327,7 @@ async function addMissed(out, kind, user, deps) {
     const last = out.replies.at(-1);
     const words = typeof last === 'string' ? last : last?.template ? '' : last?.text;
     const asks = kind !== 'hello' && /[?？؟]/.test(words);
-    const waiting = ['pending', 'area_ask', 'lend_ask', 'task', 'forget', 'awaiting_title', 'isbn_ask', 'naming_group', 'deposit_pick'].some((k) => (Array.isArray(out.state[k]) ? out.state[k].length : out.state[k]));
+    const waiting = ['pending', 'area_ask', 'group_ask', 'lend_ask', 'task', 'forget', 'awaiting_title', 'isbn_ask', 'naming_group', 'deposit_pick'].some((k) => (Array.isArray(out.state[k]) ? out.state[k].length : out.state[k]));
     if (kind !== 'books' && (!words || asks || waiting || out.hush || NO_ROOM.includes(kind) || words.includes('/join/') || words.length > 700)) return out.replies;
     const books = await deps.missedBooks(user);
     if (!books) return out.replies;
@@ -950,6 +950,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // "I don't know anyone here": telling them to invite friends is no answer to that.
   const nobody = !!deps.myPlace && !images.length && !payload && KNOWS_NOBODY.test(written);
   const looksElse = command0 || askedFor(said) || menuChoice(said, payload) || GREETING.test(said) || HELP.test(said) || WANTS_LINK.test(said) || asksAbout || complaint;
+  // Which group to ask, or their line for its admins (strangers.js).
+  const groupAsk = state.group_ask;
+  state.group_ask = null;
+  const onGroup = groupAsk && !images.length && !payload ? readGroupAsk(groupAsk.words && !NO.test(said) ? written : said, groupAsk, command0 || HELP.test(said) || GREETING.test(said)) : null;
   const onTask = task && !images.length && !(looksElse && ['title', 'person'].includes(task.step)) ? readTask(said, task, written) : null;
   // "Page 135", or an answer to what Dewey asked about the book they're reading (reading.js).
   const lastRead = state.reading;
@@ -998,7 +1002,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (areaSaid) doing = () => handleArea(user, areaSaid, deps, state, areaAsk);
   else if (isbnSaid) doing = () => handleIsbn(user, isbnSaid, deps, state, lastRead);
   else if (isbnTitle) doing = () => nameIsbn(user, written, isbnAsk, deps, state);
-  if (nobody && !doing && !onTask && !onReading) doing = () => knowsNobody(user, deps, state);
+  if (onGroup) doing = () => answerGroupAsk(user, onGroup, groupAsk, deps, state);
+  else if (nobody && !doing && !onTask && !onReading) doing = () => knowsNobody(user, deps, state);
   if (forget) doing = () => answerForget(user, forget, deps, state);
   if (doing) command = null;
   const since = state.last_added ? now(deps) - state.last_added.at : Infinity;
@@ -1103,7 +1108,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.street && c?.intent === 'bookcases') found.doing = () => handleStreet(user, { place: String(c.place || '').trim().slice(0, 100) }, deps, { ...state, street: { ...(state.street || {}), ask: 'near' } }, now(deps));
     else if (deps.myPlace && c?.intent === 'find_readers') found.doing = () => knowsNobody(user, deps, state);
     else if (deps.rejoin && c?.intent === 'rejoin') found.doing = async () => ({ kind: 'rejoin', state, replies: [rejoined(lang, await deps.rejoin(user))] });
-    else if (c?.intent === 'public_groups') found.doing = () => groupsArePrivate(user, state);
+    else if (deps.groupsToFind && c?.intent === 'find_groups') found.doing = () => listGroups(user, deps, state);
+    else if (deps.setFindable && ['show_group', 'hide_group'].includes(c?.intent)) found.doing = () => changeFindable(user, { name: String(c.group_name || '').trim().slice(0, 60), on: c.intent === 'show_group' }, deps, state);
     else if (deps.nearby && AREA.includes(c?.intent)) {
       if (c.intent === 'nearby') found.doing = () => handleNearby(user, deps, state);
       else if (c.intent === 'forget_area') found.doing = () => forgetArea(user, deps, state);

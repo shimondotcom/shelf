@@ -1,6 +1,8 @@
 // Hindi for every email except the admins' report, keyed by the English text.
 // See emailLanguage.ts. Says आप, like the website.
 export const messages = {
+  "{name} asked to join {groupName}": "{name} ने {groupName} से जुड़ने का अनुरोध किया",
+  "You can accept or decline on the group's page.": "आप समूह के पेज पर स्वीकार या अस्वीकार कर सकते हैं।",
   // Layout
   "Hi {name},": "नमस्ते {name},",
   "there": "पुस्तक प्रेमी",

@@ -27,6 +27,7 @@ const typeConfig = {
   shelf_ended: { icon: Users, bg: "bg-muted", color: "text-muted-foreground" },
   group_admin: { icon: ShieldCheck, bg: "bg-green-100", color: "text-green-600" },
   group_invite: { icon: UserPlus, bg: "bg-purple-100", color: "text-purple-600" },
+  group_request: { icon: UserPlus, bg: "bg-purple-100", color: "text-purple-600" },
   group_added: { icon: UserPlus, bg: "bg-green-100", color: "text-green-600" },
   group_joined: { icon: UserPlus, bg: "bg-green-100", color: "text-green-600" },
 };
@@ -139,9 +140,9 @@ export default function NotificationFeed({ userEmail }) {
               <Link to="/dashboard">
                 <Button variant="ghost" size="sm">{item.type === "shelf_invite" ? t("Review") : t("View")}</Button>
               </Link>
-            ) : item.type === "group_added" && item.group_id ? (
+            ) : ["group_added", "group_request"].includes(item.type) && item.group_id ? (
               <Link to={`/groups/${item.group_id}`}>
-                <Button variant="ghost" size="sm">{t("View")}</Button>
+                <Button variant="ghost" size="sm">{item.type === "group_request" ? t("Review") : t("View")}</Button>
               </Link>
             ) : item.type === "group_invite" ? (
               <Link to="/groups">

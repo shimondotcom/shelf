@@ -69,9 +69,9 @@ let seed = () => {
       row({ id: 'b3', title: 'HIDDEN-BOOK', status: 'personal', library_id: 'l1', owner_email: NOA, extra: { only_me: true } }),
     ],
     connections: [row({ id: 'c1', requester_email: NOA, requester_name: 'Noa', recipient_email: DANA, recipient_name: 'Dana', status: 'accepted', created_by: NOA })],
-    lending_groups: [row({ id: 'g1', name: 'Readers', owner_email: NOA, owner_name: 'Noa', join_token: 'JOIN-SECRET', join_link_active: true })],
+    lending_groups: [row({ id: 'g1', name: 'Readers', owner_email: NOA, owner_name: 'Noa', join_token: 'JOIN-SECRET', join_link_active: true, extra: { city: { name: 'Haifa', lat: 32.9874, lng: 34.1234 } } })],
     group_memberships: [member('m1', NOA, 'Noa', 'admin'), member('m2', DANA, 'Dana'), member('m3', EVE, 'Eve')],
-    group_join_requests: [row({ id: 'j1', group_id: 'g1', requester_email: 'asker@example.com', requester_name: 'Asker', status: 'pending' })],
+    group_join_requests: [row({ id: 'j1', group_id: 'g1', requester_email: 'asker@example.com', requester_name: 'Asker', message: 'ASK-TEXT', status: 'pending' })],
     group_invitations: [row({ id: 'i1', group_id: 'g1', invited_email: 'invited@example.com', invited_by_email: NOA, token: 'INVITE-SECRET', status: 'pending' })],
     lending_requests: [row({ id: 'r1', book_id: 'b2', book_title: 'Emma', library_id: 'l1', requester_email: DANA, requester_name: 'Dana', requester_phone: 'PHONE-dana', owner_email: NOA, owner_name: 'Noa', status: 'approved', created_by: DANA, extra: { handover: { how: 'pickup', by: 'lender', text: 'DOOR-CODE', at: now } } })],
     lending_history: [
@@ -98,7 +98,7 @@ const as = async (actorEmail, name, body = {}) => (await invokeFunction(name, bo
 // What nobody but the people involved may get.
 // The homes are at sea, where no street bookcase (getBookcases) can be.
 const PRIVATE = ['DOOR-CODE', 'PLACE-', 'PHONE-', '+97250', '+972509998877', '32.987', '34.123', 'HIDDEN-BOOK', 'READING-noa', '4242', '4.375', 'JOIN-SECRET', 'INVITE-SECRET', 'GUEST-SECRET',
-  'REVIEW-TEXT', 'REPORT-TEXT', 'WAITER', 'NOTICE-', 'FIND-', 'CHAT-', 'WISH-', 'CODEnoa', 'CODEdana', 'Borrower-Dana', 'AREA-'];
+  'REVIEW-TEXT', 'REPORT-TEXT', 'WAITER', 'NOTICE-', 'FIND-', 'ASK-TEXT', 'CHAT-', 'WISH-', 'CODEnoa', 'CODEdana', 'Borrower-Dana', 'AREA-'];
 const OTHERS = ['asker', 'invited', 'waiting', 'guest', 'reporter'].map((n) => `${n}@example.com`);
 // Without the times of day, or 12:00:34.123Z would look like Noa's longitude.
 const leaks = (answer, words) => {

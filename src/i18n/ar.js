@@ -3,6 +3,20 @@
 export { ar as dateLocale } from "date-fns/locale/ar";
 
 export const messages = {
+  "Who can find this group": "من يمكنه العثور على هذه المجموعة",
+  "Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.": "يمكن لأي شخص على Shelf العثور على هذه المجموعة في منطقة {city} وطلب الانضمام. يوافق أحد المشرفين على كل طلب أو يرفضه.",
+  "Only people with an invitation. If you let people find it, anyone on Shelf sees its name, photo and city and how many members and books it has, and can ask to join. You say yes or no to each person.": "فقط من لديه دعوة. إذا سمحت بالعثور عليها، يرى أي شخص على Shelf اسمها وصورتها ومدينتها وعدد أعضائها وكتبها، ويمكنه طلب الانضمام. أنت توافق على كل طلب أو ترفضه.",
+  "Hide this group": "إخفاء هذه المجموعة",
+  "Which city?": "في أي مدينة؟",
+  "Let people find it": "السماح بالعثور عليها",
+  "Groups you can ask to join": "مجموعات يمكنك طلب الانضمام إليها",
+  "An admin says yes or no to each person.": "يوافق أحد المشرفين على كل طلب أو يرفضه.",
+  "Ask to join": "طلب الانضمام",
+  "Ask to join {name}": "طلب الانضمام إلى {name}",
+  "The admins see your name, your email address and what you write. If they say yes, you and the members see each other's names and books.": "يرى المشرفون اسمك وبريدك الإلكتروني وما تكتبه. إذا وافقوا، ترى أنت والأعضاء أسماء بعضكم وكتبكم.",
+  "A line about you": "سطر عنك",
+  "A line about you, like where you live or who you know in the group": "سطر عنك، مثل أين تسكن أو من تعرف في المجموعة",
+  "An admin can let people find their group. Then anyone on Shelf can see its name, photo and city and how many members and books it has, but not who is in it or which books, and ask to join. The group's page says so. Its admins see your name, your email address and what you write about yourself, on the website and in a WhatsApp message from Dewey, and say yes or no. We delete what you wrote once they've answered.": "يمكن لمشرف المجموعة السماح للناس بالعثور عليها. عندها يستطيع أي شخص على Shelf رؤية اسمها وصورتها ومدينتها وعدد أعضائها وكتبها، دون معرفة من فيها أو ما هي الكتب، وطلب الانضمام. وهذا مذكور في صفحة المجموعة. يرى المشرفون اسمك وبريدك الإلكتروني وما تكتبه عن نفسك، على الموقع وفي رسالة واتساب من ديوي، ثم يوافقون أو يرفضون. ونحذف ما كتبته بعد أن يجيبوا.",
   "Want to read": "أريد قراءتها",
   "Add to Want to read": "أضف إلى «أريد قراءتها»",
   "Remove from Want to read": "أزل من «أريد قراءتها»",
@@ -1391,6 +1405,12 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "Someone wants to join your group": "هناك من يريد الانضمام إلى مجموعتك",
+  "{name} asked to join {group}.": "طلب {name} الانضمام إلى {group}.",
+  "Which city is the group in?": "في أي مدينة المجموعة؟",
+  "We couldn't find that city.": "لم نعثر على هذه المدينة.",
+  "Write a line about yourself, so the admins know who you are.": "اكتب سطرًا عن نفسك ليعرف المشرفون من أنت.",
+  "You've asked to join a lot of groups today. Please try again tomorrow.": "طلبت الانضمام إلى مجموعات كثيرة اليوم. حاول مرة أخرى غدًا.",
   "Please say where it is.": "يرجى كتابة مكانها.",
   "That's a lot for one day, thank you! Please continue tomorrow.": "هذا كثير ليوم واحد، شكرًا لك! يرجى المتابعة غدًا.",
   "You're now a group admin": "أصبحت الآن مشرفًا على مجموعة",

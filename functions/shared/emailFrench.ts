@@ -1,6 +1,8 @@
 // French for every email except the admins' report, keyed by the English text.
 // See emailLanguage.ts. Says vous, like the website.
 export const messages = {
+  "{name} asked to join {groupName}": "{name} a demandé à rejoindre {groupName}",
+  "You can accept or decline on the group's page.": "Vous pouvez accepter ou refuser sur la page du groupe.",
   // Layout
   "Hi {name},": "Bonjour {name},",
   "there": "à vous",

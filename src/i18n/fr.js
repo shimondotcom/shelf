@@ -3,6 +3,20 @@
 export { fr as dateLocale } from "date-fns/locale/fr";
 
 export const messages = {
+  "Who can find this group": "Qui peut trouver ce groupe",
+  "Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.": "Tout le monde sur Shelf peut trouver ce groupe autour de {city} et demander à le rejoindre. Un admin accepte ou refuse chaque personne.",
+  "Only people with an invitation. If you let people find it, anyone on Shelf sees its name, photo and city and how many members and books it has, and can ask to join. You say yes or no to each person.": "Seulement les personnes invitées. Si vous le rendez trouvable, tout le monde sur Shelf voit son nom, sa photo, sa ville et le nombre de membres et de livres, et peut demander à le rejoindre. Vous acceptez ou refusez chaque personne.",
+  "Hide this group": "Masquer ce groupe",
+  "Which city?": "Quelle ville ?",
+  "Let people find it": "Le rendre trouvable",
+  "Groups you can ask to join": "Groupes que vous pouvez demander à rejoindre",
+  "An admin says yes or no to each person.": "Un admin accepte ou refuse chaque personne.",
+  "Ask to join": "Demander à rejoindre",
+  "Ask to join {name}": "Demander à rejoindre {name}",
+  "The admins see your name, your email address and what you write. If they say yes, you and the members see each other's names and books.": "Les admins voient votre nom, votre adresse e-mail et ce que vous écrivez. S'ils acceptent, vous et les membres voyez les noms et les livres les uns des autres.",
+  "A line about you": "Quelques mots sur vous",
+  "A line about you, like where you live or who you know in the group": "Quelques mots sur vous, par exemple où vous habitez ou qui vous connaissez dans le groupe",
+  "An admin can let people find their group. Then anyone on Shelf can see its name, photo and city and how many members and books it has, but not who is in it or which books, and ask to join. The group's page says so. Its admins see your name, your email address and what you write about yourself, on the website and in a WhatsApp message from Dewey, and say yes or no. We delete what you wrote once they've answered.": "Un admin peut rendre son groupe trouvable. Tout le monde sur Shelf peut alors voir son nom, sa photo, sa ville et le nombre de membres et de livres, mais pas qui en fait partie ni quels livres, et demander à le rejoindre. La page du groupe l'indique. Ses admins voient votre nom, votre adresse e-mail et ce que vous écrivez sur vous, sur le site et dans un message WhatsApp de Dewey, puis acceptent ou refusent. Nous supprimons ce que vous avez écrit dès qu'ils ont répondu.",
   "Want to read": "À lire",
   "Add to Want to read": "Ajouter à la liste À lire",
   "Remove from Want to read": "Retirer de la liste À lire",
@@ -1391,6 +1405,12 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "Someone wants to join your group": "Quelqu'un veut rejoindre votre groupe",
+  "{name} asked to join {group}.": "{name} a demandé à rejoindre {group}.",
+  "Which city is the group in?": "Dans quelle ville est le groupe ?",
+  "We couldn't find that city.": "Nous n'avons pas trouvé cette ville.",
+  "Write a line about yourself, so the admins know who you are.": "Écrivez quelques mots sur vous, pour que les admins sachent qui vous êtes.",
+  "You've asked to join a lot of groups today. Please try again tomorrow.": "Vous avez demandé à rejoindre beaucoup de groupes aujourd'hui. Réessayez demain.",
   "Please say where it is.": "Veuillez indiquer où elle se trouve.",
   "That's a lot for one day, thank you! Please continue tomorrow.": "C'est beaucoup pour une seule journée, merci ! Continuez demain.",
   "You're now a group admin": "Vous êtes maintenant admin d'un groupe",

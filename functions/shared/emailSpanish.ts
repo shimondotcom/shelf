@@ -1,6 +1,8 @@
 // Spanish for every email except the admins' report, keyed by the English text.
 // See emailLanguage.ts. Neutral Latin American Spanish, with tú, like the website.
 export const messages = {
+  "{name} asked to join {groupName}": "{name} pidió unirse a {groupName}",
+  "You can accept or decline on the group's page.": "Puedes aceptar o rechazar en la página del grupo.",
   // Layout
   "Hi {name},": "Hola, {name}:",
   "there": "amante de los libros",

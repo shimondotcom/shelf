@@ -1,6 +1,8 @@
 // German for every email except the admins' report, keyed by the English text.
 // See emailLanguage.ts. Says du, like the website.
 export const messages = {
+  "{name} asked to join {groupName}": "{name} möchte {groupName} beitreten",
+  "You can accept or decline on the group's page.": "Auf der Seite der Gruppe kannst du annehmen oder ablehnen.",
   // Layout
   "Hi {name},": "Hallo {name},",
   "there": "du",

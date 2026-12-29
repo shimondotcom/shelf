@@ -1,6 +1,8 @@
 // Arabic for every email except the admins' report, keyed by the English text.
 // See emailLanguage.ts. Uses the same plural forms as the website where a count needs them.
 export const messages = {
+  "{name} asked to join {groupName}": "طلب {name} الانضمام إلى {groupName}",
+  "You can accept or decline on the group's page.": "يمكنك الموافقة أو الرفض في صفحة المجموعة.",
   // Layout
   "Hi {name},": "مرحبًا {name}،",
   "there": "بك",

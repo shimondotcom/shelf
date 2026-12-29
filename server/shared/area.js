@@ -68,6 +68,7 @@ function km(a, b) {
   const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(h));
 }
+const metersApart = (a, b) => km(a, b) * 1e3;
 function shortArea(area, mine) {
   const [parts, own] = [area, mine || ""].map((s) => s.split(", "));
   return parts.length > 1 && parts.slice(1).join() === own.slice(-(parts.length - 1)).join() ? parts[0] : area;
@@ -101,9 +102,11 @@ async function apart(entities, email, other) {
   return { known: !!mine, far: !!mine && !!theirs && isFar(km(mine, theirs)) };
 }
 export {
+  FAR_KM,
   apart,
   farLibraries,
   findArea,
+  metersApart,
   ownPlace,
   placesFor,
   saveArea

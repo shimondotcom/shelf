@@ -128,7 +128,7 @@ test('people who keep coming do not put the message off for more than an hour', 
 test('the admin who let someone in is not told; the others are', async () => {
   tables.group_join_requests = [{ id: 'r', group_id: 'g', requester_email: mail('Omer'), requester_name: 'Omer', status: 'pending' }];
   await invokeFunction('respondGroupJoinRequest', { request_id: 'r', action: 'approve' }, { actorEmail: NOA });
-  assert.deepEqual(tables.notifications.map((n) => n.recipient_email), [DANA]);
+  assert.deepEqual(tables.notifications.map((n) => [n.recipient_email, n.type]), [[DANA, 'group_joined'], [mail('Omer'), 'group_added']]);
   assert.deepEqual((await run('2026-12-23T10:10:00Z')).map((m) => m[0]), ['2']);
 });
 

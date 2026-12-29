@@ -208,6 +208,15 @@ export const TEMPLATES = {
     pt: "{{1}} adicionou você ao grupo \"{{2}}\", onde todos veem os livros uns dos outros.\n\n{{4}}\n\nNão quer participar? Toque abaixo para sair.",
     zh: "{{1}} 把你加入了群组“{{2}}”，成员可以看到彼此的书。\n\n{{4}}\n\n不想加入？点下面的按钮退出。",
   },
+  // Someone asks to join their group, for its admins (findGroups.ts). {{3}} is what they wrote.
+  group_request: {
+    version: 1,
+    samples: ["Noa Levi", "Tuesday Book Club", "I live in Baka and know Sam from the group", "request"],
+    long: [3],
+    buttons: [["group:yes:{{4}}", { en: "Accept", he: "לאשר" }], ["group:no:{{4}}", { en: "Decline", he: "לדחות" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} is asking to join your group \"{{2}}\". They wrote: \"{{3}}\". People in a group see each other's names and books. Would you like to accept or decline?",
+    he: "היי, כאן דיואי מ-Shelf. בקשה חדשה להצטרף לקבוצה שלכם \"{{2}}\", מ-{{1}}. ההודעה שצורפה: \"{{3}}\". חברי קבוצה רואים את השמות והספרים אחד של השני. לאשר או לדחות?",
+  },
   // Told to a group's admins (sendGroupJoins). {{1}} is one name or several.
   group_joined: {
     version: 1,

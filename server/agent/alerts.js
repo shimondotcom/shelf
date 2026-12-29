@@ -137,6 +137,22 @@ export async function handleGroupButton({ user, contact }, { action, invitationI
   return [own.length ? joined : `${joined}\n\n${askForBooks(contact.lang, books.length)}`];
 }
 
+// Someone asks to join a group they run. respondGroupJoinRequest checks who is answering.
+async function handleRequestButton({ user, contact }, id, yes, { entities, invoke }) {
+  const { lang } = contact;
+  const request = await entities.GroupJoinRequest.get(id).catch(() => null);
+  if (!request) return [say(lang, 'I can\'t find that request anymore.')];
+  try {
+    await invoke('respondGroupJoinRequest', { request_id: id, action: yes ? 'approve' : 'decline' }, { actorEmail: user.email });
+  } catch (e) {
+    console.error('agent group request button', e.message);
+    return [e.status === 409 ? say(lang, 'That\'s already been taken care of.')
+      : e.status === 403 || e.status === 404 ? say(lang, 'I can\'t find that request anymore.') : say(lang, 'Sorry, that didn\'t work. Try again in a minute.')];
+  }
+  const vars = { name: say(lang, publicName(request.requester_name, 'A member')), group: request.group_name };
+  return [yes ? warm(lang, say(lang, '✓ {name} is in {group} now.', vars), 'friends') : say(lang, "OK, {name} won't join {group}.", vars)];
+}
+
 // They'd rather not be in a group. A tap can be an accident, so he asks first (leaveGroup.js).
 async function handleLeaveButton({ user, contact }, id, { entities }) {
   const membership = await entities.GroupMembership.get(id).catch(() => null);
@@ -320,6 +336,9 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
 
   const onGroup = groupButton(payload);
   if (onGroup) return handleGroupButton({ user, contact }, onGroup, { entities, invoke });
+
+  const asking = String(payload || '').match(/^group:(yes|no):([\w-]+)$/);
+  if (asking) return handleRequestButton({ user, contact }, asking[2], asking[1] === 'yes', { entities, invoke });
 
   const leaving = String(payload || '').match(/^group:leave:([\w-]+)$/);
   if (leaving) return handleLeaveButton({ user, contact }, leaving[1], { entities });

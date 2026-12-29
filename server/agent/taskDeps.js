@@ -91,7 +91,7 @@ export function taskDeps(db) {
     async myGroups(user) {
       const { data } = await invokeFunction('getMyGroups', {}, { actorEmail: user.email });
       return {
-        groups: data.groups.map((g) => ({ id: g.id, name: g.name, admin: g.role === 'admin', members: g.memberCount, books: g.bookCount })),
+        groups: data.groups.map((g) => ({ id: g.id, name: g.name, admin: g.role === 'admin', members: g.memberCount, books: g.bookCount, city: g.city })),
         invited: data.invitations.map((i) => i.group_name).filter(Boolean),
       };
     },

@@ -198,6 +198,15 @@ Don't want to be in it? Tap below to leave.`,
     pt: '{{1}} adicionou voc\xEA ao grupo "{{2}}", onde todos veem os livros uns dos outros.\n\n{{4}}\n\nN\xE3o quer participar? Toque abaixo para sair.',
     zh: "{{1}} \u628A\u4F60\u52A0\u5165\u4E86\u7FA4\u7EC4\u201C{{2}}\u201D\uFF0C\u6210\u5458\u53EF\u4EE5\u770B\u5230\u5F7C\u6B64\u7684\u4E66\u3002\n\n{{4}}\n\n\u4E0D\u60F3\u52A0\u5165\uFF1F\u70B9\u4E0B\u9762\u7684\u6309\u94AE\u9000\u51FA\u3002"
   },
+  // Someone asks to join their group, for its admins (findGroups.ts). {{3}} is what they wrote.
+  group_request: {
+    version: 1,
+    samples: ["Noa Levi", "Tuesday Book Club", "I live in Baka and know Sam from the group", "request"],
+    long: [3],
+    buttons: [["group:yes:{{4}}", { en: "Accept", he: "\u05DC\u05D0\u05E9\u05E8" }], ["group:no:{{4}}", { en: "Decline", he: "\u05DC\u05D3\u05D7\u05D5\u05EA" }]],
+    en: `Hi, it's Dewey from Shelf. {{1}} is asking to join your group "{{2}}". They wrote: "{{3}}". People in a group see each other's names and books. Would you like to accept or decline?`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D1\u05E7\u05E9\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05DC\u05D4\u05E6\u05D8\u05E8\u05E3 \u05DC\u05E7\u05D1\u05D5\u05E6\u05D4 \u05E9\u05DC\u05DB\u05DD "{{2}}", \u05DE-{{1}}. \u05D4\u05D4\u05D5\u05D3\u05E2\u05D4 \u05E9\u05E6\u05D5\u05E8\u05E4\u05D4: "{{3}}". \u05D7\u05D1\u05E8\u05D9 \u05E7\u05D1\u05D5\u05E6\u05D4 \u05E8\u05D5\u05D0\u05D9\u05DD \u05D0\u05EA \u05D4\u05E9\u05DE\u05D5\u05EA \u05D5\u05D4\u05E1\u05E4\u05E8\u05D9\u05DD \u05D0\u05D7\u05D3 \u05E9\u05DC \u05D4\u05E9\u05E0\u05D9. \u05DC\u05D0\u05E9\u05E8 \u05D0\u05D5 \u05DC\u05D3\u05D7\u05D5\u05EA?'
+  },
   // Told to a group's admins (sendGroupJoins). {{1}} is one name or several.
   group_joined: {
     version: 1,

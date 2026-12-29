@@ -3,6 +3,20 @@
 export { hi as dateLocale } from "date-fns/locale/hi";
 
 export const messages = {
+  "Who can find this group": "इस समूह को कौन ढूँढ सकता है",
+  "Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.": "Shelf पर कोई भी {city} के आसपास इस समूह को ढूँढकर जुड़ने का अनुरोध कर सकता है। हर व्यक्ति के लिए एडमिन हाँ या ना कहते हैं।",
+  "Only people with an invitation. If you let people find it, anyone on Shelf sees its name, photo and city and how many members and books it has, and can ask to join. You say yes or no to each person.": "सिर्फ़ वे जिनके पास आमंत्रण है। अगर आप इसे ढूँढने देते हैं, तो Shelf पर कोई भी इसका नाम, फ़ोटो, शहर और सदस्यों व किताबों की संख्या देख सकता है और जुड़ने का अनुरोध कर सकता है। हर व्यक्ति के लिए आप हाँ या ना कहते हैं।",
+  "Hide this group": "इस समूह को छिपाएँ",
+  "Which city?": "कौन सा शहर?",
+  "Let people find it": "लोगों को ढूँढने दें",
+  "Groups you can ask to join": "समूह जिनसे आप जुड़ने का अनुरोध कर सकते हैं",
+  "An admin says yes or no to each person.": "हर व्यक्ति के लिए एडमिन हाँ या ना कहते हैं।",
+  "Ask to join": "जुड़ने का अनुरोध करें",
+  "Ask to join {name}": "{name} से जुड़ने का अनुरोध करें",
+  "The admins see your name, your email address and what you write. If they say yes, you and the members see each other's names and books.": "एडमिन आपका नाम, ईमेल पता और आपका लिखा हुआ देखते हैं। अगर वे हाँ कहते हैं, तो आप और सदस्य एक-दूसरे के नाम और किताबें देखेंगे।",
+  "A line about you": "अपने बारे में एक पंक्ति",
+  "A line about you, like where you live or who you know in the group": "अपने बारे में एक पंक्ति, जैसे आप कहाँ रहते हैं या समूह में किसे जानते हैं",
+  "An admin can let people find their group. Then anyone on Shelf can see its name, photo and city and how many members and books it has, but not who is in it or which books, and ask to join. The group's page says so. Its admins see your name, your email address and what you write about yourself, on the website and in a WhatsApp message from Dewey, and say yes or no. We delete what you wrote once they've answered.": "एडमिन लोगों को अपना समूह ढूँढने दे सकते हैं। तब Shelf पर कोई भी उसका नाम, फ़ोटो, शहर और सदस्यों व किताबों की संख्या देख सकता है, पर यह नहीं कि उसमें कौन है या कौन सी किताबें हैं, और जुड़ने का अनुरोध कर सकता है। समूह के पेज पर यह लिखा होता है। उसके एडमिन आपका नाम, ईमेल पता और अपने बारे में आपका लिखा हुआ वेबसाइट पर और Dewey के WhatsApp संदेश में देखते हैं, और हाँ या ना कहते हैं। उनके जवाब देते ही हम आपका लिखा हुआ मिटा देते हैं।",
   "Want to read": "पढ़नी हैं",
   "Add to Want to read": "\"पढ़नी हैं\" सूची में जोड़ें",
   "Remove from Want to read": "\"पढ़नी हैं\" सूची से हटाएँ",
@@ -1391,6 +1405,12 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "Someone wants to join your group": "कोई आपके समूह से जुड़ना चाहता है",
+  "{name} asked to join {group}.": "{name} ने {group} से जुड़ने का अनुरोध किया।",
+  "Which city is the group in?": "समूह किस शहर में है?",
+  "We couldn't find that city.": "हमें वह शहर नहीं मिला।",
+  "Write a line about yourself, so the admins know who you are.": "अपने बारे में एक पंक्ति लिखें, ताकि एडमिन जान सकें कि आप कौन हैं।",
+  "You've asked to join a lot of groups today. Please try again tomorrow.": "आपने आज बहुत सारे समूहों से जुड़ने का अनुरोध किया है। कल फिर कोशिश करें।",
   "Please say where it is.": "कृपया बताएँ कि यह कहाँ है।",
   "That's a lot for one day, thank you! Please continue tomorrow.": "एक दिन के लिए यह बहुत है, धन्यवाद! कृपया कल जारी रखें।",
   "You're now a group admin": "अब आप समूह के एडमिन हैं",

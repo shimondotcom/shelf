@@ -1,6 +1,8 @@
 // Hebrew for every email, keyed by the English text. See emailLanguage.ts.
 // It addresses people in the plural (אתם) so it fits everyone, like the website.
 export const messages = {
+  "{name} asked to join {groupName}": "בקשה מ-{name} להצטרף ל{groupName}",
+  "You can accept or decline on the group's page.": "אפשר לאשר או לדחות בדף הקבוצה.",
   // Layout
   "Hi {name},": "שלום {name},",
   "there": "לכם",
