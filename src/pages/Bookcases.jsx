@@ -149,7 +149,7 @@ export default function Bookcases() {
                 <Input value={query} onChange={(e) => search(e.target.value)} placeholder={t("City or street")} aria-label={t("City or street")} className="ps-9 pe-9" />
                 {query && <button type="button" onClick={() => search("")} aria-label={t("Clear search")} className="absolute end-0 top-0 h-full px-3 text-muted-foreground"><X className="w-4 h-4" /></button>}
               </div>
-              <Button variant="outline" className="gap-2 shrink-0" onClick={findMe} disabled={locating}>
+              <Button variant="outline" className="gap-2 shrink-0 h-auto" onClick={findMe} disabled={locating}>
                 <LocateFixed className={cn("w-4 h-4", locating && "animate-pulse")} />{t("Near me")}
               </Button>
             </div>
