@@ -4,6 +4,9 @@
 export const DEWEY_PHONE = "+1 216 500 9420";
 export const DEWEY_URL = "https://wa.me/12165009420?text=Hi%20Dewey";
 
+// The chat with nothing typed in, for sending a photo.
+export const DEWEY_CHAT = DEWEY_URL.split("?")[0];
+
 // Opens the chat with a greeting typed in, in the visitor's language: Dewey answers in
 // the language people write to him in. DeweyQr.jsx holds the same links as QR codes.
 const GREETINGS = {

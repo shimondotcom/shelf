@@ -126,7 +126,7 @@ export const PT = {
   '✓ You and {name} are no longer connected.': '✓ Você e {name} não estão mais conectados.',
   '✓ You\'ve left {name}.': '✓ Você saiu de {name}.',
   'You\'re the only admin of {name}. Make someone else an admin on shelf.is first.': 'Só você administra {name}. Primeiro escolha outra pessoa como administradora em shelf.is.',
-  'Want friends to see your books? Text "invite".': "Quer que seus amigos vejam seus livros? Escreva \"convidar\".",
+  'Want your friends to see your books? Reply "invite" and I\'ll write a message you can forward.': "Quer que seus amigos vejam seus livros? Escreva \"convidar\" e eu escrevo uma mensagem para você encaminhar.",
   'A member': 'Um membro',
   'your friend': 'seu amigo',
   // api/agent/twilio.js

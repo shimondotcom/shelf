@@ -165,7 +165,7 @@ const fill = (text, vars) =>
   vars
     ? text.replace(/([א-ת]?)\{(\w+)\}/g, (all, prefix, name) => {
         if (!(name in vars)) return all;
-        const hyphen = prefix && /^[A-Za-z0-9]/.test(vars[name]) ? "-\u2060" : "";
+        const hyphen = prefix && /^\u2068*[A-Za-z0-9]/.test(vars[name]) ? "-\u2060" : "";
         return prefix + hyphen + isolate(vars[name]);
       })
     : text;

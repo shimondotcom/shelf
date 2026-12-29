@@ -126,7 +126,7 @@ export const HE = {
   '✓ You and {name} are no longer connected.': '✓ אתם ו-{name} כבר לא מחוברים.',
   '✓ You\'ve left {name}.': '✓ יצאתם מהקבוצה {name}.',
   'You\'re the only admin of {name}. Make someone else an admin on shelf.is first.': 'אתם המנהלים היחידים של {name}. קודם מנו מנהל נוסף ב-shelf.is.',
-  'Want friends to see your books? Text "invite".': "רוצים שחברים יראו את הספרים שלכם? כתבו \"להזמין\".",
+  'Want your friends to see your books? Reply "invite" and I\'ll write a message you can forward.': "רוצים שהחברים יראו את הספרים שלכם? כתבו \"להזמין\" ואכתוב הודעה שאפשר להעביר להם.",
   'A member': 'חבר/ה',
   'your friend': 'החבר/ה שלכם',
   // api/agent/twilio.js

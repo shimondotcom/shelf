@@ -126,7 +126,7 @@ export const AR = {
   '✓ You and {name} are no longer connected.': '✓ لم تعد أنت و{name} متصلين.',
   '✓ You\'ve left {name}.': '✓ غادرت {name}.',
   'You\'re the only admin of {name}. Make someone else an admin on shelf.is first.': 'أنت المشرف الوحيد على {name}. عيّن مشرفًا آخر على shelf.is أولًا.',
-  'Want friends to see your books? Text "invite".': "هل تريد أن يرى أصدقاؤك كتبك؟ اكتب \"دعوة\".",
+  'Want your friends to see your books? Reply "invite" and I\'ll write a message you can forward.': "هل تريد أن يرى أصدقاؤك كتبك؟ اكتب \"دعوة\" وسأكتب لك رسالة يمكنك إعادة توجيهها.",
   'A member': 'عضو',
   'your friend': 'صديقك',
   // api/agent/twilio.js

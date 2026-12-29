@@ -36,6 +36,14 @@ function setup(...photos) {
     say: async (text) => (await handleMessage({ user, text }, deps)).replies };
 }
 
+test('after a shelf of books is in, how to show them to friends, once', async () => {
+  const c = setup(shelfOf(TITLES.slice(0, 4).map((t) => spine(t))));
+  c.deps.friendInvite = async () => ({ message: '' });
+  assert.doesNotMatch((await c.photo())[0], /invite/);
+  assert.match((await c.say('yes'))[0], /^✓ Added 4 books[^]*Reply "invite" and I'll write a message you can forward\.$/);
+  assert.equal(c.state().invite_nudged, true);
+});
+
 test('one numbered list, and nothing is added before a yes', async () => {
   const c = setup(shelfOf([...TITLES.slice(0, 4).map((t) => spine(t)), spine('Dracula', 'Bram Stoker', 'medium')], { unreadable_count: 2 }));
   const [list, ...others] = await c.photo();
