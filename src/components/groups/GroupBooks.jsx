@@ -5,6 +5,7 @@ import BookFilterBar, { SEARCH_FROM, applyBookFilters, getGenres } from "@/compo
 import CheckoutModal from "@/components/CheckoutModal";
 import DetailsHint from "@/components/DetailsHint";
 import EmptyNote from "@/components/EmptyNote";
+import NewBadge from "@/components/NewBadge";
 import { Button } from "@/components/ui/button";
 import { t, tn } from "@/i18n";
 
@@ -72,6 +73,7 @@ export default function GroupBooks({ books, groupId, onBorrowed }) {
               ) : (
                 <span className="w-full h-full flex items-center justify-center text-3xl">📖</span>
               )}
+              <NewBadge book={book} />
               <DetailsHint />
             </button>
 
