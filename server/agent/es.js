@@ -729,4 +729,6 @@ export const ES = {
   "If that was a mistake, text \"undo\" and you're back in.": "Si fue un error, escribe \"deshacer\" y vuelves a entrar.",
   "✓ You're back in {name}.": "✓ Estás de nuevo en {name}.",
   "I can't find a group you left this week. Ask someone in it for its invitation, and you're back in.": "No encuentro ningún grupo del que hayas salido esta semana. Pide la invitación a alguien del grupo y vuelves a entrar.",
+  "I told {name} you'd like a courier for {title}. Someone has to hand it over, so wait until {name} tells you when they're home. Then choose to send a package in the Wolt app, from there to you. The app shows the price before you order, and you pay there.": "Le dije a {name} que te gustaría recibir {title} por mensajero. Alguien tiene que entregarlo, así que espera a que {name} te diga cuándo está en casa. Después elige enviar un paquete en la app de Wolt, desde allí hasta donde estés. La app muestra el precio antes de pedir, y se paga allí.",
+  "{name} would like a courier to bring them {title}. They order it in the Wolt app and pay for it. Someone has to hand the book to the courier, so please tell them when you're home.": "A {name} le gustaría recibir {title} por mensajero. Lo pide y lo paga por su cuenta en la app de Wolt. Alguien tiene que entregarle el libro al mensajero, así que dile cuándo estás en casa.",
 };

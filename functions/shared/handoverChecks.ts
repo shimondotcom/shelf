@@ -64,3 +64,12 @@ export function checkDue(request, now = new Date()) {
   const again = checks.not_yet ? dayNumber(checks.not_yet) + AFTER_NOT_YET_DAYS : dayNumber(checks.lender || checks.borrower) + WAIT_DAYS;
   return today < again ? null : checks[first] ? second : first;
 }
+
+// A plain "yes" or "not yet" is then about this book (server/agent/handover.js), unless Dewey is
+// already waiting for an answer about something else.
+export async function expectAnswer(api, user, hand) {
+  const { User } = api.asServiceRole.entities;
+  const { agent_state: state = {} } = await User.get(user.id);
+  const busy = state?.offer || state?.task || state?.pending?.length || (state?.hand && Date.now() - state.hand.at < 2 * 60 * 60 * 1000);
+  if (!busy) await User.update(user.id, { agent_state: { ...state, hand } });
+}

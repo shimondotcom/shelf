@@ -618,3 +618,62 @@ test('photos that belong to no plan are swept away', async () => {
   await sweepPhotos(bucket, new Set(['r1/a.jpg']));
   assert.deepEqual(gone.sort(), ['r1/b.jpg', 'r9/c.jpg']); // a draft has a day
 });
+
+test('a courier or cancelling, offered once, and every likely answer', async () => {
+  const offer = (over = {}) => {
+    const c = spot({ open: [{ ...REQUEST, role: 'borrower', who: 'Shimon', title: 'Six Days: How It Went', plan: { ...PLAN, photo: 'r1/a.jpg' }, ...over }] });
+    c.deps.sentRequests = async () => [{ id: 'r1', book_id: 'b1', title: 'Six Days: How It Went', name: 'Shimon', status: 'approved', due: '' }];
+    const load = c.deps.loadState;
+    let first = true;
+    c.deps.loadState = async () => (first ? (first = false, { lang: 'en', hand: { step: 'courier', id: 'r1', role: 'borrower', title: 'Six Days', who: 'Shimon', at: Date.now() } }) : load());
+    return c;
+  };
+  for (const said of ['yes', 'Courier please', 'Can you have it delivered?', 'How much is a courier?', 'שליח בבקשה']) {
+    const c = offer();
+    const r = await c.send(said);
+    assert.match(typeof r === 'string' ? r : r.text, /Wolt/, said);
+    assert.deepEqual(c.done[0], ['r1', 'courier'], said);
+    assert.doesNotMatch(JSON.stringify(c.recorded), /Oak/);
+  }
+  for (const said of ['cancel', 'Cancel', "I don't need it anymore", 'please cancel it', 'ביטול']) {
+    const c = offer();
+    assert.match(await c.send(said), /Six Days.*(Shimon|\?)/s, said);
+    assert.deepEqual(c.done, [], said);
+    await c.send('yes');
+    assert.deepEqual(c.done, [['cancel_request', 'r1']], said);
+  }
+  const later = offer();
+  assert.match(await later.send('not yet'), /^No problem/);
+  const have = offer();
+  assert.match(await have.send('I already have it', {}, { intent: 'picked_up' }), /^Shall I tell Shimon that you have Six Days now/);
+  const no = offer();
+  await no.send("No courier, I'll come today", {}, { intent: 'handover' });
+  assert.deepEqual(no.done, []);
+  const c = offer();
+  await c.tap('hand:courier:r1');
+  assert.deepEqual(c.done, [['r1', 'courier']]);
+  assert.match(await c.tap('hand:cancel:r1'), /^Cancel your request to borrow Six Days from Shimon\?/);
+});
+
+test('the courier offer reaches the borrower once, and a yes reaches the lender once', async () => {
+  seed();
+  tables.whatsapp_links.push({ id: 'l1', phone: '+972500000001', user_id: 'u1' });
+  tables.whatsapp_contacts.push({ id: 'c1', address: 'whatsapp:+972500000001', sender: 'whatsapp:+12165009420', user_email: 'lender@example.com', last_inbound_at: new Date().toISOString() });
+  const offer = () => lender('arrangeHandover', { request_id: 'r1', action: 'remind', courier: true });
+  assert.equal((await offer()).sent, false);
+  await lender('arrangeHandover', { request_id: 'r1', action: 'pickup', text: ADDRESS });
+  await lender('arrangeHandover', { request_id: 'r1', action: 'remind' });
+  emails = []; texts = [];
+  assert.equal((await offer()).sent, true); // a reminder yesterday doesn't stop it
+  assert.match(texts[0].ContentSid, /courier_offer/);
+  assert.equal((await offer()).sent, 'already');
+  assert.equal(texts.length, 1);
+  assert.doesNotMatch(JSON.stringify([texts, emails]), /Oak|1234/);
+  assert.equal((tables.users[1].extra.agent_state ?? tables.users[1].agent_state).hand.step, 'courier');
+  assert.equal(await lender('arrangeHandover', { request_id: 'r1', action: 'courier' }), 404);
+  await ethan('arrangeHandover', { request_id: 'r1', action: 'courier' });
+  await ethan('arrangeHandover', { request_id: 'r1', action: 'courier' });
+  assert.equal(texts.length, 2);
+  assert.match(texts[1].Body, /^Ethan Levi would like a courier/);
+  assert.equal(plan().text, ADDRESS); // where to pick it up is still there
+});
