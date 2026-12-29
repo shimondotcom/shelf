@@ -126,3 +126,12 @@ test('nothing goes out when they wrote, or their shelf changed, since it was wri
   assert.equal(await run(), 0);
   assert.equal(sent.length, 0);
 });
+
+test('a message without books in it is only sent, once, and he waits for nothing', async () => {
+  tables.users[0].extra.book_fix = { due: ago(0), checked: ago(1), text: 'Sorry about earlier!' };
+  tables.books = [];
+  assert.equal(await run(), 1);
+  assert.equal(sent[0].Body, 'Sorry about earlier!');
+  assert.deepEqual([tables.users[0].extra.book_fix ?? null, tables.users[0].extra.agent_state], [null, { lang: 'en' }]);
+  assert.equal(await run(), 0);
+});
