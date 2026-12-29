@@ -1,8 +1,7 @@
--- Public street bookcases ("take a book, leave a book"), shown on /bookcases. They come from
--- OpenStreetMap (scripts/bookcases.mjs), so this table may be reused under its license, the ODbL,
--- and has nothing about people in it. A row is never deleted and its id never changes, because
--- printed stickers and links point to it: a bookcase that's gone gets gone = true.
--- Browsers read it through getBookcases.
+-- Public street bookcases ("take a book, leave a book") that aren't on OpenStreetMap, shown on
+-- /bookcases next to those that are (lib/bookcaseList.js). Nothing about people in it. A row is never
+-- deleted and its id never changes, because printed stickers and links point to it: a bookcase that's
+-- gone gets gone = true. Browsers read it through getBookcases.
 create table public.bookcases (
   id text primary key,
   created_date timestamptz not null default now(),
