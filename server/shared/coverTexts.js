@@ -23,7 +23,9 @@ function isTime(user, books, contact, places, now = /* @__PURE__ */ new Date()) 
   const added = (ms) => books.some((b) => !before(b.created_date, ms, now));
   if (added(SETTLED) || !before(contact.last_inbound_at, asking(user.agent_state || {}) ? ANSWERING : SETTLED, now)) return false;
   if (!added(NEW) && !before(user.covers_texted, APART, now)) return false;
-  return added(JUST_NOW) ? !isShabbat(places, now) : canSendNow(places, now);
+  if (added(JUST_NOW)) return !isShabbat(places, now);
+  const sure = new Set(places.map(String)).size === 1;
+  return canSendNow(places, now) && (!sure || canSendNow(places, new Date(now.getTime() - HOUR)));
 }
 export {
   bareBooks,
