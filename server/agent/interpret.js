@@ -198,7 +198,7 @@ topic, for "question" only, else "":
 - "lent_before": how many or which books they have lent out over time, also ones that came back ("how many books did I lend this year?", "who have I lent to before?")
 - "borrowed_before": the same for books they borrowed from others
 - "my_groups": which or how many groups they are in or run ("what groups am I in?")
-- "my_group": one group they are in: who or how many people are in it, who runs it, how many books it has, or whether someone is in it
+- "my_group": one group they are in: who or how many people are in it, who runs it, how many books it has, whether someone is in it, or whether it is public or private ("is my group public?", or "is it public?" when the conversation is about their group). Asking to make it public or private isn't this
 - "my_friends": who or how many their friends on Shelf are, whether someone is their friend, or who asked to be
 - "requests": whether anyone has asked to borrow a book of theirs or to keep one longer, and who ("do I have any borrow requests?")
 - "waiting": what waits for their answer in general: requests, notifications, news, friend requests, invitations to a group, people who want to join their group ("anything I need to do?")

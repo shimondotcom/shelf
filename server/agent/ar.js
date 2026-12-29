@@ -219,6 +219,10 @@ export const AR = {
   "{count} member": "عضو واحد",
   "{count} members": "الأعضاء: {count}",
   "you're an admin": "أنت مشرف",
+  "It's public: anyone nearby can find and join it.": "إنها عامة: يمكن لأي شخص في الجوار أن يجدها وينضم إليها.",
+  "It's private: only people with an invitation can join.": "إنها خاصة: لا ينضم إليها إلا من تلقى دعوة.",
+  "It's about to be public: soon anyone nearby can find and join it.": "ستصبح عامة قريبًا: عندها يمكن لأي شخص في الجوار أن يجدها وينضم إليها.",
+  "public": "عامة",
   "To see who's in one, ask me with its name.": "لمعرفة من في مجموعة، اسألني عنها باسمها.",
   // tasks.js: a friend's name guessed
   "Did you mean {name}?": "هل تقصد {name}؟",

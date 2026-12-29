@@ -219,6 +219,10 @@ export const HE = {
   "{count} member": "חבר אחד",
   "{count} members": "{count} חברים",
   "you're an admin": "אתם מנהלים",
+  "It's public: anyone nearby can find and join it.": "היא ציבורית: כל מי שגר בסביבה יכול למצוא אותה ולהצטרף.",
+  "It's private: only people with an invitation can join.": "היא פרטית: רק מי שקיבל הזמנה יכול להצטרף.",
+  "It's about to be public: soon anyone nearby can find and join it.": "היא עומדת להיות ציבורית: בקרוב כל מי שגר בסביבה יוכל למצוא אותה ולהצטרף.",
+  "public": "ציבורית",
   "To see who's in one, ask me with its name.": "כדי לראות מי בקבוצה, שאלו אותי עם השם שלה.",
   // tasks.js: a friend's name guessed
   "Did you mean {name}?": "התכוונתם ל-{name}?",
