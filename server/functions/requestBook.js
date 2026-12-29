@@ -8,7 +8,6 @@ import { textDewey } from "../shared/requestAnswers.js";
 import { depositsEnabled, howKnown } from "../shared/deposits.js";
 import { household, runsShelf, shelfNameOf } from "../shared/household.js";
 import { ownRequest } from "../shared/publicShelf.js";
-import { inHand } from "../shared/homeStickers.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const DEPOSIT_LINE = {
@@ -65,7 +64,7 @@ var stdin_default = (async (req) => {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    const { book_id, borrower_name, due_date, notes, group_id, sticker_code } = await req.json();
+    const { book_id, borrower_name, due_date, notes, group_id } = await req.json();
     const borrower_email = user.email;
     if (!book_id) {
       return Response.json({ error: "Missing required fields: book_id" }, { status: 400 });
@@ -117,9 +116,7 @@ var stdin_default = (async (req) => {
       status: "pending",
       requested_date: todayStr,
       due_date: due_date || null,
-      notes: notes || null,
-      // They scanned the sticker inside the book, so a yes marks it as lent (respondLendingRequest).
-      ...await inHand(api.asServiceRole.entities, sticker_code, book) && { in_hand: true }
+      notes: notes || null
     });
     for (const ownerEmail2 of owners) {
       await api.asServiceRole.entities.Notification.create({

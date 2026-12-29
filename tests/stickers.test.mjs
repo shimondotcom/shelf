@@ -5,7 +5,7 @@ process.env.SUPABASE_URL ||= 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
 await import('../server/client.js'); // the Deno.env shim the ported code reads
-const { activate, findSticker, left, lookUp, MAX_EVENTS, MAX_LOOKUPS, nameBook, plainLine, stickerPage, taken, undoActivation } = await import('../server/shared/stickers.js');
+const { activate, findSticker, left, lookUp, MAX_EVENTS, MAX_LOOKUPS, nameBook, plainLine, putIn, stickerPage, taken, undoActivation } = await import('../server/shared/stickers.js');
 
 const OL = { title: 'Dune', authors: [{ name: 'Frank Herbert' }], cover: { large: 'https://covers.openlibrary.org/dune.jpg' }, identifiers: { isbn_13: ['9780441172719'] } };
 globalThis.fetch = async (url) => {
@@ -142,4 +142,23 @@ test('without a signal nothing is lost, and it goes out in the order it was scan
   assert.equal(await sendWaiting(items, async (i) => { sent.push(i.id); if (i.id === 'a') return { status: 'saved', book: { title: 'Dune' } }; throw Object.assign(new Error('no'), { status: 400 }); }, onChange), true);
   assert.deepEqual(sent, ['a', 'b']);
   assert.deepEqual(items.map((i) => i.status), ['failed', 'saved']);
+});
+
+test('a photo sent to Dewey puts a new sticker in a book, and never renames one', async () => {
+  assert.deepEqual(await putIn(db, sticker(), { isbn: '9780441172719' }), { status: 'saved', title: 'Dune' });
+  assert.match(sticker().cover_image, /openlibrary/);
+  assert.equal(tables.StickerEvent[0].created_by, '');
+  assert.equal((await putIn(db, sticker(), { isbn: '9780441172719' })).status, 'same');
+  assert.deepEqual(await putIn(db, sticker(), { title: 'Emma', typed: true }), { status: 'used', title: 'Dune' });
+  assert.equal(sticker().title, 'Dune');
+});
+
+test('a book the catalogue lacks needs a title, and a typed one gets its cover only when it is the same book', async () => {
+  assert.equal((await putIn(db, sticker(), { isbn: '9789650000004' })).status, 'no_book');
+  assert.equal((await putIn(db, sticker(), { title: 'see www.example.com', typed: true })).status, 'no_book');
+  await putIn(db, sticker(), { title: 'My own poems', typed: true });
+  assert.deepEqual([sticker().title, sticker().isbn, sticker().cover_image], ['My own poems', '', '']);
+  Object.assign(sticker(), { title: '' });
+  await putIn(db, sticker(), { title: 'dune', typed: true });
+  assert.deepEqual([sticker().title, sticker().isbn], ['Dune', '9780441172719']);
 });

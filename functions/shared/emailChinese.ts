@@ -382,10 +382,4 @@ export const messages = {
   "You asked Dewey to look out for this book, and someone just left a copy at a street bookcase. It's free, but someone else may get there first.": "你请 Dewey 留意这本书，刚刚有人在一个街头书架放了一本。它是免费的，但别人可能会先到。",
   "Where it is: {place}": "位置：{place}",
   "Show it on the map": "在地图上查看",
-  "Did you give this book away?": "这本书是你送出去的吗？",
-  "Someone found your book": "有人捡到了你的书",
-  "Answer": "回答",
-  "Read the message": "查看留言",
-  "Someone scanned the sticker in this book and says it was on a public bookshelf. If you gave it away, say so and it becomes a free book. If you didn't, whoever has it will see that you want it back.": "有人扫了这本书里的贴纸，说它在街头书架上。如果是你送出去的，告诉我们，它就会成为一本免费的书。如果不是，拿着书的人会看到你想要回它。",
-  "Someone scanned the sticker in this book and left you a message. They can't see your phone number or email.": "有人扫了这本书里的贴纸，给你留了言。对方看不到你的电话或邮箱。",
 };

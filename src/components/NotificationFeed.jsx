@@ -15,7 +15,6 @@ const typeConfig = {
   book_returned_borrower: { icon: CheckCircle, bg: "bg-green-100", color: "text-green-600" },
   book_returned_lender: { icon: CheckCircle, bg: "bg-green-100", color: "text-green-600" },
   borrow_requested: { icon: Inbox, bg: "bg-purple-100", color: "text-purple-600" },
-  book_found: { icon: MapPin, bg: "bg-amber-100", color: "text-amber-600" },
   handover: { icon: MapPin, bg: "bg-green-100", color: "text-green-600" },
   borrow_rejected: { icon: XCircle, bg: "bg-red-100", color: "text-red-600" },
   friend_request: { icon: UserPlus, bg: "bg-purple-100", color: "text-purple-600" },
@@ -145,10 +144,6 @@ export default function NotificationFeed({ userEmail }) {
             ) : item.type === "group_invite" ? (
               <Link to="/groups">
                 <Button variant="ghost" size="sm">{t("Review")}</Button>
-              </Link>
-            ) : item.type === "book_found" && item.sticker_code ? (
-              <Link to={`/b/${item.sticker_code}`}>
-                <Button variant="ghost" size="sm">{t("View")}</Button>
               </Link>
             ) : item.type === "handover" ? (
               <Link to="/dashboard?tab=lending">

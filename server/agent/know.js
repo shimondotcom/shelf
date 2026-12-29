@@ -8,7 +8,6 @@
 //   sayKnown(user, id, knows), doTask(user, 'approve', { book })
 import { templateReply } from '../shared/whatsappTemplates.js';
 import { say } from './lang.js';
-import { warm } from './cheer.js';
 import { askHow } from './handover.js';
 import { NO, YES } from './tasks.js';
 
@@ -56,8 +55,7 @@ export async function handleKnowButton(user, { act, id }, deps, state) {
       const first = await firstAsk(user, id, deps, state);
       if (first) return first;
     }
-    const done = await deps.doTask(user, 'approve', { book: { request_id: id } });
-    if (done?.lent) return out(state, null, warm(lang, say(lang, '✓ "{title}" is marked as lent to {name}.', { name: a.who, title: a.title }), 'lend'));
+    await deps.doTask(user, 'approve', { book: { request_id: id } });
     return out(state, null, askHow(lang, { ...a, unknown: act === 'anyway' }));
   } catch (e) {
     console.error('agent know', act, e.message);

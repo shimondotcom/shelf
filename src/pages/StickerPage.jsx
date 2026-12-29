@@ -1,18 +1,16 @@
 // /b/:code — the QR sticker inside a book that travels between street bookcases. Printed on the
 // stickers, so this address must always work. Nobody needs an account, and the page never says
-// who had the book, only where it was (functions/shared/stickers.ts). The stickers for books people
-// own have the same kind of address, and their page is HomeSticker.
+// who had the book, only where it was (functions/shared/stickers.ts).
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Check, HandHeart, Loader2, MapPin, Plus } from "lucide-react";
+import { Check, HandHeart, Loader2, MapPin, MessageCircle, Plus } from "lucide-react";
 import { api } from "@/api/client";
 import { LogoMark } from "@/components/brand/Logo";
 import LanguageToggle from "@/components/LanguageToggle";
-import AboutShelf from "@/components/stickers/AboutShelf";
 import BookCover from "@/components/stickers/BookCover";
 import ChooseBookcase from "@/components/stickers/ChooseBookcase";
-import HomeSticker from "@/components/stickers/HomeSticker";
 import NameBook from "@/components/stickers/NameBook";
+import ShelfVideo from "@/components/landing/ShelfVideo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import { bookcaseName } from "@/lib/bookcases";
@@ -42,12 +40,13 @@ export default function StickerPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const [count] = useState(() => firstLook(code));
-
-  const load = () => call(code, "open", { count })
-    .then((data) => setSticker(data.sticker))
-    .catch((e) => { console.error("sticker", e); setFailed(true); });
-  useEffect(() => { load(); }, [code]);
+  useEffect(() => {
+    let open = true;
+    call(code, "open", { count: firstLook(code) })
+      .then((data) => { if (open) setSticker(data.sticker); })
+      .catch((e) => { console.error("sticker", e); if (open) setFailed(true); });
+    return () => { open = false; };
+  }, [code]);
 
   const name = async (book) => {
     const data = await call(code, "name", book);
@@ -86,7 +85,6 @@ export default function StickerPage() {
         {failed ? <Note>{t("Something went wrong. Please try again.")}</Note>
           : sticker === undefined ? <div className="flex justify-center py-20"><Loader2 className="w-7 h-7 animate-spin text-muted-foreground" /></div>
           : sticker === null ? <Note>{t("We don't know this sticker. Check the code printed under the QR code.")}</Note>
-          : sticker.home ? <HomeSticker code={code} count={count} onFree={load} />
           : naming ? (
             <>
               <header className="space-y-2">
@@ -106,11 +104,7 @@ export default function StickerPage() {
                 </div>
               )}
               <Journey sticker={sticker} />
-              <AboutShelf
-                intro={t("A free way to lend and borrow books with friends. You don't need it for this book.")}
-                dewey={deweyStickerUrl(sticker.code, sticker.book?.title, lang)}
-                note={t("Dewey is our librarian. Tell him you took the book, or ask him for one you're looking for. No app and no password.")}
-              />
+              <AboutShelf sticker={sticker} />
               <Button variant="outline" className="w-full h-11 gap-2" asChild>
                 <Link to="/bookcases"><MapPin className="w-4 h-4" /> {t("Find street bookcases")}</Link>
               </Button>
@@ -164,6 +158,29 @@ function Thanks({ done, sticker }) {
       <h2 className="text-xl font-medium">{done === "taken" ? t("Enjoy the book!") : t("Thank you for passing it on!")}</h2>
       {done === "taken" && <p>{t("When you've finished, scan the sticker again and leave the book at any street bookcase.")}</p>}
       {isAuthenticated && done === "taken" && sticker.book && <AddToShelf book={sticker.book} />}
+    </section>
+  );
+}
+
+// Someone who picked up a book in the street has never heard of Shelf. Members have.
+function AboutShelf({ sticker }) {
+  const { isAuthenticated, isLoadingAuth } = useAuth();
+  if (isLoadingAuth) return null;
+  return (
+    <section className="space-y-5 border-t border-border pt-7">
+      {!isAuthenticated && (
+        <>
+          <div className="space-y-1.5">
+            <h2 className="text-xl font-medium">{t("What's Shelf?")}</h2>
+            <p className="text-muted-foreground">{t("A free way to lend and borrow books with friends. You don't need it for this book.")}</p>
+          </div>
+          <div className="pb-5"><ShelfVideo /></div>
+        </>
+      )}
+      <Button size="lg" variant={isAuthenticated ? "outline" : "default"} className="w-full h-12 gap-2 text-base" asChild>
+        <a href={deweyStickerUrl(sticker.code, sticker.book?.title, lang)}><MessageCircle className="w-5 h-5" /> {t("Text Dewey on WhatsApp")}</a>
+      </Button>
+      {!isAuthenticated && <p className="text-sm text-muted-foreground text-center">{t("Dewey is our librarian. Tell him you took the book, or ask him for one you're looking for. No app and no password.")}</p>}
     </section>
   );
 }

@@ -50,7 +50,6 @@ export const handlers = {
   getWhatsAppLink: lazy(() => import('./functions/getWhatsAppLink.js')),
   groupReading: lazy(() => import('./functions/groupReading.js')),
   handleExtensionRequest: lazy(() => import('./functions/handleExtensionRequest.js')),
-  homeSticker: lazy(() => import('./functions/homeSticker.js')),
   inviteToGroup: lazy(() => import('./functions/inviteToGroup.js')),
   joinLendingGroup: lazy(() => import('./functions/joinLendingGroup.js')),
   joinWaitlist: lazy(() => import('./functions/joinWaitlist.js')),

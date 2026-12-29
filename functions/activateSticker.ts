@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
     const { code, action, ...details } = await req.json().catch(() => ({}));
     const { entities } = api.asServiceRole;
     const sticker = await findSticker(entities, code);
-    if (!sticker || sticker.kind === 'home') return Response.json({ status: 'unknown' });
+    if (!sticker) return Response.json({ status: 'unknown' });
     if (action === 'undo') {
       await undoActivation(entities, sticker, details.scan_id);
       return Response.json({ status: 'undone' });

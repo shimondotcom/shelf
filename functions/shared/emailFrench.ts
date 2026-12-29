@@ -382,10 +382,4 @@ export const messages = {
   "You asked Dewey to look out for this book, and someone just left a copy at a street bookcase. It's free, but someone else may get there first.": "Vous avez demandé à Dewey de guetter ce livre, et quelqu'un vient d'en laisser un exemplaire dans une boîte à livres. Il est gratuit, mais quelqu'un d'autre pourrait passer avant vous.",
   "Where it is: {place}": "Où il est : {place}",
   "Show it on the map": "Voir sur la carte",
-  "Did you give this book away?": "Avez-vous donné ce livre ?",
-  "Someone found your book": "Quelqu'un a trouvé votre livre",
-  "Answer": "Répondre",
-  "Read the message": "Lire le message",
-  "Someone scanned the sticker in this book and says it was on a public bookshelf. If you gave it away, say so and it becomes a free book. If you didn't, whoever has it will see that you want it back.": "Quelqu'un a scanné l'autocollant de ce livre et dit qu'il était dans une boîte à livres. Si vous l'avez donné, dites-le et il devient un livre libre. Sinon, qui l'a verra que vous voulez le récupérer.",
-  "Someone scanned the sticker in this book and left you a message. They can't see your phone number or email.": "Quelqu'un a scanné l'autocollant de ce livre et vous a laissé un message. Votre téléphone et votre e-mail ne lui sont pas montrés.",
 };

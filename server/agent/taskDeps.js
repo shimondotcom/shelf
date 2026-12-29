@@ -221,8 +221,8 @@ export function taskDeps(db) {
             if (answer.alreadyHandled) throw Object.assign(new Error('already answered'), { status: 409 });
             return {};
           }
-          const { status } = await call('respondLendingRequest', { request_id: book.request_id, action: kind === 'approve' ? 'approve' : 'reject' });
-          return { lent: status === 'lent' }; // they had the book already (in_hand)
+          await call('respondLendingRequest', { request_id: book.request_id, action: kind === 'approve' ? 'approve' : 'reject' });
+          return {};
         }
         case 'got_back':
         case 'gave_back': {

@@ -367,13 +367,7 @@ const messages = {
   "The book you wanted turned up": "Le livre que vous cherchiez a \xE9t\xE9 rep\xE9r\xE9",
   "You asked Dewey to look out for this book, and someone just left a copy at a street bookcase. It's free, but someone else may get there first.": "Vous avez demand\xE9 \xE0 Dewey de guetter ce livre, et quelqu'un vient d'en laisser un exemplaire dans une bo\xEEte \xE0 livres. Il est gratuit, mais quelqu'un d'autre pourrait passer avant vous.",
   "Where it is: {place}": "O\xF9 il est : {place}",
-  "Show it on the map": "Voir sur la carte",
-  "Did you give this book away?": "Avez-vous donn\xE9 ce livre ?",
-  "Someone found your book": "Quelqu'un a trouv\xE9 votre livre",
-  "Answer": "R\xE9pondre",
-  "Read the message": "Lire le message",
-  "Someone scanned the sticker in this book and says it was on a public bookshelf. If you gave it away, say so and it becomes a free book. If you didn't, whoever has it will see that you want it back.": "Quelqu'un a scann\xE9 l'autocollant de ce livre et dit qu'il \xE9tait dans une bo\xEEte \xE0 livres. Si vous l'avez donn\xE9, dites-le et il devient un livre libre. Sinon, qui l'a verra que vous voulez le r\xE9cup\xE9rer.",
-  "Someone scanned the sticker in this book and left you a message. They can't see your phone number or email.": "Quelqu'un a scann\xE9 l'autocollant de ce livre et vous a laiss\xE9 un message. Votre t\xE9l\xE9phone et votre e-mail ne lui sont pas montr\xE9s."
+  "Show it on the map": "Voir sur la carte"
 };
 export {
   messages
