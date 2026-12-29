@@ -85,7 +85,7 @@ for (const lang of LANGS) {
     const [found] = await c.say(s.who);
     assert.equal(found, R['📚 {who} has {name}. Want me to ask to borrow it?'].replace('{who}', 'Sam').replace('{name}', s.title));
     assert.deepEqual(c.asked, [s.title]);
-    assert.ok((await c.say(s.yes))[0].includes(s.title));
+    assert.ok((await c.say(s.yes))[0].text.includes(s.title));
     // Tapping "find", then a bare title in Latin letters, doesn't change the language.
     assert.equal((await c.say(s.find))[0], R["Tell me a title or an author, and I'll see who has it."]);
     assert.ok((await c.say('Dune'))[0].startsWith('📚'));

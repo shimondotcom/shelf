@@ -1,4 +1,4 @@
-// "Got a book you'd lend? Text me its title.": what new people answer (server/agent/addBook.js).
+// "Got books you'd lend?": what new people answer (server/agent/addBook.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { handleMessage } from '../server/agent/conversation.js';
@@ -83,7 +83,7 @@ test('the first message that asks for a photo brings the picture of the three wa
 });
 
 test('while they wait for a book, he asks for one of theirs, once, and only people with none', async () => {
-  for (const [source, ask] of [['group', /While you wait, what's one book you'd lend the group\? Just text me its title\.$/], ['friend', /While you wait, what's one book you'd lend\? Just text me its title\.$/]]) {
+  for (const [source, ask] of [['group', /While you wait, got any books you'd lend the group\? Send me one photo of a few of them\.$/], ['friend', /While you wait, got any books you'd lend\? Send me one photo of a few of them\.$/]]) {
     const c = chat({ asked: false });
     const asked = [];
     c.deps.requestBorrow = async (_u, o) => { asked.push(o.title); };
@@ -113,7 +113,7 @@ test('asks first when it could be another book, one to borrow, or no catalogue h
   assert.match(await c.say('Dreams'), /^Is this Dreams by Jane Doe\?\nReply yes to add it/);
   assert.equal(c.shelf.length, 0);
   assert.match(await c.say('yes'), /^✓ Added Dreams\.[^]*Got more\?/);
-  assert.match(await c.say('Shared'), /^📚 Dana has Shared\. Want me to ask to borrow it\?\n\nIf you have your own copy to lend, text "add" and the title\.$/);
+  assert.match(await c.say('Shared'), /^📚 Dana has Shared\. Want me to ask to borrow it\?\n\nIf you have your own copy to lend, send me a photo of it\.$/);
   await c.say('no');
   assert.equal(c.shelf.length, 1);
   assert.match(await c.say('add Shared'), /^✓ Added Shared\./);
@@ -172,7 +172,7 @@ test('a long list loses nothing, and he says when there were too many', async ()
   await c.say('my first fourteen books');
   assert.equal(c.state().pending.length, 14);
   const d = chat({ intents: { 'all of my many books': list(28) } });
-  assert.match(await d.say('all of my many books'), /I can take 15 titles at a time\. Send me the rest again, from Volume P15 on\./);
+  assert.match(await d.say('all of my many books'), /I can take 15 titles at a time\. For the rest, from Volume P15 on, send me a photo of the books\./);
   assert.equal(d.state().pending.length, 15);
 });
 
@@ -215,4 +215,15 @@ test('someone who types a list hears once that a photo is easiest', async () => 
   const both = await e.say('add Piranesi and Dune');
   assert.match(both, TIP);
   assert.doesNotMatch(both, /Got more/);
+});
+
+test('he asks for a photo and never suggests typing a title', async () => {
+  const { HE } = await import('../server/agent/he.js');
+  for (const k of Object.keys(HE)) assert.doesNotMatch(k, /(lend|add)[^.?]*\? (Just )?[Tt]ext me (its|the) title|title of one book|"add" and the title/);
+  let prompt = '';
+  globalThis.Deno ??= { env: { get: (k) => process.env[k] } };
+  const { explain } = await import('../server/agent/explain.js');
+  await explain('How do I share books?', 'en', { llm: async (q) => { prompt = q.prompt; return {}; } });
+  assert.match(prompt, /the answer is always a photo/);
+  assert.doesNotMatch(prompt, /add Dune to my shelf/);
 });

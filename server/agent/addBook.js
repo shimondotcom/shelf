@@ -1,6 +1,6 @@
-// A book for their shelf, by its title: "Dune", after "Text me the title of one book you'd
-// lend", or "add Dune to my shelf" any time. New people are asked for one title instead of a
-// photo, because a title is less work (Shimon, December 2026).
+// A book for their shelf, by its title: "Dune", after "Got books you'd lend?", or "add Dune to
+// my shelf" any time. This is for people who type a title by themselves: Dewey never suggests it,
+// he always asks for a photo (Shimon, 29 December 2026).
 //
 //   state.lend_ask -> { until }: he asked, so a title on its own is a book of theirs
 //   state.list_tip -> when he last said, to someone who typed a list, that a photo is easiest
@@ -14,13 +14,13 @@ const HOUR = 3600000;
 const WEEK = 7 * 24 * HOUR; // as long as the link to the books
 const MOST = 15; // at a time, so his questions fit in one message; he says so when there are more
 
-export const LEND_ASK = "Got a book you'd lend? Text me its title.";
-export const askForTitle = (lang) => say(lang, LEND_ASK);
+export const LEND_ASK = "Got books you'd lend? Send me one photo of a few of them.";
+export const askForPhoto = (lang) => say(lang, LEND_ASK);
 // Asked once, in the answer to someone with no books who has just asked for one (Shimon,
 // December 2026). It's only a question: borrowing never depends on it.
 export const askWhileWaiting = (lang, group) => (group
-  ? say(lang, "While you wait, what's one book you'd lend the group? Just text me its title.")
-  : say(lang, "While you wait, what's one book you'd lend? Just text me its title."));
+  ? say(lang, "While you wait, got any books you'd lend the group? Send me one photo of a few of them.")
+  : say(lang, "While you wait, got any books you'd lend? Send me one photo of a few of them."));
 export const askingTitle = (now = Date.now()) => ({ lend_ask: { until: now + WEEK }, more_tip: true });
 // Answers that leave his question open. After a book they may send the next title.
 const OPEN = ['explain', 'chat', 'thanks', 'hello', 'area', 'language', 'help'];
@@ -60,7 +60,7 @@ export async function handleAdd(user, books, deps, state, { alone = false } = {}
   ]);
   // A friend has it, so they may have picked it from the list to borrow.
   if (['find_free', 'find_lent'].includes(theirs?.kind) && !findOnShelf(asked[0], existing)) {
-    return { ...theirs, replies: [`${theirs.replies[0]}\n\n${say(lang, 'If you have your own copy to lend, text "add" and the title.')}`] };
+    return { ...theirs, replies: [`${theirs.replies[0]}\n\n${say(lang, 'If you have your own copy to lend, send me a photo of it.')}`] };
   }
   const found = await deps.lookup(asked, user);
   const sure = [];
@@ -83,7 +83,7 @@ export async function handleAdd(user, books, deps, state, { alone = false } = {}
   if (added.length) parts.push(warm(lang, say(lang, '✓ Added {titles}.', { titles: added.map((b) => short(b.title)).join(', ') }), added.length > 1 ? 'added_many' : 'added', added[0].title));
   for (const b of dupes) parts.push(say(lang, '{title} is already on your shelf.', { title: short(b.title) }));
   if (failed.length) parts.push(say(lang, "Sorry, that didn't work. Try again in a minute."));
-  if (all.length > MOST) parts.push(say(lang, 'I can take {count} titles at a time. Send me the rest again, from {title} on.', { count: MOST, title: short(all[MOST].title) }));
+  if (all.length > MOST) parts.push(say(lang, 'I can take {count} titles at a time. For the rest, from {title} on, send me a photo of the books.', { count: MOST, title: short(all[MOST].title) }));
   const owned = existing.length + added.length;
   if (added.length && !pending.length) parts[0] += ` ${shelfCount(lang, owned)}`;
   if (tip && pending.length) parts.push(listTip(lang));

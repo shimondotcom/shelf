@@ -1264,7 +1264,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (out.asked && !out.state.asked_waiting) {
     const books = deps.existingBooks ? await deps.existingBooks(user) : [];
     if (!books.length) {
-      out = { ...out, state: { ...out.state, asked_waiting: true, awaiting_title: false, ...askingTitle(now(deps)) }, replies: addLine(out.replies, askWhileWaiting(lang, out.from_group)) };
+      out = { ...out, photo_tip: true, state: { ...out.state, asked_waiting: true, awaiting_title: false, ...askingTitle(now(deps)) }, replies: addLine(out.replies, askWhileWaiting(lang, out.from_group)) };
       tipped = true;
     }
   }
