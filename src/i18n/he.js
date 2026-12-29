@@ -1461,7 +1461,7 @@ export const messages = {
   "The members will see your name and the books you lend, and you'll see theirs. You can leave at any time.": "חברי הקבוצה יראו את השם שלכם ואת הספרים שאתם משאילים, ואתם תראו את שלהם. אפשר לצאת בכל רגע.",
   "Could not join the group.": "לא הצלחנו לצרף אתכם לקבוצה.",
   "Who can find this group": "מי יכול למצוא את הקבוצה",
-  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books. It opens 3 days later if it already has members.": "היא פרטית: רק מי שקיבל הזמנה יכול להצטרף. אם תהפכו אותה לציבורית, כל מי שבסביבה יוכל למצוא אותה, להצטרף ולראות את השמות והספרים של החברים. אם כבר יש בה חברים, היא תיפתח אחרי 3 ימים.",
+  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books.": "היא פרטית: רק מי שקיבל הזמנה יכול להצטרף. אם תהפכו אותה לציבורית, כל מי שבסביבה יוכל למצוא אותה, להצטרף ולראות את השמות והספרים של החברים.",
   "Make public": "להפוך לציבורית",
   "Make private": "להפוך לפרטית",
   "Which city?": "באיזו עיר?",

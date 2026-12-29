@@ -720,7 +720,6 @@ export const HE = {
   "✓ {name} is private. Only people with an invitation can join.": "✓ הקבוצה {name} פרטית. רק מי שקיבל הזמנה יכול להצטרף.",
   "{name} is already public.": "הקבוצה {name} כבר ציבורית.",
   "Make {name} public? Anyone around {city} can then find it, join it and see the members' names and books.": "להפוך את {name} לציבורית? כל מי שבאזור {city} יוכל למצוא אותה, להצטרף ולראות את השמות והספרים של החברים.",
-  "It opens 3 days later.": "היא תיפתח אחרי 3 ימים.",
   "✓ In 3 days {name} opens to anyone around {city}.": "✓ בעוד 3 ימים {name} תיפתח לכל מי שבאזור {city}.",
   "✓ {name} is public. I'll offer it to people around {city} who are looking for readers.": "✓ הקבוצה {name} ציבורית. אציע אותה לאנשים באזור {city} שמחפשים קוראים.",
   "It's private: only people you invite can join. To open it to anyone nearby, text \"make it public\".": "היא פרטית: רק מי שתזמינו יכול להצטרף. כדי לפתוח אותה לכל מי שבסביבה, כתבו \"להפוך אותה לציבורית\".",

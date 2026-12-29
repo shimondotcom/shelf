@@ -92,15 +92,16 @@ async function setPublic(api, group, admin, place, lang = "en", now = Date.now()
     return { city: city2, waits: !isOpen({ ...group, city: city2 }, now) };
   }
   const others = (await entities.GroupMembership.filter({ group_id: group.id, status: "active" })).filter((m) => normEmail(m.user_email) !== normEmail(admin.email));
-  const from = new Date(others.length ? now + NOTICE : now).toISOString();
+  const waits = tellsMembers() && others.length > 0;
+  const from = new Date(waits ? now + NOTICE : now).toISOString();
   const city = { name, lat: at.lat, lng: at.lng, from };
   await entities.LendingGroup.update(group.id, { city });
-  for (const m of tellsMembers() ? others : []) {
+  for (const m of waits ? others : []) {
     if (m.public_told && now - new Date(m.public_told).getTime() < TOLD) continue;
     await tellPublic(api, m, { ...group, city }).catch((e) => console.error("group_public", e?.message));
     await entities.GroupMembership.update(m.id, { public_told: new Date(now).toISOString() });
   }
-  return { city, waits: others.length > 0 };
+  return { city, waits };
 }
 async function tellPublic(api, membership, group) {
   const to = membership.user_email;

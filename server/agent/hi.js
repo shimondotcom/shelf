@@ -720,7 +720,6 @@ export const HI = {
   "✓ {name} is private. Only people with an invitation can join.": "✓ {name} निजी है। सिर्फ़ आमंत्रण वाले लोग जुड़ सकते हैं।",
   "{name} is already public.": "{name} पहले से सार्वजनिक है।",
   "Make {name} public? Anyone around {city} can then find it, join it and see the members' names and books.": "{name} को सार्वजनिक करूँ? फिर {city} के आसपास का कोई भी उसे ढूँढ सकेगा, जुड़ सकेगा और सदस्यों के नाम और किताबें देख सकेगा।",
-  "It opens 3 days later.": "यह 3 दिन बाद खुलता है।",
   "✓ In 3 days {name} opens to anyone around {city}.": "✓ 3 दिन में {name} {city} के आसपास के सभी लोगों के लिए खुल जाएगा।",
   "✓ {name} is public. I'll offer it to people around {city} who are looking for readers.": "✓ {name} सार्वजनिक है। मैं इसे {city} के आसपास पाठक ढूँढ रहे लोगों को बताऊँगा।",
   "It's private: only people you invite can join. To open it to anyone nearby, text \"make it public\".": "यह निजी है: सिर्फ़ वही जुड़ सकते हैं जिन्हें आप बुलाएँ। आसपास के सभी लोगों के लिए खोलने को \"इसे सार्वजनिक करें\" लिखें।",

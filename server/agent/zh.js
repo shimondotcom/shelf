@@ -720,7 +720,6 @@ export const ZH = {
   "✓ {name} is private. Only people with an invitation can join.": "✓ {name} 是私密群组，只有受邀的人才能加入。",
   "{name} is already public.": "{name} 已经是公开的了。",
   "Make {name} public? Anyone around {city} can then find it, join it and see the members' names and books.": "要把 {name} 设为公开吗？{city} 一带的人都能找到并加入它，还能看到成员的名字和书。",
-  "It opens 3 days later.": "3 天后公开。",
   "✓ In 3 days {name} opens to anyone around {city}.": "✓ 3 天后 {name} 会向 {city} 一带的所有人开放。",
   "✓ {name} is public. I'll offer it to people around {city} who are looking for readers.": "✓ {name} 已公开。我会把它推荐给 {city} 一带想找读者的人。",
   "It's private: only people you invite can join. To open it to anyone nearby, text \"make it public\".": "它是私密的：只有你邀请的人才能加入。想向附近的人开放，请发“设为公开”。",

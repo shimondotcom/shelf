@@ -12,7 +12,7 @@
 //   cityGroup(user)          -> { area, city, lat, lng, group: null | { id, name, joined, members, books } }
 //   publicGroups(user)       -> [{ id, name, city, joined, members, books }], nearest first
 //   publicGroupCode(id)      -> its invite code, or null when it isn't open
-//   myGroup(user, name)      -> { id, name, admin, city, others }, their newest one without a name, or null
+//   myGroup(user, name)      -> { id, name, admin, city }, their newest one without a name, or null
 //   setPublic(user, id, on)  -> { city, told } for people around their own city
 import { metersBetween } from '../../src/lib/bookcases.js';
 import { join } from './invite.js';
@@ -109,9 +109,8 @@ export async function changePublic(user, { name = '', on }, deps, before) {
   if (!area) return askArea(lang, state, 'open', { name: group.name });
   return only([
     say(lang, "Make {name} public? Anyone around {city} can then find it, join it and see the members' names and books.", { name: group.name, city }),
-    group.others ? say(lang, "It opens 3 days later.") : '',
     say(lang, 'Reply yes or no.'),
-  ].filter(Boolean).join(' '), { ...state, city_ask: { open: { id: group.id, name: group.name } } });
+  ].join(' '), { ...state, city_ask: { open: { id: group.id, name: group.name } } });
 }
 
 const opened = (lang, { city, waits }, name) => (waits
