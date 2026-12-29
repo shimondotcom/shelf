@@ -7,6 +7,7 @@ import { textDewey } from "./shared/requestAnswers.ts";
 import { depositsEnabled, howKnown } from "./shared/deposits.ts";
 import { household, runsShelf, shelfNameOf } from "./shared/household.ts";
 import { ownRequest } from "./shared/publicShelf.ts";
+import { inHand } from "./shared/homeStickers.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
@@ -87,7 +88,7 @@ Deno.serve(async (req) => {
     const user = await api.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { book_id, borrower_name, due_date, notes, group_id } = await req.json();
+    const { book_id, borrower_name, due_date, notes, group_id, sticker_code } = await req.json();
     const borrower_email = user.email; // people only ever ask for themselves
 
     if (!book_id) {
@@ -158,6 +159,8 @@ Deno.serve(async (req) => {
       requested_date: todayStr,
       due_date: due_date || null,
       notes: notes || null,
+      // They scanned the sticker inside the book, so a yes marks it as lent (respondLendingRequest).
+      ...(await inHand(api.asServiceRole.entities, sticker_code, book) && { in_hand: true }),
     });
 
     // Notify the owner that someone REQUESTED to borrow (not that it was lent).

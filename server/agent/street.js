@@ -84,6 +84,7 @@ export async function handleStreet(user, answer, deps, state, now, { isNew = fal
   if (answer.code) {
     const sticker = await deps.street.find(answer.code);
     if (!sticker) return done('street', say(lang, "I don't know that sticker. Check the code printed under the QR code."));
+    if (sticker.home) return done('street', say(lang, "That's somebody's own book. You can tell them you have it here: {url}", { url: mapUrl().replace(/bookcases$/, `b/${sticker.code}`) }), { code: null });
     const r = done('street', [
       isNew ? say(lang, "Hi, I'm Dewey, the librarian at Shelf 🤓 People here lend their books to friends, and pass on books from street bookcases.") : '',
       isNew ? '' : say(lang, 'Nice find! 📖'),

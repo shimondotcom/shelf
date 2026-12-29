@@ -119,6 +119,7 @@ export async function deleteAccountData(entities, userEmail) {
     ['DeweyTurn', 'user_email'],
     ['Reading', 'user_email'],
     ['BookWish', 'user_email'],
+    ['StickerFind', 'owner_email'],
     ['AssistantLink', 'user_email'],
     ['ShelfPartner', 'inviter_email', 'invitee_email'],
     ['KnownPerson', 'lender_email', 'borrower_email'],

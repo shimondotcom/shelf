@@ -385,4 +385,10 @@ export const messages = {
   "You asked Dewey to look out for this book, and someone just left a copy at a street bookcase. It's free, but someone else may get there first.": "طلبت من ديوي البحث عن هذا الكتاب، وقد ترك شخص نسخة منه في مكتبة شارع. إنه مجاني، لكن قد يصل إليه شخص آخر قبلك.",
   "Where it is: {place}": "مكانه: {place}",
   "Show it on the map": "عرضه على الخريطة",
+  "Did you give this book away?": "هل أهديت هذا الكتاب؟",
+  "Someone found your book": "عثر أحدهم على كتابك",
+  "Answer": "أجب",
+  "Read the message": "اقرأ الرسالة",
+  "Someone scanned the sticker in this book and says it was on a public bookshelf. If you gave it away, say so and it becomes a free book. If you didn't, whoever has it will see that you want it back.": "مسح أحدهم الملصق في هذا الكتاب وقال إنه كان في مكتبة شارع. إن كنت قد أهديته فأخبرنا ليصبح كتابًا مجانيًا. وإلا فسيرى من لديه الكتاب أنك تريد استعادته.",
+  "Someone scanned the sticker in this book and left you a message. They can't see your phone number or email.": "مسح أحدهم الملصق في هذا الكتاب وترك لك رسالة. لا يمكنه رؤية رقم هاتفك أو بريدك.",
 };

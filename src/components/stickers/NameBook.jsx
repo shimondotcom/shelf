@@ -83,7 +83,7 @@ export default function NameBook({ code, onName, onSkip, skipLabel }) {
         </div>
       )}
 
-      <Button variant="ghost" className="w-full text-muted-foreground" disabled={busy} onClick={onSkip}>{skipLabel}</Button>
+      {onSkip && <Button variant="ghost" className="w-full text-muted-foreground" disabled={busy} onClick={onSkip}>{skipLabel}</Button>}
       {scanning && <BarcodeScanner onScanned={scanned} onClose={() => setScanning(false)} />}
     </div>
   );

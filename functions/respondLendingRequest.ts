@@ -14,6 +14,7 @@ import { BUCKET, deletePhotos } from "./shared/handoverPhoto.ts";
 //   'approve'  — pending -> approved. Informs the borrower it's approved, but the
 //                book stays on the shelf (NOT checked out yet). With deposit_amount,
 //                the borrower is asked to save a card first (see shared/deposits.ts).
+//                When they scanned the sticker in the book (in_hand), it is lent at once.
 //   'handover' — approved -> lent. The owner physically hands the book over: marks
 //                it checked_out, creates LendingHistory, notifications, emails,
 //                and auto-connects the two as friends. The borrower can also say they
@@ -151,54 +152,58 @@ Deno.serve(async (req) => {
 
       await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', ...(takesOver && { owner_email: ownerEmail, owner_name: ownerName }), due_date: dueDate, approved_at: new Date().toISOString() });
 
-      await api.asServiceRole.entities.Notification.create({
-        recipient_email: lr.requester_email,
-        type: 'borrow_approved',
-        title: 'Your borrow request was approved',
-        message: `${ownerName || 'The owner'} approved your request for "${book.title}". Arrange a time to pick it up!`,
-        book_id: lr.book_id,
-        book_title: book.title,
-        read: false,
-      });
+      // They scanned its sticker, so they have the book already: a yes lends it (homeStickers.ts).
+      if (!lr.in_hand) {
+        await api.asServiceRole.entities.Notification.create({
+          recipient_email: lr.requester_email,
+          type: 'borrow_approved',
+          title: 'Your borrow request was approved',
+          message: `${ownerName || 'The owner'} approved your request for "${book.title}". Arrange a time to pick it up!`,
+          book_id: lr.book_id,
+          book_title: book.title,
+          read: false,
+        });
 
-      const alerted = await sendAlert(api, lr.requester_email, 'request_approved', [ownerName || 'The owner', book.title], {
-        key: `request_approved:${request_id}`,
-        recentText: (lang) => say(lang, "📗 {name} said yes to {title}! I'll tell you how to get it as soon as I hear from them. Or tell me a time and place that suits you, and I'll pass it on.", { name: ownerName || 'The owner', title: book.title }),
-      });
+        const alerted = await sendAlert(api, lr.requester_email, 'request_approved', [ownerName || 'The owner', book.title], {
+          key: `request_approved:${request_id}`,
+          recentText: (lang) => say(lang, "📗 {name} said yes to {title}! I'll tell you how to get it as soon as I hear from them. Or tell me a time and place that suits you, and I'll pass it on.", { name: ownerName || 'The owner', title: book.title }),
+        });
 
-      // Best-effort approval email to the borrower.
-      const resendKey = Deno.env.get('RESEND_API_KEY');
-      if (resendKey && await alsoEmail(api, lr.requester_email, alerted)) {
-        const { t, subjectLine, formatDate, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, lr.requester_email, ownerEmail));
-        await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            from: 'Shelf <notifications@shelf.is>',
-            to: [lr.requester_email],
-            subject: subjectLine(t("Approved: \"{title}\" is yours to borrow 📗", { title: book.title })),
-            html: renderEmail({
-              preheader: t("{ownerName} said yes. Arrange a time to pick up \"{title}\".", { ownerName: ownerName || t('The owner'), title: book.title }),
-              eyebrow: t("Request approved"),
-              heading: t("Good news: it’s a yes!"),
-              bodyHtml:
-                greeting(borrowerName) +
-                paragraph(t("{ownerName} approved your request to borrow this book.", { ownerName: strong(ownerName || t('The owner')) })) +
-                bookCard({
-                  title: book.title,
-                  author: book.author,
-                  cover: book.cover_image,
-                  metaHtml: [dueDate ? t("Due {dueDate}", { dueDate: esc(formatDate(dueDate, { month: 'long', day: 'numeric', year: 'numeric' })) }) : ''],
-                }) +
-                paragraph(t("We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.")),
-              cta: { label: t("Go to my Lending page"), url: `${Deno.env.get('APP_URL') || 'https://shelf.is'}/dashboard?tab=lending` },
-              footerNote: channelNote(t, alerted),
+        // Best-effort approval email to the borrower.
+        const resendKey = Deno.env.get('RESEND_API_KEY');
+        if (resendKey && await alsoEmail(api, lr.requester_email, alerted)) {
+          const { t, subjectLine, formatDate, renderEmail, greeting, bookCard } = emailKit(await emailLang(api, lr.requester_email, ownerEmail));
+          await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              from: 'Shelf <notifications@shelf.is>',
+              to: [lr.requester_email],
+              subject: subjectLine(t("Approved: \"{title}\" is yours to borrow 📗", { title: book.title })),
+              html: renderEmail({
+                preheader: t("{ownerName} said yes. Arrange a time to pick up \"{title}\".", { ownerName: ownerName || t('The owner'), title: book.title }),
+                eyebrow: t("Request approved"),
+                heading: t("Good news: it’s a yes!"),
+                bodyHtml:
+                  greeting(borrowerName) +
+                  paragraph(t("{ownerName} approved your request to borrow this book.", { ownerName: strong(ownerName || t('The owner')) })) +
+                  bookCard({
+                    title: book.title,
+                    author: book.author,
+                    cover: book.cover_image,
+                    metaHtml: [dueDate ? t("Due {dueDate}", { dueDate: esc(formatDate(dueDate, { month: 'long', day: 'numeric', year: 'numeric' })) }) : ''],
+                  }) +
+                  paragraph(t("We'll tell you as soon as they say where to pick it up. You can also suggest a time and place to meet, on your Lending page.")),
+                cta: { label: t("Go to my Lending page"), url: `${Deno.env.get('APP_URL') || 'https://shelf.is'}/dashboard?tab=lending` },
+                footerNote: channelNote(t, alerted),
+              }),
             }),
-          }),
-        }).catch((e) => console.error('Approval email failed', e?.message));
-      }
+          }).catch((e) => console.error('Approval email failed', e?.message));
+        }
 
-      return Response.json({ status: 'approved' });
+        return Response.json({ status: 'approved' });
+      }
+      lr.status = 'approved';
     }
 
     // --- HANDOVER (step 2: the book is physically handed over) ---
@@ -283,12 +288,13 @@ Deno.serve(async (req) => {
       due_date: dueDate,
     }).catch((e) => console.error('sendLoanConfirmations failed', e?.message));
 
+    if (action === 'approve') await sendAlert(api, lr.requester_email, 'lent_in_hand', [ownerName || 'The owner', book.title], { key: `lent_in_hand:${request_id}` });
     if (pickedUp) await sendAlert(api, ownerEmail, 'picked_up', [borrowerName, book.title], { key: `picked_up:${request_id}` });
 
     // Auto-connect lender & borrower (idempotent). Not after a deposit: friends lend
     // without one, and one loan doesn't make a stranger a friend. Nor because only the borrower
-    // says they have the book: friends see each other's shelves and area.
-    if (!deposit && (!pickedUp || arranged(lr)) && ownerEmail && lr.requester_email) {
+    // says they have the book, or scanned its sticker: friends see each other's shelves and area.
+    if (!deposit && !lr.in_hand && (!pickedUp || arranged(lr)) && ownerEmail && lr.requester_email) {
       const lenderLower = ownerEmail.toLowerCase();
       const borrowerLower = lr.requester_email.toLowerCase();
       if (lenderLower !== borrowerLower) {

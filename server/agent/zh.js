@@ -684,4 +684,8 @@ export const ZH = {
   "📍 The nearest street bookcases:": "📍 最近的街头书架：",
   "📍 Street bookcases there:": "📍 那里的街头书架：",
   "All of them on a map: {url}": "地图上查看全部：{url}",
+  "That's somebody's own book. You can tell them you have it here: {url}": "这本书有主人。你可以在这里告诉对方书在你手里：{url}",
+  "✓ \"{title}\" is a free book now, and off your shelf. Whoever has it can keep it or pass it on.": "✓《{title}》现在是一本免费的书，已从你的书架移除。拿到的人可以留下，也可以传给别人。",
+  "OK, it's still yours. Whoever scans the sticker in \"{title}\" now sees that you want it back, and can leave you a message.": "好的，它还是你的。扫《{title}》贴纸的人现在会看到你想要回它，也可以给你留言。",
+  "That book is lent out right now. Mark it as returned first, and then you can give it away.": "这本书现在借出去了。请先标记为已归还，然后才能送出。",
 };

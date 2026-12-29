@@ -119,6 +119,27 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. You asked me to look out for \"{{1}}\", and someone just left a copy at a street bookcase: {{2}}. You can see where that is at {{3}} on Shelf.",
     he: "היי, כאן דיואי מ-Shelf. ביקשתם שאחפש בשבילכם את \"{{1}}\", ומישהו השאיר עכשיו עותק בספריית רחוב: {{2}}. אפשר לראות איפה זה בכתובת {{3}} באתר.",
   },
+  // Someone who scanned the sticker in a book they were holding (functions/shared/homeStickers.ts).
+  lent_in_hand: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi"],
+    en: "Hi, it's Dewey from Shelf. {{1}} said yes, so \"{{2}}\" is marked as lent to you. When you bring it back, you can scan the sticker again.",
+    he: "היי, כאן דיואי מ-Shelf. ההשאלה אושרה על ידי {{1}}, והספר \"{{2}}\" רשום עכשיו אצלכם. כשתחזירו אותו, אפשר לסרוק שוב את המדבקה.",
+  },
+  // Someone scanned the sticker in a book that isn't theirs.
+  book_on_shelf: {
+    version: 1,
+    samples: ["Piranesi", "find"],
+    buttons: [["found:free:{{2}}", { en: "Yes, it's free", he: "כן, הוא חופשי" }], ["found:keep:{{2}}", { en: "No, I want it back", he: "לא, אני רוצה אותו" }]],
+    en: "Hi, it's Dewey from Shelf. Someone scanned the sticker in your book \"{{1}}\" and says it was on a public bookshelf. Did you give it away?",
+    he: "היי, כאן דיואי מ-Shelf. מישהו סרק את המדבקה בספר שלכם \"{{1}}\" וכתב שהוא היה בספריית רחוב. מסרתם אותו?",
+  },
+  book_found: {
+    version: 1,
+    samples: ["Piranesi", "https://shelf.is/b/2345678"],
+    en: "Hi, it's Dewey from Shelf. Someone found your book \"{{1}}\" and left you a message. You can read it at {{2}} on Shelf.",
+    he: "היי, כאן דיואי מ-Shelf. מישהו מצא את הספר שלכם \"{{1}}\" והשאיר לכם הודעה. אפשר לקרוא אותה בכתובת {{2}} באתר.",
+  },
   book_back: {
     version: 1,
     samples: ["Piranesi", "https://shelf.is/book/123"],

@@ -1,6 +1,7 @@
 // Makes the files for a print run of book stickers, and the sign for street bookcases.
 //   node scripts/stickers/make.mjs --count 500 --batch 2026-12-street --out ../stickers
 //   node scripts/stickers/make.mjs --again --batch 2026-12-street --out ../stickers   (same codes, from the .csv)
+//   --home with either: "This book belongs to" stickers, for books people own
 //   node scripts/stickers/make.mjs --sign --out ../stickers
 // Needs Playwright's Chromium. Writes, into --out:
 //   stickers-<batch>.pdf   one sticker a page, each with its own QR code, 3 mm bleed
@@ -13,14 +14,14 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { BLEED, SIGN, sign, STICKER, stickers } from './design.mjs';
+import { BLEED, homeStickers, SIGN, sign, STICKER, stickers } from './design.mjs';
 
 const SITE = 'https://shelf.is';
 // The same letters as CODE in functions/shared/stickers.ts.
 const LETTERS = '23456789BCDFGHJKMNPQRSTVWXYZ';
 const newCode = () => Array.from({ length: 7 }, () => LETTERS[randomInt(LETTERS.length)]).join('');
 
-const { values: args } = parseArgs({ options: { count: { type: 'string' }, batch: { type: 'string' }, out: { type: 'string' }, sign: { type: 'boolean' }, again: { type: 'boolean' } } });
+const { values: args } = parseArgs({ options: { count: { type: 'string' }, batch: { type: 'string' }, out: { type: 'string' }, sign: { type: 'boolean' }, home: { type: 'boolean' }, again: { type: 'boolean' } } });
 if (!args.out || (!args.sign && !((args.count > 0 || args.again) && /^[\w-]+$/.test(args.batch || '')))) throw new Error('Use --count (or --again), --batch and --out, or --sign and --out.');
 mkdirSync(args.out, { recursive: true });
 
@@ -36,11 +37,12 @@ async function pdf(html, { w, h }, file) {
 
 if (args.sign) await pdf(sign(`${SITE}/bookcases`), SIGN, 'bookcase-sign.pdf');
 else {
+  const draw = args.home ? homeStickers : stickers;
   const name = `stickers-${args.batch}`;
   const url = (code) => `${SITE}/b/${code}`;
   if (args.again) {
     const codes = readFileSync(join(args.out, `${name}.csv`), 'utf8').trim().split(/\r?\n/).slice(1).map((line) => line.split(',')[1]);
-    await pdf(stickers(codes.map(url)), STICKER, `${name}.pdf`);
+    await pdf(draw(codes.map(url)), STICKER, `${name}.pdf`);
     await browser.close();
     process.exit();
   }
@@ -49,7 +51,7 @@ else {
   const codes = new Set();
   while (codes.size < Number(args.count)) codes.add(newCode());
   writeFileSync(join(args.out, `${name}.csv`), `number,code,printed_text,qr_content\r\n${[...codes].map((c, i) => `${i + 1},${c},${url(c).replace('https://', '')},${url(c).toUpperCase()}`).join('\r\n')}\r\n`);
-  writeFileSync(join(args.out, `${name}.sql`), `insert into public.book_stickers (code, batch) values\n${[...codes].map((c) => `('${c}', '${args.batch}')`).join(',\n')};\n`);
-  await pdf(stickers([...codes].map(url)), STICKER, `${name}.pdf`);
+  writeFileSync(join(args.out, `${name}.sql`), `insert into public.book_stickers (code, batch, kind) values\n${[...codes].map((c) => `('${c}', '${args.batch}', '${args.home ? 'home' : 'street'}')`).join(',\n')};\n`);
+  await pdf(draw([...codes].map(url)), STICKER, `${name}.pdf`);
 }
 await browser.close();
