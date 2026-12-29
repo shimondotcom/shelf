@@ -367,7 +367,13 @@ const messages = {
   "The book you wanted turned up": "O livro que voc\xEA queria apareceu",
   "You asked Dewey to look out for this book, and someone just left a copy at a street bookcase. It's free, but someone else may get there first.": "Voc\xEA pediu para o Dewey procurar este livro, e algu\xE9m acabou de deixar um exemplar em uma estante de rua. \xC9 gr\xE1tis, mas outra pessoa pode chegar antes.",
   "Where it is: {place}": "Onde est\xE1: {place}",
-  "Show it on the map": "Mostrar no mapa"
+  "Show it on the map": "Mostrar no mapa",
+  "Did you give this book away?": "Voc\xEA doou este livro?",
+  "Someone found your book": "Algu\xE9m encontrou seu livro",
+  "Answer": "Responder",
+  "Read the message": "Ler a mensagem",
+  "Someone scanned the sticker in this book and says it was on a public bookshelf. If you gave it away, say so and it becomes a free book. If you didn't, whoever has it will see that you want it back.": "Algu\xE9m escaneou o adesivo deste livro e disse que ele estava em uma estante de rua. Se voc\xEA doou, conte para n\xF3s e ele vira um livro livre. Se n\xE3o, quem est\xE1 com ele ver\xE1 que voc\xEA o quer de volta.",
+  "Someone scanned the sticker in this book and left you a message. They can't see your phone number or email.": "Algu\xE9m escaneou o adesivo deste livro e deixou uma mensagem para voc\xEA. A pessoa n\xE3o v\xEA seu telefone nem seu e-mail."
 };
 export {
   messages

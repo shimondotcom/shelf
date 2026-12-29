@@ -672,4 +672,8 @@ export const FR = {
   "📍 The nearest street bookcases:": "📍 Les boîtes à livres les plus proches :",
   "📍 Street bookcases there:": "📍 Boîtes à livres à cet endroit :",
   "All of them on a map: {url}": "Toutes sur une carte : {url}",
+  "That's somebody's own book. You can tell them you have it here: {url}": "Ce livre appartient à quelqu'un. Vous pouvez dire que vous l'avez ici : {url}",
+  "✓ \"{title}\" is a free book now, and off your shelf. Whoever has it can keep it or pass it on.": "✓ « {title} » est maintenant un livre libre et n'est plus sur votre étagère. Qui l'a peut le garder ou le faire circuler.",
+  "OK, it's still yours. Whoever scans the sticker in \"{title}\" now sees that you want it back, and can leave you a message.": "D'accord, il est toujours à vous. Qui scanne l'autocollant de « {title} » voit maintenant que vous voulez le récupérer et peut vous laisser un message.",
+  "That book is lent out right now. Mark it as returned first, and then you can give it away.": "Ce livre est prêté en ce moment. Marquez-le d'abord comme rendu, puis vous pourrez le donner.",
 };

@@ -214,11 +214,11 @@ export const shelfDeps = {
 
   // Books from street bookcases (street.js). Nothing on the sticker says who took or left it.
   street: {
-    find: async (code) => { const s = await findSticker(db, code); return s && { code: s.code, title: s.title }; },
-    took: async (code) => { const s = await findSticker(db, code); return !!s && enough(async () => { await taken(db, s); return true; }); },
+    find: async (code) => { const s = await findSticker(db, code); return s && { code: s.code, title: s.title, home: s.kind === 'home' }; },
+    took: async (code) => { const s = await findSticker(db, code); return !!s && s.kind !== 'home' && enough(async () => { await taken(db, s); return true; }); },
     left: async (code, id) => {
       const s = await findSticker(db, code);
-      const place = s && await enough(() => left(db, s, id));
+      const place = s && s.kind !== 'home' && await enough(() => left(db, s, id));
       if (place) await tellWishers({ asServiceRole: { entities: db } }, s, place);
       return !!place;
     },

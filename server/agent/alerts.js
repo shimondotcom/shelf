@@ -50,6 +50,28 @@ export function extendButton(payload) {
   return m ? { action: m[1], requestId: m[2] } : null;
 }
 
+// "found:free:<find id>" -> { free, id }. Someone found their book on a public bookshelf
+// (functions/shared/homeStickers.ts).
+export function foundButton(payload) {
+  const m = String(payload || '').match(/^found:(free|keep):([\w-]+)$/);
+  return m ? { free: m[1] === 'free', id: m[2] } : null;
+}
+
+async function handleFoundButton({ user, contact }, { free, id }, { invoke }) {
+  const { lang } = contact;
+  try {
+    const { data } = await invoke('homeSticker', { action: 'answer', find_id: id, free }, { actorEmail: user.email });
+    const title = data?.title || 'the book';
+    return [free ? warm(lang, say(lang, '✓ "{title}" is a free book now, and off your shelf. Whoever has it can keep it or pass it on.', { title }), 'kind')
+      : say(lang, 'OK, it\'s still yours. Whoever scans the sticker in "{title}" now sees that you want it back, and can leave you a message.', { title })];
+  } catch (e) {
+    console.error('agent found button', e.message);
+    return [e.status === 409 ? say(lang, 'That book is lent out right now. Mark it as returned first, and then you can give it away.')
+      : e.status === 403 || e.status === 404 ? say(lang, 'That\'s already been taken care of.')
+        : say(lang, 'Sorry, that didn\'t work. Try again in a minute.')];
+  }
+}
+
 // Someone asked to keep a book longer. handleExtensionRequest checks who is answering.
 async function handleExtendButton({ user, contact }, { action, requestId }, { entities, invoke }) {
   const request = await entities.ExtensionRequest.get(requestId).catch(() => null);
@@ -295,6 +317,9 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
   const leaving = String(payload || '').match(/^group:leave:([\w-]+)$/);
   if (leaving) return handleLeaveButton({ user, contact }, leaving[1], { entities });
 
+  const onFound = foundButton(payload);
+  if (onFound) return handleFoundButton({ user, contact }, onFound, { invoke });
+
   const onExtend = extendButton(payload);
   if (onExtend) return handleExtendButton({ user, contact }, onExtend, { entities, invoke });
 
@@ -324,13 +349,15 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
   // Someone who only came through their invite link: know.js asks about them first.
   if (action === 'approve' && request.status === 'pending' && depositsEnabled() && await runsShelf(entities, user, request.owner_email)
     && ['unsure', 'unknown'].includes(await howKnown(entities, user.email, request.requester_email))) return null;
+  let lent = false;
   try {
     // respondLendingRequest checks that this person owns the book.
     // "Ask for a deposit" is an approval with the usual amount.
     const deposit = action === 'deposit' ? CURRENCIES[currencyFor(user)].suggested : 0;
-    await invoke('respondLendingRequest', deposit
+    const { data } = await invoke('respondLendingRequest', deposit
       ? { request_id: requestId, action: 'approve', deposit_amount: deposit / 100 }
-      : { request_id: requestId, action }, { actorEmail: user.email });
+      : { request_id: requestId, action }, { actorEmail: user.email }) || {};
+    lent = data?.status === 'lent';
   } catch (e) {
     console.error('agent lend button', action, e.message);
     return [e.status === 409 ? say(contact.lang, 'That request was already answered, or the book is lent out.')
@@ -340,7 +367,7 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
   const name = request.requester_name || 'them';
   const title = request.book_title || 'the book';
   if (action === 'reject') return [say(contact.lang, 'OK, I let {name} know you can\'t lend "{title}" right now.', { name, title })];
-  if (action === 'handover') return [warm(contact.lang, say(contact.lang, '✓ "{title}" is marked as lent to {name}.', { name, title }), 'lend')];
+  if (action === 'handover' || lent) return [warm(contact.lang, say(contact.lang, '✓ "{title}" is marked as lent to {name}.', { name, title }), 'lend')];
   if (action === 'deposit') {
     const currency = currencyFor(user);
     return [say(contact.lang, '✓ I asked {name} to save a card for a {amount} deposit on {title}. I\'ll tell you when it\'s ready, so hold on to the book until then.', { name, title, amount: money(CURRENCIES[currency].suggested, currency) })];

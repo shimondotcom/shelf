@@ -19,7 +19,8 @@ const clearedAfter = (before, keys, undo) => {
 function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new Date(), cleared = [] } = {}) {
   const everyone = tables.users;
   const users = everyone.filter((u) => !onWaitlist(u));
-  const { books, libraries, history, connections, requests, groups, memberships, joinRequests, events, reading, links, subscriptions, videos = [], stickers = [], stickerEvents = [] } = tables;
+  const { books, libraries, history, connections, requests, groups, memberships, joinRequests, events, reading, links, subscriptions, videos = [], stickers: allStickers = [], stickerEvents = [] } = tables;
+  const stickers = allStickers.filter((s) => s.kind !== "home");
   const today = dayIn(zone, now);
   const userOf = new Map(everyone.map((u) => [normEmail(u.email), u]));
   const nameOf = (email, name = "") => personName(userOf.get(normEmail(email))?.full_name || name, email);
