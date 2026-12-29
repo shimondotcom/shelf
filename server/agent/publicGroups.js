@@ -110,6 +110,7 @@ export async function changePublic(user, { name = '', on }, deps, before) {
   return only([
     say(lang, "Make {name} public? Anyone around {city} can then find it, join it and see the members' names and books.", { name: group.name, city }),
     group.others ? say(lang, "I'll tell the members first, and open it 3 days later, so anyone who doesn't want that can leave.") : '',
+    say(lang, 'Reply yes or no.'),
   ].filter(Boolean).join(' '), { ...state, city_ask: { open: { id: group.id, name: group.name } } });
 }
 
