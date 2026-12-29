@@ -219,6 +219,10 @@ export const ZH = {
   "{count} member": "{count} 位成员",
   "{count} members": "{count} 位成员",
   "you're an admin": "你是管理员",
+  "It's public: anyone nearby can find and join it.": "它是公开的：附近的人都可以找到并加入。",
+  "It's private: only people with an invitation can join.": "它是私密的：只有受邀的人才能加入。",
+  "It's about to be public: soon anyone nearby can find and join it.": "它即将公开：很快附近的人都可以找到并加入。",
+  "public": "公开",
   "To see who's in one, ask me with its name.": "想知道某个群组里有谁，带上它的名字问我。",
   // tasks.js: a friend's name guessed
   "Did you mean {name}?": "你是指 {name} 吗？",

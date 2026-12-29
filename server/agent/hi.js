@@ -219,6 +219,10 @@ export const HI = {
   "{count} member": "{count} सदस्य",
   "{count} members": "{count} सदस्य",
   "you're an admin": "आप एडमिन हैं",
+  "It's public: anyone nearby can find and join it.": "यह सार्वजनिक है: आस-पास का कोई भी इसे ढूँढकर जुड़ सकता है।",
+  "It's private: only people with an invitation can join.": "यह निजी है: सिर्फ़ आमंत्रण वाले लोग जुड़ सकते हैं।",
+  "It's about to be public: soon anyone nearby can find and join it.": "यह जल्द ही सार्वजनिक होगा: तब आस-पास का कोई भी इसे ढूँढकर जुड़ सकेगा।",
+  "public": "सार्वजनिक",
   "To see who's in one, ask me with its name.": "किसी समूह में कौन है, यह जानने के लिए उसके नाम के साथ पूछें।",
   // tasks.js: a friend's name guessed
   "Did you mean {name}?": "क्या आपका मतलब {name} से है?",

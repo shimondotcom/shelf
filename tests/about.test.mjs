@@ -157,12 +157,16 @@ test('which groups they are in', async () => {
 
 test("who is in a group, only for groups they're in", async () => {
   const ask = (more, set) => people(set)({ topic: 'my_group', ...more })("who's in the group?");
-  assert.equal(await ask({ group_name: 'the TLV book swap group' }), '👥 TLV Book Swap has you and 2 other members:\n• Noa (admin)\n• Sam\nBooks in the group: 40.');
-  assert.equal(await ask({ group_name: 'Sci-Fi Club' }), "👥 You're the only one in Sci-Fi Club so far.\nBooks in the group: 1.");
+  assert.equal(await ask({ group_name: 'the TLV book swap group' }), '👥 TLV Book Swap has you and 2 other members:\n• Noa (admin)\n• Sam\nBooks in the group: 40.\nIt\'s private: only people with an invitation can join.');
+  assert.equal(await ask({ group_name: 'Sci-Fi Club' }), "👥 You're the only one in Sci-Fi Club so far.\nBooks in the group: 1.\nIt's private: only people with an invitation can join.");
   assert.equal(await ask({ group_name: 'TLV Book Swap', person: 'noa' }), 'Yes, Noa is in TLV Book Swap.');
   assert.equal(await ask({ person: 'Ann' }, { groups: GROUPS.slice(0, 1) }), "I don't see Ann in TLV Book Swap.");
   assert.match(await ask({ group_name: 'Poets' }), /^I don't see a group called Poets among yours\.\n👥 You're in 2 groups:/);
   assert.match(await ask({}), /ask me with its name\.$/);
+  const open = (when) => ask({}, { groups: [{ ...GROUPS[1], open: when }] });
+  assert.match(await open('now'), /It's public: anyone nearby can find and join it\.$/);
+  assert.match(await open('soon'), /It's about to be public/);
+  assert.match(await people({ groups: [GROUPS[0], { ...GROUPS[1], open: 'now' }] })({ topic: 'my_groups' })('what groups am i in?'), /Sci-Fi Club \(1 member, public\)$/);
 });
 
 test('who their friends are', async () => {

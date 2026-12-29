@@ -2,6 +2,7 @@
 import { createClientFromRequest } from "../client.js";
 import { household } from "../shared/household.js";
 import { normEmail, groupSharedBooks } from "../shared/groups.js";
+import { isOpen } from "../shared/publicGroups.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -27,6 +28,8 @@ var stdin_default = (async (req) => {
         description: group.description || "",
         photo_url: group.photo_url || null,
         role: membership.role,
+        city: group.join_link_active && group.city?.name || "",
+        city_open: isOpen(group),
         memberCount: members.length,
         bookCount: books.length,
         // Browse leaves these out, so the two counts differ.

@@ -219,6 +219,10 @@ export const FR = {
   "{count} member": "{count} membre",
   "{count} members": "{count} membres",
   "you're an admin": "vous l'administrez",
+  "It's public: anyone nearby can find and join it.": "Il est public : toute personne des environs peut le trouver et le rejoindre.",
+  "It's private: only people with an invitation can join.": "Il est privé : il faut une invitation pour le rejoindre.",
+  "It's about to be public: soon anyone nearby can find and join it.": "Il va devenir public : bientôt, toute personne des environs pourra le trouver et le rejoindre.",
+  "public": "public",
   "To see who's in one, ask me with its name.": "Pour voir qui est dans un groupe, demandez-le-moi avec son nom.",
   // tasks.js: a friend's name guessed
   "Did you mean {name}?": "Vous voulez dire {name} ?",
