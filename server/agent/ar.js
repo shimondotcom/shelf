@@ -220,6 +220,7 @@ export const AR = {
   "{count} members": "الأعضاء: {count}",
   "you're an admin": "أنت مشرف",
   "It's public: anyone nearby can find and join it.": "إنها عامة: يمكن لأي شخص في الجوار أن يجدها وينضم إليها.",
+  "You're an admin, and I tell you when someone joins.": "أنت مشرف عليها، وسأخبرك عندما ينضم أحد.",
   "It's private: only people with an invitation can join.": "إنها خاصة: لا ينضم إليها إلا من تلقى دعوة.",
   "It's about to be public: soon anyone nearby can find and join it.": "ستصبح عامة قريبًا: عندها يمكن لأي شخص في الجوار أن يجدها وينضم إليها.",
   "public": "عامة",

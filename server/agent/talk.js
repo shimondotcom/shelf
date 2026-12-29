@@ -25,6 +25,8 @@ const OUTCOME = {
   find_none: "didn't find that book among their friends' books",
   popular: 'told them which books are borrowed most on Shelf',
   explain: 'explained how Shelf works',
+  invite: 'gave them an invitation message to forward to friends',
+  invite_group: 'gave them an invitation message for one of their groups',
   complaint: 'said sorry and asked what they had expected',
   expected: 'only thanked them for the feedback, so what they asked for is still open',
   unclear: "didn't understand",

@@ -317,6 +317,15 @@ test('starting a group gives a message to forward, and its link works', async ()
   assert.ok(db.GroupMembership.rows.some((m) => m.group_name === 'Sunday Readers' && m.user_name === 'Dana Levi'));
 });
 
+test('after an invitation, naming a group gives the invitation to that group', async () => {
+  const { deps, say } = world();
+  await say('ari', 'invite');
+  let talk;
+  deps.classify = async (_m, _asked, sofar) => { talk = sofar; return { intent: 'invite', group_name: 'the Tuesday club group' }; };
+  assert.match((await say('ari', 'to the Tuesday club group'))[1], /join\/GRPGRP33/);
+  assert.deepEqual(talk.map((t) => [t.q, t.kind]), [['invite', 'invite']]);
+});
+
 test('members hand out the group link too, unless an admin turned that off, and the only admin cannot leave', async () => {
   const { db, deps, say } = world();
   const [group] = db.LendingGroup.rows;

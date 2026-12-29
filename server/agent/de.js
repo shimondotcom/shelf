@@ -220,6 +220,7 @@ export const DE = {
   "{count} members": "{count} Mitglieder",
   "you're an admin": "du bist Admin",
   "It's public: anyone nearby can find and join it.": "Sie ist öffentlich: Alle in der Nähe können sie finden und mitmachen.",
+  "You're an admin, and I tell you when someone joins.": "Du bist Admin, und ich sage dir Bescheid, wenn jemand beitritt.",
   "It's private: only people with an invitation can join.": "Sie ist privat: Nur wer eingeladen ist, kann mitmachen.",
   "It's about to be public: soon anyone nearby can find and join it.": "Sie wird bald öffentlich: Dann können alle in der Nähe sie finden und mitmachen.",
   "public": "öffentlich",

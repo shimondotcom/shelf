@@ -157,7 +157,7 @@ test('which groups they are in', async () => {
 
 test("who is in a group, only for groups they're in", async () => {
   const ask = (more, set) => people(set)({ topic: 'my_group', ...more })("who's in the group?");
-  assert.equal(await ask({ group_name: 'the TLV book swap group' }), '👥 TLV Book Swap has you and 2 other members:\n• Noa (admin)\n• Sam\nBooks in the group: 40.\nIt\'s private: only people with an invitation can join.');
+  assert.equal(await ask({ group_name: 'the TLV book swap group' }), '👥 TLV Book Swap has you and 2 other members:\n• Noa (admin)\n• Sam\nYou\'re an admin, and I tell you when someone joins.\nBooks in the group: 40.\nIt\'s private: only people with an invitation can join.');
   assert.equal(await ask({ group_name: 'Sci-Fi Club' }), "👥 You're the only one in Sci-Fi Club so far.\nBooks in the group: 1.\nIt's private: only people with an invitation can join.");
   assert.equal(await ask({ group_name: 'TLV Book Swap', person: 'noa' }), 'Yes, Noa is in TLV Book Swap.');
   assert.equal(await ask({ person: 'Ann' }, { groups: GROUPS.slice(0, 1) }), "I don't see Ann in TLV Book Swap.");

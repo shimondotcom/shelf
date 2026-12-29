@@ -220,6 +220,7 @@ export const HE = {
   "{count} members": "{count} חברים",
   "you're an admin": "אתם מנהלים",
   "It's public: anyone nearby can find and join it.": "היא ציבורית: כל מי שגר בסביבה יכול למצוא אותה ולהצטרף.",
+  "You're an admin, and I tell you when someone joins.": "אתם מנהלים אותה, ואעדכן אתכם כשמישהו מצטרף.",
   "It's private: only people with an invitation can join.": "היא פרטית: רק מי שקיבל הזמנה יכול להצטרף.",
   "It's about to be public: soon anyone nearby can find and join it.": "היא עומדת להיות ציבורית: בקרוב כל מי שגר בסביבה יוכל למצוא אותה ולהצטרף.",
   "public": "ציבורית",

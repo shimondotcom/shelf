@@ -1,4 +1,5 @@
 // Real implementations of what invite.js needs, on the logic the website shares.
+import { groupNamed } from './about.js';
 import { invokeFunction } from '../client.js';
 import { normEmail } from '../shared/groups.js';
 import * as invites from '../shared/invites.js';
@@ -31,7 +32,8 @@ export function inviteDeps(db) {
 
     async groupInvite(user, name) {
       const all = await memberships(user);
-      const hits = (await Promise.all((name ? pick(all, name) : all)
+      const named = name ? pick(all, name) : all;
+      const hits = (await Promise.all((named.length ? named : groupNamed(name, all))
         .map(async (m) => ({ m, group: await db.LendingGroup.get(m.group_id).catch(() => null) })))).filter((h) => h.group);
       if (!hits.length) return { none: true };
       const theirs = hits.filter(({ m, group }) => invites.canShareGroup(group, m));

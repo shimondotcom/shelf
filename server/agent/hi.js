@@ -220,6 +220,7 @@ export const HI = {
   "{count} members": "{count} सदस्य",
   "you're an admin": "आप एडमिन हैं",
   "It's public: anyone nearby can find and join it.": "यह सार्वजनिक है: आस-पास का कोई भी इसे ढूँढकर जुड़ सकता है।",
+  "You're an admin, and I tell you when someone joins.": "आप इसके एडमिन हैं, और किसी के जुड़ने पर मैं आपको बताता हूँ।",
   "It's private: only people with an invitation can join.": "यह निजी है: सिर्फ़ आमंत्रण वाले लोग जुड़ सकते हैं।",
   "It's about to be public: soon anyone nearby can find and join it.": "यह जल्द ही सार्वजनिक होगा: तब आस-पास का कोई भी इसे ढूँढकर जुड़ सकेगा।",
   "public": "सार्वजनिक",
