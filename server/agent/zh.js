@@ -99,6 +99,7 @@ export const ZH = {
   'Nobody has added books yet, so you can be the first.': '还没有人添加书，你可以做第一个。',
   '📚 {count} book you can borrow:': '📚 你可以借 {count} 本书：',
   '📚 {count} books you can borrow:': '📚 你可以借 {count} 本书：',
+  'For a group you\'re in, text "invite to" and its name.': `想邀请人加入你所在的群组，发“邀请到”加群组名称。`,
   'For a whole group chat, text me "start a group for" and its name.': '想带上整个群聊，给我发“建群”加群组名称。',
   'Forward this next message to the group chat. Anyone who taps it joins {name} right away, and can see what everyone has to lend.': '把下一条消息转发到群聊里。点开的人会马上加入 {name}，并能看到大家可以借出的书。',
   'Your old link no longer works.': '你的旧链接已经失效。',

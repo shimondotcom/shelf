@@ -322,8 +322,45 @@ test('after an invitation, naming a group gives the invitation to that group', a
   await say('ari', 'invite');
   let talk;
   deps.classify = async (_m, _asked, sofar) => { talk = sofar; return { intent: 'invite', group_name: 'the Tuesday club group' }; };
-  assert.match((await say('ari', 'to the Tuesday club group'))[1], /join\/GRPGRP33/);
+  assert.match((await say('ari', 'the Tuesday crowd, I mean'))[1], /join\/GRPGRP33/);
   assert.deepEqual(talk.map((t) => [t.q, t.kind]), [['invite', 'invite']]);
+});
+
+test('the message to forward waits until the one before it is on its way', async () => {
+  const { whenSent } = await import('../server/agent/channels/twilio.js');
+  const seen = ['queued', 'sending', 'sent', 'delivered'];
+  await whenSent('SM1', { pause: 0, check: async () => ({ status: seen.shift() }) });
+  assert.deepEqual(seen, ['delivered']);
+  let n = 0;
+  await whenSent('SM1', { pause: 0, tries: 3, check: async () => { n++; return { status: 'queued' }; } });
+  assert.equal(n, 3);
+});
+
+test('inviting to a group, however they say which one', async () => {
+  const { db, say } = world();
+  db.GroupMembership.rows.push({ id: 'm9', group_id: 'g9', group_name: 'Books by the Sea', user_email: 'ari@x.com', role: 'member', status: 'active' });
+  db.LendingGroup.rows.push({ id: 'g9', name: 'Books by the Sea', owner_email: 'sam@x.com', join_link_active: true, dewey_code: 'SEASEA44' });
+  const sea = async (text) => assert.match((await say('ari', text))[1], /join\/SEASEA44/, text);
+  assert.match((await say('ari', 'I want to invite a friend'))[0], /For a group you're in, text "invite to" and its name\.$/);
+  await sea('To the Books by the sea group');
+  await sea('Invite message for it');
+  await sea('invite someone to Books by the Sea');
+  await sea('invitation link for the books by the sea group please');
+  assert.match((await say('ari', 'invite'))[1], /Let's borrow each other's books/);
+  assert.match((await say('ari', 'invite my friends'))[1], /Let's borrow each other's books/);
+  // Only naming one of their groups isn't an invitation.
+  assert.doesNotMatch((await say('ari', 'what is there to read in Books by the Sea')).join(), /join\//);
+});
+
+test('"my group", with several groups and none named yet, asks which one', async () => {
+  const { db, say } = world();
+  assert.match((await say('ari', 'invite a friend to my group'))[1], /join\/GRPGRP33/);
+  db.GroupMembership.rows.push({ id: 'm9', group_id: 'g9', group_name: 'Poets', user_email: 'ari@x.com', role: 'member', status: 'active' });
+  db.LendingGroup.rows.push({ id: 'g9', name: 'Poets', owner_email: 'sam@x.com', join_link_active: true, dewey_code: 'SEASEA44' });
+  const w = world();
+  w.db.GroupMembership.rows.push(db.GroupMembership.rows.at(-1));
+  w.db.LendingGroup.rows.push(db.LendingGroup.rows.at(-1));
+  assert.match((await w.say('ari', 'invite a friend to my group'))[0], /^Which group\?/);
 });
 
 test('members hand out the group link too, unless an admin turned that off, and the only admin cannot leave', async () => {

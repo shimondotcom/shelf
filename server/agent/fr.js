@@ -99,6 +99,7 @@ export const FR = {
   'Nobody has added books yet, so you can be the first.': 'Personne n\'a encore ajouté de livres, à vous l\'honneur.',
   '📚 {count} book you can borrow:': '📚 {count} livre à emprunter :',
   '📚 {count} books you can borrow:': '📚 {count} livres à emprunter :',
+  'For a group you\'re in, text "invite to" and its name.': `Pour un groupe dont vous faites partie, écrivez « inviter dans » et son nom.`,
   'For a whole group chat, text me "start a group for" and its name.': 'Pour toute une discussion de groupe, écrivez-moi « créer un groupe » et son nom.',
   'Forward this next message to the group chat. Anyone who taps it joins {name} right away, and can see what everyone has to lend.': 'Transférez le message suivant à la discussion de groupe. Il suffit de le toucher pour rejoindre {name} et voir ce que chacun peut prêter.',
   'Your old link no longer works.': 'Votre ancien lien ne fonctionne plus.',
