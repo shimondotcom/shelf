@@ -59,9 +59,9 @@ let seed = () => {
   tables = JSON.parse(JSON.stringify({
     users: [person('noa', NOA, 'Noa'), person('dana', DANA, 'Dana'), person('eve', EVE, 'Eve'), person('zoe', ZOE, 'Zoe')],
     libraries: [
-      row({ id: 'l1', name: 'Home', slug: 'home', owner_email: NOA, owner_name: 'Noa', owner_username: 'noa', address: 'AREA-noa', lat: 32.0801, lng: 34.7801 }),
-      row({ id: 'l2', name: 'Home', slug: 'home', owner_email: DANA, owner_name: 'Dana', owner_username: 'dana', address: 'AREA-dana', lat: 32.0802, lng: 34.7802 }),
-      row({ id: 'l3', name: 'Home', slug: 'home', owner_email: EVE, owner_name: 'Eve', owner_username: 'eve', address: 'AREA-eve', lat: 32.0803, lng: 34.7803 }),
+      row({ id: 'l1', name: 'Home', slug: 'home', owner_email: NOA, owner_name: 'Noa', owner_username: 'noa', address: 'AREA-noa', lat: 32.9871, lng: 34.1231 }),
+      row({ id: 'l2', name: 'Home', slug: 'home', owner_email: DANA, owner_name: 'Dana', owner_username: 'dana', address: 'AREA-dana', lat: 32.9872, lng: 34.1232 }),
+      row({ id: 'l3', name: 'Home', slug: 'home', owner_email: EVE, owner_name: 'Eve', owner_username: 'eve', address: 'AREA-eve', lat: 32.9873, lng: 34.1233 }),
     ],
     books: [
       row({ id: 'b1', title: 'Dune', status: 'available', library_id: 'l1', owner_email: NOA, created_by: NOA, personal_rating: 4.375 }),
@@ -93,10 +93,11 @@ beforeEach(() => seed());
 
 const as = async (actorEmail, name, body = {}) => (await invokeFunction(name, body, { actorEmail })).data;
 // What nobody but the people involved may get.
-const PRIVATE = ['DOOR-CODE', 'PLACE-', 'PHONE-', '+97250', '+972509998877', '32.080', '34.780', 'HIDDEN-BOOK', 'READING-noa', '4242', '4.375', 'JOIN-SECRET', 'INVITE-SECRET', 'GUEST-SECRET',
+// The homes are at sea, where no street bookcase (getBookcases) can be.
+const PRIVATE = ['DOOR-CODE', 'PLACE-', 'PHONE-', '+97250', '+972509998877', '32.987', '34.123', 'HIDDEN-BOOK', 'READING-noa', '4242', '4.375', 'JOIN-SECRET', 'INVITE-SECRET', 'GUEST-SECRET',
   'REVIEW-TEXT', 'WAITER', 'NOTICE-', 'CHAT-', 'WISH-', 'CODEnoa', 'CODEdana', 'Borrower-Dana', 'AREA-'];
 const OTHERS = ['asker', 'invited', 'waiting', 'guest'].map((n) => `${n}@example.com`);
-// Without the times of day, or 12:00:34.780Z would look like Noa's longitude.
+// Without the times of day, or 12:00:34.123Z would look like Noa's longitude.
 const leaks = (answer, words) => {
   const text = JSON.stringify(answer ?? null).replace(/T\d\d:\d\d:\d\d\.\d{3}Z/g, 'T');
   return words.filter((w) => text.includes(w));
@@ -160,7 +161,7 @@ test('someone who shares a shelf sees the books and who has them, but nothing th
   try {
     // Eve runs these books too, so who has or wants one, and the stars on it, aren't private to
     // her; the rest is.
-    const own = PRIVATE.filter((w) => !['AREA-', 'PLACE-', '+97250', 'PHONE-', 'WAITER', 'Borrower-Dana', 'DOOR-CODE', '32.080', '34.780', 'GUEST-SECRET', 'REVIEW-TEXT', '4.375'].includes(w));
+    const own = PRIVATE.filter((w) => !['AREA-', 'PLACE-', '+97250', 'PHONE-', 'WAITER', 'Borrower-Dana', 'DOOR-CODE', '32.987', '34.123', 'GUEST-SECRET', 'REVIEW-TEXT', '4.375'].includes(w));
     await everyAnswer(EVE, (name, body, answer) => {
       assert.deepEqual(leaks(answer, [...own, 'PLACE-noa', 'GUEST-SECRET', 'DOOR-CODE', 'REVIEW-TEXT', 'PLACE-dana', 'AREA-dana']), [], `${name} ${JSON.stringify(body)}`);
     });

@@ -3,6 +3,20 @@
 export { ar as dateLocale } from "date-fns/locale/ar";
 
 export const messages = {
+  "Street bookcases": "مكتبات الشارع",
+  "Street bookcase": "مكتبة شارع",
+  "Map of street bookcases": "خريطة مكتبات الشارع",
+  "Take a book, leave a book. Free for everyone, all over Israel.": "خذ كتابًا واترك كتابًا. مجانًا للجميع، في كل أنحاء إسرائيل.",
+  "City or street": "مدينة أو شارع",
+  "Directions": "الاتجاهات",
+  "Website": "الموقع الإلكتروني",
+  "Photo: {credit}": "الصورة: {credit}",
+  "We couldn't get your location. Search for your city or street instead.": "تعذّر الحصول على موقعك. ابحث عن مدينتك أو شارعك بدلًا من ذلك.",
+  "The bookcases didn't load.": "لم يتم تحميل المكتبات.",
+  "No street bookcase found there.": "لم نجد مكتبة شارع هناك.",
+  "Have books at home too? <0>Lend them to friends with Shelf</0>.": "لديك كتب في البيت أيضًا؟ <0>أعِرها لأصدقائك عبر Shelf</0>.",
+  "The list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit. Is one missing or gone? <1>Tell them here</1>.": "القائمة من <0>المساهمين في OpenStreetMap</0>، وهي خريطة حرة يمكن لأي شخص تعديلها. هل تنقص مكتبة أو لم تعد موجودة؟ <1>أخبرهم هنا</1>.",
+  "Mapbox draws the map of street bookcases, so it receives the internet address of whoever opens that map and which part of it they look at. If you tap “Near me” there, your location stays in your browser and we don't receive it.": "ترسم Mapbox خريطة مكتبات الشارع، ولذلك تتلقى عنوان الإنترنت لمن يفتح تلك الخريطة والجزء الذي ينظر إليه منها. إذا ضغطت هناك على \"بالقرب مني\"، يبقى موقعك في متصفحك ولا نتلقاه.",
   "Shelf: lend and borrow books with friends": "Shelf: أعِر الكتب واستعرها مع أصدقائك",
   "Dewey": "ديوي",
   "Request failed ({status})": "فشل الطلب ({status})",
