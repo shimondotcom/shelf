@@ -209,7 +209,11 @@ export default function Bookcases() {
       <main className={cn("flex-1 min-h-0 flex flex-col border-t border-border", showMap && "md:flex-row-reverse", inApp && "md:border md:rounded-2xl md:overflow-hidden md:bg-card")}>
         {showMap && (
           <BookcaseMap shown={shown} picked={picked} me={me} go={go} adding={adding} onPick={(next) => { if (!adding) pick(next); }} onView={setView} onFail={() => { setMapWorks(false); setView(null); }} className="h-[45%] shrink-0 md:h-auto md:shrink md:flex-1">
-            {!adding && <Button onClick={add} dir="auto" className="absolute top-2.5 left-2.5 gap-1.5 rounded-full shadow-md"><Plus className="w-4 h-4" />{t("Add a bookshelf")}</Button>}
+            {!adding && (
+              <Button onClick={add} dir="auto" className="absolute top-2.5 left-2.5 gap-1.5 rounded-full shadow-md md:top-auto md:left-auto md:bottom-9 md:right-3 md:h-14 md:px-5 md:gap-2 md:text-base md:shadow-lg">
+                <Plus className="md:!w-6 md:!h-6" />{t("Add a bookshelf")}
+              </Button>
+            )}
           </BookcaseMap>
         )}
         <section className={cn("flex-1 min-h-0 flex flex-col", showMap ? "md:flex-none md:w-[340px] lg:w-[380px] md:border-e border-border" : "w-full max-w-2xl mx-auto")}>
