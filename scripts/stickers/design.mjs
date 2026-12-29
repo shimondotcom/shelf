@@ -89,3 +89,33 @@ export const sign = (url) => page(SIGN, signCss, `<div class="sheet">
 </div>`);
 
 export const stickers = (urls) => page(STICKER, stickerCss, urls.map(sticker).join('\n'));
+
+// "This book belongs to:", for books people own. The line is for writing a name on.
+const homeCss = stickerCss + `
+.sheet{background:#f7f0e0;color:${GREEN}}
+.panel{border:.35mm solid ${GREEN}}
+.text{width:37.5mm}
+.text h1{font-size:5.7mm}
+.text h2{color:#b5502f;font-size:3.3mm;margin-top:1mm}
+.line{position:absolute;right:${BLEED + 4.5}mm;width:37.5mm;top:${BLEED + 25.6}mm;border-bottom:.3mm solid ${GREEN}}
+.ask{position:absolute;right:${BLEED + 4.5}mm;width:37.5mm;top:${BLEED + 27.2}mm;text-align:right;white-space:nowrap}
+.ask .he{font-size:2.35mm;line-height:1.25}
+.ask .en{font-size:1.9mm;line-height:1.25;margin-top:.2mm;opacity:.85}
+.ask .en+.he{margin-top:1.3mm}
+.brand{bottom:${BLEED + 2.6}mm;font-size:3.4mm}
+.mark{width:4.6mm;height:4.6mm}`;
+
+export const homeSticker = (url) => `<div class="sheet">
+<div class="panel">${qr(url)}<div class="code">${url.replace('https://', '')}</div><div class="scan he sans">סרקו אותי · Scan me</div></div>
+<div class="text"><h1 class="he">הספר הזה שייך ל:</h1><h2 class="en">This book belongs to:</h2></div>
+<div class="line"></div>
+<div class="ask">
+<p class="he sans">שאלתם אותו? סרקו כדי להחזיר.</p>
+<p class="en sans">Borrowed it? Scan to return it.</p>
+<p class="he sans">מצאתם ברחוב? סרקו, אולי הוא חופשי.</p>
+<p class="en sans">Found outside? Scan to see if it's free.</p>
+</div>
+<div class="brand">${logo.replaceAll(CREAM, GREEN)}Shelf</div>
+</div>`;
+
+export const homeStickers = (urls) => page(STICKER, homeCss, urls.map(homeSticker).join('\n'));
