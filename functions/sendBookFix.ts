@@ -6,7 +6,7 @@ import { alertContact, sendAlert } from "./shared/whatsappAlerts.ts";
 // (users.extra.book_fix, server/agent/bookFix.js), or something else he owed them (`text` alone, with
 // no books in it), once. It says what is and isn't on their shelf,
 // so it only goes out when nothing there has changed since it was written. Only within the 24
-// hours after their last message.
+// hours after their last message. Each message has its own key (`checked`), so someone can get another one later.
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
           console.error('book fix: not sent, something changed', user.id);
           continue;
         }
-        const alerted = await sendAlert(api, user.email, 'book_fix', [], { key: `book_fix:${user.id}`, recentText: () => fix.text });
+        const alerted = await sendAlert(api, user.email, 'book_fix', [], { key: `book_fix:${user.id}:${fix.checked}`, recentText: () => fix.text });
         if (!alerted) continue;
         const { agent_state } = await entities.User.get(user.id); // they may have written meanwhile
         const asks = fix.remove || fix.add?.length;

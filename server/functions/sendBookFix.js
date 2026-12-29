@@ -19,7 +19,7 @@ var stdin_default = (async (req) => {
           console.error("book fix: not sent, something changed", user.id);
           continue;
         }
-        const alerted = await sendAlert(api, user.email, "book_fix", [], { key: `book_fix:${user.id}`, recentText: () => fix.text });
+        const alerted = await sendAlert(api, user.email, "book_fix", [], { key: `book_fix:${user.id}:${fix.checked}`, recentText: () => fix.text });
         if (!alerted) continue;
         const { agent_state } = await entities.User.get(user.id);
         const asks = fix.remove || fix.add?.length;
