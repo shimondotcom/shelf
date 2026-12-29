@@ -357,6 +357,49 @@ test('meeting: one suggests, the other agrees, and cancelling deletes it', async
   assert.equal(plan(), null);
 });
 
+test('the borrower cancels their own request, and the lender hears it', async () => {
+  for (const status of ['pending', 'approved']) {
+    seed();
+    tables.lending_requests[0].status = status;
+    tables.whatsapp_links.push({ id: 'l1', phone: '+972500000001', user_id: 'u1' });
+    tables.whatsapp_contacts.push({ id: 'c1', address: 'whatsapp:+972500000001', sender: 'whatsapp:+12165009420', user_email: 'lender@example.com', last_inbound_at: new Date().toISOString() });
+    if (status === 'approved') await lender('arrangeHandover', { request_id: 'r1', action: 'pickup', text: ADDRESS });
+    emails = []; texts = []; tables.notifications = [];
+    assert.deepEqual((await ethan('getMyRequests')).requests.map((r) => r.status), [status]);
+    for (const other of [eve, lender]) assert.equal(await other('cancelBorrowRequest', { request_id: 'r1' }), 404);
+    assert.equal(texts.length + emails.length + tables.notifications.length, 0);
+    assert.deepEqual(await ethan('cancelBorrowRequest', { request_id: 'r1' }), { status: 'cancelled' });
+    assert.equal(tables.lending_requests[0].status, 'cancelled');
+    assert.deepEqual((await ethan('getMyRequests')).requests, []);
+    assert.equal(plan(), null);
+    assert.equal(tables.books[0].status, 'available');
+    assert.deepEqual(tables.notifications.map((n) => n.recipient_email), ['lender@example.com']);
+    assert.deepEqual(emails.map((e) => e.to), [['lender@example.com']]);
+    assert.equal(texts.length, 1);
+    assert.equal(texts[0].To, 'whatsapp:+972500000001');
+    assert.match(texts[0].Body, /^Ethan Levi no longer needs your book "Six Days"/);
+    for (const said of [texts[0].Body, tables.notifications[0].message, emails[0].html]) assert.equal(/take it back/.test(said), status === 'approved');
+    assert.doesNotMatch(JSON.stringify([texts, emails, tables.notifications.map((n) => n.message)]), /Oak|1234|ethan@example/);
+    // Once is enough, and the lender can't answer it any more.
+    assert.equal(await ethan('cancelBorrowRequest', { request_id: 'r1' }), 409);
+    assert.equal(await lender('respondLendingRequest', { request_id: 'r1', action: 'approve' }), 409);
+    assert.equal(texts.length, 1);
+  }
+});
+
+test('no cancelling once they have the book, and a limit on asking again and again', async () => {
+  seed();
+  tables.lending_history = [{ id: 'h1', book_id: 'b1', borrower_email: 'ethan@example.com', created_date: new Date(Date.now() + 1000).toISOString() }];
+  assert.equal(await ethan('cancelBorrowRequest', { request_id: 'r1' }), 409);
+  seed();
+  tables.lending_requests = [];
+  for (let i = 0; i < 3; i++) {
+    const { request } = await ethan('requestBook', { book_id: 'b1' });
+    assert.deepEqual(await ethan('cancelBorrowRequest', { request_id: request.id }), { status: 'cancelled' });
+  }
+  assert.equal(await ethan('requestBook', { book_id: 'b1' }), 429);
+});
+
 test('nothing arranged: the borrower can still say they have it, but that makes nobody friends', async () => {
   for (const arranged of [false, true]) {
     seed();

@@ -52,6 +52,20 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. {{1}} can't lend you \"{{2}}\" right now, so your borrow request is closed. Their note: \"{{3}}\".",
     he: "היי, כאן דיואי מ-Shelf. הבקשה שלכם לשאול את \"{{2}}\" נדחתה על ידי {{1}}, ולכן היא נסגרה. ההערה שצורפה: \"{{3}}\".",
   },
+  // The borrower took their request back (cancelBorrowRequest); the second when the lender had
+  // already said where the book is waiting.
+  request_cancelled: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi"],
+    en: "Hi, it's Dewey from Shelf. {{1}} no longer needs your book \"{{2}}\", so their borrow request is closed.",
+    he: "היי, כאן דיואי מ-Shelf. הבקשה מ-{{1}} לשאול מכם את הספר \"{{2}}\" בוטלה, והספר נשאר אצלכם.",
+  },
+  pickup_cancelled: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi"],
+    en: "Hi, it's Dewey from Shelf. {{1}} no longer needs your book \"{{2}}\", so their borrow request is closed. If you already left it out for them, you can take it back.",
+    he: "היי, כאן דיואי מ-Shelf. הבקשה מ-{{1}} לשאול מכם את הספר \"{{2}}\" בוטלה. אם כבר השארתם אותו לאיסוף, אפשר לקחת אותו בחזרה.",
+  },
   due_soon: {
     version: 1,
     samples: ["Piranesi", "Noa Levi", "Sunday, January 10"],

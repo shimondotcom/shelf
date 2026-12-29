@@ -8,6 +8,7 @@ export const handlers = {
   arrangeHandover: lazy(() => import('./functions/arrangeHandover.js')),
   bookSticker: lazy(() => import('./functions/bookSticker.js')),
   bulkLookupBooks: lazy(() => import('./functions/bulkLookupBooks.js')),
+  cancelBorrowRequest: lazy(() => import('./functions/cancelBorrowRequest.js')),
   chargeDeposits: lazy(() => import('./functions/chargeDeposits.js')),
   checkInvite: lazy(() => import('./functions/checkInvite.js')),
   clearAttention: lazy(() => import('./functions/clearAttention.js')),

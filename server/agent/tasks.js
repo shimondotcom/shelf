@@ -7,6 +7,7 @@
 //   "can I keep it another week?"     ask_time     ask the owner for a later due date
 //   "remind Dana it's due"            remind       nudge my borrower
 //   "tell Dana yes" / "no"            approve / decline   answer a borrow request, or a request for more time
+//   "cancel my request for Dune"      cancel_request   take back a request I sent, before I have the book
 //   "remove Sapiens"                  remove       take a book off my shelf (just added by mistake: takeBack.js)
 //   "don't lend this one"             hide         keep it to myself; show: lend it again
 //
@@ -18,6 +19,7 @@
 // deps (taskDeps.js):
 //   myBooks(user), borrowedBooks(user)   as in about.js, with id, borrower / owner
 //   openRequests(user)  -> [{ id, book_id, title, name, status, due }] pending or approved, for my books
+//   sentRequests(user)  -> the same, for books I asked for and don't have yet; name is the lender
 //   openExtensions(user) -> [{ id, book_id, title, name, due }] people waiting for more time; due is the date they asked for
 //   contacts(user)      -> [{ id, name, friend, joined, address }] friends and members of my groups;
 //                          only a friend has an address, and may have no name
@@ -35,7 +37,7 @@ import { rateQuestion } from './rate.js';
 import { SHARING, answerSharing } from './shareShelf.js';
 import { pickThese, readWhich } from './takeBack.js';
 
-export const TASKS = ['lend', 'got_back', 'gave_back', 'give_time', 'ask_time', 'remind', 'approve', 'decline', 'remove', 'hide', 'show'];
+export const TASKS = ['lend', 'got_back', 'gave_back', 'give_time', 'ask_time', 'remind', 'approve', 'decline', 'cancel_request', 'remove', 'hide', 'show'];
 
 const PAGE = 9;
 const LOAN_DAYS = 30; // as on the website (CheckoutModal, ExtensionRequestModal)
@@ -111,7 +113,7 @@ function dateFor(kind, { until, days }, book, today) {
 }
 
 const DATED = new Set(['lend', 'give_time', 'ask_time']);
-const SWAP = { got_back: 'gave_back', gave_back: 'got_back', give_time: 'ask_time', ask_time: 'give_time' };
+const SWAP = { got_back: 'gave_back', gave_back: 'got_back', give_time: 'ask_time', ask_time: 'give_time', cancel_request: 'decline' };
 
 async function pool(kind, user, deps) {
   if (kind === 'gave_back' || kind === 'ask_time') return deps.borrowedBooks(user);
@@ -119,6 +121,7 @@ async function pool(kind, user, deps) {
     const [requests, more] = await Promise.all([deps.openRequests(user), moreTime(user, deps)]);
     return [...requests.filter((r) => r.status === 'pending').map(asRequest), ...more];
   }
+  if (kind === 'cancel_request') return ((await deps.sentRequests?.(user)) || []).map(asRequest);
   const mine = await deps.myBooks(user);
   if (['got_back', 'give_time', 'remind'].includes(kind)) return mine.filter((b) => b.status === 'checked_out');
   if (kind === 'hide') return mine.filter((b) => b.status !== 'personal' && !b.theirs);
@@ -142,6 +145,7 @@ const numbered = (rows) => rows.map((r, i) => `${i + 1}. ${r}`).join('\n');
 
 function nothing(kind, title, lang) {
   if (kind === 'approve' || kind === 'decline') return say(lang, 'No borrow requests are waiting for your answer right now.');
+  if (kind === 'cancel_request') return title ? say(lang, "I don't see an open request from you for {title}.", { title }) : say(lang, "You have no open requests. Tell me a title, and I'll see who has it.");
   if (kind === 'gave_back' || kind === 'ask_time') return title ? say(lang, "I don't see {title} among the books you're borrowing.", { title }) : say(lang, "You're not borrowing any books right now.");
   if (['got_back', 'give_time', 'remind'].includes(kind)) return title ? say(lang, "I don't see {title} among the books you've lent out.", { title }) : say(lang, 'None of your books are lent out right now.');
   return title ? say(lang, "I don't see {title} on your shelf.", { title }) : say(lang, 'Which book? Tell me its title.');
@@ -306,6 +310,7 @@ function confirm(user, asked, book, to, state, today) {
     remind: () => say(lang, 'Send {name} a reminder about {title}?', vars),
     approve: () => more ? say(lang, "Give {name} until {date} to return {title}? I'll let them know.", vars) : say(lang, 'Tell {name} yes, they can borrow {title}?', vars),
     decline: () => more ? say(lang, 'Tell {name} the due date for {title} stays the same?', vars) : say(lang, "Tell {name} you can't lend {title} right now?", vars),
+    cancel_request: () => say(lang, "Cancel your request to borrow {title} from {name}? I'll let them know.", vars),
     hide: () => say(lang, "Keep {title} to yourself? It stays on your shelf, but nobody can see it or ask for it.", vars),
     show: () => say(lang, 'Let people borrow {title} again?', vars),
   }[kind]();
@@ -385,6 +390,7 @@ export async function answerTask(user, answer, deps, before) {
         : say(lang, '✓ I sent {name} a reminder.', vars)),
     approve: () => book.extension_id ? warm(lang, say(lang, '✓ {name} has until {date} now.', vars), 'kind') : askHow(lang, { id: book.request_id, who: vars.name, title: book.title }),
     decline: () => book.extension_id ? say(lang, 'OK, I let {name} know the due date for {title} stays the same.', vars) : say(lang, 'OK, I let {name} know you can\'t lend "{title}" right now.', vars),
+    cancel_request: () => say(lang, '✓ I cancelled your request for {title} and let {name} know.', vars),
     hide: () => say(lang, '✓ {title} is only for you now. To lend it again, text me that people can borrow it.', vars),
     show: () => say(lang, '✓ People can borrow {title} again.', vars),
   }[kind]();
