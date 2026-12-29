@@ -3,6 +3,20 @@
 export { es as dateLocale } from "date-fns/locale/es";
 
 export const messages = {
+  "Street bookcases": "Estanterías callejeras",
+  "Street bookcase": "Estantería callejera",
+  "Map of street bookcases": "Mapa de estanterías callejeras",
+  "Take a book, leave a book. Free for everyone, all over Israel.": "Llévate un libro, deja un libro. Gratis para todos, en todo Israel.",
+  "City or street": "Ciudad o calle",
+  "Directions": "Cómo llegar",
+  "Website": "Sitio web",
+  "Photo: {credit}": "Foto: {credit}",
+  "We couldn't get your location. Search for your city or street instead.": "No pudimos obtener tu ubicación. Busca tu ciudad o tu calle.",
+  "The bookcases didn't load.": "No se cargaron las estanterías.",
+  "No street bookcase found there.": "No encontramos ninguna estantería callejera ahí.",
+  "Have books at home too? <0>Lend them to friends with Shelf</0>.": "¿También tienes libros en casa? <0>Préstalos a tus amigos con Shelf</0>.",
+  "The list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit. Is one missing or gone? <1>Tell them here</1>.": "La lista viene de los <0>colaboradores de OpenStreetMap</0>, un mapa libre que cualquiera puede editar. ¿Falta alguna o ya no está? <1>Avísales aquí</1>.",
+  "Mapbox draws the map of street bookcases, so it receives the internet address of whoever opens that map and which part of it they look at. If you tap “Near me” there, your location stays in your browser and we don't receive it.": "Mapbox dibuja el mapa de estanterías callejeras, así que recibe la dirección de internet de quien abre ese mapa y qué parte mira. Si tocas «Cerca de mí», tu ubicación se queda en tu navegador y nosotros no la recibimos.",
   "Shelf: lend and borrow books with friends": "Shelf: presta y pide prestados libros entre amigos",
   "Dewey": "Dewey",
   "Request failed ({status})": "La solicitud falló ({status})",
