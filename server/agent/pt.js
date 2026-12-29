@@ -676,6 +676,7 @@ export const PT = {
   "Which bookcase? Share your location here, or type the street and the town.": "Qual estante? Envie sua localização aqui, ou escreva a rua e a cidade.",
   "Share your location here and I'll tell you the nearest street bookcases. I don't keep it.": "Envie sua localização aqui e eu digo onde ficam as estantes de rua mais próximas. Eu não a guardo.",
   "Which one? Reply with a number.": "Qual? Responda com um número.",
+  "There are no bookshelves near you on the map yet. Add the first one! {url}": "Ainda não há estantes perto de você no mapa. Adicione a primeira! {url}",
   "I couldn't find a bookcase there. Share your location, or type another street or town. The map has them all: {url}": "Não encontrei nenhuma estante aí. Envie sua localização, ou escreva outra rua ou cidade. Todas estão no mapa: {url}",
   "📍 The nearest street bookcases:": "📍 As estantes de rua mais próximas:",
   "📍 Street bookcases there:": "📍 Estantes de rua aí:",

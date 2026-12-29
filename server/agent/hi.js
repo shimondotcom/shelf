@@ -676,6 +676,7 @@ export const HI = {
   "Which bookcase? Share your location here, or type the street and the town.": "कौन-सी अलमारी? यहाँ अपनी लोकेशन भेजें, या सड़क और शहर का नाम लिखें।",
   "Share your location here and I'll tell you the nearest street bookcases. I don't keep it.": "यहाँ अपनी लोकेशन भेजें और मैं सबसे नज़दीकी किताब अलमारियाँ बता दूँगा। मैं इसे सहेजता नहीं हूँ।",
   "Which one? Reply with a number.": "कौन-सी? नंबर लिखकर जवाब दें।",
+  "There are no bookshelves near you on the map yet. Add the first one! {url}": "नक्शे पर अभी आपके पास कोई बुकशेल्फ़ नहीं है। पहली आप जोड़ें! {url}",
   "I couldn't find a bookcase there. Share your location, or type another street or town. The map has them all: {url}": "मुझे वहाँ कोई किताब अलमारी नहीं मिली। अपनी लोकेशन भेजें, या कोई दूसरी सड़क या शहर लिखें। नक्शे पर सब हैं: {url}",
   "📍 The nearest street bookcases:": "📍 सबसे नज़दीकी किताब अलमारियाँ:",
   "📍 Street bookcases there:": "📍 वहाँ की किताब अलमारियाँ:",

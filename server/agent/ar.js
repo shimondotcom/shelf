@@ -676,6 +676,7 @@ export const AR = {
   "Which bookcase? Share your location here, or type the street and the town.": "أي مكتبة شارع؟ شارك موقعك هنا، أو اكتب الشارع والمدينة.",
   "Share your location here and I'll tell you the nearest street bookcases. I don't keep it.": "شارك موقعك هنا وسأخبرك بأقرب مكتبات الشارع. لا أحتفظ به.",
   "Which one? Reply with a number.": "أيها؟ أجب برقم.",
+  "There are no bookshelves near you on the map yet. Add the first one! {url}": "لا توجد مكتبات شارع قريبة منك على الخريطة بعد. أضف الأولى! {url}",
   "I couldn't find a bookcase there. Share your location, or type another street or town. The map has them all: {url}": "لم أجد مكتبة شارع هناك. شارك موقعك، أو اكتب شارعًا أو مدينة أخرى. كلها على الخريطة: {url}",
   "📍 The nearest street bookcases:": "📍 أقرب مكتبات الشارع:",
   "📍 Street bookcases there:": "📍 مكتبات الشارع هناك:",
