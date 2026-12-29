@@ -180,6 +180,15 @@ Don't want to be in it? Tap below to leave.`,
     en: `Hi, it's Dewey from Shelf. Someone would like something I can't do yet: "{{1}}". Should we build it?`,
     he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D1\u05D9\u05E7\u05E9\u05D5 \u05DE\u05DE\u05E0\u05D9 \u05DE\u05E9\u05D4\u05D5 \u05E9\u05D0\u05E0\u05D9 \u05E2\u05D5\u05D3 \u05DC\u05D0 \u05D9\u05D5\u05D3\u05E2 \u05DC\u05E2\u05E9\u05D5\u05EA: "{{1}}". \u05DC\u05D1\u05E0\u05D5\u05EA \u05D0\u05EA \u05D6\u05D4?'
   },
+  // Something about a street bookcase that needs a person, for Shelf's admins only (sendBookcaseAsks).
+  bookcase_ask: {
+    version: 1,
+    samples: ['Someone says the bookcase at Rothschild 12, Tel Aviv is gone: "The city took it away". Remove it from the map?', "a1b2c3"],
+    long: [1],
+    buttons: [["bookcase:yes:{{2}}", { en: "Yes", he: "\u05DB\u05DF" }], ["bookcase:no:{{2}}", { en: "No", he: "\u05DC\u05D0" }]],
+    en: "Hi, it's Dewey from Shelf. A street bookcase needs your decision. {{1}} The details are on your admin page, under Bookcases.",
+    he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05E6\u05E8\u05D9\u05DA \u05D4\u05D7\u05DC\u05D8\u05D4 \u05E9\u05DC\u05DB\u05DD \u05E2\u05DC \u05E1\u05E4\u05E8\u05D9\u05D9\u05EA \u05E8\u05D7\u05D5\u05D1. {{1}} \u05D4\u05E4\u05E8\u05D8\u05D9\u05DD \u05D1\u05D3\u05E3 \u05D4\u05E0\u05D9\u05D4\u05D5\u05DC, \u05EA\u05D7\u05EA \u05E1\u05E4\u05E8\u05D9\u05D5\u05EA \u05E8\u05D7\u05D5\u05D1."
+  },
   // The reading reminder someone asked for (sendReadingNudges).
   reading_nudge: {
     version: 1,

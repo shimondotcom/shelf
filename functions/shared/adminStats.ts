@@ -31,7 +31,7 @@ export function adminStats(tables, { days = 7, zone = "UTC", now = new Date(), c
   // People on the waitlist are listed apart, and counted nowhere else.
   const everyone = tables.users;
   const users = everyone.filter((u) => !onWaitlist(u));
-  const { books, libraries, history, connections, requests, groups, memberships, joinRequests, events, reading, links, subscriptions, videos = [] } = tables;
+  const { books, libraries, history, connections, requests, groups, memberships, joinRequests, events, reading, links, subscriptions, videos = [], bookcases = [] } = tables;
   const today = dayIn(zone, now);
 
   const userOf = new Map(everyone.map((u) => [normEmail(u.email), u]));
@@ -193,6 +193,7 @@ export function adminStats(tables, { days = 7, zone = "UTC", now = new Date(), c
       waitlist: keys("waitlist", everyone.filter(onWaitlist)),
       feedback: keys("feedback", open("complaint")),
       errors: keys("error", open("error")),
+      bookcases: keys("bookcase", bookcases),
     },
     totals: {
       people: users.length, books: books.length, out: out.length, groups: groups.length, whatsapp: people.filter((p) => p.whatsapp).length,

@@ -12,6 +12,7 @@ import { waiting } from "../shared/inviteOnly.js";
 import { allPartners, withPartners } from "../shared/household.js";
 import { remindersDue } from "../shared/borrowRequests.js";
 import { onShabbat } from "../shared/shabbat.js";
+import { sweepReports } from "../shared/bookcaseReports.js";
 import { forgetOldPlans } from "../shared/handover.js";
 import { BUCKET } from "../shared/handoverPhoto.js";
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -44,6 +45,7 @@ var stdin_default = (async (req) => {
       }
     }
     await forgetOldPlans(api.asServiceRole.entities, Date.now(), admin.storage.from(BUCKET)).catch((e) => console.error("old handover plans", e.message));
+    await sweepReports(api.asServiceRole.entities, admin.storage).catch((e) => console.error("old bookcase photos", e.message));
     return Response.json({ reminded, pending: pending.length });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
