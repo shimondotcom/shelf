@@ -1596,4 +1596,6 @@ export const serverMessages = {
   "This sticker isn't in a book yet.": "Esta pegatina todavía no está en ningún libro.",
   "This book isn't on your shelf anymore.": "Este libro ya no está en tu estante.",
   "This book is lent out. Mark it as returned first.": "Este libro está prestado. Márcalo primero como devuelto.",
+  "A courier for your book": "Un mensajero para tu libro",
+  "{name} would like a courier to pick up \"{title}\". Please tell them when you're home to hand it over.": "A {name} le gustaría que un mensajero recogiera \"{title}\". Dile cuándo estás en casa para entregarlo.",
 };

@@ -46,9 +46,16 @@ function checkDue(request, now = /* @__PURE__ */ new Date()) {
   const again = checks.not_yet ? dayNumber(checks.not_yet) + AFTER_NOT_YET_DAYS : dayNumber(checks.lender || checks.borrower) + WAIT_DAYS;
   return today < again ? null : checks[first] ? second : first;
 }
+async function expectAnswer(api, user, hand) {
+  const { User } = api.asServiceRole.entities;
+  const { agent_state: state = {} } = await User.get(user.id);
+  const busy = state?.offer || state?.task || state?.pending?.length || state?.hand && Date.now() - state.hand.at < 2 * 60 * 60 * 1e3;
+  if (!busy) await User.update(user.id, { agent_state: { ...state, hand } });
+}
 export {
   AFTER_NOT_YET_DAYS,
   WAIT_DAYS,
   checkDue,
+  expectAnswer,
   meetingDay
 };

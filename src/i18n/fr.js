@@ -1596,4 +1596,6 @@ export const serverMessages = {
   "This sticker isn't in a book yet.": "Cet autocollant n'est encore dans aucun livre.",
   "This book isn't on your shelf anymore.": "Ce livre n'est plus sur votre étagère.",
   "This book is lent out. Mark it as returned first.": "Ce livre est prêté. Marquez-le d'abord comme rendu.",
+  "A courier for your book": "Un coursier pour votre livre",
+  "{name} would like a courier to pick up \"{title}\". Please tell them when you're home to hand it over.": "{name} aimerait qu'un coursier vienne chercher « {title} ». Dites-lui quand vous êtes chez vous pour le remettre.",
 };

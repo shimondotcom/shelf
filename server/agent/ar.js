@@ -729,4 +729,6 @@ export const AR = {
   "If that was a mistake, text \"undo\" and you're back in.": "إن كان ذلك خطأ، اكتب \"تراجع\" وستعود إليها.",
   "✓ You're back in {name}.": "✓ عدت إلى {name}.",
   "I can't find a group you left this week. Ask someone in it for its invitation, and you're back in.": "لم أجد مجموعة غادرتها هذا الأسبوع. اطلب الدعوة من أحد أعضائها وستعود إليها.",
+  "I told {name} you'd like a courier for {title}. Someone has to hand it over, so wait until {name} tells you when they're home. Then choose to send a package in the Wolt app, from there to you. The app shows the price before you order, and you pay there.": "أخبرت {name} أنك تريد مندوب توصيل لإحضار {title}. يجب أن يسلّم أحدهم الكتاب، فانتظر حتى يخبرك {name} بوقت وجوده في البيت. بعدها اختر إرسال طرد في تطبيق Wolt، من هناك إليك. يعرض التطبيق السعر قبل الطلب، والدفع هناك.",
+  "{name} would like a courier to bring them {title}. They order it in the Wolt app and pay for it. Someone has to hand the book to the courier, so please tell them when you're home.": "يريد {name} استلام {title} عبر مندوب توصيل. الطلب والدفع من جهته في تطبيق Wolt. يجب أن يسلّم أحدهم الكتاب للمندوب، فأخبره متى تكون في البيت.",
 };

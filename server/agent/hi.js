@@ -729,4 +729,6 @@ export const HI = {
   "If that was a mistake, text \"undo\" and you're back in.": "गलती से हुआ हो तो \"वापस लें\" लिखें और आप फिर से समूह में होंगे।",
   "✓ You're back in {name}.": "✓ आप फिर से {name} में हैं।",
   "I can't find a group you left this week. Ask someone in it for its invitation, and you're back in.": "मुझे ऐसा कोई समूह नहीं मिला जिसे आपने इस हफ़्ते छोड़ा हो। समूह के किसी सदस्य से निमंत्रण माँगें और आप फिर से उसमें होंगे।",
+  "I told {name} you'd like a courier for {title}. Someone has to hand it over, so wait until {name} tells you when they're home. Then choose to send a package in the Wolt app, from there to you. The app shows the price before you order, and you pay there.": "मैंने {name} को बता दिया कि आप {title} कूरियर से मँगाना चाहते हैं। किताब किसी को सौंपनी होगी, इसलिए तब तक रुकें जब तक {name} यह न बताएँ कि घर पर कब होंगे। फिर Wolt ऐप में वहाँ से अपने यहाँ पैकेज भेजना चुनें। ऐप ऑर्डर से पहले कीमत दिखाता है, और भुगतान वहीं होता है।",
+  "{name} would like a courier to bring them {title}. They order it in the Wolt app and pay for it. Someone has to hand the book to the courier, so please tell them when you're home.": "{name} {title} को कूरियर से मँगाना चाहते हैं। ऑर्डर और भुगतान वे खुद Wolt ऐप में करेंगे। किताब कूरियर को किसी को सौंपनी होगी, इसलिए उन्हें बता दें कि आप घर पर कब होंगे।",
 };

@@ -1863,4 +1863,6 @@ export const serverMessages = {
   "This sticker isn't in a book yet.": "המדבקה הזאת עוד לא בספר.",
   "This book isn't on your shelf anymore.": "הספר הזה כבר לא במדף שלכם.",
   "This book is lent out. Mark it as returned first.": "הספר הזה מושאל. קודם סמנו שהוא הוחזר.",
+  "A courier for your book": "שליח בשביל הספר שלכם",
+  "{name} would like a courier to pick up \"{title}\". Please tell them when you're home to hand it over.": "התקבלה בקשה מ{name} לשלוח שליח לקחת את \"{title}\". כדאי לכתוב מתי אתם בבית כדי למסור אותו.",
 };
