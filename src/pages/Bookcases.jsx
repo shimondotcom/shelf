@@ -173,7 +173,7 @@ export default function Bookcases() {
                 <div className="p-4 space-y-3 text-sm text-muted-foreground safe-bottom">
                   <p>{rich("Have books at home too? <0>Lend them to friends with Shelf</0>.", {}, [<Link to="/" className="text-primary font-medium hover:underline" />])}</p>
                   <p className="text-xs">
-                    {rich("The list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit. Is one missing or gone? <1>Tell them here</1>.", {}, [
+                    {rich("Part of the list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit. Is one missing or gone? <1>Tell them here</1>.", {}, [
                       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline" />,
                       <a href={`https://www.openstreetmap.org/note/new${picked || me ? `#map=18/${(picked || me).lat}/${(picked || me).lng}` : "#map=8/31.9/34.9"}`} target="_blank" rel="noopener noreferrer" className="underline" />,
                     ])}
