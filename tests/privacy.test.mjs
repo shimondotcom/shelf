@@ -179,10 +179,16 @@ test('whoever asks for a book never gets the address of its owner', async () => 
   assert.equal(request.owner_name, 'Noa');
   assert.deepEqual(leaks(request, [NOA]), []);
 
-  // Dana has the book, and is told where to pick it up.
+  // Dana got a yes and is told where to pick it up. Once it was lent, it's no longer a request.
+  assert.deepEqual((await as(DANA, 'getMyRequests')).requests, []);
+  tables.lending_history = [];
   const { requests } = await as(DANA, 'getMyRequests');
   assert.deepEqual(requests.map((r) => [r.id, r.owner_name, r.handover.text]), [['r1', 'Noa', 'DOOR-CODE']]);
-  assert.deepEqual((await as(ZOE, 'getMyRequests')).requests, []);
+  assert.deepEqual(leaks(requests, [NOA]), []);
+  assert.deepEqual((await as(EVE, 'getMyRequests')).requests, []);
+  const zoes = (await as(ZOE, 'getMyRequests')).requests;
+  assert.deepEqual(zoes.map((r) => [r.book_title, r.status]), [['Dune', 'pending']]);
+  assert.deepEqual(leaks(zoes, [NOA]), []);
   for (const [name, body] of [['getMyRequests'], ['getBorrowedBooks'], ['getLendingHistory'], ['submitReview', { lending_history_id: 'h2', about: 'lender', rating: 5 }], ['returnBook', { book_id: 'b2' }]]) {
     seed();
     assert.deepEqual(leaks(await as(DANA, name, body), [NOA]), [], name);

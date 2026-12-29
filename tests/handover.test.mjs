@@ -365,10 +365,12 @@ test('the borrower cancels their own request, and the lender hears it', async ()
     tables.whatsapp_contacts.push({ id: 'c1', address: 'whatsapp:+972500000001', sender: 'whatsapp:+12165009420', user_email: 'lender@example.com', last_inbound_at: new Date().toISOString() });
     if (status === 'approved') await lender('arrangeHandover', { request_id: 'r1', action: 'pickup', text: ADDRESS });
     emails = []; texts = []; tables.notifications = [];
+    assert.deepEqual((await ethan('getMyRequests')).requests.map((r) => r.status), [status]);
     for (const other of [eve, lender]) assert.equal(await other('cancelBorrowRequest', { request_id: 'r1' }), 404);
     assert.equal(texts.length + emails.length + tables.notifications.length, 0);
     assert.deepEqual(await ethan('cancelBorrowRequest', { request_id: 'r1' }), { status: 'cancelled' });
     assert.equal(tables.lending_requests[0].status, 'cancelled');
+    assert.deepEqual((await ethan('getMyRequests')).requests, []);
     assert.equal(plan(), null);
     assert.equal(tables.books[0].status, 'available');
     assert.deepEqual(tables.notifications.map((n) => n.recipient_email), ['lender@example.com']);
