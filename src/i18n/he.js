@@ -16,7 +16,7 @@ export const messages = {
   "The bookcases didn't load.": "ספריות הרחוב לא נטענו.",
   "No street bookcase found there.": "לא נמצאה שם ספריית רחוב.",
   "Have books at home too? <0>Lend them to friends with Shelf</0>.": "יש לכם ספרים גם בבית? <0>השאילו אותם לחברים עם Shelf</0>.",
-  "The list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit. Is one missing or gone? <1>Tell them here</1>.": "הרשימה מגיעה מ<0>תורמי OpenStreetMap</0>, מפה חופשית שכל אחד יכול לערוך. חסרה ספרייה, או שאחת כבר לא שם? <1>ספרו להם כאן</1>.",
+  "Part of the list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit. Is one missing or gone? <1>Tell them here</1>.": "חלק מהרשימה מגיע מ<0>תורמי OpenStreetMap</0>, מפה חופשית שכל אחד יכול לערוך. חסרה ספרייה, או שאחת כבר לא שם? <1>ספרו להם כאן</1>.",
   "Mapbox draws the map of street bookcases, so it receives the internet address of whoever opens that map and which part of it they look at. If you tap “Near me” there, your location stays in your browser and we don't receive it.": "את מפת ספריות הרחוב מציירת Mapbox, ולכן היא מקבלת את כתובת האינטרנט של מי שפותח את המפה ואיזה חלק שלה מוצג. אם תלחצו שם על \"קרוב אליי\", המיקום שלכם נשאר בדפדפן ואנחנו לא מקבלים אותו.",
   "Shelf: lend and borrow books with friends": "Shelf: להשאיל ולשאול ספרים עם חברים",
   "Dewey": "דיואי",

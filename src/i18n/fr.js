@@ -15,7 +15,7 @@ export const messages = {
   "The bookcases didn't load.": "Les boîtes à livres ne se sont pas chargées.",
   "No street bookcase found there.": "Aucune boîte à livres trouvée à cet endroit.",
   "Have books at home too? <0>Lend them to friends with Shelf</0>.": "Vous avez aussi des livres chez vous ? <0>Prêtez-les à vos amis avec Shelf</0>.",
-  "The list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit. Is one missing or gone? <1>Tell them here</1>.": "La liste vient des <0>contributeurs d'OpenStreetMap</0>, une carte libre que chacun peut modifier. Il en manque une, ou une a disparu ? <1>Dites-le-leur ici</1>.",
+  "Part of the list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit. Is one missing or gone? <1>Tell them here</1>.": "Une partie de la liste vient des <0>contributeurs d'OpenStreetMap</0>, une carte libre que chacun peut modifier. Il en manque une, ou une a disparu ? <1>Dites-le-leur ici</1>.",
   "Mapbox draws the map of street bookcases, so it receives the internet address of whoever opens that map and which part of it they look at. If you tap “Near me” there, your location stays in your browser and we don't receive it.": "Mapbox dessine la carte des boîtes à livres et reçoit donc l'adresse internet de la personne qui l'ouvre et la partie qu'elle regarde. Si vous touchez « Près de moi », votre position reste dans votre navigateur et nous ne la recevons pas.",
   "Shelf: lend and borrow books with friends": "Shelf : prêtez et empruntez des livres entre amis",
   "Dewey": "Dewey",

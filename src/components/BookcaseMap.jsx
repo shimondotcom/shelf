@@ -20,26 +20,43 @@ function boundsOf(places) {
   return [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]];
 }
 
+// A small open book for the pins.
+const BOOK = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>')}`;
+
+function addBooks(map) {
+  const image = new Image(48, 48);
+  image.onload = () => {
+    if (!map.getSource("bookcases")) return;
+    map.addImage("book", image, { pixelRatio: 3 });
+    const book = { type: "symbol", layout: { "icon-image": "book", "icon-allow-overlap": true }, paint: { "icon-emissive-strength": 1 } };
+    map.addLayer({ id: "books", source: "bookcases", filter: ["!", ["has", "point_count"]], ...book });
+    map.addLayer({ id: "picked-book", source: "picked", ...book });
+  };
+  map.once("remove", () => { image.onload = null; });
+  image.src = BOOK;
+}
+
+// Without a slot they're above everything on the map, names included.
 function addLayers(map, rows) {
   map.addSource("bookcases", { type: "geojson", data: geojson(rows), cluster: true, clusterRadius: 44, clusterMaxZoom: 14 });
   // Emissive, or the pins go dark with the rest of the map at night.
   map.addLayer({
-    id: "clusters", type: "circle", source: "bookcases", slot: "top", filter: ["has", "point_count"],
+    id: "clusters", type: "circle", source: "bookcases", filter: ["has", "point_count"],
     paint: { "circle-color": GREEN, "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 50, 26], "circle-stroke-width": 2, "circle-stroke-color": "#fff", "circle-emissive-strength": 1 },
   });
   map.addLayer({
-    id: "counts", type: "symbol", source: "bookcases", slot: "top", filter: ["has", "point_count"],
+    id: "counts", type: "symbol", source: "bookcases", filter: ["has", "point_count"],
     layout: { "text-field": ["get", "point_count_abbreviated"], "text-size": 13, "text-allow-overlap": true },
     paint: { "text-color": "#fff", "text-emissive-strength": 1 },
   });
   map.addLayer({
-    id: "points", type: "circle", source: "bookcases", slot: "top", filter: ["!", ["has", "point_count"]],
-    paint: { "circle-color": GREEN, "circle-radius": 9, "circle-stroke-width": 2.5, "circle-stroke-color": "#fff", "circle-emissive-strength": 1 },
+    id: "points", type: "circle", source: "bookcases", filter: ["!", ["has", "point_count"]],
+    paint: { "circle-color": GREEN, "circle-radius": 13, "circle-stroke-width": 2.5, "circle-stroke-color": "#fff", "circle-emissive-strength": 1 },
   });
   map.addSource("picked", { type: "geojson", data: geojson([]) });
   map.addLayer({
-    id: "picked", type: "circle", source: "picked", slot: "top",
-    paint: { "circle-color": MARIGOLD, "circle-radius": 13, "circle-stroke-width": 3, "circle-stroke-color": "#fff", "circle-emissive-strength": 1 },
+    id: "picked", type: "circle", source: "picked",
+    paint: { "circle-color": MARIGOLD, "circle-radius": 17, "circle-stroke-width": 3, "circle-stroke-color": "#fff", "circle-emissive-strength": 1 },
   });
 }
 
@@ -91,6 +108,7 @@ export default function BookcaseMap({ shown, picked, me, onPick, onFail, classNa
         created.on("load", () => {
           if (!current) return;
           addLayers(created, []);
+          addBooks(created);
           created.on("click", (e) => {
             const [hit] = created.queryRenderedFeatures(
               [[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: ["points", "clusters"] });

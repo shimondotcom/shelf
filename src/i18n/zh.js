@@ -15,7 +15,7 @@ export const messages = {
   "The bookcases didn't load.": "书架没有加载出来。",
   "No street bookcase found there.": "那里没有找到街头书架。",
   "Have books at home too? <0>Lend them to friends with Shelf</0>.": "家里也有书？<0>用 Shelf 借给朋友</0>。",
-  "The list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit. Is one missing or gone? <1>Tell them here</1>.": "名单来自 <0>OpenStreetMap 贡献者</0>，这是一张人人可编辑的免费地图。有遗漏或已经不在的？<1>在这里告诉他们</1>。",
+  "Part of the list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit. Is one missing or gone? <1>Tell them here</1>.": "部分名单来自 <0>OpenStreetMap 贡献者</0>，这是一张人人可编辑的免费地图。有遗漏或已经不在的？<1>在这里告诉他们</1>。",
   "Mapbox draws the map of street bookcases, so it receives the internet address of whoever opens that map and which part of it they look at. If you tap “Near me” there, your location stays in your browser and we don't receive it.": "街头书架地图由 Mapbox 绘制，因此它会收到打开地图者的互联网地址以及所查看的地图区域。如果你点“我附近”，你的位置只留在浏览器中，我们不会收到。",
   "Shelf: lend and borrow books with friends": "Shelf：和朋友互借图书",
   "Dewey": "Dewey",
