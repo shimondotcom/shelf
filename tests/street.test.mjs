@@ -21,9 +21,10 @@ const CASES = [
   { id: 'c3', name: 'Levinsky Garden', city: 'Tel Aviv', lat: 32.057, lng: 34.778 },
 ];
 
-function chat({ user = {}, full = false } = {}) {
+// photos: what each photo shows, { codes, isbns, books }
+function chat({ user = {}, full = false, photos = {}, put } = {}) {
   let state = {}, time = Date.now();
-  const did = [], recorded = [], searched = [];
+  const did = [], recorded = [], searched = [], looked = [];
   const deps = {
     now: () => new Date(time),
     loadState: async () => state, saveState: async (_u, s) => { state = JSON.parse(JSON.stringify(s)); },
@@ -33,17 +34,22 @@ function chat({ user = {}, full = false } = {}) {
     availableBooks: async () => ({ total: 0, books: [], alone: true }),
     setArea: async () => { throw new Error('a location for a bookcase is never their area'); },
     street: {
-      find: async (code) => (code === '7K3M9QX' ? { code, title: 'Dune' } : null),
+      find: async (code) => (code === '7K3M9QX' ? { code, title: 'Dune' } : code.startsWith('NEW') ? { code, title: '' } : null),
       took: async (code) => { did.push(['took', code]); return !full; },
       left: async (code, id) => { did.push(['left', code, id]); return !full; },
       all: async () => CASES,
+      codesIn: async (images) => images.flatMap((i) => photos[i].codes || []),
+      isbnsIn: async (images) => images.flatMap((i) => photos[i].isbns || []),
+      put: async (_u, code, book) => { did.push(['put', code, book.isbn || book.title]); return full ? false : put?.(code, book) || { status: 'saved', title: 'Emma' }; },
     },
+    identify: async (i) => { looked.push(i); return { books: photos[i].books || [], unreadable: 0, image: i }; },
+    lookupIsbn: async () => [], searchBooks: async () => [], existingBooks: async () => [], loadStickers: async () => [],
   };
   const send = async (text, more = {}) => {
     time += 60000;
     return (await handleMessage({ user: { id: 'u', email: 'me@example.com', ...user }, text, ...more }, deps)).replies.join('\n');
   };
-  return { send, did, recorded, searched, state: () => state, wait: (days) => { time += days * 86400000; } };
+  return { send, did, looked, recorded, searched, state: () => state, wait: (days) => { time += days * 86400000; } };
 }
 
 test('a code is read from the page\'s message, and from nothing else', () => {
@@ -132,6 +138,69 @@ for (const [lang, [took, left, at]] of Object.entries(WROTE)) {
     assert.deepEqual(c.did, [['took', '7K3M9QX'], ['left', '7K3M9QX', 'c2']]);
   });
 }
+
+const EMMA = '9780141439587';
+const SHOTS = {
+  both: { codes: ['NEW2222'], isbns: [EMMA] }, sticker: { codes: ['NEW2222'] }, next: { codes: ['NEW3333'], isbns: [EMMA] }, used: { codes: ['7K3M9QX'], isbns: [EMMA] }, known: { codes: ['7K3M9QX'] },
+  barcode: { isbns: [EMMA] }, two: { codes: ['NEW2222', 'NEW3333'] }, cover: { books: [{ title: 'Emma', author: 'Jane Austen', confidence: 'high' }] },
+  blurry: { books: [{ title: 'Em', confidence: 'low' }] }, pile: { isbns: [EMMA, '9780441013593'], books: [{ isbn: EMMA, title: 'Emma', confidence: 'high' }, { isbn: '9780441013593', title: 'Dune', confidence: 'high' }] },
+};
+const shots = (more) => { const c = chat({ photos: SHOTS, ...more }); return { ...c, photo: (...names) => c.send('', { images: names }) }; };
+
+test('one photo with a new sticker and the barcode, then where it is', async () => {
+  const c = shots();
+  assert.match(await c.photo('both'), /^✓ "Emma" is on the sticker\. Which bookcase is it at\?/);
+  assert.match(await c.send('Meir Garden'), /it's at Meir Garden now/);
+  assert.deepEqual(c.did, [['put', 'NEW2222', EMMA], ['left', 'NEW2222', 'c2']]);
+  assert.deepEqual(c.looked, []);
+  // The next book is at the same place, unless they say otherwise.
+  assert.match(await c.photo('next'), /at Meir Garden like the last one/);
+  assert.match(await c.send('Bialik Square'), /it's at Bialik Square now/);
+  assert.deepEqual(c.did.slice(2), [['put', 'NEW3333', EMMA], ['left', 'NEW3333', 'c2'], ['left', 'NEW3333', 'c1']]);
+});
+
+test('the sticker first, then the barcode, the cover or the title', async () => {
+  for (const next of ['barcode', 'cover', null]) {
+    const c = shots();
+    assert.match(await c.photo('sticker'), /^Got the sticker/);
+    assert.match(next ? await c.photo(next) : await c.send('Emma'), /"Emma" is on the sticker/);
+    assert.deepEqual(c.did, [['put', 'NEW2222', next === 'barcode' ? EMMA : 'Emma']]);
+  }
+  const c = shots();
+  await c.photo('sticker');
+  assert.match(await c.photo('blurry'), /couldn't read which book/);
+  assert.match(await c.photo('barcode'), /"Emma" is on the sticker/);
+});
+
+test('"never mind" and questions are not titles, and a sticker waits an hour', async () => {
+  for (const text of ['never mind', 'how does this work', 'thanks']) {
+    const c = shots();
+    await c.photo('sticker');
+    await c.send(text);
+    assert.deepEqual(c.did, [], text);
+  }
+  const c = shots();
+  await c.photo('sticker');
+  c.wait(1);
+  await c.photo('barcode').catch(() => {});
+  assert.deepEqual(c.did, []);
+});
+
+test('a sticker in another book, two stickers, and one that is known', async () => {
+  const c = shots({ put: () => ({ status: 'used', title: 'Dune' }) });
+  assert.match(await c.photo('used'), /already in "Dune"\. Take another/);
+  assert.match(await c.photo('two'), /One book at a time/);
+  assert.match(await c.photo('known'), /Nice find!/);
+});
+
+test('photos without a sticker go where they always did', async () => {
+  const c = shots();
+  await c.photo('pile').catch(() => {});
+  assert.ok(c.looked.includes('pile'));
+  await c.photo('sticker');
+  await c.photo('pile').catch(() => {});
+  assert.deepEqual(c.did, []);
+});
 
 const NOON = new Date('2026-12-29T10:00:00Z'); // a Tuesday, noon in Israel
 function wishers({ users, libraries = [], wishes }) {

@@ -123,6 +123,28 @@ const BOOK = ["title", "author", "isbn", "cover_image"];
 const bookOf = (row) => Object.fromEntries(BOOK.map((f) => [f, row[f] || ""]));
 const sameBook = (a, b) => (a.isbn && a.isbn === b.isbn) || a.title.trim().toLowerCase() === b.title.trim().toLowerCase();
 
+// Someone sent Dewey a photo of a new sticker and the book it's in (server/agent/street.js).
+// typed: they wrote the title, so the catalogue's book is used only when it's plainly the same.
+// -> { status: 'saved' | 'same' | 'used', title } | { status: 'no_book' }
+export async function putIn(entities, sticker, { isbn, title, author, typed }, key) {
+  let book = { isbn: isbnOf(isbn), title: String(title || ""), author: String(author || "") };
+  if (typed) {
+    const { books } = await lookUp(entities, sticker, { title }, key).catch((e) => { if (e.status === 429) throw e; console.error("sticker title", e.message); return { books: [] }; });
+    book = books.find((b) => sameBook(b, book)) || book;
+  } else if (sticker.title && validIsbn(book.isbn) && !book.title) {
+    const raw = await bookByIsbn(key, book.isbn);
+    if (raw) book = { ...(await shown(raw)), isbn: book.isbn };
+  }
+  if (sticker.title) return { status: sameBook(bookOf(sticker), { ...book, title: book.title || "?" }) ? "same" : "used", title: sticker.title };
+  try {
+    await nameBook(entities, sticker, book, key);
+  } catch (e) {
+    if (e instanceof StickerError && e.status === 400) return { status: "no_book" };
+    throw e;
+  }
+  return { status: "saved", title: (await findSticker(entities, sticker.code)).title };
+}
+
 // An admin puts a sticker in a book at a bookcase (functions/activateSticker.ts): says which book it
 // is and where, in one go. scan_id is made up by the phone, so sending the same one twice, after the
 // signal dropped, counts once, and "undo" finds it again.

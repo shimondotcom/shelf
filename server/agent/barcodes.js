@@ -20,11 +20,11 @@ function prepare() {
 // Bookland EAN-13: ISBNs start 978 or 979.
 const isIsbn = (t) => /^97[89]\d{10}$/.test(t);
 
-async function decode(img) {
+async function decode(img, formats = ['EAN13']) {
   const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const results = await readBarcodes(
     { data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length), width: info.width, height: info.height, colorSpace: 'srgb' },
-    { formats: ['EAN13'], maxNumberOfSymbols: 40, tryHarder: true },
+    { formats, maxNumberOfSymbols: 40, tryHarder: true },
   );
   return { results, info };
 }
@@ -68,4 +68,18 @@ export async function findIsbnBarcodes(image) {
     }
   }
   return [...found.values()];
+}
+
+// The text of every QR code in a photo (the sticker in a book, street.js). Stickers fill a good part
+// of the photo, so the whole of it is enough, once more enlarged for one that chat apps shrank.
+export async function findQrCodes(image) {
+  await prepare();
+  const base = sharp(typeof image.data === 'string' ? Buffer.from(image.data, 'base64') : Buffer.from(image.data)).rotate();
+  const { info } = await base.clone().toBuffer({ resolveWithObject: true });
+  for (const width of [null, info.width < 2000 ? info.width * 2 : 0]) {
+    if (width === 0) break;
+    const { results } = await decode(width ? base.clone().resize(width, null, { kernel: 'lanczos3' }) : base.clone(), ['QRCode']);
+    if (results.length) return [...new Set(results.map((r) => r.text))];
+  }
+  return [];
 }
