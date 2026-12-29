@@ -83,6 +83,7 @@ let seed = () => {
     notifications: [row({ id: 'n1', recipient_email: NOA, title: 'NOTICE-noa', message: 'NOTICE-noa', borrower_email: DANA })],
     extension_requests: [], guest_loans: [row({ id: 'gl', book_id: 'b2', owner_email: NOA, owner_name: 'Noa', guest_email: 'guest@example.com', confirm_token: 'GUEST-SECRET', status: 'invited' })],
     reading: [row({ id: 'rd', user_email: NOA, title: 'READING-noa', page: 4242, pages: 5000, status: 'reading', read_at: now, log: [{ day: new Date(Date.now() - DAY).toISOString().slice(0, 10), page: 4240, from: 4200 }] })],
+    bookcase_reports: [row({ id: 'br', bookcase_id: 's1', kind: 'gone', reporter_email: 'reporter@example.com', reason: 'REPORT-TEXT', status: 'waiting' })],
     known_people: [row({ id: 'k', user_email: NOA, person_email: DANA, known: false })],
     deposits: [row({ id: 'd1', lender_email: NOA, borrower_email: DANA, status: 'released', amount: 777 })],
     whatsapp_links: [row({ id: 'wl', user_email: NOA, phone: '+972509998877' })],
@@ -95,8 +96,8 @@ const as = async (actorEmail, name, body = {}) => (await invokeFunction(name, bo
 // What nobody but the people involved may get.
 // The homes are at sea, where no street bookcase (getBookcases) can be.
 const PRIVATE = ['DOOR-CODE', 'PLACE-', 'PHONE-', '+97250', '+972509998877', '32.987', '34.123', 'HIDDEN-BOOK', 'READING-noa', '4242', '4.375', 'JOIN-SECRET', 'INVITE-SECRET', 'GUEST-SECRET',
-  'REVIEW-TEXT', 'WAITER', 'NOTICE-', 'CHAT-', 'WISH-', 'CODEnoa', 'CODEdana', 'Borrower-Dana', 'AREA-'];
-const OTHERS = ['asker', 'invited', 'waiting', 'guest'].map((n) => `${n}@example.com`);
+  'REVIEW-TEXT', 'REPORT-TEXT', 'WAITER', 'NOTICE-', 'CHAT-', 'WISH-', 'CODEnoa', 'CODEdana', 'Borrower-Dana', 'AREA-'];
+const OTHERS = ['asker', 'invited', 'waiting', 'guest', 'reporter'].map((n) => `${n}@example.com`);
 // Without the times of day, or 12:00:34.123Z would look like Noa's longitude.
 const leaks = (answer, words) => {
   const text = JSON.stringify(answer ?? null).replace(/T\d\d:\d\d:\d\d\.\d{3}Z/g, 'T');

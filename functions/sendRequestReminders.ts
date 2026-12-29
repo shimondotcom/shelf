@@ -11,6 +11,7 @@ import { waiting } from "./shared/inviteOnly.ts";
 import { allPartners, withPartners } from "./shared/household.ts";
 import { remindersDue } from "./shared/borrowRequests.ts";
 import { onShabbat } from "./shared/shabbat.ts";
+import { sweepReports } from "./shared/bookcaseReports.ts";
 import { forgetOldPlans } from "./shared/handover.ts";
 import { BUCKET } from "./shared/handoverPhoto.ts";
 
@@ -51,6 +52,7 @@ Deno.serve(async (req) => {
     }
     // Addresses and door codes nobody needs anymore.
     await forgetOldPlans(api.asServiceRole.entities, Date.now(), admin.storage.from(BUCKET)).catch((e) => console.error('old handover plans', e.message));
+    await sweepReports(api.asServiceRole.entities, admin.storage).catch((e) => console.error('old bookcase photos', e.message));
     return Response.json({ reminded, pending: pending.length });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

@@ -49,13 +49,14 @@ function Attention({ attention: a, openTab, reload }) {
 
   const waiting = (keys) => keys.filter((k) => !hidden.includes(k));
   const items = [
+    ["bookcases", "bookcases", (n) => tn(n, "{count} street bookcase needs a decision", "{count} street bookcases need a decision")],
     ["requests", "lending", (n) => tn(n, "{count} borrow request has waited 3 days or more", "{count} borrow requests have waited 3 days or more")],
     ["overdue", "lending", (n) => tn(n, "{count} book is overdue", "{count} books are overdue")],
     ["joins", "lending", (n) => tn(n, "{count} person is waiting to join a group", "{count} people are waiting to join a group")],
     ["waitlist", "people", (n) => tn(n, "{count} person is on the waitlist", "{count} people are on the waitlist")],
     ["feedback", "dewey", (n) => tn(n, "Someone told Dewey he got it wrong", "Dewey was told {count} times that he got it wrong")],
     ["errors", "dewey", (n) => tn(n, "Dewey ran into {count} error", "Dewey ran into {count} errors")],
-  ].map(([kind, tab, text]) => ({ kind, tab, text, keys: waiting(a[kind]) })).filter((i) => i.keys.length);
+  ].map(([kind, tab, text]) => ({ kind, tab, text, keys: waiting(a[kind] || []) })).filter((i) => i.keys.length);
 
   return (
     <>

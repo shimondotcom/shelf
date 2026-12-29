@@ -32,7 +32,7 @@ test('the list leaves out empty fields and anything internal', () => {
 
 test('the list joins OpenStreetMap\'s bookcases with ours, and a gone one can still be named', async () => {
   const rows = [{ id: 'ours', name: 'Ours', lat: 32, lng: 34.8, gone: false }, { id: 'old', name: 'Old', lat: 32, lng: 34.8, gone: true }];
-  const api = { asServiceRole: { entities: { Bookcase: { filter: async (q) => rows.filter((r) => Object.entries(q).every(([k, v]) => r[k] === v)) } } } };
+  const api = { asServiceRole: { entities: { Bookcase: { list: async () => rows, filter: async (q) => rows.filter((r) => Object.entries(q).every(([k, v]) => r[k] === v)) } } } };
   const all = await allBookcases(api);
   assert.ok(all.length > 50 && all.some((b) => b.id === 'ours') && !all.some((b) => b.id === 'old'));
   assert.equal(new Set(all.map((b) => b.id)).size, all.length);

@@ -22,8 +22,8 @@ Deno.serve(async (req) => {
       events: 'DeweyEvent', reading: 'Reading', links: 'WhatsappLink', subscriptions: 'Subscription',
       stickers: 'BookSticker', stickerEvents: 'StickerEvent',
     };
-    const [videos, ...rows] = await Promise.all([E.UsageEvent.filter({ kind: VIDEO_OPENED }), ...Object.values(names).map((name) => E[name].list())]);
-    const tables = { videos, ...Object.fromEntries(Object.keys(names).map((key, i) => [key, rows[i]])) };
+    const [videos, bookcases, ...rows] = await Promise.all([E.UsageEvent.filter({ kind: VIDEO_OPENED }), E.BookcaseReport.filter({ status: 'waiting' }), ...Object.values(names).map((name) => E[name].list())]);
+    const tables = { videos, bookcases, ...Object.fromEntries(Object.keys(names).map((key, i) => [key, rows[i]])) };
     return Response.json(adminStats(tables, { days: PERIODS.includes(days) ? days : PERIODS[0], zone: validZone(zone), cleared: user.admin_cleared }));
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
