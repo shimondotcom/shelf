@@ -1,0 +1,94 @@
+import { beforeEach, test } from 'node:test';
+import assert from 'node:assert/strict';
+
+process.env.SUPABASE_URL ||= 'https://example.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
+process.env.SUPABASE_ANON_KEY ||= 'test';
+await import('../server/client.js'); // the Deno.env shim the ported code reads
+const { findSticker, left, lookUp, MAX_EVENTS, MAX_LOOKUPS, nameBook, plainLine, stickerPage, taken } = await import('../server/shared/stickers.js');
+
+const OL = { title: 'Dune', authors: [{ name: 'Frank Herbert' }], cover: { large: 'https://covers.openlibrary.org/dune.jpg' }, identifiers: { isbn_13: ['9780441172719'] } };
+globalThis.fetch = async (url) => {
+  const u = String(url);
+  if (u.includes('/api/books')) return Response.json(u.includes('9780441172719') ? { 'ISBN:9780441172719': OL } : {});
+  if (u.includes('/search.json')) return Response.json({ docs: [{ title: 'Dune', author_name: ['Frank Herbert'], isbn: ['9780441172719'] }, { title: 'Dune', author_name: ['Frank Herbert'] }] });
+  return new Response('', { status: 404 });
+};
+
+let tables, db;
+beforeEach(() => {
+  let n = 0;
+  tables = {
+    BookSticker: [{ id: 's1', code: '7K3M9QX', scans: 0 }],
+    StickerEvent: [],
+    Bookcase: [{ id: 'c1', name: 'Bialik Square', name_he: 'כיכר ביאליק', city: 'Tel Aviv', lat: 32.07, lng: 34.77, gone: false }, { id: 'c2', name: 'Old one', gone: true }],
+  };
+  const hit = (r, q) => Object.entries(q).every(([k, v]) => (v?.$in ? v.$in.includes(r[k]) : r[k] === v));
+  db = Object.fromEntries(Object.keys(tables).map((name) => [name, {
+    filter: async (q, sort, limit) => { const rows = tables[name].filter((r) => hit(r, q)); return (sort === '-created_date' ? rows.reverse() : rows).slice(0, limit ?? undefined); },
+    create: async (d) => { tables[name].push({ id: `e${n++}`, created_date: new Date().toISOString(), ...d }); },
+    update: async (id, d) => Object.assign(tables[name].find((r) => r.id === id), d),
+  }]));
+});
+const sticker = () => tables.BookSticker[0];
+const earlier = (minutes) => tables.StickerEvent.forEach((e) => { e.created_date = new Date(new Date(e.created_date) - minutes * 60000).toISOString(); });
+
+test('a sticker is found by its code, in small letters too, and nothing else is', async () => {
+  assert.equal((await findSticker(db, ' 7k3m9qx ')).id, 's1');
+  for (const code of ['7K3M9QY', '', null, { $ne: null }, '7K3M9Q', 's1']) assert.equal(await findSticker(db, code), null);
+});
+
+test('a book is named once, then travels', async () => {
+  assert.deepEqual(await stickerPage(db, sticker()), { code: '7K3M9QX', book: null, state: 'new', journey: [], stops: 0 });
+  await nameBook(db, sticker(), { isbn: '978-0-441-17271-9' });
+  await left(db, sticker(), 'c1');
+  await taken(db, sticker());
+  const page = await stickerPage(db, sticker());
+  assert.deepEqual([page.book.title, page.book.author, page.book.isbn], ['Dune', 'Frank Herbert', '9780441172719']);
+  assert.equal(page.state, 'taken');
+  assert.equal(page.stops, 1);
+  assert.deepEqual(page.journey.map((e) => [e.kind, e.place?.name || null]), [['taken', null], ['left', 'Bialik Square']]);
+  assert.match(page.journey[0].day, /^\d{4}-\d\d-\d\d$/);
+});
+
+test('nothing says who scanned it', async () => {
+  await taken(db, sticker());
+  assert.equal(tables.StickerEvent[0].created_by, '');
+  assert.equal(tables.StickerEvent[0].created_by_id, '');
+});
+
+test('a double tap counts once, but the next reader counts again', async () => {
+  await taken(db, sticker());
+  await taken(db, sticker());
+  assert.equal(tables.StickerEvent.length, 1);
+  earlier(60);
+  await taken(db, sticker());
+  assert.equal(tables.StickerEvent.length, 2);
+});
+
+test('only a bookcase on the map, that is still there', async () => {
+  for (const id of ['c2', 'nope', '', undefined]) await assert.rejects(left(db, sticker(), id), /Choose a bookcase/);
+});
+
+test('one sticker takes only so much in a day', async () => {
+  for (let i = 0; i < MAX_EVENTS; i++) { await taken(db, sticker()); earlier(11); }
+  await assert.rejects(taken(db, sticker()), (e) => e.status === 429);
+  earlier(24 * 60);
+  await taken(db, sticker());
+  sticker().lookups = { day: new Date().toISOString().slice(0, 10), n: MAX_LOOKUPS };
+  await assert.rejects(lookUp(db, sticker(), { title: 'Dune' }), (e) => e.status === 429);
+});
+
+test('a typed title is plain text without links, and never brings a picture', async () => {
+  assert.equal(plainLine('  <b>Dune</b>\n\u202e '), 'b Dune /b');
+  for (const bad of ['https://spam.example', 'win at spam.com now']) assert.throws(() => plainLine(bad), /book title/);
+  assert.equal(plainLine('מי הזיז את הגבינה שלי?'), 'מי הזיז את הגבינה שלי?');
+  await nameBook(db, sticker(), { title: 'ספר ישן', cover_image: 'https://evil.example/x.jpg' });
+  assert.deepEqual([sticker().title, sticker().cover_image], ['ספר ישן', '']);
+  await assert.rejects(nameBook(db, sticker(), { title: ' ' }), /title of the book/);
+});
+
+test('looking up a title lists each book once', async () => {
+  assert.deepEqual((await lookUp(db, sticker(), { title: 'Dune' })).books.map((b) => b.title), ['Dune']);
+  assert.deepEqual(await lookUp(db, sticker(), { isbn: '12345' }), { books: [] });
+});

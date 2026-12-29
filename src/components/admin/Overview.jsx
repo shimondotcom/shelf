@@ -231,6 +231,18 @@ export default function Overview({ stats, openTab, reload }) {
         </Section>
       </div>
 
+      {stats.stickers?.printed > 0 && (
+        <Section title={t("Book stickers")} note={t("Since the start")}>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            <Tile label={t("Printed")} value={stats.stickers.printed} />
+            <Tile label={t("Scanned at least once")} value={stats.stickers.scanned} />
+            <Tile label={t("Tied to a book")} value={stats.stickers.named} />
+            <Tile label={t("Taken home")} value={stats.stickers.taken} />
+            <Tile label={t("Left at a bookcase")} value={stats.stickers.left} />
+          </div>
+        </Section>
+      )}
+
       <Section title={t("Latest")}>
         {stats.latest.length === 0 ? <Nothing>{t("Nothing yet.")}</Nothing> : (
           <Panel className="divide-y divide-border">
