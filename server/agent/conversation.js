@@ -128,6 +128,21 @@ export function titlesAgree(a, b) {
   return shared / Math.max(tx.size, ty.length) >= 0.6;
 }
 
+// "Tales 2", "Tales, Vol. II" and "Tales" are three books of a set, not one. Only the main title
+// counts, because subtitles say things like "Book Two of the Trilogy"; no number is volume 1.
+const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
+function volumeOf(title) {
+  const main = norm(title);
+  const m = main.match(/(?<!\p{L})(?:vol|volume|part|tome|tomo|band|חלק|כרך) (\d{1,2}|[ivx]+)(?=\s|$)/u) || main.match(/ (\d{1,2})$/);
+  return m ? String(ROMAN.indexOf(m[1]) + 1 || Number(m[1]) || m[1]) : '';
+}
+export function otherVolume(a, b) {
+  const [x, y] = [volumeOf(a), volumeOf(b)];
+  if ((x || '1') === (y || '1')) return false;
+  const said = (v, title) => v && norm(title).split(' ').includes(v); // "Apollo 13" and "Apollo 13 The Untold Story"
+  return !said(x, b) && !said(y, a);
+}
+
 // Of the books a title search found, the one that is really the book in the photo: the
 // right author first (many books share a title), then a printed copy in the right language
 // (searches also bring audiobooks, translations and boxed sets), then the closest title and
@@ -147,7 +162,7 @@ const SET = /\b(?:box(?:ed)? ?set|collection set|\d+ books?)\b/i;
 export function pickMatch(guess, found) {
   if (!found?.found) return null;
   const mine = plainWords(guess.title);
-  const scored = [found, ...(found.matches || [])].map(tidy).filter((b) => titlesAgree(guess.title, b.title)).map((b) => {
+  const scored = [found, ...(found.matches || [])].map(tidy).filter((b) => titlesAgree(guess.title, b.title) && !otherVolume(guess.title, b.title)).map((b) => {
     const theirs = plainWords(b.title);
     const read = mine.filter((w) => theirs.includes(w)).length / mine.length;
     // "Quiet: The Power of Introverts" is Quiet, more than "Quiet Journal" is.
@@ -195,11 +210,13 @@ function respelled(a, b) {
 }
 
 // The book on the person's shelf that this one is, if any: same ISBN, or the same
-// title (ignoring subtitles, and spelled a little differently) with no conflicting author.
+// title (ignoring subtitles, and spelled a little differently) with no conflicting author, and
+// not another volume of its set.
 export function findOnShelf(book, existing) {
   const isbns = [book.isbn13, book.isbn10, book.isbn].map(toIsbn13).filter(Boolean);
   return existing.find((e) => {
     if (isbns.length && isbns.includes(toIsbn13(e.isbn))) return true;
+    if (otherVolume(e.title, book.title)) return false;
     if (!sameTitle(e.title, book.title)) return respelled(e, book);
     return !e.author || !book.author || lastName(e.author) === lastName(book.author);
   }) || null;
