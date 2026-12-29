@@ -1222,21 +1222,7 @@ export const messages = {
   "A link someone already has keeps working until you create a new one.": "जिसके पास लिंक पहले से है, उसका लिंक तब तक चलेगा जब तक आप नया नहीं बनाते।",
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "समूह के सदस्य उसका न्योता लिंक साझा कर सकते हैं, और जो उसे इस्तेमाल करता है वह तुरंत समूह में आ जाता है। एडमिन इसे सिर्फ़ एडमिन तक सीमित कर सकते हैं।",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "आप इसके पहले एडमिन होंगे। लोग न्योता लिंक से जुड़ते हैं, जिसे सदस्य भी साझा कर सकते हैं, या एडमिन की मंज़ूरी से।",
-  "Public group: anyone around {city} can find it and join.": "सार्वजनिक समूह: {city} के आसपास का कोई भी इसे ढूँढकर जुड़ सकता है।",
-  "This group becomes public in the next 3 days. Then anyone around {city} can find it, join it and see the members' names and books.": "यह समूह अगले 3 दिनों में सार्वजनिक हो जाएगा। तब {city} के आसपास का कोई भी इसे ढूँढ सकेगा, जुड़ सकेगा और सदस्यों के नाम और किताबें देख सकेगा।",
-  "Public groups": "सार्वजनिक समूह",
-  "Open to anyone who lives nearby.": "आसपास रहने वाले सभी लोगों के लिए खुले।",
-  "Join group": "समूह से जुड़ें",
-  "Join {name}?": "{name} से जुड़ें?",
-  "The members will see your name and the books you lend, and you'll see theirs. You can leave at any time.": "सदस्य आपका नाम और आपकी उधार देने वाली किताबें देखेंगे, और आप उनकी। आप कभी भी समूह छोड़ सकते हैं।",
-  "Could not join the group.": "समूह से नहीं जुड़ सके।",
-  "Who can find this group": "यह समूह कौन ढूँढ सकता है",
-  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books.": "यह निजी है: सिर्फ़ आमंत्रण वाले लोग जुड़ सकते हैं। इसे सार्वजनिक करने पर आसपास का कोई भी इसे ढूँढ सकेगा, जुड़ सकेगा और सदस्यों के नाम और किताबें देख सकेगा।",
-  "Make public": "सार्वजनिक करें",
-  "Make private": "निजी करें",
-  "Which city?": "किस शहर में?",
-  "Groups are private unless one of their admins makes one public. Anyone on Shelf can find a public group, see its name, photo, description and city and how many members and books it has, and join it. Only then do they see the members' names and books. We don't message the members when a group becomes public. The group's page says so, and you can leave at any time.": "समूह निजी होते हैं, जब तक कोई एडमिन उसे सार्वजनिक न करे। Shelf पर कोई भी सार्वजनिक समूह ढूँढ सकता है, उसका नाम, फ़ोटो, विवरण, शहर और उसमें कितने सदस्य और किताबें हैं, यह देख सकता है और उससे जुड़ सकता है। सदस्यों के नाम और किताबें उसके बाद ही दिखती हैं। समूह के सार्वजनिक होने पर हम सदस्यों को संदेश नहीं भेजते। यह समूह के पेज पर लिखा होता है, और आप कभी भी समूह छोड़ सकते हैं।",
-  "Communities you lend within. Books shared with a group are visible to its members.": "समुदाय जिनमें आप किताबें उधार देते हैं। समूह के साथ साझा किताबें उसके सदस्यों को दिखती हैं।",
+  "Private communities you lend within. Books shared with a group are visible to its members.": "निजी समुदाय जिनमें आप किताबें उधार देते हैं। समूह के साथ साझा किताबें उसके सदस्यों को दिखती हैं।",
 
   // The homepage video: its subtitles and its button.
   "Ever lent a book to a friend?": "कभी किसी दोस्त को किताब उधार दी है?",
@@ -1405,11 +1391,6 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
-  "Your group is becoming public": "आपका समूह सार्वजनिक हो रहा है",
-  "In 3 days, anyone around {city} can find and join {group}, and see its members' names and books.": "3 दिन में {city} के आसपास का कोई भी {group} को ढूँढकर जुड़ सकेगा, और सदस्यों के नाम और किताबें देख सकेगा।",
-  "More readers, more books: in 3 days, anyone around {city} can find and join {group}. Members see each other's names and books.": "ज़्यादा पाठक, ज़्यादा किताबें: 3 दिन में {city} के आसपास का कोई भी {group} को ढूँढकर जुड़ सकेगा। सदस्य एक-दूसरे के नाम और किताबें देखते हैं।",
-  "Which city is the group in?": "समूह किस शहर में है?",
-  "We couldn't find that city.": "वह शहर नहीं मिला।",
   "Please say where it is.": "कृपया बताएँ कि यह कहाँ है।",
   "That's a lot for one day, thank you! Please continue tomorrow.": "एक दिन के लिए यह बहुत है, धन्यवाद! कृपया कल जारी रखें।",
   "You're now a group admin": "अब आप समूह के एडमिन हैं",

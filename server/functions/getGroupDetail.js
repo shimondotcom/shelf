@@ -2,7 +2,6 @@
 import { createClientFromRequest } from "../client.js";
 import { household } from "../shared/household.js";
 import { activeMembership, normEmail, groupSharedBooks, publicEmail, publicName } from "../shared/groups.js";
-import { isOpen } from "../shared/publicGroups.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -49,9 +48,6 @@ var stdin_default = (async (req) => {
         photo_url: group.photo_url || null,
         join_link_active: !!group.join_link_active,
         members_share: group.members_share !== false,
-        // A public group (publicGroups.ts), and whether it's open already.
-        city: group.join_link_active && group.city?.name || "",
-        city_open: isOpen(group),
         join_token: isAdmin ? group.join_token : null
       },
       myRole: isAdmin ? "admin" : "member",

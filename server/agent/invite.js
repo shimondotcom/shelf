@@ -6,8 +6,7 @@
 //   invite                      a message to forward to friends
 //   start a group for <name>    a lending group, and a message to drop in the group chat
 //   invite to <group>           that group's message again
-//   readers near me            the open group of their city (publicGroups.js)
-//   public groups, make it public, make <group> private
+//   readers near me             what to do when they know nobody (strangers.js)
 //   friends / remove <name> / leave <group> / undo
 //
 // Each works in Hebrew too: קוד ההזמנה שלי: <code>, ספרים / עוד, להזמין, לפתוח קבוצה בשם <name>,
@@ -22,7 +21,7 @@ import { askForBooks } from './groupBooks.js';
 import { readJoinCode } from '../shared/invites.js';
 import { OPENER, firstName } from './reading.js';
 import { cleanAuthor } from './conversation.js';
-import { changePublic, listGroups, offerCity } from './publicGroups.js';
+import { groupsArePrivate, knowsNobody } from './strangers.js';
 import { say, sayN } from './lang.js';
 
 const PAGE = 5;
@@ -57,6 +56,7 @@ export function readCommand(text, state = {}) {
   // The answer to "What should the group be called?"
   if (state.naming_group && /^(?:no|nope|no thanks|cancel|undo|never ?mind|stop|לא|ביטול|בטל|עזוב|עזבו)[.! ]*$/i.test(t)) return { type: 'cancel_group' };
   let m;
+  if (/^(?:make .+ (?:public|private)|(?:show me |find |list )?(?:the )?public groups|(?:what|which) groups (?:are there|can i join)|קבוצות ציבוריות|אילו קבוצות יש)[?.! ]*$/i.test(t)) return { type: 'public_groups' };
   if ((m = first(t, START_GROUP))) return { type: 'start_group', name: cleanName(m[1]) };
   if (BOOKS.test(t)) return { type: 'books' };
   if (/^(?:more|next|show more|more books|עוד|עוד ספרים|הבא)[.! ]*$/i.test(t) && state.browse) return { type: 'more' };
@@ -67,10 +67,7 @@ export function readCommand(text, state = {}) {
     const name = cleanName(to?.[1]);
     return name && !/^shelf$/i.test(name) ? { type: 'invite_group', name } : { type: 'invite' };
   }
-  if (/^(?:(?:find |any )?(?:readers|book lovers) (?:near me|nearby|around here|in my (?:area|city|town))|קוראים (?:לידי|באזור(?: שלי)?|בסביבה))[?.! ]*$/i.test(t)) return { type: 'city' };
-  if (/^(?:(?:show me |see |find |list |browse )?(?:the |all )?(?:public|open|available) groups|(?:what|which) groups (?:are there|are available|can i join|are public)(?: to join)?|קבוצות (?:ציבוריות|פתוחות)|אילו קבוצות יש)[?.! ]*$/i.test(t)) return { type: 'groups' };
-  if ((m = t.match(/^make (.+?) (public|private)[.! ]*$/i))) return { type: 'group_public', name: /^(?:it|my group|the group|this group)$/i.test(m[1]) ? '' : cleanName(m[1]), on: /^public$/i.test(m[2]) };
-  if ((m = t.match(/^להפוך (?:אותה|את הקבוצה)(?: (.+?))? ל(ציבורית|פרטית)[.! ]*$/))) return { type: 'group_public', name: cleanName(m[1]), on: m[2] === 'ציבורית' };
+  if (/^(?:(?:find |any )?(?:readers|book lovers) (?:near me|nearby|around here|in my (?:area|city|town))|קוראים (?:לידי|באזור(?: שלי)?|בסביבה))[?.! ]*$/i.test(t)) return { type: 'readers' };
   if (/^(?:undo|ביטול|בטל)[.! ]*$/i.test(t) && state.last_join) return { type: 'undo' };
   if (/^(?:(?:my )?(?:friends|groups|friends and groups)|חברים|קבוצות|החברים שלי|הקבוצות שלי)[?.! ]*$/i.test(t)) return { type: 'people' };
   if ((m = t.match(/^(?:remove|unfriend|להסיר(?: את)?)\s+(\D.*)$/i))) return { type: 'remove', name: cleanName(m[1]) };
@@ -212,7 +209,7 @@ const pageLink = async (user, scope, deps) =>
 
 export const askTown = (lang) => say(lang, 'What neighborhood or town are you in? Just the area, no street needed.');
 const canBorrow = (lang, n) => sayN(lang, n, '📚 {count} book you can borrow:', '📚 {count} books you can borrow:');
-export const nobodyYet = (lang) => say(lang, 'You\'re not connected to anyone yet. Text "invite" to bring in friends, or "readers near me" and I\'ll look for a group in your area.');
+export const nobodyYet = (lang) => say(lang, 'You\'re not connected to anyone yet. Text "invite" to bring in friends.');
 const groupHint = (lang) => say(lang, 'For a whole group chat, text me "start a group for" and its name.');
 const groupReady = (lang, name) => say(lang, 'Forward this next message to the group chat. Anyone who taps it joins {name} right away, and can see what everyone has to lend.', { name });
 
@@ -269,14 +266,11 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
         : say(lang, 'You\'re not in a group yet. Text "start a group for" and a name to make one.'));
     }
 
-    case 'city':
-      return offerCity(user, deps, state);
+    case 'readers':
+      return knowsNobody(user, deps, state);
 
-    case 'groups':
-      return listGroups(user, deps, state);
-
-    case 'group_public':
-      return changePublic(user, cmd, deps, state);
+    case 'public_groups':
+      return groupsArePrivate(user, state);
 
     case 'start_group': {
       if (!cmd.name) return only(say(lang, 'What should the group be called?'), { ...state, naming_group: true });
@@ -287,8 +281,7 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
           ? say(lang, 'The free plan includes one group you run. Shelf Plus ($4 a month) has no limit: {url}', { url: link })
           : say(lang, 'The free plan includes one group you run. Shelf Plus ($4 a month) has no limit.'));
       }
-      const tip = deps.setPublic ? `\n\n${say(lang, 'It\'s private: only people you invite can join. To open it to anyone nearby, text "make it public".')}` : '';
-      return forward(state, `${say(lang, '✓ {name} is ready.', { name: r.name })} ${groupReady(lang, r.name)}${tip}`, r.message);
+      return forward(state, `${say(lang, '✓ {name} is ready.', { name: r.name })} ${groupReady(lang, r.name)}`, r.message);
     }
 
     case 'cancel_group':

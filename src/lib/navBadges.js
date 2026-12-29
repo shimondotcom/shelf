@@ -63,6 +63,9 @@ const openCount = (badges) => (badges.requests?.length || 0) + overdueCount(badg
 // on Lending, so opening the bell always clears its number.
 export const bellCount = (badges) => badges.unread;
 
+// Groups can't be public any more, so what people were told about it in December 2026 isn't true.
+const current = (list) => list.filter((n) => n.type !== "group_public");
+
 // A count that started before the bell was opened, or while that is still being saved, would bring
 // the old number back, so it's left out.
 let looks = 0;
@@ -70,7 +73,7 @@ let saving = 0;
 async function loadUnread(email) {
   const before = saving ? -1 : looks;
   const unread = await api.entities.Notification.filter({ recipient_email: email, read: false }, "-created_date", 50);
-  if (looks === before) setNavBadge("unread", unread.length);
+  if (looks === before) setNavBadge("unread", current(unread).length);
 }
 
 // The latest notifications, for the open bell. Seeing them is reading them: all are saved as
@@ -86,7 +89,7 @@ export async function openNotifications(email) {
   Promise.all(unread.map((n) => api.entities.Notification.update(n.id, { read: true })))
     .catch((e) => console.error("Failed to mark notifications as read", e))
     .finally(() => { saving--; });
-  return latest;
+  return current(latest);
 }
 
 // The Lending tab's number. It's red when someone waits for an answer or a loan is late.

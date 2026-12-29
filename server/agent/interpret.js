@@ -133,10 +133,8 @@ const INTENTS = {
   stop_sharing: 'they no longer want to share one shelf with that person, or want to separate the shelves again',
   nearby: 'they ask which friends, people, shelves or books are near where they live, or who lives nearby, without naming a book. Not this: the book "closest" to a subject or to what they asked for, or "the closest available to me" when they were talking about a kind of book, which is "recommend"',
   find_readers: 'they say they do not know anyone who uses Shelf or who lives where they are, have just moved, or ask Dewey to connect them with people, readers or Shelf users in their area whom they do not know yet, or for a group there. Not this: which of their friends are near, which is "nearby"',
-  find_groups: 'they ask which groups there are on Shelf to join, or want to look up or find public groups. Not this: the groups they are in, which is "question"',
+  public_groups: 'they ask which groups there are on Shelf to join, look for public groups, or want a group they run to be public or private. Not this: the groups they are in, or whether one is public, which is "question"',
   rejoin: 'they left a group on Shelf by mistake or changed their mind, and want to be back in it, or to have their access to it restored',
-  group_public: 'they want a group they run to be public, so that anyone nearby can find and join it (then set group_name)',
-  group_private: 'they want a group they run to be private again, so that only people with an invitation can join (then set group_name)',
   bookcases: 'they look for a street bookcase, public bookshelf or street library, where anyone can take or leave a book, near them or in some place (see place). Not this: the books of friends, which is "nearby"',
   set_area: 'they say which neighborhood, town or address they live in or keep their books at, say they moved, or ask what Dewey knows about where they are (see place)',
   forget_area: 'they want Dewey to forget or stop showing where they or their books are',
@@ -218,7 +216,7 @@ title and author: the book they mean, as they named it (fix obvious typos; give 
 person: the name of the other person, as they wrote it, else "". "She" or "my friend" isn't a name.
 place: for "set_area" and "bookcases" only, the street, neighborhood, town or address they gave, as they wrote it, else "".
 since and to: for "lent_before", "borrowed_before" and "new_people" only, the first and last day of the time they mean, as YYYY-MM-DD ("this year" starts on January 1 and ends today); "" where they set no limit, and for everything else.
-group_name: the name they gave the new group, or for "my_group", "invite", "group_public" and "group_private" the group they mean, by the name they used for it earlier in the conversation if they now only say "it", else "". "My group" isn't a name.
+group_name: the name they gave the new group, or for "my_group" and "invite" the group they mean, by the name they used for it earlier in the conversation if they now only say "it", else "". "My group" isn't a name.
 until: the date a loan should last until, as YYYY-MM-DD, if they named a day or date, else "".
 time: the time of day they want to be reminded to read, as HH:MM on a 24-hour clock (a plain "8" is 20:00), else "".
 daily: true only if they want that reminder or check-in every day; asking to "check in with me" means every day.
