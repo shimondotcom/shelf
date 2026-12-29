@@ -204,6 +204,18 @@ test('who waits for a book stays between them and its owner', async () => {
   await assert.rejects(as(null, 'joinWaitlist', { book_id: 'b3', email: 'new@example.com' }), /not found/);
 });
 
+test('a Want to read list is only its own', async () => {
+  const titles = async (who, body = {}) => (await as(who, 'wantToRead', body)).wishes.map((w) => w.title);
+  assert.deepEqual(await titles(NOA), ['WISH-noa']);
+  assert.deepEqual(await titles(DANA, { id: 'bw', want: false }), []);
+  assert.deepEqual(await titles(NOA), ['WISH-noa']); // nobody else can take it off
+  assert.deepEqual(await titles(DANA, { book_id: 'b1', want: true }), ['Dune']);
+  assert.deepEqual(await titles(DANA, { book_id: 'b1', want: true }), ['Dune']);
+  await assert.rejects(as(DANA, 'wantToRead', { book_id: 'b3', want: true }), /not found/);
+  assert.deepEqual(await titles(DANA, { book_id: 'b1', want: false }), []);
+  assert.deepEqual(leaks((await as(NOA, 'getBook', { book_id: 'b1' })), [DANA, 'wish', 'star']), []);
+});
+
 test('someone without a name is never called by their address', async () => {
   for (const u of tables.users) if (u.id !== 'eve') Object.assign(u, { full_name: u.id === 'noa' ? NOA : '', username: '' });
   tables.connections.push({ id: 'c2', requester_email: DANA, recipient_email: EVE, status: 'accepted' });

@@ -415,7 +415,7 @@ export const HI = {
   "✓ I'll tell you when someone you know has {title}.": "✓ जब आपके किसी परिचित के पास {title} होगी, मैं बता दूँगा।",
   "You haven't asked me to look out for any books.": "आपने मुझे किसी किताब पर नज़र रखने को नहीं कहा है।",
   "OK, I'm not looking out for {title} anymore.": "ठीक है, अब मैं {title} पर नज़र नहीं रख रहा।",
-  "I'm looking out for:": "मैं इन पर नज़र रख रहा हूँ:",
+  "Books you want to read:": "किताबें जो आप पढ़ना चाहते हैं:",
   "Shelf is for borrowing books from people near you.": "Shelf आसपास के लोगों से किताबें उधार लेने के लिए है।",
   "What neighborhood or town are you in? Just the area, no street needed.": "आप किस मोहल्ले या शहर में हैं? सिर्फ़ इलाका, गली बताने की ज़रूरत नहीं।",
   "{name} is too far away to swap books with, so I haven't connected you two. Shelf works with friends nearby: text \"invite\" to bring them in, or send me a photo of your books to start your shelf.": "{name} इतनी दूर हैं कि किताबें अदला-बदली नहीं हो सकतीं, इसलिए मैंने आप दोनों को नहीं जोड़ा। Shelf आसपास के दोस्तों के साथ काम करता है: उन्हें लाने के लिए \"बुलाएँ\" लिखें, या अपनी शेल्फ़ शुरू करने के लिए मुझे अपनी किताबों की फ़ोटो भेजें।",

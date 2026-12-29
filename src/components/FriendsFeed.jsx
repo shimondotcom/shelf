@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { useOnReturn } from "@/hooks/useOnReturn";
-import { MapPin, Users, UsersRound } from "lucide-react";
+import { MapPin, Star, Users, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CheckoutModal from "./CheckoutModal";
 import DetailsHint from "./DetailsHint";
@@ -13,6 +13,9 @@ import NearMePrompt from "./NearMePrompt";
 import NewBadge from "./NewBadge";
 import AreaHint from "./AreaHint";
 import PullToRefresh from "./PullToRefresh";
+import WantStar from "./WantStar";
+import { useWants } from "@/hooks/useWants";
+import { cn } from "@/lib/utils";
 import { getFeed } from "@/lib/preload";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { t, tn } from "@/i18n";
@@ -31,6 +34,8 @@ export default function FriendsFeed() {
   const [sort, setSort] = useState("recent");
   const [friend, setFriend] = useState("all");
   const [distance, setDistance] = useState("all");
+  const [wantOnly, setWantOnly] = useState(false);
+  const wants = useWants(books);
 
   useEffect(() => {
     if (!user) return;
@@ -48,7 +53,7 @@ export default function FriendsFeed() {
     }
   };
 
-  useOnReturn(() => { if (user) load(); });
+  useOnReturn(() => { if (user) { load(); wants.reload(); } });
 
   const handleBorrowed = (updated) => {
     setFeed((prev) => ({ ...prev, books: prev.books.map((b) => b.id === updated.id ? { ...b, ...updated } : b) }));
@@ -72,10 +77,14 @@ export default function FriendsFeed() {
   const scoped = friend === "all" ? books : books.filter((b) => b.ownerName === friend);
   const nearOnly = distance === "near";
   const askArea = nearOnly && !area;
-  const filtered = applyBookFilters(nearOnly ? scoped.filter((b) => b.near) : scoped, { query, genre, sort });
+  const inReach = nearOnly ? scoped.filter((b) => b.near) : scoped;
+  const filtered = applyBookFilters(wantOnly ? inReach.filter(wants.has) : inReach, { query, genre, sort });
 
   const lentOut = books.filter((b) => b.status === "checked_out").length;
-  const filtering = query.trim() || genre !== "all" || friend !== "all" || nearOnly;
+  const narrowed = query.trim() || genre !== "all" || friend !== "all" || nearOnly;
+  const filtering = narrowed || wantOnly;
+  // On the list, but nobody they know has it. Only the list by itself shows them.
+  const missing = wantOnly && !narrowed ? wants.missing : [];
 
   return (
     <>
@@ -114,7 +123,8 @@ export default function FriendsFeed() {
         lender={friendNames.length > 1 ? { value: friend, onChange: setFriend, names: friendNames } : null}
         near={{ value: distance, onChange: setDistance }}
       />
-      {!askArea && <p className="text-sm text-muted-foreground mb-4">
+      <div className="flex items-center justify-between gap-3 mb-4">
+      {!askArea && <p className="text-sm text-muted-foreground">
         {!filtering ? (
           <>
             {tn(books.length, "{count} book", "{count} books")}
@@ -127,18 +137,35 @@ export default function FriendsFeed() {
           groups: tn(groupCount, "{count} group", "{count} groups"),
         })}
       </p>}
-      {askArea ? <NearMePrompt onSaved={load} /> : filtered.length === 0 ? (
-        <div className="text-center py-12 text-muted-foreground text-sm">{t("No books match your filters.")}</div>
+      <button
+        type="button"
+        aria-pressed={wantOnly}
+        onClick={() => setWantOnly((on) => !on)}
+        className={cn(
+          "min-h-10 ms-auto shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          wantOnly ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:bg-muted",
+        )}
+      >
+        <Star className={cn("w-4 h-4", wantOnly ? "fill-current" : wants.count > 0 && "fill-amber-400 text-amber-400")} />
+        {t("Want to read")}
+        {wants.count > 0 && <span className="text-xs opacity-80">{wants.count}</span>}
+      </button>
+      </div>
+      {askArea ? <NearMePrompt onSaved={load} /> : filtered.length === 0 ? missing.length === 0 && (
+        <div className="text-center py-12 text-muted-foreground text-sm">
+          {wantOnly && wants.count === 0 ? t("Tap the star on a book you want to read, and it shows up here. Only you see this list.") : t("No books match your filters.")}
+        </div>
       ) : (
       <>
       {!area && !filtering && <AreaHint onSaved={load} />}
       <BookGrid books={filtered} className="gap-4 md:gap-x-5 md:gap-y-6">
         {(book) => (
           <div key={book.id} className="flex flex-col">
+            <div className="relative">
             <button
               type="button"
               onClick={() => setDetailBook(book)}
-              className="relative aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm text-start transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative block w-full aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm text-start transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {book.cover_image ? (
                 <img src={book.cover_image} alt={book.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
@@ -149,6 +176,8 @@ export default function FriendsFeed() {
               <NewBadge book={book} />
               <DetailsHint />
             </button>
+            <WantStar title={book.title} on={wants.has(book)} onToggle={() => wants.toggle(book)} className="absolute bottom-0 end-0" />
+            </div>
             <div className="mt-2 flex-1">
               <button
                 type="button"
@@ -194,12 +223,29 @@ export default function FriendsFeed() {
       </BookGrid>
       </>
       )}
+      {missing.length > 0 && !askArea && (
+        <section className={cn(filtered.length > 0 && "mt-8")}>
+          <p className="text-sm text-muted-foreground mb-2">{t("Nobody you know has these yet. We'll tell you when someone does.")}</p>
+          <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+            {missing.map((wish) => (
+              <li key={wish.id} className="flex items-center gap-2 ps-4 pe-1 py-1">
+                <span className="flex-1 min-w-0 truncate text-sm">
+                  <bdi className="font-medium">{wish.title}</bdi>
+                  {wish.author && <span className="text-muted-foreground ms-2"><bdi>{wish.author}</bdi></span>}
+                </span>
+                <WantStar title={wish.title} on onToggle={() => wants.drop(wish)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
         </PullToRefresh>
       )}
 
       {detailBook && (
       <BookDetailModal
         book={detailBook}
+        star={<WantStar title={detailBook.title} on={wants.has(detailBook)} onToggle={() => wants.toggle(detailBook)} />}
         onBorrow={(b) => { setDetailBook(null); setBorrowBook(b); }}
         onClose={() => setDetailBook(null)}
       />

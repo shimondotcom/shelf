@@ -6,6 +6,8 @@ import CheckoutModal from "@/components/CheckoutModal";
 import DetailsHint from "@/components/DetailsHint";
 import EmptyNote from "@/components/EmptyNote";
 import NewBadge from "@/components/NewBadge";
+import WantStar from "@/components/WantStar";
+import { useWants } from "@/hooks/useWants";
 import { Button } from "@/components/ui/button";
 import { t, tn } from "@/i18n";
 
@@ -17,6 +19,7 @@ export default function GroupBooks({ books, groupId, onBorrowed }) {
   const [genre, setGenre] = useState("all");
   const [sort, setSort] = useState("recent");
   const [lender, setLender] = useState("all");
+  const wants = useWants(books);
 
   if (books.length === 0) {
     return (
@@ -62,11 +65,12 @@ export default function GroupBooks({ books, groupId, onBorrowed }) {
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4 md:gap-x-5 md:gap-y-6">
         {shown.map((book) => (
           <div key={book.id} className="flex flex-col">
+            <div className="relative">
             <button
               type="button"
               onClick={() => setDetailBook(book)}
               aria-label={`${t("Details")}: ${book.title}`}
-              className="relative aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative block w-full aspect-[2/3] rounded-xl overflow-hidden bg-accent shadow-sm transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {book.cover_image ? (
                 <img src={book.cover_image} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
@@ -76,6 +80,8 @@ export default function GroupBooks({ books, groupId, onBorrowed }) {
               <NewBadge book={book} />
               <DetailsHint />
             </button>
+            {!book.mine && <WantStar title={book.title} on={wants.has(book)} onToggle={() => wants.toggle(book)} className="absolute bottom-0 end-0" />}
+            </div>
 
             <div className="mt-2 flex-1">
               <button type="button" onClick={() => setDetailBook(book)} className="block w-full text-start hover:text-primary transition-colors">
@@ -101,6 +107,7 @@ export default function GroupBooks({ books, groupId, onBorrowed }) {
       {detailBook && (
         <BookDetailModal
           book={detailBook}
+          star={!detailBook.mine && <WantStar title={detailBook.title} on={wants.has(detailBook)} onToggle={() => wants.toggle(detailBook)} />}
           onBorrow={detailBook.mine ? null : (b) => { setDetailBook(null); setBorrowBook(b); }}
           onClose={() => setDetailBook(null)}
         />

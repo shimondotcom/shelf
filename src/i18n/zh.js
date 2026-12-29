@@ -3,6 +3,12 @@
 export { zhCN as dateLocale } from "date-fns/locale/zh-CN";
 
 export const messages = {
+  "Want to read": "想读",
+  "Add to Want to read": "加入“想读”",
+  "Remove from Want to read": "从“想读”中移除",
+  "We'll tell you when {title} is back.": "《{title}》归还后，我们会告诉你。",
+  "Tap the star on a book you want to read, and it shows up here. Only you see this list.": "点一下想读的书上的星星，它就会出现在这里。只有你能看到这份清单。",
+  "Nobody you know has these yet. We'll tell you when someone does.": "你认识的人暂时都没有这些书。有人有了，我们会告诉你。",
   "This photo doesn't work for the map": "这张照片不适合放在地图上",
   "Shelf is for all ages, so we can't show it.": "Shelf 面向所有年龄段，所以我们不能展示它。",
   "What we're looking for: the whole bookshelf from a few steps away, in good light, with a bit of the street around it so people can recognize the spot.": "我们需要的照片：在几步之外拍下整个书架，光线充足，带上一点周围的街景，方便大家认出地点。",
@@ -882,7 +888,7 @@ export const messages = {
   "Shelf helps friends lend and borrow physical books. The hosted service at shelf.is is run by Ageless Industries, LLC (\"we\"). This policy explains what we store to make that work and who helps us run it.": "Shelf 帮助朋友之间互借纸质书。shelf.is 上的托管服务由 Ageless Industries, LLC（“我们”）运营。本政策说明我们为提供服务保存哪些信息，以及谁在协助我们运营。",
   "What we collect": "我们收集什么",
   "<0>Account details:</0> your email address and name. If you sign in with Google, we receive your name, email address and profile picture from Google. We do not receive your Google password.": "<0>账号信息：</0>你的邮箱和姓名。如果使用 Google 登录，我们会从 Google 收到你的姓名、邮箱和头像。我们不会收到你的 Google 密码。",
-  "<0>Things you add:</0> your books (including photos you upload or take of your shelf), your shelves and the neighborhood or town they're in if you tell us, your friends and groups, loans, waitlists, books you ask Dewey to look out for, reviews, the books you're reading and your page in them, and an optional profile photo, phone number and bio.": "<0>你添加的内容：</0>你的图书（包括你拍摄或上传的书架照片）、书架及其所在的街区或城市（如果你告诉我们）、朋友和群组、借阅、候补名单、你请 Dewey 留意的书、评价、你正在读的书和读到的页码，以及选填的头像、电话号码和简介。",
+  "<0>Things you add:</0> your books (including photos you upload or take of your shelf), your shelves and the neighborhood or town they're in if you tell us, your friends and groups, loans, waitlists, books you star or ask Dewey to look out for (only you see them), reviews, the books you're reading and your page in them, and an optional profile photo, phone number and bio.": "<0>你添加的内容：</0>你的图书（包括你拍摄或上传的书架照片）、书架及其所在的街区或城市（如果你告诉我们）、朋友和群组、借阅、候补名单、你加星标或请 Dewey 留意的书（只有你能看到）、评价、你正在读的书和读到的页码，以及选填的头像、电话号码和简介。",
   "<0>Photos of books:</0> we read them to find your books. If a book has no cover picture in the catalogue, we may cut its front cover out of your photo and use that as its cover. Anyone who can see the book sees its cover too. If you send Dewey a photo, the pictures he makes from it to answer you, with your books numbered or cut out, stay in our storage until you delete your account. Twilio, which carries the messages, also keeps the photos and voice messages you send.": "<0>图书照片：</0>我们读取照片来识别你的图书。如果目录中没有某本书的封面图，我们可能会从你的照片中裁出它的封面，作为这本书的封面。能看到这本书的人也能看到它的封面。如果你给 Dewey 发送照片，他为回复你而制作的图片（给图书编号或裁出图书）会保存在我们的存储空间中，直到你删除账户。负责传送消息的 Twilio 也会保留你发送的照片和语音消息。",
   "<0>Messages to Dewey:</0> if you text Dewey, we keep the conversation: what you write or say, what he answers (which can include names and book titles), and what it was about. We take out phone numbers, email addresses, links and codes first, and we don't keep your photos or recordings with it. We read these conversations, with the help of Anthropic's Claude, to fix mistakes and improve Shelf. Dewey also uses your earlier conversations with him, through Claude, to remember what you talked about and help you better. We keep them with no time limit, and delete them when you delete your account, tell Dewey to forget your chats, or ask us to.": "<0>发给 Dewey 的消息：</0>如果你给 Dewey 发消息，我们会保存对话：你写或说的内容、他的回答（可能包含人名和书名），以及对话的主题。我们会先去掉电话号码、邮箱、链接和代码，也不会把你的照片或录音一并保存。我们会在 Anthropic 的 Claude 协助下阅读这些对话，以修正错误并改进 Shelf。Dewey 也会通过 Claude 使用你以前与他的对话，以记住你们聊过什么，更好地帮助你。我们会无限期保存这些对话，并在你删除账号、让 Dewey 忘掉你们的聊天或向我们提出要求时删除。",
   "<0>Email preferences:</0> which emails you have unsubscribed from.": "<0>邮件偏好：</0>你退订了哪些邮件。",

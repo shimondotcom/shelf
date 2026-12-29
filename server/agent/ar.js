@@ -415,7 +415,7 @@ export const AR = {
   "✓ I'll tell you when someone you know has {title}.": "✓ سأخبرك عندما يكون {title} لدى أحد تعرفه.",
   "You haven't asked me to look out for any books.": "لم تطلب مني البحث عن أي كتاب.",
   "OK, I'm not looking out for {title} anymore.": "حسنًا، لم أعد أبحث عن {title}.",
-  "I'm looking out for:": "أبحث لك عن:",
+  "Books you want to read:": "كتب تريد قراءتها:",
   "Shelf is for borrowing books from people near you.": "Shelf مخصص لاستعارة الكتب من أشخاص قريبين منك.",
   "What neighborhood or town are you in? Just the area, no street needed.": "في أي حي أو مدينة أنت؟ المنطقة فقط، لا حاجة إلى اسم الشارع.",
   "{name} is too far away to swap books with, so I haven't connected you two. Shelf works with friends nearby: text \"invite\" to bring them in, or send me a photo of your books to start your shelf.": "المسافة بينك وبين {name} أبعد من أن تتبادلا الكتب، لذلك لم أصل بينكما. يعمل Shelf مع الأصدقاء القريبين: اكتب \"دعوة\" لإضافتهم، أو أرسل لي صورة لكتبك لتبدأ رفّك.",

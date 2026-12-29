@@ -415,7 +415,7 @@ export const ZH = {
   "✓ I'll tell you when someone you know has {title}.": "✓ 等你认识的人有了《{title}》，我会告诉你。",
   "You haven't asked me to look out for any books.": "你还没有请我留意任何书。",
   "OK, I'm not looking out for {title} anymore.": "好的，我不再留意《{title}》了。",
-  "I'm looking out for:": "我正在留意：",
+  "Books you want to read:": "你想读的书：",
   "Shelf is for borrowing books from people near you.": "Shelf 是用来向身边的人借书的。",
   "What neighborhood or town are you in? Just the area, no street needed.": "你在哪个街区或城市？只要区域，不用写街道。",
   "{name} is too far away to swap books with, so I haven't connected you two. Shelf works with friends nearby: text \"invite\" to bring them in, or send me a photo of your books to start your shelf.": "{name} 离你太远，没法互相借书，所以我没有把你们联系起来。Shelf 适合和附近的朋友一起用：发“邀请”带他们进来，或者发一张你的书的照片，开始建立你的书架。",

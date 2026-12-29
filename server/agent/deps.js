@@ -252,10 +252,13 @@ export const shelfDeps = {
   },
 
   // Books they asked Dewey to look out for (wishes.js).
-  wishes: (user) => db.BookWish.filter({ user_email: user.email.toLowerCase(), found_at: null }, '-created_date', 200),
+  // The same list as "Want to read" on the website, where a star adds to it (functions/wantToRead.ts).
+  wishes: (user) => db.BookWish.filter({ user_email: user.email.toLowerCase() }, '-created_date', 500),
   async addWish(user, { title, author = '' }) {
     const mine = await shelfDeps.wishes(user);
-    if (mine.length >= 200 || byTitle(title, mine).some((w) => w.title.toLowerCase() === title.toLowerCase())) return;
+    const same = byTitle(title, mine).find((w) => w.title.toLowerCase() === title.toLowerCase());
+    if (same?.found_at) await db.BookWish.update(same.id, { found_at: null }); // told once already: look again
+    if (same || mine.length >= 500) return;
     await db.BookWish.create({ user_email: user.email.toLowerCase(), title: title.slice(0, 200), author: author.slice(0, 200) });
   },
   dropWish: (id) => db.BookWish.delete(id),

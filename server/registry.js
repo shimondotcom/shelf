@@ -114,6 +114,7 @@ export const handlers = {
   updateGroupMember: lazy(() => import('./functions/updateGroupMember.js')),
   updateLendingGroup: lazy(() => import('./functions/updateLendingGroup.js')),
   updateReading: lazy(() => import('./functions/updateReading.js')),
+  wantToRead: lazy(() => import('./functions/wantToRead.js')),
   _deleteMe: lazy(() => import('./extra/deleteMe.js')),
   _entityHook: lazy(() => import('./extra/entityHook.js')),
 };

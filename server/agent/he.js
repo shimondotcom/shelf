@@ -415,7 +415,7 @@ export const HE = {
   "✓ I'll tell you when someone you know has {title}.": "✓ אגיד לכם כשלמישהו שאתם מכירים יהיה {title}.",
   "You haven't asked me to look out for any books.": "לא ביקשתם ממני לחפש אף ספר.",
   "OK, I'm not looking out for {title} anymore.": "בסדר, אני כבר לא מחפש את {title}.",
-  "I'm looking out for:": "אני מחפש בשבילכם:",
+  "Books you want to read:": "ספרים שאתם רוצים לקרוא:",
   "Shelf is for borrowing books from people near you.": "Shelf מיועד לשאילת ספרים מאנשים שקרובים אליכם.",
   "What neighborhood or town are you in? Just the area, no street needed.": "באיזו שכונה או עיר אתם? רק האזור, לא צריך רחוב.",
   "{name} is too far away to swap books with, so I haven't connected you two. Shelf works with friends nearby: text \"invite\" to bring them in, or send me a photo of your books to start your shelf.": "המרחק בינכם לבין {name} גדול מדי להחלפת ספרים, אז לא חיברתי ביניכם. Shelf עובד עם חברים קרובים: כתבו \"הזמנה\" כדי לצרף אותם, או שלחו לי תמונה של הספרים שלכם כדי להתחיל את המדף.",

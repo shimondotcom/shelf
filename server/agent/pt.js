@@ -415,7 +415,7 @@ export const PT = {
   "✓ I'll tell you when someone you know has {title}.": "✓ Aviso você quando alguém que você conhece tiver {title}.",
   "You haven't asked me to look out for any books.": "Você não me pediu para procurar nenhum livro.",
   "OK, I'm not looking out for {title} anymore.": "Certo, não estou mais procurando {title}.",
-  "I'm looking out for:": "Estou procurando:",
+  "Books you want to read:": "Livros que você quer ler:",
   "Shelf is for borrowing books from people near you.": "O Shelf é para pegar livros emprestados de pessoas perto de você.",
   "What neighborhood or town are you in? Just the area, no street needed.": "Em que bairro ou cidade você está? Só a região, não precisa da rua.",
   "{name} is too far away to swap books with, so I haven't connected you two. Shelf works with friends nearby: text \"invite\" to bring them in, or send me a photo of your books to start your shelf.": "{name} está longe demais para trocar livros, então não conectei vocês. O Shelf funciona com amigos por perto: escreva \"convidar\" para chamá-los, ou me mande uma foto dos seus livros para começar sua estante.",
