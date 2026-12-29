@@ -631,7 +631,7 @@ test('a courier or cancelling, offered once, and every likely answer', async () 
   for (const said of ['yes', 'Courier please', 'Can you have it delivered?', 'How much is a courier?', 'שליח בבקשה']) {
     const c = offer();
     const r = await c.send(said);
-    assert.match(typeof r === 'string' ? r : r.text, /Wolt/, said);
+    assert.match(typeof r === 'string' ? r : r.text, /^I told Shimon you'd like a courier/, said);
     assert.deepEqual(c.done[0], ['r1', 'courier'], said);
     assert.doesNotMatch(JSON.stringify(c.recorded), /Oak/);
   }

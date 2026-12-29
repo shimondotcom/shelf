@@ -700,8 +700,8 @@ export const HE = {
   "If that was a mistake, text \"undo\" and you're back in.": "אם זו טעות, כתבו \"ביטול\" ותחזרו לקבוצה.",
   "✓ You're back in {name}.": "✓ חזרתם ל-{name}.",
   "I can't find a group you left this week. Ask someone in it for its invitation, and you're back in.": "לא מצאתי קבוצה שיצאתם ממנה השבוע. בקשו הזמנה ממישהו בקבוצה, ותחזרו אליה.",
-  "I told {name} you'd like a courier for {title}. Someone has to hand it over, so wait until {name} tells you when they're home. Then choose to send a package in the Wolt app, from there to you. The app shows the price before you order, and you pay there.": "כתבתי ל{name} שתרצו שליח בשביל {title}. מישהו צריך למסור את הספר, אז חכו עד שתקבלו הודעה מ{name} מתי יש מישהו בבית. אחר כך בחרו באפליקציה של Wolt לשלוח חבילה, משם אליכם. המחיר מופיע באפליקציה לפני ההזמנה, והתשלום שם.",
-  "{name} would like a courier to bring them {title}. They order it in the Wolt app and pay for it. Someone has to hand the book to the courier, so please tell them when you're home.": "התקבלה בקשה מ{name} לקבל את {title} עם שליח. ההזמנה והתשלום הם מהצד השני, באפליקציה של Wolt. מישהו צריך למסור את הספר לשליח, אז כדאי לכתוב מתי אתם בבית.",
+  "I told {name} you'd like a courier for {title}. You'll hear from {name} about the time and the price before anything is booked. You can still come for it yourself:": "כתבתי ל{name} שתרצו שליח בשביל {title}. תקבלו הודעה מ{name} על הזמן והמחיר לפני שמזמינים משהו. אפשר עדיין לבוא לקחת אותו:",
+  "{name} would like a courier to bring them {title}. I can't book one yet, so please agree on a time and the price with them, and then order it.": "התקבלה בקשה מ{name} לקבל את {title} עם שליח. עוד אין לי אפשרות להזמין שליח, אז כדאי לתאם ביניכם זמן ומחיר, ואז להזמין.",
   'You\'re not connected to anyone yet. Text "invite" to bring in friends.': "אתם עדיין לא מחוברים לאף אחד. כתבו \"להזמין\" כדי לצרף חברים.",
   // strangers.js: groups people can find
   "People can find it and ask to join. An admin says yes or no.": "אפשר למצוא אותה ולבקש להצטרף. מנהלי הקבוצה מאשרים או דוחים.",

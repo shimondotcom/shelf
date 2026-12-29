@@ -409,17 +409,17 @@ export const TEMPLATES = {
   },
   // They haven't come for it: a courier instead, or cancel (arrangeHandover, "remind" with courier).
   courier_offer: {
-    version: 1,
+    version: 2,
     samples: ["Noa Levi", "Piranesi", "request"],
-    buttons: [["hand:courier:{{3}}", { en: "Get a courier", he: "להזמין שליח" }], ["hand:cancel:{{3}}", { en: "Cancel my request", he: "לבטל את הבקשה" }], ["hand:got:{{3}}", { en: "I have it already", he: "הספר כבר אצלי" }]],
-    en: "Hi, it's Dewey from Shelf. You haven't picked up \"{{2}}\" from {{1}} yet. It's still waiting for you, free to pick up. Would you rather have a courier bring it? You'd order one in the Wolt app and pay for it there. And if you don't need the book any more, that's fine, you can cancel.",
-    he: "היי, כאן דיואי מ-Shelf. הספר \"{{2}}\" מ-{{1}} עוד לא נאסף. הוא עדיין מחכה לכם, והאיסוף בחינם. מעדיפים שליח? אפשר להזמין אחד באפליקציה של Wolt ולשלם שם. ואם כבר אין צורך בספר, זה בסדר, אפשר לבטל.",
+    buttons: [["hand:courier:{{3}}", { en: "Yes, a courier", he: "כן, שליח" }], ["hand:cancel:{{3}}", { en: "Cancel my request", he: "לבטל את הבקשה" }], ["hand:got:{{3}}", { en: "I have it already", he: "הספר כבר אצלי" }]],
+    en: "Hi, it's Dewey from Shelf. You haven't picked up \"{{2}}\" from {{1}} yet. It's still waiting for you, free to pick up. Would you like us to set up a courier for you? You'd pay what the courier costs. And if you don't need the book any more, that's fine, you can cancel.",
+    he: "היי, כאן דיואי מ-Shelf. הספר \"{{2}}\" מ-{{1}} עוד לא נאסף. הוא עדיין מחכה לכם, והאיסוף בחינם. רוצים שנארגן לכם שליח? התשלום הוא רק מה שהשליח עולה. ואם כבר אין צורך בספר, זה בסדר, אפשר לבטל.",
   },
   courier_wanted: {
-    version: 1,
+    version: 2,
     samples: ["Noa Levi", "Piranesi"],
-    en: "Hi, it's Dewey from Shelf. {{1}} would like a courier to bring them \"{{2}}\". They order it in the Wolt app and pay for it. Someone has to hand the book to the courier, so please tell them when you're home.",
-    he: "היי, כאן דיואי מ-Shelf. התקבלה בקשה מ-{{1}} לקבל את הספר \"{{2}}\" עם שליח. ההזמנה והתשלום הם מהצד השני, באפליקציה של Wolt. מישהו צריך למסור את הספר לשליח, אז כדאי לכתוב מתי אתם בבית.",
+    en: "Hi, it's Dewey from Shelf. {{1}} would like a courier to bring them \"{{2}}\". I can't book one yet, so please agree on a time and the price with them, and then order it.",
+    he: "היי, כאן דיואי מ-Shelf. התקבלה בקשה מ-{{1}} לקבל את הספר \"{{2}}\" עם שליח. עוד אין לי אפשרות להזמין שליח, אז כדאי לתאם ביניכם זמן ומחיר, ואז להזמין.",
   },
   meet_suggested: {
     version: 1,

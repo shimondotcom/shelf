@@ -40,7 +40,7 @@ const HERE = /^(?:(?:yes|yeah|no+|hey|hi)[\s,.!]+)?(?:(?:it['’]?s|they['’]?r
 const PICKUP_WORDS = /\bpick(?:ed|ing|s)?[\s-]?(?:it |them |the books? )?up\b|\bcollect|\bcome (?:and )?get\b|(?:לאסוף|אספו|אסף|אספה|יאסוף|תאסוף|איסוף)/iu;
 const OTHER = /\b(?:other|another|different|wrong)\b|אחר|השני/i;
 
-// The answer to "would you rather have a courier bring it?" (courier_offer), or null.
+// The answer to "would you like us to set up a courier?" (courier_offer), or null.
 const COURIER = /\bcourier|\bdeliver|\bwolt\b|שליח|משלוח|וולט/i;
 const CANCEL = /^(?:please )?cancel\b|\b(?:don['’]?t|do not|no longer) (?:need|want)\b|^ביטול|לבטל|לא צריך|כבר לא|אין צורך/i;
 function readOffer(said, written) {
@@ -185,15 +185,15 @@ export async function gotBook(user, asked, deps, state) {
   return open.length === 1 ? withOne(user.lang, state, open[0], 'got', '') : pickOne(user.lang, state, open, 'got');
 }
 
-// A courier instead of coming for it: the lender hears about it, because Wolt wants the package
-// handed over by someone.
+// A courier instead of coming for it: the lender hears about it and books it, because Dewey
+// can't yet.
 async function courier(user, h, deps, state) {
   const { lang } = user;
   if (h.role !== 'borrower' || h.plan?.how !== 'pickup') return out(state, null, say(lang, "That's already been taken care of."));
   await deps.arrange(user, h.id, 'courier');
   const place = await showPlan(lang, state, h, deps);
   return { ...place, replies: [
-    say(lang, "I told {name} you'd like a courier for {title}. Someone has to hand it over, so wait until {name} tells you when they're home. Then choose to send a package in the Wolt app, from there to you. The app shows the price before you order, and you pay there.", vars(h, lang)),
+    say(lang, "I told {name} you'd like a courier for {title}. You'll hear from {name} about the time and the price before anything is booked. You can still come for it yourself:", vars(h, lang)),
     ...place.replies,
   ] };
 }
