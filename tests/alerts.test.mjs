@@ -9,6 +9,7 @@ process.env.TWILIO_AUTH_TOKEN = 'token';
 
 const { TEMPLATES, LANGS, templateContent, templateName } = await import('../server/shared/whatsappTemplates.js');
 const { sendAlert, syncTemplates, cleanVar, hasInbox, alsoEmail, connectButton } = await import('../server/shared/whatsappAlerts.js');
+const { setPublic } = await import('../server/shared/publicGroups.js');
 const { alertCommand, lendButton, noteInbound, firstNotice, withNotice, handleAlertReply } = await import('../server/agent/alerts.js');
 
 // A small in-memory stand-in for the entity API.
@@ -40,6 +41,7 @@ let failSend = false;
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
 globalThis.fetch = async (url, init = {}) => {
   calls.push({ url: String(url), method: init.method || 'GET', body: init.body });
+  if (String(url).includes('maps.googleapis')) return json({ status: 'OK', results: [{ types: ['locality'], address_components: [{ long_name: 'Jerusalem', short_name: 'Jerusalem', types: ['locality'] }], geometry: { location: { lat: 31.77, lng: 35.21 } } }] });
   if (String(url).includes('/ApprovalRequests/')) return json({ status: 'received', category: 'UTILITY' });
   if (String(url).includes('/ContentAndApprovals')) return json({ contents });
   if (String(url).includes('/v1/Content?')) return json({ contents });
@@ -84,6 +86,22 @@ test('an alert goes out once, as a template, in the person\'s language', async (
   assert.deepEqual(JSON.parse(sent.get('ContentVariables')), { 1: '\u2068Sam Lee\u2069', 2: '\u2068Piranesi\u2069', 3: 'req1' });
   assert.equal(await sendAlert(...args), 'already');
   assert.equal(calls.filter((c) => c.url.includes('/Messages.json')).length, 1);
+});
+
+test('members hear a group is becoming public in the plain words when the cheerful ones can\'t reach them', async () => {
+  const kinds = [];
+  for (const approval_requests of [{ status: 'approved' }, { status: 'approved', category: 'MARKETING' }, { status: 'pending' }]) {
+    contents = everyTemplate.map((c) => (c.friendly_name.startsWith('shelf_group_public_books') ? { ...c, approval_requests } : c));
+    await syncTemplates({ submit: true }); calls = []; // forgets the list it remembered
+    const us = { ...contactRow, address: 'whatsapp:+12125550100' };
+    const e = memory({ WhatsappLink: [{ ...link, phone: '+12125550100' }], User: [{ ...person, locale: 'en' }], WhatsappContact: [us] });
+    const group = { id: 'g1', name: 'Club', city: { name: 'Jerusalem', lat: 31.77, lng: 35.21 } };
+    e.GroupMembership.rows.push({ id: 'm1', group_id: 'g1', user_email: person.email, status: 'active' });
+    e.LendingGroup.rows.push({ ...group, city: null });
+    await setPublic(apiFor(e), { ...group, city: null }, { email: 'admin@example.com' }, 'Jerusalem', 'en');
+    kinds.push(calls.filter((c) => c.url.includes('/Messages.json')).map((c) => new URLSearchParams(c.body).get('ContentSid')));
+  }
+  assert.deepEqual(kinds, [['HX_group_public_books_en'], ['HX_group_public_en'], ['HX_group_public_en']]);
 });
 
 test('someone who wrote today gets no introduction, with or without buttons', async () => {
