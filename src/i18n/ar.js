@@ -1598,5 +1598,5 @@ export const serverMessages = {
   "This book isn't on your shelf anymore.": "لم يعد هذا الكتاب على رفّك.",
   "This book is lent out. Mark it as returned first.": "هذا الكتاب مُعار. سجّل إعادته أولًا.",
   "A courier for your book": "مندوب توصيل لكتابك",
-  "{name} would like a courier to pick up \"{title}\". Please tell them when you're home to hand it over.": "يريد {name} أن يستلم مندوب توصيل \"{title}\". أخبره متى تكون في البيت لتسليمه.",
+  "{name} would like a courier to bring them \"{title}\". Please agree on a time and the price with them, and then order it.": "يريد {name} استلام \"{title}\" عبر مندوب توصيل. اتفق معه على الوقت والسعر ثم اطلبه.",
 };

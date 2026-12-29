@@ -149,14 +149,14 @@ async function wantsCourier(api, lr, borrower) {
   await sendAlert(api, lr.owner_email, "courier_wanted", [borrower, title], {
     key: `courier_wanted:${lr.id}`,
     recentText: (lang) => [
-      say(lang, "{name} would like a courier to bring them {title}. They order it in the Wolt app and pay for it. Someone has to hand the book to the courier, so please tell them when you're home.", { name: borrower, title }),
+      say(lang, "{name} would like a courier to bring them {title}. I can't book one yet, so please agree on a time and the price with them, and then order it.", { name: borrower, title }),
       lr.requester_phone && say(lang, "You can also reach {name} at {phone}.", { name: borrower, phone: lr.requester_phone })
     ].filter(Boolean).join("\n\n")
   });
   return { told: true };
 }
 const notice = (kind, name, title) => ({
-  courier: { title: "A courier for your book", message: `${name} would like a courier to pick up "${title}". Please tell them when you're home to hand it over.` },
+  courier: { title: "A courier for your book", message: `${name} would like a courier to bring them "${title}". Please agree on a time and the price with them, and then order it.` },
   photo: { title: "A photo of where your book is", message: `${name} added a photo of where "${title}" is. See it on your Lending page.` },
   remind: { title: "Your book is still waiting", message: `${name} is reminding you to pick up "${title}". See where on your Lending page.` },
   pickup: { title: "Your book is ready to pick up", message: `${name} left "${title}" for you to pick up. See where on your Lending page.` },

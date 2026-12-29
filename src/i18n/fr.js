@@ -1598,5 +1598,5 @@ export const serverMessages = {
   "This book isn't on your shelf anymore.": "Ce livre n'est plus sur votre étagère.",
   "This book is lent out. Mark it as returned first.": "Ce livre est prêté. Marquez-le d'abord comme rendu.",
   "A courier for your book": "Un coursier pour votre livre",
-  "{name} would like a courier to pick up \"{title}\". Please tell them when you're home to hand it over.": "{name} aimerait qu'un coursier vienne chercher « {title} ». Dites-lui quand vous êtes chez vous pour le remettre.",
+  "{name} would like a courier to bring them \"{title}\". Please agree on a time and the price with them, and then order it.": "{name} aimerait recevoir « {title} » par coursier. Convenez ensemble de l'heure et du prix, puis commandez-le.",
 };

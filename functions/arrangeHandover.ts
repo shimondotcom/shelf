@@ -19,7 +19,7 @@ const APP_URL = Deno.env.get("APP_URL") || "https://shelf.is";
 //   'photo'   the lender adds a photo of the spot to where they said it is; text is added to it
 //   'remind'  the lender has the borrower reminded that it's waiting. Returns sent, as sendLoanReminder
 //             With courier: true it offers a courier or cancelling instead, once per request
-//   'courier' the borrower would like a courier: the lender is told, to say when they're home
+//   'courier' the borrower would like a courier: the lender is told, and arranges it
 //   'view'    a link to the photo of the spot, for an hour
 //   'not_yet' the book hasn't changed hands (their answer to shared/handoverChecks.ts)
 //   'forget'  no request: delete the pickup place we remember for this person
@@ -183,8 +183,8 @@ async function remind(api, lr, { lender, user, courier = false }) {
   return as(true, handover_checks);
 }
 
-// They order and pay for it themselves, in Wolt's app. Wolt's terms want someone to hand the
-// package over, so the lender has to be home, and hears about it once.
+// Asked first to find out whether anyone wants it (Shimon, December 2026): the lender hears about a
+// yes, once, and arranges the courier with them.
 async function wantsCourier(api, lr, borrower) {
   if (lr.handover?.how !== 'pickup') return { told: false };
   const title = lr.book_title || 'the book';
@@ -195,7 +195,7 @@ async function wantsCourier(api, lr, borrower) {
   await sendAlert(api, lr.owner_email, 'courier_wanted', [borrower, title], {
     key: `courier_wanted:${lr.id}`,
     recentText: (lang) => [
-      say(lang, "{name} would like a courier to bring them {title}. They order it in the Wolt app and pay for it. Someone has to hand the book to the courier, so please tell them when you're home.", { name: borrower, title }),
+      say(lang, "{name} would like a courier to bring them {title}. I can't book one yet, so please agree on a time and the price with them, and then order it.", { name: borrower, title }),
       lr.requester_phone && say(lang, 'You can also reach {name} at {phone}.', { name: borrower, phone: lr.requester_phone }),
     ].filter(Boolean).join('\n\n'),
   });
@@ -203,7 +203,7 @@ async function wantsCourier(api, lr, borrower) {
 }
 
 const notice = (kind, name, title) => ({
-  courier: { title: 'A courier for your book', message: `${name} would like a courier to pick up "${title}". Please tell them when you're home to hand it over.` },
+  courier: { title: 'A courier for your book', message: `${name} would like a courier to bring them "${title}". Please agree on a time and the price with them, and then order it.` },
   photo: { title: 'A photo of where your book is', message: `${name} added a photo of where "${title}" is. See it on your Lending page.` },
   remind: { title: 'Your book is still waiting', message: `${name} is reminding you to pick up "${title}". See where on your Lending page.` },
   pickup: { title: 'Your book is ready to pick up', message: `${name} left "${title}" for you to pick up. See where on your Lending page.` },

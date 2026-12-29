@@ -700,8 +700,8 @@ export const ZH = {
   "If that was a mistake, text \"undo\" and you're back in.": "如果弄错了，回复“撤销”即可重新加入。",
   "✓ You're back in {name}.": "✓ 你已回到 {name}。",
   "I can't find a group you left this week. Ask someone in it for its invitation, and you're back in.": "我没找到你这周退出的群组。向群组里的人要一份邀请，就能重新加入。",
-  "I told {name} you'd like a courier for {title}. Someone has to hand it over, so wait until {name} tells you when they're home. Then choose to send a package in the Wolt app, from there to you. The app shows the price before you order, and you pay there.": "我告诉 {name} 你想叫快递员来取《{title}》。需要有人把书交给快递员，所以请等 {name} 告诉你什么时候在家。然后在 Wolt 应用里选择寄送包裹，从那里寄到你这里。下单前应用会显示价格，费用在应用里支付。",
-  "{name} would like a courier to bring them {title}. They order it in the Wolt app and pay for it. Someone has to hand the book to the courier, so please tell them when you're home.": "{name} 想叫快递员来取《{title}》，会自己在 Wolt 应用里下单付款。需要有人把书交给快递员，请告诉对方你什么时候在家。",
+  "I told {name} you'd like a courier for {title}. You'll hear from {name} about the time and the price before anything is booked. You can still come for it yourself:": "我告诉 {name} 你想叫快递员来取《{title}》。预订之前，{name} 会先和你商量时间和价格。你也可以自己来取：",
+  "{name} would like a courier to bring them {title}. I can't book one yet, so please agree on a time and the price with them, and then order it.": "{name} 想叫快递员送《{title}》。我还不能预订快递，请先和对方商量好时间和价格，然后再下单。",
   'You\'re not connected to anyone yet. Text "invite" to bring in friends.': "你还没有联系任何人。发“邀请”带朋友进来。",
   // strangers.js: groups people can find
   "People can find it and ask to join. An admin says yes or no.": "别人可以找到它并申请加入，由管理员决定是否同意。",

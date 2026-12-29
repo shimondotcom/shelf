@@ -1598,5 +1598,5 @@ export const serverMessages = {
   "This book isn't on your shelf anymore.": "यह किताब अब आपकी शेल्फ़ पर नहीं है।",
   "This book is lent out. Mark it as returned first.": "यह किताब उधार दी हुई है। पहले इसे लौटा हुआ दर्ज कीजिए।",
   "A courier for your book": "आपकी किताब के लिए कूरियर",
-  "{name} would like a courier to pick up \"{title}\". Please tell them when you're home to hand it over.": "{name} चाहते हैं कि कूरियर \"{title}\" ले जाए। उन्हें बता दें कि किताब सौंपने के लिए आप घर पर कब होंगे।",
+  "{name} would like a courier to bring them \"{title}\". Please agree on a time and the price with them, and then order it.": "{name} \"{title}\" को कूरियर से मँगाना चाहते हैं। उनके साथ समय और कीमत तय करें, फिर ऑर्डर करें।",
 };
