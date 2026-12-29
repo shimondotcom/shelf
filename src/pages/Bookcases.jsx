@@ -210,8 +210,8 @@ export default function Bookcases() {
         {showMap && (
           <BookcaseMap shown={shown} picked={picked} me={me} go={go} adding={adding} onPick={(next) => { if (!adding) pick(next); }} onView={setView} onFail={() => { setMapWorks(false); setView(null); }} className="h-[45%] shrink-0 md:h-auto md:shrink md:flex-1">
             {!adding && (
-              <Button onClick={add} dir="auto" aria-label={t("Add a bookshelf")} className="absolute bottom-9 right-3 h-14 w-14 md:w-auto md:px-5 gap-2 rounded-full shadow-lg text-base">
-                <Plus className="!w-6 !h-6" /><span className="hidden md:inline">{t("Add a bookshelf")}</span>
+              <Button onClick={add} dir="auto" className="absolute top-2.5 left-2.5 gap-1.5 rounded-full shadow-md md:top-auto md:left-auto md:bottom-9 md:right-3 md:h-14 md:px-5 md:gap-2 md:text-base md:shadow-lg">
+                <Plus className="md:!w-6 md:!h-6" />{t("Add a bookshelf")}
               </Button>
             )}
           </BookcaseMap>
