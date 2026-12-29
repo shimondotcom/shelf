@@ -3,6 +3,7 @@
 // scan it, without an account: nothing is kept about who did, and the page says only where the
 // book was and on which day.
 import { isBlankCover } from "./blankCover.ts";
+import { findBookcase } from "./bookcases.ts";
 import { bookByIsbn, mapBook, searchBooks } from "./isbndb.ts";
 import { dayIn } from "./nudges.ts";
 
@@ -35,13 +36,15 @@ export function plainLine(text, max = 150) {
   return line;
 }
 
-const placeOf = (b) => b && { id: b.id, name: b.name || null, name_he: b.name_he || null, address: b.address || null, city: b.city || null, city_he: b.city_he || null };
+const bookcase = (entities, id) => findBookcase({ asServiceRole: { entities } }, id);
+const PLACE = ["id", "name", "name_he", "address", "address_he", "area", "area_he", "city", "city_he"];
+const placeOf = (b) => Object.fromEntries(PLACE.filter((f) => b[f]).map((f) => [f, b[f]]));
 
 export async function stickerPage(entities, sticker) {
   const events = await entities.StickerEvent.filter({ sticker_id: sticker.id }, "-created_date", 200);
   const moves = events.filter((e) => e.kind !== "named");
   const ids = [...new Set(moves.map((e) => e.bookcase_id).filter(Boolean))];
-  const places = ids.length ? await entities.Bookcase.filter({ id: { $in: ids } }) : [];
+  const places = (await Promise.all(ids.map((id) => bookcase(entities, id)))).filter(Boolean);
   const placeById = new Map(places.map((b) => [b.id, placeOf(b)]));
   return {
     code: sticker.code,
@@ -69,9 +72,10 @@ async function addEvent(entities, sticker, event) {
 export const taken = (entities, sticker) => addEvent(entities, sticker, { kind: "taken" });
 
 export async function left(entities, sticker, bookcaseId) {
-  const [place] = bookcaseId ? await entities.Bookcase.filter({ id: String(bookcaseId) }, null, 1) : [];
+  const place = bookcaseId ? await bookcase(entities, String(bookcaseId)) : null;
   if (!place || place.gone) throw new StickerError("Choose a bookcase from the list.");
   await addEvent(entities, sticker, { kind: "left", bookcase_id: place.id });
+  return place;
 }
 
 async function countLookup(entities, sticker) {

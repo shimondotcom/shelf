@@ -377,4 +377,9 @@ export const messages = {
   "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "{name} ने आपकी किताब {title} लौटा दी। आप लेन-देन पेज पर, पुराने उधार में, {name} को 1 से 5 सितारे दे सकते हैं।",
   "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "आपने {title} {name} को लौटा दी। आप लेन-देन पेज पर, पुराने उधार में, {name} को 1 से 5 सितारे दे सकते हैं।",
   "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} को आपकी रेटिंग दिखेगी। इस उधार के बारे में हम दोबारा नहीं पूछेंगे।",
+  "Someone left \"{title}\" at a street bookcase.": "किसी ने \"{title}\" सड़क की किताब अलमारी में छोड़ी है।",
+  "The book you wanted turned up": "आपकी मनचाही किताब मिल गई",
+  "You asked Dewey to look out for this book, and someone just left a copy at a street bookcase. It's free, but someone else may get there first.": "आपने ड्यूई से इस किताब पर नज़र रखने को कहा था, और किसी ने अभी इसकी एक प्रति सड़क की किताब अलमारी में छोड़ी है। यह मुफ़्त है, पर हो सकता है कोई और पहले पहुँच जाए।",
+  "Where it is: {place}": "यह कहाँ है: {place}",
+  "Show it on the map": "नक्शे पर दिखाएँ",
 };

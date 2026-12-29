@@ -123,11 +123,11 @@ test('the daily look tells each person once, and only about books they can borro
     group_memberships: [],
   });
   const run = async () => (await invokeFunction('sendWishAlerts', {})).data;
-  assert.deepEqual(await run(), { told: 1, waiting: 3 });
+  assert.deepEqual(await run(), { told: 1, street: 0, waiting: 3 });
   assert.equal(emails.length, 1);
   assert.equal(emails[0].to, 'dana@example.com');
   assert.equal(emails[0].subject, 'Noa has "Dune" to lend');
-  assert.deepEqual(await run(), { told: 0, waiting: 2 });
+  assert.deepEqual(await run(), { told: 0, street: 0, waiting: 2 });
   assert.equal(emails.length, 1);
 });
 

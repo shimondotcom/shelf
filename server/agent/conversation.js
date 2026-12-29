@@ -61,6 +61,7 @@ import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, 
 import { SITE_GREETINGS } from '../../src/lib/dewey.js';
 import { readCommand, handleCommand, inviteNudge, waitlistReply } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
+import { handleStreet, readSticker, readStreet, waitingStreet } from './street.js';
 import { AREA, NEAR_ME, forgetArea, handleArea, handleNearby, readArea } from './near.js';
 import { handleRecommend } from './recommend.js';
 import { handlePopular } from './popular.js';
@@ -802,6 +803,23 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (deps.record) await deps.record(user, { kind: r.kind, text: said, voice: !!audio, replies: r.replies });
     return { replies: r.replies };
   }
+  // A book from a street bookcase: its sticker's code, "I took it", "I left it" (street.js).
+  if (deps.street && !images.length && !payload) {
+    const at = now(deps);
+    const street = state.hand ? null : waitingStreet(state, at);
+    const known = toEnglish(said, spoke);
+    const plain = known?.text || said;
+    const elsewhere = !!readJoinCode(said) || GREETING.test(plain) || HELP.test(plain) || WANTS_LINK.test(plain) || !!askedFor(plain) || !!menuChoice(plain) || !!readCommand(plain, state);
+    const answer = (known && !readSticker(said) && readStreet(plain, street, { elsewhere })) || readStreet(said, street, { location, elsewhere });
+    if (answer) {
+      const user = { ...who, lang: known?.lang || (answer.pick || answer.place || answer.lat !== undefined ? spoke : chooseLang(said, state, who)) };
+      const r = await handleStreet(user, answer, deps, state, at, { isNew });
+      await deps.saveState(who, { ...noteTurn(r.state, r.words, r.kind, at), lang: user.lang, updated_at: new Date(at).toISOString() });
+      if (deps.record) await deps.record(user, { kind: r.kind, text: r.words, voice: !!audio, replies: r.replies });
+      return { replies: r.replies };
+    }
+    if (street?.last) state.street = { ...street, last: false };
+  }
   // Stars for whoever they lent to or borrowed from (rate.js).
   if (state.rate && deps.rate) {
     const stars = images.length || payload ? null : readRate(said, state, now(deps));
@@ -1073,6 +1091,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.shelfSharing && SHARING.includes(c?.intent)) found.doing = () => startSharing(user, { kind: c.intent, person: c.person || '' }, deps, state);
     else if (deps.reading && READING.includes(c?.intent)) found.doing = () => handleReading(user, { ...c, kind: c.intent }, deps, state, lastRead);
     else if (deps.setWeeklyList && WEEKLY_LIST.includes(c?.intent)) found.doing = async () => ({ kind: c.intent, state, replies: [await deps.setWeeklyList({ ...user, lang }, c.intent)] });
+    else if (deps.street && c?.intent === 'bookcases') found.doing = () => handleStreet(user, { place: String(c.place || '').trim().slice(0, 100) }, deps, { ...state, street: { ...(state.street || {}), ask: 'near' } }, now(deps));
     else if (deps.nearby && AREA.includes(c?.intent)) {
       if (c.intent === 'nearby') found.doing = () => handleNearby(user, deps, state);
       else if (c.intent === 'forget_area') found.doing = () => forgetArea(user, deps, state);

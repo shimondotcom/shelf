@@ -4,13 +4,10 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { placeArea, placeName } from "@/lib/bookcaseName";
-import { t, tServer } from "@/i18n";
+import { bookcaseName, bookcasePlace, searchBookcases, sortBookcases } from "@/lib/bookcases";
+import { lang, t, tServer } from "@/i18n";
 
 const SHOWN = 30;
-
-// Close enough for putting a list in order.
-const apart = (a, b) => ((a.lat - b.lat) ** 2) + (((a.lng - b.lng) * Math.cos((a.lat * Math.PI) / 180)) ** 2);
 
 // Which street bookcase is the book at? The nearest are found here in the browser, so where the
 // person is never leaves their phone.
@@ -40,12 +37,7 @@ export default function ChooseBookcase({ onChoose, onClose }) {
     );
   };
 
-  const shown = useMemo(() => {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    const text = (p) => [p.name, p.name_he, p.address, p.city, p.city_he].join(" ").toLowerCase();
-    const list = (places || []).filter((p) => words.every((w) => text(p).includes(w)));
-    return (here ? [...list].sort((a, b) => apart(here, a) - apart(here, b)) : list).slice(0, SHOWN);
-  }, [places, query, here]);
+  const shown = useMemo(() => sortBookcases(searchBookcases(places || [], query), here, lang).slice(0, SHOWN), [places, query, here]);
 
   const choose = async (id) => {
     setSaving(id);
@@ -74,8 +66,8 @@ export default function ChooseBookcase({ onChoose, onClose }) {
               <button type="button" disabled={!!saving} onClick={() => choose(p.id)} className="w-full flex items-center gap-3 py-3 text-start">
                 {saving === p.id ? <Loader2 className="w-4 h-4 shrink-0 animate-spin" /> : <MapPin className="w-4 h-4 shrink-0 text-primary" />}
                 <span className="min-w-0">
-                  <span className="block font-medium leading-tight"><bdi>{placeName(p)}</bdi></span>
-                  <span className="block text-sm text-muted-foreground truncate"><bdi>{placeArea(p)}</bdi></span>
+                  <span className="block font-medium leading-tight"><bdi>{bookcaseName(p, lang) || t("Street bookcase")}</bdi></span>
+                  <span className="block text-sm text-muted-foreground truncate"><bdi>{bookcasePlace(p, lang)}</bdi></span>
                 </span>
               </button>
             </li>

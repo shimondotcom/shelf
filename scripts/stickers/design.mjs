@@ -4,7 +4,7 @@ import qrcode from 'qrcode-generator';
 
 export const BLEED = 3;
 export const STICKER = { w: 80, h: 50 };
-export const SIGN = { w: 148, h: 210 }; // A5
+export const SIGN = { w: 105, h: 148 }; // A6, a laminated card
 
 const GREEN = '#1f4c38';
 const CREAM = '#f7f3ea';
@@ -45,34 +45,39 @@ export const stickerCss = `
 .code{font:600 2.05mm/1 Inter,sans-serif;margin-top:.9mm}
 .scan{font:500 2.5mm/1.2 Heebo,sans-serif;margin-top:1.1mm}
 .text{position:absolute;right:${BLEED + 4.5}mm;top:${BLEED + 5}mm;width:37mm}
-.text h1{font-weight:700;font-size:6.1mm;line-height:1.05;text-align:right}
-.text h2{font-weight:500;font-size:2.82mm;line-height:1.1;margin-top:1.8mm;white-space:nowrap;text-align:right;color:${MARIGOLD}}
-.text p.he{font-size:2.6mm;line-height:1.35;margin-top:3mm;text-align:right}
-.text p.en{font-size:2.15mm;line-height:1.35;margin-top:.9mm;text-align:right;opacity:.88;text-wrap:balance}
+.text h1{font-weight:700;font-size:5.8mm;line-height:1.05;text-align:right;white-space:nowrap}
+.text h2{font-weight:500;font-size:2.85mm;line-height:1.1;margin-top:1.5mm;white-space:nowrap;text-align:right;color:${MARIGOLD}}
+.text p{line-height:1.25;text-align:right;white-space:nowrap}
+.text p.he{font-size:2.5mm;margin-top:2.1mm}
+.text p.en{font-size:2.1mm;margin-top:.4mm;opacity:.88}
+.text p.he.sm{font-size:2.05mm;margin-top:1.6mm;opacity:.88}
+.text p.en.sm{font-size:1.85mm}
 .brand{position:absolute;right:${BLEED + 4.5}mm;bottom:${BLEED + 3.4}mm;display:flex;align-items:center;gap:.6mm;font:600 4mm/1 "Source Serif 4",serif;direction:ltr}
 .mark{width:6mm;height:6mm}`;
 
 export const sticker = (url) => `<div class="sheet">
 <div class="panel">${qr(url)}<div class="code">${url.replace('https://', '')}</div><div class="scan he sans">סרקו אותי · Scan me</div></div>
 <div class="text">
-<h1 class="he">איפה הספר הזה כבר היה?</h1>
-<h2 class="en">Where has this book been?</h2>
-<p class="he sans">הספר הזה בחינם. קחו אותו הביתה, קראו והעבירו הלאה.</p>
-<p class="en sans">This book is free. Take it home, read it, pass it on.</p>
+<h1 class="he">ספר ציבורי,<br>חינם לכולם</h1>
+<h2 class="en">This is a free public book</h2>
+<p class="he sans">עזרו לו להמשיך לעבור מיד ליד.</p>
+<p class="en sans">Help keep it in circulation.</p>
+<p class="he sans sm">לקחתם אותו או העברתם הלאה? סרקו.</p>
+<p class="en sans sm">Scan when you take it or pass it on.</p>
 </div>
 <div class="brand">${logo}Shelf</div>
 </div>`;
 
 const signCss = `
-.sheet{text-align:center;padding:${BLEED + 12}mm ${BLEED + 11}mm}
-h1{font-weight:700;font-size:16mm;line-height:1;text-wrap:balance}
-h2{font-weight:500;font-size:8.6mm;line-height:1.1;margin-top:4mm;color:${MARIGOLD}}
-.panel{width:82mm;margin:8mm auto 0;border-radius:4mm;padding:1mm 1mm 4mm}
-.code{font:600 5mm/1 Inter,sans-serif}
-p.he{font-size:5.6mm;line-height:1.35;margin-top:7mm;text-wrap:balance}
-p.en{font-size:4.4mm;line-height:1.35;margin-top:1.6mm;opacity:.88}
-.brand{position:absolute;left:0;right:0;bottom:${BLEED + 9}mm;display:flex;justify-content:center;align-items:center;gap:1mm;font:600 7mm/1 "Source Serif 4",serif}
-.mark{width:11mm;height:11mm}`;
+.sheet{text-align:center;padding:${BLEED + 7}mm ${BLEED + 7}mm}
+h1{font-weight:700;font-size:11.6mm;line-height:1;text-wrap:balance}
+h2{font-weight:500;font-size:6.5mm;line-height:1.1;margin-top:3mm;color:${MARIGOLD}}
+.panel{width:55mm;margin:4.5mm auto 0;border-radius:3mm;padding:.6mm .6mm 2.8mm}
+.code{font:600 4mm/1 Inter,sans-serif}
+p.he{font-size:4.5mm;line-height:1.3;margin-top:4mm;text-wrap:balance}
+p.en{font-size:3.4mm;line-height:1.3;margin-top:1mm;opacity:.9;white-space:nowrap}
+.brand{position:absolute;left:0;right:0;bottom:${BLEED + 5.5}mm;display:flex;justify-content:center;align-items:center;gap:.8mm;font:600 5.2mm/1 "Source Serif 4",serif}
+.mark{width:8mm;height:8mm}`;
 
 export const sign = (url) => page(SIGN, signCss, `<div class="sheet">
 <h1 class="he">יש עוד ספריות רחוב בסביבה</h1>

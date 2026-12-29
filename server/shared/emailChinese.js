@@ -362,7 +362,12 @@ const messages = {
   "How many stars would you give {name}?": "\u4F60\u7ED9 {name} \u6253\u51E0\u9897\u661F\uFF1F",
   "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "{name} \u628A\u4F60\u7684\u300A{title}\u300B\u8FD8\u56DE\u6765\u4E86\u3002\u4F60\u53EF\u4EE5\u5728\u201C\u501F\u9605\u201D\u9875\u9762\u7684\u201C\u4EE5\u5F80\u7684\u501F\u9605\u201D\u91CC\u7ED9 {name} \u6253 1 \u5230 5 \u661F\u3002",
   "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "\u4F60\u628A\u300A{title}\u300B\u8FD8\u7ED9\u4E86 {name}\u3002\u4F60\u53EF\u4EE5\u5728\u201C\u501F\u9605\u201D\u9875\u9762\u7684\u201C\u4EE5\u5F80\u7684\u501F\u9605\u201D\u91CC\u7ED9 {name} \u6253 1 \u5230 5 \u661F\u3002",
-  "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} \u4F1A\u770B\u5230\u4F60\u7684\u8BC4\u5206\u3002\u5173\u4E8E\u8FD9\u6B21\u501F\u9605\uFF0C\u6211\u4EEC\u4E0D\u4F1A\u518D\u95EE\u3002"
+  "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} \u4F1A\u770B\u5230\u4F60\u7684\u8BC4\u5206\u3002\u5173\u4E8E\u8FD9\u6B21\u501F\u9605\uFF0C\u6211\u4EEC\u4E0D\u4F1A\u518D\u95EE\u3002",
+  'Someone left "{title}" at a street bookcase.': "\u6709\u4EBA\u628A\u300A{title}\u300B\u653E\u5728\u4E86\u4E00\u4E2A\u8857\u5934\u4E66\u67B6\u3002",
+  "The book you wanted turned up": "\u4F60\u60F3\u8981\u7684\u4E66\u51FA\u73B0\u4E86",
+  "You asked Dewey to look out for this book, and someone just left a copy at a street bookcase. It's free, but someone else may get there first.": "\u4F60\u8BF7 Dewey \u7559\u610F\u8FD9\u672C\u4E66\uFF0C\u521A\u521A\u6709\u4EBA\u5728\u4E00\u4E2A\u8857\u5934\u4E66\u67B6\u653E\u4E86\u4E00\u672C\u3002\u5B83\u662F\u514D\u8D39\u7684\uFF0C\u4F46\u522B\u4EBA\u53EF\u80FD\u4F1A\u5148\u5230\u3002",
+  "Where it is: {place}": "\u4F4D\u7F6E\uFF1A{place}",
+  "Show it on the map": "\u5728\u5730\u56FE\u4E0A\u67E5\u770B"
 };
 export {
   messages

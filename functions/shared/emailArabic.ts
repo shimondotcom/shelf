@@ -377,4 +377,9 @@ export const messages = {
   "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "عاد كتابك {title} من {name}. يمكنك تقييم {name} من نجمة إلى 5 نجوم في صفحة الإعارة، تحت الإعارات السابقة.",
   "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "أعدت {title} إلى {name}. يمكنك تقييم {name} من نجمة إلى 5 نجوم في صفحة الإعارة، تحت الإعارات السابقة.",
   "{name} will see your rating. This is the only time we'll ask about this loan.": "سيظهر تقييمك لـ{name}. لن نسألك عن هذه الإعارة مرة أخرى.",
+  "Someone left \"{title}\" at a street bookcase.": "تُرك كتاب \"{title}\" في مكتبة شارع.",
+  "The book you wanted turned up": "ظهر الكتاب الذي تريده",
+  "You asked Dewey to look out for this book, and someone just left a copy at a street bookcase. It's free, but someone else may get there first.": "طلبت من ديوي البحث عن هذا الكتاب، وقد ترك شخص نسخة منه في مكتبة شارع. إنه مجاني، لكن قد يصل إليه شخص آخر قبلك.",
+  "Where it is: {place}": "مكانه: {place}",
+  "Show it on the map": "عرضه على الخريطة",
 };

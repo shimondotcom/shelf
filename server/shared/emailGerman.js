@@ -362,7 +362,12 @@ const messages = {
   "How many stars would you give {name}?": "Wie viele Sterne gibst du {name}?",
   "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "{name} hat dein Buch {title} zur\xFCckgegeben. Auf deiner Seite \u201EAusleihen\u201C kannst du {name} unter \u201EFr\xFChere Ausleihen\u201C mit 1 bis 5 Sternen bewerten.",
   "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "Du hast {title} an {name} zur\xFCckgegeben. Auf deiner Seite \u201EAusleihen\u201C kannst du {name} unter \u201EFr\xFChere Ausleihen\u201C mit 1 bis 5 Sternen bewerten.",
-  "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} sieht deine Bewertung. Wir fragen zu dieser Ausleihe nicht noch einmal."
+  "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} sieht deine Bewertung. Wir fragen zu dieser Ausleihe nicht noch einmal.",
+  'Someone left "{title}" at a street bookcase.': "Jemand hat \u201E{title}\u201C in einen B\xFCcherschrank gestellt.",
+  "The book you wanted turned up": "Das gesuchte Buch ist aufgetaucht",
+  "You asked Dewey to look out for this book, and someone just left a copy at a street bookcase. It's free, but someone else may get there first.": "Du hast Dewey gebeten, nach diesem Buch Ausschau zu halten, und jemand hat gerade ein Exemplar in einen B\xFCcherschrank gestellt. Es ist kostenlos, aber vielleicht ist jemand anderes schneller.",
+  "Where it is: {place}": "Wo es ist: {place}",
+  "Show it on the map": "Auf der Karte zeigen"
 };
 export {
   messages
