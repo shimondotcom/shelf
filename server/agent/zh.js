@@ -126,7 +126,7 @@ export const ZH = {
   '✓ You and {name} are no longer connected.': '✓ 你和 {name} 已不再是朋友。',
   '✓ You\'ve left {name}.': '✓ 你已退出 {name}。',
   'You\'re the only admin of {name}. Make someone else an admin on shelf.is first.': '你是 {name} 唯一的管理员。请先在 shelf.is 上让别人也成为管理员。',
-  'Want friends to see your books? Text "invite".': "想让朋友看到你的书吗？发“邀请”。",
+  'Want your friends to see your books? Reply "invite" and I\'ll write a message you can forward.': "想让朋友看到你的书吗？发“邀请”，我来写一条可以转发的消息。",
   'A member': '一位成员',
   'your friend': '你的朋友',
   // api/agent/twilio.js

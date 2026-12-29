@@ -854,6 +854,11 @@ export async function handleMessage({ user: who, text, images = [], audio = null
           r.replies = addLine(r.replies, covers.line);
           await deps.coversAsked?.(covers.asked);
         }
+        const nudge = r.shelf.added && !covers.line && !r.state.shelf ? inviteNudge(user, deps, r.state) : null;
+        if (nudge) {
+          r.replies = addLine(r.replies, nudge);
+          r.state = { ...r.state, invite_nudged: true };
+        }
         r.state = noteTurn({ ...r.state, lang: user.lang }, written, r.kind, now(deps));
         await deps.saveState(who, { ...r.state, updated_at: (deps.now?.() || new Date()).toISOString() });
         if (deps.record) {
@@ -1266,11 +1271,11 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // One tip at most, in the same message, and only while they're getting started.
   const starting = (out.owned ?? 0) <= FEW_BOOKS;
   if (out.list_tip && !covers.line) out = { ...out, photo_tip: true, state: { ...out.state, ...saidListTip(deps) }, replies: addLine(out.replies, listTip(lang)) };
-  else if (out.added && starting && !out.state.pending?.length && !covers.line) {
-    const nudge = await inviteNudge(user, deps, out.state).catch((e) => { console.error('agent inviteNudge', e.message); return null; });
-    if (out.state.more_tip && !images.length) out = { ...out, photo_tip: true, state: { ...out.state, more_tip: false }, replies: addLine(out.replies, say(lang, 'Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines (in beta).')) };
+  else if (out.added && !out.state.pending?.length && !covers.line) {
+    const nudge = inviteNudge(user, deps, out.state);
+    if (starting && out.state.more_tip && !images.length) out = { ...out, photo_tip: true, state: { ...out.state, more_tip: false }, replies: addLine(out.replies, say(lang, 'Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines (in beta).')) };
     else if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };
-    else if (out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: addLine(out.replies, offerFind(lang)) };
+    else if (starting && out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: addLine(out.replies, offerFind(lang)) };
   }
   // They asked someone for a book: now he asks for one of theirs, once, unless they have
   // books here already.

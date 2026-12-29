@@ -240,20 +240,15 @@ test('books already on the shelf are summarized, not re-added, and can be added 
   assert.deepEqual(shelf.map((b) => b.title), ['The Overstory', 'A Man Called Ove', 'Piranesi']);
 });
 
-test('one book is one short message, with no link and no tip for people who know their way', async () => {
+test('one book is one short message, with how to show it to friends the first time', async () => {
   const { deps } = fakeDeps({ books: [{ title: 'Piranesi', author: 'Susanna Clarke', visible_text: 'PIRANESI', confidence: 'high' }], unreadable_count: 0 });
   let books = Array.from({ length: 20 }, (_, i) => ({ id: `b${i}`, title: `Book ${i}` }));
-  let friends = [];
   deps.existingBooks = async () => books;
   deps.friendInvite = async () => ({ message: 'https://shelf.is/join/ABCDEFGH' });
-  deps.people = async () => ({ friends, groups: [] });
+  deps.people = async () => ({ friends: ['Sam'], groups: [] });
   const send = async (id) => (await handleMessage({ user: { id }, images: [{ url: 'x' }] }, deps)).replies;
+  assert.deepEqual(await send('u1'), ['✓ Added Piranesi. Stamped and shelved! 📇 📚 You have 21 books on your shelf.\n\nWant your friends to see your books? Reply "invite" and I\'ll write a message you can forward.']);
   assert.deepEqual(await send('u1'), ['✓ Added Piranesi. Stamped and shelved! 📇 📚 You have 21 books on your shelf.']);
-  [books, friends] = [[], ['Sam']];
-  assert.deepEqual(await send('u2'), ['✓ Added Piranesi. Stamped and shelved! 📇 📚 You have 1 book on your shelf.']);
-  friends = [];
-  assert.deepEqual(await send('u3'), ['✓ Added Piranesi. Stamped and shelved! 📇 📚 You have 1 book on your shelf.\n\nWant friends to see your books? Text "invite".']);
-  assert.deepEqual(await send('u3'), ['✓ Added Piranesi. Stamped and shelved! 📇 📚 You have 1 book on your shelf.']);
   books = [{ id: 'b', title: 'Piranesi', author: 'Susanna Clarke' }];
   assert.deepEqual(await send('u3'), ['Piranesi is already on your shelf.']);
 });

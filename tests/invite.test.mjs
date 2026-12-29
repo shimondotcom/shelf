@@ -8,7 +8,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
 await import('../server/client.js'); // the Deno.env shim the ported code reads
 const { newCode, readJoinCode, groupInvite, friendMessage, groupMessage, joinText, joinPage } = await import('../server/shared/invites.js');
-const { openBookPage } = await import('../server/shared/bookPage.js');
+const { openBookPage, pickBooks, starOnPage } = await import('../server/shared/bookPage.js');
 const { render } = await import('../api/join/[code].js');
 const { translator } = await import('../server/shared/emailText.js');
 const { publicEmail } = await import('../server/shared/groups.js');
@@ -48,7 +48,7 @@ function world() {
       { id: 'm1', group_id: 'g', group_name: 'Tuesday Club', user_email: 'sam@x.com', role: 'admin', status: 'active' },
       { id: 'm2', group_id: 'g', group_name: 'Tuesday Club', user_email: 'ari@x.com', role: 'member', status: 'active' },
     ]),
-    Connection: table(), Library: table(), Notification: table(), NotificationQueue: table(),
+    Connection: table(), Library: table(), BookWish: table(), Notification: table(), NotificationQueue: table(),
   };
   const states = {};
   const asked = [];
@@ -207,7 +207,7 @@ test('the page of books opens on one device, only while they are connected, and 
   assert.equal(page.status, 'ok');
   assert.equal(page.name, 'Sam');
   assert.equal(page.books.length, 6);
-  assert.deepEqual(Object.keys(page.books[0]), ['title', 'author', 'owner', 'cover', 'subjects']);
+  assert.deepEqual(Object.keys(page.books[0]), ['id', 'title', 'author', 'owner', 'cover', 'subjects', 'starred']);
   assert.doesNotMatch(JSON.stringify(page), /@|Lent|Private/);
 
   assert.deepEqual(await openBookPage(db, { id, device: other }), { status: 'other_device' });
@@ -223,6 +223,41 @@ test('the page of books opens on one device, only while they are connected, and 
   assert.deepEqual(await openBookPage(db, { id, device: mine }), { status: 'gone' });
   await say('dana', 'leave tuesday club');
   assert.deepEqual(await openBookPage(db, { id: group, device: mine }), { status: 'gone' });
+});
+
+test('the page of books: three to start with are chosen once, and a star stays private to this device', async () => {
+  const { db, say } = world();
+  const id = (await say('dana', 'Join GRPGRP33'))[0].match(/\/s\/(\w{12})/)[1];
+  const [mine, other] = ['a'.repeat(36), 'b'.repeat(36)];
+  let calls = 0;
+  const choose = async (books) => { calls++; return ['s2', 's3', 's4', 'a1'].map((x) => ({ book: books.find((b) => b.book_id === x), why: `why ${x}` })); };
+  db.BookWish.rows.push({ id: 'w0', user_email: '972541234567@phone.shelf.is', title: 'Sam 6', author: '', book_id: 's6' });
+  const first = await openBookPage(db, { id, device: mine });
+  assert.deepEqual([first.picks, first.in_group, first.has_books], [null, true, false]);
+  assert.ok(first.books.every((b) => !b.starred)); // what else is on their list isn't shown
+  assert.deepEqual(await pickBooks(db, { id, device: other }, choose), { status: 'other_device' });
+
+  // No answer from the model: still three, but asked again next time.
+  const spare = await pickBooks(db, { id, device: mine }, async () => { throw new Error('busy'); });
+  assert.equal(new Set(spare.picks.map((p) => p.id)).size, 3);
+  const { picks } = await pickBooks(db, { id, device: mine }, choose);
+  assert.deepEqual(picks.map((p) => p.id), ['s2', 'a1', 's3']); // more than one person's
+  assert.deepEqual((await pickBooks(db, { id, device: mine }, choose)).picks, picks);
+  assert.equal(calls, 1);
+  assert.deepEqual((await openBookPage(db, { id, device: mine })).picks, picks);
+
+  const starred = async () => (await openBookPage(db, { id, device: mine })).books.filter((b) => b.starred).map((b) => b.id);
+  assert.deepEqual(await starOnPage(db, { id, device: other, book_id: 's2', want: true }), { status: 'other_device' });
+  assert.deepEqual(await starOnPage(db, { id, device: mine, book_id: 's8', want: true }), { status: 'gone' }); // a private book
+  assert.deepEqual(await starOnPage(db, { id, device: mine, book_id: 's2', want: true }), { status: 'ok' });
+  assert.deepEqual(await starred(), ['s2']);
+  assert.ok(db.BookWish.rows.at(-1).found_at); // free now, so nobody is told about it
+  await starOnPage(db, { id, device: mine, book_id: 's6', want: false }); // starred elsewhere: stays
+  await starOnPage(db, { id, device: mine, book_id: 's2', want: false });
+  assert.deepEqual(db.BookWish.rows.map((w) => w.id), ['w0']);
+
+  db.Book.rows.push({ id: 'd1', title: 'Mine', status: 'available', owner_email: '972541234567@phone.shelf.is' });
+  assert.equal((await openBookPage(db, { id, device: mine })).has_books, true);
 });
 
 test('the invite page opens WhatsApp with a message that explains itself', async () => {
@@ -401,7 +436,7 @@ test('after the first books are in, Dewey offers the invite once', async () => {
   deps.addBooks = async (_u, books) => ({ added: books, failed: [] });
   const first = await say('dana', '', { images: [{ url: 'x' }], isNew: true });
   assert.equal(first.length, 1);
-  assert.match(first[0], /Text "invite"\.$/);
+  assert.match(first[0], /Reply "invite" and I'll write a message you can forward\.$/);
   assert.doesNotMatch((await say('dana', '', { images: [{ url: 'x' }] }))[0], /invite/);
   assert.match((await say('dana', 'invite'))[1], /shelf\.is\/join\//);
 });

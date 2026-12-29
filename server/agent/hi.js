@@ -126,7 +126,7 @@ export const HI = {
   '✓ You and {name} are no longer connected.': '✓ आप और {name} अब जुड़े नहीं हैं।',
   '✓ You\'ve left {name}.': '✓ आपने {name} छोड़ दिया।',
   'You\'re the only admin of {name}. Make someone else an admin on shelf.is first.': '{name} के अकेले एडमिन आप हैं। पहले shelf.is पर किसी और को एडमिन बनाएँ।',
-  'Want friends to see your books? Text "invite".': "चाहते हैं कि दोस्त आपकी किताबें देखें? \"बुलाएँ\" लिखें।",
+  'Want your friends to see your books? Reply "invite" and I\'ll write a message you can forward.': "चाहते हैं कि दोस्त आपकी किताबें देखें? \"बुलाएँ\" लिखें और मैं आगे भेजने के लिए एक संदेश लिख दूँगा।",
   'A member': 'एक सदस्य',
   'your friend': 'आपके दोस्त',
   // api/agent/twilio.js

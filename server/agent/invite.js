@@ -329,10 +329,7 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
   return null;
 }
 
-// Once, after their first books are in, for people who don't know anyone here yet: how to
-// bring in friends. The message to forward comes when they ask for it.
-export async function inviteNudge(user, deps, state) {
-  if (state.knows_nobody || state.invite_nudged || !deps.friendInvite || !deps.people) return null;
-  const { friends, groups } = await deps.people(user);
-  return friends.length || groups.length ? null : say(user.lang, 'Want friends to see your books? Text "invite".');
-}
+// Once, when they've just added books: how to show them to friends (Shimon, December 2026). The
+// message to forward comes when they ask for it. Not for someone who said they know nobody here.
+export const inviteNudge = (user, deps, state) => (state.knows_nobody || state.invite_nudged || !deps.friendInvite ? null
+  : say(user.lang, 'Want your friends to see your books? Reply "invite" and I\'ll write a message you can forward.'));

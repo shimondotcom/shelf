@@ -126,7 +126,7 @@ export const FR = {
   '✓ You and {name} are no longer connected.': '✓ Vous et {name} n\'êtes plus en contact.',
   '✓ You\'ve left {name}.': '✓ Vous avez quitté {name}.',
   'You\'re the only admin of {name}. Make someone else an admin on shelf.is first.': 'Vous êtes la seule personne à administrer {name}. Nommez d\'abord un autre admin sur shelf.is.',
-  'Want friends to see your books? Text "invite".': "Envie que vos amis voient vos livres ? Écrivez « inviter ».",
+  'Want your friends to see your books? Reply "invite" and I\'ll write a message you can forward.': "Envie que vos amis voient vos livres ? Écrivez « inviter » et je vous prépare un message à transférer.",
   'A member': 'Un membre',
   'your friend': 'votre ami',
   // api/agent/twilio.js
