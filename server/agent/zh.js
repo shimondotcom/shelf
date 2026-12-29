@@ -676,6 +676,7 @@ export const ZH = {
   "Which bookcase? Share your location here, or type the street and the town.": "哪个书架？请在这里发送位置，或者输入街道和城市。",
   "Share your location here and I'll tell you the nearest street bookcases. I don't keep it.": "在这里发送位置，我就告诉你最近的街头书架。我不会保存它。",
   "Which one? Reply with a number.": "哪一个？请回复编号。",
+  "There are no bookshelves near you on the map yet. Add the first one! {url}": "地图上你附近还没有书架。来添加第一个吧！ {url}",
   "I couldn't find a bookcase there. Share your location, or type another street or town. The map has them all: {url}": "我在那里没找到街头书架。请发送位置，或输入别的街道或城市。地图上有全部书架：{url}",
   "📍 The nearest street bookcases:": "📍 最近的街头书架：",
   "📍 Street bookcases there:": "📍 那里的街头书架：",

@@ -9,12 +9,12 @@ const SIDES = [
 ];
 
 // The top of Browse: its two sides, the books friends share and the map of public bookcases.
-// It's in the same place on both, so it doesn't move when switching, and comes first, on the side
-// people read from: on the other side it was missed (Shimon, December 2026).
+// It's in the same place on both, so it doesn't move when switching, under the title on
+// computers and on the side people read from: at the far end it was missed (Shimon, December 2026).
 export default function BrowseHeader({ side, title, className }) {
   return (
-    <div className={cn("flex flex-col md:flex-row md:items-center gap-3 md:gap-6", className)}>
-      <nav aria-label={t("Browse")} className="grid grid-cols-2 rounded-xl bg-muted p-1 md:w-72 md:shrink-0">
+    <div className={cn("flex flex-col md:flex-col-reverse gap-3", className)}>
+      <nav aria-label={t("Browse")} className="grid grid-cols-2 rounded-xl bg-muted p-1 md:w-72">
         {SIDES.map(({ id, to, label, icon: Icon }) => (
           <Link
             key={id}
