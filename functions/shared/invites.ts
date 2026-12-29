@@ -344,8 +344,30 @@ export async function joinByCode(entities, user, code, { askArea = false } = {})
 export async function leaveGroup(entities, membership) {
   if (membership.role === "admin" && (await adminCount({ asServiceRole: { entities } }, membership.group_id)) <= 1) return false;
   // "left", not "removed": the link still works if they change their mind.
-  await entities.GroupMembership.update(membership.id, { status: "left", role: "member" });
+  await entities.GroupMembership.update(membership.id, { status: "left", role: "member", left_at: new Date().toISOString() });
   return true;
+}
+
+// The last group they left themselves within this long, for when it was a mistake.
+// -> { membership, at, joinedSince: whether they joined another one after it } | null
+export async function leftLately(entities, user, within, now = Date.now()) {
+  const rows = await entities.GroupMembership.filter({ user_email: normEmail(user.email) });
+  const when = (m) => new Date(m.left_at || m.updated_date || 0).getTime();
+  const [membership] = rows.filter((m) => m.status === "left" && now - when(m) < within).sort((a, b) => when(b) - when(a));
+  if (!membership) return null;
+  const at = when(membership);
+  return { membership, at, joinedSince: rows.some((m) => m.status === "active" && new Date(m.joined_at || 0).getTime() > at) };
+}
+
+// Back in the group they left, as a member. -> its name, or null when it's gone
+export async function bringBack(entities, user, membership) {
+  const group = await entities.LendingGroup.get(membership.group_id).catch(() => null);
+  if (!group || membership.status !== "left") return null;
+  await upsertActiveMember({ asServiceRole: { entities } }, {
+    group, email: user.email, name: membership.user_name || publicName(user.full_name, "A member"),
+    joinMethod: membership.join_method, invitedBy: membership.invited_by_email || null,
+  });
+  return group.name;
 }
 
 // Books this person could borrow now (so not from friends too far away), newest first but taking turns between owners, so

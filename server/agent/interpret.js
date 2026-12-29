@@ -134,6 +134,7 @@ const INTENTS = {
   nearby: 'they ask which friends, people, shelves or books are near where they live, or who lives nearby, without naming a book. Not this: the book "closest" to a subject or to what they asked for, or "the closest available to me" when they were talking about a kind of book, which is "recommend"',
   find_readers: 'they say they do not know anyone who uses Shelf or who lives where they are, have just moved, or ask Dewey to connect them with people, readers or Shelf users in their area whom they do not know yet, or for a group there. Not this: which of their friends are near, which is "nearby"',
   find_groups: 'they ask which groups there are on Shelf to join, or want to look up or find public groups. Not this: the groups they are in, which is "question"',
+  rejoin: 'they left a group on Shelf by mistake or changed their mind, and want to be back in it, or to have their access to it restored',
   group_public: 'they want a group they run to be public, so that anyone nearby can find and join it (then set group_name)',
   group_private: 'they want a group they run to be private again, so that only people with an invitation can join (then set group_name)',
   bookcases: 'they look for a street bookcase, public bookshelf or street library, where anyone can take or leave a book, near them or in some place (see place). Not this: the books of friends, which is "nearby"',

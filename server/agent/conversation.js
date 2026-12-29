@@ -52,6 +52,7 @@ import { readAnswer } from '../shared/requestAnswers.js';
 import { SHARING, startSharing } from './shareShelf.js';
 import { NO, TASKS, takeBack, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
 import { readTakeBack } from './takeBack.js';
+import { rejoined } from './leaveGroup.js';
 import { distance } from './spines.js';
 import { answerShelf, changeAdded, handleShelfPhoto, shelfAfter, shelfAnswer, waitingShelf } from './shelfPhoto.js';
 import { answerRate, readRate } from './rate.js';
@@ -1106,6 +1107,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.setWeeklyList && WEEKLY_LIST.includes(c?.intent)) found.doing = async () => ({ kind: c.intent, state, replies: [await deps.setWeeklyList({ ...user, lang }, c.intent)] });
     else if (deps.street && c?.intent === 'bookcases') found.doing = () => handleStreet(user, { place: String(c.place || '').trim().slice(0, 100) }, deps, { ...state, street: { ...(state.street || {}), ask: 'near' } }, now(deps));
     else if (deps.cityGroup && c?.intent === 'find_readers') found.doing = () => offerCity(user, deps, { ...state, knows_nobody: true });
+    else if (deps.rejoin && c?.intent === 'rejoin') found.doing = async () => ({ kind: 'rejoin', state, replies: [rejoined(lang, await deps.rejoin(user))] });
     else if (deps.publicGroups && c?.intent === 'find_groups') found.doing = () => listGroups(user, deps, state);
     else if (deps.setPublic && ['group_public', 'group_private'].includes(c?.intent)) found.doing = () => changePublic(user, { name: String(c.group_name || '').trim().slice(0, 60), on: c.intent === 'group_public' }, deps, state);
     else if (deps.nearby && AREA.includes(c?.intent)) {

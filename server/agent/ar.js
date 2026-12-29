@@ -724,4 +724,9 @@ export const AR = {
   "✓ I'm telling the members, and in 3 days {name} opens to anyone around {city}.": "✓ سأخبر الأعضاء، وبعد 3 أيام تُفتح {name} لكل من في منطقة {city}.",
   "✓ {name} is public. I'll offer it to people around {city} who are looking for readers.": "✓ مجموعة {name} عامة. سأعرضها على من يبحثون عن قراء في منطقة {city}.",
   "It's private: only people you invite can join. To open it to anyone nearby, text \"make it public\".": "إنها خاصة: لا ينضم إليها إلا من تدعوه. لفتحها لكل من يسكن بالقرب، اكتب \"اجعلها عامة\".",
+  "Leave {name}? You and its members would no longer see each other's books there.": "هل تريد مغادرة {name}؟ لن ترى أنت وأعضاؤها كتب بعضكم بعضًا هناك بعد الآن.",
+  "OK, you're still in {name}.": "حسنًا، ما زلت في {name}.",
+  "If that was a mistake, text \"undo\" and you're back in.": "إن كان ذلك خطأ، اكتب \"تراجع\" وستعود إليها.",
+  "✓ You're back in {name}.": "✓ عدت إلى {name}.",
+  "I can't find a group you left this week. Ask someone in it for its invitation, and you're back in.": "لم أجد مجموعة غادرتها هذا الأسبوع. اطلب الدعوة من أحد أعضائها وستعود إليها.",
 };

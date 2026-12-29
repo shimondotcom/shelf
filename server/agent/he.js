@@ -724,4 +724,9 @@ export const HE = {
   "✓ I'm telling the members, and in 3 days {name} opens to anyone around {city}.": "✓ אני מודיע לחברים, ובעוד 3 ימים {name} תיפתח לכל מי שבאזור {city}.",
   "✓ {name} is public. I'll offer it to people around {city} who are looking for readers.": "✓ הקבוצה {name} ציבורית. אציע אותה לאנשים באזור {city} שמחפשים קוראים.",
   "It's private: only people you invite can join. To open it to anyone nearby, text \"make it public\".": "היא פרטית: רק מי שתזמינו יכול להצטרף. כדי לפתוח אותה לכל מי שבסביבה, כתבו \"להפוך אותה לציבורית\".",
+  "Leave {name}? You and its members would no longer see each other's books there.": "לצאת מ-{name}? אתם והחברים בה כבר לא תראו שם אחד את הספרים של השני.",
+  "OK, you're still in {name}.": "בסדר, נשארתם ב-{name}.",
+  "If that was a mistake, text \"undo\" and you're back in.": "אם זו טעות, כתבו \"ביטול\" ותחזרו לקבוצה.",
+  "✓ You're back in {name}.": "✓ חזרתם ל-{name}.",
+  "I can't find a group you left this week. Ask someone in it for its invitation, and you're back in.": "לא מצאתי קבוצה שיצאתם ממנה השבוע. בקשו הזמנה ממישהו בקבוצה, ותחזרו אליה.",
 };

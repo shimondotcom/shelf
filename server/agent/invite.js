@@ -231,6 +231,7 @@ async function inviteFriends(user, deps, state, reset = false) {
 
 const disconnected = (lang, name) => say(lang, '✓ You and {name} are no longer connected.', { name: say(lang, name || 'A member') });
 export const hasLeft = (lang, name) => say(lang, "✓ You've left {name}.", { name });
+export const leftNow = (lang, name) => `${hasLeft(lang, name)} ${say(lang, 'If that was a mistake, text "undo" and you\'re back in.')}`; // leaveGroup.js
 export const onlyAdmin = (lang, name) => say(lang, "You're the only admin of {name}. Make someone else an admin on shelf.is first.", { name });
 
 export async function handleCommand(user, cmd, deps, before, { isNew = false } = {}) {
@@ -320,7 +321,7 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
 
     case 'leave': {
       const { names, left } = await deps.leaveGroup(user, cmd.name);
-      if (left) return only(hasLeft(lang, names[0]), { ...state, offer: null, browse: null });
+      if (left) return only(leftNow(lang, names[0]), { ...state, offer: null, browse: null });
       if (names.length === 1) return only(onlyAdmin(lang, names[0]));
       if (names.length) return only(say(lang, 'Which one? {names}. Text "leave" and the full name.', { names: names.join(', ') }));
       return only(say(lang, "You're not in a group called {name}.", { name: cmd.name }));
