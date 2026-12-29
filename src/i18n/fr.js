@@ -1401,6 +1401,7 @@ export const messages = {
 export const serverMessages = {
   "Your group is becoming public": "Votre groupe devient public",
   "In 3 days, anyone around {city} can find and join {group}, and see its members' names and books.": "Dans 3 jours, toute personne autour de {city} pourra trouver {group}, le rejoindre et voir les noms et les livres des membres.",
+  "More readers, more books: in 3 days, anyone around {city} can find and join {group}. Members see each other's names and books.": "Plus de lecteurs, plus de livres : dans 3 jours, toute personne autour de {city} pourra trouver {group} et le rejoindre. Les membres voient les noms et les livres des autres.",
   "Which city is the group in?": "Dans quelle ville est le groupe ?",
   "We couldn't find that city.": "Nous n'avons pas trouvé cette ville.",
   "Please say where it is.": "Veuillez indiquer où elle se trouve.",

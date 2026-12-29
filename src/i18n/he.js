@@ -1666,6 +1666,7 @@ export const messages = {
 export const serverMessages = {
   "Your group is becoming public": "הקבוצה שלכם הופכת לציבורית",
   "In 3 days, anyone around {city} can find and join {group}, and see its members' names and books.": "בעוד 3 ימים כל מי שבאזור {city} יוכל למצוא את {group} ולהצטרף, ולראות את השמות והספרים של החברים.",
+  "More readers, more books: in 3 days, anyone around {city} can find and join {group}. Members see each other's names and books.": "יותר קוראים, יותר ספרים: בעוד 3 ימים כל מי שבאזור {city} יוכל למצוא את {group} ולהצטרף. חברי הקבוצה רואים את השמות והספרים אחד של השני.",
   "Which city is the group in?": "באיזו עיר הקבוצה?",
   "We couldn't find that city.": "לא מצאנו את העיר הזאת.",
   "Please say where it is.": "צריך לכתוב איפה היא.",

@@ -1401,6 +1401,7 @@ export const messages = {
 export const serverMessages = {
   "Your group is becoming public": "你的群组即将公开",
   "In 3 days, anyone around {city} can find and join {group}, and see its members' names and books.": "3 天后，{city} 一带的人都可以找到并加入 {group}，还能看到成员的名字和书。",
+  "More readers, more books: in 3 days, anyone around {city} can find and join {group}. Members see each other's names and books.": "更多读者，更多书：3 天后，{city} 一带的人都可以找到并加入 {group}。成员可以看到彼此的名字和书。",
   "Which city is the group in?": "群组在哪个城市？",
   "We couldn't find that city.": "我们找不到这个城市。",
   "Please say where it is.": "请写明它在哪里。",

@@ -4,7 +4,7 @@ import { emailKit, emailLang } from "./emailLanguage.ts";
 import { shouldSkipEmail } from "./emailUnsubscribe.ts";
 import { groupSharedBooks, normEmail, sendGroupEmail } from "./groups.ts";
 import { groupInvite, joinByCode } from "./invites.ts";
-import { alsoEmail, channelNote, sendAlert } from "./whatsappAlerts.ts";
+import { alertDate, alsoEmail, channelNote, sendAlert } from "./whatsappAlerts.ts";
 
 // Public groups (Shimon, December 2026). A group is private unless one of its admins makes it
 // public: then anyone on Shelf can find it, on the Groups page or through Dewey, and join at once.
@@ -135,31 +135,34 @@ export async function setPublic(api, group, admin, place, lang = "en", now = Dat
   return { city, told: others.length };
 }
 
-// Their name and books will be seen by people they didn't expect, so this isn't marketing: it
-// says so, from when, and how to leave.
+// More books is the good news, and it comes first. Their name and books will also be seen by
+// people they didn't expect, so every version says so, from when, and how to leave.
 async function tellPublic(api, membership, group) {
   const to = membership.user_email;
-  const values = [group.name, group.city.name, membership.id];
   await api.asServiceRole.entities.Notification.create({
     recipient_email: to,
     type: "group_public",
     title: "Your group is becoming public",
-    message: `In 3 days, anyone around ${group.city.name} can find and join ${group.name}, and see its members' names and books.`,
+    message: `More readers, more books: in 3 days, anyone around ${group.city.name} can find and join ${group.name}. Members see each other's names and books.`,
     group_id: group.id,
     read: false,
   }).catch((e) => console.error("group_public notification", e.message));
-  const alerted = await sendAlert(api, to, "group_public", values, { key: `group_public:${membership.id}:${group.city.from}` });
+  const key = `group_public:${membership.id}:${group.city.from}`;
+  // The plain one reaches people the cheerful one can't: before Meta approves it, and US numbers if it's marketing.
+  const alerted = await sendAlert(api, to, "group_public_books", (lang) => [group.name, group.city.name, alertDate(group.city.from, lang)], { key })
+    || await sendAlert(api, to, "group_public", [group.name, group.city.name, membership.id], { key });
   if (!(await alsoEmail(api, to, alerted))) return;
   const apiKey = Deno.env.get("RESEND_API_KEY");
   if (!apiKey || (await shouldSkipEmail(api, to, "transactional"))) return;
   const { t, subjectLine, renderEmail } = emailKit(await emailLang(api, to));
   const names = { groupName: group.name, city: group.city.name };
-  await sendGroupEmail(apiKey, to, subjectLine(t("{groupName} is becoming a public group", names)), renderEmail({
+  await sendGroupEmail(apiKey, to, subjectLine(t("{groupName} is opening up to more readers", names)), renderEmail({
     appUrl: APP_URL(),
-    preheader: t("New people will see the members' names and books."),
+    preheader: t("More readers, more books to borrow."),
     eyebrow: t("Your groups"),
-    heading: t("{groupName} is becoming a public group", names),
+    heading: t("{groupName} is opening up to more readers", names),
     bodyHtml:
+      paragraph(t("More readers, more books to borrow.")) +
       paragraph(t("From 3 days from now, anyone around {city} can find {groupName} on Shelf and join it.", { groupName: strong(group.name), city: esc(group.city.name) })) +
       paragraph(t("Like everyone in the group, they'll see your name and the books you lend, never your email address or phone number.")),
     cta: { label: t("Open the group"), url: `${APP_URL()}/groups/${group.id}` },
