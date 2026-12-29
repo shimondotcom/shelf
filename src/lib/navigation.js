@@ -1,6 +1,7 @@
 import { useLocation } from "react-router-dom";
 import { Library, BookMarked, ArrowLeftRight, Users, UsersRound } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
+import { onWaitlist } from "@/lib/waitlist";
 import { t } from "@/i18n";
 
 // The dashboard's sections, picked with ?tab=. My shelf is the one Shelf opens on. "lending"
@@ -20,20 +21,21 @@ const isUnder = (route) => (path) => path === route || path.startsWith(route + "
 // Main destinations, in the side menu on computers and the tab bar on phones.
 export const NAV_ITEMS = [
   { to: "/dashboard?tab=my-library", label: t("My shelf"), icon: BookMarked, match: isDashboard("my-library") },
-  { to: "/dashboard?tab=browse", label: t("Browse"), icon: Library, match: isDashboard("browse") },
+  { to: "/dashboard?tab=browse", label: t("Browse"), icon: Library, match: (path, tab) => isDashboard("browse")(path, tab) || isUnder("/bookcases")(path) },
   { to: "/friends", label: t("Friends"), icon: Users, match: isUnder("/friends") },
   { to: "/groups", label: t("Groups"), icon: UsersRound, match: isUnder("/groups") },
   { to: "/dashboard?tab=lending", label: t("Lending"), icon: ArrowLeftRight, badge: "lending", match: isDashboard("lending") },
 ];
 
-const TAB_BAR_ROUTES = ["/dashboard", "/friends", "/groups", "/profile"];
+// The map of street bookcases is the other half of Browse. Signed out it has no menu, like any public page.
+const TAB_BAR_ROUTES = ["/dashboard", "/bookcases", "/friends", "/groups", "/profile"];
 const SIDEBAR_ROUTES = [...TAB_BAR_ROUTES, "/admin"];
 const NO_MENU = /^\/groups\/[^/]+\/qr\/?$/; // a group's QR code has the whole screen
 
 const useSignedInOn = (routes) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { pathname } = useLocation();
-  return isAuthenticated && !NO_MENU.test(pathname) && routes.some((r) => isUnder(r)(pathname));
+  return isAuthenticated && !onWaitlist(user) && !NO_MENU.test(pathname) && routes.some((r) => isUnder(r)(pathname));
 };
 
 export const useShowsTabBar = () => useSignedInOn(TAB_BAR_ROUTES);
