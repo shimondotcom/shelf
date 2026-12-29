@@ -16,7 +16,7 @@ const languageName = (code) => {
   try { return new Intl.DisplayNames([locale || "en"], { type: "language" }).of(code.replace("_", "-")); } catch { return code; }
 };
 
-export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClose }) {
+export default function BookDetailModal({ book, star, onBorrow, onJoinWaitlist, onClose }) {
   if (!book) return null;
 
   const meta = [
@@ -41,7 +41,10 @@ export default function BookDetailModal({ book, onBorrow, onJoinWaitlist, onClos
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
           <h2 className="font-playfair text-lg font-medium pe-4 line-clamp-1"><bdi>{book.title}</bdi></h2>
-          <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
+          <div className="flex items-center shrink-0">
+            {star}
+            <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
+          </div>
         </div>
 
         <div className="p-4 overflow-y-auto flex-1">

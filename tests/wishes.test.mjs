@@ -24,11 +24,13 @@ globalThis.fetch = async (input, init = {}) => {
   const body = init.body ? JSON.parse(init.body) : null;
   const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json' } });
   if (url.host === 'api.resend.com') { emails.push(body); return json({ id: 'e' }); }
-  const rows = (tables[url.pathname.split('/').pop()] ||= []);
+  const name = url.pathname.split('/').pop();
+  const rows = (tables[name] ||= []);
   const one = String(new Headers(init.headers).get('accept')).includes('vnd.pgrst.object');
   const reply = (list) => (one ? (list[0] ? json(list[0]) : json({ code: 'PGRST116', message: 'none' }, 406)) : json(list));
   const hits = rows.filter((r) => matches(r, url.searchParams));
   if (init.method === 'PATCH') { hits.forEach((r) => Object.assign(r, body)); return reply(hits); }
+  if (init.method === 'DELETE') { tables[name] = rows.filter((r) => !hits.includes(r)); return reply(hits); }
   return reply(hits);
 };
 
@@ -71,7 +73,7 @@ test('a book nobody has can be looked out for', async () => {
   await c.say('anyone have Emma?');
   assert.deepEqual(await c.say('no'), ['👍']);
   assert.deepEqual(await c.say('tell me when someone adds Emma', { intent: 'wish', title: 'Emma' }), ["✓ I'll tell you when someone you know has Emma."]);
-  assert.deepEqual(await c.say('what are you looking for for me', { intent: 'my_wishes' }), ["I'm looking out for:\n• Dune\n• Emma"]);
+  assert.deepEqual(await c.say('what are you looking for for me', { intent: 'my_wishes' }), ["Books you want to read:\n• Dune\n• Emma"]);
   assert.deepEqual(await c.say('stop looking for dune', { intent: 'forget_wish', title: 'Dune' }), ["OK, I'm not looking out for Dune anymore."]);
   assert.deepEqual(c.wishes.map((w) => w.title), ['Emma']);
 });
@@ -156,4 +158,44 @@ test('the button asks for the book, only for the person who wished', async () =>
 test('authors read as a person would write them', () => {
   for (const [from, to] of [['Gladwell, Malcolm', 'Malcolm Gladwell'], [' Henry Kissinger (Author)', 'Henry Kissinger'], ['George, Michael; Maxey, John', 'Michael George'],
     ['Jane Austen', 'Jane Austen'], ['Terry Pratchett, Neil Gaiman', 'Terry Pratchett, Neil Gaiman'], ['Henry Louis Gates, Jr.', 'Henry Louis Gates, Jr.']]) assert.equal(cleanAuthor(from), to);
+});
+
+test('a star is for the title, whoever has it, but not for another book', async () => {
+  const { sortWants } = await import('../src/lib/wants.js');
+  const books = [
+    { id: 'a', title: 'Sapiens: A Brief History of Humankind', author: 'Yuval Noah Harari' }, { id: 'b', title: 'Sapiens', author: 'Harari, Yuval Noah' },
+    { id: 'c', title: 'Star Wars: Heir to the Empire', author: 'Timothy Zahn' }, { id: 'd', title: 'Star Wars: Dark Force Rising', author: 'Timothy Zahn' },
+    { id: 'e', title: 'Emma', author: 'Jane Austen' }, { id: 'f', title: 'Emma', author: 'Alexander McCall Smith' }, { id: 'g', title: 'דיונה', author: '' },
+  ];
+  const on = (wish) => [...sortWants([{ id: 'w', ...wish }], books).ids].join('');
+  assert.equal(on({ title: 'Sapiens', author: 'Yuval Noah Harari' }), 'ab');
+  assert.equal(on({ book_id: 'c', title: books[2].title, author: 'Timothy Zahn' }), 'c');
+  assert.equal(on({ title: 'Emma', author: 'Jane Austen' }), 'e');
+  assert.equal(on({ title: 'emma', author: '' }), 'ef');
+  assert.equal(on({ title: 'דיונה', author: '' }), 'g');
+  assert.deepEqual(sortWants([{ id: 'w', title: 'Dune' }], books).missing.map((w) => w.id), ['w']);
+});
+
+test('a starred book is only news once it was lent out and is back, and leaves the list when borrowed', async () => {
+  const wish = { id: 's1', user_email: 'dana@example.com', title: 'Dune', author: 'Frank Herbert', book_id: 'b1', found_at: '2026-12-01', extra: { starred: true } };
+  const dune = { id: 'b1', title: 'Dune', author: 'Frank Herbert', status: 'available', owner_email: 'noa@example.com' };
+  Object.assign(tables, { book_wishes: [wish], books: [dune], waitlist: [] });
+  const before = emails.length;
+  const told = async () => (await invokeFunction('sendWishAlerts', {})).data.told;
+  assert.equal(await told(), 0); // free when they starred it
+  Object.assign(dune, { status: 'checked_out', borrower_email: 'someone@example.com' });
+  assert.equal(await told(), 0);
+  assert.equal(wish.found_at, null);
+  Object.assign(dune, { status: 'available', borrower_email: null });
+  assert.equal(await told(), 1);
+  assert.equal(await told(), 0);
+  assert.equal(emails.length, before + 1);
+  // On its waitlist, they hear from there.
+  wish.found_at = null;
+  tables.waitlist.push({ id: 'wl', book_id: 'b1', email: 'dana@example.com' });
+  assert.equal(await told(), 0);
+  assert.ok(wish.found_at);
+  Object.assign(dune, { status: 'checked_out', borrower_email: 'dana@example.com' });
+  await told();
+  assert.deepEqual(tables.book_wishes, []);
 });

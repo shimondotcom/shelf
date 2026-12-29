@@ -1,4 +1,5 @@
-// "Tell me when someone adds Dune": books people are waiting to see on a friend's shelf.
+// "Tell me when someone adds Dune": books people are waiting to see on a friend's shelf, on the
+// same list as the ones they starred on the website ("Want to read").
 // functions/sendWishAlerts.ts looks once a day and tells them (book_wishes in the database).
 //
 // deps: wishes(user) -> [{ id, title, author }], addWish(user, { title, author }), dropWish(id)
@@ -29,5 +30,5 @@ export async function handleWish(user, { intent, title = '', author = '' }, deps
     for (const w of hits) await deps.dropWish(w.id);
     return only(say(lang, "OK, I'm not looking out for {title} anymore.", { title: hits[0].title }));
   }
-  return only([say(lang, "I'm looking out for:"), ...mine.slice(0, 20).map((w) => `• ${w.title}`)].join('\n'));
+  return only([say(lang, 'Books you want to read:'), ...mine.slice(0, 20).map((w) => `• ${w.title}`)].join('\n'));
 }

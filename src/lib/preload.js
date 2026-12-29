@@ -23,6 +23,8 @@ export const getConnections = shared("getMyConnections");
 const getFriendBooks = shared("getFriendBooks");
 export const getReading = shared("getMyReading");
 export const getSharing = shared("shelfPartner");
+const getWantToRead = shared("wantToRead");
+export const getWants = async (options) => (await getWantToRead(options)).wishes || [];
 const getBorrowedBooks = shared("getBorrowedBooks");
 export const getBorrowed = async (options) => (await getBorrowedBooks(options)).books || [];
 
@@ -59,6 +61,7 @@ export function warmShelf() {
 // The dashboard's other tabs, so switching to one for the first time is quick too.
 export function warmDashboard() {
   warm("feed", getFeed).catch(log);
+  warm("wants", getWants).catch(log);
   warmShelf();
   warm("borrowed", getBorrowed).catch(log);
 }

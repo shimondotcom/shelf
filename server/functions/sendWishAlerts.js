@@ -12,11 +12,12 @@ const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
-    const { BookWish, User } = api.asServiceRole.entities;
+    const { Book, BookWish, User, Waitlist } = api.asServiceRole.entities;
     const byPerson = /* @__PURE__ */ new Map();
-    for (const w of await BookWish.filter({ found_at: null }, "created_date", 5e3)) {
+    for (const w of await BookWish.list("created_date", 5e3)) {
       byPerson.set(w.user_email, [...byPerson.get(w.user_email) || [], w]);
     }
+    const waiting = [...byPerson.values()].flat().filter((w) => !w.found_at).length;
     let told = 0;
     for (const [email, wishes] of byPerson) {
       try {
@@ -24,9 +25,21 @@ var stdin_default = (async (req) => {
         if (!user || user.disabled) continue;
         if (await onShabbat(api.asServiceRole.entities, email)) continue;
         const { books } = await availableBooks(api.asServiceRole.entities, user);
+        const borrowed = await Book.filter({ borrower_email: email, status: "checked_out" });
         for (const wish of wishes) {
+          if (isOnShelf(wish, borrowed)) {
+            await BookWish.delete(wish.id);
+            continue;
+          }
           const book = books.find((b) => isOnShelf(wish, [b]));
-          if (book && await tell(api, user, wish, book)) told++;
+          if (wish.found_at) {
+            if (wish.starred && !book) await BookWish.update(wish.id, { found_at: null });
+            continue;
+          }
+          if (!book) continue;
+          if (wish.starred && (await Waitlist.filter({ book_id: book.book_id, email }, null, 1)).length) {
+            await BookWish.update(wish.id, { found_at: (/* @__PURE__ */ new Date()).toISOString() });
+          } else if (await tell(api, user, wish, book)) told++;
         }
       } catch (e) {
         console.error("wish alerts", e.message);
@@ -36,14 +49,14 @@ var stdin_default = (async (req) => {
       console.error("street wishes", e.message);
       return 0;
     });
-    return Response.json({ told, street, waiting: [...byPerson.values()].flat().length });
+    return Response.json({ told, street, waiting });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
 });
 async function tell(api, user, wish, book) {
   await api.asServiceRole.entities.BookWish.update(wish.id, { book_id: book.book_id });
-  const alerted = await sendAlert(api, user.email, "wish_found", [book.title, book.owner, wish.id], { key: `wish_found:${wish.id}:${book.book_id}` });
+  const alerted = await sendAlert(api, user.email, "wish_found", [book.title, book.owner, wish.id], { key: `wish_found:${wish.id}:${book.book_id}${wish.starred ? `:${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}` : ""}` });
   const state = user.agent_state || {};
   if (alerted === true && !state.offer && !state.task && !state.pending?.length) {
     const { cover: _cover, ...option } = book;
