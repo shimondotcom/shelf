@@ -6,7 +6,7 @@ import { hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
 import { depositForRequest, depositsEnabled } from "./shared/deposits.ts";
 import { normEmail, personName } from "./shared/groups.ts";
 import { stillWaiting } from "./shared/handover.ts";
-import { checkDue } from "./shared/handoverChecks.ts";
+import { checkDue, expectAnswer } from "./shared/handoverChecks.ts";
 import { waiting } from "./shared/inviteOnly.ts";
 import { onShabbat } from "./shared/shabbat.ts";
 
@@ -91,13 +91,4 @@ export function buildEmail({ email, fullName, lender, title, nameOf, kit }) {
       cta: { label: t("Go to my Lending page"), url: `${Deno.env.get("APP_URL") || "https://shelf.is"}/dashboard?tab=lending` },
     }), email),
   };
-}
-
-// A plain "yes" or "not yet" is then about this book (server/agent/handover.js), unless Dewey is
-// already waiting for an answer about something else.
-async function expectAnswer(api, user, hand) {
-  const { User } = api.asServiceRole.entities;
-  const { agent_state: state = {} } = await User.get(user.id);
-  const busy = state?.offer || state?.task || state?.pending?.length || (state?.hand && Date.now() - state.hand.at < 2 * HOUR);
-  if (!busy) await User.update(user.id, { agent_state: { ...state, hand } });
 }

@@ -4,9 +4,10 @@ import { say } from "../agent/lang.js";
 import { depositForRequest, depositsEnabled } from "../shared/deposits.js";
 import { paragraph, strong } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
-import { personName } from "../shared/groups.js";
+import { normEmail, personName } from "../shared/groups.js";
 import { MOST_PLANS, planText, remindedToday, roleIn } from "../shared/handover.js";
 import { BUCKET, deletePhotos, newPhotoPath, ownDraft, photoLink, savePhoto } from "../shared/handoverPhoto.js";
+import { expectAnswer } from "../shared/handoverChecks.js";
 import { keepReminder, onShabbat } from "../shared/shabbat.js";
 import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 const APP_URL = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -15,12 +16,12 @@ var stdin_default = (async (req) => {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    const { request_id, action, text, remember, photo } = await req.json();
+    const { request_id, action, text, remember, photo, courier } = await req.json();
     if (action === "forget") {
       await api.asServiceRole.entities.User.update(user.id, { pickup_place: null });
       return Response.json({ pickup_place: null });
     }
-    if (!request_id || !["pickup", "meet", "agree", "photo", "remind", "view", "not_yet"].includes(action)) return Response.json({ error: "Something went wrong. Please try again." }, { status: 400 });
+    if (!request_id || !["pickup", "meet", "agree", "photo", "remind", "courier", "view", "not_yet"].includes(action)) return Response.json({ error: "Something went wrong. Please try again." }, { status: 400 });
     const { LendingRequest, Notification } = api.asServiceRole.entities;
     const lr = await LendingRequest.get(request_id).catch(() => null);
     const role = lr && roleIn(lr, user.email);
@@ -35,7 +36,11 @@ var stdin_default = (async (req) => {
     const before = lr.handover || null;
     const lender = lr.owner_name || "The owner";
     const borrower = personName(lr.requester_name, lr.requester_email);
-    if (action === "remind") return Response.json(await remind(api, lr, { lender, user }));
+    if (action === "remind") return Response.json(await remind(api, lr, { lender, user, courier: courier === true }));
+    if (action === "courier") {
+      if (role !== "borrower") return Response.json({ error: "Request not found." }, { status: 404 });
+      return Response.json(await wantsCourier(api, lr, borrower));
+    }
     let plan;
     if (action === "agree") {
       if (before?.how !== "meet" || before.by === role || before.agreed) return Response.json({ error: "This request has already been handled." }, { status: 409 });
@@ -105,19 +110,28 @@ async function storePhoto(photos, photo, user, request_id) {
     return void 0;
   }
 }
-async function remind(api, lr, { lender, user }) {
+async function remind(api, lr, { lender, user, courier = false }) {
   const { LendingRequest, Notification } = api.asServiceRole.entities;
   const [to, title] = [lr.requester_email, lr.book_title || "the book"];
   const as = (sent, handover_checks2 = lr.handover_checks || null) => ({ sent, handover_checks: handover_checks2 });
   if (lr.handover?.how !== "pickup") return as(false);
-  if (remindedToday(lr)) return as("already");
+  if (courier ? lr.handover_checks?.courier : remindedToday(lr)) return as("already");
   const now = (/* @__PURE__ */ new Date()).toISOString();
   if (await onShabbat(api.asServiceRole.entities, to)) {
-    await keepReminder(api.asServiceRole.entities, to, "arrangeHandover", { at: now, lender: user.email, request_id: lr.id, action: "remind" });
+    await keepReminder(api.asServiceRole.entities, to, "arrangeHandover", { at: now, lender: user.email, request_id: lr.id, action: "remind", ...courier && { courier } });
     return as("later");
   }
   const key = `pickup_reminder:${lr.id}:${now}`;
   const values = [lender, title, lr.id];
+  if (courier) {
+    const sent = await sendAlert(api, to, "courier_offer", [lender, title.split(":")[0].trim(), lr.id], { key: `courier_offer:${lr.id}` });
+    if (!sent) return as(false);
+    const checks = { ...lr.handover_checks, borrower: lr.handover_checks?.borrower || now, reminded: now, courier: now };
+    await LendingRequest.update(lr.id, { handover_checks: checks });
+    const [person] = await api.asServiceRole.entities.User.filter({ email: normEmail(to) }, null, 1);
+    if (sent === true && person) await expectAnswer(api, person, { step: "courier", id: lr.id, role: "borrower", title, who: lender, at: Date.now() });
+    return as(true, checks);
+  }
   const alerted = await sendAlert(api, to, "pickup_reminder", values, { key }) || await sendAlert(api, to, "pickup_ready", values, { key });
   const emailed = !alerted && await email(api, { to, sender: user.email, name: lr.requester_name, from: lender, title, kind: "remind", alerted }).catch((e) => console.error("handover email", e?.message));
   if (!alerted && !emailed) return as(false);
@@ -126,7 +140,23 @@ async function remind(api, lr, { lender, user }) {
   await Notification.create({ recipient_email: to, type: "handover", read: false, book_id: lr.book_id, book_title: title, ...notice("remind", lender, title) }).catch((e) => console.error("handover notification", e?.message));
   return as(true, handover_checks);
 }
+async function wantsCourier(api, lr, borrower) {
+  if (lr.handover?.how !== "pickup") return { told: false };
+  const title = lr.book_title || "the book";
+  if (lr.handover_checks?.courier_wanted) return { told: true };
+  await api.asServiceRole.entities.LendingRequest.update(lr.id, { handover_checks: { ...lr.handover_checks, courier_wanted: (/* @__PURE__ */ new Date()).toISOString() } });
+  await api.asServiceRole.entities.Notification.create({ recipient_email: lr.owner_email, type: "handover", read: false, book_id: lr.book_id, book_title: title, ...notice("courier", borrower, title) }).catch((e) => console.error("handover notification", e?.message));
+  await sendAlert(api, lr.owner_email, "courier_wanted", [borrower, title], {
+    key: `courier_wanted:${lr.id}`,
+    recentText: (lang) => [
+      say(lang, "{name} would like a courier to bring them {title}. They order it in the Wolt app and pay for it. Someone has to hand the book to the courier, so please tell them when you're home.", { name: borrower, title }),
+      lr.requester_phone && say(lang, "You can also reach {name} at {phone}.", { name: borrower, phone: lr.requester_phone })
+    ].filter(Boolean).join("\n\n")
+  });
+  return { told: true };
+}
 const notice = (kind, name, title) => ({
+  courier: { title: "A courier for your book", message: `${name} would like a courier to pick up "${title}". Please tell them when you're home to hand it over.` },
   photo: { title: "A photo of where your book is", message: `${name} added a photo of where "${title}" is. See it on your Lending page.` },
   remind: { title: "Your book is still waiting", message: `${name} is reminding you to pick up "${title}". See where on your Lending page.` },
   pickup: { title: "Your book is ready to pick up", message: `${name} left "${title}" for you to pick up. See where on your Lending page.` },

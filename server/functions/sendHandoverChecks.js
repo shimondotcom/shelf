@@ -7,7 +7,7 @@ import { hasInbox, sendAlert } from "../shared/whatsappAlerts.js";
 import { depositForRequest, depositsEnabled } from "../shared/deposits.js";
 import { normEmail, personName } from "../shared/groups.js";
 import { stillWaiting } from "../shared/handover.js";
-import { checkDue } from "../shared/handoverChecks.js";
+import { checkDue, expectAnswer } from "../shared/handoverChecks.js";
 import { waiting } from "../shared/inviteOnly.js";
 import { onShabbat } from "../shared/shabbat.js";
 const HOUR = 60 * 60 * 1e3;
@@ -83,12 +83,6 @@ function buildEmail({ email, fullName, lender, title, nameOf, kit }) {
       cta: { label: t("Go to my Lending page"), url: `${Deno.env.get("APP_URL") || "https://shelf.is"}/dashboard?tab=lending` }
     }), email)
   };
-}
-async function expectAnswer(api, user, hand) {
-  const { User } = api.asServiceRole.entities;
-  const { agent_state: state = {} } = await User.get(user.id);
-  const busy = state?.offer || state?.task || state?.pending?.length || state?.hand && Date.now() - state.hand.at < 2 * HOUR;
-  if (!busy) await User.update(user.id, { agent_state: { ...state, hand } });
 }
 export {
   buildEmail,

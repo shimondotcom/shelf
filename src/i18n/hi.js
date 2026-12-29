@@ -1590,4 +1590,6 @@ export const serverMessages = {
   "This sticker isn't in a book yet.": "यह स्टिकर अभी किसी किताब में नहीं है।",
   "This book isn't on your shelf anymore.": "यह किताब अब आपकी शेल्फ़ पर नहीं है।",
   "This book is lent out. Mark it as returned first.": "यह किताब उधार दी हुई है। पहले इसे लौटा हुआ दर्ज कीजिए।",
+  "A courier for your book": "आपकी किताब के लिए कूरियर",
+  "{name} would like a courier to pick up \"{title}\". Please tell them when you're home to hand it over.": "{name} चाहते हैं कि कूरियर \"{title}\" ले जाए। उन्हें बता दें कि किताब सौंपने के लिए आप घर पर कब होंगे।",
 };

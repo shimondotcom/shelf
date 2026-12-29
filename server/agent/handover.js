@@ -21,7 +21,7 @@ import { planText } from '../shared/handover.js';
 import { templateReply } from '../shared/whatsappTemplates.js';
 import { say } from './lang.js';
 import { warm } from './cheer.js';
-import { NO, YES, byTitle, sameName } from './tasks.js';
+import { NO, YES, byTitle, sameName, startTask } from './tasks.js';
 import { findOnShelf } from './conversation.js';
 
 const HOUR = 3600000;
@@ -40,9 +40,20 @@ const HERE = /^(?:(?:yes|yeah|no+|hey|hi)[\s,.!]+)?(?:(?:it['’]?s|they['’]?r
 const PICKUP_WORDS = /\bpick(?:ed|ing|s)?[\s-]?(?:it |them |the books? )?up\b|\bcollect|\bcome (?:and )?get\b|(?:לאסוף|אספו|אסף|אספה|יאסוף|תאסוף|איסוף)/iu;
 const OTHER = /\b(?:other|another|different|wrong)\b|אחר|השני/i;
 
+// The answer to "would you rather have a courier bring it?" (courier_offer), or null.
+const COURIER = /\bcourier|\bdeliver|\bwolt\b|שליח|משלוח|וולט/i;
+const CANCEL = /^(?:please )?cancel\b|\b(?:don['’]?t|do not|no longer) (?:need|want)\b|^ביטול|לבטל|לא צריך|כבר לא|אין צורך/i;
+function readOffer(said, written) {
+  const is = (re) => re.test(said) || re.test(written);
+  if (is(COURIER)) return /\b(?:no|not|don['’]?t|without)\b|(?<!\p{L})(?:לא|בלי)(?!\p{L})/iu.test(`${said} ${written}`) ? null : { courier: true };
+  if (is(CANCEL)) return { cancel: true };
+  if (YES.test(said)) return { courier: true };
+  return NOT_YET.test(said) && said.split(/\s+/).length < 4 ? { notYet: true } : null;
+}
+
 // "hand:pickup:<request id>" -> { act, id }
 export function handButton(payload) {
-  const m = String(payload || '').match(/^hand:(pickup|meet|where|ok|other|got|notyet):([\w-]+)$/);
+  const m = String(payload || '').match(/^hand:(pickup|meet|where|ok|other|got|notyet|courier|cancel):([\w-]+)$/);
   return m ? { act: m[1], id: m[2] } : null;
 }
 
@@ -174,6 +185,20 @@ export async function gotBook(user, asked, deps, state) {
   return open.length === 1 ? withOne(user.lang, state, open[0], 'got', '') : pickOne(user.lang, state, open, 'got');
 }
 
+// A courier instead of coming for it: the lender hears about it, because Wolt wants the package
+// handed over by someone.
+async function courier(user, h, deps, state) {
+  const { lang } = user;
+  if (h.role !== 'borrower' || h.plan?.how !== 'pickup') return out(state, null, say(lang, "That's already been taken care of."));
+  await deps.arrange(user, h.id, 'courier');
+  const place = await showPlan(lang, state, h, deps);
+  return { ...place, replies: [
+    say(lang, "I told {name} you'd like a courier for {title}. Someone has to hand it over, so wait until {name} tells you when they're home. Then choose to send a package in the Wolt app, from there to you. The app shows the price before you order, and you pay there.", vars(h, lang)),
+    ...place.replies,
+  ] };
+}
+const cancel = (user, h, deps, state) => startTask(user, { kind: 'cancel_request', title: h.title, person: h.who }, deps, state);
+
 // A tap on one of the buttons.
 export async function handleHandButton(user, { act, id }, deps, state) {
   const { lang } = user;
@@ -183,6 +208,8 @@ export async function handleHandButton(user, { act, id }, deps, state) {
   if (act === 'meet' || act === 'other') return askText(lang, state, h, 'meet');
   if (act === 'where') return h.plan ? showPlan(lang, state, h, deps) : askText(lang, state, h, 'meet', say(lang, "{name} hasn't told me yet how you'll get {title}.", vars(h, lang)));
   try {
+    if (act === 'courier') return await courier(user, h, deps, state);
+    if (act === 'cancel') return await cancel(user, h, deps, state);
     if (act === 'got') return await handedOver(user, h, deps, state);
     if (act === 'notyet') return await notYet(user, h, deps, state);
     await deps.arrange(user, id, 'agree');
@@ -340,6 +367,7 @@ export function readHand({ said, written, location = null, elsewhere = false }, 
     return NO.test(said) ? { no: true } : null;
   }
   if (hand.step === 'remind') return NO.test(said) ? { no: true } : YES.test(said) ? { yes: true } : null;
+  if (hand.step === 'courier') return elsewhere && !COURIER.test(said) ? null : readOffer(said, written);
   // "Are these books to add to your shelf?"
   if (hand.step === 'books') return NO.test(said) ? { no: true } : YES.test(said) ? { add: true } : null;
   if (hand.step === 'check') {
@@ -372,6 +400,7 @@ const drop = async (user, hand, deps) => { if (hand.photo) await deps.dropPhoto(
 export async function answerHand(user, answer, hand, deps, before) {
   const { lang } = user;
   const state = { ...before, hand: null };
+  if (answer.courier || answer.cancel) return handleHandButton(user, { act: answer.courier ? 'courier' : 'cancel', id: hand.id }, deps, state);
   if (answer.got || answer.notYet) {
     try {
       return await (answer.got ? handedOver : notYet)(user, hand, deps, state);
