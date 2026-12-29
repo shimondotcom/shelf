@@ -94,7 +94,7 @@ const INTENTS = {
   wish: 'they want to be told later, when someone they know has or adds a specific book',
   my_wishes: 'they ask which books Dewey is looking out for on their behalf',
   forget_wish: 'they no longer want to be told about a book they asked Dewey to look out for',
-  invite: 'they want to add or invite friends, or people to a group they are in, or its link (then set group_name)',
+  invite: 'they want to add or invite friends, or people to a group they are in, or its link (then set group_name). Naming a group right after they were given an invitation, or asking for the invitation "for it", is this too ("I meant to the book club")',
   start_group: 'they want to set up a lending group or book club for several people',
   question: 'they ask about their own books or loans, groups, friends, requests, waitlists, invites, settings, ratings, plan or deposits, or how many books or new people Shelf has (see topic)',
   lend: 'they say they gave or lent one of their books to someone, or want it recorded as lent',
@@ -217,7 +217,7 @@ title and author: the book they mean, as they named it (fix obvious typos; give 
 person: the name of the other person, as they wrote it, else "". "She" or "my friend" isn't a name.
 place: for "set_area" and "bookcases" only, the street, neighborhood, town or address they gave, as they wrote it, else "".
 since and to: for "lent_before", "borrowed_before" and "new_people" only, the first and last day of the time they mean, as YYYY-MM-DD ("this year" starts on January 1 and ends today); "" where they set no limit, and for everything else.
-group_name: the name they gave the new group, or for "my_group", "invite", "group_public" and "group_private" the group they mean, else "". "My group" isn't a name.
+group_name: the name they gave the new group, or for "my_group", "invite", "group_public" and "group_private" the group they mean, by the name they used for it earlier in the conversation if they now only say "it", else "". "My group" isn't a name.
 until: the date a loan should last until, as YYYY-MM-DD, if they named a day or date, else "".
 time: the time of day they want to be reminded to read, as HH:MM on a 24-hour clock (a plain "8" is 20:00), else "".
 daily: true only if they want that reminder or check-in every day; asking to "check in with me" means every day.

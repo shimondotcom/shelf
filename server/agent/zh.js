@@ -220,6 +220,7 @@ export const ZH = {
   "{count} members": "{count} 位成员",
   "you're an admin": "你是管理员",
   "It's public: anyone nearby can find and join it.": "它是公开的：附近的人都可以找到并加入。",
+  "You're an admin, and I tell you when someone joins.": "你是管理员，有人加入时我会告诉你。",
   "It's private: only people with an invitation can join.": "它是私密的：只有受邀的人才能加入。",
   "It's about to be public: soon anyone nearby can find and join it.": "它即将公开：很快附近的人都可以找到并加入。",
   "public": "公开",

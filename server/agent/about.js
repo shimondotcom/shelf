@@ -101,6 +101,7 @@ async function aboutGroups(lang, user, { topic, group_name: named = '', person =
       others.length ? sayN(lang, others.length, '👥 {group} has you and {count} other member:', '👥 {group} has you and {count} other members:', { group: g.name })
         : say(lang, "👥 You're the only one in {group} so far.", { group: g.name }),
       ...nameLines(lang, others),
+      g.admin ? say(lang, "You're an admin, and I tell you when someone joins.") : '',
       say(lang, 'Books in the group: {count}.', { count: g.books }),
       g.open === 'now' ? say(lang, "It's public: anyone nearby can find and join it.")
         : g.open === 'soon' ? say(lang, "It's about to be public: soon anyone nearby can find and join it.")

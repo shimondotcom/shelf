@@ -220,6 +220,7 @@ export const ES = {
   "{count} members": "{count} miembros",
   "you're an admin": "lo administras tú",
   "It's public: anyone nearby can find and join it.": "Es público: cualquiera que viva cerca puede encontrarlo y unirse.",
+  "You're an admin, and I tell you when someone joins.": "Tú lo administras, y te aviso cuando alguien se une.",
   "It's private: only people with an invitation can join.": "Es privado: solo puede unirse quien tenga una invitación.",
   "It's about to be public: soon anyone nearby can find and join it.": "Está a punto de ser público: pronto cualquiera que viva cerca podrá encontrarlo y unirse.",
   "public": "público",
