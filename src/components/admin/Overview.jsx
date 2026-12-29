@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { AreaChart, Area, BarChart, Bar, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowRight, CircleCheck } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, CircleCheck, ScanLine } from "lucide-react";
 import { api } from "@/api/client";
+import { Button } from "@/components/ui/button";
 import { isRtl, locale, rich, t, tn } from "@/i18n";
 import { ago, day, Nothing, Tile, Panel, Section } from "./parts";
 
@@ -240,6 +242,7 @@ export default function Overview({ stats, openTab, reload }) {
             <Tile label={t("Taken home")} value={stats.stickers.taken} />
             <Tile label={t("Left at a bookcase")} value={stats.stickers.left} />
           </div>
+          <Button variant="outline" className="mt-3 h-11 gap-2" asChild><Link to="/admin/stickers"><ScanLine className="w-4 h-4" /> {t("Activate stickers")}</Link></Button>
         </Section>
       )}
 

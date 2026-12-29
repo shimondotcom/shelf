@@ -51,6 +51,7 @@ const Bookcases = lazy(() => import('./pages/Bookcases'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Plan = lazy(() => import('./pages/Plan'));
 const Deposit = lazy(() => import('./pages/Deposit'));
+const ActivateStickers = lazy(() => import('./components/admin/ActivateStickers'));
 const ConnectAssistant = lazy(() => import('./components/admin/ConnectAssistant'));
 const Waitlist = lazy(() => import('./pages/Waitlist'));
 
@@ -144,6 +145,7 @@ const AnimatedRoutes = () => {
       <Route path="/b/:code" element={wrap(<StickerPage />)} />
       <Route path="/analytics" element={wrap(<Analytics />)} />
       <Route path="/admin" element={wrap(<Admin />)} />
+      <Route path="/admin/stickers" element={wrap(<ActivateStickers />)} />
       <Route path="/friends" element={wrap(<Friends />)} />
       <Route path="/welcome" element={wrap(<Welcome />)} />
       <Route path="/profile" element={wrap(<Profile />)} />

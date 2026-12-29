@@ -5,7 +5,7 @@ process.env.SUPABASE_URL ||= 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
 await import('../server/client.js'); // the Deno.env shim the ported code reads
-const { findSticker, left, lookUp, MAX_EVENTS, MAX_LOOKUPS, nameBook, plainLine, stickerPage, taken } = await import('../server/shared/stickers.js');
+const { activate, findSticker, left, lookUp, MAX_EVENTS, MAX_LOOKUPS, nameBook, plainLine, stickerPage, taken, undoActivation } = await import('../server/shared/stickers.js');
 
 const OL = { title: 'Dune', authors: [{ name: 'Frank Herbert' }], cover: { large: 'https://covers.openlibrary.org/dune.jpg' }, identifiers: { isbn_13: ['9780441172719'] } };
 globalThis.fetch = async (url) => {
@@ -14,6 +14,8 @@ globalThis.fetch = async (url) => {
   if (u.includes('/search.json')) return Response.json({ docs: [{ title: 'Dune', author_name: ['Frank Herbert'], isbn: ['9780441172719'] }, { title: 'Dune', author_name: ['Frank Herbert'] }] });
   return new Response('', { status: 404 });
 };
+
+const { change, readScan, sendWaiting } = await import('../src/lib/stickerQueue.js');
 
 let tables, db;
 beforeEach(() => {
@@ -28,6 +30,7 @@ beforeEach(() => {
     filter: async (q, sort, limit) => { const rows = tables[name].filter((r) => hit(r, q)); return (sort === '-created_date' ? rows.reverse() : rows).slice(0, limit ?? undefined); },
     create: async (d) => { tables[name].push({ id: `e${n++}`, created_date: new Date().toISOString(), ...d }); },
     update: async (id, d) => Object.assign(tables[name].find((r) => r.id === id), d),
+    delete: async (id) => { tables[name] = tables[name].filter((r) => r.id !== id); },
   }]));
 });
 const sticker = () => tables.BookSticker[0];
@@ -91,4 +94,52 @@ test('a typed title is plain text without links, and never brings a picture', as
 test('looking up a title lists each book once', async () => {
   assert.deepEqual((await lookUp(db, sticker(), { title: 'Dune' })).books.map((b) => b.title), ['Dune']);
   assert.deepEqual(await lookUp(db, sticker(), { isbn: '12345' }), { books: [] });
+});
+
+const scan = (d) => activate(db, sticker(), { scan_id: 'scan-0001', bookcase_id: 'c1', ...d });
+
+test('an admin puts a sticker in a book at a bookcase, and a second send counts once', async () => {
+  const saved = await scan({ isbn: '9780441172719', at: new Date(Date.now() - 3600000).toISOString() });
+  assert.deepEqual([saved.status, saved.book.title], ['saved', 'Dune']);
+  assert.equal((await scan({ isbn: '9780441172719' })).status, 'saved');
+  assert.equal(tables.StickerEvent.length, 1);
+  assert.equal(tables.StickerEvent[0].created_by, '');
+  const page = await stickerPage(db, sticker());
+  assert.deepEqual([page.state, page.book.title, page.journey[0].place.name], ['left', 'Dune', 'Bialik Square']);
+});
+
+test('a barcode nobody knows needs a title, and a sticker in another book needs a yes', async () => {
+  assert.deepEqual(await scan({ isbn: '9789650000001' }), { status: 'no_book' });
+  assert.equal(sticker().title, undefined);
+  assert.equal((await scan({ isbn: '9789650000001', title: 'אלמונים' })).book.isbn, '9789650000001');
+  assert.deepEqual((await scan({ scan_id: 'scan-0002', isbn: '9780441172719' })).status, 'used');
+  assert.equal((await scan({ scan_id: 'scan-0002', isbn: '9780441172719', replace: true })).book.title, 'Dune');
+});
+
+test('undo puts the sticker back as it was', async () => {
+  await scan({ title: 'Emma' });
+  await scan({ scan_id: 'scan-0002', title: 'Dune', replace: true });
+  await undoActivation(db, sticker(), 'scan-0002');
+  assert.equal(sticker().title, 'Emma');
+  await undoActivation(db, sticker(), 'scan-0001');
+  assert.equal(sticker().title, '');
+  assert.equal(tables.StickerEvent.length, 0);
+  await undoActivation(db, sticker(), 'scan-0001'); // again changes nothing
+});
+
+test('what the camera reads: a sticker, a book, or nothing', () => {
+  assert.deepEqual(readScan('HTTPS://SHELF.IS/B/7K3M9QX'), { code: '7K3M9QX' });
+  assert.deepEqual(readScan('9789650000001'), { isbn: '9789650000001' });
+  for (const other of ['HTTPS://SHELF.IS/BOOKCASES', 'https://evil.example/?u=https://shelf.is/b/7K3M9QX', '7290000000000', '', null]) assert.equal(readScan(other), null);
+});
+
+test('without a signal nothing is lost, and it goes out in the order it was scanned', async () => {
+  let items = [{ id: 'b', code: 'B', status: 'waiting' }, { id: 'a', code: 'A', status: 'waiting' }]; // newest first
+  const onChange = (id, data) => { items = change(items, id, data); };
+  assert.equal(await sendWaiting(items, async () => { throw new TypeError('Failed to fetch'); }, onChange), false);
+  assert.ok(items.every((i) => i.status === 'waiting'));
+  const sent = [];
+  assert.equal(await sendWaiting(items, async (i) => { sent.push(i.id); if (i.id === 'a') return { status: 'saved', book: { title: 'Dune' } }; throw Object.assign(new Error('no'), { status: 400 }); }, onChange), true);
+  assert.deepEqual(sent, ['a', 'b']);
+  assert.deepEqual(items.map((i) => i.status), ['failed', 'saved']);
 });

@@ -11,7 +11,7 @@ const SHOWN = 30;
 
 // Which street bookcase is the book at? The nearest are found here in the browser, so where the
 // person is never leaves their phone.
-export default function ChooseBookcase({ onChoose, onClose }) {
+export default function ChooseBookcase({ onChoose, onClose, title = t("Which bookcase are you leaving it at?") }) {
   const [places, setPlaces] = useState(null);
   const [query, setQuery] = useState("");
   const [here, setHere] = useState(null);
@@ -39,10 +39,10 @@ export default function ChooseBookcase({ onChoose, onClose }) {
 
   const shown = useMemo(() => sortBookcases(searchBookcases(places || [], query), here, lang).slice(0, SHOWN), [places, query, here]);
 
-  const choose = async (id) => {
-    setSaving(id);
+  const choose = async (place) => {
+    setSaving(place.id);
     setError("");
-    try { await onChoose(id); } catch (e) {
+    try { await onChoose(place.id, place); } catch (e) {
       setError(tServer(e?.message) || t("Something went wrong. Please try again."));
       setSaving("");
     }
@@ -51,7 +51,7 @@ export default function ChooseBookcase({ onChoose, onClose }) {
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent aria-describedby={undefined} className="max-w-md max-h-[90dvh] flex flex-col gap-3 p-4 sm:p-6 max-sm:rounded-xl max-sm:w-[calc(100%-1.5rem)]">
-        <DialogHeader><DialogTitle className="text-start pe-8">{t("Which bookcase are you leaving it at?")}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="text-start pe-8">{title}</DialogTitle></DialogHeader>
         {navigator.geolocation && (
           <Button className="h-11 gap-2" onClick={locate} disabled={locating || !places}>
             {locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <LocateFixed className="w-4 h-4" />} {t("Show the nearest")}
@@ -63,7 +63,7 @@ export default function ChooseBookcase({ onChoose, onClose }) {
           {!places && !error && <li className="py-8 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></li>}
           {shown.map((p) => (
             <li key={p.id}>
-              <button type="button" disabled={!!saving} onClick={() => choose(p.id)} className="w-full flex items-center gap-3 py-3 text-start">
+              <button type="button" disabled={!!saving} onClick={() => choose(p)} className="w-full flex items-center gap-3 py-3 text-start">
                 {saving === p.id ? <Loader2 className="w-4 h-4 shrink-0 animate-spin" /> : <MapPin className="w-4 h-4 shrink-0 text-primary" />}
                 <span className="min-w-0">
                   <span className="block font-medium leading-tight"><bdi>{bookcaseName(p, lang) || t("Street bookcase")}</bdi></span>

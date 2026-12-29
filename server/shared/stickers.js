@@ -97,11 +97,45 @@ async function nameBook(entities, sticker, { isbn, title, author }, key) {
   await addEvent(entities, sticker, { kind: "named" });
   await entities.BookSticker.update(sticker.id, book);
 }
+const BOOK = ["title", "author", "isbn", "cover_image"];
+const bookOf = (row) => Object.fromEntries(BOOK.map((f) => [f, row[f] || ""]));
+const sameBook = (a, b) => a.isbn && a.isbn === b.isbn || a.title.trim().toLowerCase() === b.title.trim().toLowerCase();
+async function activate(entities, sticker, { scan_id, bookcase_id, at, replace, ...details }, key) {
+  if (!/^[\w-]{8,64}$/.test(String(scan_id || ""))) throw new StickerError("Unknown action");
+  if ((await entities.StickerEvent.filter({ sticker_id: sticker.id, scan_id }, null, 1)).length) return { status: "saved", book: bookOf(sticker) };
+  const place = await bookcase(entities, String(bookcase_id || ""));
+  if (!place || place.gone) throw new StickerError("Choose a bookcase from the list.");
+  const isbn = validIsbn(isbnOf(details.isbn)) ? isbnOf(details.isbn) : "";
+  let book = null;
+  if (isbn) {
+    const raw = await bookByIsbn(key, isbn);
+    if (raw) book = { ...await shown(raw), isbn };
+  }
+  const cover = /^https:\/\//.test(details.cover_image || "") ? details.cover_image : "";
+  if (!book?.title) book = { title: plainLine(details.title), author: plainLine(details.author, 100), isbn, cover_image: "" };
+  if (book.title.length < 2) return { status: "no_book" };
+  book.cover_image ||= cover;
+  if (sticker.title && !replace && !sameBook(bookOf(sticker), book)) return { status: "used", book: bookOf(sticker) };
+  const now = Date.now();
+  const scanned = new Date(at || now).getTime();
+  const created_date = new Date(scanned > now - 7 * DAY && scanned <= now ? scanned : now).toISOString();
+  const was = bookOf(sticker);
+  await entities.BookSticker.update(sticker.id, book);
+  await entities.StickerEvent.create({ sticker_id: sticker.id, kind: "left", bookcase_id: place.id, scan_id, was, created_date, created_by: "", created_by_id: "" });
+  return { status: "saved", book };
+}
+async function undoActivation(entities, sticker, scanId) {
+  const [event] = scanId ? await entities.StickerEvent.filter({ sticker_id: sticker.id, scan_id: String(scanId) }, null, 1) : [];
+  if (!event) return;
+  await entities.StickerEvent.delete(event.id);
+  await entities.BookSticker.update(sticker.id, bookOf(event.was || {}));
+}
 export {
   CODE,
   MAX_EVENTS,
   MAX_LOOKUPS,
   StickerError,
+  activate,
   findSticker,
   left,
   lookUp,
@@ -109,5 +143,6 @@ export {
   normCode,
   plainLine,
   stickerPage,
-  taken
+  taken,
+  undoActivation
 };
