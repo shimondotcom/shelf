@@ -208,6 +208,14 @@ export const TEMPLATES = {
     pt: "{{1}} adicionou você ao grupo \"{{2}}\", onde todos veem os livros uns dos outros.\n\n{{4}}\n\nNão quer participar? Toque abaixo para sair.",
     zh: "{{1}} 把你加入了群组“{{2}}”，成员可以看到彼此的书。\n\n{{4}}\n\n不想加入？点下面的按钮退出。",
   },
+  // Told to the members when an admin makes their group public (publicGroups.ts). {{2}} is the city.
+  group_public: {
+    version: 1,
+    samples: ["Tuesday Book Club", "Jerusalem", "membership"],
+    buttons: [["group:leave:{{3}}", { en: "Leave the group", he: "לצאת מהקבוצה" }]],
+    en: "Hi, it's Dewey from Shelf. An admin of your group \"{{1}}\" is making it public. In 3 days, anyone around {{2}} can find and join it, and see the members' names and books, yours too. If you don't want that, tap below to leave.",
+    he: "היי, כאן דיואי מ-Shelf. הקבוצה שלכם \"{{1}}\" הופכת לציבורית, לפי החלטה של מנהל הקבוצה. בעוד 3 ימים כל מי שבאזור {{2}} יוכל למצוא אותה ולהצטרף, ולראות את השמות והספרים של החברים, גם שלכם. אם אתם לא רוצים בכך, לחצו כאן כדי לצאת.",
+  },
   // Told to a group's admins (sendGroupJoins). {{1}} is one name or several.
   group_joined: {
     version: 1,

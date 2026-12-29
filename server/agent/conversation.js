@@ -62,6 +62,7 @@ import { SITE_GREETINGS } from '../../src/lib/dewey.js';
 import { readCommand, handleCommand, inviteNudge, waitlistReply } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
 import { handleStickerPhoto, handleStreet, readSticker, readStreet, waitingStreet } from './street.js';
+import { KNOWS_NOBODY, answerCity, changePublic, listGroups, offerCity, readCity } from './publicGroups.js';
 import { AREA, NEAR_ME, forgetArea, handleArea, handleNearby, readArea } from './near.js';
 import { handleRecommend } from './recommend.js';
 import { handlePopular } from './popular.js';
@@ -325,7 +326,7 @@ async function addMissed(out, kind, user, deps) {
     const last = out.replies.at(-1);
     const words = typeof last === 'string' ? last : last?.template ? '' : last?.text;
     const asks = kind !== 'hello' && /[?？؟]/.test(words);
-    const waiting = ['pending', 'area_ask', 'lend_ask', 'task', 'forget', 'awaiting_title', 'isbn_ask', 'naming_group', 'deposit_pick'].some((k) => (Array.isArray(out.state[k]) ? out.state[k].length : out.state[k]));
+    const waiting = ['pending', 'area_ask', 'lend_ask', 'city_ask', 'task', 'forget', 'awaiting_title', 'isbn_ask', 'naming_group', 'deposit_pick'].some((k) => (Array.isArray(out.state[k]) ? out.state[k].length : out.state[k]));
     if (kind !== 'books' && (!words || asks || waiting || out.hush || NO_ROOM.includes(kind) || words.includes('/join/') || words.length > 700)) return out.replies;
     const books = await deps.missedBooks(user);
     if (!books) return out.replies;
@@ -945,6 +946,12 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   state.feedback = false;
   const forget = state.forget && !images.length ? readForget(said) : null; // he asked whether to forget their chats
   state.forget = false;
+  // He offered the group of their city, or to start one (publicGroups.js).
+  const cityAsk = state.city_ask;
+  state.city_ask = null;
+  const city = cityAsk && !images.length && !payload ? readCity(said, cityAsk) : null;
+  // "I don't know anyone here": telling them to invite friends is no answer to that.
+  const nobody = !!deps.cityGroup && !images.length && !payload && KNOWS_NOBODY.test(written);
   const looksElse = command0 || askedFor(said) || menuChoice(said, payload) || GREETING.test(said) || HELP.test(said) || WANTS_LINK.test(said) || asksAbout || complaint;
   const onTask = task && !images.length && !(looksElse && ['title', 'person'].includes(task.step)) ? readTask(said, task, written) : null;
   // "Page 135", or an answer to what Dewey asked about the book they're reading (reading.js).
@@ -994,6 +1001,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (areaSaid) doing = () => handleArea(user, areaSaid, deps, state, areaAsk);
   else if (isbnSaid) doing = () => handleIsbn(user, isbnSaid, deps, state, lastRead);
   else if (isbnTitle) doing = () => nameIsbn(user, written, isbnAsk, deps, state);
+  if (city) doing = () => answerCity(user, city, cityAsk, deps, state);
+  else if (nobody && !doing && !onTask && !onReading) doing = () => offerCity(user, deps, { ...state, knows_nobody: true });
   if (forget) doing = () => answerForget(user, forget, deps, state);
   if (doing) command = null;
   const since = state.last_added ? now(deps) - state.last_added.at : Infinity;
@@ -1096,6 +1105,9 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.reading && READING.includes(c?.intent)) found.doing = () => handleReading(user, { ...c, kind: c.intent }, deps, state, lastRead);
     else if (deps.setWeeklyList && WEEKLY_LIST.includes(c?.intent)) found.doing = async () => ({ kind: c.intent, state, replies: [await deps.setWeeklyList({ ...user, lang }, c.intent)] });
     else if (deps.street && c?.intent === 'bookcases') found.doing = () => handleStreet(user, { place: String(c.place || '').trim().slice(0, 100) }, deps, { ...state, street: { ...(state.street || {}), ask: 'near' } }, now(deps));
+    else if (deps.cityGroup && c?.intent === 'find_readers') found.doing = () => offerCity(user, deps, { ...state, knows_nobody: true });
+    else if (deps.publicGroups && c?.intent === 'find_groups') found.doing = () => listGroups(user, deps, state);
+    else if (deps.setPublic && ['group_public', 'group_private'].includes(c?.intent)) found.doing = () => changePublic(user, { name: String(c.group_name || '').trim().slice(0, 60), on: c.intent === 'group_public' }, deps, state);
     else if (deps.nearby && AREA.includes(c?.intent)) {
       if (c.intent === 'nearby') found.doing = () => handleNearby(user, deps, state);
       else if (c.intent === 'forget_area') found.doing = () => forgetArea(user, deps, state);

@@ -11,6 +11,7 @@
 //   myArea(user)          -> 'Baka, Jerusalem' or ''
 
 import { say, sayN } from './lang.js';
+import { changePublic, offerCity } from './publicGroups.js';
 import { join, nobodyYet } from './invite.js';
 import { reaction } from './react.js';
 import { NO } from './tasks.js';
@@ -31,9 +32,9 @@ export function readArea(said, ask) {
   return t.length <= 80 && t.split(/\s+/).length <= 6 && /\p{L}/u.test(t) && !QUESTION.test(t) && !reaction(t) ? { place: t } : null;
 }
 
-const askArea = (lang, state, then) => ({
+export const askArea = (lang, state, then, more = {}) => ({
   kind: 'area_ask',
-  state: { ...state, offer: null, browse: null, naming_group: false, area_ask: { then } },
+  state: { ...state, offer: null, browse: null, naming_group: false, area_ask: { then, ...more } },
   replies: [say(lang, 'What neighborhood or town are you in? Type it, or share your location here. Just the area, no street needed.')],
 });
 
@@ -43,7 +44,8 @@ export async function handleNearby(user, deps, state) {
   const { lang } = user;
   const { area, alone, people } = await deps.nearby(user);
   const only = (...lines) => ({ kind: 'nearby', state, replies: [lines.filter(Boolean).join('\n')] });
-  if (alone) return only(nobodyYet(lang));
+  // Nobody to look among: a group of people around there is what's left.
+  if (alone) return deps.cityGroup ? offerCity(user, deps, state) : only(nobodyYet(lang));
   if (!area) return askArea(lang, state, 'nearby');
   const near = people.filter((p) => p.near);
   const unknown = people.filter((p) => !p.near && !p.area && !p.group_name).length;
@@ -96,8 +98,8 @@ export async function handleArea(user, where, deps, state, ask = null) {
   }
   if (joining) return joining(say(lang, '✓ Got it, {area}. Your friends can see that.', { area: r.area }), r.area);
   const saved = say(lang, '✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you\'re near them.', { area: r.area });
-  if (ask?.then !== 'nearby') return answer(saved, r.area);
-  const list = await handleNearby(user, deps, state);
+  if (!['nearby', 'city', 'open'].includes(ask?.then)) return answer(saved, r.area);
+  const list = await (ask.then === 'open' ? changePublic(user, { name: ask.name, on: true }, deps, state) : ask.then === 'city' ? offerCity(user, deps, state) : handleNearby(user, deps, state));
   return { ...list, words: r.area, replies: [`${saved}\n\n${list.replies[0]}`] };
 }
 

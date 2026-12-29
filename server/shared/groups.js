@@ -196,6 +196,7 @@ export {
   personName,
   publicEmail,
   publicName,
+  sendGroupEmail,
   sendGroupInviteEmail,
   tellAdded,
   tellInvited,

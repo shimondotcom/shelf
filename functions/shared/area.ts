@@ -107,6 +107,8 @@ function shortArea(area, mine) {
   return parts.length > 1 && parts.slice(1).join() === own.slice(-(parts.length - 1)).join() ? parts[0] : area;
 }
 
+export const metersApart = (a, b) => km(a, b) * 1000;
+
 const isFar = (away) => away !== null && away > FAR_KM;
 
 // What one person may know about where other libraries are.

@@ -2,6 +2,8 @@ import { createClientFromRequest } from '../server/client.js';
 import { household } from "./shared/household.ts";
 import { activeMembership, normEmail, groupSharedBooks, publicEmail, publicName } from "./shared/groups.ts";
 
+import { isOpen } from "./shared/publicGroups.ts";
+
 // Everything on a group's page. Private: only approved members get it back, and of each other
 // they get names, never addresses.
 Deno.serve(async (req) => {
@@ -55,6 +57,9 @@ Deno.serve(async (req) => {
         photo_url: group.photo_url || null,
         join_link_active: !!group.join_link_active,
         members_share: group.members_share !== false,
+        // A public group (publicGroups.ts), and whether it's open already.
+        city: (group.join_link_active && group.city?.name) || '',
+        city_open: isOpen(group),
         join_token: isAdmin ? group.join_token : null,
       },
       myRole: isAdmin ? 'admin' : 'member',
