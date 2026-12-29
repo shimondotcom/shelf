@@ -99,6 +99,7 @@ export const HE = {
   'Nobody has added books yet, so you can be the first.': 'עדיין אין כאן ספרים, אז אתם יכולים להיות הראשונים.',
   '📚 {count} book you can borrow:': '📚 ספר אחד שאפשר לקחת:',
   '📚 {count} books you can borrow:': '📚 {count} ספרים שאפשר לקחת:',
+  'For a group you\'re in, text "invite to" and its name.': `לקבוצה שאתם כבר חברים בה, כתבו "להזמין לקבוצה" ואת השם שלה.`,
   'For a whole group chat, text me "start a group for" and its name.': 'בשביל קבוצת וואטסאפ שלמה, כתבו לי "לפתוח קבוצה בשם" ואת השם שלה.',
   'Forward this next message to the group chat. Anyone who taps it joins {name} right away, and can see what everyone has to lend.': 'העבירו את ההודעה הבאה לקבוצת הוואטסאפ. כל מי שלוחץ מצטרף ל-{name} מיד, ורואה מה יש לכולם להשאיל.',
   'Your old link no longer works.': 'הקישור הישן כבר לא עובד.',

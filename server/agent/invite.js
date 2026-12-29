@@ -78,6 +78,34 @@ export function readCommand(text, state = {}) {
   return state.naming_group ? { type: 'start_group', name: cleanName(t) } : null;
 }
 
+// "To the book club", "invite a friend to my group" and "an invitation for it": which of their
+// groups they mean, by its name or as the one they last named. `talk` is the conversation so far
+// (talk.js). Without the word "invite" it only counts right after an invitation.
+const INVITED = ['invite', 'invite_group'];
+const SAME_GROUP = /(?:^|\s)(?:(?:to|for|into)\s+(?:it|(?:that|this|my|the|our)(?:\s+(?:one|group))?)|אליה|לקבוצה(?:\s+(?:הזאת|הזו|שלי|שלנו))?)[?.! ]*$/i;
+const AROUND = new Set(`to the a an for into in on of my our that this it group club chat no not i i'm im meant mean want would like can could you please and
+  invite invites invitation inviting add join link message text friend friends someone somebody people person them him her me give send get one actually sorry
+  לקבוצה לקבוצת קבוצה קבוצת של שלי את אני רוצה להזמין הזמנה חבר חברה חברים מישהו בבקשה לא התכוונתי קישור הודעה`.split(/\s+/));
+const wordsIn = (s) => String(s || '').toLowerCase().match(/[\p{L}\p{N}']+/gu) || [];
+export async function readGroupInvite(text, command, state, user, deps, at) {
+  const last = (state.talk || []).at(-1);
+  const recent = !!last && INVITED.includes(last.kind) && at - last.at < 3600000;
+  const words = wordsIn(text);
+  const same = SAME_GROUP.test(text);
+  const asks = command?.type === 'invite' ? !command.reset && words.length > 1 : command?.type === 'invite_group' ? same : !command && recent;
+  if (!deps.people || !asks || words.length > 20) return command;
+  const { groups } = await deps.people(user);
+  const named = groups.filter((g) => {
+    const name = wordsIn(g);
+    return name.length && name.every((w) => words.includes(w)) && words.every((w) => name.includes(w) || AROUND.has(w));
+  }).sort((a, b) => wordsIn(b).length - wordsIn(a).length)[0];
+  if (named) return { type: 'invite_group', name: named };
+  if (!same || !groups.length) return command;
+  const before = (state.talk || []).filter((t) => at - t.at < 3600000).reverse()
+    .map((t) => groups.find((g) => wordsIn(g).length && wordsIn(g).every((w) => wordsIn(t.q).includes(w)))).find(Boolean);
+  return { type: 'invite_group', name: before || '' };
+}
+
 // The next few books they can borrow. Numbers carry on from page to page, and every book
 // shown stays on offer, so "3" still works after "more".
 async function browse(user, scope, deps, state, { shown = [] } = {}) {
@@ -190,14 +218,14 @@ const groupReady = (lang, name) => say(lang, 'Forward this next message to the g
 
 async function inviteFriends(user, deps, state, reset = false) {
   const { lang } = user;
-  const { message, left } = await deps.friendInvite(user, { reset });
+  const [{ message, left }, { groups }] = await Promise.all([deps.friendInvite(user, { reset }), deps.people(user)]);
   return forward(state, [
     reset ? say(lang, 'Your old link no longer works.') : '',
     say(lang, 'Forward this next message to your friends. When someone near you presses send, you two are connected.'),
     typeof left !== 'number' ? '' : left
       ? sayN(lang, left, 'You have {count} invite left.', 'You have {count} invites left.')
       : say(lang, "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist."),
-    groupHint(lang),
+    groups.length ? say(lang, 'For a group you\'re in, text "invite to" and its name.') : groupHint(lang),
   ].filter(Boolean).join('\n\n'), message);
 }
 

@@ -59,7 +59,7 @@ import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, isSpot,
 import { answerKnow, handleKnowButton, knowButton, readKnow } from './know.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
 import { SITE_GREETINGS } from '../../src/lib/dewey.js';
-import { readCommand, handleCommand, inviteNudge, waitlistReply } from './invite.js';
+import { readCommand, readGroupInvite, handleCommand, inviteNudge, waitlistReply } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
 import { handleStickerPhoto, handleStreet, readSticker, readStreet, waitingStreet } from './street.js';
 import { KNOWS_NOBODY, answerCity, changePublic, listGroups, offerCity, readCity } from './publicGroups.js';
@@ -939,7 +939,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // What Dewey asked last ("Mark Dune as lent to Dana?"). Anything but an answer drops it.
   const task = state.task;
   state.task = null;
-  const command0 = readCommand(said, state);
+  const command0 = images.length || payload || state.naming_group ? readCommand(said, state) : await readGroupInvite(written, readCommand(said, state), state, who, deps, now(deps));
   // "That's wrong" (feedback.js). About unsure books it's an answer, read further down.
   const complaint = !images.length && !state.pending?.length && complains(said);
   const expecting = state.feedback; // he asked what they expected
@@ -994,7 +994,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     || (asksAbout && /[?？؟]\s*$/.test(written)))) state.naming_group = false;
 
   // Joining by invite link, browsing, inviting and groups (invite.js).
-  let command = !images.length && !deposit && !onTask && !onReading && deps.joinByCode ? readCommand(said, state) : null;
+  let command = !images.length && !deposit && !onTask && !onReading && deps.joinByCode ? (command0?.type === 'start_group' ? readCommand(said, state) : command0) : null;
   let doing = null; // () => what they asked for in their own words
   // A location nobody asked for is the quickest way to ask for the nearest street bookcase.
   if (location && areaSaid && !areaAsk && deps.street) doing = () => handleStreet(user, location, deps, state, now(deps));

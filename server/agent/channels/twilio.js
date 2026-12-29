@@ -71,6 +71,16 @@ export async function sendMessage({ to, from, body, mediaUrl, contentSid, conten
   return msg;
 }
 
+// Twilio can deliver two messages sent together in the wrong order, and "Forward this next message"
+// then comes after it. So wait until the first is on its way, but never long.
+export async function whenSent(sid, { check = fetchMessage, tries = 12, pause = 400 } = {}) {
+  for (let i = 0; i < tries; i++) {
+    await new Promise((done) => { setTimeout(done, pause); });
+    const m = await check(sid).catch((e) => { console.error('agent twilio order', e.message); return null; });
+    if (!m || !['accepted', 'queued', 'sending'].includes(m.status)) return;
+  }
+}
+
 // Shows "typing…" in WhatsApp for up to 25 seconds, or until the answer arrives.
 // https://www.twilio.com/docs/whatsapp/api/typing-indicators-resource (beta, so it may fail)
 export async function sendTyping(messageId) {

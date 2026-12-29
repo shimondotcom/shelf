@@ -99,6 +99,7 @@ export const AR = {
   'Nobody has added books yet, so you can be the first.': 'لم يضف أحد كتبًا بعد، فيمكنك أن تكون الأول.',
   '📚 {count} book you can borrow:': '📚 كتاب واحد يمكنك استعارته:',
   '📚 {count} books you can borrow:': '📚 كتب يمكنك استعارتها (العدد {count}):',
+  'For a group you\'re in, text "invite to" and its name.': `لمجموعة أنت فيها، اكتب "دعوة إلى" واسمها.`,
   'For a whole group chat, text me "start a group for" and its name.': 'لمجموعة محادثة كاملة، اكتب لي "إنشاء مجموعة" واسمها.',
   'Forward this next message to the group chat. Anyone who taps it joins {name} right away, and can see what everyone has to lend.': 'أعد توجيه الرسالة التالية إلى مجموعة المحادثة. كل من يضغط عليها ينضم إلى {name} فورًا ويرى ما لدى الجميع للإعارة.',
   'Your old link no longer works.': 'رابطك القديم لم يعد يعمل.',

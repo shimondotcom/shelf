@@ -99,6 +99,7 @@ export const HI = {
   'Nobody has added books yet, so you can be the first.': 'अभी किसी ने किताबें नहीं जोड़ी हैं, शुरुआत आप कर सकते हैं।',
   '📚 {count} book you can borrow:': '📚 {count} किताब जो आप उधार ले सकते हैं:',
   '📚 {count} books you can borrow:': '📚 {count} किताबें जो आप उधार ले सकते हैं:',
+  'For a group you\'re in, text "invite to" and its name.': `जिस समूह में आप पहले से हैं, उसके लिए "बुलाएँ" और उसका नाम लिखें।`,
   'For a whole group chat, text me "start a group for" and its name.': 'पूरे ग्रुप चैट के लिए मुझे "समूह बनाएँ" और उसका नाम लिखें।',
   'Forward this next message to the group chat. Anyone who taps it joins {name} right away, and can see what everyone has to lend.': 'अगला संदेश ग्रुप चैट में भेजें। जो भी उस पर टैप करेगा, तुरंत {name} में जुड़ जाएगा और देख सकेगा कि सबके पास देने के लिए क्या है।',
   'Your old link no longer works.': 'आपका पुराना लिंक अब काम नहीं करता।',

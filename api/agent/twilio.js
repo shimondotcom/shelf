@@ -13,7 +13,7 @@ import { say, chooseLang, detectLang } from '../../server/agent/lang.js';
 import { sendTemplate } from '../../server/shared/whatsappAlerts.js';
 import { movedReply } from '../../server/agent/moved.js';
 import { takeTurn } from '../../server/agent/turns.js';
-import { validSignature, parseInbound, downloadMedia, quotedMessage, sendMessage, sendTyping, twiml } from '../../server/agent/channels/twilio.js';
+import { validSignature, parseInbound, downloadMedia, quotedMessage, sendMessage, sendTyping, twiml, whenSent } from '../../server/agent/channels/twilio.js';
 
 // A photo of a whole shelf takes the longest, and several can come at once (turns.js).
 export const maxDuration = 300;
@@ -63,14 +63,17 @@ async function respond(inbound, user, isNew) {
     await waiting; // keeps "reading…" ahead of the answer
     if (joined) return; // the message after this one answers both
     const notice = contact && !underage && !waitlisted && await firstNotice(contact, user).catch((e) => { console.error('agent notice', e.message); return null; });
+    let before = null;
     for (const r of withNotice(replies, notice)) {
+      if (before) await whenSent(before);
+      before = null;
       // With buttons: a template, or just its words when that fails.
       if (r.template && contact) {
         const sent = await sendTemplate({ ...contact, lang: r.template.lang }, r.template.kind, r.template.values).catch((e) => { console.error('agent buttons', r.template.kind, e.message); return null; });
         if (sent) continue;
       }
       const msg = typeof r === 'string' ? { body: r } : { body: r.text, mediaUrl: r.image };
-      await sendMessage({ to: inbound.from, from: inbound.to, ...msg });
+      before = (await sendMessage({ to: inbound.from, from: inbound.to, ...msg })).sid;
     }
   } catch (e) {
     clearTimeout(slow);
