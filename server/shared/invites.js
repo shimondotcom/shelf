@@ -272,8 +272,28 @@ async function joinByCode(entities, user, code, { askArea = false } = {}) {
 }
 async function leaveGroup(entities, membership) {
   if (membership.role === "admin" && await adminCount({ asServiceRole: { entities } }, membership.group_id) <= 1) return false;
-  await entities.GroupMembership.update(membership.id, { status: "left", role: "member" });
+  await entities.GroupMembership.update(membership.id, { status: "left", role: "member", left_at: (/* @__PURE__ */ new Date()).toISOString() });
   return true;
+}
+async function leftLately(entities, user, within, now = Date.now()) {
+  const rows = await entities.GroupMembership.filter({ user_email: normEmail(user.email) });
+  const when = (m) => new Date(m.left_at || m.updated_date || 0).getTime();
+  const [membership] = rows.filter((m) => m.status === "left" && now - when(m) < within).sort((a, b) => when(b) - when(a));
+  if (!membership) return null;
+  const at = when(membership);
+  return { membership, at, joinedSince: rows.some((m) => m.status === "active" && new Date(m.joined_at || 0).getTime() > at) };
+}
+async function bringBack(entities, user, membership) {
+  const group = await entities.LendingGroup.get(membership.group_id).catch(() => null);
+  if (!group || membership.status !== "left") return null;
+  await upsertActiveMember({ asServiceRole: { entities } }, {
+    group,
+    email: user.email,
+    name: membership.user_name || publicName(user.full_name, "A member"),
+    joinMethod: membership.join_method,
+    invitedBy: membership.invited_by_email || null
+  });
+  return group.name;
 }
 async function availableBooks(entities, user, scope = {}, { genres = false } = {}) {
   const found = /* @__PURE__ */ new Map();
@@ -332,6 +352,7 @@ async function availableBooks(entities, user, scope = {}, { genres = false } = {
 export {
   JOIN_WORDS,
   availableBooks,
+  bringBack,
   canShareGroup,
   connectionsOf,
   friendInvite,
@@ -344,6 +365,7 @@ export {
   joinPage,
   joinText,
   leaveGroup,
+  leftLately,
   newCode,
   readJoinCode
 };

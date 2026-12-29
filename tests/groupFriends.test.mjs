@@ -134,7 +134,9 @@ test('members leave by themselves, on the website or with the button, but never 
   const [noa, dana, omer] = tables.users;
   const { id } = memberOf(PHONE);
   assert.match((await tap(dana, `group:leave:${id}`))[0], /can't find/);
-  assert.match((await tap(omer, `group:leave:${id}`))[0], /You've left Book Club/);
+  assert.match((await tap(omer, `group:leave:${id}`))[0], /^Leave Book Club\?.*Reply yes or no\.$/);
+  assert.equal(memberOf(PHONE).status, 'active');
+  assert.match((await write('u3', 'yes'))[0], /You've left Book Club\. If that was a mistake/);
   assert.equal(memberOf(PHONE).status, 'left');
   assert.match((await tap(omer, `group:leave:${id}`))[0], /already been taken care of/);
 
@@ -220,4 +222,52 @@ test('the QR code page gets the group\'s link, name and photo, for members too, 
   assert.notEqual((await as(NOA, 'getInviteLink')).url, url);
   await as(NOA, 'updateLendingGroup', { join_link_active: false });
   await assert.rejects(as(NOA, 'getInviteLink'), { status: 409 });
+});
+
+// What they write, with their account as it is now.
+const write = (id, text, lang = 'en') => handleAlertReply({ user: fresh(id), contact: { lang }, text }, { entities: createEntities(admin) });
+const fresh = (id) => { const { extra, ...u } = tables.users.find((x) => x.id === id); return { ...extra, ...u }; };
+
+test('a tap by accident: only a yes to his question leaves, and only as the next message', async () => {
+  await as(NOA, 'inviteToGroup', { connection_id: 'c2' });
+  const { id } = memberOf(PHONE);
+  const ask = () => tap(fresh('u3'), `group:leave:${id}`);
+  await ask();
+  assert.match((await write('u3', 'no'))[0], /still in Book Club/);
+  assert.equal(await write('u3', 'yes'), null);
+  await ask();
+  assert.equal(await write('u3', 'who has Dune?'), null);
+  assert.equal(await write('u3', 'yes'), null);
+  assert.equal(memberOf(PHONE).status, 'active');
+  await ask();
+  assert.match((await write('u3', 'sí', 'es'))[0], /deshacer/);
+  assert.equal(memberOf(PHONE).status, 'left');
+  assert.match((await write('u3', 'deshacer', 'es'))[0], /Estás de nuevo en Book Club/);
+  assert.equal(memberOf(PHONE).status, 'active');
+});
+
+test('whoever left by mistake says so and is back in, but nobody an admin removed', async () => {
+  const ago = (h) => new Date(Date.now() - h * 3600000).toISOString();
+  wasMember(PHONE);
+  const row = memberOf(PHONE);
+  const leave = (h) => Object.assign(row, { status: 'left', extra: { ...row.extra, left_at: ago(h) } });
+  for (const said of ["I didn’t mean to leave it", 'Restore my access', 'restore account access', 'I left by mistake', 'please add me back', 'rejoin', 'לא התכוונתי לצאת', 'יצאתי בטעות']) {
+    leave(20);
+    assert.match((await write('u3', said))?.[0] || said, /back in Book Club/);
+    assert.equal(row.status, 'active');
+  }
+  // "Undo" can be about anything, so only right after, and when nothing came after it.
+  leave(20);
+  assert.equal(await write('u3', 'undo'), null);
+  leave(0.1);
+  tables.users[2].extra = { agent_state: { last_added: { at: Date.now(), books: [] } } };
+  assert.equal(await write('u3', 'undo'), null);
+  tables.users[2].extra = {};
+  assert.match((await write('u3', 'Oops, that was a mistake'))[0], /back in Book Club/);
+  leave(24 * 8);
+  assert.equal(await write('u3', 'I didn’t mean to leave it'), null);
+  leave(1);
+  row.status = 'removed';
+  assert.equal(await write('u3', 'I didn’t mean to leave it'), null);
+  assert.equal(row.status, 'removed');
 });

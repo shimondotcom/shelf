@@ -724,4 +724,9 @@ export const ZH = {
   "✓ I'm telling the members, and in 3 days {name} opens to anyone around {city}.": "✓ 我正在通知成员，3 天后 {name} 会向 {city} 一带的所有人开放。",
   "✓ {name} is public. I'll offer it to people around {city} who are looking for readers.": "✓ {name} 已公开。我会把它推荐给 {city} 一带想找读者的人。",
   "It's private: only people you invite can join. To open it to anyone nearby, text \"make it public\".": "它是私密的：只有你邀请的人才能加入。想向附近的人开放，请发“设为公开”。",
+  "Leave {name}? You and its members would no longer see each other's books there.": "要退出 {name} 吗？退出后，你和群组成员将不能再在那里看到彼此的书。",
+  "OK, you're still in {name}.": "好的，你仍在 {name} 中。",
+  "If that was a mistake, text \"undo\" and you're back in.": "如果弄错了，回复“撤销”即可重新加入。",
+  "✓ You're back in {name}.": "✓ 你已回到 {name}。",
+  "I can't find a group you left this week. Ask someone in it for its invitation, and you're back in.": "我没找到你这周退出的群组。向群组里的人要一份邀请，就能重新加入。",
 };

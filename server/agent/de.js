@@ -724,4 +724,9 @@ export const DE = {
   "✓ I'm telling the members, and in 3 days {name} opens to anyone around {city}.": "✓ Ich sage den Mitgliedern Bescheid, und in 3 Tagen öffnet {name} für alle rund um {city}.",
   "✓ {name} is public. I'll offer it to people around {city} who are looking for readers.": "✓ {name} ist öffentlich. Ich biete sie Leuten rund um {city} an, die andere Leser suchen.",
   "It's private: only people you invite can join. To open it to anyone nearby, text \"make it public\".": "Sie ist privat: Nur wer von dir eingeladen wird, kann mitmachen. Um sie für alle in der Nähe zu öffnen, schreib „mach sie öffentlich“.",
+  "Leave {name}? You and its members would no longer see each other's books there.": "{name} verlassen? Du und die Mitglieder würdet dort eure Bücher gegenseitig nicht mehr sehen.",
+  "OK, you're still in {name}.": "Okay, du bist weiterhin in {name}.",
+  "If that was a mistake, text \"undo\" and you're back in.": "War das ein Versehen? Schreib „rückgängig“, und du bist wieder dabei.",
+  "✓ You're back in {name}.": "✓ Du bist wieder in {name}.",
+  "I can't find a group you left this week. Ask someone in it for its invitation, and you're back in.": "Ich finde keine Gruppe, die du diese Woche verlassen hast. Bitte jemanden aus der Gruppe um die Einladung, dann bist du wieder dabei.",
 };

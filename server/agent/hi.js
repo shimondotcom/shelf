@@ -724,4 +724,9 @@ export const HI = {
   "✓ I'm telling the members, and in 3 days {name} opens to anyone around {city}.": "✓ मैं सदस्यों को बता रहा हूँ, और 3 दिन में {name} {city} के आसपास के सभी लोगों के लिए खुल जाएगा।",
   "✓ {name} is public. I'll offer it to people around {city} who are looking for readers.": "✓ {name} सार्वजनिक है। मैं इसे {city} के आसपास पाठक ढूँढ रहे लोगों को बताऊँगा।",
   "It's private: only people you invite can join. To open it to anyone nearby, text \"make it public\".": "यह निजी है: सिर्फ़ वही जुड़ सकते हैं जिन्हें आप बुलाएँ। आसपास के सभी लोगों के लिए खोलने को \"इसे सार्वजनिक करें\" लिखें।",
+  "Leave {name}? You and its members would no longer see each other's books there.": "{name} छोड़ें? इसके बाद आप और इसके सदस्य वहाँ एक-दूसरे की किताबें नहीं देख पाएँगे।",
+  "OK, you're still in {name}.": "ठीक है, आप अब भी {name} में हैं।",
+  "If that was a mistake, text \"undo\" and you're back in.": "गलती से हुआ हो तो \"वापस लें\" लिखें और आप फिर से समूह में होंगे।",
+  "✓ You're back in {name}.": "✓ आप फिर से {name} में हैं।",
+  "I can't find a group you left this week. Ask someone in it for its invitation, and you're back in.": "मुझे ऐसा कोई समूह नहीं मिला जिसे आपने इस हफ़्ते छोड़ा हो। समूह के किसी सदस्य से निमंत्रण माँगें और आप फिर से उसमें होंगे।",
 };

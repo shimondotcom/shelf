@@ -1,5 +1,6 @@
 // Real implementations of what invite.js needs, on the logic the website shares.
 import { groupNamed } from './about.js';
+import { rejoin } from './leaveGroup.js';
 import { invokeFunction } from '../client.js';
 import { normEmail } from '../shared/groups.js';
 import * as invites from '../shared/invites.js';
@@ -102,6 +103,8 @@ export function inviteDeps(db) {
       const left = hits.length === 1 ? await invites.leaveGroup(db, hits[0]) : false;
       return { names: hits.map((m) => m.name), left };
     },
+
+    rejoin: (user) => rejoin(db, user),
 
     async people(user) {
       const [f, g] = await Promise.all([friends(user), memberships(user)]);

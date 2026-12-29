@@ -17,8 +17,8 @@ import { CURRENCIES, currencyFor, depositsEnabled, howKnown, money } from '../sh
 import { runsShelf } from '../shared/household.js';
 import { handleShelfButton, shelfButton } from './shareShelf.js';
 import { signInLink } from './identity.js';
-import { availableBooks, leaveGroup } from '../shared/invites.js';
-import { hasLeft, onlyAdmin } from './invite.js';
+import { availableBooks } from '../shared/invites.js';
+import { askToLeave, readLeaving } from './leaveGroup.js';
 import { askForBooks, booksToBorrow } from './groupBooks.js';
 import { publicName } from '../shared/groups.js';
 
@@ -137,12 +137,12 @@ export async function handleGroupButton({ user, contact }, { action, invitationI
   return [own.length ? joined : `${joined}\n\n${askForBooks(contact.lang, books.length)}`];
 }
 
-// A friend added them to a group, and they'd rather not be in it.
+// They'd rather not be in a group. A tap can be an accident, so he asks first (leaveGroup.js).
 async function handleLeaveButton({ user, contact }, id, { entities }) {
   const membership = await entities.GroupMembership.get(id).catch(() => null);
   if (!membership || membership.user_email !== user.email.toLowerCase()) return [say(contact.lang, 'I can\'t find that request anymore.')];
   if (membership.status !== 'active') return [say(contact.lang, 'That\'s already been taken care of.')];
-  return [await leaveGroup(entities, membership) ? hasLeft(contact.lang, membership.group_name) : onlyAdmin(contact.lang, membership.group_name)];
+  return [await askToLeave({ user, contact }, membership, entities)];
 }
 
 // "Ask to borrow" on a book they asked Dewey to look out for (sendWishAlerts).
@@ -291,6 +291,9 @@ async function changeAlerts({ user, contact }, command, entities) {
 // Handles STOP, START, the choice of channel and taps on alert buttons. Returns the texts to send back, or
 // null when the message is for the usual conversation.
 export async function handleAlertReply({ user, contact, text, payload }, { entities = db, invoke = invokeFunction, send = sendTemplate, link = signInLink, storage = admin.storage } = {}) {
+  const leftOrBack = await readLeaving({ user, contact, text, payload }, entities);
+  if (leftOrBack) return [leftOrBack];
+
   const command = alertCommand(text);
   if (command) return [(await changeAlerts({ user, contact }, command, entities)).filter(Boolean).join(' ')];
 
