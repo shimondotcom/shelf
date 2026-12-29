@@ -1,9 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import { LogoMark } from "@/components/brand/Logo";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { BookOpen, User, ShieldCheck, Bell, MapPin, Home, Building, Plane, School } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { BookOpen, MapPin, Home, Building, Plane, School } from "lucide-react";
 import { api } from "@/api/client";
-import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import SiteFooter from "../components/SiteFooter";
 import MyShelf from "../components/MyShelf";
@@ -12,7 +10,8 @@ import AddBookModal from "../components/AddBookModal";
 import ShelfScanModal from "../components/ShelfScanModal";
 import LibrarySetupModal from "../components/LibrarySetupModal";
 import CheckoutModal from "../components/CheckoutModal";
-import BookcasesLink from "../components/BookcasesLink";
+import BrowseHeader from "../components/BrowseHeader";
+import PhoneHeader from "../components/PhoneHeader";
 import FriendsFeed from "../components/FriendsFeed";
 import LentBooksList from "../components/LentBooksList";
 import BorrowRequestsList from "../components/BorrowRequestsList";
@@ -20,7 +19,6 @@ import BorrowedBooksList from "../components/BorrowedBooksList";
 import BooksOnTheWay from "../components/BooksOnTheWay";
 import PastLoans from "../components/PastLoans";
 import EmptyNote from "../components/EmptyNote";
-import NotificationsPopover from "../components/NotificationsPopover";
 import ShelfTour from "../components/ShelfTour";
 import PullToRefresh from "../components/PullToRefresh";
 import WhatsAppBanner from "@/components/WhatsAppBanner";
@@ -29,13 +27,12 @@ import { ShelfInvitation, useSharing } from "../components/SharedShelf";
 import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
 import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
-import { bellCount, countLate, loadNavBadges, loadRequests, useNavBadges } from "@/lib/navBadges";
+import { countLate, loadNavBadges, loadRequests } from "@/lib/navBadges";
 import { useOnReturn } from "@/hooks/useOnReturn";
 import { warmDashboard, warmShelf } from "@/lib/preload";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { isReadByMe, mayShow, shelfEmails, shelfSections } from "@/lib/sharedShelf";
 import { dashboardTab } from "@/lib/navigation";
-import { HeaderDewey } from "@/components/TextDeweyLink";
 import { t } from "@/i18n";
 
 const categoryIcons = {
@@ -63,7 +60,6 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const { search } = useLocation();
   const activeTab = dashboardTab(search);
-  const badges = useNavBadges();
 
   const [libraries, setLibraries] = useRemembered("libraries", []);
   const [libraryBooks, setLibraryBooks] = useRemembered("library-books", {});
@@ -265,42 +261,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Nav */}
-      <nav className="md:hidden border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <LogoMark className="w-7 h-7" />
-            <span className="font-fraunces text-xl font-semibold text-foreground">Shelf</span>
-          </Link>
-          <HeaderDewey />
-          <div className="flex items-center gap-2">
-            {currentUser?.role === "admin" && (
-              <Link to="/admin">
-                <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{t("Admin")}</span>
-                </Button>
-              </Link>
-            )}
-            <NotificationsPopover align="end">
-              <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground relative" aria-label={t("Notifications")}>
-                <Bell className="w-4 h-4" />
-                {bellCount(badges) > 0 && (
-                  <span className="absolute -top-1 -end-1 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-medium rounded-full flex items-center justify-center">
-                    {bellCount(badges) > 9 ? "9+" : bellCount(badges)}
-                  </span>
-                )}
-              </Button>
-            </NotificationsPopover>
-            <Link to="/profile">
-              <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
-                <User className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{currentUser?.full_name?.split(" ")[0] || t("Profile")}</span>
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </nav>
+      <PhoneHeader />
 
       <PullToRefresh onRefresh={handleRefresh}>
       <div className="max-w-[1400px] mx-auto px-4 lg:px-8 py-6">
@@ -371,8 +332,7 @@ export default function Dashboard() {
         {/* Browse tab */}
         {activeTab === "browse" && (
           <div>
-            <h2 className="font-fraunces text-xl md:text-2xl font-medium mb-2 md:mb-4">{t("Books shared with me")}</h2>
-            <BookcasesLink />
+            <BrowseHeader side="books" className="mb-3 md:mb-4" title={<h1 className="font-fraunces text-xl md:text-2xl font-medium">{t("Books shared with me")}</h1>} />
             <FriendsFeed />
           </div>
         )}

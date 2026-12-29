@@ -16,10 +16,12 @@ export default function AppShell({ children }) {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const showsSidebar = useShowsSidebar();
+  // Opening one bookcase after another stays on the same page.
+  const page = pathname.replace(/^(\/bookcases)\/.*/, "$1");
 
   useEffect(() => {
     if (showsSidebar && user?.email) loadNavBadges(user);
-  }, [showsSidebar, user?.email, user?.shelf_partner, pathname]);
+  }, [showsSidebar, user?.email, user?.shelf_partner, page]);
 
   useEffect(() => {
     if (showsSidebar && user?.email) loadWhatsAppLink();

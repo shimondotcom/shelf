@@ -2,11 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Clock, ExternalLink, LocateFixed, Navigation, Search, X } from "lucide-react";
 import { api } from "@/api/client";
+import BrowseHeader from "@/components/BrowseHeader";
+import PhoneHeader from "@/components/PhoneHeader";
 import BookcaseMap, { hasMap } from "@/components/BookcaseMap";
 import LandingHeader from "@/components/landing/LandingHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { bookcaseName, bookcasePlace, directionsUrl, searchBookcases, sortBookcases } from "@/lib/bookcases";
+import { useShowsSidebar } from "@/lib/navigation";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { cn } from "@/lib/utils";
 import { lang, locale, rich, t } from "@/i18n";
@@ -70,6 +73,8 @@ function Row({ bookcase, open, onToggle }) {
 // have this address printed on them, and stickers in books open /bookcases/<id>.
 export default function Bookcases() {
   const { id } = useParams();
+  // Signed in, it's the other side of Browse, with the app's menu around it.
+  const inApp = useShowsSidebar();
   const navigate = useNavigate();
   const [all, setAll] = useRemembered("bookcases", []);
   const [state, setState] = useState(() => (isRemembered("bookcases") ? "ready" : "loading"));
@@ -130,30 +135,40 @@ export default function Bookcases() {
     if (el.scrollHeight - el.scrollTop - el.clientHeight < 600 && limit < shown.length) setLimit((n) => n + STEP);
   };
 
+  const showMap = mapWorks && state === "ready" && all.length > 0;
+  const searchBox = (
+    <div className="space-y-2">
+      <div className="flex gap-2">
+        <div className="relative flex-1 min-w-0">
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+          <Input value={query} onChange={(e) => search(e.target.value)} placeholder={t("City or street")} aria-label={t("City or street")} className="ps-9 pe-9" />
+          {query && <button type="button" onClick={() => search("")} aria-label={t("Clear search")} className="absolute end-0 top-0 h-full px-3 text-muted-foreground"><X className="w-4 h-4" /></button>}
+        </div>
+        <Button variant="outline" className="gap-2 shrink-0 h-auto" onClick={findMe} disabled={locating}>
+          <LocateFixed className={cn("w-4 h-4", locating && "animate-pulse")} />{t("Near me")}
+        </Button>
+      </div>
+      {noLocation && <p role="status" className="text-sm text-muted-foreground">{t("We couldn't get your location. Search for your city or street instead.")}</p>}
+    </div>
+  );
+  const about = <p className="text-sm text-muted-foreground">{t("Take a book, leave a book. Free for everyone.")}</p>;
+
   return (
-    <div className="h-[100svh] bg-background flex flex-col">
-      <LandingHeader />
-      <main className="flex-1 min-h-0 flex flex-col md:flex-row-reverse border-t border-border">
-        {mapWorks && state === "ready" && all.length > 0 && (
-          <BookcaseMap shown={shown} picked={picked} me={me} onPick={pick} onFail={() => setMapWorks(false)} className="h-[42%] shrink-0 md:h-auto md:shrink md:flex-1" />
+    <div className={cn("bg-background flex flex-col", inApp ? "h-[calc(100svh-64px-env(safe-area-inset-bottom)-env(safe-area-inset-top))] md:h-[calc(100svh-48px)]" : "h-[100svh]")}>
+      {inApp ? <PhoneHeader /> : <LandingHeader wide />}
+      {inApp && (
+        <BrowseHeader side="shelves" className="w-full max-w-[1400px] mx-auto px-4 lg:px-8 pt-3 md:pt-6 pb-3 md:pb-4"
+          title={<div className="hidden md:block"><h1 className="font-fraunces text-2xl font-medium">{t("Street bookcases")}</h1>{about}</div>} />
+      )}
+      <div className={cn("flex-1 min-h-0 flex flex-col", inApp && "w-full max-w-[1400px] mx-auto md:px-4 lg:px-8 md:pb-6")}>
+      <main className={cn("flex-1 min-h-0 flex flex-col border-t border-border", showMap && "md:flex-row-reverse", inApp && "md:border md:rounded-2xl md:overflow-hidden md:bg-card")}>
+        {showMap && (
+          <BookcaseMap shown={shown} picked={picked} me={me} onPick={pick} onFail={() => setMapWorks(false)} className="h-[45%] shrink-0 md:h-auto md:shrink md:flex-1" />
         )}
-        <section className={cn("flex-1 min-h-0 flex flex-col", mapWorks ? "md:flex-none md:w-[400px] md:border-e border-border" : "w-full max-w-2xl mx-auto")}>
-          <div className="p-4 border-b border-border space-y-3">
-            <div>
-              <h1 className="text-2xl font-semibold">{t("Street bookcases")}</h1>
-              <p className="mt-1 text-sm text-muted-foreground">{t("Take a book, leave a book. Free for everyone, all over Israel.")}</p>
-            </div>
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-                <Input value={query} onChange={(e) => search(e.target.value)} placeholder={t("City or street")} aria-label={t("City or street")} className="ps-9 pe-9" />
-                {query && <button type="button" onClick={() => search("")} aria-label={t("Clear search")} className="absolute end-0 top-0 h-full px-3 text-muted-foreground"><X className="w-4 h-4" /></button>}
-              </div>
-              <Button variant="outline" className="gap-2 shrink-0 h-auto" onClick={findMe} disabled={locating}>
-                <LocateFixed className={cn("w-4 h-4", locating && "animate-pulse")} />{t("Near me")}
-              </Button>
-            </div>
-            {noLocation && <p role="status" className="text-sm text-muted-foreground">{t("We couldn't get your location. Search for your city or street instead.")}</p>}
+        <section className={cn("flex-1 min-h-0 flex flex-col", showMap ? "md:flex-none md:w-[340px] lg:w-[380px] md:border-e border-border" : "w-full max-w-2xl mx-auto")}>
+          <div className="px-4 py-3 md:p-4 border-b border-border space-y-3">
+            {!inApp && <div><h1 className="text-xl md:text-2xl font-semibold">{t("Street bookcases")}</h1>{about}</div>}
+            {searchBox}
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto" onScroll={onScroll}>
@@ -171,7 +186,7 @@ export default function Bookcases() {
                   {listed.map((b) => <Row key={b.id} bookcase={b} open={b.id === picked?.id} onToggle={() => pick(b.id === picked?.id ? null : b.id)} />)}
                 </ul>
                 <div className="p-4 space-y-3 text-sm text-muted-foreground safe-bottom">
-                  <p>{rich("Have books at home too? <0>Lend them to friends with Shelf</0>.", {}, [<Link to="/" className="text-primary font-medium hover:underline" />])}</p>
+                  {!inApp && <p>{rich("Have books at home too? <0>Lend them to friends with Shelf</0>.", {}, [<Link to="/" className="text-primary font-medium hover:underline" />])}</p>}
                   <p className="text-xs">
                     {rich("Part of the list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit. Is one missing or gone? <1>Tell them here</1>.", {}, [
                       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline" />,
@@ -184,6 +199,7 @@ export default function Bookcases() {
           </div>
         </section>
       </main>
+      </div>
     </div>
   );
 }
