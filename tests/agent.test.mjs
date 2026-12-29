@@ -552,3 +552,24 @@ test('"which book couldn\'t you read?" is about the last photo', async () => {
   at = new Date('2026-12-22T12:00:00Z'); // too long ago to mean that photo
   assert.equal(await ask("which book can't you identify"), 'Which photo?');
 });
+
+test('volumes of a set are books of their own', async () => {
+  const shelf = [{ title: 'Tales of the Sea: For Children', author: 'Omer Levi' }, { title: 'Saving Apollo 13', author: 'Ana Katz' }, { title: 'Winter', author: 'Dana Bar' }];
+  for (const title of ['Tales of the Sea 2', 'Tales of the Sea, Vol. III', 'Tales of the Sea: For Children', 'Tales of the Sea Volume 1', 'Saving Apollo 13 The Untold Story', 'Winter: Book Two of the Seasons']) {
+    const mine = !/ 2$|III/.test(title);
+    assert.equal(isOnShelf({ title, author: '' }, shelf), mine, title);
+  }
+  const found = { found: true, title: 'Tales of the Sea: For Children', author: 'Omer Levi', matches: [{ title: 'Tales of the Sea 3', author: 'Omer Levi' }] };
+  assert.equal(pickMatch({ title: 'Tales of the Sea 2', author: 'Omer Levi' }, found), null);
+  assert.equal(pickMatch({ title: 'Tales of the Sea 3', author: 'Omer Levi' }, found).title, 'Tales of the Sea 3');
+  // The photo of volume 2, with volume 1 on the shelf.
+  let added = [];
+  const deps = {
+    identify: async () => ({ books: [{ title: 'Tales of the Sea 2', author: 'Omer Levi', confidence: 'high' }], unreadable_count: 0 }),
+    lookup: async () => [found], existingBooks: async () => shelf, loadState: async () => ({ lang: 'en', updated_at: new Date().toISOString() }), saveState: async () => {},
+    addBooks: async (_u, books) => { added = books; return { added: books, failed: [] }; },
+  };
+  const { replies } = await handleMessage({ user: { id: 'u', email: 'noa@example.com' }, text: '', images: [{ data: 'x' }] }, deps);
+  assert.match(replies[0].text || replies[0], /✓ Added Tales of the Sea 2/);
+  assert.equal(added[0].title, 'Tales of the Sea 2');
+});
