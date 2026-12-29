@@ -367,7 +367,13 @@ const messages = {
   "The book you wanted turned up": "\u4F60\u60F3\u8981\u7684\u4E66\u51FA\u73B0\u4E86",
   "You asked Dewey to look out for this book, and someone just left a copy at a street bookcase. It's free, but someone else may get there first.": "\u4F60\u8BF7 Dewey \u7559\u610F\u8FD9\u672C\u4E66\uFF0C\u521A\u521A\u6709\u4EBA\u5728\u4E00\u4E2A\u8857\u5934\u4E66\u67B6\u653E\u4E86\u4E00\u672C\u3002\u5B83\u662F\u514D\u8D39\u7684\uFF0C\u4F46\u522B\u4EBA\u53EF\u80FD\u4F1A\u5148\u5230\u3002",
   "Where it is: {place}": "\u4F4D\u7F6E\uFF1A{place}",
-  "Show it on the map": "\u5728\u5730\u56FE\u4E0A\u67E5\u770B"
+  "Show it on the map": "\u5728\u5730\u56FE\u4E0A\u67E5\u770B",
+  "Did you give this book away?": "\u8FD9\u672C\u4E66\u662F\u4F60\u9001\u51FA\u53BB\u7684\u5417\uFF1F",
+  "Someone found your book": "\u6709\u4EBA\u6361\u5230\u4E86\u4F60\u7684\u4E66",
+  "Answer": "\u56DE\u7B54",
+  "Read the message": "\u67E5\u770B\u7559\u8A00",
+  "Someone scanned the sticker in this book and says it was on a public bookshelf. If you gave it away, say so and it becomes a free book. If you didn't, whoever has it will see that you want it back.": "\u6709\u4EBA\u626B\u4E86\u8FD9\u672C\u4E66\u91CC\u7684\u8D34\u7EB8\uFF0C\u8BF4\u5B83\u5728\u8857\u5934\u4E66\u67B6\u4E0A\u3002\u5982\u679C\u662F\u4F60\u9001\u51FA\u53BB\u7684\uFF0C\u544A\u8BC9\u6211\u4EEC\uFF0C\u5B83\u5C31\u4F1A\u6210\u4E3A\u4E00\u672C\u514D\u8D39\u7684\u4E66\u3002\u5982\u679C\u4E0D\u662F\uFF0C\u62FF\u7740\u4E66\u7684\u4EBA\u4F1A\u770B\u5230\u4F60\u60F3\u8981\u56DE\u5B83\u3002",
+  "Someone scanned the sticker in this book and left you a message. They can't see your phone number or email.": "\u6709\u4EBA\u626B\u4E86\u8FD9\u672C\u4E66\u91CC\u7684\u8D34\u7EB8\uFF0C\u7ED9\u4F60\u7559\u4E86\u8A00\u3002\u5BF9\u65B9\u770B\u4E0D\u5230\u4F60\u7684\u7535\u8BDD\u6216\u90AE\u7BB1\u3002"
 };
 export {
   messages

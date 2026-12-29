@@ -400,4 +400,10 @@ export const messages = {
   "You asked Dewey to look out for this book, and someone just left a copy at a street bookcase. It's free, but someone else may get there first.": "ביקשתם מדיואי לחפש את הספר הזה, ומישהו השאיר עותק בספריית רחוב. הוא בחינם, אבל ייתכן שמישהו אחר יגיע לפניכם.",
   "Where it is: {place}": "איפה הוא: {place}",
   "Show it on the map": "להציג במפה",
+  "Did you give this book away?": "מסרתם את הספר הזה?",
+  "Someone found your book": "מישהו מצא את הספר שלכם",
+  "Answer": "לתשובה",
+  "Read the message": "לקריאת ההודעה",
+  "Someone scanned the sticker in this book and says it was on a public bookshelf. If you gave it away, say so and it becomes a free book. If you didn't, whoever has it will see that you want it back.": "המדבקה בספר הזה נסרקה, ונמסר לנו שהוא היה בספריית רחוב. אם מסרתם אותו, ספרו לנו והוא יהפוך לספר חופשי. אם לא, מי שהספר אצלו יראה שאתם רוצים אותו בחזרה.",
+  "Someone scanned the sticker in this book and left you a message. They can't see your phone number or email.": "המדבקה בספר הזה נסרקה, ויש לכם הודעה. הטלפון והאימייל שלכם לא מוצגים.",
 };

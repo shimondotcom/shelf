@@ -99,7 +99,9 @@ export default function BorrowRequestsList({ user, onHandedOver }) {
         deposit_amount: deposit || undefined,
       });
       if (res?.data?.error) throw new Error(res.data.error);
-      if (action === "approve") {
+      // Someone who scanned the sticker in the book already has it, so a yes lends it.
+      const lent = res?.data?.status === "lent";
+      if (action === "approve" && !lent) {
         if (deposit) await loadDeposits();
         setAskingId(null);
         // Arranging the handover comes next, so the row stays open.
@@ -108,7 +110,7 @@ export default function BorrowRequestsList({ user, onHandedOver }) {
         setRequests((all) => all.map((r) => (r.id === request.id ? { ...r, status: "approved", owner_email: user.email } : r)));
       } else {
         setRequests((all) => all.filter((r) => r.id !== request.id));
-        if (action === "handover") onHandedOver?.();
+        if (lent) onHandedOver?.();
       }
     } catch (e) {
       alert(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
@@ -202,6 +204,7 @@ export default function BorrowRequestsList({ user, onHandedOver }) {
                 {t("Requested until {dueDate}", { dueDate: new Date(r.due_date).toLocaleDateString(locale) })}
               </p>
             )}
+            {pending && r.in_hand && <p className="text-sm mt-1">{t("They scanned the sticker in the book, so they already have it.")}</p>}
             {r.notes && <p className="text-xs text-muted-foreground mt-1 italic">"{r.notes}"</p>}
             {askKnow && (
               <div className="mt-3 rounded-xl bg-muted/50 p-3 space-y-2">

@@ -680,4 +680,8 @@ export const AR = {
   "📍 The nearest street bookcases:": "📍 أقرب مكتبات الشارع:",
   "📍 Street bookcases there:": "📍 مكتبات الشارع هناك:",
   "All of them on a map: {url}": "كلها على الخريطة: {url}",
+  "That's somebody's own book. You can tell them you have it here: {url}": "هذا كتاب له صاحب. يمكنك إخباره أنه لديك هنا: {url}",
+  "✓ \"{title}\" is a free book now, and off your shelf. Whoever has it can keep it or pass it on.": "✓ أصبح \"{title}\" كتابًا مجانيًا الآن، ولم يعد على رفّك. يمكن لمن لديه الكتاب أن يحتفظ به أو يمرّره.",
+  "OK, it's still yours. Whoever scans the sticker in \"{title}\" now sees that you want it back, and can leave you a message.": "حسنًا، ما زال لك. من يمسح الملصق في \"{title}\" سيرى الآن أنك تريد استعادته، ويمكنه أن يترك لك رسالة.",
+  "That book is lent out right now. Mark it as returned first, and then you can give it away.": "هذا الكتاب مُعار الآن. سجّل إعادته أولًا، ثم يمكنك إهداؤه.",
 };

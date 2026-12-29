@@ -13,6 +13,7 @@ import { remindersDue } from "./shared/borrowRequests.ts";
 import { onShabbat } from "./shared/shabbat.ts";
 import { sweepReports } from "./shared/bookcaseReports.ts";
 import { forgetOldPlans } from "./shared/handover.ts";
+import { forgetOldFinds } from "./shared/homeStickers.ts";
 import { BUCKET } from "./shared/handoverPhoto.ts";
 
 const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -52,6 +53,7 @@ Deno.serve(async (req) => {
     }
     // Addresses and door codes nobody needs anymore.
     await forgetOldPlans(api.asServiceRole.entities, Date.now(), admin.storage.from(BUCKET)).catch((e) => console.error('old handover plans', e.message));
+    await forgetOldFinds(api.asServiceRole.entities).catch((e) => console.error('old sticker finds', e.message));
     await sweepReports(api.asServiceRole.entities, admin.storage).catch((e) => console.error('old bookcase photos', e.message));
     return Response.json({ reminded, pending: pending.length });
   } catch (error) {

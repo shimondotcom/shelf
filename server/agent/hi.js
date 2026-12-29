@@ -680,4 +680,8 @@ export const HI = {
   "📍 The nearest street bookcases:": "📍 सबसे नज़दीकी किताब अलमारियाँ:",
   "📍 Street bookcases there:": "📍 वहाँ की किताब अलमारियाँ:",
   "All of them on a map: {url}": "सब एक नक्शे पर: {url}",
+  "That's somebody's own book. You can tell them you have it here: {url}": "यह किसी की अपनी किताब है। आप यहाँ बता सकते हैं कि यह आपके पास है: {url}",
+  "✓ \"{title}\" is a free book now, and off your shelf. Whoever has it can keep it or pass it on.": "✓ \"{title}\" अब मुफ़्त किताब है और आपकी शेल्फ़ से हट गई है। जिसके पास है, वह रख सकता है या आगे दे सकता है।",
+  "OK, it's still yours. Whoever scans the sticker in \"{title}\" now sees that you want it back, and can leave you a message.": "ठीक है, यह अब भी आपकी है। \"{title}\" का स्टिकर स्कैन करने वाले को अब दिखेगा कि आपको यह वापस चाहिए, और वे आपको संदेश छोड़ सकते हैं।",
+  "That book is lent out right now. Mark it as returned first, and then you can give it away.": "वह किताब अभी उधार दी हुई है। पहले उसे लौटा हुआ दर्ज कीजिए, फिर दे सकते हैं।",
 };

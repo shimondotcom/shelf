@@ -383,7 +383,7 @@ export async function answerTask(user, answer, deps, before) {
       : r.sent === 'already' ? say(lang, '{name} already got a reminder today.', vars)
       : r.sent === false ? say(lang, "I can't reach {name} right now, so it's best to ask them yourself.", vars)
         : say(lang, '✓ I sent {name} a reminder.', vars)),
-    approve: () => book.extension_id ? warm(lang, say(lang, '✓ {name} has until {date} now.', vars), 'kind') : askHow(lang, { id: book.request_id, who: vars.name, title: book.title }),
+    approve: () => book.extension_id ? warm(lang, say(lang, '✓ {name} has until {date} now.', vars), 'kind') : r.lent ? warm(lang, say(lang, '✓ "{title}" is marked as lent to {name}.', vars), 'lend') : askHow(lang, { id: book.request_id, who: vars.name, title: book.title }),
     decline: () => book.extension_id ? say(lang, 'OK, I let {name} know the due date for {title} stays the same.', vars) : say(lang, 'OK, I let {name} know you can\'t lend "{title}" right now.', vars),
     hide: () => say(lang, '✓ {title} is only for you now. To lend it again, text me that people can borrow it.', vars),
     show: () => say(lang, '✓ People can borrow {title} again.', vars),

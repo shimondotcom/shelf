@@ -10,6 +10,7 @@ var stdin_default = (async (req) => {
     const sticker = await findSticker(entities, code);
     if (!sticker) return Response.json({ sticker: null });
     const key = Deno.env.get("ISBN_DB_API_KEY");
+    if (sticker.kind === "home" && action !== "look_up") return Response.json({ sticker: { code: sticker.code, home: true } });
     if (action === "look_up") return Response.json(await lookUp(entities, sticker, details, key));
     if (action === "open") {
       if (count) await entities.BookSticker.update(sticker.id, { scans: (sticker.scans || 0) + 1, last_scanned_at: (/* @__PURE__ */ new Date()).toISOString() });

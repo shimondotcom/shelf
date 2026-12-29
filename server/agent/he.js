@@ -680,4 +680,8 @@ export const HE = {
   "📍 The nearest street bookcases:": "📍 ספריות הרחוב הקרובות:",
   "📍 Street bookcases there:": "📍 ספריות רחוב שם:",
   "All of them on a map: {url}": "כולן על מפה: {url}",
+  "That's somebody's own book. You can tell them you have it here: {url}": "זה ספר ששייך למישהו. אפשר לכתוב שהוא אצלכם כאן: {url}",
+  "✓ \"{title}\" is a free book now, and off your shelf. Whoever has it can keep it or pass it on.": "✓ הספר \"{title}\" חופשי עכשיו, וכבר לא במדף שלכם. מי שהספר אצלו יכול לשמור אותו או להעביר הלאה.",
+  "OK, it's still yours. Whoever scans the sticker in \"{title}\" now sees that you want it back, and can leave you a message.": "טוב, הוא עדיין שלכם. מי שיסרוק את המדבקה בספר \"{title}\" יראה שאתם רוצים אותו בחזרה, ויוכל להשאיר לכם הודעה.",
+  "That book is lent out right now. Mark it as returned first, and then you can give it away.": "הספר הזה מושאל עכשיו. קודם סמנו שהוא הוחזר, ואז אפשר למסור אותו.",
 };
