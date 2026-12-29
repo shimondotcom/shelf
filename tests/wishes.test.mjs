@@ -89,7 +89,7 @@ test('suggestions come from what they can borrow, and the model never sees whose
     ["📚 From people you know:\n1. Emma by Jane Austen (Samantha): Dry and very funny\nReply with a number and I'll ask to borrow it."]);
   assert.match(c.sent[0], /Emma: A Novel by Jane Austen/);
   assert.doesNotMatch(c.sent[0], /Samantha|b2/);
-  assert.match((await c.say('1'))[0], /Asked Samantha for Emma/);
+  assert.match((await c.say('1'))[0].text, /Asked Samantha for Emma/);
   assert.deepEqual(c.asked, ['Emma: A Novel']);
   assert.match((await chat({ alone: true }).say('what should I read next', { intent: 'recommend' }))[0], /not connected to anyone yet/);
   // A title that starts like a vague ask is still a title.

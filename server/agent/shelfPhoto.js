@@ -125,7 +125,7 @@ export async function handleShelfPhoto(user, seen, deps, state) {
     books.some((b) => !b.sure) && say(lang, "(?) means I'm not sure."),
     twice > 0 && books.length > 0 && sayN(lang, twice, '{count} book showed up twice, so I listed it once.', '{count} books showed up twice, so I listed them once.'),
     owned && say(lang, 'Skipped {count} already on your shelf.', { count: owned }),
-    unread && sayN(lang, unread, "I couldn't read {count} more book. Text me its title, or send a closer photo.", "I couldn't read {count} more books. Text me their titles, or send a closer photo."),
+    unread && sayN(lang, unread, "I couldn't read {count} more book. Send me a closer photo of it.", "I couldn't read {count} more books. Send me a closer photo of them."),
     (more || left > 0) && say(lang, "I didn't get to all of them. Send me the rest one shelf at a time."),
   ].filter(Boolean);
   const unread_photo = unread ? { count: unread, which: sayN(lang, unread, '{count} book', '{count} books'), lang, at } : null;

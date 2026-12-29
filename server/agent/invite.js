@@ -15,8 +15,8 @@
 //   undoJoin, removeFriend, leaveGroup, people, bookPageLink (all the covers on a web page),
 //   and signInLink for the plan page.
 import { watchUrl } from '../shared/video.js';
-import { askForTitle, askingTitle } from './addBook.js';
-import { askForOne } from './groupBooks.js';
+import { askForPhoto, askingTitle } from './addBook.js';
+import { askForBooks } from './groupBooks.js';
 import { readJoinCode } from '../shared/invites.js';
 import { OPENER, firstName } from './reading.js';
 import { cleanAuthor } from './conversation.js';
@@ -167,7 +167,7 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
   }
   const video = state.new_here && !r.already && say(lang, "▶️ Here's how it works. Watch our 1-minute video: {url}", { url: watchUrl(lang) });
   if (start) after = { ...after, reading: null, ...askingTitle() };
-  const ask = start && (r.kind === 'friend' ? askForTitle(lang) : askForOne(lang, total));
+  const ask = start && (r.kind === 'friend' ? askForPhoto(lang) : askForBooks(lang, total));
   return { state: after, replies: [parts([hello, intro].filter(Boolean).join(' '), video, books, ask)] };
 }
 
