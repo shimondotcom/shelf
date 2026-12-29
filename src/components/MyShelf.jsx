@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Camera, ExternalLink, MapPin, MoreHorizontal, Plus, Settings, Users } from "lucide-react";
+import { Camera, ExternalLink, MapPin, MoreHorizontal, Settings, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -8,6 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import AddBooksMenu from "@/components/AddBooksMenu";
 import BookFilterBar, { applyBookFilters, getGenres } from "@/components/BookFilterBar";
 import BookGrid from "@/components/BookGrid";
 import EmptyNote from "@/components/EmptyNote";
@@ -57,14 +58,7 @@ export default function MyShelf({ sections, sharing, act, username, onAddBook, o
         <p className="text-muted-foreground text-sm mb-6 max-w-sm mx-auto">
           {t("Add your books and share them with friends. It only takes a minute.")}
         </p>
-        <div className="flex flex-wrap justify-center gap-2">
-          <Button className="gap-2" onClick={() => onScanShelf(id)}>
-            <Camera className="w-4 h-4" /> {t("Scan Shelf")}
-          </Button>
-          <Button variant="outline" className="gap-2" onClick={() => onAddBook(id)}>
-            <Plus className="w-4 h-4" /> {t("Add Book")}
-          </Button>
-        </div>
+        <AddBooksMenu size="default" align="center" onAddBook={() => onAddBook(id)} onScanShelf={() => onScanShelf(id)} />
         {sharedWith && <div className="mt-4">{sharedWith}</div>}
         {dialog}
       </div>
@@ -83,12 +77,7 @@ export default function MyShelf({ sections, sharing, act, username, onAddBook, o
 
   const actions = (lib) => (
     <div className="flex items-center gap-2 shrink-0">
-      <Button variant="outline" size="sm" className="gap-1.5" onClick={() => onScanShelf(lib.id)} aria-label={t("Scan Shelf")}>
-        <Camera className="w-4 h-4" /> <span className="hidden sm:inline">{t("Scan Shelf")}</span>
-      </Button>
-      <Button size="sm" className="gap-1.5" onClick={() => onAddBook(lib.id)}>
-        <Plus className="w-4 h-4" /> {t("Add Book")}
-      </Button>
+      <AddBooksMenu onAddBook={() => onAddBook(lib.id)} onScanShelf={() => onScanShelf(lib.id)} />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className="w-8 h-8 text-muted-foreground" aria-label={t("Options for {title}", { title: lib.name })}>

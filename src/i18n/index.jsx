@@ -1,4 +1,4 @@
-// Shelf's translations. English text is the key: t("Add Book") returns the text from
+// Shelf's translations. English text is the key: t("Add books") returns the text from
 // the dictionary of the site's language (./he.js, ./fr.js, …), or the English itself.
 //
 //   t("Hi {name}", { name })                      text with values
