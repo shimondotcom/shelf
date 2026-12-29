@@ -6,7 +6,7 @@
 // books worth reading. Someone with no books here is asked for a photo of theirs only after
 // they've asked for a book or starred one (Shimon, 29 December 2026).
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { Camera, MessageCircle, Play, Star, X } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,9 @@ import BookFilterBar, { SEARCH_FROM, applyBookFilters, getGenres } from "@/compo
 import BookGrid from "@/components/BookGrid";
 import { LogoMark } from "@/components/brand/Logo";
 import LanguageToggle from "@/components/LanguageToggle";
+import ShelfVideo, { CARD } from "@/components/landing/ShelfVideo";
 import WantStar from "@/components/WantStar";
+import { countVideo } from "@/lib/countVideo";
 import { askToBorrow, DEWEY_CHAT, listBooks } from "@/lib/dewey";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/ui/use-toast";
@@ -61,6 +63,28 @@ function Cover({ book, className }) {
         ? <img src={book.cover} alt="" loading="lazy" className="w-full h-full object-cover" />
         : <span className="w-full h-full flex items-center justify-center text-3xl">📖</span>}
     </span>
+  );
+}
+
+// A picture from the video on a wide card, so nobody misses it (Shimon, 29 December 2026), and low
+// enough that the first book still shows. A tap plays it right here, with sound.
+function HowItWorks() {
+  const [open, setOpen] = useState(false);
+  if (open) return <div className="mt-4"><ShelfVideo withSound /></div>;
+  return (
+    <button
+      type="button"
+      onClick={() => { setOpen(true); countVideo(); }}
+      className="group mt-4 w-full max-w-md flex items-center gap-4 rounded-2xl border border-border bg-card p-2.5 text-start shadow-sm transition-colors hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <span className="relative w-36 shrink-0">
+        <img src={CARD} alt="" className="block w-full aspect-video rounded-xl object-cover" />
+        <span className="absolute bottom-1.5 end-1.5 w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg transition-transform group-hover:scale-105">
+          <Play className="w-4 h-4 translate-x-px fill-current" />
+        </span>
+      </span>
+      <span className="font-medium leading-snug text-balance">{t("How it works, in 1 minute")}</span>
+    </button>
   );
 }
 
@@ -204,11 +228,9 @@ export default function Borrow() {
             <p className="text-muted-foreground text-sm">
               {t("Ask for a book and press send, and Dewey will ask its owner. Or star it for later.")}
             </p>
-            <Link to={`/watch/${lang}`} className="inline-flex items-center gap-1.5 py-2 text-sm text-primary hover:underline">
-              <Play className="w-3.5 h-3.5" /> {t("How it works, in 1 minute")}
-            </Link>
+            <HowItWorks />
             {(!top || top.length > 0) && (
-              <section className="mt-3 mb-10">
+              <section className="mt-6 mb-10">
                 <h2 className="font-fraunces text-xl mb-3">{t("Good ones to start with")}</h2>
                 <ul className="grid gap-3 lg:grid-cols-3" aria-busy={!top}>
                   {top

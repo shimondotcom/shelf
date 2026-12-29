@@ -1,22 +1,15 @@
 import { useEffect } from "react";
 import { MessageCircle } from "lucide-react";
-import { api } from "@/api/client";
 import LandingHeader from "@/components/landing/LandingHeader";
 import ShelfVideo from "@/components/landing/ShelfVideo";
 import { Button } from "@/components/ui/button";
+import { countVideo } from "@/lib/countVideo";
 import { DEWEY_URL } from "@/lib/dewey";
 import { t } from "@/i18n";
 
 // /watch/<language>: the video Dewey links to in his first message. Nobody has to sign in.
-// How many times it's opened is counted, once per visit, and nothing about who did.
 export default function Watch() {
-  useEffect(() => {
-    try {
-      if (sessionStorage.getItem("shelf_watched")) return;
-      sessionStorage.setItem("shelf_watched", "1");
-    } catch { /* storage blocked: count it anyway */ }
-    api.functions.invoke("countVideo").catch(console.error);
-  }, []);
+  useEffect(countVideo, []);
 
   return (
     <div className="min-h-[100svh] bg-background flex flex-col">

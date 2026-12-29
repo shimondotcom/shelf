@@ -9,6 +9,8 @@ const FILES = import.meta.glob("@/assets/video/*", { eager: true, query: "?url",
 // (Hebrew and Arabic run from right to left). The voice and the music are the same in all of them.
 const inEnglish = lang === "en";
 const file = (end) => FILES[`/src/assets/video/shelf${inEnglish ? "" : `-${lang}`}${end}`];
+// A small picture from its first seconds, for a card that opens it.
+export const CARD = file("-card.jpg");
 
 // What the voice says, and when (seconds). The voice is only in English, so everyone else reads this as
 // subtitles. If the video is made again, the times have to follow it.
@@ -47,7 +49,7 @@ function addSubtitles(video) {
 }
 
 // The homepage's picture: it plays silently until someone asks to hear it. withSound is for people
-// who came to watch it (/watch): it starts with sound, or waits for a tap where the browser wants one.
+// who came to watch it (/watch, or its card on the page of books): it starts with sound, or waits for a tap where the browser wants one.
 export default function ShelfVideo({ withSound = false }) {
   const ref = useRef(null);
   const [playing, setPlaying] = useState(false);
