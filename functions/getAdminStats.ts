@@ -20,6 +20,7 @@ Deno.serve(async (req) => {
       users: 'User', books: 'Book', libraries: 'Library', history: 'LendingHistory', connections: 'Connection',
       requests: 'LendingRequest', groups: 'LendingGroup', memberships: 'GroupMembership', joinRequests: 'GroupJoinRequest',
       events: 'DeweyEvent', reading: 'Reading', links: 'WhatsappLink', subscriptions: 'Subscription',
+      stickers: 'BookSticker', stickerEvents: 'StickerEvent',
     };
     const [videos, bookcases, ...rows] = await Promise.all([E.UsageEvent.filter({ kind: VIDEO_OPENED }), E.BookcaseReport.filter({ status: 'waiting' }), ...Object.values(names).map((name) => E[name].list())]);
     const tables = { videos, bookcases, ...Object.fromEntries(Object.keys(names).map((key, i) => [key, rows[i]])) };

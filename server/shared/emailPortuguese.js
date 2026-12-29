@@ -362,7 +362,12 @@ const messages = {
   "How many stars would you give {name}?": "Quantas estrelas voc\xEA d\xE1 a {name}?",
   "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "{name} devolveu seu livro {title}. Voc\xEA pode avaliar {name} de 1 a 5 estrelas na sua p\xE1gina de Empr\xE9stimos, em Empr\xE9stimos anteriores.",
   "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "Voc\xEA devolveu {title} para {name}. Voc\xEA pode avaliar {name} de 1 a 5 estrelas na sua p\xE1gina de Empr\xE9stimos, em Empr\xE9stimos anteriores.",
-  "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} vai ver sua avalia\xE7\xE3o. N\xE3o vamos perguntar de novo sobre este empr\xE9stimo."
+  "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} vai ver sua avalia\xE7\xE3o. N\xE3o vamos perguntar de novo sobre este empr\xE9stimo.",
+  'Someone left "{title}" at a street bookcase.': 'Algu\xE9m deixou "{title}" em uma estante de rua.',
+  "The book you wanted turned up": "O livro que voc\xEA queria apareceu",
+  "You asked Dewey to look out for this book, and someone just left a copy at a street bookcase. It's free, but someone else may get there first.": "Voc\xEA pediu para o Dewey procurar este livro, e algu\xE9m acabou de deixar um exemplar em uma estante de rua. \xC9 gr\xE1tis, mas outra pessoa pode chegar antes.",
+  "Where it is: {place}": "Onde est\xE1: {place}",
+  "Show it on the map": "Mostrar no mapa"
 };
 export {
   messages

@@ -98,6 +98,13 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. You asked me to look out for \"{{1}}\", and {{2}} has it to lend. Want me to ask to borrow it?",
     he: "היי, כאן דיואי מ-Shelf. ביקשתם שאחפש בשבילכם את \"{{1}}\", והספר נמצא אצל {{2}} ופנוי להשאלה. לבקש אותו בשבילכם?",
   },
+  // The same, left at a street bookcase (streetWishes.ts).
+  street_wish: {
+    version: 1,
+    samples: ["Piranesi", "Meir Garden, Tel Aviv", "https://shelf.is/bookcases/n123"],
+    en: "Hi, it's Dewey from Shelf. You asked me to look out for \"{{1}}\", and someone just left a copy at a street bookcase: {{2}}. You can see where that is at {{3}} on Shelf.",
+    he: "היי, כאן דיואי מ-Shelf. ביקשתם שאחפש בשבילכם את \"{{1}}\", ומישהו השאיר עכשיו עותק בספריית רחוב: {{2}}. אפשר לראות איפה זה בכתובת {{3}} באתר.",
+  },
   book_back: {
     version: 1,
     samples: ["Piranesi", "https://shelf.is/book/123"],

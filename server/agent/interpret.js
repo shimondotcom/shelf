@@ -131,6 +131,7 @@ const INTENTS = {
   share_shelf: 'they want to have one shelf together with someone they live with, such as their wife, husband or partner: to share a library, join their shelves, or let that person manage their books (see person). Not this: showing friends their books, or sharing a link',
   stop_sharing: 'they no longer want to share one shelf with that person, or want to separate the shelves again',
   nearby: 'they ask which friends, people, shelves or books are near where they live, or who lives nearby, without naming a book. Not this: the book "closest" to a subject or to what they asked for, or "the closest available to me" when they were talking about a kind of book, which is "recommend"',
+  bookcases: 'they look for a street bookcase, public bookshelf or street library, where anyone can take or leave a book, near them or in some place (see place). Not this: the books of friends, which is "nearby"',
   set_area: 'they say which neighborhood, town or address they live in or keep their books at, say they moved, or ask what Dewey knows about where they are (see place)',
   forget_area: 'they want Dewey to forget or stop showing where they or their books are',
   forget_address: 'they want Dewey to forget the address, door code or pickup place he remembers for handing over books',
@@ -209,7 +210,7 @@ topic, for "question" only, else "":
 Whether friends or other people have a book is "find_book", and what they could borrow is "browse", not "question". Asking whether something is possible in general is "about_shelf"; asking for it to be done is the matching action. What to read in general is "recommend", which picks from books friends can lend; which books were published, sold or awarded lately is "chat". Already reading a book is "reading"; wanting to read one is "find_book". An action fits only if doing exactly that gives them what they ask for: "my_reading" only tells the book, the page, what is left and the days in a row, and "question" only covers its topics. If they want more than that, such as how much they read in a month or a year, a chart, an export, a schedule or another kind of thing, it is "suggestion", also when put as "can you...". Giving a book back is "gave_back" or "got_back", even if they also finished it.
 title and author: the book they mean, as they named it (fix obvious typos; give the real title if they describe a well-known book unambiguously), else "". Words like "it", "the book" or "my book" aren't a title.
 person: the name of the other person, as they wrote it, else "". "She" or "my friend" isn't a name.
-place: for "set_area" only, the neighborhood, town or address they gave, as they wrote it, else "".
+place: for "set_area" and "bookcases" only, the street, neighborhood, town or address they gave, as they wrote it, else "".
 since and to: for "lent_before", "borrowed_before" and "new_people" only, the first and last day of the time they mean, as YYYY-MM-DD ("this year" starts on January 1 and ends today); "" where they set no limit, and for everything else.
 group_name: the name they gave the new group, or for "my_group" and "invite" the group they mean, else "". "My group" isn't a name.
 until: the date a loan should last until, as YYYY-MM-DD, if they named a day or date, else "".

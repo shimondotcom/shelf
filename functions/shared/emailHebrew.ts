@@ -395,4 +395,9 @@ export const messages = {
   "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "הספר שלכם {title} חזר מ{name}. אפשר לתת ל{name} דירוג של 1 עד 5 כוכבים בעמוד \"בהשאלה\", תחת \"השאלות קודמות\".",
   "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "החזרתם את {title} ל{name}. אפשר לתת ל{name} דירוג של 1 עד 5 כוכבים בעמוד \"בהשאלה\", תחת \"השאלות קודמות\".",
   "{name} will see your rating. This is the only time we'll ask about this loan.": "הדירוג יהיה גלוי ל{name}. לא נשאל שוב על ההשאלה הזאת.",
+  "Someone left \"{title}\" at a street bookcase.": "\"{title}\" הושאר בספריית רחוב.",
+  "The book you wanted turned up": "הספר שחיפשתם נמצא",
+  "You asked Dewey to look out for this book, and someone just left a copy at a street bookcase. It's free, but someone else may get there first.": "ביקשתם מדיואי לחפש את הספר הזה, ומישהו השאיר עותק בספריית רחוב. הוא בחינם, אבל ייתכן שמישהו אחר יגיע לפניכם.",
+  "Where it is: {place}": "איפה הוא: {place}",
+  "Show it on the map": "להציג במפה",
 };

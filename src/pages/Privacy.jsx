@@ -21,7 +21,7 @@ export default function Privacy() {
       <main className="max-w-3xl mx-auto px-4 py-10 space-y-8">
         <header className="space-y-1">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">{t("Privacy Policy")}</h1>
-          <p className="text-sm text-muted-foreground">{t("Last updated December 28, 2026")}</p>
+          <p className="text-sm text-muted-foreground">{t("Last updated December 29, 2026")}</p>
         </header>
 
         <Section title={t("What Shelf is")}>
@@ -53,6 +53,7 @@ export default function Privacy() {
           <p>{t("So you don't have to type it again, we remember the last pickup address you gave, with its door code, until you replace or delete it. Only you see it, and it goes to someone borrowing a book only when you send it to them. You can delete it on your Profile page or by asking Dewey.")}</p>
           <p>{t("If you send a photo of a street bookcase, add a new one or report a problem with one, Claude checks it, and our administrators look at what it can't decide. Faces in the photo are blurred before we save it, and where it was taken is removed from it. To confirm the place we use the location in the photo or, if you allow it, your phone's, and keep only how far that was from the bookcase. What goes on the map is public but never says who sent it: only our administrators can see that. We delete photos we don't use after 30 days, and when you delete your account, everything you sent except what's on the map.")}</p>
           <p>{t("If one of your friends, or someone in your groups, connects an AI assistant such as Meta's Muse to their Shelf, the company behind it gets what they look up: the titles and authors of books they can borrow, your name if you have one of them, and whether it's free. It never gets your email address, your phone number or where you are. We keep which assistants you connected until you disconnect them.")}</p>
+          <p>{t("Some books at street bookcases have a sticker with a QR code. Its page is open to anyone and shows where the book has been and on which days, never who had it, and we don't record who scanned it. If you ask for the nearest bookcase, that's worked out on your phone.")} {t("If you text Dewey about a sticker, that chat is kept like any other chat with him, and he remembers which book it was for 60 days, so you can tell him when you leave it somewhere. The book's page still never says it was you. A location you share to find a bookcase isn't kept.")}</p>
           <p>{t("The page you're on is only for you. If you join a group's reading board, the others on it see your name, how many pages and days you read in the last 7 days, and how many 👏 you got. They see the books you're reading only if you turn that on. You can leave the board at any time.")}</p>
         </Section>
 

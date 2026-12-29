@@ -30,7 +30,9 @@ var stdin_default = (async (req) => {
       events: "DeweyEvent",
       reading: "Reading",
       links: "WhatsappLink",
-      subscriptions: "Subscription"
+      subscriptions: "Subscription",
+      stickers: "BookSticker",
+      stickerEvents: "StickerEvent"
     };
     const [videos, bookcases, ...rows] = await Promise.all([E.UsageEvent.filter({ kind: VIDEO_OPENED }), E.BookcaseReport.filter({ status: "waiting" }), ...Object.values(names).map((name) => E[name].list())]);
     const tables = { videos, bookcases, ...Object.fromEntries(Object.keys(names).map((key, i) => [key, rows[i]])) };

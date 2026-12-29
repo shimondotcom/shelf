@@ -6,6 +6,7 @@ import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { availableBooks } from "./shared/invites.ts";
 import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 import { onShabbat } from "./shared/shabbat.ts";
+import { tellAgain } from "./shared/streetWishes.ts";
 
 // Once a day: tells people when a friend or group has a book they asked Dewey to look out
 // for (server/agent/wishes.js). Each wish is told once; found_at says it's done.
@@ -35,7 +36,8 @@ Deno.serve(async (req) => {
         console.error('wish alerts', e.message);
       }
     }
-    return Response.json({ told, waiting: [...byPerson.values()].flat().length });
+    const street = await tellAgain(api).catch((e) => { console.error('street wishes', e.message); return 0; });
+    return Response.json({ told, street, waiting: [...byPerson.values()].flat().length });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

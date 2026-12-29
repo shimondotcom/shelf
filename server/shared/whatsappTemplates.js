@@ -84,6 +84,13 @@ const TEMPLATES = {
     en: `Hi, it's Dewey from Shelf. You asked me to look out for "{{1}}", and {{2}} has it to lend. Want me to ask to borrow it?`,
     he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D1\u05D9\u05E7\u05E9\u05EA\u05DD \u05E9\u05D0\u05D7\u05E4\u05E9 \u05D1\u05E9\u05D1\u05D9\u05DC\u05DB\u05DD \u05D0\u05EA "{{1}}", \u05D5\u05D4\u05E1\u05E4\u05E8 \u05E0\u05DE\u05E6\u05D0 \u05D0\u05E6\u05DC {{2}} \u05D5\u05E4\u05E0\u05D5\u05D9 \u05DC\u05D4\u05E9\u05D0\u05DC\u05D4. \u05DC\u05D1\u05E7\u05E9 \u05D0\u05D5\u05EA\u05D5 \u05D1\u05E9\u05D1\u05D9\u05DC\u05DB\u05DD?'
   },
+  // The same, left at a street bookcase (streetWishes.ts).
+  street_wish: {
+    version: 1,
+    samples: ["Piranesi", "Meir Garden, Tel Aviv", "https://shelf.is/bookcases/n123"],
+    en: `Hi, it's Dewey from Shelf. You asked me to look out for "{{1}}", and someone just left a copy at a street bookcase: {{2}}. You can see where that is at {{3}} on Shelf.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D1\u05D9\u05E7\u05E9\u05EA\u05DD \u05E9\u05D0\u05D7\u05E4\u05E9 \u05D1\u05E9\u05D1\u05D9\u05DC\u05DB\u05DD \u05D0\u05EA "{{1}}", \u05D5\u05DE\u05D9\u05E9\u05D4\u05D5 \u05D4\u05E9\u05D0\u05D9\u05E8 \u05E2\u05DB\u05E9\u05D9\u05D5 \u05E2\u05D5\u05EA\u05E7 \u05D1\u05E1\u05E4\u05E8\u05D9\u05D9\u05EA \u05E8\u05D7\u05D5\u05D1: {{2}}. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05D9\u05E4\u05D4 \u05D6\u05D4 \u05D1\u05DB\u05EA\u05D5\u05D1\u05EA {{3}} \u05D1\u05D0\u05EA\u05E8.'
+  },
   book_back: {
     version: 1,
     samples: ["Piranesi", "https://shelf.is/book/123"],

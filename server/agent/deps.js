@@ -32,6 +32,9 @@ import { learnRow, scrub } from './learn.js';
 import { REMEMBERED } from './memory.js';
 import { forgetMissed, missedNews } from '../shared/newBooks.js';
 import { ownPlace, saveArea } from '../shared/area.js';
+import { allBookcases } from '../shared/bookcases.js';
+import { findSticker, left, StickerError, taken } from '../shared/stickers.js';
+import { tellWishers } from '../shared/streetWishes.js';
 import { isBlankCover } from '../shared/blankCover.js';
 import { homeShelf } from '../shared/homeShelf.js';
 import { currencyFor, depositsEnabled, howKnown, money } from '../shared/deposits.js';
@@ -101,6 +104,9 @@ async function lendable(user) {
     area: b.area || '', near: !!b.near, rank: b.near_rank ?? 0,
   })).sort((a, b) => a.rank - b.rank).map(({ rank, ...b }) => b);
 }
+
+// false when a sticker already took all it can in a day.
+const enough = (work) => work().catch((e) => { if (e instanceof StickerError && e.status === 429) return false; throw e; });
 
 export const shelfDeps = {
   ...inviteDeps(db),
@@ -205,6 +211,19 @@ export const shelfDeps = {
   bestsellers: (lang, now) => searchBestsellers(lang, now),
 
   loanHistory: (user) => loanHistory(db, user.email),
+
+  // Books from street bookcases (street.js). Nothing on the sticker says who took or left it.
+  street: {
+    find: async (code) => { const s = await findSticker(db, code); return s && { code: s.code, title: s.title }; },
+    took: async (code) => { const s = await findSticker(db, code); return !!s && enough(async () => { await taken(db, s); return true; }); },
+    left: async (code, id) => {
+      const s = await findSticker(db, code);
+      const place = s && await enough(() => left(db, s, id));
+      if (place) await tellWishers({ asServiceRole: { entities: db } }, s, place);
+      return !!place;
+    },
+    all: () => allBookcases({ asServiceRole: { entities: db } }),
+  },
 
   // Books they asked Dewey to look out for (wishes.js).
   wishes: (user) => db.BookWish.filter({ user_email: user.email.toLowerCase(), found_at: null }, '-created_date', 200),

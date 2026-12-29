@@ -377,4 +377,9 @@ export const messages = {
   "{name} returned your book {title}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "{name} devolvió tu libro {title}. Puedes valorar a {name} de 1 a 5 estrellas en tu página de Préstamos, en Préstamos anteriores.",
   "You returned {title} to {name}. You can rate {name} from 1 to 5 stars on your Lending page, under Past loans.": "Devolviste {title} a {name}. Puedes valorar a {name} de 1 a 5 estrellas en tu página de Préstamos, en Préstamos anteriores.",
   "{name} will see your rating. This is the only time we'll ask about this loan.": "{name} verá tu valoración. No volveremos a preguntarte por este préstamo.",
+  "Someone left \"{title}\" at a street bookcase.": "Alguien dejó \"{title}\" en una estantería callejera.",
+  "The book you wanted turned up": "Apareció el libro que querías",
+  "You asked Dewey to look out for this book, and someone just left a copy at a street bookcase. It's free, but someone else may get there first.": "Le pediste a Dewey que estuviera atento a este libro, y alguien acaba de dejar un ejemplar en una estantería callejera. Es gratis, pero puede que alguien llegue antes.",
+  "Where it is: {place}": "Dónde está: {place}",
+  "Show it on the map": "Ver en el mapa",
 };
