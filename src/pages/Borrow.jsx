@@ -2,12 +2,12 @@
 // signing in, on one device only (functions/shared/bookPage.ts). Borrowing goes back to
 // the chat, where Dewey knows who is asking.
 //
-// For most people it's the first they see of Shelf, so it starts with who is lending and three
-// books worth reading. Someone with no books here is asked for a photo of theirs only after
+// For most people it's the first they see of Shelf, so it starts with who is lending and the video,
+// then all the books. Someone with no books here is asked for a photo of theirs only after
 // they've asked for a book or starred one (Shimon, 29 December 2026).
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Camera, MessageCircle, Play, Star, X } from "lucide-react";
+import { Camera, MessageCircle, Play, X } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import BookFilterBar, { SEARCH_FROM, applyBookFilters, getGenres } from "@/components/BookFilterBar";
@@ -88,29 +88,6 @@ function HowItWorks() {
   );
 }
 
-// One of the three at the top: big enough to read why, with both things to do in words.
-function Pick({ book, why, onAsk, onStar }) {
-  return (
-    <li className="flex gap-3 rounded-2xl border border-border bg-card p-3">
-      <Cover book={book} className="w-20 shrink-0 self-start" />
-      <div className="min-w-0 flex-1 flex flex-col">
-        <p className="font-medium leading-tight line-clamp-2"><bdi>{book.title}</bdi></p>
-        {book.author && <p className="text-sm text-muted-foreground line-clamp-1 mt-0.5"><bdi>{book.author}</bdi></p>}
-        {why && <p className="text-sm mt-1.5 line-clamp-2">{why}</p>}
-        <p className="text-xs text-muted-foreground truncate mt-1.5">{t("{ownerName}'s shelf", { ownerName: t(book.owner) })}</p>
-        <div className="flex flex-wrap gap-2 mt-auto pt-3">
-          <Button asChild size="sm" className="h-9 px-2.5">
-            <a href={chatUrl(askToBorrow(book, lang))} onClick={() => onAsk(book)}>{t("Ask to borrow")}</a>
-          </Button>
-          <Button variant="outline" size="sm" className="h-9 px-2.5 gap-1.5" aria-pressed={book.starred} aria-label={`${t("Want to read")}: ${book.title}`} onClick={() => onStar(book)}>
-            <Star className={cn("w-4 h-4", book.starred && "fill-amber-400 text-amber-400")} /> {t("Want to read")}
-          </Button>
-        </div>
-      </div>
-    </li>
-  );
-}
-
 // After they asked for a book or starred one: now they've seen what it's for.
 function AskForBooks({ after, onClose }) {
   return (
@@ -141,22 +118,14 @@ export default function Borrow() {
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState("all");
   const [lender, setLender] = useState("all");
-  const [picks, setPicks] = useState([]); // null while they're being chosen
   const [after, setAfter] = useState(null); // the book they just asked for or starred
 
   useEffect(() => {
     let current = true;
     (async () => {
       try {
-        const { data } = await api.functions.invoke("getBookPage", { id, device: deviceSecret(), lang });
-        if (!current) return;
-        setPage(data);
-        if (data.status !== "ok") return;
-        setPicks(data.picks);
-        if (data.picks) return;
-        const chosen = await api.functions.invoke("getBookPage", { id, device: deviceSecret(), lang, pick: true })
-          .catch((e) => { console.error("Failed to choose books", e); return null; });
-        if (current) setPicks(chosen?.data?.picks || []);
+        const { data } = await api.functions.invoke("getBookPage", { id, device: deviceSecret() });
+        if (current) setPage(data);
       } catch (e) {
         console.error("Failed to load the books", e);
         if (current) setPage({ status: "error" });
@@ -184,7 +153,6 @@ export default function Borrow() {
   const asked = () => setAfter({ starred: false });
 
   const books = page?.books || [];
-  const top = picks?.map((p) => ({ ...p, book: books.find((b) => b.id === p.id) })).filter((p) => p.book);
   const lenders = [...new Set(books.map((b) => b.owner))].sort((a, b) => a.localeCompare(b));
   const filtering = query.trim() || genre !== "all" || lender !== "all";
   // The function mixes the lenders, so one person's books don't fill the top: keep its order.
@@ -229,19 +197,7 @@ export default function Borrow() {
               {t("Ask for a book and press send, and Dewey will ask its owner. Or star it for later.")}
             </p>
             <HowItWorks />
-            {(!top || top.length > 0) && (
-              <section className="mt-6 mb-10">
-                <h2 className="font-fraunces text-xl mb-3">{t("Good ones to start with")}</h2>
-                <ul className="grid gap-3 lg:grid-cols-3" aria-busy={!top}>
-                  {top
-                    ? top.map(({ book, why }) => <Pick key={book.id} book={book} why={why} onAsk={asked} onStar={star} />)
-                    : [0, 1, 2].map((i) => <li key={i} className="h-[170px] rounded-2xl bg-muted animate-pulse motion-reduce:animate-none" />)}
-                </ul>
-              </section>
-            )}
-            {(!top || top.length > 0)
-              ? <h2 className="font-fraunces text-xl mb-3">{t("All {count} books", { count: books.length })}</h2>
-              : <div className="h-5" />}
+            <div className="h-6" />
             {books.length >= SEARCH_FROM && (
               <BookFilterBar
                 query={query}

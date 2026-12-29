@@ -8,7 +8,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
 await import('../server/client.js'); // the Deno.env shim the ported code reads
 const { newCode, readJoinCode, groupInvite, friendMessage, groupMessage, joinText, joinPage } = await import('../server/shared/invites.js');
-const { openBookPage, pickBooks, starOnPage } = await import('../server/shared/bookPage.js');
+const { openBookPage, starOnPage } = await import('../server/shared/bookPage.js');
 const { render } = await import('../api/join/[code].js');
 const { translator } = await import('../server/shared/emailText.js');
 const { publicEmail } = await import('../server/shared/groups.js');
@@ -225,26 +225,14 @@ test('the page of books opens on one device, only while they are connected, and 
   assert.deepEqual(await openBookPage(db, { id: group, device: mine }), { status: 'gone' });
 });
 
-test('the page of books: three to start with are chosen once, and a star stays private to this device', async () => {
+test('the page of books: a star stays private to this device', async () => {
   const { db, say } = world();
   const id = (await say('dana', 'Join GRPGRP33'))[0].match(/\/s\/(\w{12})/)[1];
   const [mine, other] = ['a'.repeat(36), 'b'.repeat(36)];
-  let calls = 0;
-  const choose = async (books) => { calls++; return ['s2', 's3', 's4', 'a1'].map((x) => ({ book: books.find((b) => b.book_id === x), why: `why ${x}` })); };
   db.BookWish.rows.push({ id: 'w0', user_email: '972541234567@phone.shelf.is', title: 'Sam 6', author: '', book_id: 's6' });
   const first = await openBookPage(db, { id, device: mine });
-  assert.deepEqual([first.picks, first.in_group, first.has_books], [null, true, false]);
+  assert.deepEqual([first.in_group, first.has_books], [true, false]);
   assert.ok(first.books.every((b) => !b.starred)); // what else is on their list isn't shown
-  assert.deepEqual(await pickBooks(db, { id, device: other }, choose), { status: 'other_device' });
-
-  // No answer from the model: still three, but asked again next time.
-  const spare = await pickBooks(db, { id, device: mine }, async () => { throw new Error('busy'); });
-  assert.equal(new Set(spare.picks.map((p) => p.id)).size, 3);
-  const { picks } = await pickBooks(db, { id, device: mine }, choose);
-  assert.deepEqual(picks.map((p) => p.id), ['s2', 'a1', 's3']); // more than one person's
-  assert.deepEqual((await pickBooks(db, { id, device: mine }, choose)).picks, picks);
-  assert.equal(calls, 1);
-  assert.deepEqual((await openBookPage(db, { id, device: mine })).picks, picks);
 
   const starred = async () => (await openBookPage(db, { id, device: mine })).books.filter((b) => b.starred).map((b) => b.id);
   assert.deepEqual(await starOnPage(db, { id, device: other, book_id: 's2', want: true }), { status: 'other_device' });
