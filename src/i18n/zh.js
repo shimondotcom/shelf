@@ -1225,11 +1225,11 @@ export const messages = {
   "The members will see your name and the books you lend, and you'll see theirs. You can leave at any time.": "成员会看到你的名字和你可以出借的书，你也能看到他们的。你可以随时退出。",
   "Could not join the group.": "无法加入群组。",
   "Who can find this group": "谁能找到这个群组",
-  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books. Current members are told first, and it opens 3 days later.": "它是私密的：只有受邀的人才能加入。设为公开后，附近的人都可以找到并加入它，还能看到成员的名字和书。我们会先通知现有成员，3 天后才公开。",
+  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books. It opens 3 days later if it already has members.": "它是私密的：只有受邀的人才能加入。设为公开后，附近的人都可以找到并加入它，还能看到成员的名字和书。如果已有成员，3 天后才公开。",
   "Make public": "设为公开",
   "Make private": "设为私密",
   "Which city?": "哪个城市？",
-  "Groups are private unless one of their admins makes one public. Anyone on Shelf can find a public group, see its name, photo, description and city and how many members and books it has, and join it. Only then do they see the members' names and books. People who are already in a group are told 3 days before it opens, so they can leave.": "群组默认是私密的，除非管理员把它设为公开。Shelf 上的任何人都可以找到公开群组，看到它的名称、照片、简介、城市以及有多少成员和书，并加入。加入后才能看到成员的名字和书。群组公开前 3 天会通知已有成员，方便他们退出。",
+  "Groups are private unless one of their admins makes one public. Anyone on Shelf can find a public group, see its name, photo, description and city and how many members and books it has, and join it. Only then do they see the members' names and books. We don't message the members when a group becomes public. The group's page says so, and you can leave at any time.": "群组默认是私密的，除非管理员把它设为公开。Shelf 上的任何人都可以找到公开群组，看到它的名称、照片、简介、城市以及有多少成员和书，并加入。加入后才能看到成员的名字和书。群组变为公开时，我们不会给成员发消息。群组页面上会注明，你可以随时退出。",
   "Communities you lend within. Books shared with a group are visible to its members.": "可以互相借书的社区。与群组共享的图书对成员可见。",
 
   // The homepage video: its subtitles and its button.

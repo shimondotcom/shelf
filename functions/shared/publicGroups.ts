@@ -14,13 +14,15 @@ import { alertDate, alsoEmail, channelNote, sendAlert } from "./whatsappAlerts.t
 // Before joining, people see its name, photo, description and city and how many members and books
 // it has, never who is in it. Private groups are never listed, not even by name.
 //
-// Whoever joined while it was private hears about it first: it opens `NOTICE` later (`from`), so
-// they can leave before anyone new sees their name and books. Turning the group's link off closes
-// it as well.
+// With other members in it, it opens `NOTICE` later (`from`). Telling them first (tellPublic) is
+// off while Shelf is this new (Shimon, 29 December 2026: later it makes sense, not now): it needs
+// Shimon's yes, PUBLIC_GROUP_NOTICE=true, and the Privacy page, the group's page and Dewey saying
+// so again. Turning the group's link off closes it as well.
 
 const AROUND = 20000; // metres, so that Ramat Gan counts as Tel Aviv, and Jerusalem doesn't
 const DAY = 24 * 60 * 60 * 1000;
 const NOTICE = 3 * DAY;
+const tellsMembers = () => Deno.env.get("PUBLIC_GROUP_NOTICE") === "true";
 const TOLD = 30 * DAY; // turning it on and off doesn't tell everyone each time
 const MOST = 50;
 const APP_URL = () => (Deno.env.get("APP_URL") || "https://shelf.is").replace(/\/+$/, "");
@@ -103,7 +105,7 @@ export async function joinPublicGroup(entities, user, id) {
 
 // Makes a group public or private. The caller has checked that `admin` may.
 // place: the city, as typed, or null for private.
-// -> { city: null } | { city: { name, from }, told: how many members are told first } | { error: "not_found" }
+// -> { city: null } | { city: { name, from }, waits: true when it opens later } | { error: "not_found" }
 export async function setPublic(api, group, admin, place, lang = "en", now = Date.now()) {
   const { entities } = api.asServiceRole;
   if (!place) {
@@ -120,19 +122,19 @@ export async function setPublic(api, group, admin, place, lang = "en", now = Dat
   if (group.city) {
     const city = { ...group.city, name, lat: at.lat, lng: at.lng };
     await entities.LendingGroup.update(group.id, { city });
-    return { city, told: 0 };
+    return { city, waits: !isOpen({ ...group, city }, now) };
   }
   const others = (await entities.GroupMembership.filter({ group_id: group.id, status: "active" }))
     .filter((m) => normEmail(m.user_email) !== normEmail(admin.email));
   const from = new Date(others.length ? now + NOTICE : now).toISOString();
   const city = { name, lat: at.lat, lng: at.lng, from };
   await entities.LendingGroup.update(group.id, { city });
-  for (const m of others) {
+  for (const m of tellsMembers() ? others : []) {
     if (m.public_told && now - new Date(m.public_told).getTime() < TOLD) continue;
     await tellPublic(api, m, { ...group, city }).catch((e) => console.error("group_public", e?.message));
     await entities.GroupMembership.update(m.id, { public_told: new Date(now).toISOString() });
   }
-  return { city, told: others.length };
+  return { city, waits: others.length > 0 };
 }
 
 // More books is the good news, and it comes first. Their name and books will also be seen by

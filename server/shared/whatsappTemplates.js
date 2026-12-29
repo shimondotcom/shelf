@@ -201,8 +201,10 @@ Don't want to be in it? Tap below to leave.`,
   // Told to the members when an admin makes their group public (publicGroups.ts). {{2}} is the city.
   // Members hear that their group is becoming public, more books first (Shimon, December 2026).
   // Cheerful, so Meta may call it marketing: group_public below goes to whoever that can't reach.
+  // Both are off for now (PUBLIC_GROUP_NOTICE), so this one isn't sent to Meta yet.
   group_public_books: {
     version: 1,
+    later: true,
     samples: ["Tuesday Book Club", "Jerusalem", "Friday, January 1"],
     en: `Good news: "{{1}}" is opening up to readers around {{2}}, so there will be more books to borrow \u{1F4DA} From {{3}}, anyone nearby can find the group and join. Members see each other's names and books, yours too. Rather not be part of it? Just text me "leave {{1}}" any time.`,
     he: '\u05D7\u05D3\u05E9\u05D5\u05EA \u05D8\u05D5\u05D1\u05D5\u05EA: \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 "{{1}}" \u05E0\u05E4\u05EA\u05D7\u05EA \u05DC\u05E7\u05D5\u05E8\u05D0\u05D9\u05DD \u05DE\u05D0\u05D6\u05D5\u05E8 {{2}}, \u05D0\u05D6 \u05D9\u05D4\u05D9\u05D5 \u05D9\u05D5\u05EA\u05E8 \u05E1\u05E4\u05E8\u05D9\u05DD \u05DC\u05E9\u05D0\u05D5\u05DC \u{1F4DA} \u05D4\u05D7\u05DC \u05DE{{3}}, \u05DB\u05DC \u05DE\u05D9 \u05E9\u05D1\u05E1\u05D1\u05D9\u05D1\u05D4 \u05D9\u05D5\u05DB\u05DC \u05DC\u05DE\u05E6\u05D5\u05D0 \u05D0\u05EA \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 \u05D5\u05DC\u05D4\u05E6\u05D8\u05E8\u05E3. \u05D7\u05D1\u05E8\u05D9 \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 \u05E8\u05D5\u05D0\u05D9\u05DD \u05D0\u05EA \u05D4\u05E9\u05DE\u05D5\u05EA \u05D5\u05D4\u05E1\u05E4\u05E8\u05D9\u05DD \u05D0\u05D7\u05D3 \u05E9\u05DC \u05D4\u05E9\u05E0\u05D9, \u05D2\u05DD \u05E9\u05DC\u05DB\u05DD. \u05DE\u05E2\u05D3\u05D9\u05E4\u05D9\u05DD \u05DC\u05D0 \u05DC\u05D4\u05D9\u05D5\u05EA \u05D1\u05D4? \u05DB\u05EA\u05D1\u05D5 \u05DC\u05D9 "\u05DC\u05E6\u05D0\u05EA \u05DE\u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 {{1}}" \u05D1\u05DB\u05DC \u05E8\u05D2\u05E2.'
