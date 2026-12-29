@@ -14,10 +14,10 @@ import { alertDate, alsoEmail, channelNote, sendAlert } from "./whatsappAlerts.t
 // Before joining, people see its name, photo, description and city and how many members and books
 // it has, never who is in it. Private groups are never listed, not even by name.
 //
-// With other members in it, it opens `NOTICE` later (`from`). Telling them first (tellPublic) is
-// off while Shelf is this new (Shimon, 29 December 2026: later it makes sense, not now): it needs
-// Shimon's yes, PUBLIC_GROUP_NOTICE=true, and the Privacy page, the group's page and Dewey saying
-// so again. Turning the group's link off closes it as well.
+// It opens at once, and its members aren't messaged about it (Shimon, 29 December 2026: Shelf is
+// brand new; later telling them makes sense). Telling them first (tellPublic), and opening `NOTICE`
+// later (`from`) so they can leave, needs Shimon's yes, PUBLIC_GROUP_NOTICE=true, and the Privacy
+// page, the group's page and Dewey saying so again. Turning the group's link off closes it as well.
 
 const AROUND = 20000; // metres, so that Ramat Gan counts as Tel Aviv, and Jerusalem doesn't
 const DAY = 24 * 60 * 60 * 1000;
@@ -126,15 +126,16 @@ export async function setPublic(api, group, admin, place, lang = "en", now = Dat
   }
   const others = (await entities.GroupMembership.filter({ group_id: group.id, status: "active" }))
     .filter((m) => normEmail(m.user_email) !== normEmail(admin.email));
-  const from = new Date(others.length ? now + NOTICE : now).toISOString();
+  const waits = tellsMembers() && others.length > 0;
+  const from = new Date(waits ? now + NOTICE : now).toISOString();
   const city = { name, lat: at.lat, lng: at.lng, from };
   await entities.LendingGroup.update(group.id, { city });
-  for (const m of tellsMembers() ? others : []) {
+  for (const m of waits ? others : []) {
     if (m.public_told && now - new Date(m.public_told).getTime() < TOLD) continue;
     await tellPublic(api, m, { ...group, city }).catch((e) => console.error("group_public", e?.message));
     await entities.GroupMembership.update(m.id, { public_told: new Date(now).toISOString() });
   }
-  return { city, waits: others.length > 0 };
+  return { city, waits };
 }
 
 // More books is the good news, and it comes first. Their name and books will also be seen by

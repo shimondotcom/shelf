@@ -720,7 +720,6 @@ export const FR = {
   "✓ {name} is private. Only people with an invitation can join.": "✓ {name} est privé. Il faut une invitation pour le rejoindre.",
   "{name} is already public.": "{name} est déjà public.",
   "Make {name} public? Anyone around {city} can then find it, join it and see the members' names and books.": "Rendre {name} public ? Toute personne autour de {city} pourra le trouver, le rejoindre et voir les noms et les livres des membres.",
-  "It opens 3 days later.": "Il ouvre 3 jours plus tard.",
   "✓ In 3 days {name} opens to anyone around {city}.": "✓ Dans 3 jours, {name} s'ouvrira à toute personne autour de {city}.",
   "✓ {name} is public. I'll offer it to people around {city} who are looking for readers.": "✓ {name} est public. Je le proposerai aux gens autour de {city} qui cherchent des lecteurs.",
   "It's private: only people you invite can join. To open it to anyone nearby, text \"make it public\".": "Il est privé : seules les personnes que vous invitez peuvent le rejoindre. Pour l'ouvrir à toute personne à proximité, écrivez « rends-le public ».",

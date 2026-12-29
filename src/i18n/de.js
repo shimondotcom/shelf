@@ -1231,7 +1231,7 @@ export const messages = {
   "The members will see your name and the books you lend, and you'll see theirs. You can leave at any time.": "Die Mitglieder sehen deinen Namen und die Bücher, die du verleihst, und du siehst ihre. Du kannst jederzeit austreten.",
   "Could not join the group.": "Der Beitritt hat nicht geklappt.",
   "Who can find this group": "Wer diese Gruppe finden kann",
-  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books. It opens 3 days later if it already has members.": "Sie ist privat: Nur wer eingeladen ist, kann mitmachen. Wenn du sie öffentlich machst, können alle in der Nähe sie finden, mitmachen und die Namen und Bücher der Mitglieder sehen. Wenn sie schon Mitglieder hat, öffnet sie 3 Tage später.",
+  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books.": "Sie ist privat: Nur wer eingeladen ist, kann mitmachen. Wenn du sie öffentlich machst, können alle in der Nähe sie finden, mitmachen und die Namen und Bücher der Mitglieder sehen.",
   "Make public": "Öffentlich machen",
   "Make private": "Privat machen",
   "Which city?": "In welcher Stadt?",

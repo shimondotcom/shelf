@@ -1231,7 +1231,7 @@ export const messages = {
   "The members will see your name and the books you lend, and you'll see theirs. You can leave at any time.": "सदस्य आपका नाम और आपकी उधार देने वाली किताबें देखेंगे, और आप उनकी। आप कभी भी समूह छोड़ सकते हैं।",
   "Could not join the group.": "समूह से नहीं जुड़ सके।",
   "Who can find this group": "यह समूह कौन ढूँढ सकता है",
-  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books. It opens 3 days later if it already has members.": "यह निजी है: सिर्फ़ आमंत्रण वाले लोग जुड़ सकते हैं। इसे सार्वजनिक करने पर आसपास का कोई भी इसे ढूँढ सकेगा, जुड़ सकेगा और सदस्यों के नाम और किताबें देख सकेगा। अगर इसमें पहले से सदस्य हैं, तो यह 3 दिन बाद खुलता है।",
+  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books.": "यह निजी है: सिर्फ़ आमंत्रण वाले लोग जुड़ सकते हैं। इसे सार्वजनिक करने पर आसपास का कोई भी इसे ढूँढ सकेगा, जुड़ सकेगा और सदस्यों के नाम और किताबें देख सकेगा।",
   "Make public": "सार्वजनिक करें",
   "Make private": "निजी करें",
   "Which city?": "किस शहर में?",

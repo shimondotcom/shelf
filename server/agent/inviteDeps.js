@@ -59,8 +59,8 @@ export function inviteDeps(db) {
       const hits = name ? pick(all, name) : all.filter((m) => m.role === 'admin').sort((a, b) => String(b.joined_at).localeCompare(String(a.joined_at)));
       if (!hits.length || (name && hits.length > 1)) return null;
       const [m] = hits;
-      const [group, members] = await Promise.all([db.LendingGroup.get(m.group_id), db.GroupMembership.filter({ group_id: m.group_id, status: 'active' })]);
-      return { id: group.id, name: group.name, admin: m.role === 'admin', city: group.city || null, others: members.length - 1 };
+      const group = await db.LendingGroup.get(m.group_id);
+      return { id: group.id, name: group.name, admin: m.role === 'admin', city: group.city || null };
     },
 
     // The conversation has checked that they're an admin; here it's checked again.

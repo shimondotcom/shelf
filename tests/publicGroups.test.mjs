@@ -77,17 +77,17 @@ test('joining: only a public one, and not after being removed or with the link o
   assert.equal((await joinPublicGroup(db, user('ari'), 'jlm')).kind, 'closed');
 });
 
-test('a group with members opens 3 days later, and nobody is messaged about it', async () => {
+test('a group with members opens right away, and nobody is messaged about it', async () => {
   const now = Date.now();
   const group = () => db.LendingGroup.rows.find((g) => g.id === 'private');
   const r = await setPublic(api(), group(), user('sam'), 'Baka, Jerusalem', 'en', now);
-  assert.deepEqual([r.waits, r.city.name, isOpen(group(), now), isOpen(group(), now + 3 * DAY)], [true, 'Jerusalem', false, true]);
-  assert.equal((await joinPublicGroup(db, user('new'), 'private')).kind, 'closed');
+  assert.deepEqual([r.waits, r.city.name, isOpen(group(), now)], [false, 'Jerusalem', true]);
+  assert.equal((await joinPublicGroup(db, user('new'), 'private')).kind, 'group');
   await setPublic(api(), group(), user('sam'), null);
   assert.equal(isOpen(group(), now + 9 * DAY), false);
   await setPublic(api(), group(), user('sam'), 'Jerusalem', 'en', now + DAY);
-  assert.equal(db.Notification.rows.length, 0);
-  assert.equal(isOpen(group(), now + 2 * DAY), false);
+  assert.equal(isOpen(group(), now + DAY), true);
+  assert.ok(!db.Notification.rows.some((n) => n.type === 'group_public'));
   assert.deepEqual(await setPublic(api(), group(), user('sam'), 'Atlantis'), { error: 'not_found' });
 });
 
@@ -157,9 +157,9 @@ test('looking up the public groups, and joining by number', async () => {
 test('an admin makes a group public in the chat after a yes, and nobody else can', async () => {
   assert.match((await chat('ari').say('make Hidden Club public'))[0], /Only an admin/);
   const c = chat('sam');
-  assert.match((await c.say('make Hidden Club public'))[0], /Anyone around Jerusalem can then find it[^]*It opens 3 days later/);
+  assert.match((await c.say('make Hidden Club public'))[0], /Anyone around Jerusalem can then find it[^]*Reply yes or no/);
   assert.equal(db.LendingGroup.rows[2].city, undefined);
-  assert.match((await c.say('yes'))[0], /^✓ In 3 days Hidden Club opens/);
+  assert.match((await c.say('yes'))[0], /^✓ Hidden Club is public/);
   assert.match((await c.say('make Hidden Club private'))[0], /is private/);
   assert.equal(db.LendingGroup.rows[2].city, null);
 });

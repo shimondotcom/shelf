@@ -14,7 +14,7 @@ export default function GroupPublic({ group, busy, onSave }) {
       </p>
       <p className="text-xs text-muted-foreground mb-3">
         {!group.city
-          ? t("It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books. It opens 3 days later if it already has members.")
+          ? t("It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books.")
           : group.city_open
             ? t("Public group: anyone around {city} can find it and join.", { city: group.city })
             : t("This group becomes public in the next 3 days. Then anyone around {city} can find it, join it and see the members' names and books.", { city: group.city })}
