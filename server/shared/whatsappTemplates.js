@@ -198,6 +198,14 @@ Don't want to be in it? Tap below to leave.`,
     pt: '{{1}} adicionou voc\xEA ao grupo "{{2}}", onde todos veem os livros uns dos outros.\n\n{{4}}\n\nN\xE3o quer participar? Toque abaixo para sair.',
     zh: "{{1}} \u628A\u4F60\u52A0\u5165\u4E86\u7FA4\u7EC4\u201C{{2}}\u201D\uFF0C\u6210\u5458\u53EF\u4EE5\u770B\u5230\u5F7C\u6B64\u7684\u4E66\u3002\n\n{{4}}\n\n\u4E0D\u60F3\u52A0\u5165\uFF1F\u70B9\u4E0B\u9762\u7684\u6309\u94AE\u9000\u51FA\u3002"
   },
+  // Told to the members when an admin makes their group public (publicGroups.ts). {{2}} is the city.
+  group_public: {
+    version: 1,
+    samples: ["Tuesday Book Club", "Jerusalem", "membership"],
+    buttons: [["group:leave:{{3}}", { en: "Leave the group", he: "\u05DC\u05E6\u05D0\u05EA \u05DE\u05D4\u05E7\u05D1\u05D5\u05E6\u05D4" }]],
+    en: `Hi, it's Dewey from Shelf. An admin of your group "{{1}}" is making it public. In 3 days, anyone around {{2}} can find and join it, and see the members' names and books, yours too. If you don't want that, tap below to leave.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 \u05E9\u05DC\u05DB\u05DD "{{1}}" \u05D4\u05D5\u05E4\u05DB\u05EA \u05DC\u05E6\u05D9\u05D1\u05D5\u05E8\u05D9\u05EA, \u05DC\u05E4\u05D9 \u05D4\u05D7\u05DC\u05D8\u05D4 \u05E9\u05DC \u05DE\u05E0\u05D4\u05DC \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4. \u05D1\u05E2\u05D5\u05D3 3 \u05D9\u05DE\u05D9\u05DD \u05DB\u05DC \u05DE\u05D9 \u05E9\u05D1\u05D0\u05D6\u05D5\u05E8 {{2}} \u05D9\u05D5\u05DB\u05DC \u05DC\u05DE\u05E6\u05D5\u05D0 \u05D0\u05D5\u05EA\u05D4 \u05D5\u05DC\u05D4\u05E6\u05D8\u05E8\u05E3, \u05D5\u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05E9\u05DE\u05D5\u05EA \u05D5\u05D4\u05E1\u05E4\u05E8\u05D9\u05DD \u05E9\u05DC \u05D4\u05D7\u05D1\u05E8\u05D9\u05DD, \u05D2\u05DD \u05E9\u05DC\u05DB\u05DD. \u05D0\u05DD \u05D0\u05EA\u05DD \u05DC\u05D0 \u05E8\u05D5\u05E6\u05D9\u05DD \u05D1\u05DB\u05DA, \u05DC\u05D7\u05E6\u05D5 \u05DB\u05D0\u05DF \u05DB\u05D3\u05D9 \u05DC\u05E6\u05D0\u05EA.'
+  },
   // Told to a group's admins (sendGroupJoins). {{1}} is one name or several.
   group_joined: {
     version: 1,

@@ -1,17 +1,26 @@
 // Generated from functions/updateLendingGroup.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { admin as service, createClientFromRequest } from "../client.js";
 import { adminMembership, newToken, normEmail } from "../shared/groups.js";
+import { setPublic } from "../shared/publicGroups.js";
+import { userLang } from "../shared/emailLanguage.js";
 import { deleteGroupPhoto, takeGroupPhoto } from "../shared/groupPhoto.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    const { group_id, name, description, photo_url, join_link_active, members_share, regenerate_link } = await req.json();
+    const { group_id, name, description, photo_url, join_link_active, members_share, regenerate_link, city } = await req.json();
     if (!group_id) return Response.json({ error: "Missing group_id" }, { status: 400 });
     const admin = await adminMembership(api, group_id, normEmail(user.email));
     if (!admin) {
       return Response.json({ error: "Only a group admin can change these settings." }, { status: 403 });
+    }
+    if (city !== void 0) {
+      const place = typeof city === "string" ? city.trim().slice(0, 100) : null;
+      if (city !== null && !place) return Response.json({ error: "Which city is the group in?" }, { status: 400 });
+      const r = await setPublic(api, await api.asServiceRole.entities.LendingGroup.get(group_id), user, place, userLang(user));
+      if (r.error) return Response.json({ error: "We couldn't find that city." }, { status: 404 });
+      return Response.json({ city: r.city?.name || "", told: r.told || 0 });
     }
     const patch = {};
     if (typeof name === "string" && name.trim()) patch.name = name.trim();

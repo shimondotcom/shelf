@@ -1216,7 +1216,21 @@ export const messages = {
   "A link someone already has keeps working until you create a new one.": "El enlace que alguien ya tenga seguirá funcionando hasta que crees uno nuevo.",
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "Los miembros de un grupo pueden compartir su enlace de invitación, y quien lo usa entra al momento. Un administrador puede limitarlo a los administradores.",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "Serás su primer administrador. Se entra con un enlace de invitación, que los miembros también pueden compartir, o con la aprobación de un administrador.",
-  "Private communities you lend within. Books shared with a group are visible to its members.": "Comunidades privadas donde prestas libros. Los miembros ven los libros compartidos con el grupo.",
+  "Public group: anyone around {city} can find it and join.": "Grupo público: cualquiera de la zona de {city} puede encontrarlo y unirse.",
+  "This group becomes public in the next 3 days. Then anyone around {city} can find it, join it and see the members' names and books.": "Este grupo será público en los próximos 3 días. Entonces cualquiera de la zona de {city} podrá encontrarlo, unirse y ver los nombres y libros de los miembros.",
+  "Public groups": "Grupos públicos",
+  "Open to anyone who lives nearby.": "Abiertos a cualquiera que viva cerca.",
+  "Join group": "Unirse al grupo",
+  "Join {name}?": "¿Unirte a {name}?",
+  "The members will see your name and the books you lend, and you'll see theirs. You can leave at any time.": "Los miembros verán tu nombre y los libros que prestas, y tú verás los suyos. Puedes salir cuando quieras.",
+  "Could not join the group.": "No se pudo unir al grupo.",
+  "Who can find this group": "Quién puede encontrar este grupo",
+  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books. Current members are told first, and it opens 3 days later.": "Es privado: solo puede unirse quien tenga una invitación. Si lo haces público, cualquiera que viva cerca podrá encontrarlo, unirse y ver los nombres y libros de los miembros. Primero avisamos a los miembros actuales y se abre 3 días después.",
+  "Make public": "Hacer público",
+  "Make private": "Hacer privado",
+  "Which city?": "¿En qué ciudad?",
+  "Groups are private unless one of their admins makes one public. Anyone on Shelf can find a public group, see its name, photo, description and city and how many members and books it has, and join it. Only then do they see the members' names and books. People who are already in a group are told 3 days before it opens, so they can leave.": "Los grupos son privados, salvo que un administrador haga público el suyo. Cualquiera en Shelf puede encontrar un grupo público, ver su nombre, foto, descripción y ciudad y cuántos miembros y libros tiene, y unirse. Solo entonces ve los nombres y libros de los miembros. A quienes ya están en el grupo les avisamos 3 días antes de que se abra, para que puedan salir.",
+  "Communities you lend within. Books shared with a group are visible to its members.": "Comunidades donde prestas libros. Los miembros ven los libros compartidos con el grupo.",
 
   // The homepage video: its subtitles and its button.
   "Ever lent a book to a friend?": "¿Alguna vez le prestaste un libro a un amigo?",
@@ -1385,6 +1399,10 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "Your group is becoming public": "Tu grupo va a ser público",
+  "In 3 days, anyone around {city} can find and join {group}, and see its members' names and books.": "En 3 días, cualquiera de la zona de {city} podrá encontrar {group}, unirse y ver los nombres y libros de los miembros.",
+  "Which city is the group in?": "¿En qué ciudad está el grupo?",
+  "We couldn't find that city.": "No encontramos esa ciudad.",
   "Please say where it is.": "Indica dónde está.",
   "That's a lot for one day, thank you! Please continue tomorrow.": "¡Son muchas para un solo día, gracias! Continúa mañana.",
   "You're now a group admin": "Ahora administras un grupo",

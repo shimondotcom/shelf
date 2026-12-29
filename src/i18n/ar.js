@@ -1216,7 +1216,21 @@ export const messages = {
   "A link someone already has keeps working until you create a new one.": "الرابط الموجود لدى أي شخص يبقى صالحًا حتى تنشئ رابطًا جديدًا.",
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "يمكن لأعضاء المجموعة مشاركة رابط الدعوة، ومن يستخدمه ينضم إليها فورًا. ويمكن للمشرف قصر ذلك على المشرفين.",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "ستكون أول مشرف فيها. ينضم الناس برابط دعوة يمكن للأعضاء مشاركته أيضًا، أو بموافقة مشرف.",
-  "Private communities you lend within. Books shared with a group are visible to its members.": "مجتمعات خاصة تتبادل الكتب داخلها. الكتب المشتركة مع المجموعة ظاهرة لأعضائها.",
+  "Public group: anyone around {city} can find it and join.": "مجموعة عامة: يمكن لكل من في منطقة {city} العثور عليها والانضمام.",
+  "This group becomes public in the next 3 days. Then anyone around {city} can find it, join it and see the members' names and books.": "تصبح هذه المجموعة عامة خلال الأيام الثلاثة القادمة. عندها يمكن لكل من في منطقة {city} العثور عليها والانضمام ورؤية أسماء الأعضاء وكتبهم.",
+  "Public groups": "المجموعات العامة",
+  "Open to anyone who lives nearby.": "مفتوحة لكل من يسكن بالقرب.",
+  "Join group": "الانضمام إلى المجموعة",
+  "Join {name}?": "الانضمام إلى {name}؟",
+  "The members will see your name and the books you lend, and you'll see theirs. You can leave at any time.": "سيرى الأعضاء اسمك والكتب التي تعيرها، وسترى أسماءهم وكتبهم. يمكنك المغادرة في أي وقت.",
+  "Could not join the group.": "تعذر الانضمام إلى المجموعة.",
+  "Who can find this group": "من يمكنه العثور على هذه المجموعة",
+  "It's private: only people with an invitation can join. If you make it public, anyone nearby can find it, join it and see the members' names and books. Current members are told first, and it opens 3 days later.": "إنها خاصة: لا ينضم إليها إلا من تلقى دعوة. إذا جعلتها عامة، يمكن لكل من يسكن بالقرب العثور عليها والانضمام ورؤية أسماء الأعضاء وكتبهم. نخبر الأعضاء الحاليين أولًا، وتُفتح بعد 3 أيام.",
+  "Make public": "جعلها عامة",
+  "Make private": "جعلها خاصة",
+  "Which city?": "في أي مدينة؟",
+  "Groups are private unless one of their admins makes one public. Anyone on Shelf can find a public group, see its name, photo, description and city and how many members and books it has, and join it. Only then do they see the members' names and books. People who are already in a group are told 3 days before it opens, so they can leave.": "المجموعات خاصة ما لم يجعلها أحد مشرفيها عامة. يمكن لأي شخص على Shelf العثور على مجموعة عامة ورؤية اسمها وصورتها ووصفها ومدينتها وعدد أعضائها وكتبها والانضمام إليها. وعندها فقط يرى أسماء الأعضاء وكتبهم. نخبر من هم في المجموعة قبل 3 أيام من فتحها ليتمكنوا من المغادرة.",
+  "Communities you lend within. Books shared with a group are visible to its members.": "مجتمعات تتبادل الكتب داخلها. الكتب المشتركة مع المجموعة ظاهرة لأعضائها.",
 
   // The homepage video: its subtitles and its button.
   "Ever lent a book to a friend?": "هل أعرت صديقًا كتابًا من قبل؟",
@@ -1385,6 +1399,10 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "Your group is becoming public": "مجموعتك ستصبح عامة",
+  "In 3 days, anyone around {city} can find and join {group}, and see its members' names and books.": "بعد 3 أيام، يمكن لكل من في منطقة {city} العثور على {group} والانضمام إليها ورؤية أسماء أعضائها وكتبهم.",
+  "Which city is the group in?": "في أي مدينة المجموعة؟",
+  "We couldn't find that city.": "لم نجد هذه المدينة.",
   "Please say where it is.": "يرجى كتابة مكانها.",
   "That's a lot for one day, thank you! Please continue tomorrow.": "هذا كثير ليوم واحد، شكرًا لك! يرجى المتابعة غدًا.",
   "You're now a group admin": "أصبحت الآن مشرفًا على مجموعة",

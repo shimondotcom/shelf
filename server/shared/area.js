@@ -72,6 +72,7 @@ function shortArea(area, mine) {
   const [parts, own] = [area, mine || ""].map((s) => s.split(", "));
   return parts.length > 1 && parts.slice(1).join() === own.slice(-(parts.length - 1)).join() ? parts[0] : area;
 }
+const metersApart = (a, b) => km(a, b) * 1e3;
 const isFar = (away) => away !== null && away > FAR_KM;
 function placesFor(libraries, email, friendEmails) {
   const me = normEmail(email);
@@ -104,6 +105,7 @@ export {
   apart,
   farLibraries,
   findArea,
+  metersApart,
   ownPlace,
   placesFor,
   saveArea

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import GroupPublic from "@/components/groups/GroupPublic";
 import GroupInviteFriends from "@/components/groups/GroupInviteFriends";
 import WhatsAppInvite from "@/components/WhatsAppInvite";
 import { t } from "@/i18n";
@@ -109,6 +110,8 @@ export default function GroupInvitePanel({ group, isAdmin, onChanged }) {
           )}
         </div>
       )}
+
+      {isAdmin && group.join_link_active && <GroupPublic group={group} busy={busy} onSave={(city) => updateGroup({ city })} />}
 
       {isAdmin && (
         <>
