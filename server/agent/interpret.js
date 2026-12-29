@@ -108,6 +108,7 @@ const INTENTS = {
   handover: 'they want to arrange how a book gets from its owner to the person borrowing it, before it has changed hands: meet, leave it somewhere, let someone come and pick it up, pass on an address, a door code or a time, or help coordinating with the other person; or, as the borrower, where or how to get the book (see how and details). Also "it is here", "this is where it is" or "for them to pick up" when the conversation just before was about people waiting for a book of theirs. Not this: the book was already given, which is "lend"',
   approve: 'they say yes to someone who asked to borrow a book of theirs, or to keep one longer',
   decline: 'they say no to someone who asked to borrow a book of theirs, or to keep one longer',
+  cancel_request: 'they no longer want a book they had asked to borrow and do not have yet, or want to cancel or take back a borrow request they sent ("cancel my request for Dune", "tell Dana I don\'t need the book anymore"). Not this: giving back a book they have, which is "gave_back", or saying no to someone who asked for a book of theirs, which is "decline"',
   remove: 'they want a book taken off their own shelf (sold, lost, given away, added by mistake), or say a book Dewey has just added should not be there ("not that one", "I don\'t own the second one")',
   hide: 'they want to keep a book of theirs on their shelf but not lend it, or keep it private',
   show: 'they want a book they had kept to themselves to be available to borrow again',

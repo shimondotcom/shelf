@@ -138,6 +138,12 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'You already have a pending request for this book.' }, { status: 409 });
     }
 
+    // Each request writes to the owner, so asking and cancelling over and over has a limit.
+    const cancelled = await api.asServiceRole.entities.LendingRequest.filter({ book_id, requester_email: borrower_email, status: 'cancelled', requested_date: todayStr });
+    if (cancelled.length >= 3) {
+      return Response.json({ error: 'You asked for this book several times today. Please try again tomorrow.' }, { status: 429 });
+    }
+
     const request = await api.asServiceRole.entities.LendingRequest.create({
       book_id,
       book_title: book.title,

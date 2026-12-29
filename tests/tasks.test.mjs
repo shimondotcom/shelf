@@ -19,7 +19,7 @@ const MINE = [
 const BORROWED = [{ id: 'x1', title: 'Ulysses', author: '', status: 'checked_out', who: 'Noa', due: '2027-01-05' }];
 const none = { intent: 'other', topic: '', title: '', author: '', group_name: '', person: '', until: '', days: 0 };
 
-function chat({ mine = MINE, borrowed = BORROWED, requests = [], waiting = [], extensions = [], result = {}, fails = null, state = {}, contacts = [{ id: 'c1', name: 'Dana Levi' }, { id: 'c2', name: 'Ari' }] } = {}) {
+function chat({ mine = MINE, borrowed = BORROWED, requests = [], sent = [], waiting = [], extensions = [], result = {}, fails = null, state = {}, contacts = [{ id: 'c1', name: 'Dana Levi' }, { id: 'c2', name: 'Ari' }] } = {}) {
   let next = none;
   const done = [];
   const asked = []; // the requests a yes to removing a book also answers
@@ -39,6 +39,7 @@ function chat({ mine = MINE, borrowed = BORROWED, requests = [], waiting = [], e
     borrowedBooks: async () => borrowed,
     shelfTotals: async () => ({ books: 1, people: 1 }),
     openRequests: async () => requests,
+    sentRequests: async () => sent,
     waitingFor: async (_u, ids) => waiting.filter((r) => ids.includes(r.book_id)),
     openExtensions: async () => extensions,
     contacts: async () => contacts,
@@ -329,4 +330,23 @@ test('a lent book stays, and someone waiting for one is mentioned first', async 
   await c.say('yes');
   assert.deepEqual(c.done.map((d) => d[1]), ['n2']);
   assert.deepEqual(c.asked, [['r1']]);
+});
+
+test('taking back a borrow request they sent, after a yes', async () => {
+  const sent = [{ id: 'r1', book_id: 'y1', title: 'Piranesi', name: 'Noa', status: 'pending' }, { id: 'r2', book_id: 'y2', title: 'Holes', name: 'Ann', status: 'approved' }];
+  const c = chat({ sent });
+  assert.equal(await c.say('cancel my request for Holes', { intent: 'cancel_request', title: 'Holes' }), "Cancel your request to borrow Holes from Ann? I'll let them know.\nReply yes or no.");
+  assert.equal(await c.say('no'), "OK, I'll leave it as it is.");
+  assert.deepEqual(c.done, []);
+  assert.equal(await c.say("I don't need the book anymore", { intent: 'cancel_request' }), 'Which one?\n1. Piranesi (Noa)\n2. Holes (Ann)\nReply with a number.');
+  await c.say('1');
+  assert.equal(await c.say('yes'), '✓ I cancelled your request for Piranesi and let Noa know.');
+  assert.deepEqual(c.done, [['cancel_request', 'y1', '', '']]);
+  assert.equal(await c.say('cancel my request for Emma', { intent: 'cancel_request', title: 'Emma' }), "I don't see an open request from you for Emma.");
+});
+
+test('cancelling with nothing sent: a request they got, or nothing to cancel', async () => {
+  const c = chat({ requests: [{ id: 'r9', book_id: 'b4', title: 'Homo Deus', name: 'Ari', status: 'pending' }] });
+  assert.match(await c.say("cancel Ari's request", { intent: 'cancel_request', person: 'Ari' }), /^Tell Ari you can't lend Homo Deus right now\?/);
+  assert.match(await chat().say('cancel my request', { intent: 'cancel_request' }), /^You have no open requests\./);
 });

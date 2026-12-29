@@ -140,6 +140,14 @@ export function taskDeps(db) {
       return rows.map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || '', name: publicName(r.requester_name, 'A member'), status: r.status, due: r.due_date || '' }));
     },
 
+    // What they asked to borrow and don't have yet, waiting for an answer or approved.
+    async sentRequests(user) {
+      const rows = await db.LendingRequest.filter({ requester_email: both(user.email), status: { $in: ['pending', 'approved'] } }, '-created_date', 50);
+      const loans = rows.length ? await db.LendingHistory.filter({ book_id: { $in: [...new Set(rows.map((r) => r.book_id))] } }, '-created_date', 500) : [];
+      return rows.filter((r) => stillWaiting(r, loans))
+        .map((r) => ({ id: r.id, book_id: r.book_id, title: r.book_title || '', name: publicName(r.owner_name, 'A member'), status: r.status, due: r.due_date || '' }));
+    },
+
     // Who asked for these books of theirs and hasn't had them yet (tasks.js, before a book goes).
     waitingFor: (user, ids) => waitingFor(db, user.email, ids),
 
@@ -224,6 +232,8 @@ export function taskDeps(db) {
           await call('respondLendingRequest', { request_id: book.request_id, action: kind === 'approve' ? 'approve' : 'reject' });
           return {};
         }
+        case 'cancel_request':
+          return call('cancelBorrowRequest', { request_id: book.request_id });
         case 'got_back':
         case 'gave_back': {
           const awaiting = !!(await call('returnBook', { book_id: book.id })).awaiting_owner;
