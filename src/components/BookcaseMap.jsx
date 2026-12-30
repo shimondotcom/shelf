@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
+import { boundsOf } from "@/lib/bookcases";
 import { circleLabel, circleTitle } from "@/lib/nearby";
 import { lang, t, tn } from "@/i18n";
 
@@ -52,13 +53,6 @@ function middleOf(c) {
     }
   }
   return best?.at || [c.lng, c.lat];
-}
-const around = (c) => ring(c).map(([lng, lat]) => ({ lng, lat }));
-
-function boundsOf(places) {
-  const lngs = places.map((p) => p.lng);
-  const lats = places.map((p) => p.lat);
-  return [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]];
 }
 
 // What the map opens on: Israel for people there, now that anyone can add a bookshelf elsewhere.
@@ -142,16 +136,16 @@ function homeElement(circle, onOpen) {
   return el;
 }
 
-// A place anywhere in the world, looked up only when someone asks for it. { lat, lng, zoom } or null.
+// A place anywhere in the world, looked up only when someone asks for it. { name, lat, lng, zoom } or null.
 export async function findPlace(query) {
   try {
     const params = new URLSearchParams({ q: query, limit: "1", language: lang, access_token: TOKEN });
     const res = await fetch(`https://api.mapbox.com/search/geocode/v6/forward?${params}`);
     const [found] = res.ok ? (await res.json()).features : [];
     if (!found) return null;
-    const { coordinates: { latitude, longitude }, feature_type } = found.properties;
+    const { name, coordinates: { latitude, longitude }, feature_type } = found.properties;
     const zoom = { country: 4, region: 7, district: 10, place: 12, locality: 13, postcode: 13, neighborhood: 14 }[feature_type] || 17;
-    return { lat: latitude, lng: longitude, zoom };
+    return { name: name || query, lat: latitude, lng: longitude, zoom };
   } catch (e) {
     console.error("Failed to look up the place", e);
     return null;
@@ -160,9 +154,9 @@ export async function findPlace(query) {
 
 const FAR = 50000; // metres: nobody's bookcase nearby
 
-// Street bookcases on a Mapbox map. `shown` are those that fit the search, `picked` the open one,
-// `me` where the person is, when they said so. `onPick` gets the id of the one tapped. `go` is a
-// place to show, { lat, lng, zoom }. `adding` puts a pin in the middle, and `onView` hears what's
+// Street bookcases on a Mapbox map. `shown` are all of them, also during a search: only the list gets
+// shorter, or the map would look empty. `picked` is the open one, `me` where the person is, when they
+// said so. `onPick` gets the id of the one tapped. `go` is a place to show, { lat, lng, zoom } or { bounds }. `adding` puts a pin in the middle, and `onView` hears what's
 // under it: { lat, lng, zoom }. `homes` are the circles of shelves at people's homes, for someone signed in;
 // `onHome` gets the one tapped and where in the window.
 export default function BookcaseMap({ shown, picked, me, go, adding, homes, onPick, onHome, onView, onFail, className, children }) {
@@ -245,17 +239,13 @@ export default function BookcaseMap({ shown, picked, me, go, adding, homes, onPi
     };
   }, []);
 
-  // What the search found, brought into view. Not the first time: the map opened on it.
-  const opened = useRef(false);
-  const went = useRef(null);
+  useEffect(() => { map?.getSource("bookcases").setData(geojson(shown)); }, [map, shown]);
+
   useEffect(() => {
-    if (!map) return;
-    map.getSource("bookcases").setData(geojson(shown));
-    if (go && go !== went.current) map.easeTo({ center: [go.lng, go.lat], zoom: go.zoom });
-    else if (opened.current && !me && !adding && (shown.length || homes.length)) map.fitBounds(boundsOf(shown.length ? shown : homes.flatMap(around)), { padding: 50, maxZoom: 15 });
-    went.current = go;
-    opened.current = true;
-  }, [map, shown, go]);
+    if (!map || !go) return;
+    if (go.bounds) map.fitBounds(go.bounds, { padding: 40, maxZoom: 14 });
+    else map.easeTo({ center: [go.lng, go.lat], zoom: go.zoom });
+  }, [map, go]);
 
   useEffect(() => {
     if (!map) return;

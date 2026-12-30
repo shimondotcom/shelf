@@ -13,7 +13,7 @@ import ShareNearby from "@/components/ShareNearby";
 import LandingHeader from "@/components/landing/LandingHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { bookcaseName, bookcasePlace, directionsUrl, metersBetween, searchBookcases, sortBookcases } from "@/lib/bookcases";
+import { bookcaseName, bookcasePlace, boundsOf, directionsUrl, metersBetween, placeIn, searchBookcases, sortBookcases } from "@/lib/bookcases";
 import { circleLabel, circlePlace, circleTitle, knownShelves, loadCircles } from "@/lib/nearby";
 import { sawMap } from "@/lib/firstVisit";
 import { getFeed } from "@/lib/preload";
@@ -27,6 +27,7 @@ import { lang, locale, rich, t, tn } from "@/i18n";
 const STEP = 60;
 const FAR = 50000; // metres
 const NEAR = 10000; // as far as people borrow from readers nearby (NEAR_KM in functions/shared/area.ts)
+const NONE = [];
 const NOT_NOW = "shelf_map_area_closed";
 
 const distance = (meters) => {
@@ -173,11 +174,22 @@ export default function Bookcases() {
     loadHomes();
     getFeed().then(setFeed).catch((e) => console.error("Failed to load the books of people they know", e));
   }, [user?.email, loadHomes, setFeed]);
+  // The place in the search box: one Shelf knows, or one the map found when they asked for it.
+  const [looked, setLooked] = useState(null); // { query, name, lat, lng, zoom }
+  const place = useMemo(() => {
+    if (!query.trim()) return null;
+    if (looked?.query === query) return looked;
+    const areas = user ? nearby.circles.map((c) => { const [first, ...rest] = String(c.area || "").split(", "); return rest.length ? { ...c, area: first, city: rest.join(", ") } : { ...c, area: "", city: first }; }) : [];
+    return placeIn([...all, ...areas], query, lang);
+  }, [query, looked, all, user, nearby]);
+  const circles = user ? nearby.circles : NONE;
   const homes = useMemo(() => {
     const words = squeeze(query).split(/\s+/).filter(Boolean);
-    const found = user ? nearby.circles.filter((c) => words.every((w) => squeeze(c.area).includes(w))) : [];
+    const named = (c) => words.every((w) => squeeze(c.area).includes(w));
+    if (place) return sortBookcases(circles, place, lang).filter((c) => named(c) || c.meters <= NEAR);
+    const found = circles.filter(named);
     return me ? sortBookcases(found, me, lang) : found;
-  }, [user, nearby, query, me]);
+  }, [circles, query, me, place]);
   // Where "near you" is: their location when the browser gives it, else the neighborhood or town they told Shelf.
   const here = me || (user && nearby.at) || null;
   const nearHomes = here && !query ? homes.filter((c) => metersBetween(here, c) <= NEAR) : homes;
@@ -204,17 +216,32 @@ export default function Bookcases() {
   }, [user, params, setParams]);
 
   const picked = useMemo(() => all.find((b) => b.id === id?.toLowerCase()) || null, [all, id]);
-  const shown = useMemo(() => sortBookcases(searchBookcases(all, query), me, lang), [all, query, me]);
+  const every = useMemo(() => sortBookcases(all, me, lang), [all, me]);
+  // Those that fit the search. A place with hardly any also gets those around it.
+  const shown = useMemo(() => {
+    const found = searchBookcases(every, query);
+    if (!place || found.length >= FEW) return found;
+    const around = every.map((b) => ({ b, away: metersBetween(place, b) })).filter(({ b, away }) => away <= NEAR && !found.includes(b));
+    return [...found, ...around.sort((a, b) => a.away - b.away).map(({ b }) => b)];
+  }, [every, query, place]);
   // The list starts with the nearest too, and leaves out a whole country they aren't in until they ask for it.
   // Only their own location gives distances.
   const [allStreet, setAllStreet] = useState(false);
-  const byPlace = useMemo(() => (me || !nearby.at || !user ? shown : sortBookcases(shown, nearby.at, lang)), [shown, me, nearby.at, user]);
+  const byPlace = useMemo(() => (me || query || !nearby.at || !user ? shown : sortBookcases(shown, nearby.at, lang)), [shown, me, query, nearby.at, user]);
   const noneNear = !!here && !query && byPlace[0]?.meters > FAR;
   // The open one is on top when the list is too long for it to be drawn yet.
   const rows = noneNear && !allStreet ? [] : byPlace.slice(0, limit);
   const listed = picked && !rows.some((b) => b.id === picked.id) ? [picked, ...rows] : rows;
 
   const pick = (next) => navigate(next ? `/bookcases/${next}` : "/bookcases", { replace: true });
+  // The map goes to the place once they stop typing, or to the bookcases on the street they typed.
+  const target = useMemo(() => place || (query.trim().length > 2 && shown.length ? { bounds: boundsOf(shown) } : null), [place, query, shown]);
+  const spot = target && (target.bounds ? target.bounds.join() : `${target.lat},${target.lng}`);
+  useEffect(() => {
+    if (!target) return undefined;
+    const wait = setTimeout(() => setGo({ ...target }), 350);
+    return () => clearTimeout(wait);
+  }, [spot]);
   const search = (text) => {
     setQuery(text);
     setLimit(STEP);
@@ -241,11 +268,18 @@ export default function Bookcases() {
     if (found) setGo(found);
     return !!found;
   };
-  // Nothing in the list: the map can still show the place.
+  // A place Shelf doesn't know: the map can still find it, when they ask for that.
   const lookUp = async () => {
     setLookingUp(true);
-    if (await find(query)) { setQuery(""); setMe(null); } else setUnknown(query);
+    const found = await findPlace(query);
+    if (found) setLooked({ ...found, query }); else setUnknown(query);
     setLookingUp(false);
+  };
+  const canLookUp = mapWorks && !!query.trim() && !place && unknown !== query;
+  const submit = (e) => {
+    e.preventDefault();
+    document.activeElement?.blur(); // the keyboard covers the map
+    if (canLookUp && !lookingUp && !titles.length && !shown.length) lookUp();
   };
 
   // Used in this browser only: it's never sent to Shelf.
@@ -282,11 +316,11 @@ export default function Bookcases() {
   const searchBox = (
     <div className="space-y-2">
       <div className="flex gap-2">
-        <div className="relative flex-1 min-w-0">
+        <form role="search" onSubmit={submit} className="relative flex-1 min-w-0">
           <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-          <Input value={query} onChange={(e) => search(e.target.value)} placeholder={user ? t("Book, city or street") : t("City or street")} aria-label={user ? t("Book, city or street") : t("City or street")} className="ps-9 pe-9" />
+          <Input enterKeyHint="search" value={query} onChange={(e) => search(e.target.value)} placeholder={user ? t("Book, city or street") : t("City or street")} aria-label={user ? t("Book, city or street") : t("City or street")} className="ps-9 pe-9" />
           {query && <button type="button" onClick={() => search("")} aria-label={t("Clear search")} className="absolute end-0 top-0 h-full px-3 text-muted-foreground"><X className="w-4 h-4" /></button>}
-        </div>
+        </form>
         <Button variant="outline" className="gap-2 shrink-0 h-auto" onClick={findMe} disabled={locating}>
           <LocateFixed className={cn("w-4 h-4", locating && "animate-pulse")} />{t("Near me")}
         </Button>
@@ -306,7 +340,7 @@ export default function Bookcases() {
       <div className={cn("flex-1 min-h-0 flex flex-col", inApp && "w-full max-w-[1400px] mx-auto md:px-4 lg:px-8 md:pb-6")}>
       <main className={cn("flex-1 min-h-0 flex flex-col border-t border-border", showMap && "md:flex-row-reverse", inApp && "md:border md:rounded-2xl md:overflow-hidden md:bg-card")}>
         {showMap && (
-          <BookcaseMap shown={shown} picked={picked} me={me} go={go} adding={adding} homes={homes} onHome={openHome} onPick={(next) => { if (!adding) pick(next); }} onView={setView} onFail={() => { setMapWorks(false); setView(null); }} className="h-[55%] shrink-0 md:h-auto md:shrink md:flex-1">
+          <BookcaseMap shown={every} picked={picked} me={me} go={go} adding={adding} homes={circles} onHome={openHome} onPick={(next) => { if (!adding) pick(next); }} onView={setView} onFail={() => { setMapWorks(false); setView(null); }} className="h-[55%] shrink-0 md:h-auto md:shrink md:flex-1">
             {!adding && (
               <Button onClick={add} dir="auto" className="absolute top-2.5 left-2.5 gap-1.5 rounded-full shadow-md md:top-auto md:left-auto md:bottom-9 md:right-3 md:h-14 md:px-5 md:gap-2 md:text-base md:shadow-lg">
                 <Plus className="md:!w-6 md:!h-6" />{t("Add a bookshelf")}
@@ -338,6 +372,15 @@ export default function Bookcases() {
             )}
             {state === "ready" && (
               <>
+                {place && showMap && (
+                  <button type="button" onClick={() => setGo({ ...place })} className="w-full px-4 py-3 min-touch flex items-center gap-3 text-start border-b border-border hover:bg-card">
+                    <MapPin className="w-5 h-5 shrink-0 text-primary" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium truncate" dir="auto">{place.name}</span>
+                      <span className="block text-sm text-muted-foreground truncate">{t("Show {place} on the map", { place: place.name })}</span>
+                    </span>
+                  </button>
+                )}
                 {titles.length > 0 && (
                   <Link to={`/dashboard?tab=browse&q=${encodeURIComponent(query.trim())}`} className="px-4 py-3 min-touch flex items-center gap-3 border-b border-border hover:bg-card">
                     <BookOpen className="w-5 h-5 shrink-0 text-primary" />
@@ -366,10 +409,16 @@ export default function Bookcases() {
                   </>
                 )}
                 {shown.length > 0 && known.length + homes.length > 0 && <Heading color="bg-[#e3a33b]">{t("On the street")}</Heading>}
+                {(canLookUp || unknown === query) && !!query.trim() && (shown.length > 0 || homes.length > 0 || titles.length > 0) && (
+                  <button type="button" onClick={lookUp} disabled={lookingUp || !canLookUp} className="w-full px-4 py-3 min-touch flex items-center gap-3 text-start border-b border-border hover:bg-card">
+                    <MapPin className="w-5 h-5 shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 truncate">{canLookUp ? t("Show {place} on the map", { place: query.trim() }) : t("We couldn't find that place.")}</span>
+                  </button>
+                )}
                 {!shown.length && !homes.length && !titles.length && (
                   <div className="py-10 px-4 text-center space-y-4">
                     <p className="text-muted-foreground">{t("No street bookcase found there.")}</p>
-                    {showMap && unknown !== query && <Button variant="outline" className="gap-2 max-w-full" onClick={lookUp} disabled={lookingUp}><MapPin className="w-4 h-4 shrink-0" /><span className="truncate">{t("Show {place} on the map", { place: query.trim() })}</span></Button>}
+                    {canLookUp && <Button variant="outline" className="gap-2 max-w-full" onClick={lookUp} disabled={lookingUp}><MapPin className="w-4 h-4 shrink-0" /><span className="truncate">{t("Show {place} on the map", { place: query.trim() })}</span></Button>}
                     {unknown === query && query && <p className="text-sm text-muted-foreground">{t("We couldn't find that place.")}</p>}
                   </div>
                 )}

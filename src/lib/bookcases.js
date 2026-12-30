@@ -17,7 +17,8 @@ export function bookcasePlace(row, lang) {
   return [...new Set(parts)].filter((p) => p && p !== name).join(", ");
 }
 
-const plain = (s) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f\u0591-\u05c7]/g, "").replace(/[-־–'"׳״’.,]/g, " ").replace(/\s+/g, " ").trim();
+// The Hebrew hyphen is among the vowel signs, so hyphens go first.
+const plain = (s) => s.toLowerCase().normalize("NFKD").replace(/[-־–'"׳״’.,]/g, " ").replace(/[\u0300-\u036f\u0591-\u05c7]/g, "").replace(/\s+/g, " ").trim();
 const SEARCHED = ["name", "address", "area", "city"].flatMap((f) => [f, `${f}_he`]);
 
 // Every word typed has to be somewhere in its name or place, in English or Hebrew.
@@ -34,6 +35,43 @@ const rad = (deg) => (deg * Math.PI) / 180;
 export function metersBetween(a, b) {
   const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
   return 12742000 * Math.asin(Math.sqrt(h));
+}
+
+export function boundsOf(places) {
+  const lngs = places.map((p) => p.lng);
+  const lats = places.map((p) => p.lat);
+  return [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]];
+}
+
+// The city or neighborhood someone typed, found among the places Shelf knows, so the map can go there:
+// { name, lat, lng, bounds } or null. A whole name counts before the beginning of one, a city before a
+// neighborhood, and otherwise the one with the most shelves.
+const ACROSS = 12000; // metres: something filed under the wrong city doesn't stretch the map
+const middle = (numbers) => [...numbers].sort((a, b) => a - b)[Math.floor(numbers.length / 2)];
+export function placeIn(rows, query, lang) {
+  const typed = plain(query);
+  if (typed.length < 3) return null;
+  const found = new Map();
+  for (const row of rows) {
+    for (const [field, order] of [["city", 0], ["area", 1]]) {
+      for (const f of [field, `${field}_he`]) {
+        const name = plain(row[f] || "");
+        const full = field === "area" ? [name, `${name} ${plain(row.city || "")}`, `${name} ${plain(row.city_he || "")}`] : [name];
+        if (!name || !full.some((n) => n.startsWith(typed))) continue;
+        const rank = (full.includes(typed) ? 0 : 2) + order;
+        const one = found.get(`${field} ${name}`) || { field, name, rank, count: 0 };
+        found.set(`${field} ${name}`, { ...one, rank: Math.min(one.rank, rank), count: one.count + 1 });
+      }
+    }
+  }
+  const [best] = [...found.values()].sort((a, b) => a.rank - b.rank || b.count - a.count);
+  if (!best) return null;
+  // "Tel Aviv" and "Tel Aviv-Yafo" are one city.
+  const same = (value) => { const n = plain(value || ""); return !!n && (n === best.name || n.startsWith(`${best.name} `) || best.name.startsWith(`${n} `)); };
+  const all = rows.filter((r) => same(r[best.field]) || same(r[`${best.field}_he`]));
+  const center = { lat: middle(all.map((r) => r.lat)), lng: middle(all.map((r) => r.lng)) };
+  const near = all.filter((r) => metersBetween(center, r) <= ACROSS);
+  return { name: all.map((r) => pick(r, best.field, lang)).find(Boolean), ...center, bounds: boundsOf(near) };
 }
 
 // Nearest first once we know where someone is, otherwise by city and then name.
