@@ -105,10 +105,10 @@ test('one circle around the neighborhood, with initials and a count, and only fo
   assert.equal((await near(SAM, 'map')).circles[0].mine, true);
 });
 
-test('a lone shelf in a town: a wider circle and no initials', async () => {
+test('a lone shelf in a town: a small circle and no initials', async () => {
   user('ari').extra.share_nearby = true;
   const c = (await near(NEW, 'map')).circles.find((x) => x.area === 'Katzrin');
-  assert.deepEqual([c.radius, c.shelves], [2500, [{ who: 'A reader near you', books: 1 }]]);
+  assert.deepEqual([c.radius, c.shelves], [500, [{ who: 'A reader near you', books: 1 }]]);
 });
 
 test('a neighborhood with a known outline is drawn with it, also when its middle is a little different', async () => {
@@ -181,7 +181,7 @@ test('Browse has the books around them, not those far away', async () => {
 
 test('sharing waits until they say where they are, and only a clear yes or no counts', async () => {
   await assert.rejects(near(NEW, 'share', { on: 'yes' }), { status: 400 });
-  assert.deepEqual(await near(NEW, 'share', { on: true }), { share: true, area: 'Jerusalem' });
+  assert.deepEqual(await near(NEW, 'share', { on: true }), { share: true, area: 'Jerusalem', town: true });
   assert.equal(user('new').extra.share_nearby, true);
   await near(NEW, 'share', { on: false });
   assert.equal(user('new').extra.share_nearby, false);
@@ -242,6 +242,18 @@ test('"I don\'t know anyone": the readers near them, and a question whether to s
   assert.match(await c.say('readers near me'), /lending 3 books\. Text "books" to see them\.$/); // not asked again
   assert.match(await c.say('stop sharing nearby'), /^✓ Readers near you no longer see your books/);
   assert.equal(user('new').extra.share_nearby, false);
+});
+
+test('someone who said only the town is asked for the neighborhood once they share', async () => {
+  const asked = [];
+  const c = chat('new', 'other', { setArea: async (_u, w) => { asked.push(w.place); return { area: /Baka/.test(w.place) ? 'Baka, Jerusalem' : 'Jerusalem' }; } });
+  assert.match(await c.say('share nearby'), /What neighborhood of Jerusalem are you in\?/);
+  assert.match(await c.say('nowhere at all'), /couldn't find that place/);
+  assert.match(await c.say('Baka'), /^✓ Got it, your books are in Baka, Jerusalem/);
+  assert.deepEqual(asked, ['nowhere at all, Jerusalem', 'Baka, Jerusalem']);
+  await c.say('stop sharing nearby');
+  assert.doesNotMatch(await c.say('share nearby'), /What neighborhood of/); // once
+  assert.equal((await near(NEW, 'map')).town, true);
 });
 
 test('a no is remembered, another subject shares nothing, and nobody around is said plainly', async () => {

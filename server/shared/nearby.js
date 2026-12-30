@@ -6,8 +6,7 @@ import { allOutlines, isTown } from "./outlines.js";
 import { CURRENCIES, currencyFor, depositsEnabled, money } from "./deposits.js";
 import { publicBook } from "./publicShelf.js";
 const HOOD_RADIUS = 350;
-const TOWN_RADIUS = 1250;
-const ALONE_RADIUS = 2500;
+const TOWN_RADIUS = 500;
 const READER = "A reader near you";
 const NO_NAME = ["A member", "Friend from WhatsApp"];
 function initials(name) {
@@ -58,7 +57,7 @@ async function circles(entities, user) {
       area: name,
       lat,
       lng,
-      radius: shelves[0].alone ? ALONE_RADIUS : isTown(name) ? TOWN_RADIUS : HOOD_RADIUS,
+      radius: isTown(name) ? TOWN_RADIUS : HOOD_RADIUS,
       line: outline?.line || null,
       shelves: shelves.map((s) => ({ who: s.who, books: s.books.length })).sort((a, b) => b.books - a.books),
       books: shelves.reduce((n, s) => n + s.books.length, 0),
@@ -104,13 +103,13 @@ async function nearbyState(entities, user) {
     homesOf(entities, user.email)
   ]);
   const home = ownPlace(libraries);
-  return { share: fresh.share_nearby ?? null, area: home?.address || "", at: home ? { lat: home.lat, lng: home.lng } : null };
+  return { share: fresh.share_nearby ?? null, area: home?.address || "", town: !!home && isTown(home.address), at: home ? { lat: home.lat, lng: home.lng } : null };
 }
 async function shareNearby(entities, user, on) {
-  const { area } = await nearbyState(entities, user);
+  const { area, town } = await nearbyState(entities, user);
   if (on && !area) return { needs_area: true };
   await entities.User.update(user.id, { share_nearby: on });
-  return { share: on, area };
+  return { share: on, area, town };
 }
 export {
   READER,

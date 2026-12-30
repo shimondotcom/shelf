@@ -727,6 +727,7 @@ export const ZH = {
   "{name} hasn't added any books yet.": "{name} 还没有添加书。",
   "🗺️ Here's your map, with the book you can borrow and the shelves near you: {url}": "🗺️ 这是你的地图，上面有你可以借的那本书和附近的书架：{url}",
   "🗺️ Here's your map, with {count} books you can borrow and the shelves near you: {url}": "🗺️ 这是你的地图，上面有 {count} 本你可以借的书和附近的书架：{url}",
+  "What neighborhood of {area} are you in? Then your neighbors can find your shelf. Just the area, no street needed.": "你在{area}的哪个街区？这样邻居就能找到你的书架。只要区域，不用写街道。",
   "Nobody near {area} is lending from home yet, so yours can be the first shelf there.": "{area}附近还没有人在家出借图书，你的书架可以成为那里的第一个。",
   "🗺️ Here's your map, with {count} street bookcase near you, where anyone can take a book: {url}": "🗺️ 这是你的地图，附近有 {count} 个街头书柜，任何人都可以取书：{url}",
   "🗺️ Here's your map, with {count} street bookcases near you, where anyone can take a book: {url}": "🗺️ 这是你的地图，附近有 {count} 个街头书柜，任何人都可以取书：{url}",

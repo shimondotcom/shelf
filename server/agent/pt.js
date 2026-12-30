@@ -727,6 +727,7 @@ export const PT = {
   "{name} hasn't added any books yet.": "{name} ainda não adicionou livros.",
   "🗺️ Here's your map, with the book you can borrow and the shelves near you: {url}": "🗺️ Aqui está seu mapa, com o livro que você pode pegar e as estantes perto de você: {url}",
   "🗺️ Here's your map, with {count} books you can borrow and the shelves near you: {url}": "🗺️ Aqui está seu mapa, com {count} livros que você pode pegar e as estantes perto de você: {url}",
+  "What neighborhood of {area} are you in? Then your neighbors can find your shelf. Just the area, no street needed.": "Em que bairro de {area} você está? Assim seus vizinhos encontram a sua estante. Só a região, não precisa da rua.",
   "Nobody near {area} is lending from home yet, so yours can be the first shelf there.": "Ninguém perto de {area} empresta de casa ainda, então sua estante pode ser a primeira por lá.",
   "🗺️ Here's your map, with {count} street bookcase near you, where anyone can take a book: {url}": "🗺️ Aqui está seu mapa, com {count} estante de rua perto de você, onde qualquer pessoa pode pegar um livro: {url}",
   "🗺️ Here's your map, with {count} street bookcases near you, where anyone can take a book: {url}": "🗺️ Aqui está seu mapa, com {count} estantes de rua perto de você, onde qualquer pessoa pode pegar um livro: {url}",

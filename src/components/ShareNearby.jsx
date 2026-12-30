@@ -29,7 +29,7 @@ function useSharing(onChanged) {
     }
   };
   const prompt = asking && (
-    <NearMePrompt note={t("The map circles the whole neighborhood or town, never your home. No street needed.")} onSaved={() => change(true)} />
+    <NearMePrompt note={t("The map shows your neighborhood or town, never your home. No street needed.")} onSaved={() => change(true)} />
   );
   return { saving, error, change, prompt };
 }

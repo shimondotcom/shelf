@@ -19,15 +19,14 @@ import { publicBook } from "./publicShelf.ts";
 //   - `deposit`: what the owner will most likely ask for. Someone who doesn't know the borrower
 //     lends with a deposit unless they take it off for that request (Shimon, the same day: "someone
 //     I don't know, 100%"), so whoever asks sees it before asking.
-// One shelf alone in a whole town gets a wider circle and no initials, because in a small place
+// One shelf alone in a whole town gets no initials, because in a small place
 // they could be enough to know who it is.
 //
 // `entities` is a service-role entity client.
 
 // Half of what they were at first: too big on a phone (Shimon, 30 December 2026).
 const HOOD_RADIUS = 350; // metres
-const TOWN_RADIUS = 1250;
-const ALONE_RADIUS = 2500;
+const TOWN_RADIUS = 500; // the middle of the town, not all of it: 2.5 km looked wrong (Shimon, the same day)
 export const READER = "A reader near you"; // for someone without a name, or whose initials say too much
 
 const NO_NAME = ["A member", "Friend from WhatsApp"];
@@ -83,7 +82,7 @@ export async function circles(entities, user) {
     const { name, lat, lng, outline } = shelves[0].place;
     return {
       id, area: name, lat, lng,
-      radius: shelves[0].alone ? ALONE_RADIUS : isTown(name) ? TOWN_RADIUS : HOOD_RADIUS,
+      radius: isTown(name) ? TOWN_RADIUS : HOOD_RADIUS,
       line: outline?.line || null,
       shelves: shelves.map((s) => ({ who: s.who, books: s.books.length })).sort((a, b) => b.books - a.books),
       books: shelves.reduce((n, s) => n + s.books.length, 0),
@@ -138,19 +137,21 @@ export async function neighborName(entities, user, ownerEmail) {
   return (await sharedShelves(entities)).find((s) => s.email === owner)?.who || READER;
 }
 
-// -> { share: true, false, or null when they were never asked, area, at: the middle of their own area }
+// -> { share: true, false, or null when they were never asked, area, town, at: the middle of their own area }
+// town: they said only the town. Neighbors find a shelf by its neighborhood, so someone who shares is asked
+// for it once (Shimon, 30 December 2026: "really should be specific to a neighborhood").
 export async function nearbyState(entities, user) {
   const [fresh, libraries] = await Promise.all([
     entities.User.get(user.id), homesOf(entities, user.email),
   ]);
   const home = ownPlace(libraries);
-  return { share: fresh.share_nearby ?? null, area: home?.address || "", at: home ? { lat: home.lat, lng: home.lng } : null };
+  return { share: fresh.share_nearby ?? null, area: home?.address || "", town: !!home && isTown(home.address), at: home ? { lat: home.lat, lng: home.lng } : null };
 }
 
-// -> { share, area } | { needs_area: true }: it waits until they've said where they are
+// -> { share, area, town } | { needs_area: true }: it waits until they've said where they are
 export async function shareNearby(entities, user, on) {
-  const { area } = await nearbyState(entities, user);
+  const { area, town } = await nearbyState(entities, user);
   if (on && !area) return { needs_area: true };
   await entities.User.update(user.id, { share_nearby: on });
-  return { share: on, area };
+  return { share: on, area, town };
 }
