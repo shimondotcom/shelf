@@ -56,6 +56,7 @@ export const AR = {
   'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").': 'مرحبًا، أنا ديوي 🤓 من Shelf. أرسل لي صورة لكتبك فأضيفها إلى رفك، أو اسألني عمّن لديه كتاب ("هل لدى أحد الأيام؟").',
   "Best photo: up to 10 books lying flat, covers or barcodes showing, or one shelf with the spines showing (in beta), sent in HD.": "أفضل صورة: حتى 10 كتب جنبًا إلى جنب تظهر أغلفتها أو الباركود، أو رف واحد تظهر فيه كعوب الكتب (تجريبي)، بجودة HD.",
   "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.": 'وصلنا إلى {limit} صورة اليوم، وهذا حدي اليومي 📚 أرسل المزيد غدًا.',
+  'To show your shelf to others: {url}': 'لتُري الآخرين رفك: {url}',
   "Here's your shelf on the web (the link signs you in, so don't share it): {url}": 'هذا رفك على الموقع (الرابط يسجّل دخولك، فلا تشاركه): {url}',
   "Sorry, I couldn't make out that voice note. Try again, or type it.": 'عذرًا، لم أفهم الرسالة الصوتية. حاول مرة أخرى، أو اكتبها.',
   '(Heard: "{heard}")': '(سمعت: "{heard}")',

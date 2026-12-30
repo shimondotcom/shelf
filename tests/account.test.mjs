@@ -41,6 +41,7 @@ function chat({ waiting = [], handovers = [], deposits = [], fails = null, ...re
     askedFor: async () => [{ title: 'Ulysses', who: 'Ann', status: 'pending' }, { title: 'Holes', who: 'A member', status: 'pending', more: true }],
     waitlists: async () => ({ mine: [{ title: 'Dune', names: ['Ann', 'A member'] }], on: ['Holes'] }),
     invitesLeft: async () => 7,
+    signInLink: async () => 'https://shelf.is/in',
     settings: async () => ({ name: 'Dana', username: 'dana', email: 'dana@example.com', channel: 'both', language: 'English', area: '', sharing: true, reminders: false, summary: true, newBooks: true, pickup: true }),
     ratings: async () => ({ count: 2, average: 4.5, always_on_time: true }),
     plan: async () => ({ billing: true, plan: 'free', groups: 1, limit: 2 }),
@@ -119,6 +120,7 @@ test('the rest of their account', async () => {
   assert.match(settings, /Name: Dana\nShelf link: shelf\.is\/shelf\/dana\n/);
   assert.match(settings, /Neighborhood or town: not set\n.*WhatsApp and email\n/);
   assert.match(settings, /Reading reminders: off\nWeekly reading summary: on/);
+  assert.equal(await c.say('what is the link to my shelf', 'my_link'), "Here's your shelf on the web (the link signs you in, so don't share it): https://shelf.is/in\nTo show your shelf to others: shelf.is/shelf/dana");
   assert.equal(await c.say('my rating', 'ratings'), '⭐ 4.5 out of 5, from 2 reviews.\nYou always return books on time.');
   assert.match(await c.say('what plan am I on?', 'plan'), /free plan\. Groups you run: 1 of 2/);
   assert.equal(await c.say('my deposits', 'deposits'), 'Your deposits:\n• Dune: $20 (Sam, nothing charged)');

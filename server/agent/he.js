@@ -56,6 +56,7 @@ export const HE = {
   'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").': 'היי, אני דיואי 🤓 מ-Shelf. שלחו לי תמונה של הספרים ואוסיף אותם למדף שלכם, או שאלו אותי למי יש ספר ("למישהו יש את הנסיך הקטן?").',
   "Best photo: up to 10 books lying flat, covers or barcodes showing, or one shelf with the spines showing (in beta), sent in HD.": "התמונה הכי טובה: עד 10 ספרים זה ליד זה, עם הכריכה או הברקוד כלפי מעלה, או מדף אחד עם השדרות כלפי חוץ (בטא), ב-HD.",
   "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.": 'זה {limit} תמונות היום, וזו המגבלה היומית שלי 📚 שלחו לי עוד מחר.',
+  'To show your shelf to others: {url}': 'כדי להראות לאחרים את המדף שלכם: {url}',
   "Here's your shelf on the web (the link signs you in, so don't share it): {url}": 'הנה המדף שלכם באתר (הקישור מחבר אתכם, אז אל תשתפו אותו): {url}',
   "Sorry, I couldn't make out that voice note. Try again, or type it.": 'סליחה, לא הצלחתי להבין את ההודעה הקולית. נסו שוב, או כתבו אותה.',
   '(Heard: "{heard}")': '(שמעתי: "{heard}")',

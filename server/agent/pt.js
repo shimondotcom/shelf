@@ -56,6 +56,7 @@ export const PT = {
   'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").': 'Oi, eu sou o Dewey 🤓, do Shelf. Mande uma foto dos seus livros e eu adiciono à sua estante, ou me pergunte quem tem um livro ("alguém tem Dom Casmurro?").',
   "Best photo: up to 10 books lying flat, covers or barcodes showing, or one shelf with the spines showing (in beta), sent in HD.": "A melhor foto: até 10 livros lado a lado, com a capa ou o código de barras à vista, ou uma prateleira com as lombadas à vista (em beta), enviada em HD.",
   "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.": 'Já foram {limit} fotos hoje, que é o meu limite diário 📚 Mande mais amanhã.',
+  'To show your shelf to others: {url}': 'Para mostrar sua estante a outras pessoas: {url}',
   "Here's your shelf on the web (the link signs you in, so don't share it): {url}": 'Aqui está sua estante na web (o link entra na sua conta, então não compartilhe): {url}',
   "Sorry, I couldn't make out that voice note. Try again, or type it.": 'Desculpe, não consegui entender esse áudio. Tente de novo ou escreva.',
   '(Heard: "{heard}")': '(Ouvi: "{heard}")',

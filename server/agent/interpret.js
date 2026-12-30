@@ -207,7 +207,8 @@ topic, for "question" only, else "":
 - "not_lending": which of their books are hidden, private or not for lending
 - "waitlists": who is waiting for a book of theirs, or which waitlists they are on
 - "invites": how many invites they have left
-- "settings": their own account as it is now: name, username, shelf link, email address, language, where alerts go, reminders and lists, what they share with groups. Changing one of them isn't this
+- "settings": their own account as it is now: name, username, email address, language, where alerts go, reminders and lists, what they share with groups. Changing one of them isn't this
+- "my_link": the link to their own shelf, or to Shelf's website ("what is the link to my shelf?", "where do I see my books online?")
 - "ratings": how others rated them, their own score or reviews
 - "plan": whether they are on the free plan or Shelf Plus, or pay anything now
 - "deposits": deposits they gave or asked for
