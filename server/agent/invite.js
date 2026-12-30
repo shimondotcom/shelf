@@ -25,7 +25,7 @@ import { GOAL } from '../shared/groupGoal.js';
 import { readJoinCode } from '../shared/invites.js';
 import { OPENER, firstName } from './reading.js';
 import { cleanAuthor } from './conversation.js';
-import { changeNearby, onlyFriendsSee, readersNearby, withMap } from './strangers.js';
+import { changeNearby, emptyMap, onlyFriendsSee, readersNearby, withMap } from './strangers.js';
 import { depositLine } from './find.js';
 import { say, sayN } from './lang.js';
 import { NO, YES } from './tasks.js';
@@ -210,7 +210,7 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
         : say(lang, 'Nobody has added books yet, so you can be the first.'),
       total
         ? sayN(lang, total, "🗺️ Here's your map, with the book you can borrow and the shelves near you: {url}", "🗺️ Here's your map, with {count} books you can borrow and the shelves near you: {url}", { url: map })
-        : say(lang, "🗺️ Here's your map of the shelves near you: {url}", { url: map }),
+        : await emptyMap(user, deps, map),
       say(lang, "The link signs you in, so don't share it."),
     ].filter(Boolean).join('\n\n');
   } else if (url) {

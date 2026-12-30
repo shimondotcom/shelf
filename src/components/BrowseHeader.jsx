@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 
 const SIDES = [
-  { id: "books", to: "/dashboard?tab=browse", label: t("Books"), icon: BookOpen },
   { id: "shelves", to: "/bookcases", label: t("Shelves"), icon: MapPinned },
+  { id: "books", to: "/dashboard?tab=browse", label: t("Books"), icon: BookOpen },
 ];
 
-// The top of Browse: its two sides, the books friends share and the map of public bookcases.
+// The top of Browse: its two sides, the map of shelves, which comes first, and the list of books.
 // It's in the same place on both, so it doesn't move when switching, under the title on
 // computers and on the side people read from: at the far end it was missed (Shimon, December 2026).
 export default function BrowseHeader({ side, title, className }) {

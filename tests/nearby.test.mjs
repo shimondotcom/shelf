@@ -54,7 +54,7 @@ const { createEntities } = await import('../lib/entities.js');
 const { handlers } = await import('../server/registry.js');
 const { handleAlertReply } = await import('../server/agent/alerts.js');
 const { inviteNudge, readCommand } = await import('../server/agent/invite.js');
-const { KNOWS_NOBODY, nearNudge, readNearAsk } = await import('../server/agent/strangers.js');
+const { KNOWS_NOBODY, emptyMap, nearNudge, readNearAsk } = await import('../server/agent/strangers.js');
 const { inviteDeps } = await import('../server/agent/inviteDeps.js');
 const { handleMessage } = await import('../server/agent/conversation.js');
 const { cityOf } = await import('../server/shared/area.js');
@@ -331,10 +331,33 @@ test('no answer about where they are is fine, and someone who said it already ge
   const c = newcomer();
   await c.say('hi');
   assert.match(await c.say('Nowhere'), /couldn't find that place/);
-  assert.match(await c.say('no'), /👍 Got books you'd lend\?/);
+  assert.match(await c.say('no'), /👍 🗺️ Here's the map of shelves[^]*Got books you'd lend\?/);
   const known = chat('ari');
   known.state().updated_at = undefined;
   assert.match(await known.say('hi'), /What book are you reading\?/);
+});
+
+test('the map says so when nobody near them shares yet, with the street bookcases around', async () => {
+  const c = newcomer();
+  user('sam').extra = {}; user('lea').extra = {};
+  await c.say('hi');
+  const map = JSON.parse(await c.say('Baka')).text;
+  assert.match(map, /Nobody near Baka is lending from home yet, so yours can be the first shelf there\.\n\n🗺️ Here's the map of shelves:/);
+  assert.doesNotMatch(map, /shelves near you:/);
+  const street = await emptyMap({ ...user('new'), lang: 'en' }, { ...c.deps, street: { all: async () => [{ lat: 31.75, lng: 35.23 }, { lat: 40, lng: -73 }] } }, 'x');
+  assert.match(street, /with 1 street bookcase near you/);
+});
+
+test('someone new who starts with a question is asked where they are too, once, and gets the map', async () => {
+  const c = newcomer();
+  c.deps.myArea = async () => tables.libraries.find((l) => l.owner_email === NEW)?.address || '';
+  c.deps.explain = async () => 'People lend each other books.';
+  c.deps.classify = async () => ({ intent: 'about_shelf', title: '', place: '', group_name: '' });
+  assert.match(await c.say('how does this work?'), /lend each other books\.\n\nBy the way, what neighborhood or town are you in\? Then I can show you the map/);
+  assert.match(await c.say('Baka'), /✓ Got it, Baka\.[^]*🗺️ Here's your map/);
+  user('new').created_date = '2026-01-01T10:00:00.000Z';
+  const old = chat('new', 'about_shelf', { explain: async () => 'People lend each other books.', myArea: async () => '' });
+  assert.doesNotMatch(await old.say('how does this work?'), /By the way/);
 });
 
 test('an invite link answers with the map, not a list of books', async () => {

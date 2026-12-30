@@ -199,7 +199,6 @@ export function depositButton(payload) {
 }
 
 const db = createEntities(admin);
-const APP_URL = process.env.APP_URL || 'https://shelf.is';
 
 // Buttons on the deposit messages. The functions they call check who is asking.
 async function handleDepositButton({ user, contact }, { step, depositId }, { entities, invoke, link }) {

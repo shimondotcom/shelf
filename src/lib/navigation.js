@@ -21,7 +21,8 @@ const isUnder = (route) => (path) => path === route || path.startsWith(route + "
 // Main destinations, in the side menu on computers and the tab bar on phones.
 export const NAV_ITEMS = [
   { to: "/dashboard?tab=my-library", label: t("My shelf"), icon: BookMarked, match: isDashboard("my-library") },
-  { to: "/dashboard?tab=browse", label: t("Browse"), icon: Library, match: (path, tab) => isDashboard("browse")(path, tab) || isUnder("/bookcases")(path) },
+  // Opens on the map (Shimon, 30 December 2026: "browsing by where people are"); the list of books is its other side.
+  { to: "/bookcases", label: t("Browse"), icon: Library, match: (path, tab) => isDashboard("browse")(path, tab) || isUnder("/bookcases")(path) },
   { to: "/friends", label: t("Friends"), icon: Users, match: isUnder("/friends") },
   { to: "/groups", label: t("Groups"), icon: UsersRound, match: isUnder("/groups") },
   { to: "/dashboard?tab=lending", label: t("Lending"), icon: ArrowLeftRight, badge: "lending", match: isDashboard("lending") },
