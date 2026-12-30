@@ -269,7 +269,7 @@ export async function depositNote(api: any, book: any, role: 'borrower' | 'lende
 }
 
 // Disputes and failed charges need a person, so they go to the admins' own addresses
-// (hello@shelf.is sends mail but doesn't receive any).
+// (mail to hello@shelf.is reaches only Shimon).
 async function tellAdmin(api: any, subject: string, d: any) {
   const key = Deno.env.get('RESEND_API_KEY');
   if (!key) return;
