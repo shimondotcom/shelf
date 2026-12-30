@@ -62,6 +62,7 @@ Deno.serve(async (req) => {
 
     const books = [];
     const seen = new Set();
+    const groupsOf = new Map(); // every group of this member's that a book can be borrowed in, a friend's too
 
     friendBooks
       .filter(b => b.status !== 'personal')
@@ -79,8 +80,10 @@ Deno.serve(async (req) => {
     // book; group membership adds everything else.
     memberships.forEach((membership, i) => {
       groupBookLists[i].forEach((b) => {
-        if (seen.has(b.id) || places.get(b.library_id)?.far) return;
+        if (places.get(b.library_id)?.far) return;
         if (mine.includes(normEmail(b.owner_email))) return;
+        groupsOf.set(b.id, [...(groupsOf.get(b.id) || []), { id: membership.group_id, name: membership.group_name }]);
+        if (seen.has(b.id)) return;
         seen.add(b.id);
         books.push({
           ...publicBook(b),
@@ -93,6 +96,8 @@ Deno.serve(async (req) => {
         });
       });
     });
+
+    books.forEach((b) => { b.groups = groupsOf.get(b.id) || []; });
 
     around.forEach(({ owner_email: _owner, ...b }) => {
       if (seen.has(b.id)) return;

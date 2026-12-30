@@ -16,18 +16,27 @@ export const loadCircleBooks = async (id) => (await ask("books", { id })).books.
 // On a plank: their own says so, with the initials others see.
 export const plankLabel = ({ ownerName, mine }) => (!mine ? ownerName : ownerName === t("A reader near you") ? t("You") : `${t("You")} (${ownerName})`);
 
-// The shelves of people they know, to open the same way: all their friends, and each group.
+// The shelves of everyone they know, once each, to open the same way. `parts` are the friends and each group:
+// they overlap, because a friend can be in a group too, so they only narrow it down (Shimon, 31 December 2026).
 export function knownShelves(books) {
-  const all = new Map();
+  const owners = new Map();
+  const parts = new Map();
+  const list = [];
   for (const b of books) {
     if (b.source === "nearby") continue;
-    const id = b.source === "group" ? `group:${b.group_id}` : "friends";
-    if (!all.has(id)) all.set(id, { id, area: "", title: b.source === "group" ? b.group_name : t("Your friends"), owners: new Map(), list: [] });
-    const { owners, list } = all.get(id);
-    if (!owners.has(b.ownerName)) owners.set(b.ownerName, owners.size);
-    list.push({ ...b, shelf: owners.get(b.ownerName) });
+    const groups = b.groups || (b.group_id ? [{ id: b.group_id, name: b.group_name }] : []);
+    const friend = b.source === "friend";
+    if (friend) parts.set("friends", t("Friends"));
+    for (const g of groups) parts.set(g.id, g.name);
+    if (!owners.has(b.ownerName)) owners.set(b.ownerName, { shelf: owners.size, tags: new Set() });
+    const { shelf, tags } = owners.get(b.ownerName);
+    if (friend) tags.add(t("Friend"));
+    for (const g of groups) tags.add(g.name);
+    list.push({ ...b, shelf, tags, in: [...(friend ? ["friends"] : []), ...groups.map((g) => g.id)] });
   }
-  return [...all.values()].map(({ owners, list, ...c }) => ({ ...c, list, books: list.length, shelves: [...owners.keys()].map((who) => ({ who })) }));
+  if (!list.length) return null;
+  const names = [...parts].map(([id, title]) => ({ id, title })).sort((a, b) => (b.id === "friends") - (a.id === "friends"));
+  return { id: "known", area: "", title: t("From people you know"), list, books: list.length, shelves: [...owners.keys()].map((who) => ({ who })), parts: names };
 }
 
 // "Rehavia" from "Rehavia, Jerusalem": the rest is in the list under it.

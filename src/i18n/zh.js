@@ -1504,7 +1504,6 @@ export const messages = {
   "Private": "私密",
   "Private: only for people who are invited": "私密：仅限受邀者",
   "A reader near you": "附近的一位读者",
-  "Your friends": "你的好友",
   "Borrow from readers near you, or take a book from a street bookcase.": "向附近的读者借书，或从街头书柜拿一本。",
   "At home: ask to borrow": "在家里：需要借",
   "On the street: free to take": "在街头：免费拿",

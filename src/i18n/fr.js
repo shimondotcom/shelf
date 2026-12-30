@@ -1504,7 +1504,6 @@ export const messages = {
   "Private": "Privé",
   "Private: only for people who are invited": "Privé : uniquement sur invitation",
   "A reader near you": "Un lecteur près de chez vous",
-  "Your friends": "Vos amis",
   "Borrow from readers near you, or take a book from a street bookcase.": "Empruntez à des lecteurs près de chez vous, ou prenez un livre dans une boîte à livres.",
   "At home: ask to borrow": "Chez l'habitant : à demander",
   "On the street: free to take": "Dans la rue : servez-vous",

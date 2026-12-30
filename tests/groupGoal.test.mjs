@@ -160,7 +160,12 @@ test('groups from before are open', async () => {
   tables.lending_groups[0].extra = { dewey_code: 'GRPGRP33' };
   await join('Reuben');
   assert.equal((await as(mail('Reuben'), 'getGroupDetail', { group_id: group.id })).group.goal, null);
-  assert.deepEqual((await as(mail('Reuben'), 'getFriendBooks')).books.map((b) => b.title), ['Dune']);
+  const seen = async () => (await as(mail('Reuben'), 'getFriendBooks')).books.map((b) => [b.title, b.source, b.groups.map((g) => g.name)]);
+  assert.deepEqual(await seen(), [['Dune', 'group', ['Book Club']]]);
+  // A friend's book is still in the group they share.
+  tables.books[0].library_id = 'home';
+  tables.connections.push({ id: 'c-friends', requester_email: NOA, recipient_email: mail('Reuben'), status: 'accepted', extra: {} });
+  assert.deepEqual(await seen(), [['Dune', 'friend', ['Book Club']]]);
 });
 
 test('Dewey says how it works before he starts a group', async () => {

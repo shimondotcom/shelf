@@ -1504,7 +1504,6 @@ export const messages = {
   "Private": "निजी",
   "Private: only for people who are invited": "निजी: सिर्फ़ आमंत्रित लोगों के लिए",
   "A reader near you": "आपके पास का एक पाठक",
-  "Your friends": "आपके दोस्त",
   "Borrow from readers near you, or take a book from a street bookcase.": "आसपास के पाठकों से उधार लें, या सड़क की किताब अलमारी से कोई किताब ले लें।",
   "At home: ask to borrow": "घर पर: उधार माँगें",
   "On the street: free to take": "सड़क पर: मुफ़्त ले जाएँ",
