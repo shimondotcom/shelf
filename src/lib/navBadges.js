@@ -54,7 +54,8 @@ export async function loadRequests(user) {
 }
 
 const overdueCount = ({ lateLent, lateBorrowed }) => lateLent + lateBorrowed;
-export const overdueText = (badges) => overdueCount(badges) > 0 && tn(overdueCount(badges), "{count} book overdue", "{count} books overdue");
+export const lateText = (count) => (count > 0 ? tn(count, "{count} book overdue", "{count} books overdue") : undefined);
+export const overdueText = (badges) => lateText(overdueCount(badges));
 
 // What still needs you in Lending: open borrow requests and late loans.
 const openCount = (badges) => (badges.requests?.length || 0) + overdueCount(badges);

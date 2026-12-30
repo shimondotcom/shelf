@@ -27,7 +27,8 @@ import { ShelfInvitation, useSharing } from "../components/SharedShelf";
 import ReadingCheckinBanner from "../components/ReadingCheckinBanner";
 import InviteFriendsPrompt from "../components/InviteFriendsPrompt";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
-import { countLate, loadNavBadges, loadRequests } from "@/lib/navBadges";
+import { countLate, lateText, loadNavBadges, loadRequests, useNavBadges } from "@/lib/navBadges";
+import LendingHeading from "@/components/LendingHeading";
 import { useOnReturn } from "@/hooks/useOnReturn";
 import { warmDashboard, warmShelf } from "@/lib/preload";
 import { isRemembered, useRemembered } from "@/lib/remembered";
@@ -88,6 +89,9 @@ export default function Dashboard() {
   const [returnCount, setReturnCount] = useState(0);
   // Goes up when they pick up a book, so it shows among the ones they've borrowed.
   const [pickedUp, setPickedUp] = useState(0);
+  const [borrowedCount, setBorrowedCount] = useState(0);
+  const badges = useNavBadges();
+  const requests = badges.requests || [];
   const [showTour, setShowTour] = useState(false);
   const [showInvitePrompt, setShowInvitePrompt] = useState(false);
   const [inviteBookCount, setInviteBookCount] = useState(0);
@@ -290,12 +294,12 @@ export default function Dashboard() {
             <h1 className="font-fraunces text-2xl font-medium">{t("Lending")}</h1>
 
             <section className="space-y-3">
-              <h2 className="font-fraunces text-xl font-medium">{t("Borrow requests")}</h2>
+              <LendingHeading needsYou={requests.length} urgent={requests.some((r) => r.status === "pending")}>{t("Borrow requests")}</LendingHeading>
               <BorrowRequestsList user={currentUser} onHandedOver={loadLibraries} />
             </section>
 
             <section className="space-y-3 border-t border-border pt-6">
-              <h2 className="font-fraunces text-xl font-medium">{t("Books you've lent")}</h2>
+              <LendingHeading total={lentByLibrary.reduce((sum, { books }) => sum + books.length, 0)} needsYou={badges.lateLent} urgent label={lateText(badges.lateLent)}>{t("Books you've lent")}</LendingHeading>
               {lentByLibrary.length === 0 ? (
                 <EmptyNote icon={BookOpen}>{t("None of your books are out on loan right now.")}</EmptyNote>
               ) : (
@@ -322,9 +326,9 @@ export default function Dashboard() {
             </section>
 
             <section className="space-y-3 border-t border-border pt-6">
-              <h2 className="font-fraunces text-xl font-medium">{t("Books you've borrowed")}</h2>
+              <LendingHeading total={borrowedCount} needsYou={badges.lateBorrowed} urgent label={lateText(badges.lateBorrowed)}>{t("Books you've borrowed")}</LendingHeading>
               <BooksOnTheWay email={currentUser.email} onPickedUp={() => { setPickedUp((n) => n + 1); loadNavBadges(currentUser); }} />
-              <BorrowedBooksList key={pickedUp} onReturned={() => { setReturnCount((n) => n + 1); loadNavBadges(currentUser); }} />
+              <BorrowedBooksList key={pickedUp} onCount={setBorrowedCount} onReturned={() => { setReturnCount((n) => n + 1); loadNavBadges(currentUser); }} />
             </section>
 
             <section className="space-y-3 border-t border-border pt-6">
