@@ -16,7 +16,7 @@ import { getBorrowed } from "@/lib/preload";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { formatDate, t } from "@/i18n";
 
-export default function BorrowedBooksList({ onReturned }) {
+export default function BorrowedBooksList({ onReturned, onCount }) {
   const confirm = useConfirm();
   const [books, setBooks] = useRemembered("borrowed", []);
   const [loading, setLoading] = useState(!isRemembered("borrowed"));
@@ -30,6 +30,8 @@ export default function BorrowedBooksList({ onReturned }) {
     load();
     api.functions.invoke("getMyReading", {}).then(({ data }) => setReadingIds(data.reading.map((r) => r.book_id))).catch(() => {});
   }, []);
+
+  useEffect(() => { onCount?.(books.length); }, [books.length]);
 
   const handleReturn = async (book) => {
     const ok = await confirm({
