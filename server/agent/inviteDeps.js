@@ -5,7 +5,7 @@ import { invokeFunction } from '../client.js';
 import { normEmail } from '../shared/groups.js';
 import * as invites from '../shared/invites.js';
 import { ownPlace } from '../shared/area.js';
-import { nearbyState, shareNearby } from '../shared/nearby.js';
+import { circles, nearbyState, shareNearby } from '../shared/nearby.js';
 import { goalOf } from '../shared/groupGoal.js';
 import { stillWaiting } from '../shared/inviteOnly.js';
 import { bookPageLink } from '../shared/bookPage.js';
@@ -56,6 +56,7 @@ export function inviteDeps(db) {
 
     myPlace,
 
+    openShelves: (user) => circles(db, user),
     nearbyState: (user) => nearbyState(db, user),
     shareNearby: (user, on) => shareNearby(db, user, on),
 
