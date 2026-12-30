@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { api } from "@/api/client";
 import { LogoMark } from "@/components/brand/Logo";
 import LanguageToggle from "@/components/LanguageToggle";
+import BookWorth from "@/components/landing/BookWorth";
 import ShelfVideo from "@/components/landing/ShelfVideo";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
@@ -47,6 +48,7 @@ export default function TelAviv() {
             <div className="lg:self-center lg:py-12 lg:text-[#f7f3ea]">
               <h1 className="mt-6 lg:mt-0 text-3xl lg:text-5xl font-medium leading-tight lg:leading-[1.1] text-balance">{t("Borrow and lend books in Tel Aviv")}</h1>
               <p className="mt-3 lg:mt-4 lg:max-w-md lg:text-lg text-muted-foreground lg:text-[#f7f3ea]/85">{t("Join a group of readers. See the books they share, ask for one, and arrange to pick it up.")}</p>
+              <BookWorth className="mt-3 lg:max-w-md font-medium text-primary lg:text-[#f7f3ea]" />
               <Button size="lg" className="mt-6 w-full h-14 rounded-xl text-base lg:w-auto lg:min-w-60 lg:px-10 lg:text-lg lg:bg-[#f7f3ea] lg:text-[#1f4c38] lg:hover:bg-white" asChild>
                 <Link to={JOIN}>{t("Ask to join")}</Link>
               </Button>
