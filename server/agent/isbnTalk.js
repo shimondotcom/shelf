@@ -14,7 +14,10 @@ const HOUR = 3600000;
 const short = (t) => String(t).split(':')[0].trim();
 
 // A book read from a photo by its ISBN alone is titled "ISBN 978…" (vision.js).
-export const untitled = (guess) => !guess?.title || /^ISBN [\dX]{10,13}$/.test(guess.title);
+// "ISBN 9780306406157" and "ISBN: 0-306-40615-2" are what the back of a book says, not its title. The
+// catalogue also has a book called just "Isbn", which would fit all of those.
+export const onlyIsbn = (title) => /^\W*isbn(?:[-\s]?1[03])?\b[\W\d]*x?\W*$/i.test(title || '');
+export const untitled = (guess) => !guess?.title || onlyIsbn(guess.title);
 
 const askTitle = (lang, isbn) => say(lang, "I read the ISBN {isbn}, but the book catalogues don't have it. What's the title?", { isbn });
 export const whichBook = (user, isbn, state) => ({
