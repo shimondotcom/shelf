@@ -45,7 +45,7 @@ export default function TelAviv() {
           <Answer q={t("What if a book doesn't come back?")}>
             {t("We remind the borrower.")}{deposits && <> {t("You can also ask someone who isn't your friend on Shelf for a deposit. If the book never comes back, it goes toward a new copy for you.")}</>}
           </Answer>
-          <Answer q={t("What if it comes back worn?")}>{t("That can happen to books people read, and Shelf doesn't pay for it. Keep the ones you treasure at home.")}</Answer>
+          <Answer q={t("What if it comes back worn?")}>{t("It happens. Don't lend a book you'd hate to see come back worn. If something's wrong, you and the borrower sort it out together.")}</Answer>
         </dl>
       </main>
     </div>

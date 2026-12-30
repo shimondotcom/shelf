@@ -11,7 +11,7 @@ export const messages = {
   "We remind the borrower.": "אנחנו מזכירים למי ששאל.",
   "You can also ask someone who isn't your friend on Shelf for a deposit. If the book never comes back, it goes toward a new copy for you.": "אפשר גם לבקש פיקדון ממי שאינם חברים שלכם ב-Shelf. אם הספר לא חוזר, הפיקדון ישמש לקניית עותק חדש בשבילכם.",
   "What if it comes back worn?": "ומה אם הוא חוזר בלוי?",
-  "That can happen to books people read, and Shelf doesn't pay for it. Keep the ones you treasure at home.": "זה יכול לקרות לספרים שקוראים בהם, ו-Shelf לא משלם על כך. את הספרים היקרים לליבכם השאירו בבית.",
+  "It happens. Don't lend a book you'd hate to see come back worn. If something's wrong, you and the borrower sort it out together.": "זה קורה. אל תשאילו ספר שיצער אתכם לראות חוזר בלוי. אם משהו לא בסדר, אתם והשואלים מסדרים את זה ביניכם.",
   "Who can find this group": "מי יכול למצוא את הקבוצה",
   "Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.": "כל אחד ב-Shelf יכול למצוא את הקבוצה באזור {city} ולבקש להצטרף. מנהלי הקבוצה מאשרים או דוחים כל בקשה.",
   "Only people with an invitation. If you let people find it, anyone on Shelf sees its name, photo and city and how many members and books it has, and can ask to join. You say yes or no to each person.": "רק מי שקיבל הזמנה. אם תאפשרו למצוא אותה, כל אחד ב-Shelf יראה את השם, התמונה והעיר שלה וכמה חברים וספרים יש בה, ויוכל לבקש להצטרף. אתם מאשרים או דוחים כל בקשה.",
