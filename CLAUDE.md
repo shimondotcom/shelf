@@ -70,7 +70,7 @@ Stack: React + Vite on **Vercel**, **Supabase** (Postgres, auth, storage), **Res
   - Signed-in people can write only what the site writes from the browser (`0010`, `0011` in `supabase/migrations/`). Reviews, borrow requests, notifications, groups and friend requests are written by functions with the service role; don't add insert/update policies for them.
 - **Email:** Resend, from `hello@shelf.is`. Templates are inline HTML in the functions, plus the `email_templates` table. Sign-in codes are sent by Supabase Auth through Resend SMTP.
   - Emails go out in the recipient's language (`users.locale`, set at sign-up and in the profile): build them with `emailKit(await emailLang(api, to))` from `functions/shared/emailLanguage.ts` and add the text to **every** dictionary next to it (`emailHebrew.ts`, `emailArabic.ts`, …). `npm test` fails when one is missing.
-  - `hello@shelf.is` sends but doesn't receive (no MX record, December 2026), so mail meant for us goes to the admins' own addresses (`tellAdmin` in `deposits.ts`).
+  - `hello@shelf.is` also receives, in Shimon's inbox (since 26 December 2026). Don't touch the domain's mail settings: sign-in codes and all of Shelf's email depend on them. Mail meant for every admin goes to the admins' own addresses (`tellAdmin` in `deposits.ts`).
   - Greetings use the first name (`greeting`). Anything that isn't about someone's own loan needs `shouldSkipEmail(…, "marketing")` and `appendUnsubscribeLink`.
   - Unsubscribe links are signed (`functions/shared/emailUnsubscribe.ts`). Functions that send email never take the address, text or link from the browser.
   - The sign-in code emails come from `scripts/auth-emails.mjs` and must be pasted into the Supabase dashboard (`supabase/templates/README.md`).
