@@ -360,6 +360,12 @@ test('someone new who starts with a question is asked where they are too, once, 
   assert.doesNotMatch(await old.say('how does this work?'), /By the way/);
 });
 
+test('asked for the map, he sends the way into it', async () => {
+  const c = chat('new');
+  assert.match(await c.say('Is there a link to the map?'), /🗺️ Here's your map, with 3 books[^]*next=\/bookcases[^]*signs you in/);
+  assert.match(await chat('ari').say('¿mapa?'), /🗺️/);
+});
+
 test('an invite link answers with the map, not a list of books', async () => {
   const c = chat('new', 'other', { joinByCode: async () => ({ kind: 'friend', email: SAM, id: 'sam', name: 'Sam', undo: null }) });
   tables.connections.push({ id: 'c', requester_email: SAM, requester_name: 'Sam Levi', recipient_email: NEW, recipient_name: 'Dana', status: 'accepted' });
@@ -375,6 +381,8 @@ test('reading what they write', () => {
   assert.equal(readCommand('readers near me').type, 'readers');
   for (const t of ['share nearby', 'Share my books with readers near me', 'לשתף בסביבה']) assert.deepEqual([readCommand(t).type, readCommand(t).on], ['share_nearby', true], t);
   for (const t of ['stop sharing nearby', 'להפסיק לשתף בסביבה']) assert.deepEqual([readCommand(t).type, readCommand(t).on], ['share_nearby', false], t);
+  for (const t of ['map', 'Is there a link to the map?', 'how do i find the map?', 'Show me the map', 'קישור למפה', 'המפה']) assert.equal(readCommand(t)?.type, 'map', t);
+  for (const t of ['The Map of Love', 'map of bones', 'link']) assert.notEqual(readCommand(t)?.type, 'map', t);
   assert.equal(readCommand('start a group for Book Club').type, 'start_group');
   assert.deepEqual(['Baka, Jerusalem', 'Jerusalem', 'Park Slope, Brooklyn, NY', ''].map(cityOf), ['Jerusalem', 'Jerusalem', 'Brooklyn, NY', '']);
 });
