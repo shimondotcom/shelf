@@ -97,6 +97,13 @@
       "schedule": "*/30 * * * 0,1"
     }
   ],
+  "redirects": [
+    {
+      "source": "/tlv",
+      "destination": "/group-invite/19ed689f146b45c781c22cc92b0d8190",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/mcp",
