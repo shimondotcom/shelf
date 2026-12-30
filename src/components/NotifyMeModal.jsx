@@ -27,16 +27,16 @@ export default function NotifyMeModal({ book, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl">
-        <div className="flex items-center justify-between p-5 border-b border-border">
+    <div className="window-screen fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="window-box bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl flex flex-col">
+        <div className="flex items-center justify-between p-5 border-b border-border shrink-0">
           <h2 className="font-fraunces text-xl font-medium flex items-center gap-2">
             <Bell className="w-4 h-4 text-primary" /> {t("Notify Me")}
           </h2>
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
         </div>
 
-        <div className="p-5">
+        <div className="window-body p-5">
           {done ? (
             <div className="text-center py-4 space-y-3">
               <CheckCircle2 className="w-10 h-10 text-green-500 mx-auto" />

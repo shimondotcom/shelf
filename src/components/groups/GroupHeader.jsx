@@ -81,7 +81,7 @@ export default function GroupHeader({ group, isAdmin, onChanged }) {
       <Dialog open={inviting} onOpenChange={setInviting}>
         {/* Without this the email box takes the focus, which opens the keyboard on phones */}
         <DialogContent
-          className="sm:max-w-md max-h-[90vh] overflow-y-auto"
+          className="sm:max-w-md"
           aria-describedby={undefined}
           onOpenAutoFocus={(e) => e.preventDefault()}
         >

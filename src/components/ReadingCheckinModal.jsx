@@ -51,14 +51,14 @@ export default function ReadingCheckinModal({ book, onUpdated, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl">
-        <div className="flex items-center justify-between p-5 border-b border-border">
+    <div className="window-screen fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="window-box bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl flex flex-col">
+        <div className="flex items-center justify-between p-5 border-b border-border shrink-0">
           <h2 className="font-fraunces text-xl font-medium">{t("Still reading?")}</h2>
           <Button variant="ghost" size="icon" onClick={onClose} className="min-touch"><X className="w-4 h-4" /></Button>
         </div>
 
-        <div className="p-5 space-y-5">
+        <div className="window-body p-5 space-y-5">
           <div className="flex gap-3 items-center">
             {book.cover_image ? (
               <img src={book.cover_image} alt={book.title} className="w-12 h-16 rounded object-cover shrink-0" />
@@ -87,7 +87,7 @@ export default function ReadingCheckinModal({ book, onUpdated, onClose }) {
           )}
         </div>
 
-        <div className="flex flex-col gap-2 p-5 border-t border-border">
+        <div className="flex flex-col gap-2 p-5 border-t border-border shrink-0">
           <Button
             onClick={handleMakeAvailable}
             disabled={!!saving}

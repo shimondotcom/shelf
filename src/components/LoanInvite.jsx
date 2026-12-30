@@ -60,8 +60,8 @@ export function LoanInviteDialog({ book, onClose }) {
   }, [book.id]);
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label={book.title}>
-      <div className="bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl p-5 max-h-[calc(100vh-2rem)] overflow-y-auto">
+    <div className="window-screen fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={book.title}>
+      <div className="window-box bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl p-5">
         <div className="flex items-start justify-between gap-3 mb-3">
           <p className="font-fraunces text-lg font-medium pt-1.5"><bdi>{book.title}</bdi></p>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label={t("Close")} className="min-touch shrink-0"><X className="w-4 h-4" /></Button>

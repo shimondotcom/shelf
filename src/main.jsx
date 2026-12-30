@@ -4,7 +4,10 @@ import { DirectionProvider } from '@radix-ui/react-direction'
 import ThemeProvider from '@/components/ThemeProvider'
 import { dir, loadLanguage } from '@/i18n'
 import { t } from "@/i18n";
+import { followVisibleScreen } from '@/lib/visibleScreen'
 import '@/index.css'
+
+followVisibleScreen()
 
 // The language is in the saved setting now, so keep it out of links people copy.
 const url = new URL(window.location.href)

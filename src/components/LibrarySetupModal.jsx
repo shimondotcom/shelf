@@ -88,14 +88,14 @@ export default function LibrarySetupModal({ library, single, onSaved, onClose, o
   const onlyShelf = library && single;
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-card border border-border rounded-2xl w-full max-w-md shadow-xl">
-        <div className="flex items-center justify-between p-5 border-b border-border">
+    <div className="window-screen fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="window-box bg-card border border-border rounded-2xl w-full max-w-md shadow-xl flex flex-col">
+        <div className="flex items-center justify-between p-5 border-b border-border shrink-0">
           <h2 className="font-fraunces text-xl font-medium">{!library ? t("Add New Location") : single ? t("Shelf settings") : t("Edit Location")}</h2>
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="window-body p-5 space-y-4">
           {!onlyShelf && <div>
             <Label className="text-xs text-muted-foreground mb-1.5 block">{t("Location Type")}</Label>
             <Select value={category} onValueChange={handleCategoryChange}>
@@ -124,7 +124,7 @@ export default function LibrarySetupModal({ library, single, onSaved, onClose, o
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder={t("e.g. Home, Office, Vacation Home")}
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
           <div>
@@ -134,7 +134,7 @@ export default function LibrarySetupModal({ library, single, onSaved, onClose, o
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               placeholder={t("Tell neighbors about your collection...")}
               rows={3}
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-base md:text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
           <div>
@@ -149,7 +149,7 @@ export default function LibrarySetupModal({ library, single, onSaved, onClose, o
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </div>
 
-        <div className="flex gap-2 p-5 border-t border-border">
+        <div className="flex gap-2 p-5 border-t border-border shrink-0">
           <Button variant="outline" onClick={onClose} className="flex-1">{t("Cancel")}</Button>
           <Button
             onClick={handleSave}

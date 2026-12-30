@@ -104,6 +104,13 @@
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .text-balance { text-wrap: balance; }
+  /* Windows never get taller than what can be seen, also with the keyboard open (src/lib/visibleScreen.js).
+     .window-screen is the dark layer, .window-box the window, .window-body the part that scrolls
+     so the title and the buttons stay in view; on a very low screen the whole window scrolls. */
+  .window-screen { top: var(--screen-top, 0px); height: var(--screen-h, 100dvh); }
+  .window-box { max-height: 100%; overflow-y: auto; }
+  .window-body { min-height: 8rem; overflow-y: auto; }
+  .window-dialog { top: calc(var(--screen-top, 0px) + var(--screen-h, 100dvh) / 2); max-height: calc(var(--screen-h, 100dvh) - 1rem); }
 }
 
 html[lang="he"] :is(.tracking-tight, .tracking-wide, h1, h2, h3, h4) {

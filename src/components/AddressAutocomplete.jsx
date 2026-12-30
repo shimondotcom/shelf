@@ -3,6 +3,8 @@ import { MapPin } from "lucide-react";
 import { api } from "@/api/client";
 import { Input } from "@/components/ui/input";
 
+const showList = (list) => list?.scrollIntoView({ block: "nearest" });
+
 export default function AddressAutocomplete({ value, onChange, onSelect, placeholder, className }) {
   const [suggestions, setSuggestions] = useState([]);
   const [open, setOpen] = useState(false);
@@ -59,7 +61,8 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
         />
       </div>
       {open && suggestions.length > 0 && (
-        <ul className="absolute z-50 w-full mt-1 bg-card border border-border rounded-lg shadow-lg overflow-hidden">
+        // In the page, not over it: a window that scrolls would cut it off.
+        <ul ref={showList} className="mt-1 bg-card border border-border rounded-lg shadow-lg overflow-hidden">
           {suggestions.map((s) => (
             <li
               key={s.place_id}

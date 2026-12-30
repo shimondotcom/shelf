@@ -97,7 +97,7 @@ export default function BarcodeScanner({ onScanned, onClose }) {
             {/* Cap the video height so the framing box and hint stay on screen on tall phones */}
             <video
               ref={videoRef}
-              className={`w-full max-h-[65vh] object-cover ${loading ? "hidden" : ""}`}
+              className={`w-full max-h-[65dvh] object-cover ${loading ? "hidden" : ""}`}
               autoPlay
               muted
               playsInline

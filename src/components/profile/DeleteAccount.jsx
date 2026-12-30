@@ -74,7 +74,7 @@ export default function DeleteAccount() {
         {t("Delete Account")}
       </button>
       <AlertDialog open={open} onOpenChange={(next) => !deleting && setOpen(next)}>
-        <AlertDialogContent className="max-h-[100dvh] overflow-y-auto">
+        <AlertDialogContent>
           <form onSubmit={handleDelete} className="grid gap-4">
             <AlertDialogHeader>
               <AlertDialogTitle>{t("Delete your account?")}</AlertDialogTitle>

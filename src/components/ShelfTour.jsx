@@ -97,7 +97,7 @@ export default function ShelfTour({ hasBooks, onAddBooks, onBrowse, onClose }) {
   return (
     <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
       <DialogContent
-        className="w-[calc(100%-2rem)] max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl sm:rounded-2xl bg-card p-5 sm:p-6 gap-5 focus:outline-none"
+        className="w-[calc(100%-2rem)] max-w-md rounded-2xl sm:rounded-2xl bg-card p-5 sm:p-6 gap-5 focus:outline-none"
         onOpenAutoFocus={(e) => { e.preventDefault(); e.currentTarget.focus(); }}
         onInteractOutside={(e) => e.preventDefault()}
       >

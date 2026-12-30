@@ -117,7 +117,7 @@ export function ShareShelfDialog({ sharing, act, onRemoveBook, onClose }) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader className="text-start sm:text-start">
           <DialogTitle className="font-fraunces text-xl">
             {partner ? t("You share this shelf with {name}", { name: partner.name }) : t("Share with someone at home")}

@@ -30,9 +30,9 @@ export default function WaitlistModal({ book, onJoined, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl">
-        <div className="flex items-center justify-between p-5 border-b border-border">
+    <div className="window-screen fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="window-box bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl flex flex-col">
+        <div className="flex items-center justify-between p-5 border-b border-border shrink-0">
           <div className="flex items-center gap-2">
             <Users className="w-5 h-5 text-primary" />
             <h2 className="font-fraunces text-xl font-medium">{t("Join Waitlist")}</h2>
@@ -40,7 +40,7 @@ export default function WaitlistModal({ book, onJoined, onClose }) {
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="window-body p-5 space-y-4">
           <div className="flex gap-3 items-center">
             {book.cover_image ? (
               <img src={book.cover_image} alt={book.title} className="w-12 h-16 rounded object-cover shrink-0" />
@@ -69,7 +69,7 @@ export default function WaitlistModal({ book, onJoined, onClose }) {
           )}
         </div>
 
-        <div className="flex gap-2 p-5 border-t border-border">
+        <div className="flex gap-2 p-5 border-t border-border shrink-0">
           <Button variant="outline" onClick={onClose} className="flex-1" disabled={alreadyJoined}>
             {alreadyJoined ? t("You're on the list") : t("Cancel")}
           </Button>

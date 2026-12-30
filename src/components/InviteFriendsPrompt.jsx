@@ -6,12 +6,12 @@ import { t } from "@/i18n";
 
 export default function InviteFriendsPrompt({ bookCount, onClose }) {
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center sm:p-4">
+    <div className="window-screen fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center sm:p-4">
       <motion.div
         initial={{ opacity: 0, y: 40, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.25, ease: "easeOut" }}
-        className="relative bg-card border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-md shadow-xl"
+        className="relative window-box bg-card border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-md shadow-xl"
       >
         <Button
           variant="ghost"
