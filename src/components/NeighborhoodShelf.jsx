@@ -5,7 +5,7 @@ import BookDetailModal from "@/components/BookDetailModal";
 import CheckoutModal from "@/components/CheckoutModal";
 import { Button } from "@/components/ui/button";
 import { useBackToClose } from "@/hooks/useBackToClose";
-import { circleTitle, loadCircleBooks, shelfOf } from "@/lib/nearby";
+import { circleTitle, loadCircleBooks, plankLabel, shelfOf } from "@/lib/nearby";
 import { useRemembered } from "@/lib/remembered";
 import { cn } from "@/lib/utils";
 import { t, tn } from "@/i18n";
@@ -154,7 +154,7 @@ function Shelves({ circle, previous, next, onGo, onClose }) {
     const found = (books || []).filter((b) => words.every((w) => plain(`${b.title} ${b.author}`).includes(w)));
     const shelves = new Map();
     for (const b of found) shelves.set(b.shelf, [...(shelves.get(b.shelf) || []), b]);
-    return [...shelves.values()].map((all) => ({ key: all[0].id, books: all, label: all[0].ownerName }));
+    return [...shelves.values()].map((all) => ({ key: all[0].id, books: all, label: plankLabel(all[0]) }));
   }, [books, query]);
 
   const asked = (updated) => {
@@ -174,7 +174,7 @@ function Shelves({ circle, previous, next, onGo, onClose }) {
               <h2 className="font-fraunces text-2xl font-medium leading-tight md:text-3xl"><bdi>{circleTitle(circle)}</bdi></h2>
               <p className="mt-0.5 text-sm opacity-85">
                 {tn(circle.shelves.length, "{count} shelf", "{count} shelves")} · {tn(circle.books, "{count} book", "{count} books")}
-                {circle.mine && <> · {t("One of them is yours")}</>}
+                {circle.mine && circle.shelves.length > 1 && <> · {t("One of them is yours")}</>}
               </p>
             </div>
             <div className="-me-2 flex shrink-0 [&_button:hover]:bg-white/15 [&_button:hover]:text-inherit">
@@ -204,7 +204,7 @@ function Shelves({ circle, previous, next, onGo, onClose }) {
               <Button variant="outline" onClick={load}>{t("Try again")}</Button>
             </div>
           )}
-          {books && !planks.length && <p className="px-6 py-16 text-center text-muted-foreground">{query ? t("No books match your filters.") : circle.mine ? t("Only your own shelf is here so far.") : t("No books here right now.")}</p>}
+          {books && !planks.length && <p className="px-6 py-16 text-center text-muted-foreground">{query ? t("No books match your filters.") : t("No books here right now.")}</p>}
           <ul className="space-y-1 pt-1">
             {planks.map((p) => <Plank key={p.key} {...p} picked={picked} onPick={(b) => setPicked((was) => (was?.id === b.id ? null : b))} />)}
           </ul>
@@ -221,16 +221,16 @@ function Shelves({ circle, previous, next, onGo, onClose }) {
                 </div>
                 {picked.author && <p className="truncate text-sm text-muted-foreground"><bdi>{picked.author}</bdi></p>}
                 <p className="mt-0.5 truncate text-xs text-muted-foreground">{shelfOf(picked)}</p>
-                {picked.deposit && picked.status === "available" && <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" />{t("Usually with a {amount} deposit", { amount: picked.deposit })}</p>}
+                {picked.deposit && !picked.mine && picked.status === "available" && <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" />{t("Usually with a {amount} deposit", { amount: picked.deposit })}</p>}
               </div>
             </div>
             <div className="mt-3 flex gap-2">
-              <Button variant="outline" onClick={() => setDetails(picked)} className={cn(picked.status !== "available" && "flex-1")}>{t("Details")}</Button>
-              {picked.status === "available" && <Button className="flex-1" onClick={() => setBorrowing(picked)}>{t("Ask to borrow")}</Button>}
+              <Button variant="outline" onClick={() => setDetails(picked)} className={cn((picked.mine || picked.status !== "available") && "flex-1")}>{t("Details")}</Button>
+              {!picked.mine && picked.status === "available" && <Button className="flex-1" onClick={() => setBorrowing(picked)}>{t("Ask to borrow")}</Button>}
             </div>
           </div>
         )}
-      {details && <BookDetailModal book={details} onBorrow={(b) => { setDetails(null); setBorrowing(b); }} onClose={() => setDetails(null)} />}
+      {details && <BookDetailModal book={details} onBorrow={details.mine ? null : (b) => { setDetails(null); setBorrowing(b); }} onClose={() => setDetails(null)} />}
       {borrowing && <CheckoutModal book={borrowing} groupId={borrowing.group_id} isOwner={false} onUpdated={asked} onClose={() => setBorrowing(null)} />}
     </div>
   );

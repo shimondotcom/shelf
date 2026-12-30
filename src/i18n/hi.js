@@ -1474,7 +1474,6 @@ export const messages = {
   "Back to the map": "नक्शे पर वापस",
   "Title or author": "शीर्षक या लेखक",
   "The books didn't load.": "किताबें लोड नहीं हुईं।",
-  "Only your own shelf is here so far.": "अभी यहाँ सिर्फ़ आपकी अपनी शेल्फ़ है।",
   "No books here right now.": "अभी यहाँ कोई किताब नहीं है।",
   "Usually with a {amount} deposit": "आम तौर पर {amount} की जमानत के साथ",
   "The map circles the whole neighborhood or town, never your home. No street needed.": "नक्शे पर घेरा पूरे मोहल्ले या शहर के चारों ओर होता है, आपके घर के चारों ओर कभी नहीं। गली का नाम ज़रूरी नहीं।",

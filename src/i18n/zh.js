@@ -1474,7 +1474,6 @@ export const messages = {
   "Back to the map": "返回地图",
   "Title or author": "书名或作者",
   "The books didn't load.": "书没有加载出来。",
-  "Only your own shelf is here so far.": "目前这里只有你自己的书架。",
   "No books here right now.": "这里暂时没有书。",
   "Usually with a {amount} deposit": "通常需要 {amount} 押金",
   "The map circles the whole neighborhood or town, never your home. No street needed.": "地图上的圆圈圈出整个街区或城镇，绝不会圈出你的家。不需要街道名。",

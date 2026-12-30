@@ -165,7 +165,9 @@ test('a circle opens into its books, with nothing that leads to whose they are',
   assert.deepEqual(books.map((b) => [b.title, b.ownerName, b.shelf, b.library_id]), [['Emma', 'L.B.', 0, null], ['Kim', 'L.B.', 0, null], ['Dune', 'S.L.', 1, null]]);
   assert.ok(books.every((b) => b.deposit));
   assert.doesNotMatch(JSON.stringify(books), /Sam|Lea|@x\.com|samlevi|Hidden|\+972/);
-  assert.deepEqual((await near(SAM, 'books', { id: '31.75,35.22' })).books.map((b) => b.title).sort(), ['Emma', 'Kim']); // not their own
+  const own = (await near(SAM, 'books', { id: '31.75,35.22' })).books; // their own first, as others see it
+  assert.deepEqual(own.map((b) => [b.title, b.ownerName, !!b.mine]), [['Dune', 'S.L.', true], ['Emma', 'L.B.', false], ['Kim', 'L.B.', false]]);
+  assert.doesNotMatch(JSON.stringify(own), /Hidden|@x\.com/);
   assert.deepEqual((await near(NEW, 'books', { id: '32.99,35.69' })).books, []); // Ari doesn't share
 });
 
