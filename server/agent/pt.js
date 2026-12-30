@@ -527,6 +527,7 @@ export const PT = {
   "Hooray!": "Oba!",
 
   // Books by their ISBN (isbnTalk.js)
+  "I read the ISBN {isbn}, but the book catalogues don't have it. Is it {title}? Reply yes, or tell me the title.": "Li o ISBN {isbn}, mas ele não está nos catálogos de livros. É {title}? Responda sim, ou me diga o título.",
   "I read the ISBN {isbn}, but the book catalogues don't have it. What's the title?": "Li o ISBN {isbn}, mas ele não está nos catálogos de livros. Qual é o título?",
   "I read an ISBN the book catalogues don't have ({isbns}). Send me a photo of its front cover.": "Li um ISBN que não está nos catálogos de livros ({isbns}). Me mande uma foto da capa.",
   "I read {count} ISBNs the book catalogues don't have ({isbns}). Send me photos of their front covers.": "Li {count} ISBNs que não estão nos catálogos de livros ({isbns}). Me mande fotos das capas.",

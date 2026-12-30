@@ -527,6 +527,7 @@ export const ZH = {
   "Hooray!": "太好了！",
 
   // Books by their ISBN (isbnTalk.js)
+  "I read the ISBN {isbn}, but the book catalogues don't have it. Is it {title}? Reply yes, or tell me the title.": "我读到了 ISBN {isbn}，但图书目录里没有它。是《{title}》吗？请回复“是”，或告诉我书名。",
   "I read the ISBN {isbn}, but the book catalogues don't have it. What's the title?": "我读到了 ISBN {isbn}，但图书目录里没有它。书名是什么？",
   "I read an ISBN the book catalogues don't have ({isbns}). Send me a photo of its front cover.": "我读到了一个图书目录里没有的 ISBN（{isbns}）。请发一张封面照片给我。",
   "I read {count} ISBNs the book catalogues don't have ({isbns}). Send me photos of their front covers.": "我读到了 {count} 个图书目录里没有的 ISBN（{isbns}）。请把它们的封面照片发给我。",

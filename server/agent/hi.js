@@ -527,6 +527,7 @@ export const HI = {
   "Hooray!": "वाह!",
 
   // Books by their ISBN (isbnTalk.js)
+  "I read the ISBN {isbn}, but the book catalogues don't have it. Is it {title}? Reply yes, or tell me the title.": "मैंने ISBN {isbn} पढ़ लिया, लेकिन यह किताबों के कैटलॉग में नहीं है। क्या यह {title} है? हाँ लिखें, या किताब का नाम बताएँ।",
   "I read the ISBN {isbn}, but the book catalogues don't have it. What's the title?": "मैंने ISBN {isbn} पढ़ लिया, लेकिन यह किताबों के कैटलॉग में नहीं है। किताब का नाम क्या है?",
   "I read an ISBN the book catalogues don't have ({isbns}). Send me a photo of its front cover.": "मैंने एक ISBN पढ़ा जो किताबों के कैटलॉग में नहीं है ({isbns})। मुझे उसके सामने वाले कवर की फ़ोटो भेजें।",
   "I read {count} ISBNs the book catalogues don't have ({isbns}). Send me photos of their front covers.": "मैंने {count} ISBN पढ़े जो किताबों के कैटलॉग में नहीं हैं ({isbns})। मुझे उनके सामने वाले कवर की फ़ोटो भेजें।",

@@ -43,7 +43,7 @@ function setup({ classify = {} } = {}) {
     borrowedBooks: async () => [],
     addBooks: async (_, books) => {
       for (const b of books) shelf.push({ id: `b${shelf.length + 1}`, owner_email: ME.email, status: 'available', title: b.title, author: b.author, isbn: b.isbn13, pages: b.pages, needs_isbn: b.needs_isbn });
-      return { added: books, failed: [] };
+      return { added: books.map((b, i) => ({ ...b, id: shelf[shelf.length - books.length + i].id })), failed: [] };
     },
     updateBook: async (id, b) => Object.assign(shelf.find((x) => x.id === id), { title: b.title, isbn: b.isbn13, needs_isbn: false, ...(b.pages && { pages: b.pages }) }),
     reading: (u) => listReading(db, u),
@@ -150,4 +150,18 @@ test('the word ISBN on the back of a book is not its title', () => {
   // The catalogue has a book called just that, and it fits every such text.
   const found = { found: true, title: 'Isbn', author: 'QA', matches: [{ title: 'Isbn', author: 'QA' }] };
   assert.equal(pickMatch({ title: 'Night Press ISBN 978-0-306-40615-7', author: '' }, found), null);
+});
+
+test('the back of the book he just added from its cover: he asks whether it is that one', async () => {
+  const start = async () => { const s = setup(); await s.send('', cover); assert.equal(s.shelf[0].needs_isbn, true); return s; };
+  const s = await start();
+  assert.match(await s.send('', back), /Is it Night Birds\? Reply yes/);
+  assert.match(await s.send('yes'), /that's the ISBN of Night Birds/);
+  assert.deepEqual(s.shelf.map((b) => [b.title, b.isbn]), [['Night Birds', ISBN]]);
+  // Another book: a no asks for the title, and a title adds that one.
+  const o = await start();
+  await o.send('', back);
+  assert.match(await o.send('no'), /What's the title\?/);
+  assert.match(await o.send('Quiet Hills by Sam Roe'), /✓ Added Quiet Hills/);
+  assert.deepEqual(o.shelf.map((b) => [b.title, b.isbn || '']), [['Night Birds', ''], ['Quiet Hills', ISBN]]);
 });

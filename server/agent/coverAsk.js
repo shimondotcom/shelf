@@ -28,6 +28,8 @@ export const coverRequest = (books, lang) => (books.length === 1
   ? say(lang, "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.", { title: short(books[0].title) })
   : say(lang, "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.", { titles: coverNames(books, lang) }));
 
+const notCut = (book, lang) => say(lang, "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.", { title: short(book.title) });
+
 const entry = (b) => ({ id: b.id, title: b.title, author: b.author || '' });
 const together = (state, books, at) => {
   const ids = new Set(books.map((b) => b.id));
@@ -40,12 +42,14 @@ export const toldAbout = (state, books, at) => ({ ...state, cover_ask: { at, las
 // added: books just saved. -> { state, line, asked }: line is what to add to the answer, if
 // anything, and asked the ids of the books it's about.
 // hold: the answer already asks for something, so these wait for the next time he adds books.
-export function askForCovers({ lang }, added, deps, state, hold) {
+// tried: they just sent its front, and the cover couldn't be cut out of it.
+export function askForCovers({ lang }, added, deps, state, hold, tried = false) {
   const bare = deps.photoCover ? added.filter((b) => b.id && !b.cover_image) : [];
   if (!bare.length) return { state, line: '', asked: [] };
   const at = now(deps);
   const books = together(state, bare, at);
-  const line = hold ? '' : coverRequest(books.filter((b) => !b.told), lang);
+  const fresh = books.filter((b) => !b.told);
+  const line = hold ? '' : tried && fresh.length === 1 ? notCut(fresh[0], lang) : coverRequest(fresh, lang);
   return { state: { ...state, cover_ask: { at, last: !!line, books: line ? books.map((b) => ({ ...b, told: true })) : books } }, line, asked: line ? books.filter((b) => !b.told).map((b) => b.id) : [] };
 }
 
@@ -88,7 +92,7 @@ export async function handleCoverPhoto(user, image, seen, deps, state) {
   const reply = (text, left, last) => ({ kind: 'cover', state: { ...state, pending: [], recent_dupes: [], cover_ask: left.length ? { at, last, books: left } : null }, replies: [text] });
   if (!url) {
     if (seen.books[0]?.isbn) return null; // the back, which fills in its details
-    return reply(say(lang, "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.", { title: short(book.title) }), books, true);
+    return reply(notCut(book, lang), books, true);
   }
   await deps.setCover(book.id, url);
   const left = books.filter((b) => b.id !== book.id);

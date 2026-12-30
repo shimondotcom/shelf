@@ -96,7 +96,7 @@ export { validIsbn };
 import { say, sayN, joinTwo, chooseLang, currentLang, detectLang, SLASH } from './lang.js';
 import { toEnglish } from './words.js';
 import { LANGS, languageReply, readLanguage } from './language.js';
-import { handleBackPhoto, handleIsbn, nameIsbn, onlyIsbn, readIsbn, untitled, whichBook } from './isbnTalk.js';
+import { backOf, handleBackPhoto, handleIsbn, nameIsbn, onlyIsbn, readIsbn, untitled, whichBook } from './isbnTalk.js';
 import { readJoinCode } from '../shared/invites.js';
 
 const MAX_LISTED = 12;
@@ -493,14 +493,15 @@ export async function handlePhoto(user, images, deps, state) {
   }
   // One question at a time: only ask for the title when nothing else is open.
   const askBare = bare.length === 1 && !pending.length && !total;
-  if (askBare) lines.push(whichBook(user, bare[0], {}).replies[0]);
+  const maybe = askBare && !added.length ? backOf(deps.addedBefore, existing, now(deps)) : '';
+  if (askBare) lines.push(whichBook(user, bare[0], {}, maybe).replies[0]);
   else if (bare.length) lines.push(sayN(lang, bare.length, "I read an ISBN the book catalogues don't have ({isbns}). Send me a photo of its front cover.", "I read {count} ISBNs the book catalogues don't have ({isbns}). Send me photos of their front covers.", { isbns: bare.join(', ') }));
   // No link to the shelf: WhatsApp turns every link into a big card. Texting "link" gets one.
   const owned = deps.existingBooks ? existing.length + added.length : null;
   if (added.length && !pending.length && owned) lines[0] += ` ${shelfCount(lang, owned)}`;
   const replies = compose([lines.join('\n')], pending, lang);
   if (marked) replies[0] = { text: replies[0], image: marked };
-  return { state: { ...(askBare ? whichBook(user, bare[0], state).state : state), pending, recent_dupes: dupes, unread_photo: unread, last_added: justAdded([...addedFull, ...addedBare], deps) }, replies, added: added.length, owned };
+  return { state: { ...(askBare ? whichBook(user, bare[0], state, maybe).state : state), pending, recent_dupes: dupes, unread_photo: unread, last_added: justAdded([...addedFull, ...addedBare], deps) }, replies, added: added.length, owned, front: !!only && found[0].side === 'front' };
 }
 
 // "Which book couldn't you read?", about their last photo. Null when there was none.
@@ -1006,6 +1007,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const lendBare = lendTitle && said.length <= 120 && !NOT_A_TITLE.test(said) && !NOT_AN_ANSWER.test(said) && !VAGUE.test(said);
   const titleOnly = lendBare && said.split(/\s+/).length <= 6 || state.awaiting_title && !complaint && !known && !question && !asksAbout && !askedFor(said) && !GREETING.test(said) && !menuChoice(said) && !readCommand(said);
   const isbnTitle = isbnAsk && !areaSaid && !images.length && said && !isbnSaid && !onTask && !onReading && !looksElse && !known && !NOT_A_TITLE.test(said) && !NOT_AN_ANSWER.test(said) && !reaction(written);
+  // "Is it Dune?", about the back of a book.
+  const isbnGuess = isbnAsk?.maybe && !images.length && !isbnSaid && !onTask && !onReading ? /^(?:yes|yeah|yep|yup|correct|right|it is|כן|נכון)\b|^(?:כן|נכון)/iu.test(said) ? 'yes' : /^(?:no|nope|nah|לא)[.!? ]*$/iu.test(said) ? 'no' : '' : '';
   // A title or a name says nothing about their language, but "yes please" does.
   const names = onTask?.title || onTask?.item || onReading?.title || onReading?.item || titleOnly || isbnTitle || areaSaid?.place;
   let lang = speak?.lang || known?.lang || (names || picked ? spoke : chooseLang(said, state, who));
@@ -1028,6 +1031,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (location && areaSaid && !areaAsk && deps.street) doing = () => handleStreet(user, location, deps, state, now(deps));
   else if (areaSaid) doing = () => handleArea(user, areaSaid, deps, state, areaAsk);
   else if (isbnSaid) doing = () => handleIsbn(user, isbnSaid, deps, state, lastRead);
+  else if (isbnGuess === 'yes') doing = () => nameIsbn(user, isbnAsk.maybe, isbnAsk, deps, state, true);
+  else if (isbnGuess === 'no') doing = () => whichBook(user, isbnAsk.isbn, state);
   else if (isbnTitle) doing = () => nameIsbn(user, written, isbnAsk, deps, state);
   if (onNear) doing = () => answerNearAsk(user, onNear, deps, state);
   else if (nobody && !doing && !onTask && !onReading) doing = () => readersNearby(user, deps, state, { nobody: true });
@@ -1049,6 +1054,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       doing = () => takeBack(user, back, deps, state, recent);
     }
   }
+  const addedBefore = state.last_added;
   state.last_added = recent && !images.length ? { ...state.last_added, later: true } : null;
   if (lendAsk && (lendTitle || known) && !doing && !command && NO.test(said)) doing = () => ({ kind: 'offer_no', state, replies: [say(lang, 'No problem!')] });
   // "No", right after he asked for a photo of a cover.
@@ -1278,7 +1284,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       return handleStickerPhoto(user, images, seeing, next, now(deps));
     };
     out = quota.ok
-      ? await handleSticker() || await handleCover() || await handleSpot() || await handleImages(user, images, said, seeing, next, lastRead, isbnAsk)
+      ? await handleSticker() || await handleCover() || await handleSpot() || await handleImages(user, images, said, { ...seeing, addedBefore }, next, lastRead, isbnAsk)
       : { state, replies: [scanLimitReply(user, quota.limit)] };
   }
   else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);
@@ -1312,7 +1318,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const answer = out.replies;
   const sent = newBooks.length ? await sendHeld(user, deps, out.state) : null;
   if (sent?.line) out = { ...out, state: sent.state, replies: addNews(out.replies, sent.line) };
-  const covers = askForCovers(user, newBooks, deps, out.state, !!out.state.pending?.length || !!out.state.isbn_ask || (!!images.length && !!out.state.unread_photo) || asksSomething(out.replies.at(-1)));
+  const covers = askForCovers(user, newBooks, deps, out.state, !!out.state.pending?.length || !!out.state.isbn_ask || (!!images.length && !!out.state.unread_photo) || asksSomething(out.replies.at(-1)), out.front);
   out = { ...out, state: covers.state, ...(covers.line && { replies: addLine(out.replies, covers.line) }) };
   if (covers.line) await deps.coversAsked?.(covers.asked);
   // One tip at most, in the same message, and only while they're getting started.

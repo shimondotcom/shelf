@@ -527,6 +527,7 @@ export const AR = {
   "Hooray!": "يا للفرحة!",
 
   // Books by their ISBN (isbnTalk.js)
+  "I read the ISBN {isbn}, but the book catalogues don't have it. Is it {title}? Reply yes, or tell me the title.": "قرأت رقم ISBN {isbn}، لكنه غير موجود في فهارس الكتب. هل هو كتاب {title}؟ أجب بنعم، أو اكتب لي العنوان.",
   "I read the ISBN {isbn}, but the book catalogues don't have it. What's the title?": "قرأت رقم ISBN {isbn}، لكنه غير موجود في فهارس الكتب. ما عنوان الكتاب؟",
   "I read an ISBN the book catalogues don't have ({isbns}). Send me a photo of its front cover.": "قرأت رقم ISBN غير موجود في فهارس الكتب ({isbns}). أرسل لي صورة للغلاف الأمامي.",
   "I read {count} ISBNs the book catalogues don't have ({isbns}). Send me photos of their front covers.": "قرأت أرقام ISBN غير موجودة في فهارس الكتب، وعددها {count} ({isbns}). أرسل لي صورًا للأغلفة الأمامية.",

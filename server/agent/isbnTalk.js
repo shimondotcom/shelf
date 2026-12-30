@@ -1,7 +1,7 @@
 // Books by their ISBN: one typed in a message, one read off a photo that no catalogue
 // has, and questions about it ("can you look up this ISBN?").
 //
-//   state.isbn_ask  -> { isbn }: we asked which book this is. Their next message, or a
+//   state.isbn_ask  -> { isbn, maybe }: we asked which book this is. Their next message, or a
 //                      photo of the front cover, answers it.
 //   state.last_isbn -> { isbn, title, at }: the last one no catalogue had, for questions.
 import { findOnShelf, lookupAll, titlesAgree } from './conversation.js';
@@ -20,11 +20,21 @@ export const onlyIsbn = (title) => /^\W*isbn(?:[-\s]?1[03])?\b[\W\d]*x?\W*$/i.te
 export const untitled = (guess) => !guess?.title || onlyIsbn(guess.title);
 
 const askTitle = (lang, isbn) => say(lang, "I read the ISBN {isbn}, but the book catalogues don't have it. What's the title?", { isbn });
-export const whichBook = (user, isbn, state) => ({
+// maybe: the title of a book it could be, which a yes confirms.
+export const whichBook = (user, isbn, state, maybe = '') => ({
   kind: 'isbn',
-  state: { ...state, isbn_ask: { isbn }, last_isbn: { isbn, at: Date.now() } },
-  replies: [askTitle(user.lang, isbn)],
+  state: { ...state, isbn_ask: { isbn, ...(maybe && { maybe }) }, last_isbn: { isbn, at: Date.now() } },
+  replies: [maybe ? say(user.lang, "I read the ISBN {isbn}, but the book catalogues don't have it. Is it {title}? Reply yes, or tell me the title.", { isbn, title: short(maybe) }) : askTitle(user.lang, isbn)],
 });
+
+// The book he just added from its cover, when it's the only one of those without an ISBN: he said a
+// photo of the back fills in its details, so a back that no catalogue knows is probably that one's.
+export function backOf(added, existing, at) {
+  if (!(at - added?.at < 2 * HOUR)) return '';
+  const ids = added.books.map((b) => b.id);
+  const bare = existing.filter((b) => ids.includes(b.id) && !b.isbn);
+  return bare.length === 1 ? bare[0].title : '';
+}
 
 // { isbn } for one typed out, { misread } when its digits don't add up, { about } for a
 // question about ISBNs without a number, else null. Ten digits alone may be a phone
@@ -114,10 +124,11 @@ export async function handleIsbn(user, asked, deps, state, last) {
 }
 
 // They told us which book it is: "Dreams by Jane Doe". It keeps its ISBN.
-export async function nameIsbn(user, words, { isbn }, deps, state) {
+// sure: the words are a book's whole title, not to be split at "by".
+export async function nameIsbn(user, words, { isbn }, deps, state, sure = false) {
   const { lang } = user;
   const said = words.replace(/[.!]+$/, '').trim();
-  const by = said.match(/^(.+?)\s+(?:by|מאת|של)\s+(.+)$/i);
+  const by = sure ? null : said.match(/^(.+?)\s+(?:by|מאת|של)\s+(.+)$/i);
   const book = { title: by ? by[1].trim() : said, author: by ? by[2].trim() : '', isbn13: isbn };
   const mine = deps.existingBooks ? findOnShelf(book, await deps.existingBooks(user)) : null;
   const title = short(mine?.title || book.title);

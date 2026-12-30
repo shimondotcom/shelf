@@ -527,6 +527,7 @@ export const HE = {
   "Hooray!": "איזה כיף!",
 
   // Books by their ISBN (isbnTalk.js)
+  "I read the ISBN {isbn}, but the book catalogues don't have it. Is it {title}? Reply yes, or tell me the title.": "קראתי את ה-ISBN {isbn}, אבל הוא לא מופיע בקטלוגים של הספרים. זה {title}? ענו כן, או כתבו לי את שם הספר.",
   "I read the ISBN {isbn}, but the book catalogues don't have it. What's the title?": "קראתי את ה-ISBN {isbn}, אבל הוא לא מופיע בקטלוגים של הספרים. מה שם הספר?",
   "I read an ISBN the book catalogues don't have ({isbns}). Send me a photo of its front cover.": "קראתי ISBN שלא מופיע בקטלוגים של הספרים ({isbns}). שלחו לי תמונה של הכריכה הקדמית.",
   "I read {count} ISBNs the book catalogues don't have ({isbns}). Send me photos of their front covers.": "קראתי {count} מספרי ISBN שלא מופיעים בקטלוגים של הספרים ({isbns}). שלחו לי תמונות של הכריכות הקדמיות.",

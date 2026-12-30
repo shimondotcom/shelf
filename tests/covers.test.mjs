@@ -232,3 +232,13 @@ test('the website adds a cover only to your own book, and only when it has none'
   assert.deepEqual(await add('has'), { cover_image: 'https://x/real.jpg' });
   assert.deepEqual(set, [['mine', 'https://x/cut.jpg']]);
 });
+
+test('a front he just got but could not cut out: he says so, instead of asking as if none was sent', async () => {
+  const d = asking({ cut: '' });
+  const [reply] = await d.photo([{ title: 'Quiet Hills', author: 'Ann Lee', side: 'front' }]);
+  assert.match(reply.text || reply, /Added Quiet Hills[^]*couldn't cut the cover out of that photo/);
+  assert.doesNotMatch(reply.text || reply, /couldn't find a cover/);
+  const back = asking({ cut: '' });
+  const [other] = await back.photo([{ title: 'Quiet Hills', author: 'Ann Lee', side: 'back' }]);
+  assert.match(other.text || other, /couldn't find a cover for Quiet Hills/);
+});
