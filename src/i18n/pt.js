@@ -3,6 +3,14 @@
 export { ptBR as dateLocale } from "date-fns/locale/pt-BR";
 
 export const messages = {
+  "Borrow and lend books in Tel Aviv": "Pegue e empreste livros em Tel Aviv",
+  "Join a free group of readers. See the books they share, ask for one, and arrange to pick it up.": "Entre em um grupo gratuito de leitores. Veja os livros que eles compartilham, peça um e combine como buscar.",
+  "Who gets my books?": "Quem recebe meus livros?",
+  "You choose which books to share, and say yes or no to each request.": "Você escolhe quais livros compartilhar e diz sim ou não a cada pedido.",
+  "We remind the borrower.": "Nós lembramos quem pegou emprestado.",
+  "You can also ask someone who isn't your friend on Shelf for a deposit. If the book never comes back, it goes toward a new copy for you.": "Você também pode pedir um depósito a quem não é seu amigo no Shelf. Se o livro nunca voltar, ele ajuda a conseguir um novo exemplar para você.",
+  "What if it comes back worn?": "E se ele voltar gasto?",
+  "That can happen to books people read, and Shelf doesn't pay for it. Keep the ones you treasure at home.": "Isso pode acontecer com livros que são lidos, e o Shelf não paga por isso. Deixe em casa os que você mais ama.",
   "Who can find this group": "Quem pode encontrar este grupo",
   "Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.": "Qualquer pessoa no Shelf pode encontrar este grupo na região de {city} e pedir para entrar. Um administrador aceita ou recusa cada pessoa.",
   "Only people with an invitation. If you let people find it, anyone on Shelf sees its name, photo and city and how many members and books it has, and can ask to join. You say yes or no to each person.": "Só quem tem um convite. Se você deixar que encontrem o grupo, qualquer pessoa no Shelf vê o nome, a foto, a cidade e quantos membros e livros ele tem, e pode pedir para entrar. Você aceita ou recusa cada pessoa.",

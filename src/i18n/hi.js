@@ -3,6 +3,14 @@
 export { hi as dateLocale } from "date-fns/locale/hi";
 
 export const messages = {
+  "Borrow and lend books in Tel Aviv": "तेल अवीव में किताबें उधार लें और दें",
+  "Join a free group of readers. See the books they share, ask for one, and arrange to pick it up.": "पाठकों के एक मुफ़्त समूह से जुड़ें। देखें कि वे कौन सी किताबें साझा करते हैं, कोई एक माँगें और उसे लेने का तरीका तय करें।",
+  "Who gets my books?": "मेरी किताबें किसे मिलती हैं?",
+  "You choose which books to share, and say yes or no to each request.": "आप चुनते हैं कि कौन सी किताबें साझा करनी हैं, और हर अनुरोध पर हाँ या ना कहते हैं।",
+  "We remind the borrower.": "हम उधार लेने वाले को याद दिलाते हैं।",
+  "You can also ask someone who isn't your friend on Shelf for a deposit. If the book never comes back, it goes toward a new copy for you.": "जो Shelf पर आपके दोस्त नहीं हैं, उनसे आप जमा राशि भी माँग सकते हैं। अगर किताब कभी वापस न आए, तो वह आपके लिए नई प्रति लेने में लगती है।",
+  "What if it comes back worn?": "अगर वह घिसी हुई लौटे तो?",
+  "That can happen to books people read, and Shelf doesn't pay for it. Keep the ones you treasure at home.": "पढ़ी जाने वाली किताबों के साथ ऐसा हो सकता है, और Shelf इसका भुगतान नहीं करता। अपनी सबसे प्यारी किताबें घर पर ही रखें।",
   "Who can find this group": "इस समूह को कौन ढूँढ सकता है",
   "Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.": "Shelf पर कोई भी {city} के आसपास इस समूह को ढूँढकर जुड़ने का अनुरोध कर सकता है। हर व्यक्ति के लिए एडमिन हाँ या ना कहते हैं।",
   "Only people with an invitation. If you let people find it, anyone on Shelf sees its name, photo and city and how many members and books it has, and can ask to join. You say yes or no to each person.": "सिर्फ़ वे जिनके पास आमंत्रण है। अगर आप इसे ढूँढने देते हैं, तो Shelf पर कोई भी इसका नाम, फ़ोटो, शहर और सदस्यों व किताबों की संख्या देख सकता है और जुड़ने का अनुरोध कर सकता है। हर व्यक्ति के लिए आप हाँ या ना कहते हैं।",

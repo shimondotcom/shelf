@@ -3,6 +3,14 @@
 export { fr as dateLocale } from "date-fns/locale/fr";
 
 export const messages = {
+  "Borrow and lend books in Tel Aviv": "Empruntez et prêtez des livres à Tel Aviv",
+  "Join a free group of readers. See the books they share, ask for one, and arrange to pick it up.": "Rejoignez un groupe de lecteurs gratuit. Voyez les livres partagés, demandez-en un et convenez de la façon de le récupérer.",
+  "Who gets my books?": "Qui reçoit mes livres ?",
+  "You choose which books to share, and say yes or no to each request.": "Vous choisissez les livres que vous partagez et répondez oui ou non à chaque demande.",
+  "We remind the borrower.": "Nous envoyons un rappel à la personne qui l'a emprunté.",
+  "You can also ask someone who isn't your friend on Shelf for a deposit. If the book never comes back, it goes toward a new copy for you.": "Vous pouvez aussi demander une caution à une personne qui n'est pas votre amie sur Shelf. Si le livre ne revient jamais, elle sert à vous procurer un nouvel exemplaire.",
+  "What if it comes back worn?": "Et s'il revient abîmé ?",
+  "That can happen to books people read, and Shelf doesn't pay for it. Keep the ones you treasure at home.": "Cela peut arriver aux livres qu'on lit, et Shelf ne rembourse pas l'usure. Gardez chez vous ceux auxquels vous tenez le plus.",
   "Who can find this group": "Qui peut trouver ce groupe",
   "Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.": "Tout le monde sur Shelf peut trouver ce groupe autour de {city} et demander à le rejoindre. Un admin accepte ou refuse chaque personne.",
   "Only people with an invitation. If you let people find it, anyone on Shelf sees its name, photo and city and how many members and books it has, and can ask to join. You say yes or no to each person.": "Seulement les personnes invitées. Si vous le rendez trouvable, tout le monde sur Shelf voit son nom, sa photo, sa ville et le nombre de membres et de livres, et peut demander à le rejoindre. Vous acceptez ou refusez chaque personne.",

@@ -3,6 +3,14 @@
 export { de as dateLocale } from "date-fns/locale/de";
 
 export const messages = {
+  "Borrow and lend books in Tel Aviv": "Bücher leihen und verleihen in Tel Aviv",
+  "Join a free group of readers. See the books they share, ask for one, and arrange to pick it up.": "Machen Sie kostenlos bei einer Lesegruppe mit. Sehen Sie, welche Bücher geteilt werden, fragen Sie nach einem und vereinbaren Sie die Abholung.",
+  "Who gets my books?": "Wer bekommt meine Bücher?",
+  "You choose which books to share, and say yes or no to each request.": "Sie wählen, welche Bücher Sie teilen, und sagen zu jeder Anfrage Ja oder Nein.",
+  "We remind the borrower.": "Wir erinnern die Person, die es ausgeliehen hat.",
+  "You can also ask someone who isn't your friend on Shelf for a deposit. If the book never comes back, it goes toward a new copy for you.": "Von Personen, mit denen Sie auf Shelf nicht befreundet sind, können Sie auch eine Kaution verlangen. Kommt das Buch nie zurück, wird davon ein neues Exemplar für Sie besorgt.",
+  "What if it comes back worn?": "Was, wenn es abgenutzt zurückkommt?",
+  "That can happen to books people read, and Shelf doesn't pay for it. Keep the ones you treasure at home.": "Das kann bei gelesenen Büchern passieren, und Shelf zahlt nicht dafür. Behalten Sie Ihre Lieblingsstücke zu Hause.",
   "Who can find this group": "Wer diese Gruppe finden kann",
   "Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.": "Alle auf Shelf können diese Gruppe rund um {city} finden und um Aufnahme bitten. Ein Admin entscheidet bei jeder Person.",
   "Only people with an invitation. If you let people find it, anyone on Shelf sees its name, photo and city and how many members and books it has, and can ask to join. You say yes or no to each person.": "Nur Leute mit einer Einladung. Wenn du sie auffindbar machst, sehen alle auf Shelf Name, Foto und Stadt und wie viele Mitglieder und Bücher sie hat, und können um Aufnahme bitten. Du entscheidest bei jeder Person.",

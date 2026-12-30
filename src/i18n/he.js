@@ -4,6 +4,14 @@
 export { he as dateLocale } from "date-fns/locale/he";
 
 export const messages = {
+  "Borrow and lend books in Tel Aviv": "שואלים ומשאילים ספרים בתל אביב",
+  "Join a free group of readers. See the books they share, ask for one, and arrange to pick it up.": "הצטרפו בחינם לקבוצה של אוהבי ספרים. ראו אילו ספרים משתפים בה, בקשו ספר, ותאמו איך לקבל אותו.",
+  "Who gets my books?": "מי מקבל את הספרים שלי?",
+  "You choose which books to share, and say yes or no to each request.": "אתם בוחרים אילו ספרים לשתף, ואומרים כן או לא לכל בקשה.",
+  "We remind the borrower.": "אנחנו מזכירים למי ששאל.",
+  "You can also ask someone who isn't your friend on Shelf for a deposit. If the book never comes back, it goes toward a new copy for you.": "אפשר גם לבקש פיקדון ממי שאינם חברים שלכם ב-Shelf. אם הספר לא חוזר, הפיקדון ישמש לקניית עותק חדש בשבילכם.",
+  "What if it comes back worn?": "ומה אם הוא חוזר בלוי?",
+  "That can happen to books people read, and Shelf doesn't pay for it. Keep the ones you treasure at home.": "זה יכול לקרות לספרים שקוראים בהם, ו-Shelf לא משלם על כך. את הספרים היקרים לליבכם השאירו בבית.",
   "Who can find this group": "מי יכול למצוא את הקבוצה",
   "Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.": "כל אחד ב-Shelf יכול למצוא את הקבוצה באזור {city} ולבקש להצטרף. מנהלי הקבוצה מאשרים או דוחים כל בקשה.",
   "Only people with an invitation. If you let people find it, anyone on Shelf sees its name, photo and city and how many members and books it has, and can ask to join. You say yes or no to each person.": "רק מי שקיבל הזמנה. אם תאפשרו למצוא אותה, כל אחד ב-Shelf יראה את השם, התמונה והעיר שלה וכמה חברים וספרים יש בה, ויוכל לבקש להצטרף. אתם מאשרים או דוחים כל בקשה.",
