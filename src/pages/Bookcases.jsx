@@ -8,6 +8,7 @@ import BookcaseMap, { findPlace, hasMap } from "@/components/BookcaseMap";
 import { AddBookshelf, BookcaseTools, startAdding } from "@/components/BookcaseTools";
 import NeighborhoodShelf from "@/components/NeighborhoodShelf";
 import { applyBookFilters } from "@/components/BookFilterBar";
+import MapSheet, { MIDDLE } from "@/components/MapSheet";
 import NearMePrompt from "@/components/NearMePrompt";
 import ShareNearby from "@/components/ShareNearby";
 import LandingHeader from "@/components/landing/LandingHeader";
@@ -17,6 +18,7 @@ import { bookcaseName, bookcasePlace, boundsOf, directionsUrl, metersBetween, pl
 import { circleLabel, circlePlace, circleTitle, knownShelves, loadCircles } from "@/lib/nearby";
 import { sawMap } from "@/lib/firstVisit";
 import { getFeed } from "@/lib/preload";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuth } from "@/lib/AuthContext";
 import { useShowsSidebar } from "@/lib/navigation";
 import { isRemembered, useRemembered } from "@/lib/remembered";
@@ -67,7 +69,12 @@ function Details({ bookcase, onChanged }) {
 
 function Row({ bookcase, distances, open, onToggle, onChanged }) {
   const el = useRef(null);
-  useEffect(() => { if (open) el.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [open]);
+  useEffect(() => {
+    if (!open) return undefined;
+    // Once the sheet it's in on a phone has come up.
+    const wait = setTimeout(() => el.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 320);
+    return () => clearTimeout(wait);
+  }, [open]);
   const place = bookcasePlace(bookcase, lang);
   return (
     <li ref={el} className={cn("border-b border-border scroll-my-2", open && "bg-card")}>
@@ -308,27 +315,116 @@ export default function Bookcases() {
     }).catch(() => {});
   }, []);
 
+  const showMap = mapWorks && state === "ready" && all.length > 0;
+  // On a phone the map has the whole page, with the search on it and the list as a sheet to pull up
+  // (Shimon, 30 December 2026: "more map real estate").
+  const over = useIsMobile() && showMap && !adding;
+  const page = useRef(null);
+  const [sheet, setSheet] = useState(id ? "middle" : "low");
+  const low = (inApp ? 52 : 76);
+  const cover = over ? { top: 60, bottom: sheet === "low" ? low : (page.current?.clientHeight || 450) * MIDDLE } : undefined;
+  useEffect(() => { if (askArea) setSheet((was) => (was === "low" ? "middle" : was)); }, [askArea]);
+  useEffect(() => { if (picked) setSheet("middle"); }, [picked]);
+
   const onScroll = ({ currentTarget: el }) => {
     if (el.scrollHeight - el.scrollTop - el.clientHeight < 600 && limit < shown.length) setLimit((n) => n + STEP);
   };
 
-  const showMap = mapWorks && state === "ready" && all.length > 0;
   const searchBox = (
     <div className="space-y-2">
       <div className="flex gap-2">
-        <form role="search" onSubmit={submit} className="relative flex-1 min-w-0">
+        <form role="search" onSubmit={submit} className={cn("relative flex-1 min-w-0", over && "rounded-full shadow-md")}>
           <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-          <Input enterKeyHint="search" value={query} onChange={(e) => search(e.target.value)} placeholder={user ? t("Book, city or street") : t("City or street")} aria-label={user ? t("Book, city or street") : t("City or street")} className="ps-9 pe-9" />
-          {query && <button type="button" onClick={() => search("")} aria-label={t("Clear search")} className="absolute end-0 top-0 h-full px-3 text-muted-foreground"><X className="w-4 h-4" /></button>}
+          <Input enterKeyHint="search" value={query} onChange={(e) => { search(e.target.value); setSheet(e.target.value ? "full" : "low"); }} onFocus={() => { if (query) setSheet("full"); }} onBlur={() => setSheet((was) => (was === "full" ? "middle" : was))} placeholder={user ? t("Book, city or street") : t("City or street")} aria-label={user ? t("Book, city or street") : t("City or street")} className={cn("ps-9 pe-9", over && "h-11 rounded-full bg-card border-transparent")} />
+          {query && <button type="button" onClick={() => { search(""); setSheet("low"); }} aria-label={t("Clear search")} className="absolute end-0 top-0 h-full px-3 text-muted-foreground"><X className="w-4 h-4" /></button>}
         </form>
-        <Button variant="outline" className="gap-2 shrink-0 h-auto" onClick={findMe} disabled={locating}>
-          <LocateFixed className={cn("w-4 h-4", locating && "animate-pulse")} />{t("Near me")}
+        <Button variant="outline" className={cn("gap-2 shrink-0", over ? "h-11 w-11 p-0 rounded-full bg-card border-transparent shadow-md" : "h-auto")} onClick={() => { setSheet("low"); findMe(); }} disabled={locating} aria-label={over ? t("Near me") : undefined}>
+          <LocateFixed className={cn("w-4 h-4", over && "!w-5 !h-5", locating && "animate-pulse")} />{!over && t("Near me")}
         </Button>
       </div>
-      {noLocation && <p role="status" className="text-sm text-muted-foreground">{t("We couldn't get your location. Search for your city or street instead.")}</p>}
+      {noLocation && <p role="status" className={cn("text-sm text-muted-foreground", over && "rounded-xl bg-card px-3 py-2 shadow-md")}>{t("We couldn't get your location. Search for your city or street instead.")}</p>}
     </div>
   );
   const about = <p className="text-sm text-muted-foreground">{t("Take a book, leave a book. Free for everyone.")}</p>;
+
+  const list = (
+    <div className="flex-1 min-h-0 overflow-y-auto" onScroll={onScroll}>
+      {state === "loading" && <div className="flex justify-center py-16"><div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" /></div>}
+      {state === "error" && (
+        <div className="py-16 px-4 text-center space-y-4">
+          <p className="text-muted-foreground">{t("The bookcases didn't load.")}</p>
+          <Button variant="outline" onClick={() => { setState("loading"); load(); }}>{t("Try again")}</Button>
+        </div>
+      )}
+      {state === "ready" && (
+        <>
+          {place && showMap && (
+            <button type="button" onClick={() => { setSheet("low"); setGo({ ...place }); }} className="w-full px-4 py-3 min-touch flex items-center gap-3 text-start border-b border-border hover:bg-card">
+              <MapPin className="w-5 h-5 shrink-0 text-primary" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium truncate" dir="auto">{place.name}</span>
+                <span className="block text-sm text-muted-foreground truncate">{t("Show {place} on the map", { place: place.name })}</span>
+              </span>
+            </button>
+          )}
+          {titles.length > 0 && (
+            <Link to={`/dashboard?tab=browse&q=${encodeURIComponent(query.trim())}`} className="px-4 py-3 min-touch flex items-center gap-3 border-b border-border hover:bg-card">
+              <BookOpen className="w-5 h-5 shrink-0 text-primary" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">{tn(titles.length, "{count} book you can borrow", "{count} books you can borrow")}</span>
+                <span className="block text-sm text-muted-foreground truncate">{titles.slice(0, 3).map((b, i) => <Fragment key={b.id}>{i > 0 && " · "}<bdi>{b.title}</bdi></Fragment>)}</span>
+              </span>
+              <ChevronRight className="w-4 h-4 shrink-0 text-muted-foreground rtl:rotate-180" />
+            </Link>
+          )}
+          {askArea && <NearMePrompt onSaved={loadHomes} onClose={() => { localStorage.setItem(NOT_NOW, "true"); setNoArea(true); }} className="mx-4 mt-4 max-w-none rounded-2xl border border-primary/20 bg-primary/5 p-4" />}
+          {user && !askArea && nearby.share !== undefined && !query && <ShareNearby share={nearby.share} onChanged={loadHomes} className="m-4 mb-0" />}
+          {known.length > 0 && (
+            <>
+              <Heading color="bg-primary">{t("From people you know")}</Heading>
+              <ul>{known.map((c) => <HomeRow key={c.id} circle={c} onOpen={openHome} />)}</ul>
+            </>
+          )}
+          {(homes.length > 0 || (here && user && !query)) && (
+            <>
+              <Heading color="bg-[#2f8f5b]">{here && !query ? t("At people's homes near you") : t("At people's homes")}</Heading>
+              <ul>{(allHomes ? nearHomes : nearHomes.slice(0, FEW)).map((c) => <HomeRow key={c.id} circle={c} onOpen={openHome} />)}</ul>
+              {here && !query && onlyMine && <p className="px-4 py-3 text-sm text-muted-foreground border-b border-border">{nearHomes.length ? t("Yours is the first shelf on the map near you.") : t("Nobody near you is lending from home yet. You can be the first!")}</p>}
+              {allHomes && farHomes.length > 0 && <><Heading color="bg-[#2f8f5b]/40">{t("Farther away")}</Heading><ul>{farHomes.map((c) => <HomeRow key={c.id} circle={c} onOpen={openHome} />)}</ul></>}
+              {(nearHomes.length > FEW || farHomes.length > 0) && !allHomes && <button type="button" onClick={() => setAllHomes(true)} className="px-4 py-3 text-sm font-medium text-primary hover:underline">{t("Show all")}</button>}
+            </>
+          )}
+          {shown.length > 0 && known.length + homes.length > 0 && <Heading color="bg-[#e3a33b]">{t("On the street")}</Heading>}
+          {(canLookUp || unknown === query) && !!query.trim() && (shown.length > 0 || homes.length > 0 || titles.length > 0) && (
+            <button type="button" onClick={lookUp} disabled={lookingUp || !canLookUp} className="w-full px-4 py-3 min-touch flex items-center gap-3 text-start border-b border-border hover:bg-card">
+              <MapPin className="w-5 h-5 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 truncate">{canLookUp ? t("Show {place} on the map", { place: query.trim() }) : t("We couldn't find that place.")}</span>
+            </button>
+          )}
+          {!shown.length && !homes.length && !titles.length && (
+            <div className="py-10 px-4 text-center space-y-4">
+              <p className="text-muted-foreground">{t("No street bookcase found there.")}</p>
+              {canLookUp && <Button variant="outline" className="gap-2 max-w-full" onClick={lookUp} disabled={lookingUp}><MapPin className="w-4 h-4 shrink-0" /><span className="truncate">{t("Show {place} on the map", { place: query.trim() })}</span></Button>}
+              {unknown === query && query && <p className="text-sm text-muted-foreground">{t("We couldn't find that place.")}</p>}
+            </div>
+          )}
+          {noneNear && <p className="px-4 py-3 text-sm text-muted-foreground border-b border-border">{t("There are no bookshelves near you on the map yet. Add the first one!")}</p>}
+          {noneNear && !allStreet && <button type="button" onClick={() => setAllStreet(true)} className="px-4 py-3 text-sm font-medium text-primary hover:underline">{t("Show all")}</button>}
+          <ul>
+            {listed.map((b) => <Row key={b.id} bookcase={b} distances={!!me} open={b.id === picked?.id} onToggle={() => pick(b.id === picked?.id ? null : b.id)} onChanged={changed} />)}
+          </ul>
+          <div className="p-4 space-y-3 text-sm text-muted-foreground safe-bottom">
+            {!inApp && <p>{rich("Have books at home too? <0>Lend them to friends with Shelf</0>.", {}, [<Link to="/" className="text-primary font-medium hover:underline" />])}</p>}
+            <p className="text-xs">
+              {rich("Part of the list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit.", {}, [
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline" />,
+              ])}
+            </p>
+          </div>
+        </>
+      )}
+    </div>
+  );
 
   return (
     <div className={cn("bg-background flex flex-col", inApp ? "h-[calc(100svh-64px-env(safe-area-inset-bottom)-env(safe-area-inset-top))] md:h-[calc(100svh-48px)]" : "h-[100svh]")}>
@@ -338,23 +434,35 @@ export default function Bookcases() {
           title={<div className="hidden md:flex items-baseline gap-3"><h1 className="font-fraunces text-2xl font-medium">{t("Shelves near you")}</h1><p className="text-sm text-muted-foreground">{t("Borrow from readers near you, or take a book from a street bookcase.")}</p></div>} />
       )}
       <div className={cn("flex-1 min-h-0 flex flex-col", inApp && "w-full max-w-[1400px] mx-auto md:px-4 lg:px-8 md:pb-6")}>
-      <main className={cn("flex-1 min-h-0 flex flex-col border-t border-border", showMap && "md:flex-row-reverse", inApp && "md:border md:rounded-2xl md:overflow-hidden md:bg-card")}>
+      <main ref={page} className={cn("relative flex-1 min-h-0 flex flex-col border-t border-border", over && "overflow-clip", showMap && "md:flex-row-reverse", inApp && "md:border md:rounded-2xl md:overflow-hidden md:bg-card")}>
         {showMap && (
-          <BookcaseMap shown={every} picked={picked} me={me} go={go} adding={adding} homes={circles} onHome={openHome} onPick={(next) => { if (!adding) pick(next); }} onView={setView} onFail={() => { setMapWorks(false); setView(null); }} className="h-[55%] shrink-0 md:h-auto md:shrink md:flex-1">
+          <BookcaseMap
+            shown={every} picked={picked} me={me} go={go} adding={adding} homes={circles} cover={cover} onView={setView}
+            onHome={openHome} onPick={(next) => { if (!adding) pick(next); }} onEmpty={() => setSheet("low")} onFail={() => { setMapWorks(false); setView(null); }}
+            className={cn("max-md:[&_.mapboxgl-ctrl-top-right]:hidden", over ? "absolute inset-0 [&_.mapboxgl-ctrl-bottom-left]:bottom-[var(--low)] [&_.mapboxgl-ctrl-bottom-right]:bottom-[var(--low)]" : "h-[55%] shrink-0 md:h-auto md:shrink md:flex-1")} style={{ "--low": `${low}px` }}
+          >
             {!adding && (
-              <Button onClick={add} dir="auto" className="absolute top-2.5 left-2.5 gap-1.5 rounded-full shadow-md md:top-auto md:left-auto md:bottom-9 md:right-3 md:h-14 md:px-5 md:gap-2 md:text-base md:shadow-lg">
+              <Button onClick={add} dir="auto" style={over ? { bottom: low + 8 } : undefined} className="absolute right-12 h-9 px-3.5 gap-1.5 rounded-full shadow-md md:bottom-9 md:right-3 md:h-14 md:px-5 md:gap-2 md:text-base md:shadow-lg">
                 <Plus className="md:!w-6 md:!h-6" />{t("Add a bookshelf")}
               </Button>
             )}
-            {user && !adding && (
-              <ul dir="auto" className="absolute bottom-9 left-2.5 rounded-xl bg-card/95 px-3 py-2 space-y-1 text-xs font-medium shadow-md md:bottom-auto md:top-3 md:left-3">
+            {user && !adding && !over && (
+              <ul dir="auto" className="absolute top-3 left-3 rounded-xl bg-card/95 px-3 py-2 space-y-1 text-xs font-medium shadow-md">
                 <li className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#2f8f5b]/40 border border-[#2f8f5b]" />{t("At home: ask to borrow")}</li>
                 <li className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#e3a33b]" />{t("On the street: free to take")}</li>
               </ul>
             )}
           </BookcaseMap>
         )}
-        <section className={cn("flex-1 min-h-0 flex flex-col", showMap ? "md:flex-none md:w-[340px] lg:w-[380px] md:border-e border-border" : "w-full max-w-2xl mx-auto")}>
+        {over ? <>
+          <div className="absolute inset-x-0 top-0 z-20 p-3 pointer-events-none [&>*]:pointer-events-auto">{searchBox}</div>
+          <MapSheet at={sheet} onMove={setSheet} low={low} top={inApp ? (
+            <span className="flex flex-wrap gap-x-4 gap-y-0.5 text-sm font-medium">
+              <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-[#2f8f5b]" />{t("At people's homes")}</span>
+              <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-[#e3a33b]" />{t("On the street")}</span>
+            </span>
+          ) : <><h1 className="text-lg font-semibold leading-tight">{t("Street bookcases")}</h1><span className="block text-sm text-muted-foreground">{t("Take a book, leave a book. Free for everyone.")}</span></>}>{list}</MapSheet>
+        </> : <section className={cn("flex-1 min-h-0 flex flex-col", showMap ? "md:flex-none md:w-[340px] lg:w-[380px] md:border-e border-border" : "w-full max-w-2xl mx-auto")}>
           {adding ? <AddBookshelf view={showMap ? view || { zoom: 0 } : null} onGo={setGo} onFind={find} onClose={() => setAdding(false)} onAdded={added} /> : <>
           <div className="px-4 py-3 md:p-4 border-b border-border space-y-3">
             {!inApp && <div><h1 className="text-xl md:text-2xl font-semibold">{t("Street bookcases")}</h1>{about}</div>}
@@ -362,84 +470,9 @@ export default function Bookcases() {
             {!showMap && state === "ready" && <Button onClick={add} className="gap-1.5"><Plus className="w-4 h-4" />{t("Add a bookshelf")}</Button>}
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto" onScroll={onScroll}>
-            {state === "loading" && <div className="flex justify-center py-16"><div className="w-8 h-8 border-4 border-muted border-t-primary rounded-full animate-spin" /></div>}
-            {state === "error" && (
-              <div className="py-16 px-4 text-center space-y-4">
-                <p className="text-muted-foreground">{t("The bookcases didn't load.")}</p>
-                <Button variant="outline" onClick={() => { setState("loading"); load(); }}>{t("Try again")}</Button>
-              </div>
-            )}
-            {state === "ready" && (
-              <>
-                {place && showMap && (
-                  <button type="button" onClick={() => setGo({ ...place })} className="w-full px-4 py-3 min-touch flex items-center gap-3 text-start border-b border-border hover:bg-card">
-                    <MapPin className="w-5 h-5 shrink-0 text-primary" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-medium truncate" dir="auto">{place.name}</span>
-                      <span className="block text-sm text-muted-foreground truncate">{t("Show {place} on the map", { place: place.name })}</span>
-                    </span>
-                  </button>
-                )}
-                {titles.length > 0 && (
-                  <Link to={`/dashboard?tab=browse&q=${encodeURIComponent(query.trim())}`} className="px-4 py-3 min-touch flex items-center gap-3 border-b border-border hover:bg-card">
-                    <BookOpen className="w-5 h-5 shrink-0 text-primary" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-medium">{tn(titles.length, "{count} book you can borrow", "{count} books you can borrow")}</span>
-                      <span className="block text-sm text-muted-foreground truncate">{titles.slice(0, 3).map((b, i) => <Fragment key={b.id}>{i > 0 && " · "}<bdi>{b.title}</bdi></Fragment>)}</span>
-                    </span>
-                    <ChevronRight className="w-4 h-4 shrink-0 text-muted-foreground rtl:rotate-180" />
-                  </Link>
-                )}
-                {askArea && <NearMePrompt onSaved={loadHomes} onClose={() => { localStorage.setItem(NOT_NOW, "true"); setNoArea(true); }} className="mx-4 mt-4 max-w-none rounded-2xl border border-primary/20 bg-primary/5 p-4" />}
-                {user && !askArea && nearby.share !== undefined && !query && <ShareNearby share={nearby.share} onChanged={loadHomes} className="m-4 mb-0" />}
-                {known.length > 0 && (
-                  <>
-                    <Heading color="bg-primary">{t("From people you know")}</Heading>
-                    <ul>{known.map((c) => <HomeRow key={c.id} circle={c} onOpen={openHome} />)}</ul>
-                  </>
-                )}
-                {(homes.length > 0 || (here && user && !query)) && (
-                  <>
-                    <Heading color="bg-[#2f8f5b]">{here && !query ? t("At people's homes near you") : t("At people's homes")}</Heading>
-                    <ul>{(allHomes ? nearHomes : nearHomes.slice(0, FEW)).map((c) => <HomeRow key={c.id} circle={c} onOpen={openHome} />)}</ul>
-                    {here && !query && onlyMine && <p className="px-4 py-3 text-sm text-muted-foreground border-b border-border">{nearHomes.length ? t("Yours is the first shelf on the map near you.") : t("Nobody near you is lending from home yet. You can be the first!")}</p>}
-                    {allHomes && farHomes.length > 0 && <><Heading color="bg-[#2f8f5b]/40">{t("Farther away")}</Heading><ul>{farHomes.map((c) => <HomeRow key={c.id} circle={c} onOpen={openHome} />)}</ul></>}
-                    {(nearHomes.length > FEW || farHomes.length > 0) && !allHomes && <button type="button" onClick={() => setAllHomes(true)} className="px-4 py-3 text-sm font-medium text-primary hover:underline">{t("Show all")}</button>}
-                  </>
-                )}
-                {shown.length > 0 && known.length + homes.length > 0 && <Heading color="bg-[#e3a33b]">{t("On the street")}</Heading>}
-                {(canLookUp || unknown === query) && !!query.trim() && (shown.length > 0 || homes.length > 0 || titles.length > 0) && (
-                  <button type="button" onClick={lookUp} disabled={lookingUp || !canLookUp} className="w-full px-4 py-3 min-touch flex items-center gap-3 text-start border-b border-border hover:bg-card">
-                    <MapPin className="w-5 h-5 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 truncate">{canLookUp ? t("Show {place} on the map", { place: query.trim() }) : t("We couldn't find that place.")}</span>
-                  </button>
-                )}
-                {!shown.length && !homes.length && !titles.length && (
-                  <div className="py-10 px-4 text-center space-y-4">
-                    <p className="text-muted-foreground">{t("No street bookcase found there.")}</p>
-                    {canLookUp && <Button variant="outline" className="gap-2 max-w-full" onClick={lookUp} disabled={lookingUp}><MapPin className="w-4 h-4 shrink-0" /><span className="truncate">{t("Show {place} on the map", { place: query.trim() })}</span></Button>}
-                    {unknown === query && query && <p className="text-sm text-muted-foreground">{t("We couldn't find that place.")}</p>}
-                  </div>
-                )}
-                {noneNear && <p className="px-4 py-3 text-sm text-muted-foreground border-b border-border">{t("There are no bookshelves near you on the map yet. Add the first one!")}</p>}
-                {noneNear && !allStreet && <button type="button" onClick={() => setAllStreet(true)} className="px-4 py-3 text-sm font-medium text-primary hover:underline">{t("Show all")}</button>}
-                <ul>
-                  {listed.map((b) => <Row key={b.id} bookcase={b} distances={!!me} open={b.id === picked?.id} onToggle={() => pick(b.id === picked?.id ? null : b.id)} onChanged={changed} />)}
-                </ul>
-                <div className="p-4 space-y-3 text-sm text-muted-foreground safe-bottom">
-                  {!inApp && <p>{rich("Have books at home too? <0>Lend them to friends with Shelf</0>.", {}, [<Link to="/" className="text-primary font-medium hover:underline" />])}</p>}
-                  <p className="text-xs">
-                    {rich("Part of the list comes from <0>OpenStreetMap contributors</0>, a free map anyone can edit.", {}, [
-                      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline" />,
-                    ])}
-                  </p>
-                </div>
-              </>
-            )}
-          </div>
+          {list}
           </>}
-        </section>
+        </section>}
       </main>
       </div>
       {opened && <NeighborhoodShelf circle={opened.circle} from={opened.from} previous={homes[at - 1]} next={at < 0 ? null : homes[at + 1]} onGo={(circle) => setOpened({ circle })} onClose={() => setOpened(null)} />}
