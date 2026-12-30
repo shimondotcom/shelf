@@ -267,6 +267,12 @@ export const messages = {
   "Return Book": "إرجاع الكتاب",
   "Request to Borrow": "طلب استعارة",
   "Request sent!": "تم إرسال الطلب!",
+  "Your turn to share": "حان دورك للمشاركة",
+  "Take one photo of your shelf. As soon as your books are in, we'll send your request for this one.": "التقط صورة واحدة لرفّك. فور إضافة كتبك سنرسل طلبك لهذا الكتاب.",
+  "I have no books to lend": "ليس لدي كتب للإعارة",
+  "Do I have to lend books to borrow?": "هل يجب أن أعير كتبًا كي أستعير؟",
+  "Not to borrow from friends. From other people in your groups, you can ask for a first book right away. Before the second, we ask for a photo of some books you'd lend, and you say yes or no each time someone asks for one. If you have no books to lend, just say so and borrow anyway.": "ليس للاستعارة من الأصدقاء. أما من الآخرين في مجموعاتك فيمكنك طلب كتاب أول مباشرة. قبل الكتاب الثاني نطلب صورة لبعض الكتب التي يمكنك إعارتها، ولك أن توافق أو ترفض كلما طلب أحد كتابًا منها. إن لم يكن لديك كتب للإعارة، فأخبرنا بذلك واستعر على أي حال.",
+  "Add my books": "إضافة كتبي",
   "{ownerName} will be notified and can approve your request. You'll hear back once they respond.": "سيصل إشعار إلى {ownerName} للموافقة على طلبك، وسنخبرك فور وصول الرد.",
   "The owner": "صاحب الكتاب",
   "Create an account to borrow": "أنشئ حسابًا للاستعارة",
@@ -1470,6 +1476,7 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "Before your next book from someone who isn't your friend on Shelf, add a few of your own that you'd lend. If you have none, say so on shelf.is or tell Dewey, and you can borrow anyway.": "قبل كتابك التالي من شخص ليس صديقك على Shelf، أضف بعض كتبك التي يمكنك إعارتها. إن لم يكن لديك كتب، فأخبرنا بذلك على shelf.is أو أخبر ديوي، ويمكنك الاستعارة على أي حال.",
   "A book you returned was reported as damaged": "أُبلغ عن ضرر في كتاب أعدته",
   "{name} returned \"{title}\" to you. If it came back badly damaged, you have a week to report it.": "أعاد {name} إليك \"{title}\". إذا عاد بضرر كبير، فلديك أسبوع للإبلاغ عن ذلك.",
   "This can't be reported any more.": "لم يعد من الممكن الإبلاغ عن هذا.",

@@ -267,6 +267,12 @@ export const messages = {
   "Return Book": "Devolver libro",
   "Request to Borrow": "Pedir prestado",
   "Request sent!": "¡Solicitud enviada!",
+  "Your turn to share": "Te toca compartir",
+  "Take one photo of your shelf. As soon as your books are in, we'll send your request for this one.": "Haz una foto de tu estante. En cuanto estén tus libros, enviaremos tu solicitud para este.",
+  "I have no books to lend": "No tengo libros para prestar",
+  "Do I have to lend books to borrow?": "¿Tengo que prestar libros para pedir prestado?",
+  "Not to borrow from friends. From other people in your groups, you can ask for a first book right away. Before the second, we ask for a photo of some books you'd lend, and you say yes or no each time someone asks for one. If you have no books to lend, just say so and borrow anyway.": "Para pedir a tus amigos, no. A otras personas de tus grupos puedes pedirles un primer libro enseguida. Antes del segundo, te pedimos una foto de algunos libros que prestarías, y tú dices sí o no cada vez que alguien te pide uno. Si no tienes libros para prestar, solo dilo y pide prestado igual.",
+  "Add my books": "Agregar mis libros",
   "{ownerName} will be notified and can approve your request. You'll hear back once they respond.": "Le avisaremos a {ownerName} para que apruebe tu solicitud. Te avisaremos cuando responda.",
   "The owner": "El dueño",
   "Create an account to borrow": "Crea una cuenta para pedir prestado",
@@ -1470,6 +1476,7 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "Before your next book from someone who isn't your friend on Shelf, add a few of your own that you'd lend. If you have none, say so on shelf.is or tell Dewey, and you can borrow anyway.": "Antes de tu próximo libro de alguien que no es tu amigo en Shelf, agrega algunos tuyos que prestarías. Si no tienes, dilo en shelf.is o díselo a Dewey, y podrás pedir prestado igual.",
   "A book you returned was reported as damaged": "Han informado de daños en un libro que devolviste",
   "{name} returned \"{title}\" to you. If it came back badly damaged, you have a week to report it.": "{name} te devolvió \"{title}\". Si volvió muy dañado, tienes una semana para informarlo.",
   "This can't be reported any more.": "Esto ya no se puede informar.",

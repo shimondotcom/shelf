@@ -16,6 +16,7 @@
 import { say, sayN } from './lang.js';
 import { warm } from './cheer.js';
 import { wishOffer, saved } from './wishes.js';
+import { holdRequest, mustShare, yourTurn } from './shareFirst.js';
 
 const QUESTION = [
   // Hebrew: "למישהו יש את X?", "מי יש לו X", "יש למישהו X", "אני מחפש/ת X", "מחפשת את X"
@@ -198,6 +199,8 @@ export async function handleOffer(user, answer, deps, state) {
     await deps.requestBorrow(user, o);
     return { asked: true, from_group: o.source === 'group', kind: 'borrow_request', state: next, replies: [warm(lang, say(lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: o.owner, title: o.title.split(':')[0] }), 'asked')] };
   } catch (e) {
+    // Their second book from people who aren't friends, with none of their own on Shelf (shareFirst.js).
+    if (mustShare(e)) return { kind: 'share_first', photo_tip: true, state: holdRequest(next, o, (deps.now?.() || new Date()).getTime()), replies: [yourTurn(lang, o)] };
     console.error('agent offer', e.message);
     return { kind: 'error', state: next, replies: [say(lang, "Sorry, I couldn't send that: {error}", { error: e.message })] };
   }

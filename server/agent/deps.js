@@ -10,6 +10,7 @@ import { identifyBooks, crop, annotate, toJpeg } from './vision.js';
 import { interpretReply, interpretShelf, classifyMessage } from './interpret.js';
 import { titlesAgree, isOnShelf } from './conversation.js';
 import { household, openRequestsFor, shelfBooks } from '../shared/household.js';
+import { saidNoBooks } from '../shared/shareFirst.js';
 import { findCover, frontCover } from './covers.js';
 import { invokeLLM, transcribeAudio } from '../llm.js';
 import { interpretFix } from './bookFix.js';
@@ -310,6 +311,8 @@ export const shelfDeps = {
     if (data?.error) throw new Error(data.error);
     return data;
   },
+
+  saidNoBooks: (user) => saidNoBooks(db, user),
 
   async depositState(user) {
     if (!depositsEnabled()) return null;

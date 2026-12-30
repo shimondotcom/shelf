@@ -69,6 +69,7 @@ import { handleRecommend } from './recommend.js';
 import { handlePopular } from './popular.js';
 import { reaction, thanksReaction } from './react.js';
 import { warm } from './cheer.js';
+import { noBooks, saysNoBooks, sendHeld, waitingShare } from './shareFirst.js';
 import { LEND_ASK, askWhileWaiting, askingTitle, handleAdd, listTip, readTitle, stillAsking, saidListTip } from './addBook.js';
 import { askExpected, askTaste, changesSubject, complains, newSubject, noteExpected } from './feedback.js';
 import { handleIdea } from './ideas.js';
@@ -318,6 +319,13 @@ function addLine(replies, line) {
 }
 
 const asksSomething = (last) => typeof last === 'object' && !!last?.template || /[?？؟]\s*$/.test(typeof last === 'string' ? last : last?.text || '');
+
+// The same before a question he ends with, so that it stays the last thing he says.
+function addNews(replies, line) {
+  if (!asksSomething(replies.at(-1))) return addLine(replies, line);
+  const [first, ...rest] = replies;
+  return typeof first === 'string' ? [`${line}\n\n${first}`, ...rest] : first.template ? [line, ...replies] : [{ ...first, text: `${line}\n\n${first.text}` }, ...rest];
+}
 
 // New books the weekly message couldn't tell them about go under an answer that leaves room for
 // it: not a question, a complaint, a secret or a message with buttons. Else the next answer.
@@ -848,13 +856,16 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       const user = { ...who, lang: (answer || change).fixes?.length ? spoke : known?.lang || chooseLang(said, state, who) };
       const r = answer ? await answerShelf(user, answer, deps, state) : await changeAdded(user, change, deps, state);
       if (r) {
+        // What they wanted to borrow was waiting for a book of theirs (shareFirst.js).
+        const sent = newBooks.length ? await sendHeld(user, deps, r.state) : null;
+        if (sent?.line) [r.state, r.replies] = [sent.state, addNews(r.replies, sent.line)];
         const covers = askForCovers(user, newBooks, deps, r.state, !!waitingShelf(r.state, now(deps)));
         r.state = covers.state;
         if (covers.line) {
           r.replies = addLine(r.replies, covers.line);
           await deps.coversAsked?.(covers.asked);
         }
-        const nudge = r.shelf.added && !covers.line && !r.state.shelf ? inviteNudge(user, deps, r.state) : null;
+        const nudge = r.shelf.added && !covers.line && !sent?.line && !r.state.shelf ? inviteNudge(user, deps, r.state) : null;
         if (nudge) {
           r.replies = addLine(r.replies, nudge);
           r.state = { ...r.state, invite_nudged: true };
@@ -1012,6 +1023,11 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (onGroup) doing = () => answerGroupAsk(user, onGroup, groupAsk, deps, state);
   else if (nobody && !doing && !onTask && !onReading) doing = () => knowsNobody(user, deps, state);
   if (forget) doing = () => answerForget(user, forget, deps, state);
+  // "No books", or no photo, after "Your turn!" (shareFirst.js).
+  const share = waitingShare(state, now(deps));
+  if (state.share_first) state.share_first = share && { ...share, last: false };
+  if (!doing && !images.length && !payload && !onTask && !onReading && !state.pending?.length && saysNoBooks(said)) doing = () => noBooks(user, deps, state);
+  else if (share?.last && !doing && !images.length && !command && NO.test(said)) doing = () => ({ kind: 'offer_no', state: { ...state, share_first: null, offer: null }, replies: [say(lang, "OK, I won't ask.")] });
   if (doing) command = null;
   const since = state.last_added ? now(deps) - state.last_added.at : Infinity;
   const recent = since < 24 * HOUR ? state.last_added.books : null;
@@ -1106,6 +1122,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       found.doing = async () => (books.some((b) => b.title?.trim()) ? handleAdd(user, books, deps, state, { alone: lendBare })
         : { kind: 'lend', state: { ...state, picked_lend: true, ways_shown: true }, replies: [lendTip(lang)] });
     }
+    else if (c?.intent === 'no_books') found.doing = () => noBooks(user, deps, state);
     else if (deps.doTask && c?.intent === 'remind' && deps.remindPickup) found.doing = async () => await remindPickup(user, { title: c.title || '', person: c.person || '' }, words, deps, state)
       || startTask(user, { kind: 'remind', title: c.title || '', person: c.person || '', until: '', days: 0 }, deps, state);
     else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0, ...(c.intent === 'remove' && recent && { recent, said: c.which?.length ? c.which.includes(0) ? { all: true } : { which: c.which } : since < HOUR && null }) }, deps, state);
@@ -1267,13 +1284,15 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const added = !!out.added;
   if (lendAsk && !out.state.lend_ask) out.state.lend_ask = stillAsking(lendAsk, kind, now(deps));
   const answer = out.replies;
+  const sent = newBooks.length ? await sendHeld(user, deps, out.state) : null;
+  if (sent?.line) out = { ...out, state: sent.state, replies: addNews(out.replies, sent.line) };
   const covers = askForCovers(user, newBooks, deps, out.state, !!out.state.pending?.length || !!out.state.isbn_ask || (!!images.length && !!out.state.unread_photo) || asksSomething(out.replies.at(-1)));
   out = { ...out, state: covers.state, ...(covers.line && { replies: addLine(out.replies, covers.line) }) };
   if (covers.line) await deps.coversAsked?.(covers.asked);
   // One tip at most, in the same message, and only while they're getting started.
   const starting = (out.owned ?? 0) <= FEW_BOOKS;
   if (out.list_tip && !covers.line) out = { ...out, photo_tip: true, state: { ...out.state, ...saidListTip(deps) }, replies: addLine(out.replies, listTip(lang)) };
-  else if (out.added && !out.state.pending?.length && !covers.line) {
+  else if (out.added && !out.state.pending?.length && !covers.line && !sent?.line) {
     const nudge = inviteNudge(user, deps, out.state);
     if (starting && out.state.more_tip && !images.length) out = { ...out, photo_tip: true, state: { ...out.state, more_tip: false }, replies: addLine(out.replies, say(lang, 'Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines (in beta).')) };
     else if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };

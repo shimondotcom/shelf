@@ -267,6 +267,12 @@ export const messages = {
   "Return Book": "Rendre le livre",
   "Request to Borrow": "Demander à emprunter",
   "Request sent!": "Demande envoyée !",
+  "Your turn to share": "À votre tour de partager",
+  "Take one photo of your shelf. As soon as your books are in, we'll send your request for this one.": "Prenez une photo de votre étagère. Dès que vos livres seront ajoutés, nous enverrons votre demande pour celui-ci.",
+  "I have no books to lend": "Je n'ai pas de livres à prêter",
+  "Do I have to lend books to borrow?": "Dois-je prêter des livres pour en emprunter ?",
+  "Not to borrow from friends. From other people in your groups, you can ask for a first book right away. Before the second, we ask for a photo of some books you'd lend, and you say yes or no each time someone asks for one. If you have no books to lend, just say so and borrow anyway.": "Pas pour emprunter à vos amis. Aux autres personnes de vos groupes, vous pouvez demander un premier livre tout de suite. Avant le deuxième, nous vous demandons une photo de quelques livres que vous prêteriez, et vous dites oui ou non à chaque demande. Si vous n'avez pas de livres à prêter, dites-le simplement et empruntez quand même.",
+  "Add my books": "Ajouter mes livres",
   "{ownerName} will be notified and can approve your request. You'll hear back once they respond.": "{ownerName} recevra une notification et pourra approuver votre demande. Vous serez prévenu dès sa réponse.",
   "The owner": "Le propriétaire",
   "Create an account to borrow": "Créez un compte pour emprunter",
@@ -1470,6 +1476,7 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "Before your next book from someone who isn't your friend on Shelf, add a few of your own that you'd lend. If you have none, say so on shelf.is or tell Dewey, and you can borrow anyway.": "Avant votre prochain livre emprunté à quelqu'un qui n'est pas votre ami sur Shelf, ajoutez quelques-uns des vôtres que vous prêteriez. Si vous n'en avez pas, dites-le sur shelf.is ou à Dewey, et vous pourrez emprunter quand même.",
   "A book you returned was reported as damaged": "Un livre que vous avez rendu a été signalé comme abîmé",
   "{name} returned \"{title}\" to you. If it came back badly damaged, you have a week to report it.": "{name} vous a rendu « {title} ». S'il est revenu très abîmé, vous avez une semaine pour le signaler.",
   "This can't be reported any more.": "Il est trop tard pour signaler cela.",

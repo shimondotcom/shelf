@@ -100,6 +100,7 @@ const INTENTS = {
   lend: 'they say they gave or lent one of their books to someone, or want it recorded as lent',
   picked_up: 'they say they now have a book they had asked to borrow: they picked it up, or its owner gave it to them',
   add_book: 'they name one or more books of their own to put on their shelf or that others may borrow ("add Dune to my shelf", "I have Middlemarch", "you can lend my Sapiens"), or want to add books. Not this: a book they already gave to someone, which is "lend"',
+  no_books: 'they say they have no paper books of their own, or none they could lend ("I only read e-books", "all my books are at my parents"). Not this: they do not want to lend them, or want to borrow one',
   got_back: 'they say someone returned a book of theirs',
   gave_back: 'they say they themselves returned a book they had borrowed',
   give_time: 'they let someone keep a book of theirs for longer, or set a later due date for that person',

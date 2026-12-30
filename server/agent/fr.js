@@ -723,6 +723,7 @@ export const FR = {
   "Please write a line about yourself, without links.": "Écrivez quelques mots sur vous, sans lien.",
   "You've asked to join a lot of groups today. Try again tomorrow.": "Vous avez demandé à rejoindre beaucoup de groupes aujourd'hui. Réessayez demain.",
   "{name} isn't taking new people right now.": "{name} n'accueille pas de nouvelles personnes pour l'instant.",
+  "Your turn! Send me one photo of your shelf, and I'll ask {owner} for {title} as soon as your books are in. No books to lend? Text \"no books\" and I'll ask anyway.": "À votre tour ! Envoyez-moi une photo de votre étagère, et je demanderai {title} à {owner} dès que vos livres y seront. Pas de livres à prêter ? Écrivez « je n'ai pas de livres » et je demanderai quand même.",
 
   // A new group opens when enough friends have joined (groupBooks.js, invite.js)
   "{joined} of {goal} friends are in. When {count} more joins, the group opens and you can all borrow from each other.": "{joined} amis sur {goal} sont là. Encore {count} et le groupe ouvre : vous pourrez tous vous emprunter des livres.",

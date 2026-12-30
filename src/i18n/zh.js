@@ -267,6 +267,12 @@ export const messages = {
   "Return Book": "归还图书",
   "Request to Borrow": "申请借阅",
   "Request sent!": "申请已发送！",
+  "Your turn to share": "轮到你分享了",
+  "Take one photo of your shelf. As soon as your books are in, we'll send your request for this one.": "给你的书架拍一张照片。你的书一添加好，我们就会发送这本书的借阅申请。",
+  "I have no books to lend": "我没有书可以借出",
+  "Do I have to lend books to borrow?": "必须借出书才能借书吗？",
+  "Not to borrow from friends. From other people in your groups, you can ask for a first book right away. Before the second, we ask for a photo of some books you'd lend, and you say yes or no each time someone asks for one. If you have no books to lend, just say so and borrow anyway.": "向好友借书不需要。向群组里的其他人，可以马上申请借第一本书。借第二本之前，我们会请你拍一张你愿意借出的几本书的照片，每次有人想借时，同意与否都由你决定。如果没有书可以借出，告诉我们就行，仍然可以借书。",
+  "Add my books": "添加我的书",
   "{ownerName} will be notified and can approve your request. You'll hear back once they respond.": "我们会通知 {ownerName} 来处理你的申请。对方回复后你会收到消息。",
   "The owner": "主人",
   "Create an account to borrow": "创建账号后即可借阅",
@@ -1470,6 +1476,7 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "Before your next book from someone who isn't your friend on Shelf, add a few of your own that you'd lend. If you have none, say so on shelf.is or tell Dewey, and you can borrow anyway.": "向 Shelf 上非好友的人借下一本书之前，请先添加几本你愿意借出的书。如果没有，在 shelf.is 上说明或告诉 Dewey，仍然可以借书。",
   "A book you returned was reported as damaged": "你归还的一本书被报告为损坏",
   "{name} returned \"{title}\" to you. If it came back badly damaged, you have a week to report it.": "{name} 已把《{title}》还给你。如果书严重损坏，你有一周时间报告。",
   "This can't be reported any more.": "已经无法再报告此事。",

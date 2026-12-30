@@ -22,6 +22,7 @@ import { askToLeave, readLeaving } from './leaveGroup.js';
 import { askForBooks, askToStart, booksToBorrow, notOpenYet } from './groupBooks.js';
 import { goalOf } from '../shared/groupGoal.js';
 import { publicName } from '../shared/groups.js';
+import { holdRequest, mustShare, yourTurn } from './shareFirst.js';
 
 const STOP = /^(\/?stop|stop all|stop alerts|unsubscribe|עצור|עצרו|הסר|הסירו|די)[.!]*$/i;
 const START = /^(\/?start|start alerts|unstop|התחל|התחילו)[.!]*$/i;
@@ -180,6 +181,11 @@ async function handleWishButton({ user, contact }, id, { entities, invoke }) {
     }, { actorEmail: user.email });
     if (data?.error) throw new Error(data.error);
   } catch (e) {
+    if (mustShare(e)) {
+      const { agent_state } = await entities.User.get(user.id);
+      await entities.User.update(user.id, { agent_state: { ...holdRequest(agent_state || {}, book, Date.now()), offer: null } });
+      return [yourTurn(contact.lang, { ...book, owner: say(contact.lang, book.owner) })];
+    }
     console.error('agent wish button', e.message);
     return [say(contact.lang, "Sorry, I couldn't send that: {error}", { error: e.message })];
   }

@@ -267,6 +267,12 @@ export const messages = {
   "Return Book": "किताब लौटाएँ",
   "Request to Borrow": "उधार माँगें",
   "Request sent!": "अनुरोध भेज दिया गया!",
+  "Your turn to share": "अब साझा करने की आपकी बारी",
+  "Take one photo of your shelf. As soon as your books are in, we'll send your request for this one.": "अपनी शेल्फ़ की एक फ़ोटो लें। आपकी किताबें जुड़ते ही हम इस किताब के लिए आपका अनुरोध भेज देंगे।",
+  "I have no books to lend": "मेरे पास उधार देने के लिए किताबें नहीं हैं",
+  "Do I have to lend books to borrow?": "क्या उधार लेने के लिए मुझे किताबें उधार देनी होंगी?",
+  "Not to borrow from friends. From other people in your groups, you can ask for a first book right away. Before the second, we ask for a photo of some books you'd lend, and you say yes or no each time someone asks for one. If you have no books to lend, just say so and borrow anyway.": "दोस्तों से उधार लेने के लिए नहीं। अपने समूहों के बाकी लोगों से आप पहली किताब तुरंत माँग सकते हैं। दूसरी से पहले हम आपसे कुछ ऐसी किताबों की फ़ोटो माँगते हैं जो आप उधार देना चाहेंगे, और हर बार जब कोई किताब माँगे, हाँ या ना आप ही कहते हैं। अगर आपके पास उधार देने के लिए किताबें नहीं हैं, तो बस बता दें और फिर भी उधार लें।",
+  "Add my books": "मेरी किताबें जोड़ें",
   "{ownerName} will be notified and can approve your request. You'll hear back once they respond.": "{ownerName} को सूचना मिलेगी और वे आपका अनुरोध मंज़ूर कर सकेंगे। जवाब मिलते ही हम आपको बताएँगे।",
   "The owner": "मालिक",
   "Create an account to borrow": "उधार लेने के लिए खाता बनाएँ",
@@ -1470,6 +1476,7 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "Before your next book from someone who isn't your friend on Shelf, add a few of your own that you'd lend. If you have none, say so on shelf.is or tell Dewey, and you can borrow anyway.": "Shelf पर जो आपके दोस्त नहीं हैं, उनसे अगली किताब लेने से पहले अपनी कुछ किताबें जोड़ें जो आप उधार देना चाहेंगे। अगर आपके पास नहीं हैं, तो shelf.is पर या ड्यूई को बता दें, और आप फिर भी उधार ले सकते हैं।",
   "A book you returned was reported as damaged": "आपकी लौटाई एक किताब के खराब होने की सूचना मिली है",
   "{name} returned \"{title}\" to you. If it came back badly damaged, you have a week to report it.": "{name} ने आपको \"{title}\" लौटा दी। अगर वह बहुत खराब हालत में लौटी, तो बताने के लिए आपके पास एक हफ़्ता है।",
   "This can't be reported any more.": "अब इसकी सूचना नहीं दी जा सकती।",

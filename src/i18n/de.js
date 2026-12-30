@@ -267,6 +267,12 @@ export const messages = {
   "Return Book": "Buch zurückgeben",
   "Request to Borrow": "Ausleihe anfragen",
   "Request sent!": "Anfrage gesendet!",
+  "Your turn to share": "Jetzt bist du dran",
+  "Take one photo of your shelf. As soon as your books are in, we'll send your request for this one.": "Mach ein Foto von deinem Regal. Sobald deine Bücher da sind, schicken wir deine Anfrage für dieses Buch ab.",
+  "I have no books to lend": "Ich habe keine Bücher zum Verleihen",
+  "Do I have to lend books to borrow?": "Muss ich Bücher verleihen, um welche auszuleihen?",
+  "Not to borrow from friends. From other people in your groups, you can ask for a first book right away. Before the second, we ask for a photo of some books you'd lend, and you say yes or no each time someone asks for one. If you have no books to lend, just say so and borrow anyway.": "Nicht, um von Freunden auszuleihen. Bei anderen in deinen Gruppen kannst du ein erstes Buch sofort anfragen. Vor dem zweiten bitten wir dich um ein Foto von ein paar Büchern, die du verleihen würdest, und du sagst bei jeder Anfrage Ja oder Nein. Wenn du keine Bücher zum Verleihen hast, sag es einfach und leih trotzdem aus.",
+  "Add my books": "Meine Bücher hinzufügen",
   "{ownerName} will be notified and can approve your request. You'll hear back once they respond.": "{ownerName} bekommt Bescheid und kann deine Anfrage annehmen. Du hörst von uns, sobald eine Antwort da ist.",
   "The owner": "Die Person, der das Buch gehört,",
   "Create an account to borrow": "Zum Ausleihen ein Konto erstellen",
@@ -1470,6 +1476,7 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "Before your next book from someone who isn't your friend on Shelf, add a few of your own that you'd lend. If you have none, say so on shelf.is or tell Dewey, and you can borrow anyway.": "Füge vor deinem nächsten Buch von jemandem, mit dem du auf Shelf nicht befreundet bist, ein paar eigene hinzu, die du verleihen würdest. Wenn du keine hast, sag es auf shelf.is oder Dewey, dann kannst du trotzdem ausleihen.",
   "A book you returned was reported as damaged": "Ein Buch, das du zurückgegeben hast, wurde als beschädigt gemeldet",
   "{name} returned \"{title}\" to you. If it came back badly damaged, you have a week to report it.": "{name} hat dir „{title}“ zurückgegeben. Wenn es stark beschädigt ist, hast du eine Woche Zeit, es zu melden.",
   "This can't be reported any more.": "Das kann nicht mehr gemeldet werden.",

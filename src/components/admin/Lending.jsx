@@ -12,7 +12,7 @@ const borrower = { key: "borrower", label: t("Borrower"), cell: (r) => <bdi>{r.b
 const lender = { key: "lender", label: t("Lender"), cell: (r) => <bdi>{r.lender || "—"}</bdi> };
 
 export default function Lending({ lending }) {
-  const { waiting, out, returned, groups } = lending;
+  const { waiting, out, returned, groups, share } = lending;
   return (
     <div className="space-y-8">
       <Section title={t("Waiting for an answer ({count})", { count: waiting.length })}>
@@ -35,6 +35,9 @@ export default function Lending({ lending }) {
             cell: (r) => <span className="whitespace-nowrap">{day(r.returned)}{r.late && <span className="text-muted-foreground"> · {t("late")}</span>}</span>,
           }]} />
         ) : <Nothing>{t("Nothing yet.")}</Nothing>}
+      </Section>
+      <Section title={t("Asked for books before borrowing again")}>
+        <p className="text-sm">{t("Asked: {asked}. Have books now: {added}. Said they have none: {none}.", share)}</p>
       </Section>
       <Section title={t("Groups ({count})", { count: groups.length })}>
         {groups.length ? (

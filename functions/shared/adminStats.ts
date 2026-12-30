@@ -216,6 +216,12 @@ export function adminStats(tables, { days = 7, zone = "UTC", now = new Date(), c
     })),
     lending: {
       waiting, out,
+      // Asked for books of their own before a second one (shareFirst.ts), since the start.
+      share: {
+        asked: users.filter((u) => u.asked_to_share).length,
+        added: users.filter((u) => u.asked_to_share && books.some((b) => ownerOfBook(b) === normEmail(u.email))).length,
+        none: users.filter((u) => u.no_books_to_lend).length,
+      },
       returned: loans.filter((l) => !l.out).map(loanView).sort((a, b) => time(b.returned || b.at) - time(a.returned || a.at)).slice(0, 50),
       groups: groups.map((g) => ({
         id: g.id, name: g.name || "", owner: nameOf(g.owner_email, g.owner_name), created: g.created_date,

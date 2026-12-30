@@ -723,6 +723,7 @@ export const HE = {
   "Please write a line about yourself, without links.": "כתבו בבקשה כמה מילים על עצמכם, בלי קישורים.",
   "You've asked to join a lot of groups today. Try again tomorrow.": "ביקשתם להצטרף להרבה קבוצות היום. נסו שוב מחר.",
   "{name} isn't taking new people right now.": "הקבוצה {name} לא מקבלת אנשים חדשים כרגע.",
+  "Your turn! Send me one photo of your shelf, and I'll ask {owner} for {title} as soon as your books are in. No books to lend? Text \"no books\" and I'll ask anyway.": "תורכם! שלחו לי תמונה אחת של המדף שלכם, וברגע שהספרים שלכם יהיו ב-Shelf אבקש מ{owner} את {title}. אין לכם ספרים להשאיל? כתבו \"אין לי ספרים\" ואבקש בכל זאת.",
 
   // A new group opens when enough friends have joined (groupBooks.js, invite.js)
   "{joined} of {goal} friends are in. When {count} more joins, the group opens and you can all borrow from each other.": "{joined} מתוך {goal} חברים כבר בפנים. כשיצטרף עוד חבר אחד, הקבוצה תיפתח וכולם יוכלו לשאול ספרים אחד מהשני.",

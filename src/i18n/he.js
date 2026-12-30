@@ -311,6 +311,14 @@ export const messages = {
   "Return Book": "להחזיר את הספר",
   "Request to Borrow": "לבקש את הספר",
   "Request sent!": "הבקשה נשלחה!",
+  "Your turn to share": "תורכם לשתף",
+  "Take one photo of your shelf. As soon as your books are in, we'll send your request for this one.": "צלמו תמונה אחת של המדף שלכם. ברגע שהספרים שלכם יהיו כאן, נשלח את הבקשה לספר הזה.",
+  "I have no books to lend": "אין לי ספרים להשאיל",
+  "Do I have to lend books to borrow?": "חייבים להשאיל ספרים כדי לשאול?",
+  "Not to borrow from friends. From other people in your groups, you can ask for a first book right away. Before the second, we ask for a photo of some books you'd lend, and you say yes or no each time someone asks for one. If you have no books to lend, just say so and borrow anyway.": "כדי לשאול מחברים, לא. מאנשים אחרים בקבוצות שלכם אפשר לבקש ספר ראשון מיד. לפני השני נבקש תמונה של כמה ספרים שתשמחו להשאיל, ובכל פעם שמישהו יבקש אחד מהם אתם מחליטים אם כן או לא. אם אין לכם ספרים להשאיל, פשוט אמרו את זה ותוכלו לשאול בכל זאת.",
+  "Add my books": "הוספת הספרים שלי",
+  "Asked for books before borrowing again": "התבקשו להוסיף ספרים לפני שאילה נוספת",
+  "Asked: {asked}. Have books now: {added}. Said they have none: {none}.": "התבקשו: {asked}. יש להם ספרים עכשיו: {added}. אמרו שאין להם: {none}.",
   "{ownerName} will be notified and can approve your request. You'll hear back once they respond.": "שלחנו הודעה אל {ownerName} כדי לאשר את הבקשה. נעדכן אתכם כשתהיה תשובה.",
   "The owner": "הבעלים",
   "Create an account to borrow": "פתחו חשבון כדי לקחת ספרים",
@@ -1735,6 +1743,7 @@ export const messages = {
 // Order matters: put a longer sentence before a shorter one that starts the same way.
 // {due} is a date and is reformatted.
 export const serverMessages = {
+  "Before your next book from someone who isn't your friend on Shelf, add a few of your own that you'd lend. If you have none, say so on shelf.is or tell Dewey, and you can borrow anyway.": "לפני הספר הבא ממישהו שאינו חבר שלכם ב-Shelf, הוסיפו כמה ספרים משלכם שתשמחו להשאיל. אם אין לכם, כתבו את זה ב-shelf.is או לדיואי, ותוכלו לשאול בכל זאת.",
   "A book you returned was reported as damaged": "דווח על נזק בספר שהחזרתם",
   "{name} returned \"{title}\" to you. If it came back badly damaged, you have a week to report it.": "{name} החזיר/ה לך את \"{title}\". אם הוא חזר עם נזק רציני, יש לך שבוע לדווח.",
   "This can't be reported any more.": "כבר אי אפשר לדווח על זה.",
