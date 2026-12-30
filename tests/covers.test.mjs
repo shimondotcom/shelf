@@ -242,3 +242,31 @@ test('a front he just got but could not cut out: he says so, instead of asking a
   const [other] = await back.photo([{ title: 'Quiet Hills', author: 'Ann Lee', side: 'back' }]);
   assert.match(other.text || other, /couldn't find a cover for Quiet Hills/);
 });
+
+test('a front of a book on the shelf, while he waits for the title of an ISBN: both the cover and the ISBN go in', async () => {
+  const front = { title: 'Quiet Hills', author: 'Ann Lee', side: 'front', box: [0.1, 0.05, 0.9, 0.8] };
+  const run = async ({ url = 'https://x/crop.jpg', caption = '', meant = null, unreadable = 1 } = {}) => {
+    const updated = [], set = [];
+    let state = { lang: 'en', isbn_ask: { isbn: '9780306406157' }, cover_ask: { at: Date.now(), books: [{ id: 'b1', title: 'Quiet Hills', author: 'Ann Lee', told: true }] } };
+    const shelf = [{ id: 'b1', title: 'Quiet Hills', author: 'Ann Lee', cover_image: '', isbn: '', needs_isbn: true, status: 'available', who: 'A member' }];
+    const deps = {
+      ...dewey([]).deps,
+      identify: async () => ({ books: [{ confidence: 'high', isbn: '', ...front }], unreadable_count: unreadable, image: { data: 'photo' } }),
+      existingBooks: async () => shelf, myBooks: async () => shelf, borrowedBooks: async () => [], openRequests: async () => [], waitingFor: async () => [],
+      contacts: async () => [{ id: 'c1', name: 'Dana Levi' }], doTask: async () => ({}), classify: async () => meant,
+      loadState: async () => state, saveState: async (_u, s) => { state = s; },
+      updateBook: async (id, b) => updated.push([id, b.isbn13]), coverFor: async () => url, photoCover: async () => url, setCover: async (...a) => set.push(a),
+    };
+    const { replies } = await handleMessage({ user, text: caption, images: [{ data: 'x' }] }, deps);
+    return { text: replies.map((r) => r.text || r).join('\n'), updated, set, state };
+  };
+  const r = await run();
+  assert.deepEqual([r.updated, r.set], [[['b1', '9780306406157']], [['b1', 'https://x/crop.jpg']]]);
+  assert.doesNotMatch(r.text, /Couldn't identify/);
+  // When the cover can't be cut out, he says so.
+  assert.match((await run({ url: '' })).text, /couldn't cut the cover out of that photo/);
+  // Who it's lent to, written under the photo.
+  const lent = await run({ caption: "Here is the book I'm lending Dana", meant: { intent: 'lend', person: 'Dana', title: '' } });
+  assert.match(lent.text, /cover now\.[^]*Mark Quiet Hills as lent to Dana Levi/);
+  assert.equal(lent.state.task.step, 'confirm');
+});

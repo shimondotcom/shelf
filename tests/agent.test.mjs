@@ -323,6 +323,15 @@ test('a barcode just outside the model\'s rough box still goes to that book', as
   assert.equal(r.books[0].isbn, '9789655320589');
 });
 
+test('one book, whose printed ISBN was read differently: its barcode wins', async () => {
+  const { identifyBooks } = await import('../server/agent/vision.js');
+  const sharp = (await import('sharp')).default;
+  const data = await sharp({ create: { width: 400, height: 600, channels: 3, background: '#888' } }).jpeg().toBuffer();
+  const llm = async () => ({ books: [{ title: '', author: '', isbn: '9780306406157', visible_text: '', looks: '', confidence: 'medium', box: [0, 0, 1, 1] }], unreadable_count: 0 });
+  const r = await identifyBooks({ data, mediaType: 'image/jpeg' }, { llm, barcodes: async () => [{ isbn: '9789655320589', box: [0.4, 0.4, 0.6, 0.6] }] });
+  assert.deepEqual(r.books.map((b) => b.isbn), ['9789655320589']);
+});
+
 test('a big box spilling over a neighbour does not take the neighbour\'s barcode', async () => {
   const { identifyBooks } = await import('../server/agent/vision.js');
   const sharp = (await import('sharp')).default;

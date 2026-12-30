@@ -7,7 +7,7 @@ process.env.SUPABASE_URL ||= 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
 const { handleMessage, pickMatch } = await import('../server/agent/conversation.js');
-const { readIsbn, untitled } = await import('../server/agent/isbnTalk.js');
+const { readIsbn, slipped, untitled } = await import('../server/agent/isbnTalk.js');
 const { bookByIsbn } = await import('../server/shared/isbndb.js');
 const { saveReading, listReading } = await import('../server/shared/reading.js');
 
@@ -164,4 +164,54 @@ test('the back of the book he just added from its cover: he asks whether it is t
   assert.match(await o.send('no'), /What's the title\?/);
   assert.match(await o.send('Quiet Hills by Sam Roe'), /✓ Added Quiet Hills/);
   assert.deepEqual(o.shelf.map((b) => [b.title, b.isbn || '']), [['Night Birds', ''], ['Quiet Hills', ISBN]]);
+});
+
+test('the back of a book already on the shelf, also after other photos', async () => {
+  // "It's already on your shelf", another photo, and then its back.
+  const s = setup();
+  s.shelf.push({ id: 'n', title: 'Night Birds', author: 'Ann Lee', isbn: '9781402894626', needs_isbn: true });
+  assert.match(await s.send('', cover), /already on your shelf/);
+  await s.send('', book({ visible_text: 'blurry', confidence: 'low' }));
+  assert.match(await s.send('Here is the isbn', back), /Is it Night Birds\? Reply yes/);
+  assert.match(await s.send('yes'), /that's the ISBN of Night Birds/);
+  assert.deepEqual([s.shelf.length, s.shelf[0].isbn, s.shelf[0].needs_isbn], [1, ISBN, false]);
+  // Sent again, there's nothing left to ask.
+  assert.match(await s.send('', back), /already on your shelf/);
+  assert.equal(s.state().isbn_ask, null);
+});
+
+test('an ISBN he had worked out himself is right when the back says the same', async () => {
+  const s = setup();
+  s.shelf.push({ id: 'n', title: 'Night Birds', author: 'Ann Lee', isbn: ISBN, needs_isbn: true });
+  assert.match(await s.send('', back), /that's the ISBN of Night Birds/);
+  assert.deepEqual([s.shelf.length, s.shelf[0].isbn, s.shelf[0].needs_isbn], [1, ISBN, false]);
+});
+
+test('an ISBN read with a digit skipped is not saved over the right one', async () => {
+  const [right, misread] = ['9792577444264', '9792577442642'];
+  assert.equal(slipped(misread, right), true);
+  assert.equal(slipped('9780306406157', '9780306406164'), false); // two books by one publisher
+  const s = setup();
+  s.shelf.push({ id: 'n', title: 'Night Birds', author: 'Ann Lee', isbn: right, needs_isbn: true });
+  assert.match(await s.send('', book({ title: `ISBN ${misread}`, isbn: misread, confidence: 'low' })), /Is it Night Birds\?/);
+  await s.send('yes');
+  assert.deepEqual([s.shelf.length, s.shelf[0].isbn], [1, right]);
+});
+
+test('a barcode with a shadow across it is still read', async () => {
+  const { default: sharp } = await import('sharp');
+  const { findIsbnBarcodes } = await import('../server/agent/barcodes.js');
+  const L = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'];
+  const flip = (c) => c.replace(/./g, (b) => 1 - b);
+  const digits = [...ISBN].map(Number);
+  const parity = 'LGGLGL'; // for a first digit of 9
+  const left = digits.slice(1, 7).map((d, i) => (parity[i] === 'L' ? L[d] : [...flip(L[d])].reverse().join('')));
+  const bits = `101${left.join('')}01010${digits.slice(7).map((d) => flip(L[d])).join('')}101`;
+  const bars = [...bits].map((b, i) => (b === '1' ? `<rect x="${150 + i * 6}" y="200" width="6" height="300"/>` : '')).join('');
+  // In the shade the paper is darker than the bars are in the sun.
+  const photo = (paper, ink) => `<rect width="900" height="700" fill="#a65"/><rect x="60" y="150" width="780" height="400" fill="${paper}"/><g fill="${ink}">${bars}</g>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700">${photo('#fffef0', '#8a8878')}
+    <clipPath id="c"><path d="M0 0H300L470 700H0Z"/></clipPath><g clip-path="url(#c)">${photo('#77749a', '#0c0c10')}</g></svg>`;
+  const data = await sharp(Buffer.from(svg)).blur(1.5).jpeg({ quality: 85 }).toBuffer();
+  assert.deepEqual((await findIsbnBarcodes({ data })).map((c) => c.isbn), [ISBN]);
 });
