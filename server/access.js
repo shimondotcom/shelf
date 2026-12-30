@@ -5,7 +5,7 @@ export const INTERNAL_ONLY = new Set([
   'sendGuestLoanInvite', 'sendLateReminders',
   'sendLoanConfirmations', 'sendNewBooksNotification', 'sendOverdueReminders', 'sendTemplatedEmail',
   'sendWeeklyDigest', 'sendDeweyReport', 'chargeDeposits', 'sendWishAlerts',
-  'sendReadingNudges', 'sendReadingWeek', 'sendAfterShabbat', 'sendRequestReminders', 'sendHandoverChecks', 'sendRatingAsks', 'sendGroupJoins', 'sendAdminUpdates', 'sendIdeaAsks', 'sendBookcaseAsks', 'sendVideoLink', 'sendCoverAsks', 'sendBookFix', 'fillBookDetails', 'sendShelfInviteEmail', 'notifyWaitlistNext', 'extractBooksFromShelf',
+  'sendReadingNudges', 'sendReadingWeek', 'sendAfterShabbat', 'sendRequestReminders', 'sendHandoverChecks', 'sendRatingAsks', 'sendGroupJoins', 'sendAdminUpdates', 'sendIdeaAsks', 'sendBookcaseAsks', 'sendVideoLink', 'sendCoverAsks', 'sendBookFix', 'fillBookDetails', 'fillBookPrices', 'sendShelfInviteEmail', 'notifyWaitlistNext', 'extractBooksFromShelf',
   '_entityHook',
 ]);
 
@@ -36,6 +36,7 @@ export const CRON_JOBS = {
   'cover-asks': 'sendCoverAsks',
   'book-fix': 'sendBookFix',
   'book-details': 'fillBookDetails',
+  'book-prices': 'fillBookPrices',
   'reading-nudges': 'sendReadingNudges',
   'reading-week': 'sendReadingWeek',
   'after-shabbat': 'sendAfterShabbat',
