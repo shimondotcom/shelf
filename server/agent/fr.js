@@ -56,6 +56,7 @@ export const FR = {
   'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").': 'Bonjour, je suis Dewey 🤓, de Shelf. Envoyez-moi une photo de vos livres et je les ajoute à votre étagère, ou demandez-moi qui a un livre (« quelqu\'un a L\'Étranger ? »).',
   "Best photo: up to 10 books lying flat, covers or barcodes showing, or one shelf with the spines showing (in beta), sent in HD.": "La meilleure photo : jusqu'à 10 livres côte à côte, couverture ou code-barres visible, ou une étagère, tranches visibles (en bêta), envoyée en HD.",
   "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.": 'Cela fait {limit} photos aujourd\'hui, c\'est ma limite quotidienne 📚 Envoyez-m\'en d\'autres demain.',
+  'To show your shelf to others: {url}': 'Pour montrer votre étagère à d’autres : {url}',
   "Here's your shelf on the web (the link signs you in, so don't share it): {url}": 'Voici votre étagère sur le web (le lien vous connecte, ne le partagez donc pas) : {url}',
   "Sorry, I couldn't make out that voice note. Try again, or type it.": 'Désolé, je n\'ai pas compris ce message vocal. Réessayez, ou écrivez-le.',
   '(Heard: "{heard}")': '(Entendu : « {heard} »)',

@@ -56,6 +56,7 @@ export const HI = {
   'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").': 'नमस्ते, मैं Shelf से ड्यूई 🤓 हूँ। अपनी किताबों की फ़ोटो भेजें और मैं उन्हें आपकी शेल्फ़ पर जोड़ दूँगा, या पूछें कि कोई किताब किसके पास है ("किसी के पास गोदान है?")।',
   "Best photo: up to 10 books lying flat, covers or barcodes showing, or one shelf with the spines showing (in beta), sent in HD.": "सबसे अच्छी फ़ोटो: 10 तक किताबें साथ-साथ, सामने का कवर या बारकोड दिखता हुआ, या एक शेल्फ़ जिसमें किताबों की पीठ दिखे (बीटा), HD में भेजी गई।",
   "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.": 'आज {limit} फ़ोटो हो गईं, यही मेरी रोज़ की सीमा है 📚 बाकी कल भेजें।',
+  'To show your shelf to others: {url}': 'दूसरों को अपनी शेल्फ़ दिखाने के लिए: {url}',
   "Here's your shelf on the web (the link signs you in, so don't share it): {url}": 'वेब पर आपकी शेल्फ़ यहाँ है (इस लिंक से आपका खाता खुलता है, इसे किसी को न दें): {url}',
   "Sorry, I couldn't make out that voice note. Try again, or type it.": 'माफ़ कीजिए, वह वॉइस नोट समझ नहीं आया। फिर कोशिश करें, या लिखकर भेजें।',
   '(Heard: "{heard}")': '(सुना: "{heard}")',

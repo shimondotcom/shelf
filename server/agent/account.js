@@ -21,7 +21,7 @@
 import { emailKit } from '../shared/emailLanguage.js';
 import { say, sayN } from './lang.js';
 
-export const ACCOUNT_TOPICS = ['requests', 'waiting', 'asked_for', 'my_titles', 'not_lending', 'waitlists', 'invites', 'settings', 'ratings', 'plan', 'deposits'];
+export const ACCOUNT_TOPICS = ['requests', 'waiting', 'asked_for', 'my_titles', 'not_lending', 'waitlists', 'invites', 'settings', 'my_link', 'ratings', 'plan', 'deposits'];
 
 const MOST = 30;
 const PICK = 9;
@@ -119,6 +119,15 @@ export async function handleAccount(user, topic, deps, state) {
           : say(lang, "You've used all your invites for now. Friends who are already on Shelf can still connect with you, and new people join the waitlist."),
       left === 0 ? '' : say(lang, 'Text "invite" for a message to forward.'),
     ].filter(Boolean).join(' '));
+  }
+
+  // "What's the link to my shelf?"
+  if (topic === 'my_link') {
+    const [url, { username }] = await Promise.all([deps.signInLink(user), deps.settings(user)]);
+    return { ...answer(
+      say(lang, "Here's your shelf on the web (the link signs you in, so don't share it): {url}", { url }),
+      username ? say(lang, 'To show your shelf to others: {url}', { url: `shelf.is/shelf/${username}` }) : '',
+    ), kind: 'link' };
   }
 
   if (topic === 'settings') {

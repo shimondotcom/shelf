@@ -56,6 +56,7 @@ export const ZH = {
   'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").': '你好，我是 Shelf 的 Dewey 🤓。给我发一张书的照片，我会加到你的书架上；也可以问我谁有某本书（“谁有活着？”）。',
   "Best photo: up to 10 books lying flat, covers or barcodes showing, or one shelf with the spines showing (in beta), sent in HD.": "最佳照片：最多 10 本书并排放好，露出封面或条形码，或者露出书脊的一层书架（测试版），以高清发送。",
   "That's {limit} photos today, which is my daily limit 📚 Send me more tomorrow.": '今天已经 {limit} 张照片了，这是我每天的上限 📚 明天再发给我吧。',
+  'To show your shelf to others: {url}': '想给别人看你的书架：{url}',
   "Here's your shelf on the web (the link signs you in, so don't share it): {url}": '这是你的网页书架（这个链接会直接登录你的账号，请不要分享）：{url}',
   "Sorry, I couldn't make out that voice note. Try again, or type it.": '抱歉，这条语音我没听清。请再试一次，或者打字给我。',
   '(Heard: "{heard}")': '（听到的是：“{heard}”）',
