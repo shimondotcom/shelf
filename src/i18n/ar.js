@@ -3,6 +3,14 @@
 export { ar as dateLocale } from "date-fns/locale/ar";
 
 export const messages = {
+  "Borrow and lend books in Tel Aviv": "استعارة الكتب وإعارتها في تل أبيب",
+  "Join a free group of readers. See the books they share, ask for one, and arrange to pick it up.": "انضموا إلى مجموعة قرّاء مجانية. شاهدوا الكتب التي يشاركونها، واطلبوا كتابًا، واتفقوا على استلامه.",
+  "Who gets my books?": "من يحصل على كتبي؟",
+  "You choose which books to share, and say yes or no to each request.": "أنتم تختارون الكتب التي تشاركونها، وتقولون نعم أو لا لكل طلب.",
+  "We remind the borrower.": "نذكّر من استعاره.",
+  "You can also ask someone who isn't your friend on Shelf for a deposit. If the book never comes back, it goes toward a new copy for you.": "يمكنكم أيضًا طلب تأمين ممن ليس صديقًا لكم على Shelf. إذا لم يعد الكتاب أبدًا، يُستخدم التأمين لشراء نسخة جديدة لكم.",
+  "What if it comes back worn?": "ماذا لو عاد الكتاب مهترئًا؟",
+  "That can happen to books people read, and Shelf doesn't pay for it. Keep the ones you treasure at home.": "قد يحدث هذا للكتب التي تُقرأ، وShelf لا يدفع مقابل ذلك. أبقوا الكتب العزيزة عليكم في البيت.",
   "Who can find this group": "من يمكنه العثور على هذه المجموعة",
   "Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.": "يمكن لأي شخص على Shelf العثور على هذه المجموعة في منطقة {city} وطلب الانضمام. يوافق أحد المشرفين على كل طلب أو يرفضه.",
   "Only people with an invitation. If you let people find it, anyone on Shelf sees its name, photo and city and how many members and books it has, and can ask to join. You say yes or no to each person.": "فقط من لديه دعوة. إذا سمحت بالعثور عليها، يرى أي شخص على Shelf اسمها وصورتها ومدينتها وعدد أعضائها وكتبها، ويمكنه طلب الانضمام. أنت توافق على كل طلب أو ترفضه.",

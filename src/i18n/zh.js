@@ -3,6 +3,14 @@
 export { zhCN as dateLocale } from "date-fns/locale/zh-CN";
 
 export const messages = {
+  "Borrow and lend books in Tel Aviv": "在特拉维夫借书、出借书",
+  "Join a free group of readers. See the books they share, ask for one, and arrange to pick it up.": "免费加入一个读者群组。看看大家分享的书，请求借一本，再约定怎么取书。",
+  "Who gets my books?": "谁能借到我的书？",
+  "You choose which books to share, and say yes or no to each request.": "您可以选择分享哪些书，并对每个请求说同意或不同意。",
+  "We remind the borrower.": "我们会提醒借书人。",
+  "You can also ask someone who isn't your friend on Shelf for a deposit. If the book never comes back, it goes toward a new copy for you.": "对于在 Shelf 上不是您好友的人，您还可以要求押金。如果书一直没有归还，押金会用来为您购买一本新的。",
+  "What if it comes back worn?": "如果书还回来时有磨损怎么办？",
+  "That can happen to books people read, and Shelf doesn't pay for it. Keep the ones you treasure at home.": "书被人阅读，难免会有磨损，Shelf 不会为此赔付。您最珍爱的书请留在家里。",
   "Who can find this group": "谁可以找到这个群组",
   "Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.": "Shelf 上的任何人都可以在 {city} 一带找到这个群组并申请加入。每个人都由管理员决定是否同意。",
   "Only people with an invitation. If you let people find it, anyone on Shelf sees its name, photo and city and how many members and books it has, and can ask to join. You say yes or no to each person.": "只有收到邀请的人。如果允许别人找到它，Shelf 上的任何人都会看到它的名称、照片、城市以及成员和图书的数量，并可以申请加入。每个人都由你决定是否同意。",

@@ -21,6 +21,7 @@ const PublicLibrary = lazy(() => import('./pages/PublicLibrary'));
 const ShelfPage = lazy(() => import('./pages/ShelfPage'));
 const BookPage = lazy(() => import('./pages/BookPage'));
 const StickerPage = lazy(() => import('./pages/StickerPage'));
+const TelAviv = lazy(() => import('./pages/TelAviv'));
 const ScanQR = lazy(() => import('./pages/ScanQR'));
 const Analytics = lazy(() => import('./pages/Analytics'));
 const loadProfile = () => import('./pages/Profile');
@@ -56,7 +57,7 @@ const ConnectAssistant = lazy(() => import('./components/admin/ConnectAssistant'
 const Waitlist = lazy(() => import('./pages/Waitlist'));
 
 // The pages someone on the waitlist can still open. Everything else shows the waitlist.
-const OPEN_TO_ALL = /^\/(?:how|watch|bookcases|privacy|terms|plan|pricing|login|auth|connect-whatsapp|unsubscribe|guest-loan|group-invite|shelf|s|b)(?:\/|$)/i;
+const OPEN_TO_ALL = /^\/(?:how|watch|bookcases|privacy|terms|plan|pricing|login|auth|connect-whatsapp|unsubscribe|guest-loan|group-invite|shelf|s|b|tlv)(?:\/|$)/i;
 
 const PageLoader = () => (
   <div className="fixed inset-0 flex items-center justify-center">
@@ -143,6 +144,7 @@ const AnimatedRoutes = () => {
       <Route path="/book/:bookId" element={wrap(<BookPage />)} />
       <Route path="/scan/:qrId" element={wrap(<><LanguageToggle className="absolute top-3 end-3 z-10" /><ScanQR /></>)} />
       <Route path="/b/:code" element={wrap(<StickerPage />)} />
+      <Route path="/tlv" element={wrap(<TelAviv />)} />
       <Route path="/analytics" element={wrap(<Analytics />)} />
       <Route path="/admin" element={wrap(<Admin />)} />
       <Route path="/admin/stickers" element={wrap(<ActivateStickers />)} />
