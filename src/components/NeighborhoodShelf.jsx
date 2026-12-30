@@ -10,7 +10,6 @@ import { useRemembered } from "@/lib/remembered";
 import { cn } from "@/lib/utils";
 import { t, tn } from "@/i18n";
 
-const PLANK = 12; // books on one plank; a longer shelf goes on with the next
 const PAPER = ["#1f4c38", "#a4492d", "#2f4a6b", "#7a5a1e", "#5b3a57", "#3d6664"];
 const plain = (s) => String(s || "").toLowerCase();
 
@@ -47,17 +46,47 @@ function OnShelf({ book, picked, onPick }) {
   );
 }
 
-// Books standing on a wooden plank, to swipe through.
-function Plank({ books, label, count, picked, onPick }) {
+// One person's books on one wooden plank, however many, to swipe through. A second plank with the same name
+// looked like a second shelf (Shimon, 30 December 2026). A mouse can't swipe, so computers get arrows.
+function Plank({ books, label, picked, onPick }) {
+  const row = useRef(null);
+  const [more, setMore] = useState({ back: false, on: false });
+  const look = () => {
+    const el = row.current;
+    const at = Math.abs(el.scrollLeft); // negative from right to left
+    const now = { back: at > 4, on: at + el.clientWidth < el.scrollWidth - 4 };
+    setMore((was) => (was.back === now.back && was.on === now.on ? was : now));
+  };
+  useEffect(() => {
+    const seen = new ResizeObserver(look);
+    seen.observe(row.current);
+    look();
+    return () => seen.disconnect();
+  }, [books.length]);
+  const go = (way) => {
+    const el = row.current;
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: way * (getComputedStyle(el).direction === "rtl" ? -1 : 1) * el.clientWidth * 0.8, behavior: smooth ? "smooth" : "auto" });
+  };
+  // Only for a mouse: with a keyboard, each book scrolls into view.
+  const Arrow = ({ way, on, icon: Icon }) => (
+    <button type="button" tabIndex={-1} aria-hidden="true" disabled={!on} onClick={() => go(way)} className="flex h-6 w-9 items-center justify-center rounded text-[#fbf0d9] transition-opacity hover:bg-black/20 disabled:opacity-35 disabled:hover:bg-transparent"><Icon className="h-5 w-5 rtl:rotate-180" /></button>
+  );
   return (
     <li style={{ contentVisibility: "auto", containIntrinsicSize: "auto 190px" }}>
-      <div className="flex items-end gap-2.5 overflow-x-auto snap-x scroll-ps-4 px-4 pt-5 [scrollbar-width:none] md:scroll-ps-8 md:px-8">
+      <div ref={row} onScroll={look} className="flex items-end gap-2.5 overflow-x-auto snap-x scroll-ps-4 px-4 pt-5 [scrollbar-width:none] md:scroll-ps-8 md:px-8">
         {books.map((b) => <OnShelf key={b.id} book={b} picked={picked?.id === b.id} onPick={() => onPick(b)} />)}
       </div>
       <div className="relative h-7 bg-gradient-to-b from-[#c08a55] via-[#a06c3c] to-[#7d5029] shadow-[0_8px_12px_-6px_rgb(40_20_5/0.45)] dark:from-[#7d5a38] dark:via-[#654526] dark:to-[#4a3119]">
         <span className="absolute start-4 top-1/2 -translate-y-1/2 rounded-[4px] border border-[#8a6a2c] bg-[#efd9a4] px-2 py-0.5 text-xs font-semibold text-[#4a3413] shadow-sm md:start-8">
-          <bdi>{label}</bdi>{count > 0 && <> · {count}</>}
+          <bdi>{label}</bdi> · {books.length}
         </span>
+        {(more.back || more.on) && (
+          <span className="absolute end-8 top-1/2 hidden -translate-y-1/2 gap-1 md:flex">
+            <Arrow way={-1} on={more.back} icon={ChevronLeft} />
+            <Arrow way={1} on={more.on} icon={ChevronRight} />
+          </span>
+        )}
       </div>
     </li>
   );
@@ -125,11 +154,7 @@ function Shelves({ circle, previous, next, onGo, onClose }) {
     const found = (books || []).filter((b) => words.every((w) => plain(`${b.title} ${b.author}`).includes(w)));
     const shelves = new Map();
     for (const b of found) shelves.set(b.shelf, [...(shelves.get(b.shelf) || []), b]);
-    return [...shelves.values()].flatMap((all) => {
-      const rows = [];
-      for (let i = 0; i < all.length; i += PLANK) rows.push({ key: all[i].id, books: all.slice(i, i + PLANK), label: all[0].ownerName, count: i ? 0 : all.length });
-      return rows;
-    });
+    return [...shelves.values()].map((all) => ({ key: all[0].id, books: all, label: all[0].ownerName }));
   }, [books, query]);
 
   const asked = (updated) => {
