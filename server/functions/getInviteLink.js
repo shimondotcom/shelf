@@ -10,9 +10,10 @@ var stdin_default = (async (req) => {
     const { group_id, reset } = await req.json();
     const entities = api.asServiceRole.entities;
     if (!group_id) return Response.json(await friendInvite(entities, user, { reset: reset === true }));
+    const runsShelf = user.role === "admin";
     const membership = await activeMembership(api, group_id, normEmail(user.email));
-    const group = membership && await entities.LendingGroup.get(group_id);
-    if (!group || !canShareGroup(group, membership)) {
+    const group = (membership || runsShelf) && await entities.LendingGroup.get(group_id);
+    if (!group || !(runsShelf || canShareGroup(group, membership))) {
       return Response.json({ error: "Only a group admin can invite people." }, { status: 403 });
     }
     if (!group.join_link_active) return Response.json({ error: "The join link is off." }, { status: 409 });

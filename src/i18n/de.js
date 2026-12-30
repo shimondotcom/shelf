@@ -1294,6 +1294,7 @@ export const messages = {
   "Members can share the link and QR code": "Mitglieder können den Link und den QR-Code teilen",
   "A link someone already has keeps working until you create a new one.": "Ein Link, den jemand schon hat, funktioniert weiter, bis du einen neuen erstellst.",
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "Mitglieder einer Gruppe können ihren Einladungslink teilen, und wer ihn nutzt, ist sofort in der Gruppe. Ein Admin kann das auf Admins beschränken.",
+  "The people who run Shelf can share the link too, unless a group's admin has turned it off.": "Auch die Betreiber von Shelf können den Link teilen, außer ein Admin der Gruppe hat ihn ausgeschaltet.",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "Du bist der erste Admin der Gruppe. Man kommt mit einem Einladungslink dazu, den auch Mitglieder teilen können, oder mit der Zustimmung eines Admins.",
   "Private communities you lend within. Books shared with a group are visible to its members.": "Private Gemeinschaften, in denen ihr euch Bücher leiht. Die Bücher einer Gruppe sehen nur ihre Mitglieder.",
 

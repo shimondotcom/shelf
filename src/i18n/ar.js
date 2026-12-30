@@ -1294,6 +1294,7 @@ export const messages = {
   "Members can share the link and QR code": "يمكن للأعضاء مشاركة الرابط ورمز QR",
   "A link someone already has keeps working until you create a new one.": "الرابط الموجود لدى أي شخص يبقى صالحًا حتى تنشئ رابطًا جديدًا.",
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "يمكن لأعضاء المجموعة مشاركة رابط الدعوة، ومن يستخدمه ينضم إليها فورًا. ويمكن للمشرف قصر ذلك على المشرفين.",
+  "The people who run Shelf can share the link too, unless a group's admin has turned it off.": "ويمكن للقائمين على Shelf مشاركة الرابط أيضًا، ما لم يوقفه مشرف المجموعة.",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "ستكون أول مشرف فيها. ينضم الناس برابط دعوة يمكن للأعضاء مشاركته أيضًا، أو بموافقة مشرف.",
   "Private communities you lend within. Books shared with a group are visible to its members.": "مجتمعات خاصة تتبادل الكتب داخلها. الكتب المشتركة مع المجموعة ظاهرة لأعضائها.",
 

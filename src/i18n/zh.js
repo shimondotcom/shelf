@@ -1294,6 +1294,7 @@ export const messages = {
   "Members can share the link and QR code": "成员可以分享链接和二维码",
   "A link someone already has keeps working until you create a new one.": "别人已有的链接会一直有效，直到你创建新链接。",
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "群组成员可以分享群组的邀请链接，使用链接的人会立即加入。管理员可以设为仅管理员能分享。",
+  "The people who run Shelf can share the link too, unless a group's admin has turned it off.": "Shelf 的运营者也可以分享该链接，除非群组管理员已将其关闭。",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "你将是第一位管理员。其他人可以通过邀请链接加入（成员也可以分享），或由管理员批准加入。",
   "Private communities you lend within. Books shared with a group are visible to its members.": "可以互相借书的私密社区。与群组共享的图书对成员可见。",
 

@@ -1294,6 +1294,7 @@ export const messages = {
   "Members can share the link and QR code": "सदस्य लिंक और QR कोड साझा कर सकते हैं",
   "A link someone already has keeps working until you create a new one.": "जिसके पास लिंक पहले से है, उसका लिंक तब तक चलेगा जब तक आप नया नहीं बनाते।",
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "समूह के सदस्य उसका न्योता लिंक साझा कर सकते हैं, और जो उसे इस्तेमाल करता है वह तुरंत समूह में आ जाता है। एडमिन इसे सिर्फ़ एडमिन तक सीमित कर सकते हैं।",
+  "The people who run Shelf can share the link too, unless a group's admin has turned it off.": "Shelf चलाने वाले लोग भी यह लिंक साझा कर सकते हैं, जब तक समूह के एडमिन ने उसे बंद न किया हो।",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "आप इसके पहले एडमिन होंगे। लोग न्योता लिंक से जुड़ते हैं, जिसे सदस्य भी साझा कर सकते हैं, या एडमिन की मंज़ूरी से।",
   "Private communities you lend within. Books shared with a group are visible to its members.": "निजी समुदाय जिनमें आप किताबें उधार देते हैं। समूह के साथ साझा किताबें उसके सदस्यों को दिखती हैं।",
 
