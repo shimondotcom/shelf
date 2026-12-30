@@ -1526,6 +1526,11 @@ export const messages = {
   "Members can share the link and QR code": "חברי הקבוצה יכולים לשתף את הקישור ואת קוד ה-QR",
   "A link someone already has keeps working until you create a new one.": "קישור שכבר נמצא אצל מישהו ימשיך לעבוד עד שתיצרו קישור חדש.",
   "Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.": "חברי קבוצה יכולים לשתף את קישור ההזמנה שלה, ומי שמשתמשים בו נכנסים לקבוצה מיד. מנהלי הקבוצה יכולים להגביל את זה למנהלים בלבד.",
+  "Copy this link:": "העתיקו את הקישור הזה:",
+  "Copy invite link": "העתקת קישור ההזמנה",
+  "Turned off": "כבוי",
+  "Invite link": "קישור הזמנה",
+  "The people who run Shelf can share the link too, unless a group's admin has turned it off.": "גם מי שמפעילים את Shelf יכולים לשתף את הקישור, אלא אם מנהל הקבוצה כיבה אותו.",
   "You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.": "אתם תהיו המנהלים הראשונים. מצטרפים עם קישור הזמנה, שגם חברי הקבוצה יכולים לשתף, או באישור של מנהל/ת.",
   "Private communities you lend within. Books shared with a group are visible to its members.": "קהילות פרטיות שמשאילים בתוכן. ספרים שמשותפים עם קבוצה גלויים לחבריה.",
 

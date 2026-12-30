@@ -228,6 +228,7 @@ export function adminStats(tables, { days = 7, zone = "UTC", now = new Date(), c
         members: members.filter((m) => m.group_id === g.id).length,
         goal: progress(g, members.filter((m) => m.group_id === g.id).length),
         waiting: joins.filter((r) => r.group_id === g.id).length,
+        link: !!g.join_link_active, // only whether it's on: the page asks getInviteLink for the link itself
       })).sort((a, b) => b.members - a.members),
     },
     dewey,

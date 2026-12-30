@@ -1,4 +1,5 @@
 import { t, tn } from "@/i18n";
+import CopyInviteLink from "./CopyInviteLink";
 import { ago, day, Nothing, Section, Table } from "./parts";
 
 const Alert = ({ children }) => (
@@ -43,6 +44,7 @@ export default function Lending({ lending }) {
         {groups.length ? (
           <Table rows={groups} columns={[
             { key: "name", label: t("Name"), cell: (g) => <bdi className="font-medium">{g.name}</bdi> },
+            { key: "link", label: t("Invite link"), cell: (g) => (g.link ? <CopyInviteLink groupId={g.id} /> : <span className="text-muted-foreground">{t("Turned off")}</span>) },
             { key: "owner", label: t("Started by"), cell: (g) => <bdi>{g.owner || "—"}</bdi> },
             { key: "members", label: t("Members"), cell: (g) => <>{g.members}{g.goal && <span className="ms-3 text-muted-foreground">{t("{joined} of {goal} friends are in", g.goal)}</span>}{g.waiting > 0 && <span className="ms-3"><Alert>{t("{count} waiting to join", { count: g.waiting })}</Alert></span>}</> },
             { key: "created", label: t("Created"), cell: (g) => <span className="whitespace-nowrap">{day(g.created)}</span> },

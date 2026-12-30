@@ -224,6 +224,21 @@ test('the QR code page gets the group\'s link, name and photo, for members too, 
   await assert.rejects(as(NOA, 'getInviteLink'), { status: 409 });
 });
 
+test('whoever runs Shelf gets any group\'s link without joining it, unless the link is off', async () => {
+  Object.assign(tables.lending_groups[0], { join_link_active: true, extra: {} });
+  await assert.rejects(as(DANA, 'getInviteLink'), { status: 403 });
+  tables.users.find((u) => u.email === DANA).role = 'admin';
+  const before = JSON.stringify([tables.group_memberships, tables.notifications]);
+  const { url } = await as(DANA, 'getInviteLink');
+  assert.match(url, /\/join\/[A-Z2-9]{8}$/);
+  assert.equal((await as(NOA, 'getInviteLink')).url, url);
+  await as(NOA, 'updateLendingGroup', { members_share: false });
+  assert.equal((await as(DANA, 'getInviteLink')).url, url);
+  assert.equal(JSON.stringify([tables.group_memberships, tables.notifications]), before);
+  await as(NOA, 'updateLendingGroup', { join_link_active: false });
+  await assert.rejects(as(DANA, 'getInviteLink'), { status: 409 });
+});
+
 // What they write, with their account as it is now.
 const write = (id, text, lang = 'en') => handleAlertReply({ user: fresh(id), contact: { lang }, text }, { entities: createEntities(admin) });
 const fresh = (id) => { const { extra, ...u } = tables.users.find((x) => x.id === id); return { ...extra, ...u }; };

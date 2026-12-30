@@ -5,7 +5,8 @@ import { canShareGroup, friendInvite, groupInvite } from "./shared/invites.ts";
 // The WhatsApp invite links Dewey hands out, for the website.
 //   {}                 — your own link: whoever uses it becomes your friend
 //   { reset: true }    — replace your own link; the old one stops working
-//   { group_id }       — a group's link (its members, see canShareGroup): whoever uses it joins right away
+//   { group_id }       — a group's link (its members, see canShareGroup, and whoever runs Shelf, for the
+//                        admin page): whoever uses it joins right away
 // -> { url, message }, and for a group also its name and photo, for its QR code page
 Deno.serve(async (req) => {
   try {
@@ -17,9 +18,10 @@ Deno.serve(async (req) => {
     const entities = api.asServiceRole.entities;
     if (!group_id) return Response.json(await friendInvite(entities, user, { reset: reset === true }));
 
+    const runsShelf = user.role === 'admin';
     const membership = await activeMembership(api, group_id, normEmail(user.email));
-    const group = membership && await entities.LendingGroup.get(group_id);
-    if (!group || !canShareGroup(group, membership)) {
+    const group = (membership || runsShelf) && await entities.LendingGroup.get(group_id);
+    if (!group || !(runsShelf || canShareGroup(group, membership))) {
       return Response.json({ error: 'Only a group admin can invite people.' }, { status: 403 });
     }
     if (!group.join_link_active) return Response.json({ error: 'The join link is off.' }, { status: 409 });
