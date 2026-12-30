@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/components/ui/use-toast";
 import BookDetailModal from "@/components/BookDetailModal";
+import { DetailsButton } from "@/components/DetailsHint";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import NewBadge, { isNewBook } from "@/components/NewBadge";
 import { t } from "@/i18n";
@@ -19,8 +20,8 @@ import { isReadByMe } from "@/lib/sharedShelf";
 import { useAuth } from "@/lib/AuthContext";
 import { photoToSend } from "@/lib/squarePhoto";
 
-// A book on your own shelf. Tapping the cover lends it or takes it back; the rest is in
-// the menu. Only books you can't lend right now say so. A book without a cover offers to take one.
+// A book on your own shelf. Tapping the cover lends it or takes it back, "Details" on it
+// opens the book's details, and the rest is in the menu. Only books you can't lend right now say so. A book without a cover offers to take one.
 export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
   const confirm = useConfirm();
   const { user } = useAuth();
@@ -103,6 +104,7 @@ export default function MyBookCard({ book, onLend, onUpdated, onDeleted }) {
           </span>
         )}
       </button>
+      <DetailsButton title={book.title} raised={reading && !book.only_me} onClick={() => setShowDetails(true)} />
       {!book.cover_image && (
         <div className={`pointer-events-none absolute inset-x-0 top-0 flex aspect-[2/3] items-start justify-center p-2 ${isNewBook(book) ? "pt-8" : ""}`}>
           <label className="pointer-events-auto flex max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3 py-2 text-xs font-medium shadow-sm hover:bg-secondary focus-within:ring-2 focus-within:ring-ring">
