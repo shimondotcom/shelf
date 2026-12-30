@@ -1304,7 +1304,7 @@ export const messages = {
   "Send him a photo, and your books are on your shelf.": "Schick ihm ein Foto, und deine Bücher stehen in deinem Regal.",
   "Want something to read?": "Lust auf etwas zu lesen?",
   "Dewey finds the friend who has it, and asks them for you.": "Dewey findet den Freund, der das Buch hat, und fragt ihn für dich.",
-  "It's free.": "Es ist kostenlos.",
+  "It's free with friends.": "Unter Freunden ist es kostenlos.",
   "When a book is due, Dewey sends the reminder, so you don't have to.": "Wenn ein Buch zurückmuss, schickt Dewey die Erinnerung, damit du es nicht tun musst.",
   "And your book comes home.": "Und dein Buch kommt nach Hause.",
   "Shelf. Your friends' books, one tap away.": "Shelf. Die Bücher deiner Freunde, nur einen Tipp entfernt.",

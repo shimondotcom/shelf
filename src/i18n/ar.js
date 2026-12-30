@@ -1304,7 +1304,7 @@ export const messages = {
   "Send him a photo, and your books are on your shelf.": "أرسل إليه صورة، وتصبح كتبك على رفك.",
   "Want something to read?": "تبحث عن شيء تقرؤه؟",
   "Dewey finds the friend who has it, and asks them for you.": "يجد ديوي الصديق الذي لديه الكتاب، ويطلبه منه نيابةً عنك.",
-  "It's free.": "إنه مجاني.",
+  "It's free with friends.": "إنه مجاني بين الأصدقاء.",
   "When a book is due, Dewey sends the reminder, so you don't have to.": "عندما يحين موعد إعادة الكتاب، يرسل ديوي التذكير بدلًا منك.",
   "And your book comes home.": "ويعود كتابك إلى بيته.",
   "Shelf. Your friends' books, one tap away.": "Shelf. كتب أصدقائك، على بُعد ضغطة.",
