@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Camera, Flag, LocateFixed, Loader2, Search, X } from "lucide-react";
+import { ArrowLeft, Camera, Flag, LocateFixed, Loader2, Search, X } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/lib/AuthContext";
 import { photoSpot, whereAmI } from "@/lib/photoPlace";
 import { photoToSend } from "@/lib/squarePhoto";
+import { cn } from "@/lib/utils";
 import { lang, t } from "@/i18n";
 
 // What anyone signed in can do for the map of street bookcases: add a photo, add a bookshelf
@@ -22,7 +23,7 @@ async function readPhoto(file) {
   return { data, at };
 }
 
-function PhotoButton({ children, onPhoto, onError, variant = "outline" }) {
+function PhotoButton({ children, onPhoto, onError, variant = "outline", className }) {
   const choose = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -31,7 +32,7 @@ function PhotoButton({ children, onPhoto, onError, variant = "outline" }) {
     try { onPhoto(await readPhoto(file)); } catch { onError(t("That photo couldn't be opened. Please try another.")); }
   };
   return (
-    <Button asChild variant={variant} className="gap-2 cursor-pointer focus-within:ring-2 focus-within:ring-ring">
+    <Button asChild variant={variant} className={cn("gap-2 cursor-pointer focus-within:ring-2 focus-within:ring-ring", className)}>
       <label><Camera className="w-4 h-4" />{children}<input type="file" accept="image/*" className="sr-only" onChange={choose} /></label>
     </Button>
   );
@@ -180,7 +181,10 @@ const STREET = 15;
 
 // "Add a bookshelf", next to the map: the pin stays in the middle and the map moves under it.
 // view: { lat, lng, zoom } of the map's middle, null without a map. onGo moves the map.
-export function AddBookshelf({ view, onGo, onFind, onClose, onAdded }) {
+// full: on a phone it has the whole screen, like an app, in two steps: the place, then the rest (Shimon,
+// 30 December 2026: "it needs more real estate"). cityAt: the city of the nearest bookcase, to start with.
+export function AddBookshelf({ view, full = false, cityAt = () => "", onGo, onFind, onClose, onAdded }) {
+  const [step, setStep] = useState("place");
   const [where, setWhere] = useState("");
   const [finding, setFinding] = useState(false);
   const [me, setMe] = useState(null);
@@ -214,7 +218,8 @@ export function AddBookshelf({ view, onGo, onFind, onClose, onAdded }) {
   const choose = (next) => {
     setPhoto(next);
     setAnswer(null);
-    if (next.at) onGo({ ...next.at, zoom: 18 }); // the photo knows where it is
+    // The photo knows where it is, but on a phone the map is out of sight by now and the pin already set.
+    if (next.at && !(full && view)) onGo({ ...next.at, zoom: 18 });
   };
   const submit = async (e) => {
     e.preventDefault();
@@ -230,47 +235,80 @@ export function AddBookshelf({ view, onGo, onFind, onClose, onAdded }) {
   };
 
   const done = answer && answer.status !== "declined";
+  const title = done ? t("Thank you!") : t("Add a bookshelf");
+  const search = (
+    <form role="search" onSubmit={find} className={cn("relative flex-1 min-w-0", full && "rounded-full shadow-md")}>
+      <Input value={where} onChange={(e) => setWhere(e.target.value)} placeholder={t("City or street")} aria-label={t("City or street")} enterKeyHint="search" className={cn("pe-11", full && "h-11 ps-4 rounded-full bg-card border-transparent")} />
+      <button type="submit" disabled={finding} aria-label={t("Search")} className="absolute end-0 top-0 h-full px-3 text-muted-foreground">{finding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}</button>
+    </form>
+  );
+  const nextToIt = (className) => (
+    <Button type="button" variant="outline" className={cn("gap-2 shrink-0 h-auto", className)} onClick={here} disabled={locating}>
+      {locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <LocateFixed className="w-4 h-4" />}{t("I'm next to it")}
+    </Button>
+  );
+  const iconButton = "min-touch w-11 h-11 shrink-0 flex items-center justify-center rounded-full text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  const next = () => {
+    if (!close) { setError(t("Zoom in until you see the street, and put the pin on the bookshelf.")); return; }
+    setError("");
+    if (!city) setCity(cityAt(view));
+    setStep("details");
+  };
+
+  // On a phone the map is behind this, on the whole screen, with the pin in its middle.
+  if (full && view && step === "place" && !done) {
+    return (
+      <>
+        <div className="absolute inset-x-0 top-0 z-10 p-3 pt-[calc(0.75rem+env(safe-area-inset-top))] flex gap-2">
+          <button type="button" autoFocus onClick={onClose} aria-label={t("Close")} className={cn(iconButton, "bg-card shadow-md")}><X className="w-5 h-5" /></button>
+          {search}
+        </div>
+        <section className="absolute inset-x-0 bottom-0 z-10 rounded-t-2xl bg-background shadow-[0_-4px_16px_rgb(0_0_0/0.14)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] space-y-3">
+          <div>
+            <h2 className="text-lg font-semibold">{title}</h2>
+            <p className="text-sm text-muted-foreground">{t("Move the map until the pin is on the bookshelf")}</p>
+          </div>
+          <Problem>{error}</Problem>
+          <div className="grid grid-cols-2 gap-2">{nextToIt("h-12")}<Button className="h-12" onClick={next}>{t("Next")}</Button></div>
+        </section>
+      </>
+    );
+  }
+
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-5 safe-bottom">
+    <div className={cn("flex-1 min-h-0 overflow-y-auto p-4 space-y-5 safe-bottom", full && "absolute inset-0 z-10 bg-background pt-[calc(1rem+env(safe-area-inset-top))]")}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">{done ? t("Thank you!") : t("Add a bookshelf")}</h2>
+        {full && view && !done && <button type="button" onClick={() => { setError(""); setStep("place"); }} aria-label={t("Back")} className={cn(iconButton, "-ms-2")}><ArrowLeft className="w-5 h-5 rtl:rotate-180" /></button>}
+        <h2 className="flex-1 text-lg font-semibold">{title}</h2>
         <button type="button" onClick={onClose} aria-label={t("Close")} className="min-touch -me-2 flex items-center justify-center text-muted-foreground"><X className="w-5 h-5" /></button>
       </div>
       {done ? (
         <>
           <p>{answer.status === "exists" ? t("This one is on the map already.") : t("We couldn't confirm it automatically, so a person will look at it before it goes on the map.")}</p>
-          <Button onClick={() => (answer.status === "exists" ? onAdded(answer.bookcase) : onClose())}>{answer.status === "exists" ? t("Show it") : t("Done")}</Button>
+          <Button className={cn(full && "w-full h-12")} onClick={() => (answer.status === "exists" ? onAdded(answer.bookcase) : onClose())}>{answer.status === "exists" ? t("Show it") : t("Done")}</Button>
         </>
       ) : (
         <>
           <p className="text-sm text-muted-foreground">{t("Any shelf or box where people can take and leave books, anywhere in the world.")}</p>
-          <div className="space-y-2">
-            <p className="font-medium text-sm">{view ? t("Move the map until the pin is on the bookshelf") : t("Stand next to the bookshelf and tap the button")}</p>
-            <div className="flex gap-2">
-              {view && (
-                <form onSubmit={find} className="relative flex-1 min-w-0">
-                  <Input value={where} onChange={(e) => setWhere(e.target.value)} placeholder={t("City or street")} aria-label={t("City or street")} enterKeyHint="search" className="pe-11" />
-                  <button type="submit" disabled={finding} aria-label={t("Search")} className="absolute end-0 top-0 h-full px-3 text-muted-foreground">{finding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}</button>
-                </form>
-              )}
-              <Button type="button" variant="outline" className="gap-2 shrink-0 h-auto" onClick={here} disabled={locating}>
-                {locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <LocateFixed className="w-4 h-4" />}{t("I'm next to it")}
-              </Button>
-            </div>
-          </div>
-          <form onSubmit={submit} className="space-y-5">
+          {!(full && view) && (
             <div className="space-y-2">
+              <p className="font-medium text-sm">{view ? t("Move the map until the pin is on the bookshelf") : t("Stand next to the bookshelf and tap the button")}</p>
+              <div className="flex gap-2">{view && search}{nextToIt()}</div>
+            </div>
+          )}
+          <form onSubmit={submit} className="space-y-5">
+            <div className={cn("space-y-2", full && "[&_input]:h-12")}>
               <Input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={80} required dir="auto" placeholder={t("Street and number, or the name of the place")} aria-label={t("Street and number, or the name of the place")} />
               <Input value={city} onChange={(e) => setCity(e.target.value)} maxLength={60} required dir="auto" placeholder={t("City")} aria-label={t("City")} />
             </div>
             <div className="space-y-2">
               {photo && <Preview photo={photo} onRemove={() => { setPhoto(null); setAnswer(null); }} />}
               {answer?.status === "declined" && <Refused answer={answer} />}
-              {(!photo || answer) && <PhotoButton onPhoto={choose} onError={setError}>{answer ? t("Try another photo") : t("Add a photo")}</PhotoButton>}
+              {(!photo || answer) && <PhotoButton onPhoto={choose} onError={setError} className={cn(full && "w-full h-32 flex-col rounded-2xl border-2 border-dashed [&_svg]:!size-7")}>{answer ? t("Try another photo") : t("Add a photo")}</PhotoButton>}
               <p className="text-xs text-muted-foreground">{photo ? FACES() : t("With a photo it can go on the map right away. Without one, a person checks it first.")}</p>
             </div>
             <Problem>{error}</Problem>
-            {!answer && <Button type="submit" className="w-full gap-2" disabled={busy}>{busy ? (photo ? <Checking /> : <Loader2 className="w-4 h-4 animate-spin" />) : t("Add it to the map")}</Button>}
+            {!answer && <Button type="submit" className={cn("w-full gap-2", full && "h-12")} disabled={busy}>{busy ? (photo ? <Checking /> : <Loader2 className="w-4 h-4 animate-spin" />) : t("Add it to the map")}</Button>}
           </form>
         </>
       )}

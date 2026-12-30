@@ -14,7 +14,7 @@ import ShareNearby from "@/components/ShareNearby";
 import LandingHeader from "@/components/landing/LandingHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { bookcaseName, bookcasePlace, boundsOf, directionsUrl, metersBetween, placeIn, searchBookcases, sortBookcases } from "@/lib/bookcases";
+import { bookcaseName, bookcasePlace, boundsOf, cityName, directionsUrl, metersBetween, placeIn, searchBookcases, sortBookcases } from "@/lib/bookcases";
 import { circleLabel, circlePlace, circleTitle, knownShelves, loadCircles } from "@/lib/nearby";
 import { sawMap } from "@/lib/firstVisit";
 import { getFeed } from "@/lib/preload";
@@ -274,6 +274,7 @@ export default function Bookcases() {
     changed(b);
     pick(b.id);
   };
+  const cityAt = (at) => { const near = at && sortBookcases(all, at, lang).find((b) => cityName(b, lang)); return near && near.meters < 3000 ? cityName(near, lang) : ""; };
   const find = async (place) => {
     const found = await findPlace(place);
     if (found) setGo(found);
@@ -322,7 +323,9 @@ export default function Bookcases() {
   const showMap = mapWorks && state === "ready" && all.length > 0;
   // On a phone the map has the whole page, with the search on it and the list as a sheet to pull up
   // (Shimon, 30 December 2026: "more map real estate").
-  const over = useIsMobile() && showMap && !adding;
+  const phone = useIsMobile();
+  const over = phone && showMap && !adding;
+  const full = phone && adding;
   const page = useRef(null);
   const [sheet, setSheet] = useState(id ? "middle" : "low");
   const low = (inApp ? 52 : 76);
@@ -439,12 +442,12 @@ export default function Bookcases() {
           title={<div className="hidden md:flex items-baseline gap-3"><h1 className="font-fraunces text-2xl font-medium">{t("Shelves near you")}</h1><p className="text-sm text-muted-foreground">{t("Borrow from readers near you, or take a book from a street bookcase.")}</p></div>} />
       )}
       <div className={cn("flex-1 min-h-0 flex flex-col", inApp && "w-full max-w-[1400px] mx-auto md:px-4 lg:px-8 md:pb-6")}>
-      <main ref={page} className={cn("relative flex-1 min-h-0 flex flex-col border-t border-border", over && "overflow-clip", showMap && "md:flex-row-reverse", inApp && "md:border md:rounded-2xl md:overflow-hidden md:bg-card")}>
+      <main ref={page} role={full ? "dialog" : undefined} aria-modal={full || undefined} aria-label={full ? t("Add a bookshelf") : undefined} className={cn("flex-1 min-h-0 flex flex-col border-t border-border", full ? "fixed inset-0 z-50 bg-background border-0 animate-in slide-in-from-bottom duration-300 motion-reduce:animate-none" : "relative", over && "overflow-clip", showMap && "md:flex-row-reverse", inApp && "md:border md:rounded-2xl md:overflow-hidden md:bg-card")}>
         {showMap && (
           <BookcaseMap
             shown={every} picked={picked} me={me} go={go} adding={adding} homes={circles} cover={cover} onView={setView}
             onHome={openHome} onPick={(next) => { if (!adding) pick(next); }} onEmpty={() => setSheet("low")} onFail={() => { setMapWorks(false); setView(null); }}
-            className={cn("max-md:[&_.mapboxgl-ctrl-top-right]:hidden", over ? "absolute inset-0 [&_.mapboxgl-ctrl-bottom-left]:bottom-[var(--low)] [&_.mapboxgl-ctrl-bottom-right]:bottom-[var(--low)]" : "h-[55%] shrink-0 md:h-auto md:shrink md:flex-1")} style={{ "--low": `${low}px` }}
+            className={cn("max-md:[&_.mapboxgl-ctrl-top-right]:hidden", full || over ? "absolute inset-0 [&_.mapboxgl-ctrl-bottom-left]:bottom-[var(--low)] [&_.mapboxgl-ctrl-bottom-right]:bottom-[var(--low)]" : "h-[55%] shrink-0 md:h-auto md:shrink md:flex-1")} style={{ "--low": `${full ? 156 : low}px` }}
           >
             {!adding && (
               <Button onClick={add} dir="auto" style={over ? { bottom: low + 8 } : undefined} className="absolute right-12 h-9 px-3.5 gap-1.5 rounded-full shadow-md md:bottom-9 md:right-3 md:h-14 md:px-5 md:gap-2 md:text-base md:shadow-lg">
@@ -468,7 +471,7 @@ export default function Bookcases() {
             </span>
           ) : <><h1 className="text-lg font-semibold leading-tight">{t("Street bookcases")}</h1><span className="block text-sm text-muted-foreground">{t("Take a book, leave a book. Free for everyone.")}</span></>}>{list}</MapSheet>
         </> : <section className={cn("flex-1 min-h-0 flex flex-col", showMap ? "md:flex-none md:w-[340px] lg:w-[380px] md:border-e border-border" : "w-full max-w-2xl mx-auto")}>
-          {adding ? <AddBookshelf view={showMap ? view || { zoom: 0 } : null} onGo={setGo} onFind={find} onClose={() => setAdding(false)} onAdded={added} /> : <>
+          {adding ? <AddBookshelf full={full} cityAt={cityAt} view={showMap ? view || { zoom: 0 } : null} onGo={setGo} onFind={find} onClose={() => setAdding(false)} onAdded={added} /> : <>
           <div className="px-4 py-3 md:p-4 border-b border-border space-y-3">
             {!inApp && <div><h1 className="text-xl md:text-2xl font-semibold">{t("Street bookcases")}</h1>{about}</div>}
             {searchBox}
