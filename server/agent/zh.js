@@ -162,10 +162,9 @@ export const ZH = {
 
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "有人向你借书或书该还时，我会在这里告诉你。发 STOP 就能关闭。",
-  "I remember our chats, to help you and so the Shelf team can improve me. Ask me to forget them any time. More: {page}": "我会记住我们的聊天，以便帮助你，也让 Shelf 团队改进我。你可以随时让我忘掉。了解更多：{page}",
+  "I remember our chats, to help you and so the Shelf team can improve me. Ask me to forget them any time.": "我会记住我们的聊天，以便帮助你，也让 Shelf 团队改进我。你可以随时让我忘掉。",
   "Want me to forget all our chats? I can't undo that. Your books, loans and reading pages stay.": "要我忘掉我们所有的聊天吗？此操作无法撤销。你的书、借阅记录和阅读页码都会保留。",
   "✓ Done, I've forgotten all our chats.": "✓ 好了，我已经忘掉我们所有的聊天。",
-  "Shelf is for people 18 and over.": "Shelf 面向 18 岁及以上的用户。",
   "Shelf is for people 18 and over, so I can't help you myself. Ask your parent to write to me, and we'll find you a good book together 📚": "Shelf 面向 18 岁及以上的用户，所以我不能直接帮你。请让爸爸或妈妈给我写信，我们一起为你找一本好书 📚",
   "Sorry, I misunderstood. How can I help?": "抱歉，我理解错了。有什么可以帮你？",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': '好的，我不会再主动给你发消息。你随时可以给我发消息。发 START 重新开启提醒。',

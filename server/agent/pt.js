@@ -162,10 +162,9 @@ export const PT = {
 
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "Vou escrever aqui sobre pedidos de empréstimo e datas de devolução. Escreva STOP para desativar.",
-  "I remember our chats, to help you and so the Shelf team can improve me. Ask me to forget them any time. More: {page}": "Eu me lembro das nossas conversas, para ajudar você e para que a equipe do Shelf possa me melhorar. Você pode me pedir para esquecê-las quando quiser. Saiba mais: {page}",
+  "I remember our chats, to help you and so the Shelf team can improve me. Ask me to forget them any time.": "Eu me lembro das nossas conversas, para ajudar você e para que a equipe do Shelf possa me melhorar. Você pode me pedir para esquecê-las quando quiser.",
   "Want me to forget all our chats? I can't undo that. Your books, loans and reading pages stay.": "Quer que eu esqueça todas as nossas conversas? Não dá para desfazer. Seus livros, empréstimos e páginas de leitura ficam.",
   "✓ Done, I've forgotten all our chats.": "✓ Pronto, esqueci todas as nossas conversas.",
-  "Shelf is for people 18 and over.": "O Shelf é para maiores de 18 anos.",
   "Shelf is for people 18 and over, so I can't help you myself. Ask your parent to write to me, and we'll find you a good book together 📚": "O Shelf é para maiores de 18 anos, então não posso ajudar você diretamente. Peça para sua mãe ou seu pai me escrever, e juntos vamos achar um bom livro para você 📚",
   "Sorry, I misunderstood. How can I help?": "Desculpe, entendi errado. Como posso ajudar?",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'Tudo bem, não vou mais escrever primeiro. Você pode me escrever quando quiser. Escreva START para reativar os avisos.',

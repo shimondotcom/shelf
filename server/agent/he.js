@@ -162,10 +162,9 @@ export const HE = {
 
   // Alerts (alerts.js)
   "I'll message you here about borrow requests and due dates. Text STOP to turn that off.": "אכתוב לכם כאן כשמבקשים מכם ספר וכשצריך להחזיר. כדי להפסיק, כתבו \"עצור\".",
-  "I remember our chats, to help you and so the Shelf team can improve me. Ask me to forget them any time. More: {page}": "אני זוכר את השיחות שלנו, כדי לעזור לכם וכדי שצוות Shelf יוכל לשפר אותי. תמיד אפשר לבקש ממני לשכוח אותן. עוד על זה: {page}",
+  "I remember our chats, to help you and so the Shelf team can improve me. Ask me to forget them any time.": "אני זוכר את השיחות שלנו, כדי לעזור לכם וכדי שצוות Shelf יוכל לשפר אותי. תמיד אפשר לבקש ממני לשכוח אותן.",
   "Want me to forget all our chats? I can't undo that. Your books, loans and reading pages stay.": "לשכוח את כל השיחות שלנו? אי אפשר לבטל את זה. הספרים, ההשאלות והעמודים שלכם יישארו.",
   "✓ Done, I've forgotten all our chats.": "✓ שכחתי את כל השיחות שלנו.",
-  "Shelf is for people 18 and over.": "Shelf מיועד לבני 18 ומעלה.",
   "Shelf is for people 18 and over, so I can't help you myself. Ask your parent to write to me, and we'll find you a good book together 📚": "Shelf מיועד לבני 18 ומעלה, אז אני לא יכול לעזור לכם בעצמי. בקשו מההורים לכתוב לי, ונמצא לכם יחד ספר טוב 📚",
   "Sorry, I misunderstood. How can I help?": "סליחה, לא הבנתי נכון. איך אפשר לעזור?",
   'OK, I won\'t message you first anymore. You can still text me any time. Text START to turn alerts back on.': 'בסדר, לא אכתוב יותר ביוזמתי. תמיד אפשר לכתוב לי. כדי לחזור לקבל עדכונים כתבו "התחל".',
