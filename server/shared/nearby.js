@@ -70,7 +70,8 @@ const asNeighbor = (b, shelf) => ({ ...publicBook(b), library_id: null, source: 
 const newestFirst = (a, b) => (a.status === "available" ? 0 : 1) - (b.status === "available" ? 0 : 1) || String(b.created_date).localeCompare(String(a.created_date));
 async function booksInCircle(entities, user, id) {
   const [all, mine] = await Promise.all([sharedShelves(entities), household(entities, user.email)]);
-  return all.filter((s) => idOf(s.place) === id && !mine.includes(s.email)).sort((a, b) => b.books.length - a.books.length).flatMap((s, i) => s.books.map((b) => ({ ...asNeighbor(b, s), shelf: i })).sort(newestFirst));
+  const own = (s) => mine.includes(s.email);
+  return all.filter((s) => idOf(s.place) === id).sort((a, b) => own(b) - own(a) || b.books.length - a.books.length).flatMap((s, i) => s.books.map((b) => ({ ...asNeighbor(b, s), shelf: i, ...own(s) && { mine: true } })).sort(newestFirst));
 }
 async function booksAround(entities, email, libraries = null) {
   const me = normEmail(email);

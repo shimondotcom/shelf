@@ -63,7 +63,7 @@ import { SITE_GREETINGS } from '../../src/lib/dewey.js';
 import { readCommand, readGroupInvite, handleCommand, inviteNudge, waitlistReply } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
 import { handleStickerPhoto, handleStreet, readSticker, readStreet, waitingStreet } from './street.js';
-import { KNOWS_NOBODY, answerNearAsk, changeNearby, nearNudge, readNearAsk, readersNearby } from './strangers.js';
+import { KNOWS_NOBODY, answerNearAsk, changeNearby, mapWelcome, nearNudge, readNearAsk, readersNearby, withMap } from './strangers.js';
 import { AREA, NEAR_ME, forgetArea, handleArea, handleNearby, readArea } from './near.js';
 import { handleRecommend } from './recommend.js';
 import { handlePopular } from './popular.js';
@@ -665,7 +665,8 @@ async function whoHasIt(user, { title, author = '' }, answer, deps) {
   return { kind: 'chat_find', state: { ...found.state, has_told: title }, replies: [`${answer.replies[0]}\n\n${found.replies[0]}`] };
 }
 
-// Someone's first message: who he is, and one question. After that, greetAgain. Their page comes next (reading.js).
+// Someone's first message, when he knows where they are (else mapWelcome in strangers.js): who he is, and one
+// question. After that, greetAgain. Their page comes next (reading.js).
 const welcome = (lang) => [
   say(lang, "Hi, I'm Dewey 🤓, Shelf's librarian. I remember your page in every book, and help friends and groups borrow each other's books."),
   say(lang, OPENER),
@@ -870,8 +871,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
         const nudge = r.shelf.added && !covers.line && !sent?.line && !r.state.shelf ? inviteNudge(user, deps, r.state) : null;
         const near = r.shelf.added && !covers.line && !sent?.line && !r.state.shelf ? await nearNudge(user, deps, r.state, now(deps)) : null;
         if (near) {
-          r.replies = addLine(r.replies, near.line);
-          r.state = near.state;
+          Object.assign(r, withMap({ state: near.state, replies: addLine(r.replies, near.line) }));
         } else if (nudge) {
           r.replies = addLine(r.replies, nudge);
           r.state = { ...r.state, invite_nudged: true };
@@ -1248,7 +1248,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     out = await greetAgain(user, deps, state, longBreak(state.updated_at, deps.now?.().getTime()));
     if (deps.signInLink) out = offerWebsite(out, text, lang, now(deps));
   }
-  else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = { state: { ...state, reading: { ask: 'start' } }, kind: 'hello', replies: [welcome(lang)] };
+  else if ((isNew || (GREETING.test(said) && !state.pending?.length)) && !images.length && !wanted) out = await mapWelcome(user, deps, state) || { state: { ...state, reading: { ask: 'start' } }, kind: 'hello', replies: [welcome(lang)] };
   else if (images.length) {
     const quota = deps.usePhotoScans ? await deps.usePhotoScans(user, images.length) : { ok: true };
     const next = { ...state, offer: null, browse: null, naming_group: false };
@@ -1320,7 +1320,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (out.added && !out.state.pending?.length && !covers.line && !sent?.line) {
     const nudge = inviteNudge(user, deps, out.state);
     const near = await nearNudge(user, deps, out.state, now(deps));
-    if (near) out = { state: near.state, replies: addLine(out.replies, near.line) };
+    if (near) out = withMap({ state: near.state, replies: addLine(out.replies, near.line) });
     else if (starting && out.state.more_tip && !images.length) out = { ...out, photo_tip: true, state: { ...out.state, more_tip: false }, replies: addLine(out.replies, say(lang, 'Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines (in beta).')) };
     else if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };
     else if (starting && out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: addLine(out.replies, offerFind(lang)) };

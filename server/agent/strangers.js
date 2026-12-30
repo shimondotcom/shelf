@@ -6,6 +6,11 @@
 // state.knows_nobody: they said so, so he doesn't bring up inviting friends by himself (inviteNudge)
 // state.near_ask:     he asked whether to share their books nearby, and only the next message answers
 // state.near_asked:   he did once, so he doesn't bring it up by himself again
+// state.map_shown:    they got the picture of the map
+//
+// New people meet the map first (Shimon, 30 December 2026: "showing them the map and showing what this looks
+// like"): mapWelcome, then theMap once they've said where they are. Nothing goes on it without a clear yes; a
+// photo sent then only adds books, and he asks again (nearNudge).
 //
 // deps:
 //   nearbyState(user)      -> { share: true | false | null, area }
@@ -14,6 +19,7 @@
 //   myPlace(user)          -> { lat, lng } of their neighborhood or town, or null
 import { metersBetween } from '../../src/lib/bookcases.js';
 import { say, sayN } from './lang.js';
+import { askForPhoto, askingTitle } from './addBook.js';
 import { NO, YES } from './tasks.js';
 
 const AROUND = 20000; // metres
@@ -24,7 +30,20 @@ const APP_URL = process.env.APP_URL || 'https://shelf.is';
 export const KNOWS_NOBODY = /\bi (?:really )?(?:don['’]?t|do not) (?:really |actually )?know (?:anyone|anybody|any ?one|any people)(?=\s*(?:[.,!?]|$|here|there|in\b|around|near|yet|on\b|who\b|that\b|using))|(?:^|\s)(?:אני )?(?:עוד )?לא מכירה? (?:כאן |פה )?(?:אף אחד|אף אחת|אנשים)(?=[\s.,!?]|$)/iu;
 
 const cleared = (state) => ({ ...state, offer: null, browse: null, naming_group: false });
-const offer = (lang) => say(lang, "Want to share your own books with readers near you? They'd see your initials, your neighborhood or town and your books, never your name or address, and you say yes or no each time someone asks. Reply yes or no.");
+const offer = (lang) => say(lang, "Want to put your shelf on the map, so people near you can borrow from you? They'd see your initials, your neighborhood or town and your books, never your name or address, and you say yes or no each time someone asks. Reply yes or no.");
+// For someone with no books here yet: their photo is the first step.
+const offerFirst = (lang) => say(lang, "Want to put your shelf on the map, so people near you can borrow from you? Send me one photo of your books. They'd see your initials, your neighborhood or town and your books, never your name or address, and you say yes or no each time someone asks.");
+const noBooks = async (user, deps) => !!deps.existingBooks && !(await deps.existingBooks(user)).length;
+
+// A drawn map (public/dewey/map.jpg): invented streets and no words, so it works in every language and shows
+// nobody's shelf. It goes with one message, once. WhatsApp allows 1,024 characters with a picture.
+const MAP_PICTURE = `${APP_URL}/dewey/map.jpg`;
+export function withMap(out) {
+  const last = out.replies.at(-1);
+  if (out.state.map_shown || typeof last !== 'string' || last.length > 1000) return out;
+  return { ...out, state: { ...out.state, map_shown: true }, replies: [...out.replies.slice(0, -1), { text: last, image: MAP_PICTURE }] };
+}
+export const onlyFriendsSee = (lang) => say(lang, 'I only show it to your friends, unless you tell me to share it.');
 const asking = (state) => ({ ...state, near_asked: true, near_ask: true });
 const askWhere = (lang, state, then, before = '') => ({
   kind: 'area_ask', state: { ...state, area_ask: { then } },
@@ -60,6 +79,45 @@ export async function readersNearby(user, deps, before, { nobody = false } = {})
   return { kind: 'readers', state: share ? state : asking(state), replies: [[found, share ? '' : offer(lang)].filter(Boolean).join('\n\n')] };
 }
 
+// Someone's first "hi": who he is, what the map looks like, and one question. null for someone who has said
+// where they are, on the website.
+export async function mapWelcome(user, deps, state) {
+  const { lang } = user;
+  if (!deps.nearbyState || !deps.setArea) return null;
+  const known = await deps.nearbyState(user).catch((e) => { console.error('agent map welcome', e.message); return { area: '?' }; });
+  if (known.area) return null;
+  return withMap({ kind: 'hello', state: { ...state, area_ask: { then: 'map' } }, replies: [[
+    say(lang, "Hi, I'm Dewey 🤓, Shelf's librarian. People here lend each other their books, and this is what our map looks like: each green area is a neighborhood, with how many books you can borrow there."),
+    `${say(lang, 'What neighborhood or town are you in? Just the area, no street needed.')} ${onlyFriendsSee(lang)}`,
+  ].join('\n\n')] });
+}
+
+// They said where they are: the real map, and whether they want to be on it.
+export async function theMap(user, deps, before) {
+  const { lang } = user;
+  const state = cleared(before);
+  const [{ share }, { books }, url, none] = await Promise.all([
+    deps.nearbyState(user), deps.availableBooks(user, {}),
+    deps.signInLink ? deps.signInLink(user, '/bookcases').catch((e) => { console.error('agent map link', e.message); return null; }) : null,
+    noBooks(user, deps),
+  ]);
+  const map = !url ? ''
+    : books.length ? sayN(lang, books.length, "🗺️ Here's your map, with the book you can borrow and the shelves near you: {url}", "🗺️ Here's your map, with {count} books you can borrow and the shelves near you: {url}", { url })
+      : say(lang, "🗺️ Here's your map of the shelves near you: {url}", { url });
+  const ask = share !== null ? '' : none ? offerFirst(lang) : offer(lang);
+  return {
+    kind: 'map', photo_tip: none && !!ask,
+    state: ask ? { ...state, near_ask: true, near_asked: !none, map_offered: true, ...(none && askingTitle()) } : state,
+    replies: [[map && `${map}\n${say(lang, "The link signs you in, so don't share it.")}`, ask].filter(Boolean).join('\n\n')],
+  };
+}
+
+// "No" to where they are: then only their books.
+export async function withoutArea(user, deps, state) {
+  if (!await noBooks(user, deps)) return { kind: 'area', words: 'no', state, replies: ['👍'] };
+  return { kind: 'area', words: 'no', photo_tip: true, state: { ...state, ...askingTitle() }, replies: [`👍 ${askForPhoto(user.lang)}`] };
+}
+
 // "Share nearby", "stop sharing nearby". sure: in those words, or a yes to his question.
 export async function changeNearby(user, on, deps, before, { sure = true } = {}) {
   const { lang } = user;
@@ -68,6 +126,9 @@ export async function changeNearby(user, on, deps, before, { sure = true } = {})
   if (on && !sure) return only(offer(lang), asking(state));
   const r = await deps.shareNearby(user, on);
   if (r.needs_area) return askWhere(lang, state, 'share');
+  if (on && await noBooks(user, deps)) {
+    return { ...only(say(lang, '✓ Done. Your shelf goes on the map as soon as you add a book. Send me one photo of a few of them. Text "stop sharing nearby" to end it.'), { ...state, ...askingTitle() }), photo_tip: true };
+  }
   return only(on
     ? say(lang, '✓ Readers near you can now see your books and ask for them. They see your initials and {area}. Text "stop sharing nearby" to end it.', { area: r.area })
     : say(lang, '✓ Readers near you no longer see your books. Friends and your groups still do.'));
@@ -83,5 +144,8 @@ export async function answerNearAsk(user, answer, deps, state) {
 // New people are asked once, when they've just added books. Anyone from before turns it on themselves.
 export async function nearNudge(user, deps, state, at = Date.now()) {
   if (state.near_asked || !deps.nearbyState || !user.created_date || at - new Date(user.created_date).getTime() > NEW_FOR) return null;
-  return (await deps.nearbyState(user)).share === null ? { line: offer(user.lang), state: asking(state) } : null;
+  if ((await deps.nearbyState(user)).share !== null) return null;
+  // He explained it when he showed them the map.
+  const line = state.map_offered ? say(user.lang, 'Shall I put your shelf on the map for people near you? Reply yes or no.') : offer(user.lang);
+  return { line, state: asking(state) };
 }

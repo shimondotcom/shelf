@@ -25,7 +25,7 @@ import { GOAL } from '../shared/groupGoal.js';
 import { readJoinCode } from '../shared/invites.js';
 import { OPENER, firstName } from './reading.js';
 import { cleanAuthor } from './conversation.js';
-import { changeNearby, readersNearby } from './strangers.js';
+import { changeNearby, onlyFriendsSee, readersNearby, withMap } from './strangers.js';
 import { depositLine } from './find.js';
 import { say, sayN } from './lang.js';
 import { NO, YES } from './tasks.js';
@@ -158,10 +158,10 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
   if (r.kind === 'removed') return { state, replies: [parts(hello, say(lang, "You can't join {name} with this link. Ask one of its admins to add you.", { name }))] };
   if (r.kind === 'no_invites') return { state: { ...state, waitlisted: true }, replies: [parts(hello, say(lang, "{name}'s invites have run out for now, so you're on the waitlist. I'll text you here when there's room.", { name }))] };
   if (r.kind === 'ask_area') {
-    return {
+    return withMap({
       state: { ...state, reading: null, offer: null, browse: null, naming_group: false, area_ask: { then: 'join', code } },
-      replies: [parts([hello, say(lang, 'Shelf is for borrowing books from people near you.')].filter(Boolean).join(' '), askTown(lang))],
-    };
+      replies: [parts([hello, say(lang, 'Shelf is for borrowing books from people near you.')].filter(Boolean).join(' '), `${askTown(lang)} ${onlyFriendsSee(lang)}`)],
+    });
   }
   if (r.kind === 'far') {
     return { state, photo_tip: true, replies: [parts(hello, say(lang, '{name} is too far away to swap books with, so I haven\'t connected you two. Shelf works with friends nearby: text "invite" to bring them in, or send me a photo of your books to start your shelf.', { name }))] };

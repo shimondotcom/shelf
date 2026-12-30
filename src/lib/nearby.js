@@ -4,7 +4,7 @@ import { t, tn } from "@/i18n";
 // Readers nearby (functions/shared/nearby.ts): initials, or this for someone alone in a small place.
 const READER = "A reader near you";
 export const readerName = (book) => (book.ownerName === READER ? t("A reader near you") : book.ownerName);
-export const shelfOf = ({ ownerName }) => (ownerName === t("A reader near you") ? ownerName : t("{ownerName}'s shelf", { ownerName }));
+export const shelfOf = ({ ownerName, mine }) => (mine ? t("Your book") : ownerName === t("A reader near you") ? ownerName : t("{ownerName}'s shelf", { ownerName }));
 
 const ask = async (action, more = {}) => (await api.functions.invoke("nearbyShelves", { action, ...more })).data;
 
@@ -12,6 +12,9 @@ export const loadCircles = () => ask("map");
 export const loadSharing = () => ask("me");
 export const setSharing = (on) => ask("share", { on });
 export const loadCircleBooks = async (id) => (await ask("books", { id })).books.map((b) => ({ ...b, ownerName: readerName(b) }));
+
+// On a plank: their own says so, with the initials others see.
+export const plankLabel = ({ ownerName, mine }) => (!mine ? ownerName : ownerName === t("A reader near you") ? t("You") : `${t("You")} (${ownerName})`);
 
 // The shelves of people they know, to open the same way: all their friends, and each group.
 export function knownShelves(books) {

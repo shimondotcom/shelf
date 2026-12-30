@@ -1474,7 +1474,6 @@ export const messages = {
   "Back to the map": "Retour à la carte",
   "Title or author": "Titre ou auteur",
   "The books didn't load.": "Les livres n'ont pas été chargés.",
-  "Only your own shelf is here so far.": "Pour l'instant, il n'y a ici que votre étagère.",
   "No books here right now.": "Pas de livres ici pour le moment.",
   "Usually with a {amount} deposit": "En général avec une caution de {amount}",
   "The map circles the whole neighborhood or town, never your home. No street needed.": "La carte entoure tout le quartier ou la ville, jamais votre domicile. Pas besoin de la rue.",

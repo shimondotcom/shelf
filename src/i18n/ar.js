@@ -1474,7 +1474,6 @@ export const messages = {
   "Back to the map": "العودة إلى الخريطة",
   "Title or author": "العنوان أو المؤلف",
   "The books didn't load.": "لم يتم تحميل الكتب.",
-  "Only your own shelf is here so far.": "لا يوجد هنا حتى الآن سوى رفك.",
   "No books here right now.": "لا توجد كتب هنا الآن.",
   "Usually with a {amount} deposit": "عادةً بتأمين قدره {amount}",
   "The map circles the whole neighborhood or town, never your home. No street needed.": "تضع الخريطة دائرة حول الحي أو البلدة كلها، وليس حول بيتك أبدًا. لا حاجة إلى اسم الشارع.",

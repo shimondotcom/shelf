@@ -9,6 +9,7 @@ import { e164, isWhatsApp, linkedUser, resolveSender } from '../../server/agent/
 import { askAboutClaim, handleLinking, linkStore } from '../../server/agent/link.js';
 import { answerSignIn, readSignIn } from '../../server/agent/signin.js';
 import { noteInbound, firstNotice, withNotice, handleAlertReply } from '../../server/agent/alerts.js';
+import { boldReplies } from '../../server/agent/bold.js';
 import { say, chooseLang, detectLang } from '../../server/agent/lang.js';
 import { sendTemplate } from '../../server/shared/whatsappAlerts.js';
 import { movedReply } from '../../server/agent/moved.js';
@@ -64,7 +65,7 @@ async function respond(inbound, user, isNew) {
     if (joined) return; // the message after this one answers both
     const notice = contact && !underage && !waitlisted && await firstNotice(contact, user).catch((e) => { console.error('agent notice', e.message); return null; });
     let before = null;
-    for (const r of withNotice(replies, notice)) {
+    for (const r of withNotice(boldReplies(replies), notice)) {
       if (before) await whenSent(before);
       before = null;
       // With buttons: a template, or just its words when that fails.

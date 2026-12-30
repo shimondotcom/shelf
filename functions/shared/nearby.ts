@@ -96,12 +96,14 @@ export async function circles(entities, user) {
 const asNeighbor = (b, shelf) => ({ ...publicBook(b), library_id: null, source: "nearby", ownerName: shelf.who, area: "", near: true, ...(shelf.deposit && { deposit: shelf.deposit }) });
 const newestFirst = (a, b) => (a.status === "available" ? 0 : 1) - (b.status === "available" ? 0 : 1) || String(b.created_date).localeCompare(String(a.created_date));
 
-// The books in one circle, without the person's own. `shelf` tells apart people with the same initials.
+// The books in one circle. The person's own come first, as others see them, marked `mine` (Shimon, 30 December
+// 2026: "why wouldn't you show my own books on the shelf?"). `shelf` tells apart people with the same initials.
 export async function booksInCircle(entities, user, id) {
   const [all, mine] = await Promise.all([sharedShelves(entities), household(entities, user.email)]);
-  return all.filter((s) => idOf(s.place) === id && !mine.includes(s.email))
-    .sort((a, b) => b.books.length - a.books.length)
-    .flatMap((s, i) => s.books.map((b) => ({ ...asNeighbor(b, s), shelf: i })).sort(newestFirst));
+  const own = (s) => mine.includes(s.email);
+  return all.filter((s) => idOf(s.place) === id)
+    .sort((a, b) => own(b) - own(a) || b.books.length - a.books.length)
+    .flatMap((s, i) => s.books.map((b) => ({ ...asNeighbor(b, s), shelf: i, ...(own(s) && { mine: true }) })).sort(newestFirst));
 }
 
 // The books around someone, nearest shelf first: nothing before they say where they are.

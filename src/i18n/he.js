@@ -1743,7 +1743,6 @@ export const messages = {
   "Back to the map": "חזרה למפה",
   "Title or author": "שם הספר או הסופר",
   "The books didn't load.": "הספרים לא נטענו.",
-  "Only your own shelf is here so far.": "בינתיים יש כאן רק את המדף שלכם.",
   "No books here right now.": "אין כאן ספרים כרגע.",
   "Usually with a {amount} deposit": "בדרך כלל עם פיקדון של {amount}",
   "The map circles the whole neighborhood or town, never your home. No street needed.": "במפה מסומן עיגול סביב כל השכונה או העיר, אף פעם לא סביב הבית שלכם. לא צריך רחוב.",
