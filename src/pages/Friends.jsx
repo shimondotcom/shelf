@@ -115,6 +115,11 @@ export default function Friends() {
   if (isLoadingAuth || !user) return null;
 
   const cancel = async (conn) => {
+    const sure = await confirm({
+      title: t("Cancel your request?"), description: t("{name} won't be able to accept it anymore.", { name: friendName(conn) }),
+      confirmText: t("Cancel request"), cancelText: t("Keep Request"),
+    });
+    if (!sure) return;
     await api.functions.invoke("removeConnection", { connectionId: conn.id });
     reload();
   };

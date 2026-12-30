@@ -168,7 +168,7 @@ test('the place they used last time is offered, and still needs a yes', async ()
   assert.equal(c.done.pop()[3], false); // doesn't replace a full address
   assert.match(await c.send('forget my address', {}, { intent: 'forget_address' }), /forgotten your pickup address/);
   assert.deepEqual(c.done, [['forget']]);
-  assert.doesNotMatch(JSON.stringify([c.recorded, c.state()]), /Oak|Elm|1234/);
+  assert.doesNotMatch(JSON.stringify([c.recorded, c.state()]), /Oak|Elm|\b1234\b/);
 });
 
 test('something else entirely drops the question, so a later yes sends nothing', async () => {

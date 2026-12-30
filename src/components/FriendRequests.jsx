@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { UserPlus } from "lucide-react";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
+import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getConnections } from "@/lib/preload";
@@ -12,6 +13,7 @@ import { t, tServer } from "@/i18n";
 // People who asked to be friends and are waiting for an answer. Renders nothing without any.
 export default function FriendRequests({ className, onAnswered }) {
   const { user } = useAuth();
+  const confirm = useConfirm();
   const [requests, setRequests] = useRemembered("friend-requests", []);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -38,6 +40,11 @@ export default function FriendRequests({ className, onAnswered }) {
     }
   };
 
+  const nameOf = (r) => personName(r.requester_name, r.requester_email, t("Someone from WhatsApp"));
+  const decline = async (r) => {
+    if (await confirm({ title: t("Decline this request?"), description: t("{name} won't be told.", { name: nameOf(r) }), confirmText: t("Decline") })) answer(r, "decline");
+  };
+
   if (requests.length === 0) return null;
 
   return (
@@ -49,9 +56,9 @@ export default function FriendRequests({ className, onAnswered }) {
       <ul className="mt-2 divide-y divide-border">
         {requests.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center gap-2 py-2.5">
-            <p className="flex-1 min-w-[10rem] text-sm font-medium truncate"><bdi>{personName(r.requester_name, r.requester_email, t("Someone from WhatsApp"))}</bdi></p>
+            <p className="flex-1 min-w-[10rem] text-sm font-medium truncate"><bdi>{nameOf(r)}</bdi></p>
             <Button size="sm" onClick={() => answer(r, "accept")} disabled={busy === r.id}>{t("Accept")}</Button>
-            <Button size="sm" variant="outline" onClick={() => answer(r, "decline")} disabled={busy === r.id}>{t("Decline")}</Button>
+            <Button size="sm" variant="outline" onClick={() => decline(r)} disabled={busy === r.id}>{t("Decline")}</Button>
           </li>
         ))}
       </ul>

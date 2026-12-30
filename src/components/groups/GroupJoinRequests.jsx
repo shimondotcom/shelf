@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Check, X } from "lucide-react";
 import { api } from "@/api/client";
+import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { personName, shownEmail } from "@/lib/personName";
 
 // People waiting to be let in through the group's shareable link.
 export default function GroupJoinRequests({ requests, onChanged }) {
+  const confirm = useConfirm();
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState(null);
 
@@ -21,6 +23,11 @@ export default function GroupJoinRequests({ requests, onChanged }) {
     } finally {
       setBusyId(null);
     }
+  };
+
+  const decline = async (r) => {
+    const name = personName(r.requester_name, r.requester_email);
+    if (await confirm({ title: t("Decline this request?"), description: t("{name} won't be told.", { name }), confirmText: t("Decline") })) respond(r, "decline");
   };
 
   return (
@@ -49,7 +56,7 @@ export default function GroupJoinRequests({ requests, onChanged }) {
                   variant="ghost"
                   className="h-8 gap-1 text-muted-foreground"
                   disabled={busyId === r.id}
-                  onClick={() => respond(r, "decline")}
+                  onClick={() => decline(r)}
                 >
                   <X className="w-3.5 h-3.5" /> {t("Decline")}
                 </Button>

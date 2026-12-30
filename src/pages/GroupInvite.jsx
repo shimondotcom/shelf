@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Loader2, Users, Check, X } from "lucide-react";
 import { api } from "@/api/client";
+import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import GroupShell from "@/components/groups/GroupShell";
@@ -12,6 +13,7 @@ import { t, tn } from "@/i18n";
 // access by itself — an invitation must be accepted, and a join link only files a
 // request that an admin approves.
 export default function GroupInvite() {
+  const confirm = useConfirm();
   const { token } = useParams();
   const [state, setState] = useState({ loading: true, data: null, error: null });
   const [message, setMessage] = useState("");
@@ -44,6 +46,10 @@ export default function GroupInvite() {
       }
     })();
   }, [token]);
+
+  const decline = async () => {
+    if (await confirm({ title: t("Decline this invitation?"), confirmText: t("Decline") })) run("decline_invite");
+  };
 
   const run = async (action, extra) => {
     setBusy(true);
@@ -154,7 +160,7 @@ export default function GroupInvite() {
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                 {t("Accept invitation")}
               </Button>
-              <Button variant="ghost" className="gap-1.5" disabled={busy} onClick={() => run("decline_invite")}>
+              <Button variant="ghost" className="gap-1.5" disabled={busy} onClick={decline}>
                 <X className="w-4 h-4" /> {t("Decline")}
               </Button>
             </div>

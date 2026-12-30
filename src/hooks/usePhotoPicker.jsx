@@ -1,10 +1,12 @@
 import { useRef, useState } from "react";
+import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { squarePhoto } from "@/lib/squarePhoto";
 import { t } from "@/i18n";
 
 // Choosing a photo that saves as soon as it's picked. `onSave` gets the cropped picture,
 // or null to remove the current one. Render `input` somewhere on the page.
 export function usePhotoPicker(onSave) {
+  const confirm = useConfirm();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const inputRef = useRef(null);
@@ -40,7 +42,9 @@ export function usePhotoPicker(onSave) {
     busy,
     error,
     pick: () => inputRef.current?.click(),
-    remove: () => save(null),
+    remove: async () => {
+      if (await confirm({ title: t("Remove this photo?"), confirmText: t("Remove photo") })) save(null);
+    },
     input: <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />,
   };
 }
