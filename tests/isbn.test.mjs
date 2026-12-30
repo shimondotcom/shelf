@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 process.env.SUPABASE_URL ||= 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 process.env.SUPABASE_ANON_KEY ||= 'test';
-const { handleMessage } = await import('../server/agent/conversation.js');
-const { readIsbn } = await import('../server/agent/isbnTalk.js');
+const { handleMessage, pickMatch } = await import('../server/agent/conversation.js');
+const { readIsbn, untitled } = await import('../server/agent/isbnTalk.js');
 const { bookByIsbn } = await import('../server/shared/isbndb.js');
 const { saveReading, listReading } = await import('../server/shared/reading.js');
 
@@ -142,4 +142,12 @@ test('an ISBN that ISBNdb lacks is looked up in Open Library', async () => {
     globalThis.fetch = async (url) => { if (String(url).includes('openlibrary.org')) throw new Error('down'); return new Response('{}', { status: 404 }); };
     assert.equal(await bookByIsbn('key', ISBN), null);
   } finally { globalThis.fetch = real; }
+});
+
+test('the word ISBN on the back of a book is not its title', () => {
+  for (const title of ['ISBN 9780306406157', 'ISBN 978-0-306-40615-7', 'ISBN: 0-306-40615-2', 'isbn-13: 978 0 306 40615 7', 'ISBN 0-8044-2957-X', 'ISBN']) assert.equal(untitled({ title }), true, title);
+  for (const title of ['1984', 'Dune ISBN 9780306406157', 'The ISBN Story', 'Isbn and Me']) assert.equal(untitled({ title }), false, title);
+  // The catalogue has a book called just that, and it fits every such text.
+  const found = { found: true, title: 'Isbn', author: 'QA', matches: [{ title: 'Isbn', author: 'QA' }] };
+  assert.equal(pickMatch({ title: 'Night Press ISBN 978-0-306-40615-7', author: '' }, found), null);
 });

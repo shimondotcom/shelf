@@ -96,7 +96,7 @@ export { validIsbn };
 import { say, sayN, joinTwo, chooseLang, currentLang, detectLang, SLASH } from './lang.js';
 import { toEnglish } from './words.js';
 import { LANGS, languageReply, readLanguage } from './language.js';
-import { handleBackPhoto, handleIsbn, nameIsbn, readIsbn, untitled, whichBook } from './isbnTalk.js';
+import { handleBackPhoto, handleIsbn, nameIsbn, onlyIsbn, readIsbn, untitled, whichBook } from './isbnTalk.js';
 import { readJoinCode } from '../shared/invites.js';
 
 const MAX_LISTED = 12;
@@ -166,7 +166,7 @@ const SET = /\b(?:box(?:ed)? ?set|collection set|\d+ books?)\b/i;
 export function pickMatch(guess, found) {
   if (!found?.found) return null;
   const mine = plainWords(guess.title);
-  const scored = [found, ...(found.matches || [])].map(tidy).filter((b) => titlesAgree(guess.title, b.title) && !otherVolume(guess.title, b.title)).map((b) => {
+  const scored = [found, ...(found.matches || [])].map(tidy).filter((b) => !onlyIsbn(b.title) && titlesAgree(guess.title, b.title) && !otherVolume(guess.title, b.title)).map((b) => {
     const theirs = plainWords(b.title);
     const read = mine.filter((w) => theirs.includes(w)).length / mine.length;
     // "Quiet: The Power of Introverts" is Quiet, more than "Quiet Journal" is.
