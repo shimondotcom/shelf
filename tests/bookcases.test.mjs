@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bookcaseName, bookcasePlace, metersBetween, searchBookcases, sortBookcases } from '../src/lib/bookcases.js';
+import { bookcaseName, bookcasePlace, metersBetween, placeIn, searchBookcases, sortBookcases } from '../src/lib/bookcases.js';
 import { allBookcases, findBookcase, publicBookcase } from '../server/shared/bookcases.js';
 
 const bialik = { id: 'a', name: 'Bialik Square', name_he: 'כיכר ביאליק', address: 'Bialik Street', address_he: 'ביאליק', city: 'Tel Aviv-Yafo', city_he: 'תל אביב–יפו', lat: 32.0727, lng: 34.7707 };
@@ -39,4 +39,20 @@ test('the list joins OpenStreetMap\'s bookcases with ours, and a gone one can st
   assert.equal((await findBookcase(api, 'old')).gone, true);
   assert.equal((await findBookcase(api, all[0].id)).id, all[0].id);
   assert.equal(await findBookcase(api, 'nope'), null);
+});
+
+test('a city or neighborhood typed in either language is a place on the map', () => {
+  const jaffa = { id: 'c', city: 'Tel Aviv', city_he: 'תל־אביב–יפו', lat: 32.05, lng: 34.75 };
+  const wrong = { id: 'd', city: 'Haifa', city_he: 'חיפה', lat: 30, lng: 35 };
+  const hill = { id: 'e', area: 'French Hill', area_he: 'הגבעה הצרפתית', city: 'Jerusalem', city_he: 'ירושלים', lat: 31.805, lng: 35.241 };
+  const home = { area: 'Rehavia', city: 'Jerusalem', lat: 31.774, lng: 35.213 };
+  const haifa = [1, 2].map((n) => ({ ...unnamed, id: `h${n}` }));
+  const rows = [bialik, unnamed, ...haifa, jaffa, wrong, hill, home];
+  for (const q of ['Jerusalem', 'ירושלים', 'jerus']) assert.equal(placeIn(rows, q, 'en').name, 'Jerusalem', q);
+  assert.equal(placeIn(rows, 'Jerusalem', 'he').name, 'ירושלים');
+  assert.deepEqual(placeIn(rows, 'rehavia', 'en').bounds, [[35.213, 31.774], [35.213, 31.774]]);
+  assert.equal(placeIn(rows, 'French Hill, Jerusalem', 'en').name, 'French Hill');
+  for (const q of ['tel aviv', 'Tel Aviv-Yafo', 'תל אביב']) assert.deepEqual(placeIn(rows, q, 'en').bounds, [[34.75, 32.05], [34.7707, 32.0727]], q);
+  assert.deepEqual(placeIn(rows, 'Haifa', 'en').bounds, [[34.99, 32.81], [34.99, 32.81]]);
+  for (const q of ['', 'je', 'dune', 'Bialik']) assert.equal(placeIn(rows, q, 'en'), null, q);
 });
