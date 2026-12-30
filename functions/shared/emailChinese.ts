@@ -1,6 +1,13 @@
 // Chinese for every email except the admins' report, keyed by the English text.
 // See emailLanguage.ts. Simplified Chinese, like the website.
 export const messages = {
+  "A book you returned was reported as damaged": "你归还的一本书被报告为损坏",
+  "See the photo and answer": "查看照片并回复",
+  "If it comes back badly damaged, you have a week to report it.": "如果归还时严重损坏，你有一周时间报告。",
+  "{lender} says \"{title}\" came back badly damaged and asks you to pay {amount} for another copy. Your card is charged only if you agree. Please answer by {due}.": "{lender} 说《{title}》归还时严重损坏，希望你支付 {amount} 购买另一本。只有你同意才会从你的卡中扣款。请在 {due} 之前回复。",
+  "You agreed to pay for another copy of \"{title}\", and your card was charged {amount}.": "你同意支付另一本《{title}》，已从你的卡中扣款 {amount}。",
+  "About the damage to your book": "关于你的书的损坏",
+  "{borrower} didn't agree to pay for another copy of \"{title}\", so nothing was charged. Anything more is between the two of you.": "{borrower} 没有同意支付另一本《{title}》，因此没有扣款。之后的事由你们双方自行解决。",
   "{name} asked to join {groupName}": "{name} 申请加入 {groupName}",
   "You can accept or decline on the group's page.": "你可以在群组页面上同意或拒绝。",
   // Layout

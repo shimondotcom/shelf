@@ -158,5 +158,5 @@ export async function handleAccount(user, topic, deps, state) {
 
   const deposits = await deps.deposits(user);
   if (!deposits.length) return answer(say(lang, 'You have no open deposits.'));
-  return answer(say(lang, 'Your deposits:'), rowsOf(lang, deposits.map((d) => `• ${short(d.title)}: ${d.amount} (${say(lang, d.who || 'A member')}, ${say(lang, DEPOSIT[d.status])})`)));
+  return answer(say(lang, 'Your deposits:'), rowsOf(lang, deposits.map((d) => `• ${short(d.title)}: ${d.amount} (${say(lang, d.who || 'A member')}, ${say(lang, d.damage && d.status === 'claimed' ? 'reported as damaged' : DEPOSIT[d.status])})`)));
 }

@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import SiteFooter from "@/components/SiteFooter";
 import { rich, t } from "@/i18n";
+import { useDamageCover } from "@/lib/damageCover";
 
 const Section = ({ title, children }) => (
   <section className="space-y-2">
@@ -11,6 +12,7 @@ const Section = ({ title, children }) => (
 );
 
 export default function Terms() {
+  const damage = useDamageCover();
   return (
     <div className="min-h-screen bg-background">
       <nav className="border-b border-border">
@@ -49,6 +51,7 @@ export default function Terms() {
         <Section title={t("Deposits")}>
           <p>{t("When you borrow a book, the lender can ask for a deposit if you aren't friends on Shelf, or if you became friends through their invite link. You save a card with Stripe and nothing is charged at that point. The amount is shown before you save the card, and it is the most we can charge for that loan.")}</p>
           <p>{t("If the lender reports, at least 14 days after the due date, that the book never came back, we tell you and give you 7 days to return it or answer. If you say you returned it, a person at Shelf decides. Otherwise we charge the deposit and use it to order the lender a replacement copy. Lenders receive a copy, not money, and if we can't find one at that price we will agree on something else with them.")}</p>
+          {damage && <p>{t("If the page where you save your card says so, the lender can also ask you to pay for another copy when a book comes back badly damaged. They have 7 days after the book is back to report it, with a photo, and you have 7 days to answer. Your card is charged for damage only if you agree, and never more than the deposit. Shelf doesn't judge the condition of books: if you two don't agree, nothing is charged and it is between the two of you.")}</p>}
         </Section>
 
         <Section title={t("Changes and availability")}>

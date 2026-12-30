@@ -186,7 +186,7 @@ async function handleWishButton({ user, contact }, id, { entities, invoke }) {
 
 // "deposit:card:<deposit id>" -> { step, depositId }
 export function depositButton(payload) {
-  const m = String(payload || '').match(/^deposit:(card|back|returned):([\w-]+)$/);
+  const m = String(payload || '').match(/^deposit:(card|back|returned|see):([\w-]+)$/);
   return m ? { step: m[1], depositId: m[2] } : null;
 }
 
@@ -203,10 +203,14 @@ async function handleDepositButton({ user, contact }, { step, depositId }, { ent
       if (d.status !== 'requested') return [say(contact.lang, 'That\'s already been taken care of.')];
       return [say(contact.lang, 'Save your card here (the link signs you in, so don\'t share it): {link}', { link: await link(user, `/deposit/${d.id}`) })];
     }
+    if (step === 'see') {
+      return [say(contact.lang, 'See the photo and answer here (the link signs you in, so don\'t share it): {link}', { link: await link(user, `/deposit/${d.id}`) })];
+    }
     if (step === 'back') {
-      if (!['active', 'claimed', 'disputed', 'charge_failed'].includes(d.status)) return [say(contact.lang, 'That\'s already been taken care of.')];
+      if (d.claim_kind === 'damage' || !['active', 'claimed', 'disputed', 'charge_failed'].includes(d.status)) return [say(contact.lang, 'That\'s already been taken care of.')];
       await invoke('returnBook', { book_id: d.book_id }, { actorEmail: user.email });
-      return [say(contact.lang, '✓ "{title}" is back on your shelf and the deposit is released.', { title: d.book_title })];
+      const back = say(contact.lang, '✓ "{title}" is back on your shelf and the deposit is released.', { title: d.book_title });
+      return [d.covers_damage ? `${back}\n${say(contact.lang, 'If it came back badly damaged, text "damaged" within a week.')}` : back];
     }
     await invoke('depositAction', { deposit_id: d.id, action: 'returned' }, { actorEmail: user.email });
     return [say(contact.lang, 'OK, I\'ve passed that on. Your card won\'t be charged unless a person has looked into it.')];

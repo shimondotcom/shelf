@@ -1,6 +1,13 @@
 // Portuguese for every email except the admins' report, keyed by the English text.
 // See emailLanguage.ts. Brazilian Portuguese, like the website.
 export const messages = {
+  "A book you returned was reported as damaged": "Um livro que você devolveu foi informado como danificado",
+  "See the photo and answer": "Ver a foto e responder",
+  "If it comes back badly damaged, you have a week to report it.": "Se ele voltar muito danificado, você tem uma semana para informar.",
+  "{lender} says \"{title}\" came back badly damaged and asks you to pay {amount} for another copy. Your card is charged only if you agree. Please answer by {due}.": "{lender} diz que \"{title}\" voltou muito danificado e pede que você pague {amount} por outro exemplar. Seu cartão só é cobrado se você concordar. Responda até {due}.",
+  "You agreed to pay for another copy of \"{title}\", and your card was charged {amount}.": "Você concordou em pagar outro exemplar de \"{title}\", e seu cartão foi cobrado em {amount}.",
+  "About the damage to your book": "Sobre o dano no seu livro",
+  "{borrower} didn't agree to pay for another copy of \"{title}\", so nothing was charged. Anything more is between the two of you.": "{borrower} não concordou em pagar outro exemplar de \"{title}\", então nada foi cobrado. O resto fica entre vocês dois.",
   "{name} asked to join {groupName}": "{name} pediu para entrar em {groupName}",
   "You can accept or decline on the group's page.": "Você pode aceitar ou recusar na página do grupo.",
   // Layout

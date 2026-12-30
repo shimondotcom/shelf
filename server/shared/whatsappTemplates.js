@@ -353,6 +353,25 @@ Don't want to be in it? Tap below to leave.`,
     en: `Hi, it's Dewey from Shelf. The deposit for "{{1}}" was charged, and we'll order you a new copy. We'll write to you to arrange delivery.`,
     he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05E4\u05D9\u05E7\u05D3\u05D5\u05DF \u05E2\u05DC "{{1}}" \u05D7\u05D5\u05D9\u05D1, \u05D5\u05E0\u05D6\u05DE\u05D9\u05DF \u05E2\u05D1\u05D5\u05E8\u05DA \u05E2\u05D5\u05EA\u05E7 \u05D7\u05D3\u05E9. \u05E0\u05DB\u05EA\u05D5\u05D1 \u05DC\u05DA \u05DB\u05D3\u05D9 \u05DC\u05EA\u05D0\u05DD \u05D0\u05EA \u05D4\u05DE\u05E9\u05DC\u05D5\u05D7.'
   },
+  deposit_damage_claimed: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "$20", "Sunday, January 10", "deposit"],
+    buttons: [["deposit:see:{{5}}", { en: "See and answer", he: "\u05DC\u05E6\u05E4\u05D9\u05D9\u05D4 \u05D5\u05DC\u05EA\u05E9\u05D5\u05D1\u05D4" }]],
+    en: `Hi, it's Dewey from Shelf. {{1}} says "{{2}}" came back badly damaged and asks you to pay {{3}} for another copy. Your card is charged only if you agree. Tap below to see the photo. You can answer until {{4}}, and saying no is fine too.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05DC\u05E4\u05D9 {{1}}, \u05D4\u05E1\u05E4\u05E8 "{{2}}" \u05D7\u05D6\u05E8 \u05E2\u05DD \u05E0\u05D6\u05E7 \u05E8\u05E6\u05D9\u05E0\u05D9, \u05D5\u05D4\u05EA\u05D1\u05E7\u05E9\u05EA\u05DD \u05DC\u05E9\u05DC\u05DD {{3}} \u05E2\u05D1\u05D5\u05E8 \u05E2\u05D5\u05EA\u05E7 \u05D0\u05D7\u05E8. \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1 \u05D9\u05D7\u05D5\u05D9\u05D1 \u05E8\u05E7 \u05D0\u05DD \u05EA\u05E1\u05DB\u05D9\u05DE\u05D5. \u05DC\u05D7\u05E6\u05D5 \u05DB\u05D0\u05DF \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05DE\u05D5\u05E0\u05D4. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E2\u05E0\u05D5\u05EA \u05E2\u05D3 {{4}}, \u05D5\u05D2\u05DD \u05DC\u05D0 \u05D4\u05D9\u05D0 \u05EA\u05E9\u05D5\u05D1\u05D4.'
+  },
+  deposit_damage_charged: {
+    version: 1,
+    samples: ["Piranesi", "$20"],
+    en: `Hi, it's Dewey from Shelf. You agreed to pay for another copy of "{{1}}", and your card was charged {{2}}. Thank you!`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05E1\u05DB\u05DE\u05EA\u05DD \u05DC\u05E9\u05DC\u05DD \u05E2\u05D1\u05D5\u05E8 \u05E2\u05D5\u05EA\u05E7 \u05D0\u05D7\u05E8 \u05E9\u05DC "{{1}}", \u05D5\u05D4\u05DB\u05E8\u05D8\u05D9\u05E1 \u05E9\u05DC\u05DA \u05D7\u05D5\u05D9\u05D1 \u05D1-{{2}}. \u05EA\u05D5\u05D3\u05D4!'
+  },
+  deposit_damage_settle: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi"],
+    en: `Hi, it's Dewey from Shelf. {{1}} didn't agree to pay for another copy of "{{2}}", so nothing was charged. Anything more is between the two of you.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05DC\u05D0 \u05D4\u05EA\u05E7\u05D1\u05DC\u05D4 \u05D4\u05E1\u05DB\u05DE\u05D4 \u05DE-{{1}} \u05DC\u05E9\u05DC\u05DD \u05E2\u05D1\u05D5\u05E8 \u05E2\u05D5\u05EA\u05E7 \u05D0\u05D7\u05E8 \u05E9\u05DC "{{2}}", \u05D5\u05DC\u05DB\u05DF \u05DC\u05D0 \u05D4\u05D9\u05D4 \u05D7\u05D9\u05D5\u05D1. \u05DE\u05DB\u05D0\u05DF \u05D6\u05D4 \u05D1\u05D9\u05E0\u05D9\u05DB\u05DD.'
+  },
   // The video, for people who joined before it was in the hello (sendVideoLink).
   how_it_works: {
     version: 1,

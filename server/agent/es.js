@@ -1,5 +1,8 @@
 // Spanish for Dewey's messages, keyed by the English (see lang.js). Neutral Latin American, tú.
 export const ES = {
+  "If it came back badly damaged, text \"damaged\" within a week.": "Si volvió muy dañado, escribe \"dañado\" en el plazo de una semana.",
+  "See the photo and answer here (the link signs you in, so don't share it): {link}": "Mira la foto y responde aquí (el enlace inicia tu sesión, así que no lo compartas): {link}",
+  "reported as damaged": "se informó que está dañado",
   // conversation.js: unsure books
   'by': 'de',
   '{where} looks like {what}. Is that right?': '{where} parece ser {what}. ¿Es correcto?',

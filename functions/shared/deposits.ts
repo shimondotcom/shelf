@@ -9,7 +9,8 @@
 //   disputed   the borrower says it was returned; an admin decides, nothing is automatic
 //   charging -> charged | charge_failed. The money pays for a replacement copy, which Shelf's
 //              owner orders for the lender (tellAdmin), so lenders never need a payout account.
-//   released   the book came back; the card can't be charged any more
+//   released   the book came back; the card can't be charged any more, except for damage the
+//              lender reports within a week, where that's covered (damage.ts)
 //   cancelled  the request was cancelled, or the lender dropped the deposit
 //
 // A card is saved rather than held because card holds expire long before a loan ends.
@@ -21,6 +22,7 @@ import { callout, esc, link, paragraph, renderEmail } from './emailLayout.ts';
 import { emailKit, emailLang, userLang } from './emailLanguage.ts';
 import { alertDate, hasInbox, sendAlert } from './whatsappAlerts.ts';
 import { personName } from "./groups.ts";
+import { canReportDamage, damageSwitchedOn, isDamage, reportUntil } from "./damage.ts";
 
 export const CLAIM_AFTER_DAYS = 14; // days past the due date before a lender can claim
 export const CONTEST_DAYS = 7; // days the borrower has to answer before the charge
@@ -47,6 +49,9 @@ export const depositUrl = (id: string) => `${APP_URL()}/deposit/${id}`;
 export function depositsEnabled(): boolean {
   return Deno.env.get('DEPOSITS_ENABLED') === 'true' && billingEnabled();
 }
+
+// New deposits also cover a book that comes back badly damaged (damage.ts).
+export const damageCovered = (): boolean => depositsEnabled() && damageSwitchedOn();
 
 export function money(amount: number, currency: string): string {
   const symbol = CURRENCIES[currency]?.symbol || `${currency.toUpperCase()} `;
@@ -115,14 +120,16 @@ export async function depositForRequest(entities: any, requestId: string) {
 // The deposit covering the loan a book is out on right now, if there is one.
 export async function openDepositForBook(entities: any, book: any) {
   const rows = await entities.Deposit.filter({ book_id: book.id, status: { $in: OPEN } }, '-created_date', 5);
-  return rows.find((d: any) => lower(d.borrower_email) === lower(book.borrower_email)) || null;
+  // A report of damage is about an earlier loan of the same book.
+  return rows.find((d: any) => !isDamage(d) && lower(d.borrower_email) === lower(book.borrower_email)) || null;
 }
 
-// The book is back: nothing can be charged any more.
+// The book is back: nothing can be charged any more, except for damage reported in time (damage.ts).
 export async function releaseForBook(entities: any, bookId: string) {
-  const rows = await entities.Deposit.filter({ book_id: bookId, status: { $in: OPEN } });
-  for (const d of rows) await entities.Deposit.update(d.id, { status: 'released' });
-  return rows.length;
+  const rows = (await entities.Deposit.filter({ book_id: bookId, status: { $in: OPEN } })).filter((d: any) => !isDamage(d));
+  const released = [];
+  for (const d of rows) released.push(await entities.Deposit.update(d.id, { status: 'released', ...(d.covers_damage && { damage_until: reportUntil() }) }));
+  return released;
 }
 
 // ---------------------------------------------------------------- messages
@@ -159,6 +166,21 @@ const MESSAGES = {
     text: t('{borrower} was charged {amount} for "{title}". We\'ll order you a new copy and write to you to arrange delivery.', v),
     cta: t('See the deposit'),
   }),
+  damage_claimed: (t: any, v: any) => ({
+    title: t('A book you returned was reported as damaged'),
+    text: t('{lender} says "{title}" came back badly damaged and asks you to pay {amount} for another copy. Your card is charged only if you agree. Please answer by {due}.', v),
+    cta: t('See the photo and answer'),
+  }),
+  damage_charged: (t: any, v: any) => ({
+    title: t('Your deposit was charged'),
+    text: t('You agreed to pay for another copy of "{title}", and your card was charged {amount}.', v),
+    cta: t('See the deposit'),
+  }),
+  damage_settle: (t: any, v: any) => ({
+    title: t('About the damage to your book'),
+    text: t('{borrower} didn\'t agree to pay for another copy of "{title}", so nothing was charged. Anything more is between the two of you.', v),
+    cta: t('See the deposit'),
+  }),
   charge_failed: (t: any, v: any) => ({
     title: t('The deposit couldn\'t be charged'),
     text: t('The card saved for "{title}" was declined. We\'ll follow up with {borrower}.', v),
@@ -169,6 +191,7 @@ const MESSAGES = {
 const SENT_TO = {
   card_needed: 'borrower', card_saved: 'lender', return_reported: 'lender', claimed: 'borrower',
   charged_borrower: 'borrower', charged_lender: 'lender', charge_failed: 'lender',
+  damage_claimed: 'borrower', damage_charged: 'borrower', damage_settle: 'lender',
 };
 
 // The same messages from Dewey (whatsappTemplates.ts). A tapped button carries the last value.
@@ -179,6 +202,9 @@ const ALERTS = {
   claimed: (d: any, v: any, lang: string) => [v.lender, d.book_title, v.amount, alertDate(v.due, lang), d.id],
   charged_borrower: (d: any, v: any) => [d.book_title, v.amount],
   charged_lender: (d: any) => [d.book_title],
+  damage_claimed: (d: any, v: any, lang: string) => [v.lender, d.book_title, v.amount, alertDate(v.due, lang), d.id],
+  damage_charged: (d: any, v: any) => [d.book_title, v.amount],
+  damage_settle: (d: any, v: any) => [v.borrower, d.book_title],
 };
 
 // Website notification, WhatsApp alert and email. Never throws: a message that fails to send must not
@@ -234,7 +260,7 @@ export async function depositNote(api: any, book: any, role: 'borrower' | 'lende
     const from = claimableFrom(d, book);
     const text = role === 'borrower'
       ? t("This loan has a {amount} deposit. Your card is charged only if the book never comes back, and we'd write to you {days} days before.", { amount, days: CONTEST_DAYS })
-      : t("This loan has a {amount} deposit. Mark the book as returned when it's back, and the deposit is released. If it never comes back, you can report that from {date}.", { amount, date: esc(formatDate(from, { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })) });
+      : t("This loan has a {amount} deposit. Mark the book as returned when it's back, and the deposit is released. If it never comes back, you can report that from {date}.", { amount, date: esc(formatDate(from, { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })) }) + (d.covers_damage ? ` ${t('If it comes back badly damaged, you have a week to report it.')}` : '');
     return callout(`${text} ${link(t('See the deposit'), depositUrl(d.id))}`);
   } catch (e) {
     console.error('depositNote', e?.message);
@@ -281,7 +307,7 @@ export async function askForDeposit(api: any, { request, book, lender, lenderEma
     lending_request_id: request.id, book_id: book.id, book_title: book.title,
     lender_email: lower(lenderEmail), lender_name: lenderName || null,
     borrower_email: lower(request.requester_email), borrower_name: request.requester_name || null,
-    amount, currency, status: 'requested',
+    amount, currency, status: 'requested', ...(damageCovered() && { covers_damage: true }),
     due_date: dayOnly(request.due_date) || addDays(new Date().toISOString(), DEFAULT_LOAN_DAYS),
   };
   return { deposit: await entities.Deposit.create(data) };
@@ -386,19 +412,40 @@ export async function reportReturned(api: any, d: any) {
   return next;
 }
 
+// The lender has the book back and reports damage. photo: its path, already saved.
+export async function reportDamage(api: any, d: any, { note, photo }: any, now = new Date()) {
+  if (!canReportDamage(d, now)) return { error: 'This can\'t be reported any more.', status: 409 };
+  const entities = api.asServiceRole.entities;
+  const claimed = await entities.Deposit.update(d.id, {
+    status: 'claimed', claim_kind: 'damage', claimed_at: now.toISOString(),
+    damage_photo: photo, damage_note: String(note || '').trim().slice(0, 500) || null,
+  });
+  await notifyDeposit(api, 'damage_claimed', claimed);
+  return { deposit: claimed };
+}
+
+// The borrower said no, or nothing for a week. Shelf takes no side: nothing is charged, and the two
+// of them settle it.
+export async function settleDamage(api: any, d: any, answer: any = '') {
+  const next = await api.asServiceRole.entities.Deposit.update(d.id, { status: 'released', settled_at: new Date().toISOString(), damage_answer: String(answer || '').trim().slice(0, 500) || null });
+  await notifyDeposit(api, 'damage_settle', next);
+  return next;
+}
+
 // Charge the saved card. Safe to call twice: an earlier charge for this deposit is found
 // first, and Stripe's idempotency key covers calls that overlap.
 export async function charge(api: any, d: any, stripe = stripeApi) {
   const entities = api.asServiceRole.entities;
   const book = await entities.Book.get(d.book_id).catch(() => null);
-  if (!stillOut(d, book)) {
+  const gone = isDamage(d) || stillOut(d, book); // a damaged book is back already
+  if (!gone) {
     // Being 'charging' means an earlier attempt may have gone through: check below first.
     if (d.status !== 'charging') return entities.Deposit.update(d.id, { status: 'released' });
   }
   const earlier = await stripe('GET', 'payment_intents', { customer: d.stripe_customer_id, limit: 100 });
   const attempts = (earlier.data || []).filter((p: any) => p.metadata?.deposit_id === d.id);
   let pi = attempts.find((p: any) => p.status === 'succeeded');
-  if (!pi && !stillOut(d, book)) return entities.Deposit.update(d.id, { status: 'released' });
+  if (!pi && !gone) return entities.Deposit.update(d.id, { status: 'released' });
   if (!pi) {
     await entities.Deposit.update(d.id, { status: 'charging' });
     try {
@@ -406,7 +453,7 @@ export async function charge(api: any, d: any, stripe = stripeApi) {
         amount: d.amount, currency: d.currency, customer: d.stripe_customer_id,
         payment_method: d.stripe_payment_method_id, allowed_payment_method_types: { 0: 'card' },
         off_session: 'true', confirm: 'true',
-        description: `Deposit for a book that wasn't returned: ${d.book_title}`.slice(0, 500),
+        description: `Deposit for a book that ${isDamage(d) ? 'came back damaged' : "wasn't returned"}: ${d.book_title}`.slice(0, 500),
         statement_descriptor_suffix: 'BOOK DEPOSIT',
         metadata: { deposit_id: d.id },
       }, { idempotencyKey: `deposit-${d.id}-${attempts.length}` });
@@ -423,7 +470,7 @@ export async function charge(api: any, d: any, stripe = stripeApi) {
     return failed;
   }
   const done = await entities.Deposit.update(d.id, { status: 'charged', charged_at: new Date().toISOString(), stripe_payment_intent_id: pi.id });
-  await notifyDeposit(api, 'charged_borrower', done);
+  await notifyDeposit(api, isDamage(d) ? 'damage_charged' : 'charged_borrower', done);
   await notifyDeposit(api, 'charged_lender', done);
   await tellAdmin(api, 'Deposit charged, lender needs a replacement', done);
   return done;
@@ -433,8 +480,11 @@ export async function charge(api: any, d: any, stripe = stripeApi) {
 export async function chargeDue(api: any, stripe = stripeApi, now = new Date(), wait = async (_d: any) => false) {
   const entities = api.asServiceRole.entities;
   const before = new Date(now.getTime() - CONTEST_DAYS * DAY).toISOString();
+  const late = await entities.Deposit.filter({ status: 'claimed', claimed_at: { $lte: before } });
+  // Damage is paid for only when the borrower says yes, so silence closes the report.
+  for (const d of late.filter(isDamage)) if (!await wait(d)) await settleDamage(api, d);
   const due = [
-    ...await entities.Deposit.filter({ status: 'claimed', claimed_at: { $lte: before } }),
+    ...late.filter((d: any) => !isDamage(d)),
     ...await entities.Deposit.filter({ status: 'charging' }),
   ];
   const results = [];
@@ -454,6 +504,9 @@ export function view(d: any, email: string, book: any = null) {
     book_id: d.book_id, book_title: d.book_title, book_author: book?.author || null, book_cover: book?.cover_image || null,
     lender_name: d.lender_name, borrower_name: d.borrower_name,
     amount: d.amount, currency: d.currency, amount_text: money(d.amount, d.currency),
+    covers_damage: !!d.covers_damage, damage: isDamage(d), can_report_damage: role === 'lender' && canReportDamage(d),
+    damage_until: canReportDamage(d) ? d.damage_until : null, damage_note: role !== 'admin' && d.damage_note || null, damage_answer: role !== 'admin' && d.damage_answer || null,
+    has_photos: role !== 'admin' && !!(d.before_photo || d.damage_photo), has_before_photo: !!d.before_photo,
     due_date: d.due_date, borrower_returned: !!d.borrower_returned_at,
     claimable_from: d.status === 'active' ? claimableFrom(d, book) : null,
     charge_on: d.status === 'claimed' ? addDays(d.claimed_at, CONTEST_DAYS) : null,

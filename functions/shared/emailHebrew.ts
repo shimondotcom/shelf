@@ -1,6 +1,13 @@
 // Hebrew for every email, keyed by the English text. See emailLanguage.ts.
 // It addresses people in the plural (אתם) so it fits everyone, like the website.
 export const messages = {
+  "A book you returned was reported as damaged": "דווח על נזק בספר שהחזרתם",
+  "See the photo and answer": "לצפייה בתמונה ולתשובה",
+  "If it comes back badly damaged, you have a week to report it.": "אם הוא יחזור עם נזק רציני, יש לכם שבוע לדווח.",
+  "{lender} says \"{title}\" came back badly damaged and asks you to pay {amount} for another copy. Your card is charged only if you agree. Please answer by {due}.": "לפי {lender}, \"{title}\" חזר עם נזק רציני, והתבקשתם לשלם {amount} עבור עותק אחר. הכרטיס יחויב רק אם תסכימו. נשמח לתשובה עד {due}.",
+  "You agreed to pay for another copy of \"{title}\", and your card was charged {amount}.": "הסכמתם לשלם עבור עותק אחר של \"{title}\", והכרטיס שלכם חויב ב-{amount}.",
+  "About the damage to your book": "לגבי הנזק לספר שלכם",
+  "{borrower} didn't agree to pay for another copy of \"{title}\", so nothing was charged. Anything more is between the two of you.": "לא התקבלה הסכמה מ-{borrower} לשלם עבור עותק אחר של \"{title}\", ולכן לא היה חיוב. מכאן זה ביניכם.",
   "{name} asked to join {groupName}": "בקשה מ-{name} להצטרף ל{groupName}",
   "You can accept or decline on the group's page.": "אפשר לאשר או לדחות בדף הקבוצה.",
   // Layout

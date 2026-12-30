@@ -1,6 +1,13 @@
 // Hindi for every email except the admins' report, keyed by the English text.
 // See emailLanguage.ts. Says आप, like the website.
 export const messages = {
+  "A book you returned was reported as damaged": "आपकी लौटाई एक किताब के खराब होने की सूचना मिली है",
+  "See the photo and answer": "फ़ोटो देखें और जवाब दें",
+  "If it comes back badly damaged, you have a week to report it.": "अगर वह बहुत खराब हालत में लौटे, तो बताने के लिए आपके पास एक हफ़्ता है।",
+  "{lender} says \"{title}\" came back badly damaged and asks you to pay {amount} for another copy. Your card is charged only if you agree. Please answer by {due}.": "{lender} का कहना है कि \"{title}\" बहुत खराब हालत में लौटी, और वे आपसे दूसरी प्रति के लिए {amount} देने को कह रहे हैं। आपके कार्ड से पैसा तभी कटेगा जब आप सहमत हों। कृपया {due} तक जवाब दें।",
+  "You agreed to pay for another copy of \"{title}\", and your card was charged {amount}.": "आप \"{title}\" की दूसरी प्रति का पैसा देने को सहमत हुए, और आपके कार्ड से {amount} कटे।",
+  "About the damage to your book": "आपकी किताब के नुकसान के बारे में",
+  "{borrower} didn't agree to pay for another copy of \"{title}\", so nothing was charged. Anything more is between the two of you.": "{borrower} \"{title}\" की दूसरी प्रति का पैसा देने को सहमत नहीं हुए, इसलिए कुछ नहीं कटा। आगे की बात आप दोनों के बीच है।",
   "{name} asked to join {groupName}": "{name} ने {groupName} से जुड़ने का अनुरोध किया",
   "You can accept or decline on the group's page.": "आप समूह के पेज पर स्वीकार या अस्वीकार कर सकते हैं।",
   // Layout

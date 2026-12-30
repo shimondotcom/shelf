@@ -1,5 +1,8 @@
 // Chinese (Simplified) for Dewey's messages, keyed by the English (see lang.js). 你.
 export const ZH = {
+  "If it came back badly damaged, text \"damaged\" within a week.": "如果归还时严重损坏，请在一周内回复\"损坏\"。",
+  "See the photo and answer here (the link signs you in, so don't share it): {link}": "在这里查看照片并回复（该链接会让你登录，请勿分享）：{link}",
+  "reported as damaged": "已报告损坏",
   // conversation.js: unsure books
   'by': '作者',
   '{where} looks like {what}. Is that right?': '{where}看起来是{what}。对吗？',

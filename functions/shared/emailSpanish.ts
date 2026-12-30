@@ -1,6 +1,13 @@
 // Spanish for every email except the admins' report, keyed by the English text.
 // See emailLanguage.ts. Neutral Latin American Spanish, with tú, like the website.
 export const messages = {
+  "A book you returned was reported as damaged": "Han informado de daños en un libro que devolviste",
+  "See the photo and answer": "Ver la foto y responder",
+  "If it comes back badly damaged, you have a week to report it.": "Si vuelve muy dañado, tienes una semana para informarlo.",
+  "{lender} says \"{title}\" came back badly damaged and asks you to pay {amount} for another copy. Your card is charged only if you agree. Please answer by {due}.": "{lender} dice que \"{title}\" volvió muy dañado y te pide pagar {amount} para otro ejemplar. Solo se cobra a tu tarjeta si estás de acuerdo. Responde antes del {due}.",
+  "You agreed to pay for another copy of \"{title}\", and your card was charged {amount}.": "Aceptaste pagar otro ejemplar de \"{title}\" y se cobraron {amount} a tu tarjeta.",
+  "About the damage to your book": "Sobre el daño de tu libro",
+  "{borrower} didn't agree to pay for another copy of \"{title}\", so nothing was charged. Anything more is between the two of you.": "{borrower} no aceptó pagar otro ejemplar de \"{title}\", así que no se cobró nada. Lo demás queda entre ustedes dos.",
   "{name} asked to join {groupName}": "{name} pidió unirse a {groupName}",
   "You can accept or decline on the group's page.": "Puedes aceptar o rechazar en la página del grupo.",
   // Layout

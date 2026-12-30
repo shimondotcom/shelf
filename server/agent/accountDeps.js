@@ -108,7 +108,7 @@ export function accountDeps(db, invoke = invokeFunction) {
     async deposits(user) {
       const { deposits } = await mine(user, 'getMyDeposits');
       return deposits.filter((d) => d.role !== 'admin' && !['released', 'cancelled'].includes(d.status)).map((d) => ({
-        title: d.book_title || '', amount: d.amount_text, role: d.role, status: d.status, who: publicName(d.role === 'lender' ? d.borrower_name : d.lender_name, 'A member'),
+        title: d.book_title || '', amount: d.amount_text, role: d.role, status: d.status, damage: d.damage, who: publicName(d.role === 'lender' ? d.borrower_name : d.lender_name, 'A member'),
       }));
     },
   };

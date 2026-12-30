@@ -1,4 +1,11 @@
 const messages = {
+  "A book you returned was reported as damaged": "Un livre que vous avez rendu a \xE9t\xE9 signal\xE9 comme ab\xEEm\xE9",
+  "See the photo and answer": "Voir la photo et r\xE9pondre",
+  "If it comes back badly damaged, you have a week to report it.": "S'il revient tr\xE8s ab\xEEm\xE9, vous avez une semaine pour le signaler.",
+  '{lender} says "{title}" came back badly damaged and asks you to pay {amount} for another copy. Your card is charged only if you agree. Please answer by {due}.': "{lender} indique que \xAB {title} \xBB est revenu tr\xE8s ab\xEEm\xE9 et vous demande de payer {amount} pour un autre exemplaire. Votre carte n'est d\xE9bit\xE9e que si vous \xEAtes d'accord. Merci de r\xE9pondre avant le {due}.",
+  'You agreed to pay for another copy of "{title}", and your card was charged {amount}.': "Vous avez accept\xE9 de payer un autre exemplaire de \xAB {title} \xBB, et votre carte a \xE9t\xE9 d\xE9bit\xE9e de {amount}.",
+  "About the damage to your book": "\xC0 propos des d\xE9g\xE2ts sur votre livre",
+  '{borrower} didn\'t agree to pay for another copy of "{title}", so nothing was charged. Anything more is between the two of you.': "{borrower} n'a pas accept\xE9 de payer un autre exemplaire de \xAB {title} \xBB, rien n'a donc \xE9t\xE9 d\xE9bit\xE9. La suite se r\xE8gle entre vous deux.",
   "{name} asked to join {groupName}": "{name} a demand\xE9 \xE0 rejoindre {groupName}",
   "You can accept or decline on the group's page.": "Vous pouvez accepter ou refuser sur la page du groupe.",
   // Layout

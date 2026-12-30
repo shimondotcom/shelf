@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { depositsEnabled, openDepositForBook, releaseForBook, reportReturned } from "./shared/deposits.ts";
+import { canReportDamage } from "./shared/damage.ts";
 import { appendUnsubscribeLink } from "./shared/emailUnsubscribe.ts";
 import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
@@ -35,6 +36,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'This book is not currently checked out.' }, { status: 409 });
     }
 
+    let released = null; // its deposit, when damage can still be reported
     // With a deposit at stake the borrower's word isn't enough: the owner confirms, and
     // the loan stays open until then.
     if (depositsEnabled()) {
@@ -43,7 +45,7 @@ Deno.serve(async (req) => {
         if (['active', 'claimed'].includes(deposit.status)) await reportReturned(api, deposit);
         return Response.json({ book: borrowedBook(book, user), awaiting_owner: true });
       }
-      await releaseForBook(api.asServiceRole.entities, book_id);
+      released = (await releaseForBook(api.asServiceRole.entities, book_id)).find((d) => canReportDamage(d)) || null;
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
@@ -111,7 +113,8 @@ Deno.serve(async (req) => {
         recipient_email: lenderEmail,
         type: 'book_returned_lender',
         title: 'Your book was returned',
-        message: `${borrowerName} returned "${book.title}" to you.`,
+        message: `${borrowerName} returned "${book.title}" to you.${released ? ' If it came back badly damaged, you have a week to report it.' : ''}`,
+        ...(released && { deposit_id: released.id }),
         book_id,
         book_title: book.title,
         borrower_email: book.borrower_email,
@@ -174,7 +177,7 @@ Deno.serve(async (req) => {
       console.error('Waitlist notification step failed:', e.message);
     }
 
-    return Response.json({ book: borrowedBook(updated, user), waitlistNotified });
+    return Response.json({ book: borrowedBook(updated, user), waitlistNotified, ...(released && isOwner && { damage_deposit_id: released.id }) });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

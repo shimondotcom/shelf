@@ -236,9 +236,10 @@ export function taskDeps(db) {
           return call('cancelBorrowRequest', { request_id: book.request_id });
         case 'got_back':
         case 'gave_back': {
-          const awaiting = !!(await call('returnBook', { book_id: book.id })).awaiting_owner;
+          const back = await call('returnBook', { book_id: book.id });
+          const awaiting = !!back.awaiting_owner;
           // He asks for the rating in the same message, so the job doesn't write to them about it.
-          return { awaiting, rate: awaiting ? null : await askNow(db, user, book.id).catch((e) => { console.error('agent rating', e.message); return null; }) };
+          return { awaiting, damage: !!back.damage_deposit_id, rate: awaiting ? null : await askNow(db, user, book.id).catch((e) => { console.error('agent rating', e.message); return null; }) };
         }
         case 'give_time':
           return call('extendLoan', { book_id: book.id, new_due_date: date });

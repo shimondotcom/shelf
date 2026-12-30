@@ -78,7 +78,7 @@ export default function LentBooksList({ books, onUpdated }) {
   useEffect(() => {
     if (!books.length) return;
     api.functions.invoke("getMyDeposits", {}).then((res) => {
-      const open = res.data.deposits.filter((d) => d.role === "lender" && ["active", "claimed", "disputed", "charging", "charge_failed"].includes(d.status));
+      const open = res.data.deposits.filter((d) => d.role === "lender" && !d.damage && ["active", "claimed", "disputed", "charging", "charge_failed"].includes(d.status));
       setDeposits(Object.fromEntries(open.map((d) => [d.book_id, d])));
     }).catch((err) => console.error("Failed to load deposits:", err));
   }, [books]);

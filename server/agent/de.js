@@ -1,5 +1,8 @@
 // German for Dewey's messages, keyed by the English (see lang.js). du.
 export const DE = {
+  "If it came back badly damaged, text \"damaged\" within a week.": "Wenn es stark beschädigt zurückkam, schreib innerhalb einer Woche „beschädigt“.",
+  "See the photo and answer here (the link signs you in, so don't share it): {link}": "Hier kannst du das Foto ansehen und antworten (der Link meldet dich an, also teile ihn nicht): {link}",
+  "reported as damaged": "als beschädigt gemeldet",
   // conversation.js: unsure books
   'by': "von",
   '{where} looks like {what}. Is that right?': "{where}: Das sieht nach {what} aus. Stimmt das?",

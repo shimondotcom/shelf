@@ -5,6 +5,7 @@ import { callout, esc, link, paragraph, renderEmail } from "./emailLayout.js";
 import { emailKit, emailLang, userLang } from "./emailLanguage.js";
 import { alertDate, hasInbox, sendAlert } from "./whatsappAlerts.js";
 import { personName } from "./groups.js";
+import { canReportDamage, damageSwitchedOn, isDamage, reportUntil } from "./damage.js";
 const CLAIM_AFTER_DAYS = 14;
 const CONTEST_DAYS = 7;
 const DEFAULT_LOAN_DAYS = 30;
@@ -23,6 +24,7 @@ const depositUrl = (id) => `${APP_URL()}/deposit/${id}`;
 function depositsEnabled() {
   return Deno.env.get("DEPOSITS_ENABLED") === "true" && billingEnabled();
 }
+const damageCovered = () => depositsEnabled() && damageSwitchedOn();
 function money(amount, currency) {
   const symbol = CURRENCIES[currency]?.symbol || `${currency.toUpperCase()} `;
   return `${symbol}${(amount / 100).toFixed(amount % 100 ? 2 : 0)}`;
@@ -71,12 +73,13 @@ async function depositForRequest(entities, requestId) {
 }
 async function openDepositForBook(entities, book) {
   const rows = await entities.Deposit.filter({ book_id: book.id, status: { $in: OPEN } }, "-created_date", 5);
-  return rows.find((d) => lower(d.borrower_email) === lower(book.borrower_email)) || null;
+  return rows.find((d) => !isDamage(d) && lower(d.borrower_email) === lower(book.borrower_email)) || null;
 }
 async function releaseForBook(entities, bookId) {
-  const rows = await entities.Deposit.filter({ book_id: bookId, status: { $in: OPEN } });
-  for (const d of rows) await entities.Deposit.update(d.id, { status: "released" });
-  return rows.length;
+  const rows = (await entities.Deposit.filter({ book_id: bookId, status: { $in: OPEN } })).filter((d) => !isDamage(d));
+  const released = [];
+  for (const d of rows) released.push(await entities.Deposit.update(d.id, { status: "released", ...d.covers_damage && { damage_until: reportUntil() } }));
+  return released;
 }
 const MESSAGES = {
   card_needed: (t, v) => ({
@@ -109,6 +112,21 @@ const MESSAGES = {
     text: t(`{borrower} was charged {amount} for "{title}". We'll order you a new copy and write to you to arrange delivery.`, v),
     cta: t("See the deposit")
   }),
+  damage_claimed: (t, v) => ({
+    title: t("A book you returned was reported as damaged"),
+    text: t('{lender} says "{title}" came back badly damaged and asks you to pay {amount} for another copy. Your card is charged only if you agree. Please answer by {due}.', v),
+    cta: t("See the photo and answer")
+  }),
+  damage_charged: (t, v) => ({
+    title: t("Your deposit was charged"),
+    text: t('You agreed to pay for another copy of "{title}", and your card was charged {amount}.', v),
+    cta: t("See the deposit")
+  }),
+  damage_settle: (t, v) => ({
+    title: t("About the damage to your book"),
+    text: t(`{borrower} didn't agree to pay for another copy of "{title}", so nothing was charged. Anything more is between the two of you.`, v),
+    cta: t("See the deposit")
+  }),
   charge_failed: (t, v) => ({
     title: t("The deposit couldn't be charged"),
     text: t(`The card saved for "{title}" was declined. We'll follow up with {borrower}.`, v),
@@ -122,7 +140,10 @@ const SENT_TO = {
   claimed: "borrower",
   charged_borrower: "borrower",
   charged_lender: "lender",
-  charge_failed: "lender"
+  charge_failed: "lender",
+  damage_claimed: "borrower",
+  damage_charged: "borrower",
+  damage_settle: "lender"
 };
 const ALERTS = {
   card_needed: (d, v) => [v.lender, d.book_title, v.amount, d.id],
@@ -130,7 +151,10 @@ const ALERTS = {
   return_reported: (d, v) => [v.borrower, d.book_title, d.id],
   claimed: (d, v, lang) => [v.lender, d.book_title, v.amount, alertDate(v.due, lang), d.id],
   charged_borrower: (d, v) => [d.book_title, v.amount],
-  charged_lender: (d) => [d.book_title]
+  charged_lender: (d) => [d.book_title],
+  damage_claimed: (d, v, lang) => [v.lender, d.book_title, v.amount, alertDate(v.due, lang), d.id],
+  damage_charged: (d, v) => [d.book_title, v.amount],
+  damage_settle: (d, v) => [v.borrower, d.book_title]
 };
 async function notifyDeposit(api, kind, d) {
   try {
@@ -186,7 +210,7 @@ async function depositNote(api, book, role, { t, formatDate }) {
     if (d?.status !== "active") return "";
     const amount = esc(money(d.amount, d.currency));
     const from = claimableFrom(d, book);
-    const text = role === "borrower" ? t("This loan has a {amount} deposit. Your card is charged only if the book never comes back, and we'd write to you {days} days before.", { amount, days: CONTEST_DAYS }) : t("This loan has a {amount} deposit. Mark the book as returned when it's back, and the deposit is released. If it never comes back, you can report that from {date}.", { amount, date: esc(formatDate(from, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })) });
+    const text = role === "borrower" ? t("This loan has a {amount} deposit. Your card is charged only if the book never comes back, and we'd write to you {days} days before.", { amount, days: CONTEST_DAYS }) : t("This loan has a {amount} deposit. Mark the book as returned when it's back, and the deposit is released. If it never comes back, you can report that from {date}.", { amount, date: esc(formatDate(from, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })) }) + (d.covers_damage ? ` ${t("If it comes back badly damaged, you have a week to report it.")}` : "");
     return callout(`${text} ${link(t("See the deposit"), depositUrl(d.id))}`);
   } catch (e) {
     console.error("depositNote", e?.message);
@@ -235,6 +259,7 @@ async function askForDeposit(api, { request, book, lender, lenderEmail, lenderNa
     amount,
     currency,
     status: "requested",
+    ...damageCovered() && { covers_damage: true },
     due_date: dayOnly(request.due_date) || addDays((/* @__PURE__ */ new Date()).toISOString(), DEFAULT_LOAN_DAYS)
   };
   return { deposit: await entities.Deposit.create(data) };
@@ -325,16 +350,35 @@ async function reportReturned(api, d) {
   if (!d.borrower_returned_at) await notifyDeposit(api, "return_reported", next);
   return next;
 }
+async function reportDamage(api, d, { note, photo }, now = /* @__PURE__ */ new Date()) {
+  if (!canReportDamage(d, now)) return { error: "This can't be reported any more.", status: 409 };
+  const entities = api.asServiceRole.entities;
+  const claimed = await entities.Deposit.update(d.id, {
+    status: "claimed",
+    claim_kind: "damage",
+    claimed_at: now.toISOString(),
+    damage_photo: photo,
+    damage_note: String(note || "").trim().slice(0, 500) || null
+  });
+  await notifyDeposit(api, "damage_claimed", claimed);
+  return { deposit: claimed };
+}
+async function settleDamage(api, d, answer = "") {
+  const next = await api.asServiceRole.entities.Deposit.update(d.id, { status: "released", settled_at: (/* @__PURE__ */ new Date()).toISOString(), damage_answer: String(answer || "").trim().slice(0, 500) || null });
+  await notifyDeposit(api, "damage_settle", next);
+  return next;
+}
 async function charge(api, d, stripe = stripeApi) {
   const entities = api.asServiceRole.entities;
   const book = await entities.Book.get(d.book_id).catch(() => null);
-  if (!stillOut(d, book)) {
+  const gone = isDamage(d) || stillOut(d, book);
+  if (!gone) {
     if (d.status !== "charging") return entities.Deposit.update(d.id, { status: "released" });
   }
   const earlier = await stripe("GET", "payment_intents", { customer: d.stripe_customer_id, limit: 100 });
   const attempts = (earlier.data || []).filter((p) => p.metadata?.deposit_id === d.id);
   let pi = attempts.find((p) => p.status === "succeeded");
-  if (!pi && !stillOut(d, book)) return entities.Deposit.update(d.id, { status: "released" });
+  if (!pi && !gone) return entities.Deposit.update(d.id, { status: "released" });
   if (!pi) {
     await entities.Deposit.update(d.id, { status: "charging" });
     try {
@@ -346,7 +390,7 @@ async function charge(api, d, stripe = stripeApi) {
         allowed_payment_method_types: { 0: "card" },
         off_session: "true",
         confirm: "true",
-        description: `Deposit for a book that wasn't returned: ${d.book_title}`.slice(0, 500),
+        description: `Deposit for a book that ${isDamage(d) ? "came back damaged" : "wasn't returned"}: ${d.book_title}`.slice(0, 500),
         statement_descriptor_suffix: "BOOK DEPOSIT",
         metadata: { deposit_id: d.id }
       }, { idempotencyKey: `deposit-${d.id}-${attempts.length}` });
@@ -362,7 +406,7 @@ async function charge(api, d, stripe = stripeApi) {
     return failed;
   }
   const done = await entities.Deposit.update(d.id, { status: "charged", charged_at: (/* @__PURE__ */ new Date()).toISOString(), stripe_payment_intent_id: pi.id });
-  await notifyDeposit(api, "charged_borrower", done);
+  await notifyDeposit(api, isDamage(d) ? "damage_charged" : "charged_borrower", done);
   await notifyDeposit(api, "charged_lender", done);
   await tellAdmin(api, "Deposit charged, lender needs a replacement", done);
   return done;
@@ -370,8 +414,10 @@ async function charge(api, d, stripe = stripeApi) {
 async function chargeDue(api, stripe = stripeApi, now = /* @__PURE__ */ new Date(), wait = async (_d) => false) {
   const entities = api.asServiceRole.entities;
   const before = new Date(now.getTime() - CONTEST_DAYS * DAY).toISOString();
+  const late = await entities.Deposit.filter({ status: "claimed", claimed_at: { $lte: before } });
+  for (const d of late.filter(isDamage)) if (!await wait(d)) await settleDamage(api, d);
   const due = [
-    ...await entities.Deposit.filter({ status: "claimed", claimed_at: { $lte: before } }),
+    ...late.filter((d) => !isDamage(d)),
     ...await entities.Deposit.filter({ status: "charging" })
   ];
   const results = [];
@@ -402,6 +448,14 @@ function view(d, email, book = null) {
     amount: d.amount,
     currency: d.currency,
     amount_text: money(d.amount, d.currency),
+    covers_damage: !!d.covers_damage,
+    damage: isDamage(d),
+    can_report_damage: role === "lender" && canReportDamage(d),
+    damage_until: canReportDamage(d) ? d.damage_until : null,
+    damage_note: role !== "admin" && d.damage_note || null,
+    damage_answer: role !== "admin" && d.damage_answer || null,
+    has_photos: role !== "admin" && !!(d.before_photo || d.damage_photo),
+    has_before_photo: !!d.before_photo,
     due_date: d.due_date,
     borrower_returned: !!d.borrower_returned_at,
     claimable_from: d.status === "active" ? claimableFrom(d, book) : null,
@@ -422,6 +476,7 @@ export {
   claim,
   claimableFrom,
   currencyFor,
+  damageCovered,
   depositForRequest,
   depositNote,
   depositUrl,
@@ -433,9 +488,11 @@ export {
   openDepositForBook,
   parseAmount,
   releaseForBook,
+  reportDamage,
   reportReturned,
   savedCard,
   sayKnown,
+  settleDamage,
   startCard,
   stillOut,
   useSavedCard,
