@@ -9,6 +9,7 @@ import { toIsbn13, validIsbn } from './isbn.js';
 import { say } from './lang.js';
 import { handleReading, readingPhoto } from './reading.js';
 import { warm } from './cheer.js';
+import { distance } from './spines.js';
 
 const HOUR = 3600000;
 const short = (t) => String(t).split(':')[0].trim();
@@ -27,12 +28,25 @@ export const whichBook = (user, isbn, state, maybe = '') => ({
   replies: [maybe ? say(user.lang, "I read the ISBN {isbn}, but the book catalogues don't have it. Is it {title}? Reply yes, or tell me the title.", { isbn, title: short(maybe) }) : askTitle(user.lang, isbn)],
 });
 
-// The book he just added from its cover, when it's the only one of those without an ISBN: he said a
-// photo of the back fills in its details, so a back that no catalogue knows is probably that one's.
-export function backOf(added, existing, at) {
+// Digits skipped or doubled when an ISBN was read off a photo ("8883" for "88883") move all those
+// after them. Two books by one publisher differ only in the last digits, so they never look like this.
+export const slipped = (a, b) => {
+  const [x, y] = [toIsbn13(a), toIsbn13(b)];
+  return !!x && !!y && x !== y && distance(x, y) <= 2 && [...x].filter((d, i) => d !== y[i]).length > 2;
+};
+
+// The book on their shelf that a back no catalogue knows probably belongs to, as he asks about it:
+// one whose ISBN was nearly read; the one their last photo was of (state.photo_book); or the only one
+// of those just added that has no ISBN, or only a guessed one (needs_isbn).
+export function backOf(isbn, added, last, existing, at) {
+  const near = existing.filter((b) => slipped(isbn, b.isbn));
+  if (near.length === 1) return near[0].title;
+  const open = existing.filter((b) => !b.isbn || b.needs_isbn);
+  const shown = at - last?.at < 2 * HOUR && open.find((b) => b.id === last.id);
+  if (shown) return shown.title;
   if (!(at - added?.at < 2 * HOUR)) return '';
   const ids = added.books.map((b) => b.id);
-  const bare = existing.filter((b) => ids.includes(b.id) && !b.isbn);
+  const bare = open.filter((b) => ids.includes(b.id));
   return bare.length === 1 ? bare[0].title : '';
 }
 
@@ -132,10 +146,13 @@ export async function nameIsbn(user, words, { isbn }, deps, state, sure = false)
   const book = { title: by ? by[1].trim() : said, author: by ? by[2].trim() : '', isbn13: isbn };
   const mine = deps.existingBooks ? findOnShelf(book, await deps.existingBooks(user)) : null;
   const title = short(mine?.title || book.title);
-  const last_isbn = { isbn, title, at: Date.now() };
+  // Nearly the ISBN it already has: that one is right, and this one was misread.
+  const right = mine && slipped(isbn, mine.isbn) ? toIsbn13(mine.isbn) : isbn;
+  const last_isbn = { isbn: right, title, at: Date.now() };
   if (mine) {
+    if (right !== isbn && !mine.needs_isbn) return { kind: 'isbn', state: { ...state, last_isbn }, replies: [say(lang, "✓ Got it, that's the ISBN of {title}.", { title })] };
     if ((!mine.isbn || mine.needs_isbn) && deps.updateBook) {
-      await deps.updateBook(mine.id, { title: mine.title, isbn13: isbn }, user);
+      await deps.updateBook(mine.id, { title: mine.title, isbn13: right }, user);
       return { kind: 'isbn', state: { ...state, last_isbn }, replies: [say(lang, "✓ Got it, that's the ISBN of {title}.", { title })] };
     }
     return { kind: 'isbn', state, replies: [say(lang, '{title} is already on your shelf.', { title })] };

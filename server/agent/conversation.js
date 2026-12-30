@@ -80,7 +80,7 @@ import { longBreak, noteTurn, readQuote, talkSoFar } from './talk.js';
 import { forAdults, saysAdult, saysUnderage, sorryAdult } from './age.js';
 import { isAdult, notHere } from './persona.js';
 import { afterPhoto, answerFix, readFix, waitingFix } from './bookFix.js';
-import { askForCovers, handleCoverPhoto, waitingCovers } from './coverAsk.js';
+import { askForCovers, handleCoverPhoto, notCut, waitingCovers } from './coverAsk.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
 // Shared share of two [l, t, r, b] boxes, relative to the smaller one.
@@ -369,6 +369,10 @@ export async function lookupAll(guesses, user, deps) {
   return results;
 }
 
+const LENDING = /\b(?:lend|lent|lending|loan|loaned|loaning|gave|giving|borrow|borrows|borrowed|borrowing)\b|השאל|משאיל|נתתי|נותן|נותנת/i;
+// One front cover that fills most of the photo.
+const fills = ({ side, title, box }) => side === 'front' && !!title && !!box && (box[2] - box[0]) * (box[3] - box[1]) > 0.35;
+
 export async function handlePhoto(user, images, deps, state) {
   const lang = user.lang;
   const found = [];
@@ -380,7 +384,8 @@ export async function handlePhoto(user, images, deps, state) {
     seenAll.push(r);
     prepared[imageIndex] = r.image || image; // full-resolution JPEG, for cropping covers
     found.push(...r.books.map((b) => ({ ...b, imageIndex })));
-    unreadable += r.unreadable_count;
+    // One front that fills the photo: whatever else is in it (a shoe, a table) isn't a book they mean.
+    unreadable += r.books.length === 1 && fills(r.books[0]) ? 0 : r.unreadable_count;
   }
   if (seenAll.some((r) => r.shelf)) return handleShelfPhoto(user, seenAll, deps, state);
   if (found.length === 0) {
@@ -399,6 +404,8 @@ export async function handlePhoto(user, images, deps, state) {
   const unknown = []; // couldn't identify at all
   const dupes = [];
   const completed = []; // needs_isbn books we can now fill in
+  const theirs = []; // the books in the photo that were on their shelf already
+  const confirmed = []; // of those, the ones whose guessed ISBN this photo shows to be right
   found.forEach((guess, i) => {
     let match = results[i];
     // The ISBN printed on their copy wins over that of the edition a title search found.
@@ -409,7 +416,9 @@ export async function handlePhoto(user, images, deps, state) {
     seen.add(k);
     const mine = findOnShelf(book, existing) || (match && findOnShelf(guess, existing));
     if (mine) {
-      if (mine.needs_isbn && match && deps.updateBook) completed.push({ id: mine.id, details: match });
+      theirs.push(mine);
+      if (mine.needs_isbn && !match && toIsbn13(guess.isbn) && deps.updateBook) confirmed.push({ id: mine.id, details: { title: mine.title, isbn13: toIsbn13(guess.isbn) } });
+      else if (mine.needs_isbn && match && deps.updateBook) completed.push({ id: mine.id, details: match });
       else dupes.push(tidy(untitled(book) ? { ...book, title: mine.title } : book));
     } else if (match && (match.via === 'isbn' || (guess.confidence === 'high' && !match.doubtful))) sure.push(match);
     else if (!match && guess.confidence === 'high' && !untitled(guess)) clear.push(guess);
@@ -435,12 +444,13 @@ export async function handlePhoto(user, images, deps, state) {
   // A cover for those without one, from the photo when it's of a single book.
   const only = found.length === 1 && images.length === 1 && !unreadable ? prepared[0] : null;
   const covered = [];
+  let uncut = null; // the book whose front they sent, when its cover couldn't be cut out
   if (deps.coverFor) {
     await Promise.all([...sure, ...homemade].map(async (b) => { if (!b.cover_image || await deps.blankCover?.(b.cover_image)) b.cover_image = await deps.coverFor(user, b, only) || undefined; }));
-    const mine = only && dupes.length ? findOnShelf(dupes[0], existing) : null;
+    const mine = only && theirs[0];
     if (mine && !mine.cover_image && deps.setCover) {
       const url = await deps.coverFor(user, mine, only);
-      if (url) { await deps.setCover(mine.id, url); covered.push(mine); }
+      if (url) { await deps.setCover(mine.id, url); covered.push(mine); } else if (fills(found[0])) uncut = mine;
     }
   }
 
@@ -448,6 +458,10 @@ export async function handlePhoto(user, images, deps, state) {
   const filled = [];
   for (const c of completed) {
     try { await deps.updateBook(c.id, c.details, user); filled.push(c.details); } catch (e) { console.error('agent updateBook', e.message); }
+  }
+  const known = [];
+  for (const c of confirmed) {
+    try { await deps.updateBook(c.id, c.details, user); known.push(c.details); } catch (e) { console.error('agent updateBook', e.message); }
   }
   // A new photo starts a new list: earlier unanswered guesses are dropped.
   // The books we ask about are marked on their photo: numbers for our guesses, * for
@@ -479,9 +493,11 @@ export async function handlePhoto(user, images, deps, state) {
   else if (addedFull.length) lines.push(warm(lang, sayN(lang, addedFull.length, '✓ Added {count} book: {titles}.', '✓ Added {count} books: {titles}.', { titles: titles(addedFull) }), 'added_many', titles(addedFull)));
   if (addedBare.length) lines.push(say(lang, '✓ Added {titles} from the photo (no catalogue details yet; a photo of the back fills them in).', { titles: titles(addedBare) }));
   if (filled.length) lines.push(say(lang, '✓ Filled in details for {titles}.', { titles: titles(filled) }));
+  for (const b of known) lines.push(say(lang, "✓ Got it, that's the ISBN of {title}.", { title: short(b.title) }));
   if (covered.length) lines.push(say(lang, "✓ {title} was on your shelf without a cover, and I've added the cover now.", { title: short(covered[0].title) }));
   else if (dupes.length === 1 && found.length === 1) lines.push(say(lang, '{title} is already on your shelf.', { title: short(dupes[0].title) }));
   else if (dupes.length) lines.push(say(lang, 'Skipped {count} already on your shelf.', { count: dupes.length }));
+  if (uncut) lines.push(notCut(uncut, lang));
   const total = unknown.length + unreadable;
   let unread = null;
   if (total) {
@@ -495,15 +511,18 @@ export async function handlePhoto(user, images, deps, state) {
   }
   // One question at a time: only ask for the title when nothing else is open.
   const askBare = bare.length === 1 && !pending.length && !total;
-  const maybe = askBare && !added.length ? backOf(deps.addedBefore, existing, now(deps)) : '';
+  const maybe = askBare && !added.length ? backOf(bare[0], deps.addedBefore, state.photo_book, existing, now(deps)) : '';
   if (askBare) lines.push(whichBook(user, bare[0], {}, maybe).replies[0]);
   else if (bare.length) lines.push(sayN(lang, bare.length, "I read an ISBN the book catalogues don't have ({isbns}). Send me a photo of its front cover.", "I read {count} ISBNs the book catalogues don't have ({isbns}). Send me photos of their front covers.", { isbns: bare.join(', ') }));
+  // The one book this photo was of, for a photo of its back later (backOf).
+  const shownBooks = [...theirs, ...added];
+  const photo_book = shownBooks.length === 1 && shownBooks[0].id ? { id: shownBooks[0].id, title: shownBooks[0].title, at: now(deps) } : state.photo_book;
   // No link to the shelf: WhatsApp turns every link into a big card. Texting "link" gets one.
   const owned = deps.existingBooks ? existing.length + added.length : null;
   if (added.length && !pending.length && owned) lines[0] += ` ${shelfCount(lang, owned)}`;
   const replies = compose([lines.join('\n')], pending, lang);
   if (marked) replies[0] = { text: replies[0], image: marked };
-  return { state: { ...(askBare ? whichBook(user, bare[0], state, maybe).state : state), pending, recent_dupes: dupes, unread_photo: unread, last_added: justAdded([...addedFull, ...addedBare], deps) }, replies, added: added.length, owned, front: !!only && found[0].side === 'front' };
+  return { state: { ...(askBare ? whichBook(user, bare[0], state, maybe).state : state), photo_book, pending, recent_dupes: dupes, unread_photo: unread, last_added: justAdded([...addedFull, ...addedBare], deps) }, replies, added: added.length, owned, front: !!only && found[0].side === 'front' };
 }
 
 // "Which book couldn't you read?", about their last photo. Null when there was none.
@@ -1297,6 +1316,15 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     out = quota.ok
       ? await handleSticker() || await handleCover() || await handleSpot() || await handleImages(user, images, said, { ...seeing, addedBefore }, next, lastRead, isbnAsk)
       : { state, replies: [scanLimitReply(user, quota.limit)] };
+    // "Here's the book I'm lending Dana", under a photo of it: he asks for a yes, as when it's only words.
+    const shownNow = out.state.photo_book !== state.photo_book && out.state.photo_book;
+    if (shownNow && images.length === 1 && LENDING.test(said) && deps.classify && deps.doTask && !out.state.pending?.length && !out.state.isbn_ask) {
+      const c = await deps.classify(said, '', [], null, false, 0, '').catch((e) => { console.error('agent classify', e.message); return null; });
+      if (c?.intent === 'lend') {
+        const r = await startTask(user, { kind: 'lend', title: shownNow.title, person: c.person || '', until: c.until || '', days: c.days || 0 }, deps, out.state);
+        out = { ...out, state: r.state, replies: addLine(out.replies, r.replies[0]) };
+      }
+    }
   }
   else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);
   else if (wanted) out = await handleFind(user, wanted, deps, state, written);

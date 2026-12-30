@@ -1,5 +1,6 @@
 // Real implementations of the conversation's dependencies, backed by Supabase and
 // the existing Shelf functions (bulkLookupBooks, createBook).
+import { toIsbn13 } from './isbn.js';
 import { createEntities } from '../../lib/entities.js';
 import { admin, invokeFunction, setRegistry } from '../client.js';
 import { handlers } from '../registry.js';
@@ -180,7 +181,9 @@ export const shelfDeps = {
     delete data.library_id; delete data.status; delete data.qr_code_id; delete data.added_via;
     for (const k of Object.keys(data)) if (data[k] === undefined) delete data[k];
     // What was guessed about the edition goes (bookDetails.js); what's still missing is looked up again.
-    const guessed = forgetGuess(await db.Book.get(id));
+    // A guess that turned out right stays.
+    const before = await db.Book.get(id);
+    const guessed = data.isbn && toIsbn13(before.isbn) === toIsbn13(data.isbn) ? {} : forgetGuess(before);
     await db.Book.update(id, { ...guessed, ...data, needs_isbn: false, ...LOOK_AGAIN });
   },
 

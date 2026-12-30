@@ -188,10 +188,12 @@ export async function identifyBooks(image, { llm = invokeLLM, barcodes = findIsb
   // the barcode is outside the book's (rough) box, then how far from its middle, so a
   // big box that spills over a neighbour doesn't take the neighbour's barcode.
   const fits = [];
+  // One book and one barcode: the barcode is right when the printed digits were read differently.
+  const sole = books.length === 1 && codes.length === 1;
   for (const code of codes) {
     const at = centre(code.box);
     for (const b of books) {
-      if (!b.box || (b.isbn && b.isbn !== code.isbn)) continue;
+      if (!b.box || (b.isbn && b.isbn !== code.isbn && !sole)) continue;
       const out = gap(at, b.box);
       if (out > 0.15) continue;
       const [cx, cy] = centre(b.box);

@@ -24,7 +24,7 @@ const PROMPT = `This photo should show one book. Find its front cover, so it can
 
 Return:
 - shows: "front" if the front cover of exactly one closed book is the subject and can be seen whole; "back" for a back cover (blurb, barcode); "several" if more than one book is in view; "other" for anything else: a spine, open pages, a screen, or no book.
-- person: true if a real person's face or body is in the photo. A hand holding the book is fine, and so are people printed on the cover.
+- person: true if a real person's face, or most of their body, is in the photo. A hand holding the book is fine, and so are shoes, feet or legs beside it and people printed on the cover: only the cover is kept.
 - blocked: true if fingers, glare or an object hide a noticeable part of the cover, or if part of it is outside the photo.
 - corners: the four corners of the front cover itself, as printed: top left, top right, bottom right, bottom left. "Top" is the top of the book when you read its title, even if the photo is turned. Each is [x, y] as fractions of the image's width and height, as exact as you can. Leave out the spine and the page edges. Use [] unless shows is "front".`;
 

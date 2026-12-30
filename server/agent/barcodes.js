@@ -20,11 +20,11 @@ function prepare() {
 // Bookland EAN-13: ISBNs start 978 or 979.
 const isIsbn = (t) => /^97[89]\d{10}$/.test(t);
 
-async function decode(img, formats = ['EAN13']) {
+async function decode(img, formats = ['EAN13'], more = {}) {
   const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const results = await readBarcodes(
     { data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length), width: info.width, height: info.height, colorSpace: 'srgb' },
-    { formats, maxNumberOfSymbols: 40, tryHarder: true },
+    { formats, maxNumberOfSymbols: 40, tryHarder: true, ...more },
   );
   return { results, info };
 }
@@ -67,7 +67,27 @@ export async function findIsbnBarcodes(image) {
       }
     }
   }
+  if (!found.size) for (const c of await inUnevenLight(base)) found.set(c.isbn, c);
   return [...found.values()];
+}
+
+// 3. A shadow across the barcode: its bars in the sun can be as light as the paper in the shade.
+//    What's lighter or darker than its surroundings stays when the light itself is taken out. This
+//    can also misread a bar, so only a number that comes out twice, in two ways, counts.
+async function inUnevenLight(base) {
+  const { data: grey, info: { width: w, height: h } } = await base.clone().flatten({ background: '#fff' }).resize(1600, 1600, { fit: 'inside', withoutEnlargement: true })
+    .greyscale().toColourspace('b-w').raw().toBuffer({ resolveWithObject: true });
+  const raw = { raw: { width: w, height: h, channels: 1 } };
+  const reads = await Promise.all([0.02, 0.034].map(async (part) => {
+    const light = await sharp(grey, raw).blur(Math.max(2, Math.min(w, h) * part)).toColourspace('b-w').raw().toBuffer();
+    const flat = Buffer.alloc(grey.length);
+    for (let i = 0; i < grey.length; i++) flat[i] = Math.max(0, Math.min(255, 128 + (grey[i] - light[i]) * 2));
+    return (await decode(sharp(flat, raw), ['EAN13'], { binarizer: 'FixedThreshold' })).results.filter((r) => isIsbn(r.text));
+  }));
+  return reads[0].filter((r, i, all) => all.findIndex((x) => x.text === r.text) === i && reads[1].some((x) => x.text === r.text)).map((r) => {
+    const [xs, ys] = corners(r.position);
+    return { isbn: r.text, box: [Math.min(...xs) / w, Math.min(...ys) / h, Math.max(...xs) / w, Math.max(...ys) / h] };
+  });
 }
 
 // The text of every QR code in a photo (the sticker in a book, street.js). Stickers fill a good part

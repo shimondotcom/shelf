@@ -28,7 +28,7 @@ export const coverRequest = (books, lang) => (books.length === 1
   ? say(lang, "I couldn't find a cover for {title}. Send me a photo of the front and I'll add it.", { title: short(books[0].title) })
   : say(lang, "I couldn't find covers for {titles}. Send me a photo of each front, one book at a time, and I'll add them.", { titles: coverNames(books, lang) }));
 
-const notCut = (book, lang) => say(lang, "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.", { title: short(book.title) });
+export const notCut = (book, lang) => say(lang, "I couldn't cut the cover out of that photo. Send me one of just the front of {title}, all of it showing and without glare.", { title: short(book.title) });
 
 const entry = (b) => ({ id: b.id, title: b.title, author: b.author || '' });
 const together = (state, books, at) => {
@@ -89,7 +89,7 @@ export async function handleCoverPhoto(user, image, seen, deps, state) {
   const book = shown(seen, ask, books, at);
   if (!book) return null;
   const url = await deps.photoCover(user, seen.image || image);
-  const reply = (text, left, last) => ({ kind: 'cover', state: { ...state, pending: [], recent_dupes: [], cover_ask: left.length ? { at, last, books: left } : null }, replies: [text] });
+  const reply = (text, left, last) => ({ kind: 'cover', state: { ...state, photo_book: { id: book.id, title: book.title, at }, pending: [], recent_dupes: [], cover_ask: left.length ? { at, last, books: left } : null }, replies: [text] });
   if (!url) {
     if (seen.books[0]?.isbn) return null; // the back, which fills in its details
     return reply(notCut(book, lang), books, true);
