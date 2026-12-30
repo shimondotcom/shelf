@@ -50,18 +50,23 @@ const askWhere = (lang, state, then, before = '') => ({
   replies: [[before, say(lang, 'What neighborhood or town are you in? Just the area, no street needed.')].filter(Boolean).join(' ')],
 });
 
+async function streetAround(user, deps) {
+  try {
+    const place = await deps.myPlace?.(user);
+    const all = place && await deps.street?.all();
+    return (all || []).filter((b) => metersBetween(place, b) <= AROUND).length;
+  } catch (e) {
+    console.error('agent bookcases nearby', e.message);
+    return 0;
+  }
+}
+
 // Something to read until they know someone here.
 async function bookcases(user, deps) {
   const { lang } = user;
   const url = `${APP_URL}/bookcases`;
-  try {
-    const place = await deps.myPlace(user);
-    const all = place && await deps.street?.all();
-    const count = (all || []).filter((b) => metersBetween(place, b) <= AROUND).length;
-    if (count) return sayN(lang, count, "There's also {count} street bookcase near you, where anyone can take a book: {url}", 'There are also {count} street bookcases near you, where anyone can take a book: {url}', { url });
-  } catch (e) {
-    console.error('agent bookcases nearby', e.message);
-  }
+  const count = await streetAround(user, deps);
+  if (count) return sayN(lang, count, "There's also {count} street bookcase near you, where anyone can take a book: {url}", 'There are also {count} street bookcases near you, where anyone can take a book: {url}', { url });
   return say(lang, 'There are also street bookcases, where anyone can take a book: {url}', { url });
 }
 
@@ -92,30 +97,43 @@ export async function mapWelcome(user, deps, state) {
   ].join('\n\n')] });
 }
 
+// The map for someone with no books to borrow yet. It never promises shelves near them that aren't there
+// (Shimon, 30 December 2026: nobody should join and see nothing).
+export async function emptyMap(user, deps, url) {
+  const count = await streetAround(user, deps);
+  return count
+    ? sayN(user.lang, count, "🗺️ Here's your map, with {count} street bookcase near you, where anyone can take a book: {url}", "🗺️ Here's your map, with {count} street bookcases near you, where anyone can take a book: {url}", { url })
+    : say(user.lang, "🗺️ Here's the map of shelves: {url}", { url });
+}
+const mapLink = async (user, deps) => (deps.signInLink ? deps.signInLink(user, '/bookcases').catch((e) => { console.error('agent map link', e.message); return null; }) : null);
+const signsIn = (lang) => say(lang, "The link signs you in, so don't share it.");
+
 // They said where they are: the real map, and whether they want to be on it.
 export async function theMap(user, deps, before) {
   const { lang } = user;
   const state = cleared(before);
-  const [{ share }, { books }, url, none] = await Promise.all([
+  const [{ share, area }, { books }, url, none] = await Promise.all([
     deps.nearbyState(user), deps.availableBooks(user, {}),
-    deps.signInLink ? deps.signInLink(user, '/bookcases').catch((e) => { console.error('agent map link', e.message); return null; }) : null,
+    mapLink(user, deps),
     noBooks(user, deps),
   ]);
   const map = !url ? ''
     : books.length ? sayN(lang, books.length, "🗺️ Here's your map, with the book you can borrow and the shelves near you: {url}", "🗺️ Here's your map, with {count} books you can borrow and the shelves near you: {url}", { url })
-      : say(lang, "🗺️ Here's your map of the shelves near you: {url}", { url });
+      : [share !== true && area ? say(lang, 'Nobody near {area} is lending from home yet, so yours can be the first shelf there.', { area }) : '', await emptyMap(user, deps, url)].filter(Boolean).join('\n\n');
   const ask = share !== null ? '' : none ? offerFirst(lang) : offer(lang);
   return {
     kind: 'map', photo_tip: none && !!ask,
     state: ask ? { ...state, near_ask: true, near_asked: !none, map_offered: true, ...(none && askingTitle()) } : state,
-    replies: [[map && `${map}\n${say(lang, "The link signs you in, so don't share it.")}`, ask].filter(Boolean).join('\n\n')],
+    replies: [[map && `${map}\n${signsIn(lang)}`, ask].filter(Boolean).join('\n\n')],
   };
 }
 
-// "No" to where they are: then only their books.
+// "No" to where they are: the map all the same, and their books.
 export async function withoutArea(user, deps, state) {
-  if (!await noBooks(user, deps)) return { kind: 'area', words: 'no', state, replies: ['👍'] };
-  return { kind: 'area', words: 'no', photo_tip: true, state: { ...state, ...askingTitle() }, replies: [`👍 ${askForPhoto(user.lang)}`] };
+  const [url, none] = await Promise.all([mapLink(user, deps), noBooks(user, deps)]);
+  const map = url && `${say(user.lang, "🗺️ Here's the map of shelves: {url}", { url })}\n${signsIn(user.lang)}`;
+  const reply = [map ? `👍 ${map}` : '👍', none && askForPhoto(user.lang)].filter(Boolean).join(map ? '\n\n' : ' ');
+  return { kind: 'area', words: 'no', photo_tip: none, state: none ? { ...state, ...askingTitle() } : state, replies: [reply] };
 }
 
 // "Share nearby", "stop sharing nearby". sure: in those words, or a yes to his question.
@@ -129,8 +147,11 @@ export async function changeNearby(user, on, deps, before, { sure = true } = {})
   if (on && await noBooks(user, deps)) {
     return { ...only(say(lang, '✓ Done. Your shelf goes on the map as soon as you add a book. Send me one photo of a few of them. Text "stop sharing nearby" to end it.'), { ...state, ...askingTitle() }), photo_tip: true };
   }
+  // Someone who began with a photo hasn't seen the map yet, and now they're on it.
+  const url = on && !state.map_offered ? await mapLink(user, deps) : null;
   return only(on
-    ? say(lang, '✓ Readers near you can now see your books and ask for them. They see your initials and {area}. Text "stop sharing nearby" to end it.', { area: r.area })
+    ? [say(lang, '✓ Readers near you can now see your books and ask for them. They see your initials and {area}. Text "stop sharing nearby" to end it.', { area: r.area }),
+      url && `${say(lang, "🗺️ Here's the map of shelves: {url}", { url })}\n${signsIn(lang)}`].filter(Boolean).join('\n\n')
     : say(lang, '✓ Readers near you no longer see your books. Friends and your groups still do.'));
 }
 
@@ -150,6 +171,9 @@ export async function answerNearAsk(user, answer, deps, state) {
   await deps.shareNearby(user, false);
   return { kind: 'offer_no', state, replies: [say(user.lang, 'No problem! If you change your mind, text "share nearby".')] };
 }
+
+// Someone new who hasn't been asked where they are, because they didn't begin with a hello.
+export const newHere = (user, state, at = Date.now()) => !state.map_shown && !state.map_offered && !state.near_asked && !!user.created_date && at - new Date(user.created_date).getTime() <= NEW_FOR;
 
 // New people are asked once, when they've just added books. Anyone from before turns it on themselves.
 export async function nearNudge(user, deps, state, at = Date.now()) {

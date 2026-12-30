@@ -63,7 +63,7 @@ import { SITE_GREETINGS } from '../../src/lib/dewey.js';
 import { readCommand, readGroupInvite, handleCommand, inviteNudge, waitlistReply } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
 import { handleStickerPhoto, handleStreet, readSticker, readStreet, waitingStreet } from './street.js';
-import { KNOWS_NOBODY, answerNearAsk, changeNearby, mapWelcome, nearAgain, nearNudge, readNearAsk, readersNearby, withMap } from './strangers.js';
+import { KNOWS_NOBODY, answerNearAsk, changeNearby, mapWelcome, newHere, nearAgain, nearNudge, readNearAsk, readersNearby, withMap } from './strangers.js';
 import { AREA, NEAR_ME, forgetArea, handleArea, handleNearby, readArea } from './near.js';
 import { handleRecommend } from './recommend.js';
 import { handlePopular } from './popular.js';
@@ -736,6 +736,7 @@ function offerWebsite(out, text, lang, at) {
 
 // After these he may ask, once, where someone is: nothing else is waiting for an answer.
 const ASK_TOWN = ['borrow_request', 'wish', 'invite'];
+const ASK_NEW = ['help', 'explain', 'chat', 'unclear', 'popular']; // and these, for someone new who hasn't seen the map
 const VAGUE = /^(?:(?:something|anything|some|a (?:good|great|nice|new|fun|funny|short|light|sad|scary|happy|quick|fantasy|crime|sci-fi)|good|funny|algo|algum|algún|un (?:buen )?livre|un (?:buen )?libro|quelque chose|etwas|ein (?:gutes )?buch|um (?:bom )?livro)(?=\s|$)|משהו|ספר (?:טוב|מצחיק|קליל|מותח|קצר)|شيء|شيئا|كتاب جيد|कुछ|好看的|有趣的)/i;
 const NOT_AN_ANSWER = /^(?:no|nope|nah|ok|okay|cancel|stop|never ?mind|nothing|thanks|thank you|לא|לא משנה|ביטול|עזוב|תודה|אוקיי|סבבה|yes|yeah|cool|great|wow|nice|כן|מעולה|איזה יופי)[.!? ]*$/i;
 const NOT_A_TITLE = /[?？؟]|^(?:how|what|why|where|when|who|is|are|do|does|can|i|i'm|איך|מה|למה|איפה|מתי|מי|אני|האם|cómo|por qué|comment|pourquoi|كيف|لماذا|क्या|कैसे)(?=\s|$)|怎么|为什么/i;
@@ -1330,6 +1331,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // They asked someone for a book: now he asks for one of theirs, once, unless they have
   // books here already.
   let tipped = false;
+  const newcomer = !!deps.nearbyState && newHere(user, out.state, now(deps));
   if (out.asked && !out.state.asked_waiting) {
     const books = deps.existingBooks ? await deps.existingBooks(user) : [];
     if (!books.length) {
@@ -1339,9 +1341,13 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   }
   if (link?.kind === 'friend' && !link.already) {
     out.replies = addLine(out.replies, say(lang, 'You and {name} are now connected, so you can see each other\'s books. Reply "undo" if that\'s a mistake.', { name: link.name }));
-  } else if (deps.myArea && !tipped && !out.state.area_asked && !out.state.area_ask && ASK_TOWN.includes(kind) && !(await deps.myArea(user))) {
-    // Once, to people who joined before he asked everyone.
-    out = { ...out, state: { ...out.state, area_asked: true, area_ask: { then: null } }, replies: [`${typeof out.replies[0] === 'string' ? out.replies[0] : ''}\n\n${say(lang, 'By the way, what neighborhood or town are you in? Then I can leave out books that are too far away.')}`, ...out.replies.slice(1)] };
+  } else if (deps.myArea && !tipped && !out.state.area_asked && !out.state.area_ask
+    && (ASK_TOWN.includes(kind) || (ASK_NEW.includes(kind) && newcomer && typeof out.replies.at(-1) === 'string' && !asksSomething(out.replies.at(-1)))) && !(await deps.myArea(user))) {
+    // Once, to people he hasn't asked. Someone new gets the map after it.
+    const ask = newcomer
+      ? say(lang, 'By the way, what neighborhood or town are you in? Then I can show you the map of shelves near you.')
+      : say(lang, 'By the way, what neighborhood or town are you in? Then I can leave out books that are too far away.');
+    out = { ...out, state: { ...out.state, area_asked: true, area_ask: { then: newcomer ? 'map' : null } }, replies: [`${typeof out.replies[0] === 'string' ? out.replies[0] : ''}\n\n${ask}`, ...out.replies.slice(1)] };
   }
   if (fix && (images.length || state.pending?.length)) {
     out = await afterPhoto(user, out, deps, now(deps));

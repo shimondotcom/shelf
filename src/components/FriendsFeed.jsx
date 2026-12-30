@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { useOnReturn } from "@/hooks/useOnReturn";
 import { MapPin, MapPinned, Star, Users, UsersRound } from "lucide-react";
@@ -31,7 +31,9 @@ export default function FriendsFeed() {
   const [loading, setLoading] = useState(!isRemembered("feed"));
   const [borrowBook, setBorrowBook] = useState(null);
   const [detailBook, setDetailBook] = useState(null);
-  const [query, setQuery] = useState("");
+  // A title searched for on the map comes along.
+  const { search } = useLocation();
+  const [query, setQuery] = useState(() => new URLSearchParams(search).get("q") || "");
   const [genre, setGenre] = useState("all");
   const [sort, setSort] = useState("recent");
   const [friend, setFriend] = useState("all");

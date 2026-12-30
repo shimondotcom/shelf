@@ -33,6 +33,7 @@ import { warmDashboard, warmShelf } from "@/lib/preload";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { isReadByMe, mayShow, shelfEmails, shelfSections } from "@/lib/sharedShelf";
 import { dashboardTab } from "@/lib/navigation";
+import { startsOnMap } from "@/lib/firstVisit";
 import { t } from "@/i18n";
 
 const categoryIcons = {
@@ -98,6 +99,10 @@ export default function Dashboard() {
       return;
     }
     if (currentUser?.email) {
+      if (startsOnMap(currentUser, search)) {
+        navigate("/bookcases", { replace: true });
+        return;
+      }
       loadLibraries();
       if (activeTab !== "browse") warmShelf();
       maybeShowInvitePrompt();

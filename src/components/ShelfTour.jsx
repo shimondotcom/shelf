@@ -74,7 +74,7 @@ const STEPS = [
   {
     picture: BorrowPicture,
     title: t("Borrow from people you know"),
-    text: t("Browse shows the books your friends and groups have. Found one you like? Send a request, and the owner gets a message."),
+    text: t("Browse opens on a map of shelves near you, and Books lists what your friends and groups have. Found one you like? Send a request, and the owner gets a message."),
   },
   {
     picture: LendPicture,

@@ -2,10 +2,11 @@ import { useState } from "react";
 import { api } from "@/api/client";
 import AddressAutocomplete from "./AddressAutocomplete";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { t, tServer } from "@/i18n";
 
 // Where they are, asked when they pick "Near me" on Browse or answer AreaHint.
-export default function NearMePrompt({ onSaved, note }) {
+export default function NearMePrompt({ onSaved, onClose, note, className }) {
   const [place, setPlace] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -27,7 +28,7 @@ export default function NearMePrompt({ onSaved, note }) {
   };
 
   return (
-    <form onSubmit={save} className="max-w-md mx-auto py-8 space-y-3">
+    <form onSubmit={save} className={cn("max-w-md mx-auto py-8 space-y-3", className)}>
       <h3 className="font-fraunces text-lg font-medium text-center">{t("What neighborhood or town are you in?")}</h3>
       <div className="flex gap-2">
         <div className="flex-1 min-w-0">
@@ -37,6 +38,7 @@ export default function NearMePrompt({ onSaved, note }) {
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <p className="text-xs text-muted-foreground">{note || t("Friends see this area. People in your groups only see whether you're near them. No street needed.")}</p>
+      {onClose && <Button type="button" size="sm" variant="ghost" className="-ms-3" onClick={onClose}>{t("Not now")}</Button>}
     </form>
   );
 }
