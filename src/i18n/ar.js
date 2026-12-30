@@ -1504,7 +1504,6 @@ export const messages = {
   "Private": "خاصة",
   "Private: only for people who are invited": "مجموعة خاصة: للمدعوين فقط",
   "A reader near you": "قارئ قريب منك",
-  "Your friends": "أصدقاؤك",
   "Borrow from readers near you, or take a book from a street bookcase.": "استعر من قراء قريبين منك، أو خذ كتابًا من مكتبة شارع.",
   "At home: ask to borrow": "في البيت: اطلب الاستعارة",
   "On the street: free to take": "في الشارع: خذ مجانًا",

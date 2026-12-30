@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Search, ShieldCheck, X } from "lucide-react";
 import BookDetailModal from "@/components/BookDetailModal";
@@ -48,7 +48,7 @@ function OnShelf({ book, picked, onPick }) {
 
 // One person's books on one wooden plank, however many, to swipe through. A second plank with the same name
 // looked like a second shelf (Shimon, 30 December 2026). A mouse can't swipe, so computers get arrows.
-function Plank({ books, label, picked, onPick }) {
+function Plank({ books, label, tags, picked, onPick }) {
   const row = useRef(null);
   const [more, setMore] = useState({ back: false, on: false });
   const look = () => {
@@ -78,8 +78,11 @@ function Plank({ books, label, picked, onPick }) {
         {books.map((b) => <OnShelf key={b.id} book={b} picked={picked?.id === b.id} onPick={() => onPick(b)} />)}
       </div>
       <div className="relative h-7 bg-gradient-to-b from-[#c08a55] via-[#a06c3c] to-[#7d5029] shadow-[0_8px_12px_-6px_rgb(40_20_5/0.45)] dark:from-[#7d5a38] dark:via-[#654526] dark:to-[#4a3119]">
-        <span className="absolute start-4 top-1/2 -translate-y-1/2 rounded-[4px] border border-[#8a6a2c] bg-[#efd9a4] px-2 py-0.5 text-xs font-semibold text-[#4a3413] shadow-sm md:start-8">
-          <bdi>{label}</bdi> · {books.length}
+        <span className="absolute inset-y-0 start-4 end-4 flex items-center gap-2 md:start-8 md:end-32">
+          <span className="shrink-0 rounded-[4px] border border-[#8a6a2c] bg-[#efd9a4] px-2 py-0.5 text-xs font-semibold text-[#4a3413] shadow-sm">
+            <bdi>{label}</bdi> · {books.length}
+          </span>
+          {tags?.size > 0 && <span className="min-w-0 truncate text-xs text-[#fff6e3]">{[...tags].map((tag, i) => <Fragment key={tag}>{i > 0 && " · "}<bdi>{tag}</bdi></Fragment>)}</span>}
         </span>
         {(more.back || more.on) && (
           <span className="absolute end-8 top-1/2 hidden -translate-y-1/2 gap-1 md:flex">
@@ -135,6 +138,7 @@ function Shelves({ circle, previous, next, onGo, onClose }) {
   const [details, setDetails] = useState(null);
   const [borrowing, setBorrowing] = useState(null);
   const [query, setQuery] = useState("");
+  const [part, setPart] = useState(circle.part || null); // only the friends, or one group
 
   const load = () => {
     if (circle.list) { setBooks(circle.list); return; }
@@ -151,11 +155,16 @@ function Shelves({ circle, previous, next, onGo, onClose }) {
 
   const planks = useMemo(() => {
     const words = plain(query).split(/\s+/).filter(Boolean);
-    const found = (books || []).filter((b) => words.every((w) => plain(`${b.title} ${b.author}`).includes(w)));
+    const found = (books || []).filter((b) => (!part || b.in?.includes(part)) && words.every((w) => plain(`${b.title} ${b.author}`).includes(w)));
     const shelves = new Map();
     for (const b of found) shelves.set(b.shelf, [...(shelves.get(b.shelf) || []), b]);
-    return [...shelves.values()].map((all) => ({ key: all[0].id, books: all, label: plankLabel(all[0]) }));
-  }, [books, query]);
+    return [...shelves.values()].map((all) => ({ key: all[0].id, books: all, label: plankLabel(all[0]), tags: all[0].tags }));
+  }, [books, query, part]);
+  const count = useMemo(() => {
+    if (!part) return { shelves: circle.shelves.length, books: circle.books };
+    const those = (books || []).filter((b) => b.in?.includes(part));
+    return { shelves: new Set(those.map((b) => b.shelf)).size, books: those.length };
+  }, [books, circle, part]);
 
   const asked = (updated) => {
     setBooks((all) => (all || []).map((b) => (b.id === updated.id ? { ...b, status: updated.status } : b)));
@@ -173,7 +182,7 @@ function Shelves({ circle, previous, next, onGo, onClose }) {
             <div className="min-w-0 flex-1">
               <h2 className="font-fraunces text-2xl font-medium leading-tight md:text-3xl"><bdi>{circleTitle(circle)}</bdi></h2>
               <p className="mt-0.5 text-sm opacity-85">
-                {tn(circle.shelves.length, "{count} shelf", "{count} shelves")} · {tn(circle.books, "{count} book", "{count} books")}
+                {tn(count.shelves, "{count} shelf", "{count} shelves")} · {tn(count.books, "{count} book", "{count} books")}
                 {circle.mine && circle.shelves.length > 1 && <> · {t("One of them is yours")}</>}
               </p>
             </div>
@@ -194,6 +203,13 @@ function Shelves({ circle, previous, next, onGo, onClose }) {
               className="h-10 w-full rounded-full border-0 bg-white/15 pe-4 ps-9 text-base text-inherit placeholder:text-inherit placeholder:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-marigold md:max-w-sm md:text-sm"
             />
           </div>
+          {circle.parts?.length > 1 && (
+            <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
+              {[{ id: null, title: t("Everyone") }, ...circle.parts].map((p) => (
+                <button key={p.id || "all"} type="button" aria-pressed={part === p.id} onClick={() => { setPart(p.id); setPicked(null); }} className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-marigold", part === p.id ? "bg-[#fbf4e4] text-[#1f4c38]" : "bg-white/15 hover:bg-white/25")}><bdi>{p.title}</bdi></button>
+              ))}
+            </div>
+          )}
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto pb-[max(1.5rem,env(safe-area-inset-bottom))]">

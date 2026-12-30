@@ -1773,7 +1773,6 @@ export const messages = {
   "Private": "פרטית",
   "Private: only for people who are invited": "קבוצה פרטית: רק למי שהוזמן",
   "A reader near you": "קורא/ת בסביבה",
-  "Your friends": "החברים שלכם",
   "Borrow from readers near you, or take a book from a street bookcase.": "שאלו ספרים מקוראים בסביבה, או קחו ספר מספריית רחוב.",
   "At home: ask to borrow": "בבית: מבקשים לשאול",
   "On the street: free to take": "ברחוב: לוקחים בחינם",
