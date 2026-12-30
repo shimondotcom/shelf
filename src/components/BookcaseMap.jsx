@@ -249,6 +249,14 @@ export default function BookcaseMap({ shown, picked, me, go, adding, homes, cove
     };
   }, []);
 
+  // Adding a bookshelf on a phone gives the map the whole screen.
+  useEffect(() => {
+    if (!map) return undefined;
+    const sizes = new ResizeObserver(() => map.resize());
+    sizes.observe(box.current);
+    return () => sizes.disconnect();
+  }, [map]);
+
   useEffect(() => { map?.getSource("bookcases").setData(geojson(shown)); }, [map, shown]);
 
   useEffect(() => {
