@@ -733,4 +733,10 @@ export const AR = {
   "✓ Readers near you can now see your books and ask for them. They see your initials and {area}. Text \"stop sharing nearby\" to end it.": "✓ يستطيع القراء القريبون منك الآن رؤية كتبك وطلبها. يرون الأحرف الأولى من اسمك و{area}. أرسل \"إيقاف المشاركة مع القراء القريبين\" لإنهاء ذلك.",
   "✓ Readers near you no longer see your books. Friends and your groups still do.": "✓ لم يعد القراء القريبون منك يرون كتبك. أصدقاؤك ومجموعاتك ما زالوا يرونها.",
   "No problem! If you change your mind, text \"share nearby\".": "لا مشكلة! إذا غيّرت رأيك، أرسل \"مشاركة مع القراء القريبين\".",
+  "No problem. {title} stays reserved for you until {day}. Tell me when you have it.": "لا مشكلة. يبقى {title} محجوزًا لك حتى {day}. أخبرني عندما يصبح عندك.",
+  "Shall I tell {name} that the request for {title} will be cancelled tomorrow if I don't hear back?": "هل أخبر {name} بأن طلب {title} سيُلغى غدًا إذا لم يصلني رد؟",
+  "I've already told {name} that the request for {title} will be cancelled without an answer. You'll hear from me when it is.": "سبق أن أخبرت {name} بأن طلب {title} سيُلغى إذا لم يصل رد. سأخبرك عندما يُلغى.",
+  "I'll take care of that. If {name} hasn't picked up {title} or answered by {day}, I'll cancel the request and tell you both.": "سأتولى ذلك. إذا لم يُستلم {title} ولم يصلني رد من {name} حتى {day}، فسألغي الطلب وأخبركما.",
+  "✓ I told {name}. If I don't hear back, I'll cancel the request and tell you both.": "✓ أخبرت {name}. إذا لم يصلني رد، فسألغي الطلب وأخبركما.",
+  "Sorry, I missed that.": "عذرًا، فاتني ذلك.",
 };

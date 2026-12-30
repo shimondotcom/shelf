@@ -431,6 +431,29 @@ Don't want to be in it? Tap below to leave.`,
     en: `Hi, it's Dewey from Shelf. You haven't picked up "{{2}}" from {{1}} yet. It's still waiting for you, free to pick up. Would you like us to set up a courier for you? You'd pay what the courier costs. And if you don't need the book any more, that's fine, you can cancel.`,
     he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05E1\u05E4\u05E8 "{{2}}" \u05DE-{{1}} \u05E2\u05D5\u05D3 \u05DC\u05D0 \u05E0\u05D0\u05E1\u05E3. \u05D4\u05D5\u05D0 \u05E2\u05D3\u05D9\u05D9\u05DF \u05DE\u05D7\u05DB\u05D4 \u05DC\u05DB\u05DD, \u05D5\u05D4\u05D0\u05D9\u05E1\u05D5\u05E3 \u05D1\u05D7\u05D9\u05E0\u05DD. \u05E8\u05D5\u05E6\u05D9\u05DD \u05E9\u05E0\u05D0\u05E8\u05D2\u05DF \u05DC\u05DB\u05DD \u05E9\u05DC\u05D9\u05D7? \u05D4\u05EA\u05E9\u05DC\u05D5\u05DD \u05D4\u05D5\u05D0 \u05E8\u05E7 \u05DE\u05D4 \u05E9\u05D4\u05E9\u05DC\u05D9\u05D7 \u05E2\u05D5\u05DC\u05D4. \u05D5\u05D0\u05DD \u05DB\u05D1\u05E8 \u05D0\u05D9\u05DF \u05E6\u05D5\u05E8\u05DA \u05D1\u05E1\u05E4\u05E8, \u05D6\u05D4 \u05D1\u05E1\u05D3\u05E8, \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05D8\u05DC.'
   },
+  // Nobody came for it (pickupNotices.ts): told a day before, then cancelled, and both are told.
+  // Plain news about their own request: anything that sounds like an offer, Meta files as marketing.
+  pickup_last_call: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["hand:notyet:{{3}}", { en: "I still want it", he: "\u05E2\u05D3\u05D9\u05D9\u05DF \u05E8\u05D5\u05E6\u05D9\u05DD \u05D0\u05D5\u05EA\u05D5" }], ["hand:got:{{3}}", { en: "I have it already", he: "\u05D4\u05E1\u05E4\u05E8 \u05DB\u05D1\u05E8 \u05D0\u05E6\u05DC\u05D9" }], ["hand:cancel:{{3}}", { en: "Cancel my request", he: "\u05DC\u05D1\u05D8\u05DC \u05D0\u05EA \u05D4\u05D1\u05E7\u05E9\u05D4" }]],
+    en: `Hi, it's Dewey from Shelf. Your request to borrow "{{2}}" from {{1}}: the book is ready, and it hasn't been picked up yet. If I don't hear from you by tomorrow, the request will be cancelled.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05DC\u05D2\u05D1\u05D9 \u05D4\u05D1\u05E7\u05E9\u05D4 \u05E9\u05DC\u05DB\u05DD \u05DC\u05E9\u05D0\u05D5\u05DC \u05D0\u05EA "{{2}}" \u05DE-{{1}}: \u05D4\u05E1\u05E4\u05E8 \u05DE\u05D5\u05DB\u05DF \u05D5\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05E0\u05D0\u05E1\u05E3. \u05D0\u05DD \u05DC\u05D0 \u05D0\u05E9\u05DE\u05E2 \u05DE\u05DB\u05DD \u05E2\u05D3 \u05DE\u05D7\u05E8, \u05D4\u05D1\u05E7\u05E9\u05D4 \u05EA\u05D1\u05D5\u05D8\u05DC.'
+  },
+  pickup_expired: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "3", "request"],
+    buttons: [["hand:again:{{4}}", { en: "Request it again", he: "\u05DC\u05D1\u05E7\u05E9 \u05E9\u05D5\u05D1" }], ["hand:got:{{4}}", { en: "I have it already", he: "\u05D4\u05E1\u05E4\u05E8 \u05DB\u05D1\u05E8 \u05D0\u05E6\u05DC\u05D9" }]],
+    en: `Hi, it's Dewey from Shelf. Your request to borrow "{{2}}" from {{1}} was cancelled, because the book waited {{3}} days and wasn't picked up. If you still need it, you can request it again.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05D1\u05E7\u05E9\u05D4 \u05E9\u05DC\u05DB\u05DD \u05DC\u05E9\u05D0\u05D5\u05DC \u05D0\u05EA "{{2}}" \u05DE-{{1}} \u05D1\u05D5\u05D8\u05DC\u05D4, \u05DB\u05D9 \u05D4\u05E1\u05E4\u05E8 \u05D7\u05D9\u05DB\u05D4 {{3}} \u05D9\u05DE\u05D9\u05DD \u05D5\u05DC\u05D0 \u05E0\u05D0\u05E1\u05E3. \u05D0\u05DD \u05D0\u05EA\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF \u05E6\u05E8\u05D9\u05DB\u05D9\u05DD \u05D0\u05D5\u05EA\u05D5, \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05E7\u05E9 \u05E9\u05D5\u05D1.'
+  },
+  pickup_not_collected: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "3", "request"],
+    buttons: [["hand:got:{{4}}", { en: "They have it", he: "\u05D4\u05E1\u05E4\u05E8 \u05DB\u05D1\u05E8 \u05D0\u05E6\u05DC\u05DD" }]],
+    en: `Hi, it's Dewey from Shelf. {{1}} didn't pick up your book "{{2}}" for {{3}} days, so I cancelled their request. You can take the book back in, and others can borrow it again.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05E1\u05E4\u05E8 \u05E9\u05DC\u05DB\u05DD "{{2}}" \u05D7\u05D9\u05DB\u05D4 {{3}} \u05D9\u05DE\u05D9\u05DD \u05DC-{{1}} \u05D5\u05DC\u05D0 \u05E0\u05D0\u05E1\u05E3, \u05D0\u05D6 \u05D1\u05D9\u05D8\u05DC\u05EA\u05D9 \u05D0\u05EA \u05D4\u05D1\u05E7\u05E9\u05D4. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05DB\u05E0\u05D9\u05E1 \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8 \u05D1\u05D7\u05D6\u05E8\u05D4, \u05D5\u05D0\u05D7\u05E8\u05D9\u05DD \u05D9\u05DB\u05D5\u05DC\u05D9\u05DD \u05E9\u05D5\u05D1 \u05DC\u05E9\u05D0\u05D5\u05DC \u05D0\u05D5\u05EA\u05D5.'
+  },
   courier_wanted: {
     version: 2,
     samples: ["Noa Levi", "Piranesi"],

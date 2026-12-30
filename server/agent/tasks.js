@@ -156,6 +156,8 @@ export async function startTask(user, asked, deps, state) {
   let { kind } = asked;
   const today = deps.today?.() || day(Date.now());
   let books = narrow(await pool(kind, user, deps), asked);
+  // They said yes already, and changed their mind before the book was handed over.
+  if (kind === 'decline' && !books.length && (asked.title || asked.person)) books = narrow((await deps.openRequests(user)).filter((r) => r.status === 'approved').map(asRequest), asked);
   if (kind === 'remove' && asked.recent?.length) {
     // "Not the second one": the books that were just added, in the order he listed them.
     const recent = asked.recent.map((b) => books.find((x) => x.id === b.id)).filter(Boolean);

@@ -10,6 +10,7 @@ import { dueDateNow } from "../shared/borrowRequests.js";
 import { loanFor, runsBook } from "../shared/household.js";
 import { arranged, canPickUp } from "../shared/handover.js";
 import { BUCKET, deletePhotos } from "../shared/handoverPhoto.js";
+import { expiredPickup } from "../shared/pickupLimit.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -21,6 +22,8 @@ var stdin_default = (async (req) => {
     }
     const lr = await api.asServiceRole.entities.LendingRequest.get(request_id).catch(() => null);
     if (!lr) return Response.json({ error: "Request not found." }, { status: 404 });
+    const late = action === "handover" && expiredPickup(lr);
+    if (late) lr.status = "approved";
     const books = await api.asServiceRole.entities.Book.filter({ id: lr.book_id });
     const book = books[0];
     if (!book) return Response.json({ error: "Book not found" }, { status: 404 });
@@ -171,6 +174,7 @@ var stdin_default = (async (req) => {
       return Response.json({ error: "This book is already checked out." }, { status: 409 });
     }
     const found = depositsEnabled() ? await depositForRequest(api.asServiceRole.entities, request_id) : null;
+    if (late && found?.status === "cancelled" && found.stripe_payment_method_id) found.status = "saved";
     const deposit = found && found.status !== "cancelled" ? found : null;
     if (deposit && deposit.status !== "saved") {
       return Response.json({ error: `${borrowerName} hasn't saved a card for the deposit yet.` }, { status: 409 });

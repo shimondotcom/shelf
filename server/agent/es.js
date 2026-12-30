@@ -733,4 +733,10 @@ export const ES = {
   "✓ Readers near you can now see your books and ask for them. They see your initials and {area}. Text \"stop sharing nearby\" to end it.": "✓ Los lectores cercanos ya pueden ver tus libros y pedirlos. Ven tus iniciales y {area}. Escribe \"dejar de compartir cerca\" para terminar.",
   "✓ Readers near you no longer see your books. Friends and your groups still do.": "✓ Los lectores cercanos ya no ven tus libros. Tus amigos y tus grupos sí.",
   "No problem! If you change your mind, text \"share nearby\".": "¡Sin problema! Si cambias de idea, escribe \"compartir cerca\".",
+  "No problem. {title} stays reserved for you until {day}. Tell me when you have it.": "No hay problema. {title} sigue reservado para ti hasta el {day}. Avísame cuando lo tengas.",
+  "Shall I tell {name} that the request for {title} will be cancelled tomorrow if I don't hear back?": "¿Le digo a {name} que la solicitud de {title} se cancelará mañana si no tengo respuesta?",
+  "I've already told {name} that the request for {title} will be cancelled without an answer. You'll hear from me when it is.": "Ya le dije a {name} que la solicitud de {title} se cancelará si no responde. Te aviso cuando pase.",
+  "I'll take care of that. If {name} hasn't picked up {title} or answered by {day}, I'll cancel the request and tell you both.": "Yo me encargo. Si {name} no ha recogido {title} ni ha respondido para el {day}, cancelo la solicitud y les aviso a ambos.",
+  "✓ I told {name}. If I don't hear back, I'll cancel the request and tell you both.": "✓ Se lo dije a {name}. Si no tengo respuesta, cancelo la solicitud y les aviso a ambos.",
+  "Sorry, I missed that.": "Perdona, eso se me pasó.",
 };

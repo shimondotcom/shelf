@@ -423,4 +423,12 @@ export const messages = {
   "{groupName} is open": "הקבוצה {groupName} נפתחה",
   "You can all borrow each other's books now.": "עכשיו כולם יכולים לשאול ספרים אחד מהשני.",
   "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} חברים הצטרפו ל{groupName}. עכשיו כולם יכולים לשאול ספרים אחד מהשני.",
+  "Do you still want \"{title}\"?": "עדיין רוצים את \"{title}\"?",
+  "{title} from {name} is ready for you, and you haven't picked it up yet. If we don't hear from you by tomorrow, your request will be cancelled.": "הספר {title} מ{name} מוכן ועוד לא אספתם אותו. אם לא נשמע מכם עד מחר, הבקשה שלכם תבוטל.",
+  "Still want it? Say so on your Lending page, and it stays reserved for you for three more days.": "עדיין רוצים אותו? כתבו את זה בעמוד \"בהשאלה\", והוא יישמר לכם עוד שלושה ימים.",
+  "Your request for \"{title}\" was cancelled": "הבקשה שלכם לספר \"{title}\" בוטלה",
+  "{title} from {name} waited {days} days to be picked up and we didn't hear from you, so we cancelled your request.": "הספר {title} מ{name} חיכה לאיסוף {days} ימים ולא שמענו מכם, אז ביטלנו את הבקשה.",
+  "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "עדיין רוצים לקרוא אותו? חפשו אותו בעמוד הספרים ובקשו שוב. אם הוא כבר אצלכם, ספרו לבעלי הספר.",
+  "{name} didn't pick up \"{title}\"": "הספר \"{title}\" לא נאסף על ידי {name}",
+  "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "הספר {title} חיכה {days} ימים ל{name}, אז ביטלנו את הבקשה. אפשר להכניס את הספר בחזרה, ואחרים יכולים שוב לשאול אותו.",
 };

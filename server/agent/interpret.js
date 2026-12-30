@@ -107,6 +107,7 @@ const INTENTS = {
   ask_time: 'they want to keep a book they borrowed for longer',
   remind: 'they want Dewey to remind or chase someone who has a book of theirs, or who still has to come and pick one up, or complain that it was never returned',
   handover: 'they want to arrange how a book gets from its owner to the person borrowing it, before it has changed hands: meet, leave it somewhere, let someone come and pick it up, pass on an address, a door code or a time, or help coordinating with the other person; or, as the borrower, where or how to get the book (see how and details). Also "it is here", "this is where it is" or "for them to pick up" when the conversation just before was about people waiting for a book of theirs. Not this: the book was already given, which is "lend"',
+  cancel_pickup: 'someone they said yes to has not come to pick up a book of theirs, and they want that person\'s request cancelled, now or if they still do not come or answer, or want them told that it will be ("if he doesn\'t pick it up, tell him we\'ll cancel the request in a day", "cancel Dana\'s request, the book has been outside for days"). Not this: only a reminder to come, which is "remind"',
   approve: 'they say yes to someone who asked to borrow a book of theirs, or to keep one longer',
   decline: 'they say no to someone who asked to borrow a book of theirs, or to keep one longer',
   cancel_request: 'they no longer want a book they had asked to borrow and do not have yet, or want to cancel or take back a borrow request they sent ("cancel my request for Dune", "tell Dana I don\'t need the book anymore"). Not this: giving back a book they have, which is "gave_back", or saying no to someone who asked for a book of theirs, which is "decline"',
@@ -169,7 +170,7 @@ const CLASSIFY_SCHEMA = {
   required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'place', 'since', 'to', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'only_friends', 'request', 'books', 'which', 'how', 'details', 'written_in', 'language'],
 };
 
-export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [], quote = null, checkin = false, added = 0 } = {}) {
+export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [], quote = null, checkin = false, added = 0, wrong = '' } = {}) {
   const prompt = `A message sent to Dewey, a librarian bot that helps friends lend each other books:
 """${message}"""
 ${asked && `
@@ -182,6 +183,8 @@ Dewey recently added ${added === 1 ? 'a book' : `${added} books`} of theirs to t
 The conversation just before it (his answers in brackets are only described):
 ${transcript(talk, 'Dewey')}
 A follow-up to that ("and tomorrow?", "what else did she write?") is "chat". If they now want one of the books in it from friends, or to add it or be told about it, that is the matching action, and title is that book.
+` : ''}${wrong ? `
+Dewey took it for "${wrong}" and answered that way, and they told him he missed what they said. Read all of it again and choose what it really asks for.
 ` : ''}${quote ? `
 They sent it as a reply to ${quote.a ? `Dewey's message "${quote.a}", which answered` : 'this earlier message of theirs, or his answer to it:'} "${quote.q}"
 ` : ''}

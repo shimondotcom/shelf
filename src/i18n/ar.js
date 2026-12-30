@@ -1504,6 +1504,9 @@ export const messages = {
   "To lend to readers near you yourself, turn it on next to the map or on your Profile page. They see your initials and a circle around your whole neighborhood or town, never your name or address.": "لتعير أنت أيضًا القراء القريبين منك، فعّل ذلك بجانب الخريطة أو في صفحة ملفك الشخصي. يرون الأحرف الأولى من اسمك ودائرة حول حيّك أو بلدتك كلها، ولا يرون اسمك أو عنوانك أبدًا.",
   "Readers near you see your books only if you turn that on.": "لا يرى القراء القريبون منك كتبك إلا إذا فعّلت ذلك.",
   "You can also turn on lending to readers near you. With them a deposit is the usual way, and you can leave it out.": "يمكنك أيضًا تفعيل الإعارة للقراء القريبين منك. معهم يكون التأمين هو المعتاد، ويمكنك الاستغناء عنه.",
+  "It's reserved for you until {day}. After that the request is cancelled, unless you say you still want it.": "الكتاب محجوز لك حتى {day}. بعد ذلك يُلغى الطلب، إلا إذا قلت إنك ما زلت تريده.",
+  "Reserved for {name} until {day}. If they don't pick it up or answer, we cancel the request and tell you both.": "محجوز لـ {name} حتى {day}. إذا لم يُستلم الكتاب ولم يصل رد، نلغي الطلب ونخبركما.",
+  "I still want it": "ما زلت أريده",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1711,4 +1714,8 @@ export const serverMessages = {
   "Your group is open": "مجموعتك مفتوحة الآن",
   "{count} friends joined {group}. You can all borrow each other's books now.": "انضم {count} أصدقاء إلى {group}. يمكنكم الآن جميعًا استعارة كتب بعضكم.",
   "This group isn't open yet. You can borrow here once enough friends have joined.": "هذه المجموعة لم تُفتح بعد. يمكنك الاستعارة هنا عندما ينضم عدد كافٍ من الأصدقاء.",
+  "Do you still want this book?": "هل ما زلت تريد هذا الكتاب؟",
+  "\"{title}\" from {name} is ready for you. If we don't hear from you by tomorrow, your request will be cancelled.": "كتاب \"{title}\" من {name} جاهز لك. إذا لم نسمع منك حتى الغد، فسيُلغى طلبك.",
+  "Your request for \"{title}\" was cancelled, because it wasn't picked up for {days} days. You can ask for it again any time.": "أُلغي طلبك لكتاب \"{title}\" لأنه لم يُستلم لمدة {days} أيام. يمكنك طلبه مجددًا في أي وقت.",
+  "{name} didn't pick up \"{title}\" for {days} days, so their request was cancelled. You can take the book back in, and others can borrow it again.": "لم يستلم {name} كتاب \"{title}\" لمدة {days} أيام، فأُلغي الطلب. يمكنك إعادة الكتاب إلى الداخل، ويمكن لآخرين استعارته من جديد.",
 };

@@ -390,7 +390,15 @@ const messages = {
   "Add 5 of your books, so they're ready.": "Agrega 5 de tus libros, para que est\xE9n listos.",
   "{groupName} is open": "{groupName} est\xE1 abierto",
   "You can all borrow each other's books now.": "Ahora todos pueden prestarse libros.",
-  "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} amigos se unieron a {groupName}. Ahora todos pueden prestarse libros."
+  "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} amigos se unieron a {groupName}. Ahora todos pueden prestarse libros.",
+  'Do you still want "{title}"?': '\xBFTodav\xEDa quieres "{title}"?',
+  "{title} from {name} is ready for you, and you haven't picked it up yet. If we don't hear from you by tomorrow, your request will be cancelled.": "{title} de {name} est\xE1 listo para ti y a\xFAn no lo has recogido. Si no sabemos nada de ti para ma\xF1ana, se cancelar\xE1 tu solicitud.",
+  "Still want it? Say so on your Lending page, and it stays reserved for you for three more days.": "\xBFTodav\xEDa lo quieres? Dilo en tu p\xE1gina de Pr\xE9stamos y seguir\xE1 reservado para ti tres d\xEDas m\xE1s.",
+  'Your request for "{title}" was cancelled': 'Se cancel\xF3 tu solicitud de "{title}"',
+  "{title} from {name} waited {days} days to be picked up and we didn't hear from you, so we cancelled your request.": "{title} de {name} esper\xF3 {days} d\xEDas a que lo recogieras y no supimos nada de ti, as\xED que cancelamos tu solicitud.",
+  "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "\xBFTodav\xEDa quieres leerlo? B\xFAscalo en Explorar y vuelve a pedirlo. Si ya lo tienes, d\xEDselo a su due\xF1o o due\xF1a.",
+  '{name} didn\'t pick up "{title}"': '{name} no recogi\xF3 "{title}"',
+  "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} esper\xF3 a {name} {days} d\xEDas, as\xED que cancelamos su solicitud. Puedes volver a guardar el libro, y otras personas pueden pedirlo prestado de nuevo."
 };
 export {
   messages

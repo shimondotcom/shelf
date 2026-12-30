@@ -733,4 +733,10 @@ export const ZH = {
   "✓ Readers near you can now see your books and ask for them. They see your initials and {area}. Text \"stop sharing nearby\" to end it.": "✓ 附近的读者现在可以看到你的书并提出借阅。他们会看到你的姓名首字母和 {area}。发送“停止附近分享”即可关闭。",
   "✓ Readers near you no longer see your books. Friends and your groups still do.": "✓ 附近的读者不再能看到你的书。你的好友和群组仍然可以。",
   "No problem! If you change your mind, text \"share nearby\".": "没关系！如果改变主意，发送“附近分享”。",
+  "No problem. {title} stays reserved for you until {day}. Tell me when you have it.": "没关系。《{title}》为你保留到{day}。拿到后告诉我。",
+  "Shall I tell {name} that the request for {title} will be cancelled tomorrow if I don't hear back?": "要我告诉 {name}，如果没有回复，对《{title}》的请求明天会取消吗？",
+  "I've already told {name} that the request for {title} will be cancelled without an answer. You'll hear from me when it is.": "我已经告诉 {name}，如果没有回复，对《{title}》的请求会取消。取消时我会告诉你。",
+  "I'll take care of that. If {name} hasn't picked up {title} or answered by {day}, I'll cancel the request and tell you both.": "交给我吧。如果到{day} {name} 还没有取走《{title}》也没有回复，我会取消请求并通知你们两位。",
+  "✓ I told {name}. If I don't hear back, I'll cancel the request and tell you both.": "✓ 我告诉 {name} 了。如果没有回复，我会取消请求并通知你们两位。",
+  "Sorry, I missed that.": "抱歉，我漏掉了。",
 };

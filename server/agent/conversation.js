@@ -56,7 +56,7 @@ import { rejoined } from './leaveGroup.js';
 import { distance } from './spines.js';
 import { answerShelf, changeAdded, handleShelfPhoto, shelfAfter, shelfAnswer, waitingShelf } from './shelfPhoto.js';
 import { answerRate, readRate } from './rate.js';
-import { answerHand, forgetPlace, gotBook, handButton, handleHandButton, isSpot, nothingToHandOver, readHand, remindPickup, saysAll, spotPhoto, startHandover, wantsSpot } from './handover.js';
+import { answerHand, cancelIfNotCollected, forgetPlace, gotBook, handButton, handleHandButton, isSpot, nothingToHandOver, readHand, remindPickup, saysAll, spotPhoto, startHandover, wantsSpot } from './handover.js';
 import { answerKnow, handleKnowButton, knowButton, readKnow } from './know.js';
 import { READING, OPENER, greetAgain, readReading, handleReading, readingPhoto, handleReadingPhoto } from './reading.js';
 import { SITE_GREETINGS } from '../../src/lib/dewey.js';
@@ -71,7 +71,7 @@ import { reaction, thanksReaction } from './react.js';
 import { warm } from './cheer.js';
 import { noBooks, saysNoBooks, sendHeld, waitingShare } from './shareFirst.js';
 import { LEND_ASK, askWhileWaiting, askingTitle, handleAdd, listTip, readTitle, stillAsking, saidListTip } from './addBook.js';
-import { askExpected, askTaste, changesSubject, complains, newSubject, noteExpected } from './feedback.js';
+import { askExpected, askTaste, changesSubject, complains, missedIt, newSubject, noteExpected } from './feedback.js';
 import { handleIdea } from './ideas.js';
 import { WEEKLY_LIST, missedLine } from './newBooks.js';
 import { handleChat } from './chat.js';
@@ -547,6 +547,8 @@ async function readReply(text, pending, dupes, deps) {
 }
 
 const HOUR = 3600000;
+// What isn't kept for "you missed what I said" (feedback.js).
+const UNHEARD = ['continue', 'complaint', 'new_subject', 'thanks', 'underage', 'adult', 'set_area', 'forget_area', 'forget_address', 'forget_chats'];
 // "No, delete", "undo" and "not the second one" right after books were added are about those books
 // (takeBack.js). For a day, "remove the one I just added" still is.
 export const justAdded = (books, deps) => (books.some((b) => b.id) ? { at: now(deps), books: books.filter((b) => b.id).map(({ id, title }) => ({ id, title })) } : null);
@@ -931,6 +933,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   } else if (handTap || handSaid) {
     const user = { ...who, lang: handSaid?.lang || spoke };
     const r = handTap ? await handleHandButton(user, handTap, deps, state) : await answerHand(user, handSaid, hand, deps, state);
+    const about = handTap?.id || (!hand.all && !hand.list && hand.id);
+    if (about) r.state.hand_last = { id: about, at: Date.now() }; // "remind him" is then about this one
     await deps.saveState(who, { ...r.state, lang: user.lang, updated_at: new Date().toISOString() });
     if (deps.record) await deps.record(user, { kind: r.kind, text: r.words, voice: !!audio });
     return { replies: r.replies };
@@ -1083,10 +1087,14 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // Returns true when it's something Dewey can do.
   let understood = false;
   const quoted = images.length ? null : await readQuote(quote, user, state, deps);
-  const understand = async (words, first = '') => { // first: what they really wrote, when words restates an earlier message
+  let took = null; // the intent he took it for
+  const understand = async (words, first = '', wrong = '') => { // first: what they really wrote, when words restates an earlier message
     const again = !!first;
     understood = true;
-    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : lendTitle && !again ? LEND_ASK : '', talkSoFar(state, deps.now?.().getTime()), again ? null : quoted, !!lastRead?.checkin, recent?.length || 0).catch((e) => { console.error('agent classify', e.message); return null; });
+    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : lendTitle && !again ? LEND_ASK : '', talkSoFar(state, deps.now?.().getTime()), again ? null : quoted, !!lastRead?.checkin, recent?.length || 0, wrong).catch((e) => { console.error('agent classify', e.message); return null; });
+    took = c?.intent || null;
+    // Kept for an hour, in case they say he missed it. Never an address or a place.
+    state.heard = c && !c.details && !c.place && !UNHEARD.includes(c.intent) ? { words: words.slice(0, 500), intent: c.intent, at: now(deps) } : null;
     // Said in a way age.js doesn't know.
     if (c?.intent === 'underage') {
       if (!known && LANGS.includes(c.written_in) && !detectLang(words)) lang = state.lang = user.lang = c.written_in;
@@ -1129,6 +1137,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (c?.intent === 'no_books') found.doing = () => noBooks(user, deps, state);
     else if (deps.doTask && c?.intent === 'remind' && deps.remindPickup) found.doing = async () => await remindPickup(user, { title: c.title || '', person: c.person || '' }, words, deps, state)
       || startTask(user, { kind: 'remind', title: c.title || '', person: c.person || '', until: '', days: 0 }, deps, state);
+    else if (deps.openHandovers && deps.doTask && c?.intent === 'cancel_pickup') found.doing = async () => await cancelIfNotCollected(user, { title: c.title || '', person: c.person || '' }, words, deps, state)
+      || startTask(user, { kind: 'decline', title: c.title || '', person: c.person || '' }, deps, state);
     else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0, ...(c.intent === 'remove' && recent && { recent, said: c.which?.length ? c.which.includes(0) ? { all: true } : { which: c.which } : since < HOUR && null }) }, deps, state);
     else if (deps.shelfSharing && SHARING.includes(c?.intent)) found.doing = () => startSharing(user, { kind: c.intent, person: c.person || '' }, deps, state);
     else if (deps.reading && READING.includes(c?.intent)) found.doing = () => handleReading(user, { ...c, kind: c.intent }, deps, state, lastRead);
@@ -1198,7 +1208,19 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     && !complaint && !WANTS_LINK.test(said) && !GREETING.test(said) && !HELP.test(said) && !menuChoice(said, payload) && (!known || /^never returned it$/.test(said)) && severalWords;
   // If the model fails or can't tell, the message means what it already looked like.
   const emoji = free && !command && !offerAnswer && !wanted && !state.pending?.length ? reaction(written) || (known && reaction(known.text)) : null;
-  if (unclearRemove && free) await understand(written);
+  const earlier = state.heard && now(deps) - state.heard.at < HOUR ? state.heard : null;
+  if (earlier && deps.classify && free && !command && !offerAnswer && !wanted && missedIt(written)) {
+    const again = await understand(earlier.words, written, earlier.intent) && took !== earlier.intent;
+    const inner = doing;
+    if (!again) { doing = () => askExpected(user, { ...state, reading: lastRead }); wanted = command = null; }
+    else if (inner) doing = async () => {
+      const r = await inner();
+      const [one, ...rest] = r.replies;
+      const sorry = (text) => `${say(lang, 'Sorry, I missed that.')}\n\n${text}`;
+      return { ...r, disliked: true, replies: [typeof one === 'string' ? sorry(one) : { ...one, text: sorry(one.text) }, ...rest] };
+    };
+    state.heard = null;
+  } else if (unclearRemove && free) await understand(written);
   else if (lendTitle && free && !command && !offerAnswer && !wanted) {
     if (!(deps.classify && await understand(written)) && lendBare) doing = () => handleAdd(user, [readTitle(written)], deps, state, { alone: true });
   } else if (looked && !doing) { if (!await understand(written)) wanted = looked; } else if (!emoji && (checkAbout || unread)) await understand(checkAbout ? written : said === 'never returned it' ? written : said);

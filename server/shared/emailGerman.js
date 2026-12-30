@@ -390,7 +390,15 @@ const messages = {
   "Add 5 of your books, so they're ready.": "F\xFCg 5 deiner B\xFCcher hinzu, damit sie bereit sind.",
   "{groupName} is open": "{groupName} ist offen",
   "You can all borrow each other's books now.": "Ihr k\xF6nnt jetzt alle B\xFCcher voneinander ausleihen.",
-  "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} Freunde sind {groupName} beigetreten. Ihr k\xF6nnt jetzt alle B\xFCcher voneinander ausleihen."
+  "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} Freunde sind {groupName} beigetreten. Ihr k\xF6nnt jetzt alle B\xFCcher voneinander ausleihen.",
+  'Do you still want "{title}"?': "M\xF6chtest du \u201E{title}\u201C noch?",
+  "{title} from {name} is ready for you, and you haven't picked it up yet. If we don't hear from you by tomorrow, your request will be cancelled.": "{title} von {name} liegt f\xFCr dich bereit, und du hast es noch nicht abgeholt. Wenn wir bis morgen nichts von dir h\xF6ren, wird deine Anfrage storniert.",
+  "Still want it? Say so on your Lending page, and it stays reserved for you for three more days.": "M\xF6chtest du es noch? Sag es unter \u201EAusleihen\u201C, dann bleibt es noch drei Tage f\xFCr dich reserviert.",
+  'Your request for "{title}" was cancelled': "Deine Anfrage f\xFCr \u201E{title}\u201C wurde storniert",
+  "{title} from {name} waited {days} days to be picked up and we didn't hear from you, so we cancelled your request.": "{title} von {name} lag {days} Tage zum Abholen bereit, und wir haben nichts von dir geh\xF6rt. Deshalb haben wir deine Anfrage storniert.",
+  "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "M\xF6chtest du es noch lesen? Such es unter \u201ESt\xF6bern\u201C und frag noch einmal danach. Wenn du es schon hast, sag der Person Bescheid, der es geh\xF6rt.",
+  '{name} didn\'t pick up "{title}"': "{name} hat \u201E{title}\u201C nicht abgeholt",
+  "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} lag {days} Tage f\xFCr {name} bereit, deshalb haben wir die Anfrage storniert. Du kannst das Buch wieder hereinholen, und andere k\xF6nnen es wieder ausleihen."
 };
 export {
   messages

@@ -405,4 +405,12 @@ export const messages = {
   "{groupName} is open": "{groupName} खुल गया",
   "You can all borrow each other's books now.": "अब आप सब एक-दूसरे की किताबें ले सकते हैं।",
   "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} दोस्त {groupName} में जुड़ गए। अब आप सब एक-दूसरे की किताबें ले सकते हैं।",
+  "Do you still want \"{title}\"?": "क्या आपको \"{title}\" अब भी चाहिए?",
+  "{title} from {name} is ready for you, and you haven't picked it up yet. If we don't hear from you by tomorrow, your request will be cancelled.": "{name} की {title} आपके लिए तैयार है और आपने अभी तक इसे नहीं लिया। अगर कल तक आपका जवाब नहीं आया, तो आपका अनुरोध रद्द हो जाएगा।",
+  "Still want it? Say so on your Lending page, and it stays reserved for you for three more days.": "अब भी चाहिए? अपने लेन-देन पेज पर बताएँ, और यह तीन दिन और आपके लिए सुरक्षित रहेगी।",
+  "Your request for \"{title}\" was cancelled": "\"{title}\" के लिए आपका अनुरोध रद्द हो गया",
+  "{title} from {name} waited {days} days to be picked up and we didn't hear from you, so we cancelled your request.": "{name} की {title} ने {days} दिनों तक आपका इंतज़ार किया और आपका कोई जवाब नहीं आया, इसलिए हमने आपका अनुरोध रद्द कर दिया।",
+  "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "अब भी पढ़ना चाहते हैं? इसे ब्राउज़ में ढूँढकर फिर से माँगें। अगर किताब आपके पास पहले से है, तो उसके मालिक को बताएँ।",
+  "{name} didn't pick up \"{title}\"": "{name} ने \"{title}\" नहीं ली",
+  "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} ने {days} दिनों तक {name} का इंतज़ार किया, इसलिए हमने अनुरोध रद्द कर दिया। आप किताब वापस अंदर रख सकते हैं, और दूसरे लोग इसे फिर से उधार ले सकते हैं।",
 };

@@ -50,7 +50,7 @@ const plan = (how, text = '', agreed = false) => ({ how, text, agreed, at: on(0)
 const firstDay = (r) => { for (let d = 0; d < 60; d++) { const role = checkDue(r, on(d)); if (role) return [d, role]; } return null; };
 
 test('who is asked first, and when', () => {
-  assert.deepEqual(firstDay(request({ handover: plan('pickup', 'by the door') })), [1, 'borrower']);
+  assert.equal(firstDay(request({ handover: plan('pickup', 'by the door') })), null); // pickupLimit.test.mjs
   assert.deepEqual(firstDay(request({ handover: plan('meet', 'Sunday at 6', true) })), [5, 'lender']); // Monday
   assert.deepEqual(firstDay(request({ handover: plan('meet', 'at the café', true) })), [3, 'lender']);
   assert.deepEqual(firstDay(request({ handover: plan('meet', 'Sunday at 6') })), [3, 'lender']); // never agreed
@@ -69,22 +69,22 @@ test('the day they meet, in every language', () => {
 });
 
 test('the other one is asked once, later, and then nobody', () => {
-  const asked = (checks) => request({ handover: plan('pickup'), handover_checks: checks });
+  const asked = (checks) => request({ handover_checks: checks });
   const at = (d) => on(d).toISOString();
-  assert.deepEqual(firstDay(asked({ borrower: at(1) })), [4, 'lender']);
-  assert.deepEqual(firstDay(asked({ borrower: at(1), not_yet: at(2) })), [9, 'lender']);
+  assert.deepEqual(firstDay(asked({ lender: at(1) })), [4, 'borrower']);
+  assert.deepEqual(firstDay(asked({ lender: at(1), not_yet: at(2) })), [9, 'borrower']);
   assert.equal(firstDay(asked({ borrower: at(1), lender: at(4) })), null);
   assert.equal(checkDue(request({}), on(50)), null); // too long ago to start asking
 });
 
-const seed = ({ whatsapp = true, handover = plan('pickup', '5 Oak Street, code 1234') } = {}) => {
+const seed = ({ whatsapp = true, handover = null } = {}) => {
   emails = []; texts = [];
   for (const k of Object.keys(tables)) delete tables[k];
-  const ago = new Date(Date.now() - DAY).toISOString();
+  const ago = new Date(Date.now() - 3 * DAY).toISOString();
   Object.assign(tables, {
     users: [{ id: 'u1', email: 'lender@example.com', full_name: 'Shimon', extra: {} }, { id: 'u2', email: 'ethan@example.com', full_name: 'Ethan Levi', extra: {} }],
     books: [{ id: 'b1', title: 'Six Days', status: 'available', owner_email: 'lender@example.com', extra: {} }],
-    lending_requests: [{ id: 'r1', book_id: 'b1', book_title: 'Six Days', owner_email: 'lender@example.com', owner_name: 'Shimon', requester_email: 'ethan@example.com', requester_name: 'Ethan Levi', status: 'approved', created_date: ago, updated_date: ago, extra: { approved_at: ago, handover: { ...handover, at: ago } } }],
+    lending_requests: [{ id: 'r1', book_id: 'b1', book_title: 'Six Days', owner_email: 'lender@example.com', owner_name: 'Shimon', requester_email: 'ethan@example.com', requester_name: 'Ethan Levi', status: 'approved', created_date: ago, updated_date: ago, extra: { approved_at: ago, handover, handover_checks: { lender: new Date(Date.now() - 10 * DAY).toISOString() } } }],
     whatsapp_links: whatsapp ? [{ id: 'l2', phone: '+972500000002', user_id: 'u2' }] : [],
     whatsapp_contacts: whatsapp ? [{ id: 'c2', address: 'whatsapp:+972500000002', sender: 'whatsapp:+12165009420', user_email: 'ethan@example.com', last_inbound_at: new Date().toISOString() }] : [],
   });

@@ -405,4 +405,12 @@ export const messages = {
   "{groupName} is open": "مجموعة {groupName} مفتوحة الآن",
   "You can all borrow each other's books now.": "يمكنكم الآن جميعًا استعارة كتب بعضكم.",
   "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "انضم {goal} أصدقاء إلى {groupName}. يمكنكم الآن جميعًا استعارة كتب بعضكم.",
+  "Do you still want \"{title}\"?": "هل ما زلت تريد \"{title}\"؟",
+  "{title} from {name} is ready for you, and you haven't picked it up yet. If we don't hear from you by tomorrow, your request will be cancelled.": "{title} من {name} جاهز لك ولم تستلمه بعد. إذا لم نسمع منك حتى الغد، فسيُلغى طلبك.",
+  "Still want it? Say so on your Lending page, and it stays reserved for you for three more days.": "ما زلت تريده؟ قل ذلك في صفحة الإعارة، وسيبقى محجوزًا لك ثلاثة أيام أخرى.",
+  "Your request for \"{title}\" was cancelled": "أُلغي طلبك لكتاب \"{title}\"",
+  "{title} from {name} waited {days} days to be picked up and we didn't hear from you, so we cancelled your request.": "انتظر {title} من {name} الاستلام {days} أيام ولم نسمع منك، فألغينا طلبك.",
+  "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "ما زلت تريد قراءته؟ ابحث عنه في التصفح واطلبه مجددًا. وإذا كان عندك بالفعل، فأخبر صاحب الكتاب.",
+  "{name} didn't pick up \"{title}\"": "لم يستلم {name} كتاب \"{title}\"",
+  "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "انتظر {title} {name} لمدة {days} أيام، فألغينا الطلب. يمكنك إعادة الكتاب إلى الداخل، ويمكن لآخرين استعارته من جديد.",
 };

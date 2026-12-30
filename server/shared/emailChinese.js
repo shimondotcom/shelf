@@ -390,7 +390,15 @@ const messages = {
   "Add 5 of your books, so they're ready.": "\u6DFB\u52A0\u4F60\u7684 5 \u672C\u4E66\uFF0C\u505A\u597D\u51C6\u5907\u3002",
   "{groupName} is open": "{groupName} \u5F00\u542F\u4E86",
   "You can all borrow each other's books now.": "\u73B0\u5728\u5927\u5BB6\u53EF\u4EE5\u4E92\u76F8\u501F\u4E66\u4E86\u3002",
-  "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} \u4F4D\u670B\u53CB\u52A0\u5165\u4E86 {groupName}\u3002\u73B0\u5728\u5927\u5BB6\u53EF\u4EE5\u4E92\u76F8\u501F\u4E66\u4E86\u3002"
+  "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} \u4F4D\u670B\u53CB\u52A0\u5165\u4E86 {groupName}\u3002\u73B0\u5728\u5927\u5BB6\u53EF\u4EE5\u4E92\u76F8\u501F\u4E66\u4E86\u3002",
+  'Do you still want "{title}"?': "\u4F60\u8FD8\u60F3\u8981\u300A{title}\u300B\u5417\uFF1F",
+  "{title} from {name} is ready for you, and you haven't picked it up yet. If we don't hear from you by tomorrow, your request will be cancelled.": "{name} \u7684 {title} \u5DF2\u7ECF\u4E3A\u4F60\u51C6\u5907\u597D\u4E86\uFF0C\u4F60\u8FD8\u6CA1\u6709\u6765\u53D6\u3002\u5982\u679C\u660E\u5929\u4E4B\u524D\u6CA1\u6709\u4F60\u7684\u6D88\u606F\uFF0C\u4F60\u7684\u8BF7\u6C42\u5C06\u88AB\u53D6\u6D88\u3002",
+  "Still want it? Say so on your Lending page, and it stays reserved for you for three more days.": "\u8FD8\u60F3\u8981\u5417\uFF1F\u5728\u4F60\u7684\u201C\u501F\u9605\u201D\u9875\u9762\u544A\u8BC9\u6211\u4EEC\uFF0C\u5B83\u4F1A\u518D\u4E3A\u4F60\u4FDD\u7559\u4E09\u5929\u3002",
+  'Your request for "{title}" was cancelled': "\u4F60\u5BF9\u300A{title}\u300B\u7684\u8BF7\u6C42\u5DF2\u53D6\u6D88",
+  "{title} from {name} waited {days} days to be picked up and we didn't hear from you, so we cancelled your request.": "{name} \u7684 {title} \u7B49\u4E86\u4F60 {days} \u5929\uFF0C\u6211\u4EEC\u6CA1\u6709\u6536\u5230\u4F60\u7684\u6D88\u606F\uFF0C\u6240\u4EE5\u53D6\u6D88\u4E86\u4F60\u7684\u8BF7\u6C42\u3002",
+  "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "\u8FD8\u60F3\u8BFB\u5417\uFF1F\u5728\u201C\u6D4F\u89C8\u201D\u4E2D\u627E\u5230\u5B83\u5E76\u518D\u6B21\u8BF7\u6C42\u3002\u5982\u679C\u4E66\u5DF2\u7ECF\u5728\u4F60\u624B\u4E0A\uFF0C\u8BF7\u544A\u8BC9\u4E66\u4E3B\u3002",
+  '{name} didn\'t pick up "{title}"': "{name} \u6CA1\u6709\u6765\u53D6\u300A{title}\u300B",
+  "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} \u7B49\u4E86 {name} {days} \u5929\uFF0C\u6240\u4EE5\u6211\u4EEC\u53D6\u6D88\u4E86\u8BF7\u6C42\u3002\u4F60\u53EF\u4EE5\u628A\u4E66\u6536\u56DE\u53BB\uFF0C\u5176\u4ED6\u4EBA\u53C8\u53EF\u4EE5\u501F\u5B83\u4E86\u3002"
 };
 export {
   messages

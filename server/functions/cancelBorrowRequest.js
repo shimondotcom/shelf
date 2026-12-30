@@ -1,11 +1,11 @@
 // Generated from functions/cancelBorrowRequest.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { admin, createClientFromRequest } from "../client.js";
-import { depositForRequest, depositsEnabled } from "../shared/deposits.js";
+import { closeRequest } from "../shared/closeRequest.js";
 import { paragraph, strong } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { normEmail, personName } from "../shared/groups.js";
 import { roleIn, stillWaiting } from "../shared/handover.js";
-import { BUCKET, deletePhotos } from "../shared/handoverPhoto.js";
+import { BUCKET } from "../shared/handoverPhoto.js";
 import { household } from "../shared/household.js";
 import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 const APP_URL = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -22,12 +22,7 @@ var stdin_default = (async (req) => {
     if (!["pending", "approved"].includes(lr.status) || !stillWaiting(lr, loans)) {
       return Response.json({ error: "This request has already been handled." }, { status: 409 });
     }
-    await entities.LendingRequest.update(request_id, { status: "cancelled", handover: null });
-    await deletePhotos(admin.storage.from(BUCKET), [lr.handover?.photo]).catch((e) => console.error("cancel photo", e?.message));
-    if (depositsEnabled()) {
-      const deposit = await depositForRequest(entities, request_id);
-      if (deposit) await entities.Deposit.update(deposit.id, { status: "cancelled" });
-    }
+    await closeRequest(entities, admin.storage.from(BUCKET), lr);
     await tellLender(api, lr, user).catch((e) => console.error("cancelled request", e?.message));
     return Response.json({ status: "cancelled" });
   } catch (error) {

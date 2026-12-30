@@ -405,4 +405,12 @@ export const messages = {
   "{groupName} is open": "{groupName} 开启了",
   "You can all borrow each other's books now.": "现在大家可以互相借书了。",
   "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} 位朋友加入了 {groupName}。现在大家可以互相借书了。",
+  "Do you still want \"{title}\"?": "你还想要《{title}》吗？",
+  "{title} from {name} is ready for you, and you haven't picked it up yet. If we don't hear from you by tomorrow, your request will be cancelled.": "{name} 的 {title} 已经为你准备好了，你还没有来取。如果明天之前没有你的消息，你的请求将被取消。",
+  "Still want it? Say so on your Lending page, and it stays reserved for you for three more days.": "还想要吗？在你的“借阅”页面告诉我们，它会再为你保留三天。",
+  "Your request for \"{title}\" was cancelled": "你对《{title}》的请求已取消",
+  "{title} from {name} waited {days} days to be picked up and we didn't hear from you, so we cancelled your request.": "{name} 的 {title} 等了你 {days} 天，我们没有收到你的消息，所以取消了你的请求。",
+  "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "还想读吗？在“浏览”中找到它并再次请求。如果书已经在你手上，请告诉书主。",
+  "{name} didn't pick up \"{title}\"": "{name} 没有来取《{title}》",
+  "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} 等了 {name} {days} 天，所以我们取消了请求。你可以把书收回去，其他人又可以借它了。",
 };

@@ -733,4 +733,10 @@ export const HI = {
   "✓ Readers near you can now see your books and ask for them. They see your initials and {area}. Text \"stop sharing nearby\" to end it.": "✓ आसपास के पाठक अब आपकी किताबें देख और माँग सकते हैं। उन्हें आपके नाम के पहले अक्षर और {area} दिखता है। बंद करने के लिए \"आसपास साझा करना बंद करें\" लिखें।",
   "✓ Readers near you no longer see your books. Friends and your groups still do.": "✓ आसपास के पाठक अब आपकी किताबें नहीं देखते। दोस्त और आपके समूह अब भी देखते हैं।",
   "No problem! If you change your mind, text \"share nearby\".": "कोई बात नहीं! मन बदले तो \"आसपास साझा करें\" लिखें।",
+  "No problem. {title} stays reserved for you until {day}. Tell me when you have it.": "कोई बात नहीं। {title} {day} तक आपके लिए सुरक्षित रहेगी। जब आपके पास आ जाए तो मुझे बताएँ।",
+  "Shall I tell {name} that the request for {title} will be cancelled tomorrow if I don't hear back?": "क्या मैं {name} को बता दूँ कि जवाब न मिलने पर {title} का अनुरोध कल रद्द हो जाएगा?",
+  "I've already told {name} that the request for {title} will be cancelled without an answer. You'll hear from me when it is.": "मैंने {name} को पहले ही बता दिया है कि जवाब न मिलने पर {title} का अनुरोध रद्द हो जाएगा। ऐसा होने पर मैं आपको बता दूँगा।",
+  "I'll take care of that. If {name} hasn't picked up {title} or answered by {day}, I'll cancel the request and tell you both.": "मैं इसका ध्यान रखूँगा। अगर {day} तक {name} ने {title} नहीं ली और जवाब भी नहीं दिया, तो मैं अनुरोध रद्द करके आप दोनों को बता दूँगा।",
+  "✓ I told {name}. If I don't hear back, I'll cancel the request and tell you both.": "✓ मैंने {name} को बता दिया। अगर जवाब नहीं आया, तो मैं अनुरोध रद्द करके आप दोनों को बता दूँगा।",
+  "Sorry, I missed that.": "माफ़ कीजिए, वह मुझसे छूट गया।",
 };

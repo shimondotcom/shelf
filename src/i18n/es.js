@@ -1504,6 +1504,9 @@ export const messages = {
   "To lend to readers near you yourself, turn it on next to the map or on your Profile page. They see your initials and a circle around your whole neighborhood or town, never your name or address.": "Para prestar tú también a lectores cercanos, actívalo junto al mapa o en tu perfil. Ven tus iniciales y un círculo alrededor de todo tu barrio o ciudad, nunca tu nombre ni tu dirección.",
   "Readers near you see your books only if you turn that on.": "Los lectores cercanos ven tus libros solo si lo activas.",
   "You can also turn on lending to readers near you. With them a deposit is the usual way, and you can leave it out.": "También puedes activar los préstamos a lectores cercanos. Con ellos lo habitual es un depósito, y puedes omitirlo.",
+  "It's reserved for you until {day}. After that the request is cancelled, unless you say you still want it.": "Está reservado para ti hasta el {day}. Después se cancela la solicitud, salvo que digas que todavía lo quieres.",
+  "Reserved for {name} until {day}. If they don't pick it up or answer, we cancel the request and tell you both.": "Reservado para {name} hasta el {day}. Si no lo recoge ni responde, cancelamos la solicitud y les avisamos a ambos.",
+  "I still want it": "Todavía lo quiero",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1711,4 +1714,8 @@ export const serverMessages = {
   "Your group is open": "Tu grupo está abierto",
   "{count} friends joined {group}. You can all borrow each other's books now.": "{count} amigos se unieron a {group}. Ahora todos pueden prestarse libros.",
   "This group isn't open yet. You can borrow here once enough friends have joined.": "Este grupo todavía no está abierto. Podrás pedir libros aquí cuando se unan suficientes amigos.",
+  "Do you still want this book?": "¿Todavía quieres este libro?",
+  "\"{title}\" from {name} is ready for you. If we don't hear from you by tomorrow, your request will be cancelled.": "\"{title}\" de {name} está listo para ti. Si no sabemos nada de ti para mañana, se cancelará tu solicitud.",
+  "Your request for \"{title}\" was cancelled, because it wasn't picked up for {days} days. You can ask for it again any time.": "Se canceló tu solicitud de \"{title}\" porque nadie lo recogió en {days} días. Puedes volver a pedirlo cuando quieras.",
+  "{name} didn't pick up \"{title}\" for {days} days, so their request was cancelled. You can take the book back in, and others can borrow it again.": "{name} no recogió \"{title}\" en {days} días, así que se canceló su solicitud. Puedes volver a guardar el libro, y otras personas pueden pedirlo prestado de nuevo.",
 };

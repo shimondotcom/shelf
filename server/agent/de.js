@@ -733,4 +733,10 @@ export const DE = {
   "✓ Readers near you can now see your books and ask for them. They see your initials and {area}. Text \"stop sharing nearby\" to end it.": "✓ Leser in deiner Nähe können deine Bücher jetzt sehen und danach fragen. Sie sehen deine Initialen und {area}. Schreib „nicht mehr in der Nähe teilen“, um es zu beenden.",
   "✓ Readers near you no longer see your books. Friends and your groups still do.": "✓ Leser in deiner Nähe sehen deine Bücher nicht mehr. Freunde und deine Gruppen schon.",
   "No problem! If you change your mind, text \"share nearby\".": "Kein Problem! Wenn du es dir anders überlegst, schreib „in der Nähe teilen“.",
+  "No problem. {title} stays reserved for you until {day}. Tell me when you have it.": "Kein Problem. {title} bleibt bis {day} für dich reserviert. Sag mir Bescheid, wenn du es hast.",
+  "Shall I tell {name} that the request for {title} will be cancelled tomorrow if I don't hear back?": "Soll ich {name} sagen, dass die Anfrage für {title} morgen storniert wird, wenn ich nichts höre?",
+  "I've already told {name} that the request for {title} will be cancelled without an answer. You'll hear from me when it is.": "Ich habe {name} schon gesagt, dass die Anfrage für {title} ohne Antwort storniert wird. Ich melde mich, wenn es so weit ist.",
+  "I'll take care of that. If {name} hasn't picked up {title} or answered by {day}, I'll cancel the request and tell you both.": "Ich kümmere mich darum. Wenn {name} {title} bis {day} nicht abgeholt und nicht geantwortet hat, storniere ich die Anfrage und sage euch beiden Bescheid.",
+  "✓ I told {name}. If I don't hear back, I'll cancel the request and tell you both.": "✓ Ich habe es {name} gesagt. Wenn ich nichts höre, storniere ich die Anfrage und sage euch beiden Bescheid.",
+  "Sorry, I missed that.": "Entschuldige, das habe ich übersehen.",
 };

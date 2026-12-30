@@ -195,7 +195,7 @@ export const shelfDeps = {
   readFix: (text, fix) => interpretFix(text, fix, { llm: invokeLLM }),
   interpret: (text, pending, dupes) => interpretReply(text, pending, dupes),
   readShelf: (text, books, added) => interpretShelf(text, books, { added }),
-  classify: (text, asked, talk, quote, checkin, added) => classifyMessage(text, { asked, talk, quote, checkin, added }),
+  classify: (text, asked, talk, quote, checkin, added, wrong) => classifyMessage(text, { asked, talk, quote, checkin, added, wrong }),
   converse: (text, about) => converse(text, about),
   explain: (text, lang) => explain(text, lang),
   // "No more weekly list of new books" (newBooks.js).

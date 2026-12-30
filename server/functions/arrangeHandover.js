@@ -8,6 +8,8 @@ import { normEmail, personName } from "../shared/groups.js";
 import { MOST_PLANS, planText, remindedToday, roleIn } from "../shared/handover.js";
 import { BUCKET, deletePhotos, newPhotoPath, ownDraft, photoLink, savePhoto } from "../shared/handoverPhoto.js";
 import { expectAnswer } from "../shared/handoverChecks.js";
+import { keptUntil, mayWarn, wasWarned } from "../shared/pickupLimit.js";
+import { warnBorrower } from "../shared/pickupNotices.js";
 import { keepReminder, onShabbat } from "../shared/shabbat.js";
 import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 const APP_URL = Deno.env.get("APP_URL") || "https://shelf.is";
@@ -21,21 +23,30 @@ var stdin_default = (async (req) => {
       await api.asServiceRole.entities.User.update(user.id, { pickup_place: null });
       return Response.json({ pickup_place: null });
     }
-    if (!request_id || !["pickup", "meet", "agree", "photo", "remind", "courier", "view", "not_yet"].includes(action)) return Response.json({ error: "Something went wrong. Please try again." }, { status: 400 });
+    if (!request_id || !["pickup", "meet", "agree", "photo", "remind", "courier", "warn", "view", "not_yet"].includes(action)) return Response.json({ error: "Something went wrong. Please try again." }, { status: 400 });
     const { LendingRequest, Notification } = api.asServiceRole.entities;
     const lr = await LendingRequest.get(request_id).catch(() => null);
     const role = lr && roleIn(lr, user.email);
-    if (!role || ["pickup", "photo", "remind"].includes(action) && role !== "lender") return Response.json({ error: "Request not found." }, { status: 404 });
+    if (!role || ["pickup", "photo", "remind", "warn"].includes(action) && role !== "lender") return Response.json({ error: "Request not found." }, { status: 404 });
     if (lr.status !== "approved") return Response.json({ error: "This request has already been handled." }, { status: 409 });
     if (action === "not_yet") {
-      await LendingRequest.update(request_id, { handover_checks: { ...lr.handover_checks, not_yet: (/* @__PURE__ */ new Date()).toISOString() } });
-      return Response.json({ handover: lr.handover || null });
+      const at = (/* @__PURE__ */ new Date()).toISOString();
+      const handover_checks = { ...lr.handover_checks, not_yet: at, ...role === "borrower" && lr.handover?.how === "pickup" && { still: at } };
+      await LendingRequest.update(request_id, { handover_checks });
+      return Response.json({ handover: lr.handover || null, handover_checks, until: keptUntil({ ...lr, handover_checks }) });
     }
     const photos = admin.storage.from(BUCKET);
     if (action === "view") return Response.json({ photo_url: await photoLink(photos, lr.handover?.photo) });
     const before = lr.handover || null;
     const lender = lr.owner_name || "The owner";
     const borrower = personName(lr.requester_name, lr.requester_email);
+    if (action === "warn") {
+      const until = keptUntil(lr);
+      if (wasWarned(lr)) return Response.json({ sent: "already", until });
+      if (!mayWarn(lr)) return Response.json({ sent: "early", until });
+      if (await onShabbat(api.asServiceRole.entities, lr.requester_email)) return Response.json({ sent: "later", until });
+      return Response.json({ sent: await warnBorrower(api, lr), until });
+    }
     if (action === "remind") return Response.json(await remind(api, lr, { lender, user, courier: courier === true }));
     if (action === "courier") {
       if (role !== "borrower") return Response.json({ error: "Request not found." }, { status: 404 });

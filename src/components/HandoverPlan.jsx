@@ -4,9 +4,10 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import { t, tServer } from "@/i18n";
+import { locale, t, tServer } from "@/i18n";
 import { useAuth } from "@/lib/AuthContext";
 import { photoToSend } from "@/lib/squarePhoto";
+import { keptUntil } from "../../functions/shared/pickupLimit.ts";
 
 // How an approved book gets from its owner to the person borrowing it: left somewhere to be
 // picked up, or a time and place to meet. Both sides see it; Dewey does the same on WhatsApp.
@@ -23,6 +24,7 @@ export default function HandoverPlan({ request, role, name, friend = false, stra
   const [remember, setRemember] = useState(true); // the pickup place, for their next book
   const [photo, setPhoto] = useState(null); // of where the book is: "keep" the one that's there, or base64
   const [reminded, setReminded] = useState(null);
+  const [checks, setChecks] = useState(null); // after "I still want it"
   const [busy, setBusy] = useState(false);
   const { user, updateUser } = useAuth();
 
@@ -47,6 +49,10 @@ export default function HandoverPlan({ request, role, name, friend = false, stra
     setReminded(data.sent === "later" ? t("Shelf doesn't send reminders on Shabbat or Jewish holidays, so {name} gets it afterwards.", { name })
       : data.sent === "already" ? t("{name} already got a reminder today.", { name })
         : data.sent ? t("✓ Reminder sent to {name}", { name }) : t("We can't reach {name} right now, so it's best to ask them yourself.", { name }));
+  });
+  const stillWant = () => run(async () => {
+    const { data } = await api.functions.invoke("arrangeHandover", { request_id: request.id, action: "not_yet" });
+    setChecks(data.handover_checks);
   });
   const choosePhoto = async (e) => {
     const file = e.target.files?.[0];
@@ -122,6 +128,9 @@ export default function HandoverPlan({ request, role, name, friend = false, stra
   const leftForMe = role === "borrower" && plan?.how === "pickup";
   // After meeting, or when Dewey asked whether they have it (handoverChecks.ts).
   const mayHaveIt = leftForMe || (role === "borrower" && (plan?.agreed || !!request.handover_checks?.borrower));
+  // A book left for pickup is kept for them only so long (functions/shared/pickupLimit.ts).
+  const until = keptUntil({ ...request, handover_checks: checks || request.handover_checks });
+  const day = until?.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
   const canAgree = plan?.how === "meet" && !mine && !plan.agreed;
 
   return (
@@ -129,11 +138,20 @@ export default function HandoverPlan({ request, role, name, friend = false, stra
       <p className="text-sm font-medium">{heading}</p>
       {plan && <p dir="auto" className="text-sm whitespace-pre-line break-words">{plan.text}</p>}
       {plan?.photo && <SpotPhoto request={request} />}
+      {until && (
+        <p className="text-xs text-muted-foreground">
+          {role === "borrower" ? t("It's reserved for you until {day}. After that the request is cancelled, unless you say you still want it.", { day })
+            : t("Reserved for {name} until {day}. If they don't pick it up or answer, we cancel the request and tell you both.", { name, day })}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {mayHaveIt && (
           <Button size="sm" onClick={pickedUp} disabled={busy} className="gap-1">
             {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />} {leftForMe ? t("I picked it up") : t("I have the book")}
           </Button>
+        )}
+        {leftForMe && until && !checks && (
+          <Button size="sm" variant="outline" onClick={stillWant} disabled={busy}>{t("I still want it")}</Button>
         )}
         {canAgree && (
           <Button size="sm" onClick={() => arrange("agree")} disabled={busy} className="gap-1">
