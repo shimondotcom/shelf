@@ -138,7 +138,7 @@ function Shelves({ circle, previous, next, onGo, onClose }) {
   const [details, setDetails] = useState(null);
   const [borrowing, setBorrowing] = useState(null);
   const [query, setQuery] = useState("");
-  const [part, setPart] = useState(circle.part || null); // only the friends, or one group
+  const [part, setPart] = useState(null); // only the friends, or one group
 
   const load = () => {
     if (circle.list) { setBooks(circle.list); return; }
