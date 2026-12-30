@@ -190,11 +190,15 @@ export default function BookcaseMap({ shown, picked, me, go, adding, homes, cove
           language: lang === "zh" ? "zh-Hans" : lang,
           ...(picked ? { center: [picked.lng, picked.lat], zoom: 15 } : { bounds: opening(shown), fitBoundsOptions: { padding: inside(latest.current.cover, 32) } }),
           maxZoom: 18,
+          attributionControl: false,
           dragRotate: false,
           pitchWithRotate: false,
         });
         created.touchZoomRotate.disableRotation();
         created.addControl(new mapboxgl.NavigationControl({ showCompass: false }));
+        // Mapbox and OpenStreetMap require their credits and logo on the map, so they're only small and faint
+        // (index.css; Shimon, 30 December 2026, wanted them gone).
+        created.addControl(new mapboxgl.AttributionControl({ compact: true }));
         // A token that isn't accepted: the list still works.
         created.on("error", ({ error }) => {
           console.error("Map error", error);
