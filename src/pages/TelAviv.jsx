@@ -1,11 +1,12 @@
 // /tlv: what the QR code on the posters around Tel Aviv opens, so this address can never change.
-// Whoever scans it has never heard of Shelf: what it is, one button, and the two things people
+// Whoever scans it has never heard of Shelf: what it is, one button, the video (Shimon), and the two things people
 // worry about when they lend a book. Promise only what Shelf does.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "@/api/client";
 import { LogoMark } from "@/components/brand/Logo";
 import LanguageToggle from "@/components/LanguageToggle";
+import ShelfVideo from "@/components/landing/ShelfVideo";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 
@@ -38,7 +39,8 @@ export default function TelAviv() {
           <Link to={JOIN}>{t("Ask to join")}</Link>
         </Button>
         <p className="mt-2.5 text-center text-sm text-muted-foreground">{t("An admin says yes or no to each person.")}</p>
-        <dl className="mt-8 space-y-5 border-t border-border pt-6">
+        <div className="mt-8 pb-5"><ShelfVideo /></div>
+        <dl className="mt-6 space-y-5 border-t border-border pt-6">
           <Answer q={t("Who gets my books?")}>{t("You choose which books to share, and say yes or no to each request.")}</Answer>
           <Answer q={t("What if a book doesn't come back?")}>
             {t("We remind the borrower.")}{deposits && <> {t("You can also ask someone who isn't your friend on Shelf for a deposit. If the book never comes back, it goes toward a new copy for you.")}</>}
