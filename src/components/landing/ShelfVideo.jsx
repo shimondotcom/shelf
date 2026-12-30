@@ -28,7 +28,7 @@ const LINES = [
   [32.0, 35.5, t("Send him a photo, and your books are on your shelf.")],
   [36.6, 37.85, t("Want something to read?")],
   [37.9, 43.3, t("Dewey finds the friend who has it, and asks them for you.")],
-  [43.5, 44.6, t("It's free.")],
+  [43.4, 44.9, t("It's free with friends.")],
   [45.2, 49.2, t("When a book is due, Dewey sends the reminder, so you don't have to.")],
   [49.5, 52.7, t("And your book comes home.")],
   [54.2, 57.6, t("Shelf. Your friends' books, one tap away.")],

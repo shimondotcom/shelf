@@ -1304,7 +1304,7 @@ export const messages = {
   "Send him a photo, and your books are on your shelf.": "发一张照片给他，你的书就上架了。",
   "Want something to read?": "想找本书看？",
   "Dewey finds the friend who has it, and asks them for you.": "Dewey 会找到有这本书的朋友，并替你向对方借。",
-  "It's free.": "完全免费。",
+  "It's free with friends.": "朋友之间，完全免费。",
   "When a book is due, Dewey sends the reminder, so you don't have to.": "书到期时，由 Dewey 发送提醒，不用你开口。",
   "And your book comes home.": "你的书就回家了。",
   "Shelf. Your friends' books, one tap away.": "Shelf。朋友的书，一点即得。",
