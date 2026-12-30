@@ -15,10 +15,10 @@ export default function GuestLoanStatus({ loan }) {
 
   return (
     <div className="flex flex-wrap items-center gap-1 mt-1">
-      <span className={`${CHIP} bg-amber-100 text-amber-900`}>
+      {!loan.claimed_at && <span className={`${CHIP} bg-amber-100 text-amber-900`}>
         <UserPlus className="w-3 h-3" />
         {t("Guest")}
-      </span>
+      </span>}
       <span className={`${CHIP} ${handedOver ? "bg-green-100 text-green-800" : "bg-muted text-muted-foreground"}`}>
         <BookOpen className="w-3 h-3" />
         {handedOver ? t("Handed over") : t("Not handed over")}

@@ -68,6 +68,16 @@ test('lending asks for the book and the person when they are missing', async () 
   assert.deepEqual(c.done, [['lend', 'b4', 'tal@example.com', '2027-01-31']]);
 });
 
+test('lending to a phone number, with the message to send them', async () => {
+  const c = chat({ result: { invite: { message: 'Tap this', phone: '+972541234567' } } });
+  await c.say('I lent out Sapiens', { intent: 'lend', title: 'Sapiens' });
+  assert.match(await c.say('Tal 054-123-4567'), /^Mark Sapiens as lent to Tal, due back January 31\? You'll get a message to send them/);
+  assert.match(await c.say('yes'), /^✓ Sapiens is marked as lent to Tal[^\n]*\n\nNow send them this message\./);
+  assert.equal(c.done.length, 1);
+  await c.say('I lent out Homo Deus', { intent: 'lend', title: 'Homo Deus' });
+  assert.match(await c.say('0541234567'), /lent to \+972541234567,/);
+});
+
 const FRIENDS = [
   { id: 'c1', name: 'Dana Levi', friend: true, joined: true, address: 'dl@example.com' },
   { id: 'c2', name: '', friend: true, joined: false, address: 'myron.s@example.com' },

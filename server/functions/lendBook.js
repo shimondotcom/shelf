@@ -1,14 +1,27 @@
 // Generated from functions/lendBook.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { personName, publicEmail } from "../shared/groups.js";
+import { normEmail, personName, publicEmail } from "../shared/groups.js";
 import { lendAs, runsBook } from "../shared/household.js";
 import { requestFriend } from "../shared/friends.js";
+import { fullNumber, loanInvite, newGuestEmail, newLoanCode } from "../shared/loanLinks.js";
+import { userLang } from "../shared/emailLanguage.js";
+import { deweyEnabled } from "../shared/whatsapp.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    const { book_id, borrower_name, borrower_email, due_date } = await req.json();
+    const { book_id, borrower_name, borrower_phone, due_date, ...body } = await req.json();
+    const byPhone = !body.borrower_email && !!borrower_phone;
+    let phone = null;
+    if (byPhone) {
+      if (!deweyEnabled()) return Response.json({ error: "WhatsApp is not available for this account." }, { status: 400 });
+      const mine = (await api.asServiceRole.entities.WhatsappLink.filter({ user_id: user.id })).map((l) => l.phone);
+      phone = fullNumber(borrower_phone, mine[0] || user.phone_number);
+      if (!phone) return Response.json({ error: "That number doesn't look right. Start it with + and the country code." }, { status: 400 });
+      if (mine.includes(phone)) return Response.json({ error: "That's your own number." }, { status: 400 });
+    }
+    const borrower_email = byPhone ? newGuestEmail() : body.borrower_email;
     if (!book_id || !borrower_email) {
       return Response.json({ error: "Missing required fields: book_id and borrower_email" }, { status: 400 });
     }
@@ -33,8 +46,9 @@ var stdin_default = (async (req) => {
     }
     const borrowerTrimmed = borrower_email.trim();
     const borrowerLower = borrowerTrimmed.toLowerCase();
-    let isGuestLoan = false;
-    try {
+    let isGuestLoan = byPhone;
+    let invite = null;
+    if (!byPhone) try {
       const [exactMatch, lowerMatch] = await Promise.all([
         api.asServiceRole.entities.User.filter({ email: borrowerTrimmed }),
         borrowerTrimmed !== borrowerLower ? api.asServiceRole.entities.User.filter({ email: borrowerLower }) : Promise.resolve([])
@@ -45,6 +59,7 @@ var stdin_default = (async (req) => {
     }
     const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
     const borrowerName = personName(borrower_name, borrower_email);
+    if (!ownerName && normEmail(ownerEmail) === normEmail(user.email)) ownerName = user.full_name;
     const loan = await lendAs(api.asServiceRole.entities, user, book, { email: ownerEmail, name: ownerName });
     [ownerEmail, ownerName] = [loan.email, loan.name];
     const updated = await api.asServiceRole.entities.Book.update(book_id, {
@@ -71,7 +86,7 @@ var stdin_default = (async (req) => {
     }
     const dueText = due_date ? ` Due ${new Date(due_date).toLocaleDateString()}.` : "";
     const notifications = [
-      {
+      !byPhone && {
         recipient_email: borrower_email,
         type: "book_borrowed",
         title: "You borrowed a book",
@@ -80,7 +95,7 @@ var stdin_default = (async (req) => {
         book_title: book.title,
         read: false
       }
-    ];
+    ].filter(Boolean);
     if (ownerEmail) {
       notifications.push({
         recipient_email: ownerEmail,
@@ -96,21 +111,24 @@ var stdin_default = (async (req) => {
     if (isGuestLoan) {
       const confirmToken = `${crypto.randomUUID().replace(/-/g, "")}${crypto.randomUUID().replace(/-/g, "")}`;
       try {
-        await api.asServiceRole.entities.GuestLoan.create({
+        const loanRow = await api.asServiceRole.entities.GuestLoan.create({
           book_id,
           book_title: book.title,
           book_author: book.author || null,
           library_id: loan.library_id,
           owner_email: ownerEmail,
           owner_name: ownerName,
-          guest_name: borrowerName,
+          guest_name: byPhone ? borrower_name || "" : borrowerName,
           guest_email: borrowerTrimmed,
           due_date: due_date || null,
           status: "invited",
+          claim_code: newLoanCode(),
+          ...byPhone && { guest_phone: phone },
           confirm_token: confirmToken,
           invited_at: (/* @__PURE__ */ new Date()).toISOString()
         });
-        await api.functions.invoke("sendGuestLoanInvite", {
+        if (byPhone) invite = loanInvite(loanRow, user.agent_state?.lang || userLang(user));
+        else await api.functions.invoke("sendGuestLoanInvite", {
           book_title: book.title,
           book_author: book.author || null,
           guest_name: borrowerName,
@@ -134,10 +152,10 @@ var stdin_default = (async (req) => {
       due_date: due_date || null,
       guest: isGuestLoan
     }).catch((e) => console.error("sendLoanConfirmations failed", e?.message));
-    if (ownerEmail && ownerEmail.toLowerCase() !== borrowerLower) {
+    if (!byPhone && ownerEmail && ownerEmail.toLowerCase() !== borrowerLower) {
       await requestFriend(api, { email: ownerEmail, full_name: ownerName || "" }, { email: borrowerTrimmed, full_name: borrower_name || "" }, { asked_by_email: true }).catch((e) => console.error("friend request failed", e?.message));
     }
-    return Response.json({ book: updated, is_guest_loan: isGuestLoan });
+    return Response.json({ book: updated, is_guest_loan: isGuestLoan, ...invite && { invite } });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

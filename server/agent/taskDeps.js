@@ -224,6 +224,7 @@ export function taskDeps(db) {
       switch (kind) {
         case 'lend': {
           if (!book.request_id) {
+            if (to.phone) return call('lendBook', { book_id: book.id, borrower_name: to.name || '', borrower_phone: to.phone, due_date: date });
             const email = to.email || (await people(user)).find((p) => p.id === to.id)?.email;
             if (!email) throw Object.assign(new Error('no longer connected'), { status: 409 });
             return call('lendBook', { book_id: book.id, borrower_name: to.name || '', borrower_email: email, due_date: date });

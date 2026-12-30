@@ -9,6 +9,7 @@
 // A word a message tells people to write must be understood too: see words.js.
 import { userLang } from '../shared/emailLanguage.js';
 import { inviteLang, readJoinCode } from '../shared/invites.js';
+import { claimLang } from '../shared/loanLinks.js';
 import { AR } from './ar.js';
 import { DE } from './de.js';
 import { ES } from './es.js';
@@ -51,7 +52,7 @@ export function detectLang(text, current = null) {
   const t = String(text || '').replace(/’/g, "'");
   if (SLASH.test(t.trim())) return null;
   // An invite link's text was written by the link, in the language of whoever shared it.
-  const link = readJoinCode(t) ? inviteLang(t) : undefined;
+  const link = readJoinCode(t) ? inviteLang(t) : claimLang(t);
   if (link !== undefined) return link;
   const script = SCRIPTS.find(([, re]) => re.test(t));
   const words = t.toLowerCase().normalize('NFC').match(/[\p{L}]+(?:['-]\p{L}+)*/gu) || [];

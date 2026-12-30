@@ -1513,6 +1513,17 @@ export const messages = {
   "It's reserved for you until {day}. After that the request is cancelled, unless you say you still want it.": "الكتاب محجوز لك حتى {day}. بعد ذلك يُلغى الطلب، إلا إذا قلت إنك ما زلت تريده.",
   "Reserved for {name} until {day}. If they don't pick it up or answer, we cancel the request and tell you both.": "محجوز لـ {name} حتى {day}. إذا لم يُستلم الكتاب ولم يصل رد، نلغي الطلب ونخبركما.",
   "I still want it": "ما زلت أريده",
+  "Lend to someone else": "إعارة لشخص آخر",
+  "How to reach them": "طريقة التواصل",
+  "Phone number": "رقم الهاتف",
+  "Borrower's phone number": "رقم هاتف المستعير",
+  "Next, you send them a message on WhatsApp. When they confirm, the book is on their Shelf too and you're friends. It works whether or not they already use Shelf.": "بعد ذلك ترسل إليهم رسالة على WhatsApp. عند التأكيد يظهر الكتاب على Shelf لديهم أيضًا وتصبحون أصدقاء. يعمل ذلك سواء كانوا يستخدمون Shelf أم لا.",
+  "Send on WhatsApp": "إرسال عبر WhatsApp",
+  "One more step: send them this": "خطوة أخيرة: أرسل إليهم هذا",
+  "The book is marked as lent. When {name} taps the link and presses send, it's on their Shelf too and you're friends.": "تم تسجيل الكتاب كمُعار. عندما يفتح {name} الرابط ويرسل الرسالة، يظهر الكتاب على Shelf لديه أيضًا وتصبحان صديقين.",
+  "The book is marked as lent. When they tap the link and press send, it's on their Shelf too and you're friends.": "تم تسجيل الكتاب كمُعار. عند فتح الرابط وإرسال الرسالة، يظهر الكتاب على Shelf لديهم أيضًا وتصبحون أصدقاء.",
+  "Open WhatsApp and press send. The book goes on your Shelf there, and you and {ownerName} are connected as friends.": "افتح WhatsApp وأرسل الرسالة. سيظهر الكتاب على Shelf لديك هناك، وستصبح أنت و{ownerName} صديقين.",
+  "When you lend a book to someone by their phone number, we keep the number until they confirm the loan or the book is back. We never write to it ourselves: you send them the message.": "عندما تعير كتابًا لشخص عبر رقم هاتفه، نحتفظ بالرقم حتى يؤكد الإعارة أو يعود الكتاب. لا نراسل هذا الرقم أبدًا بأنفسنا: أنت من يرسل الرسالة.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1724,4 +1735,7 @@ export const serverMessages = {
   "\"{title}\" from {name} is ready for you. If we don't hear from you by tomorrow, your request will be cancelled.": "كتاب \"{title}\" من {name} جاهز لك. إذا لم نسمع منك حتى الغد، فسيُلغى طلبك.",
   "Your request for \"{title}\" was cancelled, because it wasn't picked up for {days} days. You can ask for it again any time.": "أُلغي طلبك لكتاب \"{title}\" لأنه لم يُستلم لمدة {days} أيام. يمكنك طلبه مجددًا في أي وقت.",
   "{name} didn't pick up \"{title}\" for {days} days, so their request was cancelled. You can take the book back in, and others can borrow it again.": "لم يستلم {name} كتاب \"{title}\" لمدة {days} أيام، فأُلغي الطلب. يمكنك إعادة الكتاب إلى الداخل، ويمكن لآخرين استعارته من جديد.",
+  "That number doesn't look right. Start it with + and the country code.": "هذا الرقم لا يبدو صحيحًا. ابدأه بعلامة + ورمز البلد.",
+  "That's your own number.": "هذا رقمك أنت.",
+  "Only the book owner can do this.": "يمكن لصاحب الكتاب فقط فعل ذلك.",
 };

@@ -6,6 +6,7 @@ import { paragraph } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 import { personName } from "./shared/groups.ts";
+import { closeGuestLoans } from "./shared/loanLinks.ts";
 import { lenderOf, runsBook } from "./shared/household.ts";
 import { borrowedBook } from "./shared/publicShelf.ts";
 
@@ -86,15 +87,7 @@ Deno.serve(async (req) => {
     }
 
     // Close out any guest-loan record for this book.
-    const guestLoans = await api.asServiceRole.entities.GuestLoan.filter({
-      book_id,
-      status: { $in: ['invited', 'handed_over'] },
-    });
-    if (guestLoans.length) {
-      await api.asServiceRole.entities.GuestLoan.bulkUpdate(
-        guestLoans.map((g) => ({ id: g.id, status: 'returned', returned_at: todayStr }))
-      );
-    }
+    await closeGuestLoans(api.asServiceRole.entities, book_id);
 
     // Notify both parties (in-app).
     const notifications = [

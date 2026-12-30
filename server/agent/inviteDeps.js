@@ -7,6 +7,7 @@ import * as invites from '../shared/invites.js';
 import { ownPlace } from '../shared/area.js';
 import { circles, nearbyState, shareNearby } from '../shared/nearby.js';
 import { goalOf } from '../shared/groupGoal.js';
+import { claimLoan } from '../shared/loanLinks.js';
 import { stillWaiting } from '../shared/inviteOnly.js';
 import { bookPageLink } from '../shared/bookPage.js';
 
@@ -31,6 +32,7 @@ export function inviteDeps(db) {
   return {
     stillWaiting: (user) => stillWaiting(db, user),
     joinByCode: (user, code, options) => invites.joinByCode(db, user, code, options),
+    claimLoan: async (user, code) => claimLoan(db, user, code, (await db.WhatsappLink.filter({ user_id: user.id })).map((l) => l.phone)),
     friendInvite: (user, options) => invites.friendInvite(db, user, options),
     availableBooks: (user, scope) => invites.availableBooks(db, user, scope),
     bookPageLink: (user, scope) => bookPageLink(db, user, scope),

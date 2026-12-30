@@ -1782,6 +1782,17 @@ export const messages = {
   "It's reserved for you until {day}. After that the request is cancelled, unless you say you still want it.": "הספר שמור לכם עד {day}. אחר כך הבקשה מתבטלת, אלא אם תגידו שאתם עדיין רוצים אותו.",
   "Reserved for {name} until {day}. If they don't pick it up or answer, we cancel the request and tell you both.": "שמור ל{name} עד {day}. אם הספר לא ייאסף ולא תהיה תשובה, נבטל את הבקשה ונעדכן את שניכם.",
   "I still want it": "עדיין רוצים אותו",
+  "Lend to someone else": "להשאיל למישהו אחר",
+  "How to reach them": "איך ליצור קשר",
+  "Phone number": "מספר טלפון",
+  "Borrower's phone number": "מספר הטלפון של מי ששואל",
+  "Next, you send them a message on WhatsApp. When they confirm, the book is on their Shelf too and you're friends. It works whether or not they already use Shelf.": "בשלב הבא שולחים להם הודעה ב-WhatsApp. אחרי האישור הספר מופיע גם ב-Shelf שלהם ואתם חברים. זה עובד גם אם הם עוד לא ב-Shelf.",
+  "Send on WhatsApp": "שליחה ב-WhatsApp",
+  "One more step: send them this": "עוד צעד אחד: שלחו להם את זה",
+  "The book is marked as lent. When {name} taps the link and presses send, it's on their Shelf too and you're friends.": "הספר מסומן כמושאל. אחרי ש-{name} לוחצים על הקישור ושולחים את ההודעה, הוא מופיע גם ב-Shelf שלהם ואתם חברים.",
+  "The book is marked as lent. When they tap the link and press send, it's on their Shelf too and you're friends.": "הספר מסומן כמושאל. אחרי שלוחצים על הקישור ושולחים את ההודעה, הוא מופיע גם ב-Shelf שלהם ואתם חברים.",
+  "Open WhatsApp and press send. The book goes on your Shelf there, and you and {ownerName} are connected as friends.": "פותחים את WhatsApp ושולחים את ההודעה. הספר יופיע שם ב-Shelf שלכם, ואתם ו-{ownerName} תהיו מחוברים כחברים.",
+  "When you lend a book to someone by their phone number, we keep the number until they confirm the loan or the book is back. We never write to it ourselves: you send them the message.": "כשאתם משאילים ספר למישהו לפי מספר טלפון, אנחנו שומרים את המספר עד שההשאלה מאושרת או שהספר חוזר. אנחנו אף פעם לא כותבים למספר הזה בעצמנו: אתם שולחים את ההודעה.",
 };
 
 // Sentences written by the server (notifications, errors), translated when shown.
@@ -1997,4 +2008,7 @@ export const serverMessages = {
   "\"{title}\" from {name} is ready for you. If we don't hear from you by tomorrow, your request will be cancelled.": "הספר \"{title}\" מ{name} מוכן לאיסוף. אם לא נשמע מכם עד מחר, הבקשה שלכם תבוטל.",
   "Your request for \"{title}\" was cancelled, because it wasn't picked up for {days} days. You can ask for it again any time.": "הבקשה שלכם לספר \"{title}\" בוטלה, כי הוא לא נאסף במשך {days} ימים. אפשר לבקש אותו שוב מתי שתרצו.",
   "{name} didn't pick up \"{title}\" for {days} days, so their request was cancelled. You can take the book back in, and others can borrow it again.": "הספר \"{title}\" חיכה {days} ימים ל{name} ולא נאסף, אז הבקשה בוטלה. אפשר להכניס את הספר בחזרה, ואחרים יכולים שוב לשאול אותו.",
+  "That number doesn't look right. Start it with + and the country code.": "המספר לא נראה תקין. התחילו ב-+ וקידומת המדינה.",
+  "That's your own number.": "זה המספר שלכם.",
+  "Only the book owner can do this.": "רק בעלי הספר יכולים לעשות את זה.",
 };

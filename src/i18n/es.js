@@ -1513,6 +1513,17 @@ export const messages = {
   "It's reserved for you until {day}. After that the request is cancelled, unless you say you still want it.": "Está reservado para ti hasta el {day}. Después se cancela la solicitud, salvo que digas que todavía lo quieres.",
   "Reserved for {name} until {day}. If they don't pick it up or answer, we cancel the request and tell you both.": "Reservado para {name} hasta el {day}. Si no lo recoge ni responde, cancelamos la solicitud y les avisamos a ambos.",
   "I still want it": "Todavía lo quiero",
+  "Lend to someone else": "Prestar a otra persona",
+  "How to reach them": "Cómo contactar",
+  "Phone number": "Número de teléfono",
+  "Borrower's phone number": "Teléfono de quien lo toma prestado",
+  "Next, you send them a message on WhatsApp. When they confirm, the book is on their Shelf too and you're friends. It works whether or not they already use Shelf.": "Después le envías un mensaje por WhatsApp. Cuando lo confirme, el libro estará también en su Shelf y seréis amigos. Funciona aunque todavía no use Shelf.",
+  "Send on WhatsApp": "Enviar por WhatsApp",
+  "One more step: send them this": "Un paso más: envíale esto",
+  "The book is marked as lent. When {name} taps the link and presses send, it's on their Shelf too and you're friends.": "El libro está marcado como prestado. Cuando {name} toque el enlace y pulse enviar, estará también en su Shelf y seréis amigos.",
+  "The book is marked as lent. When they tap the link and press send, it's on their Shelf too and you're friends.": "El libro está marcado como prestado. Cuando toque el enlace y pulse enviar, estará también en su Shelf y seréis amigos.",
+  "Open WhatsApp and press send. The book goes on your Shelf there, and you and {ownerName} are connected as friends.": "Abre WhatsApp y pulsa enviar. El libro aparecerá allí en tu Shelf, y tú y {ownerName} quedaréis conectados como amigos.",
+  "When you lend a book to someone by their phone number, we keep the number until they confirm the loan or the book is back. We never write to it ourselves: you send them the message.": "Cuando prestas un libro a alguien por su número de teléfono, guardamos el número hasta que confirme el préstamo o el libro vuelva. Nunca le escribimos nosotros: el mensaje lo envías tú.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1724,4 +1735,7 @@ export const serverMessages = {
   "\"{title}\" from {name} is ready for you. If we don't hear from you by tomorrow, your request will be cancelled.": "\"{title}\" de {name} está listo para ti. Si no sabemos nada de ti para mañana, se cancelará tu solicitud.",
   "Your request for \"{title}\" was cancelled, because it wasn't picked up for {days} days. You can ask for it again any time.": "Se canceló tu solicitud de \"{title}\" porque nadie lo recogió en {days} días. Puedes volver a pedirlo cuando quieras.",
   "{name} didn't pick up \"{title}\" for {days} days, so their request was cancelled. You can take the book back in, and others can borrow it again.": "{name} no recogió \"{title}\" en {days} días, así que se canceló su solicitud. Puedes volver a guardar el libro, y otras personas pueden pedirlo prestado de nuevo.",
+  "That number doesn't look right. Start it with + and the country code.": "Ese número no parece correcto. Empieza con + y el código del país.",
+  "That's your own number.": "Ese es tu propio número.",
+  "Only the book owner can do this.": "Solo quien es dueño del libro puede hacer esto.",
 };

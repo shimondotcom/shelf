@@ -15,7 +15,7 @@ export function scrub(text) {
   const t = String(text || '');
   const code = readJoinCode(t);
   return (code ? t.replace(new RegExp(code, 'gi'), '[code]') : t)
-    .replace(/\bSHELF-\w+/gi, '[code]')
+    .replace(/\b(?:SHELF|LOAN)-\w+/gi, '[code]')
     .replace(/(?:https?:\/\/|\bwww\.|\bwa\.me\/|\bshelf\.is\/)\S+/gi, '[link]')
     .replace(DOOR, '$1$2[code]')
     .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[email]')
