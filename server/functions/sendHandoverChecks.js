@@ -1,5 +1,5 @@
 // Generated from functions/sendHandoverChecks.ts by scripts/port-functions.mjs. Do not edit by hand.
-import { createClientFromRequest } from "../client.js";
+import { admin, createClientFromRequest } from "../client.js";
 import { appendUnsubscribeLink, shouldSkipEmail } from "../shared/emailUnsubscribe.js";
 import { paragraph, strong } from "../shared/emailLayout.js";
 import { emailKit, userLang } from "../shared/emailLanguage.js";
@@ -8,6 +8,9 @@ import { depositForRequest, depositsEnabled } from "../shared/deposits.js";
 import { normEmail, personName } from "../shared/groups.js";
 import { stillWaiting } from "../shared/handover.js";
 import { checkDue, expectAnswer } from "../shared/handoverChecks.js";
+import { BUCKET } from "../shared/handoverPhoto.js";
+import { pickupStep } from "../shared/pickupLimit.js";
+import { cancelPickup, warnBorrower } from "../shared/pickupNotices.js";
 import { waiting } from "../shared/inviteOnly.js";
 import { onShabbat } from "../shared/shabbat.js";
 const HOUR = 60 * 60 * 1e3;
@@ -16,7 +19,7 @@ var stdin_default = (async (req) => {
     const api = createClientFromRequest(req);
     const db = api.asServiceRole.entities;
     const now = /* @__PURE__ */ new Date();
-    const due = (await db.LendingRequest.filter({ status: "approved" }, "created_date", 5e3)).map((r) => ({ r, role: checkDue(r, now) })).filter((x) => x.role);
+    const due = (await db.LendingRequest.filter({ status: "approved" }, "created_date", 5e3)).map((r) => ({ r, step: pickupStep(r, now), role: checkDue(r, now) })).filter((x) => x.step || x.role);
     const ids = [...new Set(due.map(({ r }) => r.book_id))];
     const [books, loans] = ids.length ? await Promise.all([
       db.Book.filter({ id: { $in: ids } }, null, 5e3),
@@ -24,11 +27,24 @@ var stdin_default = (async (req) => {
     ]) : [[], []];
     let asked = 0;
     const today = /* @__PURE__ */ new Set();
-    for (const { r, role } of due) {
+    let warned = 0;
+    let cancelled = 0;
+    for (const { r, step, role } of due) {
       try {
         if (books.find((b) => b.id === r.book_id)?.status !== "available" || !stillWaiting(r, loans)) continue;
         const deposit = depositsEnabled() ? await depositForRequest(db, r.id) : null;
         if (deposit && !["saved", "cancelled"].includes(deposit.status)) continue;
+        if (step) {
+          const people = step === "cancel" ? [r.requester_email, r.owner_email] : [r.requester_email];
+          if ((await Promise.all(people.filter(Boolean).map((e) => onShabbat(db, e, now)))).some(Boolean)) continue;
+          const fresh = await db.LendingRequest.get(r.id);
+          if (pickupStep(fresh, now) !== step) continue;
+          if (step === "cancel") {
+            await cancelPickup(api, admin.storage.from(BUCKET), fresh);
+            cancelled++;
+          } else if (await warnBorrower(api, fresh)) warned++;
+          continue;
+        }
         const email = normEmail(role === "lender" ? r.owner_email : r.requester_email);
         if (!email || today.has(email) || await onShabbat(db, email, now)) continue;
         const [user] = await db.User.filter({ email }, null, 1);
@@ -45,7 +61,7 @@ var stdin_default = (async (req) => {
         console.error("handover check", e.message);
       }
     }
-    return Response.json({ asked, due: due.length });
+    return Response.json({ asked, warned, cancelled, due: due.length });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

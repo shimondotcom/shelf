@@ -7,6 +7,8 @@ import { normEmail, personName } from "./shared/groups.ts";
 import { MOST_PLANS, planText, remindedToday, roleIn } from "./shared/handover.ts";
 import { BUCKET, deletePhotos, newPhotoPath, ownDraft, photoLink, savePhoto } from "./shared/handoverPhoto.ts";
 import { expectAnswer } from "./shared/handoverChecks.ts";
+import { keptUntil, mayWarn, wasWarned } from "./shared/pickupLimit.ts";
+import { warnBorrower } from "./shared/pickupNotices.ts";
 import { keepReminder, onShabbat } from "./shared/shabbat.ts";
 import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 
@@ -20,6 +22,7 @@ const APP_URL = Deno.env.get("APP_URL") || "https://shelf.is";
 //   'remind'  the lender has the borrower reminded that it's waiting. Returns sent, as sendLoanReminder
 //             With courier: true it offers a courier or cancelling instead, once per request
 //   'courier' the borrower would like a courier: the lender is told, and arranges it
+//   'warn'    the lender has the borrower told now that the request will be cancelled (shared/pickupLimit.ts)
 //   'view'    a link to the photo of the spot, for an hour
 //   'not_yet' the book hasn't changed hands (their answer to shared/handoverChecks.ts)
 //   'forget'  no request: delete the pickup place we remember for this person
@@ -38,17 +41,20 @@ Deno.serve(async (req) => {
       await api.asServiceRole.entities.User.update(user.id, { pickup_place: null });
       return Response.json({ pickup_place: null });
     }
-    if (!request_id || !['pickup', 'meet', 'agree', 'photo', 'remind', 'courier', 'view', 'not_yet'].includes(action)) return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 400 });
+    if (!request_id || !['pickup', 'meet', 'agree', 'photo', 'remind', 'courier', 'warn', 'view', 'not_yet'].includes(action)) return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 400 });
 
     const { LendingRequest, Notification } = api.asServiceRole.entities;
     const lr = await LendingRequest.get(request_id).catch(() => null);
     const role = lr && roleIn(lr, user.email);
-    if (!role || (['pickup', 'photo', 'remind'].includes(action) && role !== 'lender')) return Response.json({ error: 'Request not found.' }, { status: 404 });
+    if (!role || (['pickup', 'photo', 'remind', 'warn'].includes(action) && role !== 'lender')) return Response.json({ error: 'Request not found.' }, { status: 404 });
     if (lr.status !== 'approved') return Response.json({ error: 'This request has already been handled.' }, { status: 409 });
 
     if (action === 'not_yet') {
-      await LendingRequest.update(request_id, { handover_checks: { ...lr.handover_checks, not_yet: new Date().toISOString() } });
-      return Response.json({ handover: lr.handover || null });
+      const at = new Date().toISOString();
+      // From the borrower it means they still want it, so it's kept for them longer.
+      const handover_checks = { ...lr.handover_checks, not_yet: at, ...(role === 'borrower' && lr.handover?.how === 'pickup' && { still: at }) };
+      await LendingRequest.update(request_id, { handover_checks });
+      return Response.json({ handover: lr.handover || null, handover_checks, until: keptUntil({ ...lr, handover_checks }) });
     }
 
     const photos = admin.storage.from(BUCKET);
@@ -57,6 +63,14 @@ Deno.serve(async (req) => {
     const before = lr.handover || null;
     const lender = lr.owner_name || 'The owner';
     const borrower = personName(lr.requester_name, lr.requester_email);
+    if (action === 'warn') {
+      const until = keptUntil(lr);
+      if (wasWarned(lr)) return Response.json({ sent: 'already', until });
+      if (!mayWarn(lr)) return Response.json({ sent: 'early', until });
+      // The daily job does it once Shabbat is over.
+      if (await onShabbat(api.asServiceRole.entities, lr.requester_email)) return Response.json({ sent: 'later', until });
+      return Response.json({ sent: await warnBorrower(api, lr), until });
+    }
     if (action === 'remind') return Response.json(await remind(api, lr, { lender, user, courier: courier === true }));
     if (action === 'courier') {
       if (role !== 'borrower') return Response.json({ error: 'Request not found.' }, { status: 404 });

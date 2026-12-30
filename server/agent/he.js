@@ -733,4 +733,10 @@ export const HE = {
   "✓ Readers near you can now see your books and ask for them. They see your initials and {area}. Text \"stop sharing nearby\" to end it.": "✓ קוראים בסביבה יכולים עכשיו לראות את הספרים שלכם ולבקש אותם. הם רואים את ראשי התיבות שלכם ואת {area}. כדי להפסיק, כתבו \"להפסיק לשתף בסביבה\".",
   "✓ Readers near you no longer see your books. Friends and your groups still do.": "✓ קוראים בסביבה כבר לא רואים את הספרים שלכם. החברים והקבוצות שלכם עדיין רואים.",
   "No problem! If you change your mind, text \"share nearby\".": "אין בעיה! אם תשנו את דעתכם, כתבו \"לשתף בסביבה\".",
+  "No problem. {title} stays reserved for you until {day}. Tell me when you have it.": "אין בעיה. הספר {title} שמור לכם עד {day}. כתבו לי כשהוא אצלכם.",
+  "Shall I tell {name} that the request for {title} will be cancelled tomorrow if I don't hear back?": "לכתוב ל{name} שהבקשה לספר {title} תבוטל מחר אם לא תהיה תשובה?",
+  "I've already told {name} that the request for {title} will be cancelled without an answer. You'll hear from me when it is.": "כבר כתבתי ל{name} שהבקשה לספר {title} תבוטל אם לא תהיה תשובה. אעדכן אתכם כשזה יקרה.",
+  "I'll take care of that. If {name} hasn't picked up {title} or answered by {day}, I'll cancel the request and tell you both.": "אני מטפל בזה. אם עד {day} הספר {title} לא ייאסף ולא אשמע מ{name}, אבטל את הבקשה ואעדכן את שניכם.",
+  "✓ I told {name}. If I don't hear back, I'll cancel the request and tell you both.": "✓ כתבתי ל{name}. אם לא תהיה תשובה, אבטל את הבקשה ואעדכן את שניכם.",
+  "Sorry, I missed that.": "סליחה, פספסתי את זה.",
 };

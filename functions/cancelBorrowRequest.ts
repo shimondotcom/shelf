@@ -1,10 +1,10 @@
 import { admin, createClientFromRequest } from '../server/client.js';
-import { depositForRequest, depositsEnabled } from "./shared/deposits.ts";
+import { closeRequest } from "./shared/closeRequest.ts";
 import { paragraph, strong } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { normEmail, personName } from "./shared/groups.ts";
 import { roleIn, stillWaiting } from "./shared/handover.ts";
-import { BUCKET, deletePhotos } from "./shared/handoverPhoto.ts";
+import { BUCKET } from "./shared/handoverPhoto.ts";
 import { household } from "./shared/household.ts";
 import { alsoEmail, channelNote, sendAlert } from "./shared/whatsappAlerts.ts";
 
@@ -29,14 +29,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'This request has already been handled.' }, { status: 409 });
     }
 
-    await entities.LendingRequest.update(request_id, { status: 'cancelled', handover: null });
-
-    // From here on it's cancelled, so a message that fails must not look like a failure.
-    await deletePhotos(admin.storage.from(BUCKET), [lr.handover?.photo]).catch((e) => console.error('cancel photo', e?.message));
-    if (depositsEnabled()) {
-      const deposit = await depositForRequest(entities, request_id);
-      if (deposit) await entities.Deposit.update(deposit.id, { status: 'cancelled' });
-    }
+    await closeRequest(entities, admin.storage.from(BUCKET), lr);
     await tellLender(api, lr, user).catch((e) => console.error('cancelled request', e?.message));
     return Response.json({ status: 'cancelled' });
   } catch (error) {

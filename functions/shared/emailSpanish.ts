@@ -405,4 +405,12 @@ export const messages = {
   "{groupName} is open": "{groupName} está abierto",
   "You can all borrow each other's books now.": "Ahora todos pueden prestarse libros.",
   "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} amigos se unieron a {groupName}. Ahora todos pueden prestarse libros.",
+  "Do you still want \"{title}\"?": "¿Todavía quieres \"{title}\"?",
+  "{title} from {name} is ready for you, and you haven't picked it up yet. If we don't hear from you by tomorrow, your request will be cancelled.": "{title} de {name} está listo para ti y aún no lo has recogido. Si no sabemos nada de ti para mañana, se cancelará tu solicitud.",
+  "Still want it? Say so on your Lending page, and it stays reserved for you for three more days.": "¿Todavía lo quieres? Dilo en tu página de Préstamos y seguirá reservado para ti tres días más.",
+  "Your request for \"{title}\" was cancelled": "Se canceló tu solicitud de \"{title}\"",
+  "{title} from {name} waited {days} days to be picked up and we didn't hear from you, so we cancelled your request.": "{title} de {name} esperó {days} días a que lo recogieras y no supimos nada de ti, así que cancelamos tu solicitud.",
+  "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "¿Todavía quieres leerlo? Búscalo en Explorar y vuelve a pedirlo. Si ya lo tienes, díselo a su dueño o dueña.",
+  "{name} didn't pick up \"{title}\"": "{name} no recogió \"{title}\"",
+  "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} esperó a {name} {days} días, así que cancelamos su solicitud. Puedes volver a guardar el libro, y otras personas pueden pedirlo prestado de nuevo.",
 };

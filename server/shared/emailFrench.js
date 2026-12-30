@@ -390,7 +390,15 @@ const messages = {
   "Add 5 of your books, so they're ready.": "Ajoutez 5 de vos livres, pour qu'ils soient pr\xEAts.",
   "{groupName} is open": "{groupName} est ouvert",
   "You can all borrow each other's books now.": "Vous pouvez maintenant tous vous emprunter des livres.",
-  "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} amis ont rejoint {groupName}. Vous pouvez maintenant tous vous emprunter des livres."
+  "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} amis ont rejoint {groupName}. Vous pouvez maintenant tous vous emprunter des livres.",
+  'Do you still want "{title}"?': "Voulez-vous toujours \xAB {title} \xBB ?",
+  "{title} from {name} is ready for you, and you haven't picked it up yet. If we don't hear from you by tomorrow, your request will be cancelled.": "{title} de {name} est pr\xEAt pour vous et vous ne l'avez pas encore r\xE9cup\xE9r\xE9. Sans nouvelles de votre part d'ici demain, votre demande sera annul\xE9e.",
+  "Still want it? Say so on your Lending page, and it stays reserved for you for three more days.": "Vous le voulez toujours ? Dites-le sur votre page Pr\xEAts, et il vous restera r\xE9serv\xE9 trois jours de plus.",
+  'Your request for "{title}" was cancelled': "Votre demande pour \xAB {title} \xBB a \xE9t\xE9 annul\xE9e",
+  "{title} from {name} waited {days} days to be picked up and we didn't hear from you, so we cancelled your request.": "{title} de {name} vous a attendu {days} jours et nous n'avons pas eu de vos nouvelles, nous avons donc annul\xE9 votre demande.",
+  "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "Vous voulez toujours le lire ? Retrouvez-le dans Parcourir et redemandez-le. Si vous l'avez d\xE9j\xE0, dites-le \xE0 son ou sa propri\xE9taire.",
+  '{name} didn\'t pick up "{title}"': "{name} n'a pas r\xE9cup\xE9r\xE9 \xAB {title} \xBB",
+  "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} a attendu {name} pendant {days} jours, nous avons donc annul\xE9 sa demande. Vous pouvez rentrer le livre, et d'autres peuvent de nouveau l'emprunter."
 };
 export {
   messages

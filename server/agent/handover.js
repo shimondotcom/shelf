@@ -11,6 +11,7 @@
 //   openHandovers(user) -> [{ id, role, at, title, who, phone, friend, stranger, plan, place }] approved, from either side
 //   arrange(user, id, action, text, remember, photo), pickedUp(user, id), forgetPlace(user)
 //   remindPickup(user, id) -> { sent }
+//   expired(user, id) -> a request that ended because nobody picked the book up, or null; requestBorrow(user, option) as in find.js
 //   keepPhoto(user, image) -> path, openPhoto(user, path), dropPhoto(user, path), photoLink(path)
 //
 // A photo of where the book is goes along with the place, or on its own to someone who has the
@@ -18,6 +19,8 @@
 // itself, so it may be books for their shelf after all.
 // `all`: more than one book, left in the same place for several people.
 import { planText } from '../shared/handover.js';
+import { keptUntil, mayWarn, wasWarned } from '../shared/pickupLimit.js';
+import { holdRequest, mustShare, yourTurn } from './shareFirst.js';
 import { templateReply } from '../shared/whatsappTemplates.js';
 import { say } from './lang.js';
 import { warm } from './cheer.js';
@@ -51,9 +54,22 @@ function readOffer(said, written) {
   return NOT_YET.test(said) && said.split(/\s+/).length < 4 ? { notYet: true } : null;
 }
 
+// The answer to "your request will be cancelled tomorrow" (pickup_last_call), or null. A plain "yes"
+// or "no" could mean either, so both keep the book for them: nothing is lost that way.
+const HAVE = /\bi(?:['’]ve| have)? (?:already )?(?:(?:have|got|took|collected) (?:it|the book|that)|picked)\b|\balready (?:have|got|picked)\b|^picked (?:it )?up\b|כבר אצלי|לקחתי|אספתי/i;
+const COMING = /\b(?:still|come|coming|tomorrow|later|soon|today|tonight|wait|keep|want|will|i['’]ll|sorry|more time|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|עדיין|מחר|היום|הערב|אבוא|אגיע|אאסוף|רוצ|יום |שבוע|סליחה/i;
+function readLastCall(said, written) {
+  const is = (re) => re.test(said) || re.test(written);
+  const later = /\b(?:not|haven['’]?t|didn['’]?t|will|i['’]ll|tomorrow)\b|(?<!\p{L})(?:לא|מחר)(?!\p{L})/iu.test(`${said} ${written}`);
+  if (is(/\b(?:don['’]?t|do not) cancel|לא לבטל|אל תבטל/i)) return { notYet: true };
+  if (is(CANCEL)) return { cancel: true };
+  if (is(HAVE) && !later) return { got: true };
+  return said.split(/\s+/).length < 25 && (YES.test(said) || NO.test(said) || is(NOT_YET) || is(COMING)) ? { notYet: true } : null;
+}
+
 // "hand:pickup:<request id>" -> { act, id }
 export function handButton(payload) {
-  const m = String(payload || '').match(/^hand:(pickup|meet|where|ok|other|got|notyet|courier|cancel):([\w-]+)$/);
+  const m = String(payload || '').match(/^hand:(pickup|meet|where|ok|other|got|notyet|courier|cancel|again):([\w-]+)$/);
   return m ? { act: m[1], id: m[2] } : null;
 }
 
@@ -170,8 +186,10 @@ async function handedOver(user, h, deps, state) {
     : warm(lang, say(lang, '✓ "{title}" is marked as lent to {name}.', vars(h, lang)), 'lend'));
 }
 
+export const dayName = (lang, date) => new Intl.DateTimeFormat(lang === 'pt' ? 'pt-BR' : lang, { weekday: 'long', timeZone: 'UTC' }).format(new Date(date));
 async function notYet(user, h, deps, state) {
-  await deps.arrange(user, h.id, 'not_yet');
+  const { until } = await deps.arrange(user, h.id, 'not_yet') || {};
+  if (h.role === 'borrower' && until) return out(state, null, say(user.lang, 'No problem. {title} stays reserved for you until {day}. Tell me when you have it.', { ...vars(h, user.lang), day: dayName(user.lang, until) }));
   return out(state, null, h.role === 'borrower' ? say(user.lang, "No problem. Tell me when you have {title}, and I'll let {name} know.", vars(h, user.lang))
     : say(user.lang, "No problem. Tell me once {name} has {title}, and I'll mark it as lent.", vars(h, user.lang)));
 }
@@ -199,10 +217,29 @@ async function courier(user, h, deps, state) {
 }
 const cancel = (user, h, deps, state) => startTask(user, { kind: 'cancel_request', title: h.title, person: h.who }, deps, state);
 
+// The request that ended is sent once more, as a new one.
+async function askAgain(user, h, deps, state) {
+  const { lang } = user;
+  const option = { book_id: h.book_id, title: h.title, owner: h.who, source: 'friend' };
+  try {
+    await deps.requestBorrow(user, option);
+    return out(state, null, warm(lang, say(lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: say(lang, h.who), title: short(h.title) }), 'asked'));
+  } catch (e) {
+    if (mustShare(e)) return { kind: 'share_first', photo_tip: true, state: holdRequest(state, option, (deps.now?.() || new Date()).getTime()), replies: [yourTurn(lang, option)] };
+    console.error('agent ask again', e.message);
+    return out(state, null, say(lang, "Sorry, I couldn't send that: {error}", { error: e.message }));
+  }
+}
+
 // A tap on one of the buttons.
 export async function handleHandButton(user, { act, id }, deps, state) {
   const { lang } = user;
   const h = (await deps.openHandovers(user)).find((r) => r.id === id);
+  // It ended because nobody picked the book up, but they have it, or want it after all.
+  const ended = !h && ['got', 'again'].includes(act) && await deps.expired?.(user, id);
+  if (ended && act === 'got') return handedOver(user, ended, deps, state).catch((e) => failed(lang, state, e));
+  if (ended?.role === 'borrower') return askAgain(user, ended, deps, state);
+  if (act === 'again') return out(state, null, say(lang, "That's already been taken care of."));
   if (!h || (act === 'pickup' && h.role !== 'lender')) return out(state, null, say(lang, "That's already been taken care of."));
   if (act === 'pickup') return askWhere(lang, state, h);
   if (act === 'meet' || act === 'other') return askText(lang, state, h, 'meet');
@@ -255,6 +292,7 @@ export async function remindPickup(user, asked, words, deps, state) {
   let waiting = (await deps.openHandovers(user)).filter((h) => h.role === 'lender');
   if (asked.person) waiting = waiting.filter((h) => sameName(asked.person, h.who));
   if (asked.title) waiting = byTitle(asked.title, waiting);
+  waiting = justNow(waiting, asked, words, state);
   if (!waiting.length) return null;
   if (!PICKUP_WORDS.test(words)) {
     const lent = (await deps.myBooks(user)).filter((b) => b.status === 'checked_out' && (!asked.person || sameName(asked.person, b.who)));
@@ -265,6 +303,57 @@ export async function remindPickup(user, asked, words, deps, state) {
   if (ready.length === 1 || saysAll(words)) return askRemind(lang, state, together(lang, ready));
   return pickOne(lang, state, ready, 'remind');
 }
+// "Remind him", right after talking about one of them, is about that one.
+function justNow(open, asked, words, state) {
+  const last = state.hand_last;
+  const h = !asked.person && !asked.title && !saysAll(words) && !/\bbooks\b|(?<!\p{L})ה?ספרים/iu.test(words) && last && Date.now() - last.at < HOUR && open.find((x) => x.id === last.id);
+  return h ? [h] : open;
+}
+
+// "If he doesn't pick it up, tell him we'll cancel": it happens by itself after three days
+// (pickupLimit.ts), and once the book has waited two, they can have the other person told now.
+// Null when no book of theirs is waiting to be picked up.
+const ONLY_IF = /\b(?:if|unless|warn|tell|until|when|once|by)\b|(?<!\p{L})(?:אם|אלא|עד|להגיד|תגיד|תגידי|להזהיר)(?!\p{L})/iu;
+export async function cancelIfNotCollected(user, asked, words, deps, state) {
+  const { lang } = user;
+  let waiting = (await deps.openHandovers(user)).filter((h) => h.role === 'lender');
+  if (asked.person) waiting = waiting.filter((h) => sameName(asked.person, h.who));
+  if (asked.title) waiting = byTitle(asked.title, waiting);
+  waiting = justNow(waiting, asked, words, state);
+  if (!waiting.length) return null;
+  if (/^(?:please )?(?:cancel|can you cancel)\b|^(?:תבטל|לבטל|בטל)/iu.test(words.trim()) && !ONLY_IF.test(words) && waiting.length === 1) return startTask(user, { kind: 'decline', title: waiting[0].title, person: waiting[0].who }, deps, state);
+  const ready = waiting.filter(planned);
+  if (!ready.length) return waiting.length === 1 ? startTask(user, { kind: 'decline', title: waiting[0].title, person: waiting[0].who }, deps, state) : pickOne(lang, state, waiting);
+  if (ready.length === 1 || saysAll(words)) return askLastCall(lang, state, ready);
+  return pickOne(lang, state, ready, 'last_call');
+}
+function askLastCall(lang, state, list) {
+  const can = list.filter((h) => mayWarn(asRequest(h)));
+  const lines = list.filter((h) => !can.includes(h)).map((h) => lastCallLine(lang, h, wasWarned(asRequest(h)) ? 'already' : 'early', keptUntil(asRequest(h))));
+  if (!can.length) return out(state, null, lines.join('\n'));
+  const h = together(lang, can);
+  return out(state, { step: 'warn', how: 'last_call', ...keep(h) }, [...lines,
+    `${say(lang, "Shall I tell {name} that the request for {title} will be cancelled tomorrow if I don't hear back?", vars(h, lang))}\n${say(lang, 'Reply yes or no.')}`].join('\n\n'));
+}
+const asRequest = (h) => ({ status: 'approved', handover: h.plan, handover_checks: h.checks });
+function lastCallLine(lang, h, sent, until) {
+  const v = vars(h, lang);
+  if (sent === 'already') return say(lang, "I've already told {name} that the request for {title} will be cancelled without an answer. You'll hear from me when it is.", v);
+  if (sent === 'early' && until) return say(lang, "I'll take care of that. If {name} hasn't picked up {title} or answered by {day}, I'll cancel the request and tell you both.", { ...v, day: dayName(lang, until) });
+  if (sent === 'early') return say(lang, "OK, I'll leave it as it is.");
+  if (sent === 'later') return say(lang, "Shelf doesn't send reminders on Shabbat or Jewish holidays, so {name} gets it afterwards.", v);
+  return sent ? say(lang, "✓ I told {name}. If I don't hear back, I'll cancel the request and tell you both.", v)
+    : say(lang, "I can't reach {name} right now, so it's best to ask them yourself.", v);
+}
+async function sendLastCalls(user, hand, deps, state) {
+  const lines = [];
+  for (const h of hand.all || [hand]) {
+    const { sent, until } = await deps.arrange(user, h.id, 'warn').catch((e) => { console.error('agent last call', e.message); return { sent: false }; });
+    lines.push(lastCallLine(user.lang, h, sent, until));
+  }
+  return out(state, null, lines.join('\n'));
+}
+
 const askRemind = (lang, state, h) => out(state, { step: 'remind', how: 'remind', ...keep(h) },
   `${say(lang, 'Remind {name} to pick up {title}?', vars(h, lang))}\n${say(lang, 'Reply yes or no.')}`);
 
@@ -286,6 +375,7 @@ async function sendReminders(user, hand, deps, state) {
 function withAll(lang, state, list, how, text, photo = '') {
   const h = together(lang, list, photo);
   if (how === 'remind') return askRemind(lang, state, h);
+  if (how === 'last_call') return askLastCall(lang, state, list);
   if (photo && list.every(planned)) return previewPhoto(lang, state, h, text);
   if (text) return preview(lang, state, h, 'pickup', text, h.place ? '' : 'new');
   return h.place ? preview(lang, state, h, 'pickup', h.place, 'last') : askText(lang, state, h, 'pickup');
@@ -326,13 +416,14 @@ export const wantsSpot = (hand, now = Date.now()) => !!hand && now - hand.at < H
 
 function pickOne(lang, state, open, how = '', details = '') {
   const list = open.slice(0, PAGE);
-  const several = list.length > 1 && list.every((h) => h.role === 'lender') && ['', 'pickup', 'remind'].includes(how);
+  const several = list.length > 1 && list.every((h) => h.role === 'lender') && ['', 'pickup', 'remind', 'last_call'].includes(how);
   return out(state, { step: 'pick', how, text: planText(details), list: list.map(keep) },
     [say(lang, 'Which one?'), ...list.map((h, i) => `${i + 1}. ${short(h.title)} (${say(lang, h.who)})`), say(lang, several ? 'Reply with a number, or "both" or "all".' : 'Reply with a number.')].join('\n'));
 }
 
 async function withOne(lang, state, h, how, text, deps) {
   if (how === 'got') return out(state, { step: 'check', ...keep(h) }, say(lang, 'Shall I tell {name} that you have {title} now? Reply yes or no.', vars(h, lang)));
+  if (how === 'last_call') return askLastCall(lang, state, [h]);
   if (how === 'remind') return planned(h) ? askRemind(lang, state, h) : out(state, null, askHow(lang, h));
   if (h.role === 'borrower') {
     if (text) return preview(lang, state, h, 'meet', text);
@@ -362,11 +453,12 @@ export function readHand({ said, written, location = null, elsewhere = false }, 
     const named = [byTitle(said, hand.list), hand.list.filter((h) => sameName(said, h.who))].find((l) => l.length === 1);
     const item = (hand.step === 'pick' && hand.list[Number(said.match(/^#?(\d+)[.!]*$/)?.[1]) - 1]) || named?.[0];
     if (item) return { item };
-    if (hand.step === 'pick' && ['', 'pickup', 'remind'].includes(hand.how) && (saysAll(said) || saysAll(written)) && hand.list.length > 1 && hand.list.every((h) => h.role === 'lender')) return { all: true };
+    if (hand.step === 'pick' && ['', 'pickup', 'remind', 'last_call'].includes(hand.how) && (saysAll(said) || saysAll(written)) && hand.list.length > 1 && hand.list.every((h) => h.role === 'lender')) return { all: true };
     if (hand.step === 'how') return said.split(/\s+/).length < 6 && OTHER.test(said) ? { other: true } : null;
     return NO.test(said) ? { no: true } : null;
   }
-  if (hand.step === 'remind') return NO.test(said) ? { no: true } : YES.test(said) ? { yes: true } : null;
+  if (hand.step === 'last_call') return elsewhere ? null : readLastCall(said, written);
+  if (hand.step === 'remind' || hand.step === 'warn') return NO.test(said) ? { no: true } : YES.test(said) ? { yes: true } : null;
   if (hand.step === 'courier') return elsewhere && !COURIER.test(said) ? null : readOffer(said, written);
   // "Are these books to add to your shelf?"
   if (hand.step === 'books') return NO.test(said) ? { no: true } : YES.test(said) ? { add: true } : null;
@@ -426,6 +518,7 @@ export async function answerHand(user, answer, hand, deps, before) {
     await drop(user, hand, deps);
     return out(state, null, say(lang, "OK, I'll leave it as it is."));
   }
+  if (hand.step === 'warn' && answer.yes) return sendLastCalls(user, hand, deps, state);
   if (hand.step === 'remind' && answer.yes) return sendReminders(user, hand, deps, state);
   if (answer.no && hand.home) return askText(lang, state, hand, 'pickup');
   if (answer.no) {

@@ -441,6 +441,29 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. You haven't picked up \"{{2}}\" from {{1}} yet. It's still waiting for you, free to pick up. Would you like us to set up a courier for you? You'd pay what the courier costs. And if you don't need the book any more, that's fine, you can cancel.",
     he: "היי, כאן דיואי מ-Shelf. הספר \"{{2}}\" מ-{{1}} עוד לא נאסף. הוא עדיין מחכה לכם, והאיסוף בחינם. רוצים שנארגן לכם שליח? התשלום הוא רק מה שהשליח עולה. ואם כבר אין צורך בספר, זה בסדר, אפשר לבטל.",
   },
+  // Nobody came for it (pickupNotices.ts): told a day before, then cancelled, and both are told.
+  // Plain news about their own request: anything that sounds like an offer, Meta files as marketing.
+  pickup_last_call: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["hand:notyet:{{3}}", { en: "I still want it", he: "עדיין רוצים אותו" }], ["hand:got:{{3}}", { en: "I have it already", he: "הספר כבר אצלי" }], ["hand:cancel:{{3}}", { en: "Cancel my request", he: "לבטל את הבקשה" }]],
+    en: "Hi, it's Dewey from Shelf. Your request to borrow \"{{2}}\" from {{1}}: the book is ready, and it hasn't been picked up yet. If I don't hear from you by tomorrow, the request will be cancelled.",
+    he: "היי, כאן דיואי מ-Shelf. לגבי הבקשה שלכם לשאול את \"{{2}}\" מ-{{1}}: הספר מוכן ועוד לא נאסף. אם לא אשמע מכם עד מחר, הבקשה תבוטל.",
+  },
+  pickup_expired: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "3", "request"],
+    buttons: [["hand:again:{{4}}", { en: "Request it again", he: "לבקש שוב" }], ["hand:got:{{4}}", { en: "I have it already", he: "הספר כבר אצלי" }]],
+    en: "Hi, it's Dewey from Shelf. Your request to borrow \"{{2}}\" from {{1}} was cancelled, because the book waited {{3}} days and wasn't picked up. If you still need it, you can request it again.",
+    he: "היי, כאן דיואי מ-Shelf. הבקשה שלכם לשאול את \"{{2}}\" מ-{{1}} בוטלה, כי הספר חיכה {{3}} ימים ולא נאסף. אם אתם עדיין צריכים אותו, אפשר לבקש שוב.",
+  },
+  pickup_not_collected: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "3", "request"],
+    buttons: [["hand:got:{{4}}", { en: "They have it", he: "הספר כבר אצלם" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} didn't pick up your book \"{{2}}\" for {{3}} days, so I cancelled their request. You can take the book back in, and others can borrow it again.",
+    he: "היי, כאן דיואי מ-Shelf. הספר שלכם \"{{2}}\" חיכה {{3}} ימים ל-{{1}} ולא נאסף, אז ביטלתי את הבקשה. אפשר להכניס את הספר בחזרה, ואחרים יכולים שוב לשאול אותו.",
+  },
   courier_wanted: {
     version: 2,
     samples: ["Noa Levi", "Piranesi"],

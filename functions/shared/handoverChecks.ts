@@ -1,6 +1,6 @@
 // "Did you get the book?": people forget to say that a book changed hands, so Dewey asks, gently
 // (Shimon, December 2026). When, and whom:
-//   left for pickup    the borrower, the day after
+//   left for pickup    nobody: the borrower hears that the request ends (pickupLimit.ts)
 //   a meeting agreed   the lender, the day after it, or after 3 days when the text names no day
 //   nothing agreed     the lender, after 3 days
 // Nobody answered: the other one, 3 days later, or a week after a "not yet". Then never again, so
@@ -51,14 +51,12 @@ export function checkDue(request, now = new Date()) {
   const approved = dayNumber(request.approved_at || request.updated_date);
   if (today - Math.max(approved, plan ? dayNumber(plan.at) : 0) > TOO_OLD_DAYS) return null;
 
-  const pickup = plan?.how === "pickup";
+  if (plan?.how === "pickup") return null;
   const meeting = plan?.how === "meet" && plan.agreed ? meetingDay(plan.text, plan.at) : null;
-  // A photo of the spot, sent later, is news too.
-  const left = pickup ? dayNumber(plan.photo_at > plan.at ? plan.photo_at : plan.at) : 0;
-  const from = pickup ? left + 1 : meeting !== null ? meeting + 1 : (plan ? dayNumber(plan.at) : approved) + WAIT_DAYS;
+  const from = meeting !== null ? meeting + 1 : (plan ? dayNumber(plan.at) : approved) + WAIT_DAYS;
   if (today < from) return null;
 
-  const [first, second] = pickup ? ["borrower", "lender"] : ["lender", "borrower"];
+  const [first, second] = ["lender", "borrower"];
   if (!checks.lender && !checks.borrower) return first;
   if (checks.lender && checks.borrower) return null;
   const again = checks.not_yet ? dayNumber(checks.not_yet) + AFTER_NOT_YET_DAYS : dayNumber(checks.lender || checks.borrower) + WAIT_DAYS;

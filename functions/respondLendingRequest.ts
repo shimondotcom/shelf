@@ -9,6 +9,7 @@ import { dueDateNow } from "./shared/borrowRequests.ts";
 import { loanFor, runsBook } from "./shared/household.ts";
 import { arranged, canPickUp } from "./shared/handover.ts";
 import { BUCKET, deletePhotos } from "./shared/handoverPhoto.ts";
+import { expiredPickup } from "./shared/pickupLimit.ts";
 
 // Owner responds to a borrow request. Two-step lending flow:
 //   'approve'  — pending -> approved. Informs the borrower it's approved, but the
@@ -35,6 +36,10 @@ Deno.serve(async (req) => {
 
     const lr = await api.asServiceRole.entities.LendingRequest.get(request_id).catch(() => null);
     if (!lr) return Response.json({ error: 'Request not found.' }, { status: 404 });
+
+    // Cancelled because nobody picked it up, but they had: either can still say so.
+    const late = action === 'handover' && expiredPickup(lr);
+    if (late) lr.status = 'approved';
 
     const books = await api.asServiceRole.entities.Book.filter({ id: lr.book_id });
     const book = books[0];
@@ -218,6 +223,8 @@ Deno.serve(async (req) => {
     }
 
     const found = depositsEnabled() ? await depositForRequest(api.asServiceRole.entities, request_id) : null;
+    // The deposit was cancelled with the request, but their card is still there.
+    if (late && found?.status === 'cancelled' && found.stripe_payment_method_id) found.status = 'saved';
     const deposit = found && found.status !== 'cancelled' ? found : null;
     if (deposit && deposit.status !== 'saved') {
       return Response.json({ error: `${borrowerName} hasn't saved a card for the deposit yet.` }, { status: 409 });

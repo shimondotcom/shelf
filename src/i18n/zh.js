@@ -1504,6 +1504,9 @@ export const messages = {
   "To lend to readers near you yourself, turn it on next to the map or on your Profile page. They see your initials and a circle around your whole neighborhood or town, never your name or address.": "想自己也借书给附近的读者，可在地图旁边或个人资料页打开。他们会看到你的姓名首字母和圈出整个街区或城镇的圆圈，绝不会看到你的姓名或地址。",
   "Readers near you see your books only if you turn that on.": "只有你打开这个选项，附近的读者才能看到你的书。",
   "You can also turn on lending to readers near you. With them a deposit is the usual way, and you can leave it out.": "你也可以打开借书给附近读者的选项。对他们通常会收押金，你也可以免去。",
+  "It's reserved for you until {day}. After that the request is cancelled, unless you say you still want it.": "这本书为你保留到{day}。之后请求会取消，除非你说还想要。",
+  "Reserved for {name} until {day}. If they don't pick it up or answer, we cancel the request and tell you both.": "为 {name} 保留到{day}。如果没有取书也没有回复，我们会取消请求并通知你们两位。",
+  "I still want it": "我还想要",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1711,4 +1714,8 @@ export const serverMessages = {
   "Your group is open": "你的群组开启了",
   "{count} friends joined {group}. You can all borrow each other's books now.": "{count} 位朋友加入了 {group}。现在大家可以互相借书了。",
   "This group isn't open yet. You can borrow here once enough friends have joined.": "这个群组还没有开启。有足够的朋友加入后，就可以在这里借书。",
+  "Do you still want this book?": "你还想要这本书吗？",
+  "\"{title}\" from {name} is ready for you. If we don't hear from you by tomorrow, your request will be cancelled.": "{name} 的《{title}》已经为你准备好了。如果明天之前没有你的消息，你的请求将被取消。",
+  "Your request for \"{title}\" was cancelled, because it wasn't picked up for {days} days. You can ask for it again any time.": "你对《{title}》的请求已取消，因为它 {days} 天没有被取走。你可以随时再次请求。",
+  "{name} didn't pick up \"{title}\" for {days} days, so their request was cancelled. You can take the book back in, and others can borrow it again.": "{name} {days} 天没有来取《{title}》，所以请求已取消。你可以把书收回去，其他人又可以借它了。",
 };

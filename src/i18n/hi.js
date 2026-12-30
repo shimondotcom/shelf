@@ -1504,6 +1504,9 @@ export const messages = {
   "To lend to readers near you yourself, turn it on next to the map or on your Profile page. They see your initials and a circle around your whole neighborhood or town, never your name or address.": "खुद भी आसपास के पाठकों को किताबें देने के लिए, इसे नक्शे के पास या अपने प्रोफ़ाइल पेज पर चालू करें। उन्हें आपके नाम के पहले अक्षर और आपके पूरे मोहल्ले या शहर के चारों ओर एक घेरा दिखता है, आपका नाम या पता कभी नहीं।",
   "Readers near you see your books only if you turn that on.": "आसपास के पाठक आपकी किताबें तभी देखते हैं जब आप इसे चालू करें।",
   "You can also turn on lending to readers near you. With them a deposit is the usual way, and you can leave it out.": "आप आसपास के पाठकों को किताबें देना भी चालू कर सकते हैं। उनके साथ आम तौर पर जमानत ली जाती है, और आप चाहें तो उसे छोड़ सकते हैं।",
+  "It's reserved for you until {day}. After that the request is cancelled, unless you say you still want it.": "यह {day} तक आपके लिए सुरक्षित है। उसके बाद अनुरोध रद्द हो जाता है, जब तक आप न कहें कि आपको यह अब भी चाहिए।",
+  "Reserved for {name} until {day}. If they don't pick it up or answer, we cancel the request and tell you both.": "{day} तक {name} के लिए सुरक्षित। अगर किताब नहीं ली गई और कोई जवाब नहीं आया, तो हम अनुरोध रद्द करके आप दोनों को बता देंगे।",
+  "I still want it": "मुझे यह अब भी चाहिए",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1711,4 +1714,8 @@ export const serverMessages = {
   "Your group is open": "आपका समूह खुल गया",
   "{count} friends joined {group}. You can all borrow each other's books now.": "{count} दोस्त {group} में जुड़ गए। अब आप सब एक-दूसरे की किताबें ले सकते हैं।",
   "This group isn't open yet. You can borrow here once enough friends have joined.": "यह समूह अभी खुला नहीं है। पर्याप्त दोस्तों के जुड़ने पर आप यहाँ से किताबें ले सकेंगे।",
+  "Do you still want this book?": "क्या आपको यह किताब अब भी चाहिए?",
+  "\"{title}\" from {name} is ready for you. If we don't hear from you by tomorrow, your request will be cancelled.": "{name} की \"{title}\" आपके लिए तैयार है। अगर कल तक आपका जवाब नहीं आया, तो आपका अनुरोध रद्द हो जाएगा।",
+  "Your request for \"{title}\" was cancelled, because it wasn't picked up for {days} days. You can ask for it again any time.": "\"{title}\" के लिए आपका अनुरोध रद्द हो गया, क्योंकि इसे {days} दिनों तक नहीं लिया गया। आप इसे कभी भी फिर से माँग सकते हैं।",
+  "{name} didn't pick up \"{title}\" for {days} days, so their request was cancelled. You can take the book back in, and others can borrow it again.": "{name} ने {days} दिनों तक \"{title}\" नहीं ली, इसलिए अनुरोध रद्द हो गया। आप किताब वापस अंदर रख सकते हैं, और दूसरे लोग इसे फिर से उधार ले सकते हैं।",
 };

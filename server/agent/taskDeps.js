@@ -7,6 +7,7 @@ import { CURRENCIES, currencyFor, depositsEnabled, howKnown, money } from '../sh
 import { waiting } from '../shared/inviteOnly.js';
 import { zoneOf } from '../shared/nudges.js';
 import { openRequestsFor, partnerOf, readerOf, runsBook, shelfBooks } from '../shared/household.js';
+import { expiredPickup } from '../shared/pickupLimit.js';
 import { roleIn, stillWaiting, waitingFor } from '../shared/handover.js';
 import { BUCKET, deletePhotos, draftFolder, newPhotoPath, ownDraft, photoLink, savePhoto } from '../shared/handoverPhoto.js';
 import { askNow } from '../shared/ratingAsks.js';
@@ -169,11 +170,17 @@ export function taskDeps(db) {
         const known = role === 'lender' ? await howKnown(db, r.owner_email, r.requester_email) : 'friend';
         return {
           id: r.id, role, at: r.updated_date, title: r.book_title || '', who: publicName(role === 'lender' ? r.requester_name : r.owner_name, 'A member'),
-          phone: role === 'lender' ? r.requester_phone || '' : '', plan: r.handover || null,
+          phone: role === 'lender' ? r.requester_phone || '' : '', plan: r.handover || null, checks: r.handover_checks || null,
           place: (role === 'lender' && me?.pickup_place?.text) || '',
           friend: role === 'lender' && known === 'friend', stranger: ['stranger', 'unknown'].includes(known), unknown: known === 'unknown',
         };
       }));
+    },
+    // A request that ended because nobody picked the book up (shared/pickupLimit.ts).
+    async expired(user, id) {
+      const [r] = await db.LendingRequest.filter({ id });
+      const role = r && roleIn(r, user.email);
+      return role && expiredPickup(r) ? { id: r.id, book_id: r.book_id, role, title: r.book_title || '', who: publicName(role === 'lender' ? r.requester_name : r.owner_name, 'A member') } : null;
     },
     // Sharing one shelf with someone (shareShelf.js).
     shelfSharing: async (user) => (await invokeFunction('shelfPartner', {}, { actorEmail: user.email })).data,

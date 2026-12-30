@@ -1773,6 +1773,9 @@ export const messages = {
   "To lend to readers near you yourself, turn it on next to the map or on your Profile page. They see your initials and a circle around your whole neighborhood or town, never your name or address.": "כדי להשאיל גם אתם לקוראים בסביבה, הפעילו את זה ליד המפה או בעמוד הפרופיל. הם רואים את ראשי התיבות שלכם ועיגול סביב כל השכונה או העיר, אף פעם לא את השם או הכתובת.",
   "Readers near you see your books only if you turn that on.": "קוראים בסביבה רואים את הספרים שלכם רק אם הפעלתם את זה.",
   "You can also turn on lending to readers near you. With them a deposit is the usual way, and you can leave it out.": "אפשר גם להפעיל השאלה לקוראים בסביבה. איתם פיקדון הוא ברירת המחדל, ואפשר לוותר עליו.",
+  "It's reserved for you until {day}. After that the request is cancelled, unless you say you still want it.": "הספר שמור לכם עד {day}. אחר כך הבקשה מתבטלת, אלא אם תגידו שאתם עדיין רוצים אותו.",
+  "Reserved for {name} until {day}. If they don't pick it up or answer, we cancel the request and tell you both.": "שמור ל{name} עד {day}. אם הספר לא ייאסף ולא תהיה תשובה, נבטל את הבקשה ונעדכן את שניכם.",
+  "I still want it": "עדיין רוצים אותו",
 };
 
 // Sentences written by the server (notifications, errors), translated when shown.
@@ -1984,4 +1987,8 @@ export const serverMessages = {
   "Your group is open": "הקבוצה שלכם נפתחה",
   "{count} friends joined {group}. You can all borrow each other's books now.": "{count} חברים הצטרפו ל{group}. עכשיו כולם יכולים לשאול ספרים אחד מהשני.",
   "This group isn't open yet. You can borrow here once enough friends have joined.": "הקבוצה הזאת עוד לא נפתחה. אפשר לשאול בה ספרים אחרי שיצטרפו מספיק חברים.",
+  "Do you still want this book?": "עדיין רוצים את הספר הזה?",
+  "\"{title}\" from {name} is ready for you. If we don't hear from you by tomorrow, your request will be cancelled.": "הספר \"{title}\" מ{name} מוכן לאיסוף. אם לא נשמע מכם עד מחר, הבקשה שלכם תבוטל.",
+  "Your request for \"{title}\" was cancelled, because it wasn't picked up for {days} days. You can ask for it again any time.": "הבקשה שלכם לספר \"{title}\" בוטלה, כי הוא לא נאסף במשך {days} ימים. אפשר לבקש אותו שוב מתי שתרצו.",
+  "{name} didn't pick up \"{title}\" for {days} days, so their request was cancelled. You can take the book back in, and others can borrow it again.": "הספר \"{title}\" חיכה {days} ימים ל{name} ולא נאסף, אז הבקשה בוטלה. אפשר להכניס את הספר בחזרה, ואחרים יכולים שוב לשאול אותו.",
 };

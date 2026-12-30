@@ -9,6 +9,10 @@ import { NO } from './tasks.js';
 // "suggestion" in interpret.js).
 const COMPLAINT = /^(?:(?:no|nope|dewey|sorry)[\s,.!]+)?(?:(?:that|this|it)(?:['’]?s| is| was)? (?:just |totally |completely |so )?(?:wrong|incorrect|not right|not true|not correct|not helpful|unhelpful|useless|not it|not that|not the one|not what i (?:asked|meant|wanted|said)(?: for)?)|(?:that|this|it) (?:isn|wasn)['’]?t (?:it|right|true|helpful|correct|the one|what i (?:asked|meant|wanted|said)(?: for)?)|(?:that|this) (?:didn|doesn)['’]?t help|not (?:it|that one|this one)|not helpful|unhelpful|wrong(?: answer)?|useless|bad (?:answer|bot)|you(?:['’]re| are) (?:wrong|not helpful|useless)|you (?:got (?:it|that|this) wrong|misunderstood(?: me)?|didn['’]?t understand(?: me)?)|(?:לא,? )?זה לא (?:זה|נכון|עוזר|עזר|מה ש(?:ביקשתי|התכוונתי|רציתי|שאלתי))|לא נכון|לא (?:עוזר|עזר|מועיל)|טעות|טעית|לא הבנת(?: אותי)?)[\s.!😡👎]*$|^👎[\u{1F3FB}-\u{1F3FF}]?$/iu;
 
+// "You missed what I said": he reads their earlier message once more (conversation.js), told what
+// he had taken it for, instead of making them say it again.
+const MISSED = /\byou(?:['’]ve| have)? (?:(?:just |completely )?(?:missed|misunderstood|misheard|ignored)|(?:didn['’]?t|did not) (?:get|understand|read|hear|listen to)) (?:what i(?:['’]ve| just| have)? (?:said|wrote|asked|meant)|me|my (?:message|voice (?:note|message)))|\b(?:that['’]?s|that is|it['’]?s) not what i (?:said|asked|meant)|\bread (?:it|that|my message|what i (?:said|wrote)) again|לא הבנת (?:אותי|מה)|זה לא מה ש(?:אמרתי|ביקשתי|התכוונתי)|פספסת/iu;
+export const missedIt = (text) => String(text || '').length <= 80 && MISSED.test(String(text || ''));
 export const complains = (text) => COMPLAINT.test(String(text || '').trim());
 
 // `before` keeps what he had asked, so a plain "149" still answers it.

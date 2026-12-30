@@ -733,4 +733,10 @@ export const FR = {
   "✓ Readers near you can now see your books and ask for them. They see your initials and {area}. Text \"stop sharing nearby\" to end it.": "✓ Les lecteurs près de chez vous peuvent maintenant voir vos livres et les demander. Ils voient vos initiales et {area}. Écrivez « ne plus partager autour de moi » pour arrêter.",
   "✓ Readers near you no longer see your books. Friends and your groups still do.": "✓ Les lecteurs près de chez vous ne voient plus vos livres. Vos amis et vos groupes, si.",
   "No problem! If you change your mind, text \"share nearby\".": "Pas de souci ! Si vous changez d'avis, écrivez « partager autour de moi ».",
+  "No problem. {title} stays reserved for you until {day}. Tell me when you have it.": "Pas de souci. {title} vous reste réservé jusqu'à {day}. Dites-moi quand vous l'aurez.",
+  "Shall I tell {name} that the request for {title} will be cancelled tomorrow if I don't hear back?": "Voulez-vous que je dise à {name} que la demande pour {title} sera annulée demain sans réponse ?",
+  "I've already told {name} that the request for {title} will be cancelled without an answer. You'll hear from me when it is.": "J'ai déjà dit à {name} que la demande pour {title} sera annulée sans réponse. Je vous préviendrai quand ce sera fait.",
+  "I'll take care of that. If {name} hasn't picked up {title} or answered by {day}, I'll cancel the request and tell you both.": "Je m'en occupe. Si {name} n'a pas récupéré {title} ni répondu d'ici {day}, j'annule la demande et je vous préviens tous les deux.",
+  "✓ I told {name}. If I don't hear back, I'll cancel the request and tell you both.": "✓ C'est dit à {name}. Sans réponse, j'annule la demande et je vous préviens tous les deux.",
+  "Sorry, I missed that.": "Désolé, cela m'avait échappé.",
 };

@@ -1,4 +1,4 @@
-import { createClientFromRequest } from '../server/client.js';
+import { admin, createClientFromRequest } from '../server/client.js';
 import { appendUnsubscribeLink, shouldSkipEmail } from "./shared/emailUnsubscribe.ts";
 import { paragraph, strong } from "./shared/emailLayout.ts";
 import { emailKit, userLang } from "./shared/emailLanguage.ts";
@@ -7,6 +7,9 @@ import { depositForRequest, depositsEnabled } from "./shared/deposits.ts";
 import { normEmail, personName } from "./shared/groups.ts";
 import { stillWaiting } from "./shared/handover.ts";
 import { checkDue, expectAnswer } from "./shared/handoverChecks.ts";
+import { BUCKET } from "./shared/handoverPhoto.ts";
+import { pickupStep } from "./shared/pickupLimit.ts";
+import { cancelPickup, warnBorrower } from "./shared/pickupNotices.ts";
 import { waiting } from "./shared/inviteOnly.ts";
 import { onShabbat } from "./shared/shabbat.ts";
 
@@ -14,14 +17,15 @@ const HOUR = 60 * 60 * 1000;
 
 // Once a day: asks whether a book that was promised has changed hands, because people forget to
 // say so. Whom and when: shared/handoverChecks.ts. At most one question a day for each person,
-// on WhatsApp if they get alerts there, else by email, never both.
+// on WhatsApp if they get alerts there, else by email, never both. A book left out for pickup is
+// different: its request ends when nobody comes (shared/pickupLimit.ts).
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
     const db = api.asServiceRole.entities;
     const now = new Date();
     const due = (await db.LendingRequest.filter({ status: 'approved' }, 'created_date', 5000))
-      .map((r) => ({ r, role: checkDue(r, now) })).filter((x) => x.role);
+      .map((r) => ({ r, step: pickupStep(r, now), role: checkDue(r, now) })).filter((x) => x.step || x.role);
     const ids = [...new Set(due.map(({ r }) => r.book_id))];
     const [books, loans] = ids.length ? await Promise.all([
       db.Book.filter({ id: { $in: ids } }, null, 5000), db.LendingHistory.filter({ book_id: { $in: ids } }, '-created_date', 5000),
@@ -29,12 +33,24 @@ Deno.serve(async (req) => {
 
     let asked = 0;
     const today = new Set();
-    for (const { r, role } of due) {
+    let warned = 0;
+    let cancelled = 0;
+    for (const { r, step, role } of due) {
       try {
         // Lent already, to them or to someone else, or gone: nothing to ask.
         if (books.find((b) => b.id === r.book_id)?.status !== 'available' || !stillWaiting(r, loans)) continue;
         const deposit = depositsEnabled() ? await depositForRequest(db, r.id) : null;
         if (deposit && !['saved', 'cancelled'].includes(deposit.status)) continue; // they wait for a card
+        if (step) {
+          const people = step === 'cancel' ? [r.requester_email, r.owner_email] : [r.requester_email];
+          if ((await Promise.all(people.filter(Boolean).map((e) => onShabbat(db, e, now)))).some(Boolean)) continue; // tomorrow, then
+          // They may have answered while this was running.
+          const fresh = await db.LendingRequest.get(r.id);
+          if (pickupStep(fresh, now) !== step) continue;
+          if (step === 'cancel') { await cancelPickup(api, admin.storage.from(BUCKET), fresh); cancelled++; }
+          else if (await warnBorrower(api, fresh)) warned++;
+          continue;
+        }
         const email = normEmail(role === 'lender' ? r.owner_email : r.requester_email);
         if (!email || today.has(email) || await onShabbat(db, email, now)) continue; // tomorrow, then
         const [user] = await db.User.filter({ email }, null, 1);
@@ -49,7 +65,7 @@ Deno.serve(async (req) => {
         console.error('handover check', e.message);
       }
     }
-    return Response.json({ asked, due: due.length });
+    return Response.json({ asked, warned, cancelled, due: due.length });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
