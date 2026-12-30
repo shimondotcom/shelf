@@ -10,7 +10,7 @@ export const messages = {
   "We remind the borrower.": "Nous envoyons un rappel à la personne qui l'a emprunté.",
   "You can also ask someone who isn't your friend on Shelf for a deposit. If the book never comes back, it goes toward a new copy for you.": "Vous pouvez aussi demander une caution à une personne qui n'est pas votre amie sur Shelf. Si le livre ne revient jamais, elle sert à vous procurer un nouvel exemplaire.",
   "What if it comes back worn?": "Et s'il revient abîmé ?",
-  "That can happen to books people read, and Shelf doesn't pay for it. Keep the ones you treasure at home.": "Cela peut arriver aux livres qu'on lit, et Shelf ne rembourse pas l'usure. Gardez chez vous ceux auxquels vous tenez le plus.",
+  "It happens. Don't lend a book you'd hate to see come back worn. If something's wrong, you and the borrower sort it out together.": "Ça arrive. Ne prêtez pas un livre que vous seriez triste de voir revenir abîmé. En cas de problème, vous vous arrangez directement entre vous.",
   "Who can find this group": "Qui peut trouver ce groupe",
   "Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.": "Tout le monde sur Shelf peut trouver ce groupe autour de {city} et demander à le rejoindre. Un admin accepte ou refuse chaque personne.",
   "Only people with an invitation. If you let people find it, anyone on Shelf sees its name, photo and city and how many members and books it has, and can ask to join. You say yes or no to each person.": "Seulement les personnes invitées. Si vous le rendez trouvable, tout le monde sur Shelf voit son nom, sa photo, sa ville et le nombre de membres et de livres, et peut demander à le rejoindre. Vous acceptez ou refusez chaque personne.",
