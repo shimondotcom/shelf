@@ -3,6 +3,7 @@
 // It stays within the Privacy page: reading is only counted, never which book or page, and
 // what people wrote to Dewey comes without their name, as in Monday's email. Books someone
 // hid (only_me) are counted but never listed.
+import { progress } from "./groupGoal.ts";
 import { normEmail, personName, publicEmail } from "./groups.ts";
 import { dayIn } from "./nudges.ts";
 import { isPlus } from "./plans.ts";
@@ -225,6 +226,7 @@ export function adminStats(tables, { days = 7, zone = "UTC", now = new Date(), c
       groups: groups.map((g) => ({
         id: g.id, name: g.name || "", owner: nameOf(g.owner_email, g.owner_name), created: g.created_date,
         members: members.filter((m) => m.group_id === g.id).length,
+        goal: progress(g, members.filter((m) => m.group_id === g.id).length),
         waiting: joins.filter((r) => r.group_id === g.id).length,
       })).sort((a, b) => b.members - a.members),
     },

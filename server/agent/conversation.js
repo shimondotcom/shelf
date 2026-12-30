@@ -335,7 +335,7 @@ async function addMissed(out, kind, user, deps) {
     const last = out.replies.at(-1);
     const words = typeof last === 'string' ? last : last?.template ? '' : last?.text;
     const asks = kind !== 'hello' && /[?？؟]/.test(words);
-    const waiting = ['pending', 'area_ask', 'group_ask', 'lend_ask', 'task', 'forget', 'awaiting_title', 'isbn_ask', 'naming_group', 'deposit_pick'].some((k) => (Array.isArray(out.state[k]) ? out.state[k].length : out.state[k]));
+    const waiting = ['pending', 'area_ask', 'group_ask', 'lend_ask', 'task', 'forget', 'awaiting_title', 'isbn_ask', 'naming_group', 'starting_group', 'deposit_pick'].some((k) => (Array.isArray(out.state[k]) ? out.state[k].length : out.state[k]));
     if (kind !== 'books' && (!words || asks || waiting || out.hush || NO_ROOM.includes(kind) || words.includes('/join/') || words.length > 700)) return out.replies;
     const books = await deps.missedBooks(user);
     if (!books) return out.replies;
@@ -957,6 +957,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const task = state.task;
   state.task = null;
   const command0 = images.length || payload || state.naming_group ? readCommand(said, state) : await readGroupInvite(written, readCommand(said, state), state, who, deps, now(deps));
+  const askedToStart = !!state.starting_group;
+  state.starting_group = null; // only the next message answers "Shall I start it?"
   // "That's wrong" (feedback.js). About unsure books it's an answer, read further down.
   const complaint = !images.length && !state.pending?.length && complains(said);
   const expecting = state.feedback; // he asked what they expected
@@ -1011,7 +1013,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     || (asksAbout && /[?？؟]\s*$/.test(written)))) state.naming_group = false;
 
   // Joining by invite link, browsing, inviting and groups (invite.js).
-  let command = !images.length && !deposit && !onTask && !onReading && deps.joinByCode ? (command0?.type === 'start_group' ? readCommand(said, state) : command0) : null;
+  let command = !images.length && !deposit && !onTask && !onReading && deps.joinByCode ? (command0?.type === 'start_group' && !askedToStart ? readCommand(said, state) : command0) : null;
   let doing = null; // () => what they asked for in their own words
   // A location nobody asked for is the quickest way to ask for the nearest street bookcase.
   if (location && areaSaid && !areaAsk && deps.street) doing = () => handleStreet(user, location, deps, state, now(deps));

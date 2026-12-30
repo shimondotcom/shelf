@@ -2,6 +2,7 @@
 import { createClientFromRequest } from "../client.js";
 import { joinedList } from "../agent/groupJoins.js";
 import { adminMembership, normEmail, publicName } from "../shared/groups.js";
+import { sendOpened } from "../shared/groupOpened.js";
 import { JOINED, heldBack, joinsDue, tooOld } from "../shared/groupJoins.js";
 import { canSendNow, onShabbat, placesOf } from "../shared/shabbat.js";
 import { alertContact, sendAlert } from "../shared/whatsappAlerts.js";
@@ -11,8 +12,9 @@ var stdin_default = (async (req) => {
     const { entities } = api.asServiceRole;
     const { GroupMembership, LendingGroup, NotificationQueue, User } = entities;
     const now = /* @__PURE__ */ new Date();
+    const opened = await sendOpened(api, now);
     const pending = await NotificationQueue.filter({ category: JOINED, status: "pending" }, "created_date", 5e3);
-    if (!pending.length) return Response.json({ sent: 0 });
+    if (!pending.length) return Response.json({ sent: 0, opened });
     const hourAgo = new Date(now.getTime() - 60 * 60 * 1e3).toISOString();
     const recent = await NotificationQueue.filter({ category: JOINED, status: "processed", processed_at: { $gte: hourAgo } }, null, 5e3);
     let sent = 0;
@@ -44,7 +46,7 @@ var stdin_default = (async (req) => {
         console.error("group joins", e.message);
       }
     }
-    return Response.json({ sent });
+    return Response.json({ sent, opened });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

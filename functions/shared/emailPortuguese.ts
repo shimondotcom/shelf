@@ -400,4 +400,9 @@ export const messages = {
   "Read the message": "Ler a mensagem",
   "Someone scanned the sticker in this book and says it was on a public bookshelf. If you gave it away, say so and it becomes a free book. If you didn't, whoever has it will see that you want it back.": "Alguém escaneou o adesivo deste livro e disse que ele estava em uma estante de rua. Se você doou, conte para nós e ele vira um livro livre. Se não, quem está com ele verá que você o quer de volta.",
   "Someone scanned the sticker in this book and left you a message. They can't see your phone number or email.": "Alguém escaneou o adesivo deste livro e deixou uma mensagem para você. A pessoa não vê seu telefone nem seu e-mail.",
+  "{joined} of {goal} friends are in. When they all are, the group opens and you can borrow from each other.": "{joined} de {goal} amigos já entraram. Quando todos entrarem, o grupo abre e vocês podem pegar livros uns dos outros.",
+  "Add 5 of your books, so they're ready.": "Adicione 5 dos seus livros, para estarem prontos.",
+  "{groupName} is open": "{groupName} está aberto",
+  "You can all borrow each other's books now.": "Agora todos podem pegar livros uns dos outros.",
+  "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} amigos entraram em {groupName}. Agora todos podem pegar livros uns dos outros.",
 };

@@ -16,3 +16,9 @@ export const booksToBorrow = (lang, total) =>
   (total
     ? sayN(lang, total, 'There\'s {count} book you can borrow. Text "books" to see it.', 'There are {count} books you can borrow. Text "books" to see them.')
     : say(lang, 'Nobody has added books yet, so you can be the first.'));
+
+// For a group that isn't open yet. goal: { goal, joined, left } (functions/shared/groupGoal.ts).
+export const notOpenYet = (lang, goal) => sayN(lang, goal.left,
+  '{joined} of {goal} friends are in. When {count} more joins, the group opens and you can all borrow from each other.',
+  '{joined} of {goal} friends are in. When {count} more join, the group opens and you can all borrow from each other.', goal);
+export const askToStart = (lang) => say(lang, "Send me one photo of 5 of your books, so they're ready when it opens.");

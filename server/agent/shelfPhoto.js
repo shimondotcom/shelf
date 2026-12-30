@@ -180,7 +180,7 @@ export function readShelf(text, count) {
 const YES = /^(?:y|yes|yep|yeah|yes please|כן)[.! ]*$/i;
 const CLEAR = /(?<!\p{L})(?:add (?:them|all|the)|all|leave out|except|תוסיפו?|הוסיפו?|הכל|הכול|כולם)(?!\p{L})/iu;
 // What else he may be waiting for an answer to. A yes is then about that.
-const OTHERS = ['hand', 'know', 'task', 'offer', 'reading', 'area_ask', 'lend_ask', 'isbn_ask', 'forget', 'feedback', 'naming_group', 'awaiting_title', 'browse', 'deposit_pick'];
+const OTHERS = ['hand', 'know', 'task', 'offer', 'reading', 'area_ask', 'lend_ask', 'isbn_ask', 'forget', 'feedback', 'naming_group', 'starting_group', 'awaiting_title', 'browse', 'deposit_pick'];
 
 // books: [{ n, title, author }]. added: they are on the shelf by now.
 async function ask(said, books, added, deps) {

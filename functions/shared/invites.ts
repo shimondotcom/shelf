@@ -11,6 +11,7 @@
 //
 // `entities` is a service-role entity client.
 import { apart, farLibraries } from "./area.ts";
+import { goalOf, isClosed, progress } from "./groupGoal.ts";
 import { tellAdminsJoined } from "./groupJoins.ts";
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.ts";
 import { allPartners, shelfName, withPartners } from "./household.ts";
@@ -179,10 +180,24 @@ const GROUP = {
   zh: "我们来互相借书吧！点这里，再点发送，就能加入 Shelf 上的“{name}”。不需要下载应用。成员可以看到彼此的名字和书：",
 };
 
+// The same for a group that isn't open yet (groupGoal.ts). Any member can send it.
+const GROUP_GOAL = {
+  en: "Help us open \"{name}\" on Shelf! Once {goal} friends join, we can all borrow each other's books. Tap this and press send to join. No app needed. Members see each other's names and books:",
+  he: "עזרו לנו לפתוח את \"{name}\" ב-Shelf! אחרי ש-{goal} חברים מצטרפים, כולנו יכולים לשאול ספרים אחד מהשני. לוחצים כאן ושולחים את ההודעה כדי להצטרף. בלי אפליקציה. חברי הקבוצה רואים את השמות והספרים של כולם:",
+  ar: "ساعدونا على فتح \"{name}\" على Shelf! عندما ينضم {goal} أصدقاء، يمكننا جميعًا استعارة الكتب من بعضنا. اضغط هنا وأرسل الرسالة للانضمام. بلا تطبيق. يرى الأعضاء أسماء بعضهم وكتبهم:",
+  es: "¡Ayúdanos a abrir \"{name}\" en Shelf! Cuando se unan {goal} amigos, todos podremos prestarnos libros. Toca aquí y pulsa enviar para unirte. Sin instalar nada. Los miembros ven los nombres y libros de todos:",
+  fr: "Aidez-nous à ouvrir « {name} » sur Shelf ! Dès que {goal} amis nous rejoignent, nous pourrons tous nous emprunter des livres. Touchez ce lien et appuyez sur envoyer pour participer. Sans application. Les membres voient les noms et les livres de chacun :",
+  de: "Hilf uns, „{name}“ auf Shelf zu öffnen! Sobald {goal} Freunde dabei sind, können wir alle Bücher voneinander ausleihen. Tipp hier und sende die Nachricht, um mitzumachen. Ganz ohne App. Mitglieder sehen die Namen und Bücher der anderen:",
+  hi: "Shelf पर \"{name}\" खोलने में हमारी मदद करें! {goal} दोस्तों के जुड़ते ही हम सब एक-दूसरे की किताबें उधार ले सकेंगे। जुड़ने के लिए यहाँ टैप करके संदेश भेजें। किसी ऐप की ज़रूरत नहीं। सदस्य एक-दूसरे के नाम और किताबें देख सकते हैं:",
+  pt: "Ajude a gente a abrir \"{name}\" no Shelf! Quando {goal} amigos entrarem, todos vamos poder pegar livros emprestados uns dos outros. Toque aqui e envie a mensagem para entrar. Sem precisar de app. Os membros veem os nomes e os livros de todos:",
+  zh: "帮我们一起开启 Shelf 上的“{name}”吧！有 {goal} 位朋友加入后，大家就能互相借书。点这里，再点发送，就能加入。不需要下载应用。成员可以看到彼此的名字和书：",
+};
+
 export const friendMessage = (code, locale = "en") => `📚 ${FRIEND[locale] || FRIEND.en}\n${joinLink(code)}`;
 
-export const groupMessage = (code, name, locale = "en") =>
-  `📚 ${(GROUP[locale] || GROUP.en).replace("{name}", () => name)}\n${joinLink(code)}`;
+// goal: how many friends it takes, for a group that isn't open yet.
+export const groupMessage = (code, name, locale = "en", goal = 0) =>
+  `📚 ${((goal ? GROUP_GOAL : GROUP)[locale] || (goal ? GROUP_GOAL : GROUP).en).replace("{name}", () => name).replace("{goal}", String(goal))}\n${joinLink(code)}`;
 
 // left: how many new people it can still let in, null when there's no limit (inviteOnly.ts).
 export async function friendInvite(entities, user, { reset = false } = {}) {
@@ -208,7 +223,7 @@ export async function groupInvite(entities, group, locale = "en") {
     code = newCode();
     await entities.LendingGroup.update(group.id, { dewey_code: code });
   }
-  return { url: joinLink(code), message: groupMessage(code, group.name, locale) };
+  return { url: joinLink(code), message: groupMessage(code, group.name, locale, isClosed(group) ? group.goal : 0) };
 }
 
 // People can edit their own row, so a code found twice was copied: trust neither.
@@ -242,7 +257,8 @@ export async function connectionsOf(entities, email) {
 //  | { kind: 'friend', already, id, name, email, undo }
 //  | { kind: 'ask_area', name }     only with askArea: say where you are first, then call again
 //  | { kind: 'far', name }          too far apart to swap books, so they aren't connected
-//  | { kind: 'group', already, id, name, members, undo }
+//  | { kind: 'group', already, id, name, members, undo, goal, opened }
+//      goal: how far a group that isn't open yet is (groupGoal.ts), or null. opened: they were the last one it took
 // Where they probably are, when their number is from somewhere else (guessZone).
 async function keepZone(entities, user, near, options = {}) {
   const zone = guessZone(user, near, options);
@@ -323,7 +339,7 @@ export async function joinByCode(entities, user, code, { askArea = false } = {})
     await letInByGroup(entities, user.email);
     const active = rows.filter((m) => m.status === "active").length;
     const result = { kind: "group", id: group.id, name: group.name };
-    if (mine?.status === "active") return { ...result, already: true, members: active };
+    if (mine?.status === "active") return { ...result, already: true, members: active, goal: progress(group, active) };
     const membership = await upsertActiveMember({ asServiceRole: { entities } }, {
       group,
       email: user.email,
@@ -334,7 +350,8 @@ export async function joinByCode(entities, user, code, { askArea = false } = {})
     await tellAdminsJoined(entities, { group, membership, name: user.full_name });
     await groupZone(entities, rows.filter((m) => m.status === "active"))
       .then((zone) => keepZone(entities, user, zone, { group: true })).catch(failed);
-    return { ...result, already: false, members: active + 1, undo: { kind: "group", id: membership.id, name: group.name } };
+    const goal = isClosed(group) ? await goalOf(entities, group.id) : null;
+    return { ...result, already: false, members: active + 1, goal, opened: isClosed(group) && !goal ? group.goal : 0, undo: { kind: "group", id: membership.id, name: group.name } };
   }
 
   return { kind: "invalid" };
@@ -373,7 +390,8 @@ export async function bringBack(entities, user, membership) {
 // Books this person could borrow now (so not from friends too far away), newest first but taking turns between owners, so
 // one big shelf doesn't hide everyone else's.
 // scope: { friend: email } | { group: { id, name } } | {} for all their friends and groups
-// -> { total, books: [{ book_id, title, author, cover, owner, source, group_name, group_id, status }], alone }
+// -> { total, books: [{ book_id, title, author, cover, owner, source, group_name, group_id, status }], alone, closed }
+// closed: their groups that aren't open yet, when there's nothing to borrow [{ name, goal, joined, left }]
 export async function availableBooks(entities, user, scope = {}, { genres = false } = {}) {
   const found = new Map();
   const partners = await allPartners(entities);
@@ -390,6 +408,7 @@ export async function availableBooks(entities, user, scope = {}, { genres = fals
   };
 
   let people = 0;
+  let closed = [];
   if (!scope.group) {
     const emails = scope.friend
       ? [scope.friend]
@@ -416,6 +435,7 @@ export async function availableBooks(entities, user, scope = {}, { genres = fals
     for (const g of groups) {
       add(await groupSharedBooks({ asServiceRole: { entities } }, g.id), { source: "group", group_id: g.id, group_name: g.name });
     }
+    if (!found.size) closed = (await Promise.all(groups.map(async (g) => ({ name: g.name, ...await goalOf(entities, g.id) })))).filter((g) => g.goal);
   }
 
   const byOwner = new Map();
@@ -427,5 +447,5 @@ export async function availableBooks(entities, user, scope = {}, { genres = fals
   for (let i = 0; books.length < found.size; i++) {
     for (const list of byOwner.values()) if (list[i]) books.push(list[i]);
   }
-  return { total: books.length, books: books.map(({ owner_key, at, ...b }) => b), alone: people === 0 };
+  return { total: books.length, books: books.map(({ owner_key, at, ...b }) => b), alone: people === 0, closed };
 }

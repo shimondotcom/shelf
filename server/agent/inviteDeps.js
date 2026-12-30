@@ -6,6 +6,7 @@ import { normEmail } from '../shared/groups.js';
 import * as invites from '../shared/invites.js';
 import { ownPlace } from '../shared/area.js';
 import { askToJoin, cityOf, groupsToFind, setFindable } from '../shared/findGroups.js';
+import { goalOf } from '../shared/groupGoal.js';
 import { stillWaiting } from '../shared/inviteOnly.js';
 import { bookPageLink } from '../shared/bookPage.js';
 
@@ -44,7 +45,8 @@ export function inviteDeps(db) {
       const open = theirs.filter(({ group }) => group.join_link_active);
       if (open.length === 1) {
         const [{ group }] = open;
-        return { name: group.name, ...(await invites.groupInvite(db, group, user.lang || user.locale)) };
+        const [invite, goal] = await Promise.all([invites.groupInvite(db, group, user.lang || user.locale), goalOf(db, group.id)]);
+        return { name: group.name, goal, ...invite };
       }
       if (open.length) return { choose: open.map(({ group }) => group.name) };
       // Only an admin can turn the link back on.

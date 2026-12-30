@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { AlarmClock, ArrowDownLeft, ArrowUpRight, CheckCircle, Inbox, MapPin, ShieldCheck, XCircle, Star, UserPlus, Users } from "lucide-react";
+import { AlarmClock, ArrowDownLeft, ArrowUpRight, BookOpen, CheckCircle, Inbox, MapPin, ShieldCheck, XCircle, Star, UserPlus, Users } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import RateBorrowerModal from "@/components/RateBorrowerModal";
@@ -29,6 +29,7 @@ const typeConfig = {
   group_invite: { icon: UserPlus, bg: "bg-purple-100", color: "text-purple-600" },
   group_request: { icon: UserPlus, bg: "bg-purple-100", color: "text-purple-600" },
   group_added: { icon: UserPlus, bg: "bg-green-100", color: "text-green-600" },
+  group_opened: { icon: BookOpen, bg: "bg-green-100", color: "text-green-600" },
   group_joined: { icon: UserPlus, bg: "bg-green-100", color: "text-green-600" },
 };
 const depositConfig = { icon: ShieldCheck, bg: "bg-purple-100", color: "text-purple-600" };
@@ -140,7 +141,7 @@ export default function NotificationFeed({ userEmail }) {
               <Link to="/dashboard">
                 <Button variant="ghost" size="sm">{item.type === "shelf_invite" ? t("Review") : t("View")}</Button>
               </Link>
-            ) : ["group_added", "group_request"].includes(item.type) && item.group_id ? (
+            ) : ["group_added", "group_request", "group_opened"].includes(item.type) && item.group_id ? (
               <Link to={`/groups/${item.group_id}`}>
                 <Button variant="ghost" size="sm">{item.type === "group_request" ? t("Review") : t("View")}</Button>
               </Link>

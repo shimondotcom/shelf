@@ -1,3 +1,4 @@
+import { progress } from "./groupGoal.js";
 import { normEmail, personName, publicEmail } from "./groups.js";
 import { dayIn } from "./nudges.js";
 import { isPlus } from "./plans.js";
@@ -234,6 +235,7 @@ function adminStats(tables, { days = 7, zone = "UTC", now = /* @__PURE__ */ new 
         owner: nameOf(g.owner_email, g.owner_name),
         created: g.created_date,
         members: members.filter((m) => m.group_id === g.id).length,
+        goal: progress(g, members.filter((m) => m.group_id === g.id).length),
         waiting: joins.filter((r) => r.group_id === g.id).length
       })).sort((a, b) => b.members - a.members)
     },

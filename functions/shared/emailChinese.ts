@@ -400,4 +400,9 @@ export const messages = {
   "Read the message": "查看留言",
   "Someone scanned the sticker in this book and says it was on a public bookshelf. If you gave it away, say so and it becomes a free book. If you didn't, whoever has it will see that you want it back.": "有人扫了这本书里的贴纸，说它在街头书架上。如果是你送出去的，告诉我们，它就会成为一本免费的书。如果不是，拿着书的人会看到你想要回它。",
   "Someone scanned the sticker in this book and left you a message. They can't see your phone number or email.": "有人扫了这本书里的贴纸，给你留了言。对方看不到你的电话或邮箱。",
+  "{joined} of {goal} friends are in. When they all are, the group opens and you can borrow from each other.": "{goal} 位朋友中已有 {joined} 位加入。人齐后群组就会开启，你们就能互相借书。",
+  "Add 5 of your books, so they're ready.": "添加你的 5 本书，做好准备。",
+  "{groupName} is open": "{groupName} 开启了",
+  "You can all borrow each other's books now.": "现在大家可以互相借书了。",
+  "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} 位朋友加入了 {groupName}。现在大家可以互相借书了。",
 };

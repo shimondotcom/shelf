@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { goalOf } from "./shared/groupGoal.ts";
 import { activeMembership, normEmail, upsertActiveMember } from "./shared/groups.ts";
 import { askToJoin } from "./shared/findGroups.ts";
 import { tellAdminsJoined } from "./shared/groupJoins.ts";
@@ -42,6 +43,7 @@ Deno.serve(async (req) => {
         invitation: invitation
           ? { id: invitation.id, status: invitation.status, invited_name: invitation.invited_name || '' }
           : null,
+        goal: await goalOf(api.asServiceRole.entities, group.id), // null once it's open
         isMember: !!membership,
         role: membership?.role || null,
         requestPending: !!pendingRequest,
@@ -73,7 +75,7 @@ Deno.serve(async (req) => {
         status: 'accepted',
         accepted_at: new Date().toISOString(),
       });
-      return Response.json({ status: 'member', group: { id: group.id, name: group.name } });
+      return Response.json({ status: 'member', group: { id: group.id, name: group.name }, goal: await goalOf(api.asServiceRole.entities, group.id) });
     }
 
     if (action === 'decline_invite') {

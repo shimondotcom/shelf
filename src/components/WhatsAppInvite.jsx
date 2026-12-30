@@ -12,7 +12,8 @@ const shareUrl = (text) => `https://api.whatsapp.com/send?text=${encodeURICompon
 // The same invite Dewey hands out in the chat: a message with a link that opens WhatsApp.
 // Pressing send there creates the person's account and connects them, with no approval
 // step. With groupId it's the group's link, otherwise your own.
-export default function WhatsAppInvite({ groupId }) {
+// bare: without the heading and explanation, where the page says it already.
+export default function WhatsAppInvite({ groupId, bare = false }) {
   const confirm = useConfirm();
   const [message, setMessage] = useState("");
   const [left, setLeft] = useState(null); // invites left while Shelf is invite-only; null for admins, who have no limit
@@ -60,18 +61,18 @@ export default function WhatsAppInvite({ groupId }) {
   return (
     <div>
       {message && !groupId && inviteOnly() && <InvitesLeft left={left} />}
-      <p className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
+      {!bare && <p className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
         <MessageCircle className="w-4 h-4 text-primary" /> {t("Invite on WhatsApp")}
-      </p>
-      <p className="text-xs text-muted-foreground mb-3">
+      </p>}
+      {!bare && <p className="text-xs text-muted-foreground mb-3">
         {groupId
           ? t("Drop this in your group chat. People tap the link and press send, and they're in the group right away, without approval.")
           : t("Send this to friends who live near you. They tap the link and press send, and Dewey connects you. No app or password needed.")}
-      </p>
+      </p>}
 
       {message ? (
         <>
-          <p dir="auto" className="text-sm whitespace-pre-wrap break-words bg-accent/40 border border-border rounded-xl p-3 mb-3">{message}</p>
+          <p dir="auto" className={`text-sm whitespace-pre-wrap break-words ${bare ? "bg-card" : "bg-accent/40"} border border-border rounded-xl p-3 mb-3`}>{message}</p>
           <div className="flex flex-wrap gap-2">
             <a href={shareUrl(message)} target="_blank" rel="noopener noreferrer">
               <Button type="button" className="gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90">

@@ -1460,6 +1460,18 @@ export const messages = {
   "Yes": "نعم",
   "This sticker is in another book": "هذا الملصق في كتاب آخر",
   "Stickers that say \"This book belongs to\" are for your own books. Whoever scans one sees the book's title and cover and your first name, and can ask to borrow it or say they found it. They never see your phone number, your email or who has the book, and a book you hide shows no title. What someone who found your book writes goes only to you, and to whoever you share a shelf with, and is deleted after 30 days. If you give the book away, the sticker keeps its title but not your name.": "الملصقات التي كُتب عليها \"هذا الكتاب ملك\" مخصصة لكتبك. من يمسح أحدها يرى عنوان الكتاب وغلافه واسمك الأول، ويمكنه طلب استعارته أو القول إنه وجده. لا يرى أبدًا رقم هاتفك أو بريدك أو من لديه الكتاب، والكتاب الذي تخفيه يظهر دون عنوان. ما يكتبه من وجد كتابك يصل إليك وحدك، وإلى من تشاركه الرف، ويُحذف بعد 30 يومًا. وإن أهديت الكتاب، يحتفظ الملصق بعنوانه دون اسمك.",
+  "{joined} of {goal} friends are in": "انضم {joined} من {goal} أصدقاء",
+  "{count} more and your library opens.": "بقي {count} لتُفتح مكتبتكم.",
+  "Then you can all borrow from each other. Until then, add your books so they're ready.": "عندها يمكنكم جميعًا الاستعارة من بعضكم. حتى ذلك الحين، أضف كتبك لتكون جاهزة.",
+  "No books are waiting yet": "لا كتب في الانتظار بعد",
+  "<0>Add some of yours</0>, so there's something to borrow when the group opens.": "<0>أضف بعض كتبك</0> ليكون هناك ما يُستعار عند افتتاح المجموعة.",
+  "<0>Add some of yours</0>": "<0>أضف بعض كتبك</0>",
+  "{count} book is waiting. You can ask for it when the group opens.": "كتاب واحد في الانتظار. يمكنك طلبه عند افتتاح المجموعة.",
+  "{count} books are waiting. You can ask for them when the group opens.": {"other": "{count} كتاب في الانتظار. يمكنك طلبها عند افتتاح المجموعة.", "two": "كتابان في الانتظار. يمكنك طلبهما عند افتتاح المجموعة.", "few": "{count} كتب في الانتظار. يمكنك طلبها عند افتتاح المجموعة.", "many": "{count} كتابًا في الانتظار. يمكنك طلبها عند افتتاح المجموعة."},
+  "It opens when {goal} friends join": "تُفتح عندما ينضم {goal} أصدقاء",
+  "Then you can all borrow from each other. We'll give you a message to send them.": "عندها يمكنكم جميعًا الاستعارة من بعضكم. سنعطيك رسالة ترسلها إليهم.",
+  "How do I start a group?": "كيف أنشئ مجموعة؟",
+  "On the Groups page, or tell Dewey \"start a group for\" and its name. A new group opens when 5 friends have joined, and we write the message you send them. Until then you can all add books and see what's waiting. After that you can borrow from each other.": "من صفحة المجموعات، أو اكتب إلى ديوي \"إنشاء مجموعة باسم\" ثم الاسم. تُفتح المجموعة الجديدة عندما ينضم 5 أصدقاء، ونحن نكتب الرسالة التي ترسلها إليهم. حتى ذلك الحين يمكنكم جميعًا إضافة كتب ورؤية ما ينتظركم. وبعدها يمكنكم الاستعارة من بعضكم.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1667,4 +1679,7 @@ export const serverMessages = {
   "This book is lent out. Mark it as returned first.": "هذا الكتاب مُعار. سجّل إعادته أولًا.",
   "A courier for your book": "مندوب توصيل لكتابك",
   "{name} would like a courier to bring them \"{title}\". Please agree on a time and the price with them, and then order it.": "يريد {name} استلام \"{title}\" عبر مندوب توصيل. اتفق معه على الوقت والسعر ثم اطلبه.",
+  "Your group is open": "مجموعتك مفتوحة الآن",
+  "{count} friends joined {group}. You can all borrow each other's books now.": "انضم {count} أصدقاء إلى {group}. يمكنكم الآن جميعًا استعارة كتب بعضكم.",
+  "This group isn't open yet. You can borrow here once enough friends have joined.": "هذه المجموعة لم تُفتح بعد. يمكنك الاستعارة هنا عندما ينضم عدد كافٍ من الأصدقاء.",
 };
