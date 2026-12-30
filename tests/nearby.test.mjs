@@ -273,6 +273,56 @@ test('new people are asked once after adding books, people from before never', a
   assert.equal(await nearNudge(at(1), deps, {}, now), null);
 });
 
+// Someone new, whose area is the one they say.
+function newcomer(books = []) {
+  tables.libraries = tables.libraries.filter((l) => l.owner_email !== NEW);
+  user('new').created_date = new Date().toISOString();
+  const c = chat('new', 'other', {
+    existingBooks: async () => books,
+    setArea: async (_u, { place }) => {
+      if (place === 'Nowhere') return { error: 'not_found' };
+      tables.libraries.push({ id: 'l3', owner_email: NEW, address: place, lat: 31.75, lng: 35.22 });
+      return { area: place };
+    },
+  });
+  c.state().updated_at = undefined;
+  return c;
+}
+
+test('a first hi shows the map and asks where they are; a clear yes puts their shelf on it', async () => {
+  const c = newcomer();
+  const hi = JSON.parse(await c.say('hi'));
+  assert.match(hi.image, /\/dewey\/map\.jpg$/);
+  assert.match(hi.text, /what our map looks like[^]*What neighborhood or town are you in\?[^]*unless you tell me to share it\.$/);
+  const map = JSON.parse(await c.say('Baka'));
+  assert.match(map.text, /^✓ Got it, Baka\.\n\n🗺️ Here's your map, with 3 books you can borrow[^]*next=\/bookcases[^]*Want to put your shelf on the map[^]*Send me one photo of your books/);
+  assert.match(map.image, /photo-ways/);
+  assert.equal(user('new').extra?.share_nearby ?? null, null);
+  assert.match(await c.say('yes'), /^✓ Done\. Your shelf goes on the map as soon as you add a book\./);
+  assert.equal(user('new').extra.share_nearby, true);
+});
+
+test('a photo instead of a yes shares nothing: he asks once their books are in', async () => {
+  const c = newcomer();
+  await c.say('hi');
+  await c.say('Baka');
+  assert.equal(user('new').extra?.share_nearby ?? null, null);
+  const near = await nearNudge({ ...user('new'), lang: 'en' }, c.deps, c.state());
+  assert.match(near.line, /^Shall I put your shelf on the map/);
+  assert.match(await c.say('no'), /share nearby/);
+  assert.equal(await nearNudge({ ...user('new'), lang: 'en' }, c.deps, c.state()), null);
+});
+
+test('no answer about where they are is fine, and someone who said it already gets the old hello', async () => {
+  const c = newcomer();
+  await c.say('hi');
+  assert.match(await c.say('Nowhere'), /couldn't find that place/);
+  assert.match(await c.say('no'), /👍 Got books you'd lend\?/);
+  const known = chat('ari');
+  known.state().updated_at = undefined;
+  assert.match(await known.say('hi'), /What book are you reading\?/);
+});
+
 test('an invite link answers with the map, not a list of books', async () => {
   const c = chat('new', 'other', { joinByCode: async () => ({ kind: 'friend', email: SAM, id: 'sam', name: 'Sam', undo: null }) });
   tables.connections.push({ id: 'c', requester_email: SAM, requester_name: 'Sam Levi', recipient_email: NEW, recipient_name: 'Dana', status: 'accepted' });

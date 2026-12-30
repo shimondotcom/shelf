@@ -142,7 +142,7 @@ function asking({ sam = true } = {}) {
 test('a friend link asks where they are first, and connects people near each other', async () => {
   const { say, friends, told } = asking();
   const hi = await say('dana', joinText('SAMSAM22', 'en', { from: 'Sam' }), { isNew: true });
-  assert.deepEqual(hi, ["Hi Dana, I'm Dewey 🤓, your Shelf librarian. Shelf is for borrowing books from people near you.\n\nWhat neighborhood or town are you in? Just the area, no street needed."]);
+  assert.deepEqual(hi, [{ image: 'https://shelf.is/dewey/map.jpg', text: "Hi Dana, I'm Dewey 🤓, your Shelf librarian. Shelf is for borrowing books from people near you.\n\nWhat neighborhood or town are you in? Just the area, no street needed. I only show it to your friends, unless you tell me to share it." }]);
   assert.equal(friends(), 0);
   const [r] = await say('dana', 'Tel Aviv');
   assert.match(r, /^✓ Got it, Tel Aviv\. Your friends can see that\.\n\nYou and Sam are now connected[^]*\/watch\/en\n[^]*all 6 books you can borrow from Sam/);
