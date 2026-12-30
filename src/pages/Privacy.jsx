@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import SiteFooter from "@/components/SiteFooter";
 import { rich, t } from "@/i18n";
+import { useDamageCover } from "@/lib/damageCover";
 
 const Section = ({ title, children }) => (
   <section className="space-y-2">
@@ -11,6 +12,7 @@ const Section = ({ title, children }) => (
 );
 
 export default function Privacy() {
+  const damage = useDamageCover();
   return (
     <div className="min-h-screen bg-background">
       <nav className="border-b border-border">
@@ -50,6 +52,7 @@ export default function Privacy() {
           <p>{t("If someone joins with your invite link and later asks to borrow a book, we may ask whether you know them. We keep your answer, and only you see it.")}</p>
           <p>{t("If you tell us your neighborhood or town, your friends see it. People you only share a group with see just whether you're near them. If you answer with an address or share your location with Dewey, we look up the area with Google and keep only that. Twilio, which carries the messages, keeps what you sent. You can change or remove the area at any time.")}{" "}{t("While you type a place on the website, Google also gets what you've typed and very roughly where you are, to suggest places nearby.")}{" "}{t("If you use a friend's invite link and you two are too far apart to swap books, we tell both of you, but not where the other one is.")}</p>
           <p>{t("When a book changes hands, you can tell the other person where to pick it up, with a door code if there is one, or suggest a time and place to meet. Only the two of you see it. We keep it out of emails and of the Dewey conversations we save, and delete it when the book is handed over or the request is cancelled, or after 30 days if neither happens. It stays in your own WhatsApp chats, and Twilio, which carries the messages, keeps what was sent there.")}{" "}{t("You can add a photo of where the book is. The same goes for the photo, and it can only be opened through links that stop working after an hour.")}</p>
+          {damage && <p>{t("When a deposit covers damage, the lender can add a photo of the book before the loan and, if it comes back damaged, a photo of the damage and a few words, and the borrower can answer. On Shelf only the two of you see them. We delete them within about 30 days after the matter is settled, or 180 days after a charge.")}</p>}
           <p>{t("So you don't have to type it again, we remember the last pickup address you gave, with its door code, until you replace or delete it. Only you see it, and it goes to someone borrowing a book only when you send it to them. You can delete it on your Profile page or by asking Dewey.")}</p>
           <p>{t("If you send a photo of a street bookcase, add a new one or report a problem with one, Claude checks it, and our administrators look at what it can't decide. Faces in the photo are blurred before we save it, and where it was taken is removed from it. To confirm the place we use the location in the photo or, if you allow it, your phone's, and keep only how far that was from the bookcase. What goes on the map is public but never says who sent it: only our administrators can see that. We delete photos we don't use after 30 days, and when you delete your account, everything you sent except what's on the map.")}</p>
           <p>{t("If one of your friends, or someone in your groups, connects an AI assistant such as Meta's Muse to their Shelf, the company behind it gets what they look up: the titles and authors of books they can borrow, your name if you have one of them, and whether it's free. It never gets your email address, your phone number or where you are. We keep which assistants you connected until you disconnect them.")}</p>

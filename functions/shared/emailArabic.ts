@@ -1,6 +1,13 @@
 // Arabic for every email except the admins' report, keyed by the English text.
 // See emailLanguage.ts. Uses the same plural forms as the website where a count needs them.
 export const messages = {
+  "A book you returned was reported as damaged": "أُبلغ عن ضرر في كتاب أعدته",
+  "See the photo and answer": "عرض الصورة والرد",
+  "If it comes back badly damaged, you have a week to report it.": "إذا عاد بضرر كبير، فلديك أسبوع للإبلاغ عن ذلك.",
+  "{lender} says \"{title}\" came back badly damaged and asks you to pay {amount} for another copy. Your card is charged only if you agree. Please answer by {due}.": "يقول {lender} إن \"{title}\" عاد بضرر كبير ويطلب منك دفع {amount} لشراء نسخة أخرى. لا يُخصم من بطاقتك إلا إذا وافقت. يرجى الرد حتى {due}.",
+  "You agreed to pay for another copy of \"{title}\", and your card was charged {amount}.": "وافقت على دفع ثمن نسخة أخرى من \"{title}\"، وخُصم {amount} من بطاقتك.",
+  "About the damage to your book": "بخصوص الضرر في كتابك",
+  "{borrower} didn't agree to pay for another copy of \"{title}\", so nothing was charged. Anything more is between the two of you.": "لم يوافق {borrower} على دفع ثمن نسخة أخرى من \"{title}\"، لذلك لم يُخصم شيء. ما بعد ذلك يبقى بينكما.",
   "{name} asked to join {groupName}": "طلب {name} الانضمام إلى {groupName}",
   "You can accept or decline on the group's page.": "يمكنك الموافقة أو الرفض في صفحة المجموعة.",
   // Layout

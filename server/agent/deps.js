@@ -40,6 +40,7 @@ import { findSticker, left, putIn, StickerError, taken } from '../shared/sticker
 import { tellWishers } from '../shared/streetWishes.js';
 import { isBlankCover } from '../shared/blankCover.js';
 import { homeShelf } from '../shared/homeShelf.js';
+import { canReportDamage } from '../shared/damage.js';
 import { currencyFor, depositsEnabled, howKnown, money } from '../shared/deposits.js';
 
 setRegistry(handlers);
@@ -313,16 +314,18 @@ export const shelfDeps = {
   async depositState(user) {
     if (!depositsEnabled()) return null;
     const me = user.email.toLowerCase();
-    const [asked, cards, out] = await Promise.all([
+    const [asked, cards, out, back] = await Promise.all([
       openRequestsFor(db, user).then((all) => all.filter((r) => r.status === 'pending')),
       db.Deposit.filter({ borrower_email: me, status: 'requested' }, '-created_date', 10),
       db.Deposit.filter({ lender_email: me, status: 'active' }, '-created_date', 10),
+      db.Deposit.filter({ lender_email: me, status: 'released' }, '-updated_date', 20),
     ]);
     const known = await Promise.all(asked.map((r) => howKnown(db, me, r.requester_email)));
     return {
       currency: currencyFor(user),
       requests: asked.filter((_, i) => known[i] !== 'friend').map((r) => ({ id: r.id, name: r.requester_name || 'the borrower', title: r.book_title })),
       cards: cards.map((d) => ({ id: d.id, title: d.book_title, amount: money(d.amount, d.currency) })),
+      damaged: back.filter((d) => canReportDamage(d)).map((d) => ({ id: d.id, title: d.book_title, name: d.borrower_name || 'the borrower' })),
       out: out.map((d) => ({ id: d.id, title: d.book_title, name: d.borrower_name || 'the borrower' })),
     };
   },

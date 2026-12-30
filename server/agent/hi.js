@@ -1,5 +1,8 @@
 // Hindi for Dewey's messages, keyed by the English (see lang.js). आप.
 export const HI = {
+  "If it came back badly damaged, text \"damaged\" within a week.": "अगर वह बहुत खराब हालत में लौटी, तो एक हफ़्ते के अंदर \"खराब\" लिखें।",
+  "See the photo and answer here (the link signs you in, so don't share it): {link}": "फ़ोटो यहाँ देखें और जवाब दें (लिंक से आपका साइन इन हो जाता है, इसलिए इसे साझा न करें): {link}",
+  "reported as damaged": "खराब होने की सूचना दी गई",
   // conversation.js: unsure books
   'by': 'लेखक:',
   '{where} looks like {what}. Is that right?': '{where}: यह {what} लगती है। क्या यह सही है?',

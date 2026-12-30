@@ -1,5 +1,8 @@
 // French for Dewey's messages, keyed by the English (see lang.js). vous.
 export const FR = {
+  "If it came back badly damaged, text \"damaged\" within a week.": "S'il est revenu très abîmé, écrivez « abîmé » dans la semaine.",
+  "See the photo and answer here (the link signs you in, so don't share it): {link}": "Voyez la photo et répondez ici (le lien vous connecte, ne le partagez donc pas) : {link}",
+  "reported as damaged": "signalé comme abîmé",
   // conversation.js: unsure books
   'by': 'de',
   '{where} looks like {what}. Is that right?': '{where} : on dirait {what}. C\'est bien ça ?',

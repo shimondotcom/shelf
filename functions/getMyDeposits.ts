@@ -1,6 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { openRequestsFor } from './shared/household.ts';
-import { CURRENCIES, currencyFor, depositsEnabled, howKnown, savedCard, view } from './shared/deposits.ts';
+import { CURRENCIES, currencyFor, damageCovered, depositsEnabled, howKnown, savedCard, view } from './shared/deposits.ts';
 
 // The person's deposits, as lender or borrower. Body: { deposit_id? } for just one
 // (admins can open any, to settle disputes).
@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
       enabled: true,
       known: Object.fromEntries(known), // how well they know who is asking, by request
       deposits: [...lent, ...borrowed].map((d) => view(d, email)),
-      terms: { symbol: c.symbol, min: c.min / 100, max: c.max / 100, suggested: c.suggested / 100 },
+      terms: { symbol: c.symbol, min: c.min / 100, max: c.max / 100, suggested: c.suggested / 100, damage: damageCovered() },
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

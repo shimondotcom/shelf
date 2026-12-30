@@ -1,5 +1,8 @@
 // Arabic for Dewey's messages, keyed by the English (see lang.js). Addresses people in the masculine singular, like the website.
 export const AR = {
+  "If it came back badly damaged, text \"damaged\" within a week.": "إذا عاد بضرر كبير، فاكتب \"تالف\" خلال أسبوع.",
+  "See the photo and answer here (the link signs you in, so don't share it): {link}": "شاهد الصورة وأجب هنا (الرابط يسجّل دخولك، فلا تشاركه): {link}",
+  "reported as damaged": "أُبلغ عن ضرر فيه",
   // conversation.js: unsure books
   'by': 'تأليف',
   '{where} looks like {what}. Is that right?': '{where}: يبدو أنه {what}. هل هذا صحيح؟',

@@ -1,5 +1,8 @@
 // Portuguese (Brazil) for Dewey's messages, keyed by the English (see lang.js). você.
 export const PT = {
+  "If it came back badly damaged, text \"damaged\" within a week.": "Se ele voltou muito danificado, escreva \"danificado\" em até uma semana.",
+  "See the photo and answer here (the link signs you in, so don't share it): {link}": "Veja a foto e responda aqui (o link entra na sua conta, então não compartilhe): {link}",
+  "reported as damaged": "informado como danificado",
   // conversation.js: unsure books
   'by': 'de',
   '{where} looks like {what}. Is that right?': '{where} parece ser {what}. É isso?',

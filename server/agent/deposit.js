@@ -4,10 +4,12 @@
 //
 //   lender:   "deposit" or "deposit 100"  approve the waiting request with a deposit
 //             "Dana never returned it"    a link to report the book as not returned
+//             "it came back damaged"      a link to report that, within a week (damage.ts)
 //   borrower: "card"                      a link to the page where they save a card
 //
 // deps:
-//   depositState(user)                  -> { requests: [{ id, name, title }], cards: [{ id, title, amount }], out: [{ id, name, title }], currency }
+//   depositState(user)                  -> { requests: [{ id, name, title }], cards: [{ id, title, amount }], out: [{ id, name, title }], currency,
+//                                          damaged: [{ id, name, title }] that can still be reported }
 //                                          or null when deposits are off. requests: from people they may not know (howKnown).
 //   askDeposit(user, requestId, amount) -> approves with a deposit
 //   signInLink(user, next)
@@ -21,11 +23,14 @@ const NOT_BACK = /\b(?:never|didn'?t|did\s+not|hasn'?t|has\s+not|wasn'?t)\s+(?:g
 
 const numbered = (rows, line) => rows.map((r, i) => `${i + 1}. ${line(r)}`).join('\n');
 
+const DAMAGED = /^(?:(?:it|the\s+book|my\s+book)\s+(?:is|was|came\s+back|got)\s+)?(?:badly\s+|really\s+)?(?:damaged|ruined)[.!]*$|\b(?:came\s+back|returned?\s+(?:it|my\s+book))\s+(?:badly\s+|all\s+)?(?:damaged|ruined|torn)\b|^(?:הספר\s+)?(?:חזר\s+)?(?:פגום|ניזוק|הרוס)[.!]*$/i;
+
 export function readDeposit(text) {
   const t = String(text || '').trim();
   const m = t.match(DEPOSIT);
   if (m) return { kind: 'ask', amount: m[1] ? Number(m[1]) : null };
   if (CARD.test(t)) return { kind: 'card' };
+  if (DAMAGED.test(t)) return { kind: 'damaged' };
   if (NOT_BACK.test(t)) return { kind: 'not_back' };
   return null;
 }
@@ -63,6 +68,11 @@ export async function handleDeposit(user, text, deps, state) {
       state: { ...state, offer: null, deposit_pick: { ids: shown.map((r) => r.id), amount: said.amount } },
       replies: [[say(user.lang, 'Which request?'), numbered(shown, (r) => `${r.name}, ${r.title}`), say(user.lang, 'Reply with a number.')].join('\n')],
     };
+  }
+  if (said.kind === 'damaged') {
+    if (!now.damaged?.length) return null;
+    const links = await Promise.all(now.damaged.slice(0, 3).map(async (d) => `${d.title} (${d.name}): ${await deps.signInLink(user, `/deposit/${d.id}`)}`));
+    return { state: next, replies: [[say(user.lang, "Sorry to hear that. You can report it here (the link signs you in, so don't share it):"), ...links].join('\n')] };
   }
   if (said.kind === 'not_back') {
     if (!now.out.length) return null;

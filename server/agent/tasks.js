@@ -380,7 +380,7 @@ export async function answerTask(user, answer, deps, before) {
   }
   const done = {
     lend: () => warm(lang, say(lang, '✓ {title} is marked as lent to {name}, due back {date}.', vars), 'lend'),
-    got_back: () => warm(lang, say(lang, '✓ {title} is back on your shelf.', vars), 'got_back'),
+    got_back: () => [warm(lang, say(lang, '✓ {title} is back on your shelf.', vars), 'got_back'), r.damage && say(lang, 'If it came back badly damaged, text "damaged" within a week.')].filter(Boolean).join('\n'),
     gave_back: () => warm(lang, r.awaiting ? say(lang, '✓ I told {name}. The loan closes once they confirm they have it.', vars) : say(lang, '✓ {title} is marked as returned to {name}.', vars), 'gave_back'),
     give_time: () => warm(lang, say(lang, '✓ {name} has until {date} now.', vars), 'kind'),
     ask_time: () => say(lang, "✓ I asked {name}. The due date changes only if they say yes, and I'll let you know.", vars),

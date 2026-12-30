@@ -1,7 +1,7 @@
 // Generated from functions/getMyDeposits.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { openRequestsFor } from "../shared/household.js";
-import { CURRENCIES, currencyFor, depositsEnabled, howKnown, savedCard, view } from "../shared/deposits.js";
+import { CURRENCIES, currencyFor, damageCovered, depositsEnabled, howKnown, savedCard, view } from "../shared/deposits.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -37,7 +37,7 @@ var stdin_default = (async (req) => {
       known: Object.fromEntries(known),
       // how well they know who is asking, by request
       deposits: [...lent, ...borrowed].map((d) => view(d, email)),
-      terms: { symbol: c.symbol, min: c.min / 100, max: c.max / 100, suggested: c.suggested / 100 }
+      terms: { symbol: c.symbol, min: c.min / 100, max: c.max / 100, suggested: c.suggested / 100, damage: damageCovered() }
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

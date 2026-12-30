@@ -1,6 +1,7 @@
 // Generated from functions/returnBook.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { depositsEnabled, openDepositForBook, releaseForBook, reportReturned } from "../shared/deposits.js";
+import { canReportDamage } from "../shared/damage.js";
 import { appendUnsubscribeLink } from "../shared/emailUnsubscribe.js";
 import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
@@ -30,13 +31,14 @@ var stdin_default = (async (req) => {
     if (book.status !== "checked_out") {
       return Response.json({ error: "This book is not currently checked out." }, { status: 409 });
     }
+    let released = null;
     if (depositsEnabled()) {
       const deposit = await openDepositForBook(api.asServiceRole.entities, book);
       if (deposit && !isOwner && user.role !== "admin") {
         if (["active", "claimed"].includes(deposit.status)) await reportReturned(api, deposit);
         return Response.json({ book: borrowedBook(book, user), awaiting_owner: true });
       }
-      await releaseForBook(api.asServiceRole.entities, book_id);
+      released = (await releaseForBook(api.asServiceRole.entities, book_id)).find((d) => canReportDamage(d)) || null;
     }
     const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
     const borrowerName = personName(book.borrower_name, book.borrower_email) || "A borrower";
@@ -91,7 +93,8 @@ var stdin_default = (async (req) => {
         recipient_email: lenderEmail,
         type: "book_returned_lender",
         title: "Your book was returned",
-        message: `${borrowerName} returned "${book.title}" to you.`,
+        message: `${borrowerName} returned "${book.title}" to you.${released ? " If it came back badly damaged, you have a week to report it." : ""}`,
+        ...released && { deposit_id: released.id },
         book_id,
         book_title: book.title,
         borrower_email: book.borrower_email,
@@ -147,7 +150,7 @@ var stdin_default = (async (req) => {
     } catch (e) {
       console.error("Waitlist notification step failed:", e.message);
     }
-    return Response.json({ book: borrowedBook(updated, user), waitlistNotified });
+    return Response.json({ book: borrowedBook(updated, user), waitlistNotified, ...released && isOwner && { damage_deposit_id: released.id } });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

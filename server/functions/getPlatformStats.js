@@ -1,6 +1,6 @@
 // Generated from functions/getPlatformStats.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
-import { depositsEnabled } from "../shared/deposits.js";
+import { damageCovered, depositsEnabled } from "../shared/deposits.js";
 let cached = null;
 let cachedAt = 0;
 const TTL_MS = 60 * 60 * 1e3;
@@ -9,7 +9,7 @@ var stdin_default = (async (req) => {
     const api = createClientFromRequest(req);
     const now = Date.now();
     if (cached && now - cachedAt < TTL_MS) {
-      return Response.json({ ...cached, deposits: depositsEnabled(), cached: true });
+      return Response.json({ ...cached, deposits: depositsEnabled(), damage: damageCovered(), cached: true });
     }
     const books = await api.asServiceRole.entities.Book.list("-created_date", 1e5);
     const totalBooks = books.length;
@@ -21,7 +21,7 @@ var stdin_default = (async (req) => {
       sharingMembers: owners.size
     };
     cachedAt = now;
-    return Response.json({ ...cached, deposits: depositsEnabled(), cached: false });
+    return Response.json({ ...cached, deposits: depositsEnabled(), damage: damageCovered(), cached: false });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

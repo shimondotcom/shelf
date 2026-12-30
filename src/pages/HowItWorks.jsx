@@ -88,13 +88,14 @@ function useScrollToSection(ready) {
 // Everything the homepage leaves out: the steps, Dewey, and the questions people ask.
 export default function HowItWorks() {
   const [deposits, setDeposits] = useState(false);
+  const [damage, setDamage] = useState(false); // deposits also cover damage (DAMAGE_COVER_ENABLED)
   useEffect(() => {
-    api.functions.invoke("getPlatformStats").then((res) => setDeposits(!!res.data?.deposits)).catch(console.error);
+    api.functions.invoke("getPlatformStats").then((res) => { setDeposits(!!res.data?.deposits); setDamage(!!res.data?.damage); }).catch(console.error);
   }, []);
   useScrollToSection(deposits);
 
   // Right after "What if a book doesn't come back?".
-  const questions = deposits ? [...FAQ.slice(0, 4), DEPOSIT_FAQ, ...FAQ.slice(4)] : FAQ;
+  const questions = deposits ? [...FAQ.slice(0, 4), damage ? { ...DEPOSIT_FAQ, a: `${DEPOSIT_FAQ.a} ${t("If it comes back badly damaged, you can ask the borrower to pay for another copy. Their card is charged for that only if they agree.")}` } : DEPOSIT_FAQ, ...FAQ.slice(4)] : FAQ;
   const faq = inviteOnly() ? [INVITE_FAQ, ...questions] : questions;
 
   return (

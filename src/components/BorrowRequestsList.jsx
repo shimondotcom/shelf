@@ -290,7 +290,7 @@ export default function BorrowRequestsList({ user, onHandedOver }) {
                 onSubmit={(e) => { e.preventDefault(); respond(r, "approve", { deposit: Number(amount) }); }}
               >
                 <p className="text-xs text-muted-foreground">
-                  {t("{name} saves a card before you hand the book over, and it's charged only if the book never comes back.", { name })}
+                  {t("{name} saves a card before you hand the book over, and it's charged only if the book never comes back.", { name })}{deposits.terms.damage && <> {t("If it comes back badly damaged, you can ask the borrower to pay for another copy. Their card is charged for that only if they agree.")}</>}
                 </p>
                 <div className="flex items-center gap-2">
                   <span className="text-sm">{deposits.terms.symbol}</span>

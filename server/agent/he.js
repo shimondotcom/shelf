@@ -1,5 +1,8 @@
 // Hebrew for Dewey's messages, keyed by the English (see lang.js). Plural "you" (אתם).
 export const HE = {
+  "If it came back badly damaged, text \"damaged\" within a week.": "אם הוא חזר עם נזק רציני, כתבו לי \"פגום\" תוך שבוע.",
+  "See the photo and answer here (the link signs you in, so don't share it): {link}": "אפשר לראות את התמונה ולענות כאן (הקישור מחבר לחשבון שלכם, אז אל תשתפו אותו): {link}",
+  "reported as damaged": "דווח שחזר עם נזק",
   // conversation.js: unsure books
   'by': 'מאת',
   '{where} looks like {what}. Is that right?': '{where} נראה כמו {what}. נכון?',

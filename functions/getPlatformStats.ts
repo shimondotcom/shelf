@@ -1,5 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
-import { depositsEnabled } from './shared/deposits.ts';
+import { damageCovered, depositsEnabled } from './shared/deposits.ts';
 
 // Cache the computed stats in memory so we don't recount the whole collection on
 // every visit to /how. Recompute at most once per hour.
@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
 
     const now = Date.now();
     if (cached && (now - cachedAt) < TTL_MS) {
-      return Response.json({ ...cached, deposits: depositsEnabled(), cached: true });
+      return Response.json({ ...cached, deposits: depositsEnabled(), damage: damageCovered(), cached: true });
     }
 
     // Service role so the count reflects every user's books, regardless of RLS.
@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
     };
     cachedAt = now;
 
-    return Response.json({ ...cached, deposits: depositsEnabled(), cached: false });
+    return Response.json({ ...cached, deposits: depositsEnabled(), damage: damageCovered(), cached: false });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

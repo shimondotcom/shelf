@@ -363,6 +363,25 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. The deposit for \"{{1}}\" was charged, and we'll order you a new copy. We'll write to you to arrange delivery.",
     he: "היי, כאן דיואי מ-Shelf. הפיקדון על \"{{1}}\" חויב, ונזמין עבורך עותק חדש. נכתוב לך כדי לתאם את המשלוח.",
   },
+  deposit_damage_claimed: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "$20", "Sunday, January 10", "deposit"],
+    buttons: [["deposit:see:{{5}}", { en: "See and answer", he: "לצפייה ולתשובה" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} says \"{{2}}\" came back badly damaged and asks you to pay {{3}} for another copy. Your card is charged only if you agree. Tap below to see the photo. You can answer until {{4}}, and saying no is fine too.",
+    he: "היי, כאן דיואי מ-Shelf. לפי {{1}}, הספר \"{{2}}\" חזר עם נזק רציני, והתבקשתם לשלם {{3}} עבור עותק אחר. הכרטיס יחויב רק אם תסכימו. לחצו כאן כדי לראות את התמונה. אפשר לענות עד {{4}}, וגם לא היא תשובה.",
+  },
+  deposit_damage_charged: {
+    version: 1,
+    samples: ["Piranesi", "$20"],
+    en: "Hi, it's Dewey from Shelf. You agreed to pay for another copy of \"{{1}}\", and your card was charged {{2}}. Thank you!",
+    he: "היי, כאן דיואי מ-Shelf. הסכמתם לשלם עבור עותק אחר של \"{{1}}\", והכרטיס שלך חויב ב-{{2}}. תודה!",
+  },
+  deposit_damage_settle: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi"],
+    en: "Hi, it's Dewey from Shelf. {{1}} didn't agree to pay for another copy of \"{{2}}\", so nothing was charged. Anything more is between the two of you.",
+    he: "היי, כאן דיואי מ-Shelf. לא התקבלה הסכמה מ-{{1}} לשלם עבור עותק אחר של \"{{2}}\", ולכן לא היה חיוב. מכאן זה ביניכם.",
+  },
   // The video, for people who joined before it was in the hello (sendVideoLink).
   how_it_works: {
     version: 1,

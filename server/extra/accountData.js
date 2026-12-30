@@ -2,6 +2,7 @@
 // stay: books they borrowed (the owner still needs to know who has them), finished loans,
 // ratings and deposits. So does their unsubscribe choice, which must outlive the account.
 import { depositsEnabled, releaseForBook } from '../shared/deposits.js';
+import { dropDamageReports } from '../shared/damage.js';
 import { normEmail } from '../shared/groups.js';
 import { stopSharing } from '../shared/sharing.js';
 import { stripe as stripeApi } from '../shared/stripe.js';
@@ -98,6 +99,7 @@ export async function deleteAccountData(entities, userEmail) {
   const books = [...new Set([...await mine(entities.Book, ['owner_email'], email), ...await inLibraries(entities.Book)])];
   // Nobody is left to get these books back, so their deposits can't be charged any more.
   if (depositsEnabled()) for (const id of books) await releaseForBook(entities, id);
+  if (depositsEnabled()) await dropDamageReports(entities, email);
 
   await handOverGroups(entities, email);
   // Loans still open end with the book. Finished ones stay in the borrower's history.

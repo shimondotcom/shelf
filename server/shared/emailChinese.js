@@ -1,4 +1,11 @@
 const messages = {
+  "A book you returned was reported as damaged": "\u4F60\u5F52\u8FD8\u7684\u4E00\u672C\u4E66\u88AB\u62A5\u544A\u4E3A\u635F\u574F",
+  "See the photo and answer": "\u67E5\u770B\u7167\u7247\u5E76\u56DE\u590D",
+  "If it comes back badly damaged, you have a week to report it.": "\u5982\u679C\u5F52\u8FD8\u65F6\u4E25\u91CD\u635F\u574F\uFF0C\u4F60\u6709\u4E00\u5468\u65F6\u95F4\u62A5\u544A\u3002",
+  '{lender} says "{title}" came back badly damaged and asks you to pay {amount} for another copy. Your card is charged only if you agree. Please answer by {due}.': "{lender} \u8BF4\u300A{title}\u300B\u5F52\u8FD8\u65F6\u4E25\u91CD\u635F\u574F\uFF0C\u5E0C\u671B\u4F60\u652F\u4ED8 {amount} \u8D2D\u4E70\u53E6\u4E00\u672C\u3002\u53EA\u6709\u4F60\u540C\u610F\u624D\u4F1A\u4ECE\u4F60\u7684\u5361\u4E2D\u6263\u6B3E\u3002\u8BF7\u5728 {due} \u4E4B\u524D\u56DE\u590D\u3002",
+  'You agreed to pay for another copy of "{title}", and your card was charged {amount}.': "\u4F60\u540C\u610F\u652F\u4ED8\u53E6\u4E00\u672C\u300A{title}\u300B\uFF0C\u5DF2\u4ECE\u4F60\u7684\u5361\u4E2D\u6263\u6B3E {amount}\u3002",
+  "About the damage to your book": "\u5173\u4E8E\u4F60\u7684\u4E66\u7684\u635F\u574F",
+  '{borrower} didn\'t agree to pay for another copy of "{title}", so nothing was charged. Anything more is between the two of you.': "{borrower} \u6CA1\u6709\u540C\u610F\u652F\u4ED8\u53E6\u4E00\u672C\u300A{title}\u300B\uFF0C\u56E0\u6B64\u6CA1\u6709\u6263\u6B3E\u3002\u4E4B\u540E\u7684\u4E8B\u7531\u4F60\u4EEC\u53CC\u65B9\u81EA\u884C\u89E3\u51B3\u3002",
   "{name} asked to join {groupName}": "{name} \u7533\u8BF7\u52A0\u5165 {groupName}",
   "You can accept or decline on the group's page.": "\u4F60\u53EF\u4EE5\u5728\u7FA4\u7EC4\u9875\u9762\u4E0A\u540C\u610F\u6216\u62D2\u7EDD\u3002",
   // Layout

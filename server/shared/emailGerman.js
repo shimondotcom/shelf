@@ -1,4 +1,11 @@
 const messages = {
+  "A book you returned was reported as damaged": "Ein Buch, das du zur\xFCckgegeben hast, wurde als besch\xE4digt gemeldet",
+  "See the photo and answer": "Foto ansehen und antworten",
+  "If it comes back badly damaged, you have a week to report it.": "Wenn es stark besch\xE4digt zur\xFCckkommt, hast du eine Woche Zeit, es zu melden.",
+  '{lender} says "{title}" came back badly damaged and asks you to pay {amount} for another copy. Your card is charged only if you agree. Please answer by {due}.': "{lender} sagt, \u201E{title}\u201C kam stark besch\xE4digt zur\xFCck, und bittet dich, {amount} f\xFCr ein anderes Exemplar zu zahlen. Deine Karte wird nur belastet, wenn du zustimmst. Bitte antworte bis {due}.",
+  'You agreed to pay for another copy of "{title}", and your card was charged {amount}.': "Du hast zugestimmt, ein anderes Exemplar von \u201E{title}\u201C zu bezahlen, und deine Karte wurde mit {amount} belastet.",
+  "About the damage to your book": "Zum Schaden an deinem Buch",
+  '{borrower} didn\'t agree to pay for another copy of "{title}", so nothing was charged. Anything more is between the two of you.': "{borrower} hat nicht zugestimmt, ein anderes Exemplar von \u201E{title}\u201C zu bezahlen, deshalb wurde nichts abgebucht. Alles Weitere kl\xE4rt ihr untereinander.",
   "{name} asked to join {groupName}": "{name} m\xF6chte {groupName} beitreten",
   "You can accept or decline on the group's page.": "Auf der Seite der Gruppe kannst du annehmen oder ablehnen.",
   // Layout
