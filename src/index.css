@@ -171,6 +171,10 @@ body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type=
 }
 
 /* Shelves at people's homes on the map (BookcaseMap.jsx): how many books, and far out only the number. */
+.mapboxgl-map .mapboxgl-ctrl-attrib.mapboxgl-compact:not(.mapboxgl-compact-show) { background: none; }
+.mapboxgl-map .mapboxgl-ctrl-attrib-button { background-color: transparent; background-size: 16px; background-position: center; background-repeat: no-repeat; opacity: 0.45; }
+.mapboxgl-map .mapboxgl-ctrl-attrib-button:is(:hover, :focus-visible), .mapboxgl-map .mapboxgl-compact-show .mapboxgl-ctrl-attrib-button { opacity: 1; }
+.dark .mapboxgl-map .mapboxgl-ctrl-attrib.mapboxgl-compact:not(.mapboxgl-compact-show) .mapboxgl-ctrl-attrib-button { filter: invert(1); }
 .home-pin {
   display: flex; align-items: center; justify-content: center;
   padding: 0.35rem 0.7rem; border: 2px solid #fff; border-radius: 9999px; cursor: pointer;
