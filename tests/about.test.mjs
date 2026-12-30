@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { handleMessage } from '../server/agent/conversation.js';
-import { maybeAbout } from '../server/agent/about.js';
+import { handleAbout, maybeAbout } from '../server/agent/about.js';
 import { classifyMessage } from '../server/agent/interpret.js';
 import { REPLIES } from '../server/agent/lang.js';
 
@@ -87,6 +87,14 @@ test("how many books Shelf has, also when Dewey just asked for a title", async (
   const c = chat(about('shelf_total'), { state: { awaiting_title: true } });
   assert.equal(await c.say('how many books does shelf have?'), '📚 Shelf has 449 books so far, from 10 people.');
   assert.deepEqual(c.searched, []);
+});
+
+test('which shelves are open to everyone nearby: areas and counts, nobody by name', async () => {
+  const deps = { openShelves: async () => [{ area: 'Jerusalem', books: 72, shelves: [{ who: 'A reader near you' }] }, { area: 'Baka', books: 1, shelves: [{ who: 'S.L.' }] }] };
+  const user = { lang: 'en', role: 'user' };
+  const { replies: [text] } = await handleAbout(user, { topic: 'open_shelves' }, deps, {});
+  assert.equal(text, '🗺️ 2 shelves are open to readers nearby so far:\n• Jerusalem: 72 books\n• Baka: 1 book\nEveryone else shares with their friends and private groups.');
+  assert.match((await handleAbout(user, { topic: 'open_shelves' }, { openShelves: async () => [] }, {})).replies[0], /^Nobody has opened/);
 });
 
 test('an empty shelf', async () => {

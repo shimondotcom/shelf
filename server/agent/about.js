@@ -11,6 +11,7 @@
 //   borrowedBooks(user) -> [{ id, title, who, due }]                   what they have from others
 //   loanHistory(user)   -> [{ book_id, title, who, date, role }]       every loan, newest first; role: lender | borrower
 //   shelfTotals()       -> { books, people }
+//   openShelves(user)   -> [{ area, books, shelves: [] }]   what everyone signed in sees on the map (nearby.ts)
 //   newPeople(user)     -> { zone, people: [{ name, waitlist, at }] }   for admins only
 //   myGroups(user)      -> { groups: [{ id, name, admin, members, books, goal }], invited: [group names] }
 //   groupMembers(user, id) -> [{ name, admin, me }]   name is '' when they never gave one
@@ -48,7 +49,7 @@ const MAYBE = new RegExp([
 ].join('|'), 'i');
 export const maybeAbout = (text) => MAYBE.test(String(text || ''));
 
-export const TOPICS = ['my_books', 'my_book', 'lent_out', 'borrowed', 'loans', 'lent_before', 'borrowed_before', 'shelf_total', 'my_groups', 'my_group', 'my_friends', 'new_people', ...ACCOUNT_TOPICS];
+export const TOPICS = ['my_books', 'my_book', 'lent_out', 'borrowed', 'loans', 'lent_before', 'borrowed_before', 'shelf_total', 'open_shelves', 'my_groups', 'my_group', 'my_friends', 'new_people', ...ACCOUNT_TOPICS];
 
 const short = (t) => String(t).split(':')[0].trim();
 
@@ -146,7 +147,20 @@ export async function handleAbout(user, { topic, title = '', author = '', since 
     return { ...answer(signupsText(people, lang, { since, to, zone })), hush: true };
   }
 
-  if (['shelf_total', 'new_people'].includes(topic)) {
+  if (topic === 'open_shelves' && deps.openShelves) {
+    const areas = await deps.openShelves(user);
+    const count = areas.reduce((n, a) => n + a.shelves.length, 0);
+    const rest = say(lang, 'Everyone else shares with their friends and private groups.');
+    if (!count) return answer(say(lang, 'Nobody has opened their shelf to readers nearby yet.'), rest);
+    return answer(
+      sayN(lang, count, '🗺️ {count} shelf is open to readers nearby so far:', '🗺️ {count} shelves are open to readers nearby so far:'),
+      ...areas.slice(0, FEW).map((a) => sayN(lang, a.books, '• {area}: {count} book', '• {area}: {count} books', { area: a.area })),
+      areas.length > FEW ? say(lang, 'And {count} more.', { count: areas.length - FEW }) : '',
+      rest,
+    );
+  }
+
+  if (['shelf_total', 'open_shelves', 'new_people'].includes(topic)) {
     const { books, people } = await deps.shelfTotals();
     return answer(sayN(lang, books, '📚 Shelf has {count} book so far.', '📚 Shelf has {count} books so far, from {people} people.', { people }));
   }
