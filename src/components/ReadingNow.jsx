@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, ChevronDown, Loader2, Plus } from "lucide-react";
 import { api } from "@/api/client";
+import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useOnReturn } from "@/hooks/useOnReturn";
@@ -46,6 +47,7 @@ const pageText = (item) => (item.pages ? t("Page {page} of {pages}", { page: ite
 
 // One slim row with how far along you are. Clicking it opens the page and the rest.
 function ReadingRow({ item, onAct }) {
+  const confirm = useConfirm();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const act = async (change) => {
@@ -55,6 +57,9 @@ function ReadingRow({ item, onAct }) {
     } finally {
       setBusy(false);
     }
+  };
+  const stop = async () => {
+    if (await confirm({ title: t("Stop keeping track of this book?"), confirmText: t("Stop keeping track") })) act({ action: "stop" });
   };
   return (
     <li className="min-w-0 md:rounded-xl md:border md:border-border md:bg-card">
@@ -80,7 +85,7 @@ function ReadingRow({ item, onAct }) {
             <Button variant="outline" size="sm" disabled={busy} className="gap-1.5" onClick={() => act({ action: "finish" })}>
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} {t("I finished it")}
             </Button>
-            <Button variant="ghost" size="sm" disabled={busy} className="text-muted-foreground" onClick={() => act({ action: "stop" })}>{t("Stop keeping track")}</Button>
+            <Button variant="ghost" size="sm" disabled={busy} className="text-muted-foreground" onClick={stop}>{t("Stop keeping track")}</Button>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">{t("Only you see your page. You can also text it to Dewey, like \"page 150\".")}</p>
         </div>

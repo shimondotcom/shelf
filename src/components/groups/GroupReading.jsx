@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { api } from "@/api/client";
+import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useOnReturn } from "@/hooks/useOnReturn";
@@ -53,6 +54,7 @@ function Person({ person, most, busy, onClap }) {
 
 // How much people in the group read this past week. Only those who joined are on it or see it.
 export default function GroupReading({ groupId }) {
+  const confirm = useConfirm();
   const [board, setBoard] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -73,6 +75,10 @@ export default function GroupReading({ groupId }) {
     setBusy(true);
     await call({ action, member_id });
     setBusy(false);
+  };
+
+  const leave = async () => {
+    if (await confirm({ title: t("Leave the reading board?"), confirmText: t("Leave the board") })) act("leave");
   };
 
   const problem = error && <p role="alert" className="text-sm text-destructive">{error}</p>;
@@ -110,7 +116,7 @@ export default function GroupReading({ groupId }) {
           <Switch checked={board.showBook} disabled={busy} onCheckedChange={(on) => act(on ? "show_book" : "hide_book")} />
           {t("Show the books I'm reading")}
         </label>
-        <Button variant="ghost" size="sm" className="px-0 text-muted-foreground hover:bg-transparent" disabled={busy} onClick={() => act("leave")}>{t("Leave the board")}</Button>
+        <Button variant="ghost" size="sm" className="px-0 text-muted-foreground hover:bg-transparent" disabled={busy} onClick={leave}>{t("Leave the board")}</Button>
       </div>
       <p className="text-xs text-muted-foreground">{t("Pages count from the page you tell Dewey or set on your shelf. Nobody sees which page you're on.")}</p>
       {problem}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { SettingRow } from "@/components/profile/SettingRow";
 import ResponsiveSelect from "@/components/ResponsiveSelect";
+import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import { connectUrl, disconnectWhatsApp, maskPhone, setAlertChannel, setWhatsAppLink, useWhatsAppLink } from "@/lib/whatsappLink";
@@ -11,6 +12,7 @@ import { rich, t } from "@/i18n";
 // due dates arrive. Emails link here (/profile#alerts).
 export default function WhatsAppRows() {
   const { user, updateUser } = useAuth();
+  const confirm = useConfirm();
   const link = useWhatsAppLink();
   const [busy, setBusy] = useState(false);
   const [choosing, setChoosing] = useState(null);
@@ -27,6 +29,8 @@ export default function WhatsAppRows() {
   const errorIn = (row) => (failed?.row === row ? failed.message : null);
 
   const disconnect = async () => {
+    const sure = await confirm({ title: t("Disconnect WhatsApp?"), description: t("Dewey won't know it's you until you connect again."), confirmText: t("Disconnect") });
+    if (!sure) return;
     setBusy(true);
     setFailed(null);
     try {

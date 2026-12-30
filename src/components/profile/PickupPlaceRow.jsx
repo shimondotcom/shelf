@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "@/api/client";
 import { SettingRow } from "@/components/profile/SettingRow";
+import { useConfirm } from "@/components/ConfirmDialogProvider";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { useAuth } from "@/lib/AuthContext";
@@ -8,12 +9,14 @@ import { useAuth } from "@/lib/AuthContext";
 // The pickup address we remember from the last book they left for someone. Only they see it.
 export default function PickupPlaceRow() {
   const { user, updateUser } = useAuth();
+  const confirm = useConfirm();
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const place = user.pickup_place?.text;
   if (!place) return null;
 
   const forget = async () => {
+    if (!(await confirm({ title: t("Delete your pickup address?"), confirmText: t("Delete") }))) return;
     setDeleting(true);
     setError("");
     try {

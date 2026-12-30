@@ -43,12 +43,16 @@ const whatIsShared = () => t("Friends and groups of either of you will see the b
 
 // Someone wants to share one shelf with this person. Renders nothing without an invitation.
 export function ShelfInvitation({ sharing, act }) {
+  const confirm = useConfirm();
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const answer = async (id, action) => {
     setBusy(id);
     setError((await act(action, id)) || "");
     setBusy("");
+  };
+  const decline = async (r) => {
+    if (await confirm({ title: t("Decline this invitation?"), description: t("{name} won't be told.", { name: r.name }), confirmText: t("Decline") })) answer(r.id, "decline");
   };
   return sharing.received.map((r) => (
     <section key={r.id} className="mb-6 bg-card border border-primary/30 rounded-2xl p-4">
@@ -58,7 +62,7 @@ export function ShelfInvitation({ sharing, act }) {
       <p className="mt-1 text-sm text-muted-foreground">{t("You'd both see all your books, and either of you could add, lend and remove them.")} {whatIsShared()}</p>
       <div className="mt-3 flex gap-2">
         <Button size="sm" disabled={busy === r.id} onClick={() => answer(r.id, "accept")}>{t("Share a shelf")}</Button>
-        <Button size="sm" variant="outline" disabled={busy === r.id} onClick={() => answer(r.id, "decline")}>{t("No, thanks")}</Button>
+        <Button size="sm" variant="outline" disabled={busy === r.id} onClick={() => decline(r)}>{t("No, thanks")}</Button>
       </div>
       {error && <p role="alert" className="mt-2 text-xs text-destructive">{error}</p>}
     </section>
@@ -102,6 +106,9 @@ export function ShareShelfDialog({ sharing, act, onRemoveBook, onClose }) {
     });
     if (ok && await run("stop")) onClose();
   };
+  const takeBack = async () => {
+    if (await confirm({ title: t("Take back the invitation?"), confirmText: t("Take back the invitation") })) run("cancel");
+  };
   const removeCopy = async (book) => {
     setBusy(true);
     if (await onRemoveBook(book)) await act("status");
@@ -127,7 +134,7 @@ export function ShareShelfDialog({ sharing, act, onRemoveBook, onClose }) {
         {!partner && sent && (
           <div className="rounded-xl border border-border p-4">
             <p className="text-sm font-medium">{t("Waiting for {name} to answer", { name: sent.name })}</p>
-            <Button variant="outline" size="sm" className="mt-3" disabled={busy} onClick={() => run("cancel")}>{t("Take back the invitation")}</Button>
+            <Button variant="outline" size="sm" className="mt-3" disabled={busy} onClick={takeBack}>{t("Take back the invitation")}</Button>
           </div>
         )}
 

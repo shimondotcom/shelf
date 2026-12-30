@@ -274,7 +274,7 @@ export default function Deposit() {
             confirmText: t("Report it"),
           },
         })}
-        {lender && ["requested", "saved"].includes(d.status) && button("cancel", t("Lend without a deposit"), { variant: "outline" })}
+        {lender && ["requested", "saved"].includes(d.status) && button("cancel", t("Lend without a deposit"), { variant: "outline", ask: { title: t("Lend without a deposit?"), confirmText: t("Lend without a deposit") } })}
 
         {d.damage_note && <p className="text-sm rounded-xl bg-accent/50 p-3"><bdi>{d.damage_note}</bdi></p>}
         {d.damage_answer && <p className="text-sm rounded-xl bg-accent/50 p-3"><span className="text-muted-foreground">{t("The borrower's answer:")}</span> <bdi>{d.damage_answer}</bdi></p>}
@@ -285,7 +285,7 @@ export default function Deposit() {
             busy={busy === "before_photo"} onError={setError} onPhoto={async (photo) => { if (await act("before_photo", null, { photo: { data: photo } })) setPhotoCount((n) => n + 1); }} />
         )}
         {lender && d.can_report_damage && <ReportDamage busy={busy === "damage"} onError={setError} onSend={(photo, text) => act("damage", null, { photo: { data: photo }, text })} />}
-        {lender && d.damage && ["claimed", "charge_failed"].includes(d.status) && button("withdraw", t("Take back the report"), { variant: "outline" })}
+        {lender && d.damage && ["claimed", "charge_failed"].includes(d.status) && button("withdraw", t("Take back the report"), { variant: "outline", ask: { title: t("Take back the report?"), confirmText: t("Take back the report") } })}
         {borrower && d.damage && d.status === "claimed" && (
           <div className="space-y-3">
             {button("agree", t("Pay {amount} for another copy", { amount: d.amount_text }), { ask: { title: t("Pay {amount} for another copy?", { amount: d.amount_text }), description: t("Your saved card is charged now."), confirmText: t("Pay {amount}", { amount: d.amount_text }) } })}
