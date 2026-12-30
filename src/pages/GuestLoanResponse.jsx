@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { CheckCircle2, Loader2, AlertCircle, BookOpen } from "lucide-react";
+import { CheckCircle2, Loader2, AlertCircle, BookOpen, MessageCircle } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { parseDueDate } from "@/lib/loanDates";
@@ -133,6 +133,16 @@ export default function GuestLoanResponse() {
 
             <div className="border-t border-border mt-8 pt-6 text-center">
               <p className="font-medium mb-1">{t("Want to keep track of it?")}</p>
+              {loan.whatsapp_url && (
+                <>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    {t("Open WhatsApp and press send. The book goes on your Shelf there, and you and {ownerName} are connected as friends.", { ownerName: loan.owner_name || t("your lender") })}
+                  </p>
+                  <Button asChild className="gap-2 mb-6">
+                    <a href={loan.whatsapp_url} target="_blank" rel="noopener noreferrer"><MessageCircle className="w-4 h-4" /> {t("Continue with WhatsApp")}</a>
+                  </Button>
+                </>
+              )}
               <p className="text-sm text-muted-foreground mb-4">
                 {t("Create an account with this email address and the book appears on your own shelf, with due-date reminders.")}
               </p>

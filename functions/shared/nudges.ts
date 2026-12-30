@@ -26,10 +26,14 @@ const ZONES = {
   86: ["Asia/Shanghai"], 90: ["Europe/Istanbul"], 91: ["Asia/Kolkata"], 351: ["Europe/Lisbon"], 353: ["Europe/Dublin"], 852: ["Asia/Hong_Kong"],
   886: ["Asia/Taipei"], 961: ["Asia/Beirut"], 962: ["Asia/Amman"], 966: ["Asia/Riyadh"], 971: ["Asia/Dubai"], 972: ["Asia/Jerusalem"],
 };
-export function zonesFor(user) {
-  const phone = String(user?.phone_number || "");
+// The country code of a full number (+972…), or "" when we don't know that country.
+export function countryOf(number) {
+  const phone = String(number || "");
   const digits = phone.startsWith("+") ? phone.replace(/\D/g, "") : "";
-  const code = [3, 2, 1].map((n) => digits.slice(0, n)).find((c) => c && ZONES[c]);
+  return [3, 2, 1].map((n) => digits.slice(0, n)).find((c) => c && ZONES[c]) || "";
+}
+export function zonesFor(user) {
+  const code = countryOf(user?.phone_number);
   return code ? ZONES[code] : [];
 }
 

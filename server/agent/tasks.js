@@ -29,6 +29,7 @@
 import { emailKit } from '../shared/emailLanguage.js';
 import { titlesAgree } from './conversation.js';
 import { say } from './lang.js';
+import { fullNumber } from '../shared/loanLinks.js';
 import { warm } from './cheer.js';
 import { askHow, saysAll } from './handover.js';
 import { firstAsk } from './know.js';
@@ -91,7 +92,14 @@ export function guessPeople(said, people) {
 }
 // What a friend is called in a list, and once chosen: "Myron (myron@example.com)" when they have
 // no name, by what the person called them.
-const label = (p) => p.name || p.address || p.email;
+const label = (p) => p.name || p.address || p.email || p.phone;
+// "Dana 054-123-4567": someone who isn't on the list, by phone number (shared/loanLinks.ts).
+const NUMBER = /\+?\(?\d[\d\s().-]{5,}\d/;
+const byNumber = (text, own, person = '') => {
+  const typed = String(text || '').match(NUMBER)?.[0];
+  const phone = typed && fullNumber(typed, own);
+  return phone ? { name: text.replace(typed, '').replace(/[<>(),;:]/g, ' ').replace(/\s+/g, ' ').trim() || (NUMBER.test(person) ? '' : person), phone } : null;
+};
 const called = (p, said) => (p.name || !p.address || !said || low(said).includes('@') ? p : { ...p, name: said.trim().replace(/^\p{Ll}/u, (c) => c.toUpperCase()), label: `${said.trim().replace(/^\p{Ll}/u, (c) => c.toUpperCase())} (${p.address})` });
 
 const sameTitle = (a, b) => low(a) === low(b) || low(short(a)) === low(short(b));
@@ -276,6 +284,8 @@ async function withBook(user, asked, book, deps, state, today = deps.today?.() |
   }
   if (asked.kind !== 'lend' || book.request_id) return confirm(user, asked, book, null, state, today);
 
+  const dialled = byNumber(asked.person, user.phone_number);
+  if (dialled) return confirm(user, asked, book, dialled, state, today);
   const people = await deps.contacts(user);
   const named = asked.person ? people.filter((p) => sameName(asked.person, p.name)) : [];
   if (named.length === 1) return confirm(user, asked, book, named[0], state, today);
@@ -287,7 +297,7 @@ async function withBook(user, asked, book, deps, state, today = deps.today?.() |
     asked.person && !named.length && !guesses.length ? say(lang, "I don't see {name} among your friends on Shelf.", { name: asked.person }) : '',
     say(lang, 'Who did you lend {title} to?', { title: short(book.title) }),
     options.length ? numbered(options.map(label)) : '',
-    options.length ? say(lang, "Reply with a number, or with their email address if they aren't on the list.") : say(lang, 'Reply with their email address.'),
+    options.length ? say(lang, "Reply with a number from the list. If they aren't on it, send their phone number or email address.") : say(lang, 'Reply with their phone number or email address.'),
   ));
 }
 
@@ -302,7 +312,7 @@ function confirm(user, asked, book, to, state, today) {
     date: iso && emailKit(lang).formatDate(iso, { day: 'numeric', month: 'long', timeZone: 'UTC' }),
   };
   const question = {
-    lend: () => `${asked.guessed ? `${say(lang, 'Did you mean {name}?', vars)}\n` : ''}${to?.friend && !to.joined
+    lend: () => to?.phone ? say(lang, "Mark {title} as lent to {name}, due back {date}? You'll get a message to send them, so they can confirm it.", vars) : `${asked.guessed ? `${say(lang, 'Did you mean {name}?', vars)}\n` : ''}${to?.friend && !to.joined
       ? say(lang, "Mark {title} as lent to {name}, due back {date}? They're not on Shelf yet, so they'll get an email with an invitation.", vars)
       : say(lang, "Mark {title} as lent to {name}, due back {date}? I'll let them know.", vars)}`,
     got_back: () => say(lang, 'Mark {title} as back from {name}?', vars),
@@ -320,7 +330,7 @@ function confirm(user, asked, book, to, state, today) {
 }
 
 // A reply to what state.task asked, or null when it's about something else.
-export function readTask(text, task, written = text) { // written: their own words, before they became English
+export function readTask(text, task, written = text, own = '') { // written: their own words, before they became English
   const t = String(text || '').trim();
   if (!task || !t) return null;
   // Something that waits for them (account.js): a plain no is their answer, "never mind" isn't.
@@ -333,6 +343,8 @@ export function readTask(text, task, written = text) { // written: their own wor
     const these = pickThese(saysAll(written) ? { all: true } : readWhich(t), task.books);
     if (these) return { items: these };
   }
+  const dialled = task.step === 'person' && !EMAIL.test(t) ? byNumber(t, own, task.asked.person) : null;
+  if (dialled) return { item: dialled };
   const n = Number(t.match(/^#?(\d+)[.!]*$/)?.[1]);
   const listed = task.step === 'pick' ? task.books : task.step === 'person' ? task.people : [];
   if (n) return listed[n - 1] ? { item: listed[n - 1] } : null;
@@ -396,6 +408,7 @@ export async function answerTask(user, answer, deps, before) {
     hide: () => say(lang, '✓ {title} is only for you now. To lend it again, text me that people can borrow it.', vars),
     show: () => say(lang, '✓ People can borrow {title} again.', vars),
   }[kind]();
+  if (r.invite) return out(state, null, `${done}\n\n${say(lang, "Now send them this message. When they press send in it, the book is on their Shelf too and you're friends:")}`, r.invite.message);
   if (r.rate) return out({ ...state, rate: { ...r.rate, at: Date.now(), last: true } }, null, `${done}\n\n${rateQuestion(lang, r.rate)}`);
   return out(state, null, done);
 }

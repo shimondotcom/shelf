@@ -1,7 +1,10 @@
 import { createClientFromRequest } from '../server/client.js';
-import { personName, publicEmail } from "./shared/groups.ts";
+import { normEmail, personName, publicEmail } from "./shared/groups.ts";
 import { lendAs, runsBook } from "./shared/household.ts";
 import { requestFriend } from "./shared/friends.ts";
+import { fullNumber, loanInvite, newGuestEmail, newLoanCode } from "./shared/loanLinks.ts";
+import { userLang } from "./shared/emailLanguage.ts";
+import { deweyEnabled } from "./shared/whatsapp.ts";
 
 // Owner-lend flow (mirrors borrowBook, but initiated by the book owner).
 // Does everything server-side so the confirmation email ALWAYS fires:
@@ -16,7 +19,18 @@ Deno.serve(async (req) => {
     const user = await api.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { book_id, borrower_name, borrower_email, due_date } = await req.json();
+    const { book_id, borrower_name, borrower_phone, due_date, ...body } = await req.json();
+    // By phone number: lent to a placeholder until they confirm in WhatsApp (loanLinks.ts).
+    const byPhone = !body.borrower_email && !!borrower_phone;
+    let phone = null;
+    if (byPhone) {
+      if (!deweyEnabled()) return Response.json({ error: 'WhatsApp is not available for this account.' }, { status: 400 });
+      const mine = (await api.asServiceRole.entities.WhatsappLink.filter({ user_id: user.id })).map((l) => l.phone);
+      phone = fullNumber(borrower_phone, mine[0] || user.phone_number);
+      if (!phone) return Response.json({ error: "That number doesn't look right. Start it with + and the country code." }, { status: 400 });
+      if (mine.includes(phone)) return Response.json({ error: "That's your own number." }, { status: 400 });
+    }
+    const borrower_email = byPhone ? newGuestEmail() : body.borrower_email;
 
     if (!book_id || !borrower_email) {
       return Response.json({ error: 'Missing required fields: book_id and borrower_email' }, { status: 400 });
@@ -49,8 +63,9 @@ Deno.serve(async (req) => {
     // secure link to confirm receipt (plus an invitation to create an account).
     const borrowerTrimmed = borrower_email.trim();
     const borrowerLower = borrowerTrimmed.toLowerCase();
-    let isGuestLoan = false;
-    try {
+    let isGuestLoan = byPhone;
+    let invite = null;
+    if (!byPhone) try {
       const [exactMatch, lowerMatch] = await Promise.all([
         api.asServiceRole.entities.User.filter({ email: borrowerTrimmed }),
         borrowerTrimmed !== borrowerLower
@@ -67,6 +82,7 @@ Deno.serve(async (req) => {
 
     // Backfill owner_email/owner_name onto the book if it was missing — this is what
     // previously broke notifications and the return flow.
+    if (!ownerName && normEmail(ownerEmail) === normEmail(user.email)) ownerName = user.full_name;
     // On a shared shelf the loan is with whoever lends the book.
     const loan = await lendAs(api.asServiceRole.entities, user, book, { email: ownerEmail, name: ownerName });
     [ownerEmail, ownerName] = [loan.email, loan.name];
@@ -98,7 +114,7 @@ Deno.serve(async (req) => {
     // In-app notifications for both parties.
     const dueText = due_date ? ` Due ${new Date(due_date).toLocaleDateString()}.` : '';
     const notifications = [
-      {
+      !byPhone && {
         recipient_email: borrower_email,
         type: 'book_borrowed',
         title: 'You borrowed a book',
@@ -107,7 +123,7 @@ Deno.serve(async (req) => {
         book_title: book.title,
         read: false,
       },
-    ];
+    ].filter(Boolean);
     if (ownerEmail) {
       notifications.push({
         recipient_email: ownerEmail,
@@ -127,22 +143,26 @@ Deno.serve(async (req) => {
     if (isGuestLoan) {
       const confirmToken = `${crypto.randomUUID().replace(/-/g, '')}${crypto.randomUUID().replace(/-/g, '')}`;
       try {
-        await api.asServiceRole.entities.GuestLoan.create({
+        const loanRow = await api.asServiceRole.entities.GuestLoan.create({
           book_id,
           book_title: book.title,
           book_author: book.author || null,
           library_id: loan.library_id,
           owner_email: ownerEmail,
           owner_name: ownerName,
-          guest_name: borrowerName,
+          guest_name: byPhone ? borrower_name || '' : borrowerName,
           guest_email: borrowerTrimmed,
           due_date: due_date || null,
           status: 'invited',
+          claim_code: newLoanCode(),
+          ...(byPhone && { guest_phone: phone }),
           confirm_token: confirmToken,
           invited_at: new Date().toISOString(),
         });
 
-        await api.functions.invoke('sendGuestLoanInvite', {
+        // The lender sends the link themselves.
+        if (byPhone) invite = loanInvite(loanRow, user.agent_state?.lang || userLang(user));
+        else await api.functions.invoke('sendGuestLoanInvite', {
           book_title: book.title,
           book_author: book.author || null,
           guest_name: borrowerName,
@@ -171,12 +191,12 @@ Deno.serve(async (req) => {
 
     // Lending to someone asks them to be friends too. They have to accept: otherwise lending a
     // book to any address would open that person's shelf.
-    if (ownerEmail && ownerEmail.toLowerCase() !== borrowerLower) {
+    if (!byPhone && ownerEmail && ownerEmail.toLowerCase() !== borrowerLower) {
       await requestFriend(api, { email: ownerEmail, full_name: ownerName || '' }, { email: borrowerTrimmed, full_name: borrower_name || '' }, { asked_by_email: true })
         .catch((e) => console.error('friend request failed', e?.message));
     }
 
-    return Response.json({ book: updated, is_guest_loan: isGuestLoan });
+    return Response.json({ book: updated, is_guest_loan: isGuestLoan, ...(invite && { invite }) });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

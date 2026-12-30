@@ -1,6 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { lenderOf, runsBook } from "./shared/household.ts";
 import { personName } from "./shared/groups.ts";
+import { closeGuestLoans } from "./shared/loanLinks.ts";
 
 // Creates in-app notifications for borrow/lend or return events for both parties.
 // event: 'lent' (owner checked a book out to someone) or 'returned'
@@ -57,6 +58,7 @@ Deno.serve(async (req) => {
         });
       }
     } else if (event === 'returned') {
+      if (book.status !== 'checked_out') await closeGuestLoans(api.asServiceRole.entities, book_id);
       if (borrower_email) {
         notifications.push({
           recipient_email: borrower_email,

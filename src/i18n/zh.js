@@ -1513,6 +1513,17 @@ export const messages = {
   "It's reserved for you until {day}. After that the request is cancelled, unless you say you still want it.": "这本书为你保留到{day}。之后请求会取消，除非你说还想要。",
   "Reserved for {name} until {day}. If they don't pick it up or answer, we cancel the request and tell you both.": "为 {name} 保留到{day}。如果没有取书也没有回复，我们会取消请求并通知你们两位。",
   "I still want it": "我还想要",
+  "Lend to someone else": "借给其他人",
+  "How to reach them": "联系方式",
+  "Phone number": "电话号码",
+  "Borrower's phone number": "借书人的电话号码",
+  "Next, you send them a message on WhatsApp. When they confirm, the book is on their Shelf too and you're friends. It works whether or not they already use Shelf.": "接下来，您在 WhatsApp 上给对方发一条消息。对方确认后，这本书也会出现在对方的 Shelf 上，你们会成为好友。对方是否已在使用 Shelf 都可以。",
+  "Send on WhatsApp": "通过 WhatsApp 发送",
+  "One more step: send them this": "还差一步：把这条消息发给对方",
+  "The book is marked as lent. When {name} taps the link and presses send, it's on their Shelf too and you're friends.": "这本书已标记为借出。{name} 点链接并发送后，书也会出现在对方的 Shelf 上，你们会成为好友。",
+  "The book is marked as lent. When they tap the link and press send, it's on their Shelf too and you're friends.": "这本书已标记为借出。对方点链接并发送后，书也会出现在对方的 Shelf 上，你们会成为好友。",
+  "Open WhatsApp and press send. The book goes on your Shelf there, and you and {ownerName} are connected as friends.": "打开 WhatsApp 并点发送。这本书会出现在您的 Shelf 上，您和 {ownerName} 会成为好友。",
+  "When you lend a book to someone by their phone number, we keep the number until they confirm the loan or the book is back. We never write to it ourselves: you send them the message.": "当您通过电话号码把书借给别人时，我们会保留该号码，直到对方确认借阅或书已归还。我们自己绝不会给该号码发消息：消息由您发送。",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1724,4 +1735,7 @@ export const serverMessages = {
   "\"{title}\" from {name} is ready for you. If we don't hear from you by tomorrow, your request will be cancelled.": "{name} 的《{title}》已经为你准备好了。如果明天之前没有你的消息，你的请求将被取消。",
   "Your request for \"{title}\" was cancelled, because it wasn't picked up for {days} days. You can ask for it again any time.": "你对《{title}》的请求已取消，因为它 {days} 天没有被取走。你可以随时再次请求。",
   "{name} didn't pick up \"{title}\" for {days} days, so their request was cancelled. You can take the book back in, and others can borrow it again.": "{name} {days} 天没有来取《{title}》，所以请求已取消。你可以把书收回去，其他人又可以借它了。",
+  "That number doesn't look right. Start it with + and the country code.": "这个号码似乎不对。请以 + 和国家代码开头。",
+  "That's your own number.": "这是您自己的号码。",
+  "Only the book owner can do this.": "只有书的主人才能这样做。",
 };

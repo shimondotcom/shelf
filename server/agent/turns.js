@@ -8,6 +8,7 @@
 import { createEntities } from '../../lib/entities.js';
 import { admin } from '../client.js';
 import { readJoinCode } from '../shared/invites.js';
+import { readLoanCode } from '../shared/loanLinks.js';
 import { readCommand } from './invite.js';
 import { askedFor } from './find.js';
 import { readLanguage } from './language.js';
@@ -27,7 +28,7 @@ const MOST_LINES = 4;
 export function joinable({ text = '', media = [], audio = [], payload = '', replyTo = '', location = null }) {
   const t = text.trim();
   return !media.length && !audio.length && !payload && !replyTo && !location && t.length <= 500 && t.split(/\s+/).length >= 2
-    && !readJoinCode(t) && !readCommand(t, {}) && !askedFor(t) && !readLanguage(t, {}, {});
+    && !readJoinCode(t) && !readLoanCode(t) && !readCommand(t, {}) && !askedFor(t) && !readLanguage(t, {}, {});
 }
 
 // -> { text, next(kind), done() }. If the table can't be used, he just answers.

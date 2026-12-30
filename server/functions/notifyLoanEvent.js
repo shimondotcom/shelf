@@ -2,6 +2,7 @@
 import { createClientFromRequest } from "../client.js";
 import { lenderOf, runsBook } from "../shared/household.js";
 import { personName } from "../shared/groups.js";
+import { closeGuestLoans } from "../shared/loanLinks.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -51,6 +52,7 @@ var stdin_default = (async (req) => {
         });
       }
     } else if (event === "returned") {
+      if (book.status !== "checked_out") await closeGuestLoans(api.asServiceRole.entities, book_id);
       if (borrower_email) {
         notifications.push({
           recipient_email: borrower_email,

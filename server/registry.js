@@ -40,6 +40,7 @@ export const handlers = {
   getGuestLoan: lazy(() => import('./functions/getGuestLoan.js')),
   getInviteLink: lazy(() => import('./functions/getInviteLink.js')),
   getLendingHistory: lazy(() => import('./functions/getLendingHistory.js')),
+  getLoanInvite: lazy(() => import('./functions/getLoanInvite.js')),
   getMyConnections: lazy(() => import('./functions/getMyConnections.js')),
   getMyDeposits: lazy(() => import('./functions/getMyDeposits.js')),
   getMyGroups: lazy(() => import('./functions/getMyGroups.js')),

@@ -7,6 +7,7 @@ import { paragraph } from "../shared/emailLayout.js";
 import { emailKit, emailLang } from "../shared/emailLanguage.js";
 import { alsoEmail, channelNote, sendAlert } from "../shared/whatsappAlerts.js";
 import { personName } from "../shared/groups.js";
+import { closeGuestLoans } from "../shared/loanLinks.js";
 import { lenderOf, runsBook } from "../shared/household.js";
 import { borrowedBook } from "../shared/publicShelf.js";
 var stdin_default = (async (req) => {
@@ -68,15 +69,7 @@ var stdin_default = (async (req) => {
         status: daysOverdue > 0 ? "returned_late" : "returned_on_time"
       });
     }
-    const guestLoans = await api.asServiceRole.entities.GuestLoan.filter({
-      book_id,
-      status: { $in: ["invited", "handed_over"] }
-    });
-    if (guestLoans.length) {
-      await api.asServiceRole.entities.GuestLoan.bulkUpdate(
-        guestLoans.map((g) => ({ id: g.id, status: "returned", returned_at: todayStr }))
-      );
-    }
+    await closeGuestLoans(api.asServiceRole.entities, book_id);
     const notifications = [
       {
         recipient_email: book.borrower_email,

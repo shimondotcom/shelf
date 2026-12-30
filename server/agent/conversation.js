@@ -98,6 +98,8 @@ import { toEnglish } from './words.js';
 import { LANGS, languageReply, readLanguage } from './language.js';
 import { backOf, handleBackPhoto, handleIsbn, nameIsbn, onlyIsbn, readIsbn, untitled, whichBook } from './isbnTalk.js';
 import { readJoinCode } from '../shared/invites.js';
+import { readLoanCode } from '../shared/loanLinks.js';
+import { confirmLoan } from './loanLink.js';
 
 const MAX_LISTED = 12;
 
@@ -792,6 +794,15 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (deps.record) await deps.record({ ...who, lang: state.lang }, { kind: 'language', text: said, voice: !!audio, replies });
     return { replies };
   }
+  // A book someone lent them, from the link the lender sent (loanLink.js).
+  const lent = deps.claimLoan && !images.length ? readLoanCode(said) : null;
+  if (lent) {
+    const user = { ...who, lang: chooseLang(said, state, who) };
+    const r = await confirmLoan(user, lent, deps, { ...state, task: null }, { isNew });
+    await deps.saveState(who, { ...r.state, lang: user.lang, updated_at: new Date().toISOString() });
+    if (deps.record) await deps.record(user, { kind: 'loan_link', text: said, replies: r.replies });
+    return { replies: r.replies };
+  }
   // Not let in yet, while Shelf is invite-only. Only an invite link gets any further, and what
   // they wrote isn't kept.
   if (deps.stillWaiting && (images.length || !readJoinCode(said)) && await deps.stillWaiting(who)) {
@@ -982,7 +993,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const nearAsk = state.near_ask;
   state.near_ask = false;
   const onNear = nearAsk && !images.length && !payload ? readNearAsk(said) : null;
-  const onTask = task && !images.length && !(looksElse && ['title', 'person'].includes(task.step)) ? readTask(said, task, written) : null;
+  const onTask = task && !images.length && !(looksElse && ['title', 'person'].includes(task.step)) ? readTask(said, task, written, who.phone_number) : null;
   // "Page 135", or an answer to what Dewey asked about the book they're reading (reading.js).
   const lastRead = state.reading;
   state.reading = null;

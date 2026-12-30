@@ -1,9 +1,11 @@
-// GET /join/<code> — an invite link (functions/shared/invites.ts). Opens WhatsApp with the
+// GET /join/<code> — an invite link (functions/shared/invites.ts), or a book lent to someone by their
+// phone number (functions/shared/loanLinks.ts). Opens WhatsApp with the
 // message to Dewey typed in. It's a page rather than a redirect, so the link has a preview
 // in the chat it's shared in, and a button for phones that won't jump to WhatsApp by themselves.
 import { createEntities } from '../../lib/entities.js';
 import { admin } from '../../server/client.js';
 import { joinPage } from '../../server/shared/invites.js';
+import { loanPage } from '../../server/shared/loanLinks.js';
 
 const db = createEntities(admin);
 // public/preview.png: also reads well cropped to a small square, as WhatsApp shows it.
@@ -11,6 +13,7 @@ const PREVIEW = `${process.env.APP_URL || 'https://shelf.is'}/preview.png`;
 
 const COPY = {
   en: {
+    loan: (name) => `${name} lent you a book`,
     friend: (name) => `${name} invited you to Shelf`,
     group: (name) => `Join ${name} on Shelf`,
     plain: 'You\'re invited to Shelf',
@@ -19,6 +22,7 @@ const COPY = {
     button: 'Open WhatsApp',
   },
   he: {
+    loan: (name) => `השאלה חדשה: ספר מ${/^[א-ת]/.test(name) ? '' : '-'}${name}`,
     friend: (name) => `הזמנה ל-Shelf מ${/^[א-ת]/.test(name) ? '' : '-'}${name}`,
     group: (name) => `הצטרפות ל"${name}" ב-Shelf`,
     plain: 'הוזמנתם ל-Shelf',
@@ -27,6 +31,7 @@ const COPY = {
     button: 'פתיחת WhatsApp',
   },
   ar: {
+    loan: (name) => `أعارك ${name} كتابًا`,
     friend: (name) => `دعاك ${name} إلى Shelf`,
     group: (name) => `انضم إلى ${name} على Shelf`,
     plain: 'أنت مدعو إلى Shelf',
@@ -35,6 +40,7 @@ const COPY = {
     button: 'فتح WhatsApp',
   },
   es: {
+    loan: (name) => `${name} te prestó un libro`,
     friend: (name) => `${name} te invitó a Shelf`,
     group: (name) => `Únete a ${name} en Shelf`,
     plain: 'Tienes una invitación a Shelf',
@@ -43,6 +49,7 @@ const COPY = {
     button: 'Abrir WhatsApp',
   },
   fr: {
+    loan: (name) => `${name} vous a prêté un livre`,
     friend: (name) => `${name} vous invite sur Shelf`,
     group: (name) => `Rejoignez ${name} sur Shelf`,
     plain: 'Vous êtes invité sur Shelf',
@@ -51,6 +58,7 @@ const COPY = {
     button: 'Ouvrir WhatsApp',
   },
   de: {
+    loan: (name) => `${name} hat dir ein Buch geliehen`,
     friend: (name) => `${name} lädt dich zu Shelf ein`,
     group: (name) => `Mach bei ${name} auf Shelf mit`,
     plain: 'Du bist zu Shelf eingeladen',
@@ -59,6 +67,7 @@ const COPY = {
     button: 'WhatsApp öffnen',
   },
   hi: {
+    loan: (name) => `${name} ने आपको एक किताब उधार दी है`,
     friend: (name) => `${name} ने आपको Shelf पर बुलाया है`,
     group: (name) => `Shelf पर ${name} से जुड़ें`,
     plain: 'आपको Shelf पर बुलाया गया है',
@@ -67,6 +76,7 @@ const COPY = {
     button: 'WhatsApp खोलें',
   },
   pt: {
+    loan: (name) => `${name} emprestou um livro para você`,
     friend: (name) => `${name} convidou você para o Shelf`,
     group: (name) => `Entre em ${name} no Shelf`,
     plain: 'Você recebeu um convite para o Shelf',
@@ -75,6 +85,7 @@ const COPY = {
     button: 'Abrir WhatsApp',
   },
   zh: {
+    loan: (name) => `${name} 借给你一本书`,
     friend: (name) => `${name} 邀请你加入 Shelf`,
     group: (name) => `加入 Shelf 上的 ${name}`,
     plain: '你收到了 Shelf 的邀请',
@@ -86,9 +97,9 @@ const COPY = {
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export function render({ locale, from, group, photo, chatUrl }) {
+export function render({ locale, from, lender, group, photo, chatUrl }) {
   const c = COPY[locale] || COPY.en;
-  const title = esc(group ? c.group(group) : from ? c.friend(from) : c.plain);
+  const title = esc(lender ? c.loan(lender) : group ? c.group(group) : from ? c.friend(from) : c.plain);
   return `<!doctype html>
 <html lang="${locale}" dir="${['he', 'ar'].includes(locale) ? 'rtl' : 'ltr'}">
 <head>
@@ -122,7 +133,7 @@ a{display:inline-block;background:#3f7a55;color:#fff;text-decoration:none;font-w
 export async function GET(request) {
   const code = new URL(request.url).pathname.split('/').pop();
   try {
-    const page = await joinPage(db, code);
+    const page = (await loanPage(db, code)) || (await joinPage(db, code));
     if (!page) return Response.redirect(new URL('/', request.url), 302);
     return new Response(render(page), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
   } catch (e) {

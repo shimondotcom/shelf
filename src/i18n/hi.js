@@ -1513,6 +1513,17 @@ export const messages = {
   "It's reserved for you until {day}. After that the request is cancelled, unless you say you still want it.": "यह {day} तक आपके लिए सुरक्षित है। उसके बाद अनुरोध रद्द हो जाता है, जब तक आप न कहें कि आपको यह अब भी चाहिए।",
   "Reserved for {name} until {day}. If they don't pick it up or answer, we cancel the request and tell you both.": "{day} तक {name} के लिए सुरक्षित। अगर किताब नहीं ली गई और कोई जवाब नहीं आया, तो हम अनुरोध रद्द करके आप दोनों को बता देंगे।",
   "I still want it": "मुझे यह अब भी चाहिए",
+  "Lend to someone else": "किसी और को उधार दें",
+  "How to reach them": "उनसे संपर्क कैसे करें",
+  "Phone number": "फ़ोन नंबर",
+  "Borrower's phone number": "उधार लेने वाले का फ़ोन नंबर",
+  "Next, you send them a message on WhatsApp. When they confirm, the book is on their Shelf too and you're friends. It works whether or not they already use Shelf.": "इसके बाद आप उन्हें WhatsApp पर एक संदेश भेजते हैं। उनके पुष्टि करने पर किताब उनके Shelf पर भी आ जाती है और आप दोस्त बन जाते हैं। वे Shelf इस्तेमाल न करते हों, तब भी यह काम करता है।",
+  "Send on WhatsApp": "WhatsApp पर भेजें",
+  "One more step: send them this": "एक और कदम: उन्हें यह भेजें",
+  "The book is marked as lent. When {name} taps the link and presses send, it's on their Shelf too and you're friends.": "किताब उधार दी गई के रूप में दर्ज है। जब {name} लिंक पर टैप करके संदेश भेजेंगे, तो वह उनके Shelf पर भी आ जाएगी और आप दोस्त बन जाएँगे।",
+  "The book is marked as lent. When they tap the link and press send, it's on their Shelf too and you're friends.": "किताब उधार दी गई के रूप में दर्ज है। जब वे लिंक पर टैप करके संदेश भेजेंगे, तो वह उनके Shelf पर भी आ जाएगी और आप दोस्त बन जाएँगे।",
+  "Open WhatsApp and press send. The book goes on your Shelf there, and you and {ownerName} are connected as friends.": "WhatsApp खोलें और भेजें दबाएँ। किताब वहाँ आपके Shelf पर आ जाएगी, और आप और {ownerName} दोस्त के रूप में जुड़ जाएँगे।",
+  "When you lend a book to someone by their phone number, we keep the number until they confirm the loan or the book is back. We never write to it ourselves: you send them the message.": "जब आप किसी को उनके फ़ोन नंबर से किताब उधार देते हैं, तो हम वह नंबर तब तक रखते हैं जब तक वे पुष्टि न कर दें या किताब वापस न आ जाए। हम खुद उस नंबर पर कभी नहीं लिखते: संदेश आप भेजते हैं।",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1724,4 +1735,7 @@ export const serverMessages = {
   "\"{title}\" from {name} is ready for you. If we don't hear from you by tomorrow, your request will be cancelled.": "{name} की \"{title}\" आपके लिए तैयार है। अगर कल तक आपका जवाब नहीं आया, तो आपका अनुरोध रद्द हो जाएगा।",
   "Your request for \"{title}\" was cancelled, because it wasn't picked up for {days} days. You can ask for it again any time.": "\"{title}\" के लिए आपका अनुरोध रद्द हो गया, क्योंकि इसे {days} दिनों तक नहीं लिया गया। आप इसे कभी भी फिर से माँग सकते हैं।",
   "{name} didn't pick up \"{title}\" for {days} days, so their request was cancelled. You can take the book back in, and others can borrow it again.": "{name} ने {days} दिनों तक \"{title}\" नहीं ली, इसलिए अनुरोध रद्द हो गया। आप किताब वापस अंदर रख सकते हैं, और दूसरे लोग इसे फिर से उधार ले सकते हैं।",
+  "That number doesn't look right. Start it with + and the country code.": "यह नंबर सही नहीं लगता। इसे + और देश के कोड से शुरू करें।",
+  "That's your own number.": "यह आपका अपना नंबर है।",
+  "Only the book owner can do this.": "यह केवल किताब के मालिक कर सकते हैं।",
 };

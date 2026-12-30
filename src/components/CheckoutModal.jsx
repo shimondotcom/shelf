@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import DateField from "@/components/DateField";
 import FriendPicker from "@/components/FriendPicker";
+import LoanInvite from "@/components/LoanInvite";
 import ShelfScanModal from "@/components/ShelfScanModal";
 import { useBookAction } from "@/hooks/useBookAction";
 import { locale, rich, t } from "@/i18n";
@@ -19,6 +20,11 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
   const defaultDueDate = () => toDateOnly(addMonths(new Date(), 1));
   const [borrowerName, setBorrowerName] = useState("");
   const [borrowerEmail, setBorrowerEmail] = useState("");
+  // Lending to someone who isn't in the list of friends: by phone number, or by email.
+  const [friend, setFriend] = useState(null);
+  const [by, setBy] = useState("phone");
+  const [phone, setPhone] = useState("");
+  const [lent, setLent] = useState(null); // { book, invite }, lent by phone: they still have to send the message
   const [dueDate, setDueDate] = useState(book.due_date || defaultDueDate());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -81,9 +87,38 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
   };
 
   const selectFriend = (friend) => {
+    setFriend(friend);
     setBorrowerName(shownEmail(friend.name));
     setBorrowerEmail(friend.email || "");
   };
+
+  const someoneElse = () => {
+    setFriend(null);
+    setBorrowerName("");
+    setBorrowerEmail("");
+  };
+
+  const byPhone = isOwner && !friend && by === "phone";
+
+  // By phone number, the window stays open: the borrower gets a message from the lender's own WhatsApp.
+  const handleLendByPhone = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      const { data } = await api.functions.invoke("lendBook", {
+        book_id: book.id, borrower_name: borrowerName.trim(), borrower_phone: phone, due_date: dueDate,
+      });
+      if (data.invite) setLent(data);
+      else onUpdated(data.book);
+    } catch (e) {
+      setError(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // The page behind learns about the loan when the window closes, because that closes it.
+  const close = () => (lent ? onUpdated(lent.book) : onClose());
 
   // Owner checking out to someone
   const handleOwnerCheckout = async () => {
@@ -169,7 +204,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
           <h2 className="font-fraunces text-xl font-medium">
             {isCheckedOut ? t("Return Book") : isOwner ? t("Lend Book") : t("Request to Borrow")}
           </h2>
-          <Button variant="ghost" size="icon" onClick={onClose} className="min-touch"><X className="w-4 h-4" /></Button>
+          <Button variant="ghost" size="icon" onClick={close} className="min-touch"><X className="w-4 h-4" /></Button>
         </div>
 
         <div className="p-5 space-y-4 overflow-y-auto">
@@ -185,7 +220,9 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
             </div>
           </div>
 
-          {requestSent ? (
+          {lent ? (
+            <LoanInvite invite={lent.invite} name={borrowerName.trim()} />
+          ) : requestSent ? (
             <div className="text-center py-4">
               <div className="text-3xl mb-2">📨</div>
               <p className="font-medium text-sm mb-1">{t("Request sent!")}</p>
@@ -229,21 +266,49 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
                 </div>
               )}
               
+              {friend ? (
+                <button type="button" onClick={someoneElse} className="text-sm text-primary font-medium hover:underline min-h-[44px]">
+                  {t("Lend to someone else")}
+                </button>
+              ) : (
+              <>
               <div>
-                <Label className="text-xs text-muted-foreground mb-1.5 block">
+                <Label htmlFor="borrower-name" className="text-xs text-muted-foreground mb-1.5 block">
                   {isOwner ? t("Borrower's Name") : t("Your Name")}
                 </Label>
                 <Input
+                  id="borrower-name"
                   value={borrowerName}
                   onChange={(e) => setBorrowerName(e.target.value)}
                   placeholder={t("Full name")}
                 />
               </div>
+              {isOwner && (
+                <div role="group" aria-label={t("How to reach them")} className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+                  {[["phone", t("Phone number")], ["email", t("Email")]].map(([key, label]) => (
+                    <button key={key} type="button" aria-pressed={by === key} onClick={() => { setBy(key); setError(null); }}
+                      className={`rounded-lg min-h-[40px] text-sm font-medium transition-colors ${by === key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {byPhone ? (
               <div>
-                <Label className="text-xs text-muted-foreground mb-1.5 block">
+                <Label htmlFor="borrower-phone" className="text-xs text-muted-foreground mb-1.5 block">{t("Borrower's phone number")}</Label>
+                <Input id="borrower-phone" type="tel" inputMode="tel" autoComplete="off" dir="ltr" value={phone}
+                  onChange={(e) => setPhone(e.target.value)} placeholder="+972 54 123 4567" />
+                <p className="text-xs text-muted-foreground mt-1.5">
+                  {t("Next, you send them a message on WhatsApp. When they confirm, the book is on their Shelf too and you're friends. It works whether or not they already use Shelf.")}
+                </p>
+              </div>
+              ) : (
+              <div>
+                <Label htmlFor="borrower-email" className="text-xs text-muted-foreground mb-1.5 block">
                   {isOwner ? t("Borrower's Email") : t("Your Email")}
                 </Label>
                 <Input
+                  id="borrower-email"
                   type="email"
                   value={shownEmail(borrowerEmail)}
                   onChange={(e) => setBorrowerEmail(e.target.value)}
@@ -255,6 +320,9 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
                   </p>
                 )}
               </div>
+              )}
+              </>
+              )}
               <div>
                 <Label htmlFor="due-date" className="text-xs text-muted-foreground mb-1.5 block">{t("Expected Return Date")}</Label>
                 <DateField id="due-date" value={dueDate} onChange={setDueDate} min={toDateOnly(new Date())} optional />
@@ -276,10 +344,11 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
         </div>
 
         <div className="flex gap-2 p-5 border-t border-border shrink-0">
-          {requestSent ? (
+          {lent || requestSent ? (
             <Button
-              onClick={onClose}
-              className="flex-1 min-touch bg-primary text-primary-foreground hover:bg-primary/90"
+              variant={lent ? "outline" : "default"}
+              onClick={close}
+              className="flex-1 min-touch"
             >
               {t("Done")}
             </Button>
@@ -312,8 +381,8 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
             </Button>
           ) : (
             <Button
-              onClick={isOwner ? handleOwnerCheckout : () => handleRequest()}
-              disabled={saving || !borrowerEmail.trim()}
+              onClick={byPhone ? handleLendByPhone : isOwner ? handleOwnerCheckout : () => handleRequest()}
+              disabled={saving || !(byPhone ? phone : borrowerEmail).trim()}
               className="flex-1 min-touch bg-primary text-primary-foreground hover:bg-primary/90"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : isOwner ? t("Lend Book") : t("Send Request")}

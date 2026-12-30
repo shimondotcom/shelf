@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Clock, Mail, CheckCircle, Bell, MoreVertical, Calendar, CalendarPlus, Users, BookOpen, ShieldCheck } from "lucide-react";
+import { Clock, Mail, CheckCircle, Bell, MoreVertical, Calendar, CalendarPlus, Users, BookOpen, ShieldCheck, MessageCircle } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { parseDueDate, getDueStatusColor, getDueStatusText } from "@/lib/loanDates";
@@ -14,8 +14,12 @@ import { useToast } from "@/components/ui/use-toast";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
 import ExtendLoanModal from "@/components/ExtendLoanModal";
 import GuestLoanStatus from "@/components/GuestLoanStatus";
+import { LoanInviteDialog } from "@/components/LoanInvite";
 import { formatDate, t } from "@/i18n";
 import { isPlaceholderEmail, personName, shownEmail } from "@/lib/personName";
+
+// Lent by phone number or email, and not on their Shelf account yet (functions/shared/loanLinks.ts).
+const waitsForThem = (loan) => !!loan && !loan.claimed_at;
 
 export default function LentBooksList({ books, onUpdated }) {
   const confirm = useConfirm();
@@ -23,6 +27,7 @@ export default function LentBooksList({ books, onUpdated }) {
   const [returningId, setReturningId] = useState(null);
   const [remindingId, setRemindingId] = useState(null);
   const [extendingBook, setExtendingBook] = useState(null);
+  const [inviting, setInviting] = useState(null); // the book whose borrower still has to confirm
   const [handingOverId, setHandingOverId] = useState(null);
   // book_id -> guest-loan record, for books lent to someone not on Shelf yet.
   const [guestLoans, setGuestLoans] = useState({});
@@ -62,8 +67,10 @@ export default function LentBooksList({ books, onUpdated }) {
       try {
         const loans = await api.entities.GuestLoan.filter({ book_id: { $in: bookIds } });
         const grouped = {};
+        const holder = Object.fromEntries(books.map((b) => [b.id, (b.borrower_email || "").toLowerCase()]));
         for (const l of loans) {
           if (l.status === "returned" || l.status === "cancelled") continue;
+          if ((l.guest_email || "").toLowerCase() !== holder[l.book_id]) continue; // an earlier loan of the same book
           grouped[l.book_id] = l;
         }
         setGuestLoans(grouped);
@@ -219,6 +226,11 @@ export default function LentBooksList({ books, onUpdated }) {
                 <p className="text-sm font-medium truncate">{personName(book.borrower_name, book.borrower_email) || t("Unknown")}</p>
                 <p className="text-xs text-muted-foreground truncate">{shownEmail(book.borrower_email)}</p>
                 <GuestLoanStatus loan={guestLoans[book.id]} />
+                {waitsForThem(guestLoans[book.id]) && (
+                  <button type="button" onClick={() => setInviting(book)} className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline min-h-[32px]">
+                    <MessageCircle className="w-3.5 h-3.5" /> {t("Send on WhatsApp")}
+                  </button>
+                )}
                 {deposits[book.id] && (
                   <Link to={`/deposit/${deposits[book.id].id}`} className="inline-flex items-center gap-1 text-xs text-purple-700 hover:underline">
                     <ShieldCheck className="w-3 h-3" /> {t("Deposit: {amount}", { amount: deposits[book.id].amount_text })}
@@ -278,13 +290,13 @@ export default function LentBooksList({ books, onUpdated }) {
                     <Mail className="w-4 h-4 me-2" />
                     {t("Message Borrower")}
                   </DropdownMenuItem>}
-                  <DropdownMenuItem
+                  {!guestLoans[book.id]?.guest_phone && <DropdownMenuItem
                     onClick={() => handleSendReminder(book)}
                     disabled={remindingId === book.id || !book.borrower_email}
                   >
                     <Bell className="w-4 h-4 me-2" />
                     {remindingId === book.id ? t("Sending...") : t("Send Reminder")}
-                  </DropdownMenuItem>
+                  </DropdownMenuItem>}
                   <DropdownMenuItem onClick={() => setExtendingBook(book)}>
                     <CalendarPlus className="w-4 h-4 me-2" />
                     {t("Extend Lending Period")}
@@ -295,6 +307,8 @@ export default function LentBooksList({ books, onUpdated }) {
           </div>
         );
       })}
+
+      {inviting && <LoanInviteDialog book={inviting} onClose={() => setInviting(null)} />}
 
       {/* Lender-initiated loan extension */}
       {extendingBook && (

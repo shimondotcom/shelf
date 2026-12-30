@@ -34,7 +34,7 @@ import { NO, YES } from './tasks.js';
 const PAGE = 5;
 
 // While Shelf is invite-only, for someone nobody has let in yet (functions/shared/inviteOnly.ts).
-const waitlisted = (lang) => say(lang, "Shelf is invite-only for now, so you're on the waitlist. I'll text you here when there's room. If a friend is on Shelf, their invite link lets you in right away.");
+export const waitlisted = (lang) => say(lang, "Shelf is invite-only for now, so you're on the waitlist. I'll text you here when there's room. If a friend is on Shelf, their invite link lets you in right away.");
 
 // What they get instead of a conversation.
 export function waitlistReply(user, state) {

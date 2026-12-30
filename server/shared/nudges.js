@@ -43,10 +43,13 @@ const ZONES = {
   971: ["Asia/Dubai"],
   972: ["Asia/Jerusalem"]
 };
-function zonesFor(user) {
-  const phone = String(user?.phone_number || "");
+function countryOf(number) {
+  const phone = String(number || "");
   const digits = phone.startsWith("+") ? phone.replace(/\D/g, "") : "";
-  const code = [3, 2, 1].map((n) => digits.slice(0, n)).find((c) => c && ZONES[c]);
+  return [3, 2, 1].map((n) => digits.slice(0, n)).find((c) => c && ZONES[c]) || "";
+}
+function zonesFor(user) {
+  const code = countryOf(user?.phone_number);
   return code ? ZONES[code] : [];
 }
 const zoneOf = (user) => user?.reading_nudge?.zone || user?.zone_guess || zonesFor(user)[0] || (user?.locale === "he" ? "Asia/Jerusalem" : "UTC");
@@ -117,6 +120,7 @@ export {
   CHECK_IN_AT,
   MOST_MISSED,
   NUDGE_OFF,
+  countryOf,
   dayIn,
   guessZone,
   minutesIn,
