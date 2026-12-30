@@ -128,6 +128,17 @@ export async function theMap(user, deps, before) {
   };
 }
 
+// "Is there a link to the map?"
+export async function showMap(user, deps, state) {
+  const [url, { books }] = await Promise.all([mapLink(user, deps), deps.availableBooks(user, {})]);
+  const { lang } = user;
+  const map = !url ? say(lang, "🗺️ Here's the map of shelves: {url}", { url: `${APP_URL}/bookcases` })
+    : [books.some((b) => b.source === 'nearby')
+      ? sayN(lang, books.length, "🗺️ Here's your map, with the book you can borrow and the shelves near you: {url}", "🗺️ Here's your map, with {count} books you can borrow and the shelves near you: {url}", { url })
+      : await emptyMap(user, deps, url), signsIn(lang)].join('\n');
+  return { kind: 'link', state, replies: [map] };
+}
+
 // "No" to where they are: the map all the same, and their books.
 export async function withoutArea(user, deps, state) {
   const [url, none] = await Promise.all([mapLink(user, deps), noBooks(user, deps)]);

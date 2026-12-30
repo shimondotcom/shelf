@@ -8,6 +8,7 @@
 //                               takes to open (functions/shared/groupGoal.ts). Then a message to
 //                               drop in the group chat
 //   invite to <group>           that group's message again
+//   map                         the map of shelves (strangers.js)
 //   readers near me             borrowing from readers nearby (strangers.js)
 //   share nearby                ... and sharing with them, or "stop sharing nearby"
 //   friends / remove <name> / leave <group> / undo
@@ -25,7 +26,7 @@ import { GOAL } from '../shared/groupGoal.js';
 import { readJoinCode } from '../shared/invites.js';
 import { OPENER, firstName } from './reading.js';
 import { cleanAuthor } from './conversation.js';
-import { changeNearby, emptyMap, onlyFriendsSee, readersNearby, withMap } from './strangers.js';
+import { changeNearby, emptyMap, onlyFriendsSee, readersNearby, showMap, withMap } from './strangers.js';
 import { depositLine } from './find.js';
 import { say, sayN } from './lang.js';
 import { NO, YES } from './tasks.js';
@@ -79,6 +80,7 @@ export function readCommand(text, state = {}) {
     const name = cleanName(to?.[1]);
     return name && !/^shelf$/i.test(name) ? { type: 'invite_group', name } : { type: 'invite' };
   }
+  if (/^(?:(?:hi |hey )?(?:is there|do you have|(?:can|could) (?:i|you) (?:please )?(?:get|have|see|send|show)|send|show|give|open|see|where(?:['’]s| is| can i (?:find|see))|how (?:do|can) i (?:find|see|open|get to))(?: me)? )?(?:(?:a|the|my) )?(?:link (?:to|for) (?:(?:the|my) )?)?(?:(?:shelf|shelves|book) )?map(?: link| of (?:the )?(?:shelves|books))?(?: please)?[?.! ]*$|^(?:(?:איפה|יש|שלחו? לי את|תראה לי את|אפשר לראות את) )?(?:קישור ל|לינק ל|ה)?מפה[?.! ]*$/i.test(t)) return { type: 'map' };
   if (/^(?:(?:find |any )?(?:readers|book lovers) (?:near me|nearby|around here|in my (?:area|city|town))|קוראים (?:לידי|באזור(?: שלי)?|בסביבה))[?.! ]*$/i.test(t)) return { type: 'readers' };
   if (/^(?:undo|ביטול|בטל)[.! ]*$/i.test(t) && state.last_join) return { type: 'undo' };
   if (/^(?:(?:my )?(?:friends|groups|friends and groups)|חברים|קבוצות|החברים שלי|הקבוצות שלי)[?.! ]*$/i.test(t)) return { type: 'people' };
@@ -306,6 +308,8 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
         : say(lang, 'You\'re not in a group yet. Text "start a group for" and a name to make one.'));
     }
 
+    case 'map':
+      return showMap(user, deps, state);
     case 'readers':
       return readersNearby(user, deps, state);
 
