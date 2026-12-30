@@ -1,6 +1,7 @@
 // Generated from functions/sendBookFix.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { askFix } from "../agent/bookFix.js";
+import { signInLink } from "../agent/identity.js";
 import { alertContact, sendAlert } from "../shared/whatsappAlerts.js";
 var stdin_default = (async (req) => {
   try {
@@ -19,7 +20,8 @@ var stdin_default = (async (req) => {
           console.error("book fix: not sent, something changed", user.id);
           continue;
         }
-        const alerted = await sendAlert(api, user.email, "book_fix", [], { key: `book_fix:${user.id}:${fix.checked}`, recentText: () => fix.text });
+        const text = fix.text.includes("{link}") ? fix.text.replace("{link}", await signInLink(user)) : fix.text;
+        const alerted = await sendAlert(api, user.email, "book_fix", [], { key: `book_fix:${user.id}:${fix.checked}`, recentText: () => text });
         if (!alerted) continue;
         const { agent_state } = await entities.User.get(user.id);
         const asks = fix.remove || fix.add?.length;

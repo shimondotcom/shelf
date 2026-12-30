@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { askFix } from '../server/agent/bookFix.js';
+import { signInLink } from '../server/agent/identity.js';
 import { alertContact, sendAlert } from "./shared/whatsappAlerts.ts";
 
 // Every five minutes: a message written by hand to someone whose books Dewey got wrong
@@ -24,7 +25,9 @@ Deno.serve(async (req) => {
           console.error('book fix: not sent, something changed', user.id);
           continue;
         }
-        const alerted = await sendAlert(api, user.email, 'book_fix', [], { key: `book_fix:${user.id}:${fix.checked}`, recentText: () => fix.text });
+        // {link}: the way into their own shelf. It signs them in, so it's made here and kept nowhere.
+        const text = fix.text.includes('{link}') ? fix.text.replace('{link}', await signInLink(user)) : fix.text;
+        const alerted = await sendAlert(api, user.email, 'book_fix', [], { key: `book_fix:${user.id}:${fix.checked}`, recentText: () => text });
         if (!alerted) continue;
         const { agent_state } = await entities.User.get(user.id); // they may have written meanwhile
         const asks = fix.remove || fix.add?.length;

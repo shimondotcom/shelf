@@ -93,6 +93,7 @@ beforeEach(() => {
     const url = new URL(String(input?.url || input));
     const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json' } });
     if (url.host === 'api.twilio.com') { sent.push(Object.fromEntries(new URLSearchParams(init.body))); return json({ sid: 'SM1' }, 201); }
+    if (url.pathname.endsWith('/generate_link')) { const { email } = JSON.parse(init.body); return json({ id: 'auth', email, hashed_token: `hash-${email}` }); }
     const rows = (tables[url.pathname.split('/').pop()] ||= []);
     const hits = rows.filter((r) => [...url.searchParams].every(([k, v]) => {
       if (['select', 'order', 'limit', 'offset', 'columns'].includes(k)) return true;
@@ -135,6 +136,15 @@ test('a message without books in it is only sent, once, and he waits for nothing
   assert.equal(sent[0].Body, 'Sorry about earlier!');
   assert.deepEqual([tables.users[0].extra.book_fix ?? null, tables.users[0].extra.agent_state], [null, { lang: 'en' }]);
   assert.equal(await run(), 0);
+});
+
+test('{link} becomes the way into their own shelf, and is not kept', async () => {
+  tables.users[0].extra.book_fix = { due: ago(0), checked: ago(1), text: 'Sorry! Your shelf: {link}\nIt signs you in.' };
+  tables.books = [];
+  assert.equal(await run(), 1);
+  assert.equal(sent[0].To, 'whatsapp:+972541111111');
+  assert.equal(sent[0].Body, 'Sorry! Your shelf: https://shelf.is/auth/link?token_hash=hash-noa%40example.com&next=%2Fdashboard\nIt signs you in.');
+  assert.doesNotMatch(JSON.stringify(tables), /token_hash|hash-noa/);
 });
 
 test('someone who got one before can get another, also only once', async () => {
