@@ -54,7 +54,7 @@ const { createEntities } = await import('../lib/entities.js');
 const { handlers } = await import('../server/registry.js');
 const { handleAlertReply } = await import('../server/agent/alerts.js');
 const { inviteNudge, readCommand } = await import('../server/agent/invite.js');
-const { KNOWS_NOBODY, nearNudge } = await import('../server/agent/strangers.js');
+const { KNOWS_NOBODY, nearNudge, readNearAsk } = await import('../server/agent/strangers.js');
 const { inviteDeps } = await import('../server/agent/inviteDeps.js');
 const { handleMessage } = await import('../server/agent/conversation.js');
 const { cityOf } = await import('../server/shared/area.js');
@@ -253,6 +253,20 @@ test('a no is remembered, another subject shares nothing, and nobody around is s
   await c.say('readers near me');
   assert.match(await c.say('no'), /share nearby/);
   assert.equal(user('ari').extra.share_nearby, false);
+});
+
+test('a yes in other words is a yes, one with a condition is not, and after a question he asks again once', async () => {
+  for (const t of ['Yes, sure', 'yes to join the map', 'Yes, that sounds great!', 'Sure, put my books on the map', 'Why not', 'כן, בשמחה']) assert.deepEqual(readNearAsk(t), { yes: true }, t);
+  for (const t of ['No', 'No, not now', 'no, leave things as they are']) assert.deepEqual(readNearAsk(t), { no: true }, t);
+  for (const t of ['Yes, but only friends', 'yes to the group, not the map', 'ok what is it', 'it', 'the map', 'No idea what this is', 'sure if they pay']) assert.equal(readNearAsk(t), null, t);
+  const c = chat('new', 'about_shelf', { explain: async () => 'A borrower saves a card.' });
+  c.state().near_ask = true;
+  assert.match(await c.say('What is the deposit?'), /saves a card\.[^]*Shall I put your shelf on the map/);
+  assert.doesNotMatch(await c.say('And who pays it?'), /Shall I put/);
+  assert.equal(await c.say('yes').then(() => user('new').extra.share_nearby ?? null), null);
+  c.state().near_ask = 'again';
+  await c.say('yes');
+  assert.equal(user('new').extra.share_nearby, true);
 });
 
 test('without an area he asks for it first; "share my books" read by the model still needs a yes', async () => {

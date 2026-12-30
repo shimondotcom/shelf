@@ -134,7 +134,17 @@ export async function changeNearby(user, on, deps, before, { sure = true } = {})
     : say(lang, '✓ Readers near you no longer see your books. Friends and your groups still do.'));
 }
 
-export const readNearAsk = (said) => (NO.test(said) ? { no: true } : YES.test(said) ? { yes: true } : null);
+// "Yes, sure" and "yes, put me on the map" too, but nothing with a condition in it ("yes, but only friends"):
+// it's what puts their books in front of people they don't know.
+const GLADLY = /^(?:(?:yes|yep|yeah|yup|sure|ok|okay|absolutely|definitely|of course|great|perfect|why not|please|thanks|thank you|do it|go ahead|let['’]?s do it|that|this|it|sounds (?:good|great|fine)|(?:that|it)['’]?s (?:fine|great|good|ok|okay)|i['’]?d (?:love|like) to|i would (?:love|like) to|i want to|happy to|to|join(?: the map)?|(?:put|add) (?:me|it|my (?:shelf|books))|(?:on|to) (?:it|the map)|the map|כן|בטח|ברור|בשמחה|בבקשה|תודה|מעולה|למה לא|אשמח)(?=[\s.,!👍🙏]|$)[\s.,!👍🙏]*)+$/iu;
+const AGREES = /^(?:yes|yep|yeah|yup|sure|ok|okay|absolutely|definitely|of course|please|why not|sounds|happy to|i['’]?d (?:love|like)|כן|בטח|ברור|בשמחה|אשמח)(?=[\s.,!]|$)/iu;
+const DECLINES = /^(?:no|nope|not now|לא)(?:[\s,.!]+(?:not now|not yet|not for now|i['’]?m good|i['’]?m fine|thanks|thank you|leave (?:it|things)(?: as (?:it is|they are))?|לא עכשיו|תודה))*[\s.,!]*$/iu;
+export const readNearAsk = (said) => (NO.test(said) || DECLINES.test(said) ? { no: true } : YES.test(said) || (AGREES.test(said) && GLADLY.test(said)) ? { yes: true } : null);
+// They asked something first: he answers, and then asks again, once.
+export function nearAgain(lang, ask, said, out) {
+  if (!ask || ask === 'again' || !/[?？؟]/.test(said) || !['explain', 'chat', 'nearby', 'readers'].includes(out.kind) || out.state.near_ask || out.state.area_ask) return null;
+  return { line: say(lang, 'Shall I put your shelf on the map for people near you? Reply yes or no.'), state: { ...out.state, near_ask: 'again' } };
+}
 export async function answerNearAsk(user, answer, deps, state) {
   if (answer.yes) return changeNearby(user, true, deps, state);
   await deps.shareNearby(user, false);
