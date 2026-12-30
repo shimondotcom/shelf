@@ -4,7 +4,7 @@ export { hi as dateLocale } from "date-fns/locale/hi";
 
 export const messages = {
   "Borrow and lend books in Tel Aviv": "तेल अवीव में किताबें उधार लें और दें",
-  "Join a free group of readers. See the books they share, ask for one, and arrange to pick it up.": "पाठकों के एक मुफ़्त समूह से जुड़ें। देखें कि वे कौन सी किताबें साझा करते हैं, कोई एक माँगें और उसे लेने का तरीका तय करें।",
+  "Join a group of readers. See the books they share, ask for one, and arrange to pick it up.": "पाठकों के एक समूह से जुड़ें। देखें कि वे कौन सी किताबें साझा करते हैं, कोई एक माँगें और उसे लेने का तरीका तय करें।",
   "Who gets my books?": "मेरी किताबें किसे मिलती हैं?",
   "You choose which books to share, and say yes or no to each request.": "आप चुनते हैं कि कौन सी किताबें साझा करनी हैं, और हर अनुरोध पर हाँ या ना कहते हैं।",
   "We remind the borrower.": "हम उधार लेने वाले को याद दिलाते हैं।",

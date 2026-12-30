@@ -4,7 +4,7 @@ export { zhCN as dateLocale } from "date-fns/locale/zh-CN";
 
 export const messages = {
   "Borrow and lend books in Tel Aviv": "在特拉维夫借书、出借书",
-  "Join a free group of readers. See the books they share, ask for one, and arrange to pick it up.": "免费加入一个读者群组。看看大家分享的书，请求借一本，再约定怎么取书。",
+  "Join a group of readers. See the books they share, ask for one, and arrange to pick it up.": "加入一个读者群组。看看大家分享的书，请求借一本，再约定怎么取书。",
   "Who gets my books?": "谁能借到我的书？",
   "You choose which books to share, and say yes or no to each request.": "您可以选择分享哪些书，并对每个请求说同意或不同意。",
   "We remind the borrower.": "我们会提醒借书人。",
