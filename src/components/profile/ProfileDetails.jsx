@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Check, Copy } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,14 +11,13 @@ import { t } from "@/i18n";
 
 const FIELD = "text-xs text-muted-foreground mb-1.5 block";
 
-// Name, shelf link and phone number. The save button shows once something has changed.
+// Name, username and phone number. The link to their shelf is on the Friends page only. The save button shows once something has changed.
 export default function ProfileDetails() {
   const { user, updateUser } = useAuth();
   const link = useWhatsAppLink();
   const [edits, setEdits] = useState({});
   const [status, setStatus] = useState("idle"); // idle | saving | saved
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
 
   // Everyone has a username, so everyone has a short link to share.
   useEffect(() => {
@@ -49,12 +47,6 @@ export default function ProfileDetails() {
   const numberIsConnected = !!saved.phone_number
     && (link ? link.phone === saved.phone_number : saved.phone_type === "whatsapp");
 
-  const copy = async () => {
-    await navigator.clipboard.writeText(`${window.location.origin}/shelf/${saved.username}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   const save = async (e) => {
     e.preventDefault();
     setStatus("saving");
@@ -69,7 +61,7 @@ export default function ProfileDetails() {
       console.error("Could not save the profile", err);
       // 23505: the database already has that username
       setError(err.data?.code === "23505"
-        ? t("Someone already has that shelf link. Try another one.")
+        ? t("Someone already has that username. Try another one.")
         : t("Something went wrong. Please try again."));
       setStatus("idle");
     }
@@ -84,32 +76,22 @@ export default function ProfileDetails() {
         </div>
 
         <div>
-          <Label htmlFor="profile-username" className={FIELD}>{t("Your shelf link")}</Label>
-          <div dir="ltr" className="flex items-center h-11 md:h-9 rounded-md border border-input shadow-sm ps-3 pe-0.5 focus-within:ring-1 focus-within:ring-ring">
-            <span className="shrink-0 text-base md:text-sm text-muted-foreground">{window.location.host}/shelf/</span>
-            <input
-              id="profile-username"
-              value={form.username}
-              onChange={(e) => set("username", e.target.value.toLowerCase().replace(/[^a-z0-9]/g, ""))}
-              required
-              autoCapitalize="none"
-              autoComplete="off"
-              spellCheck={false}
-              className="min-w-0 flex-1 h-full bg-transparent text-base md:text-sm focus:outline-none"
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="shrink-0 h-8 w-8 text-muted-foreground"
-              onClick={copy}
-              disabled={!saved.username || form.username !== saved.username}
-              title={copied ? t("Copied") : t("Copy")}
-              aria-label={copied ? t("Copied") : t("Copy")}
-            >
-              {copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
-            </Button>
-          </div>
+          <Label htmlFor="profile-username" className={FIELD}>{t("Username")}</Label>
+          <Input
+            id="profile-username"
+            dir="ltr"
+            value={form.username}
+            onChange={(e) => set("username", e.target.value.toLowerCase().replace(/[^a-z0-9]/g, ""))}
+            required
+            autoCapitalize="none"
+            autoComplete="off"
+            spellCheck={false}
+          />
+          {saved.username && form.username !== saved.username && (
+            <p className="text-xs text-muted-foreground mt-1.5">
+              {t("This also changes the link to your shelf, and the old link stops working.")}
+            </p>
+          )}
         </div>
 
         {!numberIsConnected && (
