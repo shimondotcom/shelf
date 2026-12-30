@@ -17,10 +17,10 @@ const geojson = (rows) => ({
   features: rows.map((r) => ({ type: "Feature", properties: { id: r.id }, geometry: { type: "Point", coordinates: [r.lng, r.lat] } })),
 });
 
-// Shelves at people's homes (functions/shared/nearby.ts): a real circle on the ground, so it covers the
-// neighborhood at any zoom. The line is dashed and the label sits on it: one in the middle looked like
+// Shelves at people's homes (functions/shared/nearby.ts): the line around the neighborhood, or where
+// there's none, a real circle on the ground. The line is dashed and the label sits on it: one in the middle looked like
 // the exact spot of someone's home (Shimon, 30 December 2026).
-const ring = ({ lat, lng, radius }) => Array.from({ length: 65 }, (_, i) => {
+const ring = ({ lat, lng, radius, line }) => line || Array.from({ length: 65 }, (_, i) => {
   const angle = (i / 64) * 2 * Math.PI;
   return [lng + (radius * Math.sin(angle)) / (111320 * Math.cos((lat * Math.PI) / 180)), lat + (radius * Math.cos(angle)) / 110540];
 });
@@ -28,6 +28,7 @@ const areas = (circles) => ({
   type: "FeatureCollection",
   features: circles.map((c) => ({ type: "Feature", properties: { id: c.id }, geometry: { type: "Polygon", coordinates: [ring(c)] } })),
 });
+const top = (c) => ring(c).reduce((a, b) => (b[1] > a[1] ? b : a));
 const around = (c) => ring(c).map(([lng, lat]) => ({ lng, lat }));
 
 function boundsOf(places) {
@@ -235,7 +236,7 @@ export default function BookcaseMap({ shown, picked, me, go, adding, homes, onPi
   useEffect(() => {
     if (!map) return;
     map.getSource("homes").setData(areas(homes));
-    const pins = homes.map((c) => new Marker.current({ element: homeElement(c, (...tapped) => latest.current.onHome(...tapped)) }).setLngLat(ring(c)[0]).addTo(map));
+    const pins = homes.map((c) => new Marker.current({ element: homeElement(c, (...tapped) => latest.current.onHome(...tapped)) }).setLngLat(top(c)).addTo(map));
     return () => pins.forEach((pin) => pin.remove());
   }, [map, homes]);
 

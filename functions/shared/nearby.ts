@@ -2,6 +2,7 @@ import { metersApart, ownPlace, cityOf, NEAR_KM } from "./area.ts";
 import { normEmail, publicName } from "./groups.ts";
 import { allPartners, household, withPartners } from "./household.ts";
 import { connectionsOf } from "./invites.ts";
+import { outlineOf } from "./outlines.ts";
 import { CURRENCIES, currencyFor, depositsEnabled, money } from "./deposits.ts";
 import { publicBook } from "./publicShelf.ts";
 
@@ -10,8 +11,9 @@ import { publicBook } from "./publicShelf.ts";
 // friendship or a group, and says yes or no to each request. It's off until they say yes themselves.
 //
 // What someone who isn't their friend sees, only when signed in:
-//   - a soft circle around the neighborhood or town on the map of shelves, always around the middle
-//     of the area as Google gives it, never around the home, and one circle for everyone in it
+//   - the line around their neighborhood on the map of shelves, or where nobody drew one, a circle
+//     around the middle of the neighborhood or town as Google gives it, never around the home. One
+//     for everyone in it
 //   - initials, how many books and which. Never a name, a username or anything that leads to one,
 //     such as the library's id. The name comes with a yes (respondLendingRequest).
 //   - `deposit`: what the owner will most likely ask for. Someone who doesn't know the borrower
@@ -22,9 +24,10 @@ import { publicBook } from "./publicShelf.ts";
 //
 // `entities` is a service-role entity client.
 
-const HOOD_RADIUS = 700; // metres
-const TOWN_RADIUS = 2500;
-const ALONE_RADIUS = 5000;
+// Half of what they were at first: too big on a phone (Shimon, 30 December 2026).
+const HOOD_RADIUS = 350; // metres
+const TOWN_RADIUS = 1250;
+const ALONE_RADIUS = 2500;
 export const READER = "A reader near you"; // for someone without a name, or whose initials say too much
 
 const NO_NAME = ["A member", "Friend from WhatsApp"];
@@ -36,7 +39,8 @@ export function initials(name) {
 }
 
 const homesOf = (entities, email) => entities.Library.filter({ owner_email: { $in: [...new Set([email, normEmail(email)])] } });
-const idOf = (place) => `${place.lat},${place.lng}`;
+const idOf = (place) => place.outline?.id || `${place.lat},${place.lng}`;
+const placeOf = (home) => { const place = { name: home.address, lat: home.lat, lng: home.lng }; return { ...place, outline: outlineOf(place) }; };
 const isTown = (area) => cityOf(area) === area;
 
 const usualDeposit = (owner) => { const c = currencyFor(owner); return depositsEnabled() ? money(CURRENCIES[c].suggested, c) : ""; };
@@ -56,7 +60,7 @@ export async function sharedShelves(entities) {
   const shelves = users.flatMap((u) => {
     const home = ownPlace(of(libraries, u));
     const lent = of(books, u).filter((b) => b.status !== "personal");
-    return home && lent.length ? [{ email: normEmail(u.email), name: u.full_name, deposit: usualDeposit(u), place: { name: home.address, lat: home.lat, lng: home.lng }, books: lent }] : [];
+    return home && lent.length ? [{ email: normEmail(u.email), name: u.full_name, deposit: usualDeposit(u), place: placeOf(home), books: lent }] : [];
   });
   const count = new Map();
   for (const s of shelves) count.set(idOf(s.place), (count.get(idOf(s.place)) || 0) + 1);
@@ -67,17 +71,19 @@ export async function sharedShelves(entities) {
 }
 
 // The circles on the map, those around the person first. mine: one of the shelves in it is theirs.
-// -> [{ id, area, lat, lng, radius, shelves: [{ who, books }], books, mine }]
+// line: the neighborhood's outline, when there is one; else the circle is drawn from the radius.
+// -> [{ id, area, lat, lng, radius, line, shelves: [{ who, books }], books, mine }]
 export async function circles(entities, user) {
   const [all, mine, homes] = await Promise.all([sharedShelves(entities), household(entities, user.email), homesOf(entities, user.email)]);
   const home = ownPlace(homes);
   const byPlace = new Map();
   for (const s of all) byPlace.set(idOf(s.place), [...(byPlace.get(idOf(s.place)) || []), s]);
   return [...byPlace].map(([id, shelves]) => {
-    const { name, lat, lng } = shelves[0].place;
+    const { name, lat, lng, outline } = shelves[0].place;
     return {
       id, area: name, lat, lng,
       radius: shelves[0].alone ? ALONE_RADIUS : isTown(name) ? TOWN_RADIUS : HOOD_RADIUS,
+      line: outline?.line || null,
       shelves: shelves.map((s) => ({ who: s.who, books: s.books.length })).sort((a, b) => b.books - a.books),
       books: shelves.reduce((n, s) => n + s.books.length, 0),
       mine: shelves.some((s) => mine.includes(s.email)),
