@@ -1,10 +1,13 @@
 // Collects the outlines of neighborhoods from OpenStreetMap into lib/neighborhoodList.js, for the map
 // of shelves (functions/shared/outlines.ts). It's published with this code, as the ODbL asks.
 //   node scripts/neighborhoods.mjs       (behind a proxy, set NODE_USE_ENV_PROXY=1)
-// Many neighborhoods have only a point there, or nothing: the map draws a circle for those.
+// These are there from the start. Any other neighborhood is looked up once, when someone starts sharing
+// there (functions/findAreaOutlines.ts).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+
+import { namesOf, shapeOf } from '../server/shared/osmShapes.js';
 
 // South, west, north, east. Small pieces, because this shared server gives up on big ones.
 const BOXES = {
@@ -34,54 +37,12 @@ async function overpass(name, box) {
   throw new Error(`Overpass stayed busy for ${name}`);
 }
 
-const same = (a, b) => a[0] === b[0] && a[1] === b[1];
-// The outer line of an area, whose pieces come in any order and direction. null when it doesn't close.
-function outline(e) {
-  const line = (g) => g.map((p) => [p.lon, p.lat]);
-  if (e.type === 'way') return same(line(e.geometry)[0], line(e.geometry).at(-1)) ? line(e.geometry) : null;
-  const left = e.members.filter((m) => m.type === 'way' && m.role !== 'inner' && m.geometry).map((m) => line(m.geometry));
-  const rings = [];
-  while (left.length) {
-    const ring = left.shift();
-    while (!same(ring[0], ring.at(-1))) {
-      const i = left.findIndex((p) => same(p[0], ring.at(-1)) || same(p.at(-1), ring.at(-1)));
-      if (i < 0) break;
-      const [next] = left.splice(i, 1);
-      ring.push(...(same(next[0], ring.at(-1)) ? next : next.reverse()).slice(1));
-    }
-    if (same(ring[0], ring.at(-1))) rings.push(ring);
-  }
-  return rings.sort((a, b) => area(b) - area(a))[0] || null;
-}
-const meters = ([lng, lat], o) => [(lng - o[0]) * 111320 * Math.cos((o[1] * Math.PI) / 180), (lat - o[1]) * 110574];
-function area(ring) {
-  const p = ring.map((c) => meters(c, ring[0]));
-  return Math.abs(p.slice(1).reduce((n, [x, y], i) => n + p[i][0] * y - x * p[i][1], 0)) / 2;
-}
-// Leaves out points that move the line by less than 12 metres (Douglas-Peucker).
-function simpler(line, off = 12) {
-  if (line.length < 3) return line;
-  const b = meters(line.at(-1), line[0]);
-  const length = Math.hypot(...b);
-  let far = 0;
-  let at = 0;
-  line.slice(1, -1).forEach((c, i) => {
-    const p = meters(c, line[0]);
-    const d = length ? Math.abs(p[0] * b[1] - p[1] * b[0]) / length : Math.hypot(...p);
-    if (d > far) [far, at] = [d, i + 1];
-  });
-  return far > off ? [...simpler(line.slice(0, at + 1), off).slice(0, -1), ...simpler(line.slice(at), off)] : [line[0], line.at(-1)];
-}
-
 const list = new Map();
 for (const [name, box] of Object.entries(BOXES)) {
   for (const e of await overpass(name, box)) {
-    const names = [...new Set(Object.entries(e.tags).filter(([k]) => /^(name|alt_name|old_name)(:(en|he|ar|es|fr|de|pt|hi|zh))?$/.test(k)).flatMap(([, v]) => v.split(';')).map((v) => v.trim()).filter(Boolean))];
-    const ring = outline(e);
-    // Not a whole town, and not a couple of buildings.
-    if (!names.length || !ring || area(ring) > 6e6 || area(ring) < 2e4) continue;
-    const line = simpler(ring).map((c) => c.map((n) => Number(n.toFixed(5))));
-    if (line.length > 3) list.set(`${e.type[0]}${e.id}`, { id: `${e.type[0]}${e.id}`, names, line });
+    const names = namesOf(e.tags);
+    const line = names.length && shapeOf(e, 6e6);
+    if (line) list.set(`${e.type[0]}${e.id}`, { id: `${e.type[0]}${e.id}`, names, line });
   }
 }
 if (list.size < 100) throw new Error(`Only ${list.size} neighborhoods`);

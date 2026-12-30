@@ -1,8 +1,8 @@
-import { metersApart, ownPlace, cityOf, NEAR_KM } from "./area.ts";
+import { metersApart, ownPlace, NEAR_KM } from "./area.ts";
 import { normEmail, publicName } from "./groups.ts";
 import { allPartners, household, withPartners } from "./household.ts";
 import { connectionsOf } from "./invites.ts";
-import { outlineOf } from "./outlines.ts";
+import { allOutlines, isTown } from "./outlines.ts";
 import { CURRENCIES, currencyFor, depositsEnabled, money } from "./deposits.ts";
 import { publicBook } from "./publicShelf.ts";
 
@@ -40,8 +40,6 @@ export function initials(name) {
 
 const homesOf = (entities, email) => entities.Library.filter({ owner_email: { $in: [...new Set([email, normEmail(email)])] } });
 const idOf = (place) => place.outline?.id || `${place.lat},${place.lng}`;
-const placeOf = (home) => { const place = { name: home.address, lat: home.lat, lng: home.lng }; return { ...place, outline: outlineOf(place) }; };
-const isTown = (area) => cityOf(area) === area;
 
 const usualDeposit = (owner) => { const c = currencyFor(owner); return depositsEnabled() ? money(CURRENCIES[c].suggested, c) : ""; };
 
@@ -52,7 +50,8 @@ export async function sharedShelves(entities) {
   const users = (await entities.User.filter({ share_nearby: "true" })).filter((u) => u.share_nearby === true && !u.disabled && !u.agent_state?.underage);
   if (!users.length) return [];
   const emails = [...new Set(users.flatMap((u) => [u.email, normEmail(u.email)]))];
-  const [libraries, books] = await Promise.all([
+  const [outlineOf, libraries, books] = await Promise.all([
+    allOutlines(entities),
     entities.Library.filter({ owner_email: { $in: emails } }, null, 5000),
     entities.Book.filter({ owner_email: { $in: emails } }, null, 20000),
   ]);
@@ -60,7 +59,9 @@ export async function sharedShelves(entities) {
   const shelves = users.flatMap((u) => {
     const home = ownPlace(of(libraries, u));
     const lent = of(books, u).filter((b) => b.status !== "personal");
-    return home && lent.length ? [{ email: normEmail(u.email), name: u.full_name, deposit: usualDeposit(u), place: placeOf(home), books: lent }] : [];
+    if (!home || !lent.length) return [];
+    const place = { name: home.address, lat: home.lat, lng: home.lng };
+    return [{ email: normEmail(u.email), name: u.full_name, deposit: usualDeposit(u), place: { ...place, outline: outlineOf(place) }, books: lent }];
   });
   const count = new Map();
   for (const s of shelves) count.set(idOf(s.place), (count.get(idOf(s.place)) || 0) + 1);

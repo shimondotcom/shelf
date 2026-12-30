@@ -18,8 +18,9 @@ const geojson = (rows) => ({
 });
 
 // Shelves at people's homes (functions/shared/nearby.ts): the line around the neighborhood, or where
-// there's none, a real circle on the ground. The line is dashed and the label sits on it: one in the middle looked like
-// the exact spot of someone's home (Shimon, 30 December 2026).
+// there's none, a real circle on the ground. The line is dashed, and in the middle is
+// only how many books there are in all of it, without a pin or a dot: that looked like the exact spot of
+// someone's home (Shimon, 30 December 2026).
 const ring = ({ lat, lng, radius, line }) => line || Array.from({ length: 65 }, (_, i) => {
   const angle = (i / 64) * 2 * Math.PI;
   return [lng + (radius * Math.sin(angle)) / (111320 * Math.cos((lat * Math.PI) / 180)), lat + (radius * Math.cos(angle)) / 110540];
@@ -28,7 +29,30 @@ const areas = (circles) => ({
   type: "FeatureCollection",
   features: circles.map((c) => ({ type: "Feature", properties: { id: c.id }, geometry: { type: "Polygon", coordinates: [ring(c)] } })),
 });
-const top = (c) => ring(c).reduce((a, b) => (b[1] > a[1] ? b : a));
+// Where its number goes: the point inside that is farthest from the line, because the middle of a bent
+// neighborhood can be outside it.
+function middleOf(c) {
+  if (!c.line) return [c.lng, c.lat];
+  const wide = Math.cos((c.line[0][1] * Math.PI) / 180);
+  const line = c.line.map(([x, y]) => [x * wide, y]);
+  const [[left, bottom], [right, top]] = [Math.min, Math.max].map((f) => [0, 1].map((i) => f(...line.map((p) => p[i]))));
+  let best = null;
+  for (let i = 1; i < 24; i++) {
+    for (let j = 1; j < 24; j++) {
+      const [x, y] = [left + ((right - left) * i) / 24, bottom + ((top - bottom) * j) / 24];
+      let inside = false;
+      let room = Infinity;
+      line.slice(1).forEach(([bx, by], k) => {
+        const [ax, ay] = line[k];
+        if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
+        const along = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 || 1)));
+        room = Math.min(room, Math.hypot(x - ax - along * (bx - ax), y - ay - along * (by - ay)));
+      });
+      if (inside && (!best || room > best.room)) best = { room, at: [x / wide, y] };
+    }
+  }
+  return best?.at || [c.lng, c.lat];
+}
 const around = (c) => ring(c).map(([lng, lat]) => ({ lng, lat }));
 
 function boundsOf(places) {
@@ -94,8 +118,8 @@ function youElement() {
   return el;
 }
 
-// The label on the edge of a circle: whose shelf or how many, and how many books. It's a button
-// rather than drawn by the map, so it's in the page's font and languages. Zoomed out it's only a dot.
+// The books of everyone who shares in the area, added up (Shimon, 30 December 2026). It's a button
+// rather than drawn by the map, so it's in the page's font and languages. Zoomed out it's only the number.
 function homeElement(circle, onOpen) {
   const el = document.createElement("div");
   const button = document.createElement("button");
@@ -104,7 +128,7 @@ function homeElement(circle, onOpen) {
   button.className = "home-pin";
   const books = tn(circle.books, "{count} book", "{count} books");
   button.setAttribute("aria-label", [circleTitle(circle), circleLabel(circle), books].join(", "));
-  for (const text of [circleLabel(circle), books]) {
+  for (const text of [circle.books, books]) {
     const line = document.createElement("span");
     line.textContent = text;
     button.append(line);
@@ -236,7 +260,7 @@ export default function BookcaseMap({ shown, picked, me, go, adding, homes, onPi
   useEffect(() => {
     if (!map) return;
     map.getSource("homes").setData(areas(homes));
-    const pins = homes.map((c) => new Marker.current({ element: homeElement(c, (...tapped) => latest.current.onHome(...tapped)) }).setLngLat(top(c)).addTo(map));
+    const pins = homes.map((c) => new Marker.current({ element: homeElement(c, (...tapped) => latest.current.onHome(...tapped)) }).setLngLat(middleOf(c)).addTo(map));
     return () => pins.forEach((pin) => pin.remove());
   }, [map, homes]);
 
