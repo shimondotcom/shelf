@@ -5,7 +5,6 @@ import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import GroupShell from "@/components/groups/GroupShell";
 import GroupCard from "@/components/groups/GroupCard";
-import FindGroups from "@/components/groups/FindGroups";
 import CreateGroupModal from "@/components/groups/CreateGroupModal";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { t } from "@/i18n";
@@ -123,8 +122,6 @@ export default function Groups() {
               ))}
             </div>
           )}
-
-          <FindGroups onAsked={load} />
         </div>
       )}
 

@@ -552,6 +552,26 @@ export const TEMPLATES = {
     pt: "Certo, isso fica entre nós. Você pode pedir a {{1}} uma caução por \"{{2}}\": a pessoa salva um cartão, e ele só é cobrado se o livro nunca voltar. O que eu faço?",
     zh: "好的，这件事只有我们知道。你可以就《{{2}}》向 {{1}} 要求押金：对方保存一张银行卡，只有书一直没还才会扣款。要怎么做？",
   },
+  // A yes to a reader nearby, who is asked for a deposit unless the lender takes it off (server/agent/know.js).
+  lend_nearby: {
+    version: 1,
+    sessionOnly: true,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [
+      ["lend:deposit:{{3}}", { en: "Ask for a deposit", he: "לבקש פיקדון", ar: "طلب تأمين", es: "Pedir depósito", fr: "Demander caution", de: "Kaution verlangen", hi: "जमानत माँगें", pt: "Pedir caução", zh: "要求押金" }],
+      ["know:anyway:{{3}}", { en: "Lend without one", he: "להשאיל בלי פיקדון", ar: "إعارة دون تأمين", es: "Prestar sin él", fr: "Prêter sans caution", de: "Ohne Kaution", hi: "बिना जमानत दें", pt: "Emprestar sem", zh: "不收押金" }],
+      ["lend:reject:{{3}}", { en: "Decline", he: "לדחות", ar: "رفض", es: "Rechazar", fr: "Refuser", de: "Ablehnen", hi: "मना करें", pt: "Recusar", zh: "拒绝" }],
+    ],
+    en: "{{1}} lives near you, and you aren't friends on Shelf, so I'd ask for a deposit on \"{{2}}\": they save a card, and it's charged only if the book never comes back. Shall I?",
+    he: "{{1}} גר או גרה בסביבה שלכם, ואתם לא חברים ב-Shelf, אז כדאי לבקש פיקדון על \"{{2}}\": נשמר כרטיס, והוא מחויב רק אם הספר לא חוזר. לבקש?",
+    ar: "{{1}} من سكان منطقتك ولستما صديقين على Shelf، لذا أقترح طلب تأمين على \"{{2}}\": تُحفظ بطاقة، ولا يُخصم منها إلا إذا لم يعُد الكتاب أبدًا. هل أطلبه؟",
+    es: "{{1}} vive cerca de ti y no son amigos en Shelf, así que yo pediría un depósito por \"{{2}}\": guarda una tarjeta y solo se le cobra si el libro nunca vuelve. ¿Lo pido?",
+    fr: "{{1}} habite près de chez vous et vous n'êtes pas amis sur Shelf : je demanderais donc une caution pour « {{2}} ». Une carte est enregistrée, et débitée seulement si le livre ne revient jamais. Je la demande ?",
+    de: "{{1}} wohnt in deiner Nähe, und ihr seid auf Shelf nicht befreundet. Ich würde deshalb um eine Kaution für „{{2}}“ bitten: Es wird eine Karte hinterlegt und nur belastet, wenn das Buch nie zurückkommt. Soll ich?",
+    hi: "{{1}} आपके आसपास रहते हैं और Shelf पर आपके दोस्त नहीं हैं, इसलिए मैं \"{{2}}\" के लिए जमानत माँगने की सलाह दूँगा: वे एक कार्ड सेव करते हैं, और पैसा तभी कटता है जब किताब कभी वापस न आए। माँगूँ?",
+    pt: "{{1}} mora perto de você e vocês não são amigos no Shelf, então eu pediria uma caução por \"{{2}}\": a pessoa salva um cartão, e ele só é cobrado se o livro nunca voltar. Posso pedir?",
+    zh: "{{1}} 住在你附近，你们在 Shelf 上还不是好友，所以我建议就《{{2}}》要求押金：对方保存一张银行卡，只有书一直没还才会扣款。要我提出吗？",
+  },
   // The same as handover, for someone the lender doesn't know: meeting comes first.
   handover_unknown: {
     version: 1,

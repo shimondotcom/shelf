@@ -64,6 +64,9 @@ Deno.serve(async (req) => {
       ownerName = user.full_name || ownerName;
     }
 
+    // Asked as a reader nearby: with a yes, the borrower gets the owner's name instead of initials.
+    if (lr.nearby && action === 'approve' && !takesOver) ownerName = book.owner_name || lib?.owner_name || ownerName;
+
     if (action === 'know') {
       const { entities } = api.asServiceRole;
       if ((ownerEmail || '').toLowerCase() !== user.email.toLowerCase()) return Response.json({ error: 'Only the book owner can respond to this request.' }, { status: 403 });
@@ -145,12 +148,12 @@ Deno.serve(async (req) => {
       if (deposit_amount) {
         const asked = await askForDeposit(api, { request: { ...lr, due_date: dueDate }, book, lender: user, lenderEmail: ownerEmail, lenderName: ownerName, amount: deposit_amount });
         if (asked.error) return Response.json({ error: asked.error }, { status: asked.status });
-        await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', ...(takesOver && { owner_email: ownerEmail, owner_name: ownerName }), due_date: dueDate, approved_at: new Date().toISOString() });
+        await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', ...((takesOver || lr.nearby) && { owner_email: ownerEmail, owner_name: ownerName }), due_date: dueDate, approved_at: new Date().toISOString() });
         await notifyDeposit(api, 'card_needed', asked.deposit);
         return Response.json({ status: 'approved', deposit_id: asked.deposit.id });
       }
 
-      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', ...(takesOver && { owner_email: ownerEmail, owner_name: ownerName }), due_date: dueDate, approved_at: new Date().toISOString() });
+      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', ...((takesOver || lr.nearby) && { owner_email: ownerEmail, owner_name: ownerName }), due_date: dueDate, approved_at: new Date().toISOString() });
 
       // They scanned its sticker, so they have the book already: a yes lends it (homeStickers.ts).
       if (!lr.in_hand) {

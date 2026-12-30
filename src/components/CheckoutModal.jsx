@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { addMonths } from "date-fns";
-import { Camera, X, Loader2 } from "lucide-react";
+import { Camera, Loader2, ShieldCheck, X } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -190,7 +190,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
               <div className="text-3xl mb-2">📨</div>
               <p className="font-medium text-sm mb-1">{t("Request sent!")}</p>
               <p className="text-xs text-muted-foreground">
-                {t("{ownerName} will be notified and can approve your request. You'll hear back once they respond.", { ownerName: book.owner_name || t("The owner") })}
+                {t("{ownerName} will be notified and can approve your request. You'll hear back once they respond.", { ownerName: book.owner_name || book.ownerName || t("The owner") })}
               </p>
             </div>
           ) : shareFirst ? (
@@ -259,6 +259,12 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
                 <Label htmlFor="due-date" className="text-xs text-muted-foreground mb-1.5 block">{t("Expected Return Date")}</Label>
                 <DateField id="due-date" value={dueDate} onChange={setDueDate} min={toDateOnly(new Date())} optional />
               </div>
+              {!isOwner && book.deposit && (
+                <p className="flex gap-2 rounded-xl bg-muted p-3 text-xs text-muted-foreground">
+                  <ShieldCheck className="w-4 h-4 shrink-0 text-primary" />
+                  {t("Someone who doesn't know you will usually ask for a deposit, about {amount}. You save a card after they say yes, and it's charged only if the book never comes back.", { amount: book.deposit })}
+                </p>
+              )}
             </>
           )}
 

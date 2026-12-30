@@ -69,7 +69,7 @@ let seed = () => {
       row({ id: 'b3', title: 'HIDDEN-BOOK', status: 'personal', library_id: 'l1', owner_email: NOA, extra: { only_me: true } }),
     ],
     connections: [row({ id: 'c1', requester_email: NOA, requester_name: 'Noa', recipient_email: DANA, recipient_name: 'Dana', status: 'accepted', created_by: NOA })],
-    lending_groups: [row({ id: 'g1', name: 'Readers', owner_email: NOA, owner_name: 'Noa', join_token: 'JOIN-SECRET', join_link_active: true, extra: { city: { name: 'Haifa', lat: 32.9874, lng: 34.1234 } } })],
+    lending_groups: [row({ id: 'g1', name: 'Readers', owner_email: NOA, owner_name: 'Noa', join_token: 'JOIN-SECRET', join_link_active: true, extra: {} })],
     group_memberships: [member('m1', NOA, 'Noa', 'admin'), member('m2', DANA, 'Dana'), member('m3', EVE, 'Eve')],
     group_join_requests: [row({ id: 'j1', group_id: 'g1', requester_email: 'asker@example.com', requester_name: 'Asker', message: 'ASK-TEXT', status: 'pending' })],
     group_invitations: [row({ id: 'i1', group_id: 'g1', invited_email: 'invited@example.com', invited_by_email: NOA, token: 'INVITE-SECRET', status: 'pending' })],
@@ -148,7 +148,9 @@ test('someone in the same group sees names and books, nothing else', async () =>
   await everyAnswer(EVE, (name, body, answer) => {
     const typed = JSON.stringify(body).includes(NOA) ? [] : [NOA];
     const own = PRIVATE.filter((w) => !(w === 'AREA-' || w === 'PLACE-' || w === '+97250'));
-    assert.deepEqual(leaks(answer, [...own, ...OTHERS, ...typed, DANA, 'AREA-noa', 'AREA-dana', 'PLACE-noa', 'PLACE-dana']), [], `${name} ${JSON.stringify(body)}`);
+    // The map opens around their own neighborhood, so its middle isn't a secret from them.
+    const seen = name === 'nearbyShelves' && answer ? { ...answer, at: null } : answer;
+    assert.deepEqual(leaks(seen, [...own, ...OTHERS, ...typed, DANA, 'AREA-noa', 'AREA-dana', 'PLACE-noa', 'PLACE-dana']), [], `${name} ${JSON.stringify(body)}`);
   });
   seed();
   const group = await as(EVE, 'getGroupDetail', { group_id: 'g1' });
@@ -156,6 +158,26 @@ test('someone in the same group sees names and books, nothing else', async () =>
   assert.deepEqual(group.books.map((b) => [b.title, b.owner_name, b.mine]), [['Dune', 'Noa', false], ['Emma', 'Noa', false]]);
   const { books } = await as(EVE, 'getFriendBooks');
   assert.deepEqual(books.map((b) => [b.title, b.ownerName, 'owner_email' in b]), [['Dune', 'Noa', false], ['Emma', 'Noa', false]]);
+});
+
+test('sharing nearby shows a stranger the area and initials, never a name or anything that leads to one', async () => {
+  const seedAlone = seed;
+  seed = () => { seedAlone(); tables.users[0].extra.share_nearby = true; tables.libraries.push({ id: 'l4', owner_email: ZOE, owner_name: 'Zoe', address: 'AREA-zoe', lat: 32.99, lng: 34.12, extra: {} }); };
+  try {
+    seed();
+    const id = '32.9871,34.1231';
+    const map = await as(ZOE, 'nearbyShelves', {});
+    assert.deepEqual(map.circles.map((c) => [c.area, c.shelves]), [['AREA-noa', [{ who: 'A reader near you', books: 2 }]]]);
+    const answers = [map, await as(ZOE, 'nearbyShelves', { action: 'books', id }), await as(ZOE, 'getFriendBooks')];
+    for (const book_id of ['b1', 'b2', 'b3']) {
+      answers.push(await as(ZOE, 'getBook', { book_id, id: book_id }).catch((e) => e.data));
+      answers.push(await as(ZOE, 'requestBook', { book_id, borrower_name: 'Zoe' }).catch((e) => e.data));
+    }
+    answers.push(await as(ZOE, 'getMyRequests'));
+    // The area and the middle of it are what she agreed to show.
+    const own = PRIVATE.filter((w) => !['AREA-', '32.987', '34.123'].includes(w));
+    for (const answer of answers) assert.deepEqual(leaks(answer, [...own, ...OTHERS, NOA, DANA, EVE, 'Noa', '"noa"', '"l1"']), [], JSON.stringify(answer).slice(0, 300));
+  } finally { seed = seedAlone; }
 });
 
 test('someone who shares a shelf sees the books and who has them, but nothing the other hid or keeps private', async () => {

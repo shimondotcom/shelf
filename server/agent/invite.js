@@ -8,10 +8,8 @@
 //                               takes to open (functions/shared/groupGoal.ts). Then a message to
 //                               drop in the group chat
 //   invite to <group>           that group's message again
-//   readers near me             what to do when they know nobody (strangers.js)
-//   what groups are there       the ones people can find
-//   let people find <group>     so they can ask to join; "hide the group <group>" ends it. "Make it
-//                               public" and "private" work too, but Dewey never says "public"
+//   readers near me             borrowing from readers nearby (strangers.js)
+//   share nearby                ... and sharing with them, or "stop sharing nearby"
 //   friends / remove <name> / leave <group> / undo
 //
 // Each works in Hebrew too: קוד ההזמנה שלי: <code>, ספרים / עוד, להזמין, לפתוח קבוצה בשם <name>,
@@ -27,7 +25,8 @@ import { GOAL } from '../shared/groupGoal.js';
 import { readJoinCode } from '../shared/invites.js';
 import { OPENER, firstName } from './reading.js';
 import { cleanAuthor } from './conversation.js';
-import { changeFindable, knowsNobody, listGroups } from './strangers.js';
+import { changeNearby, readersNearby } from './strangers.js';
+import { depositLine } from './find.js';
 import { say, sayN } from './lang.js';
 import { NO, YES } from './tasks.js';
 
@@ -68,11 +67,8 @@ export function readCommand(text, state = {}) {
   if (state.starting_group && YES.test(t)) return { type: 'start_group', name: state.starting_group, sure: true };
   if (state.starting_group && NO.test(t)) return { type: 'cancel_group' };
   let m;
-  if (/^(?:(?:show me |find |list )?(?:the )?(?:public|open) groups|(?:what|which) groups (?:are there|can i join)|קבוצות (?:ציבוריות|פתוחות)|אילו קבוצות יש)[?.! ]*$/i.test(t)) return { type: 'find_groups' };
-  if ((m = t.match(/^(?:please )?(let|allow|don['’]?t let|do not let|stop letting) (?:people|others|anyone|everyone) (?:to )?find (.+?)[.! ]*$/i))) return { type: 'findable', name: ownGroup(m[2]), on: /^(?:let|allow)$/i.test(m[1]) };
-  if ((m = t.match(/^hide (?:the |my )group(?: (.+?))?[.! ]*$/i))) return { type: 'findable', name: cleanName(m[1]), on: false };
-  if ((m = t.match(/^(לאפשר|לא לאפשר) (?:לאנשים )?למצוא את (.+?)[.! ]*$/))) return { type: 'findable', name: ownGroup(m[2]), on: m[1] === 'לאפשר' };
-  if ((m = t.match(/^make (.+?) (public|private)[.! ]*$/i))) return { type: 'findable', name: ownGroup(m[1]), on: /^public$/i.test(m[2]) };
+  if (/^(?:please )?(?:share (?:my (?:books|shelf) )?(?:nearby|with (?:readers|people) (?:nearby|near me|around me))|לשתף (?:בסביבה|עם קוראים (?:בסביבה|לידי)))[.! ]*$/i.test(t)) return { type: 'share_nearby', on: true };
+  if (/^(?:please )?(?:(?:stop|don['’]?t) (?:sharing|share) (?:my (?:books|shelf) )?(?:nearby|with (?:readers|people) (?:nearby|near me|around me))|להפסיק לשתף (?:בסביבה|עם קוראים (?:בסביבה|לידי)))[.! ]*$/i.test(t)) return { type: 'share_nearby', on: false };
   if ((m = first(t, START_GROUP))) return { type: 'start_group', name: cleanName(m[1]) };
   if (BOOKS.test(t)) return { type: 'books' };
   if (/^(?:more|next|show more|more books|עוד|עוד ספרים|הבא)[.! ]*$/i.test(t) && state.browse) return { type: 'more' };
@@ -138,6 +134,8 @@ async function browse(user, scope, deps, state, { shown = [] } = {}) {
   lines.push(left > 0
     ? say(lang, 'Reply with a number and I\'ll ask to borrow it, or "more" for {count} more.', { count: left })
     : say(lang, "Reply with a number and I'll ask to borrow it."));
+  const deposit = shown.some((b) => b.deposit) ? '' : depositLine(lang, page); // once per list
+  if (deposit) lines.push('', deposit);
   const url = left > 0 && !shown.length ? await pageLink(user, scope, deps) : null;
   if (url) lines.push('', say(lang, 'Or see all {count} with their covers: {url}', { count: total, url }));
   return { total, alone, lines, state: { ...state, browse: { scope }, offer: { kind: 'borrow', options, browse: true } } };
@@ -182,7 +180,9 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
   // one, so they aren't told to text a title to borrow too.
   const start = !r.already && !(deps.existingBooks && (await deps.existingBooks(user)).length);
   const { total } = await deps.availableBooks(user, scope);
-  const url = total ? await pageLink(user, scope, deps) : null;
+  // The map of shelves, signed in, rather than a long list of books that nobody looked at (Shimon, 30 December 2026).
+  const map = deps.signInLink ? await deps.signInLink(user, '/bookcases').catch((e) => { console.error('agent map link', e.message); return null; }) : null;
+  const url = total && !map ? await pageLink(user, scope, deps) : null;
   let intro, books;
   let after = next;
   if (r.kind === 'friend') {
@@ -202,6 +202,17 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
     books = [notOpenYet(lang, r.goal), r.already
       ? say(lang, 'Text "invite to {name}" and I\'ll write a message you can forward.', { name })
       : say(lang, "I'll tell you when it does.")].join(' ');
+  } else if (map) {
+    after = { ...next, awaiting_title: start || !total ? false : 'maybe' };
+    books = [
+      total ? '' : r.kind === 'friend'
+        ? say(lang, "{name} hasn't added any books yet.", { name })
+        : say(lang, 'Nobody has added books yet, so you can be the first.'),
+      total
+        ? sayN(lang, total, "🗺️ Here's your map, with the book you can borrow and the shelves near you: {url}", "🗺️ Here's your map, with {count} books you can borrow and the shelves near you: {url}", { url: map })
+        : say(lang, "🗺️ Here's your map of the shelves near you: {url}", { url: map }),
+      say(lang, "The link signs you in, so don't share it."),
+    ].filter(Boolean).join('\n\n');
   } else if (url) {
     after = { ...next, awaiting_title: start ? false : 'maybe' };
     books = [
@@ -273,7 +284,7 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
       const r = await browse(user, scope, deps, state, { shown });
       if (r.lines.length) return only([more ? '' : canBorrow(lang, r.total), ...r.lines].filter(Boolean).join('\n'), r.state);
       if (more) return only(say(lang, "That's all of them."), { ...r.state, offer: state.offer });
-      if (r.alone) return only(nobodyYet(lang));
+      if (r.alone) return deps.nearbyState ? readersNearby(user, deps, state) : only(nobodyYet(lang));
       if (r.closed?.length) {
         const [{ name, ...goal }] = r.closed;
         return only(`${say(lang, "Your group {name} isn't open yet.", { name })} ${notOpenYet(lang, goal)} ${say(lang, 'Text "invite to {name}" and I\'ll write a message you can forward.', { name })}`);
@@ -296,13 +307,10 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
     }
 
     case 'readers':
-      return knowsNobody(user, deps, state);
+      return readersNearby(user, deps, state);
 
-    case 'find_groups':
-      return listGroups(user, deps, state);
-
-    case 'findable':
-      return changeFindable(user, cmd, deps, state);
+    case 'share_nearby':
+      return changeNearby(user, cmd.on, deps, state);
 
     case 'start_group': {
       if (!cmd.name) return only(say(lang, 'What should the group be called? It opens when {goal} friends have joined, and then you can all borrow from each other.', { goal: GOAL }), { ...state, naming_group: true });

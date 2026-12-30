@@ -9,6 +9,7 @@ import { textDewey } from "../shared/requestAnswers.js";
 import { depositsEnabled, howKnown } from "../shared/deposits.js";
 import { household, runsShelf, shelfNameOf } from "../shared/household.js";
 import { ownRequest } from "../shared/publicShelf.js";
+import { neighborName } from "../shared/nearby.js";
 import { inHand } from "../shared/homeStickers.js";
 import { SHARE_FIRST, mustShareFirst, saidNoBooks } from "../shared/shareFirst.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -99,6 +100,8 @@ var stdin_default = (async (req) => {
     const owners = ownerEmail ? await household(api.asServiceRole.entities, ownerEmail) : [];
     const shared = owners.length > 1;
     if (shared) ownerName = await shelfNameOf(api.asServiceRole.entities, ownerEmail) || ownerName;
+    const neighbor = group_id || sticker_code ? null : await neighborName(api.asServiceRole.entities, user, ownerEmail);
+    const shownOwner = neighbor || ownerName;
     const borrowerName = personName(borrower_name || user.full_name, borrower_email);
     const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
     const existing = await api.asServiceRole.entities.LendingRequest.filter({
@@ -130,7 +133,8 @@ var stdin_default = (async (req) => {
       requester_phone: user.phone_number || null,
       requester_phone_type: user.phone_type || null,
       owner_email: ownerEmail,
-      owner_name: ownerName,
+      owner_name: shownOwner,
+      ...neighbor && { nearby: true },
       status: "pending",
       requested_date: todayStr,
       due_date: due_date || null,
@@ -175,7 +179,7 @@ var stdin_default = (async (req) => {
         lang: await emailLang(api, borrower_email, user.email),
         to: borrower_email,
         borrowerName,
-        ownerName,
+        ownerName: shownOwner,
         bookTitle: book.title,
         bookAuthor: book.author,
         bookCover: book.cover_image,

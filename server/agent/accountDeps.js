@@ -95,7 +95,7 @@ export function accountDeps(db, invoke = invokeFunction) {
       return {
         name: publicName(u.full_name, ''), username: u.username || '', email: hasInbox(u.email) ? u.email : '',
         channel: alertChannel(u), language: LANGUAGE[u.locale] || '', area: ownPlace(libraries)?.address || '',
-        sharing: u.share_books_with_groups !== false, reminders: !!u.reading_nudge && !u.reading_nudge.off,
+        sharing: u.share_books_with_groups !== false, nearby: !!u.share_nearby, reminders: !!u.reading_nudge && !u.reading_nudge.off,
         summary: !!u.reading_week?.zone, newBooks: newBooksOn() && !u.new_books_off, pickup: !!u.pickup_place?.text, partner: sharing?.partner?.name || '',
       };
     },

@@ -3,6 +3,7 @@ import { createClientFromRequest } from "../client.js";
 import { normEmail, groupSharedBooks, publicName } from "../shared/groups.js";
 import { publicBook, publicLibrary } from "../shared/publicShelf.js";
 import { placesFor } from "../shared/area.js";
+import { booksAround } from "../shared/nearby.js";
 import { allPartners, shelfName, withPartners } from "../shared/household.js";
 var stdin_default = (async (req) => {
   try {
@@ -34,9 +35,10 @@ var stdin_default = (async (req) => {
     friendLibs.forEach((l) => {
       ownerByLibrary[l.id] = shelfName(partners, (e) => names.get(e), l.owner_email) || l.owner_name;
     });
-    const [friendBooks, groupBookLists] = await Promise.all([
+    const [friendBooks, groupBookLists, around] = await Promise.all([
       friendLibs.length > 0 ? api.asServiceRole.entities.Book.filter({ library_id: { $in: friendLibs.map((l) => l.id) } }) : [],
-      Promise.all(memberships.map((m) => groupSharedBooks(api, m.group_id)))
+      Promise.all(memberships.map((m) => groupSharedBooks(api, m.group_id))),
+      booksAround(api.asServiceRole.entities, userEmail, allLibs)
     ]);
     const books = [];
     const seen = /* @__PURE__ */ new Set();
@@ -65,12 +67,18 @@ var stdin_default = (async (req) => {
         });
       });
     });
+    around.forEach(({ owner_email: _owner, ...b }) => {
+      if (seen.has(b.id)) return;
+      seen.add(b.id);
+      books.push({ ...b, near_rank: 1e3 });
+    });
     return Response.json({
       libraries: friendLibs.map(publicLibrary),
       books,
       area,
       friendCount: myConnections.length,
-      groupCount: memberships.length
+      groupCount: memberships.length,
+      shareNearby: user.share_nearby ?? null
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

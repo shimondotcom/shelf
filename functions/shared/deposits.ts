@@ -80,6 +80,8 @@ export function parseAmount(value: any, currency: string) {
 //               hasn't said yet whether they know them. They're asked before they approve.
 //   'unknown'   the same, and the lender said no. Treated like someone who isn't a friend.
 //   'stranger'  not friends
+// Someone who asked as a reader nearby (`nearby` on the request, shared/nearby.ts) is a stranger too, but there
+// a deposit is what happens unless the lender takes it off, on the Lending page and in server/agent/know.js.
 // The answer is the lender's alone: never let the borrower see it or the difference it makes.
 // Two people who share a shelf lend together, so a friend of one of them is a friend.
 export async function howKnown(entities: any, lender: string, borrower: string): Promise<string> {

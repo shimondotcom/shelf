@@ -1,5 +1,6 @@
 import { api, hasSavedSession } from "@/api/client";
 import { dashboardTab } from "@/lib/navigation";
+import { readerName } from "@/lib/nearby";
 import { warm } from "@/lib/remembered";
 import { t } from "@/i18n";
 
@@ -30,13 +31,14 @@ export const getBorrowed = async (options) => (await getBorrowedBooks(options)).
 
 // The books on Browse, each with the name of its owner.
 export async function getFeed() {
-  const { libraries = [], books = [], friendCount = 0, groupCount = 0, area = "" } = await getFriendBooks();
+  const { libraries = [], books = [], friendCount = 0, groupCount = 0, area = "", shareNearby = null } = await getFriendBooks();
   const owners = new Map(libraries.map((l) => [l.id, l.owner_name]));
   return {
-    books: books.map((b) => ({ ...b, ownerName: b.ownerName || owners.get(b.library_id) || t("A friend") })),
+    books: books.map((b) => ({ ...b, ownerName: readerName(b) || owners.get(b.library_id) || t("A friend") })),
     friendCount,
     groupCount,
     area,
+    shareNearby,
   };
 }
 

@@ -100,13 +100,13 @@ async function savePicture(user, jpeg, prefix = '') {
   return admin.storage.from('covers').getPublicUrl(path).data.publicUrl;
 }
 
-// Every book on friends' and groups' shelves, nearest first.
+// Every book on friends' and groups' shelves and those of readers nearby, nearest first.
 async function lendable(user) {
   const { data } = await invokeFunction('getFriendBooks', {}, { actorEmail: user.email });
   return (data?.books || []).map((b) => ({
     book_id: b.id, title: b.title, author: b.author || '', owner: b.ownerName || b.owner_name || 'A friend',
     source: b.source, group_name: b.group_name || '', group_id: b.group_id || '', status: b.status,
-    area: b.area || '', near: !!b.near, rank: b.near_rank ?? 0,
+    area: b.area || '', near: !!b.near, ...(b.deposit && { deposit: b.deposit }), rank: b.near_rank ?? 0,
   })).sort((a, b) => a.rank - b.rank).map(({ rank, ...b }) => b);
 }
 
@@ -292,11 +292,12 @@ export const shelfDeps = {
     const { data } = await invokeFunction('getFriendBooks', {}, { actorEmail: user.email });
     const people = new Map();
     for (const b of data.books) {
-      const p = people.get(b.library_id) || { who: b.ownerName || 'A friend', area: b.area || '', group_name: b.source === 'group' ? b.group_name || '' : '', near: !!b.near, rank: b.near_rank, count: 0 };
+      const key = b.library_id || b.ownerName;
+      const p = people.get(key) || { who: b.ownerName || 'A friend', area: b.area || '', group_name: b.source === 'group' ? b.group_name || '' : '', near: !!b.near, rank: b.near_rank, count: 0 };
       p.count += 1;
-      people.set(b.library_id, p);
+      people.set(key, p);
     }
-    return { area: data.area, alone: !data.friendCount && !data.groupCount, people: [...people.values()].sort((a, b) => a.rank - b.rank) };
+    return { area: data.area, alone: !data.friendCount && !data.groupCount && !people.size, people: [...people.values()].sort((a, b) => a.rank - b.rank) };
   },
   setArea: async (user, where) => saveArea(db, user, await homeShelf(db, user), where, user.lang),
   myArea: async (user) => ownPlace(await db.Library.filter({ owner_email: user.email }))?.address || '',

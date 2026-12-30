@@ -7,10 +7,11 @@ import { normEmail } from "./groups.ts";
 // browser sends (0016). Who sees what:
 //   - friends: the area's name
 //   - people who only share a group: just "near you", when it is
-//   - everyone else: nothing
-// Nobody is ever shown a distance, coordinates or a map.
+//   - everyone else signed in: a circle around the area, only for someone who shares nearby (nearby.ts)
+//   - nobody else: nothing
+// Nobody is ever shown a distance or where in the area it is.
 
-const NEAR_KM = 10;
+export const NEAR_KM = 10;
 export const FAR_KM = 100; // too far to swap books in person. Tel Aviv and Jerusalem are 55 km apart
 const DAILY_CHANGES = 10; // moving around a lot would show where people in your groups are
 
@@ -87,6 +88,13 @@ export async function saveArea(entities, user, library, where, lang = "en", now 
   if (!found) return { error: "not_found" };
   await entities.Library.update(library.id, { address: found.name, lat: found.lat, lng: found.lng });
   return { area: found.name };
+}
+
+// "Baka, Jerusalem" is in Jerusalem, "Park Slope, Brooklyn, NY" in "Brooklyn, NY".
+export function cityOf(area) {
+  const parts = String(area || "").split(", ");
+  const state = parts.length > 1 && /^[A-Z]{2,3}$/.test(parts.at(-1)) ? parts.pop() : "";
+  return [parts.at(-1), state].filter(Boolean).join(", ");
 }
 
 const placed = (lib) => typeof lib?.lat === "number" && typeof lib?.lng === "number" && !!lib.address;

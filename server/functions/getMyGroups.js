@@ -28,8 +28,6 @@ var stdin_default = (async (req) => {
         description: group.description || "",
         photo_url: group.photo_url || null,
         role: membership.role,
-        city: group.city?.name || "",
-        // people can find it (findGroups.ts)
         goal: progress(group, members.length),
         // null once it's open (groupGoal.ts)
         memberCount: members.length,

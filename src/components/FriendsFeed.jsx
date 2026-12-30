@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import { useOnReturn } from "@/hooks/useOnReturn";
-import { MapPin, Star, Users, UsersRound } from "lucide-react";
+import { MapPin, MapPinned, Star, Users, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CheckoutModal from "./CheckoutModal";
 import DetailsHint from "./DetailsHint";
@@ -12,10 +12,12 @@ import BookGrid from "./BookGrid";
 import NearMePrompt from "./NearMePrompt";
 import NewBadge from "./NewBadge";
 import AreaHint from "./AreaHint";
+import ShareNearby from "./ShareNearby";
 import PullToRefresh from "./PullToRefresh";
 import WantStar from "./WantStar";
 import { useWants } from "@/hooks/useWants";
 import { cn } from "@/lib/utils";
+import { shelfOf } from "@/lib/nearby";
 import { getFeed } from "@/lib/preload";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { t, tn } from "@/i18n";
@@ -25,7 +27,7 @@ const statusLabel = { available: t("Available"), checked_out: t("Borrowed") };
 
 export default function FriendsFeed() {
   const { user } = useAuth();
-  const [{ books, friendCount, groupCount, area }, setFeed] = useRemembered("feed", { books: [], friendCount: 0, groupCount: 0 });
+  const [{ books, friendCount, groupCount, area, shareNearby }, setFeed] = useRemembered("feed", { books: [], friendCount: 0, groupCount: 0 });
   const [loading, setLoading] = useState(!isRemembered("feed"));
   const [borrowBook, setBorrowBook] = useState(null);
   const [detailBook, setDetailBook] = useState(null);
@@ -68,7 +70,8 @@ export default function FriendsFeed() {
     );
   }
 
-  const noSources = friendCount === 0 && groupCount === 0;
+  const fromNearby = books.some((b) => b.source === "nearby");
+  const noSources = friendCount === 0 && groupCount === 0 && !fromNearby;
   const noBooks = !noSources && books.length === 0;
 
   // Distinct friend (owner) names for the "borrow from" filter.
@@ -88,20 +91,17 @@ export default function FriendsFeed() {
 
   return (
     <>
+      <ShareNearby share={shareNearby} onChanged={load} className="mb-4" />
       {noSources ? (
         <div className="text-center px-4 py-10 border border-dashed border-border rounded-2xl">
           <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
           <h3 className="font-fraunces text-lg font-medium mb-1">{t("No books to borrow yet")}</h3>
           <p className="text-muted-foreground text-sm mb-5 max-w-xs mx-auto">
-            {t("Add a friend, or join a lending group to see books you can request without a friendship.")}
+            {t("Look for shelves near you on the map, or add a friend.")}
           </p>
           <div className="flex flex-wrap gap-2 justify-center">
-            <Link to="/friends">
-              <Button className="bg-primary text-primary-foreground hover:bg-primary/90">{t("Add Friends")}</Button>
-            </Link>
-            <Link to="/groups">
-              <Button variant="outline">{t("Lending groups")}</Button>
-            </Link>
+            <Button asChild className="gap-2"><Link to="/bookcases"><MapPinned className="w-4 h-4" />{t("Shelves near you")}</Link></Button>
+            <Button asChild variant="outline"><Link to="/friends">{t("Add Friends")}</Link></Button>
           </div>
         </div>
       ) : noBooks ? (
@@ -130,7 +130,7 @@ export default function FriendsFeed() {
             {tn(books.length, "{count} book", "{count} books")}
             {lentOut > 0 && <> · {t("{count} lent out", { count: lentOut })}</>}
           </>
-        ) : t(groupCount > 0 ? "{shown} of {books} from {friends} and {groups}" : "{shown} of {books} from {friends}", {
+        ) : fromNearby ? t("{shown} of {books}", { shown: filtered.length, books: tn(books.length, "{count} book", "{count} books") }) : t(groupCount > 0 ? "{shown} of {books} from {friends} and {groups}" : "{shown} of {books} from {friends}", {
           shown: filtered.length,
           books: tn(books.length, "{count} book", "{count} books"),
           friends: tn(friendCount, "{count} friend", "{count} friends"),
@@ -157,7 +157,7 @@ export default function FriendsFeed() {
         </div>
       ) : (
       <>
-      {!area && !filtering && <AreaHint onSaved={load} />}
+      {!area && !filtering && shareNearby !== null && <AreaHint onSaved={load} />}
       <BookGrid books={filtered} className="gap-4 md:gap-x-5 md:gap-y-6">
         {(book) => (
           <div key={book.id} className="flex flex-col">
@@ -187,7 +187,7 @@ export default function FriendsFeed() {
                 <p className="text-sm font-medium leading-tight line-clamp-2"><bdi>{book.title}</bdi></p>
               </button>
               {book.author && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5"><bdi>{book.author}</bdi></p>}
-              <p className="text-xs text-muted-foreground mt-0.5 truncate">{t("{ownerName}'s shelf", { ownerName: book.ownerName })}</p>
+              <p className="text-xs text-muted-foreground mt-0.5 truncate">{shelfOf(book)}</p>
               {(book.area || book.near) && (
                 <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
                   <MapPin className="w-3 h-3 shrink-0" />
@@ -199,7 +199,7 @@ export default function FriendsFeed() {
                   <UsersRound className="w-2.5 h-2.5 shrink-0" />
                   <span className="truncate">{book.group_name}</span>
                 </span>
-              ) : (
+              ) : book.source === "nearby" ? null : (
                 <span className="inline-flex items-center mt-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
                   {t("Friend")}
                 </span>

@@ -55,6 +55,7 @@ const REQUEST_FIELDS = [
 ];
 const ownRequest = (request) => ({
   ...Object.fromEntries(REQUEST_FIELDS.map((k) => [k, request[k] ?? null])),
+  ...request.nearby && !["approved", "lent"].includes(request.status) && { library_id: null },
   owner_name: publicName(request.owner_name, "")
 });
 export {
