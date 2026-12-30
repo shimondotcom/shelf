@@ -42,9 +42,8 @@ export default function GroupBooks({ books, groupId, closed = false, onBorrowed 
 
   const named = books.map((b) => ({ ...b, ownerName: b.owner_name || t("A member") }));
   const lenders = [...new Set(named.map((b) => b.ownerName))].sort((a, b) => a.localeCompare(b));
-  // Your own books are part of what the group sees, but you came for the others.
-  const shown = applyBookFilters(lender === "all" ? named : named.filter((b) => b.ownerName === lender), { query, genre, sort })
-    .sort((a, b) => a.mine - b.mine);
+  // Newest first for everyone's books, your own too (Shimon, 30 December 2026).
+  const shown = applyBookFilters(lender === "all" ? named : named.filter((b) => b.ownerName === lender), { query, genre, sort });
 
   // Browse leaves your own books out, so say how many of these they are.
   const mine = books.filter((b) => b.mine).length;
