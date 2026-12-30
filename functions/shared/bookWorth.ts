@@ -1,4 +1,4 @@
-// About what all the books on Shelf cost new, in dollars, for the homepage and /tlv (Shimon, 30 December
+// About what all the books on Shelf cost new, in dollars, for /tlv (Shimon, 30 December
 // 2026: an estimate is fine, for all of Shelf). ISBNdb has a price for fewer than half of the books, so
 // the others count as the average one. Rounded down to a thousand.
 // With few people or few prices it's null: what one person's shelf is worth is private.
