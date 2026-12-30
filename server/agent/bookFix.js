@@ -6,6 +6,7 @@
 //   state.book_fix       -> { until, last, asked, add, remove, then }: sent, and what still waits for an
 //                           answer. last: nothing was said since, so a plain yes or no is about it
 //
+// {link} in `text` becomes the link that signs them in to their shelf.
 // `then` is what else he asks in that message; he asks it again after a plain yes.
 import { findOnShelf, justAdded, norm, pickMatch, sameAuthor } from './conversation.js';
 import { warm } from './cheer.js';
