@@ -153,19 +153,24 @@ export async function findPlace(query) {
 }
 
 const FAR = 50000; // metres: nobody's bookcase nearby
+const OPEN = { top: 0, bottom: 0 };
+// Kept clear of what lies over the map on a phone, the search box and the list.
+const inside = ({ top, bottom }, room) => ({ top: top + room, bottom: bottom + room, left: room, right: room });
+const middle = ({ top, bottom }) => [0, (top - bottom) / 2];
 
 // Street bookcases on a Mapbox map. `shown` are all of them, also during a search: only the list gets
 // shorter, or the map would look empty. `picked` is the open one, `me` where the person is, when they
 // said so. `onPick` gets the id of the one tapped. `go` is a place to show, { lat, lng, zoom } or { bounds }. `adding` puts a pin in the middle, and `onView` hears what's
 // under it: { lat, lng, zoom }. `homes` are the circles of shelves at people's homes, for someone signed in;
-// `onHome` gets the one tapped and where in the window.
-export default function BookcaseMap({ shown, picked, me, go, adding, homes, onPick, onHome, onView, onFail, className, children }) {
+// `onHome` gets the one tapped and where in the window, and
+// `onEmpty` hears of a tap on nothing. `cover` is how much of the top and bottom something lies over, { top, bottom }.
+export default function BookcaseMap({ shown, picked, me, go, adding, homes, cover = OPEN, onPick, onHome, onEmpty, onView, onFail, className, style, children }) {
   const box = useRef(null);
   const [map, setMap] = useState(null);
   const Marker = useRef(null);
   const { resolvedTheme } = useTheme();
   const latest = useRef({});
-  latest.current = { homes, onPick, onHome, onView, onFail, theme: resolvedTheme };
+  latest.current = { homes, cover, onPick, onHome, onEmpty, onView, onFail, theme: resolvedTheme };
 
   useEffect(() => {
     let current = true;
@@ -183,7 +188,7 @@ export default function BookcaseMap({ shown, picked, me, go, adding, homes, onPi
           style: "mapbox://styles/mapbox/standard",
           config: { basemap: { theme: "faded", lightPreset: light(latest.current.theme), show3dObjects: false } },
           language: lang === "zh" ? "zh-Hans" : lang,
-          ...(picked ? { center: [picked.lng, picked.lat], zoom: 15 } : { bounds: opening(shown), fitBoundsOptions: { padding: 40 } }),
+          ...(picked ? { center: [picked.lng, picked.lat], zoom: 15 } : { bounds: opening(shown), fitBoundsOptions: { padding: inside(latest.current.cover, 32) } }),
           maxZoom: 18,
           dragRotate: false,
           pitchWithRotate: false,
@@ -206,6 +211,7 @@ export default function BookcaseMap({ shown, picked, me, go, adding, homes, onPi
               const [area] = created.queryRenderedFeatures(e.point, { layers: ["homes"] });
               const home = area && latest.current.homes.find((c) => c.id === area.properties.id);
               if (home) latest.current.onHome(home, { x: e.originalEvent.clientX, y: e.originalEvent.clientY });
+              else latest.current.onEmpty?.();
               return;
             }
             const center = hit.geometry.coordinates;
@@ -243,8 +249,8 @@ export default function BookcaseMap({ shown, picked, me, go, adding, homes, onPi
 
   useEffect(() => {
     if (!map || !go) return;
-    if (go.bounds) map.fitBounds(go.bounds, { padding: 40, maxZoom: 14 });
-    else map.easeTo({ center: [go.lng, go.lat], zoom: go.zoom });
+    if (go.bounds) map.fitBounds(go.bounds, { padding: inside(cover, 32), maxZoom: 14 });
+    else map.easeTo({ center: [go.lng, go.lat], zoom: go.zoom, offset: middle(cover) });
   }, [map, go]);
 
   useEffect(() => {
@@ -257,7 +263,7 @@ export default function BookcaseMap({ shown, picked, me, go, adding, homes, onPi
   useEffect(() => {
     if (!map) return;
     map.getSource("picked").setData(geojson(picked ? [picked] : []));
-    if (picked) map.easeTo({ center: [picked.lng, picked.lat], zoom: Math.max(map.getZoom(), 15) });
+    if (picked) map.easeTo({ center: [picked.lng, picked.lat], zoom: Math.max(map.getZoom(), 15), offset: middle(cover) });
   }, [map, picked]);
 
   // Around the person, wide enough to have the nearest few bookcases in it.
@@ -265,8 +271,8 @@ export default function BookcaseMap({ shown, picked, me, go, adding, homes, onPi
     if (!map || !me) return;
     const you = new Marker.current({ element: youElement() }).setLngLat([me.lng, me.lat]).addTo(map);
     const near = shown.slice(0, 4).filter((b) => b.meters < FAR);
-    if (near.length) map.fitBounds(boundsOf([me, ...near]), { padding: 60, maxZoom: 15 });
-    else map.easeTo({ center: [me.lng, me.lat], zoom: 12 });
+    if (near.length) map.fitBounds(boundsOf([me, ...near]), { padding: inside(cover, 44), maxZoom: 15 });
+    else map.easeTo({ center: [me.lng, me.lat], zoom: 12, offset: middle(cover) });
     return () => you.remove();
   }, [map, me]);
 
@@ -275,7 +281,7 @@ export default function BookcaseMap({ shown, picked, me, go, adding, homes, onPi
   }, [map, resolvedTheme]);
 
   return (
-    <div role="region" aria-label={homes.length ? t("Map of shelves") : t("Map of street bookcases")} dir="ltr" className={cn("relative overflow-hidden bg-accent", className)}>
+    <div role="region" aria-label={homes.length ? t("Map of shelves") : t("Map of street bookcases")} dir="ltr" style={style} className={cn("relative overflow-hidden bg-accent", className)}>
       <div ref={box} className="h-full w-full" />
       {adding && <MapPin aria-hidden="true" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full w-11 h-11 fill-marigold text-white drop-shadow-lg pointer-events-none" strokeWidth={1.5} />}
       {children}
