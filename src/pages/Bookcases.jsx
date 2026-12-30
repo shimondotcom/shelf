@@ -115,30 +115,6 @@ function HomeRow({ circle, onOpen }) {
   );
 }
 
-// Everyone they know in one row, and a button for only the friends or one group. The names are theirs to see
-// already. Friends and groups were rows of their own, which read as if a friend weren't in the group.
-function KnownRow({ circle, onOpen }) {
-  const open = (e, part) => onOpen({ ...circle, part }, { x: e.clientX, y: e.clientY });
-  const names = circle.shelves.map((s) => s.who);
-  return (
-    <div className="border-b border-border pb-3">
-      <button type="button" onClick={(e) => open(e, null)} className="w-full min-touch px-4 pt-3 pb-2 flex items-center gap-3 text-start hover:bg-card">
-        <span aria-hidden="true" className="shrink-0 w-11 h-11 rounded-full bg-[#2f8f5b]/20 border border-[#2f8f5b]/50 flex items-center justify-center text-xs font-semibold text-primary">{names.length}</span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-medium truncate">{names.map((who, i) => <Fragment key={who}>{i > 0 && ", "}<bdi>{who}</bdi></Fragment>)}</span>
-          <span className="block text-sm text-muted-foreground truncate">{names.length > 1 && <>{circleLabel(circle)} · </>}{tn(circle.books, "{count} book", "{count} books")}</span>
-        </span>
-        <ChevronRight className="w-4 h-4 shrink-0 text-muted-foreground rtl:rotate-180" />
-      </button>
-      {circle.parts.length > 1 && (
-        <div className="px-4 flex flex-wrap gap-2">
-          {circle.parts.map((p) => <button key={p.id} type="button" onClick={(e) => open(e, p.id)} className="max-w-full truncate rounded-full border border-border px-3 py-1.5 text-sm hover:bg-card"><bdi>{p.title}</bdi></button>)}
-        </div>
-      )}
-    </div>
-  );
-}
-
 const FEW = 4; // neighborhoods shown before "Show all"
 const squeeze = (s) => String(s || "").toLowerCase();
 
@@ -412,10 +388,7 @@ export default function Bookcases() {
           {askHood && <NearMePrompt town={nearby.area} note={t("The map shows your neighborhood or town, never your home. No street needed.")} onSaved={loadHomes} onClose={() => { localStorage.setItem(NO_HOOD, "true"); setNoHood(true); }} className="mx-4 mt-4 max-w-none rounded-2xl border border-primary/20 bg-primary/5 p-4" />}
           {user && !askArea && nearby.share !== undefined && !query && <ShareNearby share={nearby.share} onChanged={loadHomes} className="m-4 mb-0" />}
           {known && (
-            <>
-              <Heading color="bg-primary">{t("From people you know")}</Heading>
-              <KnownRow circle={known} onOpen={openHome} />
-            </>
+            <ul><HomeRow circle={known} onOpen={openHome} /></ul>
           )}
           {(homes.length > 0 || (here && user && !query)) && (
             <>
