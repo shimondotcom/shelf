@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import LandingHeader from "@/components/landing/LandingHeader";
+import BookWorth from "@/components/landing/BookWorth";
 import ShelfVideo from "@/components/landing/ShelfVideo";
 import { TextDeweyButton } from "@/components/landing/TextDewey";
 import { Copyright, FooterLink } from "@/components/SiteFooter";
@@ -22,6 +23,7 @@ export default function Home() {
         <p className="mt-4 max-w-lg text-lg md:text-xl text-muted-foreground leading-relaxed text-balance">
           {t("Lend and borrow with friends by texting Dewey, our librarian. No app to download.")}
         </p>
+        <BookWorth className="mt-3 text-base font-medium text-primary text-balance" />
         <TextDeweyButton className="mt-7 h-14 max-w-full px-6 min-[380px]:px-8 text-base min-[380px]:text-lg" />
         <div className="mt-3 flex flex-wrap justify-center gap-x-3">
           <Link to="/how" className={SECOND_LINK}>{t("How it works")}</Link>

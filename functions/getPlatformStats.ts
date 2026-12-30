@@ -1,4 +1,5 @@
 import { createClientFromRequest } from '../server/client.js';
+import { bookWorth } from './shared/bookWorth.ts';
 import { damageCovered, depositsEnabled } from './shared/deposits.ts';
 
 // Cache the computed stats in memory so we don't recount the whole collection on
@@ -27,6 +28,7 @@ Deno.serve(async (req) => {
       totalBooks,
       availableBooks,
       sharingMembers: owners.size,
+      worth: bookWorth(books),
     };
     cachedAt = now;
 

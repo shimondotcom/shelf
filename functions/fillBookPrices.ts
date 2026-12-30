@@ -6,8 +6,8 @@ const LONGEST = 3 * 60 * 1000; // no new book after this: the job may run for fi
 const TRIES = 3;
 
 // Every 10 minutes: looks up what each book costs new, once for each book (books.list_price, and
-// price_isbn for the ISBN it was looked up with). Nothing shows it yet. What one person's shelf is
-// worth is private, so only ever show others the total of a group.
+// price_isbn for the ISBN it was looked up with). What one person's shelf is worth is
+// private: only the total for all of Shelf is shown (bookWorth.ts).
 Deno.serve(async (req) => {
   try {
     const { Book } = createClientFromRequest(req).asServiceRole.entities;

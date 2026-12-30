@@ -34,6 +34,8 @@ export const messages = {
   "Pay {amount}": "支付 {amount}",
   "If the page where you save your card says so, the lender can also ask you to pay for another copy when a book comes back badly damaged. They have 7 days after the book is back to report it, with a photo, and you have 7 days to answer. Your card is charged for damage only if you agree, and never more than the deposit. Shelf doesn't judge the condition of books: if you two don't agree, nothing is charged and it is between the two of you.": "如果保存银行卡的页面上有说明，当书归还时严重损坏，出借人也可以请你支付另一本的费用。对方在书归还后有 7 天时间附照片报告，你有 7 天时间回复。只有你同意才会因损坏扣款，且绝不会超过押金金额。Shelf 不评判书的状况：如果你们意见不一致，不会扣款，由你们双方自行解决。",
   "When a deposit covers damage, the lender can add a photo of the book before the loan and, if it comes back damaged, a photo of the damage and a few words, and the borrower can answer. On Shelf only the two of you see them. We delete them within about 30 days after the matter is settled, or 180 days after a charge.": "当押金涵盖损坏时，出借人可以在借出前添加书的照片；如果归还时有损坏，还可以添加损坏处的照片和几句说明，借书人可以回复。在 Shelf 上只有你们双方能看到。事情了结后约 30 天内，或扣款 180 天后，我们会删除这些内容。",
+  "On Shelf today: books that cost about {amount} new.": "Shelf 上现有的书，全新价约 {amount}。",
+  "In Tel Aviv and beyond, Shelf already has books that cost about {amount} new.": "在特拉维夫和其他地方，Shelf 上现有的书全新价约 {amount}。",
   "Borrow and lend books in Tel Aviv": "在特拉维夫借书、出借书",
   "Join a group of readers. See the books they share, ask for one, and arrange to pick it up.": "加入一个读者群组。看看大家分享的书，请求借一本，再约定怎么取书。",
   "Who gets my books?": "谁能借到我的书？",

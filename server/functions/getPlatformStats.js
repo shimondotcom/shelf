@@ -1,5 +1,6 @@
 // Generated from functions/getPlatformStats.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
+import { bookWorth } from "../shared/bookWorth.js";
 import { damageCovered, depositsEnabled } from "../shared/deposits.js";
 let cached = null;
 let cachedAt = 0;
@@ -18,7 +19,8 @@ var stdin_default = (async (req) => {
     cached = {
       totalBooks,
       availableBooks,
-      sharingMembers: owners.size
+      sharingMembers: owners.size,
+      worth: bookWorth(books)
     };
     cachedAt = now;
     return Response.json({ ...cached, deposits: depositsEnabled(), damage: damageCovered(), cached: false });
