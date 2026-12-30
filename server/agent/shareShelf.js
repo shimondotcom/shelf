@@ -1,6 +1,8 @@
 // One shelf for two people who live together: "share my shelf with Dana", "Dana and I want one
 // shelf", "stop sharing". What sharing means is in functions/shared/household.ts.
 //
+// "How does it work?" is answered by aboutSharing.
+//
 // He explains what the other one gets to see and asks for a yes before anything is sent, and
 // nothing is shared until they said yes too: with the buttons on his message to them, or when
 // they ask what is waiting for them (account.js).
@@ -19,6 +21,25 @@ const PAGE = 9;
 
 const out = (state, task, ...replies) => ({ kind: 'task', state: { ...state, offer: null, browse: null, naming_group: false, task }, replies: [replies.flat().filter(Boolean).join('\n')] });
 const nameFor = (p) => p.name || p.address;
+
+// "How does a shared shelf work?", "where do I share a shelf with my wife?": what it does and where
+// to find it, for someone who already shares one and for someone who doesn't yet.
+export async function aboutSharing(user, deps, state) {
+  const { lang } = user;
+  const now = await deps.shelfSharing(user).catch((e) => { console.error('agent about sharing', e.message); return null; });
+  // Someone asked them first: that question says what a yes would share.
+  if (!now?.partner && now?.received?.length) return startSharing(user, { kind: 'share_shelf' }, deps, state);
+  const name = now?.partner?.name;
+  const lines = name ? [
+    say(lang, "You share one shelf with {name}. You both see all your books, and either of you can add, lend and remove them. When someone asks to borrow one, you both hear about it, and whoever says yes handles that loan. Friends and groups of either of you see the books of both. Hidden books, the page you're on and our chats stay private.", { name }),
+    say(lang, 'On the website it\'s on My shelf: press "Shared with {name}" under the title. If you want to stop, just tell me, and each of you keeps the books you added.', { name }),
+  ] : [
+    say(lang, "Two people who live together, such as a couple, can have one shelf on Shelf. You'd both see all your books, and either of you could add, lend and remove them. Friends and groups of either of you would see the books of both, with your names and area. Hidden books, the page you're on and our chats stay private."),
+    now?.sent ? say(lang, "You asked {name} to share a shelf, and they haven't answered yet.", { name: now.sent.name })
+      : say(lang, 'To start, write "share my shelf with" and their name. On the website it\'s on My shelf: press the three dots, then "Share with someone at home". You need to be friends on Shelf first, and nothing is shared until they say yes.'),
+  ];
+  return { kind: 'explain', state, replies: [lines.join('\n\n')] };
+}
 
 export async function startSharing(user, { kind, person = '' }, deps, state) {
   const { lang } = user;

@@ -139,6 +139,29 @@ test('a couple is called by both names', () => {
   assert.equal(jointName('Ari', ''), 'Ari');
 });
 
+test('Dewey explains a shared shelf: what it does and where to find it', async () => {
+  let state = {};
+  let now = { partner: null, sent: null, received: [], twins: [] };
+  const did = [];
+  const deps = {
+    loadState: async () => state, saveState: async (_u, s) => { state = s; }, record: async () => {},
+    classify: async () => ({ intent: 'about_sharing', person: '' }),
+    myBooks: async () => [], contacts: async () => [], findBooks: async () => ({ mine: [], elsewhere: 0 }),
+    shelfSharing: async () => now, changeSharing: async (...a) => { did.push(a); },
+  };
+  const ask = async (text, lang = 'en') => (await handleMessage({ user: { id: 'noa', email: NOA, lang }, text }, deps)).replies.join('\n');
+  const how = 'My wife and I both use Shelf, how does sharing one shelf work?';
+  assert.match(await ask(how), /either of you could add, lend.*Hidden books.*"share my shelf with".*three dots, then "Share with someone at home"/s);
+  assert.match(await ask('איך עובד מדף משותף עם אשתי?', 'he'), /שלוש הנקודות/);
+  now = { ...now, sent: { name: 'Ari Levi' } };
+  assert.match(await ask(how), /You asked Ari Levi to share a shelf/);
+  now = { ...now, sent: null, partner: { name: 'Ari Levi' } };
+  assert.match(await ask('Where do I find our shared shelf?'), /You share one shelf with Ari Levi.*whoever says yes.*"Shared with Ari Levi" under the title/s);
+  now = { ...now, partner: null, received: [{ id: 'x1', name: 'Ari Levi' }] };
+  assert.match(await ask(how), /Ari Levi wants to share one shelf with you/);
+  assert.deepEqual(did, []);
+});
+
 test('Dewey says what sharing means, and asks only after a yes', async () => {
   const user = { id: 'noa', email: NOA, lang: 'en' };
   let state = {};
