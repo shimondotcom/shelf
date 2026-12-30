@@ -354,7 +354,6 @@ export default function Dashboard() {
             sections={sections}
             sharing={sharing}
             act={act}
-            username={currentUser?.username}
             onAddBook={handleAddBook}
             onScanShelf={handleScanShelf}
             onSetup={(lib) => { setEditLibrary(lib); setShowSetup(true); }}

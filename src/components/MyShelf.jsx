@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Camera, ExternalLink, MapPin, MoreHorizontal, Settings, Users } from "lucide-react";
+import { Camera, MapPin, MoreHorizontal, Settings, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -22,7 +22,7 @@ import { t, tn } from "@/i18n";
 // The dashboard's "My shelf". Most people have one location, so its actions sit beside the
 // page title; with more, each location gets its own heading. `sections` are the locations
 // (src/lib/sharedShelf.js), a partner's too; `sharing` and `act` come from useSharing.
-export default function MyShelf({ sections, sharing, act, username, onAddBook, onScanShelf, onSetup, onLend, onBookUpdated, onBookDeleted }) {
+export default function MyShelf({ sections, sharing, act, onAddBook, onScanShelf, onSetup, onLend, onBookUpdated, onBookDeleted }) {
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState("all");
   const [sort, setSort] = useState("recent");
@@ -87,11 +87,6 @@ export default function MyShelf({ sections, sharing, act, username, onAddBook, o
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuItem onClick={() => onSetup(lib)}>
             <Settings className="w-4 h-4 me-2" /> {t("Shelf settings")}
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <a href={own.length === 1 || !lib.slug ? `/shelf/${username}` : `/shelf/${username}/${lib.slug}`} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="w-4 h-4 me-2" /> {t("Public View")}
-            </a>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => onSetup(null)}>
