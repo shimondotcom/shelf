@@ -49,7 +49,7 @@ import { askedFor, handleFind, readOffer, handleOffer, rejectsGuess } from './fi
 import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { readAnswer } from '../shared/requestAnswers.js';
-import { SHARING, startSharing } from './shareShelf.js';
+import { SHARING, aboutSharing, startSharing } from './shareShelf.js';
 import { NO, TASKS, takeBack, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
 import { readTakeBack } from './takeBack.js';
 import { rejoined } from './leaveGroup.js';
@@ -1177,6 +1177,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (deps.openHandovers && deps.doTask && c?.intent === 'cancel_pickup') found.doing = async () => await cancelIfNotCollected(user, { title: c.title || '', person: c.person || '' }, words, deps, state)
       || startTask(user, { kind: 'decline', title: c.title || '', person: c.person || '' }, deps, state);
     else if (deps.doTask && TASKS.includes(c?.intent)) found.doing = () => startTask(user, { kind: c.intent, title: c.title || '', person: c.person || '', until: c.until || '', days: c.days || 0, ...(c.intent === 'remove' && recent && { recent, said: c.which?.length ? c.which.includes(0) ? { all: true } : { which: c.which } : since < HOUR && null }) }, deps, state);
+    else if (deps.shelfSharing && c?.intent === 'about_sharing') found.doing = () => aboutSharing(user, deps, state);
     else if (deps.shelfSharing && SHARING.includes(c?.intent)) found.doing = () => startSharing(user, { kind: c.intent, person: c.person || '' }, deps, state);
     else if (deps.reading && READING.includes(c?.intent)) found.doing = () => handleReading(user, { ...c, kind: c.intent }, deps, state, lastRead);
     else if (deps.setWeeklyList && WEEKLY_LIST.includes(c?.intent)) found.doing = async () => ({ kind: c.intent, state, replies: [await deps.setWeeklyList({ ...user, lang }, c.intent)] });

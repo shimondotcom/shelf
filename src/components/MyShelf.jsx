@@ -59,7 +59,13 @@ export default function MyShelf({ sections, sharing, act, username, onAddBook, o
           {t("Add your books and share them with friends. It only takes a minute.")}
         </p>
         <AddBooksMenu size="default" align="center" onAddBook={() => onAddBook(id)} onScanShelf={() => onScanShelf(id)} />
-        {sharedWith && <div className="mt-4">{sharedWith}</div>}
+        <div className="mt-4">
+          {sharedWith || (
+            <Button variant="link" size="sm" className="text-muted-foreground" onClick={() => setShowSharing(true)}>
+              <Users className="w-4 h-4 me-2" /> {t("Share with someone at home")}
+            </Button>
+          )}
+        </div>
         {dialog}
       </div>
     );
@@ -84,7 +90,7 @@ export default function MyShelf({ sections, sharing, act, username, onAddBook, o
             <MoreHorizontal className="w-4 h-4" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuContent align="end" className="w-64">
           <DropdownMenuItem onClick={() => onSetup(lib)}>
             <Settings className="w-4 h-4 me-2" /> {t("Shelf settings")}
           </DropdownMenuItem>
@@ -98,7 +104,7 @@ export default function MyShelf({ sections, sharing, act, username, onAddBook, o
             <MapPin className="w-4 h-4 me-2" /> {t("Add another location")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setShowSharing(true)}>
-            <Users className="w-4 h-4 me-2" /> {sharing.partner ? t("Shared with {name}", { name: sharing.partner.name }) : t("Share this shelf")}
+            <Users className="w-4 h-4 me-2" /> {sharing.partner ? t("Shared with {name}", { name: sharing.partner.name }) : t("Share with someone at home")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

@@ -120,7 +120,7 @@ export function ShareShelfDialog({ sharing, act, onRemoveBook, onClose }) {
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
         <DialogHeader className="text-start sm:text-start">
           <DialogTitle className="font-fraunces text-xl">
-            {partner ? t("You share this shelf with {name}", { name: partner.name }) : t("Share this shelf")}
+            {partner ? t("You share this shelf with {name}", { name: partner.name }) : t("Share with someone at home")}
           </DialogTitle>
           <DialogDescription>
             {partner
@@ -159,6 +159,7 @@ export function ShareShelfDialog({ sharing, act, onRemoveBook, onClose }) {
                 </li>
               ))}
             </ul>
+            <p className="text-xs text-muted-foreground">{t("You can share a shelf with someone once the two of you are friends on Shelf.")} <Link to="/friends" className="text-primary underline">{t("Add a friend")}</Link></p>
             <Button disabled={!chosen || busy} onClick={() => run("invite", chosen)}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t("Send invitation")}</Button>
             <p className="text-xs text-muted-foreground">{t("Nothing is shared until they say yes. You can stop at any time, and each of you keeps the books you added.")}</p>
           </>
