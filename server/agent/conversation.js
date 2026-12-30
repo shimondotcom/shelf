@@ -63,7 +63,7 @@ import { SITE_GREETINGS } from '../../src/lib/dewey.js';
 import { readCommand, readGroupInvite, handleCommand, inviteNudge, waitlistReply } from './invite.js';
 import { WISHES, handleWish } from './wishes.js';
 import { handleStickerPhoto, handleStreet, readSticker, readStreet, waitingStreet } from './street.js';
-import { KNOWS_NOBODY, answerNearAsk, changeNearby, mapWelcome, nearNudge, readNearAsk, readersNearby, withMap } from './strangers.js';
+import { KNOWS_NOBODY, answerNearAsk, changeNearby, mapWelcome, nearAgain, nearNudge, readNearAsk, readersNearby, withMap } from './strangers.js';
 import { AREA, NEAR_ME, forgetArea, handleArea, handleNearby, readArea } from './near.js';
 import { handleRecommend } from './recommend.js';
 import { handlePopular } from './popular.js';
@@ -1325,6 +1325,8 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     else if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };
     else if (starting && out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: addLine(out.replies, offerFind(lang)) };
   }
+  const again = typeof out.replies.at(-1) === 'string' && !asksSomething(out.replies.at(-1)) && nearAgain(lang, nearAsk, written, out);
+  if (again) out = { ...out, state: again.state, replies: addLine(out.replies, again.line) };
   // They asked someone for a book: now he asks for one of theirs, once, unless they have
   // books here already.
   let tipped = false;
