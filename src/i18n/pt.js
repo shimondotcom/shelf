@@ -267,6 +267,12 @@ export const messages = {
   "Return Book": "Devolver livro",
   "Request to Borrow": "Pedir emprestado",
   "Request sent!": "Pedido enviado!",
+  "Your turn to share": "Sua vez de compartilhar",
+  "Take one photo of your shelf. As soon as your books are in, we'll send your request for this one.": "Tire uma foto da sua estante. Assim que seus livros estiverem aqui, enviaremos seu pedido para este.",
+  "I have no books to lend": "Não tenho livros para emprestar",
+  "Do I have to lend books to borrow?": "Preciso emprestar livros para pegar emprestado?",
+  "Not to borrow from friends. From other people in your groups, you can ask for a first book right away. Before the second, we ask for a photo of some books you'd lend, and you say yes or no each time someone asks for one. If you have no books to lend, just say so and borrow anyway.": "Para pegar emprestado de amigos, não. A outras pessoas dos seus grupos, você pode pedir um primeiro livro na hora. Antes do segundo, pedimos uma foto de alguns livros que você emprestaria, e você diz sim ou não cada vez que alguém pedir um. Se não tiver livros para emprestar, é só dizer e pegar emprestado mesmo assim.",
+  "Add my books": "Adicionar meus livros",
   "{ownerName} will be notified and can approve your request. You'll hear back once they respond.": "{ownerName} receberá um aviso e poderá aprovar seu pedido. Avisaremos quando houver resposta.",
   "The owner": "O dono",
   "Create an account to borrow": "Crie uma conta para pegar emprestado",
@@ -1458,6 +1464,7 @@ export const messages = {
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
 export const serverMessages = {
+  "Before your next book from someone who isn't your friend on Shelf, add a few of your own that you'd lend. If you have none, say so on shelf.is or tell Dewey, and you can borrow anyway.": "Antes do próximo livro de alguém que não é seu amigo no Shelf, adicione alguns seus que você emprestaria. Se não tiver, diga isso em shelf.is ou ao Dewey, e você pode pegar emprestado mesmo assim.",
   "A book you returned was reported as damaged": "Um livro que você devolveu foi informado como danificado",
   "{name} returned \"{title}\" to you. If it came back badly damaged, you have a week to report it.": "{name} devolveu \"{title}\" para você. Se ele voltou muito danificado, você tem uma semana para informar.",
   "This can't be reported any more.": "Não é mais possível informar isso.",

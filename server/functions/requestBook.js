@@ -9,6 +9,7 @@ import { depositsEnabled, howKnown } from "../shared/deposits.js";
 import { household, runsShelf, shelfNameOf } from "../shared/household.js";
 import { ownRequest } from "../shared/publicShelf.js";
 import { inHand } from "../shared/homeStickers.js";
+import { SHARE_FIRST, mustShareFirst, saidNoBooks } from "../shared/shareFirst.js";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const RESEND_FROM = "Shelf <hello@shelf.is>";
 const DEPOSIT_LINE = {
@@ -65,7 +66,7 @@ var stdin_default = (async (req) => {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    const { book_id, borrower_name, due_date, notes, group_id, sticker_code } = await req.json();
+    const { book_id, borrower_name, due_date, notes, group_id, sticker_code, no_books } = await req.json();
     const borrower_email = user.email;
     if (!book_id) {
       return Response.json({ error: "Missing required fields: book_id" }, { status: 400 });
@@ -108,6 +109,14 @@ var stdin_default = (async (req) => {
     if (cancelled.length >= 3) {
       return Response.json({ error: "You asked for this book several times today. Please try again tomorrow." }, { status: 429 });
     }
+    const in_hand = await inHand(api.asServiceRole.entities, sticker_code, book);
+    if (!in_hand && await mustShareFirst(api.asServiceRole.entities, user, ownerEmail)) {
+      if (no_books !== true) {
+        if (!user.asked_to_share) await api.asServiceRole.entities.User.update(user.id, { asked_to_share: (/* @__PURE__ */ new Date()).toISOString() });
+        return Response.json({ error: "Before your next book from someone who isn't your friend on Shelf, add a few of your own that you'd lend. If you have none, say so on shelf.is or tell Dewey, and you can borrow anyway.", code: SHARE_FIRST }, { status: 409 });
+      }
+      await saidNoBooks(api.asServiceRole.entities, user);
+    }
     const request = await api.asServiceRole.entities.LendingRequest.create({
       book_id,
       book_title: book.title,
@@ -123,7 +132,7 @@ var stdin_default = (async (req) => {
       due_date: due_date || null,
       notes: notes || null,
       // They scanned the sticker inside the book, so a yes marks it as lent (respondLendingRequest).
-      ...await inHand(api.asServiceRole.entities, sticker_code, book) && { in_hand: true }
+      ...in_hand && { in_hand: true }
     });
     for (const ownerEmail2 of owners) {
       await api.asServiceRole.entities.Notification.create({

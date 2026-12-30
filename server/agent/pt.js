@@ -725,4 +725,5 @@ export const PT = {
   "Please write a line about yourself, without links.": "Escreva uma linha sobre você, sem links.",
   "You've asked to join a lot of groups today. Try again tomorrow.": "Você pediu para entrar em muitos grupos hoje. Tente de novo amanhã.",
   "{name} isn't taking new people right now.": "{name} não está aceitando gente nova agora.",
+  "Your turn! Send me one photo of your shelf, and I'll ask {owner} for {title} as soon as your books are in. No books to lend? Text \"no books\" and I'll ask anyway.": "Sua vez! Me mande uma foto da sua estante, e eu peço {title} a {owner} assim que seus livros estiverem aqui. Não tem livros para emprestar? Escreva \"não tenho livros\" e eu peço mesmo assim.",
 };

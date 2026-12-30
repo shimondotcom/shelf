@@ -17,7 +17,7 @@ const MOST = 15; // at a time, so his questions fit in one message; he says so w
 export const LEND_ASK = "Got books you'd lend? Send me one photo of a few of them.";
 export const askForPhoto = (lang) => say(lang, LEND_ASK);
 // Asked once, in the answer to someone with no books who has just asked for one (Shimon,
-// December 2026). It's only a question: borrowing never depends on it.
+// December 2026). It's only a question; before a second book it's more than that (shareFirst.js).
 export const askWhileWaiting = (lang, group) => (group
   ? say(lang, "While you wait, got any books you'd lend the group? Send me one photo of a few of them.")
   : say(lang, "While you wait, got any books you'd lend? Send me one photo of a few of them."));

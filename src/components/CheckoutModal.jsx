@@ -1,16 +1,19 @@
 import { useState, useEffect } from "react";
 import { addMonths } from "date-fns";
-import { X, Loader2 } from "lucide-react";
+import { Camera, X, Loader2 } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import DateField from "@/components/DateField";
 import FriendPicker from "@/components/FriendPicker";
+import ShelfScanModal from "@/components/ShelfScanModal";
 import { useBookAction } from "@/hooks/useBookAction";
 import { locale, rich, t } from "@/i18n";
 import { isPlaceholderEmail, personName, shownEmail } from "@/lib/personName";
 import { toDateOnly } from "@/lib/loanDates";
+
+const needsShare = (e) => e?.response?.data?.code === "share_first";
 
 export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClose }) {
   const defaultDueDate = () => toDateOnly(addMonths(new Date(), 1));
@@ -20,6 +23,9 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [requestSent, setRequestSent] = useState(false);
+  // Their second book, with none of their own on Shelf (functions/shared/shareFirst.ts).
+  const [shareFirst, setShareFirst] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const [friends, setFriends] = useState([]);
   const [loadingFriends, setLoadingFriends] = useState(false);
   // null = still checking, true/false once known. Only relevant for non-owner borrow flow.
@@ -33,7 +39,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
     onOptimistic: (optimistic) => onUpdated(optimistic),
     onSettled: (serverBook) => { if (serverBook) onUpdated(serverBook); },
     onRollback: (previous) => onUpdated(previous),
-    onError: (err) => setError(err?.response?.data?.error || err?.message || t("Something went wrong. Please try again.")),
+    onError: (err) => !needsShare(err) && setError(err?.response?.data?.error || err?.message || t("Something went wrong. Please try again.")),
   });
 
   // Pre-fill borrower info from current user when borrowing (non-owner)
@@ -138,18 +144,19 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
   };
 
   // Non-owner borrower — sends a PENDING request the owner must approve.
-  const handleRequest = async () => {
+  const handleRequest = async ({ noBooks = false } = {}) => {
     setSaving(true);
     setError(null);
     try {
       await bookAction.mutateAsync({
         action: "borrow",
         book,
-        payload: { borrowerName, borrowerEmail, dueDate, groupId },
+        payload: { borrowerName, borrowerEmail, dueDate, groupId, noBooks },
       });
       setRequestSent(true);
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
+      if (needsShare(e)) setShareFirst(true);
+      else setError(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
     } finally {
       setSaving(false);
     }
@@ -184,6 +191,14 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
               <p className="font-medium text-sm mb-1">{t("Request sent!")}</p>
               <p className="text-xs text-muted-foreground">
                 {t("{ownerName} will be notified and can approve your request. You'll hear back once they respond.", { ownerName: book.owner_name || t("The owner") })}
+              </p>
+            </div>
+          ) : shareFirst ? (
+            <div className="text-center py-2">
+              <div className="text-3xl mb-2">📚</div>
+              <p className="font-medium text-base mb-1">{t("Your turn to share")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("Take one photo of your shelf. As soon as your books are in, we'll send your request for this one.")}
               </p>
             </div>
           ) : !isOwner && !isCheckedOut && isLoggedIn === false ? (
@@ -262,6 +277,15 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
             >
               {t("Done")}
             </Button>
+          ) : shareFirst ? (
+            <div className="flex-1 space-y-1">
+              <Button onClick={() => setScanning(true)} disabled={saving} className="w-full min-touch gap-2">
+                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Camera className="w-4 h-4" /> {t("Add my books")}</>}
+              </Button>
+              <Button variant="ghost" onClick={() => handleRequest({ noBooks: true })} disabled={saving} className="w-full min-touch text-muted-foreground">
+                {t("I have no books to lend")}
+              </Button>
+            </div>
           ) : (
           <>
           <Button variant="outline" onClick={onClose} className="flex-1 min-touch">{t("Cancel")}</Button>
@@ -282,7 +306,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
             </Button>
           ) : (
             <Button
-              onClick={isOwner ? handleOwnerCheckout : handleRequest}
+              onClick={isOwner ? handleOwnerCheckout : () => handleRequest()}
               disabled={saving || !borrowerEmail.trim()}
               className="flex-1 min-touch bg-primary text-primary-foreground hover:bg-primary/90"
             >
@@ -293,6 +317,7 @@ export default function CheckoutModal({ book, isOwner, groupId, onUpdated, onClo
           )}
         </div>
       </div>
+      {scanning && <ShelfScanModal onImported={() => { setScanning(false); handleRequest(); }} onClose={() => setScanning(false)} />}
     </div>
   );
 }

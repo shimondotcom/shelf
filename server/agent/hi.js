@@ -725,4 +725,5 @@ export const HI = {
   "Please write a line about yourself, without links.": "कृपया अपने बारे में एक पंक्ति लिखें, बिना लिंक के।",
   "You've asked to join a lot of groups today. Try again tomorrow.": "आपने आज बहुत सारे समूहों से जुड़ने का अनुरोध किया है। कल फिर कोशिश करें।",
   "{name} isn't taking new people right now.": "{name} अभी नए लोगों को नहीं ले रहा है।",
+  "Your turn! Send me one photo of your shelf, and I'll ask {owner} for {title} as soon as your books are in. No books to lend? Text \"no books\" and I'll ask anyway.": "अब आपकी बारी! अपनी शेल्फ़ की एक फ़ोटो भेजिए, और आपकी किताबें जुड़ते ही मैं {owner} से {title} माँग लूँगा। उधार देने के लिए किताबें नहीं हैं? \"मेरे पास किताबें नहीं हैं\" लिखें और मैं फिर भी माँग लूँगा।",
 };

@@ -725,4 +725,5 @@ export const ZH = {
   "Please write a line about yourself, without links.": "请简单介绍一下自己，不要带链接。",
   "You've asked to join a lot of groups today. Try again tomorrow.": "你今天已经申请了很多群组。请明天再试。",
   "{name} isn't taking new people right now.": "{name} 目前不接受新成员。",
+  "Your turn! Send me one photo of your shelf, and I'll ask {owner} for {title} as soon as your books are in. No books to lend? Text \"no books\" and I'll ask anyway.": "轮到你啦！给你的书架拍一张照片发给我，你的书一上架，我就向 {owner} 借 {title}。没有书可以借出？发“我没有书”，我照样帮你问。",
 };

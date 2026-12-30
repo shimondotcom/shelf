@@ -725,4 +725,5 @@ export const AR = {
   "Please write a line about yourself, without links.": "من فضلك اكتب سطرًا عن نفسك، بدون روابط.",
   "You've asked to join a lot of groups today. Try again tomorrow.": "طلبت الانضمام إلى مجموعات كثيرة اليوم. حاول مرة أخرى غدًا.",
   "{name} isn't taking new people right now.": "{name} لا تستقبل أشخاصًا جددًا الآن.",
+  "Your turn! Send me one photo of your shelf, and I'll ask {owner} for {title} as soon as your books are in. No books to lend? Text \"no books\" and I'll ask anyway.": "حان دورك! أرسل لي صورة واحدة لرفّك، وسأطلب {title} من {owner} فور إضافة كتبك. ليس لديك كتب للإعارة؟ اكتب \"ليس لدي كتب\" وسأطلبه على أي حال.",
 };

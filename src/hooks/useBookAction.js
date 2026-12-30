@@ -48,22 +48,23 @@ export function useBookAction({ onOptimistic, onSettled, onRollback, onError }) 
           borrower_email: payload.borrowerEmail,
           due_date: payload.dueDate,
           group_id: payload.groupId || undefined,
+          no_books: payload.noBooks || undefined,
         });
         const request = res?.data?.request;
         if (!request) throw new Error(res?.data?.error || t("Could not send borrow request."));
         // Book stays available (unchanged) until the owner approves.
-        return { ...book, _requestSent: true };
+        return null;
       }
       throw new Error(t("Unknown book action"));
     },
     onMutate: ({ action, book, payload }) => {
+      // Borrowing only sends a request: the book stays as it is, and the window stays open to
+      // say that it was sent, or why not.
+      if (action === "borrow") return {};
       const previous = { ...book };
       let optimistic;
       if (action === "return") {
         optimistic = { ...book, status: "available", borrower_name: null, borrower_email: null, due_date: null, checked_out_date: null };
-      } else if (action === "borrow") {
-        // Borrowing only sends a request — the book stays available, no optimistic change.
-        optimistic = { ...book };
       } else {
         // lend moves the book to checked_out
         optimistic = {
@@ -82,7 +83,7 @@ export function useBookAction({ onOptimistic, onSettled, onRollback, onError }) 
       onError?.(err);
     },
     onSuccess: (serverBook) => {
-      onSettled?.(serverBook);
+      if (serverBook) onSettled?.(serverBook);
     },
   });
 }
