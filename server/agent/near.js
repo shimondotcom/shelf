@@ -13,6 +13,7 @@
 import { say, sayN } from './lang.js';
 import { join, nobodyYet } from './invite.js';
 import { reaction } from './react.js';
+import { changeNearby, readersNearby } from './strangers.js';
 import { NO } from './tasks.js';
 
 export const AREA = ['nearby', 'set_area', 'forget_area'];
@@ -43,7 +44,7 @@ export async function handleNearby(user, deps, state) {
   const { lang } = user;
   const { area, alone, people } = await deps.nearby(user);
   const only = (...lines) => ({ kind: 'nearby', state, replies: [lines.filter(Boolean).join('\n')] });
-  if (alone) return only(nobodyYet(lang));
+  if (alone) return deps.nearbyState ? readersNearby(user, deps, state) : only(nobodyYet(lang));
   if (!area) return askArea(lang, state, 'nearby');
   const near = people.filter((p) => p.near);
   const unknown = people.filter((p) => !p.near && !p.area && !p.group_name).length;
@@ -96,8 +97,9 @@ export async function handleArea(user, where, deps, state, ask = null) {
   }
   if (joining) return joining(say(lang, '✓ Got it, {area}. Your friends can see that.', { area: r.area }), r.area);
   const saved = say(lang, '✓ Got it, your books are in {area}. Friends can see that, and people in your groups only see whether you\'re near them.', { area: r.area });
-  if (ask?.then !== 'nearby') return answer(saved, r.area);
-  const list = await handleNearby(user, deps, state);
+  const next = { nearby: () => handleNearby(user, deps, state), readers: () => readersNearby(user, deps, state), share: () => changeNearby(user, true, deps, state) }[ask?.then];
+  if (!next) return answer(saved, r.area);
+  const list = await next();
   return { ...list, words: r.area, replies: [`${saved}\n\n${list.replies[0]}`] };
 }
 

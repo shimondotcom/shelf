@@ -18,7 +18,7 @@ const STEPS = [
   {
     icon: Users,
     title: t("Invite your people"),
-    body: t("Friends, family, your book club, the office. Your shelf is private: only your friends and groups you join can see it."),
+    body: t("Friends, family, your book club, the office. Your shelf is private: only your friends and groups you join can see it.") + " " + t("Readers near you see your books only if you turn that on."),
   },
   {
     icon: Handshake,
@@ -36,7 +36,8 @@ const FAQ = [
   { q: t("Do I need to download an app?"), a: t("No. Text Dewey on WhatsApp and your number becomes your account. To see your shelf and any borrow requests on the website, text him “link” and he sends you a one-tap sign-in link. You can also skip WhatsApp and use shelf.is in your browser.") },
   { q: t("How much does Shelf cost?"), a: t("Lending, borrowing and photo scans with Dewey are free. The free plan includes one lending group you run. Shelf Plus ($4 a month or $36 a year) lets you run as many groups as you like on shelf.is and pays for hosting it. These plans are only for the hosted site: if you run your own copy of the open source code, it is free and unlimited. We don't sell your data.") },
   { q: t("Do I have to lend books to borrow?"), a: t("Not to borrow from friends. From other people in your groups, you can ask for a first book right away. Before the second, we ask for a photo of some books you'd lend, and you say yes or no each time someone asks for one. If you have no books to lend, just say so and borrow anyway.") },
-  { q: t("Who can see my books?"), a: t("Only people you're connected with, and members of lending groups you join. You can also share a link to one of your shelves if you want to.") + " " + t("An admin of a lending group can add their friends on Shelf to it. We tell you when that happens, and you can leave at any time.") + " " + t("Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.") },
+  { q: t("Who can see my books?"), a: t("Only people you're connected with, and members of lending groups you join. You can also share a link to one of your shelves if you want to.") + " " + t("Readers near you see your books only if you turn that on.") + " " + t("An admin of a lending group can add their friends on Shelf to it. We tell you when that happens, and you can leave at any time.") + " " + t("Members of a group can share its invite link, and whoever uses it is in the group right away. An admin can limit that to admins.") },
+  { q: t("Can I borrow from people near me?"), a: t("Yes, without knowing anyone. Under Browse, Shelves is a map: green circles are neighborhoods where people lend from home, and yellow pins are street bookcases, where books are free to take. Open a circle to see its books and ask for one. Its owner says yes or no.") + " " + t("To lend to readers near you yourself, turn it on next to the map or on your Profile page. They see your initials and a circle around your whole neighborhood or town, never your name or address.") },
   { q: t("How do I start a group?"), a: t("On the Groups page, or tell Dewey \"start a group for\" and its name. A new group opens when 5 friends have joined, and we write the message you send them. Until then you can all add books and see what's waiting. After that you can borrow from each other.") },
   { q: t("Can two people share one shelf?"), a: t("Yes, for example a couple. Pick \"Share this shelf\" in the three-dot menu on My shelf, or tell Dewey \"share my shelf with\" and their name. Once they say yes, you both see all your books, and either of you can add, lend and remove them.") + " " + t("Friends and groups of either of you will see the books of both, with your names and area. Hidden books, the page you're on and your chats with Dewey stay private.") + " " + t("You can stop at any time, and each of you keeps the books you added.") },
   { q: t("What if a book doesn't come back?"), a: t("Every loan has a due date. Shelf reminds the borrower before it's due, on the day, and afterwards if it's late, so you never have to send the awkward message. You can always see who has what.") },
@@ -47,7 +48,7 @@ const FAQ = [
 ];
 
 // Shown only where deposits are switched on (DEPOSITS_ENABLED).
-const DEPOSIT_FAQ = { q: t("Can I lend to people I don't know?"), a: t("Yes, to people in your lending groups and people who joined with your invite link. You can ask for a deposit when you approve the loan. They save a card, and nothing is charged unless the book never comes back. If that happens, we use the deposit to get you a replacement copy. Friends you know never pay a deposit.") };
+const DEPOSIT_FAQ = { q: t("Can I lend to people I don't know?"), a: t("Yes, to people in your lending groups and people who joined with your invite link. You can ask for a deposit when you approve the loan. They save a card, and nothing is charged unless the book never comes back. If that happens, we use the deposit to get you a replacement copy. Friends you know never pay a deposit.") + " " + t("You can also turn on lending to readers near you. With them a deposit is the usual way, and you can leave it out.") };
 
 // Only while Shelf is invite-only (INVITE_ONLY_SINCE).
 const INVITE_FAQ = { q: t("How do I join?"), a: t("Shelf is invite-only for now. A friend's invite link, or the link of a lending group, lets you in right away. Without one, text Dewey or sign up here, and you're on the waitlist.") };

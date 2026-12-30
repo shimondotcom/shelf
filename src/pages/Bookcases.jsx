@@ -1,20 +1,24 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Clock, ExternalLink, LocateFixed, MapPin, Navigation, Plus, Search, X } from "lucide-react";
+import { ChevronRight, Clock, ExternalLink, LocateFixed, MapPin, Navigation, Plus, Search, X } from "lucide-react";
 import { api } from "@/api/client";
 import BrowseHeader from "@/components/BrowseHeader";
 import PhoneHeader from "@/components/PhoneHeader";
 import BookcaseMap, { findPlace, hasMap } from "@/components/BookcaseMap";
 import { AddBookshelf, BookcaseTools, startAdding } from "@/components/BookcaseTools";
+import NeighborhoodShelf from "@/components/NeighborhoodShelf";
+import ShareNearby from "@/components/ShareNearby";
 import LandingHeader from "@/components/landing/LandingHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { bookcaseName, bookcasePlace, directionsUrl, searchBookcases, sortBookcases } from "@/lib/bookcases";
+import { circleLabel, circlePlace, circleTitle, knownShelves, loadCircles } from "@/lib/nearby";
+import { getFeed } from "@/lib/preload";
 import { useAuth } from "@/lib/AuthContext";
 import { useShowsSidebar } from "@/lib/navigation";
 import { isRemembered, useRemembered } from "@/lib/remembered";
 import { cn } from "@/lib/utils";
-import { lang, locale, rich, t } from "@/i18n";
+import { lang, locale, rich, t, tn } from "@/i18n";
 
 // More than this are drawn while scrolling.
 const STEP = 60;
@@ -76,8 +80,37 @@ function Row({ bookcase, open, onToggle, onChanged }) {
   );
 }
 
+// A neighborhood where people lend from home. It opens their shelves.
+function HomeRow({ circle, onOpen }) {
+  const [{ who }] = circle.shelves;
+  return (
+    <li className="border-b border-border">
+      <button type="button" onClick={(e) => onOpen(circle, { x: e.clientX, y: e.clientY })} className="w-full min-touch px-4 py-3 flex items-center gap-3 text-start hover:bg-card">
+        <span aria-hidden="true" className="relative shrink-0 w-11 h-11 rounded-full bg-[#2f8f5b]/20 border border-[#2f8f5b]/50 flex items-center justify-center text-xs font-semibold text-primary">
+          <bdi>{!circle.title && circle.shelves.length === 1 && who.length < 6 ? who : circle.shelves.length}</bdi>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium truncate" dir="auto">{circleTitle(circle)}</span>
+          <span className="block text-sm text-muted-foreground truncate">
+            {[circlePlace(circle), circleLabel(circle), tn(circle.books, "{count} book", "{count} books")].filter(Boolean).map((part, i) => <Fragment key={part}>{i > 0 && " · "}<bdi>{part}</bdi></Fragment>)}
+          </span>
+        </span>
+        <ChevronRight className="w-4 h-4 shrink-0 text-muted-foreground rtl:rotate-180" />
+      </button>
+    </li>
+  );
+}
+
+const FEW = 4; // neighborhoods shown before "Show all"
+const squeeze = (s) => String(s || "").toLowerCase();
+
+function Heading({ color, children }) {
+  return <h2 className="px-4 pt-4 pb-1.5 flex items-center gap-2 text-sm font-semibold font-inter tracking-normal"><span aria-hidden="true" className={cn("w-2.5 h-2.5 rounded-full", color)} />{children}</h2>;
+}
+
 // /bookcases: public street bookcases on a map, for anyone, anywhere. Signs at the bookcases
-// have this address printed on them, and stickers in books open /bookcases/<id>.
+// have this address printed on them, and stickers in books open /bookcases/<id>. Someone signed in also
+// sees where people lend from home, as circles around a neighborhood (functions/shared/nearby.ts).
 export default function Bookcases() {
   const { id } = useParams();
   // Signed in, it's the other side of Browse, with the app's menu around it.
@@ -110,6 +143,36 @@ export default function Bookcases() {
     }
   }, [setAll]);
   useEffect(() => { load(); }, [load]);
+
+  const [nearby, setNearby] = useRemembered("circles", { circles: [] });
+  const [opened, setOpened] = useState(null); // { circle, from }
+  const [allHomes, setAllHomes] = useState(false);
+  const [feed, setFeed] = useRemembered("feed", { books: [], friendCount: 0, groupCount: 0 });
+  const known = useMemo(() => (user && !query ? knownShelves(feed.books) : []), [user, feed, query]);
+  const went = useRef(false);
+  const busy = useRef(false);
+  busy.current = !!id || !!query || adding || !!me;
+  const loadHomes = useCallback(async () => {
+    try {
+      const now = await loadCircles();
+      setNearby(now);
+      // It opens around where they live, unless they're already looking at something.
+      if (now.at && !went.current && !busy.current) setGo({ ...now.at, zoom: 12.8 });
+      went.current = true;
+    } catch (e) { console.error("Failed to load the shelves nearby", e); }
+  }, [setNearby]);
+  useEffect(() => {
+    if (!user) return;
+    loadHomes();
+    getFeed().then(setFeed).catch((e) => console.error("Failed to load the books of people they know", e));
+  }, [user?.email, loadHomes, setFeed]);
+  const homes = useMemo(() => {
+    const words = squeeze(query).split(/\s+/).filter(Boolean);
+    const found = user ? nearby.circles.filter((c) => words.every((w) => squeeze(c.area).includes(w))) : [];
+    return me ? sortBookcases(found, me, lang) : found;
+  }, [user, nearby, query, me]);
+  const openHome = (circle, from) => { if (!adding) setOpened({ circle, from }); };
+  const at = opened ? homes.findIndex((c) => c.id === opened.circle.id) : -1;
 
   useEffect(() => {
     const before = document.title;
@@ -180,8 +243,6 @@ export default function Bookcases() {
   };
 
   // It opens around whoever has let the site use their location before, without asking anyone else.
-  const busy = useRef(false);
-  busy.current = !!id || !!query || adding || !!me;
   useEffect(() => {
     if (busy.current || params.get("add")) return;
     navigator.permissions?.query({ name: "geolocation" }).then(({ state: allowed }) => {
@@ -219,16 +280,22 @@ export default function Bookcases() {
       {inApp ? <PhoneHeader /> : <LandingHeader wide />}
       {inApp && (
         <BrowseHeader side="shelves" className="w-full max-w-[1400px] mx-auto px-4 lg:px-8 pt-3 md:pt-6 pb-3 md:pb-4"
-          title={<div className="hidden md:flex items-baseline gap-3"><h1 className="font-fraunces text-2xl font-medium">{t("Street bookcases")}</h1>{about}</div>} />
+          title={<div className="hidden md:flex items-baseline gap-3"><h1 className="font-fraunces text-2xl font-medium">{t("Shelves near you")}</h1><p className="text-sm text-muted-foreground">{t("Borrow from readers near you, or take a book from a street bookcase.")}</p></div>} />
       )}
       <div className={cn("flex-1 min-h-0 flex flex-col", inApp && "w-full max-w-[1400px] mx-auto md:px-4 lg:px-8 md:pb-6")}>
       <main className={cn("flex-1 min-h-0 flex flex-col border-t border-border", showMap && "md:flex-row-reverse", inApp && "md:border md:rounded-2xl md:overflow-hidden md:bg-card")}>
         {showMap && (
-          <BookcaseMap shown={shown} picked={picked} me={me} go={go} adding={adding} onPick={(next) => { if (!adding) pick(next); }} onView={setView} onFail={() => { setMapWorks(false); setView(null); }} className="h-[45%] shrink-0 md:h-auto md:shrink md:flex-1">
+          <BookcaseMap shown={shown} picked={picked} me={me} go={go} adding={adding} homes={homes} onHome={openHome} onPick={(next) => { if (!adding) pick(next); }} onView={setView} onFail={() => { setMapWorks(false); setView(null); }} className="h-[55%] shrink-0 md:h-auto md:shrink md:flex-1">
             {!adding && (
               <Button onClick={add} dir="auto" className="absolute top-2.5 left-2.5 gap-1.5 rounded-full shadow-md md:top-auto md:left-auto md:bottom-9 md:right-3 md:h-14 md:px-5 md:gap-2 md:text-base md:shadow-lg">
                 <Plus className="md:!w-6 md:!h-6" />{t("Add a bookshelf")}
               </Button>
+            )}
+            {user && !adding && (
+              <ul dir="auto" className="absolute bottom-9 left-2.5 rounded-xl bg-card/95 px-3 py-2 space-y-1 text-xs font-medium shadow-md md:bottom-auto md:top-3 md:left-3">
+                <li className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#2f8f5b]/40 border border-[#2f8f5b]" />{t("At home: ask to borrow")}</li>
+                <li className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#e3a33b]" />{t("On the street: free to take")}</li>
+              </ul>
             )}
           </BookcaseMap>
         )}
@@ -250,7 +317,22 @@ export default function Bookcases() {
             )}
             {state === "ready" && (
               <>
-                {!shown.length && (
+                {user && nearby.share !== undefined && !query && <ShareNearby share={nearby.share} onChanged={loadHomes} className="m-4 mb-0" />}
+                {known.length > 0 && (
+                  <>
+                    <Heading color="bg-primary">{t("From people you know")}</Heading>
+                    <ul>{known.map((c) => <HomeRow key={c.id} circle={c} onOpen={openHome} />)}</ul>
+                  </>
+                )}
+                {homes.length > 0 && (
+                  <>
+                    <Heading color="bg-[#2f8f5b]">{t("At people's homes near you")}</Heading>
+                    <ul>{(allHomes ? homes : homes.slice(0, FEW)).map((c) => <HomeRow key={c.id} circle={c} onOpen={openHome} />)}</ul>
+                    {homes.length > FEW && !allHomes && <button type="button" onClick={() => setAllHomes(true)} className="px-4 py-3 text-sm font-medium text-primary hover:underline">{t("Show all")}</button>}
+                  </>
+                )}
+                {shown.length > 0 && known.length + homes.length > 0 && <Heading color="bg-[#e3a33b]">{t("On the street")}</Heading>}
+                {!shown.length && !homes.length && (
                   <div className="py-10 px-4 text-center space-y-4">
                     <p className="text-muted-foreground">{t("No street bookcase found there.")}</p>
                     {showMap && unknown !== query && <Button variant="outline" className="gap-2 max-w-full" onClick={lookUp} disabled={lookingUp}><MapPin className="w-4 h-4 shrink-0" /><span className="truncate">{t("Show {place} on the map", { place: query.trim() })}</span></Button>}
@@ -276,6 +358,7 @@ export default function Bookcases() {
         </section>
       </main>
       </div>
+      {opened && <NeighborhoodShelf circle={opened.circle} from={opened.from} previous={homes[at - 1]} next={at < 0 ? null : homes[at + 1]} onGo={(circle) => setOpened({ circle })} onClose={() => setOpened(null)} />}
     </div>
   );
 }

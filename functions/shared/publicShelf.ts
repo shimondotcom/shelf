@@ -37,7 +37,10 @@ const REQUEST_FIELDS = [
   "id", "created_date", "updated_date", "book_id", "book_title", "library_id", "status", "requested_date", "due_date",
   "notes", "handover", "handover_checks",
 ];
+// Someone who only shares nearby is just initials until they say yes (nearby.ts), and the library
+// would lead to the name.
 export const ownRequest = (request) => ({
   ...Object.fromEntries(REQUEST_FIELDS.map((k) => [k, request[k] ?? null])),
+  ...(request.nearby && !["approved", "lent"].includes(request.status) && { library_id: null }),
   owner_name: publicName(request.owner_name, ""),
 });

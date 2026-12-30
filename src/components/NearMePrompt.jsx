@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { t, tServer } from "@/i18n";
 
 // Where they are, asked when they pick "Near me" on Browse or answer AreaHint.
-export default function NearMePrompt({ onSaved }) {
+export default function NearMePrompt({ onSaved, note }) {
   const [place, setPlace] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -36,7 +36,7 @@ export default function NearMePrompt({ onSaved }) {
         <Button type="submit" disabled={saving || !place.trim()}>{t("Save")}</Button>
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <p className="text-xs text-muted-foreground">{t("Friends see this area. People in your groups only see whether you're near them. No street needed.")}</p>
+      <p className="text-xs text-muted-foreground">{note || t("Friends see this area. People in your groups only see whether you're near them. No street needed.")}</p>
     </form>
   );
 }

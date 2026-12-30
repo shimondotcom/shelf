@@ -12,6 +12,7 @@ import PickupPlaceRow from "@/components/profile/PickupPlaceRow";
 import ProfileHeader from "@/components/profile/ProfileHeader";
 import { SettingRow, SettingsCard } from "@/components/profile/SettingRow";
 import WhatsAppRows from "@/components/profile/WhatsAppRows";
+import { ShareNearbyRow } from "@/components/ShareNearby";
 import ResponsiveSelect from "@/components/ResponsiveSelect";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -51,6 +52,7 @@ export default function Profile() {
             <WhatsAppRows />
             <PickupPlaceRow />
             <GroupSharingRow />
+            <ShareNearbyRow />
             <LanguageRow />
             <AssistantRows />
             <PlanRow />

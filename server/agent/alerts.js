@@ -384,9 +384,9 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
   const { action, requestId } = button;
   const request = await entities.LendingRequest.get(requestId).catch(() => null);
   if (!request) return [say(contact.lang, 'I can\'t find that request anymore.')];
-  // Someone who only came through their invite link: know.js asks about them first.
+  // Someone who only came through their invite link, or asked as a reader nearby: know.js asks about them first.
   if (action === 'approve' && request.status === 'pending' && depositsEnabled() && await runsShelf(entities, user, request.owner_email)
-    && ['unsure', 'unknown'].includes(await howKnown(entities, user.email, request.requester_email))) return null;
+    && ['unsure', 'unknown', ...(request.nearby ? ['stranger'] : [])].includes(await howKnown(entities, user.email, request.requester_email))) return null;
   let lent = false;
   try {
     // respondLendingRequest checks that this person owns the book.

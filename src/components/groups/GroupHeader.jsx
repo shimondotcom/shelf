@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Camera, ImageOff, Loader2, MoreHorizontal, UserPlus } from "lucide-react";
+import { Camera, ImageOff, Loader2, Lock, MoreHorizontal, UserPlus } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -51,11 +51,7 @@ export default function GroupHeader({ group, isAdmin, onChanged }) {
         <div className="min-w-0 flex-1">
           <h1 className="font-fraunces text-2xl sm:text-3xl font-medium break-words">{group.name}</h1>
           {group.description && <p className="text-muted-foreground text-sm max-w-2xl mt-1">{group.description}</p>}
-          {group.city && (
-            <p className="text-muted-foreground text-sm max-w-2xl mt-1">
-              {t("Anyone on Shelf can find this group around {city} and ask to join. An admin says yes or no to each person.", { city: group.city })}
-            </p>
-          )}
+          <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-primary"><Lock className="w-3.5 h-3.5 shrink-0" /> {t("Private: only for people who are invited")}</p>
         </div>
 
         {canInvite && (

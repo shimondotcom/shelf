@@ -61,6 +61,11 @@ async function saveArea(entities, user, library, where, lang = "en", now = Date.
   await entities.Library.update(library.id, { address: found.name, lat: found.lat, lng: found.lng });
   return { area: found.name };
 }
+function cityOf(area) {
+  const parts = String(area || "").split(", ");
+  const state = parts.length > 1 && /^[A-Z]{2,3}$/.test(parts.at(-1)) ? parts.pop() : "";
+  return [parts.at(-1), state].filter(Boolean).join(", ");
+}
 const placed = (lib) => typeof lib?.lat === "number" && typeof lib?.lng === "number" && !!lib.address;
 const ownPlace = (libraries) => libraries.filter(placed).sort((a, b) => (b.category === "home" ? 1 : 0) - (a.category === "home" ? 1 : 0) || String(a.created_date).localeCompare(String(b.created_date)))[0] || null;
 function km(a, b) {
@@ -103,7 +108,9 @@ async function apart(entities, email, other) {
 }
 export {
   FAR_KM,
+  NEAR_KM,
   apart,
+  cityOf,
   farLibraries,
   findArea,
   metersApart,

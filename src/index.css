@@ -169,3 +169,22 @@ body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type=
   38%, 82% { opacity: 1; transform: scale(1); }
   87%, 100% { opacity: 0; transform: scale(1); }
 }
+
+/* Shelves at people's homes on the map (BookcaseMap.jsx): a soft pulse, and a label that shrinks to a dot far out. */
+.home-pin {
+  position: relative; display: flex; flex-direction: column; align-items: center; min-width: 3.25rem;
+  padding: 0.35rem 0.7rem; border: 2px solid #fff; border-radius: 9999px; cursor: pointer;
+  background: #1f4c38; color: #fff; box-shadow: 0 3px 10px rgb(0 0 0 / 0.28); line-height: 1.15; white-space: nowrap;
+  transition: transform 0.18s ease;
+}
+.home-pin:hover, .home-pin:focus-visible { transform: scale(1.07); }
+.home-pin span { font-size: 0.8rem; font-weight: 600; }
+.home-pin span + span { font-size: 0.68rem; font-weight: 500; opacity: 0.85; }
+.home-pin::before {
+  content: ""; position: absolute; top: 50%; left: 50%; width: 3.5rem; height: 3.5rem; margin: -1.75rem; border-radius: 9999px; border: 2px solid #2f8f5b; pointer-events: none;
+  animation: home-pulse 3.2s ease-out infinite;
+}
+@keyframes home-pulse { from { transform: scale(1); opacity: 0.7; } 75%, to { transform: scale(2.6); opacity: 0; } }
+.home-pins-far .home-pin { min-width: 0; width: 1.1rem; height: 1.1rem; padding: 0; }
+.home-pins-far .home-pin span, .home-pins-far .home-pin::before { display: none; }
+@media (prefers-reduced-motion: reduce) { .home-pin::before { animation: none; opacity: 0; } .home-pin { transition: none; } }

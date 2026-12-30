@@ -1,11 +1,12 @@
 // "Do you know Sam?", asked when someone says yes to a borrow request from a person who became
 // their friend only by using their invite link (howKnown in functions/shared/deposits.ts). It's
 // asked once per person. After a no, they can ask for a deposit, as with someone who isn't a
-// friend. The borrower must never hear the answer, so it's recorded without the names.
+// friend. A reader nearby (functions/shared/nearby.ts) is asked for a deposit unless the lender says to lend
+// without one. The borrower must never hear the answer, so it's recorded without the names.
 //
 // deps (taskDeps.js):
 //   asker(user, id) -> { id, title, who, known } for a request still waiting for a yes, else null
-//   sayKnown(user, id, knows), doTask(user, 'approve', { book })
+//   askUsualDeposit(user, id) -> "$20", sayKnown(user, id, knows), doTask(user, 'approve', { book })
 import { templateReply } from '../shared/whatsappTemplates.js';
 import { say } from './lang.js';
 import { warm } from './cheer.js';
@@ -35,10 +36,12 @@ const out = (state, know, ...replies) => ({
 const ask = (lang, state, a) => out(state, { step: 'ask', id: a.id }, templateReply('know_them', lang, [say(lang, a.who), a.id]));
 const choices = (lang, state, a) => out(state, { step: 'choose', id: a.id }, templateReply('lend_unknown', lang, [say(lang, a.who), short(a.title), a.id]));
 
+const nearby = (lang, state, a) => out(state, { step: 'nearby', id: a.id }, templateReply('lend_nearby', lang, [say(lang, a.who), short(a.title), a.id]));
+
 // What to ask before this request gets a yes, or null when there's nothing to ask.
 export async function firstAsk(user, id, deps, state) {
   const a = deps.asker ? await deps.asker(user, id) : null;
-  return a?.known === 'unsure' ? ask(user.lang, state, a) : a?.known === 'unknown' ? choices(user.lang, state, a) : null;
+  return a?.known === 'unsure' ? ask(user.lang, state, a) : a?.known === 'unknown' ? choices(user.lang, state, a) : a?.known === 'nearby' ? nearby(user.lang, state, a) : null;
 }
 
 // A tap on one of the buttons.
@@ -50,6 +53,10 @@ export async function handleKnowButton(user, { act, id }, deps, state) {
     if (act === 'no') {
       await deps.sayKnown(user, id, false);
       return choices(lang, state, a);
+    }
+    if (act === 'deposit') {
+      const amount = await deps.askUsualDeposit(user, id);
+      return out(state, null, say(lang, "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.", { name: say(lang, a.who), title: short(a.title), amount }));
     }
     if (act === 'yes') await deps.sayKnown(user, id, true);
     if (act === 'approve') {
@@ -68,6 +75,7 @@ export async function handleKnowButton(user, { act, id }, deps, state) {
 // Their answer in words to what state.know asked -> { act }, or null when it's about something else.
 export function readKnow(said, know, now = Date.now()) {
   if (!know || now - know.at > 24 * HOUR) return null;
+  if (know.step === 'nearby') return ANYWAY.test(said) ? { act: 'anyway' } : YES.test(said) ? { act: 'deposit' } : null;
   if (know.step === 'choose') return ANYWAY.test(said) ? { act: 'anyway' } : null;
   return DONT.test(said) || NO.test(said) ? { act: 'no' } : KNOW.test(said) || YES.test(said) ? { act: 'yes' } : null;
 }

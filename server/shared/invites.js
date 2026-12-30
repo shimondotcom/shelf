@@ -1,4 +1,5 @@
 import { apart, farLibraries } from "./area.js";
+import { booksAround } from "./nearby.js";
 import { goalOf, isClosed, progress } from "./groupGoal.js";
 import { tellAdminsJoined } from "./groupJoins.js";
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.js";
@@ -350,6 +351,11 @@ async function availableBooks(entities, user, scope = {}, { genres = false } = {
     people += groups.length;
     for (const g of groups) {
       add(await groupSharedBooks({ asServiceRole: { entities } }, g.id), { source: "group", group_id: g.id, group_name: g.name });
+    }
+    if (!scope.group) {
+      const around = await booksAround(entities, user.email);
+      people += around.length;
+      for (const b of around) add([{ ...b, owner_name: b.ownerName }], { source: "nearby", near: true, ...b.deposit && { deposit: b.deposit } });
     }
     if (!found.size) closed = (await Promise.all(groups.map(async (g) => ({ name: g.name, ...await goalOf(entities, g.id) })))).filter((g) => g.goal);
   }

@@ -133,10 +133,9 @@ const INTENTS = {
   share_shelf: 'they want to have one shelf together with someone they live with, such as their wife, husband or partner: to share a library, join their shelves, or let that person manage their books (see person). Not this: showing friends their books, or sharing a link',
   stop_sharing: 'they no longer want to share one shelf with that person, or want to separate the shelves again',
   nearby: 'they ask which friends, people, shelves or books are near where they live, or who lives nearby, without naming a book. Not this: the book "closest" to a subject or to what they asked for, or "the closest available to me" when they were talking about a kind of book, which is "recommend"',
-  find_readers: 'they say they do not know anyone who uses Shelf or who lives where they are, have just moved, or ask Dewey to connect them with people, readers or Shelf users in their area whom they do not know yet, or for a group there. Not this: which of their friends are near, which is "nearby"',
-  find_groups: 'they ask which groups there are on Shelf to join, or look for a group or public groups they are not in. Not this: the groups they are in, or whether one is public, which is "question"',
-  show_group: 'they want a group they run to be public, or people to be able to find it and ask to join (then set group_name)',
-  hide_group: 'they want a group they run to be private or hidden again, so that only people with an invitation can join (then set group_name)',
+  find_readers: 'they say they do not know anyone who uses Shelf or who lives where they are, have just moved, or ask Dewey to connect them with people, readers or Shelf users in their area whom they do not know yet, or for a group they could join there, or ask which groups there are to join. Not this: which of their friends are near, which is "nearby"',
+  share_nearby: 'they want readers, neighbors or strangers near them, or anyone at all, to be able to see and borrow their books. Not this: sharing with friends or a group, or one shelf for two',
+  stop_nearby: 'they no longer want people nearby whom they do not know to see their books or to be on the map',
   rejoin: 'they left a group on Shelf by mistake or changed their mind, and want to be back in it, or to have their access to it restored',
   bookcases: 'they look for a street bookcase, public bookshelf or street library, where anyone can take or leave a book, near them or in some place (see place). Not this: the books of friends, which is "nearby"',
   set_area: 'they say which neighborhood, town or address they live in or keep their books at, say they moved, or ask what Dewey knows about where they are (see place)',
@@ -220,7 +219,7 @@ title and author: the book they mean, as they named it (fix obvious typos; give 
 person: the name of the other person, as they wrote it, else "". "She" or "my friend" isn't a name.
 place: for "set_area" and "bookcases" only, the street, neighborhood, town or address they gave, as they wrote it, else "".
 since and to: for "lent_before", "borrowed_before" and "new_people" only, the first and last day of the time they mean, as YYYY-MM-DD ("this year" starts on January 1 and ends today); "" where they set no limit, and for everything else.
-group_name: the name they gave the new group, or for "my_group", "invite", "show_group" and "hide_group" the group they mean, by the name they used for it earlier in the conversation if they now only say "it", else "". "My group" isn't a name.
+group_name: the name they gave the new group, or for "my_group" and "invite" the group they mean, by the name they used for it earlier in the conversation if they now only say "it", else "". "My group" isn't a name.
 until: the date a loan should last until, as YYYY-MM-DD, if they named a day or date, else "".
 time: the time of day they want to be reminded to read, as HH:MM on a 24-hour clock (a plain "8" is 20:00), else "".
 daily: true only if they want that reminder or check-in every day; asking to "check in with me" means every day.

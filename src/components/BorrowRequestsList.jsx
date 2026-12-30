@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Inbox, Loader2, Check, X, Mail, Phone, MessageCircle, BookCheck, ChevronDown, ShieldCheck } from "lucide-react";
@@ -29,7 +30,7 @@ export default function BorrowRequestsList({ user, onHandedOver }) {
   // Requests where they just said whether they know the person, so they can change it.
   const [answered, setAnswered] = useState({});
   const [askingId, setAskingId] = useState(null);
-  const [amount, setAmount] = useState("");
+  const [amounts, setAmounts] = useState({}); // by request id, once changed
   // Rows opened or closed by hand, by request id.
   const [toggled, setToggled] = useState({});
 
@@ -146,6 +147,9 @@ export default function BorrowRequestsList({ user, onHandedOver }) {
         const pending = r.status === "pending";
         const askKnow = pending && known === "unsure";
         const canAsk = pending && ["stranger", "unknown"].includes(known);
+        // A reader nearby whom they don't know: with a deposit, unless they take it off (functions/shared/nearby.ts).
+        const usual = canAsk && !!r.nearby;
+        const asking = usual || (canAsk && askingId === r.id);
         const open = toggled[r.id] ?? pending;
         const name = personName(r.requester_name, r.requester_email);
         return (
@@ -221,16 +225,38 @@ export default function BorrowRequestsList({ user, onHandedOver }) {
                 <button type="button" className="underline" onClick={() => setKnown(r, "unsure")}>{t("Change answer")}</button>
               </p>
             )}
+            {asking && (
+              <form
+                className="mt-3 rounded-xl border border-border p-3 space-y-2"
+                onSubmit={(e) => { e.preventDefault(); respond(r, "approve", { deposit: Number(amounts[r.id] ?? deposits.terms.suggested) }); }}
+              >
+                <p className="text-xs text-muted-foreground">
+                  {t("{name} saves a card before you hand the book over, and it's charged only if the book never comes back.", { name })}{deposits.terms.damage && <> {t("If it comes back badly damaged, you can ask the borrower to pay for another copy. Their card is charged for that only if they agree.")}</>}
+                </p>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm">{deposits.terms.symbol}</span>
+                  <Input
+                    type="number" required min={deposits.terms.min} max={deposits.terms.max} step="1"
+                    value={amounts[r.id] ?? deposits.terms.suggested} onChange={(e) => setAmounts((all) => ({ ...all, [r.id]: e.target.value }))}
+                    aria-label={t("Deposit amount")} className="h-9 w-24"
+                  />
+                  <Button size="sm" type="submit" disabled={actingId === r.id}>
+                    {actingId === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t("Approve with a deposit")}
+                  </Button>
+                </div>
+              </form>
+            )}
             <div className="flex flex-wrap gap-2 mt-3">
               {askKnow ? null : pending ? (
                 <Button
                   size="sm"
+                  variant={usual ? "outline" : "default"}
                   onClick={() => respond(r, "approve")}
                   disabled={actingId === r.id}
-                  className="gap-1 bg-primary text-primary-foreground hover:bg-primary/90 flex-1 sm:flex-none min-w-[130px]"
+                  className={cn("gap-1 sm:flex-none min-w-[130px]", usual ? "basis-full sm:basis-auto" : "flex-1")}
                 >
                   {actingId === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                  {t("Approve Request")}
+                  {usual ? t("Approve without a deposit") : t("Approve Request")}
                 </Button>
               ) : (
                 <Button
@@ -243,11 +269,11 @@ export default function BorrowRequestsList({ user, onHandedOver }) {
                   {t("Mark as Lent")}
                 </Button>
               )}
-              {canAsk && askingId !== r.id && (
+              {canAsk && !asking && (
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => { setAskingId(r.id); setAmount(String(deposits.terms.suggested)); }}
+                  onClick={() => setAskingId(r.id)}
                   disabled={actingId === r.id}
                   className="gap-1 flex-1 sm:flex-none"
                 >
@@ -284,27 +310,6 @@ export default function BorrowRequestsList({ user, onHandedOver }) {
                 <X className="w-3.5 h-3.5" /> {r.status === "approved" ? t("Cancel") : t("Decline")}
               </Button>
             </div>
-            {canAsk && askingId === r.id && (
-              <form
-                className="mt-3 rounded-xl border border-border p-3 space-y-2"
-                onSubmit={(e) => { e.preventDefault(); respond(r, "approve", { deposit: Number(amount) }); }}
-              >
-                <p className="text-xs text-muted-foreground">
-                  {t("{name} saves a card before you hand the book over, and it's charged only if the book never comes back.", { name })}{deposits.terms.damage && <> {t("If it comes back badly damaged, you can ask the borrower to pay for another copy. Their card is charged for that only if they agree.")}</>}
-                </p>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm">{deposits.terms.symbol}</span>
-                  <Input
-                    type="number" required min={deposits.terms.min} max={deposits.terms.max} step="1"
-                    value={amount} onChange={(e) => setAmount(e.target.value)}
-                    aria-label={t("Deposit amount")} className="h-9 w-24"
-                  />
-                  <Button size="sm" type="submit" disabled={actingId === r.id}>
-                    {actingId === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t("Approve with a deposit")}
-                  </Button>
-                </div>
-              </form>
-            )}
           </div>
         </div>
         );

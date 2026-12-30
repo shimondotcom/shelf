@@ -3,7 +3,7 @@
 import { admin, invokeFunction } from '../client.js';
 import { normEmail, publicEmail, publicName } from '../shared/groups.js';
 import { connectionsOf } from '../shared/invites.js';
-import { depositsEnabled, howKnown } from '../shared/deposits.js';
+import { CURRENCIES, currencyFor, depositsEnabled, howKnown, money } from '../shared/deposits.js';
 import { waiting } from '../shared/inviteOnly.js';
 import { zoneOf } from '../shared/nudges.js';
 import { openRequestsFor, partnerOf, readerOf, runsBook, shelfBooks } from '../shared/household.js';
@@ -184,7 +184,14 @@ export function taskDeps(db) {
     async asker(user, request_id) {
       const [r] = await db.LendingRequest.filter({ id: request_id, owner_email: await bothOf(user), status: 'pending' });
       if (!r) return null;
-      return { id: r.id, title: r.book_title || '', who: publicName(r.requester_name, 'A member'), known: depositsEnabled() ? await howKnown(db, user.email, r.requester_email) : 'friend' };
+      const known = depositsEnabled() ? await howKnown(db, user.email, r.requester_email) : 'friend';
+      return { id: r.id, title: r.book_title || '', who: publicName(r.requester_name, 'A member'), known: known === 'stranger' && r.nearby ? 'nearby' : known };
+    },
+    async askUsualDeposit(user, request_id) {
+      const currency = currencyFor(user);
+      const { suggested } = CURRENCIES[currency];
+      await invokeFunction('respondLendingRequest', { request_id, action: 'approve', deposit_amount: suggested / 100 }, { actorEmail: user.email });
+      return money(suggested, currency);
     },
     sayKnown: async (user, request_id, knows) => (await invokeFunction('respondLendingRequest', { request_id, action: 'know', knows }, { actorEmail: user.email })).data,
     arrange: async (user, request_id, action, text = '', remember = false, photo = null) => (await invokeFunction('arrangeHandover', { request_id, action, text, remember, photo }, { actorEmail: user.email })).data,

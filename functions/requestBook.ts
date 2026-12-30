@@ -8,6 +8,7 @@ import { textDewey } from "./shared/requestAnswers.ts";
 import { depositsEnabled, howKnown } from "./shared/deposits.ts";
 import { household, runsShelf, shelfNameOf } from "./shared/household.ts";
 import { ownRequest } from "./shared/publicShelf.ts";
+import { neighborName } from "./shared/nearby.ts";
 import { inHand } from "./shared/homeStickers.ts";
 import { SHARE_FIRST, mustShareFirst, saidNoBooks } from "./shared/shareFirst.ts";
 
@@ -132,6 +133,10 @@ Deno.serve(async (req) => {
     const shared = owners.length > 1;
     if (shared) ownerName = await shelfNameOf(api.asServiceRole.entities, ownerEmail) || ownerName;
 
+    // From a reader nearby: until the owner says yes, whoever asks knows only their initials.
+    const neighbor = group_id || sticker_code ? null : await neighborName(api.asServiceRole.entities, user, ownerEmail);
+    const shownOwner = neighbor || ownerName;
+
     const borrowerName = personName(borrower_name || user.full_name, borrower_email);
     const todayStr = new Date().toISOString().split('T')[0];
 
@@ -171,7 +176,8 @@ Deno.serve(async (req) => {
       requester_phone: user.phone_number || null,
       requester_phone_type: user.phone_type || null,
       owner_email: ownerEmail,
-      owner_name: ownerName,
+      owner_name: shownOwner,
+      ...(neighbor && { nearby: true }),
       status: 'pending',
       requested_date: todayStr,
       due_date: due_date || null,
@@ -225,7 +231,7 @@ Deno.serve(async (req) => {
         lang: await emailLang(api, borrower_email, user.email),
         to: borrower_email,
         borrowerName,
-        ownerName,
+        ownerName: shownOwner,
         bookTitle: book.title,
         bookAuthor: book.author,
         bookCover: book.cover_image,

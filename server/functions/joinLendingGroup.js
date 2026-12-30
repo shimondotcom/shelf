@@ -2,7 +2,7 @@
 import { createClientFromRequest } from "../client.js";
 import { goalOf } from "../shared/groupGoal.js";
 import { activeMembership, normEmail, upsertActiveMember } from "../shared/groups.js";
-import { askToJoin } from "../shared/findGroups.js";
+import { askToJoin } from "../shared/groupRequests.js";
 import { tellAdminsJoined } from "../shared/groupJoins.js";
 var stdin_default = (async (req) => {
   try {

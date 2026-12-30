@@ -1,7 +1,7 @@
 import { createClientFromRequest } from '../server/client.js';
 import { goalOf } from "./shared/groupGoal.ts";
 import { activeMembership, normEmail, upsertActiveMember } from "./shared/groups.ts";
-import { askToJoin } from "./shared/findGroups.ts";
+import { askToJoin } from "./shared/groupRequests.ts";
 import { tellAdminsJoined } from "./shared/groupJoins.ts";
 
 // Entry point for anyone arriving from a group link or an invitation email.

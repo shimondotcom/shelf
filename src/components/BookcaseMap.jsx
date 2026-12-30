@@ -2,18 +2,32 @@ import { useEffect, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
-import { lang, t } from "@/i18n";
+import { circleLabel, circleTitle } from "@/lib/nearby";
+import { lang, t, tn } from "@/i18n";
 
 const TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 export const hasMap = !!TOKEN;
 
-const GREEN = "#1f4c38";
 const MARIGOLD = "#e3a33b";
+const CLAY = "#b4502f";
+const HOME = "#2f8f5b";
 const light = (theme) => (theme === "dark" ? "night" : "day");
 const geojson = (rows) => ({
   type: "FeatureCollection",
   features: rows.map((r) => ({ type: "Feature", properties: { id: r.id }, geometry: { type: "Point", coordinates: [r.lng, r.lat] } })),
 });
+
+// Shelves at people's homes (functions/shared/nearby.ts): a real circle on the ground, so it covers the
+// neighborhood at any zoom.
+const ring = ({ lat, lng, radius }) => Array.from({ length: 65 }, (_, i) => {
+  const angle = (i / 64) * 2 * Math.PI;
+  return [lng + (radius * Math.sin(angle)) / (111320 * Math.cos((lat * Math.PI) / 180)), lat + (radius * Math.cos(angle)) / 110540];
+});
+const areas = (circles) => ({
+  type: "FeatureCollection",
+  features: circles.map((c) => ({ type: "Feature", properties: { id: c.id }, geometry: { type: "Polygon", coordinates: [ring(c)] } })),
+});
+const around = (c) => ring(c).map(([lng, lat]) => ({ lng, lat }));
 
 function boundsOf(places) {
   const lngs = places.map((p) => p.lng);
@@ -46,25 +60,28 @@ function addBooks(map) {
 
 // Without a slot they're above everything on the map, names included.
 function addLayers(map, rows) {
+  map.addSource("homes", { type: "geojson", data: areas([]) });
+  map.addLayer({ id: "homes", type: "fill", source: "homes", paint: { "fill-color": HOME, "fill-opacity": 0.2, "fill-emissive-strength": 1 } });
+  map.addLayer({ id: "home-edges", type: "line", source: "homes", paint: { "line-color": HOME, "line-opacity": 0.55, "line-width": 1.5, "line-emissive-strength": 1 } });
   map.addSource("bookcases", { type: "geojson", data: geojson(rows), cluster: true, clusterRadius: 44, clusterMaxZoom: 14 });
   // Emissive, or the pins go dark with the rest of the map at night.
   map.addLayer({
     id: "clusters", type: "circle", source: "bookcases", filter: ["has", "point_count"],
-    paint: { "circle-color": GREEN, "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 50, 26], "circle-stroke-width": 2, "circle-stroke-color": "#fff", "circle-emissive-strength": 1 },
+    paint: { "circle-color": MARIGOLD, "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 50, 26], "circle-stroke-width": 2, "circle-stroke-color": "#fff", "circle-emissive-strength": 1 },
   });
   map.addLayer({
     id: "counts", type: "symbol", source: "bookcases", filter: ["has", "point_count"],
     layout: { "text-field": ["get", "point_count_abbreviated"], "text-size": 13, "text-allow-overlap": true },
-    paint: { "text-color": "#fff", "text-emissive-strength": 1 },
+    paint: { "text-color": "#3a2606", "text-emissive-strength": 1 },
   });
   map.addLayer({
     id: "points", type: "circle", source: "bookcases", filter: ["!", ["has", "point_count"]],
-    paint: { "circle-color": GREEN, "circle-radius": 13, "circle-stroke-width": 2.5, "circle-stroke-color": "#fff", "circle-emissive-strength": 1 },
+    paint: { "circle-color": MARIGOLD, "circle-radius": 13, "circle-stroke-width": 2.5, "circle-stroke-color": "#fff", "circle-emissive-strength": 1 },
   });
   map.addSource("picked", { type: "geojson", data: geojson([]) });
   map.addLayer({
     id: "picked", type: "circle", source: "picked",
-    paint: { "circle-color": MARIGOLD, "circle-radius": 17, "circle-stroke-width": 3, "circle-stroke-color": "#fff", "circle-emissive-strength": 1 },
+    paint: { "circle-color": CLAY, "circle-radius": 17, "circle-stroke-width": 3, "circle-stroke-color": "#fff", "circle-emissive-strength": 1 },
   });
 }
 
@@ -72,6 +89,30 @@ function youElement() {
   const el = document.createElement("div");
   el.className = "h-4 w-4 rounded-full border-2 border-white bg-blue-600 shadow-md";
   el.title = t("You");
+  return el;
+}
+
+// The label in the middle of a circle: whose shelf or how many, and how many books. It's a button
+// rather than drawn by the map, so it's in the page's font and languages. Zoomed out it's only a dot.
+function homeElement(circle, onOpen) {
+  const el = document.createElement("div");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dir = "auto";
+  button.className = "home-pin";
+  const books = tn(circle.books, "{count} book", "{count} books");
+  button.setAttribute("aria-label", [circleTitle(circle), circleLabel(circle), books].join(", "));
+  for (const text of [circleLabel(circle), books]) {
+    const line = document.createElement("span");
+    line.textContent = text;
+    button.append(line);
+  }
+  button.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const { left, top, width, height } = button.getBoundingClientRect();
+    onOpen(circle, { x: left + width / 2, y: top + height / 2 });
+  });
+  el.append(button);
   return el;
 }
 
@@ -96,14 +137,15 @@ const FAR = 50000; // metres: nobody's bookcase nearby
 // Street bookcases on a Mapbox map. `shown` are those that fit the search, `picked` the open one,
 // `me` where the person is, when they said so. `onPick` gets the id of the one tapped. `go` is a
 // place to show, { lat, lng, zoom }. `adding` puts a pin in the middle, and `onView` hears what's
-// under it: { lat, lng, zoom }.
-export default function BookcaseMap({ shown, picked, me, go, adding, onPick, onView, onFail, className, children }) {
+// under it: { lat, lng, zoom }. `homes` are the circles of shelves at people's homes, for someone signed in;
+// `onHome` gets the one tapped and where in the window.
+export default function BookcaseMap({ shown, picked, me, go, adding, homes, onPick, onHome, onView, onFail, className, children }) {
   const box = useRef(null);
   const [map, setMap] = useState(null);
   const Marker = useRef(null);
   const { resolvedTheme } = useTheme();
   const latest = useRef({});
-  latest.current = { onPick, onView, onFail, theme: resolvedTheme };
+  latest.current = { homes, onPick, onHome, onView, onFail, theme: resolvedTheme };
 
   useEffect(() => {
     let current = true;
@@ -140,20 +182,26 @@ export default function BookcaseMap({ shown, picked, me, go, adding, onPick, onV
           created.on("click", (e) => {
             const [hit] = created.queryRenderedFeatures(
               [[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: ["points", "clusters"] });
-            if (!hit) return;
+            if (!hit) {
+              const [area] = created.queryRenderedFeatures(e.point, { layers: ["homes"] });
+              const home = area && latest.current.homes.find((c) => c.id === area.properties.id);
+              if (home) latest.current.onHome(home, { x: e.originalEvent.clientX, y: e.originalEvent.clientY });
+              return;
+            }
             const center = hit.geometry.coordinates;
             if (hit.properties.id) { latest.current.onPick(hit.properties.id); return; }
             created.getSource("bookcases").getClusterExpansionZoom(hit.properties.cluster_id, (err, zoom) => {
               if (!err) created.easeTo({ center, zoom: zoom + 0.3 });
             });
           });
-          for (const layer of ["points", "clusters"]) {
+          for (const layer of ["points", "clusters", "homes"]) {
             created.on("mouseenter", layer, () => { created.getCanvas().style.cursor = "pointer"; });
             created.on("mouseleave", layer, () => { created.getCanvas().style.cursor = ""; });
           }
           const view = () => {
             const { lat, lng } = created.getCenter();
             latest.current.onView({ lat, lng, zoom: created.getZoom() });
+            box.current?.classList.toggle("home-pins-far", created.getZoom() < 10.5);
           };
           created.on("moveend", view);
           view();
@@ -178,10 +226,17 @@ export default function BookcaseMap({ shown, picked, me, go, adding, onPick, onV
     if (!map) return;
     map.getSource("bookcases").setData(geojson(shown));
     if (go && go !== went.current) map.easeTo({ center: [go.lng, go.lat], zoom: go.zoom });
-    else if (opened.current && shown.length && !me && !adding) map.fitBounds(boundsOf(shown), { padding: 50, maxZoom: 15 });
+    else if (opened.current && !me && !adding && (shown.length || homes.length)) map.fitBounds(boundsOf(shown.length ? shown : homes.flatMap(around)), { padding: 50, maxZoom: 15 });
     went.current = go;
     opened.current = true;
   }, [map, shown, go]);
+
+  useEffect(() => {
+    if (!map) return;
+    map.getSource("homes").setData(areas(homes));
+    const pins = homes.map((c) => new Marker.current({ element: homeElement(c, (...tapped) => latest.current.onHome(...tapped)) }).setLngLat([c.lng, c.lat]).addTo(map));
+    return () => pins.forEach((pin) => pin.remove());
+  }, [map, homes]);
 
   useEffect(() => {
     if (!map) return;
@@ -204,7 +259,7 @@ export default function BookcaseMap({ shown, picked, me, go, adding, onPick, onV
   }, [map, resolvedTheme]);
 
   return (
-    <div role="region" aria-label={t("Map of street bookcases")} dir="ltr" className={cn("relative overflow-hidden bg-accent", className)}>
+    <div role="region" aria-label={homes.length ? t("Map of shelves") : t("Map of street bookcases")} dir="ltr" className={cn("relative overflow-hidden bg-accent", className)}>
       <div ref={box} className="h-full w-full" />
       {adding && <MapPin aria-hidden="true" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full w-11 h-11 fill-marigold text-white drop-shadow-lg pointer-events-none" strokeWidth={1.5} />}
       {children}

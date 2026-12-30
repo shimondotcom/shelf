@@ -5,7 +5,7 @@ import { invokeFunction } from '../client.js';
 import { normEmail } from '../shared/groups.js';
 import * as invites from '../shared/invites.js';
 import { ownPlace } from '../shared/area.js';
-import { askToJoin, cityOf, groupsToFind, setFindable } from '../shared/findGroups.js';
+import { nearbyState, shareNearby } from '../shared/nearby.js';
 import { goalOf } from '../shared/groupGoal.js';
 import { stillWaiting } from '../shared/inviteOnly.js';
 import { bookPageLink } from '../shared/bookPage.js';
@@ -56,29 +56,8 @@ export function inviteDeps(db) {
 
     myPlace,
 
-    groupsToFind: (user) => groupsToFind(db, user),
-    async askToJoin(user, id, words) {
-      const group = await db.LendingGroup.get(id).catch(() => null);
-      return group ? askToJoin({ asServiceRole: { entities: db } }, user, group, words, { found: true }) : { status: 'closed' };
-    },
-
-    // The group they name, or the newest one they run. near: the city they live in.
-    async myGroup(user, name) {
-      const all = await memberships(user);
-      const hits = name ? pick(all, name) : all.filter((m) => m.role === 'admin').sort((a, b) => String(b.joined_at).localeCompare(String(a.joined_at)));
-      if (!hits.length || (name && hits.length > 1)) return null;
-      const [m] = hits;
-      const [group, place] = await Promise.all([db.LendingGroup.get(m.group_id), myPlace(user)]);
-      return { id: group.id, name: group.name, admin: m.role === 'admin', city: group.city?.name || '', near: cityOf(place?.address) };
-    },
-
-    // The conversation has checked that they're an admin; here it's checked again.
-    async setFindable(user, id, on) {
-      if (!(await memberships(user)).some((m) => m.group_id === id && m.role === 'admin')) return { error: 'not_admin' };
-      const place = on ? cityOf((await myPlace(user))?.address) : null;
-      if (on && !place) return { error: 'not_found' };
-      return setFindable(db, await db.LendingGroup.get(id), place, user.lang);
-    },
+    nearbyState: (user) => nearbyState(db, user),
+    shareNearby: (user, on) => shareNearby(db, user, on),
 
     async startGroup(user, name) {
       try {

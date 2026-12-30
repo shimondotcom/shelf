@@ -2,10 +2,11 @@ import { createClientFromRequest } from '../server/client.js';
 import { normEmail, groupSharedBooks, publicName } from "./shared/groups.ts";
 import { publicBook, publicLibrary } from "./shared/publicShelf.ts";
 import { placesFor } from "./shared/area.ts";
+import { booksAround } from "./shared/nearby.ts";
 import { allPartners, shelfName, withPartners } from "./shared/household.ts";
 
-// Everything the signed-in member can borrow: books on friends' shelves plus
-// books their lending groups share. Each book says where it comes from, so a
+// Everything the signed-in member can borrow: books on friends' shelves, books their lending
+// groups share, and those of readers nearby who chose to share (shared/nearby.ts). Each book says where it comes from, so a
 // group book never looks like it needs a friendship first.
 Deno.serve(async (req) => {
   try {
@@ -51,11 +52,12 @@ Deno.serve(async (req) => {
     friendLibs.forEach((l) => { ownerByLibrary[l.id] = shelfName(partners, (e) => names.get(e), l.owner_email) || l.owner_name; });
 
     // No limit: Browse searches this list, so a missing book can't be found.
-    const [friendBooks, groupBookLists] = await Promise.all([
+    const [friendBooks, groupBookLists, around] = await Promise.all([
       friendLibs.length > 0
         ? api.asServiceRole.entities.Book.filter({ library_id: { $in: friendLibs.map(l => l.id) } })
         : [],
       Promise.all(memberships.map((m) => groupSharedBooks(api, m.group_id))),
+      booksAround(api.asServiceRole.entities, userEmail, allLibs),
     ]);
 
     const books = [];
@@ -92,12 +94,19 @@ Deno.serve(async (req) => {
       });
     });
 
+    around.forEach(({ owner_email: _owner, ...b }) => {
+      if (seen.has(b.id)) return;
+      seen.add(b.id);
+      books.push({ ...b, near_rank: 1000 }); // no finer than "near you"
+    });
+
     return Response.json({
       libraries: friendLibs.map(publicLibrary),
       books,
       area,
       friendCount: myConnections.length,
       groupCount: memberships.length,
+      shareNearby: user.share_nearby ?? null,
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

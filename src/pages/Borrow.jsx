@@ -18,6 +18,7 @@ import ShelfVideo, { CARD } from "@/components/landing/ShelfVideo";
 import WantStar from "@/components/WantStar";
 import { countVideo } from "@/lib/countVideo";
 import { askToBorrow, DEWEY_CHAT, listBooks } from "@/lib/dewey";
+import { shelfOf } from "@/lib/nearby";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/ui/use-toast";
 import { lang, t, tn } from "@/i18n";
@@ -36,7 +37,7 @@ function deviceSecret() {
 const chatUrl = (text) => `${DEWEY_CHAT}?text=${encodeURIComponent(text)}`;
 
 // People who gave no name.
-const UNNAMED = ["A member", "Friend from WhatsApp"];
+const UNNAMED = ["A member", "Friend from WhatsApp", "A reader near you"];
 // "Dana", or both names of two people who share a shelf.
 const shortName = (name) => (name.includes(" & ") ? name : name.split(/\s+/)[0]);
 
@@ -218,7 +219,7 @@ export default function Borrow() {
                     <Cover book={book} />
                     <p className="text-sm font-medium leading-tight line-clamp-2 mt-2"><bdi>{book.title}</bdi></p>
                     {book.author && <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5"><bdi>{book.author}</bdi></p>}
-                    {book.owner !== page.name && <p className="text-xs text-muted-foreground truncate mt-0.5">{t("{ownerName}'s shelf", { ownerName: t(book.owner) })}</p>}
+                    {book.owner !== page.name && <p className="text-xs text-muted-foreground truncate mt-0.5">{shelfOf({ ownerName: t(book.owner) })}</p>}
                     <span className="mt-auto pt-2">
                       <span className="flex items-center justify-center h-8 rounded-md bg-primary text-primary-foreground text-xs font-medium group-hover:bg-primary/90">{t("Ask to borrow")}</span>
                     </span>

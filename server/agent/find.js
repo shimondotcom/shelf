@@ -60,10 +60,19 @@ export function askedFor(text) {
 // "Dana (Baka)", or "Yossi (Book club, near you)": friends see the area, people in a group only
 // whether it's near.
 function who(o, lang) {
-  const about = o.source === 'group' ? [o.group_name, o.near && say(lang, 'near you')] : [o.area];
+  const about = o.source === 'group' ? [o.group_name, o.near && say(lang, 'near you')] : o.source === 'nearby' ? [say(lang, 'near you')] : [o.area];
+  if (o.owner === 'A reader near you') return say(lang, o.owner);
   const said = about.filter(Boolean).join(', ');
   return said ? `${o.owner} (${said})` : o.owner;
 }
+
+// From a reader nearby: they hear about the deposit before they ask (functions/shared/nearby.ts).
+export const depositLine = (lang, options) => {
+  const amount = options.find((o) => o.deposit)?.deposit;
+  return amount ? say(lang, "Someone who doesn't know you will usually ask for a deposit, about {amount}. You save a card, and it's charged only if the book never comes back.", { amount }) : '';
+};
+
+const under = (line) => (line ? `\n\n${line}` : '');
 
 const plain = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const holder = (o) => [o.owner, o.group_id || o.group_name, o.area].join('|');
@@ -88,12 +97,12 @@ async function guess(user, words, query, deps, state) {
   if (free.length > 1) {
     return { kind: 'find_free', state: offer('borrow', free), replies: [[say(lang, '📚 Could it be one of these?'),
       ...free.map((o, i) => `${i + 1}. ${o.name}${o.author ? ` ${say(lang, 'by')} ${o.author}` : ''} (${who(o, lang)})`),
-      say(lang, "Reply with a number and I'll ask to borrow it.")].join('\n')] };
+      say(lang, "Reply with a number and I'll ask to borrow it.")].join('\n') + under(depositLine(lang, free))] };
   }
   const o = free[0] || (deps.watchBook && found[0]);
   if (!o) return null;
   return free.length
-    ? { kind: 'find_free', state: offer('borrow', [o]), replies: [say(lang, '📚 I think you mean {name}. {who} has it. Want me to ask to borrow it?', { name: o.name, who: who(o, lang) })] }
+    ? { kind: 'find_free', state: offer('borrow', [o]), replies: [say(lang, '📚 I think you mean {name}. {who} has it. Want me to ask to borrow it?', { name: o.name, who: who(o, lang) }) + under(depositLine(lang, [o]))] }
     : { kind: 'find_lent', state: offer('watch', [o]), replies: [say(lang, "📚 I think you mean {name}. {who} has it, but it's lent out right now. Want me to tell you when it's back?", { name: o.name, who: who(o, lang) })] };
 }
 
@@ -125,7 +134,7 @@ export async function handleFind(user, query, deps, state, words = '') {
     return {
       kind: 'find_free',
       state: { ...state, offer: { kind: 'borrow', options: [o] } },
-      replies: [say(lang, '📚 {who} has {name}. Want me to ask to borrow it?', { who: who(o, lang), name })],
+      replies: [say(lang, '📚 {who} has {name}. Want me to ask to borrow it?', { who: who(o, lang), name }) + under(depositLine(lang, [o]))],
     };
   }
   if (free.length > 1) {
@@ -136,9 +145,9 @@ export async function handleFind(user, query, deps, state, words = '') {
     return {
       kind: 'find_free',
       state: { ...state, offer: { kind: 'borrow', options: shown } },
-      replies: [[sayN(lang, people, '📚 {count} person you know has {name}:', '📚 {count} people you know have {name}:', { name }),
+      replies: [[free.some((o) => o.source === 'nearby') ? say(lang, '📚 These people have {name}:', { name }) : sayN(lang, people, '📚 {count} person you know has {name}:', '📚 {count} people you know have {name}:', { name }),
         ...shown.map((o, i) => `${i + 1}. ${which(o)}`),
-        say(lang, "Reply with a number and I'll ask to borrow it.")].join('\n')],
+        say(lang, "Reply with a number and I'll ask to borrow it.")].join('\n') + under(depositLine(lang, shown))],
     };
   }
   if (out.length) {
@@ -197,7 +206,7 @@ export async function handleOffer(user, answer, deps, state) {
       return { kind: 'watch', state: next, replies: [say(lang, "✓ I'll tell you when {title} is back.", { title: o.title.split(':')[0] })] };
     }
     await deps.requestBorrow(user, o);
-    return { asked: true, from_group: o.source === 'group', kind: 'borrow_request', state: next, replies: [warm(lang, say(lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: o.owner, title: o.title.split(':')[0] }), 'asked')] };
+    return { asked: true, from_group: o.source === 'group', kind: 'borrow_request', state: next, replies: [warm(lang, say(lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: say(lang, o.owner), title: o.title.split(':')[0] }), 'asked')] };
   } catch (e) {
     // Their second book from people who aren't friends, with none of their own on Shelf (shareFirst.js).
     if (mustShare(e)) return { kind: 'share_first', photo_tip: true, state: holdRequest(next, o, (deps.now?.() || new Date()).getTime()), replies: [yourTurn(lang, o)] };

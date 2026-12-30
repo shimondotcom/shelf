@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { X, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { shelfOf } from "@/lib/nearby";
 import { locale, t } from "@/i18n";
 
 const statusLabel = { available: t("Available"), checked_out: t("Borrowed"), personal: t("Personal") };
@@ -57,7 +58,7 @@ export default function BookDetailModal({ book, star, onBorrow, onJoinWaitlist, 
             <div className="flex-1 min-w-0">
               <h3 className="font-playfair text-xl font-medium leading-tight"><bdi>{book.title}</bdi></h3>
               {book.author && <p className="text-sm text-muted-foreground mt-1"><bdi>{book.author}</bdi></p>}
-              {book.ownerName && <p className="text-xs text-muted-foreground mt-2">{t("{ownerName}'s shelf", { ownerName: book.ownerName })}</p>}
+              {book.ownerName && <p className="text-xs text-muted-foreground mt-2">{shelfOf(book)}</p>}
               <span className={`inline-block mt-3 text-xs font-medium px-2.5 py-1 rounded-full border ${statusStyle[book.status] || "bg-muted border-border text-muted-foreground"}`}>
                 {statusLabel[book.status] || book.status}
               </span>

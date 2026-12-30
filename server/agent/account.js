@@ -142,6 +142,7 @@ export async function handleAccount(user, topic, deps, state) {
       say(lang, 'Borrow requests and due dates: {value}', { value: say(lang, CHANNEL[s.channel]) }),
       say(lang, 'Language of the website and emails: {value}', { value: s.language || none }),
       say(lang, 'Sharing your books with your groups: {value}', { value: on(s.sharing) }),
+      say(lang, 'Sharing your books with readers near you: {value}', { value: on(s.nearby) }),
       s.partner ? say(lang, 'You share one shelf with {name}.', { name: s.partner }) : '',
       say(lang, 'Reading reminders: {value}', { value: on(s.reminders) }),
       say(lang, 'Weekly reading summary: {value}', { value: on(s.summary) }),

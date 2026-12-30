@@ -1,0 +1,291 @@
+// Sharing with readers nearby (functions/shared/nearby.ts), on the website and through Dewey
+// (server/agent/strangers.js, know.js), on an in-memory database.
+import { beforeEach, test } from 'node:test';
+import assert from 'node:assert/strict';
+
+process.env.SUPABASE_URL = 'https://example.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
+process.env.SUPABASE_ANON_KEY ||= 'test';
+process.env.RESEND_API_KEY = 'test';
+process.env.GOOGLE_MAPS_API_KEY = 'test';
+Object.assign(process.env, { DEPOSITS_ENABLED: 'true', STRIPE_SECRET_KEY: 'sk_test',  TWILIO_ACCOUNT_SID: 'AC', TWILIO_AUTH_TOKEN: 't' });
+
+const tables = {};
+const emails = [];
+const sent = [];
+let ids = 0;
+const matches = (row, params) => [...params].every(([k, v]) => {
+  if (['select', 'order', 'limit', 'offset', 'columns', 'on_conflict'].includes(k)) return true;
+  const name = k.replace(/^extra->>?/, '');
+  if (k.startsWith('extra->>') && /^is\.(true|false)$/.test(v)) throw new Error('the database refuses this: extra is text');
+  const have = row[name] ?? row.extra?.[name] ?? null;
+  if (v === 'not.is.null') return have !== null;
+  if (v === 'is.null') return have === null;
+  if (v.startsWith('eq.')) return String(have ?? '') === v.slice(3);
+  if (v.startsWith('in.')) return v.slice(4, -1).split(',').map((x) => x.replace(/^"|"$/g, '')).includes(String(have));
+  return true;
+});
+globalThis.fetch = async (input, init = {}) => {
+  const url = new URL(String(input?.url || input));
+  const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json' } });
+  if (url.host === 'api.resend.com') { emails.push(JSON.parse(init.body)); return json({ id: 'e' }); }
+  if (url.host === 'maps.googleapis.com') {
+    const place = (name, lat, lng) => ({ types: ['locality'], address_components: [{ long_name: name, short_name: name, types: ['locality'] }], geometry: { location: { lat, lng } } });
+    const r = /jerusalem/i.test(url.searchParams.get('address')) ? place('Jerusalem', 31.77, 35.21) : null;
+    return json({ status: r ? 'OK' : 'ZERO_RESULTS', results: r ? [r] : [] });
+  }
+  if (url.host.includes('twilio')) {
+    if (url.host.startsWith('content')) return json(init.method === 'POST' ? { sid: JSON.parse(init.body).friendly_name } : { contents: [] });
+    sent.push(Object.fromEntries(new URLSearchParams(String(init.body))));
+    return json({ sid: `SM${sent.length}` });
+  }
+  const body = init.body ? JSON.parse(init.body) : null;
+  const rows = (tables[url.pathname.split('/').pop()] ||= []);
+  const one = String(new Headers(init.headers).get('accept')).includes('vnd.pgrst.object');
+  const reply = (list) => (one ? (list[0] ? json(list[0]) : json({ code: 'PGRST116', message: 'none' }, 406)) : json(list));
+  const hits = rows.filter((r) => matches(r, url.searchParams));
+  if (init.method === 'POST') { const made = [body].flat().map((r) => ({ id: `n${ids++}`, created_date: new Date().toISOString(), ...r })); rows.push(...made); return reply(made); }
+  if (init.method === 'PATCH') { hits.forEach((r) => Object.assign(r, body, { extra: { ...r.extra, ...body.extra } })); return reply(hits); }
+  return reply(hits);
+};
+
+const { admin, invokeFunction, setRegistry } = await import('../server/client.js');
+const { createEntities } = await import('../lib/entities.js');
+const { handlers } = await import('../server/registry.js');
+const { handleAlertReply } = await import('../server/agent/alerts.js');
+const { inviteNudge, readCommand } = await import('../server/agent/invite.js');
+const { KNOWS_NOBODY, nearNudge } = await import('../server/agent/strangers.js');
+const { inviteDeps } = await import('../server/agent/inviteDeps.js');
+const { handleMessage } = await import('../server/agent/conversation.js');
+const { cityOf } = await import('../server/shared/area.js');
+const { cleanWords } = await import('../server/shared/groupRequests.js');
+const { initials } = await import('../server/shared/nearby.js');
+const { taskDeps } = await import('../server/agent/taskDeps.js');
+setRegistry(handlers);
+const db = createEntities(admin);
+
+const [SAM, NEW, ARI, LEA] = ['sam', 'new', 'ari', 'lea'].map((n) => `${n}@x.com`);
+const as = async (actorEmail, name, body = {}) => (await invokeFunction(name, body, { actorEmail })).data;
+const near = (who, action, body = {}) => as(who, 'nearbyShelves', { action, ...body });
+const BAKA = { address: 'Baka, Jerusalem', lat: 31.75, lng: 35.22 };
+const user = (id) => tables.users.find((u) => u.id === id);
+
+beforeEach(() => {
+  emails.length = sent.length = 0;
+  for (const k of Object.keys(tables)) delete tables[k];
+  const at = '2026-01-01T10:00:00.000Z';
+  Object.assign(tables, {
+    users: [
+      { id: 'sam', email: SAM, full_name: 'Sam Levi', phone_number: '+972540000001', extra: { share_nearby: true } }, { id: 'lea', email: LEA, full_name: 'Lea Bar', extra: { share_nearby: true } },
+      { id: 'new', email: NEW, full_name: 'Dana', extra: {} }, { id: 'ari', email: ARI, full_name: 'Ari Katz', extra: {} },
+    ],
+    libraries: [
+      { id: 'l1', owner_email: SAM, owner_name: 'Sam Levi', owner_username: 'samlevi', ...BAKA }, { id: 'l2', owner_email: LEA, owner_name: 'Lea Bar', ...BAKA },
+      { id: 'l3', owner_email: NEW, address: 'Jerusalem', lat: 31.77, lng: 35.21 }, { id: 'l4', owner_email: ARI, address: 'Katzrin', lat: 32.99, lng: 35.69 },
+    ],
+    books: [
+      { id: 'b1', title: 'Dune', status: 'available', library_id: 'l1', owner_email: SAM, owner_name: 'Sam Levi', created_date: at }, { id: 'b2', title: 'Hidden', status: 'personal', library_id: 'l1', owner_email: SAM, extra: { only_me: true }, created_date: at },
+      { id: 'b3', title: 'Emma', status: 'available', library_id: 'l2', owner_email: LEA, created_date: at }, { id: 'b4', title: 'Kim', status: 'available', library_id: 'l2', owner_email: LEA, created_date: at },
+      { id: 'b5', title: 'Ulysses', status: 'available', library_id: 'l4', owner_email: ARI, created_date: at },
+    ],
+    connections: [], group_memberships: [], shelf_partners: [], lending_requests: [], lending_history: [], known_people: [], deposits: [],
+    notifications: [], notification_queue: [], whatsapp_links: [], whatsapp_contacts: [], whatsapp_alerts: [], email_templates: [],
+  });
+});
+
+test('initials, in any alphabet, and none when there is no real name', () => {
+  assert.deepEqual(['Sam Levi', 'dana', 'שירה כהן', 'Ana María de la Cruz', 'sam@x.com', 'A member', ''].map(initials), ['S.L.', 'D.', 'ש.כ.', 'A.C.', '', '', '']);
+});
+
+test('one circle around the neighborhood, with initials and a count, and only for who shares', async () => {
+  const { circles, share, area } = await near(NEW, 'map');
+  assert.deepEqual(circles, [{ id: '31.75,35.22', area: 'Baka, Jerusalem', lat: 31.75, lng: 35.22, radius: 700, shelves: [{ who: 'L.B.', books: 2 }, { who: 'S.L.', books: 1 }], books: 3, mine: false }]);
+  assert.deepEqual([share, area], [null, 'Jerusalem']);
+  assert.equal((await near(SAM, 'map')).circles[0].mine, true);
+});
+
+test('a lone shelf in a town: a wider circle and no initials', async () => {
+  user('ari').extra.share_nearby = true;
+  const c = (await near(NEW, 'map')).circles.find((x) => x.area === 'Katzrin');
+  assert.deepEqual([c.radius, c.shelves], [5000, [{ who: 'A reader near you', books: 1 }]]);
+});
+
+test('a circle opens into its books, with nothing that leads to whose they are', async () => {
+  const { books } = await near(NEW, 'books', { id: '31.75,35.22' });
+  assert.deepEqual(books.map((b) => [b.title, b.ownerName, b.shelf, b.library_id]), [['Emma', 'L.B.', 0, null], ['Kim', 'L.B.', 0, null], ['Dune', 'S.L.', 1, null]]);
+  assert.ok(books.every((b) => b.deposit));
+  assert.doesNotMatch(JSON.stringify(books), /Sam|Lea|@x\.com|samlevi|Hidden|\+972/);
+  assert.deepEqual((await near(SAM, 'books', { id: '31.75,35.22' })).books.map((b) => b.title).sort(), ['Emma', 'Kim']); // not their own
+  assert.deepEqual((await near(NEW, 'books', { id: '32.99,35.69' })).books, []); // Ari doesn't share
+});
+
+test('Browse has the books around them, not those far away', async () => {
+  const titles = async (who) => (await as(who, 'getFriendBooks')).books.map((b) => b.title).sort();
+  assert.deepEqual(await titles(NEW), ['Dune', 'Emma', 'Kim']);
+  assert.deepEqual(await titles(ARI), []);
+  user('sam').extra.share_nearby = false;
+  assert.deepEqual(await titles(NEW), ['Emma', 'Kim']);
+});
+
+test('sharing waits until they say where they are, and only a clear yes or no counts', async () => {
+  await assert.rejects(near(NEW, 'share', { on: 'yes' }), { status: 400 });
+  assert.deepEqual(await near(NEW, 'share', { on: true }), { share: true, area: 'Jerusalem' });
+  assert.equal(user('new').extra.share_nearby, true);
+  await near(NEW, 'share', { on: false });
+  assert.equal(user('new').extra.share_nearby, false);
+  tables.libraries = tables.libraries.filter((l) => l.owner_email !== NEW);
+  assert.deepEqual(await near(NEW, 'share', { on: true }), { needs_area: true });
+  assert.equal(user('new').extra.share_nearby, false);
+  assert.equal(emails.length + sent.length + tables.notifications.length, 0);
+});
+
+test('whoever asks sees initials until there is a yes, then the name', async () => {
+  const { request } = await as(NEW, 'requestBook', { book_id: 'b1', borrower_name: 'Dana' });
+  assert.equal(request.owner_name, 'S.L.');
+  assert.doesNotMatch(JSON.stringify([request, (await as(NEW, 'getMyRequests')).requests, emails.filter((e) => [e.to].flat().includes(NEW))]), /Sam|sam@x/);
+  const [r] = tables.lending_requests;
+  await as(SAM, 'respondLendingRequest', { request_id: r.id, action: 'approve' });
+  assert.equal((await as(NEW, 'getMyRequests')).requests[0].owner_name, 'Sam Levi');
+});
+
+test('someone they know is asked by name, and a book nobody shares nearby cannot be asked for', async () => {
+  tables.connections.push({ id: 'c', requester_email: SAM, requester_name: 'Sam Levi', recipient_email: NEW, recipient_name: 'Dana', status: 'accepted' });
+  assert.equal((await as(NEW, 'requestBook', { book_id: 'b1', borrower_name: 'Dana' })).request.owner_name, 'Sam Levi');
+  assert.ok(!tables.lending_requests[0].nearby && !tables.lending_requests[0].extra?.nearby);
+});
+
+const tap = (payload) => handleAlertReply({ user: user('sam'), contact: { lang: 'en' }, payload }, { entities: db });
+function chat(id, intent = 'other', extra = {}) {
+  let state = { lang: 'en', updated_at: new Date().toISOString() };
+  const deps = {
+    ...inviteDeps(db), street: { all: async () => [] }, classify: async () => ({ intent, title: '', place: '', group_name: '' }),
+    signInLink: async (_u, next) => `https://shelf.is/in?next=${next}`,
+    loadState: async () => state, saveState: async (_u, s) => { state = s; }, ...extra,
+  };
+  const say = async (text, payload) => (await handleMessage({ user: user(id), text, payload }, deps)).replies.map((r) => (typeof r === 'string' ? r : JSON.stringify(r))).join('\n');
+  return { deps, state: () => state, say };
+}
+
+test('a yes on WhatsApp to a reader nearby asks about the deposit first, and it can be left out', async () => {
+  await as(NEW, 'requestBook', { book_id: 'b1', borrower_name: 'Dana' });
+  const [r] = tables.lending_requests;
+  const sam = chat('sam', 'other', taskDeps(db));
+  assert.equal((await taskDeps(db).asker(user('sam'), r.id)).known, 'nearby');
+  assert.match(await sam.say('Approve', `lend:approve:${r.id}`), /deposit/);
+  assert.equal(r.status, 'pending');
+  assert.match(await sam.say('yes'), /^✓ I asked Dana to save a card for a ₪70 deposit on Dune/);
+  assert.equal(tables.deposits.length, 1);
+  Object.assign(r, { status: 'pending' }); tables.deposits = [];
+  await sam.say('Approve', `lend:approve:${r.id}`);
+  await sam.say('without a deposit');
+  assert.deepEqual([r.status, tables.deposits.length], ['approved', 0]);
+});
+
+test('"I don\'t know anyone": the readers near them, and a question whether to share', async () => {
+  const c = chat('new', 'other', { classify: async () => { throw new Error('down'); } });
+  assert.match(await c.say('What friends??? I don’t know anyone!'), /^📍 Readers near you are lending 3 books\.[^]*Reply yes or no\.$/);
+  assert.equal(await inviteNudge({ lang: 'en' }, c.deps, c.state()), null); // and no "invite your friends" later
+  assert.match(await c.say('yes'), /^✓ Readers near you can now see your books/);
+  assert.equal(user('new').extra.share_nearby, true);
+  assert.match(await c.say('readers near me'), /lending 3 books\. Text "books" to see them\.$/); // not asked again
+  assert.match(await c.say('stop sharing nearby'), /^✓ Readers near you no longer see your books/);
+  assert.equal(user('new').extra.share_nearby, false);
+});
+
+test('a no is remembered, another subject shares nothing, and nobody around is said plainly', async () => {
+  const c = chat('ari');
+  assert.match(await c.say('readers near me'), /^Nobody near Katzrin is lending to readers nearby yet\. There are also street bookcases/);
+  await c.say('what can they see?');
+  await c.say('yes');
+  assert.equal(user('ari').extra.share_nearby ?? null, null);
+  await c.say('readers near me');
+  assert.match(await c.say('no'), /share nearby/);
+  assert.equal(user('ari').extra.share_nearby, false);
+});
+
+test('without an area he asks for it first; "share my books" read by the model still needs a yes', async () => {
+  tables.libraries = tables.libraries.filter((l) => l.owner_email !== NEW);
+  assert.match(await chat('new').say('readers near me'), /What neighborhood or town are you in\?/);
+  assert.match(await chat('ari', 'share_nearby').say('could people around here see what I have?'), /Reply yes or no\.$/);
+  assert.equal(user('ari').extra.share_nearby ?? null, null);
+});
+
+test('new people are asked once after adding books, people from before never', async () => {
+  const now = Date.now();
+  const at = (days) => ({ ...user('new'), lang: 'en', created_date: new Date(now - days * 86400000).toISOString() });
+  const deps = inviteDeps(db);
+  assert.match((await nearNudge(at(1), deps, {}, now)).line, /Reply yes or no/);
+  assert.equal(await nearNudge(at(1), deps, { near_asked: true }, now), null);
+  assert.equal(await nearNudge(at(60), deps, {}, now), null);
+  user('new').extra.share_nearby = false;
+  assert.equal(await nearNudge(at(1), deps, {}, now), null);
+});
+
+test('an invite link answers with the map, not a list of books', async () => {
+  const c = chat('new', 'other', { joinByCode: async () => ({ kind: 'friend', email: SAM, id: 'sam', name: 'Sam', undo: null }) });
+  tables.connections.push({ id: 'c', requester_email: SAM, requester_name: 'Sam Levi', recipient_email: NEW, recipient_name: 'Dana', status: 'accepted' });
+  const reply = await c.say('My code is ABCD2345');
+  assert.match(reply, /now connected/);
+  assert.match(reply, /🗺️ Here's your map[^]*next=\/bookcases/);
+  assert.doesNotMatch(reply, /Dune/);
+});
+
+test('reading what they write', () => {
+  for (const t of ["I don't know anyone here", 'But I don’t know anyone who is using shelf', "I don't know anyone, I just moved", 'אני לא מכיר כאן אף אחד']) assert.ok(KNOWS_NOBODY.test(t), t);
+  for (const t of ["I don't know anyone's address", "I don't know anything about it", 'I know someone here']) assert.ok(!KNOWS_NOBODY.test(t), t);
+  assert.equal(readCommand('readers near me').type, 'readers');
+  for (const t of ['share nearby', 'Share my books with readers near me', 'לשתף בסביבה']) assert.deepEqual([readCommand(t).type, readCommand(t).on], ['share_nearby', true], t);
+  for (const t of ['stop sharing nearby', 'להפסיק לשתף בסביבה']) assert.deepEqual([readCommand(t).type, readCommand(t).on], ['share_nearby', false], t);
+  assert.equal(readCommand('start a group for Book Club').type, 'start_group');
+  assert.deepEqual(['Baka, Jerusalem', 'Jerusalem', 'Park Slope, Brooklyn, NY', ''].map(cityOf), ['Jerusalem', 'Jerusalem', 'Brooklyn, NY', '']);
+});
+
+// Asking to join a group from its web link (functions/shared/groupRequests.ts).
+const group = () => {
+  tables.lending_groups = [{ id: 'jlm', name: 'Jerusalem Readers', join_link_active: true, join_token: 'token', extra: {} }];
+  tables.group_memberships = [{ id: 'm', group_id: 'jlm', group_name: 'Jerusalem Readers', user_email: SAM, user_name: 'Sam', role: 'admin', status: 'active' }];
+  tables.group_join_requests = [];
+};
+const ask = () => as(NEW, 'joinLendingGroup', { action: 'request', token: 'token', message: 'I live in Baka' });
+
+test('a group\'s web link lets nobody in: the admin hears once, and a yes tells them', async () => {
+  group();
+  assert.equal((await ask()).status, 'pending');
+  await ask();
+  assert.equal(tables.group_join_requests.length, 1);
+  assert.equal(tables.group_memberships.length, 1);
+  assert.deepEqual(emails.map((e) => [e.to, e.subject]), [[SAM, 'Dana asked to join Jerusalem Readers']]);
+  assert.doesNotMatch(emails[0].html, /Baka|new@x\.com/); // what they wrote stays out of emails
+  const [r] = tables.group_join_requests;
+  await assert.rejects(as(ARI, 'respondGroupJoinRequest', { request_id: r.id, action: 'approve' }), { status: 403 });
+  await as(SAM, 'respondGroupJoinRequest', { request_id: r.id, action: 'approve' });
+  assert.equal(tables.group_memberships.find((m) => m.user_email === NEW).status, 'active');
+  assert.equal(r.message, '');
+  assert.equal(emails.at(-1).to, NEW);
+});
+
+test('a no to that is quiet: they are not told, and asking again reaches nobody for a month', async () => {
+  group();
+  await ask();
+  const [r] = tables.group_join_requests;
+  await as(SAM, 'respondGroupJoinRequest', { request_id: r.id, action: 'decline' });
+  assert.equal(tables.notifications.filter((n) => n.recipient_email === NEW).length, 0);
+  assert.equal((await ask()).status, 'pending');
+  assert.equal(tables.group_join_requests.length, 1);
+  r.decided_at = new Date(Date.now() - 31 * 86400000).toISOString();
+  await ask();
+  assert.equal(tables.group_join_requests.length, 2);
+  assert.equal(cleanWords(' Hi,\n see https://evil.example/x or evil.com/login  I live in Baka. '), 'Hi, see or I live in Baka.');
+});
+
+test('Dewey asks the admin with what they wrote, and the buttons answer', async () => {
+  group();
+  tables.whatsapp_links.push({ id: 'w', user_id: 'sam', phone: '+972540000001' });
+  tables.whatsapp_contacts.push({ id: 'c', address: 'whatsapp:+972540000001', sender: 'whatsapp:+12165009420', user_email: SAM, lang: 'en', last_inbound_at: new Date().toISOString() });
+  await ask();
+  assert.equal(sent.length, 1);
+  const values = JSON.parse(sent[0].ContentVariables);
+  assert.deepEqual([values[1], values[2], values[3]], ['Dana', 'Jerusalem Readers', 'I live in Baka']);
+  assert.match((await tap(`group:yes:${values[4]}`))[0], /Dana is in Jerusalem Readers now/);
+  assert.match((await tap(`group:no:${values[4]}`))[0], /already been taken care of/);
+});

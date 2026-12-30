@@ -11,6 +11,7 @@
 //
 // `entities` is a service-role entity client.
 import { apart, farLibraries } from "./area.ts";
+import { booksAround } from "./nearby.ts";
 import { goalOf, isClosed, progress } from "./groupGoal.ts";
 import { tellAdminsJoined } from "./groupJoins.ts";
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.ts";
@@ -389,7 +390,7 @@ export async function bringBack(entities, user, membership) {
 
 // Books this person could borrow now (so not from friends too far away), newest first but taking turns between owners, so
 // one big shelf doesn't hide everyone else's.
-// scope: { friend: email } | { group: { id, name } } | {} for all their friends and groups
+// scope: { friend: email } | { group: { id, name } } | {} for all their friends and groups, and readers nearby
 // -> { total, books: [{ book_id, title, author, cover, owner, source, group_name, group_id, status }], alone, closed }
 // closed: their groups that aren't open yet, when there's nothing to borrow [{ name, goal, joined, left }]
 export async function availableBooks(entities, user, scope = {}, { genres = false } = {}) {
@@ -434,6 +435,11 @@ export async function availableBooks(entities, user, scope = {}, { genres = fals
     people += groups.length;
     for (const g of groups) {
       add(await groupSharedBooks({ asServiceRole: { entities } }, g.id), { source: "group", group_id: g.id, group_name: g.name });
+    }
+    if (!scope.group) {
+      const around = await booksAround(entities, user.email);
+      people += around.length;
+      for (const b of around) add([{ ...b, owner_name: b.ownerName }], { source: "nearby", near: true, ...(b.deposit && { deposit: b.deposit }) });
     }
     if (!found.size) closed = (await Promise.all(groups.map(async (g) => ({ name: g.name, ...await goalOf(entities, g.id) })))).filter((g) => g.goal);
   }
