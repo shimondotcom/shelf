@@ -18,7 +18,8 @@ const geojson = (rows) => ({
 });
 
 // Shelves at people's homes (functions/shared/nearby.ts): a real circle on the ground, so it covers the
-// neighborhood at any zoom.
+// neighborhood at any zoom. The line is dashed and the label sits on it: one in the middle looked like
+// the exact spot of someone's home (Shimon, 30 December 2026).
 const ring = ({ lat, lng, radius }) => Array.from({ length: 65 }, (_, i) => {
   const angle = (i / 64) * 2 * Math.PI;
   return [lng + (radius * Math.sin(angle)) / (111320 * Math.cos((lat * Math.PI) / 180)), lat + (radius * Math.cos(angle)) / 110540];
@@ -61,8 +62,8 @@ function addBooks(map) {
 // Without a slot they're above everything on the map, names included.
 function addLayers(map, rows) {
   map.addSource("homes", { type: "geojson", data: areas([]) });
-  map.addLayer({ id: "homes", type: "fill", source: "homes", paint: { "fill-color": HOME, "fill-opacity": 0.2, "fill-emissive-strength": 1 } });
-  map.addLayer({ id: "home-edges", type: "line", source: "homes", paint: { "line-color": HOME, "line-opacity": 0.55, "line-width": 1.5, "line-emissive-strength": 1 } });
+  map.addLayer({ id: "homes", type: "fill", source: "homes", paint: { "fill-color": HOME, "fill-opacity": 0.14, "fill-emissive-strength": 1 } });
+  map.addLayer({ id: "home-edges", type: "line", source: "homes", paint: { "line-color": HOME, "line-opacity": 0.9, "line-width": 2.5, "line-dasharray": [2, 1.6], "line-emissive-strength": 1 } });
   map.addSource("bookcases", { type: "geojson", data: geojson(rows), cluster: true, clusterRadius: 44, clusterMaxZoom: 14 });
   // Emissive, or the pins go dark with the rest of the map at night.
   map.addLayer({
@@ -92,7 +93,7 @@ function youElement() {
   return el;
 }
 
-// The label in the middle of a circle: whose shelf or how many, and how many books. It's a button
+// The label on the edge of a circle: whose shelf or how many, and how many books. It's a button
 // rather than drawn by the map, so it's in the page's font and languages. Zoomed out it's only a dot.
 function homeElement(circle, onOpen) {
   const el = document.createElement("div");
@@ -234,7 +235,7 @@ export default function BookcaseMap({ shown, picked, me, go, adding, homes, onPi
   useEffect(() => {
     if (!map) return;
     map.getSource("homes").setData(areas(homes));
-    const pins = homes.map((c) => new Marker.current({ element: homeElement(c, (...tapped) => latest.current.onHome(...tapped)) }).setLngLat([c.lng, c.lat]).addTo(map));
+    const pins = homes.map((c) => new Marker.current({ element: homeElement(c, (...tapped) => latest.current.onHome(...tapped)) }).setLngLat(ring(c)[0]).addTo(map));
     return () => pins.forEach((pin) => pin.remove());
   }, [map, homes]);
 
