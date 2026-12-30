@@ -5,7 +5,7 @@ const DAILY_CHANGES = 10;
 const HOOD = ["neighborhood", "sublocality_level_1", "sublocality"];
 const CITY = ["locality", "postal_town", "administrative_area_level_3", "administrative_area_level_2", "administrative_area_level_1"];
 const STATES = ["US", "CA", "AU"];
-const round = (n) => Math.round(n * 100) / 100;
+const round = (n, places = 2) => Number(n.toFixed(places));
 async function google(params, lang) {
   const query = new URLSearchParams({ ...params, language: lang || "en", key: Deno.env.get("GOOGLE_MAPS_API_KEY") || "" });
   const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?${query}`);
@@ -34,7 +34,10 @@ async function findArea({ place = "", lat = null, lng = null }, lang = "en") {
   if (!found) return null;
   let { hood, city, state, country } = namesOf(found);
   if (!hood && !city) return null;
-  const area = (name, r) => ({ name, lat: round(r.geometry.location.lat), lng: round(r.geometry.location.lng) });
+  const area = (name, r) => {
+    const places = cityOf(name) === name ? 2 : 3;
+    return { name, lat: round(r.geometry.location.lat, places), lng: round(r.geometry.location.lng, places) };
+  };
   if (isArea(found)) return area(join(hood, city, state), found);
   if (!hood) {
     const { lat: y, lng: x } = found.geometry.location;

@@ -32,7 +32,7 @@ test('a street address becomes its neighborhood, with the neighborhood\'s centre
   const asked = google((q) => (q.get('address').startsWith('12 ')
     ? result(['street_address'], [part('12', 'street_number'), part('Bethlehem Road', 'route'), BAKA, JERUSALEM, ISRAEL], 31.7561234, 35.2219876)
     : result(['neighborhood', 'political'], [BAKA, JERUSALEM, ISRAEL], 31.7581, 35.2163)));
-  assert.deepEqual(await findArea({ place: '12 Bethlehem Road' }), { name: 'Baka, Jerusalem', lat: 31.76, lng: 35.22 });
+  assert.deepEqual(await findArea({ place: '12 Bethlehem Road' }), { name: 'Baka, Jerusalem', lat: 31.758, lng: 35.216 });
   assert.equal(asked[1], 'Baka, Jerusalem, Israel');
 });
 
@@ -40,7 +40,7 @@ test('an address Google gives without its neighborhood is looked up by its spot'
   const asked = google((q) => (q.get('latlng') || q.get('address').startsWith('Baka')
     ? result(['neighborhood', 'political'], [BAKA, JERUSALEM, ISRAEL], 31.7581, 35.2163)
     : result(['street_address'], [part('12', 'street_number'), JERUSALEM, ISRAEL], 31.7561234, 35.2219876)));
-  assert.deepEqual(await findArea({ place: '12 Bethlehem Road' }), { name: 'Baka, Jerusalem', lat: 31.76, lng: 35.22 });
+  assert.deepEqual(await findArea({ place: '12 Bethlehem Road' }), { name: 'Baka, Jerusalem', lat: 31.758, lng: 35.216 });
   assert.deepEqual(asked, ['12 Bethlehem Road', '31.756,35.222', 'Baka, Jerusalem, Israel']);
 });
 

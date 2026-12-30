@@ -60,6 +60,7 @@ const { handleMessage } = await import('../server/agent/conversation.js');
 const { cityOf } = await import('../server/shared/area.js');
 const { cleanWords } = await import('../server/shared/groupRequests.js');
 const { initials } = await import('../server/shared/nearby.js');
+const { outlineOf } = await import('../server/shared/outlines.js');
 const { taskDeps } = await import('../server/agent/taskDeps.js');
 setRegistry(handlers);
 const db = createEntities(admin);
@@ -99,7 +100,7 @@ test('initials, in any alphabet, and none when there is no real name', () => {
 
 test('one circle around the neighborhood, with initials and a count, and only for who shares', async () => {
   const { circles, share, area } = await near(NEW, 'map');
-  assert.deepEqual(circles, [{ id: '31.75,35.22', area: 'Baka, Jerusalem', lat: 31.75, lng: 35.22, radius: 700, shelves: [{ who: 'L.B.', books: 2 }, { who: 'S.L.', books: 1 }], books: 3, mine: false }]);
+  assert.deepEqual(circles, [{ id: '31.75,35.22', area: 'Baka, Jerusalem', lat: 31.75, lng: 35.22, radius: 350, line: null, shelves: [{ who: 'L.B.', books: 2 }, { who: 'S.L.', books: 1 }], books: 3, mine: false }]);
   assert.deepEqual([share, area], [null, 'Jerusalem']);
   assert.equal((await near(SAM, 'map')).circles[0].mine, true);
 });
@@ -107,7 +108,24 @@ test('one circle around the neighborhood, with initials and a count, and only fo
 test('a lone shelf in a town: a wider circle and no initials', async () => {
   user('ari').extra.share_nearby = true;
   const c = (await near(NEW, 'map')).circles.find((x) => x.area === 'Katzrin');
-  assert.deepEqual([c.radius, c.shelves], [5000, [{ who: 'A reader near you', books: 1 }]]);
+  assert.deepEqual([c.radius, c.shelves], [2500, [{ who: 'A reader near you', books: 1 }]]);
+});
+
+test('a neighborhood with a known outline is drawn with it, also when its middle is a little different', async () => {
+  const at = (id, lat, lng) => Object.assign(tables.libraries.find((l) => l.id === id), { address: 'Kerem Hateimanim, Tel Aviv-Yafo', lat, lng });
+  at('l1', 32.07, 34.77);
+  at('l2', 32.069, 34.766);
+  const { circles } = await near(NEW, 'map');
+  assert.equal(circles.length, 1);
+  assert.ok(circles[0].line.length > 5);
+  assert.ok(circles[0].line.every(([lng, lat]) => Math.abs(lat - 32.07) < 0.01 && Math.abs(lng - 34.766) < 0.01));
+  assert.equal((await near(NEW, 'books', { id: circles[0].id })).books.length, 3);
+});
+
+test('an outline is only for that neighborhood, in that town', () => {
+  const spelled = (name, lat = 32.061, lng = 34.765) => !!outlineOf({ name, lat, lng });
+  assert.deepEqual([spelled('Neve Tsedek, Tel Aviv-Yafo'), spelled('נווה צדק, תל אביב-יפו')], [true, true]);
+  assert.deepEqual([spelled('Tel Aviv-Yafo'), spelled('Baka, Jerusalem'), spelled('Neve Tzedek, Haifa', 32.8, 34.99)], [false, false, false]);
 });
 
 test('a circle opens into its books, with nothing that leads to whose they are', async () => {

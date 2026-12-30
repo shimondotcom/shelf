@@ -19,7 +19,7 @@ const HOOD = ["neighborhood", "sublocality_level_1", "sublocality"];
 const CITY = ["locality", "postal_town", "administrative_area_level_3", "administrative_area_level_2", "administrative_area_level_1"];
 const STATES = ["US", "CA", "AU"]; // where many towns share a name
 
-const round = (n) => Math.round(n * 100) / 100;
+const round = (n, places = 2) => Number(n.toFixed(places));
 
 async function google(params, lang) {
   const query = new URLSearchParams({ ...params, language: lang || "en", key: Deno.env.get("GOOGLE_MAPS_API_KEY") || "" });
@@ -57,7 +57,11 @@ export async function findArea({ place = "", lat = null, lng = null }: any, lang
   if (!found) return null;
   let { hood, city, state, country } = namesOf(found);
   if (!hood && !city) return null; // a whole country, or the sea
-  const area = (name, r) => ({ name, lat: round(r.geometry.location.lat), lng: round(r.geometry.location.lng) });
+  // The middle of a neighborhood to about 100 metres, or its small circle on the map would be beside it.
+  const area = (name, r) => {
+    const places = cityOf(name) === name ? 2 : 3;
+    return { name, lat: round(r.geometry.location.lat, places), lng: round(r.geometry.location.lng, places) };
+  };
   if (isArea(found)) return area(join(hood, city, state), found);
   // A street: look up the area it's in, for the centre of that instead. In many places, Israel
   // included, Google knows an address's neighborhood only from its spot.

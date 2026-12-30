@@ -2,11 +2,12 @@ import { metersApart, ownPlace, cityOf, NEAR_KM } from "./area.js";
 import { normEmail, publicName } from "./groups.js";
 import { allPartners, household, withPartners } from "./household.js";
 import { connectionsOf } from "./invites.js";
+import { outlineOf } from "./outlines.js";
 import { CURRENCIES, currencyFor, depositsEnabled, money } from "./deposits.js";
 import { publicBook } from "./publicShelf.js";
-const HOOD_RADIUS = 700;
-const TOWN_RADIUS = 2500;
-const ALONE_RADIUS = 5e3;
+const HOOD_RADIUS = 350;
+const TOWN_RADIUS = 1250;
+const ALONE_RADIUS = 2500;
 const READER = "A reader near you";
 const NO_NAME = ["A member", "Friend from WhatsApp"];
 function initials(name) {
@@ -16,7 +17,11 @@ function initials(name) {
   return [.../* @__PURE__ */ new Set([0, words.length - 1])].map((i) => words[i] ? `${words[i].toUpperCase()}.` : "").join("");
 }
 const homesOf = (entities, email) => entities.Library.filter({ owner_email: { $in: [.../* @__PURE__ */ new Set([email, normEmail(email)])] } });
-const idOf = (place) => `${place.lat},${place.lng}`;
+const idOf = (place) => place.outline?.id || `${place.lat},${place.lng}`;
+const placeOf = (home) => {
+  const place = { name: home.address, lat: home.lat, lng: home.lng };
+  return { ...place, outline: outlineOf(place) };
+};
 const isTown = (area) => cityOf(area) === area;
 const usualDeposit = (owner) => {
   const c = currencyFor(owner);
@@ -34,7 +39,7 @@ async function sharedShelves(entities) {
   const shelves = users.flatMap((u) => {
     const home = ownPlace(of(libraries, u));
     const lent = of(books, u).filter((b) => b.status !== "personal");
-    return home && lent.length ? [{ email: normEmail(u.email), name: u.full_name, deposit: usualDeposit(u), place: { name: home.address, lat: home.lat, lng: home.lng }, books: lent }] : [];
+    return home && lent.length ? [{ email: normEmail(u.email), name: u.full_name, deposit: usualDeposit(u), place: placeOf(home), books: lent }] : [];
   });
   const count = /* @__PURE__ */ new Map();
   for (const s of shelves) count.set(idOf(s.place), (count.get(idOf(s.place)) || 0) + 1);
@@ -49,13 +54,14 @@ async function circles(entities, user) {
   const byPlace = /* @__PURE__ */ new Map();
   for (const s of all) byPlace.set(idOf(s.place), [...byPlace.get(idOf(s.place)) || [], s]);
   return [...byPlace].map(([id, shelves]) => {
-    const { name, lat, lng } = shelves[0].place;
+    const { name, lat, lng, outline } = shelves[0].place;
     return {
       id,
       area: name,
       lat,
       lng,
       radius: shelves[0].alone ? ALONE_RADIUS : isTown(name) ? TOWN_RADIUS : HOOD_RADIUS,
+      line: outline?.line || null,
       shelves: shelves.map((s) => ({ who: s.who, books: s.books.length })).sort((a, b) => b.books - a.books),
       books: shelves.reduce((n, s) => n + s.books.length, 0),
       mine: shelves.some((s) => mine.includes(s.email))
