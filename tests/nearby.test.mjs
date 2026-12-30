@@ -90,7 +90,7 @@ beforeEach(() => {
       { id: 'b5', title: 'Ulysses', status: 'available', library_id: 'l4', owner_email: ARI, created_date: at },
     ],
     connections: [], group_memberships: [], shelf_partners: [], lending_requests: [], lending_history: [], known_people: [], deposits: [],
-    notifications: [], notification_queue: [], whatsapp_links: [], whatsapp_contacts: [], whatsapp_alerts: [], email_templates: [],
+    area_outlines: [], notifications: [], notification_queue: [], whatsapp_links: [], whatsapp_contacts: [], whatsapp_alerts: [], email_templates: [],
   });
 });
 
@@ -120,6 +120,38 @@ test('a neighborhood with a known outline is drawn with it, also when its middle
   assert.ok(circles[0].line.length > 5);
   assert.ok(circles[0].line.every(([lng, lat]) => Math.abs(lat - 32.07) < 0.01 && Math.abs(lng - 34.766) < 0.01));
   assert.equal((await near(NEW, 'books', { id: circles[0].id })).books.length, 3);
+});
+
+test('any other neighborhood is looked up once, and drawn with its outline from then on', async () => {
+  const real = globalThis.fetch;
+  const asked = [];
+  let busy = true;
+  const tags = { name: 'בקעה', 'name:en': 'Baka', place: 'neighbourhood' };
+  const line = [[35.215, 31.745], [35.225, 31.745], [35.225, 31.755], [35.215, 31.755], [35.215, 31.745]];
+  globalThis.fetch = async (url, init) => {
+    if (!String(url).includes('overpass')) return real(url, init);
+    const query = init.body.get('data');
+    asked.push(query);
+    if (busy) return new Response('too busy', { status: 504 });
+    return Response.json({ elements: query.includes('out geom')
+      ? [{ type: 'way', id: 7, tags, geometry: line.map(([lon, lat]) => ({ lon, lat })) }]
+      : [{ type: 'way', id: 6, tags: { name: 'Talpiot', place: 'neighbourhood' }, bounds: { minlat: 31.745, maxlat: 31.755, minlon: 35.215, maxlon: 35.225 } },
+        { type: 'way', id: 7, tags, bounds: { minlat: 31.745, maxlat: 31.755, minlon: 35.215, maxlon: 35.225 } }] });
+  };
+  try {
+    const run = async () => (await invokeFunction('findAreaOutlines', {}, { service: true })).data;
+    assert.deepEqual(await run(), { found: 0, none: 0, failed: 1 });
+    assert.equal((await near(NEW, 'map')).circles[0].line, null);
+    busy = false;
+    assert.deepEqual(await run(), { found: 1, none: 0, failed: 0 });
+    assert.doesNotMatch(asked.join(), /x\.com|Sam|Lea|Levi/);
+    const { circles: [c] } = await near(NEW, 'map');
+    assert.deepEqual([c.line, c.books, c.shelves.length], [line, 3, 2]);
+    assert.equal((await near(NEW, 'books', { id: c.id })).books.length, 3);
+    const before = asked.length;
+    assert.deepEqual(await run(), { found: 0, none: 0, failed: 0 });
+    assert.equal(asked.length, before);
+  } finally { globalThis.fetch = real; }
 });
 
 test('an outline is only for that neighborhood, in that town', () => {

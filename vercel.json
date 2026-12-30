@@ -93,6 +93,10 @@
       "schedule": "5-55/10 * * * *"
     },
     {
+      "path": "/api/cron/area-outlines",
+      "schedule": "2-57/5 * * * *"
+    },
+    {
       "path": "/api/cron/reading-nudges",
       "schedule": "*/30 * * * *"
     },
