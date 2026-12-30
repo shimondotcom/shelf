@@ -4,7 +4,7 @@ export { ar as dateLocale } from "date-fns/locale/ar";
 
 export const messages = {
   "Borrow and lend books in Tel Aviv": "استعارة الكتب وإعارتها في تل أبيب",
-  "Join a free group of readers. See the books they share, ask for one, and arrange to pick it up.": "انضموا إلى مجموعة قرّاء مجانية. شاهدوا الكتب التي يشاركونها، واطلبوا كتابًا، واتفقوا على استلامه.",
+  "Join a group of readers. See the books they share, ask for one, and arrange to pick it up.": "انضموا إلى مجموعة قرّاء. شاهدوا الكتب التي يشاركونها، واطلبوا كتابًا، واتفقوا على استلامه.",
   "Who gets my books?": "من يحصل على كتبي؟",
   "You choose which books to share, and say yes or no to each request.": "أنتم تختارون الكتب التي تشاركونها، وتقولون نعم أو لا لكل طلب.",
   "We remind the borrower.": "نذكّر من استعاره.",
