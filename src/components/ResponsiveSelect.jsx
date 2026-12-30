@@ -71,7 +71,7 @@ export default function ResponsiveSelect({
         <DrawerHeader>
           <DrawerTitle>{label || placeholder}</DrawerTitle>
         </DrawerHeader>
-        <div className="px-2 pb-2 max-h-[60vh] overflow-y-auto">
+        <div className="px-2 pb-2 max-h-[60dvh] overflow-y-auto">
           {options.map((o) => (
             <DrawerClose asChild key={o.value}>
               <button

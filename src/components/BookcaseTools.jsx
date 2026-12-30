@@ -84,7 +84,7 @@ function AddPhoto({ bookcase, onChanged }) {
       <PhotoButton onPhoto={pick} onError={setError}>{t("Add a photo")}</PhotoButton>
       {!photo && <Problem>{error}</Problem>}
       <Dialog open={!!photo} onOpenChange={(open) => { if (!open && !busy) setPhoto(null); }}>
-        <DialogContent className="max-w-md max-h-[90svh] overflow-y-auto">
+        <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>{answer && answer.status !== "declined" ? t("Thank you!") : t("Add a photo")}</DialogTitle>
             <DialogDescription className={answer ? "sr-only" : undefined}>{FACES()}</DialogDescription>
@@ -144,7 +144,7 @@ function Report({ bookcase, onChanged }) {
     <>
       <Button variant="ghost" className="gap-2 text-muted-foreground" onClick={start}><Flag className="w-4 h-4" />{t("Report a problem")}</Button>
       <Dialog open={open} onOpenChange={(next) => { if (!next) close(); }}>
-        <DialogContent className="max-w-md max-h-[90svh] overflow-y-auto">
+        <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>{answer ? t("Thank you!") : t("Should this bookshelf come off the map?")}</DialogTitle>
             <DialogDescription>{!answer ? t("Tell us why. A person checks it before anything changes.") : answer.status === "approved" ? t("It's off the map.") : t("We'll check it, and take it off the map if it's gone.")}</DialogDescription>

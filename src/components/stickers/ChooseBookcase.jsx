@@ -50,7 +50,7 @@ export default function ChooseBookcase({ onChoose, onClose, title = t("Which boo
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent aria-describedby={undefined} className="max-w-md max-h-[90dvh] flex flex-col gap-3 p-4 sm:p-6 max-sm:rounded-xl max-sm:w-[calc(100%-1.5rem)]">
+      <DialogContent aria-describedby={undefined} className="max-w-md flex flex-col gap-3 p-4 sm:p-6 max-sm:rounded-xl max-sm:w-[calc(100%-1.5rem)]">
         <DialogHeader><DialogTitle className="text-start pe-8">{title}</DialogTitle></DialogHeader>
         {navigator.geolocation && (
           <Button className="h-11 gap-2" onClick={locate} disabled={locating || !places}>

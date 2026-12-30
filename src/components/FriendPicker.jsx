@@ -78,7 +78,7 @@ export default function FriendPicker({ friends, selectedEmail, onSelect, loading
         <DrawerHeader>
           <DrawerTitle>{t("Select a friend")}</DrawerTitle>
         </DrawerHeader>
-        <div className="px-2 pb-2 max-h-[60vh] overflow-y-auto">
+        <div className="px-2 pb-2 max-h-[60dvh] overflow-y-auto">
           {loading ? (
             <div className="flex items-center justify-center py-6">
               <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />

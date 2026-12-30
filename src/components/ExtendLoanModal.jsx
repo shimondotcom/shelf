@@ -38,14 +38,13 @@ export default function ExtendLoanModal({ book, onClose, onUpdated }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-card border border-border rounded-2xl w-full max-w-md shadow-xl p-6">
+    <div className="window-screen fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="window-box bg-card border border-border rounded-2xl w-full max-w-md shadow-xl p-6 flex flex-col">
         <h3 className="font-medium text-lg mb-1">{t("Extend Lending Period")}</h3>
-        <p className="text-sm text-muted-foreground mb-4">
-          {t("Give {borrowerName} more time with \"{title}\". They'll be notified.", { borrowerName: personName(book.borrower_name) || t("the borrower"), title: book.title })}
-        </p>
-
-        <div className="space-y-4">
+        <div className="window-body space-y-4">
+          <p className="text-sm text-muted-foreground">
+            {t("Give {borrowerName} more time with \"{title}\". They'll be notified.", { borrowerName: personName(book.borrower_name) || t("the borrower"), title: book.title })}
+          </p>
           <div>
             <label className="text-xs text-muted-foreground mb-2 block">{t("Extra Days")}</label>
             <div className="flex gap-2">
@@ -75,26 +74,26 @@ export default function ExtendLoanModal({ book, onClose, onUpdated }) {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder={t("e.g. Take your time — no rush!")}
-              className="w-full p-3 text-sm border border-border rounded-lg resize-none bg-background"
+              className="w-full p-3 text-base md:text-sm border border-border rounded-lg resize-none bg-background"
               rows={3}
               maxLength={300}
             />
           </div>
 
           {error && <p className="text-sm text-red-600">{error}</p>}
+        </div>
 
-          <div className="flex gap-2 pt-2">
-            <Button variant="outline" onClick={onClose} disabled={saving} className="flex-1">
-              {t("Cancel")}
-            </Button>
-            <Button
-              onClick={handleExtend}
-              disabled={saving}
-              className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
-            >
-              {saving ? t("Extending...") : t("Extend Loan")}
-            </Button>
-          </div>
+        <div className="flex gap-2 pt-6 shrink-0">
+          <Button variant="outline" onClick={onClose} disabled={saving} className="flex-1">
+            {t("Cancel")}
+          </Button>
+          <Button
+            onClick={handleExtend}
+            disabled={saving}
+            className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
+          >
+            {saving ? t("Extending...") : t("Extend Loan")}
+          </Button>
         </div>
       </div>
     </div>

@@ -163,8 +163,8 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center sm:p-4">
-      <div className="relative bg-card border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-md h-[100dvh] sm:h-auto sm:max-h-[90vh] flex flex-col shadow-xl">
+    <div className="window-screen fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center sm:p-4">
+      <div className="relative bg-card border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-md h-full sm:h-auto sm:max-h-[90%] flex flex-col shadow-xl">
         <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0 safe-top sm:pt-3">
           <h2 className="font-fraunces text-lg font-medium">{t("Add a Book")}</h2>
           <Button variant="ghost" size="icon" onClick={onClose} className="h-11 w-11 -me-2 rounded-full" aria-label={t("Close")}>
@@ -277,7 +277,7 @@ export default function AddBookModal({ libraryId, onAdded, onClose }) {
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               placeholder={t("Short description...")}
               rows={2}
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-base md:text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
 

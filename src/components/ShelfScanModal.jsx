@@ -212,8 +212,8 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center sm:p-4">
-      <div className="relative bg-card border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-lg h-[100dvh] sm:h-auto sm:max-h-[90vh] flex flex-col shadow-xl">
+    <div className="window-screen fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center sm:p-4">
+      <div className="relative bg-card border border-border rounded-t-2xl sm:rounded-2xl w-full max-w-lg h-full sm:h-auto sm:max-h-[90%] flex flex-col shadow-xl">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0 safe-top sm:pt-3">
           <div>

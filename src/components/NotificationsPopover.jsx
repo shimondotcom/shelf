@@ -15,7 +15,7 @@ export default function NotificationsPopover({ children, ...position }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent {...position} className="w-80 sm:w-96 max-h-[70vh] overflow-y-auto p-0">
+      <PopoverContent {...position} className="w-80 sm:w-96 max-h-[70dvh] overflow-y-auto p-0">
         <div className="p-4 border-b border-border">
           <h3 className="font-fraunces text-base font-medium">{t("Notifications")}</h3>
           <p className="text-xs text-muted-foreground">{t("Your borrowing and lending activity.")}</p>

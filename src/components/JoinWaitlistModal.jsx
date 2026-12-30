@@ -41,15 +41,15 @@ export default function JoinWaitlistModal({ book, onClose, onJoined }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl">
-        <div className="flex items-center justify-between p-5 border-b border-border">
+    <div className="window-screen fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="window-box bg-card border border-border rounded-2xl w-full max-w-sm shadow-xl flex flex-col">
+        <div className="flex items-center justify-between p-5 border-b border-border shrink-0">
           <h2 className="font-fraunces text-xl font-medium">{done ? t("You're on the list!") : t("Join Waitlist")}</h2>
           <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
         </div>
 
         {done ? (
-          <div className="p-6 flex flex-col items-center text-center">
+          <div className="window-body p-6 flex flex-col items-center text-center">
             <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mb-4">
               <Check className="w-8 h-8 text-green-600" />
             </div>
@@ -62,7 +62,7 @@ export default function JoinWaitlistModal({ book, onClose, onJoined }) {
           </div>
         ) : (
           <>
-            <div className="p-5 space-y-4">
+            <div className="window-body p-5 space-y-4">
               <div className="flex gap-3 items-center">
                 {book.cover_image ? (
                   <img src={book.cover_image} alt={book.title} className="w-10 h-14 rounded object-cover shrink-0" />
@@ -91,7 +91,7 @@ export default function JoinWaitlistModal({ book, onClose, onJoined }) {
               {error && <p className="text-xs text-destructive">{error}</p>}
             </div>
 
-            <div className="flex gap-2 p-5 border-t border-border">
+            <div className="flex gap-2 p-5 border-t border-border shrink-0">
               <Button variant="outline" onClick={onClose} className="flex-1">{t("Cancel")}</Button>
               <Button
                 onClick={handleJoin}
