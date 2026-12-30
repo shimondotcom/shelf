@@ -1454,6 +1454,18 @@ export const messages = {
   "Yes": "Ja",
   "This sticker is in another book": "Dieser Sticker ist in einem anderen Buch",
   "Stickers that say \"This book belongs to\" are for your own books. Whoever scans one sees the book's title and cover and your first name, and can ask to borrow it or say they found it. They never see your phone number, your email or who has the book, and a book you hide shows no title. What someone who found your book writes goes only to you, and to whoever you share a shelf with, and is deleted after 30 days. If you give the book away, the sticker keeps its title but not your name.": "Sticker mit „Dieses Buch gehört“ sind für deine eigenen Bücher. Wer einen scannt, sieht Titel, Cover und deinen Vornamen und kann das Buch leihen oder sagen, dass er es gefunden hat. Deine Telefonnummer, deine E-Mail und wer das Buch hat, sind nie zu sehen, und ein verborgenes Buch zeigt keinen Titel. Was jemand schreibt, der dein Buch gefunden hat, geht nur an dich und an die Person, mit der du ein Regal teilst, und wird nach 30 Tagen gelöscht. Wenn du das Buch verschenkst, behält der Sticker den Titel, aber nicht deinen Namen.",
+  "{joined} of {goal} friends are in": "{joined} von {goal} Freunden sind dabei",
+  "{count} more and your library opens.": "Noch {count}, dann öffnet eure Bibliothek.",
+  "Then you can all borrow from each other. Until then, add your books so they're ready.": "Dann könnt ihr alle voneinander ausleihen. Füg bis dahin deine Bücher hinzu, damit sie bereit sind.",
+  "No books are waiting yet": "Noch warten keine Bücher",
+  "<0>Add some of yours</0>, so there's something to borrow when the group opens.": "<0>Füg ein paar von deinen hinzu</0>, damit es etwas auszuleihen gibt, wenn die Gruppe öffnet.",
+  "<0>Add some of yours</0>": "<0>Füg ein paar von deinen hinzu</0>",
+  "{count} book is waiting. You can ask for it when the group opens.": "{count} Buch wartet. Du kannst danach fragen, sobald die Gruppe öffnet.",
+  "{count} books are waiting. You can ask for them when the group opens.": "{count} Bücher warten. Du kannst danach fragen, sobald die Gruppe öffnet.",
+  "It opens when {goal} friends join": "Sie öffnet, sobald {goal} Freunde dabei sind",
+  "Then you can all borrow from each other. We'll give you a message to send them.": "Dann könnt ihr alle voneinander ausleihen. Wir geben dir eine Nachricht, die du ihnen schicken kannst.",
+  "How do I start a group?": "Wie gründe ich eine Gruppe?",
+  "On the Groups page, or tell Dewey \"start a group for\" and its name. A new group opens when 5 friends have joined, and we write the message you send them. Until then you can all add books and see what's waiting. After that you can borrow from each other.": "Auf der Seite Gruppen, oder schreib Dewey „Gruppe gründen für“ und den Namen. Eine neue Gruppe öffnet, sobald 5 Freunde dabei sind, und wir schreiben die Nachricht für sie. Bis dahin könnt ihr alle Bücher hinzufügen und sehen, was schon wartet. Danach könnt ihr voneinander ausleihen.",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1660,4 +1672,7 @@ export const serverMessages = {
   "This book is lent out. Mark it as returned first.": "Dieses Buch ist verliehen. Markiere es zuerst als zurückgegeben.",
   "A courier for your book": "Ein Kurier für dein Buch",
   "{name} would like a courier to bring them \"{title}\". Please agree on a time and the price with them, and then order it.": "{name} hätte „{title}“ gern per Kurier. Macht bitte Zeit und Preis zusammen aus, und bestell ihn dann.",
+  "Your group is open": "Deine Gruppe ist offen",
+  "{count} friends joined {group}. You can all borrow each other's books now.": "{count} Freunde sind {group} beigetreten. Ihr könnt jetzt alle Bücher voneinander ausleihen.",
+  "This group isn't open yet. You can borrow here once enough friends have joined.": "Diese Gruppe ist noch nicht offen. Du kannst hier ausleihen, sobald genug Freunde dabei sind.",
 };

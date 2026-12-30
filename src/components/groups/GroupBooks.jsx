@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { BookOpen } from "lucide-react";
 import BookDetailModal from "@/components/BookDetailModal";
 import BookFilterBar, { SEARCH_FROM, applyBookFilters, getGenres } from "@/components/BookFilterBar";
@@ -9,10 +10,11 @@ import NewBadge from "@/components/NewBadge";
 import WantStar from "@/components/WantStar";
 import { useWants } from "@/hooks/useWants";
 import { Button } from "@/components/ui/button";
-import { t, tn } from "@/i18n";
+import { rich, t, tn } from "@/i18n";
 
-// Books the group's members share. Any member can ask for one.
-export default function GroupBooks({ books, groupId, onBorrowed }) {
+// Books the group's members share. Any member can ask for one, once the group is open. closed:
+// it isn't yet (GroupGoal.jsx), so these are the ones that are waiting.
+export default function GroupBooks({ books, groupId, closed = false, onBorrowed }) {
   const [borrowBook, setBorrowBook] = useState(null);
   const [detailBook, setDetailBook] = useState(null);
   const [query, setQuery] = useState("");
@@ -21,6 +23,15 @@ export default function GroupBooks({ books, groupId, onBorrowed }) {
   const [lender, setLender] = useState("all");
   const wants = useWants(books);
 
+  const addYours = <Link to="/dashboard?tab=my-library" className="text-primary underline underline-offset-4" />;
+
+  if (books.length === 0 && closed) {
+    return (
+      <EmptyNote icon={BookOpen} title={t("No books are waiting yet")}>
+        {rich("<0>Add some of yours</0>, so there's something to borrow when the group opens.", {}, [addYours])}
+      </EmptyNote>
+    );
+  }
   if (books.length === 0) {
     return (
       <EmptyNote icon={BookOpen} title={t("No books shared with this group yet")}>
@@ -40,6 +51,12 @@ export default function GroupBooks({ books, groupId, onBorrowed }) {
 
   return (
     <>
+      {closed && (
+        <p className="text-sm text-muted-foreground mb-4">
+          {tn(books.length, "{count} book is waiting. You can ask for it when the group opens.", "{count} books are waiting. You can ask for them when the group opens.")}{" "}
+          {!mine && rich("<0>Add some of yours</0>", {}, [addYours])}
+        </p>
+      )}
       {books.length >= SEARCH_FROM && (
         <BookFilterBar
           query={query}
@@ -53,7 +70,7 @@ export default function GroupBooks({ books, groupId, onBorrowed }) {
         />
       )}
 
-      {mine > 0 && shown.length === books.length && (
+      {!closed && mine > 0 && shown.length === books.length && (
         <p className="text-sm text-muted-foreground mb-4">
           {tn(books.length, "{count} book", "{count} books")} · {t("{count} yours", { count: mine })}
         </p>
@@ -80,7 +97,7 @@ export default function GroupBooks({ books, groupId, onBorrowed }) {
               <NewBadge book={book} />
               <DetailsHint />
             </button>
-            {!book.mine && <WantStar title={book.title} on={wants.has(book)} onToggle={() => wants.toggle(book)} className="absolute bottom-0 end-0" />}
+            {!closed && !book.mine && <WantStar title={book.title} on={wants.has(book)} onToggle={() => wants.toggle(book)} className="absolute bottom-0 end-0" />}
             </div>
 
             <div className="mt-2 flex-1">
@@ -95,7 +112,7 @@ export default function GroupBooks({ books, groupId, onBorrowed }) {
 
             {book.status !== "available" ? (
               <p className="text-xs mt-2 font-medium text-amber-700 dark:text-amber-400 py-1.5">{t("On loan")}</p>
-            ) : !book.mine && (
+            ) : !closed && !book.mine && (
               <Button size="sm" className="mt-2 w-full text-xs h-8" onClick={() => setBorrowBook(book)}>
                 {t("Request")}
               </Button>
@@ -107,8 +124,8 @@ export default function GroupBooks({ books, groupId, onBorrowed }) {
       {detailBook && (
         <BookDetailModal
           book={detailBook}
-          star={!detailBook.mine && <WantStar title={detailBook.title} on={wants.has(detailBook)} onToggle={() => wants.toggle(detailBook)} />}
-          onBorrow={detailBook.mine ? null : (b) => { setDetailBook(null); setBorrowBook(b); }}
+          star={!closed && !detailBook.mine && <WantStar title={detailBook.title} on={wants.has(detailBook)} onToggle={() => wants.toggle(detailBook)} />}
+          onBorrow={closed || detailBook.mine ? null : (b) => { setDetailBook(null); setBorrowBook(b); }}
           onClose={() => setDetailBook(null)}
         />
       )}

@@ -1,11 +1,13 @@
 import { createClientFromRequest } from '../server/client.js';
 import { joinedList } from '../server/agent/groupJoins.js';
 import { adminMembership, normEmail, publicName } from "./shared/groups.ts";
+import { sendOpened } from "./shared/groupOpened.ts";
 import { JOINED, heldBack, joinsDue, tooOld } from "./shared/groupJoins.ts";
 import { canSendNow, onShabbat, placesOf } from "./shared/shabbat.ts";
 import { alertContact, sendAlert } from "./shared/whatsappAlerts.ts";
 
 // Every 10 minutes: Dewey tells group admins on WhatsApp who joined. When: shared/groupJoins.ts.
+// Members of a new group also hear here that it opened (shared/groupOpened.ts).
 // Admins without WhatsApp alerts have the notification on the website.
 Deno.serve(async (req) => {
   try {
@@ -13,8 +15,9 @@ Deno.serve(async (req) => {
     const { entities } = api.asServiceRole;
     const { GroupMembership, LendingGroup, NotificationQueue, User } = entities;
     const now = new Date();
+    const opened = await sendOpened(api, now);
     const pending = await NotificationQueue.filter({ category: JOINED, status: 'pending' }, 'created_date', 5000);
-    if (!pending.length) return Response.json({ sent: 0 });
+    if (!pending.length) return Response.json({ sent: 0, opened });
     const hourAgo = new Date(now.getTime() - 60 * 60 * 1000).toISOString();
     const recent = await NotificationQueue.filter({ category: JOINED, status: 'processed', processed_at: { $gte: hourAgo } }, null, 5000);
 
@@ -44,7 +47,7 @@ Deno.serve(async (req) => {
         console.error('group joins', e.message);
       }
     }
-    return Response.json({ sent });
+    return Response.json({ sent, opened });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

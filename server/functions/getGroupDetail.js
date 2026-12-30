@@ -1,6 +1,7 @@
 // Generated from functions/getGroupDetail.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { household } from "../shared/household.js";
+import { progress } from "../shared/groupGoal.js";
 import { activeMembership, normEmail, groupSharedBooks, publicEmail, publicName } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
@@ -21,7 +22,7 @@ var stdin_default = (async (req) => {
       api.asServiceRole.entities.GroupMembership.filter({ group_id, status: "active" }),
       isAdmin ? api.asServiceRole.entities.GroupJoinRequest.filter({ group_id, status: "pending" }) : [],
       isAdmin ? api.asServiceRole.entities.GroupInvitation.filter({ group_id, status: "pending" }) : [],
-      groupSharedBooks(api, group_id),
+      groupSharedBooks(api, group_id, { evenClosed: true }),
       household(api.asServiceRole.entities, email)
     ]);
     const readable = books.map((b) => ({
@@ -50,6 +51,8 @@ var stdin_default = (async (req) => {
         members_share: group.members_share !== false,
         city: group.city?.name || "",
         // people can find it (findGroups.ts)
+        goal: progress(group, members.length),
+        // null once it's open (groupGoal.ts)
         join_token: isAdmin ? group.join_token : null
       },
       myRole: isAdmin ? "admin" : "member",

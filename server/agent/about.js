@@ -12,13 +12,14 @@
 //   loanHistory(user)   -> [{ book_id, title, who, date, role }]       every loan, newest first; role: lender | borrower
 //   shelfTotals()       -> { books, people }
 //   newPeople(user)     -> { zone, people: [{ name, waitlist, at }] }   for admins only
-//   myGroups(user)      -> { groups: [{ id, name, admin, members, books }], invited: [group names] }
+//   myGroups(user)      -> { groups: [{ id, name, admin, members, books, goal }], invited: [group names] }
 //   groupMembers(user, id) -> [{ name, admin, me }]   name is '' when they never gave one
 //   what account.js needs
 //   myFriends(user)     -> { friends: [names], asking: [names] }   asking: waiting for this person's answer
 
 import { emailKit } from '../shared/emailLanguage.js';
 import { titlesAgree } from './conversation.js';
+import { notOpenYet } from './groupBooks.js';
 import { say, sayN } from './lang.js';
 import { sameName } from './tasks.js';
 import { ACCOUNT_TOPICS, handleAccount } from './account.js';
@@ -101,6 +102,7 @@ async function aboutGroups(lang, user, { topic, group_name: named = '', person =
       others.length ? sayN(lang, others.length, '👥 {group} has you and {count} other member:', '👥 {group} has you and {count} other members:', { group: g.name })
         : say(lang, "👥 You're the only one in {group} so far.", { group: g.name }),
       ...nameLines(lang, others),
+      g.goal ? notOpenYet(lang, g.goal) : '',
       g.admin ? say(lang, "You're an admin, and I tell you when someone joins.") : '',
       say(lang, 'Books in the group: {count}.', { count: g.books }),
       g.city ? say(lang, 'People can find it and ask to join. An admin says yes or no.') : say(lang, "It's private: only people with an invitation can join."),

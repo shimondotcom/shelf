@@ -36,6 +36,11 @@ export default function GroupCard({ group }) {
             {group.myBookCount > 0 && <> · {t("{count} yours", { count: group.myBookCount })}</>}
           </span>
         </span>
+        {group.goal && (
+          <span className="text-primary font-medium">
+            {t("{joined} of {goal} friends are in", { joined: group.goal.joined, goal: group.goal.goal })}
+          </span>
+        )}
         {group.pendingRequestCount > 0 && (
           <span className="inline-flex items-center gap-1.5 text-primary font-medium">
             <Clock className="w-3.5 h-3.5" />

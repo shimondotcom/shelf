@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { activeMembership, personName, publicEmail } from "./shared/groups.ts";
+import { goalOf } from "./shared/groupGoal.ts";
 import { callout, esc, paragraph, strong } from "./shared/emailLayout.ts";
 import { emailKit, emailLang } from "./shared/emailLanguage.ts";
 import { alsoEmail, channelNote, connectButton, hasInbox, sendAlert } from "./shared/whatsappAlerts.ts";
@@ -98,6 +99,10 @@ Deno.serve(async (req) => {
     // Requests that come from a group page must come from a member of that group.
     if (group_id && !(await activeMembership(api, group_id, user.email))) {
       return Response.json({ error: 'You are not a member of this group.' }, { status: 403 });
+    }
+
+    if (group_id && await goalOf(api.asServiceRole.entities, group_id)) {
+      return Response.json({ error: "This group isn't open yet. You can borrow here once enough friends have joined." }, { status: 409 });
     }
 
     const books = await api.asServiceRole.entities.Book.filter({ id: book_id });

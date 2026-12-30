@@ -1,4 +1,5 @@
 import { placesFor } from "./area.ts";
+import { closedGroups } from "./groupGoal.ts";
 import { groupSharingOn, normEmail, publicName } from "./groups.ts";
 import { allPartners, household, shelfName, withPartners } from "./household.ts";
 import { shouldSkipEmail } from "./emailUnsubscribe.ts";
@@ -55,12 +56,14 @@ export async function loadNews(entities, events) {
   }
   const ids = [...new Set(events.map((e) => e.payload?.book_id).filter(Boolean))];
   const chunks = Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, i * 100 + 100));
-  const [found, connections, memberships, partners] = await Promise.all([
+  const [found, connections, everyMembership, partners, closed] = await Promise.all([
     Promise.all(chunks.map((chunk) => entities.Book.filter({ id: { $in: chunk }, status: "available" }, null, 5000))),
     entities.Connection.filter({ status: "accepted" }),
     entities.GroupMembership.filter({ status: "active" }),
     allPartners(entities),
+    closedGroups(entities),
   ]);
+  const memberships = everyMembership.filter((m) => !closed.has(m.group_id)); // nobody can borrow there yet
   const books = found.flat().sort((a, b) => String(b.created_date).localeCompare(String(a.created_date)));
   const emails = [...new Set([...books.map((b) => b.owner_email), ...withPartners(partners, books.map((b) => b.owner_email))])];
   const everyone = [...new Set([...emails, ...events.flatMap((e) => [e.recipient_email, normEmail(e.recipient_email)])])];

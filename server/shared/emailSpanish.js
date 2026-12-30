@@ -385,7 +385,12 @@ const messages = {
   "Answer": "Responder",
   "Read the message": "Leer el mensaje",
   "Someone scanned the sticker in this book and says it was on a public bookshelf. If you gave it away, say so and it becomes a free book. If you didn't, whoever has it will see that you want it back.": "Alguien escane\xF3 la pegatina de este libro y dice que estaba en una estanter\xEDa callejera. Si lo regalaste, d\xEDnoslo y ser\xE1 un libro libre. Si no, quien lo tenga ver\xE1 que quieres recuperarlo.",
-  "Someone scanned the sticker in this book and left you a message. They can't see your phone number or email.": "Alguien escane\xF3 la pegatina de este libro y te dej\xF3 un mensaje. No puede ver tu tel\xE9fono ni tu correo."
+  "Someone scanned the sticker in this book and left you a message. They can't see your phone number or email.": "Alguien escane\xF3 la pegatina de este libro y te dej\xF3 un mensaje. No puede ver tu tel\xE9fono ni tu correo.",
+  "{joined} of {goal} friends are in. When they all are, the group opens and you can borrow from each other.": "Ya hay {joined} de {goal} amigos. Cuando est\xE9n todos, el grupo se abre y podr\xE1n prestarse libros.",
+  "Add 5 of your books, so they're ready.": "Agrega 5 de tus libros, para que est\xE9n listos.",
+  "{groupName} is open": "{groupName} est\xE1 abierto",
+  "You can all borrow each other's books now.": "Ahora todos pueden prestarse libros.",
+  "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} amigos se unieron a {groupName}. Ahora todos pueden prestarse libros."
 };
 export {
   messages

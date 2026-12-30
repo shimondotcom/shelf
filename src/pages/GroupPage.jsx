@@ -7,6 +7,7 @@ import GroupMembers from "@/components/groups/GroupMembers";
 import GroupJoinRequests from "@/components/groups/GroupJoinRequests";
 import GroupBooks from "@/components/groups/GroupBooks";
 import GroupReading from "@/components/groups/GroupReading";
+import GroupGoal from "@/components/groups/GroupGoal";
 import GroupHeader from "@/components/groups/GroupHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { shownEmail } from "@/lib/personName";
@@ -68,6 +69,8 @@ export default function GroupPage() {
     <GroupShell backTo="/groups" backLabel={t("Groups")}>
       <GroupHeader group={group} isAdmin={isAdmin} onChanged={load} />
 
+      {group.goal && <GroupGoal group={group} members={members} canInvite={isAdmin || group.members_share} />}
+
       {requests.length > 0 && (
         <section className="mb-6">
           <h2 className="text-sm font-medium mb-2">{t("Waiting to join")}</h2>
@@ -83,7 +86,7 @@ export default function GroupPage() {
         </TabsList>
 
         <TabsContent value="books" className="mt-4">
-          <GroupBooks books={books} groupId={group.id} onBorrowed={load} />
+          <GroupBooks books={books} groupId={group.id} closed={!!group.goal} onBorrowed={load} />
           <p className="text-xs text-muted-foreground mt-6">
             {rich("Members' books show up here on their own. <0>Choose if yours do</0>", {}, [<Link to="/profile" className="text-primary underline underline-offset-4" />])}
           </p>

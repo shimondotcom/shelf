@@ -1,4 +1,5 @@
 import { placesFor } from "./area.js";
+import { closedGroups } from "./groupGoal.js";
 import { groupSharingOn, normEmail, publicName } from "./groups.js";
 import { allPartners, household, shelfName, withPartners } from "./household.js";
 import { shouldSkipEmail } from "./emailUnsubscribe.js";
@@ -33,12 +34,14 @@ async function loadNews(entities, events) {
   }
   const ids = [...new Set(events.map((e) => e.payload?.book_id).filter(Boolean))];
   const chunks = Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, i * 100 + 100));
-  const [found, connections, memberships, partners] = await Promise.all([
+  const [found, connections, everyMembership, partners, closed] = await Promise.all([
     Promise.all(chunks.map((chunk) => entities.Book.filter({ id: { $in: chunk }, status: "available" }, null, 5e3))),
     entities.Connection.filter({ status: "accepted" }),
     entities.GroupMembership.filter({ status: "active" }),
-    allPartners(entities)
+    allPartners(entities),
+    closedGroups(entities)
   ]);
+  const memberships = everyMembership.filter((m) => !closed.has(m.group_id));
   const books = found.flat().sort((a, b) => String(b.created_date).localeCompare(String(a.created_date)));
   const emails = [.../* @__PURE__ */ new Set([...books.map((b) => b.owner_email), ...withPartners(partners, books.map((b) => b.owner_email))])];
   const everyone = [.../* @__PURE__ */ new Set([...emails, ...events.flatMap((e) => [e.recipient_email, normEmail(e.recipient_email)])])];

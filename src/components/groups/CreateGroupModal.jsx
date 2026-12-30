@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, UserPlus } from "lucide-react";
 import { api } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { t } from "@/i18n";
+
+const GOAL = 5; // as in functions/shared/groupGoal.ts
 
 export default function CreateGroupModal({ onCreated, onClose }) {
   const [name, setName] = useState("");
@@ -51,6 +53,14 @@ export default function CreateGroupModal({ onCreated, onClose }) {
             {t("You will be its first admin. People join with an invite link, which members can share too, or when an admin approves them.")}
           </DialogDescription>
         </DialogHeader>
+
+        <div className="flex items-start gap-3 rounded-xl bg-primary/10 p-3">
+          <UserPlus className="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="text-sm">
+            <p className="font-medium">{t("It opens when {goal} friends join", { goal: GOAL })}</p>
+            <p className="text-muted-foreground mt-0.5">{t("Then you can all borrow from each other. We'll give you a message to send them.")}</p>
+          </div>
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">

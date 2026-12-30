@@ -224,6 +224,13 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. {{1}} joined your group \"{{2}}\". You can see all its members on the group's page on Shelf.",
     he: "היי, כאן דיואי מ-Shelf. הצטרפות חדשה לקבוצה שלכם \"{{2}}\": {{1}}. אפשר לראות את כל החברים בדף הקבוצה באתר.",
   },
+  // A new group opened because enough friends joined, for its members (groupOpened.ts).
+  group_opened: {
+    version: 1,
+    samples: ["Tuesday Book Club"],
+    en: "Hi, it's Dewey from Shelf. Your group \"{{1}}\" is open now, because enough friends have joined. Its members can borrow each other's books from today. Text me \"books\" to see what there is.",
+    he: "היי, כאן דיואי מ-Shelf. הקבוצה שלכם \"{{1}}\" נפתחה, כי הצטרפו אליה מספיק חברים. מהיום אפשר לשאול בה ספרים אחד מהשני. כתבו לי \"ספרים\" כדי לראות מה יש.",
+  },
   // What's new on Shelf, for its admins only (sendAdminUpdates).
   admin_update: {
     version: 1,

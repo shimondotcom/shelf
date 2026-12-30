@@ -432,7 +432,8 @@ test('after the first books are in, Dewey offers the invite once', async () => {
 test('the whole flow works in Hebrew', async () => {
   const { say, states } = world();
   const he = /[\u0590-\u05FF]/;
-  const started = await say('ari', 'לפתוח קבוצה בשם קוראים ביחד');
+  assert.match((await say('ari', 'לפתוח קבוצה בשם קוראים ביחד'))[0], /תיפתח אחרי ש-5 חברים יצטרפו.*לפתוח אותה\?$/);
+  const started = await say('ari', 'כן');
   assert.match(started[0], /הקבוצה קוראים ביחד מוכנה/);
   const text = joinText(started[1].match(/join\/(\w{8})$/)[1], 'he', { group: 'קוראים ביחד' });
   const joined = await say('dana', text, { isNew: true });

@@ -1454,6 +1454,18 @@ export const messages = {
   "Yes": "是",
   "This sticker is in another book": "这张贴纸在另一本书里",
   "Stickers that say \"This book belongs to\" are for your own books. Whoever scans one sees the book's title and cover and your first name, and can ask to borrow it or say they found it. They never see your phone number, your email or who has the book, and a book you hide shows no title. What someone who found your book writes goes only to you, and to whoever you share a shelf with, and is deleted after 30 days. If you give the book away, the sticker keeps its title but not your name.": "写着“这本书属于”的贴纸用于你自己的书。扫码的人会看到书名、封面和你的名字，可以向你借书，或者说自己捡到了书。对方绝不会看到你的电话、邮箱或书在谁那里，你隐藏的书也不会显示书名。捡到书的人写的内容只会给你和与你共用书架的人看，30 天后删除。如果你把书送出去，贴纸会保留书名，但不保留你的名字。",
+  "{joined} of {goal} friends are in": "{goal} 位朋友中已有 {joined} 位加入",
+  "{count} more and your library opens.": "再来 {count} 位，你们的图书馆就开启。",
+  "Then you can all borrow from each other. Until then, add your books so they're ready.": "之后大家就能互相借书。在那之前，先添加你的书，做好准备。",
+  "No books are waiting yet": "还没有书在等着",
+  "<0>Add some of yours</0>, so there's something to borrow when the group opens.": "<0>添加几本你的书</0>，这样群组开启时就有书可借。",
+  "<0>Add some of yours</0>": "<0>添加几本你的书</0>",
+  "{count} book is waiting. You can ask for it when the group opens.": "有 {count} 本书在等着。群组开启后就可以借。",
+  "{count} books are waiting. You can ask for them when the group opens.": "有 {count} 本书在等着。群组开启后就可以借。",
+  "It opens when {goal} friends join": "有 {goal} 位朋友加入后开启",
+  "Then you can all borrow from each other. We'll give you a message to send them.": "之后大家就能互相借书。我们会给你一条发给他们的消息。",
+  "How do I start a group?": "怎么创建群组？",
+  "On the Groups page, or tell Dewey \"start a group for\" and its name. A new group opens when 5 friends have joined, and we write the message you send them. Until then you can all add books and see what's waiting. After that you can borrow from each other.": "在“群组”页面，或者对 Dewey 说“创建群组”加上名字。有 5 位朋友加入后，新群组就会开启，发给他们的消息由我们来写。在那之前，大家可以添加书，也能看到有哪些书在等着。之后就能互相借阅。",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1660,4 +1672,7 @@ export const serverMessages = {
   "This book is lent out. Mark it as returned first.": "这本书借出去了。请先标记为已归还。",
   "A courier for your book": "快递员来取你的书",
   "{name} would like a courier to bring them \"{title}\". Please agree on a time and the price with them, and then order it.": "{name} 想叫快递员送《{title}》。请先和对方商量好时间和价格，然后再下单。",
+  "Your group is open": "你的群组开启了",
+  "{count} friends joined {group}. You can all borrow each other's books now.": "{count} 位朋友加入了 {group}。现在大家可以互相借书了。",
+  "This group isn't open yet. You can borrow here once enough friends have joined.": "这个群组还没有开启。有足够的朋友加入后，就可以在这里借书。",
 };

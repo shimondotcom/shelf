@@ -1717,6 +1717,18 @@ export const messages = {
   "Yes": "כן",
   "This sticker is in another book": "המדבקה הזאת בספר אחר",
   "Stickers that say \"This book belongs to\" are for your own books. Whoever scans one sees the book's title and cover and your first name, and can ask to borrow it or say they found it. They never see your phone number, your email or who has the book, and a book you hide shows no title. What someone who found your book writes goes only to you, and to whoever you share a shelf with, and is deleted after 30 days. If you give the book away, the sticker keeps its title but not your name.": "מדבקות שכתוב עליהן \"הספר הזה שייך ל\" מיועדות לספרים שלכם. מי שסורק אחת מהן רואה את שם הספר, את הכריכה ואת השם הפרטי שלכם, ויכול לבקש לשאול את הספר או לכתוב שמצא אותו. הטלפון, האימייל ומי שהספר אצלו לא מוצגים אף פעם, וספר מוסתר מופיע בלי שם. מה שכותב מי שמצא את הספר מגיע רק אליכם, ולמי שחולק איתכם מדף, ונמחק אחרי 30 יום. אם תמסרו את הספר, המדבקה תשמור את שם הספר אבל לא את שמכם.",
+  "{joined} of {goal} friends are in": "{joined} מתוך {goal} חברים בפנים",
+  "{count} more and your library opens.": "עוד {count} והספרייה שלכם נפתחת.",
+  "Then you can all borrow from each other. Until then, add your books so they're ready.": "ואז כולם יכולים לשאול ספרים אחד מהשני. עד אז, הוסיפו את הספרים שלכם כדי שיהיו מוכנים.",
+  "No books are waiting yet": "עוד אין ספרים שמחכים",
+  "<0>Add some of yours</0>, so there's something to borrow when the group opens.": "<0>הוסיפו כמה משלכם</0>, כדי שיהיה מה לשאול כשהקבוצה תיפתח.",
+  "<0>Add some of yours</0>": "<0>הוסיפו כמה משלכם</0>",
+  "{count} book is waiting. You can ask for it when the group opens.": "ספר אחד מחכה. אפשר לבקש אותו כשהקבוצה תיפתח.",
+  "{count} books are waiting. You can ask for them when the group opens.": "{count} ספרים מחכים. אפשר לבקש אותם כשהקבוצה תיפתח.",
+  "It opens when {goal} friends join": "היא נפתחת אחרי ש-{goal} חברים מצטרפים",
+  "Then you can all borrow from each other. We'll give you a message to send them.": "ואז כולם יכולים לשאול ספרים אחד מהשני. נכין לכם הודעה לשלוח להם.",
+  "How do I start a group?": "איך פותחים קבוצה?",
+  "On the Groups page, or tell Dewey \"start a group for\" and its name. A new group opens when 5 friends have joined, and we write the message you send them. Until then you can all add books and see what's waiting. After that you can borrow from each other.": "בעמוד הקבוצות, או כתבו לדיואי \"לפתוח קבוצה בשם\" ואת השם. קבוצה חדשה נפתחת אחרי ש-5 חברים מצטרפים, ואנחנו כותבים את ההודעה שתשלחו להם. עד אז כולם יכולים להוסיף ספרים ולראות מה מחכה. אחר כך אפשר לשאול אחד מהשני.",
 };
 
 // Sentences written by the server (notifications, errors), translated when shown.
@@ -1927,4 +1939,7 @@ export const serverMessages = {
   "This book is lent out. Mark it as returned first.": "הספר הזה מושאל. קודם סמנו שהוא הוחזר.",
   "A courier for your book": "שליח בשביל הספר שלכם",
   "{name} would like a courier to bring them \"{title}\". Please agree on a time and the price with them, and then order it.": "התקבלה בקשה מ{name} לקבל את \"{title}\" עם שליח. כדאי לתאם ביניכם זמן ומחיר, ואז להזמין.",
+  "Your group is open": "הקבוצה שלכם נפתחה",
+  "{count} friends joined {group}. You can all borrow each other's books now.": "{count} חברים הצטרפו ל{group}. עכשיו כולם יכולים לשאול ספרים אחד מהשני.",
+  "This group isn't open yet. You can borrow here once enough friends have joined.": "הקבוצה הזאת עוד לא נפתחה. אפשר לשאול בה ספרים אחרי שיצטרפו מספיק חברים.",
 };

@@ -400,4 +400,9 @@ export const messages = {
   "Read the message": "اقرأ الرسالة",
   "Someone scanned the sticker in this book and says it was on a public bookshelf. If you gave it away, say so and it becomes a free book. If you didn't, whoever has it will see that you want it back.": "مسح أحدهم الملصق في هذا الكتاب وقال إنه كان في مكتبة شارع. إن كنت قد أهديته فأخبرنا ليصبح كتابًا مجانيًا. وإلا فسيرى من لديه الكتاب أنك تريد استعادته.",
   "Someone scanned the sticker in this book and left you a message. They can't see your phone number or email.": "مسح أحدهم الملصق في هذا الكتاب وترك لك رسالة. لا يمكنه رؤية رقم هاتفك أو بريدك.",
+  "{joined} of {goal} friends are in. When they all are, the group opens and you can borrow from each other.": "انضم {joined} من {goal} أصدقاء. عندما يكتمل العدد تُفتح المجموعة ويمكنكم الاستعارة من بعضكم.",
+  "Add 5 of your books, so they're ready.": "أضف 5 من كتبك لتكون جاهزة.",
+  "{groupName} is open": "مجموعة {groupName} مفتوحة الآن",
+  "You can all borrow each other's books now.": "يمكنكم الآن جميعًا استعارة كتب بعضكم.",
+  "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "انضم {goal} أصدقاء إلى {groupName}. يمكنكم الآن جميعًا استعارة كتب بعضكم.",
 };

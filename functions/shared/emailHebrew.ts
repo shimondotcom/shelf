@@ -418,4 +418,9 @@ export const messages = {
   "Read the message": "לקריאת ההודעה",
   "Someone scanned the sticker in this book and says it was on a public bookshelf. If you gave it away, say so and it becomes a free book. If you didn't, whoever has it will see that you want it back.": "המדבקה בספר הזה נסרקה, ונמסר לנו שהוא היה בספריית רחוב. אם מסרתם אותו, ספרו לנו והוא יהפוך לספר חופשי. אם לא, מי שהספר אצלו יראה שאתם רוצים אותו בחזרה.",
   "Someone scanned the sticker in this book and left you a message. They can't see your phone number or email.": "המדבקה בספר הזה נסרקה, ויש לכם הודעה. הטלפון והאימייל שלכם לא מוצגים.",
+  "{joined} of {goal} friends are in. When they all are, the group opens and you can borrow from each other.": "{joined} מתוך {goal} חברים כבר בפנים. כשכולם יצטרפו, הקבוצה תיפתח ותוכלו לשאול ספרים אחד מהשני.",
+  "Add 5 of your books, so they're ready.": "הוסיפו 5 ספרים שלכם, כדי שיהיו מוכנים.",
+  "{groupName} is open": "הקבוצה {groupName} נפתחה",
+  "You can all borrow each other's books now.": "עכשיו כולם יכולים לשאול ספרים אחד מהשני.",
+  "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} חברים הצטרפו ל{groupName}. עכשיו כולם יכולים לשאול ספרים אחד מהשני.",
 };

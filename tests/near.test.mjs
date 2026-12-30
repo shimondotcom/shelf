@@ -197,7 +197,7 @@ test('far: only a friend known to be too far to swap books, never someone from a
 // Me in Jerusalem, Maya nearby, Noa in New York, and Gil in New York too, whom I know only from a group.
 const EMAIL = (n) => `${n}@x.com`;
 function world(libraries = [lib('me', 'Jerusalem', 31.77, 35.21), lib('maya', 'Baka, Jerusalem', 31.76, 35.22), lib('noa', 'New York, NY', 40.71, -74.01), lib('gil', 'New York, NY', 40.71, -74.01)]) {
-  const has = (v, want) => (want && typeof want === 'object' ? want.$in.includes(v) : v === want);
+  const has = (v, want) => (want && typeof want === 'object' ? ('$ne' in want ? v != want.$ne : want.$in.includes(v)) : v === want);
   const table = (rows) => ({ list: async () => rows, get: async (id) => rows.find((r) => r.id === id), filter: async (q) => rows.filter((r) => Object.entries(q).every(([k, v]) => has(r[k], v))) });
   const book = (id, who) => ({ id, title: `Book ${id}`, status: 'available', library_id: who, owner_email: EMAIL(who), created_date: '2026-12-20' });
   return {
