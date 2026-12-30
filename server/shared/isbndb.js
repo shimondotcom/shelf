@@ -103,10 +103,18 @@ async function bookByIsbn(apiKey, isbn) {
   if (!other && !res.ok && res.status !== 404) throw new Error(`ISBNdb error: ${res.status}`);
   return other;
 }
+async function listPrice(apiKey, isbn) {
+  const res = await askIsbndb(apiKey, `book/${isbn}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`ISBNdb error: ${res.status}`);
+  const price = Number(String((await res.json()).book?.msrp ?? "").replace(/[^\d.]/g, ""));
+  return price > 0 ? price : null;
+}
 export {
   bookByIsbn,
   cleanText,
   isGarbled,
+  listPrice,
   mapBook,
   pickTitle,
   searchBooks

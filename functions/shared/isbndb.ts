@@ -130,3 +130,12 @@ export async function bookByIsbn(apiKey: string | undefined, isbn: string) {
   if (!other && !res.ok && res.status !== 404) throw new Error(`ISBNdb error: ${res.status}`);
   return other;
 }
+
+// What a book costs new, in dollars (ISBNdb's list price), or null when it doesn't say.
+export async function listPrice(apiKey: string, isbn: string): Promise<number | null> {
+  const res = await askIsbndb(apiKey, `book/${isbn}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`ISBNdb error: ${res.status}`);
+  const price = Number(String((await res.json()).book?.msrp ?? '').replace(/[^\d.]/g, ''));
+  return price > 0 ? price : null;
+}
