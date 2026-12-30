@@ -19,7 +19,8 @@ import { handleShelfButton, shelfButton } from './shareShelf.js';
 import { signInLink } from './identity.js';
 import { availableBooks } from '../shared/invites.js';
 import { askToLeave, readLeaving } from './leaveGroup.js';
-import { askForBooks, booksToBorrow } from './groupBooks.js';
+import { askForBooks, askToStart, booksToBorrow, notOpenYet } from './groupBooks.js';
+import { goalOf } from '../shared/groupGoal.js';
 import { publicName } from '../shared/groups.js';
 
 const STOP = /^(\/?stop|stop all|stop alerts|unsubscribe|עצור|עצרו|הסר|הסירו|די)[.!]*$/i;
@@ -129,12 +130,13 @@ export async function handleGroupButton({ user, contact }, { action, invitationI
   }
   const vars = { name: invitation.group_name };
   if (action !== 'accept') return [say(contact.lang, 'OK, you won\'t join {name}.', vars)];
-  const [{ books }, own] = await Promise.all([
+  const [goal, { books }, own] = await Promise.all([
+    goalOf(entities, invitation.group_id),
     availableBooks(entities, user, { group: { id: invitation.group_id, name: invitation.group_name } }),
     entities.Book.filter({ owner_email: user.email }, null, 1),
   ]);
-  const joined = warm(contact.lang, `${say(contact.lang, '✓ You\'re in {name} now.', vars)} ${booksToBorrow(contact.lang, books.length)}`, 'friends');
-  return [own.length ? joined : `${joined}\n\n${askForBooks(contact.lang, books.length)}`];
+  const joined = warm(contact.lang, `${say(contact.lang, '✓ You\'re in {name} now.', vars)} ${goal ? notOpenYet(contact.lang, goal) : booksToBorrow(contact.lang, books.length)}`, 'friends');
+  return [own.length ? joined : `${joined}\n\n${goal ? askToStart(contact.lang) : askForBooks(contact.lang, books.length)}`];
 }
 
 // Someone asks to join a group they run. respondGroupJoinRequest checks who is answering.

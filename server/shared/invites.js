@@ -1,4 +1,5 @@
 import { apart, farLibraries } from "./area.js";
+import { goalOf, isClosed, progress } from "./groupGoal.js";
 import { tellAdminsJoined } from "./groupJoins.js";
 import { adminCount, groupSharedBooks, normEmail, publicName, upsertActiveMember } from "./groups.js";
 import { allPartners, shelfName, withPartners } from "./household.js";
@@ -143,9 +144,20 @@ const GROUP = {
   pt: 'Vamos emprestar livros uns aos outros! Toque aqui e envie a mensagem para entrar em "{name}" no Shelf. Sem precisar de app. Os membros veem os nomes e os livros de todos:',
   zh: "\u6211\u4EEC\u6765\u4E92\u76F8\u501F\u4E66\u5427\uFF01\u70B9\u8FD9\u91CC\uFF0C\u518D\u70B9\u53D1\u9001\uFF0C\u5C31\u80FD\u52A0\u5165 Shelf \u4E0A\u7684\u201C{name}\u201D\u3002\u4E0D\u9700\u8981\u4E0B\u8F7D\u5E94\u7528\u3002\u6210\u5458\u53EF\u4EE5\u770B\u5230\u5F7C\u6B64\u7684\u540D\u5B57\u548C\u4E66\uFF1A"
 };
+const GROUP_GOAL = {
+  en: `Help us open "{name}" on Shelf! Once {goal} friends join, we can all borrow each other's books. Tap this and press send to join. No app needed. Members see each other's names and books:`,
+  he: '\u05E2\u05D6\u05E8\u05D5 \u05DC\u05E0\u05D5 \u05DC\u05E4\u05EA\u05D5\u05D7 \u05D0\u05EA "{name}" \u05D1-Shelf! \u05D0\u05D7\u05E8\u05D9 \u05E9-{goal} \u05D7\u05D1\u05E8\u05D9\u05DD \u05DE\u05E6\u05D8\u05E8\u05E4\u05D9\u05DD, \u05DB\u05D5\u05DC\u05E0\u05D5 \u05D9\u05DB\u05D5\u05DC\u05D9\u05DD \u05DC\u05E9\u05D0\u05D5\u05DC \u05E1\u05E4\u05E8\u05D9\u05DD \u05D0\u05D7\u05D3 \u05DE\u05D4\u05E9\u05E0\u05D9. \u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05DB\u05D0\u05DF \u05D5\u05E9\u05D5\u05DC\u05D7\u05D9\u05DD \u05D0\u05EA \u05D4\u05D4\u05D5\u05D3\u05E2\u05D4 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05E6\u05D8\u05E8\u05E3. \u05D1\u05DC\u05D9 \u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4. \u05D7\u05D1\u05E8\u05D9 \u05D4\u05E7\u05D1\u05D5\u05E6\u05D4 \u05E8\u05D5\u05D0\u05D9\u05DD \u05D0\u05EA \u05D4\u05E9\u05DE\u05D5\u05EA \u05D5\u05D4\u05E1\u05E4\u05E8\u05D9\u05DD \u05E9\u05DC \u05DB\u05D5\u05DC\u05DD:',
+  ar: '\u0633\u0627\u0639\u062F\u0648\u0646\u0627 \u0639\u0644\u0649 \u0641\u062A\u062D "{name}" \u0639\u0644\u0649 Shelf! \u0639\u0646\u062F\u0645\u0627 \u064A\u0646\u0636\u0645 {goal} \u0623\u0635\u062F\u0642\u0627\u0621\u060C \u064A\u0645\u0643\u0646\u0646\u0627 \u062C\u0645\u064A\u0639\u064B\u0627 \u0627\u0633\u062A\u0639\u0627\u0631\u0629 \u0627\u0644\u0643\u062A\u0628 \u0645\u0646 \u0628\u0639\u0636\u0646\u0627. \u0627\u0636\u063A\u0637 \u0647\u0646\u0627 \u0648\u0623\u0631\u0633\u0644 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0644\u0644\u0627\u0646\u0636\u0645\u0627\u0645. \u0628\u0644\u0627 \u062A\u0637\u0628\u064A\u0642. \u064A\u0631\u0649 \u0627\u0644\u0623\u0639\u0636\u0627\u0621 \u0623\u0633\u0645\u0627\u0621 \u0628\u0639\u0636\u0647\u0645 \u0648\u0643\u062A\u0628\u0647\u0645:',
+  es: '\xA1Ay\xFAdanos a abrir "{name}" en Shelf! Cuando se unan {goal} amigos, todos podremos prestarnos libros. Toca aqu\xED y pulsa enviar para unirte. Sin instalar nada. Los miembros ven los nombres y libros de todos:',
+  fr: "Aidez-nous \xE0 ouvrir \xAB {name} \xBB sur Shelf ! D\xE8s que {goal} amis nous rejoignent, nous pourrons tous nous emprunter des livres. Touchez ce lien et appuyez sur envoyer pour participer. Sans application. Les membres voient les noms et les livres de chacun :",
+  de: "Hilf uns, \u201E{name}\u201C auf Shelf zu \xF6ffnen! Sobald {goal} Freunde dabei sind, k\xF6nnen wir alle B\xFCcher voneinander ausleihen. Tipp hier und sende die Nachricht, um mitzumachen. Ganz ohne App. Mitglieder sehen die Namen und B\xFCcher der anderen:",
+  hi: 'Shelf \u092A\u0930 "{name}" \u0916\u094B\u0932\u0928\u0947 \u092E\u0947\u0902 \u0939\u092E\u093E\u0930\u0940 \u092E\u0926\u0926 \u0915\u0930\u0947\u0902! {goal} \u0926\u094B\u0938\u094D\u0924\u094B\u0902 \u0915\u0947 \u091C\u0941\u0921\u093C\u0924\u0947 \u0939\u0940 \u0939\u092E \u0938\u092C \u090F\u0915-\u0926\u0942\u0938\u0930\u0947 \u0915\u0940 \u0915\u093F\u0924\u093E\u092C\u0947\u0902 \u0909\u0927\u093E\u0930 \u0932\u0947 \u0938\u0915\u0947\u0902\u0917\u0947\u0964 \u091C\u0941\u0921\u093C\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u092F\u0939\u093E\u0901 \u091F\u0948\u092A \u0915\u0930\u0915\u0947 \u0938\u0902\u0926\u0947\u0936 \u092D\u0947\u091C\u0947\u0902\u0964 \u0915\u093F\u0938\u0940 \u0910\u092A \u0915\u0940 \u091C\u093C\u0930\u0942\u0930\u0924 \u0928\u0939\u0940\u0902\u0964 \u0938\u0926\u0938\u094D\u092F \u090F\u0915-\u0926\u0942\u0938\u0930\u0947 \u0915\u0947 \u0928\u093E\u092E \u0914\u0930 \u0915\u093F\u0924\u093E\u092C\u0947\u0902 \u0926\u0947\u0916 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902:',
+  pt: 'Ajude a gente a abrir "{name}" no Shelf! Quando {goal} amigos entrarem, todos vamos poder pegar livros emprestados uns dos outros. Toque aqui e envie a mensagem para entrar. Sem precisar de app. Os membros veem os nomes e os livros de todos:',
+  zh: "\u5E2E\u6211\u4EEC\u4E00\u8D77\u5F00\u542F Shelf \u4E0A\u7684\u201C{name}\u201D\u5427\uFF01\u6709 {goal} \u4F4D\u670B\u53CB\u52A0\u5165\u540E\uFF0C\u5927\u5BB6\u5C31\u80FD\u4E92\u76F8\u501F\u4E66\u3002\u70B9\u8FD9\u91CC\uFF0C\u518D\u70B9\u53D1\u9001\uFF0C\u5C31\u80FD\u52A0\u5165\u3002\u4E0D\u9700\u8981\u4E0B\u8F7D\u5E94\u7528\u3002\u6210\u5458\u53EF\u4EE5\u770B\u5230\u5F7C\u6B64\u7684\u540D\u5B57\u548C\u4E66\uFF1A"
+};
 const friendMessage = (code, locale = "en") => `\u{1F4DA} ${FRIEND[locale] || FRIEND.en}
 ${joinLink(code)}`;
-const groupMessage = (code, name, locale = "en") => `\u{1F4DA} ${(GROUP[locale] || GROUP.en).replace("{name}", () => name)}
+const groupMessage = (code, name, locale = "en", goal = 0) => `\u{1F4DA} ${((goal ? GROUP_GOAL : GROUP)[locale] || (goal ? GROUP_GOAL : GROUP).en).replace("{name}", () => name).replace("{goal}", String(goal))}
 ${joinLink(code)}`;
 async function friendInvite(entities, user, { reset = false } = {}) {
   const fresh = await entities.User.get(user.id);
@@ -164,7 +176,7 @@ async function groupInvite(entities, group, locale = "en") {
     code = newCode();
     await entities.LendingGroup.update(group.id, { dewey_code: code });
   }
-  return { url: joinLink(code), message: groupMessage(code, group.name, locale) };
+  return { url: joinLink(code), message: groupMessage(code, group.name, locale, isClosed(group) ? group.goal : 0) };
 }
 async function findCode(entities, code) {
   const [users, groups] = await Promise.all([
@@ -256,7 +268,7 @@ async function joinByCode(entities, user, code, { askArea = false } = {}) {
     await letInByGroup(entities, user.email);
     const active = rows.filter((m) => m.status === "active").length;
     const result = { kind: "group", id: group.id, name: group.name };
-    if (mine?.status === "active") return { ...result, already: true, members: active };
+    if (mine?.status === "active") return { ...result, already: true, members: active, goal: progress(group, active) };
     const membership = await upsertActiveMember({ asServiceRole: { entities } }, {
       group,
       email: user.email,
@@ -266,7 +278,8 @@ async function joinByCode(entities, user, code, { askArea = false } = {}) {
     });
     await tellAdminsJoined(entities, { group, membership, name: user.full_name });
     await groupZone(entities, rows.filter((m) => m.status === "active")).then((zone) => keepZone(entities, user, zone, { group: true })).catch(failed);
-    return { ...result, already: false, members: active + 1, undo: { kind: "group", id: membership.id, name: group.name } };
+    const goal = isClosed(group) ? await goalOf(entities, group.id) : null;
+    return { ...result, already: false, members: active + 1, goal, opened: isClosed(group) && !goal ? group.goal : 0, undo: { kind: "group", id: membership.id, name: group.name } };
   }
   return { kind: "invalid" };
 }
@@ -317,6 +330,7 @@ async function availableBooks(entities, user, scope = {}, { genres = false } = {
     }
   };
   let people = 0;
+  let closed = [];
   if (!scope.group) {
     const emails = scope.friend ? [scope.friend] : (await connectionsOf(entities, user.email)).filter((c) => c.status === "accepted").map((c) => c.email);
     people += emails.length;
@@ -337,6 +351,7 @@ async function availableBooks(entities, user, scope = {}, { genres = false } = {
     for (const g of groups) {
       add(await groupSharedBooks({ asServiceRole: { entities } }, g.id), { source: "group", group_id: g.id, group_name: g.name });
     }
+    if (!found.size) closed = (await Promise.all(groups.map(async (g) => ({ name: g.name, ...await goalOf(entities, g.id) })))).filter((g) => g.goal);
   }
   const byOwner = /* @__PURE__ */ new Map();
   for (const b of [...found.values()].sort((a, z) => String(z.at).localeCompare(String(a.at)))) {
@@ -347,7 +362,7 @@ async function availableBooks(entities, user, scope = {}, { genres = false } = {
   for (let i = 0; books.length < found.size; i++) {
     for (const list of byOwner.values()) if (list[i]) books.push(list[i]);
   }
-  return { total: books.length, books: books.map(({ owner_key, at, ...b }) => b), alone: people === 0 };
+  return { total: books.length, books: books.map(({ owner_key, at, ...b }) => b), alone: people === 0, closed };
 }
 export {
   JOIN_WORDS,

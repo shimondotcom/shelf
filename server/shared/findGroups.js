@@ -33,7 +33,7 @@ async function groupsToFind(entities, user, now = Date.now()) {
   return Promise.all(groups.map(async (g) => {
     const [members, books] = await Promise.all([
       entities.GroupMembership.filter({ group_id: g.id, status: "active" }),
-      groupSharedBooks({ asServiceRole: { entities } }, g.id)
+      groupSharedBooks({ asServiceRole: { entities } }, g.id, { evenClosed: true })
     ]);
     return {
       id: g.id,

@@ -385,7 +385,12 @@ const messages = {
   "Answer": "\u56DE\u7B54",
   "Read the message": "\u67E5\u770B\u7559\u8A00",
   "Someone scanned the sticker in this book and says it was on a public bookshelf. If you gave it away, say so and it becomes a free book. If you didn't, whoever has it will see that you want it back.": "\u6709\u4EBA\u626B\u4E86\u8FD9\u672C\u4E66\u91CC\u7684\u8D34\u7EB8\uFF0C\u8BF4\u5B83\u5728\u8857\u5934\u4E66\u67B6\u4E0A\u3002\u5982\u679C\u662F\u4F60\u9001\u51FA\u53BB\u7684\uFF0C\u544A\u8BC9\u6211\u4EEC\uFF0C\u5B83\u5C31\u4F1A\u6210\u4E3A\u4E00\u672C\u514D\u8D39\u7684\u4E66\u3002\u5982\u679C\u4E0D\u662F\uFF0C\u62FF\u7740\u4E66\u7684\u4EBA\u4F1A\u770B\u5230\u4F60\u60F3\u8981\u56DE\u5B83\u3002",
-  "Someone scanned the sticker in this book and left you a message. They can't see your phone number or email.": "\u6709\u4EBA\u626B\u4E86\u8FD9\u672C\u4E66\u91CC\u7684\u8D34\u7EB8\uFF0C\u7ED9\u4F60\u7559\u4E86\u8A00\u3002\u5BF9\u65B9\u770B\u4E0D\u5230\u4F60\u7684\u7535\u8BDD\u6216\u90AE\u7BB1\u3002"
+  "Someone scanned the sticker in this book and left you a message. They can't see your phone number or email.": "\u6709\u4EBA\u626B\u4E86\u8FD9\u672C\u4E66\u91CC\u7684\u8D34\u7EB8\uFF0C\u7ED9\u4F60\u7559\u4E86\u8A00\u3002\u5BF9\u65B9\u770B\u4E0D\u5230\u4F60\u7684\u7535\u8BDD\u6216\u90AE\u7BB1\u3002",
+  "{joined} of {goal} friends are in. When they all are, the group opens and you can borrow from each other.": "{goal} \u4F4D\u670B\u53CB\u4E2D\u5DF2\u6709 {joined} \u4F4D\u52A0\u5165\u3002\u4EBA\u9F50\u540E\u7FA4\u7EC4\u5C31\u4F1A\u5F00\u542F\uFF0C\u4F60\u4EEC\u5C31\u80FD\u4E92\u76F8\u501F\u4E66\u3002",
+  "Add 5 of your books, so they're ready.": "\u6DFB\u52A0\u4F60\u7684 5 \u672C\u4E66\uFF0C\u505A\u597D\u51C6\u5907\u3002",
+  "{groupName} is open": "{groupName} \u5F00\u542F\u4E86",
+  "You can all borrow each other's books now.": "\u73B0\u5728\u5927\u5BB6\u53EF\u4EE5\u4E92\u76F8\u501F\u4E66\u4E86\u3002",
+  "{goal} friends have joined {groupName}. You can all borrow each other's books now.": "{goal} \u4F4D\u670B\u53CB\u52A0\u5165\u4E86 {groupName}\u3002\u73B0\u5728\u5927\u5BB6\u53EF\u4EE5\u4E92\u76F8\u501F\u4E66\u4E86\u3002"
 };
 export {
   messages

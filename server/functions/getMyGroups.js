@@ -1,6 +1,7 @@
 // Generated from functions/getMyGroups.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { household } from "../shared/household.js";
+import { progress } from "../shared/groupGoal.js";
 import { normEmail, groupSharedBooks } from "../shared/groups.js";
 var stdin_default = (async (req) => {
   try {
@@ -18,7 +19,7 @@ var stdin_default = (async (req) => {
       const [group, members, books, pendingRequests] = await Promise.all([
         api.asServiceRole.entities.LendingGroup.get(membership.group_id).catch(() => null),
         api.asServiceRole.entities.GroupMembership.filter({ group_id: membership.group_id, status: "active" }),
-        groupSharedBooks(api, membership.group_id),
+        groupSharedBooks(api, membership.group_id, { evenClosed: true }),
         membership.role === "admin" ? api.asServiceRole.entities.GroupJoinRequest.filter({ group_id: membership.group_id, status: "pending" }) : []
       ]);
       return group && {
@@ -29,6 +30,8 @@ var stdin_default = (async (req) => {
         role: membership.role,
         city: group.city?.name || "",
         // people can find it (findGroups.ts)
+        goal: progress(group, members.length),
+        // null once it's open (groupGoal.ts)
         memberCount: members.length,
         bookCount: books.length,
         // Browse leaves these out, so the two counts differ.

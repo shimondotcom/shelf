@@ -5,7 +5,8 @@
 import { appendUnsubscribeLink, shouldSkipEmail } from "./emailUnsubscribe.ts";
 import { paragraph, strong, esc, link } from "./emailLayout.ts";
 import { emailKit, emailLang } from "./emailLanguage.ts";
-import { askForBooks, booksToBorrow } from "../../server/agent/groupBooks.js";
+import { askForBooks, askToStart, booksToBorrow, notOpenYet } from "../../server/agent/groupBooks.js";
+import { goalOf, isClosed, openIfReady } from "./groupGoal.ts";
 import { letInByGroup } from "./inviteOnly.ts";
 import { allPartners, shelfName, withPartners } from "./household.ts";
 import { alsoEmail, channelNote, sendAlert } from "./whatsappAlerts.ts";
@@ -84,10 +85,11 @@ export async function upsertActiveMember(api, { group, email, name, role = "memb
     group_id: group.id,
     user_email: normalized,
   });
-  if (existing[0]) {
-    return await api.asServiceRole.entities.GroupMembership.update(existing[0].id, data);
-  }
-  return await api.asServiceRole.entities.GroupMembership.create(data);
+  const membership = existing[0]
+    ? await api.asServiceRole.entities.GroupMembership.update(existing[0].id, data)
+    : await api.asServiceRole.entities.GroupMembership.create(data);
+  await openIfReady(api.asServiceRole.entities, group.id, normalized);
+  return membership;
 }
 
 // Group sharing is on by default: a member's whole shelf is visible to their
@@ -97,11 +99,14 @@ export const groupSharingOn = (user) => (user?.share_books_with_groups ?? true) 
 // Every book a group can see: owned by an active member or whoever they share a shelf with, not
 // marked "currently reading", and neither has turned group sharing off. Books on loan are
 // included (shown as unavailable) so members can see what's coming back.
-export async function groupSharedBooks(api, groupId) {
-  const members = await api.asServiceRole.entities.GroupMembership.filter({
-    group_id: groupId,
-    status: "active",
-  });
+// None while the group isn't open yet (groupGoal.ts), because nobody can borrow them. evenClosed:
+// to show or count the books that are waiting.
+export async function groupSharedBooks(api, groupId, { evenClosed = false } = {}) {
+  const [members, [group]] = await Promise.all([
+    api.asServiceRole.entities.GroupMembership.filter({ group_id: groupId, status: "active" }),
+    evenClosed ? [] : api.asServiceRole.entities.LendingGroup.filter({ id: groupId }, null, 1),
+  ]);
+  if (isClosed(group)) return [];
   const inGroup = new Set(members.map((m) => normEmail(m.user_email)).filter(Boolean));
   if (inGroup.size === 0) return [];
   const partners = await allPartners(api.asServiceRole.entities);
@@ -191,7 +196,7 @@ export async function tellInvited(api, invitation, group, inviter) {
 
 // Someone was added by a friend who is an admin. The group sees their name and books from now
 // on, so this isn't marketing: it tells them, and how to leave.
-async function sendGroupAddedEmail(api, { to, group, adder, alerted, total, ask }) {
+async function sendGroupAddedEmail(api, { to, group, adder, alerted, total, ask, goal }) {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   if (!apiKey || (await shouldSkipEmail(api, to, "transactional"))) return { sent: false };
 
@@ -206,8 +211,9 @@ async function sendGroupAddedEmail(api, { to, group, adder, alerted, total, ask 
       paragraph(t("{name} added you to {groupName}, a private lending group on Shelf.", { name: esc(name), groupName: strong(group.name) })) +
       paragraph(t("People in a group can see each other's books, so you can borrow theirs and they can ask for yours.")) +
       paragraph([
-        total ? tn(total, "There's {count} book you can borrow.", "There are {count} books you can borrow.") : t("Nobody has added books yet, so you can be the first."),
-        ask && link(total ? t("Scan 5 of your books and help the group grow.") : t("Scan 5 of your books and get the group started."), `${APP_URL()}/dashboard?tab=my-library`),
+        goal ? t("{joined} of {goal} friends are in. When they all are, the group opens and you can borrow from each other.", goal)
+          : total ? tn(total, "There's {count} book you can borrow.", "There are {count} books you can borrow.") : t("Nobody has added books yet, so you can be the first."),
+        ask && link(goal ? t("Add 5 of your books, so they're ready.") : total ? t("Scan 5 of your books and help the group grow.") : t("Scan 5 of your books and get the group started."), `${APP_URL()}/dashboard?tab=my-library`),
       ].filter(Boolean).join(" ")),
     cta: { label: t("Open the group"), url: `${APP_URL()}/groups/${group.id}` },
     afterCtaHtml: paragraph(t("Don't want to be in it? You can leave at any time under Members on the group's page."), { muted: true, small: true, margin: "16px 0 0" }),
@@ -228,7 +234,8 @@ export async function tellAdded(api, membership, group, adder) {
     group_id: group.id,
     read: false,
   }).catch((e) => console.error("group_added notification", e.message));
-  const [books, own] = await Promise.all([
+  const [goal, books, own] = await Promise.all([
+    goalOf(api.asServiceRole.entities, group.id),
     groupSharedBooks(api, group.id),
     api.asServiceRole.entities.Book.filter({ owner_email: to }, null, 1),
   ]);
@@ -238,10 +245,10 @@ export async function tellAdded(api, membership, group, adder) {
   // those aren't delivered to US numbers. So the count and the request go to people in a chat.
   const alerted = await sendAlert(api, to, "group_added", [name, group.name, membership.id], {
     key: `group_added:${membership.id}`,
-    recent: { kind: "group_added_books", values: (lang) => [name, group.name, membership.id, [booksToBorrow(lang, total), ask && askForBooks(lang, total)].filter(Boolean).join(" ")] },
+    recent: { kind: "group_added_books", values: (lang) => [name, group.name, membership.id, (goal ? [notOpenYet(lang, goal), ask && askToStart(lang)] : [booksToBorrow(lang, total), ask && askForBooks(lang, total)]).filter(Boolean).join(" ")] },
   });
   if (!(await alsoEmail(api, to, alerted))) return !!alerted;
-  const { sent } = await sendGroupAddedEmail(api, { to, group, adder, alerted, total, ask })
+  const { sent } = await sendGroupAddedEmail(api, { to, group, adder, alerted, total, ask, goal })
     .catch((e) => (console.error("Group added email failed", e?.message), { sent: false }));
   return sent || !!alerted;
 }

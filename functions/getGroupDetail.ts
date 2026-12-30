@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { household } from "./shared/household.ts";
+import { progress } from "./shared/groupGoal.ts";
 import { activeMembership, normEmail, groupSharedBooks, publicEmail, publicName } from "./shared/groups.ts";
 
 // Everything on a group's page. Private: only approved members get it back, and of each other
@@ -27,7 +28,7 @@ Deno.serve(async (req) => {
       api.asServiceRole.entities.GroupMembership.filter({ group_id, status: 'active' }),
       isAdmin ? api.asServiceRole.entities.GroupJoinRequest.filter({ group_id, status: 'pending' }) : [],
       isAdmin ? api.asServiceRole.entities.GroupInvitation.filter({ group_id, status: 'pending' }) : [],
-      groupSharedBooks(api, group_id),
+      groupSharedBooks(api, group_id, { evenClosed: true }),
       household(api.asServiceRole.entities, email),
     ]);
     const readable = books.map((b) => ({
@@ -56,6 +57,7 @@ Deno.serve(async (req) => {
         join_link_active: !!group.join_link_active,
         members_share: group.members_share !== false,
         city: group.city?.name || '', // people can find it (findGroups.ts)
+        goal: progress(group, members.length), // null once it's open (groupGoal.ts)
         join_token: isAdmin ? group.join_token : null,
       },
       myRole: isAdmin ? 'admin' : 'member',

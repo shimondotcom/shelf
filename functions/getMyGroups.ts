@@ -1,5 +1,6 @@
 import { createClientFromRequest } from '../server/client.js';
 import { household } from "./shared/household.ts";
+import { progress } from "./shared/groupGoal.ts";
 import { normEmail, groupSharedBooks } from "./shared/groups.ts";
 
 // The signed-in member's groups, plus invitations and requests awaiting them.
@@ -22,7 +23,7 @@ Deno.serve(async (req) => {
       const [group, members, books, pendingRequests] = await Promise.all([
         api.asServiceRole.entities.LendingGroup.get(membership.group_id).catch(() => null),
         api.asServiceRole.entities.GroupMembership.filter({ group_id: membership.group_id, status: 'active' }),
-        groupSharedBooks(api, membership.group_id),
+        groupSharedBooks(api, membership.group_id, { evenClosed: true }),
         membership.role === 'admin'
           ? api.asServiceRole.entities.GroupJoinRequest.filter({ group_id: membership.group_id, status: 'pending' })
           : [],
@@ -34,6 +35,7 @@ Deno.serve(async (req) => {
         photo_url: group.photo_url || null,
         role: membership.role,
         city: group.city?.name || '', // people can find it (findGroups.ts)
+        goal: progress(group, members.length), // null once it's open (groupGoal.ts)
         memberCount: members.length,
         bookCount: books.length,
         // Browse leaves these out, so the two counts differ.

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import GroupShell from "@/components/groups/GroupShell";
 import GroupPhoto from "@/components/groups/GroupPhoto";
-import { t } from "@/i18n";
+import { t, tn } from "@/i18n";
 
 // Landing page for a group join link or an invitation email. Nothing here grants
 // access by itself — an invitation must be accepted, and a join link only files a
@@ -17,6 +17,7 @@ export default function GroupInvite() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState(null);
+  const [goal, setGoal] = useState(null); // after joining a group that isn't open yet
   const [actionError, setActionError] = useState(null);
 
   const call = async (action, extra = {}) => {
@@ -49,6 +50,7 @@ export default function GroupInvite() {
     setActionError(null);
     try {
       const data = await call(action, extra);
+      setGoal(data?.goal || null);
       setOutcome(data?.status || action);
     } catch (e) {
       setActionError(e?.response?.data?.error || e?.message || t("Something went wrong. Please try again."));
@@ -86,13 +88,15 @@ export default function GroupInvite() {
 
   const { group, kind, isMember, role, requestPending, invitation, linkActive } = state.data;
 
+  const notOpen = ({ joined, goal: all, left }) => `${t("{joined} of {goal} friends are in", { joined, goal: all })}. ${tn(left, "{count} more and your library opens.", "{count} more and your library opens.")}`;
+
   if (isMember) {
     return shell(
       <div className="max-w-md mx-auto text-center py-16">
         <div className="text-4xl mb-3">✅</div>
         <h1 className="font-fraunces text-xl font-medium mb-2">{t("You are in {name}", { name: group.name })}</h1>
         <p className="text-sm text-muted-foreground mb-6">
-          {role === "admin" ? t("You are an admin of this group.") : t("You can browse the books shared with this group.")}
+          {role === "admin" ? t("You are an admin of this group.") : state.data.goal ? notOpen(state.data.goal) : t("You can browse the books shared with this group.")}
         </p>
         <Link to={`/groups/${group.id}`}>
           <Button>{t("Open group")}</Button>
@@ -110,7 +114,7 @@ export default function GroupInvite() {
         </h1>
         <p className="text-sm text-muted-foreground mb-6">
           {outcome === "member"
-            ? t("The group's shared books are now on your dashboard.")
+            ? goal ? notOpen(goal) : t("The group's shared books are now on your dashboard.")
             : t("An admin will review your request. You will see the group in your list once you are approved.")}
         </p>
         <Link to={outcome === "member" ? `/groups/${group.id}` : "/groups"}>

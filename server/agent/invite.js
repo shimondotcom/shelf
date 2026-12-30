@@ -4,7 +4,9 @@
 //   … my invite code is K7QP2MX4   what an invite link sends (joinText in functions/shared/invites.ts)
 //   books / more                what friends and groups have to lend, five at a time
 //   invite                      a message to forward to friends
-//   start a group for <name>    a lending group, and a message to drop in the group chat
+//   start a group for <name>    a lending group, after a yes: he first says how many friends it
+//                               takes to open (functions/shared/groupGoal.ts). Then a message to
+//                               drop in the group chat
 //   invite to <group>           that group's message again
 //   readers near me             what to do when they know nobody (strangers.js)
 //   what groups are there       the ones people can find
@@ -20,12 +22,14 @@
 //   and signInLink for the plan page.
 import { watchUrl } from '../shared/video.js';
 import { askForPhoto, askingTitle } from './addBook.js';
-import { askForBooks } from './groupBooks.js';
+import { askForBooks, askToStart, notOpenYet } from './groupBooks.js';
+import { GOAL } from '../shared/groupGoal.js';
 import { readJoinCode } from '../shared/invites.js';
 import { OPENER, firstName } from './reading.js';
 import { cleanAuthor } from './conversation.js';
 import { changeFindable, knowsNobody, listGroups } from './strangers.js';
 import { say, sayN } from './lang.js';
+import { NO, YES } from './tasks.js';
 
 const PAGE = 5;
 
@@ -60,6 +64,9 @@ export function readCommand(text, state = {}) {
   if (code) return { type: 'join', code };
   // The answer to "What should the group be called?"
   if (state.naming_group && /^(?:no|nope|no thanks|cancel|undo|never ?mind|stop|לא|ביטול|בטל|עזוב|עזבו)[.! ]*$/i.test(t)) return { type: 'cancel_group' };
+  // "Shall I start it?" Only the next message answers that (conversation.js).
+  if (state.starting_group && YES.test(t)) return { type: 'start_group', name: state.starting_group, sure: true };
+  if (state.starting_group && NO.test(t)) return { type: 'cancel_group' };
   let m;
   if (/^(?:(?:show me |find |list )?(?:the )?(?:public|open) groups|(?:what|which) groups (?:are there|can i join)|קבוצות (?:ציבוריות|פתוחות)|אילו קבוצות יש)[?.! ]*$/i.test(t)) return { type: 'find_groups' };
   if ((m = t.match(/^(?:please )?(let|allow|don['’]?t let|do not let|stop letting) (?:people|others|anyone|everyone) (?:to )?find (.+?)[.! ]*$/i))) return { type: 'findable', name: ownGroup(m[2]), on: /^(?:let|allow)$/i.test(m[1]) };
@@ -81,7 +88,8 @@ export function readCommand(text, state = {}) {
   if (/^(?:(?:my )?(?:friends|groups|friends and groups)|חברים|קבוצות|החברים שלי|הקבוצות שלי)[?.! ]*$/i.test(t)) return { type: 'people' };
   if ((m = t.match(/^(?:remove|unfriend|להסיר(?: את)?)\s+(\D.*)$/i))) return { type: 'remove', name: cleanName(m[1]) };
   if ((m = t.match(/^(?:leave\s+(?:the\s+)?|(?:לצאת|לעזוב)\s+(?:את\s+|מהקבוצה\s+|מקבוצת\s+|מ-?\s*))(.+)$/i))) return { type: 'leave', name: cleanName(m[1]) };
-  return state.naming_group ? { type: 'start_group', name: cleanName(t) } : null;
+  // He said how it works when he asked for the name.
+  return state.naming_group ? { type: 'start_group', name: cleanName(t), sure: true } : null;
 }
 
 // "To the book club", "invite a friend to my group" and "an invitation for it": which of their
@@ -116,13 +124,13 @@ export async function readGroupInvite(text, command, state, user, deps, at) {
 // shown stays on offer, so "3" still works after "more".
 async function browse(user, scope, deps, state, { shown = [] } = {}) {
   const { lang } = user;
-  const { total, books, alone } = await deps.availableBooks(user, scope);
+  const { total, books, alone, closed } = await deps.availableBooks(user, scope);
   const seen = new Set(shown.map((b) => b.book_id));
   const page = books.filter((b) => !seen.has(b.book_id)).slice(0, PAGE);
   // Covers are for the web page; the offer is saved with the conversation.
   const options = [...shown, ...page.map(({ cover, ...b }) => b)];
   const left = books.filter((b) => !seen.has(b.book_id)).length - page.length;
-  if (!page.length) return { total, alone, state: { ...state, browse: null }, lines: [] };
+  if (!page.length) return { total, alone, closed, state: { ...state, browse: null }, lines: [] };
   const lines = page.map((b, i) => {
     const from = scope.friend ? '' : ` (${say(lang, b.owner)}${!scope.group && b.group_name ? `, ${b.group_name}` : ''})`;
     return `${shown.length + i + 1}. ${shortTitle(b.title)}${b.author ? ` ${say(lang, 'by')} ${cleanAuthor(b.author)}` : ''}${from}`;
@@ -186,10 +194,15 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
       ? say(lang, "You're already in {name}.", { name })
       : [
         sayN(lang, r.members, "You're in {name}, with {count} member.", "You're in {name}, with {count} members.", { name }),
+        r.opened ? say(lang, 'You made it {goal} friends, so the group is open now 🎉', { goal: r.opened }) : '',
         say(lang, 'They can see your name and your books. Your number is only shown to someone you ask to borrow from. Reply "undo" if that\'s a mistake.'),
-      ].join(' ');
+      ].filter(Boolean).join(' ');
   }
-  if (url) {
+  if (r.goal) {
+    books = [notOpenYet(lang, r.goal), r.already
+      ? say(lang, 'Text "invite to {name}" and I\'ll write a message you can forward.', { name })
+      : say(lang, "I'll tell you when it does.")].join(' ');
+  } else if (url) {
     after = { ...next, awaiting_title: start ? false : 'maybe' };
     books = [
       r.kind === 'friend'
@@ -208,7 +221,7 @@ export async function join(user, code, isNew, deps, state, { asked = false } = {
   }
   const video = state.new_here && !r.already && say(lang, "▶️ Here's how it works. Watch our 1-minute video: {url}", { url: watchUrl(lang) });
   if (start) after = { ...after, reading: null, ...askingTitle() };
-  const ask = start && (r.kind === 'friend' ? askForPhoto(lang) : askForBooks(lang, total));
+  const ask = start && (r.kind === 'friend' ? askForPhoto(lang) : r.goal ? askToStart(lang) : askForBooks(lang, total));
   return { state: after, replies: [parts([hello, intro].filter(Boolean).join(' '), video, books, ask)] };
 }
 
@@ -221,6 +234,9 @@ const canBorrow = (lang, n) => sayN(lang, n, '📚 {count} book you can borrow:'
 export const nobodyYet = (lang) => say(lang, 'You\'re not connected to anyone yet. Text "invite" to bring in friends.');
 const groupHint = (lang) => say(lang, 'For a whole group chat, text me "start a group for" and its name.');
 const groupReady = (lang, name) => say(lang, 'Forward this next message to the group chat. Anyone who taps it joins {name} right away, and can see what everyone has to lend.', { name });
+
+// The same for one that isn't open yet, and the group they'd start.
+const helpOpen = (lang, goal) => `${say(lang, 'Forward this next message to your friends or to a group chat.')} ${notOpenYet(lang, goal)}`;
 
 async function inviteFriends(user, deps, state, reset = false) {
   const { lang } = user;
@@ -241,7 +257,7 @@ export const leftNow = (lang, name) => `${hasLeft(lang, name)} ${say(lang, 'If t
 export const onlyAdmin = (lang, name) => say(lang, "You're the only admin of {name}. Make someone else an admin on shelf.is first.", { name });
 
 export async function handleCommand(user, cmd, deps, before, { isNew = false } = {}) {
-  const state = { ...before, naming_group: false };
+  const state = { ...before, naming_group: false, starting_group: null };
   const { lang } = user;
   const only = (text, next = state) => ({ state: next, replies: [text] });
 
@@ -258,6 +274,10 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
       if (r.lines.length) return only([more ? '' : canBorrow(lang, r.total), ...r.lines].filter(Boolean).join('\n'), r.state);
       if (more) return only(say(lang, "That's all of them."), { ...r.state, offer: state.offer });
       if (r.alone) return only(nobodyYet(lang));
+      if (r.closed?.length) {
+        const [{ name, ...goal }] = r.closed;
+        return only(`${say(lang, "Your group {name} isn't open yet.", { name })} ${notOpenYet(lang, goal)} ${say(lang, 'Text "invite to {name}" and I\'ll write a message you can forward.', { name })}`);
+      }
       return only(say(lang, 'Nobody you know has a book free to lend right now. Text "invite" to bring in more friends.'));
     }
 
@@ -266,7 +286,7 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
 
     case 'invite_group': {
       const r = await deps.groupInvite(user, cmd.name);
-      if (r.message) return forward(state, groupReady(lang, r.name), r.message);
+      if (r.message) return forward(state, r.goal ? helpOpen(lang, r.goal) : groupReady(lang, r.name), r.message);
       if (r.off) return only(say(lang, "The join link for {name} is turned off. You can turn it back on from the group's page on shelf.is.", { name: r.name }));
       if (r.notAdmin) return only(say(lang, 'Only an admin of {name} can invite people to it.', { name: r.name }));
       if (r.choose) return only([say(lang, 'Which group? Text "invite to" and its name:'), ...r.choose.map((n) => `• ${n}`)].join('\n'));
@@ -285,7 +305,11 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
       return changeFindable(user, cmd, deps, state);
 
     case 'start_group': {
-      if (!cmd.name) return only(say(lang, 'What should the group be called?'), { ...state, naming_group: true });
+      if (!cmd.name) return only(say(lang, 'What should the group be called? It opens when {goal} friends have joined, and then you can all borrow from each other.', { goal: GOAL }), { ...state, naming_group: true });
+      if (!cmd.sure) {
+        return only(say(lang, '{name} opens when {goal} friends have joined. Until then you can all add books and see what\'s waiting, and after that you can borrow from each other. Shall I start it?', { name: cmd.name, goal: GOAL }),
+          { ...state, offer: null, browse: null, reading: null, starting_group: cmd.name });
+      }
       const r = await deps.startGroup(user, cmd.name);
       if (r.limit) {
         const link = deps.signInLink ? await deps.signInLink(user, '/plan').catch(() => null) : null;
@@ -293,7 +317,7 @@ export async function handleCommand(user, cmd, deps, before, { isNew = false } =
           ? say(lang, 'The free plan includes one group you run. Shelf Plus ($4 a month) has no limit: {url}', { url: link })
           : say(lang, 'The free plan includes one group you run. Shelf Plus ($4 a month) has no limit.'));
       }
-      return forward(state, `${say(lang, '✓ {name} is ready.', { name: r.name })} ${groupReady(lang, r.name)}`, r.message);
+      return forward(state, say(lang, '✓ {name} is ready. Forward this next message to your friends or to a group chat. Whoever taps it is in right away, and I\'ll tell you when they join.', { name: r.name }), r.message);
     }
 
     case 'cancel_group':

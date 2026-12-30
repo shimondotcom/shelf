@@ -1,5 +1,6 @@
 // Generated from functions/joinLendingGroup.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
+import { goalOf } from "../shared/groupGoal.js";
 import { activeMembership, normEmail, upsertActiveMember } from "../shared/groups.js";
 import { askToJoin } from "../shared/findGroups.js";
 import { tellAdminsJoined } from "../shared/groupJoins.js";
@@ -27,6 +28,8 @@ var stdin_default = (async (req) => {
         kind: invitation ? "invite" : "link",
         group: { id: group.id, name: group.name, description: group.description || "", photo_url: group.photo_url || null },
         invitation: invitation ? { id: invitation.id, status: invitation.status, invited_name: invitation.invited_name || "" } : null,
+        goal: await goalOf(api.asServiceRole.entities, group.id),
+        // null once it's open
         isMember: !!membership,
         role: membership?.role || null,
         requestPending: !!pendingRequest,
@@ -56,7 +59,7 @@ var stdin_default = (async (req) => {
         status: "accepted",
         accepted_at: (/* @__PURE__ */ new Date()).toISOString()
       });
-      return Response.json({ status: "member", group: { id: group.id, name: group.name } });
+      return Response.json({ status: "member", group: { id: group.id, name: group.name }, goal: await goalOf(api.asServiceRole.entities, group.id) });
     }
     if (action === "decline_invite") {
       if (!invitation) return Response.json({ error: "This invitation is no longer valid." }, { status: 404 });

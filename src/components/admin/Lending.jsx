@@ -41,7 +41,7 @@ export default function Lending({ lending }) {
           <Table rows={groups} columns={[
             { key: "name", label: t("Name"), cell: (g) => <bdi className="font-medium">{g.name}</bdi> },
             { key: "owner", label: t("Started by"), cell: (g) => <bdi>{g.owner || "—"}</bdi> },
-            { key: "members", label: t("Members"), cell: (g) => <>{g.members}{g.waiting > 0 && <span className="ms-3"><Alert>{t("{count} waiting to join", { count: g.waiting })}</Alert></span>}</> },
+            { key: "members", label: t("Members"), cell: (g) => <>{g.members}{g.goal && <span className="ms-3 text-muted-foreground">{t("{joined} of {goal} friends are in", g.goal)}</span>}{g.waiting > 0 && <span className="ms-3"><Alert>{t("{count} waiting to join", { count: g.waiting })}</Alert></span>}</> },
             { key: "created", label: t("Created"), cell: (g) => <span className="whitespace-nowrap">{day(g.created)}</span> },
           ]} />
         ) : <Nothing>{t("No groups yet.")}</Nothing>}
