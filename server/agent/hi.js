@@ -727,6 +727,7 @@ export const HI = {
   "{name} hasn't added any books yet.": "{name} ने अभी तक कोई किताब नहीं जोड़ी है।",
   "🗺️ Here's your map, with the book you can borrow and the shelves near you: {url}": "🗺️ यह रहा आपका नक्शा, जिसमें वह किताब है जो आप उधार ले सकते हैं और आसपास की शेल्फ़: {url}",
   "🗺️ Here's your map, with {count} books you can borrow and the shelves near you: {url}": "🗺️ यह रहा आपका नक्शा, जिसमें {count} किताबें हैं जो आप उधार ले सकते हैं और आसपास की शेल्फ़: {url}",
+  "What neighborhood of {area} are you in? Then your neighbors can find your shelf. Just the area, no street needed.": "आप {area} के किस मोहल्ले में हैं? इससे आपके पड़ोसी आपकी शेल्फ़ ढूँढ पाएँगे। सिर्फ़ इलाका, गली बताने की ज़रूरत नहीं।",
   "Nobody near {area} is lending from home yet, so yours can be the first shelf there.": "{area} के पास अभी कोई घर से किताबें उधार नहीं दे रहा, इसलिए वहाँ पहली शेल्फ़ आपकी हो सकती है।",
   "🗺️ Here's your map, with {count} street bookcase near you, where anyone can take a book: {url}": "🗺️ यह रहा आपका नक्शा, आपके पास {count} सड़क किनारे की बुककेस के साथ, जहाँ से कोई भी किताब ले सकता है: {url}",
   "🗺️ Here's your map, with {count} street bookcases near you, where anyone can take a book: {url}": "🗺️ यह रहा आपका नक्शा, आपके पास {count} सड़क किनारे की बुककेस के साथ, जहाँ से कोई भी किताब ले सकता है: {url}",

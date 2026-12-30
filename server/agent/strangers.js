@@ -14,7 +14,7 @@
 //
 // deps:
 //   nearbyState(user)      -> { share: true | false | null, area }
-//   shareNearby(user, on)  -> { share, area } | { needs_area: true }
+//   shareNearby(user, on)  -> { share, area, town: only a town } | { needs_area: true }
 //   availableBooks(user)   -> what they can borrow, `source: 'nearby'` from readers nearby
 //   myPlace(user)          -> { lat, lng } of their neighborhood or town, or null
 import { metersBetween } from '../../src/lib/bookcases.js';
@@ -160,10 +160,13 @@ export async function changeNearby(user, on, deps, before, { sure = true } = {})
   }
   // Someone who began with a photo hasn't seen the map yet, and now they're on it.
   const url = on && !state.map_offered ? await mapLink(user, deps) : null;
+  // Only the town: their neighbors can't see how near it is, so he asks for the neighborhood, once.
+  const hood = on && r.town && !state.hood_asked ? say(lang, 'What neighborhood of {area} are you in? Then your neighbors can find your shelf. Just the area, no street needed.', { area: r.area }) : '';
+  const next = hood ? { ...state, hood_asked: true, area_ask: { then: 'hood', town: r.area } } : state;
   return only(on
     ? [say(lang, '✓ Readers near you can now see your books and ask for them. They see your initials and {area}. Text "stop sharing nearby" to end it.', { area: r.area }),
-      url && `${say(lang, "🗺️ Here's the map of shelves: {url}", { url })}\n${signsIn(lang)}`].filter(Boolean).join('\n\n')
-    : say(lang, '✓ Readers near you no longer see your books. Friends and your groups still do.'));
+      url && `${say(lang, "🗺️ Here's the map of shelves: {url}", { url })}\n${signsIn(lang)}`, hood].filter(Boolean).join('\n\n')
+    : say(lang, '✓ Readers near you no longer see your books. Friends and your groups still do.'), next);
 }
 
 // "Yes, sure" and "yes, put me on the map" too, but nothing with a condition in it ("yes, but only friends"):

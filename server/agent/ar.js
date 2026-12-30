@@ -727,6 +727,7 @@ export const AR = {
   "{name} hasn't added any books yet.": "لم يضف {name} أي كتب بعد.",
   "🗺️ Here's your map, with the book you can borrow and the shelves near you: {url}": "🗺️ هذه خريطتك، وفيها الكتاب الذي يمكنك استعارته والرفوف القريبة منك: {url}",
   "🗺️ Here's your map, with {count} books you can borrow and the shelves near you: {url}": "🗺️ هذه خريطتك، وفيها الكتب التي يمكنك استعارتها (العدد {count}) والرفوف القريبة منك: {url}",
+  "What neighborhood of {area} are you in? Then your neighbors can find your shelf. Just the area, no street needed.": "في أي حي من {area} أنت؟ هكذا يجد جيرانك رفّك. المنطقة فقط، لا حاجة إلى اسم الشارع.",
   "Nobody near {area} is lending from home yet, so yours can be the first shelf there.": "لا أحد قرب {area} يعير من بيته بعد، لذا يمكن أن يكون رفّك الأول هناك.",
   "🗺️ Here's your map, with {count} street bookcase near you, where anyone can take a book: {url}": "🗺️ هذه خريطتك، وفيها {count} مكتبة شارع قريبة منك، يمكن لأي شخص أن يأخذ منها كتابًا: {url}",
   "🗺️ Here's your map, with {count} street bookcases near you, where anyone can take a book: {url}": "🗺️ هذه خريطتك، وفيها {count} من مكتبات الشارع القريبة منك، يمكن لأي شخص أن يأخذ منها كتابًا: {url}",

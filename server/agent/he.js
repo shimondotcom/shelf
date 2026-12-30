@@ -727,6 +727,7 @@ export const HE = {
   "{name} hasn't added any books yet.": "עוד אין ספרים אצל {name}.",
   "🗺️ Here's your map, with the book you can borrow and the shelves near you: {url}": "🗺️ זו המפה שלכם, עם הספר שאפשר לשאול והמדפים שקרובים אליכם: {url}",
   "🗺️ Here's your map, with {count} books you can borrow and the shelves near you: {url}": "🗺️ זו המפה שלכם, עם {count} ספרים שאפשר לשאול והמדפים שקרובים אליכם: {url}",
+  "What neighborhood of {area} are you in? Then your neighbors can find your shelf. Just the area, no street needed.": "באיזו שכונה של {area} אתם? ככה השכנים שלכם ימצאו את המדף שלכם. רק האזור, לא צריך רחוב.",
   "Nobody near {area} is lending from home yet, so yours can be the first shelf there.": "אף אחד ליד {area} עוד לא משאיל מהבית, אז המדף שלכם יכול להיות הראשון שם.",
   "🗺️ Here's your map, with {count} street bookcase near you, where anyone can take a book: {url}": "🗺️ זו המפה שלכם, עם ספריית רחוב אחת בסביבה, שכל אחד יכול לקחת ממנה ספר: {url}",
   "🗺️ Here's your map, with {count} street bookcases near you, where anyone can take a book: {url}": "🗺️ זו המפה שלכם, עם {count} ספריות רחוב בסביבה, שכל אחד יכול לקחת מהן ספר: {url}",

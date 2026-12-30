@@ -30,6 +30,7 @@ const STEP = 60;
 const FAR = 50000; // metres
 const NEAR = 10000; // as far as people borrow from readers nearby (NEAR_KM in functions/shared/area.ts)
 const NONE = [];
+const NO_HOOD = "shelf_map_hood_closed";
 const NOT_NOW = "shelf_map_area_closed";
 
 const distance = (meters) => {
@@ -204,6 +205,9 @@ export default function Bookcases() {
   const onlyMine = nearHomes.every((c) => c.mine && c.shelves.length === 1);
   const [noArea, setNoArea] = useState(() => localStorage.getItem(NOT_NOW) === "true");
   const askArea = !!user && nearby.at === null && !me && !query && !noArea;
+  // Someone who shares, but said only which town.
+  const [noHood, setNoHood] = useState(() => localStorage.getItem(NO_HOOD) === "true");
+  const askHood = !!user && nearby.share === true && !!nearby.town && !query && !noHood;
   // Someone who types a title here goes on to the list of books.
   const titles = useMemo(() => (user && query.trim() ? applyBookFilters(feed.books, { query }) : []), [user, feed, query]);
   const openHome = (circle, from) => { if (!adding) setOpened({ circle, from }); };
@@ -323,7 +327,7 @@ export default function Bookcases() {
   const [sheet, setSheet] = useState(id ? "middle" : "low");
   const low = (inApp ? 52 : 76);
   const cover = over ? { top: 60, bottom: sheet === "low" ? low : (page.current?.clientHeight || 450) * MIDDLE } : undefined;
-  useEffect(() => { if (askArea) setSheet((was) => (was === "low" ? "middle" : was)); }, [askArea]);
+  useEffect(() => { if (askArea || askHood) setSheet((was) => (was === "low" ? "middle" : was)); }, [askArea, askHood]);
   useEffect(() => { if (picked) setSheet("middle"); }, [picked]);
 
   const onScroll = ({ currentTarget: el }) => {
@@ -378,6 +382,7 @@ export default function Bookcases() {
             </Link>
           )}
           {askArea && <NearMePrompt onSaved={loadHomes} onClose={() => { localStorage.setItem(NOT_NOW, "true"); setNoArea(true); }} className="mx-4 mt-4 max-w-none rounded-2xl border border-primary/20 bg-primary/5 p-4" />}
+          {askHood && <NearMePrompt town={nearby.area} note={t("The map shows your neighborhood or town, never your home. No street needed.")} onSaved={loadHomes} onClose={() => { localStorage.setItem(NO_HOOD, "true"); setNoHood(true); }} className="mx-4 mt-4 max-w-none rounded-2xl border border-primary/20 bg-primary/5 p-4" />}
           {user && !askArea && nearby.share !== undefined && !query && <ShareNearby share={nearby.share} onChanged={loadHomes} className="m-4 mb-0" />}
           {known.length > 0 && (
             <>

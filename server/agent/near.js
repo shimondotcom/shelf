@@ -81,9 +81,12 @@ export async function handleArea(user, where, deps, state, ask = null) {
       ? answer(say(lang, 'Your books are in {area}. If you move, just tell me the new neighborhood or town.', { area }))
       : askArea(lang, state, null);
   }
+  // The neighborhood of a town they gave before (strangers.js).
+  const town = ask?.then === 'hood' ? ask.town : '';
   let r;
   try {
-    r = await deps.setArea(user, where);
+    r = await deps.setArea(user, town && where.place && !where.place.includes(town) ? { place: `${where.place}, ${town}` } : where);
+    if (town && r.area === town) r = { error: 'not_found' };
   } catch (e) {
     console.error('agent area', e.message);
     if (joining) return joining('', '[place]');
