@@ -229,3 +229,11 @@ test('"So?" about an old fact stays on that fact', async () => {
   const at = NIGHT.getTime();
   assert.equal(transcript([{ q: 'a', a: 'b', at }, { q: 'c', a: 'd', at: at + 3 * 3600000 }], 'You', at + 3.2 * 3600000), 'Them: a\nYou: b\n(3 hours later)\nThem: c\nYou: d');
 });
+
+test('a list has as many as they asked for, and says so when there are more', async () => {
+  let prompt;
+  const ten = Array.from({ length: 10 }, (_, i) => `• Book ${i + 1} by Ann Lee, a quiet novel about a lighthouse and the people in it`).join('\n');
+  const answer = await converse('the ten best sellers right now', { lang: 'en', when: '' }, { llm: async (q) => { prompt = q.prompt; return ten; } });
+  assert.match(prompt, /as many as they asked for, ten at most[^]*its last line says so[^]*how to get the rest/);
+  assert.equal(answer, ten); // nothing is cut off
+});
