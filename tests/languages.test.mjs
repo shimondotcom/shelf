@@ -154,7 +154,7 @@ for (const lang of LANGS) {
       if (en.startsWith('You can also just tell me things')) continue; // ordinary sentences, which the model reads
       if (/on My shelf: press/.test(en)) continue; // buttons on the website, and a sentence the model reads
       for (const [, word] of reply.replace(/„([^“]*)“/g, '"$1"').matchAll(quoted)) {
-        if (/^(?:STOP|START|no|link|\d no)$/.test(word)) continue; // read as they are
+        if (/^(?:STOP|START|no|link|\d no|\d, \d)$/.test(word)) continue; // read as they are
         // Some are the start of a command ("invite to" and a name).
         if (!toEnglish(word, lang) && !toEnglish(`${word}${lang === 'zh' ? '' : ' '}Abc`, lang)) unknown.push(word);
       }

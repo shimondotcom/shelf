@@ -4,7 +4,7 @@
 //
 // A photo goes through: vision model (titles, and ISBNs when the backs are showing)
 // -> catalogue lookup (ISBNdb) -> then each book is one of:
-//   - matched and sure: added with full details
+//   - matched and sure: added with full details (unless they asked something about it: photoAsk.js)
 //   - read clearly but not in the catalogue: added anyway, with a crop of the photo as
 //     its cover, flagged needs_isbn; a later photo of its back fills in the details
 //   - already on the shelf: skipped (or, if it was flagged needs_isbn, filled in)
@@ -41,6 +41,7 @@
 //   nearby, setArea, myArea         -> optional; who has books near them (see near.js)
 //   stillWaiting(user)              -> optional; true for someone on the waitlist (inviteOnly.ts)
 //   explain(text, lang)             -> optional; how Shelf works (explain.js), or null
+//   prices, newPrice                -> optional; what a book is worth (photoAsk.js)
 //   usePhotoScans(user, count)      -> optional; { ok, limit } daily fair-use check before reading photos
 //   record(user, { kind, text, … }) -> optional; keeps the message and the answer (learn.js)
 
@@ -80,6 +81,7 @@ import { longBreak, noteTurn, readQuote, talkSoFar } from './talk.js';
 import { forAdults, saysAdult, saysUnderage, sorryAdult } from './age.js';
 import { isAdult, notHere } from './persona.js';
 import { afterPhoto, answerFix, readFix, waitingFix } from './bookFix.js';
+import { albumWant, answerAbout, answerPhoto, askFirst, handlePhotoAsk, isPhotoAdd, meantBooks, photoTitles, readPhotoAsk, shownBooks, waitingPhoto, wantOf } from './photoAsk.js';
 import { askForCovers, handleCoverPhoto, notCut, waitingCovers } from './coverAsk.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
@@ -515,14 +517,15 @@ export async function handlePhoto(user, images, deps, state) {
   if (askBare) lines.push(whichBook(user, bare[0], {}, maybe).replies[0]);
   else if (bare.length) lines.push(sayN(lang, bare.length, "I read an ISBN the book catalogues don't have ({isbns}). Send me a photo of its front cover.", "I read {count} ISBNs the book catalogues don't have ({isbns}). Send me photos of their front covers.", { isbns: bare.join(', ') }));
   // The one book this photo was of, for a photo of its back later (backOf).
-  const shownBooks = [...theirs, ...added];
-  const photo_book = shownBooks.length === 1 && shownBooks[0].id ? { id: shownBooks[0].id, title: shownBooks[0].title, at: now(deps) } : state.photo_book;
+  const onIt = [...theirs, ...added];
+  const photo_book = onIt.length === 1 && onIt[0].id ? { id: onIt[0].id, title: onIt[0].title, at: now(deps) } : state.photo_book;
+  const photo_ask = shownBooks([...onIt, ...unsure.map((u) => u.match)], now(deps));
   // No link to the shelf: WhatsApp turns every link into a big card. Texting "link" gets one.
   const owned = deps.existingBooks ? existing.length + added.length : null;
   if (added.length && !pending.length && owned) lines[0] += ` ${shelfCount(lang, owned)}`;
   const replies = compose([lines.join('\n')], pending, lang);
   if (marked) replies[0] = { text: replies[0], image: marked };
-  return { state: { ...(askBare ? whichBook(user, bare[0], state, maybe).state : state), photo_book, pending, recent_dupes: dupes, unread_photo: unread, last_added: justAdded([...addedFull, ...addedBare], deps) }, replies, added: added.length, owned, front: !!only && found[0].side === 'front' };
+  return { state: { ...(askBare ? whichBook(user, bare[0], state, maybe).state : state), photo_book, photo_ask, pending, recent_dupes: dupes, unread_photo: unread, last_added: justAdded([...addedFull, ...addedBare], deps) }, replies, added: added.length, owned, front: !!only && found[0].side === 'front' };
 }
 
 // "Which book couldn't you read?", about their last photo. Null when there was none.
@@ -848,8 +851,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (deps.record) await deps.record(user, { kind: r.kind, text: said, voice: !!audio, replies: r.replies });
     return { replies: r.replies };
   }
+  // "It's mine", "yes" or "2", about the books on their last photo (photoAsk.js).
+  const onPhoto = said && !images.length && !payload ? readPhotoAsk(toEnglish(said, spoke)?.text || said, said, state, now(deps)) : null;
   // A book from a street bookcase: its sticker's code, "I took it", "I left it" (street.js).
-  if (deps.street && !images.length && !payload) {
+  if (deps.street && !images.length && !payload && !onPhoto) {
     const at = now(deps);
     const street = state.hand ? null : waitingStreet(state, at);
     const known = toEnglish(said, spoke);
@@ -880,7 +885,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (!reaction(said)) state.rate = { ...state.rate, last: false };
   }
   // Their answer to the list of books on a photo of their shelf (shelfPhoto.js).
-  if ((state.shelf || state.last_added?.shelf) && !images.length && !payload) {
+  if ((state.shelf || state.last_added?.shelf) && !images.length && !payload && !onPhoto) {
     const known = toEnglish(said, spoke);
     const plain = known?.text || said;
     const elsewhere = !!readJoinCode(said) || GREETING.test(plain) || HELP.test(plain) || WANTS_LINK.test(plain) || !!askedFor(plain) || !!menuChoice(plain) || !!readCommand(plain, state);
@@ -1072,6 +1077,9 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   if (state.share_first) state.share_first = share && { ...share, last: false };
   if (!doing && !images.length && !payload && !onTask && !onReading && !state.pending?.length && saysNoBooks(said)) doing = () => noBooks(user, deps, state);
   else if (share?.last && !doing && !images.length && !command && NO.test(said)) doing = () => ({ kind: 'offer_no', state: { ...state, share_first: null, offer: null }, replies: [say(lang, "OK, I won't ask.")] });
+  if (onPhoto && !doing && !onTask && !onReading) doing = () => handlePhotoAsk(user, onPhoto, '', deps, state);
+  state.photo_ask = waitingPhoto(state, now(deps));
+  if (state.photo_ask && !images.length) state.photo_ask = { ...state.photo_ask, last: false };
   if (doing) command = null;
   const since = state.last_added ? now(deps) - state.last_added.at : Infinity;
   const recent = since < 24 * HOUR ? state.last_added.books : null;
@@ -1128,7 +1136,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const understand = async (words, first = '', wrong = '') => { // first: what they really wrote, when words restates an earlier message
     const again = !!first;
     understood = true;
-    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : lendTitle && !again ? LEND_ASK : '', talkSoFar(state, deps.now?.().getTime()), again ? null : quoted, !!lastRead?.checkin, recent?.length || 0, wrong).catch((e) => { console.error('agent classify', e.message); return null; });
+    const c = await deps.classify(words, lastRead?.ask === 'start' ? OPENER : lendTitle && !again ? LEND_ASK : '', talkSoFar(state, deps.now?.().getTime()), again ? null : quoted, !!lastRead?.checkin, recent?.length || 0, wrong, photoTitles(state, now(deps))).catch((e) => { console.error('agent classify', e.message); return null; });
     took = c?.intent || null;
     // Kept for an hour, in case they say he missed it. Never an address or a place.
     state.heard = c && !c.details && !c.place && !UNHEARD.includes(c.intent) ? { words: words.slice(0, 500), intent: c.intent, at: now(deps) } : null;
@@ -1149,7 +1157,10 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     const found = { about: null, wanted: null, command: null, doing: null };
     // Everything else: small talk and questions about the world (chat.js).
     const chat = async () => {
-      const answer = deps.converse ? await handleChat(user, first || words, deps, { ...state, reading: lastRead }, quoted) : null;
+      // "Is it any good?", right after a photo.
+      const [shown] = c?.title && photoTitles(state, now(deps)).length ? meantBooks(state, [c], now(deps)) : [];
+      const about = shown && !(first || words).toLowerCase().includes(shown.title.toLowerCase()) ? `\n(The book I mean: ${shown.title}${shown.author ? ` by ${shown.author}` : ''})` : '';
+      const answer = deps.converse ? await handleChat(user, `${first || words}${about}`, deps, { ...state, reading: lastRead }, quoted) : null;
       if (answer) found.doing = () => (c?.intent === 'chat' && c.title ? whoHasIt(user, c, answer, deps) : answer);
     };
     if (task && deps.doTask && canRedate(task, c)) found.doing = () => redate(user, c, deps, { ...state, task });
@@ -1168,8 +1179,21 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     }
     else if (c?.intent === 'add_book') {
       const books = c.books?.length ? c.books : [{ title: c.title, author: c.author }];
-      found.doing = async () => (books.some((b) => b.title?.trim()) ? handleAdd(user, books, deps, state, { alone: lendBare })
+      if (isPhotoAdd(state, books, now(deps))) found.doing = () => handlePhotoAsk(user, { add: meantBooks(state, books, now(deps)) }, words, deps, state);
+      else found.doing = async () => (books.some((b) => b.title?.trim()) ? handleAdd(user, books, deps, state, { alone: lendBare })
         : { kind: 'lend', state: { ...state, picked_lend: true, ways_shown: true }, replies: [lendTip(lang)] });
+    }
+    else if (deps.prices && ['book_price', 'get_copy'].includes(c?.intent)) {
+      const want = wantOf(c);
+      const named = c.books?.length ? c.books : [{ title: c.title, author: c.author }];
+      const books = meantBooks(state, named, now(deps)).slice(0, 10);
+      if (state.photo_ask?.ask === 'which' && !named.some((b) => b.title?.trim())) found.doing = () => handlePhotoAsk(user, { want }, words, deps, state);
+      else if (books.length) {
+        found.doing = async () => {
+          const known = want === 'price' ? await lookupAll(books, user, deps) : [];
+          return answerAbout(user, books.map((b, i) => (b.isbn13 || !known[i] || known[i].doubtful ? b : { title: b.title, author: b.author || known[i].author, isbn13: known[i].isbn13 })), want, words, deps, state);
+        };
+      } else await chat();
     }
     else if (c?.intent === 'no_books') found.doing = () => noBooks(user, deps, state);
     else if (deps.doTask && c?.intent === 'remind' && deps.remindPickup) found.doing = async () => await remindPickup(user, { title: c.title || '', person: c.person || '' }, words, deps, state)
@@ -1302,7 +1326,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     };
     // The front cover he asked for.
     const handleCover = async () => {
-      if (images.length !== 1 || !coverAsk || isbnAsk || /\d/.test(said) || !deps.photoCover) return null;
+      if (images.length !== 1 || !coverAsk || isbnAsk || /[\d?？؟]/.test(said) || !deps.photoCover) return null;
       const seen = await seeing.identify(images[0]);
       seeing = { ...deps, identify: async () => seen };
       return handleCoverPhoto(user, images[0], seen, deps, next);
@@ -1314,13 +1338,29 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       seeing = { ...deps, identify: (image) => { if (!memo.has(image)) memo.set(image, deps.identify(image)); return memo.get(image); } };
       return handleStickerPhoto(user, images, seeing, next, now(deps));
     };
+    // What they wrote with it, read once.
+    let reading = null;
+    const caption = () => (reading ||= deps.classify(said, '', [], null, false, 0, '', ['']).catch((e) => { console.error('agent classify', e.message); return null; }));
+    // "What's it worth?" under a photo, or someone new who sent one book without a word (photoAsk.js).
+    const handleAsk = async () => {
+      if (isbnAsk || forShelf) return null;
+      const memo = new Map();
+      const { identify } = seeing;
+      seeing = { ...seeing, identify: (image) => { if (!memo.has(image)) memo.set(image, identify(image)); return memo.get(image); } };
+      const want = said ? deps.classify && deps.prices && /\p{L}/u.test(said) ? wantOf(await caption()) : null : albumWant(state, now(deps));
+      if (want) return answerPhoto(user, images, want, said, seeing, next);
+      const asked = lendAsk || share || nearAsk || lastRead || coverAsk || fix || state.ways_shown || state.picked_lend; // he asked for photos, or about a book
+      return deps.prices && !said && images.length === 1 && !asked && !state.photographed ? askFirst(user, images, seeing, next) : null;
+    };
+    const captioned = () => (reading ? { classify: (words, ...more) => (words === said ? caption() : deps.classify(words, ...more)) } : {});
     out = quota.ok
-      ? await handleSticker() || await handleCover() || await handleSpot() || await handleImages(user, images, said, { ...seeing, addedBefore }, next, lastRead, isbnAsk)
+      ? await handleSticker() || await handleCover() || await handleSpot() || await handleAsk() || await handleImages(user, images, said, { ...seeing, ...captioned(), addedBefore }, next, lastRead, isbnAsk)
       : { state, replies: [scanLimitReply(user, quota.limit)] };
     // "Here's the book I'm lending Dana", under a photo of it: he asks for a yes, as when it's only words.
+    if (quota.ok) out.state = { ...out.state, photographed: true };
     const shownNow = out.state.photo_book !== state.photo_book && out.state.photo_book;
     if (shownNow && images.length === 1 && LENDING.test(said) && deps.classify && deps.doTask && !out.state.pending?.length && !out.state.isbn_ask) {
-      const c = await deps.classify(said, '', [], null, false, 0, '').catch((e) => { console.error('agent classify', e.message); return null; });
+      const c = await caption();
       if (c?.intent === 'lend') {
         const r = await startTask(user, { kind: 'lend', title: shownNow.title, person: c.person || '', until: c.until || '', days: c.days || 0 }, deps, out.state);
         out = { ...out, state: r.state, replies: addLine(out.replies, r.replies[0]) };

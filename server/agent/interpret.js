@@ -91,6 +91,8 @@ const INTENTS = {
   recommend: 'they want a suggestion of what to read, by mood, subject, length, taste or likeness to another book ("something funny", "a book about whales", "what is closest to that subject", "what should I read next"), or want to get back to books after talking about something else',
   popular: 'they ask which books are the most popular, most borrowed or most read on Shelf, or what the most popular book is without saying where. Not this: bestsellers of one kind, country or time, or any other question about them, which is "chat"',
   bad_picks: 'they do not like the books Dewey suggested ("your recommendations are not good", "none of these")',
+  book_price: 'they ask what a book is worth, what it costs or sells for, new or second-hand, or what they could ask for it ("how much is this worth?", "what could I sell these for?")',
+  get_copy: 'they ask where or how they can get or buy a copy of a book ("where can I get this?", "is it sold in Israel?")',
   wish: 'they want to be told later, when someone they know has or adds a specific book',
   my_wishes: 'they ask which books Dewey is looking out for on their behalf, or what is on their "Want to read" list or among the books they starred',
   forget_wish: 'they no longer want to be told about a book they asked Dewey to look out for, or want a book off their "Want to read" list',
@@ -171,7 +173,7 @@ const CLASSIFY_SCHEMA = {
   required: ['intent', 'topic', 'title', 'author', 'group_name', 'person', 'place', 'since', 'to', 'until', 'time', 'daily', 'days', 'page', 'pages', 'percent', 'add_to_shelf', 'only_friends', 'request', 'books', 'which', 'how', 'details', 'written_in', 'language'],
 };
 
-export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [], quote = null, checkin = false, added = 0, wrong = '' } = {}) {
+export async function classifyMessage(message, { llm = invokeLLM, today = new Date(), asked = '', talk = [], quote = null, checkin = false, added = 0, wrong = '', photo = [] } = {}) {
   const prompt = `A message sent to Dewey, a librarian bot that helps friends lend each other books:
 """${message}"""
 ${asked && `
@@ -180,6 +182,8 @@ It answers Dewey, who had just asked: "${asked}" ${asked === LEND_ASK ? 'A title
 It probably answers Dewey's daily check-in: "Did you read today? If so, tell me your page." Not having read today is "no_reading", even when it begins with "no"; not wanting to be asked is "stop_nudge". A title on its own is the book they are reading.
 ` : ''}${added ? `
 Dewey recently added ${added === 1 ? 'a book' : `${added} books`} of theirs to their shelf, from a photo or a title they sent, and listed ${added === 1 ? 'it' : 'them'} by title.
+` : ''}${photo.length ? `
+${photo[0] ? `Just before it they sent a photo of ${photo.length === 1 ? 'this book' : 'these books'}: ${photo.join('; ')}. "It", "this" or "these" probably means ${photo.length === 1 ? 'that book' : 'those books'}: title and author are then those of the book (when they mean several, title is "")` : 'It was written under a photo of one or more books, which you cannot see. "It", "this" or "these" means the books in the photo, and title is "" unless they name one'}. A question about what such a book is worth is "book_price", where to get one "get_copy", whether someone has it "find_book", whether it is on their own shelf already "question" with topic "my_book", and anything else about it ("is it good?", "what is it about?") "chat". Only saying what is in the photo, that the books are theirs, or that they want them on Shelf is "add_book".
 ` : ''}${talk.length ? `
 The conversation just before it (his answers in brackets are only described):
 ${transcript(talk, 'Dewey')}
@@ -235,7 +239,7 @@ percent: how far they are in it, if they said it as a share ("halfway" is 50), e
 add_to_shelf: true only if they also ask to add that book to their own shelf or library.
 only_friends: for "recommend" and "bad_picks", true if they want only books they can borrow from people they know ("available to me", "from my friends"), else false.
 request: for "recommend", what they want to read in one full sentence that makes sense on its own, in their language, with everything they said about it in the conversation: after a talk about octopus books, "the closest available to me?" is "The book closest to the subject of octopuses". A new kind of book replaces the old one, and going back to books after small talk ("back to books") is a fresh start, not about that small talk: "Something good to read". So is a request that comes hours after the conversation, unless it refers back to it. For "bad_picks", the same: the kind of book they had asked for and what was wrong with the ones he chose, but "" if they never said what kind. For "find_book", only when they describe the book rather than name it: everything they said about it, also earlier in the conversation, in one sentence in their language; title is then "", unless you are sure which book it is. For "continue", the earlier request in full, as they would write it if they asked again, in their language: the message they replied to, else the last thing they asked that wasn't really answered. Include anything they add now. "" if there is none, and for every other intent.
-books: for "add_book" only, every book they name, each with title and author by the same rules as above (author "" if they didn't say); [] for every other intent.
+books: for "add_book", "book_price" and "get_copy" only, every book they name, each with title and author by the same rules as above (author "" if they didn't say); [] for every other intent.
 which: for "remove" only, when they point at the books by their place instead of a title: "the second one" is [2], "the first and the last" is [1, -1], "all of them" is [0]; else [].
 how: for "handover" only, "pickup" if the book is to be left somewhere or collected, "meet" if they want to meet, "" if they didn't say, and for every other intent.
 details: for "handover" only, what the other person should be told, word for word as they wrote it: the address, place, door code or time ("tell him it's by my door at 5 Oak St, code 1234" is "It's by my door at 5 Oak St, code 1234"). "" if they gave none, and for every other intent. Never add anything.

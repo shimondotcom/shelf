@@ -59,7 +59,7 @@ export function askedFor(text) {
 
 // "Dana (Baka)", or "Yossi (Book club, near you)": friends see the area, people in a group only
 // whether it's near.
-function who(o, lang) {
+export function who(o, lang) {
   const about = o.source === 'group' ? [o.group_name, o.near && say(lang, 'near you')] : o.source === 'nearby' ? [say(lang, 'near you')] : [o.area];
   if (o.owner === 'A reader near you') return say(lang, o.owner);
   const said = about.filter(Boolean).join(', ');
