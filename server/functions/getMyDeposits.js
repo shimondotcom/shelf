@@ -1,7 +1,8 @@
 // Generated from functions/getMyDeposits.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { openRequestsFor } from "../shared/household.js";
-import { CURRENCIES, currencyFor, damageCovered, depositsEnabled, howKnown, savedCard, view } from "../shared/deposits.js";
+import { CURRENCIES, currencyFor, damageCovered, depositsEnabled, howKnown, view } from "../shared/deposits.js";
+import { savedCard } from "../shared/savedCards.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);

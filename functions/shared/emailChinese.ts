@@ -413,4 +413,8 @@ export const messages = {
   "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "还想读吗？在“浏览”中找到它并再次请求。如果书已经在你手上，请告诉书主。",
   "{name} didn't pick up \"{title}\"": "{name} 没有来取《{title}》",
   "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} 等了 {name} {days} 天，所以我们取消了请求。你可以把书收回去，其他人又可以借它了。",
+  "Your borrow request was approved": "你的借阅申请已获同意",
+  "{lender} approved your request for \"{title}\" with a {amount} deposit, on your saved card. Nothing is charged unless the book never comes back.": "{lender} 同意了你借《{title}》的申请，押金 {amount} 使用你已保存的银行卡。只有书一直没还才会扣款。",
+  "Nothing is charged now. When you borrow a book and the lender asks for a deposit of up to {dollars} or {shekels}, this card is used for it. You agree that Shelf may charge it that amount if the book isn't returned.": "现在不会扣款。当你借书而出借人要求不超过 {dollars} 或 {shekels} 的押金时，会使用这张卡。你同意：如果书没有归还，Shelf 可以从中扣除该金额。",
+  "If a book comes back badly damaged, the lender can ask you to pay for another copy. Your card is charged for that only if you agree.": "如果书归还时严重损坏，出借人可以请你支付另一本的费用。只有你同意才会为此扣款。",
 };

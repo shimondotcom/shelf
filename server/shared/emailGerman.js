@@ -398,7 +398,11 @@ const messages = {
   "{title} from {name} waited {days} days to be picked up and we didn't hear from you, so we cancelled your request.": "{title} von {name} lag {days} Tage zum Abholen bereit, und wir haben nichts von dir geh\xF6rt. Deshalb haben wir deine Anfrage storniert.",
   "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "M\xF6chtest du es noch lesen? Such es unter \u201ESt\xF6bern\u201C und frag noch einmal danach. Wenn du es schon hast, sag der Person Bescheid, der es geh\xF6rt.",
   '{name} didn\'t pick up "{title}"': "{name} hat \u201E{title}\u201C nicht abgeholt",
-  "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} lag {days} Tage f\xFCr {name} bereit, deshalb haben wir die Anfrage storniert. Du kannst das Buch wieder hereinholen, und andere k\xF6nnen es wieder ausleihen."
+  "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} lag {days} Tage f\xFCr {name} bereit, deshalb haben wir die Anfrage storniert. Du kannst das Buch wieder hereinholen, und andere k\xF6nnen es wieder ausleihen.",
+  "Your borrow request was approved": "Deine Leihanfrage wurde angenommen",
+  '{lender} approved your request for "{title}" with a {amount} deposit, on your saved card. Nothing is charged unless the book never comes back.': "{lender} hat deine Anfrage f\xFCr \u201E{title}\u201C mit einer Kaution von {amount} auf deiner hinterlegten Karte angenommen. Es wird nichts abgebucht, au\xDFer das Buch kommt nie zur\xFCck.",
+  "Nothing is charged now. When you borrow a book and the lender asks for a deposit of up to {dollars} or {shekels}, this card is used for it. You agree that Shelf may charge it that amount if the book isn't returned.": "Jetzt wird nichts abgebucht. Wenn du ein Buch leihst und daf\xFCr eine Kaution bis {dollars} oder {shekels} verlangt wird, wird diese Karte verwendet. Du stimmst zu, dass Shelf sie mit diesem Betrag belasten darf, falls das Buch nicht zur\xFCckgegeben wird.",
+  "If a book comes back badly damaged, the lender can ask you to pay for another copy. Your card is charged for that only if you agree.": "Wenn ein Buch stark besch\xE4digt zur\xFCckkommt, kann die verleihende Person dich bitten, ein anderes Exemplar zu bezahlen. Deine Karte wird daf\xFCr nur belastet, wenn du zustimmst."
 };
 export {
   messages

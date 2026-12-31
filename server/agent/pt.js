@@ -768,4 +768,10 @@ export const PT = {
   "{title} is already back with {name}, so there's nothing to confirm.": "{title} já voltou para {name}, então não há nada para confirmar.",
   "You have {title} from {name}, due back {date}. I'll remind you before then.": "Você está com {title} de {name}, com devolução em {date}. Eu lembro você antes.",
   "You have {title} from {name}.": "Você está com {title} de {name}.",
+  "✓ The {amount} deposit from {name} is set, so you can hand the book over.": "✓ A caução de {amount} de {name} está pronta, então você pode entregar o livro.",
+  "Your saved card for deposits: {card}. You can change or remove it here (the link signs you in, so don't share it): {link}": "Seu cartão salvo para cauções: {card}. Você pode trocar ou remover aqui (o link entra na sua conta, então não compartilhe): {link}",
+  "No lender is waiting for a card from you. You can save one for next time here (the link signs you in, so don't share it): {link}": "Ninguém está esperando um cartão seu. Você pode salvar um para a próxima vez aqui (o link entra na sua conta, então não compartilhe): {link}",
+  "Nothing is charged unless a book never comes back.": "Nada é cobrado, a menos que um livro nunca volte.",
+  "Your saved card ends in {last4}. To change or remove it, text \"card\".": "Seu cartão salvo termina em {last4}. Para trocar ou remover, escreva \"cartão\".",
+  "You have no saved card. To save one, text \"card\".": "Você não tem cartão salvo. Para salvar um, escreva \"cartão\".",
 };

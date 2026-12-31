@@ -768,4 +768,10 @@ export const HI = {
   "{title} is already back with {name}, so there's nothing to confirm.": "{title} पहले ही {name} के पास लौट चुकी है, इसलिए पुष्टि करने को कुछ नहीं है।",
   "You have {title} from {name}, due back {date}. I'll remind you before then.": "आपके पास {name} की {title} है, वापसी {date} तक। मैं उससे पहले याद दिला दूँगा।",
   "You have {title} from {name}.": "आपके पास {name} की {title} है।",
+  "✓ The {amount} deposit from {name} is set, so you can hand the book over.": "✓ {name} की {amount} की जमानत तैयार है, आप किताब दे सकते हैं।",
+  "Your saved card for deposits: {card}. You can change or remove it here (the link signs you in, so don't share it): {link}": "जमानत के लिए आपका सेव किया कार्ड: {card}। इसे यहाँ बदल या हटा सकते हैं (इस लिंक से आपका खाता खुलता है, इसे किसी को न दें): {link}",
+  "No lender is waiting for a card from you. You can save one for next time here (the link signs you in, so don't share it): {link}": "अभी कोई आपके कार्ड का इंतज़ार नहीं कर रहा। अगली बार के लिए यहाँ कार्ड सेव कर सकते हैं (इस लिंक से आपका खाता खुलता है, इसे किसी को न दें): {link}",
+  "Nothing is charged unless a book never comes back.": "पैसा तभी कटता है जब कोई किताब कभी वापस न आए।",
+  "Your saved card ends in {last4}. To change or remove it, text \"card\".": "आपके सेव किए कार्ड के आख़िरी अंक {last4} हैं। बदलने या हटाने के लिए \"कार्ड\" लिखें।",
+  "You have no saved card. To save one, text \"card\".": "आपका कोई कार्ड सेव नहीं है। सेव करने के लिए \"कार्ड\" लिखें।",
 };

@@ -327,6 +327,13 @@ Don't want to be in it? Tap below to leave.`,
     en: `Hi, it's Dewey from Shelf. {{1}} approved your request to borrow "{{2}}" and asked for a {{3}} deposit. Save a card to go ahead. Nothing is charged unless the book never comes back.`,
     he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05D1\u05E7\u05E9\u05D4 \u05E9\u05DC\u05DA \u05D0\u05D5\u05E9\u05E8\u05D4 \u05E2\u05DC \u05D9\u05D3\u05D9 {{1}}: \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05D0\u05D5\u05DC \u05D0\u05EA "{{2}}" \u05E2\u05DD \u05E4\u05D9\u05E7\u05D3\u05D5\u05DF \u05E9\u05DC {{3}}. \u05DB\u05D3\u05D9 \u05DC\u05D4\u05DE\u05E9\u05D9\u05DA \u05E6\u05E8\u05D9\u05DA \u05DC\u05E9\u05DE\u05D5\u05E8 \u05DB\u05E8\u05D8\u05D9\u05E1. \u05DC\u05D0 \u05D9\u05D4\u05D9\u05D4 \u05D7\u05D9\u05D5\u05D1, \u05D0\u05DC\u05D0 \u05D0\u05DD \u05D4\u05E1\u05E4\u05E8 \u05DC\u05D0 \u05D9\u05D7\u05D6\u05D5\u05E8.'
   },
+  // Their saved card is used (savedCards.ts), so it needs no button.
+  deposit_card_used: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "$20"],
+    en: `Hi, it's Dewey from Shelf. {{1}} approved your request to borrow "{{2}}" with a {{3}} deposit, on the card you saved. Nothing is charged unless the book never comes back.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05D1\u05E7\u05E9\u05D4 \u05E9\u05DC\u05DA \u05D0\u05D5\u05E9\u05E8\u05D4 \u05E2\u05DC \u05D9\u05D3\u05D9 {{1}}: \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05D0\u05D5\u05DC \u05D0\u05EA "{{2}}" \u05E2\u05DD \u05E4\u05D9\u05E7\u05D3\u05D5\u05DF \u05E9\u05DC {{3}}, \u05E2\u05DC \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1 \u05E9\u05E9\u05DE\u05E8\u05EA. \u05DC\u05D0 \u05D9\u05D4\u05D9\u05D4 \u05D7\u05D9\u05D5\u05D1, \u05D0\u05DC\u05D0 \u05D0\u05DD \u05D4\u05E1\u05E4\u05E8 \u05DC\u05D0 \u05D9\u05D7\u05D6\u05D5\u05E8.'
+  },
   deposit_card_saved: {
     version: 1,
     samples: ["Noa Levi", "Piranesi", "request"],

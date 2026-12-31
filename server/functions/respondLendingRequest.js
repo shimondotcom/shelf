@@ -119,10 +119,10 @@ var stdin_default = (async (req) => {
         const asked = await askForDeposit(api, { request: { ...lr, due_date: dueDate }, book, lender: user, lenderEmail: ownerEmail, lenderName: ownerName, amount: deposit_amount });
         if (asked.error) return Response.json({ error: asked.error }, { status: asked.status });
         await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "approved", ...(takesOver || lr.nearby) && { owner_email: ownerEmail, owner_name: ownerName }, due_date: dueDate, approved_at: (/* @__PURE__ */ new Date()).toISOString() });
-        await notifyDeposit(api, "card_needed", asked.deposit);
-        return Response.json({ status: "approved", deposit_id: asked.deposit.id });
-      }
-      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "approved", ...(takesOver || lr.nearby) && { owner_email: ownerEmail, owner_name: ownerName }, due_date: dueDate, approved_at: (/* @__PURE__ */ new Date()).toISOString() });
+        const ready = asked.deposit.status === "saved";
+        await notifyDeposit(api, ready ? "card_used" : "card_needed", asked.deposit);
+        if (!ready || !lr.in_hand) return Response.json({ status: "approved", deposit_id: asked.deposit.id, card_ready: ready });
+      } else await api.asServiceRole.entities.LendingRequest.update(request_id, { status: "approved", ...(takesOver || lr.nearby) && { owner_email: ownerEmail, owner_name: ownerName }, due_date: dueDate, approved_at: (/* @__PURE__ */ new Date()).toISOString() });
       if (!lr.in_hand) {
         await api.asServiceRole.entities.Notification.create({
           recipient_email: lr.requester_email,

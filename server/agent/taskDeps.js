@@ -197,8 +197,8 @@ export function taskDeps(db) {
     async askUsualDeposit(user, request_id) {
       const currency = currencyFor(user);
       const { suggested } = CURRENCIES[currency];
-      await invokeFunction('respondLendingRequest', { request_id, action: 'approve', deposit_amount: suggested / 100 }, { actorEmail: user.email });
-      return money(suggested, currency);
+      const { data } = await invokeFunction('respondLendingRequest', { request_id, action: 'approve', deposit_amount: suggested / 100 }, { actorEmail: user.email });
+      return { amount: money(suggested, currency), ready: !!data?.card_ready, lent: data?.status === 'lent' };
     },
     sayKnown: async (user, request_id, knows) => (await invokeFunction('respondLendingRequest', { request_id, action: 'know', knows }, { actorEmail: user.email })).data,
     arrange: async (user, request_id, action, text = '', remember = false, photo = null) => (await invokeFunction('arrangeHandover', { request_id, action, text, remember, photo }, { actorEmail: user.email })).data,

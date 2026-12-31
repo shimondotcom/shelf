@@ -768,4 +768,10 @@ export const AR = {
   "{title} is already back with {name}, so there's nothing to confirm.": "{title} عاد بالفعل إلى {name}، فلا حاجة إلى التأكيد.",
   "You have {title} from {name}, due back {date}. I'll remind you before then.": "لديك {title} من {name}، والإعادة في {date}. سأذكّرك قبل ذلك.",
   "You have {title} from {name}.": "لديك {title} من {name}.",
+  "✓ The {amount} deposit from {name} is set, so you can hand the book over.": "✓ التأمين بقيمة {amount} من {name} جاهز، فيمكنك تسليم الكتاب.",
+  "Your saved card for deposits: {card}. You can change or remove it here (the link signs you in, so don't share it): {link}": "بطاقتك المحفوظة للتأمين: {card}. يمكنك تغييرها أو إزالتها هنا (الرابط يسجّل دخولك، فلا تشاركه): {link}",
+  "No lender is waiting for a card from you. You can save one for next time here (the link signs you in, so don't share it): {link}": "لا أحد ينتظر منك بطاقة الآن. يمكنك حفظ بطاقة للمرة القادمة هنا (الرابط يسجّل دخولك، فلا تشاركه): {link}",
+  "Nothing is charged unless a book never comes back.": "لا يُخصم شيء إلا إذا لم يعُد الكتاب أبدًا.",
+  "Your saved card ends in {last4}. To change or remove it, text \"card\".": "بطاقتك المحفوظة تنتهي بـ {last4}. لتغييرها أو إزالتها، اكتب \"بطاقة\".",
+  "You have no saved card. To save one, text \"card\".": "ليس لديك بطاقة محفوظة. لحفظ واحدة، اكتب \"بطاقة\".",
 };

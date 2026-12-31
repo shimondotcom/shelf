@@ -768,4 +768,10 @@ export const HE = {
   "{title} is already back with {name}, so there's nothing to confirm.": "{title} כבר חזר אל {name}, אז אין מה לאשר.",
   "You have {title} from {name}, due back {date}. I'll remind you before then.": "{title} של {name} אצלכם, להחזרה עד {date}. אזכיר לכם לפני כן.",
   "You have {title} from {name}.": "{title} של {name} אצלכם.",
+  "✓ The {amount} deposit from {name} is set, so you can hand the book over.": "✓ הפיקדון של {amount} מ-{name} מוכן, ואפשר למסור את הספר.",
+  "Your saved card for deposits: {card}. You can change or remove it here (the link signs you in, so don't share it): {link}": "הכרטיס ששמרתם לפיקדונות: {card}. אפשר לשנות או להסיר אותו כאן (הקישור מחבר לחשבון שלכם, אז אל תשתפו אותו): {link}",
+  "No lender is waiting for a card from you. You can save one for next time here (the link signs you in, so don't share it): {link}": "אף אחד לא מחכה לכרטיס מכם. אפשר לשמור כרטיס לפעם הבאה כאן (הקישור מחבר לחשבון שלכם, אז אל תשתפו אותו): {link}",
+  "Nothing is charged unless a book never comes back.": "אין חיוב, אלא אם ספר לא יחזור.",
+  "Your saved card ends in {last4}. To change or remove it, text \"card\".": "הכרטיס ששמרתם מסתיים ב-{last4}. כדי לשנות או להסיר אותו, כתבו \"כרטיס\".",
+  "You have no saved card. To save one, text \"card\".": "אין לכם כרטיס שמור. כדי לשמור אחד, כתבו \"כרטיס\".",
 };

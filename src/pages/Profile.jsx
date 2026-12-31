@@ -7,6 +7,7 @@ import PlanRow from "@/components/billing/PlanRow";
 import { LogoMark } from "@/components/brand/Logo";
 import { HeaderDewey } from "@/components/TextDeweyLink";
 import DeleteAccount from "@/components/profile/DeleteAccount";
+import DepositCardRow from "@/components/profile/DepositCardRow";
 import ProfileDetails from "@/components/profile/ProfileDetails";
 import PickupPlaceRow from "@/components/profile/PickupPlaceRow";
 import ProfileHeader from "@/components/profile/ProfileHeader";
@@ -50,6 +51,7 @@ export default function Profile() {
           <ProfileDetails />
           <SettingsCard>
             <WhatsAppRows />
+            <DepositCardRow />
             <PickupPlaceRow />
             <GroupSharingRow />
             <ShareNearbyRow />

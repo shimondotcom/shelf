@@ -17,7 +17,7 @@
 //   settings(user)     -> { name, username, email, channel, language, area, sharing, reminders, summary, newBooks, pickup, partner }
 //   ratings(user)      -> { count, average, always_on_time }
 //   plan(user)         -> { billing, plan, groups, limit }
-//   deposits(user)     -> [{ title, amount, who, status }]
+//   deposits(user)     -> [{ title, amount, who, status }], myCard(user) -> { brand, last4 } or null
 import { emailKit } from '../shared/emailLanguage.js';
 import { say, sayN } from './lang.js';
 
@@ -166,7 +166,8 @@ export async function handleAccount(user, topic, deps, state) {
       : say(lang, "You're on the free plan. Groups you run: {groups} of {limit}. Joining groups is always free.", { groups: p.groups, limit: p.limit }));
   }
 
-  const deposits = await deps.deposits(user);
-  if (!deposits.length) return answer(say(lang, 'You have no open deposits.'));
-  return answer(say(lang, 'Your deposits:'), rowsOf(lang, deposits.map((d) => `• ${short(d.title)}: ${d.amount} (${say(lang, d.who || 'A member')}, ${say(lang, d.damage && d.status === 'claimed' ? 'reported as damaged' : DEPOSIT[d.status])})`)));
+  const [deposits, card] = await Promise.all([deps.deposits(user), deps.myCard?.(user)]);
+  const saved = card ? say(lang, 'Your saved card ends in {last4}. To change or remove it, text "card".', { last4: card.last4 }) : say(lang, 'You have no saved card. To save one, text "card".');
+  if (!deposits.length) return answer(say(lang, 'You have no open deposits.'), saved);
+  return answer(say(lang, 'Your deposits:'), rowsOf(lang, deposits.map((d) => `• ${short(d.title)}: ${d.amount} (${say(lang, d.who || 'A member')}, ${say(lang, d.damage && d.status === 'claimed' ? 'reported as damaged' : DEPOSIT[d.status])})`)), saved);
 }

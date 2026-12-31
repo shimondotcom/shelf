@@ -79,6 +79,7 @@ export const handlers = {
   respondGroupJoinRequest: lazy(() => import('./functions/respondGroupJoinRequest.js')),
   respondLendingRequest: lazy(() => import('./functions/respondLendingRequest.js')),
   returnBook: lazy(() => import('./functions/returnBook.js')),
+  savedCard: lazy(() => import('./functions/savedCard.js')),
   sendAdminUpdates: lazy(() => import('./functions/sendAdminUpdates.js')),
   sendAfterShabbat: lazy(() => import('./functions/sendAfterShabbat.js')),
   sendBookFix: lazy(() => import('./functions/sendBookFix.js')),

@@ -413,4 +413,8 @@ export const messages = {
   "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "¿Todavía quieres leerlo? Búscalo en Explorar y vuelve a pedirlo. Si ya lo tienes, díselo a su dueño o dueña.",
   "{name} didn't pick up \"{title}\"": "{name} no recogió \"{title}\"",
   "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} esperó a {name} {days} días, así que cancelamos su solicitud. Puedes volver a guardar el libro, y otras personas pueden pedirlo prestado de nuevo.",
+  "Your borrow request was approved": "Aprobaron tu solicitud de préstamo",
+  "{lender} approved your request for \"{title}\" with a {amount} deposit, on your saved card. Nothing is charged unless the book never comes back.": "{lender} aprobó tu solicitud de \"{title}\" con un depósito de {amount} en tu tarjeta guardada. No se cobra nada, salvo que el libro nunca vuelva.",
+  "Nothing is charged now. When you borrow a book and the lender asks for a deposit of up to {dollars} or {shekels}, this card is used for it. You agree that Shelf may charge it that amount if the book isn't returned.": "Ahora no se cobra nada. Cuando pidas un libro prestado y te pidan un depósito de hasta {dollars} o {shekels}, se usará esta tarjeta. Aceptas que Shelf pueda cobrarle esa cantidad si el libro no se devuelve.",
+  "If a book comes back badly damaged, the lender can ask you to pay for another copy. Your card is charged for that only if you agree.": "Si un libro vuelve muy dañado, quien lo prestó puede pedirte que pagues otro ejemplar. Solo se cobra a tu tarjeta por eso si estás de acuerdo.",
 };

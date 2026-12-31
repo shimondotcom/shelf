@@ -398,7 +398,11 @@ const messages = {
   "{title} from {name} waited {days} days to be picked up and we didn't hear from you, so we cancelled your request.": "{title} de {name} vous a attendu {days} jours et nous n'avons pas eu de vos nouvelles, nous avons donc annul\xE9 votre demande.",
   "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "Vous voulez toujours le lire ? Retrouvez-le dans Parcourir et redemandez-le. Si vous l'avez d\xE9j\xE0, dites-le \xE0 son ou sa propri\xE9taire.",
   '{name} didn\'t pick up "{title}"': "{name} n'a pas r\xE9cup\xE9r\xE9 \xAB {title} \xBB",
-  "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} a attendu {name} pendant {days} jours, nous avons donc annul\xE9 sa demande. Vous pouvez rentrer le livre, et d'autres peuvent de nouveau l'emprunter."
+  "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} a attendu {name} pendant {days} jours, nous avons donc annul\xE9 sa demande. Vous pouvez rentrer le livre, et d'autres peuvent de nouveau l'emprunter.",
+  "Your borrow request was approved": "Votre demande d'emprunt a \xE9t\xE9 approuv\xE9e",
+  '{lender} approved your request for "{title}" with a {amount} deposit, on your saved card. Nothing is charged unless the book never comes back.': "{lender} a approuv\xE9 votre demande pour \xAB\xA0{title}\xA0\xBB avec une caution de {amount}, sur votre carte enregistr\xE9e. Rien n'est d\xE9bit\xE9, sauf si le livre ne revient jamais.",
+  "Nothing is charged now. When you borrow a book and the lender asks for a deposit of up to {dollars} or {shekels}, this card is used for it. You agree that Shelf may charge it that amount if the book isn't returned.": "Rien n'est d\xE9bit\xE9 maintenant. Quand vous empruntez un livre et que le pr\xEAteur demande une caution de {dollars} ou {shekels} maximum, cette carte est utilis\xE9e. Vous acceptez que Shelf puisse la d\xE9biter de ce montant si le livre n'est pas rendu.",
+  "If a book comes back badly damaged, the lender can ask you to pay for another copy. Your card is charged for that only if you agree.": "Si un livre revient tr\xE8s ab\xEEm\xE9, le pr\xEAteur peut vous demander de payer un autre exemplaire. Votre carte n'est d\xE9bit\xE9e pour cela que si vous \xEAtes d'accord."
 };
 export {
   messages

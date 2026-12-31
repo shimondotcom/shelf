@@ -431,4 +431,8 @@ export const messages = {
   "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "עדיין רוצים לקרוא אותו? חפשו אותו בעמוד הספרים ובקשו שוב. אם הוא כבר אצלכם, ספרו לבעלי הספר.",
   "{name} didn't pick up \"{title}\"": "הספר \"{title}\" לא נאסף על ידי {name}",
   "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "הספר {title} חיכה {days} ימים ל{name}, אז ביטלנו את הבקשה. אפשר להכניס את הספר בחזרה, ואחרים יכולים שוב לשאול אותו.",
+  "Your borrow request was approved": "בקשת ההשאלה שלך אושרה",
+  "{lender} approved your request for \"{title}\" with a {amount} deposit, on your saved card. Nothing is charged unless the book never comes back.": "הבקשה שלכם ל-\"{title}\" אושרה על ידי {lender}, עם פיקדון של {amount} על הכרטיס ששמרתם. אין חיוב, אלא אם הספר לא יחזור.",
+  "Nothing is charged now. When you borrow a book and the lender asks for a deposit of up to {dollars} or {shekels}, this card is used for it. You agree that Shelf may charge it that amount if the book isn't returned.": "אין חיוב עכשיו. כשתשאלו ספר ויבקשו מכם פיקדון של עד {dollars} או {shekels}, נשתמש בכרטיס הזה. אתם מסכימים ש-Shelf רשאי לחייב אותו בסכום הזה אם הספר לא יוחזר.",
+  "If a book comes back badly damaged, the lender can ask you to pay for another copy. Your card is charged for that only if you agree.": "אם ספר יחזור עם נזק רציני, המשאילים יכולים לבקש מכם לשלם עבור עותק אחר. הכרטיס יחויב על זה רק אם תסכימו.",
 };

@@ -7,6 +7,7 @@ import { admin, invokeFunction } from '../client.js';
 import { alertChannel, hasInbox, sendTemplate } from '../shared/whatsappAlerts.js';
 import { say, currentLang, detectLang } from './lang.js';
 import { warm } from './cheer.js';
+import { cardReady } from './deposit.js';
 import { setWeeklyList, weeklyListCommand } from './newBooks.js';
 import { answerToBookcase } from './bookcaseAsk.js';
 import { answerToIdea, setUpdates, updatesCommand } from './adminUpdates.js';
@@ -385,6 +386,7 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
   if (action === 'approve' && request.status === 'pending' && depositsEnabled() && await runsShelf(entities, user, request.owner_email)
     && ['unsure', 'unknown', ...(request.nearby ? ['stranger'] : [])].includes(await howKnown(entities, user.email, request.requester_email))) return null;
   let lent = false;
+  let ready = false; // the deposit is on a card they already saved
   try {
     // respondLendingRequest checks that this person owns the book.
     // "Ask for a deposit" is an approval with the usual amount.
@@ -393,6 +395,7 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
       ? { request_id: requestId, action: 'approve', deposit_amount: deposit / 100 }
       : { request_id: requestId, action }, { actorEmail: user.email }) || {};
     lent = data?.status === 'lent';
+    ready = !!data?.card_ready;
   } catch (e) {
     console.error('agent lend button', action, e.message);
     return [e.status === 409 ? say(contact.lang, 'That request was already answered, or the book is lent out.')
@@ -403,14 +406,15 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
   const title = request.book_title || 'the book';
   if (action === 'reject') return [say(contact.lang, 'OK, I let {name} know you can\'t lend "{title}" right now.', { name, title })];
   if (action === 'handover' || lent) return [warm(contact.lang, say(contact.lang, '✓ "{title}" is marked as lent to {name}.', { name, title }), 'lend')];
-  if (action === 'deposit') {
+  if (action === 'deposit' && !ready) {
     const currency = currencyFor(user);
     return [say(contact.lang, '✓ I asked {name} to save a card for a {amount} deposit on {title}. I\'ll tell you when it\'s ready, so hold on to the book until then.', { name, title, amount: money(CURRENCIES[currency].suggested, currency) })];
   }
   // How they'd like to hand it over: the buttons are answered in handover.js.
   // The approval already went through, so never let the follow-up look like a failure.
-  const asked = await send(contact, 'handover', [name, title, requestId]).then(() => true, (e) => { console.error('agent handover', e.message); return false; });
+  const asked = await send(contact, ready ? 'handover_unknown' : 'handover', [name, title, requestId]).then(() => true, (e) => { console.error('agent handover', e.message); return false; });
   return [
+    ready && cardReady(contact.lang, name, money(CURRENCIES[currencyFor(user)].suggested, currencyFor(user))),
     !asked && warm(contact.lang, say(contact.lang, '✓ I told {name} it\'s a yes. Once you\'ve handed the book over, mark it as lent on your Shelf dashboard.', { name }), 'approve'),
     !asked && request.requester_phone && say(contact.lang, 'You can reach {name} at {phone}.', { name, phone: request.requester_phone }),
   ].filter(Boolean);
