@@ -25,10 +25,24 @@ export const pickTitle = (book: any) => {
   return book.title || '';
 };
 
+// A catalogue's "RABBEINU BACHYA. IBN PAQUDA" as people write it: Rabbeinu Bachya ibn Paquda.
+// Initials ("J.R.R.", "JRR") stay, and so does a name that isn't all in capitals.
+const SMALL = /^(?:ibn|ben|bin|bar|al|de|da|di|del|della|la|le|du|van|von|der|den|of|and|the|y|e)$/i;
+export const personName = (raw: string) => {
+  const name = String(raw || '').replace(/(\p{L}{3,})\. (?=\p{L})/gu, (m, w) => (/^(?:prof|chas|geo|wm|mrs|rev)$/i.test(w) ? m : `${w} `)).trim();
+  if (!/\p{Lu}{5}/u.test(name) || /\p{Ll}/u.test(name)) return name;
+  return name.split(' ').map((word, i) => {
+    if (i && SMALL.test(word)) return word.toLowerCase();
+    if (/\p{L}\./u.test(word) && !/\p{L}{2}/u.test(word)) return word;
+    if (/^\p{L}{2,3}$/u.test(word) && !/[AEIOUY]/.test(word)) return word;
+    return word.toLowerCase().replace(/(^|[-'’(])(mc(?=\p{L}{3}))?(\p{L})/gu, (_, before, mc, c) => before + (mc ? 'Mc' : '') + c.toUpperCase());
+  }).join(' ');
+};
+
 // Maps a raw ISBNdb book object into the normalized shape the app expects.
 export const mapBook = (book: any) => ({
   title: pickTitle(book),
-  author: book.authors?.[0] || '',
+  author: personName(book.authors?.[0] || ''),
   description: cleanText(book.synopsis || book.overview || ''),
   cover_image: book.image || '',
   published_year: book.date_published?.slice(0, 4) || '',

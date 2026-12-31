@@ -67,7 +67,7 @@ test('photo: adds sure books, asks about the rest, then applies the reply', asyn
   const first = await handleMessage({ user, images: [{ url: 'x' }] }, deps);
   const reply = first.replies[0];
   assert.match(reply, /✓ Added 2 books: Piranesi, Sapiens\./);
-  assert.match(reply, /Is this A Man Called Ove by Fredrik Backman\?\nReply yes to add it/);
+  assert.match(reply, /looks like A Man Called Ove by Fredrik Backman\. Should I add it to your shelf\?\nReply yes to add it/);
   assert.match(reply, /Couldn't identify 3 books/);
   assert.doesNotMatch(reply, /OVERS/);
   assert.equal(shelf.length, 2);
@@ -230,7 +230,7 @@ test('books already on the shelf are summarized, not re-added, and can be added 
   const r = await handleMessage({ user, images: [{ url: 'x' }] }, deps);
   assert.match(r.replies[0], /✓ Added The Overstory/);
   assert.match(r.replies[0], /Skipped 1 already on your shelf/);
-  assert.match(r.replies[0], /Is this A Man Called Ove by Fredrik Backman\?/);
+  assert.match(r.replies[0], /looks like A Man Called Ove by Fredrik Backman\./);
   await handleMessage({ user, text: 'yes' }, deps);
   assert.deepEqual(shelf.map((b) => b.title), ['The Overstory', 'A Man Called Ove']);
 
@@ -275,7 +275,7 @@ test('unsure and unknown books are described by look and place, with a picture',
   assert.match(r.replies[0], /Couldn't identify the red paperback at bottom right\./);
   const q = r.replies[1];
   assert.equal(q.image, 'https://img/ove.jpg');
-  assert.match(q.text, /^The blue hardcover at top left looks like A Man Called Ove by Fredrik Backman\. Is that right\?/);
+  assert.match(q.text, /^The blue hardcover at top left looks like A Man Called Ove by Fredrik Backman\. Should I add it to your shelf\?/);
 });
 
 test('the photo comes back marked: numbers for guesses, * for unknown books', async () => {

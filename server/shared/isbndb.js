@@ -10,9 +10,20 @@ const pickTitle = (book) => {
   }
   return book.title || "";
 };
+const SMALL = /^(?:ibn|ben|bin|bar|al|de|da|di|del|della|la|le|du|van|von|der|den|of|and|the|y|e)$/i;
+const personName = (raw) => {
+  const name = String(raw || "").replace(new RegExp("(\\p{L}{3,})\\. (?=\\p{L})", "gu"), (m, w) => /^(?:prof|chas|geo|wm|mrs|rev)$/i.test(w) ? m : `${w} `).trim();
+  if (!new RegExp("\\p{Lu}{5}", "u").test(name) || new RegExp("\\p{Ll}", "u").test(name)) return name;
+  return name.split(" ").map((word, i) => {
+    if (i && SMALL.test(word)) return word.toLowerCase();
+    if (new RegExp("\\p{L}\\.", "u").test(word) && !new RegExp("\\p{L}{2}", "u").test(word)) return word;
+    if (new RegExp("^\\p{L}{2,3}$", "u").test(word) && !/[AEIOUY]/.test(word)) return word;
+    return word.toLowerCase().replace(new RegExp("(^|[-'\u2019(])(mc(?=\\p{L}{3}))?(\\p{L})", "gu"), (_, before, mc, c) => before + (mc ? "Mc" : "") + c.toUpperCase());
+  }).join(" ");
+};
 const mapBook = (book) => ({
   title: pickTitle(book),
-  author: book.authors?.[0] || "",
+  author: personName(book.authors?.[0] || ""),
   description: cleanText(book.synopsis || book.overview || ""),
   cover_image: book.image || "",
   published_year: book.date_published?.slice(0, 4) || "",
@@ -116,6 +127,7 @@ export {
   isGarbled,
   listPrice,
   mapBook,
+  personName,
   pickTitle,
   searchBooks
 };
