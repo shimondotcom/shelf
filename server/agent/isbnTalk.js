@@ -133,7 +133,7 @@ export async function handleIsbn(user, asked, deps, state, last) {
   const mine = deps.existingBooks ? findOnShelf(match, await deps.existingBooks(user)) : null;
   if (mine) return reply(say(lang, '{title} is already on your shelf.', { title: short(mine.title) }));
   const what = `${short(match.title)}${match.author ? ` ${say(lang, 'by')} ${match.author}` : ''}`;
-  return reply(`${say(lang, 'Is this {what}?', { what })}\n${say(lang, 'Reply yes to add it, no to skip it, or tell me the right title.')}`,
+  return reply(`${say(lang, 'That looks like {what}. Should I add it to your shelf?', { what })}\n${say(lang, 'Reply yes to add it, no to skip it, or tell me the right title.')}`,
     { pending: [{ guess: { title: match.title, author: match.author }, match }], recent_dupes: [] });
 }
 

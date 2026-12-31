@@ -50,6 +50,7 @@ import { askedFor, handleFind, readOffer, handleOffer, rejectsGuess } from './fi
 import { handleDeposit } from './deposit.js';
 import { TOPICS, maybeAbout, handleAbout } from './about.js';
 import { readAnswer } from '../shared/requestAnswers.js';
+import { personName } from '../shared/isbndb.js';
 import { SHARING, aboutSharing, startSharing } from './shareShelf.js';
 import { NO, TASKS, takeBack, startTask, readTask, answerTask, canRedate, redate, byTitle, sameName } from './tasks.js';
 import { readTakeBack } from './takeBack.js';
@@ -81,7 +82,7 @@ import { longBreak, noteTurn, readQuote, talkSoFar } from './talk.js';
 import { forAdults, saysAdult, saysUnderage, sorryAdult } from './age.js';
 import { isAdult, notHere } from './persona.js';
 import { afterPhoto, answerFix, readFix, waitingFix } from './bookFix.js';
-import { albumWant, answerAbout, answerPhoto, askFirst, handlePhotoAsk, isPhotoAdd, meantBooks, photoTitles, readPhotoAsk, shownBooks, waitingPhoto, wantOf } from './photoAsk.js';
+import { addAfter, addingNow, albumWant, answerAbout, answerPhoto, askFirst, handlePhotoAsk, isPhotoAdd, meantBooks, nextInRow, photoTitles, readPhotoAsk, retitle, shownBooks, waitingPhoto, wantOf } from './photoAsk.js';
 import { askForCovers, handleCoverPhoto, notCut, waitingCovers } from './coverAsk.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
@@ -110,7 +111,7 @@ const decode = (s) => String(s || '').replace(/&(amp|quot|#39|apos|lt|gt|nbsp);/
 // Catalogue authors as a person would write them: "Gladwell, Malcolm" and "Henry Kissinger
 // (Author)" become plain names, and only the first of several is kept.
 export function cleanAuthor(author) {
-  const first = decode(author).split(';')[0].replace(/\((?:author|editor|translator|illustrator)s?\)/gi, '').replace(/\s+/g, ' ').replace(/[\s,]+$/, '').trim();
+  const first = personName(decode(author).split(';')[0].replace(/\((?:author|editor|translator|illustrator)s?\)/gi, '').replace(/\s+/g, ' ').replace(/[\s,]+$/, '').trim());
   const m = first.match(/^([^,]+), ([^,]+)$/);
   return m && !/\s(?:and|&)\s/.test(first) && !m[1].includes(' ') && m[2].split(' ').length <= 2 && !/^(?:jr|sr|ph\.?d|md)\.?$/i.test(m[2]) ? `${m[2]} ${m[1]}` : first;
 }
@@ -291,7 +292,7 @@ function describePending(pending, lang) {
   const what = (p) => named(p.match || { title: p.guess.title || p.guess.visible_text, author: p.guess.author }, lang);
   if (pending.length === 1) {
     const p = pending[0];
-    const which = p.where ? say(lang, '{where} looks like {what}. Is that right?', { where: `${p.where[0].toUpperCase()}${p.where.slice(1)}`, what: what(p) }) : say(lang, 'Is this {what}?', { what: what(p) });
+    const which = p.where ? say(lang, '{where} looks like {what}. Should I add it to your shelf?', { where: `${p.where[0].toUpperCase()}${p.where.slice(1)}`, what: what(p) }) : say(lang, 'That looks like {what}. Should I add it to your shelf?', { what: what(p) });
     const text = `${which}\n${say(lang, 'Reply yes to add it, no to skip it, or tell me the right title.')}`;
     return [p.thumb ? { text, image: p.thumb } : text];
   }
@@ -373,7 +374,7 @@ export async function lookupAll(guesses, user, deps) {
 
 const LENDING = /\b(?:lend|lent|lending|loan|loaned|loaning|gave|giving|borrow|borrows|borrowed|borrowing)\b|השאל|משאיל|נתתי|נותן|נותנת/i;
 // One front cover that fills most of the photo.
-const fills = ({ side, title, box }) => side === 'front' && !!title && !!box && (box[2] - box[0]) * (box[3] - box[1]) > 0.35;
+export const fills = ({ side, title, box }) => side === 'front' && !!title && !!box && (box[2] - box[0]) * (box[3] - box[1]) > 0.35;
 
 export async function handlePhoto(user, images, deps, state) {
   const lang = user.lang;
@@ -472,15 +473,16 @@ export async function handlePhoto(user, images, deps, state) {
   let marked = null;
   const toMark = [...unsure.map((u, i) => ({ g: u.guess, label: String(i + 1), color: '#d97706' })), ...unknown.map((g) => ({ g, label: '*', color: '#dc2626' }))]
     .filter((m) => m.g.box);
-  if (deps.markPhoto && toMark.length) {
+  const lone = alone && !unreadable; // one book in the photo: nothing to point out
+  if (deps.markPhoto && toMark.length && !lone) {
     const idx = toMark[0].g.imageIndex;
     const marks = toMark.filter((m) => m.g.imageIndex === idx).map((m) => ({ box: m.g.box, label: m.label, color: m.color }));
     marked = await deps.markPhoto(prepared[idx], marks, user).catch((e) => { console.error('agent markPhoto', e.message); return null; });
   }
   for (const [i, u] of unsure.entries()) {
-    const look = describeBook(u.guess, alone, lang);
+    const look = lone ? '' : describeBook(u.guess, alone, lang);
     u.where = marked && u.guess.box ? `${say(lang, unsure.length === 1 ? 'book {n} in the photo' : 'number {n} in the photo', { n: i + 1 })}${look ? ` (${look})` : ''}` : look;
-    if (!marked && deps.cropCover && u.guess.box && prepared[u.guess.imageIndex]) {
+    if (!marked && !lone && deps.cropCover && u.guess.box && prepared[u.guess.imageIndex]) {
       u.thumb = await deps.cropCover(prepared[u.guess.imageIndex], u.guess.box, user).catch(() => null) || undefined;
     }
     u.guess = { title: u.guess.title, author: u.guess.author, visible_text: u.guess.visible_text };
@@ -1079,6 +1081,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   else if (share?.last && !doing && !images.length && !command && NO.test(said)) doing = () => ({ kind: 'offer_no', state: { ...state, share_first: null, offer: null }, replies: [say(lang, "OK, I won't ask.")] });
   if (onPhoto && !doing && !onTask && !onReading) doing = () => handlePhotoAsk(user, onPhoto, '', deps, state);
   state.photo_ask = waitingPhoto(state, now(deps));
+  const askedWhich = state.photo_ask?.ask === 'which' && state.photo_ask.last !== false;
   if (state.photo_ask && !images.length) state.photo_ask = { ...state.photo_ask, last: false };
   if (doing) command = null;
   const since = state.last_added ? now(deps) - state.last_added.at : Infinity;
@@ -1177,9 +1180,13 @@ export async function handleMessage({ user: who, text, images = [], audio = null
         return waiting.length ? { ...await startTask(user, { kind: 'approve', title: asked.title, person: asked.person }, deps, state), hush: true, words: '[handover]' } : nothingToHandOver(lang, state);
       };
     }
+    // "What's it about?", instead of an answer to "add it to your shelf, or give you a summary?".
+    else if (askedWhich && c?.intent === 'chat' && c.title?.trim() && isPhotoAdd(state, [c], now(deps))) found.doing = () => handlePhotoAsk(user, { want: 'about' }, words, deps, state);
     else if (c?.intent === 'add_book') {
       const books = c.books?.length ? c.books : [{ title: c.title, author: c.author }];
       if (isPhotoAdd(state, books, now(deps))) found.doing = () => handlePhotoAsk(user, { add: meantBooks(state, books, now(deps)) }, words, deps, state);
+      // The right title of the book he wasn't sure of.
+      else if (askedWhich && state.photo_ask.unsure && books.length === 1 && books[0].title?.trim()) found.doing = () => retitle(user, books[0], deps, state);
       else found.doing = async () => (books.some((b) => b.title?.trim()) ? handleAdd(user, books, deps, state, { alone: lendBare })
         : { kind: 'lend', state: { ...state, picked_lend: true, ways_shown: true }, replies: [lendTip(lang)] });
     }
@@ -1338,10 +1345,12 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       seeing = { ...deps, identify: (image) => { if (!memo.has(image)) memo.set(image, deps.identify(image)); return memo.get(image); } };
       return handleStickerPhoto(user, images, seeing, next, now(deps));
     };
+    // He asked for photos, or about a book, so a book without words is his answer.
+    const wantsPhotos = lendAsk || share || nearAsk || lastRead || coverAsk?.last || fix || now(deps) - (state.photos_asked || 0) < 24 * HOUR || (!state.photographed && (state.ways_shown || state.picked_lend));
     // What they wrote with it, read once.
     let reading = null;
     const caption = () => (reading ||= deps.classify(said, '', [], null, false, 0, '', ['']).catch((e) => { console.error('agent classify', e.message); return null; }));
-    // "What's it worth?" under a photo, or someone new who sent one book without a word (photoAsk.js).
+    // "What's it worth?" under a photo, or one book without a word (photoAsk.js).
     const handleAsk = async () => {
       if (isbnAsk || forShelf) return null;
       const memo = new Map();
@@ -1349,15 +1358,15 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       seeing = { ...seeing, identify: (image) => { if (!memo.has(image)) memo.set(image, identify(image)); return memo.get(image); } };
       const want = said ? deps.classify && deps.prices && /\p{L}/u.test(said) ? wantOf(await caption()) : null : albumWant(state, now(deps));
       if (want) return answerPhoto(user, images, want, said, seeing, next);
-      const asked = lendAsk || share || nearAsk || lastRead || coverAsk || fix || state.ways_shown || state.picked_lend; // he asked for photos, or about a book
-      return deps.prices && !said && images.length === 1 && !asked && !state.photographed ? askFirst(user, images, seeing, next) : null;
+      if (!deps.prices || said || images.length !== 1 || wantsPhotos || addingNow(state, now(deps))) return null;
+      return await nextInRow(user, images[0], seeing, next) || askFirst(user, images, seeing, next);
     };
     const captioned = () => (reading ? { classify: (words, ...more) => (words === said ? caption() : deps.classify(words, ...more)) } : {});
     out = quota.ok
       ? await handleSticker() || await handleCover() || await handleSpot() || await handleAsk() || await handleImages(user, images, said, { ...seeing, ...captioned(), addedBefore }, next, lastRead, isbnAsk)
       : { state, replies: [scanLimitReply(user, quota.limit)] };
     // "Here's the book I'm lending Dana", under a photo of it: he asks for a yes, as when it's only words.
-    if (quota.ok) out.state = { ...out.state, photographed: true };
+    if (quota.ok) out.state = { ...out.state, photographed: true, photos_asked: 0, ...(wantsPhotos && out.added && { adding: { at: now(deps), n: 2 } }) };
     const shownNow = out.state.photo_book !== state.photo_book && out.state.photo_book;
     if (shownNow && images.length === 1 && LENDING.test(said) && deps.classify && deps.doTask && !out.state.pending?.length && !out.state.isbn_ask) {
       const c = await caption();
@@ -1367,7 +1376,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
       }
     }
   }
-  else if (offerAnswer) out = await handleOffer(user, offerAnswer, deps, state);
+  else if (offerAnswer) out = addAfter(user, offerAnswer, await handleOffer(user, offerAnswer, deps, state), now(deps));
   else if (wanted) out = await handleFind(user, wanted, deps, state, written);
   else if (WANTS_LINK.test(said) && deps.signInLink) {
     out = { state, kind: 'link', replies: [say(lang, "Here's your shelf on the web (the link signs you in, so don't share it): {url}", { url: await deps.signInLink(user) })] };
@@ -1394,6 +1403,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   // They wrote more while he was thinking: the next message is answered together with this one (turns.js).
   if (next && !isNew && out.kind && await next(out.kind)) return { replies: [], joined: true };
   const added = !!out.added;
+  if (added) out.state = { ...out.state, adding: { at: now(deps), n: Number(out.added) + (addingNow(out.state, now(deps), 1) ? out.state.adding.n : 0) } };
   if (lendAsk && !out.state.lend_ask) out.state.lend_ask = stillAsking(lendAsk, kind, now(deps));
   const answer = out.replies;
   const sent = newBooks.length ? await sendHeld(user, deps, out.state) : null;
@@ -1440,6 +1450,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (out.ask) out.replies = addLine(out.replies, out.ask);
   }
   if (out.photo_tip) out = showWays(out);
+  if (out.photo_tip || kind === 'lend') out.state = { ...out.state, photos_asked: now(deps) };
   out.state = noteTurn(out.state, out.words ?? written, kind, deps.now?.().getTime());
   await deps.saveState(user, { ...out.state, updated_at: (deps.now?.() || new Date()).toISOString() });
   if (deps.record && kind !== 'forgot') {

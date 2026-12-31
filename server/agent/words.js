@@ -35,6 +35,8 @@ const NUMS = String.raw`(\d+(?:\s*(?:,|、|，|y|et|und|e|و|और|和)\s*\d+)*
 const WORDS = {
   es: [
     ["it's mine", String.raw`(?:(?:este|el libro) )?es mio|(?:estos )?son mios`],
+    ['summary', String.raw`resumen|(?:dame |quiero )?(?:un |el )?resumen(?: por favor)?|de que trata`],
+    ['add it', String.raw`(?:si,? )?(?:agregalo|agregala|anadelo|ponlo)(?: a| en)?(?: mi estante)?`],
     ['no books', String.raw`(?:yo )?no (?:tengo|tenemos)(?: ningun)? libros?(?: para prestar)?|sin libros`],
     ['I left it at $1', String.raw`(?:ya )?lo (?:deje|devolvi) en (.+?)`],
     ['I took it', String.raw`(?:ya )?(?:me )?lo (?:lleve|tome|cogi)|me llev[eo] (?:el|este) libro|me lo llevo`],
@@ -95,6 +97,8 @@ const WORDS = {
   ],
   fr: [
     ["it's mine", String.raw`(?:il|elle|ce livre) est a moi|c'est (?:a moi|le mien)|ils sont a moi`],
+    ['summary', String.raw`(?:donne-moi |donnez-moi |je veux )?(?:un |le )?resume(?: s'il (?:te|vous) plait)?|de quoi (?:ca|il) parle`],
+    ['add it', String.raw`(?:oui,? )?(?:ajoute|ajoutez|mets|mettez)-le(?: (?:a|sur) mon etagere)?`],
     ['no books', String.raw`(?:je n'ai|j'ai|nous n'avons|on n'a) pas de livres?(?: a preter)?|(?:je n'ai )?aucun livre`],
     ['I left it at $1', String.raw`je l'ai (?:laisse|depose|remis) (?:a la|a l'|au|a|dans la|dans|sur la|sur) ?(.+?)`],
     ['I took it', String.raw`je l'ai pris|j'ai pris (?:le|ce) livre|je le prends`],
@@ -156,6 +160,8 @@ const WORDS = {
   ],
   de: [
     ["it's mine", String.raw`(?:(?:das|es|dieses buch) )?gehort mir|(?:(?:die|sie) )?gehoren mir`],
+    ['summary', String.raw`(?:gib mir )?(?:bitte )?(?:eine |die )?zusammenfassung(?: bitte)?|worum geht(?: e|')s`],
+    ['add it', String.raw`(?:ja,? )?(?:bitte )?(?:hinzufugen|fug es hinzu|stell es (?:in mein|ins) regal|ins regal)`],
     ['no books', String.raw`(?:ich hab(?:e)? |wir haben )?keine bucher(?: zum (?:ver)?leihen)?`],
     ['I left it at $1', String.raw`(?:ich )?(?:habe? )?(?:es|das buch)? ?(?:am|an der|in der|im|in|bei) (.+?) (?:da)?gelassen`],
     ['I took it', String.raw`(?:ich habe? )?(?:es |das buch |dieses buch )?mitgenommen|ich nehme es mit`],
@@ -224,6 +230,8 @@ const WORDS = {
   ],
   pt: [
     ["it's mine", String.raw`(?:(?:este|o livro) )?e meu|(?:estes )?sao meus`],
+    ['summary', String.raw`(?:me da |quero )?(?:um |o )?resumo(?: por favor)?|do que se trata`],
+    ['add it', String.raw`(?:sim,? )?(?:adicione|adiciona|coloque|coloca)(?:-o)?(?: na minha estante)?`],
     ['no books', String.raw`(?:eu )?nao (?:tenho|temos)(?: nenhum)? livros?(?: para emprestar)?|sem livros`],
     ['I left it at $1', String.raw`(?:eu )?(?:o )?(?:deixei|devolvi)(?: ele| o livro)? (?:na|no|em) (.+?)`],
     ['I took it', String.raw`(?:eu )?(?:o )?(?:levei|peguei)(?: ele| o livro| este livro)?|vou levar`],
@@ -286,6 +294,8 @@ const WORDS = {
   ],
   ar: [
     ["it's mine", String.raw`(?:انه|هذا|هو|الكتاب) لي|(?:انها|هذه|هي) لي`],
+    ['summary', String.raw`(?:اعطني |اريد )?(?:ال)?ملخصا?`],
+    ['add it', String.raw`(?:نعم[،,]? )?(?:اضفه|ضعه)(?: (?:الي|علي) رفي)?`],
     ['no books', String.raw`(?:ليس|لا يوجد|ما) (?:لدي|لدينا|عندي|عندنا) (?:اي )?كتب(?: للاعاره)?|لا كتب`],
     ['I left it at $1', String.raw`(?:لقد )?(?:تركته|ارجعته|وضعته) (?:في|عند) (.+?)`],
     ['I took it', String.raw`(?:لقد )?(?:اخذته|اخذت (?:هذا )?الكتاب)|ساخذه`],
@@ -349,6 +359,8 @@ const WORDS = {
   ],
   hi: [
     ["it's mine", String.raw`(?:यह|ये) (?:किताब(?:ें)? )?मेरी (?:है|हैं)|मेरी है`],
+    ['summary', String.raw`(?:मुझे )?(?:इसका )?सारांश(?: (?:दें|दो|बताएं|चाहिए))?`],
+    ['add it', String.raw`(?:हां,? )?(?:इसे )?(?:मेरी )?शेल्फ़? पर रख(?:ें|ो|िए)|(?:इसे )?जोड़ (?:दें|दो)`],
     ['no books', String.raw`(?:मेरे|हमारे) पास (?:कोई )?किताब(?:ें)? नहीं (?:हैं|है)|कोई किताब नहीं`],
     ['I left it at $1', String.raw`(?:मैंने )?(?:इसे |किताब )?(.+?) (?:में|पर) छोड़ (?:दिया|दी)(?: है)?`],
     ['I took it', String.raw`(?:मैंने )?(?:इसे |किताब |यह किताब )?ले (?:लिया|ली)(?: है)?`],
@@ -415,6 +427,8 @@ const WORDS = {
   ],
   zh: [
     ["it's mine", String.raw`(?:这|这本|它|这些|这本书|这些书)?(?:都)?是我的`],
+    ['summary', String.raw`(?:给我)?(?:一个|个)?(?:简介|摘要|概要)|讲什么的?`],
+    ['add it', String.raw`(?:好的?[,，]?)?(?:把它)?(?:放到|加到|添加到|放|加)(?:我的)?书架上?|添加|加进去`],
     ['no books', String.raw`(?:我|我们)?(?:这里|家里)?没有(?:可以借出的|可以出借的|纸质)?书`],
     ['I left it at $1', String.raw`我?(?:把(?:它|书))?(?:放|留)在(?:了)?\s*(.+?)(?:了)?`],
     ['I took it', String.raw`我?(?:把(?:它|书|这本书))?(?:拿走|带走)(?:它|书|这本书)?了?`],

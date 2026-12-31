@@ -106,7 +106,7 @@ test('anything else he is told instead of the title is not a title', async () =>
 
 test('a typed ISBN is looked up and added after a yes', async () => {
   const s = setup();
-  assert.match(await s.send('978-1-63557-563-7'), /Is this Piranesi by Susanna Clarke\?/);
+  assert.match(await s.send('978-1-63557-563-7'), /That looks like Piranesi by Susanna Clarke\./);
   assert.equal(s.shelf.length, 0);
   assert.match(await s.send('yes'), /✓ Added Piranesi/);
   assert.match(await s.send(`isbn ${KNOWN}`), /already on your shelf/);

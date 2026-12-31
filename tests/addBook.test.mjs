@@ -110,7 +110,7 @@ test('works when the model fails, and in a sentence with several books', async (
 
 test('asks first when it could be another book, one to borrow, or no catalogue has it', async () => {
   const c = chat({ intents: { 'add Shared': { intent: 'add_book', books: [{ title: 'Shared', author: '' }] } } });
-  assert.match(await c.say('Dreams'), /^Is this Dreams by Jane Doe\?\nReply yes to add it/);
+  assert.match(await c.say('Dreams'), /^That looks like Dreams by Jane Doe\. Should I add it to your shelf\?\nReply yes to add it/);
   assert.equal(c.shelf.length, 0);
   assert.match(await c.say('yes'), /^✓ Added Dreams\.[^]*Got more\?/);
   assert.match(await c.say('Shared'), /^📚 Dana has Shared\. Want me to ask to borrow it\?\n\nIf you have your own copy to lend, send me a photo of it\.$/);
@@ -119,7 +119,7 @@ test('asks first when it could be another book, one to borrow, or no catalogue h
   assert.match(await c.say('add Shared'), /^✓ Added Shared\./);
   c.shelf.pop();
   c.state().lend_ask = { until: Date.now() + 1000 };
-  assert.match(await c.say('My Family Cookbook'), /^Is this My Family Cookbook\?/);
+  assert.match(await c.say('My Family Cookbook'), /^That looks like My Family Cookbook\. Should I add it/);
   assert.match(await c.say('yes'), /^✓ Added My Family Cookbook\./);
   assert.equal(c.shelf[1].needs_isbn, true);
 });
@@ -188,7 +188,7 @@ test('an answer with their own numbers and authors gets the right books', async 
   ], rest: 'leave', second_copies: [] });
   const reply = await c.say('1. yes\n2. Foundations by Ann Lee\n3. Dreams by Rabbi Cohen');
   assert.deepEqual(c.shelf.map((b) => [b.title, b.author || '']), [['Emma', ''], ['Foundations', 'Ann Lee'], ['Dreams', 'Rabbi Cohen']]);
-  assert.match(reply, /Is this Selected Letters\?/);
+  assert.match(reply, /looks like Selected Letters\. Should I add it/);
 });
 
 test('a correction takes the edition by the author they named', async () => {
