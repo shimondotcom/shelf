@@ -960,7 +960,7 @@ export const messages = {
   "Who sees your information": "谁能看到你的信息",
   "Your shelf is private to the friends and groups you connect with unless you make it public. People you lend to or borrow from see the details needed for that loan, such as your name and the book.": "除非你设为公开，否则你的书架只对与你建立联系的朋友和群组可见。与你有借阅往来的人会看到该次借阅所需的信息，例如你的姓名和图书。",
   "Services we use": "我们使用的服务",
-  "Shelf relies on these providers, who process data on our behalf: Supabase (database, sign-in and file storage), Vercel (hosting), Resend (email delivery), Google (Google sign-in and finding your neighborhood or town), ISBNdb (book details), Anthropic's Claude via Vercel (reading book titles from shelf photos you choose to scan, understanding and answering what you write to Dewey, sometimes with a web search, and, when someone asks Dewey for a suggestion or for a book they only half remember, choosing from the titles and authors their friends and groups can lend, without names), OpenAI via Vercel (turning voice messages you send Dewey into text), Twilio and WhatsApp (messages with Dewey, if you text him), and Stripe (payments for Shelf Plus; we never see or store your card number).": "Shelf 依靠以下服务商代表我们处理数据：Supabase（数据库、登录和文件存储）、Vercel（托管）、Resend（邮件发送）、Google（Google 登录和查找你所在的街区或城市）、ISBNdb（图书信息）、通过 Vercel 使用的 Anthropic Claude（从你选择扫描的书架照片中读取书名、理解并回答你写给 Dewey 的内容（有时会搜索网页），以及在有人请 Dewey 推荐或寻找一本记不清的书时，从其朋友和群组可借出的书名和作者中挑选，不含人名）、通过 Vercel 使用的 OpenAI（把你发给 Dewey 的语音消息转成文字）、Twilio 和 WhatsApp（如果你给 Dewey 发消息），以及 Stripe（Shelf Plus 付款；我们从不查看或保存你的卡号）。",
+  "Shelf relies on these providers, who process data on our behalf: Supabase (database, sign-in and file storage), Vercel (hosting), Resend (email delivery), Google (Google sign-in and finding your neighborhood or town), ISBNdb (book details), Anthropic's Claude via Vercel (reading book titles from shelf photos you choose to scan, understanding and answering what you write to Dewey, sometimes with a web search, and, when someone asks Dewey for a suggestion or for a book they only half remember, choosing from the titles and authors their friends and groups can lend, without names), OpenAI via Vercel (turning voice messages you send Dewey into text), Twilio and WhatsApp (messages with Dewey, if you text him), and Stripe (payments for Shelf Plus and cards saved for deposits; we never see or store your card number).": "Shelf 依靠以下服务商代表我们处理数据：Supabase（数据库、登录和文件存储）、Vercel（托管）、Resend（邮件发送）、Google（Google 登录和查找你所在的街区或城市）、ISBNdb（图书信息）、通过 Vercel 使用的 Anthropic Claude（从你选择扫描的书架照片中读取书名、理解并回答你写给 Dewey 的内容（有时会搜索网页），以及在有人请 Dewey 推荐或寻找一本记不清的书时，从其朋友和群组可借出的书名和作者中挑选，不含人名）、通过 Vercel 使用的 OpenAI（把你发给 Dewey 的语音消息转成文字）、Twilio 和 WhatsApp（如果你给 Dewey 发消息），以及 Stripe（Shelf Plus 付款以及为押金保存的银行卡；我们从不查看或保存你的卡号）。",
   "Deleting your account": "删除你的账号",
   "Children": "儿童",
   "Shelf is for people 18 and over, and we don't knowingly collect information from children. If someone tells Dewey they're under 18, he stops the conversation and doesn't keep what they write after that. If you think a child has an account, email us and we will delete it.": "Shelf 面向 18 岁及以上的用户，我们不会在知情的情况下收集儿童的信息。如果有人告诉 Dewey 自己未满 18 岁，他会停止对话，并且不保存对方之后写的内容。如果你认为某个儿童拥有账号，请发邮件给我们，我们会将其删除。",
@@ -1536,6 +1536,17 @@ export const messages = {
   "The book is marked as lent. When they tap the link and press send, it's on their Shelf too and you're friends.": "这本书已标记为借出。对方点链接并发送后，书也会出现在对方的 Shelf 上，你们会成为好友。",
   "Open WhatsApp and press send. The book goes on your Shelf there, and you and {ownerName} are connected as friends.": "打开 WhatsApp 并点发送。这本书会出现在您的 Shelf 上，您和 {ownerName} 会成为好友。",
   "When you lend a book to someone by their phone number, we keep the number until they confirm the loan or the book is back. We never write to it ourselves: you send them the message.": "当您通过电话号码把书借给别人时，我们会保留该号码，直到对方确认借阅或书已归还。我们自己绝不会给该号码发消息：消息由您发送。",
+  "The deposit for \"{title}\" still needs this card. You can remove it once that's settled.": "《{title}》的押金还需要这张银行卡。处理完后就可以移除。",
+  "Remove your card?": "移除你的银行卡？",
+  "Next time a lender asks for a deposit, you'll have to save one again.": "下次出借人要求押金时，你需要重新保存一张。",
+  "Change": "更换",
+  "Card for deposits": "押金银行卡",
+  "expires {date}": "有效期至 {date}",
+  "Used when a lender asks for a deposit of up to {dollars} or {shekels}. It's charged only if the book never comes back. For more than that, we ask you first.": "当出借人要求不超过 {dollars} 或 {shekels} 的押金时使用。只有书一直没还才会扣款。超过这个金额，我们会先问你。",
+  "We offer it when a lender asks for a deposit, and use it only when you say so.": "出借人要求押金时，我们会提供这张卡，只有你同意才会使用。",
+  "Optional. Save one now, and you won't have to stop for it when you borrow from someone you don't know. Nothing is charged unless a book never comes back.": "可选。现在保存一张，向不认识的人借书时就不用再停下来操作。只有书一直没还才会扣款。",
+  "You can also save a card ahead of time on your Profile page. It's optional. When a lender asks for a deposit of up to {dollars} or {shekels}, that card is then used without asking you again, and we tell you. For a higher amount we ask you first. You can change or remove the card at any time, except while a deposit still needs it.": "你也可以提前在个人资料页保存一张银行卡，这是可选的。当出借人要求不超过 {dollars} 或 {shekels} 的押金时，我们会直接使用这张卡，不再询问，并会通知你。金额更高时我们会先问你。你可以随时更换或移除这张卡，除非还有押金需要用到它。",
+  "If you save a card for deposits, Stripe keeps it. We keep only its brand, its last four digits, when it expires and Stripe's reference to it, until you remove it or delete your account. A lender never sees any of it.": "如果你为押金保存银行卡，它由 Stripe 保管。我们只保存卡的品牌、后四位数字、有效期以及它在 Stripe 的编号，直到你移除它或删除账号。出借人永远看不到这些信息。",
 };
 
 // Notifications and errors the server writes in English. {placeholders} match anything.
@@ -1750,4 +1761,5 @@ export const serverMessages = {
   "That number doesn't look right. Start it with + and the country code.": "这个号码似乎不对。请以 + 和国家代码开头。",
   "That's your own number.": "这是您自己的号码。",
   "Only the book owner can do this.": "只有书的主人才能这样做。",
+  "{lender} approved your request for \"{title}\" with a {amount} deposit, on your saved card. Nothing is charged unless the book never comes back.": "{lender} 同意了你借《{title}》的申请，押金 {amount} 使用你已保存的银行卡。只有书一直没还才会扣款。",
 };

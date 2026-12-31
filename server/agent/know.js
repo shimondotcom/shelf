@@ -6,11 +6,12 @@
 //
 // deps (taskDeps.js):
 //   asker(user, id) -> { id, title, who, known } for a request still waiting for a yes, else null
-//   askUsualDeposit(user, id) -> "$20", sayKnown(user, id, knows), doTask(user, 'approve', { book })
+//   askUsualDeposit(user, id) -> { amount: "$20", ready, lent }, sayKnown(user, id, knows), doTask(user, 'approve', { book })
 import { templateReply } from '../shared/whatsappTemplates.js';
 import { say } from './lang.js';
 import { warm } from './cheer.js';
 import { askHow } from './handover.js';
+import { cardReady } from './deposit.js';
 import { NO, YES } from './tasks.js';
 
 const HOUR = 3600000;
@@ -55,7 +56,9 @@ export async function handleKnowButton(user, { act, id }, deps, state) {
       return choices(lang, state, a);
     }
     if (act === 'deposit') {
-      const amount = await deps.askUsualDeposit(user, id);
+      const { amount, ready, lent } = await deps.askUsualDeposit(user, id);
+      if (lent) return out(state, null, warm(lang, say(lang, '✓ "{title}" is marked as lent to {name}.', { name: a.who, title: a.title }), 'lend'));
+      if (ready) return out(state, null, cardReady(lang, a.who, amount), askHow(lang, { ...a, unknown: true }));
       return out(state, null, say(lang, "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.", { name: say(lang, a.who), title: short(a.title), amount }));
     }
     if (act === 'yes') await deps.sayKnown(user, id, true);

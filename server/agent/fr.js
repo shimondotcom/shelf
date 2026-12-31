@@ -768,4 +768,10 @@ export const FR = {
   "{title} is already back with {name}, so there's nothing to confirm.": "{title} est déjà de retour chez {name}, il n'y a donc rien à confirmer.",
   "You have {title} from {name}, due back {date}. I'll remind you before then.": "Vous avez {title} de {name}, à rendre le {date}. Je vous le rappellerai avant.",
   "You have {title} from {name}.": "Vous avez {title} de {name}.",
+  "✓ The {amount} deposit from {name} is set, so you can hand the book over.": "✓ La caution de {amount} de {name} est en place, vous pouvez donc remettre le livre.",
+  "Your saved card for deposits: {card}. You can change or remove it here (the link signs you in, so don't share it): {link}": "Votre carte enregistrée pour les cautions : {card}. Vous pouvez la changer ou la retirer ici (le lien vous connecte, ne le partagez donc pas) : {link}",
+  "No lender is waiting for a card from you. You can save one for next time here (the link signs you in, so don't share it): {link}": "Personne n'attend de carte de votre part. Vous pouvez en enregistrer une pour la prochaine fois ici (le lien vous connecte, ne le partagez donc pas) : {link}",
+  "Nothing is charged unless a book never comes back.": "Rien n'est débité, sauf si un livre ne revient jamais.",
+  "Your saved card ends in {last4}. To change or remove it, text \"card\".": "Votre carte enregistrée se termine par {last4}. Pour la changer ou la retirer, écrivez « carte ».",
+  "You have no saved card. To save one, text \"card\".": "Vous n'avez pas de carte enregistrée. Pour en enregistrer une, écrivez « carte ».",
 };

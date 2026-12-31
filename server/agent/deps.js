@@ -44,6 +44,7 @@ import { isBlankCover } from '../shared/blankCover.js';
 import { homeShelf } from '../shared/homeShelf.js';
 import { canReportDamage } from '../shared/damage.js';
 import { currencyFor, depositsEnabled, howKnown, money } from '../shared/deposits.js';
+import { cardView, savedCard } from '../shared/savedCards.js';
 
 setRegistry(handlers);
 const db = createEntities(admin);
@@ -337,8 +338,12 @@ export const shelfDeps = {
     };
   },
 
+  async myCard(user) {
+    return cardView(await savedCard(db, user.email));
+  },
+
   async askDeposit(user, requestId, amount) {
-    await invokeFunction('respondLendingRequest', { request_id: requestId, action: 'approve', deposit_amount: amount }, { actorEmail: user.email });
+    return (await invokeFunction('respondLendingRequest', { request_id: requestId, action: 'approve', deposit_amount: amount }, { actorEmail: user.email })).data;
   },
 
   async watchBook(user, o) {

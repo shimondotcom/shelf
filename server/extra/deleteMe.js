@@ -3,6 +3,7 @@
 import { createClientFromRequest, admin } from '../client.js';
 import { forgetReporter } from '../shared/bookcaseReports.js';
 import { BUCKET, deleteDrafts, deletePhotos } from '../shared/handoverPhoto.js';
+import { removeCard } from '../shared/savedCards.js';
 import { deletePhotoFile } from '../shared/profilePhoto.js';
 import { deleteAccountData, deleteDeweyPictures, endSubscription } from './accountData.js';
 
@@ -17,6 +18,8 @@ export default async (req) => {
     console.error('deleteMe: could not end the subscription', e.message);
     return Response.json({ error: "We couldn't cancel your Shelf Plus plan, so nothing was deleted. Try again, or cancel it on your plan page first." }, { status: 502 });
   }
+  // Their card is taken out of Stripe too, unless a deposit still needs it.
+  if (process.env.STRIPE_SECRET_KEY) await removeCard(entities, me.email, undefined, { leaving: true }).catch((e) => console.error('deleteMe: could not remove the card', e.message));
   const photos = admin.storage.from(BUCKET);
   await forgetReporter(entities, admin.storage, me.email);
   const plans = (await Promise.all(['owner_email', 'requester_email'].map((f) => entities.LendingRequest.filter({ [f]: me.email, status: 'approved' })))).flat();

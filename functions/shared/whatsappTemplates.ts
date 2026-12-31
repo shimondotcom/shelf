@@ -337,6 +337,13 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. {{1}} approved your request to borrow \"{{2}}\" and asked for a {{3}} deposit. Save a card to go ahead. Nothing is charged unless the book never comes back.",
     he: "היי, כאן דיואי מ-Shelf. הבקשה שלך אושרה על ידי {{1}}: אפשר לשאול את \"{{2}}\" עם פיקדון של {{3}}. כדי להמשיך צריך לשמור כרטיס. לא יהיה חיוב, אלא אם הספר לא יחזור.",
   },
+  // Their saved card is used (savedCards.ts), so it needs no button.
+  deposit_card_used: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "$20"],
+    en: "Hi, it's Dewey from Shelf. {{1}} approved your request to borrow \"{{2}}\" with a {{3}} deposit, on the card you saved. Nothing is charged unless the book never comes back.",
+    he: "היי, כאן דיואי מ-Shelf. הבקשה שלך אושרה על ידי {{1}}: אפשר לשאול את \"{{2}}\" עם פיקדון של {{3}}, על הכרטיס ששמרת. לא יהיה חיוב, אלא אם הספר לא יחזור.",
+  },
   deposit_card_saved: {
     version: 1,
     samples: ["Noa Levi", "Piranesi", "request"],

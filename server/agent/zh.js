@@ -768,4 +768,10 @@ export const ZH = {
   "{title} is already back with {name}, so there's nothing to confirm.": "{title}已经还给{name}了，不需要确认。",
   "You have {title} from {name}, due back {date}. I'll remind you before then.": "您借了{name}的{title}，{date}归还。到期前我会提醒您。",
   "You have {title} from {name}.": "您借了{name}的{title}。",
+  "✓ The {amount} deposit from {name} is set, so you can hand the book over.": "✓ {name} 的 {amount} 押金已就绪，你可以把书交给对方了。",
+  "Your saved card for deposits: {card}. You can change or remove it here (the link signs you in, so don't share it): {link}": "你为押金保存的银行卡：{card}。可以在这里更换或移除（这个链接会直接登录你的账号，请不要分享）：{link}",
+  "No lender is waiting for a card from you. You can save one for next time here (the link signs you in, so don't share it): {link}": "目前没有人在等你的银行卡。你可以在这里为下次保存一张（这个链接会直接登录你的账号，请不要分享）：{link}",
+  "Nothing is charged unless a book never comes back.": "只有书一直没还才会扣款。",
+  "Your saved card ends in {last4}. To change or remove it, text \"card\".": "你保存的银行卡尾号是 {last4}。要更换或移除，请发送“银行卡”。",
+  "You have no saved card. To save one, text \"card\".": "你还没有保存银行卡。要保存一张，请发送“银行卡”。",
 };

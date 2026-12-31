@@ -154,11 +154,10 @@ Deno.serve(async (req) => {
         const asked = await askForDeposit(api, { request: { ...lr, due_date: dueDate }, book, lender: user, lenderEmail: ownerEmail, lenderName: ownerName, amount: deposit_amount });
         if (asked.error) return Response.json({ error: asked.error }, { status: asked.status });
         await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', ...((takesOver || lr.nearby) && { owner_email: ownerEmail, owner_name: ownerName }), due_date: dueDate, approved_at: new Date().toISOString() });
-        await notifyDeposit(api, 'card_needed', asked.deposit);
-        return Response.json({ status: 'approved', deposit_id: asked.deposit.id });
-      }
-
-      await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', ...((takesOver || lr.nearby) && { owner_email: ownerEmail, owner_name: ownerName }), due_date: dueDate, approved_at: new Date().toISOString() });
+        const ready = asked.deposit.status === 'saved'; // on the card they already saved
+        await notifyDeposit(api, ready ? 'card_used' : 'card_needed', asked.deposit);
+        if (!ready || !lr.in_hand) return Response.json({ status: 'approved', deposit_id: asked.deposit.id, card_ready: ready });
+      } else await api.asServiceRole.entities.LendingRequest.update(request_id, { status: 'approved', ...((takesOver || lr.nearby) && { owner_email: ownerEmail, owner_name: ownerName }), due_date: dueDate, approved_at: new Date().toISOString() });
 
       // They scanned its sticker, so they have the book already: a yes lends it (homeStickers.ts).
       if (!lr.in_hand) {

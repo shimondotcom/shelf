@@ -5,20 +5,23 @@
 //   lender:   "deposit" or "deposit 100"  approve the waiting request with a deposit
 //             "Dana never returned it"    a link to report the book as not returned
 //             "it came back damaged"      a link to report that, within a week (damage.ts)
-//   borrower: "card"                      a link to the page where they save a card
+//   borrower: "card"                      a link to save a card for a deposit that waits, else to
+//                                         save, change or remove the one on their Profile page
 //
 // deps:
 //   depositState(user)                  -> { requests: [{ id, name, title }], cards: [{ id, title, amount }], out: [{ id, name, title }], currency,
 //                                          damaged: [{ id, name, title }] that can still be reported }
 //                                          or null when deposits are off. requests: from people they may not know (howKnown).
-//   askDeposit(user, requestId, amount) -> approves with a deposit
+//   askDeposit(user, requestId, amount) -> approves with a deposit; { card_ready } when they have a saved card
+//   myCard(user)                        -> their own saved card { brand, last4 }, or null
 //   signInLink(user, next)
 
 import { CURRENCIES, money } from '../shared/deposits.js';
 import { say } from './lang.js';
+import { askHow } from './handover.js';
 
 const DEPOSIT = /^(?:yes[\s,]*)?(?:with\s+)?(?:a\s+)?(?:ask\s+for\s+(?:a\s+)?)?(?:deposit|פיקדון|פקדון)(?:\s+(?:of\s+)?[$₪]?\s*(\d+(?:\.\d+)?)\s*[$₪]?)?[.!]*$/i;
-const CARD = /^(?:save\s+(?:a\s+|my\s+)?)?(?:card|כרטיס)[.!]*$/i;
+const CARD = /^(?:(?:save|add|change|update|replace|remove|delete|see|show|לשמור|להוסיף|לשנות|להחליף|להסיר|למחוק)\s+)?(?:a\s+|my\s+)?(?:saved\s+)?(?:(?:credit\s+)?card|כרטיס(?:\s+אשראי)?)[.!]*$/i;
 const NOT_BACK = /\b(?:never|didn'?t|did\s+not|hasn'?t|has\s+not|wasn'?t)\s+(?:gave|give|given|come|came|been|returned?|bring|brought)\b|לא\s+(?:הוחזר|החזיר|החזירה|חזר)/i;
 
 const numbered = (rows, line) => rows.map((r, i) => `${i + 1}. ${line(r)}`).join('\n');
@@ -35,15 +38,24 @@ export function readDeposit(text) {
   return null;
 }
 
+// The borrower already has a card saved, so nothing has to wait.
+export const cardReady = (lang, name, amount) => say(lang, '✓ The {amount} deposit from {name} is set, so you can hand the book over.', { amount, name: say(lang, name) });
+
+const cardName = (c) => `${c.brand ? c.brand[0].toUpperCase() + c.brand.slice(1) : ''} ${c.last4 || ''}`.trim();
+
 async function ask(user, request, amount, deps, state, currency) {
   const next = { ...state, deposit_pick: null };
   const sum = amount ?? CURRENCIES[currency].suggested / 100;
+  let done;
   try {
-    await deps.askDeposit(user, request.id, sum);
+    done = await deps.askDeposit(user, request.id, sum);
   } catch (e) {
     return { state: next, replies: [say(user.lang, "Sorry, I couldn't do that: {error}", { error: e.message })] };
   }
-  return { state: next, replies: [say(user.lang, "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.", { name: request.name, title: request.title, amount: money(Math.round(sum * 100), currency) })] };
+  const amountText = money(Math.round(sum * 100), currency);
+  if (done?.status === 'lent') return { state: next, replies: [cardReady(user.lang, request.name, amountText), say(user.lang, '✓ "{title}" is marked as lent to {name}.', { title: request.title, name: request.name })] };
+  if (done?.card_ready) return { state: next, replies: [cardReady(user.lang, request.name, amountText), askHow(user.lang, { id: request.id, who: request.name, title: request.title, unknown: true })] };
+  return { state: next, replies: [say(user.lang, "✓ I asked {name} to save a card for a {amount} deposit on {title}. I'll tell you when it's ready, so hold on to the book until then.", { name: request.name, title: request.title, amount: amountText })] };
 }
 
 // Returns null when the message isn't about a deposit, so the usual conversation goes on.
@@ -82,6 +94,13 @@ export async function handleDeposit(user, text, deps, state) {
   if (now.cards.length) {
     const links = await Promise.all(now.cards.slice(0, 3).map(async (d) => `${d.title}, ${d.amount}: ${await deps.signInLink(user, `/deposit/${d.id}`)}`));
     return { state: next, replies: [[say(user.lang, "Save your card here (the link signs you in, so don't share it):"), ...links, say(user.lang, 'Nothing is charged unless the book never comes back.')].join('\n')] };
+  }
+  if (said.kind === 'card') {
+    const [card, link] = await Promise.all([deps.myCard?.(user), deps.signInLink(user, '/profile#card')]);
+    return { state: next, replies: [card
+      ? say(user.lang, "Your saved card for deposits: {card}. You can change or remove it here (the link signs you in, so don't share it): {link}", { card: cardName(card), link })
+      : say(user.lang, "No lender is waiting for a card from you. You can save one for next time here (the link signs you in, so don't share it): {link}", { link })
+        + '\n' + say(user.lang, 'Nothing is charged unless a book never comes back.')] };
   }
   return { state: next, replies: [say(user.lang, 'No deposits are waiting for you right now. When someone who isn\'t your friend asks for one of your books, reply "deposit" and I\'ll ask them to save a card first.')] };
 }

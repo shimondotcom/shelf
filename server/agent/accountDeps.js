@@ -6,6 +6,7 @@ import { invitesLeft } from '../shared/inviteOnly.js';
 import { openRequestsFor, partnerOf } from '../shared/household.js';
 import { alertChannel, hasInbox } from '../shared/whatsappAlerts.js';
 import { depositsEnabled, howKnown } from '../shared/deposits.js';
+import { cardView, savedCard } from '../shared/savedCards.js';
 import { ownPlace } from '../shared/area.js';
 import { newBooksOn } from '../shared/newBooks.js';
 import { liveExtensions } from './taskDeps.js';
@@ -105,6 +106,7 @@ export function accountDeps(db, invoke = invokeFunction) {
       const p = await mine(user, 'getMyPlan');
       return { billing: p.billing, plan: p.plan, groups: p.usage?.groups ?? 0, limit: p.free_limits.groups };
     },
+    myCard: async (user) => cardView(await savedCard(db, user.email)),
     async deposits(user) {
       const { deposits } = await mine(user, 'getMyDeposits');
       return deposits.filter((d) => d.role !== 'admin' && !['released', 'cancelled'].includes(d.status)).map((d) => ({

@@ -413,4 +413,8 @@ export const messages = {
   "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "अब भी पढ़ना चाहते हैं? इसे ब्राउज़ में ढूँढकर फिर से माँगें। अगर किताब आपके पास पहले से है, तो उसके मालिक को बताएँ।",
   "{name} didn't pick up \"{title}\"": "{name} ने \"{title}\" नहीं ली",
   "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} ने {days} दिनों तक {name} का इंतज़ार किया, इसलिए हमने अनुरोध रद्द कर दिया। आप किताब वापस अंदर रख सकते हैं, और दूसरे लोग इसे फिर से उधार ले सकते हैं।",
+  "Your borrow request was approved": "आपका उधार का अनुरोध मंज़ूर हुआ",
+  "{lender} approved your request for \"{title}\" with a {amount} deposit, on your saved card. Nothing is charged unless the book never comes back.": "{lender} ने \"{title}\" के लिए आपका अनुरोध मंज़ूर किया, आपके सेव किए कार्ड पर {amount} की जमानत के साथ। पैसा तभी कटेगा जब किताब कभी वापस न आए।",
+  "Nothing is charged now. When you borrow a book and the lender asks for a deposit of up to {dollars} or {shekels}, this card is used for it. You agree that Shelf may charge it that amount if the book isn't returned.": "अभी कोई पैसा नहीं कटेगा। जब आप किताब उधार लें और देने वाला {dollars} या {shekels} तक की जमानत माँगे, तो यही कार्ड इस्तेमाल होगा। आप सहमत हैं कि किताब न लौटने पर Shelf इससे उतनी रकम काट सकता है।",
+  "If a book comes back badly damaged, the lender can ask you to pay for another copy. Your card is charged for that only if you agree.": "अगर कोई किताब बहुत खराब हालत में लौटे, तो देने वाला आपसे दूसरी प्रति का पैसा देने को कह सकता है। इसके लिए आपके कार्ड से पैसा तभी कटेगा जब आप सहमत हों।",
 };

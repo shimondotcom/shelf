@@ -398,7 +398,11 @@ const messages = {
   "{title} from {name} waited {days} days to be picked up and we didn't hear from you, so we cancelled your request.": "{title} de {name} esper\xF3 {days} d\xEDas a que lo recogieras y no supimos nada de ti, as\xED que cancelamos tu solicitud.",
   "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "\xBFTodav\xEDa quieres leerlo? B\xFAscalo en Explorar y vuelve a pedirlo. Si ya lo tienes, d\xEDselo a su due\xF1o o due\xF1a.",
   '{name} didn\'t pick up "{title}"': '{name} no recogi\xF3 "{title}"',
-  "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} esper\xF3 a {name} {days} d\xEDas, as\xED que cancelamos su solicitud. Puedes volver a guardar el libro, y otras personas pueden pedirlo prestado de nuevo."
+  "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "{title} esper\xF3 a {name} {days} d\xEDas, as\xED que cancelamos su solicitud. Puedes volver a guardar el libro, y otras personas pueden pedirlo prestado de nuevo.",
+  "Your borrow request was approved": "Aprobaron tu solicitud de pr\xE9stamo",
+  '{lender} approved your request for "{title}" with a {amount} deposit, on your saved card. Nothing is charged unless the book never comes back.': '{lender} aprob\xF3 tu solicitud de "{title}" con un dep\xF3sito de {amount} en tu tarjeta guardada. No se cobra nada, salvo que el libro nunca vuelva.',
+  "Nothing is charged now. When you borrow a book and the lender asks for a deposit of up to {dollars} or {shekels}, this card is used for it. You agree that Shelf may charge it that amount if the book isn't returned.": "Ahora no se cobra nada. Cuando pidas un libro prestado y te pidan un dep\xF3sito de hasta {dollars} o {shekels}, se usar\xE1 esta tarjeta. Aceptas que Shelf pueda cobrarle esa cantidad si el libro no se devuelve.",
+  "If a book comes back badly damaged, the lender can ask you to pay for another copy. Your card is charged for that only if you agree.": "Si un libro vuelve muy da\xF1ado, quien lo prest\xF3 puede pedirte que pagues otro ejemplar. Solo se cobra a tu tarjeta por eso si est\xE1s de acuerdo."
 };
 export {
   messages

@@ -413,4 +413,8 @@ export const messages = {
   "Still want to read it? Find it in Browse and ask for it again. If you already have it, tell the owner.": "ما زلت تريد قراءته؟ ابحث عنه في التصفح واطلبه مجددًا. وإذا كان عندك بالفعل، فأخبر صاحب الكتاب.",
   "{name} didn't pick up \"{title}\"": "لم يستلم {name} كتاب \"{title}\"",
   "{title} waited {days} days for {name}, so we cancelled their request. You can take the book back in, and others can borrow it again.": "انتظر {title} {name} لمدة {days} أيام، فألغينا الطلب. يمكنك إعادة الكتاب إلى الداخل، ويمكن لآخرين استعارته من جديد.",
+  "Your borrow request was approved": "تمت الموافقة على طلب استعارتك",
+  "{lender} approved your request for \"{title}\" with a {amount} deposit, on your saved card. Nothing is charged unless the book never comes back.": "وافق {lender} على طلبك لاستعارة \"{title}\" مع تأمين قدره {amount} على بطاقتك المحفوظة. لا يُخصم شيء إلا إذا لم يعُد الكتاب أبدًا.",
+  "Nothing is charged now. When you borrow a book and the lender asks for a deposit of up to {dollars} or {shekels}, this card is used for it. You agree that Shelf may charge it that amount if the book isn't returned.": "لن يُخصم شيء الآن. عندما تستعير كتابًا ويطلب المُعير تأمينًا لا يتجاوز {dollars} أو {shekels}، تُستخدم هذه البطاقة. أنت توافق على أن يخصم Shelf منها ذلك المبلغ إذا لم يُعَد الكتاب.",
+  "If a book comes back badly damaged, the lender can ask you to pay for another copy. Your card is charged for that only if you agree.": "إذا عاد كتاب بضرر كبير، يمكن للمُعير أن يطلب منك دفع ثمن نسخة أخرى. لا يُخصم من بطاقتك مقابل ذلك إلا إذا وافقت.",
 };

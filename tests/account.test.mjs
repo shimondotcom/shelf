@@ -123,5 +123,5 @@ test('the rest of their account', async () => {
   assert.equal(await c.say('what is the link to my shelf', 'my_link'), "Here's your shelf on the web (the link signs you in, so don't share it): https://shelf.is/in\nTo show your shelf to others: shelf.is/shelf/dana");
   assert.equal(await c.say('my rating', 'ratings'), '⭐ 4.5 out of 5, from 2 reviews.\nYou always return books on time.');
   assert.match(await c.say('what plan am I on?', 'plan'), /free plan\. Groups you run: 1 of 2/);
-  assert.equal(await c.say('my deposits', 'deposits'), 'Your deposits:\n• Dune: $20 (Sam, nothing charged)');
+  assert.equal(await c.say('my deposits', 'deposits'), 'Your deposits:\n• Dune: $20 (Sam, nothing charged)\nYou have no saved card. To save one, text "card".');
 });
