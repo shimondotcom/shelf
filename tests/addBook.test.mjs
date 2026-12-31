@@ -43,7 +43,7 @@ function chat({ intents = {}, theirs = ['Shared'], lang = 'en', asked = true } =
 
 test('a title on its own is added, once, with one tip', async () => {
   const c = chat();
-  assert.match(await c.say('Dune'), /^✓ Added Dune\.[^]*You have 1 book on your shelf\.\n\nGot more\? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines \(in beta\)\.$/);
+  assert.match(await c.say('Dune'), /^✓ Added Dune\.[^]*You have 1 book on your shelf\.\n\nGot more\? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines\.$/);
   assert.equal(c.shelf[0].author, 'Frank Herbert');
   assert.equal(c.seen[0], LEND_ASK);
   // The next title counts too, without the tip again.

@@ -707,7 +707,7 @@ function showWays(out) {
   if (out.state.ways_shown || typeof last !== 'string' || last.length > 1000) return out;
   return { ...out, state: { ...out.state, ways_shown: true }, replies: [...out.replies.slice(0, -1), { text: last, image: PHOTO_WAYS }] };
 }
-const lendText = (lang) => say(lang, "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase (up to about 30), spines showing. The shelf photo is in beta, so tell me if it doesn't work. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.");
+const lendText = (lang) => say(lang, "Send me a photo of your books (in HD): up to 10 lying flat, covers or barcodes showing, or one shelf of your bookcase (up to about 30), spines showing. I'll add them to your shelf, and your friends and groups can ask to borrow them. You say yes or no each time.");
 
 // "Find a book": ask what they want, with a few books they could borrow right now.
 async function findIntro(user, deps, state) {
@@ -738,7 +738,7 @@ const help = (lang, tasks) => [
   say(lang, 'Hi, I\'m Dewey 🤓 from Shelf. Send me a photo of your books and I\'ll add them to your shelf, or ask me who has a book ("anyone have Piranesi?").'),
   say(lang, 'Text "books" to see what you can borrow, "invite" to add friends, or "start a group for" and a name for a whole group chat.'),
   tasks && say(lang, 'You can also just tell me things, like "I gave Dana the book", "remind Sam" or "remove Sapiens".'),
-  say(lang, 'Best photo: up to 10 books lying flat, covers or barcodes showing, or one shelf with the spines showing (in beta), sent in HD.'),
+  say(lang, 'Best photo: up to 10 books lying flat, covers or barcodes showing, or one shelf with the spines showing, sent in HD.'),
 ].filter(Boolean).join('\n');
 
 function scanLimitReply(user, limit) {
@@ -1368,7 +1368,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     const nudge = inviteNudge(user, deps, out.state);
     const near = await nearNudge(user, deps, out.state, now(deps));
     if (near) out = withMap({ state: near.state, replies: addLine(out.replies, near.line) });
-    else if (starting && out.state.more_tip && !images.length) out = { ...out, photo_tip: true, state: { ...out.state, more_tip: false }, replies: addLine(out.replies, say(lang, 'Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines (in beta).')) };
+    else if (starting && out.state.more_tip && !images.length) out = { ...out, photo_tip: true, state: { ...out.state, more_tip: false }, replies: addLine(out.replies, say(lang, 'Got more? Send me one photo: up to 10 covers or backs, or a whole shelf by its spines.')) };
     else if (nudge) out = { state: { ...out.state, invite_nudged: true }, replies: addLine(out.replies, nudge) };
     else if (starting && out.state.picked_lend && !out.state.picked_find && !out.state.offered_find) out = { state: { ...out.state, offered_find: true }, replies: addLine(out.replies, offerFind(lang)) };
   }

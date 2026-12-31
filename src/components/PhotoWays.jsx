@@ -1,17 +1,16 @@
 // The three photos that add books: front covers, barcodes on the backs, and a whole shelf by its
-// spines (in beta; Shimon, December 2026). Drawn without words, so they work in every language.
+// spines (Shimon, December 2026). Drawn without words, so they work in every language.
 // PhotoWays shows them one after another, for the tour and the photo step; PhotoWay is one of them.
 // public/dewey/photo-ways.jpg, which Dewey sends, is a still of the same drawings.
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
-import { DEWEY_PHONE } from "@/lib/dewey";
 import { cn } from "@/lib/utils";
-import { rich, t } from "@/i18n";
+import { t } from "@/i18n";
 
 export const WAYS = [
   { id: "covers", title: t("Front covers"), text: t("Lay up to 10 books flat with the covers showing.") },
   { id: "backs", title: t("Barcodes on the back"), text: t("Turn up to 10 books over. The barcode tells us the exact edition.") },
-  { id: "shelf", title: t("A whole shelf"), text: t("Leave the books where they are and photograph the spines. One shelf per photo, up to about 30 books. If photos overlap, we skip the repeats."), beta: true },
+  { id: "shelf", title: t("A whole shelf"), text: t("Leave the books where they are and photograph the spines. One shelf per photo, up to about 30 books. If photos overlap, we skip the repeats.") },
 ];
 
 const GREEN = "#1F4C38", CLAY = "#C4532F", NAVY = "#2E3A4B", GOLD = "#E0A544", SAGE = "#8A9A7B", PLUM = "#7A4968", TAN = "#B98B5E", CREAM = "#EFE4CF";
@@ -89,18 +88,6 @@ export function PhotoWay({ id, className }) {
   );
 }
 
-export const Beta = ({ className }) => (
-  <span className={cn("inline-block rounded-full bg-marigold/25 px-2 py-0.5 font-inter text-[11px] font-semibold leading-tight text-foreground", className)}>{t("Beta")}</span>
-);
-
-export const BetaNote = ({ className }) => (
-  <p className={cn("text-sm text-muted-foreground", className)}>
-    {rich("Shelf photos are in beta. If something doesn't work, please <0>tell Dewey</0>.", {}, [
-      <a href={`https://wa.me/${DEWEY_PHONE.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-2" />,
-    ])}
-  </p>
-);
-
 const EACH_MS = 4800; // one round of the animation in index.css
 
 export default function PhotoWays({ className }) {
@@ -125,7 +112,6 @@ export default function PhotoWays({ className }) {
             className={cn("min-touch flex flex-col items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-center text-xs leading-tight transition-colors", i === at ? "bg-accent font-semibold text-accent-foreground" : "text-muted-foreground hover:bg-muted")}
           >
             {w.title}
-            {w.beta && <Beta />}
           </button>
         ))}
       </div>
