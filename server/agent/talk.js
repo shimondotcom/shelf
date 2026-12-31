@@ -24,6 +24,7 @@ const OUTCOME = {
   find_lent: 'said a friend has that book, but it is lent out',
   find_none: "didn't find that book among their friends' books",
   popular: 'told them which books are borrowed most on Shelf',
+  price: 'told them roughly what the book costs second-hand',
   explain: 'explained how Shelf works',
   invite: 'gave them an invitation message to forward to friends',
   invite_group: 'gave them an invitation message for one of their groups',

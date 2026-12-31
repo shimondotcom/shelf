@@ -25,6 +25,7 @@ import { explain } from './explain.js';
 import { readIdea } from './ideas.js';
 import { setWeeklyList } from './newBooks.js';
 import { converse } from './chat.js';
+import { countryFor, searchPrices } from './prices.js';
 import { searchBestsellers } from './popular.js';
 import { mostBorrowed } from '../shared/popular.js';
 import { pickBooks } from './recommend.js';
@@ -36,7 +37,7 @@ import { learnRow, scrub } from './learn.js';
 import { REMEMBERED } from './memory.js';
 import { forgetMissed, missedNews } from '../shared/newBooks.js';
 import { ownPlace, saveArea } from '../shared/area.js';
-import { bookByIsbn, mapBook } from '../shared/isbndb.js';
+import { bookByIsbn, listPrice, mapBook } from '../shared/isbndb.js';
 import { allBookcases } from '../shared/bookcases.js';
 import { findSticker, left, putIn, StickerError, taken } from '../shared/stickers.js';
 import { tellWishers } from '../shared/streetWishes.js';
@@ -199,7 +200,7 @@ export const shelfDeps = {
   readFix: (text, fix) => interpretFix(text, fix, { llm: invokeLLM }),
   interpret: (text, pending, dupes) => interpretReply(text, pending, dupes),
   readShelf: (text, books, added) => interpretShelf(text, books, { added }),
-  classify: (text, asked, talk, quote, checkin, added, wrong) => classifyMessage(text, { asked, talk, quote, checkin, added, wrong }),
+  classify: (text, asked, talk, quote, checkin, added, wrong, photo) => classifyMessage(text, { asked, talk, quote, checkin, added, wrong, photo }),
   converse: (text, about) => converse(text, about),
   explain: (text, lang) => explain(text, lang),
   // "No more weekly list of new books" (newBooks.js).
@@ -214,6 +215,10 @@ export const shelfDeps = {
   },
   pickBooks: (text, books, lang, known) => pickBooks(text, books, lang, known),
   beyond: async (user, text, talk, memory) => inCatalogue(await searchBeyond(text, { lang: user.lang, talk, memory }), (queries) => shelfDeps.lookup(queries, user)),
+
+  // What books are worth (photoAsk.js).
+  prices: (user, books) => searchPrices(books.map((b) => ({ title: b.title, author: b.author, isbn13: toIsbn13(b.isbn13 || b.isbn) })), { country: countryFor(user) }),
+  newPrice: (isbn) => (process.env.ISBN_DB_API_KEY ? listPrice(process.env.ISBN_DB_API_KEY, isbn) : null),
 
   // The most popular books, on Shelf and beyond it (popular.js).
   mostBorrowed: () => mostBorrowed(db),
