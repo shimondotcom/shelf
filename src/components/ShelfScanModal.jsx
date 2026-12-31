@@ -3,7 +3,7 @@ import { X, Camera, Loader2, Check, AlertCircle, ScanLine, Pencil, Plus, Trash2 
 import { api, supabase } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import PhotoWays, { BetaNote } from "./PhotoWays.jsx";
+import PhotoWays from "./PhotoWays.jsx";
 import BarcodeScanner from "./BarcodeScanner.jsx";
 import { useBackToClose } from "@/hooks/useBackToClose";
 import { rich, t, tn } from "@/i18n";
@@ -235,10 +235,9 @@ export default function ShelfScanModal({ libraryId, onImported, onClose }) {
             <div className="p-6 flex flex-col items-center text-center">
               <PhotoWays className="w-full max-w-sm mb-4" />
               <h3 className="font-fraunces text-xl mb-2">{t("Snap a photo of your books")}</h3>
-              <p className="text-sm text-muted-foreground mb-1 max-w-sm">
+              <p className="text-sm text-muted-foreground mb-6 max-w-sm">
                 {t("Lay up to 10 books flat, showing the covers or the barcodes on the backs. Or photograph one shelf of your bookcase (up to about 30 books), close enough to read the spines.")}
               </p>
-              <BetaNote className="mb-6 mt-1 max-w-sm" />
 
               {tooMany && (
                 <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-start">
