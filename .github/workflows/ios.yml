@@ -59,7 +59,7 @@ jobs:
         if: always()
         working-directory: ios/shots
         run: |
-          rm -f manifest.json
+          find . -mindepth 1 -maxdepth 1 ! -name '[0-9]*.png' -exec rm -rf {} + # only our own pictures, not the recordings of a failed test
           for f in *.png; do sips --resampleWidth 800 "$f" --out "${f%.png}.jpg" -s format jpeg > /dev/null; rm "$f"; done
           echo '{"git":{"deploymentEnabled":false}}' > vercel.json
           git init -q -b ios-screenshots

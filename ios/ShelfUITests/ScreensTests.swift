@@ -88,7 +88,9 @@ final class ScreensTests: XCTestCase {
         phone.typeText("+972540000000")
         keep("15-lend")
         app.swipeUp()
-        app.buttons["Lend Book"].firstMatch.tap()
+        // The book's own "Lend Book" is still underneath.
+        let lend = app.buttons.matching(identifier: "Lend Book").allElementsBoundByIndex.last { $0.isHittable }
+        try XCTUnwrap(lend).tap()
         XCTAssertTrue(element("Send on WhatsApp").waitForExistence(timeout: 5))
         keep("16-send-this")
         app.buttons["Done"].firstMatch.tap()
@@ -127,7 +129,8 @@ final class ScreensTests: XCTestCase {
         app.buttons["Choose a photo"].tap()
         let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo'")).firstMatch
         XCTAssertTrue(photo.waitForExistence(timeout: 30))
-        photo.tap()
+        sleep(2)
+        photo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() // Apple's own window says it can't be tapped
         XCTAssertTrue(element("Needs review").waitForExistence(timeout: 20))
         keep("19-found", after: 5)
         element("The Secret History").tap()

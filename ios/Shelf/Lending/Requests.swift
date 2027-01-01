@@ -27,7 +27,8 @@ struct RequestRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(request.title).font(.subheadline.weight(.semibold)).lineLimit(open ? nil : 1)
                 HStack(spacing: 0) {
-                    Text("\(name) · ").foregroundStyle(.secondary)
+                    Text(name).foregroundStyle(.secondary).lineLimit(1)
+                    Text(verbatim: " · ").foregroundStyle(.secondary)
                     Text(request.isPending ? t("Waiting for your answer") : t("Approved, not lent yet"))
                         .foregroundStyle(request.isPending ? Color(uiColor: .clay) : .secondary).fontWeight(request.isPending ? .semibold : .regular)
                 }
@@ -143,7 +144,7 @@ struct RequestRow: View {
             Link(waitsForCard ? t("{amount} deposit: waiting for a card", ["amount": amount]) : t("{amount} deposit ready: you can hand it over", ["amount": amount]), destination: deposit.page).font(.footnote.weight(.medium))
         }
         if !waitsForCard {
-            PlanView(request: request.id, plan: request.extra?.handover, isLender: true, name: name, known: known,
+            PlanView(request: request.id, plan: request.extra?.handover, isLender: true, name: name, known: request.extra?.nearby == true ? "unknown" : known,
                      isStranger: home.friends.map { all in !all.contains { same($0.email, request.requester_email) } } ?? false)
         }
         Flow {

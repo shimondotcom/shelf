@@ -194,7 +194,7 @@ private struct PastRow: View {
         OpeningRow(open: $open) {
             BookLine(title: loan.title, author: loan.author, cover: loan.cover_image, open: open) {
                 Text(loan.isLent ? t("Lent to {name}", ["name": loan.person]) : t("Borrowed from {name}", ["name": loan.person]))
-                Text([Day.shown(loan.returned_date), (loan.days_late ?? 0) > 0 ? t("{daysOverdue}d late", ["daysOverdue": Int(loan.days_late ?? 0).formatted()]) : t("On time")].filter { !$0.isEmpty }.joined(separator: " · "))
+                Text(dotted([Day.shown(loan.returned_date), (loan.days_late ?? 0) > 0 ? t("{daysOverdue}d late", ["daysOverdue": Int(loan.days_late ?? 0).formatted()]) : t("On time")]))
             }
         } content: {
             VStack(alignment: .leading, spacing: 14) {

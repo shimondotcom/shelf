@@ -33,6 +33,13 @@ enum Strings {
     }
 }
 
+/// "Florentin · 3 shelves". In Hebrew it's read from the right also when it begins with a name in English.
+func dotted(_ parts: [String?]) -> String {
+    let words = parts.compactMap { $0 }.filter { !$0.isEmpty }
+    guard Strings.isRightToLeft else { return words.joined(separator: " · ") }
+    return "\u{200F}" + words.map { "\u{2068}\($0)\u{2069}" }.joined(separator: " · ")
+}
+
 func t(_ text: String, _ values: [String: String] = [:]) -> String {
     Strings.fill(Strings.translate(text), values)
 }

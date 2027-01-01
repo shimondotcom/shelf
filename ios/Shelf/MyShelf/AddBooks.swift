@@ -278,7 +278,7 @@ private struct FoundRow: View {
                     Text(t("Did you mean…")).font(.caption).foregroundStyle(.secondary)
                     ForEach(Array(book.others.prefix(3).enumerated()), id: \.offset) { _, other in
                         Button { book.take(other) } label: {
-                            Text([other["title"]?.string, other["author"]?.string].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                            Text(dotted([other["title"]?.string, other["author"]?.string]))
                                 .font(.footnote).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .buttonStyle(.bordered)

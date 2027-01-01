@@ -62,7 +62,7 @@ struct MyShelfScreen: View {
 
     private func count(_ books: [OwnBook]) -> some View {
         let out = home.lent.count
-        return Text(tn(books.count, "{count} book", "{count} books") + (out > 0 ? " · " + t("{count} lent out", ["count": out.formatted()]) : ""))
+        return Text(dotted([tn(books.count, "{count} book", "{count} books"), out > 0 ? t("{count} lent out", ["count": out.formatted()]) : nil]))
             .font(.subheadline).foregroundStyle(.secondary)
     }
 

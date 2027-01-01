@@ -77,7 +77,7 @@ struct DueDate: View {
     var body: some View {
         let left = Day.left(day)
         let color: Color = left.map { $0 < 0 ? Color(uiColor: .clay) : $0 <= 3 ? .orange : .secondary } ?? .secondary
-        Text([Day.shown(day), Day.status(day)].filter { !$0.isEmpty }.joined(separator: " · "))
+        Text(dotted([Day.shown(day), Day.status(day)]))
             .font(.footnote.weight((left ?? 9) <= 3 ? .semibold : .regular)).foregroundStyle(color)
     }
 }

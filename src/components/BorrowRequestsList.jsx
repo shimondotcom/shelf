@@ -198,7 +198,7 @@ export default function BorrowRequestsList({ user, onHandedOver }) {
                 role="lender"
                 name={name}
                 friend={known === "friend"}
-                unknown={known === "unknown"}
+                unknown={known === "unknown" || !!r.nearby}
                 stranger={!!friends && !friends.has((r.requester_email || "").toLowerCase())}
                 onChange={(handover) => setRequests((all) => all.map((x) => (x.id === r.id ? { ...x, handover } : x)))}
               />

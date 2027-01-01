@@ -52,7 +52,7 @@ struct NeighborhoodShelf: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(area.title).font(.system(.title, design: .serif).weight(.medium))
-                    Text([area.place, tn(area.shelves.count, "{count} shelf", "{count} shelves"), tn(area.books, "{count} book", "{count} books")].filter { !$0.isEmpty }.joined(separator: " · "))
+                    Text(dotted([area.place, tn(area.shelves.count, "{count} shelf", "{count} shelves"), tn(area.books, "{count} book", "{count} books")]))
                         .font(.subheadline).opacity(0.85)
                 }
                 Spacer()
@@ -106,7 +106,7 @@ private struct Plank: View {
             .scrollIndicators(.hidden)
             .frame(height: 166)
             HStack {
-                Text("\(books[0].sign) · \(books.count.formatted())")
+                Text(dotted([books[0].sign, books.count.formatted()]))
                     .font(.caption.weight(.semibold)).foregroundStyle(Color(uiColor: UIColor(hex: 0x4a3413)))
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(Color(uiColor: UIColor(hex: 0xefd9a4)), in: .rect(cornerRadius: 4))
