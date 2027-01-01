@@ -42,6 +42,7 @@
 //   stillWaiting(user)              -> optional; true for someone on the waitlist (inviteOnly.ts)
 //   explain(text, lang)             -> optional; how Shelf works (explain.js), or null
 //   prices, newPrice                -> optional; what a book is worth (photoAsk.js)
+//   suggestable, pickNext           -> optional; a book to borrow for someone who just added theirs (suggest.js)
 //   usePhotoScans(user, count)      -> optional; { ok, limit } daily fair-use check before reading photos
 //   record(user, { kind, text, … }) -> optional; keeps the message and the answer (learn.js)
 
@@ -84,6 +85,7 @@ import { isAdult, notHere } from './persona.js';
 import { afterPhoto, answerFix, readFix, waitingFix } from './bookFix.js';
 import { addAfter, addingNow, albumWant, answerAbout, answerPhoto, askFirst, handlePhotoAsk, isPhotoAdd, meantBooks, nextInRow, photoTitles, readPhotoAsk, retitle, shownBooks, waitingPhoto, wantOf } from './photoAsk.js';
 import { askForCovers, handleCoverPhoto, notCut, waitingCovers } from './coverAsk.js';
+import { borrowNudge, suggested } from './suggest.js';
 import { validIsbn, toIsbn13 } from './isbn.js';
 
 // Shared share of two [l, t, r, b] boxes, relative to the smaller one.
@@ -331,6 +333,10 @@ function addNews(replies, line) {
   const [first, ...rest] = replies;
   return typeof first === 'string' ? [`${line}\n\n${first}`, ...rest] : first.template ? [line, ...replies] : [{ ...first, text: `${line}\n\n${first.text}` }, ...rest];
 }
+
+// A book for them to borrow, after the ones they added (suggest.js). Someone who was asked whether to put
+// their shelf on the map, and told to start with a photo, hears about that first.
+const suggestOne = (user, added, deps, state) => (state.map_offered && !state.near_asked ? null : borrowNudge(user, added, deps, state, now(deps)));
 
 // New books the weekly message couldn't tell them about go under an answer that leaves room for
 // it: not a question, a complaint, a secret or a message with buttons. Else the next answer.
@@ -792,6 +798,9 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     if (deps.record && !state.underage) await deps.record({ ...who, lang }, { kind: 'underage' });
     return { replies: [adult ? sorryAdult(lang) : forAdults(lang)], underage: !adult };
   }
+  // The book he suggested to borrow, for a day (suggest.js).
+  if (state.offer?.suggested && !suggested(state, now(deps))) state.offer = null;
+  const standing = state.offer?.suggested ? state.offer : null;
   // Older versions kept already-owned books on the pending list; they're skipped now.
   if (state.pending) state.pending = state.pending.filter((p) => !p.duplicate);
   let said = String(text || '').trim();
@@ -892,7 +901,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     const plain = known?.text || said;
     const elsewhere = !!readJoinCode(said) || GREETING.test(plain) || HELP.test(plain) || WANTS_LINK.test(plain) || !!askedFor(plain) || !!menuChoice(plain) || !!readCommand(plain, state);
     const answer = await shelfAnswer(said, state, deps, elsewhere, !!heard);
-    const change = answer ? null : await shelfAfter(said, state, deps, elsewhere, !!heard);
+    const change = answer || (standing && readOffer(plain, standing)) ? null : await shelfAfter(said, state, deps, elsewhere, !!heard);
     if (answer || change) {
       // A number or a title says nothing about their language.
       const user = { ...who, lang: (answer || change).fixes?.length ? spoke : known?.lang || chooseLang(said, state, who) };
@@ -901,14 +910,16 @@ export async function handleMessage({ user: who, text, images = [], audio = null
         // What they wanted to borrow was waiting for a book of theirs (shareFirst.js).
         const sent = newBooks.length ? await sendHeld(user, deps, r.state) : null;
         if (sent?.line) [r.state, r.replies] = [sent.state, addNews(r.replies, sent.line)];
-        const covers = askForCovers(user, newBooks, deps, r.state, !!waitingShelf(r.state, now(deps)));
+        const borrow = r.shelf.added && !sent?.line && !waitingShelf(r.state, now(deps)) && !asksSomething(r.replies.at(-1)) ? await suggestOne(user, newBooks, deps, r.state) : null;
+        if (borrow) [r.state, r.replies] = [borrow.state, addLine(r.replies, borrow.line)];
+        const covers = askForCovers(user, newBooks, deps, r.state, !!borrow || !!waitingShelf(r.state, now(deps)));
         r.state = covers.state;
         if (covers.line) {
           r.replies = addLine(r.replies, covers.line);
           await deps.coversAsked?.(covers.asked);
         }
-        const nudge = r.shelf.added && !covers.line && !sent?.line && !r.state.shelf ? inviteNudge(user, deps, r.state) : null;
-        const near = r.shelf.added && !covers.line && !sent?.line && !r.state.shelf ? await nearNudge(user, deps, r.state, now(deps)) : null;
+        const nudge = r.shelf.added && !borrow && !covers.line && !sent?.line && !r.state.shelf ? inviteNudge(user, deps, r.state) : null;
+        const near = r.shelf.added && !borrow && !covers.line && !sent?.line && !r.state.shelf ? await nearNudge(user, deps, r.state, now(deps)) : null;
         if (near) {
           Object.assign(r, withMap({ state: near.state, replies: addLine(r.replies, near.line) }));
         } else if (nudge) {
@@ -918,7 +929,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
         r.state = noteTurn({ ...r.state, lang: user.lang }, written, r.kind, now(deps));
         await deps.saveState(who, { ...r.state, updated_at: (deps.now?.() || new Date()).toISOString() });
         if (deps.record) {
-          await deps.record(user, { kind: r.kind, text: written, voice: !!audio, replies: r.replies, shelf: r.shelf });
+          await deps.record(user, { kind: r.kind, text: written, voice: !!audio, replies: r.replies, shelf: r.shelf, suggest: borrow ? 'offered' : '' });
           if (r.shelf.added) await deps.record(user, { kind: 'added_books' });
         }
         return { replies: r.replies };
@@ -1097,7 +1108,7 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   }
   const addedBefore = state.last_added;
   state.last_added = recent && !images.length ? { ...state.last_added, later: true } : null;
-  if (lendAsk && (lendTitle || known) && !doing && !command && NO.test(said)) doing = () => ({ kind: 'offer_no', state, replies: [say(lang, 'No problem!')] });
+  if (lendAsk && !standing && (lendTitle || known) && !doing && !command && NO.test(said)) doing = () => ({ kind: 'offer_no', state, replies: [say(lang, 'No problem!')] });
   // "No", right after he asked for a photo of a cover.
   const coverAsk = waitingCovers(state, now(deps));
   if (coverAsk) state.cover_ask = { ...coverAsk, last: false };
@@ -1408,13 +1419,18 @@ export async function handleMessage({ user: who, text, images = [], audio = null
   const answer = out.replies;
   const sent = newBooks.length ? await sendHeld(user, deps, out.state) : null;
   if (sent?.line) out = { ...out, state: sent.state, replies: addNews(out.replies, sent.line) };
-  const covers = askForCovers(user, newBooks, deps, out.state, !!out.state.pending?.length || !!out.state.isbn_ask || (!!images.length && !!out.state.unread_photo) || asksSomething(out.replies.at(-1)), out.front);
+  // A book for them to borrow, unless something here needs an answer. Before the photo of a cover he'd ask
+  // for, which can wait, except when they've just sent that cover.
+  const borrow = out.added && !sent?.line && !out.state.pending?.length && !out.state.isbn_ask && !(images.length && out.state.unread_photo) && !asksSomething(out.replies.at(-1))
+    && !(out.front && newBooks.some((b) => !b.cover_image)) ? await suggestOne(user, newBooks, deps, out.state) : null;
+  if (borrow) out = { ...out, suggest: 'offered', list_tip: false, state: borrow.state, replies: addLine(out.replies, borrow.line) };
+  const covers = askForCovers(user, newBooks, deps, out.state, !!borrow || !!out.state.pending?.length || !!out.state.isbn_ask || (!!images.length && !!out.state.unread_photo) || asksSomething(out.replies.at(-1)), out.front);
   out = { ...out, state: covers.state, ...(covers.line && { replies: addLine(out.replies, covers.line) }) };
   if (covers.line) await deps.coversAsked?.(covers.asked);
   // One tip at most, in the same message, and only while they're getting started.
   const starting = (out.owned ?? 0) <= FEW_BOOKS;
   if (out.list_tip && !covers.line) out = { ...out, photo_tip: true, state: { ...out.state, ...saidListTip(deps) }, replies: addLine(out.replies, listTip(lang)) };
-  else if (out.added && !out.state.pending?.length && !covers.line && !sent?.line) {
+  else if (out.added && !borrow && !out.state.pending?.length && !covers.line && !sent?.line) {
     const nudge = inviteNudge(user, deps, out.state);
     const near = await nearNudge(user, deps, out.state, now(deps));
     if (near) out = withMap({ state: near.state, replies: addLine(out.replies, near.line) });
@@ -1449,12 +1465,14 @@ export async function handleMessage({ user: who, text, images = [], audio = null
     out = await afterPhoto(user, out, deps, now(deps));
     if (out.ask) out.replies = addLine(out.replies, out.ask);
   }
+  // More photos after his suggestion: it still stands, unless he's asking about these.
+  if (standing && images.length && !out.state.offer && !out.state.pending?.length && !waitingShelf(out.state, now(deps)) && !out.state.photo_ask?.ask && !asksSomething(out.replies.at(-1))) out.state = { ...out.state, offer: standing };
   if (out.photo_tip) out = showWays(out);
   if (out.photo_tip || kind === 'lend') out.state = { ...out.state, photos_asked: now(deps) };
   out.state = noteTurn(out.state, out.words ?? written, kind, deps.now?.().getTime());
   await deps.saveState(user, { ...out.state, updated_at: (deps.now?.() || new Date()).toISOString() });
   if (deps.record && kind !== 'forgot') {
-    await deps.record(user, { kind: out.disliked ? 'complaint' : kind, text: out.words ?? written, wanted: out.idea || (kind === 'find_none' ? wanted?.title : ''), photos: images.length, voice: !!audio, replies: out.hush ? [] : out.replies, ...(out.shelf && { shelf: out.shelf }) });
+    await deps.record(user, { kind: out.disliked ? 'complaint' : kind, text: out.words ?? written, wanted: out.idea || (kind === 'find_none' ? wanted?.title : ''), photos: images.length, voice: !!audio, replies: out.hush ? [] : out.replies, ...(out.shelf && { shelf: out.shelf }), suggest: out.suggest });
     if (added) await deps.record(user, { kind: 'added_books' });
   }
   // After the record, so whose books they are stays out of what he remembers of small talk.

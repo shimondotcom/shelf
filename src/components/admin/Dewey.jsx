@@ -95,7 +95,7 @@ export default function Dewey({ dewey: d, mistakes, video }) {
           <Tile label={t("People")} value={d.people} />
           <Tile label={t("Messages")} value={d.messages} />
           <Tile label={t("Books looked for")} value={d.searches} note={t("{n} found", { n: d.found })} />
-          <Tile label={t("Asked to borrow")} value={d.requests} />
+          <Tile label={t("Asked to borrow")} value={d.requests} note={t("{n} of {total} suggestions", { n: d.taken, total: d.suggested })} />
           <Tile label={t("Errors")} value={d.failed} />
           <Tile label={t("Video opened")} value={video} />
         </div>

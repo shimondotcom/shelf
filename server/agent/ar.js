@@ -66,6 +66,8 @@ export const AR = {
   "{who} has {name}, but it's lent out right now.": 'لدى {who} كتاب {name}، لكنه مُعار الآن.',
   "Want me to tell you when it's back?": 'هل أخبرك عندما يعود؟',
   "📚 Could it be one of these?": "📚 هل هو أحد هذه الكتب؟",
+  "📚 One you might like: {name}. {who} has it. Want me to ask to borrow it?": "📚 كتاب قد يعجبك: {name}. إنه لدى {who}. هل أطلب استعارته لك؟",
+  "📚 You wanted to read {name}, and {who} has it. Want me to ask to borrow it?": "📚 أردت أن تقرأ {name}، وهو لدى {who}. هل أطلب استعارته لك؟",
   "📚 I think you mean {name}. {who} has it. Want me to ask to borrow it?": "📚 أظن أنك تقصد {name}. إنه لدى {who}. هل أطلب استعارته لك؟",
   "📚 I think you mean {name}. {who} has it, but it's lent out right now. Want me to tell you when it's back?": "📚 أظن أنك تقصد {name}. إنه لدى {who}، لكنه مُعار الآن. هل أخبرك عندما يعود؟",
   "I couldn't find that one among your friends' books. Do you remember the title or the author?": "لم أجد هذا الكتاب بين كتب أصدقائك. هل تتذكر العنوان أو المؤلف؟",

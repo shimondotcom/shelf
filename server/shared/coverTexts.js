@@ -18,7 +18,7 @@ async function bareBooks(entities) {
   }
   return [...owners];
 }
-const asking = ({ pending, isbn_ask, unread_photo, shelf, hand, task }) => !!(pending?.length || isbn_ask || unread_photo || shelf || hand || task);
+const asking = ({ pending, isbn_ask, unread_photo, shelf, hand, task, offer }) => !!(pending?.length || isbn_ask || unread_photo || shelf || hand || task || offer?.suggested);
 function isTime(user, books, contact, places, now = /* @__PURE__ */ new Date()) {
   const added = (ms) => books.some((b) => !before(b.created_date, ms, now));
   if (added(SETTLED) || !before(contact.last_inbound_at, asking(user.agent_state || {}) ? ANSWERING : SETTLED, now)) return false;

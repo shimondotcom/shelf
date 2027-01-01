@@ -66,6 +66,8 @@ export const HE = {
   "{who} has {name}, but it's lent out right now.": 'ל{who} יש את {name}, אבל הוא מושאל כרגע.',
   "Want me to tell you when it's back?": 'להגיד לכם כשהוא חוזר?',
   "📚 Could it be one of these?": "📚 אולי אחד מאלה?",
+  "📚 One you might like: {name}. {who} has it. Want me to ask to borrow it?": "📚 אולי תאהבו את {name}. יש אותו ל{who}. לבקש אותו בשבילכם?",
+  "📚 You wanted to read {name}, and {who} has it. Want me to ask to borrow it?": "📚 רציתם לקרוא את {name}, ויש אותו ל{who}. לבקש אותו בשבילכם?",
   "📚 I think you mean {name}. {who} has it. Want me to ask to borrow it?": "📚 נראה לי שהתכוונתם ל{name}. יש אותו ל{who}. לבקש אותו בשבילכם?",
   "📚 I think you mean {name}. {who} has it, but it's lent out right now. Want me to tell you when it's back?": "📚 נראה לי שהתכוונתם ל{name}. יש אותו ל{who}, אבל הוא מושאל כרגע. להודיע לכם כשהוא יחזור?",
   "I couldn't find that one among your friends' books. Do you remember the title or the author?": "לא מצאתי אותו בין הספרים של החברים שלכם. אתם זוכרים את השם או את המחבר?",

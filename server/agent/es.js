@@ -66,6 +66,8 @@ export const ES = {
   "{who} has {name}, but it's lent out right now.": '{who} tiene {name}, pero ahora mismo está prestado.',
   "Want me to tell you when it's back?": '¿Quieres que te avise cuando vuelva?',
   "📚 Could it be one of these?": "📚 ¿Podría ser uno de estos?",
+  "📚 One you might like: {name}. {who} has it. Want me to ask to borrow it?": "📚 Uno que te podría gustar: {name}. Lo tiene {who}. ¿Se lo pido prestado para ti?",
+  "📚 You wanted to read {name}, and {who} has it. Want me to ask to borrow it?": "📚 Querías leer {name}, y lo tiene {who}. ¿Se lo pido prestado para ti?",
   "📚 I think you mean {name}. {who} has it. Want me to ask to borrow it?": "📚 Creo que te refieres a {name}. Lo tiene {who}. ¿Se lo pido prestado para ti?",
   "📚 I think you mean {name}. {who} has it, but it's lent out right now. Want me to tell you when it's back?": "📚 Creo que te refieres a {name}. Lo tiene {who}, pero ahora está prestado. ¿Te aviso cuando vuelva?",
   "I couldn't find that one among your friends' books. Do you remember the title or the author?": "No encontré ese libro entre los de tus amigos. ¿Recuerdas el título o el autor?",

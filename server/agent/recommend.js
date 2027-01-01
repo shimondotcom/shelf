@@ -13,7 +13,7 @@ import { MEMORY_RULES, recall } from './memory.js';
 import { talkSoFar } from './talk.js';
 
 const MOST = 400;
-const LANGUAGE = { en: 'English', he: 'Hebrew', ar: 'Arabic', de: 'German', es: 'Spanish', fr: 'French', hi: 'Hindi', pt: 'Brazilian Portuguese', zh: 'Simplified Chinese' };
+export const LANGUAGE = { en: 'English', he: 'Hebrew', ar: 'Arabic', de: 'German', es: 'Spanish', fr: 'French', hi: 'Hindi', pt: 'Brazilian Portuguese', zh: 'Simplified Chinese' };
 const SCHEMA = {
   type: 'object',
   properties: {
@@ -51,7 +51,7 @@ Leave out any book on the list that breaks this.`,
     .map(({ n, why, fits }) => ({ book: books[n - 1], close: fits === false, why: String(why || '').replace(/https?:\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 100) }));
 }
 
-const short = (title) => { const s = String(title).split(':')[0].trim(); return s.length > 60 ? `${s.slice(0, 59)}…` : s; };
+export const short = (title) => { const s = String(title).split(':')[0].trim(); return s.length > 60 ? `${s.slice(0, 59)}…` : s; };
 
 const line = (lang) => ({ book: b, why }, i) => `${i + 1}. ${short(b.title)}${b.author ? ` ${say(lang, 'by')} ${cleanAuthor(b.author)}` : ''} (${say(lang, b.owner)})${why ? `: ${why}` : ''}`;
 const REMEMBER = 12;
