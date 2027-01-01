@@ -44,6 +44,7 @@ struct ShelfMap: UIViewRepresentable {
         private var moved: UUID?
         private var byHand = false
         private var cover: UIEdgeInsets?
+        private var marked: Spot?
 
         init(_ parent: ShelfMap) { self.parent = parent }
 
@@ -70,19 +71,20 @@ struct ShelfMap: UIViewRepresentable {
                 map.addAnnotations(new.neighborhoods.map(HomePoint.init))
             }
 
-            // Also marks a pin that was opened from a card or the search.
-            let pin = map.annotations.first { ($0 as? StreetPoint).map { new.picked == .street($0.bookcase) } ?? false }
-            if let pin {
-                if !map.selectedAnnotations.contains(where: { $0 === pin }) { map.selectAnnotation(pin, animated: true) }
-            } else {
-                map.selectedAnnotations.forEach { map.deselectAnnotation($0, animated: true) }
-            }
+            if marked != new.picked { marked = new.picked; mark(map) }
 
             if let move = new.move, move.id != moved, map.bounds.width > 0 {
                 let first = moved == nil
                 moved = move.id
                 go(map, move.to, animated: !first)
             }
+        }
+
+        /// Shows which pin is open, also when it was opened from a card or the search.
+        private func mark(_ map: MKMapView) {
+            let pin = map.annotations.first { ($0 as? StreetPoint).map { marked == .street($0.bookcase) } ?? false }
+            for other in map.selectedAnnotations where other !== pin { map.deselectAnnotation(other, animated: true) }
+            if let pin, !map.selectedAnnotations.contains(where: { $0 === pin }) { map.selectAnnotation(pin, animated: true) }
         }
 
         private func go(_ map: MKMapView, _ to: Move.To, animated: Bool) {
@@ -164,6 +166,7 @@ struct ShelfMap: UIViewRepresentable {
 
         func mapView(_ map: MKMapView, regionDidChangeAnimated animated: Bool) {
             let center = map.centerCoordinate, byHand = byHand
+            if marked != nil { mark(map) } // it may have been in a group, or out of view, until now
             // Not while SwiftUI is still drawing.
             Task { @MainActor in parent.onLook(center, byHand) }
         }

@@ -41,10 +41,10 @@ jobs:
         run: |
           xcrun xcresulttool export attachments --path build/result.xcresult --output-path shots
           python3 - <<'PY'
-          import json, os
+          import json, os, re
           for test in json.load(open('shots/manifest.json')):
               for a in test['attachments']:
-                  name = a['suggestedHumanReadableName']
+                  name = re.sub(r'[^\w. -]', '', a['suggestedHumanReadableName'])
                   os.rename(f"shots/{a['exportedFileName']}", f"shots/{name}")
           PY
       - uses: actions/upload-artifact@v4

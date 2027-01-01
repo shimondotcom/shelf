@@ -54,9 +54,8 @@ struct SearchScreen: View {
 
     private func row(_ spot: Spot, _ title: String, _ details: [String], _ icon: String, _ color: Color) -> some View {
         Button {
+            onPick(spot)
             dismiss()
-            // One window closes before the next one opens.
-            Task { try? await Task.sleep(for: .milliseconds(450)); onPick(spot) }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: icon).font(.caption).foregroundStyle(.white).frame(width: 30, height: 30).background(color, in: .circle)

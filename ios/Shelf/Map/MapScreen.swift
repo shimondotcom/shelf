@@ -8,6 +8,7 @@ struct MapScreen: View {
     @State private var bookcase: Bookcase?
     @State private var home: Neighborhood?
     @State private var searching = false
+    @State private var found: Spot? // in the search, and opened once its window has closed
     @State private var account = false
     @State private var signingIn = false
 
@@ -38,9 +39,16 @@ struct MapScreen: View {
                 .presentationBackgroundInteraction(.enabled(upThrough: .medium))
         }
         .fullScreenCover(item: $home) { NeighborhoodShelf(area: $0) }
-        .sheet(isPresented: $searching) { SearchScreen(model: model, onPick: { spot in model.go(to: spot); open(spot) }) }
+        .sheet(isPresented: $searching, onDismiss: openFound) { SearchScreen(model: model) { found = $0 } }
         .sheet(isPresented: $account) { AccountScreen() }
         .sheet(isPresented: $signingIn) { SignInView() }
+    }
+
+    private func openFound() {
+        guard let spot = found else { return }
+        found = nil
+        model.go(to: spot)
+        open(spot)
     }
 
     private func open(_ spot: Spot) {
