@@ -28,7 +28,7 @@ struct RequestRow: View {
                 Text(request.title).font(.subheadline.weight(.semibold)).lineLimit(open ? nil : 1)
                 HStack(spacing: 0) {
                     Text(name).foregroundStyle(.secondary).lineLimit(1)
-                    Text(verbatim: " · ").foregroundStyle(.secondary)
+                    Text(verbatim: "·").foregroundStyle(.secondary).padding(.horizontal, 4)
                     Text(request.isPending ? t("Waiting for your answer") : t("Approved, not lent yet"))
                         .foregroundStyle(request.isPending ? Color(uiColor: .clay) : .secondary).fontWeight(request.isPending ? .semibold : .regular)
                 }

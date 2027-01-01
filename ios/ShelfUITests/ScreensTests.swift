@@ -36,6 +36,11 @@ final class ScreensTests: XCTestCase {
         add(picture)
     }
 
+    /// The button on top, when the window underneath has one with the same name.
+    private func front(_ name: String) throws -> XCUIElement {
+        try XCTUnwrap(app.buttons.matching(identifier: name).allElementsBoundByIndex.last { $0.isHittable })
+    }
+
     private func element(_ words: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
     }
@@ -88,16 +93,16 @@ final class ScreensTests: XCTestCase {
         phone.typeText("+972540000000")
         keep("15-lend")
         app.swipeUp()
-        // The book's own "Lend Book" is still underneath.
-        let lend = app.buttons.matching(identifier: "Lend Book").allElementsBoundByIndex.last { $0.isHittable }
-        try XCTUnwrap(lend).tap()
+        try front("Lend Book").tap()
         XCTAssertTrue(element("Send on WhatsApp").waitForExistence(timeout: 5))
         keep("16-send-this")
-        app.buttons["Done"].firstMatch.tap()
+        try front("Done").tap()
+        XCTAssertTrue(element("Send on WhatsApp").waitForNonExistence(timeout: 10))
 
         // Deleting asks first, and says who waits for it.
         let delete = app.buttons["Delete"].firstMatch
         for _ in 0..<3 where !delete.isHittable { app.swipeUp() }
+        keep("16b-after")
         delete.tap()
         XCTAssertTrue(app.alerts["Delete book?"].waitForExistence(timeout: 5))
         XCTAssertTrue(element("Waiting to borrow it").exists)
