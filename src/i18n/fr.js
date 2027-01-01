@@ -3,6 +3,11 @@
 export { fr as dateLocale } from "date-fns/locale/fr";
 
 export const messages = {
+  "Your friend's phone number": "Numéro de téléphone de votre ami",
+  "You'll get a message to send them on WhatsApp. When they tap the link and press send, Dewey connects you. Shelf doesn't keep the number.": "Vous recevrez un message à lui envoyer sur WhatsApp. Dès que la personne touche le lien et appuie sur envoyer, Dewey vous met en relation. Shelf ne garde pas le numéro.",
+  "They already use Shelf with an email": "Cette personne utilise déjà Shelf avec un e-mail",
+  "This connects their WhatsApp to the account they have, so they don't get a second one. If you aren't friends on Shelf yet, add them by email too.": "Ceci relie son WhatsApp à son compte actuel, pour éviter d'en créer un deuxième. Si vous n'êtes pas encore amis sur Shelf, ajoutez aussi cette personne par e-mail.",
+  "Another number": "Un autre numéro",
   "The book is back. If it came back badly damaged, you can report it here until {until}.": "Le livre est revenu. S'il est très abîmé, vous pouvez le signaler ici jusqu'au {until}.",
   "The borrower's answer:": "Réponse de l'emprunteur :",
   "Replace the photo of the book": "Remplacer la photo du livre",
@@ -728,7 +733,6 @@ export const messages = {
   "Anyone with this link can view your public shelf and request to borrow books.": "Toute personne ayant ce lien peut voir votre étagère publique et demander à emprunter des livres.",
   "View public profile": "Voir le profil public",
   "Set a username on your <0>profile</0> to get a shareable link to your public shelf.": "Choisissez un nom d'utilisateur dans votre <0>profil</0> pour obtenir le lien de votre étagère publique.",
-  "Add a friend by email": "Ajouter un ami par e-mail",
   "They'll get an email. Once they accept, you'll see each other's books.": "Cette personne recevra un e-mail. Dès qu'elle accepte, vous verrez les livres l'un de l'autre.",
   "Friend requests": "Demandes d'amitié",
   "If you accept, you'll see each other's books.": "Si vous acceptez, vous verrez les livres l'un de l'autre.",

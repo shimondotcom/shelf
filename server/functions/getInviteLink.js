@@ -1,14 +1,21 @@
 // Generated from functions/getInviteLink.ts by scripts/port-functions.mjs. Do not edit by hand.
 import { createClientFromRequest } from "../client.js";
 import { activeMembership, normEmail } from "../shared/groups.js";
-import { canShareGroup, friendInvite, groupInvite } from "../shared/invites.js";
+import { canShareGroup, connectMessage, friendInvite, groupInvite } from "../shared/invites.js";
+import { typedNumber } from "../shared/loanLinks.js";
+import { userLang } from "../shared/emailLanguage.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
     const user = await api.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-    const { group_id, reset } = await req.json();
+    const { group_id, reset, phone: typed } = await req.json();
     const entities = api.asServiceRole.entities;
+    if (!group_id && typed !== void 0) {
+      const { phone, error } = await typedNumber(entities, user, typed);
+      if (error) return Response.json({ error }, { status: 400 });
+      return Response.json({ ...await friendInvite(entities, user), phone, connect_message: connectMessage(userLang(user)) });
+    }
     if (!group_id) return Response.json(await friendInvite(entities, user, { reset: reset === true }));
     const runsShelf = user.role === "admin";
     const membership = await activeMembership(api, group_id, normEmail(user.email));

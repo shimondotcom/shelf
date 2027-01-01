@@ -3,6 +3,11 @@
 export { hi as dateLocale } from "date-fns/locale/hi";
 
 export const messages = {
+  "Your friend's phone number": "आपके दोस्त का फ़ोन नंबर",
+  "You'll get a message to send them on WhatsApp. When they tap the link and press send, Dewey connects you. Shelf doesn't keep the number.": "आपको WhatsApp पर उन्हें भेजने के लिए एक संदेश मिलेगा। जब वे लिंक पर टैप करके संदेश भेजेंगे, Dewey आप दोनों को जोड़ देगा। Shelf नंबर नहीं रखता।",
+  "They already use Shelf with an email": "वे पहले से ईमेल से Shelf इस्तेमाल करते हैं",
+  "This connects their WhatsApp to the account they have, so they don't get a second one. If you aren't friends on Shelf yet, add them by email too.": "इससे उनका WhatsApp उनके मौजूदा खाते से जुड़ता है, ताकि दूसरा खाता न बने। अगर आप अभी Shelf पर दोस्त नहीं हैं, तो उन्हें ईमेल से भी जोड़ें।",
+  "Another number": "दूसरा नंबर",
   "The book is back. If it came back badly damaged, you can report it here until {until}.": "किताब वापस आ गई है। अगर वह बहुत खराब हालत में लौटी, तो आप {until} तक यहाँ बता सकते हैं।",
   "The borrower's answer:": "उधार लेने वाले का जवाब:",
   "Replace the photo of the book": "किताब की फ़ोटो बदलें",
@@ -728,7 +733,6 @@ export const messages = {
   "Anyone with this link can view your public shelf and request to borrow books.": "इस लिंक से कोई भी आपकी सार्वजनिक शेल्फ़ देख सकता है और किताबें माँग सकता है।",
   "View public profile": "सार्वजनिक प्रोफ़ाइल देखें",
   "Set a username on your <0>profile</0> to get a shareable link to your public shelf.": "सार्वजनिक शेल्फ़ का लिंक पाने के लिए अपनी <0>प्रोफ़ाइल</0> में यूज़रनेम चुनें।",
-  "Add a friend by email": "ईमेल से दोस्त जोड़ें",
   "They'll get an email. Once they accept, you'll see each other's books.": "उन्हें एक ईमेल मिलेगा। उनके स्वीकार करने पर आप एक-दूसरे की किताबें देख सकेंगे।",
   "Friend requests": "दोस्ती के अनुरोध",
   "If you accept, you'll see each other's books.": "स्वीकार करने पर आप एक-दूसरे की किताबें देख सकेंगे।",

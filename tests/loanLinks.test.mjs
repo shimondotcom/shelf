@@ -186,3 +186,24 @@ test('a no to being friends stays a no', async () => {
   assert.doesNotMatch(reply, /connected/);
   assert.equal(tables.connections[0].status, 'declined');
 });
+
+test('adding a friend by phone number: a message to send, nothing kept, and whoever sends it becomes a friend', async () => {
+  const r = await as(NOA, 'getInviteLink', { phone: '054-123-4567' });
+  assert.equal(r.phone, '+972541234567');
+  assert.match(r.message, /\/join\/[A-Z0-9]{8}$/);
+  assert.match(r.connect_message, /\/connect-whatsapp\?again=1$/);
+  // The same answer for a number nobody on Shelf has.
+  assert.deepEqual(await as(NOA, 'getInviteLink', { phone: '054-999-9999' }), { ...r, phone: '+972549999999' });
+  assert.equal(outside.length, 0);
+  const kept = JSON.stringify({ ...tables, whatsapp_links: [] });
+  assert.ok(!/541234567|549999999/.test(kept));
+  assert.equal((tables.connections || []).length, 0);
+
+  await assert.rejects(as(NOA, 'getInviteLink', { phone: '12345' }), /doesn't look right/);
+  await assert.rejects(as(NOA, 'getInviteLink', { phone: '' }), /doesn't look right/);
+  await assert.rejects(as(NOA, 'getInviteLink', { phone: '050-1111111' }), /your own number/);
+
+  await text('dana', `Hi Dewey! Noa invited me to Shelf. My invite code is ${readJoinCode(r.message.split('/').pop())}`);
+  const [c] = tables.connections;
+  assert.deepEqual([c.requester_email, c.recipient_email, c.status], [NOA, DANA, 'accepted']);
+});

@@ -3,9 +3,8 @@ import { createClientFromRequest } from "../client.js";
 import { normEmail, personName, publicEmail } from "../shared/groups.js";
 import { lendAs, runsBook } from "../shared/household.js";
 import { requestFriend } from "../shared/friends.js";
-import { fullNumber, loanInvite, newGuestEmail, newLoanCode } from "../shared/loanLinks.js";
+import { loanInvite, newGuestEmail, newLoanCode, typedNumber } from "../shared/loanLinks.js";
 import { userLang } from "../shared/emailLanguage.js";
-import { deweyEnabled } from "../shared/whatsapp.js";
 var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
@@ -15,11 +14,9 @@ var stdin_default = (async (req) => {
     const byPhone = !body.borrower_email && !!borrower_phone;
     let phone = null;
     if (byPhone) {
-      if (!deweyEnabled()) return Response.json({ error: "WhatsApp is not available for this account." }, { status: 400 });
-      const mine = (await api.asServiceRole.entities.WhatsappLink.filter({ user_id: user.id })).map((l) => l.phone);
-      phone = fullNumber(borrower_phone, mine[0] || user.phone_number);
-      if (!phone) return Response.json({ error: "That number doesn't look right. Start it with + and the country code." }, { status: 400 });
-      if (mine.includes(phone)) return Response.json({ error: "That's your own number." }, { status: 400 });
+      const typed = await typedNumber(api.asServiceRole.entities, user, borrower_phone);
+      if (typed.error) return Response.json({ error: typed.error }, { status: 400 });
+      phone = typed.phone;
     }
     const borrower_email = byPhone ? newGuestEmail() : body.borrower_email;
     if (!book_id || !borrower_email) {

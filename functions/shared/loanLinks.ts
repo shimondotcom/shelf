@@ -16,7 +16,7 @@ import { connectionsOf, joinLink, newCode } from "./invites.ts";
 import { userLang } from "./emailLanguage.ts";
 import { normEmail, publicName } from "./groups.ts";
 import { countryOf } from "./nudges.ts";
-import { deweyNumber } from "./whatsapp.ts";
+import { deweyEnabled, deweyNumber } from "./whatsapp.ts";
 import { sendAlert } from "./whatsappAlerts.ts";
 
 const same = (a, b) => !!a && normEmail(a) === normEmail(b);
@@ -44,6 +44,17 @@ export function fullNumber(raw, own = "") {
   if (!country || digits.length < 7) return null;
   if (country === "1") return /^[2-9]\d{9}$/.test(digits) ? `+1${digits}` : null;
   return fits(country + (KEEPS_ZERO.has(country) ? digits : digits.replace(/^0/, "")));
+}
+
+// A friend's number as someone typed it on the website -> { phone } or { error }. Never says
+// whether the number is on Shelf.
+export async function typedNumber(entities, user, raw) {
+  if (!deweyEnabled()) return { error: "WhatsApp is not available for this account." };
+  const mine = (await entities.WhatsappLink.filter({ user_id: user.id })).map((l) => l.phone);
+  const phone = fullNumber(raw, mine[0] || user.phone_number);
+  if (!phone) return { error: "That number doesn't look right. Start it with + and the country code." };
+  if (mine.includes(phone)) return { error: "That's your own number." };
+  return { phone };
 }
 
 // What the borrower sends Dewey. The part after {name} says which language the link is in.

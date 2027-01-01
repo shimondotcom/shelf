@@ -3,6 +3,11 @@
 export { zhCN as dateLocale } from "date-fns/locale/zh-CN";
 
 export const messages = {
+  "Your friend's phone number": "朋友的电话号码",
+  "You'll get a message to send them on WhatsApp. When they tap the link and press send, Dewey connects you. Shelf doesn't keep the number.": "您会得到一条消息，用 WhatsApp 发给对方。对方点链接并按发送后，Dewey 就会把你们连接起来。Shelf 不保存这个号码。",
+  "They already use Shelf with an email": "对方已经用邮箱注册了 Shelf",
+  "This connects their WhatsApp to the account they have, so they don't get a second one. If you aren't friends on Shelf yet, add them by email too.": "这会把对方的 WhatsApp 连接到已有的账户，避免出现第二个账户。如果你们还不是 Shelf 好友，也请用邮箱添加对方。",
+  "Another number": "换一个号码",
   "The book is back. If it came back badly damaged, you can report it here until {until}.": "书已归还。如果严重损坏，你可以在 {until} 之前在这里报告。",
   "The borrower's answer:": "借书人的回复：",
   "Replace the photo of the book": "更换书的照片",
@@ -728,7 +733,6 @@ export const messages = {
   "Anyone with this link can view your public shelf and request to borrow books.": "任何有此链接的人都可以查看你的公开书架并申请借书。",
   "View public profile": "查看公开资料",
   "Set a username on your <0>profile</0> to get a shareable link to your public shelf.": "在<0>个人资料</0>中设置用户名，即可获得公开书架的分享链接。",
-  "Add a friend by email": "用邮箱添加朋友",
   "They'll get an email. Once they accept, you'll see each other's books.": "对方会收到一封邮件。接受后，你们可以看到彼此的书。",
   "Friend requests": "好友请求",
   "If you accept, you'll see each other's books.": "接受后，你们可以看到彼此的书。",

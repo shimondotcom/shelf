@@ -3,6 +3,11 @@
 export { de as dateLocale } from "date-fns/locale/de";
 
 export const messages = {
+  "Your friend's phone number": "Telefonnummer der Person",
+  "You'll get a message to send them on WhatsApp. When they tap the link and press send, Dewey connects you. Shelf doesn't keep the number.": "Du bekommst eine Nachricht, die du der Person auf WhatsApp schickst. Sobald sie auf den Link tippt und die Nachricht sendet, verbindet Dewey euch. Shelf speichert die Nummer nicht.",
+  "They already use Shelf with an email": "Die Person nutzt Shelf schon mit einer E-Mail-Adresse",
+  "This connects their WhatsApp to the account they have, so they don't get a second one. If you aren't friends on Shelf yet, add them by email too.": "Das verbindet WhatsApp mit dem vorhandenen Konto, damit kein zweites entsteht. Wenn ihr auf Shelf noch nicht befreundet seid, füge die Person auch per E-Mail hinzu.",
+  "Another number": "Andere Nummer",
   "The book is back. If it came back badly damaged, you can report it here until {until}.": "Das Buch ist zurück. Wenn es stark beschädigt ist, kannst du es hier bis {until} melden.",
   "The borrower's answer:": "Antwort der ausleihenden Person:",
   "Replace the photo of the book": "Foto des Buchs ersetzen",
@@ -728,7 +733,6 @@ export const messages = {
   "Anyone with this link can view your public shelf and request to borrow books.": "Mit diesem Link kann jeder dein öffentliches Regal ansehen und Bücher anfragen.",
   "View public profile": "Öffentliches Profil ansehen",
   "Set a username on your <0>profile</0> to get a shareable link to your public shelf.": "Leg in deinem <0>Profil</0> einen Benutzernamen fest, um einen Link zu deinem öffentlichen Regal zu bekommen.",
-  "Add a friend by email": "Freunde per E-Mail hinzufügen",
   "They'll get an email. Once they accept, you'll see each other's books.": "Die Person bekommt eine E-Mail. Sobald sie annimmt, seht ihr gegenseitig eure Bücher.",
   "Friend requests": "Freundschaftsanfragen",
   "If you accept, you'll see each other's books.": "Wenn du annimmst, seht ihr gegenseitig eure Bücher.",

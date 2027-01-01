@@ -2,9 +2,8 @@ import { createClientFromRequest } from '../server/client.js';
 import { normEmail, personName, publicEmail } from "./shared/groups.ts";
 import { lendAs, runsBook } from "./shared/household.ts";
 import { requestFriend } from "./shared/friends.ts";
-import { fullNumber, loanInvite, newGuestEmail, newLoanCode } from "./shared/loanLinks.ts";
+import { loanInvite, newGuestEmail, newLoanCode, typedNumber } from "./shared/loanLinks.ts";
 import { userLang } from "./shared/emailLanguage.ts";
-import { deweyEnabled } from "./shared/whatsapp.ts";
 
 // Owner-lend flow (mirrors borrowBook, but initiated by the book owner).
 // Does everything server-side so the confirmation email ALWAYS fires:
@@ -24,11 +23,9 @@ Deno.serve(async (req) => {
     const byPhone = !body.borrower_email && !!borrower_phone;
     let phone = null;
     if (byPhone) {
-      if (!deweyEnabled()) return Response.json({ error: 'WhatsApp is not available for this account.' }, { status: 400 });
-      const mine = (await api.asServiceRole.entities.WhatsappLink.filter({ user_id: user.id })).map((l) => l.phone);
-      phone = fullNumber(borrower_phone, mine[0] || user.phone_number);
-      if (!phone) return Response.json({ error: "That number doesn't look right. Start it with + and the country code." }, { status: 400 });
-      if (mine.includes(phone)) return Response.json({ error: "That's your own number." }, { status: 400 });
+      const typed = await typedNumber(api.asServiceRole.entities, user, borrower_phone);
+      if (typed.error) return Response.json({ error: typed.error }, { status: 400 });
+      phone = typed.phone;
     }
     const borrower_email = byPhone ? newGuestEmail() : body.borrower_email;
 
