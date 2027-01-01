@@ -66,6 +66,8 @@ export const ZH = {
   "{who} has {name}, but it's lent out right now.": '{who} 有 {name}，不过现在借出去了。',
   "Want me to tell you when it's back?": '还回来的时候要告诉你吗？',
   "📚 Could it be one of these?": "📚 会是其中一本吗？",
+  "📚 One you might like: {name}. {who} has it. Want me to ask to borrow it?": "📚 你可能会喜欢这本：{name}。{who} 有这本书。要我帮你借吗？",
+  "📚 You wanted to read {name}, and {who} has it. Want me to ask to borrow it?": "📚 你想读的 {name}，{who} 有。要我帮你借吗？",
   "📚 I think you mean {name}. {who} has it. Want me to ask to borrow it?": "📚 我想你说的是 {name}。{who} 有这本书。要我帮你借吗？",
   "📚 I think you mean {name}. {who} has it, but it's lent out right now. Want me to tell you when it's back?": "📚 我想你说的是 {name}。{who} 有这本书，但现在借出去了。还回来时要我告诉你吗？",
   "I couldn't find that one among your friends' books. Do you remember the title or the author?": "在你朋友的书里没找到这一本。你还记得书名或作者吗？",

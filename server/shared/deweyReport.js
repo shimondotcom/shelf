@@ -39,6 +39,9 @@ function summarize(events) {
     searches: of("find_free", "find_lent", "find_none").length,
     found: of("find_free", "find_lent").length,
     requests: of("borrow_request").length,
+    suggested: events.filter((e) => e.suggest === "offered").length,
+    // a book to borrow, after they added theirs (server/agent/suggest.js)
+    taken: events.filter((e) => e.suggest === "taken").length,
     lenders: people("added_books"),
     failed: of("error").length,
     feedback: tally(of("complaint", "expected")),

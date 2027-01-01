@@ -11,7 +11,7 @@ import { identifyBooks, crop, annotate, toJpeg } from './vision.js';
 import { interpretReply, interpretShelf, classifyMessage } from './interpret.js';
 import { titlesAgree, isOnShelf } from './conversation.js';
 import { household, openRequestsFor, shelfBooks } from '../shared/household.js';
-import { saidNoBooks } from '../shared/shareFirst.js';
+import { NO_ANSWER_DAYS, saidNoBooks } from '../shared/shareFirst.js';
 import { findCover, frontCover } from './covers.js';
 import { invokeLLM, transcribeAudio } from '../llm.js';
 import { interpretFix } from './bookFix.js';
@@ -30,6 +30,7 @@ import { searchBestsellers } from './popular.js';
 import { mostBorrowed } from '../shared/popular.js';
 import { pickBooks } from './recommend.js';
 import { matchBooks } from './match.js';
+import { pickNext } from './suggest.js';
 import { inCatalogue, searchBeyond } from './beyond.js';
 import { byTitle } from './tasks.js';
 import { loanHistory } from '../shared/history.js';
@@ -215,6 +216,22 @@ export const shelfDeps = {
   },
   pickBooks: (text, books, lang, known) => pickBooks(text, books, lang, known),
   beyond: async (user, text, talk, memory) => inCatalogue(await searchBeyond(text, { lang: user.lang, talk, memory }), (queries) => shelfDeps.lookup(queries, user)),
+
+  // For someone who just added books (suggest.js): what friends and groups have free, without what they have
+  // asked for or borrowed before, and nobody who leaves requests unanswered. He never says why one is left out.
+  async suggestable(user) {
+    const [books, asked, had, open] = await Promise.all([
+      lendable(user),
+      db.LendingRequest.filter({ requester_email: user.email }, '-created_date', 500),
+      db.LendingHistory.filter({ borrower_email: user.email }, '-created_date', 500),
+      db.LendingRequest.filter({ status: 'pending' }, '-created_date', 1000),
+    ]);
+    const silent = [...new Set(open.filter((r) => Date.now() - new Date(r.created_date).getTime() > NO_ANSWER_DAYS * 86400000).map((r) => r.owner_email).filter(Boolean))];
+    const theirs = silent.length ? await db.Book.filter({ owner_email: { $in: silent } }) : [];
+    const out = new Set([...asked, ...had].map((r) => r.book_id).concat(theirs.map((b) => b.id)));
+    return books.filter((b) => b.status === 'available' && b.source !== 'nearby' && !out.has(b.book_id));
+  },
+  pickNext: (added, books, lang) => pickNext(added, books, lang),
 
   // What books are worth (photoAsk.js).
   prices: (user, books) => searchPrices(books.map((b) => ({ title: b.title, author: b.author, isbn13: toIsbn13(b.isbn13 || b.isbn) })), { country: countryFor(user) }),

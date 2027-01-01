@@ -31,7 +31,7 @@ export async function bareBooks(entities) {
   return [...owners];
 }
 
-const asking = ({ pending, isbn_ask, unread_photo, shelf, hand, task }: any) => !!(pending?.length || isbn_ask || unread_photo || shelf || hand || task);
+const asking = ({ pending, isbn_ask, unread_photo, shelf, hand, task, offer }: any) => !!(pending?.length || isbn_ask || unread_photo || shelf || hand || task || offer?.suggested);
 
 // contact: from alertContact. places: where they may be (placesOf).
 export function isTime(user, books, contact, places, now = new Date()) {

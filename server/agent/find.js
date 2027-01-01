@@ -178,6 +178,7 @@ export function readOffer(text, offer) {
   if (!offer?.options?.length || !t) return null;
   const num = t.match(/^#?(\d+)$/) || t.match(/^(?:yes|ok|ask|number|כן|מספר)\s*#?(\d+)$/i);
   if (num) {
+    if (offer.suggested) return null; // he gave no numbers (suggest.js)
     const n = Number(num[1]);
     return n >= 1 && n <= offer.options.length ? { pick: offer.options[n - 1] } : null;
   }
@@ -192,7 +193,7 @@ export async function handleOffer(user, answer, deps, state) {
   const offer = state.offer;
   if (answer.no && offer.guess) return notThatOne(lang, state);
   // A list of available books stays on offer, so they can ask for several.
-  const next = { ...state, offer: offer.browse && offer.options.length > 1 && !answer.no ? offer : null };
+  const next = { ...state, offer: offer.browse && offer.options.length > 1 && !answer.no ? offer : null, ...(offer.suggested && answer.pick && { borrow_nudge: { ...state.borrow_nudge, yes: true } }) };
   if (offer.kind === 'wish' || answer.pick?.wish) {
     if (answer.no) return { kind: 'offer_no', state: next, replies: ['👍'] };
     await deps.addWish(user, answer.pick);
@@ -206,7 +207,7 @@ export async function handleOffer(user, answer, deps, state) {
       return { kind: 'watch', state: next, replies: [say(lang, "✓ I'll tell you when {title} is back.", { title: o.title.split(':')[0] })] };
     }
     await deps.requestBorrow(user, o);
-    return { asked: true, from_group: o.source === 'group', kind: 'borrow_request', state: next, replies: [warm(lang, say(lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: say(lang, o.owner), title: o.title.split(':')[0] }), 'asked')] };
+    return { asked: true, ...(offer.suggested && { suggest: 'taken' }), from_group: o.source === 'group', kind: 'borrow_request', state: next, replies: [warm(lang, say(lang, "✓ Asked {owner} for {title}. They'll say yes or no, and you'll hear back.", { owner: say(lang, o.owner), title: o.title.split(':')[0] }), 'asked')] };
   } catch (e) {
     // Their second book from people who aren't friends, with none of their own on Shelf (shareFirst.js).
     if (mustShare(e)) return { kind: 'share_first', photo_tip: true, state: holdRequest(next, o, (deps.now?.() || new Date()).getTime()), replies: [yourTurn(lang, o)] };

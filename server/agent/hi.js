@@ -66,6 +66,8 @@ export const HI = {
   "{who} has {name}, but it's lent out right now.": '{who} के पास {name} है, लेकिन अभी किसी ने उधार ली हुई है।',
   "Want me to tell you when it's back?": 'लौटने पर बता दूँ?',
   "📚 Could it be one of these?": "📚 क्या इनमें से कोई है?",
+  "📚 One you might like: {name}. {who} has it. Want me to ask to borrow it?": "📚 शायद आपको यह पसंद आए: {name}। यह {who} के पास है। क्या मैं आपके लिए माँग लूँ?",
+  "📚 You wanted to read {name}, and {who} has it. Want me to ask to borrow it?": "📚 आप {name} पढ़ना चाहते थे, और यह {who} के पास है। क्या मैं आपके लिए माँग लूँ?",
   "📚 I think you mean {name}. {who} has it. Want me to ask to borrow it?": "📚 मुझे लगता है आप {name} की बात कर रहे हैं। यह {who} के पास है। क्या मैं आपके लिए माँग लूँ?",
   "📚 I think you mean {name}. {who} has it, but it's lent out right now. Want me to tell you when it's back?": "📚 मुझे लगता है आप {name} की बात कर रहे हैं। यह {who} के पास है, लेकिन अभी उधार दी हुई है। वापस आने पर बताऊँ?",
   "I couldn't find that one among your friends' books. Do you remember the title or the author?": "वह किताब आपके दोस्तों की किताबों में नहीं मिली। क्या आपको नाम या लेखक याद है?",

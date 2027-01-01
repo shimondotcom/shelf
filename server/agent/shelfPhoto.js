@@ -201,7 +201,7 @@ async function ask(said, books, added, deps) {
 export async function shelfAfter(said, state, deps, elsewhere, voice = false) {
   const added = state.last_added;
   const at = now(deps);
-  if (!added?.shelf || !said || waitingShelf(state, at) || at - added.at > 24 * HOUR || !deps.fixBook || state.pending?.length || OTHERS.some((k) => state[k])) return null;
+  if (!added?.shelf || !said || waitingShelf(state, at) || at - added.at > 24 * HOUR || !deps.fixBook || state.pending?.length || OTHERS.some((k) => state[k] && !(k === 'offer' && state.offer.suggested))) return null; // the book he suggested came with these (suggest.js)
   const { books } = added;
   const has = (n) => books.some((b) => b.n === n);
   const known = byRules(said, Math.max(...books.map((b) => b.n)), voice);
