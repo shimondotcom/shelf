@@ -23,7 +23,7 @@ jobs:
           pro = [d for d in found if d['name'].endswith('Pro')] or found
           print(pro[-1]['udid'])")
           echo "PHONE=$id" >> "$GITHUB_ENV"
-          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
+          xcrun simctl boot "$id" # it finishes starting while the app builds
       - name: Build
         working-directory: ios
         run: |
@@ -33,6 +33,7 @@ jobs:
         working-directory: ios
         run: |
           set -o pipefail
+          xcrun simctl bootstatus "$PHONE" -b
           xcodebuild test-without-building -project Shelf.xcodeproj -scheme Shelf -destination "id=$PHONE" -derivedDataPath build -resultBundlePath build/result.xcresult -parallel-testing-enabled NO 2>&1 | tee test.log | grep -E "error:|Test Case|\*\* " || { tail -40 test.log; exit 1; }
       - name: Collect the screenshots
         if: always()

@@ -9,6 +9,7 @@ struct ShelfApp: App {
             RootView()
                 .environment(session)
                 .tint(.libraryGreen)
+                .preferredColorScheme(Stubs.dark ? .dark : nil)
                 .task { await session.restore() }
         }
     }

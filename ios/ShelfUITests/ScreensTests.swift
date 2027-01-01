@@ -7,13 +7,14 @@ final class ScreensTests: XCTestCase {
 
     override func setUp() { continueAfterFailure = false }
 
-    private func open(signedIn: Bool = true, hebrew: Bool = false) throws {
+    private func open(signedIn: Bool = true, hebrew: Bool = false, dark: Bool = false) throws {
         app = XCUIApplication()
         if signedIn {
             let stubs = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "stubs", withExtension: "json"))
             app.launchEnvironment["SHELF_STUBS"] = try String(contentsOf: stubs, encoding: .utf8)
         }
         if hebrew { app.launchArguments += ["-AppleLanguages", "(he)", "-AppleLocale", "he_IL"] }
+        if dark { app.launchEnvironment["SHELF_DARK"] = "1" }
         app.launch()
     }
 
@@ -60,7 +61,7 @@ final class ScreensTests: XCTestCase {
 
     func testSigningIn() throws {
         try open(signedIn: false)
-        XCTAssertTrue(element("Books at people's homes").waitForExistence(timeout: 30))
+        XCTAssertTrue(element("At people's homes").waitForExistence(timeout: 30))
         keep("6-signed-out", after: 10)
         app.buttons["Account"].tap()
         XCTAssertTrue(app.buttons["Continue with WhatsApp"].waitForExistence(timeout: 10))
@@ -82,10 +83,18 @@ final class ScreensTests: XCTestCase {
     }
 
     func testDark() throws {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
-        try open()
+        try open(dark: true)
         XCTAssertTrue(element("Neve Tzedek").waitForExistence(timeout: 30))
         keep("10-dark", after: 10)
+    }
+
+    func testIconOnTheHomeScreen() throws {
+        try open()
+        XCUIDevice.shared.press(.home)
+        app = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let icon = app.icons["Shelf"].firstMatch
+        XCTAssertTrue(icon.waitForExistence(timeout: 10))
+        if !icon.isHittable { app.swipeLeft() }
+        keep("11-home-screen")
     }
 }

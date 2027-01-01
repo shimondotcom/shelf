@@ -43,13 +43,15 @@ struct ShelfMap: UIViewRepresentable {
         private var parent: ShelfMap
         private var moved: UUID?
         private var byHand = false
+        private var cover: UIEdgeInsets?
 
         init(_ parent: ShelfMap) { self.parent = parent }
 
         func update(_ map: MKMapView, to new: ShelfMap) {
             parent = new
             map.showsUserLocation = new.showsMe
-            if map.layoutMargins != new.cover { map.layoutMargins = new.cover }
+            // The map adds the clock and the tabs to this by itself, so it can't be compared with what it says.
+            if cover != new.cover { cover = new.cover; map.layoutMargins = new.cover }
 
             let street = map.annotations.compactMap { $0 as? StreetPoint }
             if street.map(\.bookcase) != new.bookcases {
@@ -68,7 +70,13 @@ struct ShelfMap: UIViewRepresentable {
                 map.addAnnotations(new.neighborhoods.map(HomePoint.init))
             }
 
-            if new.picked == nil { map.selectedAnnotations.forEach { map.deselectAnnotation($0, animated: true) } }
+            // Also marks a pin that was opened from a card or the search.
+            let pin = map.annotations.first { ($0 as? StreetPoint).map { new.picked == .street($0.bookcase) } ?? false }
+            if let pin {
+                if !map.selectedAnnotations.contains(where: { $0 === pin }) { map.selectAnnotation(pin, animated: true) }
+            } else {
+                map.selectedAnnotations.forEach { map.deselectAnnotation($0, animated: true) }
+            }
 
             if let move = new.move, move.id != moved, map.bounds.width > 0 {
                 let first = moved == nil
@@ -120,7 +128,8 @@ struct ShelfMap: UIViewRepresentable {
 
         func mapView(_ map: MKMapView, didSelect annotation: MKAnnotation) {
             switch annotation {
-            case let point as StreetPoint: parent.onPick(.street(point.bookcase))
+            case let point as StreetPoint:
+                if parent.picked != .street(point.bookcase) { parent.onPick(.street(point.bookcase)) }
             case let point as HomePoint:
                 map.deselectAnnotation(point, animated: false)
                 parent.onPick(.home(point.area))

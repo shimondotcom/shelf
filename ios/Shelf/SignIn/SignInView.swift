@@ -165,8 +165,9 @@ private struct SignInPage<Content: View>: View {
                 if let icon { Image(systemName: icon).font(.system(size: 40)).foregroundStyle(Color.libraryGreen) } else { Mark().frame(width: 72, height: 72) }
                 Text(title).font(.system(.title, design: .serif).weight(.medium))
                 Text(subtitle).foregroundStyle(.secondary).padding(.bottom, 8)
-                content
+                // Above the fields, because the keyboard covers what's under them.
                 if let error { Text(error).font(.callout).foregroundStyle(.red) }
+                content
             }
             .multilineTextAlignment(.center)
             .buttonBorderShape(.roundedRectangle(radius: 14))

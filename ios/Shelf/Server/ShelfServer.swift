@@ -77,6 +77,7 @@ enum Stubs {
     }()
 
     static let signedIn = all["profile"] != nil
+    static let dark = ProcessInfo.processInfo.environment["SHELF_DARK"] != nil
 
     static func answer(_ name: String, _ body: [String: Any]) -> Data? {
         let key = (body["action"] as? String).map { "\(name):\($0)" } ?? name
@@ -84,6 +85,7 @@ enum Stubs {
     }
     #else
     static let signedIn = false
+    static let dark = false
     static func answer(_ name: String, _ body: [String: Any]) -> Data? { nil }
     #endif
 }

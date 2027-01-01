@@ -18,7 +18,7 @@ struct MapScreen: View {
                 showsMe: model.me != nil, cover: UIEdgeInsets(top: 64, left: 0, bottom: 132, right: 0),
                 onPick: open, onLook: model.looked
             )
-            .ignoresSafeArea(edges: [.top, .horizontal])
+            .ignoresSafeArea()
 
             VStack(spacing: 10) {
                 top
@@ -91,7 +91,7 @@ struct MapScreen: View {
             LazyHStack(spacing: 10) {
                 if session.ready, !session.isSignedIn {
                     Button { signingIn = true } label: {
-                        SpotCard(icon: "house.fill", color: .homeGreen, title: t("Books at people's homes"), detail: t("Sign in to see who lends near you."), side: nil)
+                        SpotCard(icon: "house.fill", color: .homeGreen, title: t("At people's homes"), detail: t("Sign in to see who lends near you."), side: nil, lines: 2)
                     }
                 }
                 ForEach(model.cards) { spot in
@@ -127,6 +127,7 @@ struct SpotCard: View {
     let title: String
     let detail: String
     let side: String?
+    var lines = 1
 
     var body: some View {
         HStack(spacing: 12) {
@@ -134,7 +135,7 @@ struct SpotCard: View {
                 .frame(width: 42, height: 42).background(color, in: .circle)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.shelfHeadline).lineLimit(1)
-                Text([detail, side].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                Text([detail, side].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary).lineLimit(lines)
             }
             Spacer(minLength: 0)
         }
