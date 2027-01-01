@@ -1759,6 +1759,8 @@ export const serverMessages = {
   "This group isn't open yet. You can borrow here once enough friends have joined.": "Ce groupe n'est pas encore ouvert. Vous pourrez emprunter ici quand assez d'amis l'auront rejoint.",
   "Do you still want this book?": "Voulez-vous toujours ce livre ?",
   "\"{title}\" from {name} is ready for you. If we don't hear from you by tomorrow, your request will be cancelled.": "« {title} » de {name} est prêt pour vous. Sans nouvelles de votre part d'ici demain, votre demande sera annulée.",
+  "We didn't get an answer about \"{title}\", so your request was cancelled. You can ask for it again any time.": "Nous n'avons pas reçu de réponse au sujet de « {title} », votre demande a donc été annulée. Vous pouvez le redemander à tout moment.",
+  "The request from {name} for \"{title}\" was cancelled, because it wasn't answered.": "La demande de {name} pour « {title} » a été annulée, car elle est restée sans réponse.",
   "Your request for \"{title}\" was cancelled, because it wasn't picked up for {days} days. You can ask for it again any time.": "Votre demande pour « {title} » a été annulée, car le livre n'a pas été récupéré pendant {days} jours. Vous pouvez le redemander à tout moment.",
   "{name} didn't pick up \"{title}\" for {days} days, so their request was cancelled. You can take the book back in, and others can borrow it again.": "{name} n'a pas récupéré « {title} » pendant {days} jours, sa demande a donc été annulée. Vous pouvez rentrer le livre, et d'autres peuvent de nouveau l'emprunter.",
   "That number doesn't look right. Start it with + and the country code.": "Ce numéro ne semble pas correct. Commencez par + et l'indicatif du pays.",

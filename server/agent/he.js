@@ -182,6 +182,7 @@ export const HE = {
   "Save your card here (the link signs you in, so don't share it): {link}": 'שמרו את הכרטיס כאן (הקישור מחבר לחשבון שלכם, אז אל תשתפו אותו): {link}',
   '✓ "{title}" is back on your shelf and the deposit is released.': '✓ "{title}" חזר למדף שלכם והפיקדון שוחרר.',
   "OK, I've passed that on. Your card won't be charged unless a person has looked into it.": 'בסדר, העברתי את זה הלאה. הכרטיס שלכם לא יחויב לפני שאדם יבדוק.',
+  "That request was cancelled, because it waited too long for an answer. {name} can ask for \"{title}\" again.": "הבקשה של {name} לספר \"{title}\" בוטלה, כי היא חיכתה יותר מדי זמן לתשובה. אפשר להגיש אותה שוב.",
   "That's already been taken care of.": 'זה כבר טופל.',
   "Sorry, I couldn't do that: {error}": 'סליחה, לא הצלחתי לעשות את זה: {error}',
   'Which request?': 'איזו בקשה?',

@@ -20,6 +20,32 @@ const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. Requests to borrow your books are still waiting for your answer: {{1}}. You can approve or decline them at {{2}} on Shelf.",
     he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D1\u05E7\u05E9\u05D5\u05EA \u05DC\u05E9\u05D0\u05D5\u05DC \u05E1\u05E4\u05E8\u05D9\u05DD \u05E9\u05DC\u05DB\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF \u05DE\u05DE\u05EA\u05D9\u05E0\u05D5\u05EA \u05DC\u05EA\u05E9\u05D5\u05D1\u05D4: {{1}}. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D0\u05E9\u05E8 \u05D0\u05D5 \u05DC\u05D3\u05D7\u05D5\u05EA \u05D0\u05D5\u05EA\u05DF \u05D1\u05DB\u05EA\u05D5\u05D1\u05EA {{2}} \u05D1\u05D0\u05EA\u05E8."
   },
+  // The day before an unanswered request ends, and then the borrower hears it did (unansweredNotices.ts).
+  request_last_call: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["lend:approve:{{3}}", { en: "Approve", he: "\u05DC\u05D0\u05E9\u05E8" }], ["lend:reject:{{3}}", { en: "Decline", he: "\u05DC\u05D3\u05D7\u05D5\u05EA" }]],
+    en: `Hi, it's Dewey from Shelf. {{1}} asked to borrow your book "{{2}}" and is still waiting for your answer. If I don't hear from you by tomorrow, the request will be cancelled. Would you like to approve or decline?`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D4\u05D1\u05E7\u05E9\u05D4 \u05E9\u05DC {{1}} \u05DC\u05E9\u05D0\u05D5\u05DC \u05DE\u05DB\u05DD \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8 "{{2}}" \u05E2\u05D3\u05D9\u05D9\u05DF \u05DE\u05DE\u05EA\u05D9\u05E0\u05D4 \u05DC\u05EA\u05E9\u05D5\u05D1\u05D4. \u05D0\u05DD \u05DC\u05D0 \u05D0\u05E9\u05DE\u05E2 \u05DE\u05DB\u05DD \u05E2\u05D3 \u05DE\u05D7\u05E8, \u05D4\u05D1\u05E7\u05E9\u05D4 \u05EA\u05D1\u05D5\u05D8\u05DC. \u05DC\u05D0\u05E9\u05E8 \u05D0\u05D5 \u05DC\u05D3\u05D7\u05D5\u05EA?'
+  },
+  requests_last_call: {
+    version: 1,
+    samples: ['"Piranesi" (Noa Levi), "Dune" (Sam Cohen) and 1 more', "https://shelf.is/dashboard?tab=lending"],
+    en: "Hi, it's Dewey from Shelf. Requests to borrow your books are still waiting for your answer: {{1}}. If I don't hear from you by tomorrow, they will be cancelled. You can approve or decline them at {{2}} on Shelf.",
+    he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05D1\u05E7\u05E9\u05D5\u05EA \u05DC\u05E9\u05D0\u05D5\u05DC \u05E1\u05E4\u05E8\u05D9\u05DD \u05E9\u05DC\u05DB\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF \u05DE\u05DE\u05EA\u05D9\u05E0\u05D5\u05EA \u05DC\u05EA\u05E9\u05D5\u05D1\u05D4: {{1}}. \u05D0\u05DD \u05DC\u05D0 \u05D0\u05E9\u05DE\u05E2 \u05DE\u05DB\u05DD \u05E2\u05D3 \u05DE\u05D7\u05E8, \u05D4\u05DF \u05D9\u05D1\u05D5\u05D8\u05DC\u05D5. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D0\u05E9\u05E8 \u05D0\u05D5 \u05DC\u05D3\u05D7\u05D5\u05EA \u05D0\u05D5\u05EA\u05DF \u05D1\u05DB\u05EA\u05D5\u05D1\u05EA {{2}} \u05D1\u05D0\u05EA\u05E8."
+  },
+  request_unanswered: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi"],
+    en: `Hi, it's Dewey from Shelf. I didn't get an answer from {{1}} about your request to borrow "{{2}}", so the request was cancelled. If you still need the book, you can request it again.`,
+    he: '\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05DC\u05D0 \u05E7\u05D9\u05D1\u05DC\u05EA\u05D9 \u05EA\u05E9\u05D5\u05D1\u05D4 \u05DE-{{1}} \u05DC\u05D2\u05D1\u05D9 \u05D4\u05D1\u05E7\u05E9\u05D4 \u05E9\u05DC\u05DB\u05DD \u05DC\u05E9\u05D0\u05D5\u05DC \u05D0\u05EA "{{2}}", \u05D5\u05DC\u05DB\u05DF \u05D4\u05D1\u05E7\u05E9\u05D4 \u05D1\u05D5\u05D8\u05DC\u05D4. \u05D0\u05DD \u05D0\u05EA\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF \u05E6\u05E8\u05D9\u05DB\u05D9\u05DD \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8, \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05E7\u05E9 \u05E9\u05D5\u05D1.'
+  },
+  requests_unanswered: {
+    version: 1,
+    samples: ['"Piranesi" (Noa Levi), "Dune" (Sam Cohen) and 1 more'],
+    en: "Hi, it's Dewey from Shelf. I didn't get an answer about these requests to borrow books: {{1}}. They were cancelled. If you still need the books, you can request them again.",
+    he: "\u05D4\u05D9\u05D9, \u05DB\u05D0\u05DF \u05D3\u05D9\u05D5\u05D0\u05D9 \u05DE-Shelf. \u05DC\u05D0 \u05E7\u05D9\u05D1\u05DC\u05EA\u05D9 \u05EA\u05E9\u05D5\u05D1\u05D4 \u05DC\u05D2\u05D1\u05D9 \u05D4\u05D1\u05E7\u05E9\u05D5\u05EA \u05E9\u05DC\u05DB\u05DD \u05DC\u05E9\u05D0\u05D5\u05DC \u05E1\u05E4\u05E8\u05D9\u05DD: {{1}}. \u05D4\u05D1\u05E7\u05E9\u05D5\u05EA \u05D1\u05D5\u05D8\u05DC\u05D5. \u05D0\u05DD \u05D0\u05EA\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF \u05E6\u05E8\u05D9\u05DB\u05D9\u05DD \u05D0\u05EA \u05D4\u05E1\u05E4\u05E8\u05D9\u05DD, \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D1\u05E7\u05E9 \u05E9\u05D5\u05D1."
+  },
   request_approved: {
     version: 1,
     samples: ["Noa Levi", "Piranesi"],

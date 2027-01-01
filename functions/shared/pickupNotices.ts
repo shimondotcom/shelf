@@ -65,7 +65,8 @@ export async function cancelPickup(api, photos, lr) {
     }));
 }
 
-async function email(api, { to, sender, name, alerted, write }) {
+// write(t) -> { heading, body, cta }. Also used by unansweredNotices.ts.
+export async function email(api, { to, sender, name, alerted, write }) {
   const key = Deno.env.get("RESEND_API_KEY");
   if (!key || !hasInbox(to) || !(await alsoEmail(api, to, alerted)) || await shouldSkipEmail(api, to, "transactional")) return false;
   const { t, subjectLine, renderEmail, greeting } = emailKit(await emailLang(api, to, sender));

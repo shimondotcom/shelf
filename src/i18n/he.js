@@ -2032,6 +2032,8 @@ export const serverMessages = {
   "This group isn't open yet. You can borrow here once enough friends have joined.": "הקבוצה הזאת עוד לא נפתחה. אפשר לשאול בה ספרים אחרי שיצטרפו מספיק חברים.",
   "Do you still want this book?": "עדיין רוצים את הספר הזה?",
   "\"{title}\" from {name} is ready for you. If we don't hear from you by tomorrow, your request will be cancelled.": "הספר \"{title}\" מ{name} מוכן לאיסוף. אם לא נשמע מכם עד מחר, הבקשה שלכם תבוטל.",
+  "We didn't get an answer about \"{title}\", so your request was cancelled. You can ask for it again any time.": "לא קיבלנו תשובה לגבי \"{title}\", ולכן הבקשה שלכם בוטלה. אפשר לבקש אותו שוב מתי שתרצו.",
+  "The request from {name} for \"{title}\" was cancelled, because it wasn't answered.": "הבקשה של {name} לספר \"{title}\" בוטלה, כי היא לא נענתה.",
   "Your request for \"{title}\" was cancelled, because it wasn't picked up for {days} days. You can ask for it again any time.": "הבקשה שלכם לספר \"{title}\" בוטלה, כי הוא לא נאסף במשך {days} ימים. אפשר לבקש אותו שוב מתי שתרצו.",
   "{name} didn't pick up \"{title}\" for {days} days, so their request was cancelled. You can take the book back in, and others can borrow it again.": "הספר \"{title}\" חיכה {days} ימים ל{name} ולא נאסף, אז הבקשה בוטלה. אפשר להכניס את הספר בחזרה, ואחרים יכולים שוב לשאול אותו.",
   "That number doesn't look right. Start it with + and the country code.": "המספר לא נראה תקין. התחילו ב-+ וקידומת המדינה.",

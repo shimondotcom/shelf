@@ -382,6 +382,10 @@ export async function handleAlertReply({ user, contact, text, payload }, { entit
   const { action, requestId } = button;
   const request = await entities.LendingRequest.get(requestId).catch(() => null);
   if (!request) return [say(contact.lang, 'I can\'t find that request anymore.')];
+  // It ended before they answered (shared/borrowRequests.ts).
+  if (request.status === 'cancelled' && request.unanswered && await runsShelf(entities, user, request.owner_email)) {
+    return [say(contact.lang, 'That request was cancelled, because it waited too long for an answer. {name} can ask for "{title}" again.', { name: publicName(request.requester_name, 'A member'), title: request.book_title || 'the book' })];
+  }
   // Someone who only came through their invite link, or asked as a reader nearby: know.js asks about them first.
   if (action === 'approve' && request.status === 'pending' && depositsEnabled() && await runsShelf(entities, user, request.owner_email)
     && ['unsure', 'unknown', ...(request.nearby ? ['stranger'] : [])].includes(await howKnown(entities, user.email, request.requester_email))) return null;

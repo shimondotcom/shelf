@@ -85,5 +85,6 @@ async function email(api, { to, sender, name, alerted, write }) {
 }
 export {
   cancelPickup,
+  email,
   warnBorrower
 };

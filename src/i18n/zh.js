@@ -1759,6 +1759,8 @@ export const serverMessages = {
   "This group isn't open yet. You can borrow here once enough friends have joined.": "这个群组还没有开启。有足够的朋友加入后，就可以在这里借书。",
   "Do you still want this book?": "你还想要这本书吗？",
   "\"{title}\" from {name} is ready for you. If we don't hear from you by tomorrow, your request will be cancelled.": "{name} 的《{title}》已经为你准备好了。如果明天之前没有你的消息，你的请求将被取消。",
+  "We didn't get an answer about \"{title}\", so your request was cancelled. You can ask for it again any time.": "我们没有收到关于《{title}》的答复，所以你的申请已取消。你可以随时再次申请。",
+  "The request from {name} for \"{title}\" was cancelled, because it wasn't answered.": "{name} 对《{title}》的借阅申请已取消，因为一直没有得到答复。",
   "Your request for \"{title}\" was cancelled, because it wasn't picked up for {days} days. You can ask for it again any time.": "你对《{title}》的请求已取消，因为它 {days} 天没有被取走。你可以随时再次请求。",
   "{name} didn't pick up \"{title}\" for {days} days, so their request was cancelled. You can take the book back in, and others can borrow it again.": "{name} {days} 天没有来取《{title}》，所以请求已取消。你可以把书收回去，其他人又可以借它了。",
   "That number doesn't look right. Start it with + and the country code.": "这个号码似乎不对。请以 + 和国家代码开头。",

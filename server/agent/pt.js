@@ -182,6 +182,7 @@ export const PT = {
   "Save your card here (the link signs you in, so don't share it): {link}": 'Salve seu cartão aqui (o link entra na sua conta, então não compartilhe): {link}',
   '✓ "{title}" is back on your shelf and the deposit is released.': '✓ "{title}" está de volta à sua estante e a caução foi liberada.',
   "OK, I've passed that on. Your card won't be charged unless a person has looked into it.": 'Tudo bem, já repassei. Seu cartão não será cobrado sem que uma pessoa verifique antes.',
+  "That request was cancelled, because it waited too long for an answer. {name} can ask for \"{title}\" again.": "Esse pedido foi cancelado porque esperou tempo demais por uma resposta. {name} pode pedir \"{title}\" de novo.",
   "That's already been taken care of.": 'Isso já foi resolvido.',
   "Sorry, I couldn't do that: {error}": 'Desculpe, não consegui fazer isso: {error}',
   'Which request?': 'Qual pedido?',

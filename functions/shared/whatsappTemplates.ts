@@ -34,6 +34,32 @@ export const TEMPLATES = {
     en: "Hi, it's Dewey from Shelf. Requests to borrow your books are still waiting for your answer: {{1}}. You can approve or decline them at {{2}} on Shelf.",
     he: "היי, כאן דיואי מ-Shelf. בקשות לשאול ספרים שלכם עדיין ממתינות לתשובה: {{1}}. אפשר לאשר או לדחות אותן בכתובת {{2}} באתר.",
   },
+  // The day before an unanswered request ends, and then the borrower hears it did (unansweredNotices.ts).
+  request_last_call: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi", "request"],
+    buttons: [["lend:approve:{{3}}", { en: "Approve", he: "לאשר" }], ["lend:reject:{{3}}", { en: "Decline", he: "לדחות" }]],
+    en: "Hi, it's Dewey from Shelf. {{1}} asked to borrow your book \"{{2}}\" and is still waiting for your answer. If I don't hear from you by tomorrow, the request will be cancelled. Would you like to approve or decline?",
+    he: "היי, כאן דיואי מ-Shelf. הבקשה של {{1}} לשאול מכם את הספר \"{{2}}\" עדיין ממתינה לתשובה. אם לא אשמע מכם עד מחר, הבקשה תבוטל. לאשר או לדחות?",
+  },
+  requests_last_call: {
+    version: 1,
+    samples: ["\"Piranesi\" (Noa Levi), \"Dune\" (Sam Cohen) and 1 more", "https://shelf.is/dashboard?tab=lending"],
+    en: "Hi, it's Dewey from Shelf. Requests to borrow your books are still waiting for your answer: {{1}}. If I don't hear from you by tomorrow, they will be cancelled. You can approve or decline them at {{2}} on Shelf.",
+    he: "היי, כאן דיואי מ-Shelf. בקשות לשאול ספרים שלכם עדיין ממתינות לתשובה: {{1}}. אם לא אשמע מכם עד מחר, הן יבוטלו. אפשר לאשר או לדחות אותן בכתובת {{2}} באתר.",
+  },
+  request_unanswered: {
+    version: 1,
+    samples: ["Noa Levi", "Piranesi"],
+    en: "Hi, it's Dewey from Shelf. I didn't get an answer from {{1}} about your request to borrow \"{{2}}\", so the request was cancelled. If you still need the book, you can request it again.",
+    he: "היי, כאן דיואי מ-Shelf. לא קיבלתי תשובה מ-{{1}} לגבי הבקשה שלכם לשאול את \"{{2}}\", ולכן הבקשה בוטלה. אם אתם עדיין צריכים את הספר, אפשר לבקש שוב.",
+  },
+  requests_unanswered: {
+    version: 1,
+    samples: ["\"Piranesi\" (Noa Levi), \"Dune\" (Sam Cohen) and 1 more"],
+    en: "Hi, it's Dewey from Shelf. I didn't get an answer about these requests to borrow books: {{1}}. They were cancelled. If you still need the books, you can request them again.",
+    he: "היי, כאן דיואי מ-Shelf. לא קיבלתי תשובה לגבי הבקשות שלכם לשאול ספרים: {{1}}. הבקשות בוטלו. אם אתם עדיין צריכים את הספרים, אפשר לבקש שוב.",
+  },
   request_approved: {
     version: 1,
     samples: ["Noa Levi", "Piranesi"],
