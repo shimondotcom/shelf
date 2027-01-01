@@ -114,8 +114,7 @@ private struct Plank: View {
             }
             .padding(.horizontal, 18)
             .frame(height: 30)
-            .background(LinearGradient(colors: [0xc08a55, 0xa06c3c, 0x7d5029].map { Color(uiColor: UIColor(hex: $0)) }, startPoint: .top, endPoint: .bottom))
-            .shadow(color: .black.opacity(0.28), radius: 6, y: 6)
+            .onWood()
         }
     }
 }
@@ -144,11 +143,14 @@ private struct OnShelf: View {
 
 /// The cover, or without one a plain cloth binding with the title on it.
 struct Cover: View {
-    let book: Book
+    let title: String
+    let author: String?
+    let url: String?
+    var small = false // too small for words
     private static let cloth: [UInt32] = [0x1f4c38, 0xa4492d, 0x2f4a6b, 0x7a5a1e, 0x5b3a57, 0x3d6664]
 
     var body: some View {
-        if let url = book.cover_image.flatMap(URL.init(string:)) {
+        if let url = url.flatMap(URL.init(string:)) {
             AsyncImage(url: url) { phase in
                 if let image = phase.image { Color.clear.overlay { image.resizable().scaledToFill() }.clipped() } else { binding }
             }
@@ -156,22 +158,32 @@ struct Cover: View {
     }
 
     private var binding: some View {
-        let color = Self.cloth[book.title.unicodeScalars.reduce(0) { $0 + Int($1.value) } % Self.cloth.count]
+        let color = Self.cloth[title.unicodeScalars.reduce(0) { $0 + Int($1.value) } % Self.cloth.count]
         return VStack(alignment: .leading) {
-            Text(book.title).font(.system(.footnote, design: .serif).weight(.medium)).lineLimit(5)
-            Spacer(minLength: 4)
-            Text(book.author ?? "").font(.caption2).opacity(0.8).lineLimit(2)
+            if !small {
+                Text(title).font(.system(.footnote, design: .serif).weight(.medium)).lineLimit(5)
+                Spacer(minLength: 4)
+                Text(author ?? "").font(.caption2).opacity(0.8).lineLimit(2)
+            }
         }
         .multilineTextAlignment(.leading)
         .foregroundStyle(Color.cream)
-        .padding(10)
+        .padding(small ? 0 : 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color(uiColor: UIColor(hex: color)))
     }
 }
 
+extension Cover {
+    init(book: Book) { self.init(title: book.title, author: book.author, url: book.cover_image) }
+}
+
 struct BookDetails: View {
     let book: Book
+    @Environment(Home.self) private var home
+    @State private var asking = false
+
+    private var asked: Bool { home.onTheWay.contains { $0.book_id == book.id } }
 
     var body: some View {
         ScrollView {
@@ -189,10 +201,24 @@ struct BookDetails: View {
                     }
                     Spacer(minLength: 0)
                 }
+                if asked {
+                    Label(t("Request sent"), systemImage: "checkmark.circle.fill").font(.subheadline.weight(.medium)).foregroundStyle(Color.libraryGreen)
+                } else if book.isFree, !book.isMine {
+                    Button { asking = true } label: { Text(t("Ask to borrow")).wide() }.buttonStyle(.borderedProminent)
+                }
                 if let about = book.description, !about.isEmpty { Text(about).font(.callout) }
             }
             .padding(20).padding(.top, 10)
         }
         .background(Color.paper)
+        .sheet(isPresented: $asking) { AskToBorrow(book: book) }
+    }
+}
+
+extension View {
+    /// The front of a wooden shelf.
+    func onWood() -> some View {
+        background(LinearGradient(colors: [0xc08a55, 0xa06c3c, 0x7d5029].map { Color(uiColor: UIColor(hex: $0)) }, startPoint: .top, endPoint: .bottom))
+            .shadow(color: .black.opacity(0.28), radius: 6, y: 6)
     }
 }

@@ -23,7 +23,7 @@ const APP_URL = Deno.env.get("APP_URL") || "https://shelf.is";
 //             With courier: true it offers a courier or cancelling instead, once per request
 //   'courier' the borrower would like a courier: the lender is told, and arranges it
 //   'warn'    the lender has the borrower told now that the request will be cancelled (shared/pickupLimit.ts)
-//   'view'    a link to the photo of the spot, for an hour
+//   'view'    a link to the photo of the spot, for an hour, and until when the book is kept
 //   'not_yet' the book hasn't changed hands (their answer to shared/handoverChecks.ts)
 //   'forget'  no request: delete the pickup place we remember for this person
 // photo: with 'pickup' and 'photo', { data } (a picture in base64, from the website), the path of
@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     }
 
     const photos = admin.storage.from(BUCKET);
-    if (action === 'view') return Response.json({ photo_url: await photoLink(photos, lr.handover?.photo) });
+    if (action === 'view') return Response.json({ photo_url: await photoLink(photos, lr.handover?.photo), until: keptUntil(lr) });
 
     const before = lr.handover || null;
     const lender = lr.owner_name || 'The owner';

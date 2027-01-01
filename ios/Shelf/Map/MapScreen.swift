@@ -112,7 +112,7 @@ struct MapScreen: View {
         .scrollTargetBehavior(.viewAligned)
         .scrollIndicators(.hidden)
         .scrollClipDisabled()
-        .frame(height: 84)
+        .frame(height: 94)
         .padding(.bottom, 12)
         .buttonStyle(.plain)
     }

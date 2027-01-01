@@ -18,6 +18,11 @@ enum Strings {
         return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
     }()
 
+    /// What the server said, in the phone's language, or nil when there's no translation of it.
+    static func fromServer(_ text: String) -> String? {
+        text.isEmpty ? nil : messages[text] ?? (language == "en" ? text : nil)
+    }
+
     static func translate(_ text: String) -> String { messages[text] ?? text }
 
     static func fill(_ text: String, _ values: [String: String]) -> String {

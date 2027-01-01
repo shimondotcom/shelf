@@ -1,1 +1,2 @@
 "NSLocationWhenInUseUsageDescription" = "Shows the shelves near you. Your location stays on your phone.";
+"NSCameraUsageDescription" = "To photograph your books, read their barcodes, and show where you left a book.";

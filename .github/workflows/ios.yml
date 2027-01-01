@@ -1,4 +1,5 @@
-# Builds the iPhone app and tries it on a simulated iPhone. The screenshots are in the run's "screenshots".
+# Builds the iPhone app and tries it on a simulated iPhone. The screenshots, of made-up people, are in the run's
+# "screenshots" and, the latest ones, on the branch ios-screenshots (Shimon, 1 January 2027).
 name: iPhone app
 on:
   push:
@@ -7,7 +8,7 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 permissions:
-  contents: read
+  contents: write # only for the branch ios-screenshots
 jobs:
   test:
     runs-on: macos-26
@@ -53,3 +54,15 @@ jobs:
           name: screenshots
           path: ios/shots
           retention-days: 14
+      # One commit without a past, so old pictures don't pile up in the repository.
+      - name: Put the screenshots on their branch
+        if: always()
+        working-directory: ios/shots
+        run: |
+          rm -f manifest.json
+          for f in *.png; do sips --resampleWidth 800 "$f" --out "${f%.png}.jpg" -s format jpeg > /dev/null; rm "$f"; done
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git init -q -b ios-screenshots
+          git add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Screenshots of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-screenshots

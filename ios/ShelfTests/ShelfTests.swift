@@ -47,4 +47,59 @@ final class ShelfTests: XCTestCase {
         let at = try XCTUnwrap(Neighborhood.roomiest(horseshoe))
         XCTAssertFalse((1...2).contains(at.longitude) && at.latitude > 1)
     }
+
+    /// The website's rule (tests for src/lib/openRequests.js), so the number on Lending is the same.
+    func testWhichRequestsStillNeedThem() throws {
+        let asked = try JSONDecoder().decode([AskedFor].self, from: Data(#"""
+        [{"id":"1","status":"pending","book_id":"a","requester_email":"x@e.com","owner_email":"partner@e.com"},
+         {"id":"2","status":"approved","book_id":"b","requester_email":"X@e.com","owner_email":"Me@e.com","created_date":"2026-12-01T10:00:00+00:00"},
+         {"id":"3","status":"approved","book_id":"c","requester_email":"y@e.com","owner_email":"me@e.com","created_date":"2026-12-01T10:00:00.5+00:00"},
+         {"id":"4","status":"approved","book_id":"d","requester_email":"y@e.com","owner_email":"partner@e.com"}]
+        """#.utf8))
+        let loans = [Loan(book_id: "b", borrower_email: "x@e.com", created_date: "2026-12-02T10:00:00+00:00"),
+                     Loan(book_id: "c", borrower_email: "y@e.com", created_date: "2026-12-01T10:00:00+00:00")] // an earlier one
+        XCTAssertEqual(Home.open(asked, loans: loans, me: "me@e.com").map(\.id), ["1", "3"])
+    }
+
+    func testDays() {
+        XCTAssertEqual(Day.text(Day.date("2026-07-28")!), "2026-07-28")
+        XCTAssertNil(Day.date(nil))
+        XCTAssertEqual(Day.left(Day.text(Day.adding(3))), 3)
+        XCTAssertEqual(Day.status(Day.text(Day.adding(-1))), "Overdue by 1 day")
+        XCTAssertTrue(Day.isLate("2026-01-01"))
+        XCTAssertFalse(Day.isLate(nil))
+    }
+
+    func testReadsOnlyBookBarcodes() {
+        XCTAssertEqual(ISBN.read("978-0-441-17271-9"), "9780441172719")
+        XCTAssertEqual(ISBN.read("0-8044-2957-X"), "080442957X")
+        XCTAssertNil(ISBN.read("9780441172718"))
+        XCTAssertNil(ISBN.read("7290000000008")) // groceries
+        XCTAssertNil(ISBN.read(""))
+    }
+
+    func testABookFromAPhotoOnItsWayToTheShelf() throws {
+        let result = try JSONDecoder().decode([String: JSON].self, from: Data(#"""
+        {"found":false,"owned":false,"title":null,"query":{"title":"The Secret","author":"","isbn":""},
+         "matches":[{"title":"The Secret History","author":"Donna Tartt","isbn13":"9781400031702","pages":559,"subjects":["Fiction"],"edition":""}]}
+        """#.utf8))
+        var book = FoundBook(result)
+        XCTAssertEqual(book.title, "The Secret")
+        XCTAssertFalse(book.isSure)
+        book.take(book.others[0])
+        let data = book.bookData
+        XCTAssertEqual(data["title"] as? String, "The Secret History")
+        XCTAssertEqual(data["isbn"] as? String, "9781400031702")
+        XCTAssertEqual(data["pages"] as? Int, 559)
+        XCTAssertEqual(data["subjects"] as? [String], ["Fiction"])
+        XCTAssertNil(data["edition"])
+        XCTAssertTrue(JSONSerialization.isValidJSONObject(data))
+    }
+
+    func testAddressesInAQuestionToTheDatabase() {
+        XCTAssertEqual(ShelfServer.escaped("in.(\"a+b@e.com\")"), "in.%28%22a%2Bb%40e.com%22%29")
+        XCTAssertEqual(ShelfServer.anyOf(["a", "b"]), #"in.("a","b")"#)
+        XCTAssertEqual(Person.name("guest-1@phone.shelf.is"), "Someone from WhatsApp")
+        XCTAssertEqual(Person.name("Tal", "tal@example.com"), "Tal")
+    }
 }

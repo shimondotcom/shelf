@@ -36,7 +36,7 @@ var stdin_default = (async (req) => {
       return Response.json({ handover: lr.handover || null, handover_checks, until: keptUntil({ ...lr, handover_checks }) });
     }
     const photos = admin.storage.from(BUCKET);
-    if (action === "view") return Response.json({ photo_url: await photoLink(photos, lr.handover?.photo) });
+    if (action === "view") return Response.json({ photo_url: await photoLink(photos, lr.handover?.photo), until: keptUntil(lr) });
     const before = lr.handover || null;
     const lender = lr.owner_name || "The owner";
     const borrower = personName(lr.requester_name, lr.requester_email);

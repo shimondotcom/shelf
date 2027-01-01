@@ -218,7 +218,7 @@ struct Mark: View {
     }
 }
 
-private extension View {
+extension View {
     func wide() -> some View { frame(maxWidth: .infinity, minHeight: 36) }
     func field() -> some View { padding(.horizontal, 16).frame(height: 52).background(Color.card, in: .rect(cornerRadius: 14)).overlay { RoundedRectangle(cornerRadius: 14).stroke(.quaternary) } }
 }

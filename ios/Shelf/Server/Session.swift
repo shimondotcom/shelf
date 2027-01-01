@@ -10,6 +10,9 @@ struct Tokens: Codable {
 struct Profile: Decodable {
     var email: String?
     var full_name: String?
+    var pickup_place: Place? // where they last left a book, for the next one
+
+    struct Place: Decodable { var text: String? }
 }
 
 enum SignInError: LocalizedError {
@@ -128,8 +131,8 @@ final class Session {
         }
     }
 
-    private func loadProfile() async {
-        profile = try? await ShelfServer.profile(session: self)
+    func loadProfile() async {
+        if let found = try? await ShelfServer.profile(session: self) { profile = found }
     }
 
     private struct Refused: Error { var status: Int }

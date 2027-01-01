@@ -11,12 +11,22 @@ final class ScreensTests: XCTestCase {
         app = XCUIApplication()
         if signedIn {
             let stubs = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "stubs", withExtension: "json"))
-            app.launchEnvironment["SHELF_STUBS"] = try String(contentsOf: stubs, encoding: .utf8)
+            app.launchEnvironment["SHELF_STUBS"] = Self.withDays(try String(contentsOf: stubs, encoding: .utf8))
         }
         if hebrew { app.launchArguments += ["-AppleLanguages", "(he)", "-AppleLocale", "he_IL"] }
         if dark { app.launchEnvironment["SHELF_DARK"] = "1" }
         app.launch()
     }
+
+    /// "@day-2@" is the day before yesterday, so nothing made up ever gets old.
+    private static func withDays(_ text: String) -> String {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.dateFormat = "yyyy-MM-dd"
+        return (-60...60).reduce(text) { $0.replacingOccurrences(of: "@day\($1)@", with: format.string(from: Calendar.current.date(byAdding: .day, value: $1, to: .now)!)) }
+    }
+
+    private func tab(_ name: String) { app.tabBars.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.tap() }
 
     private func keep(_ name: String, after seconds: TimeInterval = 2) {
         Thread.sleep(forTimeInterval: seconds)
@@ -42,6 +52,124 @@ final class ScreensTests: XCTestCase {
         dune.tap()
         XCTAssertTrue(app.staticTexts["D.L.'s shelf"].waitForExistence(timeout: 5))
         keep("3-book")
+
+        app.buttons["Ask to borrow"].tap()
+        XCTAssertTrue(app.buttons["Send Request"].waitForExistence(timeout: 5))
+        keep("3b-ask")
+        app.buttons["Send Request"].tap()
+        XCTAssertTrue(app.staticTexts["Request sent!"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+        XCTAssertTrue(element("Request sent").waitForExistence(timeout: 5))
+    }
+
+    func testMyShelf() throws {
+        try open()
+        tab("My shelf")
+        XCTAssertTrue(element("Dune, Frank Herbert").waitForExistence(timeout: 10))
+        keep("12-my-shelf", after: 8)
+
+        // A page.
+        element("The Overstory").tap()
+        XCTAssertTrue(app.buttons["I finished it"].waitForExistence(timeout: 5))
+        keep("13-reading")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(element("50").waitForExistence(timeout: 5))
+
+        // Lending a book by phone number.
+        element("Dune, Frank Herbert").tap()
+        XCTAssertTrue(app.buttons["Lend Book"].waitForExistence(timeout: 5))
+        keep("14-own-book")
+        app.buttons["Lend Book"].tap()
+        XCTAssertTrue(app.buttons["Dana Katz"].waitForExistence(timeout: 5))
+        app.buttons["Lend to someone else"].tap()
+        let phone = app.textFields["Borrower's phone number"]
+        XCTAssertTrue(phone.waitForExistence(timeout: 5))
+        phone.tap()
+        phone.typeText("+972540000000")
+        keep("15-lend")
+        app.swipeUp()
+        app.buttons["Lend Book"].firstMatch.tap()
+        XCTAssertTrue(element("Send on WhatsApp").waitForExistence(timeout: 5))
+        keep("16-send-this")
+        app.buttons["Done"].firstMatch.tap()
+
+        // Deleting asks first, and says who waits for it.
+        let delete = app.buttons["Delete"].firstMatch
+        for _ in 0..<3 where !delete.isHittable { app.swipeUp() }
+        delete.tap()
+        XCTAssertTrue(app.alerts["Delete book?"].waitForExistence(timeout: 5))
+        XCTAssertTrue(element("Waiting to borrow it").exists)
+        keep("17-delete")
+        app.alerts.buttons["Cancel"].tap()
+    }
+
+    func testAddingBooks() throws {
+        try open()
+        tab("My shelf")
+        XCTAssertTrue(app.buttons["Add books"].waitForExistence(timeout: 10))
+        app.buttons["Add books"].tap()
+        let isbn = app.textFields["Enter ISBN"]
+        XCTAssertTrue(isbn.waitForExistence(timeout: 5))
+        keep("18-add")
+        isbn.tap()
+        isbn.typeText("123\n")
+        XCTAssertTrue(element("That isn't an ISBN").waitForExistence(timeout: 5))
+        isbn.tap()
+        isbn.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3) + "978-0-441-17271-9\n")
+        XCTAssertTrue(element("Already on your shelf").waitForExistence(timeout: 5))
+        app.buttons["Add 1 book"].tap()
+        XCTAssertTrue(app.staticTexts["Added 1 book!"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+
+        // A photo of a shelf: one of the pictures every simulated iPhone comes with.
+        XCTAssertTrue(app.buttons["Add books"].waitForExistence(timeout: 5))
+        app.buttons["Add books"].tap()
+        app.buttons["Choose a photo"].tap()
+        let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo'")).firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 30))
+        photo.tap()
+        XCTAssertTrue(element("Needs review").waitForExistence(timeout: 20))
+        keep("19-found", after: 5)
+        element("The Secret History").tap()
+        XCTAssertFalse(element("Needs review").exists)
+        app.buttons["Add 2 books"].tap()
+        XCTAssertTrue(app.staticTexts["Added 2 books!"].waitForExistence(timeout: 5))
+    }
+
+    func testLending() throws {
+        try open()
+        XCTAssertTrue(app.tabBars.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Lending'")).firstMatch.waitForExistence(timeout: 10))
+        tab("Lending")
+        XCTAssertTrue(app.buttons["Approve without a deposit"].waitForExistence(timeout: 10))
+        keep("20-lending", after: 5)
+        app.buttons["Decline"].tap()
+        XCTAssertTrue(app.buttons["Decline Request"].waitForExistence(timeout: 5))
+        keep("21-decline")
+        app.buttons["Keep Request"].tap()
+        XCTAssertTrue(app.buttons["Approve without a deposit"].waitForExistence(timeout: 5))
+        app.buttons["Approve without a deposit"].tap()
+        let pickup = app.buttons["Leave it for pickup"].firstMatch
+        XCTAssertTrue(pickup.waitForExistence(timeout: 5))
+        pickup.tap()
+        XCTAssertTrue(app.buttons["Send to Yoav Mizrahi"].waitForExistence(timeout: 5))
+        keep("22-plan")
+        app.buttons["Cancel"].firstMatch.tap()
+        app.swipeUp()
+        keep("23-lent")
+        element("Normal People").tap()
+        XCTAssertTrue(app.buttons["Request more time"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        keep("24-borrowed")
+    }
+
+    func testMyShelfInHebrewAndDark() throws {
+        try open(hebrew: true, dark: true)
+        tab("המדף שלי")
+        XCTAssertTrue(element("Dune").waitForExistence(timeout: 10))
+        keep("25-hebrew-shelf", after: 8)
+        tab("בהשאלה")
+        XCTAssertTrue(element("Piranesi").waitForExistence(timeout: 10))
+        keep("26-hebrew-lending")
     }
 
     func testSearchAndBookcase() throws {
