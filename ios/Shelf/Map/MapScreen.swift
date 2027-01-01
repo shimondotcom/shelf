@@ -112,7 +112,7 @@ struct MapScreen: View {
         .scrollTargetBehavior(.viewAligned)
         .scrollIndicators(.hidden)
         .scrollClipDisabled()
-        .frame(height: 84)
+        .frame(height: 100)
         .padding(.bottom, 12)
         .buttonStyle(.plain)
     }
@@ -122,7 +122,7 @@ struct MapScreen: View {
         switch spot {
         case .home(let area):
             SpotCard(icon: "house.fill", color: .homeGreen, title: area.title,
-                     detail: "\(area.label) · \(tn(area.books, "{count} book", "{count} books"))", side: nil)
+                     detail: dotted([area.label, tn(area.books, "{count} book", "{count} books")]), side: nil)
         case .street(let found):
             SpotCard(icon: "book.fill", color: .marigold, title: found.title, detail: found.place, side: model.distance(to: spot))
         }
@@ -143,12 +143,12 @@ struct SpotCard: View {
                 .frame(width: 42, height: 42).background(color, in: .circle)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.shelfHeadline).lineLimit(1)
-                Text([detail, side].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary).lineLimit(lines)
+                Text(dotted([detail, side])).font(.subheadline).foregroundStyle(.secondary).lineLimit(lines)
             }
             Spacer(minLength: 0)
         }
-        .padding(14)
-        .frame(width: 270, height: 78)
+        .padding(.horizontal, 14)
+        .frame(width: 270, height: 84)
         .background(Color.card, in: .rect(cornerRadius: 18))
         .shadow(color: .black.opacity(0.14), radius: 8, y: 3)
         .contentShape(.rect)

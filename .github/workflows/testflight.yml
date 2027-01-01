@@ -1,0 +1,70 @@
+# Sends the iPhone app to TestFlight when a change to it reaches main. Does nothing until the three App Store
+# Connect secrets are there. Apple keeps the signing certificate, so there's none to store.
+name: TestFlight
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", ".github/workflows/testflight.yml", ".github/testflight.mjs"]
+  workflow_dispatch:
+concurrency:
+  group: testflight
+permissions:
+  contents: read
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - name: Are the secrets there?
+        id: secrets
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: |
+          if [ -z "$ASC_KEY" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ]; then
+            echo "::notice::ASC_KEY, ASC_KEY_ID and ASC_ISSUER_ID aren't all set, so nothing was sent."
+            exit 0
+          fi
+          umask 077
+          printf '%s\n' "$ASC_KEY" > "$RUNNER_TEMP/asc.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/asc.p8" >> "$GITHUB_ENV"
+          echo "ready=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready
+      - name: Settings
+        if: steps.secrets.outputs.ready
+        run: |
+          set -euo pipefail
+          team=$(node .github/testflight.mjs team)
+          echo "TEAM=$team" >> "$GITHUB_ENV"
+          # The public sign-in key, from the website, which sends it to every browser.
+          page=$(curl -fsS https://shelf.is/)
+          key=$(for file in $(grep -oE 'assets/[A-Za-z0-9_-]+\.js' <<< "$page" | sort -u); do curl -fsS "https://shelf.is/$file"; done | grep -oE 'sb_publishable_[A-Za-z0-9_-]+' | sort -u)
+          [ "$(wc -l <<< "$key" | tr -d ' ')" = 1 ] && [ -n "$key" ] || { echo "::error::Didn't find the one sign-in key on the website"; exit 1; }
+          echo "::add-mask::$key"
+          printf 'SHELF_AUTH_KEY = %s\nDEVELOPMENT_TEAM = %s\n' "$key" "$team" > ios/Config.local.xcconfig
+      - name: Build
+        if: steps.secrets.outputs.ready
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild archive -project Shelf.xcodeproj -scheme Shelf -configuration Release -destination "generic/platform=iOS" -archivePath build/Shelf.xcarchive CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO 2>&1 | tee archive.log | grep -E "error:|\*\* " || { tail -40 archive.log; exit 1; }
+      - name: Sign and upload
+        if: steps.secrets.outputs.ready
+        working-directory: ios
+        run: |
+          set -o pipefail
+          for pair in "method string app-store-connect" "destination string upload" "signingStyle string automatic" "teamID string $TEAM"; do
+            set -- $pair
+            plutil -replace "$1" -"$2" "$3" build/export.plist 2>/dev/null || { plutil -create xml1 build/export.plist; plutil -replace "$1" -"$2" "$3" build/export.plist; }
+          done
+          xcodebuild -exportArchive -archivePath build/Shelf.xcarchive -exportOptionsPlist build/export.plist -exportPath build/export -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | grep -E "error|rror:|\*\* |Upload"
+      - name: Who tries it
+        if: steps.secrets.outputs.ready
+        run: node .github/testflight.mjs testers
+      - name: Throw the key away
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc.p8"

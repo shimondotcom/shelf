@@ -61,7 +61,7 @@ struct SearchScreen: View {
                 Image(systemName: icon).font(.caption).foregroundStyle(.white).frame(width: 30, height: 30).background(color, in: .circle)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).foregroundStyle(.primary)
-                    Text(details.filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    Text(dotted(details)).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
         }

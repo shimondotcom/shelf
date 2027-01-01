@@ -11,7 +11,7 @@ struct BookcaseDetails: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(bookcase.title).font(.shelfTitle)
-                    let place = [bookcase.place, distance ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+                    let place = dotted([bookcase.place, distance])
                     if !place.isEmpty { Text(place).foregroundStyle(.secondary) }
                 }
                 HStack(spacing: 10) {
