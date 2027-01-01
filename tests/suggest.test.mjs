@@ -164,12 +164,28 @@ test('someone who was asked about the map hears about that first', async () => {
   assert.doesNotMatch(await c.say('', photo('Dune', 'Sapiens')), /might like/);
 });
 
-test('the model gets titles and authors, never whose they are', async () => {
+test('the model gets their taste and the books, never whose they are, and only a strong match counts', async () => {
   let prompt;
-  const got = await pickNext([{ title: 'Dune', author: 'Frank Herbert' }], [PIRANESI, EMMA], 'en', { llm: async (q) => { prompt = q.prompt; return { n: 2, why: 'witty (and warm)' }; } });
+  const ask = (candidates) => pickNext([{ title: 'Dune', author: 'Frank Herbert' }], [PIRANESI, EMMA], 'en',
+    { shelf: [{ title: 'Dune', author: 'Frank Herbert' }, { title: 'Middlemarch', author: 'George Eliot' }], loved: [{ title: 'Persuasion', author: 'Jane Austen' }], wants: [{ title: 'Ulysses' }] },
+    { llm: async (q) => { prompt = q.prompt; return { taste: 'x', candidates }; } });
+  const got = await ask([{ n: 1, link: '', score: 8, why: 'odd' }, { n: 2, link: '', score: 9, why: 'witty (and warm).' }]);
   assert.deepEqual([got.book.book_id, got.why], ['e', 'witty and warm']);
+  for (const x of ['Middlemarch by George Eliot', 'Persuasion by Jane Austen', 'Ulysses']) assert.ok(prompt.includes(x), x);
+  assert.equal(prompt.split('Dune by Frank').length, 2, 'a new book is listed once');
   for (const x of ['Dana', 'Sam', 'Book club']) assert.ok(!prompt.includes(x), x);
-  assert.equal(await pickNext([], [EMMA], 'en', { llm: async () => ({ n: 0, why: '' }) }), null);
+  assert.equal(await ask([{ n: 2, link: '', score: 7, why: 'fine' }]), null);
+  assert.equal(await ask([{ n: 9, link: '', score: 10, why: 'not on the list' }]), null);
+});
+
+test('their taste: their own books without hidden ones, and what they rated', async () => {
+  const me = 'noa@example.com';
+  Object.assign(tables, {
+    books: [{ id: '1', title: 'Dune', author: 'Frank Herbert', owner_email: me }, { id: '2', title: 'Secret', owner_email: me, extra: { only_me: true } }, { id: '3', title: 'Emma', author: 'Jane Austen', owner_email: 'dana@example.com' }, { id: '4', title: 'Dull', owner_email: 'dana@example.com' }],
+    libraries: [{ id: 'l', owner_email: me }], reviews: [],
+    lending_history: [['3', 'Emma', 5], ['4', 'Dull', 1]].map(([book_id, book_title, book_rating]) => ({ id: `h${book_id}`, book_id, book_title, library_id: 'd', borrower_email: me, status: 'returned', returned_date: '2026-12-01', extra: { book_rating } })),
+  });
+  assert.deepEqual(await shelfDeps.tasteOf({ id: 'noa', email: me }), { shelf: [{ title: 'Dune', author: 'Frank Herbert' }], loved: [{ title: 'Emma', author: 'Jane Austen' }], disliked: [{ title: 'Dull', author: '' }] });
 });
 
 test('what can be suggested: not from strangers nearby, asked for before, had before, or from someone who never answers', async () => {

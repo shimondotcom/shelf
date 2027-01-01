@@ -33,7 +33,7 @@ import { matchBooks } from './match.js';
 import { pickNext } from './suggest.js';
 import { inCatalogue, searchBeyond } from './beyond.js';
 import { byTitle } from './tasks.js';
-import { loanHistory } from '../shared/history.js';
+import { loanHistory, pastLoans } from '../shared/history.js';
 import { learnRow, scrub } from './learn.js';
 import { REMEMBERED } from './memory.js';
 import { forgetMissed, missedNews } from '../shared/newBooks.js';
@@ -231,7 +231,18 @@ export const shelfDeps = {
     const out = new Set([...asked, ...had].map((r) => r.book_id).concat(theirs.map((b) => b.id)));
     return books.filter((b) => b.status === 'available' && b.source !== 'nearby' && !out.has(b.book_id));
   },
-  pickNext: (added, books, lang) => pickNext(added, books, lang),
+  // Their own books, never those they hide, and how they rated what they borrowed.
+  async tasteOf(user) {
+    const me = user.email.toLowerCase();
+    const [books, loans] = await Promise.all([shelfBooks(db, user), pastLoans(db, user.email)]);
+    const plain = ({ title, author }) => ({ title, author: author || '' });
+    const rated = (ok) => loans.filter((l) => l.role === 'borrower' && l.book_rating && ok(l.book_rating)).map((l) => plain({ title: l.book_title, author: l.author }));
+    return {
+      shelf: books.filter((b) => String(b.owner_email).toLowerCase() === me && String(b.only_me) !== 'true').map(plain),
+      loved: rated((n) => n >= 4), disliked: rated((n) => n <= 2),
+    };
+  },
+  pickNext: (added, books, lang, taste) => pickNext(added, books, lang, taste),
 
   // What books are worth (photoAsk.js).
   prices: (user, books) => searchPrices(books.map((b) => ({ title: b.title, author: b.author, isbn13: toIsbn13(b.isbn13 || b.isbn) })), { country: countryFor(user) }),
