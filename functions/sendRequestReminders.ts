@@ -20,10 +20,14 @@ const appUrl = Deno.env.get("APP_URL") || "https://shelf.is";
 
 // Once a day: reminds lenders about borrow requests they haven't answered, all of them in one
 // message. When, and how often: shared/borrowRequests.ts.
+// With `request_id`: an extra reminder about that one request, on WhatsApp only, when Shimon asks
+// for it. It goes out through a held row in notification_queue (sendAfterShabbat), never on Shabbat.
 Deno.serve(async (req) => {
   try {
     const api = createClientFromRequest(req);
     const { Book, LendingRequest, User } = api.asServiceRole.entities;
+    const { request_id = null } = await req.json().catch(() => ({}));
+    if (request_id) return Response.json({ reminded: await remindOne(api, request_id) ? 1 : 0 });
     const pending = await LendingRequest.filter({ status: 'pending' }, 'created_date', 5000);
     const ids = [...new Set(pending.map((r) => r.book_id).filter(Boolean))];
     const books = new Map((ids.length ? await Book.filter({ id: { $in: ids } }, null, 5000) : []).map((b) => [b.id, b]));
@@ -61,8 +65,19 @@ Deno.serve(async (req) => {
   }
 });
 
+async function remindOne(api, id) {
+  const { Book, LendingRequest, User } = api.asServiceRole.entities;
+  const [request] = await LendingRequest.filter({ id, status: 'pending' }, null, 1);
+  const [book] = request ? await Book.filter({ id: request.book_id, status: 'available' }, null, 1) : [];
+  const [user] = book ? await User.filter({ email: request.owner_email || book.owner_email }, null, 1) : [];
+  if (!user || user.disabled || waiting(user) || await onShabbat(api.asServiceRole.entities, user.email)) return false;
+  if (!(await remind(api, user, [request], new Map([[book.id, book]]), { byEmail: false }))) return false;
+  await LendingRequest.update(id, { reminders: (request.reminders || 0) + 1, reminded_at: new Date().toISOString() });
+  return true;
+}
+
 // Returns whether the lender was told, on WhatsApp or by email.
-async function remind(api, user, requests, books) {
+async function remind(api, user, requests, books, { byEmail = true } = {}) {
   const [first] = requests;
   const titleOf = (r) => r.book_title || books.get(r.book_id).title;
   const nameOf = (r, t = undefined) => personName(r.requester_name, r.requester_email, t);
@@ -75,6 +90,7 @@ async function remind(api, user, requests, books) {
       : (lang) => [newBooksList(requests.map((r) => ({ title: titleOf(r), owner: nameOf(r) })), lang), `${appUrl}/dashboard?tab=lending`],
     { key: `request_reminder:${first.id}:${user.id}:${new Date().toISOString().slice(0, 10)}` });
 
+  if (!byEmail) return alerted === true;
   if (!(await alsoEmail(api, user.email, alerted)) || await shouldSkipEmail(api, user.email, "transactional")) return !!alerted;
   const kit = emailKit(userLang(user));
   const { t, tn, subjectLine } = kit;

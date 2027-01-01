@@ -21,6 +21,8 @@ var stdin_default = (async (req) => {
   try {
     const api = createClientFromRequest(req);
     const { Book, LendingRequest, User } = api.asServiceRole.entities;
+    const { request_id = null } = await req.json().catch(() => ({}));
+    if (request_id) return Response.json({ reminded: await remindOne(api, request_id) ? 1 : 0 });
     const pending = await LendingRequest.filter({ status: "pending" }, "created_date", 5e3);
     const ids = [...new Set(pending.map((r) => r.book_id).filter(Boolean))];
     const books = new Map((ids.length ? await Book.filter({ id: { $in: ids } }, null, 5e3) : []).map((b) => [b.id, b]));
@@ -53,7 +55,17 @@ var stdin_default = (async (req) => {
     return Response.json({ error: error.message }, { status: 500 });
   }
 });
-async function remind(api, user, requests, books) {
+async function remindOne(api, id) {
+  const { Book, LendingRequest, User } = api.asServiceRole.entities;
+  const [request] = await LendingRequest.filter({ id, status: "pending" }, null, 1);
+  const [book] = request ? await Book.filter({ id: request.book_id, status: "available" }, null, 1) : [];
+  const [user] = book ? await User.filter({ email: request.owner_email || book.owner_email }, null, 1) : [];
+  if (!user || user.disabled || waiting(user) || await onShabbat(api.asServiceRole.entities, user.email)) return false;
+  if (!await remind(api, user, [request], /* @__PURE__ */ new Map([[book.id, book]]), { byEmail: false })) return false;
+  await LendingRequest.update(id, { reminders: (request.reminders || 0) + 1, reminded_at: (/* @__PURE__ */ new Date()).toISOString() });
+  return true;
+}
+async function remind(api, user, requests, books, { byEmail = true } = {}) {
   const [first] = requests;
   const titleOf = (r) => r.book_title || books.get(r.book_id).title;
   const nameOf = (r, t2 = void 0) => personName(r.requester_name, r.requester_email, t2);
@@ -65,6 +77,7 @@ async function remind(api, user, requests, books) {
     buttons ? [nameOf(first), titleOf(first), first.id] : (lang) => [newBooksList(requests.map((r) => ({ title: titleOf(r), owner: nameOf(r) })), lang), `${appUrl}/dashboard?tab=lending`],
     { key: `request_reminder:${first.id}:${user.id}:${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}` }
   );
+  if (!byEmail) return alerted === true;
   if (!await alsoEmail(api, user.email, alerted) || await shouldSkipEmail(api, user.email, "transactional")) return !!alerted;
   const kit = emailKit(userLang(user));
   const { t, tn, subjectLine } = kit;
