@@ -12,6 +12,7 @@ delete process.env.TWILIO_ACCOUNT_SID;
 
 const tables = {};
 const emails = [];
+const texts = [];
 let ids = 0;
 const matches = (row, params) => [...params].every(([k, v]) => {
   if (['select', 'order', 'limit', 'offset', 'columns', 'on_conflict'].includes(k)) return true;
@@ -22,9 +23,15 @@ const matches = (row, params) => [...params].every(([k, v]) => {
 });
 globalThis.fetch = async (input, init = {}) => {
   const url = new URL(String(input?.url || input));
-  const body = init.body ? JSON.parse(init.body) : null;
+  const twilio = url.host.endsWith('twilio.com');
+  const body = init.body && !twilio ? JSON.parse(init.body) : null;
   const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json' } });
   if (url.host === 'api.resend.com') { emails.push(body); return json({ id: 'e' }); }
+  if (twilio) {
+    if (!/Messages/.test(url.pathname)) return json({ contents: [{ friendly_name: templateName('request_reminder', 'en'), sid: 'HXone', approval_requests: { status: 'approved', category: 'UTILITY' } }] });
+    texts.push(Object.fromEntries(new URLSearchParams(String(init.body))));
+    return json({ sid: 'SM1' });
+  }
   const rows = (tables[url.pathname.split('/').pop()] ||= []);
   const one = String(new Headers(init.headers).get('accept')).includes('vnd.pgrst.object');
   const reply = (list) => (one ? (list[0] ? json(list[0]) : json({ code: 'PGRST116', message: 'none' }, 406)) : json(list));
@@ -36,6 +43,7 @@ globalThis.fetch = async (input, init = {}) => {
 
 const { invokeFunction, setRegistry } = await import('../server/client.js');
 setRegistry((await import('../server/registry.js')).handlers);
+const { templateName } = await import('../server/shared/whatsappTemplates.js');
 const { remindersDue, dueDateNow } = await import('../server/shared/borrowRequests.js');
 const { buildEmail } = await import('../server/functions/sendRequestReminders.js');
 const { emailKit } = await import('../server/shared/emailLanguage.js');
@@ -101,4 +109,34 @@ test('the daily job sends one email, counts it, and is quiet the next day', asyn
   assert.deepEqual(tables.lending_requests.map((r) => r.extra.reminders), [1, 1]);
   assert.equal((await run()).reminded, 0);
   assert.equal(emails.length, 1);
+});
+
+test('an extra reminder is about one request, on WhatsApp only, and goes out once', async () => {
+  Object.assign(process.env, { TWILIO_ACCOUNT_SID: 'AC1', TWILIO_AUTH_TOKEN: 't' });
+  try {
+    emails.length = 0;
+    const request = (id, title) => ({ id, book_id: id, book_title: title, owner_email: 'dana@example.com', requester_email: 'noa@example.com', requester_name: 'Noa', status: 'pending', created_date: ago(4), extra: { reminders: 2 } });
+    Object.assign(tables, {
+      users: [{ id: 'u1', email: 'dana@example.com', full_name: 'Dana', extra: {} }],
+      books: [{ id: 'a', title: 'Piranesi', status: 'available' }, { id: 'b', title: 'Dune', status: 'available' }],
+      lending_requests: [request('a', 'Piranesi'), request('b', 'Dune')],
+      whatsapp_links: [{ id: 'l', user_id: 'u1', phone: '+972500000001' }],
+      whatsapp_contacts: [{ id: 'c', address: 'whatsapp:+972500000001', user_email: 'dana@example.com', lang: 'en', last_inbound_at: ago(9) }],
+      whatsapp_alerts: [],
+      notification_queue: [{ id: 'q', category: 'after_shabbat', status: 'held', recipient_email: 'dana@example.com', event_type: 'sendRequestReminders', payload: { at: new Date().toISOString(), lender: 'dana@example.com', request_id: 'b' } }],
+    });
+    await invokeFunction('sendAfterShabbat', {});
+    await invokeFunction('sendAfterShabbat', {});
+    assert.equal(texts.length, 1);
+    assert.equal(texts[0].ContentSid, 'HXone');
+    assert.deepEqual(JSON.parse(texts[0].ContentVariables), { 1: 'Noa', 2: 'Dune', 3: 'b' });
+    assert.equal(emails.length, 0);
+    assert.deepEqual(tables.lending_requests.map((r) => r.extra.reminders), [2, 3]);
+    // Answered meanwhile: nothing to ask.
+    tables.lending_requests[0].status = 'approved';
+    assert.equal((await invokeFunction('sendRequestReminders', { request_id: 'a' })).data.reminded, 0);
+    assert.equal(texts.length, 1);
+  } finally {
+    delete process.env.TWILIO_ACCOUNT_SID;
+  }
 });
