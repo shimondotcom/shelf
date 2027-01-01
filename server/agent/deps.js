@@ -12,6 +12,7 @@ import { interpretReply, interpretShelf, classifyMessage } from './interpret.js'
 import { titlesAgree, isOnShelf } from './conversation.js';
 import { household, openRequestsFor, shelfBooks } from '../shared/household.js';
 import { NO_ANSWER_DAYS, saidNoBooks } from '../shared/shareFirst.js';
+import { leftUnanswered } from '../shared/borrowRequests.js';
 import { findCover, frontCover } from './covers.js';
 import { invokeLLM, transcribeAudio } from '../llm.js';
 import { interpretFix } from './bookFix.js';
@@ -220,13 +221,14 @@ export const shelfDeps = {
   // For someone who just added books (suggest.js): what friends and groups have free, without what they have
   // asked for or borrowed before, and nobody who leaves requests unanswered. He never says why one is left out.
   async suggestable(user) {
-    const [books, asked, had, open] = await Promise.all([
+    const [books, asked, had, open, ended] = await Promise.all([
       lendable(user),
       db.LendingRequest.filter({ requester_email: user.email }, '-created_date', 500),
       db.LendingHistory.filter({ borrower_email: user.email }, '-created_date', 500),
       db.LendingRequest.filter({ status: 'pending' }, '-created_date', 1000),
+      db.LendingRequest.filter({ status: 'cancelled' }, '-created_date', 1000),
     ]);
-    const silent = [...new Set(open.filter((r) => Date.now() - new Date(r.created_date).getTime() > NO_ANSWER_DAYS * 86400000).map((r) => r.owner_email).filter(Boolean))];
+    const silent = [...new Set(open.filter((r) => Date.now() - new Date(r.created_date).getTime() > NO_ANSWER_DAYS * 86400000).concat(ended.filter((r) => leftUnanswered(r))).map((r) => r.owner_email).filter(Boolean))];
     const theirs = silent.length ? await db.Book.filter({ owner_email: { $in: silent } }) : [];
     const out = new Set([...asked, ...had].map((r) => r.book_id).concat(theirs.map((b) => b.id)));
     return books.filter((b) => b.status === 'available' && b.source !== 'nearby' && !out.has(b.book_id));

@@ -182,6 +182,7 @@ export const FR = {
   "Save your card here (the link signs you in, so don't share it): {link}": 'Enregistrez votre carte ici (le lien vous connecte, ne le partagez donc pas) : {link}',
   '✓ "{title}" is back on your shelf and the deposit is released.': '✓ « {title} » est de retour sur votre étagère et la caution est libérée.',
   "OK, I've passed that on. Your card won't be charged unless a person has looked into it.": 'D\'accord, j\'ai transmis. Votre carte ne sera pas débitée sans qu\'une personne ait vérifié.',
+  "That request was cancelled, because it waited too long for an answer. {name} can ask for \"{title}\" again.": "Cette demande a été annulée, car elle est restée trop longtemps sans réponse. {name} peut redemander « {title} ».",
   "That's already been taken care of.": 'C\'est déjà réglé.',
   "Sorry, I couldn't do that: {error}": 'Désolé, je n\'ai pas pu le faire : {error}',
   'Which request?': 'Quelle demande ?',

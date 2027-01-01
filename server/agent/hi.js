@@ -182,6 +182,7 @@ export const HI = {
   "Save your card here (the link signs you in, so don't share it): {link}": 'अपना कार्ड यहाँ सेव करें (इस लिंक से आपका खाता खुलता है, इसे किसी को न दें): {link}',
   '✓ "{title}" is back on your shelf and the deposit is released.': '✓ "{title}" आपकी शेल्फ़ पर लौट आई और जमानत छोड़ दी गई।',
   "OK, I've passed that on. Your card won't be charged unless a person has looked into it.": 'ठीक है, मैंने बता दिया। किसी व्यक्ति के जाँचे बिना आपके कार्ड से पैसे नहीं कटेंगे।',
+  "That request was cancelled, because it waited too long for an answer. {name} can ask for \"{title}\" again.": "यह अनुरोध रद्द हो गया, क्योंकि जवाब मिलने में बहुत देर हो गई। {name} \"{title}\" फिर से माँग सकते हैं।",
   "That's already been taken care of.": 'यह पहले ही हो चुका है।',
   "Sorry, I couldn't do that: {error}": 'माफ़ कीजिए, यह नहीं कर पाया: {error}',
   'Which request?': 'कौन सा अनुरोध?',

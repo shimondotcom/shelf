@@ -182,6 +182,7 @@ export const AR = {
   "Save your card here (the link signs you in, so don't share it): {link}": 'احفظ بطاقتك هنا (الرابط يسجّل دخولك، فلا تشاركه): {link}',
   '✓ "{title}" is back on your shelf and the deposit is released.': '✓ عاد "{title}" إلى رفك وتم تحرير مبلغ التأمين.',
   "OK, I've passed that on. Your card won't be charged unless a person has looked into it.": 'حسنًا، نقلت ذلك. لن يُخصم شيء من بطاقتك قبل أن يراجع شخص الأمر.',
+  "That request was cancelled, because it waited too long for an answer. {name} can ask for \"{title}\" again.": "أُلغي هذا الطلب لأنه انتظر الرد طويلًا. يستطيع {name} طلب \"{title}\" مرة أخرى.",
   "That's already been taken care of.": 'تمت معالجة ذلك من قبل.',
   "Sorry, I couldn't do that: {error}": 'عذرًا، لم أتمكن من ذلك: {error}',
   'Which request?': 'أي طلب؟',

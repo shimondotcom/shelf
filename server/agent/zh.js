@@ -182,6 +182,7 @@ export const ZH = {
   "Save your card here (the link signs you in, so don't share it): {link}": '在这里绑定你的银行卡（这个链接会直接登录你的账号，请不要分享）：{link}',
   '✓ "{title}" is back on your shelf and the deposit is released.': '✓《{title}》已回到你的书架，押金已解除。',
   "OK, I've passed that on. Your card won't be charged unless a person has looked into it.": '好的，我已经转告了。在有人工核实之前，不会从你的卡上扣款。',
+  "That request was cancelled, because it waited too long for an answer. {name} can ask for \"{title}\" again.": "这个申请等待答复太久，已被取消。{name} 可以再次申请借阅《{title}》。",
   "That's already been taken care of.": '这件事已经处理好了。',
   "Sorry, I couldn't do that: {error}": '抱歉，没能做到：{error}',
   'Which request?': '哪个申请？',

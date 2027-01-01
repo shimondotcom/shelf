@@ -1759,6 +1759,8 @@ export const serverMessages = {
   "This group isn't open yet. You can borrow here once enough friends have joined.": "यह समूह अभी खुला नहीं है। पर्याप्त दोस्तों के जुड़ने पर आप यहाँ से किताबें ले सकेंगे।",
   "Do you still want this book?": "क्या आपको यह किताब अब भी चाहिए?",
   "\"{title}\" from {name} is ready for you. If we don't hear from you by tomorrow, your request will be cancelled.": "{name} की \"{title}\" आपके लिए तैयार है। अगर कल तक आपका जवाब नहीं आया, तो आपका अनुरोध रद्द हो जाएगा।",
+  "We didn't get an answer about \"{title}\", so your request was cancelled. You can ask for it again any time.": "हमें \"{title}\" के बारे में जवाब नहीं मिला, इसलिए आपका अनुरोध रद्द हो गया। आप इसे कभी भी फिर से माँग सकते हैं।",
+  "The request from {name} for \"{title}\" was cancelled, because it wasn't answered.": "\"{title}\" के लिए {name} का अनुरोध रद्द हो गया, क्योंकि उसका जवाब नहीं दिया गया।",
   "Your request for \"{title}\" was cancelled, because it wasn't picked up for {days} days. You can ask for it again any time.": "\"{title}\" के लिए आपका अनुरोध रद्द हो गया, क्योंकि इसे {days} दिनों तक नहीं लिया गया। आप इसे कभी भी फिर से माँग सकते हैं।",
   "{name} didn't pick up \"{title}\" for {days} days, so their request was cancelled. You can take the book back in, and others can borrow it again.": "{name} ने {days} दिनों तक \"{title}\" नहीं ली, इसलिए अनुरोध रद्द हो गया। आप किताब वापस अंदर रख सकते हैं, और दूसरे लोग इसे फिर से उधार ले सकते हैं।",
   "That number doesn't look right. Start it with + and the country code.": "यह नंबर सही नहीं लगता। इसे + और देश के कोड से शुरू करें।",
