@@ -3,7 +3,7 @@ import { connectionsOf, joinLink, newCode } from "./invites.js";
 import { userLang } from "./emailLanguage.js";
 import { normEmail, publicName } from "./groups.js";
 import { countryOf } from "./nudges.js";
-import { deweyNumber } from "./whatsapp.js";
+import { deweyEnabled, deweyNumber } from "./whatsapp.js";
 import { sendAlert } from "./whatsappAlerts.js";
 const same = (a, b) => !!a && normEmail(a) === normEmail(b);
 function readLoanCode(text) {
@@ -24,6 +24,14 @@ function fullNumber(raw, own = "") {
   if (!country || digits.length < 7) return null;
   if (country === "1") return /^[2-9]\d{9}$/.test(digits) ? `+1${digits}` : null;
   return fits(country + (KEEPS_ZERO.has(country) ? digits : digits.replace(/^0/, "")));
+}
+async function typedNumber(entities, user, raw) {
+  if (!deweyEnabled()) return { error: "WhatsApp is not available for this account." };
+  const mine = (await entities.WhatsappLink.filter({ user_id: user.id })).map((l) => l.phone);
+  const phone = fullNumber(raw, mine[0] || user.phone_number);
+  if (!phone) return { error: "That number doesn't look right. Start it with + and the country code." };
+  if (mine.includes(phone)) return { error: "That's your own number." };
+  return { phone };
 }
 const CLAIM = {
   en: "Hi Dewey! I have a book from {name}. My code is {code}",
@@ -160,6 +168,7 @@ export {
   newGuestEmail,
   newLoanCode,
   readLoanCode,
+  typedNumber,
   withCode,
   withLender
 };

@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ConfirmDialogProvider";
+import AddByPhone from "@/components/AddByPhone";
 import FriendRequests from "@/components/FriendRequests";
 import SuggestedUsers from "@/components/SuggestedUsers";
 import WhatsAppInvite from "@/components/WhatsAppInvite";
@@ -21,6 +22,7 @@ export default function Friends() {
   const confirm = useConfirm();
   const [connections, setConnections] = useRemembered("connections", []);
   const [loading, setLoading] = useState(!isRemembered("connections"));
+  const [by, setBy] = useState("phone");
   const [inviteEmail, setInviteEmail] = useState("");
   const [sending, setSending] = useState(false);
   const [sentMsg, setSentMsg] = useState("");
@@ -172,36 +174,48 @@ export default function Friends() {
 
           <div className="border-t md:border-t-0 md:border-s border-border divide-y divide-border">
             <div className="p-5">
-              <p className="text-sm font-medium mb-1">{t("Add a friend by email")}</p>
-              <p className="text-xs text-muted-foreground mb-3">
-                {t("They'll get an email. Once they accept, you'll see each other's books.")}
-              </p>
-              <div className="flex gap-2">
-                <Input
-                  type="email"
-                  placeholder="friend@example.com"
-                  value={inviteEmail}
-                  onChange={(e) => { setInviteEmail(e.target.value); setSentMsg(""); setNotJoined(null); }}
-                  onKeyDown={(e) => e.key === "Enter" && sendRequest()}
-                  className="flex-1"
-                />
-                <Button onClick={() => sendRequest()} variant="outline" disabled={sending || !inviteEmail.trim()} className="gap-1.5 shrink-0">
-                  {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-                  {t("Add")}
-                </Button>
+              <p className="text-sm font-medium mb-2">{t("Add a friend")}</p>
+              <div role="group" aria-label={t("How to reach them")} className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 mb-3">
+                {[["phone", t("Phone number")], ["email", t("Email")]].map(([key, label]) => (
+                  <button key={key} type="button" aria-pressed={by === key} onClick={() => setBy(key)}
+                    className={`rounded-lg min-h-[40px] text-sm font-medium transition-colors ${by === key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}>
+                    {label}
+                  </button>
+                ))}
               </div>
-              {sentMsg && <p className="text-xs mt-2 text-muted-foreground">{sentMsg}</p>}
-              {notJoined && (
-                <div className="flex items-center justify-between gap-3 mt-3">
-                  <p className="text-sm min-w-0 break-words">
-                    {notJoined.invited ? t("Invitation sent to {email}.", { email: inviteEmail.trim() })
-                      : notJoined.failed ? t("We couldn't email them. Send them your link instead.")
-                        : t("{email} hasn't joined Shelf yet.", { email: inviteEmail.trim() })}
+              {by === "phone" ? <AddByPhone /> : (
+                <>
+                  <p className="text-xs text-muted-foreground mb-3">
+                    {t("They'll get an email. Once they accept, you'll see each other's books.")}
                   </p>
-                  {!notJoined.invited && !notJoined.failed && (
-                    <Button size="sm" onClick={() => sendRequest({ invite: true })} className="shrink-0">{t("Send invite")}</Button>
+                  <div className="flex gap-2">
+                    <Input
+                      type="email"
+                      placeholder="friend@example.com"
+                      value={inviteEmail}
+                      onChange={(e) => { setInviteEmail(e.target.value); setSentMsg(""); setNotJoined(null); }}
+                      onKeyDown={(e) => e.key === "Enter" && sendRequest()}
+                      className="flex-1"
+                    />
+                    <Button onClick={() => sendRequest()} variant="outline" disabled={sending || !inviteEmail.trim()} className="gap-1.5 shrink-0">
+                      {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
+                      {t("Add")}
+                    </Button>
+                  </div>
+                  {sentMsg && <p className="text-xs mt-2 text-muted-foreground">{sentMsg}</p>}
+                  {notJoined && (
+                    <div className="flex items-center justify-between gap-3 mt-3">
+                      <p className="text-sm min-w-0 break-words">
+                        {notJoined.invited ? t("Invitation sent to {email}.", { email: inviteEmail.trim() })
+                          : notJoined.failed ? t("We couldn't email them. Send them your link instead.")
+                            : t("{email} hasn't joined Shelf yet.", { email: inviteEmail.trim() })}
+                      </p>
+                      {!notJoined.invited && !notJoined.failed && (
+                        <Button size="sm" onClick={() => sendRequest({ invite: true })} className="shrink-0">{t("Send invite")}</Button>
+                      )}
+                    </div>
                   )}
-                </div>
+                </>
               )}
             </div>
 

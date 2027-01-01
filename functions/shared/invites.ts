@@ -196,6 +196,22 @@ const GROUP_GOAL = {
 
 export const friendMessage = (code, locale = "en") => `📚 ${FRIEND[locale] || FRIEND.en}\n${joinLink(code)}`;
 
+// For a friend whose Shelf account is an email address. The friend link would give their number a
+// second, empty account, so they sign in to their own one and connect the number to it there.
+const CONNECT = {
+  en: "Connect your WhatsApp to your Shelf account. Tap this, sign in with the email you use on Shelf, and send the message it shows you:",
+  he: "אפשר לחבר את הוואטסאפ לחשבון שלך ב-Shelf. לוחצים כאן, נכנסים עם האימייל של החשבון ושולחים את ההודעה שמופיעה:",
+  ar: "يمكنك ربط واتساب بحسابك على Shelf. اضغط هنا، وسجّل الدخول بالبريد الإلكتروني الذي تستخدمه على Shelf، ثم أرسل الرسالة التي تظهر لك:",
+  es: "Conecta tu WhatsApp a tu cuenta de Shelf. Toca aquí, entra con el correo que usas en Shelf y envía el mensaje que aparece:",
+  fr: "Connecte ton WhatsApp à ton compte Shelf. Touche ce lien, connecte-toi avec l'e-mail que tu utilises sur Shelf et envoie le message affiché :",
+  de: "Verbinde dein WhatsApp mit deinem Shelf-Konto. Tipp hier, melde dich mit der E-Mail-Adresse an, die du auf Shelf nutzt, und sende die angezeigte Nachricht:",
+  hi: "अपना WhatsApp अपने Shelf खाते से जोड़ें। यहाँ टैप करें, Shelf वाले ईमेल से साइन इन करें और दिखाया गया संदेश भेजें:",
+  pt: "Conecte seu WhatsApp à sua conta do Shelf. Toque aqui, entre com o e-mail que você usa no Shelf e envie a mensagem que aparecer:",
+  zh: "把你的 WhatsApp 连接到你的 Shelf 账户。点这里，用你在 Shelf 上的邮箱登录，然后发送显示的消息：",
+};
+export const connectMessage = (locale = "en") =>
+  `📚 ${CONNECT[locale] || CONNECT.en}\n${Deno.env.get("APP_URL") || "https://shelf.is"}/connect-whatsapp?again=1`;
+
 // goal: how many friends it takes, for a group that isn't open yet.
 export const groupMessage = (code, name, locale = "en", goal = 0) =>
   `📚 ${((goal ? GROUP_GOAL : GROUP)[locale] || (goal ? GROUP_GOAL : GROUP).en).replace("{name}", () => name).replace("{goal}", String(goal))}\n${joinLink(code)}`;

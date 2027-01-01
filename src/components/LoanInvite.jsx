@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 
 // The address wa.me redirects to, as in WhatsAppInvite.jsx. With a number, it opens that chat.
-const sendUrl = ({ phone, message }) =>
+export const sendUrl = ({ phone, message }) =>
   `https://api.whatsapp.com/send?${phone ? `phone=${phone.replace(/\D/g, "")}&` : ""}text=${encodeURIComponent(message)}`;
 
 /**

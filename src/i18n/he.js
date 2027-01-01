@@ -4,6 +4,11 @@
 export { he as dateLocale } from "date-fns/locale/he";
 
 export const messages = {
+  "Your friend's phone number": "מספר הטלפון של החבר/ה",
+  "You'll get a message to send them on WhatsApp. When they tap the link and press send, Dewey connects you. Shelf doesn't keep the number.": "תקבלו הודעה לשלוח להם בוואטסאפ. אחרי שילחצו על הקישור וישלחו, דיואי יחבר ביניכם. Shelf לא שומר את המספר.",
+  "They already use Shelf with an email": "כבר יש להם חשבון Shelf עם אימייל",
+  "This connects their WhatsApp to the account they have, so they don't get a second one. If you aren't friends on Shelf yet, add them by email too.": "כך הוואטסאפ שלהם יתחבר לחשבון הקיים, ולא ייפתח חשבון שני. אם אתם עדיין לא חברים ב-Shelf, הוסיפו אותם גם לפי אימייל.",
+  "Another number": "מספר אחר",
   "The book is back. If it came back badly damaged, you can report it here until {until}.": "הספר חזר. אם הוא חזר עם נזק רציני, אפשר לדווח כאן עד {until}.",
   "The borrower's answer:": "תשובת השואלים:",
   "Replace the photo of the book": "החלפת תמונת הספר",
@@ -932,7 +937,6 @@ export const messages = {
   "Anyone with this link can view your public shelf and request to borrow books.": "כל מי שמקבל את הקישור יכול לראות את המדף הציבורי שלכם ולבקש ספרים.",
   "View public profile": "לפרופיל הציבורי",
   "Set a username on your <0>profile</0> to get a shareable link to your public shelf.": "בחרו שם משתמש ב<0>פרופיל</0> שלכם כדי לקבל קישור לשיתוף המדף הציבורי.",
-  "Add a friend by email": "הוספת חבר/ה לפי אימייל",
   "They'll get an email. Once they accept, you'll see each other's books.": "נשלח אימייל עם הבקשה. אחרי שהיא תאושר, תוכלו לראות זה את הספרים של זה.",
   "Friend requests": "בקשות חברות",
   "If you accept, you'll see each other's books.": "אם תאשרו, תוכלו לראות זה את הספרים של זה.",

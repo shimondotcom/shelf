@@ -158,6 +158,19 @@ const GROUP_GOAL = {
 };
 const friendMessage = (code, locale = "en") => `\u{1F4DA} ${FRIEND[locale] || FRIEND.en}
 ${joinLink(code)}`;
+const CONNECT = {
+  en: "Connect your WhatsApp to your Shelf account. Tap this, sign in with the email you use on Shelf, and send the message it shows you:",
+  he: "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D7\u05D1\u05E8 \u05D0\u05EA \u05D4\u05D5\u05D5\u05D0\u05D8\u05E1\u05D0\u05E4 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DA \u05D1-Shelf. \u05DC\u05D5\u05D7\u05E6\u05D9\u05DD \u05DB\u05D0\u05DF, \u05E0\u05DB\u05E0\u05E1\u05D9\u05DD \u05E2\u05DD \u05D4\u05D0\u05D9\u05DE\u05D9\u05D9\u05DC \u05E9\u05DC \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D5\u05E9\u05D5\u05DC\u05D7\u05D9\u05DD \u05D0\u05EA \u05D4\u05D4\u05D5\u05D3\u05E2\u05D4 \u05E9\u05DE\u05D5\u05E4\u05D9\u05E2\u05D4:",
+  ar: "\u064A\u0645\u0643\u0646\u0643 \u0631\u0628\u0637 \u0648\u0627\u062A\u0633\u0627\u0628 \u0628\u062D\u0633\u0627\u0628\u0643 \u0639\u0644\u0649 Shelf. \u0627\u0636\u063A\u0637 \u0647\u0646\u0627\u060C \u0648\u0633\u062C\u0651\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A \u0627\u0644\u0630\u064A \u062A\u0633\u062A\u062E\u062F\u0645\u0647 \u0639\u0644\u0649 Shelf\u060C \u062B\u0645 \u0623\u0631\u0633\u0644 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u062A\u064A \u062A\u0638\u0647\u0631 \u0644\u0643:",
+  es: "Conecta tu WhatsApp a tu cuenta de Shelf. Toca aqu\xED, entra con el correo que usas en Shelf y env\xEDa el mensaje que aparece:",
+  fr: "Connecte ton WhatsApp \xE0 ton compte Shelf. Touche ce lien, connecte-toi avec l'e-mail que tu utilises sur Shelf et envoie le message affich\xE9 :",
+  de: "Verbinde dein WhatsApp mit deinem Shelf-Konto. Tipp hier, melde dich mit der E-Mail-Adresse an, die du auf Shelf nutzt, und sende die angezeigte Nachricht:",
+  hi: "\u0905\u092A\u0928\u093E WhatsApp \u0905\u092A\u0928\u0947 Shelf \u0916\u093E\u0924\u0947 \u0938\u0947 \u091C\u094B\u0921\u093C\u0947\u0902\u0964 \u092F\u0939\u093E\u0901 \u091F\u0948\u092A \u0915\u0930\u0947\u0902, Shelf \u0935\u093E\u0932\u0947 \u0908\u092E\u0947\u0932 \u0938\u0947 \u0938\u093E\u0907\u0928 \u0907\u0928 \u0915\u0930\u0947\u0902 \u0914\u0930 \u0926\u093F\u0916\u093E\u092F\u093E \u0917\u092F\u093E \u0938\u0902\u0926\u0947\u0936 \u092D\u0947\u091C\u0947\u0902:",
+  pt: "Conecte seu WhatsApp \xE0 sua conta do Shelf. Toque aqui, entre com o e-mail que voc\xEA usa no Shelf e envie a mensagem que aparecer:",
+  zh: "\u628A\u4F60\u7684 WhatsApp \u8FDE\u63A5\u5230\u4F60\u7684 Shelf \u8D26\u6237\u3002\u70B9\u8FD9\u91CC\uFF0C\u7528\u4F60\u5728 Shelf \u4E0A\u7684\u90AE\u7BB1\u767B\u5F55\uFF0C\u7136\u540E\u53D1\u9001\u663E\u793A\u7684\u6D88\u606F\uFF1A"
+};
+const connectMessage = (locale = "en") => `\u{1F4DA} ${CONNECT[locale] || CONNECT.en}
+${Deno.env.get("APP_URL") || "https://shelf.is"}/connect-whatsapp?again=1`;
 const groupMessage = (code, name, locale = "en", goal = 0) => `\u{1F4DA} ${((goal ? GROUP_GOAL : GROUP)[locale] || (goal ? GROUP_GOAL : GROUP).en).replace("{name}", () => name).replace("{goal}", String(goal))}
 ${joinLink(code)}`;
 async function friendInvite(entities, user, { reset = false } = {}) {
@@ -375,6 +388,7 @@ export {
   availableBooks,
   bringBack,
   canShareGroup,
+  connectMessage,
   connectionsOf,
   friendInvite,
   friendMessage,
