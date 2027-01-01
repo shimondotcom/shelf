@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ShelfSiteHost</key>
+	<string>$(SHELF_SITE_HOST)</string>
+	<key>ShelfAuthHost</key>
+	<string>$(SHELF_AUTH_HOST)</string>
+	<key>ShelfAuthKey</key>
+	<string>$(SHELF_AUTH_KEY)</string>
+</dict>
+</plist>

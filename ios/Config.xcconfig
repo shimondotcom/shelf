@@ -1,0 +1,8 @@
+// Where the app finds Shelf. For a copy of your own, or for the public sign-in key (it can't be in the
+// repository), put the changed lines in Config.local.xcconfig, which git ignores.
+PRODUCT_BUNDLE_IDENTIFIER_APP = is.shelf.app
+SHELF_SITE_HOST = shelf.is
+SHELF_AUTH_HOST = auth.shelf.is
+SHELF_AUTH_KEY =
+DEVELOPMENT_TEAM =
+#include? "Config.local.xcconfig"

@@ -1,0 +1,54 @@
+# Builds the iPhone app and tries it on a simulated iPhone. The screenshots are in the run's "screenshots".
+name: iPhone app
+on:
+  push:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick an iPhone
+        run: |
+          xcodebuild -version
+          id=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          found = [d for r, ds in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in ds if d['name'].startswith('iPhone')]
+          pro = [d for d in found if d['name'].endswith('Pro')] or found
+          print(pro[-1]['udid'])")
+          echo "PHONE=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
+      - name: Build
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Shelf.xcodeproj -scheme Shelf -destination "id=$PHONE" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning:.*\.swift|\*\* " || { grep -E "error" -A4 build.log | head -80; tail -30 build.log; exit 1; }
+      - name: Test
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project Shelf.xcodeproj -scheme Shelf -destination "id=$PHONE" -derivedDataPath build -resultBundlePath build/result.xcresult -parallel-testing-enabled NO 2>&1 | tee test.log | grep -E "error:|Test Case|\*\* " || { tail -40 test.log; exit 1; }
+      - name: Collect the screenshots
+        if: always()
+        working-directory: ios
+        run: |
+          xcrun xcresulttool export attachments --path build/result.xcresult --output-path shots
+          python3 - <<'PY'
+          import json, os
+          for test in json.load(open('shots/manifest.json')):
+              for a in test['attachments']:
+                  name = a['suggestedHumanReadableName']
+                  os.rename(f"shots/{a['exportedFileName']}", f"shots/{name}")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: ios/shots
+          retention-days: 14
